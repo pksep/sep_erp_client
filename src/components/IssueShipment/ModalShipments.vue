@@ -96,12 +96,11 @@
         </div>
 
         <!-- Комплектация/ примечание / История изменений -->
-        <div
-          class="table_block"
-          v-if="!props.shipment_sclad"
-          data-testid="ModalShipments-TableBlock"
-        >
-          <div data-testid="ModalShipments-SpecificationTable-Container">
+        <div class="table_block" data-testid="ModalShipments-TableBlock">
+          <div
+            v-if="!props.shipment_sclad"
+            data-testid="ModalShipments-SpecificationTable-Container"
+          >
             <h3 data-testid="ModalShipments-SpecificationTable-Heading">
               Комплектация изделия
             </h3>
@@ -177,30 +176,6 @@
           </div>
 
           <div
-            style="margin: auto"
-            data-testid="ModalShipments-AdditionalInfo-Container"
-          >
-            <h3 data-testid="ModalShipments-AdditionalInfo-NoteHeading">
-              Примечание
-            </h3>
-            <textarea
-              v-if="state.getOneShipments?.description"
-              maxlength="250"
-              v-model="state.getOneShipments.description"
-              disabled
-              data-testid="ModalShipments-AdditionalInfo-NoteTextarea"
-            ></textarea>
-            <h3
-              class="link_h3"
-              @click="historyAction()"
-              style="margin-top: 20px"
-              data-testid="ModalShipments-AdditionalInfo-HistoryLink"
-            >
-              История изменений
-            </h3>
-          </div>
-
-          <div
             width="300px;"
             class="flex_direction"
             data-testid="ModalShipments-AdditionalInfo-DocumentsContainer"
@@ -257,6 +232,27 @@
                 </table>
               </div>
             </div>
+          </div>
+
+          <div data-testid="ModalShipments-AdditionalInfo-Container">
+            <h3 data-testid="ModalShipments-AdditionalInfo-NoteHeading">
+              Примечание
+            </h3>
+            <textarea
+              v-if="state.getOneShipments?.description"
+              maxlength="250"
+              v-model="state.getOneShipments.description"
+              disabled
+              data-testid="ModalShipments-AdditionalInfo-NoteTextarea"
+            ></textarea>
+            <h3
+              class="link_h3"
+              @click="historyAction()"
+              style="margin-top: 20px"
+              data-testid="ModalShipments-AdditionalInfo-HistoryLink"
+            >
+              История изменений
+            </h3>
           </div>
         </div>
 
@@ -662,6 +658,11 @@ textarea {
 .content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
 }
+
+.table_block {
+  justify-content: space-between;
+}
+
 @keyframes width {
   from {
     width: 1%;

@@ -413,9 +413,9 @@
               id="production_table"
               data-testid="ModalAddOrder-ProductionTable-Table"
             >
-              <tbody
-                class="fixed_table_10"
-                data-testid="ModalAddOrder-ProductionTable-TableBody"
+              <thead
+                class="fixed_table"
+                data-testid="ModalAddOrder-ProductionTable-TableHeader"
               >
                 <tr data-testid="ModalAddOrder-ProductionTable-HeaderRow">
                   <th
@@ -474,6 +474,8 @@
                     />
                   </th>
                 </tr>
+              </thead>
+              <tbody data-testid="ModalAddOrder-ProductionTable-TableBody">
                 <tr
                   v-for="(obj, inx) of state.getRemains"
                   :key="obj.id"
@@ -483,65 +485,65 @@
                   <td
                     class="center_block checkbox_parent"
                     style="border: none; border-bottom: 1px solid #e4e4e4ce"
-                    data-testid="ModalAddOrder-ProductionTable-TableRowSelectCell-{inx}"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowSelectCell-${obj.id}`"
                   >
                     <p
                       class="checkbox_block"
                       @click="el => addObjectToScad(obj, el.target)"
-                      data-testid="ModalAddOrder-ProductionTable-TableRowCheckbox-{inx}"
+                      :data-testid="`ModalAddOrder-ProductionTable-TableRowCheckbox-${obj.id}`"
                     ></p>
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalAddOrder-ProductionTable-TableRowNumberCell-{inx}"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowNumberCell-${obj.id}`"
                   >
                     {{ inx + 1 }}
                   </td>
                   <td
                     class="min_width-100"
                     @click="showProd(obj)"
-                    data-testid="ModalAddOrder-ProductionTable-TableRowDesignationCell-{inx}"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowDesignationCell-${obj.id}`"
                   >
                     {{ obj.designation }}
                   </td>
                   <td
                     class="td-row min_width-100"
                     @click="showProd(obj)"
-                    data-testid="ModalAddOrder-ProductionTable-TableRowNameCell-{inx}"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowNameCell-${obj.id}`"
                   >
                     {{ obj.name }}
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalAddOrder-ProductionTable-TableRowOnScladCell-{inx}"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOnScladCell-${obj.id}`"
                   >
                     {{ obj.quantity }}
                   </td>
                   <!-- На складе -->
                   <td
                     class="center"
-                    data-testid="ModalAddOrder-ProductionTable-TableRowOrderedByCustomerCell-{inx}"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOrderedByCustomerCell-${obj.id}`"
                   >
                     {{ obj.shipments_kolvo }}
                   </td>
                   <!-- Заказано у покупателя -->
                   <td
                     class="center"
-                    data-testid="ModalAddOrder-ProductionTable-TableRowMinimumBalanceCell-{inx}"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowMinimumBalanceCell-${obj.id}`"
                   >
                     {{ obj.min_remaining }}
                   </td>
                   <!-- Минимальный остаток -->
                   <td
                     class="center"
-                    data-testid="ModalAddOrder-ProductionTable-TableRowOrderedOnProductionCell-{inx}"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOrderedOnProductionCell-${obj.id}`"
                   >
                     {{ obj.production_ordered }}
                   </td>
                   <!-- Заказано на производстве -->
                   <td
                     class="center min_width-50"
-                    data-testid="ModalAddOrder-ProductionTable-TableRowYourQuantityCell-{inx}"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowYourQuantityCell-${obj.id}`"
                   >
                     <input
                       class="min_width-50"
@@ -564,14 +566,14 @@
                   <!-- Свое кол-во -->
                   <td
                     class="center"
-                    data-testid="ModalAddOrder-ProductionTable-TableRowOrdersCell-{inx}"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOrdersCell-${obj.id}`"
                   >
                     <img
                       src="@/assets/img/link.jpg"
                       @click="showShipments(obj)"
                       class="link_img"
                       atl="Показать"
-                      data-testid="ModalAddOrder-ProductionTable-TableRowOrdersImage-{inx}"
+                      :data-testid="`ModalAddOrder-ProductionTable-TableRowOrdersImage-${obj.id}`"
                     />
                   </td>
                   <!-- Заказы -->
