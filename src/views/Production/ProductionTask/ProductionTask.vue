@@ -49,6 +49,7 @@ import { useUsersStore } from '@/stores/users';
 import { showMessage } from '@/utils';
 import { v4 as uuidv4 } from 'uuid';
 import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask';
+import random from 'lodash';
 
 const usersStore = useUsersStore();
 const productionTaskStore = useProductionTaskStore();
@@ -86,6 +87,7 @@ const selectRows = (item: any): void => {
 
     for (const userId of Array.from(unicalsUsers)) {
       const findUser = state.userPositions.find(el => userId === el.id);
+
       if (!findUser) {
         const userFullInformation = state.getUsers.find(el => el.id === userId);
         if (userFullInformation) {
@@ -97,6 +99,8 @@ const selectRows = (item: any): void => {
       } else findUser.positionLength++;
     }
   }
+
+  state.userPositionTableKey = random(1, 999);
 };
 
 const changeStatus = async (item: any): Promise<void> => {
