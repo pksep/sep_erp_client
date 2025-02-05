@@ -66,7 +66,7 @@ const emit = defineEmits(['close']);
 const handleClose = () => {
   setTimeout(() => {
     emit('close');
-  });
+  }, 0);
 };
 
 const actionsStore = useActionsStore();

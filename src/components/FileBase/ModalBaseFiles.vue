@@ -1,7 +1,7 @@
 <template>
   <YModal
     :open="state.openModal"
-    @close="emit('close')"
+    @close="handleClose"
     class="modal-files right-menu-modal"
   >
     <div class="modal-files-content">
@@ -93,6 +93,12 @@ const state = reactive({
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
+
+const handleClose = () => {
+  setTimeout(() => {
+    emit('close');
+  }, 0);
+};
 
 /**
  * @TODO не определена функция.

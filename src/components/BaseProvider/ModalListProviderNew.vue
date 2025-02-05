@@ -73,7 +73,7 @@ const props = withDefaults(defineProps<ModalListProviderNew>(), {
   defaultProviders: () => []
 });
 
-const emits = defineEmits(['unmount', 'change']);
+const emits = defineEmits(['close', 'change']);
 const authStore = useAuthStore();
 
 const state = reactive({
@@ -98,8 +98,9 @@ const unmountProviders = () => {
 };
 
 const closeModal = () => {
-  state.openModal = false;
-  emits('unmount');
+  setTimeout(() => {
+    emits('close');
+  }, 0);
 };
 
 onMounted(async () => {
