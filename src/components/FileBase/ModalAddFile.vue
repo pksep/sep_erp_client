@@ -7,7 +7,6 @@
     ></div>
     <div
       :class="destroyModalRight"
-      @click="destroyModalF('unmount')"
       data-testid="ModalAddFile-destroyModalRight"
     >
       <div :style="hiddens">
