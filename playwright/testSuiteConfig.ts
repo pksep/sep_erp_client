@@ -16,5 +16,8 @@ export const testSuites: TestSuites = {
     pageCreatePart: [
         './testcases/P001.spec.ts',
     ],
+    pageProductShortage: [
+        './testcases/P002.spec.ts',
+    ],
     // Add other suites as needed
 };

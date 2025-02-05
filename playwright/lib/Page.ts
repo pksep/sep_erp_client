@@ -95,42 +95,37 @@ export class PageObject extends AbstractPage {
      * @param password - The login password.
      */    
     async fillLoginForm(page: Page, tabel: string, login: string, password: string): Promise<void> {
-
-        await page.waitForSelector('select[name="tabel"]', { state: 'visible' });
-        const tableSelectElement = await this.page.$('select[name="tabel"]');
-
+        // Wait for and select the "tabel" option
+        await page.waitForSelector('select[data-testid="Authorization-Form-SelectTabel"]', { state: 'visible' });
+        const tableSelectElement = await page.$('select[data-testid="Authorization-Form-SelectTabel"]');
         if (!tableSelectElement) {
             throw new Error('Select element with name "tabel" not found');
         }
-
         await tableSelectElement.selectOption({ value: tabel });
-
-        await page.waitForSelector('select[name="initial"]', { state: 'visible' });
-        const initialSelectElement = await this.page.$('select[name="initial"]');
-
+    
+        // Wait for and select the "initial" option
+        await page.waitForSelector('select[data-testid="Authorization-Form-SelectInitial"]', { state: 'visible' });
+        const initialSelectElement = await page.$('select[data-testid="Authorization-Form-SelectInitial"]');
         if (!initialSelectElement) {
             throw new Error('Select element with name "initial" not found');
         }
-
         await initialSelectElement.selectOption({ value: login });
-
-        await page.waitForSelector('input[type="password"]', { state: 'visible' });
-        const passwordInputElement = await this.page.$('input[type="password"]');
-
+    
+        // Wait for and fill the password input
+        await page.waitForSelector('input[data-testid="Authorization-Form-InputPassword"]', { state: 'visible' });
+        const passwordInputElement = await page.$('input[data-testid="Authorization-Form-InputPassword"]');
         if (!passwordInputElement) {
             throw new Error('Password input field not found');
         }
-
         await passwordInputElement.fill(password);
+    
+        // Optionally, log the HTML to confirm it was set correctly
+        const html = await page.evaluate(el => el.outerHTML, passwordInputElement);
+    
+        // Pause the page for inspection (you can remove this in production)
 
-        // Locate and click the submit button
-        await page.waitForSelector('button[type="submit"]', { state: 'visible' });
-        const submitButton = await this.page.$('button[type="submit"]');
-
-        if (!submitButton) {
-            throw new Error('Submit button not found');
-        }
     }
+    
 
     async readTooltip(hoverSelector: string, tooltipSelector: string): Promise<string | null> {
         await this.page.hover(hoverSelector);
@@ -229,36 +224,39 @@ export class PageObject extends AbstractPage {
         console.log(`Selector is visible: ${selector}`);
     } 
 
-    async checkTableRowsAndColumns(page: Page, tableId: string): Promise< number > {
+    /**
+     * Function to check the number of columns in a table with a specific ID.
+     * @param page - The Playwright page object.
+     * @param tableId - The ID of the table to locate.
+     * @returns The column count as a number.
+     */
+    async checkTableColumns(page: Page, tableId: string): Promise<number> {
         // Locate the table with the specific id
         const table = await page.$(`#${tableId}`);
         if (!table) {
             throw new Error(`Table with id "${tableId}" not found`);
         }
-    
-        // Get all rows in the thead tag of the identified table
-        const theadRows = await table.$$('thead tr');
-    
-        // Initialize counters
-        let rowCount = 0;
+
+        // Get all rows in the table containing th tags
+        const allRows = await table.$$('tr:has(th)');
+
+        // Initialize the column count
         let columnCount = 0;
-    
-        // Loop through each row in the thead
-        for (const row of theadRows) {
+
+        // Loop through each row containing th tags
+        for (const row of allRows) {
             // Check if the row's data-testid contains "SearchRow"
             const dataTestId = await row.getAttribute('data-testid');
             if (dataTestId && dataTestId.includes('SearchRow')) {
                 continue; // Ignore this row
             }
-    
-            // Increment the row count
-            rowCount++;
-    
+
             // Count the number of columns in this row
             const columns = await row.$$('th');
             columnCount += columns.length;
         }
+
+        // Return the column count
         return columnCount;
-    }
-                
+    }            
 }

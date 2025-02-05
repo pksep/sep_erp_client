@@ -13,12 +13,13 @@
  */
 
 export const ENV = {
-    BASE_URL: process.env.BASE_URL || 'http://localhost:8080/',
+    BASE_URL: process.env.BASE_URL || 'http://dev.npoamotiv.ru/',
     HEADLESS: process.env.HEADLESS === 'false',
     TIMEOUT: process.env.TIMEOUT ? parseInt(process.env.TIMEOUT) : 5000,
     DEBUG: true,
-    TEST_SUITE: 'suite1'
+    //TEST_SUITE: 'suite1'
     //TEST_SUITE: 'pageCreatePart'
+    TEST_SUITE: 'pageProductShortage'
 };
 
 export const SELECTORS = {
@@ -117,7 +118,7 @@ export const SELECTORS = {
             DATA_TESTID: 'menu-shipping-tasks'
         },
         WAREHOUSE: {
-            URL: 'warehouse',
+            URL: 'sclad',
             TEXT_RUS: 'Склад',
             TEXT_ENG: 'Warehouse',
             DATA_TESTID: 'MenuLeft-warehouse-read'
