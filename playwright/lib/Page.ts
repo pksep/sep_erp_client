@@ -70,7 +70,7 @@ export class PageObject extends AbstractPage {
      * Opens the specified URL or the default base URL if none is provided.
      * @param url - The URL to navigate to. Defaults to BASE_URL from ENV if not provided.
      */
-    async open(url: string = ENV.BASE_URL): Promise<void> {
+    async goto(url: string = ENV.BASE_URL): Promise<void> {
         await this.page.goto(url, { waitUntil: 'domcontentloaded' }); // Navigate to the provided URL and wait until the DOM content is loaded
     }
 
@@ -87,4 +87,178 @@ export class PageObject extends AbstractPage {
             logger.info('Page Class: Pause complete'); // Log after the pause is complete
         }
     }
+    /**
+     * Fill in the login form.
+     * @param page - The Playwright page instance.
+     * @param tabel - The table value.
+     * @param login - The login username.
+     * @param password - The login password.
+     */    
+    async fillLoginForm(page: Page, tabel: string, login: string, password: string): Promise<void> {
+
+        await page.waitForSelector('select[name="tabel"]', { state: 'visible' });
+        const tableSelectElement = await this.page.$('select[name="tabel"]');
+
+        if (!tableSelectElement) {
+            throw new Error('Select element with name "tabel" not found');
+        }
+
+        await tableSelectElement.selectOption({ value: tabel });
+
+        await page.waitForSelector('select[name="initial"]', { state: 'visible' });
+        const initialSelectElement = await this.page.$('select[name="initial"]');
+
+        if (!initialSelectElement) {
+            throw new Error('Select element with name "initial" not found');
+        }
+
+        await initialSelectElement.selectOption({ value: login });
+
+        await page.waitForSelector('input[type="password"]', { state: 'visible' });
+        const passwordInputElement = await this.page.$('input[type="password"]');
+
+        if (!passwordInputElement) {
+            throw new Error('Password input field not found');
+        }
+
+        await passwordInputElement.fill(password);
+
+        // Locate and click the submit button
+        await page.waitForSelector('button[type="submit"]', { state: 'visible' });
+        const submitButton = await this.page.$('button[type="submit"]');
+
+        if (!submitButton) {
+            throw new Error('Submit button not found');
+        }
+    }
+
+    async readTooltip(hoverSelector: string, tooltipSelector: string): Promise<string | null> {
+        await this.page.hover(hoverSelector);
+        await this.page.waitForSelector(tooltipSelector);
+        const tooltipText = await this.page.locator(tooltipSelector).textContent();
+        return tooltipText;
+    }
+
+    async nav(dataTestId: string): Promise<true | string> {
+        try {
+            const elementHandles = await this.page.$(`[data-testid="${dataTestId}"]`);
+            const elementCount = elementHandles.length;
+            console.log(dataTestId);
+            if (elementCount === 0) {
+                const errorMessage = `Navigation failed: Element with data-testid "${dataTestId}" not found.`;
+                logger.error(errorMessage);
+                return errorMessage;
+            }
+
+            if (elementCount > 1) {
+                const errorMessage = `Navigation failed: Multiple elements with data-testid "${dataTestId}" found. Expected only one.`;
+                logger.error(errorMessage);
+                return errorMessage;
+            }
+
+            await elementHandles[0].click();
+            await this.page.waitForLoadState('load');
+            const pageUrl = this.page.url();
+            const pageTitle = await this.page.title();
+            const pageBreadcrumb = await this.page.innerText('.breadcrumb');
+
+            logger.info(`Navigated to: ${pageUrl}`);
+            logger.info(`Page Title: ${pageTitle}`);
+            logger.info(`Breadcrumb: ${pageBreadcrumb}`);
+            return true;
+        } catch (error) {
+            const errorMessage = `Navigation failed: ${error.message}`;
+            logger.error(errorMessage);
+            return errorMessage;
+        }
+    }
+    async checkUrl(expectedPath: string): Promise<true | string> {
+        try {
+            const actualURL = new URL(this.page.url());
+            const actualPath = actualURL.pathname;
+            if (actualPath !== expectedPath) {
+                const errorMessage = `URL path does not match. Expected: ${expectedPath}, Actual: ${actualPath}`;
+                logger.error(errorMessage);
+                return errorMessage;
+            }
+            logger.info(`URL path verification passed: ${actualPath}`);
+            return true;
+        } catch (error) {
+            const errorMessage = `URL path verification failed: ${error.message}`;
+            logger.error(errorMessage);
+            return errorMessage;
+        }
+    }
+
+    async checkTitle(expectedTitle: string): Promise<void> {
+        const actualTitle = await this.page.title();
+        if (actualTitle !== expectedTitle) {
+            throw new Error(`Title does not match. Expected: ${expectedTitle}, Actual: ${actualTitle}`);
+        }
+        logger.info(`Title verification passed: ${actualTitle}`);
+    }
+    async checkLanguage(expectedLanguage: string): Promise<void> {
+        const languageElement = await this.page.$('selector-for-language-element');
+        const language = await languageElement.textContent();
+        if (language !== expectedLanguage) {
+            throw new Error(`Language does not match. Expected: ${expectedLanguage}, Actual: ${language}`);
+        }
+        logger.info(`Language verification passed: ${language}`);
+    }
+
+    async checkBreadCrumb(expectedBreadcrumb: string): Promise<void> {
+        const actualBreadcrumb = await this.page.innerText('.breadcrumb');
+        if (actualBreadcrumb !== expectedBreadcrumb) {
+            throw new Error(`Breadcrumb does not match. Expected: ${expectedBreadcrumb}, Actual: ${actualBreadcrumb}`);
+        }
+        logger.info(`Breadcrumb verification passed: ${actualBreadcrumb}`);
+    }
+
+    async captureScreenshot(filename: string): Promise<void> {
+        logger.info(`Capturing screenshot: ${filename}`);
+        await this.page.screenshot({ path: filename });
+    }    
+    
+    /**
+     * Wait for the selector to be visible.
+     * @param selector - The selector to wait for.
+     */
+    async waitForSelector(selector: string): Promise<void> {
+        console.log(`Waiting for selector: ${selector}`);
+        await this.page.waitForSelector(selector, { state: 'visible' });
+        console.log(`Selector is visible: ${selector}`);
+    } 
+
+    async checkTableRowsAndColumns(page: Page, tableId: string): Promise< number > {
+        // Locate the table with the specific id
+        const table = await page.$(`#${tableId}`);
+        if (!table) {
+            throw new Error(`Table with id "${tableId}" not found`);
+        }
+    
+        // Get all rows in the thead tag of the identified table
+        const theadRows = await table.$$('thead tr');
+    
+        // Initialize counters
+        let rowCount = 0;
+        let columnCount = 0;
+    
+        // Loop through each row in the thead
+        for (const row of theadRows) {
+            // Check if the row's data-testid contains "SearchRow"
+            const dataTestId = await row.getAttribute('data-testid');
+            if (dataTestId && dataTestId.includes('SearchRow')) {
+                continue; // Ignore this row
+            }
+    
+            // Increment the row count
+            rowCount++;
+    
+            // Count the number of columns in this row
+            const columns = await row.$$('th');
+            columnCount += columns.length;
+        }
+        return columnCount;
+    }
+                
 }

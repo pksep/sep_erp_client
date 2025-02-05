@@ -192,3 +192,14 @@
 2025-02-04 13:42:52 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
 2025-02-04 13:42:55 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
 2025-02-04 13:42:55 [ERROR]: Test Case: TC001 - Navigation failed for data-testid: MenuLeft-warehouse-read with message: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 17:28:46 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 17:28:48 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 17:28:51 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 17:32:59 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 17:33:01 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 17:33:04 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 17:40:26 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 17:40:28 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 17:40:32 [ERROR]: Navigation failed: Element with data-testid "MenuLeft-warehouse-read" not found.
+2025-02-04 18:21:23 [ERROR]: Navigation failed: Cannot read properties of null (reading 'length')
+2025-02-04 18:21:39 [ERROR]: Navigation failed: Cannot read properties of null (reading 'length')

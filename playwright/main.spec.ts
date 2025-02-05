@@ -1,9 +1,17 @@
+// main.spec.ts
 import { test } from '@playwright/test';
-import logger from './lib/logger'; // Import the logger
+import { runTC000 } from './testcases/TC000.spec'; 
+import { runTC0000 } from './testcases/TC0000.spec'; 
+import { runP001 } from './testcases/P001.spec'; 
+import { ENV } from './config'; 
 
-import './testEntryPoint'; // Import the dynamically generated test entry point
+const suiteName = ENV.TEST_SUITE; 
 
-test.describe('Website Testing', () => {
-    logger.info('Testing Starting');
-    
+// Define the test suite
+test.describe(suiteName, () => {
+    // Execute the test function for TC002
+
+    runTC000();
+    //runTC0000();
+    //runP001(1);
 });

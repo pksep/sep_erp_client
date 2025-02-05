@@ -7,7 +7,7 @@ import path from 'path';
 export default defineConfig({
     testDir: 'D:/Work/sep_erp_client/playwright', // Directory where your test files are located
     timeout: 30000,
-    retries: 2,
+    retries: 0,
     use: {
         baseURL: ENV.BASE_URL,
         headless: ENV.HEADLESS,

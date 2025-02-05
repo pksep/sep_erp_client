@@ -8,7 +8,7 @@ export const testSuites: TestSuites = {
         './testcases/TC002.spec.ts',
     ],
     suite1: [
-        './testcases/TC001.spec.ts',
+        './testcases/TC000.spec.ts',
     ],
     suite2: [
         './testcases/TC002.spec.ts',

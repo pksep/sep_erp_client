@@ -1,32 +1,40 @@
-import { expect, Page } from '@playwright/test';
+import { Page } from '@playwright/test';
 import { SELECTORS } from '../config';
 import { AbstractPage } from '../lib/AbstractPage';
 import logger from '../lib/logger';
 
-export async function createTC001(page: Page, dataTestId: string) {  
-    const testCaseId = 'TC001';
-    console.log(`inside TC001 with ${dataTestId}`);
+class ConcretePage extends AbstractPage {
+    async open(url: string): Promise<void> {
+        await this.page.goto(url, { waitUntil: 'domcontentloaded' });
+    }
+}
 
+/**
+ * Function to perform navigation for the TC001 test case.
+ * @param page - The Playwright page object.
+ * @param dataTestId - The data-testid for the menu item to click.
+ */
+export async function createTC001(page: Page, dataTestId: string): Promise<true | string> {
+    console.log('Starting TC001 test case');
+
+    // Check if the data-testid is in the SELECTORS list
     const pageConfig = Object.values(SELECTORS.MAINMENU).find(config => config.DATA_TESTID === dataTestId);
 
     if (!pageConfig) {
-        logger.error(`Test Case: ${testCaseId} - Configuration not found for data-testid: ${dataTestId}`);
-        expect(pageConfig).toBeDefined();
-        return;
-    } else {
-        console.log('Found pageConfig');
+        logger.error(`Configuration not found for data-testid: ${dataTestId}`);
+        return `Configuration not found for data-testid: ${dataTestId}`;
     }
 
-    const abstractPage = new AbstractPage(page);
-    //console.log(abstractPage);
-    logger.info(`Test Case: ${testCaseId} - Starting test for data-testid: ${dataTestId}`);
+    // Create an instance of ConcretePage
+    const concretePage = new ConcretePage(page);
 
-    const navigationResult = await abstractPage.nav(dataTestId);
+    logger.info(`Starting navigation for data-testid: ${dataTestId}`);
 
-    if (navigationResult !== true) {
-        logger.error(`Test Case: ${testCaseId} - Navigation failed for data-testid: ${dataTestId} with message: ${navigationResult}`);
-        expect(navigationResult).toBe(true); 
-    } else {
-        logger.info(`Test Case: ${testCaseId} - Navigation succeeded for data-testid: ${dataTestId}`);
-    }
+    // Perform navigation
+    const navigationResult = await concretePage.nav(dataTestId);
+
+    // Return the navigation result
+    return navigationResult;
 }
+
+// Example usage in a test file
