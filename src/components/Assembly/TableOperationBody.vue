@@ -384,6 +384,7 @@ onUnmounted(async () => {
 th {
   word-break: break-all;
 }
+
 .params_td {
   padding: 0px;
 }

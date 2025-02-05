@@ -145,7 +145,7 @@
     v-if="state.keyModalUser"
     :key="state.keyModalUser"
     :get_one="true"
-    @unmount="unmount_user"
+    @unmount="unmountUser"
     data-testid="ModalComplectKit-ModalUsersList"
   />
 
@@ -168,6 +168,8 @@ import { useAuthStore } from '@/stores/auth';
 import { useAssembleStore } from '@/stores/assemble';
 import { useUsersStore } from '@/stores/users';
 import { IModalComplectKitProps } from '@/components/Sclad/Complect/interfaces/interfaces';
+import { ModelUser } from '@sep-erp-server/zod-shared';
+import { ModelAssembleKit } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
@@ -193,17 +195,17 @@ const state = reactive({
   getUsers: computed(() => usersStore.getUsers)
 });
 
-const unmount_user = user => {
+const unmountUser = (user: ModelUser): void => {
   if (user) state.selectKit.receiving_user_id = user.id;
   else state.selectKit.receiving_user_id = null;
 };
 
-const selectUser = kit => {
+const selectUser = (kit: ModelAssembleKit): void => {
   state.keyModalUser = random(1, 999);
   state.selectKit = kit;
 };
 
-const showReceivingInitial = kit => {
+const showReceivingInitial = (kit: ModelAssembleKit): string => {
   if (!kit) return 'Не выбран';
 
   for (const item of state.getUsers) {

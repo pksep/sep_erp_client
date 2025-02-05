@@ -78,20 +78,17 @@
         @update_data="clearMetallworkingHandle"
         data-testid="TableOperationBody-ShipmentList"
       />
-
-      <div>
-        <TableOperation
-          :starting_print="state.starting_print"
-          :parentData="state.parentData"
-          ref="operationTableRef"
-          :selectStatusOperation="state.selectStatusOperation"
-          :type_operation_id="props.type_operation_id"
-          :name_operaiton="props.name_operaiton"
-          :filterByIds="props.filterByIds"
-          :setResponsibleUsers="props.setResponsibleUsers"
-          data-testid="TableOperationBody-TableOperation"
-        />
-      </div>
+      <TableOperation
+        :starting_print="state.starting_print"
+        :parentData="state.parentData"
+        ref="operationTableRef"
+        :selectStatusOperation="state.selectStatusOperation"
+        :type_operation_id="props.type_operation_id"
+        :name_operaiton="props.name_operaiton"
+        :filterByIds="props.filterByIds"
+        :setResponsibleUsers="props.setResponsibleUsers"
+        data-testid="TableOperationBody-TableOperation"
+      />
     </div>
     <div class="btn-control" data-testid="TableOperationBody-BtnControl">
       <button
@@ -385,16 +382,25 @@ th {
   flex: 33%;
   margin-right: 3px;
 }
+
 .body_container {
   position: relative;
+  width: 100%;
   display: flex;
+  gap: 5px;
 }
 .select-responsible {
   width: 200px;
 }
+
 .fixed_table_85 {
   position: sticky;
   top: 0px;
   background: #b6b6b6;
+}
+
+.flex {
+  display: flex;
+  flex: 1 1 66%;
 }
 </style>

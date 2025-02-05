@@ -63,7 +63,7 @@
         />
         <div class="scroll-table">
           <table id="defdet_table">
-            <tbody class="fixed_table">
+            <tbody class="fixed_table_85">
               <tr>
                 <th colspan="7" class="min_width-100">
                   Детали для сборок из комплектации
@@ -276,7 +276,7 @@
           </table>
 
           <div class="container__out-btn-control">
-            <div class="btn-control out-btn-control wh_70p">
+            <div class="btn-control out-btn-control wh_60p">
               <button
                 class="btn-small btn-add"
                 @click="start"
@@ -672,5 +672,11 @@ th {
   word-break: normal;
   overflow: hidden;
   width: 120px;
+}
+
+.fixed_table_85 {
+  position: sticky;
+  top: 0px;
+  background: #b6b6b6;
 }
 </style>

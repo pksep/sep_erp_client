@@ -347,7 +347,7 @@
                 <img
                   src="@/assets/img/link.jpg"
                   @click="
-                    returnShipmentsDateModal(assemble?.cbed, assemble.type_2)
+                    returnShipmentsDateModal(assemble?.cbed, assemble.type_izd)
                   "
                   class="link_img"
                   atl="Показать"

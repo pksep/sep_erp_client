@@ -74,7 +74,7 @@
         data-testid="DeficitCbed-ScrollTable"
       >
         <table id="defcb_table" data-testid="DeficitCbed-Table">
-          <tbody class="fixed_table_85" data-testid="DeficitCbed-TableHeader">
+          <thead class="fixed_table_85" data-testid="DeficitCbed-TableHeader">
             <tr>
               <th
                 colspan="8"
@@ -219,6 +219,8 @@
                 />
               </td>
             </tr>
+          </thead>
+          <tbody>
             <tr
               v-for="(cbed, inx) of state.allCbed"
               :key="cbed"
