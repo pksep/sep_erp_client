@@ -538,7 +538,6 @@ onMounted(async () => {
 
     & > div {
       display: flex;
-      justify-content: end;
     }
   }
 }

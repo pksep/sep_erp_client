@@ -249,7 +249,6 @@ export const useMaterialStore = defineStore('material', {
       });
       if (!res.ok) return false;
 
-      this.deleteOneMaterial();
       return await res.json();
     },
     async removeMaterial(id) {
@@ -698,9 +697,6 @@ export const useMaterialStore = defineStore('material', {
     },
     filterSubtypeMaterialById(id) {
       this._subtypeMaterials = this._subtypeMaterials.filter(m => m.id == id);
-    },
-    deleteOneMaterial() {
-      this._oneMaterial = null;
     },
     filterByNameMaterial(mat) {
       this._materials = mat.materials;

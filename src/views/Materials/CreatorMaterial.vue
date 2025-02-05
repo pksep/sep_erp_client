@@ -13,6 +13,20 @@
                 placeholder="Введите наименование"
               />
             </div>
+            <YButton
+              v-if="props.action !== ActionsEnum.create"
+              disabled
+              type="outline"
+            >
+              Принадлежность
+            </YButton>
+            <YButton
+              v-if="props.action !== ActionsEnum.create"
+              disabled
+              type="outline"
+            >
+              История изменений
+            </YButton>
             <div class="editor__information-attention">
               <label
                 class="editor__information-attention__label"
@@ -76,31 +90,31 @@
             <div>
               <span>Единицы измерения:</span>
               <label v-if="Boolean(state.obj.unitsMeasurement[0])"
-                >Шт
+                ><span>Шт</span>
                 <YCheckbox
                   v-model="state.obj.unitsMeasurement[0].used"
                   size="big"
               /></label>
               <label v-if="Boolean(state.obj.unitsMeasurement[1])"
-                >л
+                ><span>л</span>
                 <YCheckbox
                   v-model="state.obj.unitsMeasurement[1].used"
                   size="big"
               /></label>
               <label v-if="Boolean(state.obj.unitsMeasurement[2])"
-                >кг
+                ><span>кг</span>
                 <YCheckbox
                   v-model="state.obj.unitsMeasurement[2].used"
                   size="big"
               /></label>
               <label v-if="Boolean(state.obj.unitsMeasurement[3])"
-                >м
+                ><span>м</span>
                 <YCheckbox
                   v-model="state.obj.unitsMeasurement[3].used"
                   size="big"
               /></label>
               <label v-if="Boolean(state.obj.unitsMeasurement[4])"
-                >мКуб
+                ><span>мКуб</span>
                 <YCheckbox
                   v-model="state.obj.unitsMeasurement[4].used"
                   size="big"
@@ -112,9 +126,7 @@
                   <th class="table-yui-kit__th colored" width="220">
                     Наименование
                   </th>
-                  <th class="table-yui-kit__th colored" width="118">
-                    Наименование
-                  </th>
+                  <th class="table-yui-kit__th colored" width="118">Еи</th>
                   <th class="table-yui-kit__th colored" width="180">
                     Значение
                   </th>
@@ -126,6 +138,7 @@
                   <td class="table-yui-kit__td">дн (дни)</td>
                   <td class="table-yui-kit__td">
                     <YInputNumber
+                      class="editor__parameters__input initial"
                       size="small"
                       v-model="state.obj.deliveryTime"
                       min="0"
@@ -415,7 +428,7 @@ const save = async (): Promise<void> => {
   );
 
   const files = state.obj.documents.map(file => file.id);
-  state.formData.append('documents_base', JSON.stringify(files));
+  state.formData.append('file_base', JSON.stringify(files));
 
   emits('save', state.formData);
 
@@ -473,12 +486,23 @@ onMounted(async () => {
     display: grid;
     align-content: start;
     gap: 15px;
+    margin-top: 20px;
+
+    & .editor__parameters__input {
+      --background: var(--blue9);
+      width: 132px;
+    }
+
+    & label span {
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 19.36px;
+    }
 
     & > div {
       display: flex;
       align-items: center;
       gap: 15px;
-      margin-top: 10px;
 
       & > span {
         font-size: 16px;
@@ -500,48 +524,52 @@ onMounted(async () => {
     }
   }
 
+  & .editor__characteristic {
+    display: grid;
+    gap: 15px;
+  }
+
   & .editor__providers {
-    margin-top: 15px;
+    margin-top: 20px;
     display: grid;
     gap: 10px;
 
-    & > table.table-yui-kit {
-      overflow: hidden;
-      & .table-yui-kit__tr {
-        height: 40px;
+    & > div {
+      display: flex;
+    }
+  }
 
-        & .table-yui-kit__th {
-          padding-block: 10px;
+  & table.table-yui-kit {
+    overflow: hidden;
+    & .table-yui-kit__tr {
+      height: 40px;
+
+      & .table-yui-kit__th {
+        padding-block: 10px;
+      }
+
+      & td.table-yui-kit__td {
+        padding: 3px 8px;
+        text-align: left;
+
+        &.small {
+          padding-block: 0;
         }
 
-        & td.table-yui-kit__td {
-          padding: 3px 8px;
-          text-align: left;
+        &.center {
+          display: flex;
+          justify-content: center;
+        }
 
-          &.small {
-            padding-block: 0;
-          }
+        & button.button-yui-kit {
+          padding: 2px;
+          margin: 0;
 
-          &.center {
-            display: flex;
-            justify-content: center;
-          }
-
-          & button.button-yui-kit {
-            padding: 2px;
-            margin: 0;
-
-            & .icon-yui-kit {
-              color: var(--color, var(--red5));
-            }
+          & .icon-yui-kit {
+            color: var(--color, var(--red5));
           }
         }
       }
-    }
-
-    & > div {
-      display: flex;
-      justify-content: end;
     }
   }
 }
@@ -556,6 +584,10 @@ onMounted(async () => {
 
 :deep(.editor__specification .table-yui-kit tbody.table-yui-kit__tbody) {
   --width: 256px;
+}
+
+:deep(.editor__parameters .checkbox-yui-kit) {
+  margin: 0;
 }
 
 .editor__specification {
