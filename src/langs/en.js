@@ -166,6 +166,7 @@ export default {
     [ActionEntityTypes.movement_object]: 'Movement Object',
     [ActionEntityTypes.waybill]: 'Waybill',
     [ActionEntityTypes.deliveries]: 'Deliveries',
-    [ActionEntityTypes.production_task]: 'Production Task'
+    [ActionEntityTypes.production_task]: 'Production Task',
+    [ActionEntityTypes.type_operation]: 'Type Operation'
   }
 };
