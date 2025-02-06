@@ -6,7 +6,11 @@
     <span class="placeholder" data-testid="SelectObject-Cover-Placeholder"
       >Выбрать Объект (СБ, Изд, Д):
     </span>
-    <div v-if="state.setObject" data-testid="SelectObject-setObject-Root">
+    <div
+      class="set-object"
+      v-if="state.setObject"
+      data-testid="SelectObject-setObject-Root"
+    >
       <div data-testid="SelectObject-setObject-Designation">
         <strong>Обозначение:</strong><br />
         <span>{{ state.setObject?.designation }}</span>
@@ -301,7 +305,8 @@ defineExpose({
 .block > .btn {
   margin: 0px;
 }
-.block > div {
+
+.block > div.set-object {
   margin-right: 50px;
 }
 

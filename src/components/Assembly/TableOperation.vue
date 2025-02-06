@@ -993,8 +993,8 @@ defineExpose({
 .scroll-table {
   user-select: none;
   width: 100%;
-  height: 90vh !important;
-  overflow: scroll;
+  height: 67vh !important;
+  overflow-y: scroll;
 }
 th {
   word-break: break-all;

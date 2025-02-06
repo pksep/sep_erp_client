@@ -780,7 +780,7 @@ th {
   user-select: none;
   width: 100%;
   display: inline-block;
-  height: 75vh !important;
+  height: 67vh !important;
   overflow: scroll;
 }
 

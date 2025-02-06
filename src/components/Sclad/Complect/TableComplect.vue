@@ -780,11 +780,20 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.main {
+  overflow-x: scroll;
+  overflow-y: hidden;
+}
+
 .table-scroll__listener {
-  overflow: scroll;
+  overflow-y: scroll;
   width: 100%;
   max-height: 700px;
   height: 75vh;
+}
+
+table {
+  width: 100%;
 }
 
 .fixed_table_85 {
