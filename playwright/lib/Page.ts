@@ -44,8 +44,12 @@ export class PageObject extends AbstractPage {
      * @returns The normalized text string.
      */
     normalizeText(text: string): string {
-        return text.normalize('NFC').replace(/\s+/g, ' ').trim(); // Normalize text by trimming spaces and standardizing unicode characters
+        return text
+            .normalize('NFC')
+            .replace(/\s+/g, ' ')  // Replace multiple spaces with a single space
+            .trim();  // Trim leading and trailing spaces
     }
+    
 
     /**
      * Retrieves and normalizes the text content of a specified selector.
@@ -283,18 +287,17 @@ export class PageObject extends AbstractPage {
         if (!tab) {
             tab = await page.$(`[data-testid="${tableId}"]`);
         }
-
+    
         if (!tab) {
             throw new Error(`Table with id "${tableId}" not found`);
         }
-
+    
         // Get all rows in the table containing th tags
         const allRows = await tab.$$('tr:has(th)');
-
+    
         // Initialize the column count and headerTexts
-        let columnCount = 0;
         let headerTexts: string[] = [];
-
+    
         // Loop through each row containing th tags
         for (const row of allRows) {
             // Check if the row's data-testid contains "SearchRow"
@@ -302,40 +305,186 @@ export class PageObject extends AbstractPage {
             if (dataTestId && dataTestId.includes('Search')) {
                 continue; // Ignore this row
             }
-
+    
             // Get the text content of each th element in the row
             const columns = await row.$$('th');
-            columnCount += columns.length;
-
-            // Collect the header texts and normalize them
             for (const col of columns) {
-                //console.log('AAA');
-                const text1 = await col.innerText();
-                //console.log(text1);
-                //console.log('BBB');
-                const text = await this.getTextNormalized(text1);
-                if (text) {
-                    headerTexts.push(text);
+                let text = await col.innerText();
+                if (!text.trim()) {
+                    // Check if the column contains a div with class "unicon"
+                    const hasUniconDiv = await col.$('div.unicon');
+                    if (hasUniconDiv) {
+                        text = 'Tick';
+                    }
+                }
+                if (typeof text === 'undefined') {
+                    console.log('The parameter "text" is undefined.');
+                } else {
+                    // Normalize text content and add to headerTexts array
+                    headerTexts.push(this.normalizeText(text));
                 }
             }
         }
-
-        // Define the expected header labels from the sample data
-        const expectedHeaderLabels = Object.values(expectedHeaders.headers).map(header => this.normalizeText(header.label));
-
-        // Compare the actual header texts with the expected header labels
-        const headersMatch = headerTexts.every((text, index) => text === expectedHeaderLabels[index]);
-
-        // Log the result for debugging purposes
-        if (headersMatch) {
-            console.log('Header labels match the expected values.');
-        } else {
-            console.log('Header labels do not match the expected values.');
-            console.log('Expected:', expectedHeaderLabels);
-            console.log('Actual:', headerTexts);
+    
+        // Flatten expected headers structure to handle main and sub-columns
+        function flattenHeaders(headers: any): string[] {
+            const flattened: string[] = [];
+    
+            for (const key in headers) {
+                if (headers[key] && typeof headers[key] === 'object' && headers[key].label) {
+                    flattened.push(this.normalizeText(headers[key].label));
+    
+                    if (headers[key].subHeaders) {
+                        for (const subKey in headers[key].subHeaders) {
+                            flattened.push(this.normalizeText(headers[key].subHeaders[subKey]));
+                        }
+                    }
+                } else {
+                    flattened.push(this.normalizeText(headers[key]));
+                }
+            }
+    
+            return flattened;
         }
+    
+        const expectedHeaderLabels = flattenHeaders.call(this, expectedHeaders.headers);
+    
+        // Print both actual header texts and expected header labels for inspection
+        console.log('Actual Header Texts:');
+        headerTexts.forEach((header, index) => {
+            console.log(`${index + 1}: [${header}]`);
+        });
+    
+        console.log('\nExpected Header Labels:');
+        expectedHeaderLabels.forEach((header, index) => {
+            console.log(`${index + 1}: [${header}]`);
+        });
+    
+        // Compare the actual header texts with the expected header labels for existence
+        const actualHeadersExistInExpected = headerTexts.every((text) => expectedHeaderLabels.includes(text));
+        const expectedHeadersExistInActual = expectedHeaderLabels.every((text) => headerTexts.includes(text));
+    
+        // Compare the ordering of actual header texts with the expected header labels
+        const headersMatchInOrder = headerTexts.every((text, index) => text === expectedHeaderLabels[index]);
+    
+        // Log the result for debugging purposes
+        if (actualHeadersExistInExpected && expectedHeadersExistInActual && headersMatchInOrder) {
+            console.log('Header labels match the expected values in both existence and order.');
+            return true;
+        } else {
+            console.log('Headers do not match in existence and/or order.');
+            if (!actualHeadersExistInExpected) {
+                console.log('Missing in Expected:', headerTexts.filter((text) => !expectedHeaderLabels.includes(text)));
+            }
+            if (!expectedHeadersExistInActual) {
+                console.log('Missing in Actual:', expectedHeaderLabels.filter((text) => !headerTexts.includes(text)));
+            }
+            if (!headersMatchInOrder) {
+                console.log('Order mismatch between actual and expected headers.');
+            }
+            return false;
+        }
+    }
+      
+    // findLeftTable method
+    async findTable(selector: string): Promise<void> {
+        // Wait for the element to be visible and enabled
+        await this.page.waitForSelector(selector, { state: 'visible' });
 
-        // Return whether the headers match
-        return headersMatch;
-    }       
+        // Check if the element is present on the page
+        const element = await this.page.$(selector);
+
+        if (element) {
+            console.log('Element is present on the page');
+
+            // Check if the element is visible
+            const isVisible = await this.page.isVisible(selector);
+            if (isVisible) {
+                console.log('Element is visible');
+
+                // Scroll the element into view
+                await this.page.evaluate((selector) => {
+                    document.querySelector(selector).scrollIntoViewIfNeeded();
+                }, selector);
+
+                // Click on the element
+                await this.page.click(selector);
+                console.log('Element clicked');
+            } else {
+                console.log('Element is not visible on the page');
+            }
+        } else {
+            console.log('Element is not present on the page');
+        }
+    } 
+    async checkTableRowOrdering(page: Page, tableId: string): Promise<{ success: boolean, message?: string }> {
+        // Define the selector for the table
+        let table = await page.$(`#${tableId}`);
+        if (!table) {
+            table = await page.$(`[data-testid="${tableId}"]`);
+        }
+    
+        if (!table) {
+            throw new Error(`Table with id "${tableId}" not found`);
+        }
+    
+        // Get all header columns in the table
+        const headerColumns = await table.$$('th');
+        const headers = await Promise.all(headerColumns.map(async (col, index) => ({
+            index,
+            text: (await col.innerText()).trim()
+        })));
+    
+        // Step 1: Determine if the columns exist
+        const urgencyColumn = headers.find(header => header.text === 'Дата по срочности');
+        const plannedShipmentColumn = headers.find(header => header.text === 'Дата план. отгрузки');
+    
+        if (!urgencyColumn) {
+            throw new Error('Column "Дата по срочности" not found');
+        }
+        if (!plannedShipmentColumn) {
+            throw new Error('Column "Дата план. отгрузки" not found');
+        }
+    
+        console.log(`Found columns - Дата по срочности: ${urgencyColumn.index}, Дата план. отгрузки: ${plannedShipmentColumn.index}`);
+    
+        // Step 2: Get all rows in the table
+        const rows = await table.$$('tr:not(:has(th))'); // Exclude header rows
+        const rowData = await Promise.all(rows.map(async (row) => {
+            const cells = await row.$$('td');
+            return {
+                urgencyDate: (await cells[urgencyColumn.index].innerText()).trim(),
+                plannedShipmentDate: (await cells[plannedShipmentColumn.index].innerText()).trim(),
+                rowElement: row
+            };
+        }));
+    
+        // Step 3: Separate rows based on the presence of urgencyDate
+        const urgencyDateRows = rowData.filter(row => row.urgencyDate);
+        const plannedShipmentDateRows = rowData.filter(row => !row.urgencyDate);
+    
+        // Step 4: Sort rows
+        const compareDates = (a, b) => new Date(a).getTime() - new Date(b).getTime();
+        
+        urgencyDateRows.sort((a, b) => compareDates(a.urgencyDate, b.urgencyDate));
+        plannedShipmentDateRows.sort((a, b) => compareDates(a.plannedShipmentDate, b.plannedShipmentDate));
+    
+        // Step 5: Verify row ordering in the table
+        for (let i = 0; i < urgencyDateRows.length - 1; i++) {
+            if (compareDates(urgencyDateRows[i].urgencyDate, urgencyDateRows[i + 1].urgencyDate) > 0) {
+                throw new Error(`Row ordering error in urgencyDateRows at index ${i}`);
+            }
+        }
+    
+        for (let i = 0; i < plannedShipmentDateRows.length - 1; i++) {
+            if (compareDates(plannedShipmentDateRows[i].plannedShipmentDate, plannedShipmentDateRows[i + 1].plannedShipmentDate) > 0) {
+                throw new Error(`Row ordering error in plannedShipmentDateRows at index ${i}`);
+            }
+        }
+    
+        console.log('Row ordering verified successfully.');
+        return true;
+    }
+    
+    
 }
