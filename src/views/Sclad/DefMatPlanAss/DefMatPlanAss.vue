@@ -3,27 +3,35 @@
     <h3 data-testid="DefMatPlanAss-Title-DeficitMaterialsPlanAssembly">
       Дефицит материалов на план (сборка)
     </h3>
-    <div style="margin-top: 20px; display: flex; gap: 10px">
+    <div
+      style="margin-top: 20px; display: flex; gap: 10px"
+      data-testid="DefMatPlanAss-ShipmentList"
+    >
       <button
         style="width: 162px; font-size: 11px"
         @click="state.isShowShipments = !state.isShowShipments"
+        data-testid="DefMatPlanAss-ShipmentList-ShipmentShow"
       >
         {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
       </button>
       <button
         style="width: 162px; font-size: 11px"
         @click="cleanSelectedShipments"
+        data-testid="DefMatPlanAss-ShipmentList-ShipmentClear"
       >
         Сбросить все фильтры
       </button>
     </div>
-    <div class="table_block">
-      <div>
+    <div
+      class="table_block"
+      data-testid="DefMatPlanAss-ShipmentList-TableBlock"
+    >
+      <div data-testid="DefMatPlanAss-ShipmentList-TableWrapper">
         <ShipmentList
           v-if="state.isShowShipments"
           ref="shipmentListRef"
           :modelsInclude="[IzdType.cbed, IzdType.product]"
-          data-testid="DefMatPlanAss-ShipmentList-ModelsInclude"
+          data-testid="DefMatPlanAss-ShipmentList-Table"
           @unmount_set="toSetOrders"
           @unmount_clear="unmount_clear"
         />

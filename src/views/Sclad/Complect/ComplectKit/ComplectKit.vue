@@ -48,7 +48,7 @@
             >Сбросить все фильтры:</strong
           >
           <img
-            data-testid="ComplectKit-FilterButton-ClearFilters"
+            data-testid="ComplectKit-FilterButton-ClearFiltersIcon"
             src="@/assets/img/link.jpg"
             @click="clearAssembleFilters"
             class="link_img"
@@ -57,21 +57,26 @@
         </div>
       </div>
     </div>
-    <div style="margin-top: 20px; display: flex; gap: 10px" data-testid="">
+    <div
+      style="margin-top: 20px; display: flex; gap: 10px"
+      data-testid="ComplectKit-SelectList-Shipments"
+    >
       <button
         style="width: 162px; font-size: 11px"
         @click="state.isShowShipments = !state.isShowShipments"
+        data-testid="ComplectKit-SelectList-ShipmentsShow"
       >
         {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
       </button>
       <button
         style="width: 162px; font-size: 11px"
         @click="cleanSelectedShipments"
+        data-testid="ComplectKit-SelectList-ClearFilters"
       >
         Сбросить все фильтры
       </button>
     </div>
-    <div class="table_block">
+    <div class="table_block" data-testid="ComplectKit-SelectList-TableBlock">
       <ShipmentList
         v-if="state.isShowShipments"
         data-testid="ComplectKit-ShipmentList-Main"

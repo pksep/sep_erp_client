@@ -64,23 +64,34 @@
       </p>
     </div>
 
-    <div style="margin-top: 20px; display: flex; gap: 10px">
+    <div
+      style="margin-top: 20px; display: flex; gap: 10px"
+      data-testid="DeficitMaterial-ShipmentList-Shipments"
+    >
       <button
         style="width: 162px; font-size: 11px"
         @click="state.isShowShipments = !state.isShowShipments"
+        data-testid="DeficitMaterial-ShipmentList-ShipmentsShow"
       >
         {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
       </button>
       <button
         style="width: 162px; font-size: 11px"
         @click="cleanSelectedShipments"
+        data-testid="DeficitMaterial-ShipmentList-ShipmentsClear"
       >
         Сбросить все фильтры
       </button>
     </div>
 
-    <div style="width: max-content">
-      <div class="scroll-table table_material">
+    <div
+      style="width: max-content"
+      data-testid="DeficitMaterial-ShipmentList-TableBlock"
+    >
+      <div
+        class="scroll-table table_material"
+        data-testid="DeficitMaterial-ShipmentList-TableWrapper"
+      >
         <ShipmentList
           v-if="state.isShowShipments && !state.loader"
           :modelsInclude="[IzdType.cbed, IzdType.detal, IzdType.product]"
@@ -88,7 +99,7 @@
           @unmount_clear="unmount_clear"
           @update_data="clearAllMaterial"
           :byCustomer="['buyer']"
-          data-testid="DeficitMaterial-ShipmentList"
+          data-testid="DeficitMaterial-ShipmentList-Table"
         />
 
         <div class="typemateiral-body">
