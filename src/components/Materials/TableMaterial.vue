@@ -215,7 +215,7 @@ const callPagination = async event => {
 onMounted(async () => {
   emit('unmount_clear_items');
   await updateData();
-  tableContainerRef.value.addEventListener('scroll', callPagination);
+  tableContainerRef.value?.addEventListener('scroll', callPagination);
 });
 defineExpose({
   clearFilters
