@@ -11,7 +11,6 @@
         >
           Детали по операциям
         </button>
-        <!-- <span class="sort_span" data-testid="Metalloworking-SortSpan"> </span> -->
       </div>
 
       <SelectObject
@@ -999,19 +998,6 @@ const cleanSelectedShipments = async (): Promise<void> => {
 td {
   width: 100px;
   word-break: break-all;
-}
-
-.sort_span {
-  margin-left: 50px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: fit-content;
-}
-
-.sort_span > label {
-  color: black;
-  margin: 0px;
 }
 
 .params_td {

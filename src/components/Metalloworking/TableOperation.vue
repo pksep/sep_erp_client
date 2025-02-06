@@ -332,20 +332,6 @@
               width="5%"
             >
               Норма времени
-              <!--
-             <p
-                class="showZagParam tooltip"
-                data-testid="TableOperation-Header-showNormTimeMainPartParagraph"
-              >
-                <span
-                  class="tooltiptext"
-                  data-testid="TableOperation-Header-showNormTimeMainPartText"
-                  >
-                  (общее на парт.), ч
-                </span>
-              </p>
-              -->
-
               <input
                 type="checkbox"
                 id="checbox_th"
@@ -385,7 +371,11 @@
                 @change="thToggleShow('th22')"
               />
             </th>
-            <th id="th23" data-testid="TableOperation-Header-Worked" width="10%">
+            <th
+              id="th23"
+              data-testid="TableOperation-Header-Worked"
+              width="10%"
+            >
               Отработано, н. ч.
               <input
                 type="checkbox"
@@ -1266,7 +1256,7 @@ defineExpose({
 }
 
 #tooltiptext {
-    width: 100px;
+  width: 100px;
 }
 
 #tablebody {
