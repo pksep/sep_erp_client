@@ -309,7 +309,11 @@ export class PageObject extends AbstractPage {
 
             // Collect the header texts and normalize them
             for (const col of columns) {
-                const text = await this.getTextNormalized(`[data-testid="${tableId}"] th:nth-of-type(${columnCount})`);
+                //console.log('AAA');
+                const text1 = await col.innerText();
+                //console.log(text1);
+                //console.log('BBB');
+                const text = await this.getTextNormalized(text1);
                 if (text) {
                     headerTexts.push(text);
                 }
