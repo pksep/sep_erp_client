@@ -66,7 +66,6 @@
     <div class="body_container" data-testid="TableOperationBody-BodyContainer">
       <ShipmentList
         v-if="state.isShowShipments"
-        :width="'100%'"
         ref="shipmentListRef"
         :modelsInclude="[IzdType.detal]"
         @unmount_set="toSetOrders"
@@ -375,13 +374,11 @@ th {
   width: 100px;
 }
 .shipments_block {
-  flex: 33%;
+  flex: 25%;
   margin-right: 3px;
 }
 
 .body_container {
-  position: relative;
-  width: 100%;
   display: flex;
   gap: 5px;
 }
@@ -390,13 +387,6 @@ th {
 }
 
 .fixed_table_85 {
-  position: sticky;
   top: 0px;
-  background: #b6b6b6;
-}
-
-.flex {
-  display: flex;
-  flex: 1 1 66%;
 }
 </style>
