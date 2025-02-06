@@ -202,7 +202,7 @@
               id="th12"
               class="work_operation"
               data-testid="TableOperation-Header-BeforeOperation"
-              width="2%"
+              width="10%"
             >
               Предыдущая операция
               <input
@@ -331,7 +331,21 @@
               data-testid="TableOperation-Header-showNormTimeMainPart"
               width="5%"
             >
-              Норма времени (общее на парт.), ч
+              Норма времени
+              <!--
+             <p
+                class="showZagParam tooltip"
+                data-testid="TableOperation-Header-showNormTimeMainPartParagraph"
+              >
+                <span
+                  class="tooltiptext"
+                  data-testid="TableOperation-Header-showNormTimeMainPartText"
+                  >
+                  (общее на парт.), ч
+                </span>
+              </p>
+              -->
+
               <input
                 type="checkbox"
                 id="checbox_th"
@@ -371,7 +385,7 @@
                 @change="thToggleShow('th22')"
               />
             </th>
-            <th id="th23" data-testid="TableOperation-Header-Worked" width="3%">
+            <th id="th23" data-testid="TableOperation-Header-Worked" width="10%">
               Отработано, н. ч.
               <input
                 type="checkbox"
@@ -1249,6 +1263,10 @@ defineExpose({
   width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
+}
+
+#tooltiptext {
+    width: 100px;
 }
 
 #tablebody {
