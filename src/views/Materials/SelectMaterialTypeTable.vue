@@ -200,6 +200,7 @@ watch(
   background: var(--background, var(--white));
   border-radius: 10px;
   align-content: start;
+  overflow: hidden;
 }
 
 .base-pagination-table__heading {

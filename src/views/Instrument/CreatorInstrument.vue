@@ -724,8 +724,9 @@ onMounted(async () => {
 }
 
 .editor__information-input {
+  margin: 0;
   --background: #f8f9fd !important;
-  width: 261px;
+  width: 520px;
 }
 
 .editor__headings {

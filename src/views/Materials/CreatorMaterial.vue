@@ -364,8 +364,6 @@ const clickMaterialType = (type: ModelTypeMaterial) => {
   state.obj.parentId = 0;
 
   state.typeCharacteristics = type.characteristics;
-
-  state.obj.name = type.name;
 };
 const clickMaterialSubtype = (
   subtype: ModelSubtypeMaterial & { type: any }
@@ -373,8 +371,6 @@ const clickMaterialSubtype = (
   if (!state.editedParent && props.action !== ActionsEnum.create) return;
   state.obj.parentId = subtype.id;
   state.obj.rootParentId = subtype.type.id;
-
-  state.obj.name = subtype.name + ' ' + subtype.type.name;
 };
 const handleChangeParent = () => {
   state.obj.parentId = !state.editedParent
@@ -459,6 +455,18 @@ const changeSlide = (id: number): void => {
 const addProvider = () => {
   state.modals.showProvider = true;
 };
+
+watch(
+  () => state.obj?.unitsMeasurement,
+  () => {
+    if (state.obj?.unitsMeasurement.every(u => !u.used)) {
+      setTimeout(() => {
+        state.obj.unitsMeasurement[0].used = true;
+      }, 100);
+    }
+  },
+  { deep: true }
+);
 
 watch(
   () => obj.value,
@@ -738,8 +746,9 @@ onMounted(async () => {
 }
 
 .editor__information-input {
+  margin: 0;
   --background: #f8f9fd !important;
-  width: 261px;
+  width: 520px;
 }
 
 .editor__headings {
