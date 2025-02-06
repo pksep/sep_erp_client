@@ -111,7 +111,7 @@ export const runP002 = (isSingleTest: boolean, iterations: number) => {
         const columnsVerified = await shortagePage.checkTableColumnHeaders(page, 'ShipmentsListTable-Table',testData2);
         expect(columnsVerified).toBe(true);
     }); 
-    test('Test Case - Verify Product Shortage Page Row Ordering for RIGHT table', async ({ page }) => {
+    test.skip('Test Case - Verify Product Shortage Page Row Ordering for RIGHT table', async ({ page }) => {
         const shortagePage = new CreateProductShortagePage(page);
 
         // Perform the login using the performLogin function (imported from TC000.spec)

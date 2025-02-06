@@ -3,7 +3,7 @@ import { test } from '@playwright/test';
 import { runTC000 } from './testcases/TC000.spec'; 
 import { runTC0000 } from './testcases/TC0000.spec'; 
 import { runP001 } from './testcases/P001.spec'; 
-import { runP002 } from './testcases/P002.spec'; 
+import { runP003 } from './testcases/P003.spec'; 
 import { ENV } from './config'; 
 
 const suiteName = ENV.TEST_SUITE; 
@@ -14,5 +14,5 @@ test.describe(suiteName, () => {
 
     //runTC000();
     //runTC0000();
-    runP002();
+    runP003();
 });

@@ -350,15 +350,15 @@ export class PageObject extends AbstractPage {
         const expectedHeaderLabels = flattenHeaders.call(this, expectedHeaders.headers);
     
         // Print both actual header texts and expected header labels for inspection
-        console.log('Actual Header Texts:');
-        headerTexts.forEach((header, index) => {
-            console.log(`${index + 1}: [${header}]`);
-        });
+        //console.log('Actual Header Texts:');
+        //headerTexts.forEach((header, index) => {
+        //    console.log(`${index + 1}: [${header}]`);
+        //});
     
-        console.log('\nExpected Header Labels:');
-        expectedHeaderLabels.forEach((header, index) => {
-            console.log(`${index + 1}: [${header}]`);
-        });
+        //console.log('\nExpected Header Labels:');
+        //expectedHeaderLabels.forEach((header, index) => {
+        //    console.log(`${index + 1}: [${header}]`);
+        //});
     
         // Compare the actual header texts with the expected header labels for existence
         const actualHeadersExistInExpected = headerTexts.every((text) => expectedHeaderLabels.includes(text));
@@ -400,7 +400,7 @@ export class PageObject extends AbstractPage {
             // Check if the element is visible
             const isVisible = await this.page.isVisible(selector);
             if (isVisible) {
-                console.log('Element is visible');
+                //console.log('Element is visible');
 
                 // Scroll the element into view
                 await this.page.evaluate((selector) => {
@@ -409,12 +409,12 @@ export class PageObject extends AbstractPage {
 
                 // Click on the element
                 await this.page.click(selector);
-                console.log('Element clicked');
+                //console.log('Element clicked');
             } else {
-                console.log('Element is not visible on the page');
+                //console.log('Element is not visible on the page');
             }
         } else {
-            console.log('Element is not present on the page');
+            //console.log('Element is not present on the page');
         }
     } 
     async checkTableRowOrdering(page: Page, tableId: string): Promise<{ success: boolean, message?: string }> {
@@ -446,7 +446,7 @@ export class PageObject extends AbstractPage {
             throw new Error('Column "Дата план. отгрузки" not found');
         }
     
-        console.log(`Found columns - Дата по срочности: ${urgencyColumn.index}, Дата план. отгрузки: ${plannedShipmentColumn.index}`);
+        //console.log(`Found columns - Дата по срочности: ${urgencyColumn.index}, Дата план. отгрузки: ${plannedShipmentColumn.index}`);
     
         // Step 2: Get all rows in the table
         const rows = await table.$$('tr:not(:has(th))'); // Exclude header rows
@@ -485,6 +485,36 @@ export class PageObject extends AbstractPage {
         console.log('Row ordering verified successfully.');
         return true;
     }
+    async findColumn(page, tableId, colId): Promise<{ tableCol: number}>{
+        let table = await page.$(`#${tableId}`);
+        if (!table) {
+            table = await page.$(`[data-testid="${tableId}"]`);
+        }
     
+        if (!table) {
+            throw new Error(`Table with id "${tableId}" not found`);
+        }
+        
+        //const colId2: string = 'AssemblySclad-PrintTableHeader-UrgencyDateColumn';
+
+        // Get all header columns in the table
+        const headerColumns = await table.$$('th');
+        
+        // Declare the index variable
+        let index: number = -1; // Default to -1 if not found
+
+        // Map over the header columns to find the index
+        const results = await Promise.all(
+            headerColumns.map(async (headerColumn) => {
+                const dataTestId = await headerColumn.getAttribute('data-testid');
+                return dataTestId === colId;
+            })
+        );
+
+        // Find the index of the column
+        index = results.findIndex(result => result);
+        return index;
+
+    }
     
 }

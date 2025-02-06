@@ -10,8 +10,8 @@ export const testSuites: TestSuites = {
     suite1: [
         './testcases/TC000.spec.ts',
     ],
-    suite2: [
-        './testcases/TC002.spec.ts',
+    suite3: [
+        './testcases/P003.spec.ts',
     ],
     pageCreatePart: [
         './testcases/P001.spec.ts',
