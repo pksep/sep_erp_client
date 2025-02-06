@@ -1251,7 +1251,6 @@ defineExpose({
 <style scoped>
 .main {
   width: 100%;
-  height: 75vh;
   overflow-x: auto;
   overflow-y: hidden;
 }
@@ -1264,9 +1263,8 @@ defineExpose({
 
 .scroll-table {
   display: flex;
-  width: 100%;
   user-select: none;
-  height: 75vh;
+  height: 67vh;
   max-width: 85vw;
   overflow-y: scroll !important;
 }

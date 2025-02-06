@@ -1,5 +1,5 @@
 <template>
-  <div data-testid="TableComplect-TableComplect-Container">
+  <div class="main" data-testid="TableComplect-TableComplect-Container">
     <div style="margin-top: 20px; display: flex; gap: 10px">
       <button
         style="width: 162px; font-size: 11px"
@@ -772,11 +772,20 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.main {
+  overflow-x: scroll;
+  overflow-y: hidden;
+}
+
 .table-scroll__listener {
-  overflow: scroll;
+  overflow-y: scroll;
   width: 100%;
   max-height: 700px;
   height: 75vh;
+}
+
+table {
+  width: 100%;
 }
 
 .fixed_table_85 {
