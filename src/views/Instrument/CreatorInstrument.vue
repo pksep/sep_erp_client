@@ -572,14 +572,6 @@ onMounted(async () => {
   margin-block: 5px;
 }
 
-:deep(.editor__specification .table-yui-kit) {
-  width: 256px;
-}
-
-:deep(.editor__specification .table-yui-kit tbody.table-yui-kit__tbody) {
-  --width: 256px;
-}
-
 .editor__specification {
   & .editor__specification__header {
     display: flex;
@@ -682,6 +674,7 @@ onMounted(async () => {
 .editor__information-top {
   display: flex;
   align-items: end;
+  flex-wrap: wrap;
   gap: 15px;
 }
 

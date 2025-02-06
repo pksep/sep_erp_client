@@ -607,14 +607,6 @@ onMounted(async () => {
   margin-block: 5px;
 }
 
-:deep(.editor__specification .table-yui-kit) {
-  width: 256px;
-}
-
-:deep(.editor__specification .table-yui-kit tbody.table-yui-kit__tbody) {
-  --width: 256px;
-}
-
 :deep(.editor__parameters .checkbox-yui-kit) {
   margin: 0;
 }
@@ -721,6 +713,7 @@ onMounted(async () => {
 .editor__information-top {
   display: flex;
   align-items: end;
+  flex-wrap: wrap;
   gap: 15px;
 }
 
