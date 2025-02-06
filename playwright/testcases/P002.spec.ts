@@ -2,8 +2,8 @@ import { test, expect } from '@playwright/test';
 import { runTC000, performLogin } from './TC000.spec'; // Adjust the import path as necessary
 import { CreateProductShortagePage } from '../pages/ProductShortagePage'; 
 import { ENV, SELECTORS } from '../config'; // Import the configuration
-import testData from '../testdata/ДД18-т2.json'; // Import your test data
-import testData2 from '../testdata/ДД18-т1.json'; // Import your test data
+import testData from '../testdata/DD18-T2.json'; // Import your test data
+import testData2 from '../testdata/DD18-T1.json'; // Import your test data
 
 export const runP002 = (isSingleTest: boolean, iterations: number) => {
     console.log(`Starting test: Verify Product Shortage Page Functionality`);
