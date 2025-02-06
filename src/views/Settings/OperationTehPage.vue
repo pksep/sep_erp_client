@@ -176,7 +176,7 @@
         <button class="btn-small" ref="editButtonRef" @click="editTO">
           Редактировать
         </button>
-        <button class="btn-small" @click="deleteTO">Удалить</button>
+        <button class="btn-small" @click="archive">В архив</button>
       </div>
     </div>
   </div>
@@ -257,7 +257,7 @@ const returnUsersLogin = users => {
   return str;
 };
 
-const deleteTO = () => {
+const archive = () => {
   if (!state.selected?.id) return 0;
 
   operationStore.deleteTypeOperation(state.selected.id);
