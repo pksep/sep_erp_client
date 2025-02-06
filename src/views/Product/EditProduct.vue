@@ -407,7 +407,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useProductStore } from '@/stores/product';
 import { useUsersStore } from '@/stores/users';
-import { ModuleInclude } from '@sep-erp-server/zod-shared';
+import { IzdType, ModuleInclude } from '@sep-erp-server/zod-shared';
 import { sha256 } from 'js-sha256';
 import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
 

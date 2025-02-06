@@ -30,14 +30,14 @@
         <button
           class="btn-small"
           @click="clearAllFilters"
-          data-testid="ShipmentsTableBlock-clear-filters-button"
+          data-testid="ShipmentsTableBlock-Clear-FiltersButton"
         >
           Сбросить все фильтры
         </button>
       </div>
     </div>
     <div data-testid="ShipmentsTableBlock-TableContainer">
-      <div style="width: 100%" data-testid="ShipmentsTableBlock-table-wrapper">
+      <div style="width: 100%" data-testid="ShipmentsTableBlock-Table-Wrapper">
         <ShipmentsTable
           :is-sclad="props.isSclad"
           :is-show-plus="props.isShowPlus"
@@ -48,7 +48,7 @@
           :shipment-status="state.status"
           :shipment_sclad="props.isSclad"
           :buyer_id="state.buyerId"
-          data-testid="ShipmentsTableBlock-shipments-table"
+          data-testid="ShipmentsTableBlock-Shipments-Table"
           @unmount_sh_complit="unmountShComplit"
           @unmount="unmountTableShipments"
         />

@@ -28,19 +28,21 @@
           </p>
         </div>
       </div>
-      <h3>
+      <h3 data-testid="SelectTypeOrSubtype-Header">
         Выбор типа и подипа
 
         <span
           v-if="route.params.type == 'edit' && !state.isEditTypeSubtype"
           class="btn-change-type"
           @click="changeTypeForEdit"
+          data-testid="SelectTypeOrSubtype-Change"
           >Изменить тип и подтип</span
         >
         <span
           v-if="route.params.type == 'edit' && state.isEditTypeSubtype"
           class="btn-change-type"
           @click="clearTypeSubtypeForEdit"
+          data-testid="SelectTypeOrSubtype-Clear"
           >Сбросить тип и подтип</span
         >
       </h3>

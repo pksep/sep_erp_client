@@ -166,7 +166,7 @@
             class="center"
             data-testid="OperationPathInfo-tbody-tr-td-ispolnitel"
           >
-            {{ returnUser(mark.user_id) }}
+            {{ mark?.user?.login || '-' }}
           </td>
           <!-- Исполнитель -->
           <td
@@ -387,12 +387,6 @@ const worksHorsHandle = (operation, kolvo_all = 1) => {
 
 const workingForMarksHandle = (operation, marks) => {
   return workingForMarks(operation, marks);
-};
-
-const returnUser = user_id => {
-  for (const user of state.getUsers) {
-    if (user.id == user_id) return user.login;
-  }
 };
 
 const setOperation = (operation, e) => {

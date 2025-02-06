@@ -82,6 +82,9 @@
                 <th data-testid="ModalShipmentsToIzed-thead-th5-buyers">
                   Кол-во Изделий на Заказ
                 </th>
+                <th data-testid="ModalShipmentsToIzed-thead-th6-buyers">
+                  Дефицит на заказ
+                </th>
               </tr>
             </thead>
 
