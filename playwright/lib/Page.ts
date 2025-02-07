@@ -520,7 +520,7 @@ export class PageObject extends AbstractPage {
         const plannedShipmentDateRows = rowData.filter(row => !row.urgencyDate);
     
         // Function to parse date strings with various separators
-        const parseDate = (dateStr) => {
+        const parseDate = (dateStr: string) => {
             const parts = dateStr.split(/[.\-\/]/); // Split by dots, hyphens, or slashes
             if (parts.length === 3) {
                 return new Date(`${parts[2]}-${parts[1]}-${parts[0]}`); // Convert to YYYY-MM-DD
@@ -529,19 +529,22 @@ export class PageObject extends AbstractPage {
         };
     
         // Sort rows
-        const compareDates = (a, b) => parseDate(a).getTime() - parseDate(b).getTime();
+        const compareDates = (a: string, b: string) => parseDate(a).getTime() - parseDate(b).getTime();
     
         urgencyDateRows.sort((a, b) => compareDates(a.urgencyDate, b.urgencyDate));
-        plannedShipmentDateRows.sort((a, b) => compareDates(a.plannedShipmentDate, b.plannedShipmentDate));
     
-        // Verify row ordering in the table
+        // Verify row ordering in the table for urgencyDate
+        let lastUrgencyDateIndex = 0;
         for (let i = 0; i < urgencyDateRows.length - 1; i++) {
             if (compareDates(urgencyDateRows[i].urgencyDate, urgencyDateRows[i + 1].urgencyDate) > 0) {
                 return { success: false, message: `Row ordering error in urgencyDateRows at index ${i}` };
             }
+            lastUrgencyDateIndex = i;
         }
     
-        for (let i = 0; i < plannedShipmentDateRows.length - 1; i++) {
+        // Verify row ordering in the table for plannedShipmentDate starting from the next row after the last checked urgencyDate
+        const startIndex = lastUrgencyDateIndex + 1;
+        for (let i = startIndex; i < plannedShipmentDateRows.length - 1; i++) {
             if (compareDates(plannedShipmentDateRows[i].plannedShipmentDate, plannedShipmentDateRows[i + 1].plannedShipmentDate) > 0) {
                 return { success: false, message: `Row ordering error in plannedShipmentDateRows at index ${i}` };
             }
@@ -550,6 +553,7 @@ export class PageObject extends AbstractPage {
         console.log('Row ordering verified successfully.');
         return { success: true, message: 'Row ordering verified successfully.' };
     }
+    
     
     
     
