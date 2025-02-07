@@ -2,8 +2,7 @@ import { defineConfig } from '@playwright/test';
 import { ENV } from './config'; // Import environment configuration
 import path from 'path';
 
-
-
+// Export the configuration
 export default defineConfig({
     testDir: 'D:/Work/sep_erp_client/playwright', // Directory where your test files are located
     timeout: 30000,
@@ -23,4 +22,8 @@ export default defineConfig({
         }
     ],
     globalSetup: path.resolve(__dirname, 'setupTests.ts'), // Run setupTests.ts before tests
+    reporter: [
+        ['line'], // Console output
+        ['allure-playwright'], // Allure reporter
+    ],
 });
