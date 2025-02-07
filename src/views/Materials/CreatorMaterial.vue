@@ -510,7 +510,8 @@ onMounted(async () => {
 
     & .editor__parameters__input {
       --background: var(--blue9);
-      width: 132px;
+      width: 100%;
+      max-width: 160px;
     }
 
     & label span {
@@ -523,6 +524,7 @@ onMounted(async () => {
       display: flex;
       align-items: center;
       gap: 15px;
+      flex-wrap: wrap;
 
       & > span {
         font-size: 16px;
