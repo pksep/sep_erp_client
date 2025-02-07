@@ -50,7 +50,6 @@
                 @change="
                   item => (state.arrItemsFile[index].TypeDocument = item)
                 "
-                :default-option="state.dropdownDefaultValue"
               />
             </span>
             <span class="basefile__modal-inputs__span">
@@ -105,6 +104,7 @@ const props = withDefaults(defineProps<IModalAddFileProps>(), {});
 
 const state = reactive({
   fileTypeMap: {
+    ['']: 'Без типа',
     [FileType.MD]: 'Медиа (тип МД)',
     [FileType.KD]: 'Конструкторская документация (тип КД)',
     [FileType.CHZ]: 'Чертежи (тип ЧЖ)',
@@ -130,10 +130,18 @@ const addFiles = async (getFormData = 'pushfile') => {
   for (const inx in state.arrItemsFile) {
     const currentFileItem = state.arrItemsFile[inx];
 
+    console.log(currentFileItem);
+
     formData.append('document', currentFileItem);
 
+    if (currentFileItem.TypeDocument) {
+      currentFileItem.TypeDocument = Object.keys(state.fileTypeMap).find(
+        key => state.fileTypeMap[key] === currentFileItem.TypeDocument
+      );
+    }
+
     dataArr.push({
-      type: currentFileItem.type,
+      type: currentFileItem.TypeDocument,
       version: currentFileItem.VersionDocument,
       description: currentFileItem.DescriptionDocument,
       name: currentFileItem.NameDocument,
@@ -196,7 +204,7 @@ onMounted(async () => {
 
 <style scoped>
 .basefile__modal {
-  width: 50%;
+  width: 953px;
   min-height: 100vh;
   overflow-y: scroll;
   overflow-x: hidden;

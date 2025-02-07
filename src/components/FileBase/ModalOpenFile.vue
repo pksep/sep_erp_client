@@ -14,7 +14,6 @@
         </YButton>
         <YButton
           size="small"
-          v-if="state.typeFile?.get == 'img' || state.typeFile?.get == 'pdf'"
           @click="printDocument(state.urlImg, state.typeDocument)"
         >
           <template v-slot:left-icon>
@@ -81,6 +80,7 @@
               cols="30"
               rows="10"
               v-model="state.description"
+              placeholder="Введите примечание"
             />
           </div>
 
@@ -88,14 +88,12 @@
             <label class="file-modal__info__block__parameters__label" for="ava"
               >Главный:
             </label>
-            <span>
-              <span
-                v-if="!state.isEdit"
-                class="file-modal__info__block__parameters__span"
-                >{{ state.ava ? 'Да' : 'Нет' }}
-              </span>
-              <YCheckbox v-else size="big" id="ava" v-model="state.ava" />
+            <span
+              v-if="!state.isEdit"
+              class="file-modal__info__block__parameters__span"
+              >{{ state.ava ? 'Да' : 'Нет' }}
             </span>
+            <YCheckbox v-else size="big" id="ava" v-model="state.ava" />
           </div>
           <div class="file-modal__info__block__parameters">
             <label class="file-modal__info__block__parameters__label"
@@ -205,6 +203,7 @@ const defaultOptionResponsible = ref(null);
 
 const state = reactive({
   fileTypeMap: {
+    ['']: 'Без типа',
     [FileType.MD]: 'Медиа (тип МД)',
     [FileType.KD]: 'Конструкторская документация (тип КД)',
     [FileType.CHZ]: 'Чертежи (тип ЧЖ)',
@@ -285,12 +284,15 @@ const update = async (): Promise<void> => {
   const data = {
     name: state.name,
     version: state.version,
-    type: state.typeDocument,
     responsible_user_id: state.responsibleUserId,
     id: state.id,
     description: state.description,
     ava: state.ava
   };
+
+  data.type = Object.keys(state.fileTypeMap).find(
+    key => state.fileTypeMap[key] === state.typeDocument
+  );
 
   const res = await filesStore.updateDataFile(data);
   if (res) {
@@ -327,7 +329,7 @@ onMounted(async () => {
   if (props.parametrs.type == 'create') return 0;
 
   if (props.parametrs.type_open_modal == 'edit') {
-    state.typeDocument = props.parametrs.type;
+    state.typeDocument = state.fileTypeMap[props.parametrs.type];
     state.description = props.parametrs.description;
     state.responsibleUserId = props.parametrs.responsible_user_id;
     state.name = props.parametrs.name;
@@ -444,6 +446,7 @@ section.file-modal__content {
     margin-bottom: 5px;
   }
   & .file-modal__info__block__parameters__label {
+    width: 200px;
     margin: 0;
     &:not(.file-modal__info__block__parameters__label_black) {
       color: var(--text-grey);
@@ -478,5 +481,9 @@ section.file-modal__content {
 
 :deep(fieldset.basefile__modal-inputs__number) {
   width: 328px;
+}
+
+:deep(.checkbox-yui-kit) {
+  margin: 0;
 }
 </style>
