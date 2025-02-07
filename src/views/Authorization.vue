@@ -12,36 +12,45 @@
           <label class="authorization__label" for="tabel"
             >Табельный номер</label
           >
-          <YInput
-            class="initial authorization__input"
-            type="text"
+          <YCombobox
+            class="authorization__combobox"
             id="tabel"
-            name="tabel"
-            v-model="state.selectTabel"
+            :options="state.tabels"
+            :default-option="state.selectLogin"
             placeholder="Введите табельный номер"
+            @change="getTabel"
           />
         </div>
         <div class="authorization__inputs">
           <label class="authorization__label" for="initial">Логин</label>
-          <YInput
-            type="text"
-            class="initial authorization__input"
+          <YCombobox
+            class="authorization__combobox"
             name="initial"
             id="initial"
             placeholder="Введите логин"
-            v-model="state.selectLogin"
+            :default-option="state.selectLogin"
+            :options="state.logins"
+            @change="getLogin"
           />
         </div>
 
         <div class="authorization__inputs">
           <div class="authorization__inputs__password">
             <label class="authorization__label" for="password">Пароль</label>
-            <YIcon name="eyeOff" />
-            <YIcon name="eye" />
+            <YIcon
+              name="eye"
+              @click="changeType"
+              v-if="state.typePassword === 'text'"
+            />
+            <YIcon
+              name="eyeOff"
+              @click="changeType"
+              v-if="state.typePassword === 'password'"
+            />
           </div>
           <YInput
-            class="initial authorization__input"
-            type="password"
+            class="authorization__input"
+            :type="state.typePassword"
             name="password"
             id="password"
             placeholder="Введите пароль"
@@ -51,9 +60,9 @@
 
         <div class="authorization__save-account">
           <YCheckbox
-            disabled
             size="big"
             id="save"
+            :disabled="state.isDisabledLogin"
             class="authorization__save-account__checkbox"
           />
           <label for="save" class="authorization__label">
@@ -62,8 +71,8 @@
         </div>
         <YButton
           class="authorization__login"
-          disabled
           type="submit"
+          :disabled="state.isDisabledLogin"
           size="small"
           @click="login"
           >Войти</YButton
@@ -74,7 +83,7 @@
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils/';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
@@ -93,18 +102,43 @@ const state = reactive({
   selectTabel: null,
   selectLogin: null,
   password: null,
-  strTabels: '',
-  flagsBlocingInput: false,
-  passwordFlags: false,
+  isDisabledLogin: true,
+  typePassword: 'password',
+  tabels: [],
+  logins: [],
 
   getUsers: computed(() => usersStore.getUsers),
   getAuth: computed(() => authStore.getAuth)
 });
 
-const unAuth = () => authStore.unAuth();
+const unAuth = (): void => authStore.unAuth();
+
+const getLogin = (val: string): void => {
+  state.selectLogin = val;
+  state.selectTabel = state.getUsers.filter(
+    item => state.selectLogin == item.login
+  )[0].tabel;
+};
+
+const getTabel = (tabel: string): void => {
+  state.selectTabel = tabel;
+  state.selectLogin = state.getUsers.filter(
+    item => state.selectTabel == item.tabel
+  )[0].login;
+};
+
+const changeType = (): void =>
+  (state.typePassword = state.typePassword != 'text' ? 'text' : 'password');
+
+watch(
+  [() => state.selectLogin, () => state.password],
+  () =>
+    (state.isDisabledLogin = !(
+      !state.selectlogin && state.password?.length > 2
+    ))
+);
 
 const login = async () => {
-  if (state.password < 2) return 0;
   const res = await authStore.loginAuth({
     login: state.selectLogin,
     password: state.password
@@ -117,8 +151,6 @@ const login = async () => {
     emits('exit');
     return router.push('/');
   }
-
-  showMessage('', res.message, res.type);
 
   if (route.redirectedFrom?.path === '/solidworks-oidc') {
     solidworksStore.redirectToSolidWorks(state.getAuth.token);
@@ -133,20 +165,27 @@ const login = async () => {
 onMounted(async () => {
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
-  if (state.getUsers.length) {
-    state.selectLogin = state.getUsers[0].login;
-    state.selectTabel = state.getUsers[0].tabel;
-  }
+  state.tabels = state.getUsers.map(item => item.tabel);
+  state.logins = state.getUsers.map(item => item.login);
 });
 </script>
 
 <style scoped>
-:global(body) {
+main.authorization {
+  padding: 55px;
+  min-height: 100vh;
   background-color: #d8e7fd;
 }
 
-main.authorization {
-  padding: 55px;
+.authorization__inputs__password {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #666666;
+}
+
+fieldset.authorization__input {
+  border-radius: 12px;
 }
 
 section.authorization__block {
@@ -202,5 +241,9 @@ section.authorization__block {
 
 .authorization__save-account__checkbox:disabled {
   border-color: var(--grey7);
+}
+
+.authorization__combobox {
+  --width: 460px;
 }
 </style>
