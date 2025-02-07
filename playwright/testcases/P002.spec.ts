@@ -4,9 +4,10 @@ import { CreateProductShortagePage } from '../pages/ProductShortagePage';
 import { ENV, SELECTORS } from '../config'; // Import the configuration
 import testData from '../testdata/DD18-T2.json'; // Import your test data
 import testData2 from '../testdata/DD18-T1.json'; // Import your test data
+import logger from '../lib/logger';
 
 export const runP002 = () => {
-    console.log(`Starting test: Verify Product Shortage Page Functionality`);
+    logger.info(`Starting test: Verify Product Shortage Page Functionality`);
 
     test('Test Case - Verify Product Shortage Page Column Count Check for RIGHT table', async ({ page }) => {
         const shortagePage = new CreateProductShortagePage(page);
@@ -27,11 +28,11 @@ export const runP002 = () => {
         // Capture the number of columns from the checkTableColumns method
         const columnCount = await shortagePage.checkTableColumns(page, 'defizd_table');
 
-        console.log(`Column count: ${columnCount}`);
+        logger.info(`Column count: ${columnCount}`);
         const expectedColumnCount = await shortagePage.countColumns(testData.headers);
-        console.log(`Expected column count: ${expectedColumnCount}`);
+        logger.info(`Expected column count: ${expectedColumnCount}`);
         expect(columnCount).toBe(expectedColumnCount);
-        console.log('Navigation to materials page completed');
+        logger.info('Navigation to materials page completed');
     });
     test('Test Case - Verify Product Shortage Page Column header count Check for LEFT table', async ({ page }) => {
         const shortagePage = new CreateProductShortagePage(page);
@@ -57,11 +58,11 @@ export const runP002 = () => {
         }
         const columnCount = await shortagePage.checkTableColumns(page, 'ShipmentsListTable-Table');
 
-        console.log(`Column count: ${columnCount}`);
+        logger.info(`Column count: ${columnCount}`);
         const expectedColumnCount = await shortagePage.countColumns(testData2.headers);
-        console.log(`Expected column count: ${expectedColumnCount}`);
+        logger.info(`Expected column count: ${expectedColumnCount}`);
         expect(columnCount).toBe(expectedColumnCount);
-        console.log('Navigation to materials page completed');
+        logger.info('Navigation to materials page completed');
     });
     test('Test Case - Verify Product Shortage Page Column header values Check for RIGHT table', async ({ page }) => {
         const shortagePage = new CreateProductShortagePage(page);
@@ -111,7 +112,9 @@ export const runP002 = () => {
         const columnsVerified = await shortagePage.checkTableColumnHeaders(page, 'ShipmentsListTable-Table',testData2);
         expect(columnsVerified).toBe(true);
     }); 
-    test.skip('Test Case - Verify Product Shortage Page Row Ordering for RIGHT table', async ({ page }) => {
+
+
+    test('Test Case - Verify Product Shortage Page Row Ordering for RIGHT table', async ({ page }) => {
         const shortagePage = new CreateProductShortagePage(page);
 
         // Perform the login using the performLogin function (imported from TC000.spec)
@@ -123,15 +126,44 @@ export const runP002 = () => {
         await shortagePage.goto(SELECTORS.MAINMENU.WAREHOUSE.URL);
 
         // Define the selector for the element
-        const selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]';//Дефицит Продукции button on warehouse page
+        const selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]'; // Дефицит Продукции button on warehouse page
         await shortagePage.findTable(selector);
-        
-        await page.waitForLoadState('networkidle');
-        // Capture the number of columns from the checkTableColumns method
-        const orderingVerified = await shortagePage.checkTableRowOrdering(page, 'defizd_table');
-        expect(orderingVerified).toBe(true);
-    });            
-};
 
-// Example usage of the runP002 function
-//runP002(true, 1);
+        await page.waitForLoadState('networkidle');
+        logger.info('Page loaded. Starting column identification.');
+
+        // Call the method for the 'DateByUrgency' header
+        logger.info('Finding column for DateByUrgency');
+        const urgencyColId = await shortagePage.findColumn(page, 'DeficitIzd-ScrollTable-Table', 'DeficitIzd-ScrollTable-TableSubHeader-DateByUrgency');
+        logger.info(`Urgency Column Index: ${urgencyColId}`);
+
+        // Refresh the page to reset the state
+        await page.reload({ waitUntil: 'networkidle' });
+        logger.info('Page reloaded. Starting next column identification.');
+
+        // Call the method for the 'DateShipmentsPlan' header
+        logger.info('Finding column for DateShipmentsPlan');
+        const plannedShipmentColId = await shortagePage.findColumn(page, 'DeficitIzd-ScrollTable-Table', 'DeficitIzd-ScrollTable-TableSubHeader-DateShipmentsPlan');
+        logger.info(`Planned Shipment Column Index: ${plannedShipmentColId}`);
+
+        // Check if both columns are found
+        if (urgencyColId !== false && plannedShipmentColId !== false) {
+            logger.info('Both columns found. Checking table row ordering.');
+            const sortedCorrect = await shortagePage.checkTableRowOrdering(page, 'DeficitIzd-ScrollTable-Table', urgencyColId, plannedShipmentColId);
+
+            // Log the return value
+            logger.info('Check Table Row Ordering Result:', sortedCorrect);
+
+            // Assert the result
+            expect(sortedCorrect).toBeDefined();
+            expect(sortedCorrect.success).toBe(true);
+
+            if (!sortedCorrect.success) {
+                logger.info(`Error: ${sortedCorrect.message}`);
+            }
+        } else {
+            const missingCol = urgencyColId === false ? 'Дата по срочности' : 'Дата план. отгрузки';
+            throw new Error(`Column "${missingCol}" not found`);
+        }
+    });
+};
