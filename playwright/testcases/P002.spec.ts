@@ -9,7 +9,7 @@ import logger from '../lib/logger';
 export const runP002 = () => {
     logger.info(`Starting test: Verify Product Shortage Page Functionality`);
 
-    test('Test Case - Verify Product Shortage Page Column Count Check for RIGHT table', async ({ page }) => {
+    test('Test Case - Verify Product Shortage Page Column Count and Order Check for RIGHT table', async ({ page }) => {
         const shortagePage = new CreateProductShortagePage(page);
 
         // Perform the login using the performLogin function (imported from TC000.spec)
@@ -34,7 +34,7 @@ export const runP002 = () => {
         expect(columnCount).toBe(expectedColumnCount);
         logger.info('Navigation to materials page completed');
     });
-    test('Test Case - Verify Product Shortage Page Column header count Check for LEFT table', async ({ page }) => {
+    test('Test Case - Verify Product Shortage Page Column Count and Order Check for LEFT table', async ({ page }) => {
         const shortagePage = new CreateProductShortagePage(page);
 
         // Perform the login using the performLogin function (imported from TC000.spec)
