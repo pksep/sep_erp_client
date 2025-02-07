@@ -173,6 +173,7 @@ onMounted(async () => {
 table.table-yui-kit {
   margin-top: 20px;
   margin-right: 144px;
+  overflow: hidden;
 
   & td.table-yui-kit__td {
     padding: 3px 8px;

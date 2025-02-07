@@ -392,9 +392,6 @@ const checkNameUniq = async () => {
 };
 const save = async (): Promise<void> => {
   if (!state.obj.parentId) return showMessage('', 'Выберите Подтип', 'w');
-  if (!state.obj.responsible)
-    return showMessage('', 'Выберите Ответственный', 'w');
-
   if (state.obj.name.length < 3)
     return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
   await checkNameUniq();
@@ -421,7 +418,9 @@ const save = async (): Promise<void> => {
     'providers',
     JSON.stringify(state.obj.providers.map(p => ({ id: p.id })))
   );
-  state.formData.append('responsible_user_id', state.obj.responsible);
+  if (state.obj.responsible) {
+    state.formData.append('responsible_user_id', state.obj.responsible);
+  }
 
   const files = state.obj.documents.map(file => file.id);
   state.formData.append('documents_base', JSON.stringify(files));
