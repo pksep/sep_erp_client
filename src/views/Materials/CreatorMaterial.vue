@@ -117,11 +117,11 @@
             <table class="table-yui-kit">
               <thead class="table-yui-kit__thead">
                 <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th colored" width="220">
+                  <th class="table-yui-kit__th colored" width="42%">
                     Наименование
                   </th>
-                  <th class="table-yui-kit__th colored" width="118">Еи</th>
-                  <th class="table-yui-kit__th colored" width="180">
+                  <th class="table-yui-kit__th colored" width="22%">Еи</th>
+                  <th class="table-yui-kit__th colored" width="34%">
                     Значение
                   </th>
                 </tr>
@@ -497,7 +497,6 @@ onMounted(async () => {
   background: var(--white);
   padding: 15px;
   min-height: calc(60vh + 54px);
-  min-width: max-content;
 
   & h3 {
     margin: 0;
