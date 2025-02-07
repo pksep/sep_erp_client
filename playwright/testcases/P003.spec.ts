@@ -25,9 +25,24 @@ export const runP003 = (isSingleTest: boolean, iterations: number) => {
 
         await page.waitForLoadState('networkidle');
         // Capture the number of columns from the checkTableColumns method
-        const UrgencyCol = await assemplyWarehousePage.findColumn(page, 'tablebody', 'AssemblySclad-PrintTableHeader-UrgencyDateColumn');
-        const PlannedShipment = await assemplyWarehousePage.findColumn(page, 'tablebody', 'AssemblySclad-PrintTableHeader-PlannedShipmentDateColumn');
-console.log(UrgencyCol);console.log(PlannedShipment);
-        console.log('Navigation to materials page completed');
+        const urgencyColId = await assemplyWarehousePage.findColumn(page, 'tablebody', 'AssemblySclad-PrintTableHeader-UrgencyDateColumn');
+
+
+        const plannedShipmentColId = await assemplyWarehousePage.findColumn(page, 'tablebody', 'AssemblySclad-PrintTableHeader-PlannedShipmentDateColumn');
+        console.log(urgencyColId);
+        console.log(plannedShipmentColId);
+        // Check if both columns are found
+        if (urgencyColId !== false && plannedShipmentColId !== false) {
+            const sortedCorrect = await assemplyWarehousePage.checkTableRowOrdering(page, 'tablebody', urgencyColId, plannedShipmentColId);
+            
+            // Assert the result
+            expect(sortedCorrect.success).toBe(true);
+            if (!sortedCorrect.success) {
+                console.log(`Error: ${sortedCorrect.message}`);
+            }
+        } else {
+            const missingCol = urgencyColId === false ? 'Дата по срочности' : 'Дата план. отгрузки';
+            throw new Error(`Column "${missingCol}" not found`);
+        }
     });
 }

@@ -1,0 +1,15 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 14
+    },
+    "auditLog": "D:\\Work\\sep_erp_client\\logs\\errors\\.5b288fbf2a7c1f026d71d4527e7311aec452b3f9-audit.json",
+    "files": [
+        {
+            "date": 1738830195918,
+            "name": "D:\\Work\\sep_erp_client\\logs\\errors\\error-2025-02-06.log",
+            "hash": "4e7b9dffa133a4eddb6b73002d8403853faef946a2286ff593b4028617e294b7"
+        }
+    ],
+    "hashType": "sha256"
+}

@@ -417,8 +417,8 @@ export class PageObject extends AbstractPage {
             //console.log('Element is not present on the page');
         }
     } 
-    async checkTableRowOrdering(page: Page, tableId: string): Promise<{ success: boolean, message?: string }> {
-        // Define the selector for the table
+
+    async findColumn(page: Page, tableId: string, colId: string): Promise<number | false> {
         let table = await page.$(`#${tableId}`);
         if (!table) {
             table = await page.$(`[data-testid="${tableId}"]`);
@@ -430,79 +430,7 @@ export class PageObject extends AbstractPage {
     
         // Get all header columns in the table
         const headerColumns = await table.$$('th');
-        const headers = await Promise.all(headerColumns.map(async (col, index) => ({
-            index,
-            text: (await col.innerText()).trim()
-        })));
     
-        // Step 1: Determine if the columns exist
-        const urgencyColumn = headers.find(header => header.text === 'Дата по срочности');
-        const plannedShipmentColumn = headers.find(header => header.text === 'Дата план. отгрузки');
-    
-        if (!urgencyColumn) {
-            throw new Error('Column "Дата по срочности" not found');
-        }
-        if (!plannedShipmentColumn) {
-            throw new Error('Column "Дата план. отгрузки" not found');
-        }
-    
-        //console.log(`Found columns - Дата по срочности: ${urgencyColumn.index}, Дата план. отгрузки: ${plannedShipmentColumn.index}`);
-    
-        // Step 2: Get all rows in the table
-        const rows = await table.$$('tr:not(:has(th))'); // Exclude header rows
-        const rowData = await Promise.all(rows.map(async (row) => {
-            const cells = await row.$$('td');
-            return {
-                urgencyDate: (await cells[urgencyColumn.index].innerText()).trim(),
-                plannedShipmentDate: (await cells[plannedShipmentColumn.index].innerText()).trim(),
-                rowElement: row
-            };
-        }));
-    
-        // Step 3: Separate rows based on the presence of urgencyDate
-        const urgencyDateRows = rowData.filter(row => row.urgencyDate);
-        const plannedShipmentDateRows = rowData.filter(row => !row.urgencyDate);
-    
-        // Step 4: Sort rows
-        const compareDates = (a, b) => new Date(a).getTime() - new Date(b).getTime();
-        
-        urgencyDateRows.sort((a, b) => compareDates(a.urgencyDate, b.urgencyDate));
-        plannedShipmentDateRows.sort((a, b) => compareDates(a.plannedShipmentDate, b.plannedShipmentDate));
-    
-        // Step 5: Verify row ordering in the table
-        for (let i = 0; i < urgencyDateRows.length - 1; i++) {
-            if (compareDates(urgencyDateRows[i].urgencyDate, urgencyDateRows[i + 1].urgencyDate) > 0) {
-                throw new Error(`Row ordering error in urgencyDateRows at index ${i}`);
-            }
-        }
-    
-        for (let i = 0; i < plannedShipmentDateRows.length - 1; i++) {
-            if (compareDates(plannedShipmentDateRows[i].plannedShipmentDate, plannedShipmentDateRows[i + 1].plannedShipmentDate) > 0) {
-                throw new Error(`Row ordering error in plannedShipmentDateRows at index ${i}`);
-            }
-        }
-    
-        console.log('Row ordering verified successfully.');
-        return true;
-    }
-    async findColumn(page, tableId, colId): Promise<{ tableCol: number}>{
-        let table = await page.$(`#${tableId}`);
-        if (!table) {
-            table = await page.$(`[data-testid="${tableId}"]`);
-        }
-    
-        if (!table) {
-            throw new Error(`Table with id "${tableId}" not found`);
-        }
-        
-        //const colId2: string = 'AssemblySclad-PrintTableHeader-UrgencyDateColumn';
-
-        // Get all header columns in the table
-        const headerColumns = await table.$$('th');
-        
-        // Declare the index variable
-        let index: number = -1; // Default to -1 if not found
-
         // Map over the header columns to find the index
         const results = await Promise.all(
             headerColumns.map(async (headerColumn) => {
@@ -510,11 +438,80 @@ export class PageObject extends AbstractPage {
                 return dataTestId === colId;
             })
         );
-
+    
         // Find the index of the column
-        index = results.findIndex(result => result);
-        return index;
-
+        const index = results.findIndex(result => result);
+        
+        // Return the index if found, otherwise return false
+        return index !== -1 ? index : false;
+    }
+    async checkTableRowOrdering(page: Page, tableId: string, urgencyColIndex: number, plannedShipmentColIndex: number): Promise<{ success: boolean, message?: string }> {
+        // Get all rows in the table
+        let table = await page.$(`#${tableId}`);
+        if (!table) {
+            table = await page.$(`[data-testid="${tableId}"]`);
+        }
+    
+        if (!table) {
+            return { success: false, message: `Table with id "${tableId}" not found` };
+        }
+    
+        const rows = await table.$$('tr:not(:has(th))'); // Exclude header rows
+    
+        // Debug: Log the count of rows found
+        console.log(`Total rows found in the table: ${rows.length}`);
+    
+        const rowData = await Promise.all(rows.map(async (row) => {
+            const cells = await row.$$('td');
+            return {
+                urgencyDate: (await cells[urgencyColIndex].innerText()).trim(),
+                plannedShipmentDate: (await cells[plannedShipmentColIndex].innerText()).trim(),
+                rowElement: row
+            };
+        }));
+    
+        // Debug: Log the count of rows with and without urgencyDate
+        console.log(`Rows with urgencyDate: ${rowData.filter(row => row.urgencyDate).length}`);
+        console.log(`Rows without urgencyDate: ${rowData.filter(row => !row.urgencyDate).length}`);
+    
+        // Separate rows based on the presence of urgencyDate
+        const urgencyDateRows = rowData.filter(row => row.urgencyDate);
+        const plannedShipmentDateRows = rowData.filter(row => !row.urgencyDate);
+    
+        // Function to parse date strings with various separators
+        const parseDate = (dateStr) => {
+            const parts = dateStr.split(/[.\-\/]/); // Split by dots, hyphens, or slashes
+            if (parts.length === 3) {
+                return new Date(`${parts[2]}-${parts[1]}-${parts[0]}`); // Convert to YYYY-MM-DD
+            }
+            return new Date(dateStr); // Fallback to default Date parsing
+        };
+    
+        // Sort rows
+        const compareDates = (a, b) => parseDate(a).getTime() - parseDate(b).getTime();
+    
+        urgencyDateRows.sort((a, b) => compareDates(a.urgencyDate, b.urgencyDate));
+        plannedShipmentDateRows.sort((a, b) => compareDates(a.plannedShipmentDate, b.plannedShipmentDate));
+    
+        // Verify row ordering in the table
+        for (let i = 0; i < urgencyDateRows.length - 1; i++) {
+            if (compareDates(urgencyDateRows[i].urgencyDate, urgencyDateRows[i + 1].urgencyDate) > 0) {
+                return { success: false, message: `Row ordering error in urgencyDateRows at index ${i}` };
+            }
+        }
+    
+        for (let i = 0; i < plannedShipmentDateRows.length - 1; i++) {
+            if (compareDates(plannedShipmentDateRows[i].plannedShipmentDate, plannedShipmentDateRows[i + 1].plannedShipmentDate) > 0) {
+                return { success: false, message: `Row ordering error in plannedShipmentDateRows at index ${i}` };
+            }
+        }
+    
+        console.log('Row ordering verified successfully.');
+        return { success: true, message: 'Row ordering verified successfully.' };
     }
     
+    
+    
+    
+      
 }
