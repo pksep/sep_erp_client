@@ -65,4 +65,12 @@ const keySearch = (key: string) => {
 </script>
 <style scoped>
 @import url('@/assets/style/base-pagination-table-globals.css');
+
+table.table-yui-kit tbody.table-yui-kit__tbody {
+  width: calc(100% + 10px);
+
+  & tr.table-yui-kit__tr {
+    width: 100%;
+  }
+}
 </style>
