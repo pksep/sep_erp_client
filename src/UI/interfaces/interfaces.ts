@@ -53,6 +53,7 @@ export interface IDynamicComponentTableProps {
   width?: string;
   attention?: boolean;
   hide_filter_responsibil?: boolean;
+  selectedItemId?: number;
 }
 
 export interface ILoaderProps {

@@ -1,7 +1,7 @@
 <template>
   <YModal
     :open="state.openModal"
-    @close="emit('close')"
+    @close="handleClose"
     class="modal-files right-menu-modal"
   >
     <div class="modal-files-content">
@@ -94,6 +94,12 @@ const state = reactive({
   )
 });
 
+const handleClose = () => {
+  setTimeout(() => {
+    emit('close');
+  }, 0);
+};
+
 /**
  * @TODO не определена функция.
  * @date 19.07.2024
@@ -167,6 +173,7 @@ onMounted(async () => {
 table.table-yui-kit {
   margin-top: 20px;
   margin-right: 144px;
+  overflow: hidden;
 
   & td.table-yui-kit__td {
     padding: 3px 8px;

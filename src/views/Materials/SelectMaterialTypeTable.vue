@@ -200,6 +200,7 @@ watch(
   background: var(--background, var(--white));
   border-radius: 10px;
   align-content: start;
+  overflow: hidden;
 }
 
 .base-pagination-table__heading {
@@ -243,11 +244,19 @@ table.table-yui-kit > tbody > tr.table-yui-kit__tr {
 }
 
 div.table-yui-kit__border {
-  overflow: visible;
+  overflow: hidden;
   box-sizing: content-box;
 }
 
 th.table-yui-kit__th {
   border-radius: 15px 15px 0 0 !important;
+}
+
+table.table-yui-kit tbody.table-yui-kit__tbody {
+  width: calc(100% + 10px);
+
+  & tr.table-yui-kit__tr {
+    width: 100%;
+  }
 }
 </style>

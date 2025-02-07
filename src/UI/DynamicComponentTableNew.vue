@@ -22,20 +22,12 @@
         >
           <tr
             v-for="mat in props.items"
-            class="table-yui-kit__tr"
+            :class="[
+              'table-yui-kit__tr',
+              { active: props.selectedItemId === mat?.id }
+            ]"
             :key="mat"
-            @click="
-              e => {
-                active(e.target);
-                emit('clickMat', mat, props.type ? props.type : '');
-              }
-            "
-            @dblclick="
-              e => {
-                active(e.target);
-                emit('dbClickMat', mat, props.type ? props.type : '');
-              }
-            "
+            @click="emit('clickMat', mat, props.type ? props.type : '')"
           >
             <td class="table-yui-kit__td">
               {{ mat?.name
@@ -48,8 +40,6 @@
   </div>
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
-import { reactive } from 'vue';
 import { IDynamicComponentTableProps } from '@/UI/interfaces/interfaces';
 
 const emit = defineEmits([
@@ -65,16 +55,9 @@ const props = withDefaults(defineProps<IDynamicComponentTableProps>(), {
   items: () => [],
   hide_filter_responsibil: true,
   attention: false,
-  type: ''
+  type: '',
+  selectedItemId: 0
 });
-
-const state = reactive({
-  element: null
-});
-
-const active = e => {
-  state.element = eSelectSpan(state.element, e);
-};
 
 const keySearch = (key: string) => {
   emit('search', key);
@@ -82,4 +65,12 @@ const keySearch = (key: string) => {
 </script>
 <style scoped>
 @import url('@/assets/style/base-pagination-table-globals.css');
+
+table.table-yui-kit tbody.table-yui-kit__tbody {
+  width: calc(100% + 10px);
+
+  & tr.table-yui-kit__tr {
+    width: 100%;
+  }
+}
 </style>

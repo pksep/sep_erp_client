@@ -1,19 +1,24 @@
 <template>
-  <table>
-    <thead>
-      <tr>
-        <th width="220">Наименование</th>
-        <th width="118">Еи</th>
-        <th width="180">Значение</th>
+  <table class="table-yui-kit">
+    <thead class="table-yui-kit__thead">
+      <tr class="table-yui-kit__tr">
+        <th class="table-yui-kit__th colored" width="42%">Наименование</th>
+        <th class="table-yui-kit__th colored" width="22%">Еи</th>
+        <th class="table-yui-kit__th colored" width="34%">Значение</th>
       </tr>
     </thead>
-    <tbody>
+    <tbody class="table-yui-kit__tbody">
       <template v-for="(label, key) in characteristicLabels" :key="key">
-        <tr v-if="isShowCharacteristics(key)">
-          <td>{{ label.name }}</td>
-          <td>{{ label.unit }}</td>
-          <td>
-            <YInputNumber min="0" v-model="obj[key].znach" />
+        <tr class="table-yui-kit__tr" v-if="isShowCharacteristics(key)">
+          <td class="table-yui-kit__td">{{ label.name }}</td>
+          <td class="table-yui-kit__td">{{ label.unit }}</td>
+          <td class="table-yui-kit__td">
+            <YInputNumber
+              size="small"
+              class="input initial"
+              min="0"
+              v-model="obj[key].znach"
+            />
           </td>
         </tr>
       </template>
@@ -131,3 +136,30 @@ const characteristicLabels = computed(() => ({
   density: { name: 'Плотность (П)', unit: 'кг/м.куб.' }
 }));
 </script>
+<style scoped>
+table.table-yui-kit {
+  overflow: hidden;
+  & .table-yui-kit__tr {
+    height: 40px;
+
+    & .table-yui-kit__th {
+      padding-block: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 16.94px;
+      color: #1d2433;
+    }
+
+    & td.table-yui-kit__td {
+      padding: 3px 8px;
+      text-align: left;
+
+      & .input {
+        --background: var(--blue9);
+        width: 100%;
+        max-width: 160px;
+      }
+    }
+  }
+}
+</style>

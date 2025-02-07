@@ -175,6 +175,8 @@ const changeParams = async (type, val): Promise<void> => {
 
   emits('changeCategoryFilter', state.filterOptions.category);
 
+  state.checkedDocuments = [];
+
   state.loader = true;
   state.currentPage = 1;
   filesStore.clearAllFiles();

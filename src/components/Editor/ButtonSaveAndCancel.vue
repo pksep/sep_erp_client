@@ -2,7 +2,7 @@
   <div class="editor-buttons">
     <div class="editor-button__center">
       <YButton @click="exit" type="outline" size="medium"> Отменить </YButton>
-      <YButton @click="saveCbed" size="medium"> Сохранить </YButton>
+      <YButton @click="save" size="medium"> Сохранить </YButton>
     </div>
     <div
       class="editor-button__right"
@@ -32,7 +32,7 @@
 
 <script setup lang="ts">
 import { useRouter, useRoute } from 'vue-router';
-import { reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import { useNavigationStore } from '@/stores/navigation';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import type { IButtonSaveAndCancelProps } from './interfaces/interfaces';
@@ -48,7 +48,7 @@ const state = reactive({
 const navigationStore = useNavigationStore();
 const router = useRouter();
 const route = useRoute();
-const id = +route.params.id;
+const id = computed(() => +route.params.id);
 
 const emits = defineEmits(['save']);
 
@@ -62,15 +62,15 @@ const openBan = (): void => {
 };
 
 const banned = () => {
-  useBanDetal(props.type, id);
+  useBanDetal(props.type, id.value);
   state.banDialogOpen = false;
   exit();
 };
 
 const createCopy = () =>
-  router.push({ path: `/${props.type}/edit/true/${id}` });
+  router.push({ path: `/${props.type}/edit/true/${id.value}` });
 
-const saveCbed = () => emits('save');
+const save = () => emits('save');
 </script>
 
 <style>

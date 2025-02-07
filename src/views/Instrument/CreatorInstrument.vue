@@ -13,17 +13,11 @@
                 placeholder="Введите наименование"
               />
             </div>
+            <YButton disabled type="outline"> Принадлежность </YButton>
             <YButton
-              v-if="props.action !== ActionsEnum.create"
-              disabled
+              :disabled="props.action !== ActionsEnum.update"
               type="outline"
-            >
-              Принадлежность
-            </YButton>
-            <YButton
-              v-if="props.action !== ActionsEnum.create"
-              disabled
-              type="outline"
+              @click="state.modals.historyModal = true"
             >
               История изменений
             </YButton>
@@ -46,7 +40,7 @@
               :disabled="props.action === ActionsEnum.create"
               @click="handleChangeParent"
             >
-              {{ !state.editedParent ? 'Изменить' : 'Сброить' }}
+              {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
             </YButton>
           </div>
           <div>
@@ -59,6 +53,7 @@
               "
               @search="serhType"
               @clickMat="clickTInstrument"
+              :selected-item-id="state.obj.rootParentId"
             />
             <DynamicComponentTableNew
               :title="'Подтип'"
@@ -69,6 +64,7 @@
               "
               @search="serhPType"
               @clickMat="clickPTInstrument"
+              :selected-item-id="state.obj.parentId"
             />
           </div>
         </section>
@@ -143,7 +139,10 @@
                 </tr>
               </tbody>
             </table>
-            <div v-if="state.hasAccess">
+            <div
+              v-if="state.hasAccess"
+              :class="{ 'justify-end': state.obj.providers.length > 0 }"
+            >
               <YButton @click="addProvider" size="small">
                 <template v-slot:left-icon>
                   <YIcon width="16" height="16" name="plus" />
@@ -218,11 +217,18 @@
 
     <ModalListProviderNew
       v-if="state.modals.showProvider"
-      @unmount="state.modals.showProvider = false"
+      @close="state.modals.showProvider = false"
       :default-providers="state.obj.providers"
       @change="unmountProviderModal"
     />
     <Loader v-if="state.loader" />
+    <ModalHistoryAction
+      v-if="state.modals.historyModal"
+      @close="state.modals.historyModal = false"
+      :type="props.is"
+      :object-id="state.obj.id"
+      :name="state.historyActionName"
+    />
   </main>
 </template>
 <script setup lang="ts">
@@ -245,6 +251,7 @@ import { OptionsObject } from 'sep-yui/dist/components/Select/interface/interfac
 import { sha256 } from 'js-sha256';
 import ModalListProviderNew from '@/components/BaseProvider/ModalListProviderNew.vue';
 import DynamicComponentTableNew from '@/UI/DynamicComponentTableNew.vue';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -279,13 +286,20 @@ const state = reactive({
   getLinkIdInstrument: computed(() => instrumentStore.getLinkIdInstrument),
   modals: {
     fileModal: false,
-    showProvider: false
+    showProvider: false,
+    historyModal: false
   },
   editedParent: false,
   getUsers: computed(() => usersStore.getUsers),
   hasAccess: computed(() =>
     authStore.hasRoleAccess('baseTools', 'changeEverything')
-  )
+  ),
+  historyActionName: computed(() => [
+    {
+      key: 'Тип обьекта:',
+      value: 'Интрумент'
+    }
+  ])
 });
 
 const emits = defineEmits(['save']);
@@ -338,9 +352,14 @@ const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
 const clickTInstrument = (instrument: ModelInstrument) => {
-  state.obj.rootParentId = instrument.id;
   state.obj.parentId = 0;
-  instrumentStore.filterAllpInstrument(instrument);
+  if (state.obj.rootParentId === instrument.id) {
+    state.obj.rootParentId = 0;
+    instrumentStore.fetchAllInstrumentsSubtype();
+  } else {
+    state.obj.rootParentId = instrument.id;
+    instrumentStore.filterAllpInstrument(instrument);
+  }
 };
 const clickPTInstrument = PTInstrument => {
   state.obj.parentId = PTInstrument.id;
@@ -354,9 +373,12 @@ const clickPTInstrument = PTInstrument => {
 const handleChangeParent = () => {
   state.obj.parentId = !state.editedParent ? 0 : state.obj.parent.id;
 
-  state.obj.rootParentId = !state.editedParent ? 0 : state.obj.rootParentId;
+  state.obj.rootParentId = !state.editedParent ? 0 : state.obj.rootParent.id;
 
   state.editedParent = !state.editedParent;
+  if (!state.editedParent) {
+    instrumentStore.fetchAllInstrumentsSubtype();
+  }
 };
 const checkNameUniq = async () => {
   const hash = sha256(state.obj.name);
@@ -370,9 +392,6 @@ const checkNameUniq = async () => {
 };
 const save = async (): Promise<void> => {
   if (!state.obj.parentId) return showMessage('', 'Выберите Подтип', 'w');
-  if (!state.obj.responsible)
-    return showMessage('', 'Выберите Ответственный', 'w');
-
   if (state.obj.name.length < 3)
     return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
   await checkNameUniq();
@@ -399,7 +418,9 @@ const save = async (): Promise<void> => {
     'providers',
     JSON.stringify(state.obj.providers.map(p => ({ id: p.id })))
   );
-  state.formData.append('responsible_user_id', state.obj.responsible);
+  if (state.obj.responsible) {
+    state.formData.append('responsible_user_id', state.obj.responsible);
+  }
 
   const files = state.obj.documents.map(file => file.id);
   state.formData.append('documents_base', JSON.stringify(files));
@@ -538,21 +559,16 @@ onMounted(async () => {
 
     & > div {
       display: flex;
-      justify-content: end;
     }
   }
 }
 
+.justify-end {
+  justify-content: end;
+}
+
 .editor__table-document {
   margin-block: 5px;
-}
-
-:deep(.editor__specification .table-yui-kit) {
-  width: 256px;
-}
-
-:deep(.editor__specification .table-yui-kit tbody.table-yui-kit__tbody) {
-  --width: 256px;
 }
 
 .editor__specification {
@@ -612,7 +628,8 @@ onMounted(async () => {
 
     & .editor__information-inputs {
       display: grid;
-      gap: 12px;
+      gap: 15px;
+      margin-right: 5px;
 
       & span {
         height: 18px;
@@ -656,6 +673,7 @@ onMounted(async () => {
 .editor__information-top {
   display: flex;
   align-items: end;
+  flex-wrap: wrap;
   gap: 15px;
 }
 
@@ -665,6 +683,7 @@ onMounted(async () => {
   align-items: center;
   gap: 5px;
   height: 40px;
+  margin-left: 5px;
 }
 
 .editor__information-attention__label {
@@ -697,8 +716,9 @@ onMounted(async () => {
 }
 
 .editor__information-input {
+  margin: 0;
   --background: #f8f9fd !important;
-  width: 261px;
+  width: 520px;
 }
 
 .editor__headings {
