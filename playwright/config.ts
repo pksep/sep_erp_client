@@ -17,7 +17,7 @@ export const ENV = {
     HEADLESS: process.env.HEADLESS === 'false',
     TIMEOUT: process.env.TIMEOUT ? parseInt(process.env.TIMEOUT) : 5000,
     DEBUG: true,
-    TEST_SUITE: 'suite3',
+    TEST_SUITE: 'suite2',
     //TEST_SUITE: 'pageCreatePart'
     //TEST_SUITE: 'pageProductShortage'
 };

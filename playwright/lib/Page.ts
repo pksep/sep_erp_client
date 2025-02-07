@@ -140,9 +140,14 @@ export class PageObject extends AbstractPage {
 
     async nav(dataTestId: string): Promise<true | string> {
         try {
-            const elementHandles = await this.page.$(`[data-testid="${dataTestId}"]`);
+            const elementHandles = await this.page.$$(`[data-testid="${dataTestId}"]`);
+            // Check if elementHandle is not null
+            if (!elementHandles) {
+                return `Element with data-testid="${dataTestId}" not found`;
+            }
+
             const elementCount = elementHandles.length;
-            console.log(dataTestId);
+            //console.log(dataTestId);
             if (elementCount === 0) {
                 const errorMessage = `Navigation failed: Element with data-testid "${dataTestId}" not found.`;
                 logger.error(errorMessage);
@@ -166,10 +171,18 @@ export class PageObject extends AbstractPage {
             logger.info(`Breadcrumb: ${pageBreadcrumb}`);
             return true;
         } catch (error) {
-            const errorMessage = `Navigation failed: ${error.message}`;
+            let errorMessage: string;
+        
+            if (error instanceof Error) {
+                errorMessage = `Navigation failed: ${error.message}`;
+            } else {
+                errorMessage = 'Navigation failed: An unknown error occurred';
+            }
+        
             logger.error(errorMessage);
             return errorMessage;
         }
+        
     }
     async checkUrl(expectedPath: string): Promise<true | string> {
         try {
@@ -183,10 +196,18 @@ export class PageObject extends AbstractPage {
             logger.info(`URL path verification passed: ${actualPath}`);
             return true;
         } catch (error) {
-            const errorMessage = `URL path verification failed: ${error.message}`;
+            let errorMessage: string;
+        
+            if (error instanceof Error) {
+                errorMessage = `URL path verification failed: ${error.message}`;
+            } else {
+                errorMessage = 'URL path verification failed: An unknown error occurred';
+            }
+        
             logger.error(errorMessage);
             return errorMessage;
         }
+        
     }
 
     async checkTitle(expectedTitle: string): Promise<void> {
@@ -198,12 +219,26 @@ export class PageObject extends AbstractPage {
     }
     async checkLanguage(expectedLanguage: string): Promise<void> {
         const languageElement = await this.page.$('selector-for-language-element');
+    
+        // Check if languageElement is not null
+        if (!languageElement) {
+            throw new Error('Language element not found');
+        }
+    
         const language = await languageElement.textContent();
-        if (language !== expectedLanguage) {
+    
+        // Check if language text is not null
+        if (!language) {
+            throw new Error('Language text is not available');
+        }
+    
+        if (language.trim() !== expectedLanguage) {
             throw new Error(`Language does not match. Expected: ${expectedLanguage}, Actual: ${language}`);
         }
+    
         logger.info(`Language verification passed: ${language}`);
     }
+    
 
     async checkBreadCrumb(expectedBreadcrumb: string): Promise<void> {
         const actualBreadcrumb = await this.page.innerText('.breadcrumb');
@@ -327,7 +362,8 @@ export class PageObject extends AbstractPage {
         }
     
         // Flatten expected headers structure to handle main and sub-columns
-        function flattenHeaders(headers: any): string[] {
+        // Flatten expected headers structure to handle main and sub-columns
+        const flattenHeaders = (headers: any): string[] => {
             const flattened: string[] = [];
     
             for (const key in headers) {
@@ -345,7 +381,7 @@ export class PageObject extends AbstractPage {
             }
     
             return flattened;
-        }
+        };
     
         const expectedHeaderLabels = flattenHeaders.call(this, expectedHeaders.headers);
     
@@ -386,27 +422,30 @@ export class PageObject extends AbstractPage {
         }
     }
       
-    // findLeftTable method
+    // findTable method
     async findTable(selector: string): Promise<void> {
         // Wait for the element to be visible and enabled
         await this.page.waitForSelector(selector, { state: 'visible' });
-
+    
         // Check if the element is present on the page
         const element = await this.page.$(selector);
-
+    
         if (element) {
             console.log('Element is present on the page');
-
+    
             // Check if the element is visible
             const isVisible = await this.page.isVisible(selector);
             if (isVisible) {
-                //console.log('Element is visible');
-
-                // Scroll the element into view
+                // Scroll the element into view with a null check
                 await this.page.evaluate((selector) => {
-                    document.querySelector(selector).scrollIntoViewIfNeeded();
+                    const element = document.querySelector(selector);
+                    if (element) {
+                        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    } else {
+                        console.warn(`Element with selector "${selector}" not found.`);
+                    }
                 }, selector);
-
+    
                 // Click on the element
                 await this.page.click(selector);
                 //console.log('Element clicked');
@@ -416,7 +455,9 @@ export class PageObject extends AbstractPage {
         } else {
             //console.log('Element is not present on the page');
         }
-    } 
+    }
+    
+    
 
     async findColumn(page: Page, tableId: string, colId: string): Promise<number | false> {
         let table = await page.$(`#${tableId}`);

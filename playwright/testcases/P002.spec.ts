@@ -5,7 +5,7 @@ import { ENV, SELECTORS } from '../config'; // Import the configuration
 import testData from '../testdata/DD18-T2.json'; // Import your test data
 import testData2 from '../testdata/DD18-T1.json'; // Import your test data
 
-export const runP002 = (isSingleTest: boolean, iterations: number) => {
+export const runP002 = () => {
     console.log(`Starting test: Verify Product Shortage Page Functionality`);
 
     test('Test Case - Verify Product Shortage Page Column Count Check for RIGHT table', async ({ page }) => {
