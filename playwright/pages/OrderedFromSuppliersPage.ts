@@ -15,13 +15,12 @@ export class CreateOrderedFromSuppliersPage extends PageObject {
     this.page = page;
   }
 
-  async orderFromProduction(supplier: Supplier) {
-    const locator = this.page
-      .locator('.type-operation')
-      .filter({ hasText: Supplier[supplier] });
-
-    await locator.waitFor({ state: 'visible' });
-
-    await locator.click();
-  }
+  // async orderFromProduction(supplier: Supplier) {
+  //   const typeOpetations = this.page.$$('.type-operation');
+  //   for (const typeOpetation of typeOpetations) {
+  //     const nameOperation = typeOpetation.textContent().trim();
+  //     if (nameOperation == supplier) {
+  //     }
+  //   }
+  // }
 }
