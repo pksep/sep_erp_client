@@ -1,17 +1,22 @@
 import Req from '@/utils/req';
 import { defineStore } from 'pinia';
+import Cookies from 'universal-cookie';
 
 interface ILoginAuthData {
   login: string;
   password: string;
+  saveSession?: boolean;
 }
+
+const cookies = new Cookies(null, { path: '/', sameSite: 'lax' });
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     _auth: localStorage.getItem('auth')
       ? JSON.parse(localStorage.getItem('auth'))
       : null,
-    _roleAccesses: null
+    _roleAccesses: null,
+    _sessionHistory: null
   }),
   getters: {
     getAuth: state => state._auth,
@@ -24,7 +29,8 @@ export const useAuthStore = defineStore('auth', {
               acessType
             ]
           : state._roleAccesses?.accesses[relativeItem][acessType];
-      }
+      },
+    getSessionHistory: state => state._sessionHistory
   },
   actions: {
     /**
@@ -57,7 +63,7 @@ export const useAuthStore = defineStore('auth', {
       }
 
       if (auth.id) {
-        this.updateAuth({ auth });
+        this.updateAuth({ auth }, data.saveSession);
         return {
           type: 's',
           message: 'Пользователь авторизован'
@@ -76,7 +82,7 @@ export const useAuthStore = defineStore('auth', {
         this.setRoleAccesses(result);
       }
     },
-    updateAuth({ auth }) {
+    updateAuth({ auth }, saveSession = true) {
       if (!auth?.role || !auth?.role?.accesses) this.unAuth();
       this.setRoleAccesses({
         ...auth.role,
@@ -85,6 +91,14 @@ export const useAuthStore = defineStore('auth', {
 
       this._auth = auth;
       localStorage.setItem('auth', JSON.stringify(auth));
+      if (saveSession) {
+        this._sessionHistory = {
+          id: auth.id,
+          tabel: auth.tabel,
+          login: auth.login
+        };
+        cookies.set('session', this._sessionHistory, { maxAge: 86400 });
+      }
     },
     unAuth() {
       this._auth = null;
@@ -93,6 +107,13 @@ export const useAuthStore = defineStore('auth', {
     },
     setRoleAccesses(role) {
       this._roleAccesses = role;
+    },
+    removeSession() {
+      this._sessionHistory = null;
+      cookies.remove('session');
+    },
+    getSessions() {
+      if (cookies.get('session')) this._sessionHistory = cookies.get('session');
     }
   }
 });
