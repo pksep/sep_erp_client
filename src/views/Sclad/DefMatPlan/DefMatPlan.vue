@@ -4,21 +4,26 @@
       Дефицит материалов на план (металлообработка)
     </h3>
 
-    <div style="margin-top: 20px; display: flex; gap: 10px">
+    <div
+      style="margin-top: 20px; display: flex; gap: 10px"
+      data-testid="DefMatPlan-ShipmentList"
+    >
       <button
         style="width: 162px; font-size: 11px"
         @click="state.isShowShipments = !state.isShowShipments"
+        data-testid="DefMatPlan-ShipmentList-ShipmentShow"
       >
         {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
       </button>
       <button
         style="width: 162px; font-size: 11px"
         @click="cleanSelectedShipments"
+        data-testid="DefMatPlan-ShipmentList-ShipmentClear"
       >
         Сбросить все фильтры
       </button>
     </div>
-    <div class="table_block">
+    <div class="table_block" data-testid="DefMatPlan-ShipmentList-TableBlock">
       <ShipmentList
         v-if="state.isShowShipments"
         ref="shipmentListRef"
@@ -26,10 +31,10 @@
         @unmount_set="toSetOrders"
         @unmount_clear="unmount_clear"
         :byCustomer="['buyer']"
-        data-testid="DefMatPlan-ShipmentList"
+        data-testid="DefMatPlan-ShipmentList-Table"
       />
 
-      <div class="scroll-table table_material">
+      <div class="scroll-table table_material" data-testid="DefMatPlan-Scroll">
         <TableTypeMaterial data-testid="DefMatPlan-TableTypeMaterial" />
         <TableMaterial
           :type_view="'def'"

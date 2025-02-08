@@ -15,7 +15,7 @@
     "@babel/eslint-parser": "^7.25.7",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.10.4",
-    "@sep-erp-server/zod-shared": "^0.0.91",
+    "@sep-erp-server/zod-shared": "^0.0.93",
     "@vue/eslint-config-airbnb": "^8.0.0",
     "@vueform/multiselect": "^2.6.10",
     "core-js": "^3.38.1",
@@ -66,5 +66,5 @@
     "last 2 versions",
     "not dead"
   ],
-  "packageManager": "pnpm@10.0.0+sha512.6e2baf77d06b9362294152c851c4f278ede37ab1eba3a55fda317a4a17b209f4dbb973fb250a77abc463a341fcb1f17f17cfa24091c4eb319cda0d9b84278387"
+  "packageManager": "pnpm@10.2.0+sha256.72f1630812107c8723eb5be4517725f3e13f09cfd8f71571cf29f23ce318bdb7"
 }

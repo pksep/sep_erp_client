@@ -32,9 +32,6 @@
                 Номер заказа
               </th>
               <th data-testid="ModalKitsList-TableHeader-Collected">Собрано</th>
-              <th data-testid="ModalKitsList-TableHeader-Received">
-                Оприходовано
-              </th>
               <th data-testid="ModalKitsList-TableHeader-User">Сотрудник</th>
               <th data-testid="ModalKitsList-TableHeader-QuantityToShip">
                 Кол-во на отгрузку
@@ -70,9 +67,6 @@
               <td class="center" data-testid="ModalKitsList-TableRow-Collected">
                 {{ item.kolvo_collected }}
               </td>
-              <td class="center" data-testid="ModalKitsList-TableRow-Received">
-                {{ item.quantity_received }}
-              </td>
               <td class="center" data-testid="ModalKitsList-TableRow-User">
                 {{ item.user }}
               </td>
@@ -81,21 +75,17 @@
                 data-testid="ModalKitsList-TableRow-QuantityInput"
               >
                 {{ item.count_to_received }} из
-                {{ item.kolvo_collected - item.quantity_received }}
+                {{ item.kolvo_collected }}
                 <br />
                 <input
                   :disabled="isDisabled(item)"
                   type="number"
-                  :max="item.kolvo_collected - item.quantity_received"
+                  :max="item.kolvo_collected"
                   :min="1"
                   :value="item.count_to_received"
                   @input="
                     event => {
-                      changeCountToReceived(
-                        event,
-                        item.kolvo_collected - item.quantity_received,
-                        item
-                      );
+                      changeCountToReceived(event, item.kolvo_collected, item);
                     }
                   "
                   data-testid="ModalKitsList-TableRow-QuantityInputField"
@@ -178,7 +168,6 @@ const state = reactive({
   loader: false,
   kits: [],
   selectKits: [],
-  span_ship: null,
   leftByMax: computed(
     () =>
       props.maxCreateQuantity -
@@ -186,7 +175,7 @@ const state = reactive({
   )
 });
 
-const toggleKits = (item, e) => {
+const toggleKits = (item, e): void => {
   const findKit = state.selectKits.find(el => el.id === item.id);
   if (findKit) {
     findKit.count_to_received = 0;
@@ -196,7 +185,7 @@ const toggleKits = (item, e) => {
     if (state.leftByMax < 1) return;
     if (e.classList) e.classList.toggle('checkbox_block_select');
 
-    const kol = moreMinusNum(item.kolvo_collected - item.quantity_received);
+    const kol = moreMinusNum(item.kolvo_collected);
 
     const maxByRelative =
       props.maxCreateQuantity < kol ? props.maxCreateQuantity : kol;
@@ -208,24 +197,22 @@ const toggleKits = (item, e) => {
   }
 };
 
-const push = () => {
+const push = (): void => {
   emits('unmount', state.selectKits);
   exit();
 };
 
-const exit = (message = '') => {
+const exit = (message = ''): void => {
   state.loader = false;
   showMessage('', message, 'i');
   destroyModalF();
 };
 
-const maxSelectReceived = () => {
-  return state.kits.reduce((acc, cur) => acc + cur.count_to_received, 0);
-};
+const maxSelectReceived = (): number =>
+  state.kits.reduce((acc, cur) => acc + cur.count_to_received, 0);
 
-const isDisabled = kit => {
-  return state.selectKits.find(el => el.id === kit.id) ? false : true;
-};
+const isDisabled = kit =>
+  state.selectKits.find(el => el.id === kit.id) ? false : true;
 
 const changeCountToReceived = (event: Event, maxKolvo: number, item): void => {
   const target = event.target as HTMLInputElement;

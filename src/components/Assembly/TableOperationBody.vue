@@ -42,17 +42,13 @@
           data-testid="TableOperationBody-Multiselect-ResponsibleUsers"
         />
       </p>
+      <SelectObject
+        @unmount="unmountSelectObject"
+        ref="selectObjectRef"
+        :is-show-detal="false"
+        data-testid="TableOperationBody-SelectObject-SelectObject"
+      />
     </div>
-
-    <h4 data-testid="TableOperationBody-StatusOperation-Sorted">
-      Сортировка по родителю:
-    </h4>
-    <SelectObject
-      @unmount="unmountSelectObject"
-      ref="selectObjectRef"
-      :is-show-detal="false"
-      data-testid="TableOperationBody-SelectObject-SelectObject"
-    />
     <div
       style="margin-top: 20px; display: flex; gap: 10px"
       data-testid="TableOperationBody-OperationTable-Wrapper"
@@ -378,7 +374,7 @@ onUnmounted(async () => {
 .scroll-table {
   user-select: none;
   width: 100%;
-  height: 90vh !important;
+  height: 65vh !important;
   overflow-y: scroll;
 }
 th {
@@ -412,7 +408,6 @@ th {
 }
 .p_select_header {
   display: flex;
-  width: 400px;
   align-items: center;
 }
 .p_select_header > select {
@@ -431,8 +426,6 @@ th {
   width: 200px;
 }
 .fixed_table_85 {
-  position: sticky;
   top: 0px;
-  background: #b6b6b6;
 }
 </style>

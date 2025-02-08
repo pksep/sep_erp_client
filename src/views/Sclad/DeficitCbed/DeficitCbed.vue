@@ -42,22 +42,30 @@
         </div>
       </div>
     </div>
-    <div style="margin-top: 20px; display: flex; gap: 10px">
+    <div
+      style="margin-top: 20px; display: flex; gap: 10px"
+      data-testid="ComplectKit-ShipmentList-Shipments"
+    >
       <button
         style="width: 162px; font-size: 11px"
         @click="state.isShowShipments = !state.isShowShipments"
+        data-testid="ComplectKit-ShipmentList-ShipmentsShow"
       >
         {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
       </button>
       <button
         style="width: 162px; font-size: 11px"
         @click="cleanSelectedShipments"
+        data-testid="ComplectKit-ShipmentList-ShipmentsClear"
       >
         Сбросить все фильтры
       </button>
     </div>
-    <div class="table_block">
-      <div style="width: auto">
+    <div class="table_block" data-testid="ComplectKit-ShipmentList-TableBlock">
+      <div
+        style="width: auto"
+        data-testid="ComplectKit-ShipmentList-TableBlock-Wrapper"
+      >
         <ShipmentList
           v-if="state.isShowShipments"
           ref="shipmentListRef"
@@ -65,7 +73,7 @@
           @unmount_set="toSetOrders"
           @update_data="clearAllCbed"
           @unmount_set_work="toSetOrdersAss"
-          data-testid="DeficitCbed-ShipmentList"
+          data-testid="DeficitCbed-ShipmentList-Table"
         />
       </div>
       <div
@@ -772,7 +780,7 @@ th {
   user-select: none;
   width: 100%;
   display: inline-block;
-  height: 75vh !important;
+  height: 67vh !important;
   overflow: scroll;
 }
 

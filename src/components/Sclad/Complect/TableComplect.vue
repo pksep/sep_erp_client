@@ -1,20 +1,28 @@
 <template>
   <div data-testid="TableComplect-TableComplect-Container">
-    <div style="margin-top: 20px; display: flex; gap: 10px">
+    <div
+      style="margin-top: 20px; display: flex; gap: 10px"
+      data-testid="TableComplect-ShipmentList"
+    >
       <button
         style="width: 162px; font-size: 11px"
         @click="state.isShowShipments = !state.isShowShipments"
+        data-testid="TableComplect-ShipmentList-ShipmentShow"
       >
         {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
       </button>
       <button
         style="width: 162px; font-size: 11px"
         @click="cleanSelectedShipments"
+        data-testid="TableComplect-ShipmentList-ShipmentClear"
       >
         Сбросить все фильтры
       </button>
     </div>
-    <div class="table_block">
+    <div
+      class="table_block"
+      data-testid="TableComplect-ShipmentList-TableBlock"
+    >
       <ShipmentList
         v-if="state.isShowShipments"
         @unmount_set="toUnmountSetOrders"
@@ -772,11 +780,20 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.main {
+  overflow-x: scroll;
+  overflow-y: hidden;
+}
+
 .table-scroll__listener {
-  overflow: scroll;
+  overflow-y: scroll;
   width: 100%;
   max-height: 700px;
   height: 75vh;
+}
+
+table {
+  width: 100%;
 }
 
 .fixed_table_85 {

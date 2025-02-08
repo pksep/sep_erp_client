@@ -5,7 +5,7 @@
       <div class="filter-resp" data-testid="ResultWork-Filter-Resp">
         <strong
           style="margin-left: 20px"
-          data-testid="ResultWork-Filter-Resp-Label"
+          data-testid="ResultWork-Filter-RespLabel"
           >Фильтрация по сотрудникам:</strong
         >
         <img
@@ -13,13 +13,13 @@
           @click="selectUser"
           class="link_img"
           atl="Показать"
-          data-testid="ResultWork-Filter-Resp-Image"
+          data-testid="ResultWork-Filter-RespImage"
         />
       </div>
       <button
         v-if="state.responsibleUserId"
         @click="clearResponsibleUser"
-        data-testid="ResultWork-Filter-Resp-Button"
+        data-testid="ResultWork-Filter-RespButton"
       >
         Сбросить фильтр
       </button>

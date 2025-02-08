@@ -6,7 +6,7 @@
   >
     <Loader v-if="state.loader" data-testid="OstatkiPCBDTable-Loader" />
     <table class="table-base-detal" data-testid="OstatkiPCBDTable-Table">
-      <tbody class="fixed_table_10">
+      <thead class="fixed_table_10">
         <tr>
           <th
             colspan="5"
@@ -20,26 +20,40 @@
           <th
             v-if="!props.isShowInKit"
             data-testid="OstatkiPCBDTable-Header-Designation"
+            class="designation"
           >
             Обозначение
           </th>
           <th
             v-if="!props.isShowInKit"
             data-testid="OstatkiPCBDTable-Header-Article"
+            class="articl"
           >
             Артикул
           </th>
-          <th v-else data-testid="OstatkiPCBDTable-Header-Designation">
+          <th
+            v-else
+            data-testid="OstatkiPCBDTable-Header-Designation"
+            class="descignation"
+          >
             Обозначение
           </th>
-          <th data-testid="OstatkiPCBDTable-Header-Name">Наименование</th>
-          <th data-testid="OstatkiPCBDTable-Header-Stock">Остаток на складе</th>
-          <th data-testid="OstatkiPCBDTable-Header-PlannedArrival">
+          <th data-testid="OstatkiPCBDTable-Header-Name" class="name">
+            Наименование
+          </th>
+          <th data-testid="OstatkiPCBDTable-Header-Stock" class="numbers">
+            Остаток на складе
+          </th>
+          <th
+            data-testid="OstatkiPCBDTable-Header-PlannedArrival"
+            class="numbers"
+          >
             План. приход
           </th>
           <th
             v-if="props.isShowInKit"
             data-testid="OstatkiPCBDTable-Header-InKits"
+            class="numbers"
           >
             В наборах
           </th>
@@ -53,7 +67,7 @@
             />
           </td>
         </tr>
-      </tbody>
+      </thead>
       <tbody>
         <tr
           v-for="item in props.items"
@@ -230,8 +244,29 @@ onMounted(async () => {
 <style scoped>
 .scroll-table {
   height: 700px;
-  float: left;
-  width: 470px;
+  width: fit-content;
   overflow-y: scroll;
+}
+
+table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+th {
+  word-break: break-all;
+}
+
+th.numbers {
+  width: 10%;
+}
+
+th.name {
+  width: 20%;
+}
+
+th.articl,
+th.designation {
+  width: 10%;
 }
 </style>

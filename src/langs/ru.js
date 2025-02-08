@@ -167,6 +167,7 @@ export default {
     [ActionEntityTypes.movement_object]: 'Объект перемещения',
     [ActionEntityTypes.waybill]: 'Приход на склад',
     [ActionEntityTypes.deliveries]: 'Поставки',
-    [ActionEntityTypes.production_task]: 'Производственная задача'
+    [ActionEntityTypes.production_task]: 'Производственная задача',
+    [ActionEntityTypes.type_operation]: 'Тип операции'
   }
 };

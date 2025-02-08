@@ -973,13 +973,11 @@ td {
 .scroll-table {
   user-select: none;
   width: 100%;
-  height: 90vh !important;
+  height: 67vh !important;
   overflow-y: scroll;
 }
 
 .fixed_table_85 {
-  position: sticky;
   top: 0px;
-  background: #b6b6b6;
 }
 </style>
