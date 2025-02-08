@@ -164,7 +164,7 @@ const state = reactive({
 
 const checkMaxUncomplektQuantity = (event, kit): void => {
   const newNumber = Number(event.target.value);
-  if (newNumber > kit.kolvo_collected || newNumber > 1) {
+  if (newNumber > kit.kolvo_collected || newNumber < 1) {
     showMessage(
       '',
       `Вы не можете разкомплектовать больше, чем ${kit.kolvo_collected} И меньше 1`,
