@@ -29,36 +29,13 @@
         @change="getLogin"
       />
     </div>
-
-    <div class="authorization__inputs">
-      <div class="authorization__inputs__password">
-        <label class="authorization__label" for="password">Пароль</label>
-        <YIcon
-          name="eye"
-          @click="changeType"
-          v-if="state.typePassword === 'text'"
-        />
-        <YIcon
-          name="eyeOff"
-          @click="changeType"
-          v-if="state.typePassword === 'password'"
-        />
-      </div>
-      <YInput
-        class="authorization__input"
-        :type="state.typePassword"
-        name="password"
-        id="password"
-        placeholder="Введите пароль"
-        v-model="state.data.password"
-      />
-    </div>
-
+    <Password v-model="state.data.password" />
     <div class="authorization__save-account">
       <YCheckbox
         size="big"
         id="save"
         :disabled="state.isDisabledLogin"
+        v-model="state.isSaveSession"
         class="authorization__save-account__checkbox"
       />
       <label for="save" class="authorization__label"> Запомнить аккаунт </label>
@@ -76,6 +53,7 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, watch } from 'vue';
+import Password from '@/components/Authorization/Password';
 
 const state = reactive({
   data: {
@@ -84,16 +62,13 @@ const state = reactive({
     logins: [],
     tabels: []
   },
-  typePassword: 'password',
+  isSaveSession: false,
   isDisabledLogin: true
 });
 
 const emits = defineEmits(['unmount']);
 
 const loginData = defineModel();
-
-const changeType = (): void =>
-  (state.typePassword = state.typePassword != 'text' ? 'text' : 'password');
 
 const getLogin = (val: string): void => {
   state.data.login = val;
@@ -106,7 +81,13 @@ const getTabel = (tabel: string): void => {
 };
 
 const login = (): void =>
-  emits('unmount', { login: state.data.login, password: state.data.password });
+  emits('unmount', {
+    id: state.data.profiles.filter(item => item.login === state.data.login)[0]
+      .id,
+    login: state.data.login,
+    password: state.data.password,
+    saveSession: state.isSaveSession
+  });
 
 watch(loginData, () => {
   state.data = loginData.value;
@@ -126,17 +107,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.authorization__inputs__password {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: #666666;
-}
-
-fieldset.authorization__input {
-  border-radius: 12px;
-}
-
 .authorization__title {
   font-size: 30px;
   font-weight: normal;
@@ -170,10 +140,6 @@ fieldset.authorization__input {
 
 .authorization__block__figure {
   justify-self: end;
-}
-
-.input-yui-kit.initial::before {
-  border-color: var(--grey7) !important;
 }
 
 .authorization__inputs {

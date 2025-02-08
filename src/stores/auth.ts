@@ -82,7 +82,7 @@ export const useAuthStore = defineStore('auth', {
         this.setRoleAccesses(result);
       }
     },
-    updateAuth({ auth }, saveSession = true) {
+    updateAuth({ auth }, saveSession = false) {
       if (!auth?.role || !auth?.role?.accesses) this.unAuth();
       this.setRoleAccesses({
         ...auth.role,
@@ -97,7 +97,9 @@ export const useAuthStore = defineStore('auth', {
           tabel: auth.tabel,
           login: auth.login
         };
-        cookies.set('session', this._sessionHistory, { maxAge: 86400 });
+        cookies.set(`userSession-${auth.id}`, this._sessionHistory, {
+          maxAge: 86400
+        });
       }
     },
     unAuth() {
@@ -108,12 +110,17 @@ export const useAuthStore = defineStore('auth', {
     setRoleAccesses(role) {
       this._roleAccesses = role;
     },
-    removeSession() {
+    removeSession(id) {
       this._sessionHistory = null;
-      cookies.remove('session');
+      cookies.remove(`userSession-${id}`);
     },
     getSessions() {
-      if (cookies.get('session')) this._sessionHistory = cookies.get('session');
+      const allCookies = cookies.getAll();
+      return Object.values(allCookies);
+    },
+    getSession(id) {
+      if (cookies.get(`userSession-${id}`))
+        this._sessionHistory = cookies.get(`userSession-${id}`);
     }
   }
 });
