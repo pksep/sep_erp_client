@@ -4,6 +4,8 @@ node_modules
 /build
 /playwright/logs
 /playwright/test-results
+/playwright/allure-results
+/playwright/allure-report
 
 # local env files
 .env.*
