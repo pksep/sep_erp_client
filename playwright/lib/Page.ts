@@ -465,8 +465,8 @@ export class PageObject extends AbstractPage {
     
 
     async findColumn(page: Page, tableId: string, colId: string): Promise<number | false> {
-        logger.info('Task started: Finding table and printing header rows HTML.');
-    
+        console.log('Task started: Finding table and printing header rows HTML.');
+
         // Find the table with data-testid = tableId, if not found, look for id = tableId
         let table = await page.$(`[data-testid="${tableId}"]`);
         if (!table) {
@@ -478,7 +478,7 @@ export class PageObject extends AbstractPage {
             return false;
         }
     
-        logger.info(`Table with data-testid or id "${tableId}" found.`);
+        console.log(`Table with data-testid or id "${tableId}" found.`);
     
         // Find all rows within the table head
         const headerRows = await table.$$('thead tr');
@@ -491,15 +491,15 @@ export class PageObject extends AbstractPage {
                 filteredHeaderRows.push(row);
             }
         }
-    
+
         // Log the HTML content of the filtered rows and the row count
-        logger.info(`Extracted ${filteredHeaderRows.length} row(s) with header information.`);
+        console.log(`Extracted ${filteredHeaderRows.length} row(s) with header information.`);
         for (let rowIndex = 0; rowIndex < filteredHeaderRows.length; rowIndex++) {
             const row = filteredHeaderRows[rowIndex];
             const rowHtml = await row.evaluate(node => node.innerHTML);
             logger.info(`Row ${rowIndex} HTML: ${rowHtml}<br>`);
         }
-    
+
         if (filteredHeaderRows.length >= 2) {
             const firstRowHeaders = await filteredHeaderRows[0].$$('th');
             const secondRowHeaders = await filteredHeaderRows[1].$$('th');
