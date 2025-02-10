@@ -1,6 +1,0 @@
-"DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
-"","3594","Test Case - Verify Product Shortage Page Column Count and Order Check for RIGHT table","suite2","Fri Feb 07 16:43:51 GMT+06:00 2025","passed","Fri Feb 07 16:43:55 GMT+06:00 2025","suite2","main.spec.ts","",""
-"","3689","Test Case - Verify Product Shortage Page Column Count and Order Check for LEFT table","suite2","Fri Feb 07 16:43:55 GMT+06:00 2025","passed","Fri Feb 07 16:43:59 GMT+06:00 2025","suite2","main.spec.ts","",""
-"","14376","Test Case - Verify Product Shortage Page Row Ordering for RIGHT table","suite2","Fri Feb 07 16:44:06 GMT+06:00 2025","passed","Fri Feb 07 16:44:20 GMT+06:00 2025","suite2","main.spec.ts","",""
-"","3408","Test Case - Verify Product Shortage Page Column header values Check for LEFT table","suite2","Fri Feb 07 16:44:03 GMT+06:00 2025","passed","Fri Feb 07 16:44:06 GMT+06:00 2025","suite2","main.spec.ts","",""
-"","3743","Test Case - Verify Product Shortage Page Column header values Check for RIGHT table","suite2","Fri Feb 07 16:43:59 GMT+06:00 2025","passed","Fri Feb 07 16:44:03 GMT+06:00 2025","suite2","main.spec.ts","",""
