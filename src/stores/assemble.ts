@@ -393,7 +393,7 @@ export const useAssembleStore = defineStore('assemble', {
 
         assembly.current = {
           ...updatedOperations,
-          createCount: returnKolvoCreateWorking(updatedOperations, false)
+          createCount: returnKolvoCreateWorking(updatedOperations.marks, false)
         };
       }
     },
@@ -409,7 +409,7 @@ export const useAssembleStore = defineStore('assemble', {
 
           currentOperation = {
             ...currentOperation,
-            createCount: returnKolvoCreateWorking(currentOperation, false)
+            createCount: returnKolvoCreateWorking(currentOperation.marks, false)
           };
 
           return {

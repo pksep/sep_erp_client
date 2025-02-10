@@ -310,7 +310,7 @@ const unmount_marks_create = result => {
 };
 
 const addMark = operation => {
-  const createdKol = returnKolvoCreateWorking(operation, false);
+  const createdKol = returnKolvoCreateWorking(operation.marks, false);
 
   if (
     createdKol >=
@@ -354,7 +354,7 @@ const deleteMarkChild = async markId => {
 };
 
 const returnKolvoCreateMark = (oper, brak = true) => {
-  return returnKolvoCreateWorking(oper, brak);
+  return returnKolvoCreateWorking(oper.marks, brak);
 };
 
 const returnStatus = oper => {

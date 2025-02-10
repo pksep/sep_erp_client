@@ -254,25 +254,6 @@ export const useMetalworkingStore = defineStore('metalworking', {
       this._metaloworkings = this._metaloworkings.concat(result.rows);
       this._metaloworkingsCount = result.rows.length ? result.count : 0;
     },
-    sortMaterialStatus(val) {
-      if (this._middlewareStatus.length == 0)
-        this._middlewareStatus = this._metaloworkings;
-
-      this._metaloworkings = this._middlewareStatus;
-      if (val == 'Все') return null;
-
-      if (val == 'В работе')
-        this._metaloworkings = this._middlewareStatus.filter(
-          m =>
-            m.kolvo_shipments - returnKolvoCreateWorking(m) != 0 &&
-            !returnKolvoCreateWorking(m)
-        );
-
-      if (val == 'Готово')
-        this._metaloworkings = this._middlewareStatus.filter(
-          m => m.kolvo_shipments - returnKolvoCreateWorking(m) < 1
-        );
-    },
     updateProcessMetallworking(newMetall: any): void {
       const metalloworking = this._metaloworkings.find(
         obj => obj.id === newMetall.id
@@ -289,7 +270,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
 
         metalloworking.current = {
           ...updatedOperation,
-          createCount: returnKolvoCreateWorking(updatedOperation)
+          createCount: returnKolvoCreateWorking(updatedOperation.marks)
         };
       }
     },
