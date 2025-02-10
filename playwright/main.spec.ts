@@ -1,18 +1,28 @@
 // main.spec.ts
-import { test } from '@playwright/test';
-import { runTC000 } from './testcases/TC000.spec'; 
-import { runTC0000 } from './testcases/TC0000.spec'; 
-import { runP001 } from './testcases/P001.spec'; 
-import { runP002 } from './testcases/P002.spec'; 
-import { ENV } from './config'; 
+import { ENV } from './config'; // Import the selected suite from configuration
+import { testSuites } from './testSuiteConfig'; // Import all test suites
+import { test } from '@playwright/test'; // Import Playwright's test module
 
-const suiteName = ENV.TEST_SUITE; 
+// Define the type for the keys of testSuites
+type TestSuiteKeys = keyof typeof testSuites;
 
-// Define the test suite
-test.describe(suiteName, () => {
-    // Execute the test function for TC002
+// Ensure selectedSuite is typed as one of the keys of testSuites
+const selectedSuite: TestSuiteKeys = ENV.TEST_SUITE as TestSuiteKeys; // Type assertion
 
-    //runTC000();
-    //runTC0000();
-    runP002();
-});
+// Check if the selected suite exists
+if (testSuites[selectedSuite]) {
+    // Create a test.describe block for the selected test suite
+    test.describe(selectedSuite, () => {
+        // Loop through each test function in the suite and call it
+        testSuites[selectedSuite].forEach(testFunc => {
+            if (typeof testFunc === 'function') {
+                // Directly invoke the test function without wrapping in test()
+                testFunc(); // Ensure your test functions are set up to run independently
+            } else {
+                console.error(`Test function for suite "${selectedSuite}" is not a valid function.`);
+            }
+        });
+    });
+} else {
+    console.error(`Test suite "${selectedSuite}" not found.`);
+}

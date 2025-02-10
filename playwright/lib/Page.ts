@@ -98,9 +98,14 @@ export class PageObject extends AbstractPage {
      * @param login - The login username.
      * @param password - The login password.
      */    
+    
     async fillLoginForm(page: Page, tabel: string, login: string, password: string): Promise<void> {
+        const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
         // Wait for and select the "tabel" option
+        await delay(1000);
         await page.waitForSelector('select[data-testid="Authorization-Form-SelectTabel"]', { state: 'visible' });
+
         const tableSelectElement = await page.$('select[data-testid="Authorization-Form-SelectTabel"]');
         if (!tableSelectElement) {
             throw new Error('Select element with name "tabel" not found');

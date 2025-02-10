@@ -3,7 +3,7 @@ import { SELECTORS } from '../config';
 import { AbstractPage } from '../lib/AbstractPage';
 import logger from '../lib/logger'; // Added logger import
 
-export function createTC002(dataTestId: string) {
+export function runTC002(dataTestId: string) {
     test(`TC002 - Verify Page URL for data-testid: ${dataTestId}`, async ({ page }) => {
         const testCaseId = 'TC002';
 

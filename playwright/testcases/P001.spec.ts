@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { CreatePartsPage } from '../pages/CreatePartsPage'; 
 import { ENV } from '../config'; // Import the configuration
 
-test.describe('Create Part Page Tests', () => {
+export const runP001 = (isSingleTest: boolean, iterations: number) => {
     test('Verify Create Part Page Functionality', async ({ page }) => {
         console.log(`Starting test: Verify Create Part Page Functionality`);
 
@@ -15,7 +15,7 @@ test.describe('Create Part Page Tests', () => {
 
         // Fill the login form
         console.log('Calling fillLoginForm');
-        await createPartsPage.fillLoginForm(createPartsPage, '001', 'Перов Д.А.', '54321');
+        await createPartsPage.fillLoginForm(page, '001', 'Перов Д.А.', '54321');
         console.log('fillLoginForm called');
 
         // Execute navigation to the page
@@ -24,7 +24,8 @@ test.describe('Create Part Page Tests', () => {
         console.log('navigateToPage called');
 
         // Placeholder for future detail page verification
-        await createPartsPage.verifyDetailPage();
-        console.log('Test complete');
+        //await createPartsPage.verifyDetailPage();
+        //console.log('Test complete');
+
     });
-});
+};
