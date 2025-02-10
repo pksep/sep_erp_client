@@ -28,9 +28,11 @@
           </h3>
         </div>
         <template v-for="session of state.sessions" :key="session.id">
-          <YSelectList :cn="selectListStyle" class="authorization__block-sessions__account-info__section">
+          <YSelectList
+            :cn="selectListStyle"
+            class="authorization__block-sessions__account-info__section"
+          >
             <template #header>
-              <!-- <div class="authorization__block-sessions__account"> -->
               <picture class="authorization__block-sessions__account__picture">
                 <img
                   class="authorization__block-sessions__account__picture__image"
@@ -44,12 +46,14 @@
               <p class="authorization__block-sessions__account__description">
                 {{ session.tabel }}
               </p>
-              <!-- </div> -->
             </template>
             <template #options>
+              <span
+                class="authorization__block-sessions__account-info__login__overline"
+              />
               <Password v-model="state.loginData.password" />
               <YButton
-                class="authorization__login"
+                class="authorization-options__login"
                 type="submit"
                 :disabled="state.isDisabledLogin"
                 size="small"
@@ -213,6 +217,8 @@ section.authorization__block {
 }
 
 article.authorization__block-sessions {
+  --background: rgba(255, 255, 255, 0.5);
+  --radius: 20px;
   display: grid;
   margin: 0 auto;
   justify-content: center;
@@ -235,11 +241,8 @@ article.authorization__block-sessions {
 }
 
 .authorization__block-sessions__account,
-:deep(.authorization__block-sessions__account-info)
- {
-  --background: rgba(255, 255, 255, 0.5);
+:deep(.authorization__block-sessions__account-info) {
   --width: 469px;
-  --radius: 20px;
   cursor: pointer;
   padding: 15px 25px !important;
   background-color: var(--background);
@@ -249,6 +252,19 @@ article.authorization__block-sessions {
   row-gap: 10px;
   column-gap: 15px;
   width: var(--width);
+}
+
+:deep(
+    .authorization__block-sessions__account-info__section:has(
+        ul.select-list-yui-kit__list[open='true']
+      )
+  ) {
+  & :deep(.select-list-yui-kit__current) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border: 0;
+    margin-top: 2px;
+  }
 }
 
 :deep(.authorization__block-sessions__account-info),
@@ -317,15 +333,31 @@ figure.authorization__block-session__figure {
 }
 
 .authorization__block-sessions__account-info__section {
-    --width: 469px;
+  --width: 469px;
 }
 
-:deep(.authorization__block-sessions__account-info__login) {
-   display: grid;
-   gap: 15px;
-   & div {
-    width: var(--width);
-   }
+:deep(
+    .select-list-yui-kit__list.authorization__block-sessions__account-info__login
+  ) {
+  display: grid;
+  gap: 15px;
+  background-color: var(--background);
+  margin-top: 0;
+  padding: 25px;
+  padding-top: 0px;
+  border-radius: 0 0 var(--radius) var(--radius);
+  border: 0;
+  & .authorization__block-sessions__account-info__login__overline {
+    border: 1px solid var(--blue1);
+  }
+  & fieldset.input-yui-kit {
+    border-radius: 12px;
+  }
+  & button.button-yui-kit.authorization-options__login {
+    background: var(--blue1);
+    justify-content: center;
+    font-size: 20px;
+  }
 }
 
 .authorization__active-toolbar {
