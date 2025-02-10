@@ -1,9 +1,12 @@
 <template>
-  <figure class="authorization__block__figure">
-    <picture>
-      <img src="@/assets/icons/Logotype.png" alt="логотип sep-erp" />
-    </picture>
-  </figure>
+  <header class="authorization__block__header">
+    <slot name="header" />
+    <figure class="authorization__block__figure">
+      <picture>
+        <img src="@/assets/icons/Logotype.png" alt="логотип sep-erp" />
+      </picture>
+    </figure>
+  </header>
   <div class="authorization__block__login">
     <h1 class="authorization__title">Вход в ERP-систему</h1>
     <div class="authorization__inputs">
@@ -52,7 +55,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, watch } from 'vue';
+import { reactive, watch } from 'vue';
 import Password from '@/components/Authorization/Password';
 
 const state = reactive({
@@ -89,9 +92,13 @@ const login = (): void =>
     saveSession: state.isSaveSession
   });
 
-watch(loginData, () => {
-  state.data = loginData.value;
-});
+watch(
+  loginData,
+  async () => {
+    state.data = loginData.value;
+  },
+  { deep: true }
+);
 
 watch(
   [() => state.data.login, () => state.data.password],
@@ -100,10 +107,6 @@ watch(
       state.data.login != null && state.data.password?.length > 2
     ))
 );
-
-onMounted(() => {
-  state.data = loginData.value;
-});
 </script>
 
 <style scoped>
@@ -115,9 +118,9 @@ onMounted(() => {
 
 .authorization__save-account {
   display: inline-grid;
-  grid-template-columns: 0.1fr 0.9fr;
+  grid-template-columns: 9.4% 99.6%;
+  justify-items: start;
   align-items: center;
-  gap: 15px;
 }
 
 .authorization__login {
@@ -135,11 +138,8 @@ onMounted(() => {
   display: grid;
   place-content: center;
   gap: 25px;
-  margin-bottom: 250px;
-}
-
-.authorization__block__figure {
-  justify-self: end;
+  margin-top: 125px;
+  margin-bottom: 125px;
 }
 
 .authorization__inputs {
@@ -153,5 +153,28 @@ onMounted(() => {
 
 .authorization__combobox {
   --width: 460px;
+  & :deep(.filter__header) {
+    --radius: 12px;
+    width: var(--width);
+    padding: 16px 15px;
+    max-width: var(--width);
+  }
+}
+
+.authorization__combobox :deep(input.combobox__input) {
+  font-size: 16px;
+}
+
+header.authorization__block__header {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  width: 100%;
+  & .authorization__block__figure {
+    width: 60px;
+    height: 60px;
+    margin-right: 50px;
+    justify-self: end;
+  }
 }
 </style>

@@ -25,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, watch } from 'vue';
+import { reactive } from 'vue';
 
 const state = reactive({
   typePassword: 'password'
@@ -43,12 +43,19 @@ const changeType = (): void =>
   gap: 4px;
 }
 
-.input-yui-kit.initial::before {
-  border-color: var(--grey7) !important;
+fieldset.input-yui-kit.authorization__input {
+  &::before {
+    border-radius: 12px;
+    border-color: var(--grey7);
+  }
+  height: auto;
 }
 
-fieldset.authorization__input {
-  border-radius: 12px;
+fieldset.input-yui-kit :deep(input.input-yui-kit__input) {
+  padding-top: 15px;
+  padding-bottom: 17px;
+  padding-left: 24px;
+  font-size: 16px;
 }
 
 .authorization__inputs__password {

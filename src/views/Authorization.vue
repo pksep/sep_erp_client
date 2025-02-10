@@ -1,90 +1,103 @@
 <template>
   <main class="authorization">
     <section class="authorization__block">
-      <LoginForm
-        v-if="state.sessions === null"
-        @unmount="login"
-        v-model="state.loginData"
-      />
-      <template v-else>
-        <article class="authorization__block-sessions">
-          <figure class="authorization__block-session__figure">
-            <picture>
-              <img src="@/assets/icons/Logotype.png" alt="логотип sep-erp" />
-            </picture>
-          </figure>
-          <h1 class="authorization__block-sessions__heading">
-            Вход в ERP-систему
-          </h1>
-          <h2 class="authorization__block-sessions__subheading">
-            C возвращением!
-          </h2>
-          <div
-            class="authorization__block-sessions__account authorization__block-sessions__account_create"
-          >
-            <div class="authorization__block-sessions__account__create-icon">
-              <YIcon name="plus" width="32" height="30" />
-            </div>
-            <h3 class="authorization__block-sessions__account__title">
-              Добавить аккаунт
-            </h3>
+      <article
+        class="authorization__block-sessions"
+        v-if="state.sessions?.length && state.isNotLogin"
+      >
+        <figure class="authorization__block-session__figure">
+          <picture>
+            <img src="@/assets/icons/Logotype.png" alt="логотип sep-erp" />
+          </picture>
+        </figure>
+        <h1 class="authorization__block-sessions__heading">
+          Вход в ERP-систему
+        </h1>
+        <h2 class="authorization__block-sessions__subheading">
+          C возвращением!
+        </h2>
+        <div
+          class="authorization__block-sessions__account authorization__block-sessions__account_create"
+          @click="addAccount"
+        >
+          <div class="authorization__block-sessions__account__create-icon">
+            <YIcon name="plus" width="32" height="30" />
           </div>
-          <template v-for="session of state.sessions" :key="session.id">
-            <YSelectList>
-              <template #header>
-                <div class="authorization__block-sessions__account">
-                  <picture
-                    class="authorization__block-sessions__account__picture"
-                  >
-                    <img
-                      class="authorization__block-sessions__account__picture__image"
-                      :src="getAvatars(session.id)"
-                      alt="аватар пользователя"
-                    />
-                  </picture>
-                  <h3 class="authorization__block-sessions__account__title">
-                    {{ session.login }}
-                  </h3>
-                  <p
-                    class="authorization__block-sessions__account__description"
-                  >
-                    {{ session.tabel }}
-                  </p>
-                </div>
-              </template>
-              <template #options>
-                <Password v-model="state.loginData.password" />
-                <YButton
-                  class="authorization__login"
-                  type="submit"
-                  :disabled="state.isDisabledLogin"
-                  size="small"
-                  @click="
-                    login({
-                      login: session.login,
-                      password: state.loginData.password,
-                      saveSession: true
-                    })
-                  "
-                  >Войти</YButton
-                >
-              </template>
-            </YSelectList>
-          </template>
-        </article>
-
-        <div class="authorization__active-toolbar">
-          <span
-            :class="[`authorization__active-toolbar__circle`, { active: true }]"
-          ></span>
-          <span
-            :class="[
-              `authorization__active-toolbar__circle`,
-              { active: false }
-            ]"
-          ></span>
+          <h3 class="authorization__block-sessions__account__title">
+            Добавить аккаунт
+          </h3>
         </div>
+        <template v-for="session of state.sessions" :key="session.id">
+          <YSelectList :cn="selectListStyle" class="authorization__block-sessions__account-info__section">
+            <template #header>
+              <!-- <div class="authorization__block-sessions__account"> -->
+              <picture class="authorization__block-sessions__account__picture">
+                <img
+                  class="authorization__block-sessions__account__picture__image"
+                  :src="getAvatars(session.id)"
+                  alt="аватар пользователя"
+                />
+              </picture>
+              <h3 class="authorization__block-sessions__account__title">
+                {{ session.login }}
+              </h3>
+              <p class="authorization__block-sessions__account__description">
+                {{ session.tabel }}
+              </p>
+              <!-- </div> -->
+            </template>
+            <template #options>
+              <Password v-model="state.loginData.password" />
+              <YButton
+                class="authorization__login"
+                type="submit"
+                :disabled="state.isDisabledLogin"
+                size="small"
+                @click="
+                  login({
+                    login: session.login,
+                    password: state.loginData.password,
+                    saveSession: true
+                  })
+                "
+                >Войти</YButton
+              >
+            </template>
+          </YSelectList>
+        </template>
+      </article>
+      <template v-else>
+        <LoginForm @unmount="login" v-model="state.loginData">
+          <template #header>
+            <YButton
+              class="authorization__active-btn"
+              type="ghost"
+              size="large"
+              @click="state.isNotLogin = true"
+              v-if="!state.isNotLogin"
+            >
+              <template #left-icon>
+                <YIcon name="chevron-left" />
+              </template>
+              <span class="authorization__active-btn__text"> Назад </span>
+            </YButton>
+          </template>
+        </LoginForm>
       </template>
+      <div class="authorization__active-toolbar" v-if="state.sessions?.length">
+        <span
+          :class="[
+            `authorization__active-toolbar__circle`,
+            { active: state.isNotLogin }
+          ]"
+        ></span>
+        <span
+          :class="[
+            `authorization__active-toolbar__circle`,
+            { active: !state.isNotLogin }
+          ]"
+        ></span>
+      </div>
     </section>
   </main>
 </template>
@@ -114,6 +127,7 @@ const state = reactive({
     profiles: [],
     password: ''
   },
+  isNotLogin: true,
   isDisabledLogin: false,
   getUsers: computed(() => usersStore.getUsers),
   getAuth: computed(() => authStore.getAuth),
@@ -121,6 +135,11 @@ const state = reactive({
 });
 
 const unAuth = (): void => authStore.unAuth();
+
+const selectListStyle = computed(() => ({
+  header: 'authorization__block-sessions__account-info',
+  options: 'authorization__block-sessions__account-info__login'
+}));
 
 const getAvatars = (id: number): string => {
   const baseUrl = import.meta.env.DEV ? '/src/assets/img' : '/img';
@@ -165,6 +184,10 @@ onBeforeMount(async () => {
   state.sessions = await authStore.getSessions();
 });
 
+const addAccount = (): void => {
+  state.isNotLogin = false;
+};
+
 onMounted(async () => {
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
@@ -184,15 +207,14 @@ main.authorization {
 }
 
 section.authorization__block {
-  display: grid;
   border-radius: 25px;
   padding: 30px 10px;
-  justify-content: center;
   background: var(--white);
 }
 
 article.authorization__block-sessions {
   display: grid;
+  margin: 0 auto;
   justify-content: center;
   justify-items: center;
   align-content: start;
@@ -212,22 +234,28 @@ article.authorization__block-sessions {
   color: var(--white);
 }
 
-.authorization__block-sessions__account {
+.authorization__block-sessions__account,
+:deep(.authorization__block-sessions__account-info)
+ {
+  --background: rgba(255, 255, 255, 0.5);
+  --width: 469px;
+  --radius: 20px;
   cursor: pointer;
-  display: grid;
-  background: rgba(255, 255, 255, 0.5);
+  padding: 15px 25px !important;
+  background-color: var(--background);
+  border-radius: var(--radius, 20px);
+  display: grid !important;
   backdrop-filter: blur(30px);
-  border-radius: 20px;
   row-gap: 10px;
   column-gap: 15px;
-  padding: 15px 25px;
-  width: 469px;
+  width: var(--width);
 }
 
+:deep(.authorization__block-sessions__account-info),
 .authorization__block-sessions__account:not(
     .authorization__block-sessions__account_create
   ) {
-  justify-content: start;
+  justify-content: start !important;
   grid-template-areas:
     'a b'
     'a c';
@@ -240,6 +268,7 @@ article.authorization__block-sessions {
 .authorization__block-sessions__account_create {
   align-items: center;
   grid-template-columns: 0.1fr 0.9fr;
+  padding: 15px 25px;
   & .authorization__block-sessions__account__title {
     color: var(--grey5);
     font-size: 16px;
@@ -287,6 +316,18 @@ figure.authorization__block-session__figure {
   }
 }
 
+.authorization__block-sessions__account-info__section {
+    --width: 469px;
+}
+
+:deep(.authorization__block-sessions__account-info__login) {
+   display: grid;
+   gap: 15px;
+   & div {
+    width: var(--width);
+   }
+}
+
 .authorization__active-toolbar {
   display: grid;
   grid-auto-flow: column;
@@ -303,6 +344,16 @@ figure.authorization__block-session__figure {
     &.active {
       background: var(--blue1);
     }
+  }
+}
+
+.authorization__active-btn {
+  display: inline-grid;
+  justify-self: start;
+  align-items: center;
+  margin-left: 40px;
+  & .authorization__active-btn__text {
+    margin-bottom: 3px;
   }
 }
 </style>
