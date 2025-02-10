@@ -9,7 +9,7 @@ export default defineConfig({
   use: {
     baseURL: ENV.BASE_URL,
     headless: ENV.HEADLESS,
-    viewport: { width: 1280, height: 720 },
+    viewport: { width: 1920, height: 929 },
     actionTimeout: 10000,
     ignoreHTTPSErrors: true,
     screenshot: 'only-on-failure'

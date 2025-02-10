@@ -23,8 +23,33 @@ export const runP010 = (isSingleTest: boolean) => {
 
     await page.waitForLoadState('networkidle');
 
-    await page.click('.btn-small btn-add');
+    await page.click('.btn-add');
 
-    // await orderedFromSuppliersPage.orderFromProduction(Supplier.Сборка);
+    await orderedFromSuppliersPage.selectSupplier(Supplier.Детали);
+
+    await orderedFromSuppliersPage.searchModalWindow('Адептус механикус');
+    await page.waitForLoadState('networkidle');
+
+    await orderedFromSuppliersPage.checkTheBox();
+
+    await orderedFromSuppliersPage.enteringOrderQuantity('2');
+
+    await orderedFromSuppliersPage.clickButtonOrder('2');
+
+    const orderNumber = await orderedFromSuppliersPage.orderNumber();
+    console.log(`Полученный номер заказа: ${orderNumber}`);
+
+    await orderedFromSuppliersPage.clickButtonLaunchIntoProduction();
+
+    await orderedFromSuppliersPage.getMessage(orderNumber);
+
+    await orderedFromSuppliersPage.clickButtonCansel();
+
+    await orderedFromSuppliersPage.searchTable(
+      'Адептус механикус',
+      '[data-testid="OrderSuppliers-ScrollTable-TableContainer"]'
+    );
+
+    await orderedFromSuppliersPage.checkOrderNumber(orderNumber);
   });
 };
