@@ -495,7 +495,7 @@ onBeforeMount(async () => {
   }
 
   const countCreate = returnKolvoCreateWorking(
-    state.izd?.current || state.izd,
+    (state.izd?.current || state.izd).marks,
     false
   );
   const actualCreateByOrder = moreMinusNum(
