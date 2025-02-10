@@ -1,8 +1,7 @@
 import { defineConfig } from '@playwright/test';
 import { ENV } from './config'; // Import environment configuration
-import path from 'path';
+import path from 'path'; // Import path module for working with file and directory paths
 
-// Export the configuration
 export default defineConfig({
     testDir: 'D:/Work/sep_erp_client/playwright', // Directory where your test files are located
     timeout: 30000,
