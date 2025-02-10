@@ -1,0 +1,20 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 14
+    },
+    "auditLog": "C:\\Users\\lostname\\Desktop\\Work\\sep_erp_client\\logs\\errors\\.5f18ba2a1e35cb09403ceedce06d157c2be4f893-audit.json",
+    "files": [
+        {
+            "date": 1738927943628,
+            "name": "C:\\Users\\lostname\\Desktop\\Work\\sep_erp_client\\logs\\errors\\error-2025-02-07.log",
+            "hash": "27d0f92cf66a1c2dc9ec7349c23ea238b34acf3f295d1c1bdd2a41877dd08621"
+        },
+        {
+            "date": 1739165808787,
+            "name": "C:\\Users\\lostname\\Desktop\\Work\\sep_erp_client\\logs\\errors\\error-2025-02-10.log",
+            "hash": "3d0dd0a9a50c9d526ea26bfba5bf5f1e20b041fc3e8addcf16cc264d6731a301"
+        }
+    ],
+    "hashType": "sha256"
+}

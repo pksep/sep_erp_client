@@ -8,7 +8,7 @@
  * - 2025-01-20: Added logging, text normalization, and error message handling methods.
  */
 
-import { Page, expect } from '@playwright/test'; // Import Playwright's Page class
+import { Page, expect, Locator } from '@playwright/test'; // Import Playwright's Page class
 import { AbstractPage } from './AbstractPage'; // Import the base AbstractPage class
 import { ENV, SELECTORS } from '../config'; // Import environment and selector configurations
 import { Input } from './Input'; // Import the Input helper class for handling input fields
@@ -622,12 +622,82 @@ export class PageObject extends AbstractPage {
     await searchTable.fill(nameSearch);
     expect(await searchTable.inputValue()).toBe(nameSearch);
     await searchTable.press('Enter');
-
-    await this.waitingTableBody();
   }
 
-  // Ожидание тела таблицы на основной странице
-  private async waitingTableBody() {
-    await this.page.waitForSelector('table tbody tr');
+  // Ожидание тела таблицы
+  async waitingTableBody(locator: string) {
+    const locatorTable = this.page.locator(locator);
+
+    await this.page.waitForSelector(`${locator} tbody tr`, {
+      state: 'visible'
+    });
   }
+}
+
+// Получение потомков из спецификации сущности
+export async function extractDataSpetification(
+  rows: Locator
+): Promise<ISpetificationReturnData> {
+  const cbedListData: ISpetificationData[] = [];
+  const detalListData: ISpetificationData[] = [];
+  const listPokDetListData: ISpetificationData[] = [];
+  const materialListData: ISpetificationData[] = [];
+
+  let currentCarrige = 0;
+
+  const rowsCount = await rows.count();
+
+  for (let i = 0; i < rowsCount; i++) {
+    const row = await rows.nth(i);
+    const classList = await row.getAttribute('class');
+
+    if (!classList?.includes('td-row')) {
+      currentCarrige++;
+      continue;
+    }
+
+    const rowData = row.locator('td');
+
+    if (!(await rowData.count())) continue;
+
+    const cell2 = (await rowData.nth(1).textContent()) || '';
+    const cell3 = (await rowData.nth(2).textContent()) || '';
+    const cell5 = (await rowData.nth(4).textContent()) || '0';
+
+    const designation = cell2?.trim() || '';
+    const name = cell3?.trim() || '';
+    const quantity = Number(cell5?.trim()) || 0;
+
+    if (currentCarrige === 0) {
+      cbedListData.push({ designation, name, quantity });
+    }
+
+    if (currentCarrige === 1) {
+      detalListData.push({ designation, name, quantity });
+    }
+    if (currentCarrige === 2) {
+      listPokDetListData.push({ designation, name, quantity });
+    }
+    if (currentCarrige === 3) {
+      materialListData.push({ designation, name, quantity });
+    }
+  }
+
+  return {
+    cbeds: cbedListData,
+    detals: detalListData,
+    listPokDet: listPokDetListData,
+    materialList: materialListData
+  };
+}
+interface ISpetificationData {
+  designation: string;
+  name: string;
+  quantity: number; // Убедитесь, что все необходимые поля указаны
+}
+interface ISpetificationReturnData {
+  cbeds: ISpetificationData[];
+  detals: ISpetificationData[];
+  listPokDet: ISpetificationData[];
+  materialList: ISpetificationData[];
 }

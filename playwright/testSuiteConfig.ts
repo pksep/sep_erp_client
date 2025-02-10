@@ -8,6 +8,7 @@ export const testSuites: TestSuites = {
   suite3: ['./testcases/P003.spec.ts'],
   pageCreatePart: ['./testcases/P001.spec.ts'],
   pageProductShortage: ['./testcases/P002.spec.ts'],
-  pageOrderedFromSuppliers: ['./testcasec/P010.spec.ts']
+  pageOrderedFromSuppliers: ['./testcasec/P010.spec.ts'],
+  pageLoadingTask: ['./testcasec/P011.spec.ts']
   // Add other suites as needed
 };
