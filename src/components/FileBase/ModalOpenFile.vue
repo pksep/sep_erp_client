@@ -15,6 +15,9 @@
         <YButton
           size="small"
           @click="printDocument(state.urlImg, state.typeDocument)"
+          :disabled="
+            !printableFormats.includes(state.name.split('.').slice(-1)[0])
+          "
         >
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="printer" />
@@ -36,7 +39,7 @@
       <div class="file-modal__content__file-name">
         <span class="file-modal__content__file-name__title">Файл: </span>
         <span class="file-modal__content__file-name__content">
-          {{ state.name }}
+          {{ state.name || '-' }}
         </span>
       </div>
 
@@ -66,7 +69,7 @@
             </template>
           </YButton>
           <div v-else></div>
-          <div class="file-modal__info__block__parameters">
+          <div class="file-modal__info__block__parameters first">
             <label
               class="file-modal__info__block__parameters__label file-modal__info__block__parameters__label_black"
               for="description"
@@ -76,6 +79,7 @@
               id="description"
               class="initial"
               :readonly="!state.isEdit"
+              :disabled="!state.isEdit"
               maxlength="250"
               cols="30"
               rows="10"
@@ -99,7 +103,7 @@
             <label class="file-modal__info__block__parameters__label"
               >Версия:
             </label>
-            <span v-if="!state.isEdit">{{ state.version }}</span>
+            <span v-if="!state.isEdit">{{ state.version || '-' }}</span>
             <YInputNumber
               v-else
               id="version"
@@ -115,7 +119,7 @@
             <span
               class="file-modal__info__block__parameters__span"
               v-if="!state.isEdit"
-              >{{ state.responsibleName }}</span
+              >{{ state.responsibleName || '-' }}</span
             >
             <YSelectFilter
               v-else
@@ -130,7 +134,7 @@
               Файл:
             </label>
 
-            <span v-if="!state.isEdit">{{ state.name }}</span>
+            <span v-if="!state.isEdit">{{ state.name || '-' }}</span>
             <YInput
               v-else
               id="file"
@@ -144,7 +148,7 @@
             <label class="file-modal__info__block__parameters__label"
               >Тип:
             </label>
-            <span v-if="!state.isEdit">{{ state.typeDocument }}</span>
+            <span v-if="!state.isEdit">{{ state.typeDocument || '-' }}</span>
             <YDropdown
               class="file-modal__info__block__select-type"
               v-else
@@ -156,10 +160,7 @@
           </div>
 
           <div v-if="state.isEdit" class="file-modal__info__block__buttons">
-            <YButton
-              type="secondary"
-              size="little"
-              @click="state.isEdit = false"
+            <YButton type="secondary" size="little" @click="handleCancelEdit"
               >Отмена
             </YButton>
             <YButton size="little" @click="update">Сохранить</YButton>
@@ -195,6 +196,17 @@ const filesStore = useFilesStore();
 const props = withDefaults(defineProps<IModalOpenFileProps>(), {
   editable: false
 });
+
+const printableFormats = [
+  'jpg',
+  'png',
+  'jpeg',
+  'webp',
+  'svg',
+  'doc',
+  'docx',
+  'pdf'
+];
 const emit = defineEmits(['unmount', 'unmount_ava']);
 
 const defaultOptionResponsible = ref(null);
@@ -264,18 +276,36 @@ const handleOpen = (url: string): void => {
   window.open(url, '_blank');
 };
 
-const handleDownload = (url: string): void => {
+const handleDownload = async (url: string): Promise<void> => {
   if (!url) {
     console.error('Invalid URL provided');
     return;
   }
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.target = '_blank';
-  anchor.download = url.split('/').pop() || 'downloaded-file';
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok)
+      throw new Error(`Failed to fetch file: ${response.statusText}`);
+
+    const blob = await response.blob();
+    const blobUrl = URL.createObjectURL(blob);
+
+    const anchor = document.createElement('a');
+    anchor.href = blobUrl;
+    anchor.download = url.split('/').pop() || 'downloaded-file';
+    document.body.appendChild(anchor);
+    anchor.click();
+
+    document.body.removeChild(anchor);
+    URL.revokeObjectURL(blobUrl); // Освобождаем память
+  } catch (error) {
+    console.error('Error downloading file:', error);
+  }
+};
+
+const handleCancelEdit = () => {
+  setState();
+  state.isEdit = false;
 };
 
 const update = async (): Promise<void> => {
@@ -313,13 +343,12 @@ const update = async (): Promise<void> => {
 const printDocument = (image, tp) => {
   print({
     printable: image,
-    type: tp == 'pdf' ? 'pdf' : 'image',
+    type: tp === 'pdf' ? 'pdf' : 'image',
     imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
   });
 };
 
-onMounted(async () => {
-  console.log(props.parametrs);
+const setState = async () => {
   if (!props.parametrs) {
     return;
   }
@@ -359,6 +388,10 @@ onMounted(async () => {
   }
 
   state.openModal = true;
+};
+
+onMounted(() => {
+  setState();
 });
 </script>
 <style scoped>
@@ -379,7 +412,7 @@ section.file-modal__content {
   display: grid;
   grid-auto-flow: column;
   justify-content: start;
-  gap: 15px;
+  gap: 10px;
 }
 .file-modal__content__file-name {
   display: flex;
@@ -397,7 +430,7 @@ section.file-modal__content {
 .file-modal__info {
   & .file-modal__info__title {
     font-size: 20px;
-    margin: 5px 0 20px;
+    margin: 5px 0 15px;
     font-weight: normal;
   }
   & .file-modal__info__block__buttons {
@@ -446,8 +479,13 @@ section.file-modal__content {
   display: grid;
   grid-template-columns: 0.1fr 0.9fr;
   align-items: center;
+
   &:not(:last-child) {
     margin-bottom: 5px;
+  }
+
+  &.first {
+    margin-bottom: 10px;
   }
   & .file-modal__info__block__parameters__label {
     width: 161px;
@@ -490,5 +528,13 @@ section.file-modal__content {
 
 :deep(.checkbox-yui-kit) {
   margin: 0;
+}
+
+:deep(.picture-yui-kit__picture__image) {
+  padding: 20px;
+}
+
+:deep(fieldset.input-yui-kit:disabled .input-yui-kit__input) {
+  background-color: white !important;
 }
 </style>

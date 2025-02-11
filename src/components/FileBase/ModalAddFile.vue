@@ -33,15 +33,14 @@
               <YCheckbox id="base" v-model="state.arrItemsFile[index].ava" />
             </span>
             <span class="basefile__modal-inputs__span">
-              <label for="type" class="basefile__modal-inputs__label"
-                >Тип:</label
-              >
-              <YDropdown
-                id="type"
-                :options="Object.values(state.fileTypeMap)"
-                @change="
-                  item => (state.arrItemsFile[index].TypeDocument = item)
-                "
+              <label for="version" class="basefile__modal-inputs__label"
+                >Версия:
+              </label>
+              <YInputNumber
+                id="version"
+                class="initial basefile__modal-inputs__number"
+                v-model="state.arrItemsFile[index].VersionDocument"
+                min="1"
               />
             </span>
             <span class="basefile__modal-inputs__span">
@@ -57,14 +56,15 @@
               />
             </span>
             <span class="basefile__modal-inputs__span">
-              <label for="version" class="basefile__modal-inputs__label"
-                >Версия:
-              </label>
-              <YInputNumber
-                id="version"
-                class="initial basefile__modal-inputs__number"
-                v-model="state.arrItemsFile[index].VersionDocument"
-                min="1"
+              <label for="type" class="basefile__modal-inputs__label"
+                >Тип:</label
+              >
+              <YDropdown
+                id="type"
+                :options="Object.values(state.fileTypeMap)"
+                @change="
+                  item => (state.arrItemsFile[index].TypeDocument = item)
+                "
               />
             </span>
           </div>
@@ -293,9 +293,6 @@ onMounted(async () => {
     grid-template-columns: 0.5fr 1fr;
     align-items: center;
     justify-items: start;
-    & .input-yui-kit {
-      width: 100%;
-    }
   }
   & .basefile__modal-inputs__label {
     margin: 0;
@@ -321,5 +318,16 @@ onMounted(async () => {
   & :deep(.select-list-yui-kit__list) {
     width: 270px;
   }
+}
+
+:deep(.select-list-yui-kit__current) {
+  font-size: 14px;
+}
+:deep(.select-list-yui-kit__item) {
+  font-size: 14px;
+}
+
+:deep(fieldset.basefile__modal-inputs__number) {
+  width: 91px;
 }
 </style>
