@@ -337,6 +337,7 @@ export class PageObject extends AbstractPage {
     logger.info(columnCount);
     return columnCount;
   }
+  /* This method counts the number of sub headers for a group of columns. IE, they have a parent column above them*/
   async countColumns(headers: any): Promise<number> {
     let count = 0;
     for (const key in headers) {
