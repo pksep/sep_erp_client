@@ -41,7 +41,7 @@
         v-model="state.isSaveSession"
         class="authorization__save-account__checkbox"
       />
-      <label for="save" class="authorization__label"> Запомнить аккаунт </label>
+      <label for="save" class="authorization__label authorization__label_checkbox"> Запомнить аккаунт </label>
     </div>
     <YButton
       class="authorization__login"
@@ -114,6 +114,7 @@ watch(
   font-size: 30px;
   font-weight: normal;
   margin-bottom: 5px;
+  margin-top: 12px;
 }
 
 .authorization__save-account {
@@ -125,7 +126,7 @@ watch(
 
 .authorization__login {
   --white: var(--grey6);
-  font-size: 22px;
+  font-size: 20px;
   border-radius: 12px !important;
   justify-content: center;
 }
@@ -134,12 +135,16 @@ watch(
   color: var(--text-grey);
 }
 
+label.authorization__label.authorization__label_checkbox {
+  font-size: 18px;
+}
+
 .authorization__block__login {
   display: grid;
   place-content: center;
   gap: 25px;
-  margin-top: 125px;
-  margin-bottom: 125px;
+  margin-top: 44px;
+  margin-bottom: 144px;
 }
 
 .authorization__inputs {
@@ -153,9 +158,14 @@ watch(
 
 .authorization__combobox {
   --width: 460px;
+  & :deep(.combobox__input) {
+      width: var(--width);
+      appearance: none;
+  }
   & :deep(.filter__header) {
     --radius: 12px;
     width: var(--width);
+    border-color: #66666659;
     padding: 16px 15px;
     max-width: var(--width);
   }
@@ -170,6 +180,7 @@ header.authorization__block__header {
   grid-auto-flow: column;
   align-items: center;
   width: 100%;
+  margin-top: -1px;
   & .authorization__block__figure {
     width: 60px;
     height: 60px;

@@ -14,7 +14,7 @@
           Вход в ERP-систему
         </h1>
         <h2 class="authorization__block-sessions__subheading">
-          C возвращением!
+            C возвращением! <YIcon name="handEmoji" width="40" height="40" />
         </h2>
         <div
           class="authorization__block-sessions__account authorization__block-sessions__account_create"
@@ -164,9 +164,10 @@ const login = async ({ login, password, saveSession }) => {
     saveSession
   });
 
-  console.log('getLogin', login);
-
-  if (res.type != 's') return showMessage('', res.message, res.type);
+  if (res.type != 's') {
+    showMessage('', res.message, res.type);
+    return;
+  }
 
   if (!state.getAuth?.id) {
     unAuth();
@@ -214,6 +215,7 @@ section.authorization__block {
   border-radius: 25px;
   padding: 30px 10px;
   background: var(--white);
+  overflow: hidden;
 }
 
 article.authorization__block-sessions {
@@ -228,7 +230,9 @@ article.authorization__block-sessions {
   padding: 40px;
   background: var(--gradient4);
   width: 725px;
-  height: calc(100vh - 165px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-height: calc(100vh - 165px);
   border-radius: 25px;
 }
 
@@ -277,7 +281,7 @@ article.authorization__block-sessions {
     'a c';
   & .authorization__block-sessions__account__title {
     grid-area: b;
-    margin-top: 6px;
+  align-self: end;
   }
 }
 
@@ -294,6 +298,9 @@ article.authorization__block-sessions {
 .authorization__block-sessions__subheading {
   color: var(--white);
   font-size: 40px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
   margin: 0;
 }
 
@@ -305,8 +312,8 @@ article.authorization__block-sessions {
 .authorization__block-sessions__account__description {
   color: var(--text-grey);
   margin: 0;
-  margin-bottom: 3px;
   grid-area: c;
+  align-self: start;
 }
 
 figure.authorization__block-session__figure {
@@ -325,6 +332,7 @@ figure.authorization__block-session__figure {
 
 .authorization__block-sessions__account__picture {
   grid-area: a;
+  margin-bottom: -4px;
   & .authorization__block-sessions__account__picture__image {
     border-radius: 50%;
     width: 60px;
@@ -366,7 +374,7 @@ figure.authorization__block-session__figure {
   column-gap: 10px;
   place-items: center;
   place-content: center;
-  margin-top: 10px;
+  margin-top: 25px;
   & .authorization__active-toolbar__circle {
     display: inline-block;
     border-radius: 50%;

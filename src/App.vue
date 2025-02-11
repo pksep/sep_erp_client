@@ -1,9 +1,9 @@
 <template>
+  <PushNotification />
   <div id="nav" v-if="state.renderApplication">
     <HeadersNav @exit="unAuth" />
     <MenuItem />
     <UserActionNotificationsVue />
-    <PushNotification />
     <div class="container">
       <YBreadCrumbs :items="routes" :key="route.path" @click="routesSelect" />
       <Suspense>

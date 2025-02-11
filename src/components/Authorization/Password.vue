@@ -46,7 +46,7 @@ const changeType = (): void =>
 fieldset.input-yui-kit.authorization__input {
   &::before {
     border-radius: 12px;
-    border-color: var(--grey7);
+    border-color: #66666659;
   }
   height: auto;
 }
@@ -54,7 +54,7 @@ fieldset.input-yui-kit.authorization__input {
 fieldset.input-yui-kit :deep(input.input-yui-kit__input) {
   padding-top: 15px;
   padding-bottom: 17px;
-  padding-left: 24px;
+  padding-left: 15px;
   font-size: 16px;
 }
 
@@ -63,6 +63,9 @@ fieldset.input-yui-kit :deep(input.input-yui-kit__input) {
   align-items: center;
   justify-content: space-between;
   color: #666666;
+  & svg.icon-yui-kit {
+      color: var(--grey6);
+  }
 }
 
 .authorization__label {
