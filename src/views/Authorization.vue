@@ -164,8 +164,8 @@ const login = async ({ login, password, saveSession }): Promise<void> => {
     saveSession
   });
 
-  if (res.type != 's') {
-    showMessage('', res.message, res.type);
+  if (res.status !== 201) {
+    showMessage('', res.message, 'e');
     return;
   }
 

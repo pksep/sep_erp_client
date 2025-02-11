@@ -9,8 +9,8 @@ interface ILoginAuthData {
 }
 
 interface IMessageType {
-    type: string,
-    message: string
+  status: number;
+  message: string;
 }
 
 const cookies = new Cookies(null, { path: '/', sameSite: 'lax' });
@@ -52,11 +52,9 @@ export const useAuthStore = defineStore('auth', {
         body: JSON.stringify({ ...data })
       });
 
-       console.log(res)
-
       if (!res)
         return {
-          type: 'e',
+          status: 401,
           message: 'Пользователь не авторизирован'
         };
 
@@ -64,7 +62,7 @@ export const useAuthStore = defineStore('auth', {
 
       if (auth && !auth.id) {
         return {
-          type: 'e',
+          status: res.status,
           message: auth.message
         };
       }
@@ -72,12 +70,12 @@ export const useAuthStore = defineStore('auth', {
       if (auth.id) {
         this.updateAuth({ auth }, data.saveSession);
         return {
-          type: 's',
+          status: res.status,
           message: 'Пользователь авторизован'
         };
       }
       return {
-        type: 'e',
+        status: res.status,
         message: 'Произошла ошибка при авторизации'
       };
     },

@@ -9,7 +9,8 @@ function getAuthHeader() {
   let auth = null;
   if (localStorage.getItem('auth'))
     auth = JSON.parse(localStorage.getItem('auth'));
-  if (import.meta.env.DEV && (!auth || !auth?.token)) console.log('User not Authorized: ', auth);
+  if (import.meta.env.DEV && (!auth || !auth?.token))
+    console.log('User not Authorized: ', auth);
 
   const authHeader = {
     Authorization: `Bearer ${auth?.token}`,
