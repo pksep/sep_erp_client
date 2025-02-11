@@ -41,7 +41,12 @@
         v-model="state.isSaveSession"
         class="authorization__save-account__checkbox"
       />
-      <label for="save" class="authorization__label authorization__label_checkbox"> Запомнить аккаунт </label>
+      <label
+        for="save"
+        class="authorization__label authorization__label_checkbox"
+      >
+        Запомнить аккаунт
+      </label>
     </div>
     <YButton
       class="authorization__login"
@@ -159,8 +164,8 @@ label.authorization__label.authorization__label_checkbox {
 .authorization__combobox {
   --width: 460px;
   & :deep(.combobox__input) {
-      width: var(--width);
-      appearance: none;
+    width: var(--width);
+    appearance: none;
   }
   & :deep(.filter__header) {
     --radius: 12px;

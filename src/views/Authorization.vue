@@ -7,14 +7,14 @@
       >
         <figure class="authorization__block-session__figure">
           <picture>
-            <img src="@/assets/icons/Logotype.png" alt="логотип sep-erp" />
+            <img src="@/assets/icons/LogotypeWhite.png" alt="логотип sep-erp" />
           </picture>
         </figure>
         <h1 class="authorization__block-sessions__heading">
           Вход в ERP-систему
         </h1>
         <h2 class="authorization__block-sessions__subheading">
-            C возвращением! <YIcon name="handEmoji" width="40" height="40" />
+          C возвращением! <YIcon name="handEmoji" width="40" height="40" />
         </h2>
         <div
           class="authorization__block-sessions__account authorization__block-sessions__account_create"
@@ -281,7 +281,7 @@ article.authorization__block-sessions {
     'a c';
   & .authorization__block-sessions__account__title {
     grid-area: b;
-  align-self: end;
+    align-self: end;
   }
 }
 
