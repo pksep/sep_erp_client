@@ -83,18 +83,18 @@ export const runP002 = () => {
             // Define the selector for the element
             selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]';//Дефицит Продукции button on warehouse page
             await shortagePage.findTable(selector);
+            await page.waitForLoadState('networkidle');            
         });
 
-        await page.waitForLoadState('networkidle');
 
-        const isVisible = await page.isVisible(selector);
-        if (!isVisible){
-            const tableSelector = '[data-testid="ShipmentsListTable-Table"]';
-            await page.click('button:has-text("Показать Задачи на отгрузку")');
-            await page.waitForSelector(tableSelector, { state: 'visible' });
-        }
         let columnCount = 0;
         await allure.step('Step 4: Count the number of columns in the table and their order', async () => {
+            const isVisible = await page.isVisible(selector);
+            if (!isVisible){
+                const tableSelector = '[data-testid="ShipmentsListTable-Table"]';
+                await page.click('button:has-text("Показать Задачи на отгрузку")');
+                await page.waitForSelector(tableSelector, { state: 'visible' });
+            }            
             logger.info('STEP 4: Count the number of columns in the table and their order');        
             columnCount = await shortagePage.checkTableColumns(page, 'ShipmentsListTable-Table');
             logger.info(`Column count: ${columnCount}`);
@@ -133,8 +133,9 @@ export const runP002 = () => {
             // Define the selector for the element
             const selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]';//Дефицит Продукции button on warehouse page
             await shortagePage.findTable(selector);
+            await page.waitForLoadState('networkidle');
         });
-        await page.waitForLoadState('networkidle');
+
         await allure.step('Step 4: Check table column Header values', async () => {
             logger.info('STEP 4: Check table column Header values');
             // Capture the number of columns from the checkTableColumns method
@@ -169,16 +170,18 @@ export const runP002 = () => {
             // Define the selector for the element
             selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]';//Дефицит Продукции button on warehouse page
             await shortagePage.findTable(selector);
+            await page.waitForLoadState('networkidle');
         });
-        await page.waitForLoadState('networkidle');
-        // Capture the number of columns from the checkTableColumns method
-        const isVisible = await page.isVisible(selector);
-        if (!isVisible){
-            const tableSelector = '[data-testid="ShipmentsListTable-Table"]';
-            await page.click('button:has-text("Показать Задачи на отгрузку")');
-            await page.waitForSelector(tableSelector, { state: 'visible' });
-        }
+
+
         await allure.step('Step 4: Check table column Header values', async () => {
+            // Capture the number of columns from the checkTableColumns method
+            const isVisible = await page.isVisible(selector);
+            if (!isVisible){
+                const tableSelector = '[data-testid="ShipmentsListTable-Table"]';
+                await page.click('button:has-text("Показать Задачи на отгрузку")');
+                await page.waitForSelector(tableSelector, { state: 'visible' });
+            }
             logger.info('STEP 4: Check table column Header values');
             const columnsVerified = await shortagePage.checkTableColumnHeaders(page, 'ShipmentsListTable-Table',testData2);
             expect(columnsVerified).toBe(true);
@@ -213,10 +216,11 @@ export const runP002 = () => {
             logger.info('STEP 3: click Дефицит Продукции button');
             const selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]'; // Дефицит Продукции button on warehouse page
             await shortagePage.findTable(selector);
+            await page.waitForLoadState('networkidle');
+            logger.info('Page loaded. Starting column identification.');
         });
 
-        await page.waitForLoadState('networkidle');
-        logger.info('Page loaded. Starting column identification.');
+
 
         await allure.step('Step 4: Check Row ordering', async () => {
             logger.info('STEP 4: Page loaded. Starting column identification.');
