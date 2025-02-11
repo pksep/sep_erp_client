@@ -27,48 +27,52 @@
             Добавить аккаунт
           </h3>
         </div>
-        <template v-for="session of state.sessions" :key="session.id">
-          <YSelectList
-            :cn="selectListStyle"
-            class="authorization__block-sessions__account-info__section"
-          >
-            <template #header>
-              <picture class="authorization__block-sessions__account__picture">
-                <img
-                  class="authorization__block-sessions__account__picture__image"
-                  :src="getAvatars(session.id)"
-                  alt="аватар пользователя"
+        <div class="authorization__block-sessions__account__scroll">
+          <template v-for="session of state.sessions" :key="session.id">
+            <YSelectList
+              :cn="selectListStyle"
+              class="authorization__block-sessions__account-info__section"
+            >
+              <template #header>
+                <picture
+                  class="authorization__block-sessions__account__picture"
+                >
+                  <img
+                    class="authorization__block-sessions__account__picture__image"
+                    :src="getAvatars(session.id)"
+                    alt="аватар пользователя"
+                  />
+                </picture>
+                <h3 class="authorization__block-sessions__account__title">
+                  {{ session.login }}
+                </h3>
+                <p class="authorization__block-sessions__account__description">
+                  {{ session.tabel }}
+                </p>
+              </template>
+              <template #options>
+                <span
+                  class="authorization__block-sessions__account-info__login__overline"
                 />
-              </picture>
-              <h3 class="authorization__block-sessions__account__title">
-                {{ session.login }}
-              </h3>
-              <p class="authorization__block-sessions__account__description">
-                {{ session.tabel }}
-              </p>
-            </template>
-            <template #options>
-              <span
-                class="authorization__block-sessions__account-info__login__overline"
-              />
-              <Password v-model="state.loginData.password" />
-              <YButton
-                class="authorization-options__login"
-                type="submit"
-                :disabled="state.isDisabledLogin"
-                size="small"
-                @click="
-                  login({
-                    login: session.login,
-                    password: state.loginData.password,
-                    saveSession: true
-                  })
-                "
-                >Войти</YButton
-              >
-            </template>
-          </YSelectList>
-        </template>
+                <Password v-model="state.loginData.password" />
+                <YButton
+                  class="authorization-options__login"
+                  type="submit"
+                  :disabled="state.isDisabledLogin"
+                  size="small"
+                  @click="
+                    login({
+                      login: session.login,
+                      password: state.loginData.password,
+                      saveSession: true
+                    })
+                  "
+                  >Войти</YButton
+                >
+              </template>
+            </YSelectList>
+          </template>
+        </div>
       </article>
       <template v-else>
         <LoginForm @unmount="login" v-model="state.loginData">
@@ -216,6 +220,7 @@ section.authorization__block {
   padding: 30px 10px;
   background: var(--white);
   overflow: hidden;
+  height: 100%;
 }
 
 article.authorization__block-sessions {
@@ -230,10 +235,16 @@ article.authorization__block-sessions {
   padding: 40px;
   background: var(--gradient4);
   width: 725px;
-  overflow-x: hidden;
-  overflow-y: auto;
-  min-height: calc(100vh - 165px);
+  overflow: hidden;
+  height: calc(100vh - 206px);
   border-radius: 25px;
+}
+
+.authorization__block-sessions__account__scroll {
+  display: grid;
+  overflow-y: auto;
+  gap: 25px;
+  scrollbar-width: none;
 }
 
 .authorization__block-sessions__heading {
@@ -249,6 +260,7 @@ article.authorization__block-sessions {
   --width: 469px;
   cursor: pointer;
   padding: 15px 25px !important;
+  border: 0 !important;
   background-color: var(--background);
   border-radius: var(--radius, 20px);
   display: grid !important;
@@ -267,7 +279,6 @@ article.authorization__block-sessions {
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
     border: 0;
-    margin-top: 2px;
   }
 }
 
@@ -350,6 +361,7 @@ figure.authorization__block-session__figure {
   display: grid;
   gap: 15px;
   background-color: var(--background);
+  position: static;
   margin-top: 0;
   padding: 25px;
   padding-top: 0px;
@@ -357,11 +369,23 @@ figure.authorization__block-session__figure {
   border: 0;
   & .authorization__block-sessions__account-info__login__overline {
     border: 1px solid var(--blue1);
+    border-radius: 68px;
   }
   & fieldset.input-yui-kit {
+    margin: 0;
+    padding-top: 2.5px;
+    padding-bottom: 2.5px;
     border-radius: 12px;
+    &::before {
+      border: 0;
+    }
+    & input.input-yui-kit__input {
+        padding-top: 16px;
+        padding-bottom: 16px;
+    }
   }
   & button.button-yui-kit.authorization-options__login {
+    padding: 16px;
     background: var(--blue1);
     justify-content: center;
     font-size: 20px;

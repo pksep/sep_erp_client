@@ -65,6 +65,7 @@ fieldset.input-yui-kit :deep(input.input-yui-kit__input) {
   color: #666666;
   & svg.icon-yui-kit {
     color: var(--grey6);
+    cursor: pointer;
   }
 }
 
