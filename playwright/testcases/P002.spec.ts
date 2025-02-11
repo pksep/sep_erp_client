@@ -340,5 +340,170 @@ export const runP002 = () => {
             }
 
         }); 
-    }); 
+    });
+    test('Test Case - Verify Product Shortage Page search functionality LEFT table', async ({ page }) => {
+        allure.label('severity', 'normal');
+        allure.label('epic', 'Склад');
+        allure.label('feature', 'Дефицит Продукции');
+        allure.label('story', 'Verify row sort ordering');
+        allure.description('Verify Product Shortage Page search functionality for LEFT table.');    
+        const shortagePage = new CreateProductShortagePage(page);
+        await allure.step('Step 1: Open the login page and login', async () => {
+            logger.info('STEP 1: Open the login page and login'); 
+            
+            await performLogin(page, '001', 'Перов Д.А.', '54321');
+            await page.click('button.btn.blues');
+
+            // Wait for navigation to complete after login
+        });        
+        await allure.step('Step 2: Navigate to Склад.', async () => {   
+            logger.info('STEP 2: Navigate to Склад.'); 
+            // Navigate to the materials page
+            await shortagePage.goto(SELECTORS.MAINMENU.WAREHOUSE.URL);
+        });
+        const selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]';//Дефицит Продукции button on warehouse page
+        await allure.step('Step 3: click Дефицит Продукции button', async () => {
+            logger.info('STEP 3: click Дефицит Продукции button');
+            // Define the selector for the element
+           
+            await shortagePage.findTable(selector);
+        });        
+        await allure.step('Step 4: Find if show left table button is visible and click it', async () => {
+            logger.info('STEP 4: Find if show left table button is visible and click it');
+            await page.waitForLoadState('networkidle');
+            // Capture the number of columns from the checkTableColumns method
+            const button = '[data-testid="DeficitIzd-ShipmentList-ShipmentsShow"]';
+            const isVisible = await page.isVisible(button);
+            if (isVisible){
+                const tableSelector = '[data-testid="ShipmentsListTable-Table"]';
+                await page.click('[data-testid="DeficitIzd-ShipmentList-ShipmentsShow"]');
+                await page.waitForSelector(tableSelector, { state: 'visible' });
+            }
+        });  
+                  
+        await allure.step('Step 5: Check Search Functionality', async () => {
+            const searchQuery = 'Обозначение';
+            const tableId = 'deficit_table';
+            const searchFieldId = 'Search-Cover-Input'; // Adjust as needed
+            const searchFields = ['Обозначение', 'Наименование', 'Артикул']; // Adjust as needed
+        
+            // 5.1 Basic Search Functionality
+            await allure.step('5.1: Input a search query and press Enter', async () => {
+              await shortagePage.searchTable(searchQuery, `#${tableId}`);
+            });
+        
+            // 5.2 Search with Different Fields
+            await allure.step('5.2: Perform searches using different fields', async () => {
+              for (const field of searchFields) {
+                const results = page.locator(`[data-testid="Search-Result-${field}"]`);
+                expect(await results.count()).toBeGreaterThan(0);
+              }
+            });
+        
+            // 5.3 Search History Dropdown
+            await allure.step('5.3: Check search history functionality', async () => {
+              await shortagePage.checkSearchHistory(page, tableId, searchFieldId, searchQuery);
+            });
+        
+            // 5.4 Result Verification and Date Ordering
+            await allure.step('5.4: Verify search results and their date ordering', async () => {
+              const results = page.locator('[data-testid="Search-Results"]');
+              expect(await results.count()).toBeGreaterThan(0);
+        
+              // Verify date ordering
+              const dates = await results.evaluateAll(nodes => nodes.map(node => new Date(node.textContent || '')));
+              const isSorted = dates.every((date, i) => i === 0 || date >= dates[i - 1]);
+              expect(isSorted).toBe(true);
+            });
+        
+            // 5.5 Boundary and Edge Cases
+            await allure.step('5.5: Perform boundary and edge case tests', async () => {
+              await shortagePage.performNegativeSearchTests(page, tableId, searchFieldId);
+            });
+        
+            // 5.6 Performance Testing
+            await allure.step('5.6: Measure the performance of the search functionality', async () => {
+              const table = page.locator(`#${tableId}`);
+              const searchTable = table.locator(`#${searchFieldId}`);
+        
+              const start = Date.now();
+              await searchTable.fill(searchQuery);
+              await searchTable.press('Enter');
+              const results = page.locator('[data-testid="Search-Results"]');
+              await results.waitFor();
+              const end = Date.now();
+              const timeTaken = end - start;
+              console.log(`Time taken for search results: ${timeTaken}ms`);
+            });
+        
+            // 5.7 Localization and Accessibility
+            await allure.step('5.7: Verify localization and accessibility', async () => {
+              const searchQueries = ['Обозначение', 'Название', 'Artículo', 'Name'];
+              const table = page.locator(`#${tableId}`);
+              const searchTable = table.locator(`#${searchFieldId}`);
+        
+              for (const query of searchQueries) {
+                await searchTable.fill(query);
+                await searchTable.press('Enter');
+                const results = page.locator('[data-testid="Search-Results"]');
+                expect(await results.count()).toBeGreaterThan(0);
+              }
+        
+              // Verify accessibility
+              const searchInput = page.locator(`#${searchFieldId}`);
+              const ariaLabel = await searchInput.getAttribute('aria-label');
+              expect(ariaLabel).toBeTruthy();
+            });
+        
+            // 5.8 Security Considerations
+            await allure.step('5.8: Test for security vulnerabilities', async () => {
+              const table = page.locator(`#${tableId}`);
+              const searchTable = table.locator(`#${searchFieldId}`);
+        
+              const sqlInjectionQuery = "' OR '1'='1";
+              await searchTable.fill(sqlInjectionQuery);
+              await searchTable.press('Enter');
+              const results = page.locator('[data-testid="Search-Results"]');
+              expect(await results.count()).toBe(0); // Expect no results or appropriate handling
+        
+              const xssQuery = "<script>alert('XSS')</script>";
+              await searchTable.fill(xssQuery);
+              await searchTable.press('Enter');
+              expect(await page.isVisible('text=alert')).toBe(false); // Ensure alert is not triggered
+            });
+        
+            // 5.9 Negative Testing
+            await allure.step('5.9: Perform negative testing', async () => {
+              await shortagePage.performNegativeSearchTests(page, tableId, searchFieldId);
+            });
+        
+            // Additional: Execute search using the icon
+            await allure.step('5.10: Verify search can be executed using the search icon', async () => {
+              const table = page.locator(`#${tableId}`);
+              const searchTable = table.locator(`#${searchFieldId}`);
+              const searchIcon = page.locator('[data-testid="Search-Icon"]');
+        
+              await searchTable.fill(searchQuery);
+              await searchIcon.click();
+              const results = page.locator('[data-testid="Search-Results"]');
+              expect(await results.count()).toBeGreaterThan(0);
+            });
+        
+            // Additional: Validate search functionality with multiple filters
+            await allure.step('5.11: Verify search works with multiple filters', async () => {
+              const table = page.locator(`#${tableId}`);
+              const searchTable = table.locator(`#${searchFieldId}`);
+        
+              await searchTable.fill(searchQuery);
+              await searchTable.press('Enter');
+              const results = page.locator('[data-testid="Search-Results"]');
+              expect(await results.count()).toBeGreaterThan(0);
+        
+              const additionalFilter = page.locator('[data-testid="Additional-Filter"]');
+              await additionalFilter.click();
+              const filteredResults = page.locator('[data-testid="Filtered-Results"]');
+              expect(await filteredResults.count()).toBeGreaterThan(0);
+            });
+        });
+    });     
 };

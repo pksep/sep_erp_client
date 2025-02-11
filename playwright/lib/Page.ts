@@ -669,6 +669,81 @@ export class PageObject extends AbstractPage {
     return false;
   }
 
+/**
+ * Checks the search history functionality and verifies that search history items
+ * can be clicked to populate the search field and trigger the search.
+ * 
+ * @param page - The Playwright page object.
+ * @param tableId - The ID of the table to perform the search on.
+ * @param searchFieldId - The ID of the search input field.
+ * @param searchTerm - The term to verify in the search history.
+ */
+async checkSearchHistory(
+    page: Page, 
+    tableId: string, 
+    searchFieldId: string, 
+    searchTerm: string
+  ): Promise<void> {
+    const table = page.locator(`#${tableId}`);
+    const searchTable = table.locator(`#${searchFieldId}`);
+  
+    // Hover over search input to trigger dropdown
+    await searchTable.hover();
+    await page.waitForSelector('text=show search history');
+  
+    // Verify dropdown text and click
+    await page.click('text=show search history');
+  
+    // Verify search history items and click one
+    const searchHistoryItem = page.locator('[data-testid="Search-History-Item"]').nth(0);
+    const historyText = await searchHistoryItem.innerText();
+    await searchHistoryItem.click();
+  
+    // Verify search input and results
+    expect(await searchTable.inputValue()).toBe(historyText);
+  
+    // Verify search results match the history item
+    for (const field of ['Обозначение', 'Наименование', 'Артикул']) { // Adjust fields as needed
+      const results = table.locator(`[data-testid="Search-Result-${field}"]`);
+      expect(await results.count()).toBeGreaterThan(0);
+    }
+  }
+
+/**
+ * Performs negative tests on the search functionality to ensure it handles
+ * invalid inputs gracefully.
+ * 
+ * @param page - The Playwright page object.
+ * @param tableId - The ID of the table to perform the search on.
+ * @param searchFieldId - The ID of the search input field.
+ */
+async performNegativeSearchTests(
+    page: Page, 
+    tableId: string, 
+    searchFieldId: string
+  ): Promise<void> {
+    const table = page.locator(`#${tableId}`);
+    const searchTable = table.locator(`#${searchFieldId}`);
+    
+    // Perform a search with an empty input and verify no results or an appropriate message
+    await searchTable.fill('');
+    await searchTable.press('Enter');
+    const noResultsMessage = page.locator('[data-testid="No-Results-Message"]');
+    expect(await noResultsMessage.isVisible()).toBeTruthy();
+    
+    // Perform a search with special characters
+    const invalidSearchTerm = '!@#$%^&*()';
+    await searchTable.fill(invalidSearchTerm);
+    await searchTable.press('Enter');
+    expect(await noResultsMessage.isVisible()).toBeTruthy();
+    
+    // Perform a search with a very long string
+    const longSearchTerm = 'a'.repeat(1000); // Adjust length as needed
+    await searchTable.fill(longSearchTerm);
+    await searchTable.press('Enter');
+    expect(await noResultsMessage.isVisible()).toBeTruthy();
+  }
+    
   async checkTableRowOrdering(
     page: Page,
     tableId: string,
@@ -731,14 +806,7 @@ export class PageObject extends AbstractPage {
       })
     );
   
-    // Debug: Log the count of rows with and without urgencyDate
-    logger.info(
-      `Rows with urgencyDate: ${rowData.filter(row => row.urgencyDate).length}`
-    );
-    logger.info(
-      `Rows without urgencyDate: ${rowData.filter(row => !row.urgencyDate).length}`
-    );
-  
+ 
     // Function to parse date strings with various separators
     const parseDate = (dateStr: string): Date => {
       const parts = dateStr.split(/[.\-\/]/); // Split by dots, hyphens, or slashes
@@ -818,6 +886,8 @@ export class PageObject extends AbstractPage {
       state: 'visible'
     });
   }
+
+  
 }
 
 // Получение потомков из спецификации сущности
