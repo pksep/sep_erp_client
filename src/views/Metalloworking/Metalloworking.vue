@@ -52,7 +52,6 @@
       </div>
       <div
         class="table_block_relative"
-        @scroll="callPagination"
         data-testid="Metalloworking-TableBlockRelative"
       >
         <div class="filters" data-testid="Metalloworking-Filters">
@@ -68,6 +67,7 @@
         </div>
         <div
           class="table_block scroll-table"
+          @scroll="callPagination"
           data-testid="Metalloworking-ScrollTable"
         >
           <table id="tablebody" data-testid="Metalloworking-TableBody">
