@@ -912,6 +912,21 @@ export class PageObject extends AbstractPage {
       await modalWindowLaunchIntoProduction.locator('input').inputValue()
     ).toBe(qunatity);
   }
+
+  // Сохраняем номер заказа из модального окна Запустить в производство
+  async orderNumber() {
+    const orderNumberValue = this.page.locator(
+      '[data-testid="ModalStartProduction-OrderNumberValue"]'
+    );
+    await expect(orderNumberValue).toBeVisible();
+    const orderNumberText = await orderNumberValue.textContent();
+
+    if (!orderNumberText) {
+      throw new Error('Номер заказа не найден');
+    }
+
+    return orderNumberText?.trim();
+  }
 }
 
 // Получение потомков из спецификации сущности

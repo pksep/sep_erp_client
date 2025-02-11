@@ -95,21 +95,6 @@ export class CreateOrderedFromSuppliersPage extends PageObject {
     expect(await cellOwnQuantity.inputValue()).toBe(qunatity);
   }
 
-  // Сохраняем номер заказа
-  async orderNumber() {
-    const orderNumberValue = this.page.locator(
-      '[data-testid="ModalStartProduction-OrderNumberValue"]'
-    );
-    await expect(orderNumberValue).toBeVisible();
-    const orderNumberText = await orderNumberValue.textContent();
-
-    if (!orderNumberText) {
-      throw new Error('Номер заказа не найден');
-    }
-
-    return orderNumberText?.trim();
-  }
-
   // Нажатие на кнопку запустить в производство
   async clickButtonLaunchIntoProduction() {
     const buttonLaunchIntoProduction = this.page.locator('.btn-status', {
