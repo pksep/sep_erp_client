@@ -53,16 +53,6 @@ export class CreateOrderedFromSuppliersPage extends PageObject {
     expect(selectSuppler).toBe(supplier);
   }
 
-  // Проверка кнопки Изменить выбор и нажатие на неё
-  async clickButtonChangeSelection() {
-    const buttonChangeSelection = this.page.locator(
-      '[data-testid="ModalAddOrder-SupplierOrderDetails-ChangeSelectionButton"]'
-    );
-
-    await expect(buttonChangeSelection).toHaveText('Изменить выбор');
-    await buttonChangeSelection.click();
-  }
-
   // Поиск в модальном окне
   async searchModalWindow(nameSearch: string) {
     await this.waitingTableBodyModalWindow();
@@ -95,7 +85,7 @@ export class CreateOrderedFromSuppliersPage extends PageObject {
     await checkbox.click();
   }
 
-  //
+  // Водим количество для заказа
   async enteringOrderQuantity(qunatity: string) {
     const cellOwnQuantity = this.page.locator(
       '[data-testid="ModalAddOrder-ProductionTable-TableRowYourQuantityCell-4439"] input'
@@ -103,26 +93,6 @@ export class CreateOrderedFromSuppliersPage extends PageObject {
     expect(await cellOwnQuantity.inputValue()).toBe('');
     await cellOwnQuantity.fill(qunatity);
     expect(await cellOwnQuantity.inputValue()).toBe(qunatity);
-  }
-
-  // Проверка и нажатие на кнопку Заказать
-  async clickButtonOrder(qunatity: string) {
-    const buttonOrder = this.page.locator(
-      '[data-testid="ModalAddOrder-ProductionTable-OrderButton"]'
-    );
-    await expect(buttonOrder).toHaveText('Заказать');
-    await buttonOrder.click();
-
-    const modalWindowLaunchIntoProduction = this.page.locator(
-      '[data-testid="ModalStartProduction-ModalContent"]'
-    );
-    await expect(
-      modalWindowLaunchIntoProduction.locator('h3').nth(0)
-    ).toHaveText(' Запустить в производство ');
-
-    expect(
-      await modalWindowLaunchIntoProduction.locator('input').inputValue()
-    ).toBe(qunatity);
   }
 
   // Сохраняем номер заказа

@@ -11,6 +11,9 @@ export const runP010 = (isSingleTest: boolean, iterations: number) => {
   console.log(`Starting test: Verify Order From Suppliers Page Functionality`);
 
   test('Test Case - Create Metalworking Work', async ({ page }) => {
+    // Количество запускоемого в производство
+    let qunatityOrder = '2';
+
     const orderedFromSuppliersPage = new CreateOrderedFromSuppliersPage(page);
 
     await performLogin(page, '001', 'Перов Д.А.', '54321');
@@ -32,9 +35,25 @@ export const runP010 = (isSingleTest: boolean, iterations: number) => {
 
     await orderedFromSuppliersPage.checkTheBox();
 
-    await orderedFromSuppliersPage.enteringOrderQuantity('2');
+    await orderedFromSuppliersPage.enteringOrderQuantity(qunatityOrder);
 
-    await orderedFromSuppliersPage.clickButtonOrder('2');
+    await orderedFromSuppliersPage.clickButton(
+      'Заказать',
+      '[data-testid="ModalAddOrder-ProductionTable-OrderButton"]'
+    );
+    await orderedFromSuppliersPage.checkOrderQuantity(qunatityOrder);
+
+    await orderedFromSuppliersPage.clickButton(
+      ' Заказать ',
+      '[data-testid="ModalAddOrder-ProductionTable-OrderButton"]'
+    );
+
+    await orderedFromSuppliersPage.checkModalWindowLaunchIntoProduction();
+
+    await orderedFromSuppliersPage.clickButton(
+      ' В производство ',
+      '.btn-status'
+    );
 
     const orderNumber = await orderedFromSuppliersPage.orderNumber();
     console.log(`Полученный номер заказа: ${orderNumber}`);
