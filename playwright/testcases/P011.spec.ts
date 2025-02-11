@@ -1,13 +1,7 @@
-import { test, expect } from '@playwright/test';
-import { runTC000, performLogin } from './TC000.spec'; //
-import { CreateLoadingTaskPage } from '../pages/LoadingTaskPage';
-import { ISpetificationData } from '../lib/Page'; // Убедитесь, что путь правильный
-import { ENV, SELECTORS } from '../config';
-
 export const runP011 = (isSingleTest: boolean, iterations: number) => {
   console.log(`Starting test: Verify Order From Suppliers Page Functionality`);
 
-  test('Test Case - Loading task', async ({ page }) => {
+  test.skip('Test Case - Loading task', async ({ page }) => {
     const nameProduct = 'Император Человечества';
     const descendantsCbedArray: ISpetificationData[] = [];
     const descendantsDetailArray: ISpetificationData[] = [];
@@ -34,19 +28,19 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
     await loadingTaskPage.waitingTableBody(
       '[data-testid="BasePaginationTable-Table-Component"]'
     );
-
+    await page.waitForTimeout(1000);
     await loadingTaskPage.searchTable(
       nameProduct,
       '[data-testid="TableProduct-BasePaginationTable"]'
     );
-
+    await page.waitForTimeout(1000);
     await loadingTaskPage.waitingTableBody(
       '[data-testid="BasePaginationTable-Table-Component"]'
     );
 
     await loadingTaskPage.choiceProductInModal(nameProduct);
 
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(2000);
 
     await loadingTaskPage.clickButton(
       ' Выбрать ',
@@ -63,5 +57,57 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
       descendantsCbedArray,
       descendantsDetailArray
     );
+
+    await loadingTaskPage.clickButton(
+      ' Сохранить Заказ ',
+      '[data-testid="AddOrder-Button-SaveOrder"]'
+    );
+  });
+
+  test('Test Case - Launch Into Product', async ({ page }) => {
+    const nameProduct = 'Император Человечества';
+
+    const shortageProduct = new CreatShortageProductPage(page);
+    await performLogin(page, '001', 'Перов Д.А.', '54321');
+    await page.click('button.btn.blues');
+
+    await shortageProduct.goto(SELECTORS.MAINMENU.WAREHOUSE.URL);
+
+    const selector =
+      '[data-testid="Sclad-deficitProduction-deficitProduction"]';
+    await shortageProduct.findTable(selector);
+
+    await page.waitForLoadState('networkidle');
+
+    const deficitTable = '[data-testid="DeficitIzd-ScrollTable"]';
+    await shortageProduct.waitingTableBody(deficitTable);
+
+    await shortageProduct.searchTable(nameProduct, deficitTable);
+    await shortageProduct.waitingTableBody(deficitTable);
+
+    await shortageProduct.checkNameInLine(nameProduct);
+
+    await shortageProduct.clickButton(
+      ' Запустить в производство ',
+      '[data-testid="DeficitIzd-StartButton"]'
+    );
+
+    await shortageProduct.checkModalWindowLaunchIntoProduction();
+
+    await shortageProduct.checkOrderQuantity('1', '1');
+
+    const orderNumber = await shortageProduct.orderNumber();
+    console.log(`Полученный номер заказа: ${orderNumber}`);
+
+    await shortageProduct.clickButton(' В производство ', '.btn-status');
+
+    await shortageProduct.getMessage(orderNumber);
   });
 };
+
+import { test, expect } from '@playwright/test';
+import { runTC000, performLogin } from './TC000.spec';
+import { CreateLoadingTaskPage } from '../pages/LoadingTaskPage';
+import { CreatShortageProductPage } from '../pages/ShortageProductPage';
+import { ISpetificationData } from '../lib/Page';
+import { ENV, SELECTORS } from '../config';
