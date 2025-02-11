@@ -247,5 +247,6 @@ td {
 
 table {
   font-size: 14px;
+  width: 100%;
 }
 </style>
