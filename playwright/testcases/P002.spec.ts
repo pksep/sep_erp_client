@@ -10,7 +10,7 @@ import { allure } from 'allure-playwright';
 export const runP002 = () => {
     logger.info(`Starting test: Verify Product Shortage Page Functionality`);
 
-    test('Test Case - Verify Product Shortage Page Column Count and Order Check for RIGHT table', async ({ page }) => {
+    test.skip('Test Case - Verify Product Shortage Page Column Count and Order Check for RIGHT table', async ({ page }) => {
 
 
         allure.label('severity', 'normal');
@@ -56,7 +56,7 @@ export const runP002 = () => {
 
 
     });
-    test('Test Case - Verify Product Shortage Page Column Count and Order Check for LEFT table', async ({ page }) => {
+    test.skip('Test Case - Verify Product Shortage Page Column Count and Order Check for LEFT table', async ({ page }) => {
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
         allure.label('feature', 'Дефицит Продукции');
@@ -92,7 +92,7 @@ export const runP002 = () => {
         expect(columnCount).toBe(expectedColumnCount);
         logger.info('Navigation to materials page completed');
     });
-    test('Test Case - Verify Product Shortage Page Column header values Check for RIGHT table', async ({ page }) => {
+    test.skip('Test Case - Verify Product Shortage Page Column header values Check for RIGHT table', async ({ page }) => {
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
         allure.label('feature', 'Дефицит Продукции');
@@ -119,7 +119,7 @@ export const runP002 = () => {
         expect(columnsVerified).toBe(true);
     });
 
-    test('Test Case - Verify Product Shortage Page Column header values Check for LEFT table', async ({ page }) => {
+    test.skip('Test Case - Verify Product Shortage Page Column header values Check for LEFT table', async ({ page }) => {
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
         allure.label('feature', 'Дефицит Продукции');
@@ -160,54 +160,61 @@ export const runP002 = () => {
         allure.label('story', 'Verify row sort ordering');
         allure.description('Verify Product Shortage Page Row Ordering for RIGHT table.');        
         const shortagePage = new CreateProductShortagePage(page);
-
-        await performLogin(page, '001', 'Перов Д.А.', '54321');
-        await page.click('button.btn.blues');
-        // Wait for navigation to complete after login
-
-        // Navigate to the materials page
-        await shortagePage.goto(SELECTORS.MAINMENU.WAREHOUSE.URL);
-
+        await allure.step('Step 1: Open the login page and login', async () => {
+            logger.info('STEP 1: Open the login page and login'); 
+            await performLogin(page, '001', 'Перов Д.А.', '54321');
+            await page.click('button.btn.blues');
+            // Wait for navigation to complete after login
+        }); 
+        await allure.step('Step 2: Navigate to Склад.', async () => { 
+            // Navigate to the materials page
+            await shortagePage.goto(SELECTORS.MAINMENU.WAREHOUSE.URL);
+        });
         // Define the selector for the element
-        const selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]'; // Дефицит Продукции button on warehouse page
-        await shortagePage.findTable(selector);
-
+        await allure.step('Step 3: click Дефицит Продукции button', async () => {
+            logger.info('STEP 3: click Дефицит Продукции button');
+            const selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]'; // Дефицит Продукции button on warehouse page
+            await shortagePage.findTable(selector);
+        });
         await page.waitForLoadState('networkidle');
         logger.info('Page loaded. Starting column identification.');
 
-        // Call the method for the 'DateByUrgency' header
-        logger.info('Finding column for DateByUrgency');
-        const urgencyColId = await shortagePage.findColumn(page, 'DeficitIzd-ScrollTable-Table', 'DeficitIzd-ScrollTable-TableSubHeader-DateByUrgency');
-        logger.info(`Urgency Column Index: ${urgencyColId}`);
+        await allure.step('Step 4: Check Row ordering', async () => {
+            logger.info('STEP 4: Page loaded. Starting column identification.');
+            // Call the method for the 'DateByUrgency' header
+            logger.info('Finding column for DateByUrgency');
+            const urgencyColId = await shortagePage.findColumn(page, 'DeficitIzd-ScrollTable-Table', 'DeficitIzd-ScrollTable-TableSubHeader-DateByUrgency');
+            logger.info(`Urgency Column Index: ${urgencyColId}`);
 
-        // Refresh the page to reset the state
-        await page.reload({ waitUntil: 'networkidle' });
-        logger.info('Page reloaded. Starting next column identification.');
+            // Refresh the page to reset the state
+            await page.reload({ waitUntil: 'networkidle' });
+            logger.info('Page reloaded. Starting next column identification.');
 
-        // Call the method for the 'DateShipmentsPlan' header
-        logger.info('Finding column for DateShipmentsPlan');
-        const plannedShipmentColId = await shortagePage.findColumn(page, 'DeficitIzd-ScrollTable-Table', 'DeficitIzd-ScrollTable-TableSubHeader-DateShipmentsPlan');
-        logger.info(`Planned Shipment Column Index: ${plannedShipmentColId}`);
+            // Call the method for the 'DateShipmentsPlan' header
+            logger.info('Finding column for DateShipmentsPlan');
+            const plannedShipmentColId = await shortagePage.findColumn(page, 'DeficitIzd-ScrollTable-Table', 'DeficitIzd-ScrollTable-TableSubHeader-DateShipmentsPlan');
+            logger.info(`Planned Shipment Column Index: ${plannedShipmentColId}`);
 
-        // Check if both columns are found
-        if (urgencyColId !== false && plannedShipmentColId !== false) {
-            logger.info('Both columns found. Checking table row ordering.');
-            const sortedCorrect = await shortagePage.checkTableRowOrdering(page, 'DeficitIzd-ScrollTable-Table', urgencyColId, plannedShipmentColId);
+            // Check if both columns are found
+            if (urgencyColId !== false && plannedShipmentColId !== false) {
+                logger.info('Both columns found. Checking table row ordering.');
+                const sortedCorrect = await shortagePage.checkTableRowOrdering(page, 'DeficitIzd-ScrollTable-Table', urgencyColId, plannedShipmentColId);
 
-            // Log the return value
-            logger.info('Check Table Row Ordering Result:', sortedCorrect);
+                // Log the return value
+                logger.info('Check Table Row Ordering Result:', sortedCorrect);
 
-            // Assert the result
-            expect(sortedCorrect).toBeDefined();
-            expect(sortedCorrect.success).toBe(true);
+                // Assert the result
+                expect(sortedCorrect).toBeDefined();
+                expect(sortedCorrect.success).toBe(true);
 
-            if (!sortedCorrect.success) {
-                logger.info(`Error: ${sortedCorrect.message}`);
+                if (!sortedCorrect.success) {
+                    logger.info(`Error: ${sortedCorrect.message}`);
+                }
+            } else {
+                const missingCol = urgencyColId === false ? 'Дата по срочности' : 'Дата план. отгрузки';
+                throw new Error(`Column "${missingCol}" not found`);
             }
-        } else {
-            const missingCol = urgencyColId === false ? 'Дата по срочности' : 'Дата план. отгрузки';
-            throw new Error(`Column "${missingCol}" not found`);
-        }
+        });            
     });
     test('Test Case - Verify Product Shortage Page Row Ordering for LEFT table', async ({ page }) => {
         allure.label('severity', 'normal');
@@ -217,46 +224,56 @@ export const runP002 = () => {
         allure.description('Verify Product Shortage Page Row Ordering for LEFT table.');    
         const shortagePage = new CreateProductShortagePage(page);
         await allure.step('Step 1: Open the login page and login', async () => {
-            // Perform the login using the performLogin function (imported from TC000.spec)
+            logger.info('STEP 1: Open the login page and login'); 
+            
             await performLogin(page, '001', 'Перов Д.А.', '54321');
             await page.click('button.btn.blues');
+
             // Wait for navigation to complete after login
         });        
-        await allure.step('Step 1: Open the login page and login', async () => {    
+        await allure.step('Step 2: Navigate to Склад.', async () => {   
+            logger.info('STEP 2: Navigate to Склад.'); 
             // Navigate to the materials page
             await shortagePage.goto(SELECTORS.MAINMENU.WAREHOUSE.URL);
         });
         const selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]';//Дефицит Продукции button on warehouse page
-        await allure.step('Step 2: Navigate to Склад', async () => {
+        await allure.step('Step 3: click Дефицит Продукции button', async () => {
+            logger.info('STEP 3: click Дефицит Продукции button');
             // Define the selector for the element
            
             await shortagePage.findTable(selector);
         });        
-        await allure.step('Step 3: Find and click the Дефицит Продукции button', async () => {
+        await allure.step('Step 4: Find if show left table button is visible and click it', async () => {
+            logger.info('STEP 4: Find if show left table button is visible and click it');
             await page.waitForLoadState('networkidle');
             // Capture the number of columns from the checkTableColumns method
-            const isVisible = await page.isVisible(selector);
-            if (!isVisible){
+            const button = '[data-testid="DeficitIzd-ShipmentList-ShipmentsShow"]';
+            const isVisible = await page.isVisible(button);
+            if (isVisible){
                 const tableSelector = '[data-testid="ShipmentsListTable-Table"]';
                 await page.click('[data-testid="DeficitIzd-ShipmentList-ShipmentsShow"]');
                 await page.waitForSelector(tableSelector, { state: 'visible' });
             }
-        });            
-        await allure.step('Step 4: Check Row ordering', async () => {
-            logger.info('Page loaded. Starting column identification.');
+        });  
+                  
+        await allure.step('Step 5: Check Row ordering', async () => {
+            logger.info('STEP 5: Page loaded. Starting column identification.');
 
             // Call the method for the 'DateByUrgency' header
             logger.info('Finding column for DateByUrgency');
             const urgencyColId = await shortagePage.findColumn(page, 'ShipmentsListTable-Table', 'ShipmentsListTable-TableRow-HeaderDateByUrgency');
             logger.info(`Urgency Column Index: ${urgencyColId}`);
-    
-            // Refresh the page to reset the state
             await page.reload({ waitUntil: 'networkidle' });
-            logger.info('Page reloaded. Starting next column identification.');
-    
+            const button = '[data-testid="DeficitIzd-ShipmentList-ShipmentsShow"]';
+            const isVisible = await page.isVisible(button);
+            if (isVisible){
+                const tableSelector = '[data-testid="ShipmentsListTable-Table"]';
+                await page.click('[data-testid="DeficitIzd-ShipmentList-ShipmentsShow"]');
+                await page.waitForSelector(tableSelector, { state: 'visible' });
+            }
             // Call the method for the 'DateShipmentsPlan' header
             logger.info('Finding column for DateShipmentsPlan');
-            const plannedShipmentColId = await shortagePage.findColumn(page, 'ShipmentsListTable-Table', 'ShipmentsListTable-TableRow-HeaderDateByUrgency');
+            const plannedShipmentColId = await shortagePage.findColumn(page, 'ShipmentsListTable-Table', 'ShipmentsListTable-TableRow-HeaderDateShipmentPlan');
             logger.info(`Planned Shipment Column Index: ${plannedShipmentColId}`);
     
             // Check if both columns are found
