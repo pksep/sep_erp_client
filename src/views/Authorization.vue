@@ -223,6 +223,12 @@ section.authorization__block {
   height: 100%;
 }
 
+section.authorization__block:has(.authorization__active-toolbar) {
+  &:deep(.authorization__block__login) {
+    margin-bottom: 130px;
+  }
+}
+
 article.authorization__block-sessions {
   --background: rgba(255, 255, 255, 0.5);
   --radius: 20px;
@@ -380,8 +386,8 @@ figure.authorization__block-session__figure {
       border: 0;
     }
     & input.input-yui-kit__input {
-        padding-top: 16px;
-        padding-bottom: 16px;
+      padding-top: 16px;
+      padding-bottom: 16px;
     }
   }
   & button.button-yui-kit.authorization-options__login {

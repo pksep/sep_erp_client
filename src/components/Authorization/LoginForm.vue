@@ -1,49 +1,59 @@
 <template>
-  <header class="authorization__block__header">
+  <header class="authorization__block__header" data-testid="LoginForm-Header">
     <slot name="header" />
-    <figure class="authorization__block__figure">
-      <picture>
-        <img src="@/assets/icons/Logotype.png" alt="логотип sep-erp" />
+    <figure class="authorization__block__figure" data-testid="LoginForm-Header-Figure">
+      <picture data-testid="LoginForm-HeaderFigure-HeaderPicture">
+        <img src="@/assets/icons/Logotype.png" alt="логотип sep-erp" data-testid="LoginForm-HeaderPicture-HeaderImg" />
       </picture>
     </figure>
   </header>
-  <div class="authorization__block__login">
-    <h1 class="authorization__title">Вход в ERP-систему</h1>
-    <div class="authorization__inputs">
-      <label class="authorization__label" for="tabel">Табельный номер</label>
+  <div class="authorization__block__login" data-testid="LoginForm-HeaderPicture-HeaderImg">
+    <h1 class="authorization__title" data-testid="LoginForm-Title">Вход в ERP-систему</h1>
+    <div class="authorization__inputs" data-testid="LoginForm-Inputs-TabelNumber">
+      <label class="authorization__label authorization__label_darken" for="tabel" data-testid="LoginForm-TabelNumber-Label">Табельный номер</label>
       <YCombobox
         class="authorization__combobox"
+        data-testid="LoginForm-TabelNumber-Combobox"
         id="tabel"
         :options="state.data.tabels"
+        :disable-open="state.data.tabels?.length == 0"
         :default-option="state.data.tabel"
         placeholder="Введите табельный номер"
         @change="getTabel"
       />
     </div>
-    <div class="authorization__inputs">
-      <label class="authorization__label" for="initial">Логин</label>
+    <div class="authorization__inputs" data-testid="LoginForm-Inputs-Login">
+      <label class="authorization__label authorization__label_darken"  for="initial" data-testid="LoginForm-Login-Label">Логин</label>
       <YCombobox
         class="authorization__combobox"
+        data-testid="LoginForm-Login-Combobox"
         name="initial"
         id="initial"
         placeholder="Введите логин"
         :default-option="state.data.login"
+        :disable-open="state.data.logins?.length == 0"
         :options="state.data.logins"
         @change="getLogin"
       />
     </div>
-    <Password v-model="state.data.password" />
-    <div class="authorization__save-account">
+    <Password v-model="state.data.password"
+      data-testid="LoginForm-Password"
+    />
+    <div class="authorization__save-account"
+      data-testid="LoginForm-SaveAccount"
+        >
       <YCheckbox
         size="big"
         id="save"
         :disabled="state.isDisabledLogin"
         v-model="state.isSaveSession"
+        data-testid="LoginForm-SaveAccount-Checkbox"
         class="authorization__save-account__checkbox"
       />
       <label
         for="save"
         class="authorization__label authorization__label_checkbox"
+        data-testid="LoginForm-Checkbox-Label"
       >
         Запомнить аккаунт
       </label>
@@ -53,6 +63,7 @@
       type="submit"
       :disabled="state.isDisabledLogin"
       size="small"
+      data-testid="LoginForm-Login-Button"
       @click="login"
       >Войти</YButton
     >
@@ -60,7 +71,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch } from 'vue';
+import { reactive, watch, onMounted } from 'vue';
 import Password from '@/components/Authorization/Password';
 
 const state = reactive({
@@ -99,7 +110,7 @@ const login = (): void =>
 
 watch(
   loginData,
-  async () => {
+  () => {
     state.data = loginData.value;
   },
   { deep: true }
@@ -112,6 +123,10 @@ watch(
       state.data.login != null && state.data.password?.length > 2
     ))
 );
+
+onMounted(async () => {
+  state.data = loginData.value;
+});
 </script>
 
 <style scoped>
@@ -134,10 +149,17 @@ watch(
   font-size: 20px;
   border-radius: 12px !important;
   justify-content: center;
+  &.disabled-yui-kit {
+      background: var(--grey1);
+  }
 }
 
 .authorization__label {
   color: var(--text-grey);
+}
+
+.authorization__label.authorization__label_darken {
+  color: #666666;
 }
 
 label.authorization__label.authorization__label_checkbox {
