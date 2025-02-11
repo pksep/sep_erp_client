@@ -818,6 +818,100 @@ export class PageObject extends AbstractPage {
       state: 'visible'
     });
   }
+
+  async checkHeader(header: string, url: string) {
+    const checkHeader = this.page.locator(url);
+    await expect(checkHeader.locator('h3').nth(0)).toHaveText(header);
+  }
+
+  // Проверка текущей даты в локаторе
+  async checkCurrentDate(locator: string) {
+    const orderDateValueSelector = locator;
+    await this.page.waitForSelector(orderDateValueSelector, {
+      state: 'visible'
+    });
+
+    const orderDateText = await this.page
+      .locator(orderDateValueSelector)
+      .textContent();
+    const trimmedDateText = orderDateText.trim();
+
+    // Проверка формата даты
+    const datePattern = /^\d{2}\.\d{2}\.\d{4}$/; // Формат DD.MM.YYYY
+    if (!datePattern.test(trimmedDateText)) {
+      throw new Error(
+        `Дата "${trimmedDateText}" не соответствует формату DD.MM.YYYY`
+      );
+    }
+
+    // Преобразование строки в объект Date
+    const [day, month, year] = trimmedDateText.split('.').map(Number);
+    const orderDate = new Date(year, month - 1, day); // month - 1, так как месяцы начинаются с 0
+
+    // Получаем сегодняшнюю дату
+    const today = new Date();
+    today.setHours(0, 0, 0, 0); // Убираем время для сравнения
+    const isSameDate = orderDate.getTime() === today.getTime();
+
+    expect(isSameDate).toBe(true);
+  }
+
+  // Проверка модального окна Запустить в производство
+  async checkModalWindowLaunchIntoProduction() {
+    const modalWindow = await this.page.locator(
+      '[data-testid="ModalStartProduction-ModalContent"]'
+    );
+    expect(
+      await modalWindow
+        .locator('h3', { hasText: ' Запустить в производство ' })
+        .nth(0)
+    ).toBeVisible();
+
+    expect(
+      await modalWindow.locator('h3', { hasText: 'Примечание' })
+    ).toBeVisible();
+
+    expect(
+      await modalWindow.locator('h3', { hasText: ' Комплектация ' })
+    ).toBeVisible();
+
+    await this.page
+      .locator('[data-testid="ModalStartProduction-NoteTextarea"]')
+      .isVisible();
+
+    const buttonCansel = await this.page.locator(
+      '[data-testid="ModalStartProduction-ModalContent"] .btn-status',
+      { hasText: ' Отмена ' }
+    );
+    expect(buttonCansel).toBeVisible();
+
+    const buttonLaunchProduction = await this.page.locator(
+      '[data-testid="ModalStartProduction-ModalContent"] .btn-status',
+      { hasText: ' В производство ' }
+    );
+    expect(buttonLaunchProduction).toBeVisible();
+
+    await this.page
+      .locator(
+        '[data-testid="ModalStartProduction-ModalContent"] table tbody tr'
+      )
+      .isVisible();
+  }
+
+  // Проверяем и вводим количество в модальном окне Запустить в производство
+  async checkOrderQuantity(qunatity: string, qunatityOrder?: string) {
+    const modalWindowLaunchIntoProduction = this.page.locator(
+      '[data-testid="ModalStartProduction-ModalContent"]'
+    );
+    if (qunatityOrder) {
+      await modalWindowLaunchIntoProduction
+        .locator('input')
+        .fill(qunatityOrder);
+    }
+    expect(
+      await modalWindowLaunchIntoProduction.locator('input').inputValue()
+    ).toBe(qunatity);
+  }
 }
 
 // Получение потомков из спецификации сущности
