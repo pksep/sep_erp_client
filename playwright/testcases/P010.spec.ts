@@ -7,7 +7,7 @@ import {
 // import { runTC000, performLogin } from './TC000.spec';
 import { ENV, SELECTORS } from '../config';
 
-export const runP010 = (isSingleTest: boolean) => {
+export const runP010 = (isSingleTest: boolean, iterations: number) => {
   console.log(`Starting test: Verify Order From Suppliers Page Functionality`);
 
   test('Test Case - Create Metalworking Work', async ({ page }) => {
@@ -43,10 +43,17 @@ export const runP010 = (isSingleTest: boolean) => {
 
     await orderedFromSuppliersPage.getMessage(orderNumber);
 
-    await orderedFromSuppliersPage.clickButtonCansel();
+    await orderedFromSuppliersPage.clickButton(
+      ' Отменить ',
+      '[data-testid="ModalAddOrder-ProductionTable-CancelButton"]'
+    );
 
     await orderedFromSuppliersPage.searchTable(
       'Адептус механикус',
+      '[data-testid="OrderSuppliers-ScrollTable-TableContainer"]'
+    );
+
+    await orderedFromSuppliersPage.waitingTableBody(
       '[data-testid="OrderSuppliers-ScrollTable-TableContainer"]'
     );
 

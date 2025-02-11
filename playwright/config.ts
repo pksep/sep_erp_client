@@ -20,7 +20,8 @@ export const ENV = {
   // TEST_SUITE: 'page002',
   //TEST_SUITE: 'pageCreatePart'
   //TEST_SUITE: 'pageProductShortage'
-  TEST_SUITE: 'pageOrderedFromSuppliers'
+  // TEST_SUITE: 'pageOrderedFromSuppliers',
+  TEST_SUITE: 'page010'
 };
 
 export const SELECTORS = {

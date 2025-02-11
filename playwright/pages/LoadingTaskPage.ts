@@ -4,21 +4,6 @@ export class CreateLoadingTaskPage extends PageObject {
     this.page = page;
   }
 
-  async clickButtonCreate() {
-    const buttonCreate = this.page.getByRole('button', {
-      name: 'Создать заказ'
-    });
-    expect(buttonCreate).toBeVisible();
-    await buttonCreate.click();
-  }
-
-  // Выбор изделия Разбиваем на составляющие
-  async clickSelectButton() {
-    const selectButton = this.page.getByRole('button', { name: 'Выбрать' });
-    expect(selectButton).toBeVisible();
-    await selectButton.click();
-  }
-
   //  Выделить в таблице
   async choiceProductInModal(nameProduct: string) {
     const firstRowCells = this.page.locator(
@@ -38,16 +23,19 @@ export class CreateLoadingTaskPage extends PageObject {
     }
   }
 
-  // Нажимаем на кнопку Выбрать в модальном окне
-  async clickSelectButtonModalWindow() {
-    const selectButtonModalWindow = this.page.locator('.btn-status', {
-      hasText: 'Выбрать'
-    });
-    expect(selectButtonModalWindow).toBeVisible();
-    await selectButtonModalWindow.click();
+  async checkProduct(nameProduct: string) {
+    const product = this.page
+      .locator('[data-testid="AddAddOrder-SelectProductLink"]')
+      .textContent();
+    expect(await product).toBe(nameProduct);
+  }
 
-    const modalWindow = this.page.locator('.content-modal-right-menu');
-    await expect(modalWindow).toBeHidden();
+  async choiceBuyer(number: string) {
+    const dropdownBuyer = this.page.locator('.buyer_select');
+    expect(await dropdownBuyer.locator('option').count()).toBeGreaterThan(0);
+    await expect(dropdownBuyer).toBeVisible();
+
+    await dropdownBuyer.selectOption(number);
   }
 
   async preservingDescendants(
@@ -77,13 +65,11 @@ export class CreateLoadingTaskPage extends PageObject {
 }
 
 import { expect, Page, Locator } from '@playwright/test';
-import { PageObject, extractDataSpetification } from '../lib/Page';
+import {
+  PageObject,
+  extractDataSpetification,
+  ISpetificationData
+} from '../lib/Page';
 import logger from '../lib/logger';
 import { exec } from 'child_process';
 import { time } from 'console';
-
-interface ISpetificationData {
-  designation: string;
-  name: string;
-  quantity: number;
-}

@@ -785,6 +785,16 @@ export class PageObject extends AbstractPage {
     logger.info('Row ordering verified successfully.');
     return { success: true, message: 'Row ordering verified successfully.' };
   }
+
+  // Нажатие на кнопку
+  async clickButton(textButton: string, locator: string) {
+    const button = this.page.locator(locator, { hasText: textButton });
+    await expect(button).toHaveText(textButton);
+    await expect(button).toBeVisible();
+
+    await button.click();
+  }
+
   // Уведомелние об успешности с проверкой номер заказа в тексте
   async getMessage(orderNumber: string) {
     const successMessageLocator = this.page.locator(
@@ -816,7 +826,6 @@ export class PageObject extends AbstractPage {
       state: 'visible'
     });
   }
-  
 }
 
 // Получение потомков из спецификации сущности
@@ -875,7 +884,7 @@ export async function extractDataSpetification(
     materialList: materialListData
   };
 }
-interface ISpetificationData {
+export interface ISpetificationData {
   designation: string;
   name: string;
   quantity: number; // Убедитесь, что все необходимые поля указаны
@@ -885,3 +894,4 @@ interface ISpetificationReturnData {
   detals: ISpetificationData[];
   listPokDet: ISpetificationData[];
   materialList: ISpetificationData[];
+}

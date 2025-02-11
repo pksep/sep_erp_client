@@ -151,8 +151,6 @@ export class CreateOrderedFromSuppliersPage extends PageObject {
 
   // Проверяем, что в последнем созданном заказе номер заказа совпадает
   async checkOrderNumber(orderNumber: string) {
-    await this.waitingTableBody();
-
     await this.page
       .locator('[data-testid="OrderSuppliers-LinkImage"]')
       .last()
