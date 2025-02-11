@@ -6,7 +6,8 @@ node_modules
 /playwright/test-results
 /playwright/allure-results
 /playwright/allure-report
-/playwright.config.ts
+/playwright/playwright.config.ts
+/playwright/config.ts
 
 # local env files
 .env.*
