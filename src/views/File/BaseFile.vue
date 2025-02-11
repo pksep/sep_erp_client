@@ -70,12 +70,6 @@
         :file="state.itemFiles"
       />
     </div>
-    <ModalAddFile
-      :parametrs="state.docFiles"
-      v-if="state.isChangeFolderFile"
-      @unmount="unmount"
-      :key="state.keyWhenModalGenerate"
-    />
     <ModalOpenFile
       v-if="state.showModalOpenFile"
       :parametrs="state.itemFiles"
@@ -97,7 +91,6 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import { computed, reactive } from 'vue';
 import Assign from '@/components/FileBase/Assign';
-import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import NodeTable from '@/components/FileBase/NodeTable';
 import FileWindow from '@/components/FileBase/FileWindow';
@@ -115,7 +108,6 @@ const state = reactive({
   targetLink: null,
   docFiles: [],
   isBanCategory: '',
-  isChangeFolderFile: false,
   keyWhenModalGenerate: random(10, 999),
   keyWhenModalGenerateFileOpen: random(10, 999),
   showModalOpenFile: false,
@@ -138,11 +130,7 @@ const unmount = (res): void => {
     state.showModalOpenFile = false;
     return;
   }
-  if (res.files && res.files.length) {
-    for (const file of res.files) {
-      filesStore.pushFilesMutation(file);
-    }
-  }
+
   showMessage('', res.message, res.type);
   state.itemFiles = null;
 };

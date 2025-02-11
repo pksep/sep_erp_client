@@ -97,19 +97,17 @@
           </div>
           <div class="file-modal__info__block__parameters">
             <label class="file-modal__info__block__parameters__label"
-              >Тип:
+              >Версия:
             </label>
-            <span v-if="!state.isEdit">{{ state.typeDocument }}</span>
-            <YDropdown
-              class="file-modal__info__block__select-type"
+            <span v-if="!state.isEdit">{{ state.version }}</span>
+            <YInputNumber
               v-else
-              id="type"
-              :options="Object.values(state.fileTypeMap)"
-              @change="item => (state.typeDocument = item)"
-              :default-option="state.typeDocument"
+              id="version"
+              class="initial basefile__modal-inputs__number"
+              v-model="state.version"
+              :min="props.parametrs.version"
             />
           </div>
-
           <div class="file-modal__info__block__parameters">
             <label class="file-modal__info__block__parameters__label"
               >Ответственный:
@@ -142,18 +140,18 @@
               v-model="state.name"
             />
           </div>
-
           <div class="file-modal__info__block__parameters">
             <label class="file-modal__info__block__parameters__label"
-              >Версия:
+              >Тип:
             </label>
-            <span v-if="!state.isEdit">{{ state.version }}</span>
-            <YInputNumber
+            <span v-if="!state.isEdit">{{ state.typeDocument }}</span>
+            <YDropdown
+              class="file-modal__info__block__select-type"
               v-else
-              id="version"
-              class="initial basefile__modal-inputs__number"
-              v-model="state.version"
-              :min="props.parametrs.version"
+              id="type"
+              :options="Object.values(state.fileTypeMap)"
+              @change="item => (state.typeDocument = item)"
+              :default-option="state.typeDocument"
             />
           </div>
 
@@ -321,6 +319,7 @@ const printDocument = (image, tp) => {
 };
 
 onMounted(async () => {
+  console.log(props.parametrs);
   if (!props.parametrs) {
     return;
   }
@@ -329,17 +328,17 @@ onMounted(async () => {
   if (props.parametrs.type == 'create') return 0;
 
   if (props.parametrs.type_open_modal == 'edit') {
-    state.typeDocument = state.fileTypeMap[props.parametrs.type];
-    state.description = props.parametrs.description;
-    state.responsibleUserId = props.parametrs.responsible_user_id;
-    state.name = props.parametrs.name;
-    state.version = props.parametrs.version;
-    state.id = props.parametrs.id;
-    state.ava = props.parametrs.ava;
     file = props.parametrs;
   } else {
     file = await filesStore.fetchFileById(props.parametrs.id);
   }
+  state.typeDocument = state.fileTypeMap[file.type];
+  state.description = file.description;
+  state.responsibleUserId = file.responsible_user_id;
+  state.name = file.name;
+  state.version = file.version;
+  state.id = file.id;
+  state.ava = file.ava;
   if (props.parametrs && props.parametrs.responsible_user_id) {
     for (const user of state.getUsers) {
       if (user.id == props.parametrs.responsible_user_id) {
@@ -367,7 +366,7 @@ onMounted(async () => {
   min-height: 100vh;
 }
 section.file-modal__content {
-  padding: 30px;
+  padding: 30px 30px 64px 30px;
   display: grid;
   gap: 15px;
   & h3.file-modal__content__title {
@@ -426,7 +425,11 @@ section.file-modal__content {
   }
 }
 :deep(.select-list-yui-kit) {
-  --width: 366px;
+  --width: 487px;
+}
+
+:deep(.file-modal__info__block__select-type) {
+  font-size: 14px;
 }
 
 :deep(.file-modal__info__block__select-type .select-list-yui-kit__current) {
@@ -436,17 +439,18 @@ section.file-modal__content {
 :deep(.select-list-yui-kit) {
   & :deep(.filter__options) {
     width: initial;
+    max-height: 220px;
   }
 }
 .file-modal__info__block__parameters {
   display: grid;
-  grid-template-columns: 0.27fr 0.73fr;
+  grid-template-columns: 0.1fr 0.9fr;
   align-items: center;
   &:not(:last-child) {
     margin-bottom: 5px;
   }
   & .file-modal__info__block__parameters__label {
-    width: 200px;
+    width: 161px;
     margin: 0;
     &:not(.file-modal__info__block__parameters__label_black) {
       color: var(--text-grey);
@@ -476,11 +480,12 @@ section.file-modal__content {
 }
 
 :deep(fieldset.input-yui-kit) {
-  width: 366px;
+  width: 487px;
+  margin: 0;
 }
 
 :deep(fieldset.basefile__modal-inputs__number) {
-  width: 328px;
+  width: 91px;
 }
 
 :deep(.checkbox-yui-kit) {

@@ -1,5 +1,9 @@
 <template>
-  <YModal :open="state.openModal" @close="addFiles()" class="basefile__modal">
+  <YModal
+    :open="state.openModal"
+    @close="state.openModal = false"
+    class="basefile__modal"
+  >
     <h3 class="basefile__modal-title">Добавление документа</h3>
     <section class="basefile__modal-section">
       <template v-for="(file, index) of state.arrItemsFile" :key="file">
@@ -29,18 +33,6 @@
               <YCheckbox id="base" v-model="state.arrItemsFile[index].ava" />
             </span>
             <span class="basefile__modal-inputs__span">
-              <label class="basefile__modal-inputs__label" for="file"
-                >Файл:
-              </label>
-              <YInput
-                id="file"
-                type="text"
-                placeholder="Введите наименование"
-                class="initial"
-                v-model="state.arrItemsFile[index].NameDocument"
-              />
-            </span>
-            <span class="basefile__modal-inputs__span">
               <label for="type" class="basefile__modal-inputs__label"
                 >Тип:</label
               >
@@ -53,6 +45,18 @@
               />
             </span>
             <span class="basefile__modal-inputs__span">
+              <label class="basefile__modal-inputs__label" for="file"
+                >Файл:
+              </label>
+              <YInput
+                id="file"
+                type="text"
+                placeholder="Введите наименование"
+                class="initial"
+                v-model="state.arrItemsFile[index].NameDocument"
+              />
+            </span>
+            <span class="basefile__modal-inputs__span">
               <label for="version" class="basefile__modal-inputs__label"
                 >Версия:
               </label>
@@ -60,6 +64,7 @@
                 id="version"
                 class="initial basefile__modal-inputs__number"
                 v-model="state.arrItemsFile[index].VersionDocument"
+                min="1"
               />
             </span>
           </div>
@@ -129,9 +134,6 @@ const addFiles = async (getFormData = 'pushfile') => {
 
   for (const inx in state.arrItemsFile) {
     const currentFileItem = state.arrItemsFile[inx];
-
-    console.log(currentFileItem);
-
     formData.append('document', currentFileItem);
 
     if (currentFileItem.TypeDocument) {
@@ -242,6 +244,7 @@ onMounted(async () => {
   & .button-yui-kit {
     justify-self: end;
     padding: 2px;
+    min-height: 24px;
     & .icon-yui-kit {
       color: var(--color, #d5d5d6);
     }

@@ -152,10 +152,6 @@ export const useFilesStore = defineStore('files', {
     updateFilesByParam(files) {
       this._filesByParams = this._filesByParams.concat(files.rows);
       this._filesByParamCount = files.count;
-    },
-
-    pushFilesMutation(file) {
-      this._filesByParams.unshift(file);
     }
   }
 });
