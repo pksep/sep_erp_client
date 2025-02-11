@@ -77,10 +77,11 @@ export const runP002 = () => {
             // Navigate to the materials page
             await shortagePage.goto(SELECTORS.MAINMENU.WAREHOUSE.URL);
         });
+        let selector = '';
         await allure.step('Step 3: click Дефицит Продукции button', async () => {
             logger.info('STEP 3: click Дефицит Продукции button');
             // Define the selector for the element
-            const selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]';//Дефицит Продукции button on warehouse page
+            selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]';//Дефицит Продукции button on warehouse page
             await shortagePage.findTable(selector);
         });
 
@@ -162,10 +163,11 @@ export const runP002 = () => {
             // Navigate to the materials page
             await shortagePage.goto(SELECTORS.MAINMENU.WAREHOUSE.URL);
         });
+        let selector = '';
         await allure.step('Step 3: click Дефицит Продукции button', async () => {
             logger.info('STEP 3: click Дефицит Продукции button');
             // Define the selector for the element
-            const selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]';//Дефицит Продукции button on warehouse page
+            selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]';//Дефицит Продукции button on warehouse page
             await shortagePage.findTable(selector);
         });
         await page.waitForLoadState('networkidle');
