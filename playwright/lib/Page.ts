@@ -540,16 +540,21 @@ export class PageObject extends AbstractPage {
 
     console.log(`Table with data-testid or id "${tableId}" found.`);
 
-    // Find all rows within the table head
-    const headerRows = await table.$$('thead tr');
+    // Find all rows within the table head or within the table body if no thead exists
+    let headerRows = await table.$$('thead tr');
+
+    if (headerRows.length === 0) {
+        // If no header rows are found in the thead, look in the tbody
+        headerRows = await table.$$('tbody tr:has(th)');
+    }
 
     // Filter out rows that do not contain any th elements
     const filteredHeaderRows = [];
     for (const row of headerRows) {
-      const thElements = await row.$$('th');
-      if (thElements.length > 0) {
-        filteredHeaderRows.push(row);
-      }
+        const thElements = await row.$$('th');
+        if (thElements.length > 0) {
+            filteredHeaderRows.push(row);
+        }
     }
 
     // Log the HTML content of the filtered rows and the row count
