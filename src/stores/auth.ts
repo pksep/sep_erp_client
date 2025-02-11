@@ -8,6 +8,11 @@ interface ILoginAuthData {
   saveSession?: boolean;
 }
 
+interface IMessageType {
+    type: string,
+    message: string
+}
+
 const cookies = new Cookies(null, { path: '/', sameSite: 'lax' });
 
 export const useAuthStore = defineStore('auth', {
@@ -37,7 +42,7 @@ export const useAuthStore = defineStore('auth', {
      * @param data
      * @returns
      */
-    async loginAuth(data: ILoginAuthData) {
+    async loginAuth(data: ILoginAuthData): Promise<IMessageType> {
       const res = await Req(`api/auth/login`, {
         headers: {
           Accept: 'application/json',
@@ -46,6 +51,8 @@ export const useAuthStore = defineStore('auth', {
         method: 'post',
         body: JSON.stringify({ ...data })
       });
+
+       console.log(res)
 
       if (!res)
         return {
@@ -74,7 +81,7 @@ export const useAuthStore = defineStore('auth', {
         message: 'Произошла ошибка при авторизации'
       };
     },
-    async loadRoleAccesses() {
+    async loadRoleAccesses(): Promise<void> {
       if (this._auth && this._auth.role && this._auth.role.id) {
         const res = await Req(`api/roles/one/${this._auth.role.id}`);
 
@@ -82,7 +89,7 @@ export const useAuthStore = defineStore('auth', {
         this.setRoleAccesses(result);
       }
     },
-    updateAuth({ auth }, saveSession = false) {
+    updateAuth({ auth }, saveSession = false): void {
       if (!auth?.role || !auth?.role?.accesses) this.unAuth();
       this.setRoleAccesses({
         ...auth.role,
@@ -102,23 +109,23 @@ export const useAuthStore = defineStore('auth', {
         });
       }
     },
-    unAuth() {
+    unAuth(): void {
       this._auth = null;
       this._roleAccesses = null;
       localStorage.removeItem('auth');
     },
-    setRoleAccesses(role) {
+    setRoleAccesses(role): void {
       this._roleAccesses = role;
     },
-    removeSession(id) {
+    removeSession(id: number): void {
       this._sessionHistory = null;
       cookies.remove(`userSession-${id}`);
     },
-    getSessions() {
+    getSessions(): Cookies[] {
       const allCookies = cookies.getAll();
       return Object.values(allCookies);
     },
-    getSession(id) {
+    getSession(id: number): void {
       if (cookies.get(`userSession-${id}`))
         this._sessionHistory = cookies.get(`userSession-${id}`);
     }

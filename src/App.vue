@@ -19,7 +19,6 @@
   <template v-if="!state.renderApplication">
     <Authorization />
   </template>
-  <!-- <div class="garland_image"></div> -->
 </template>
 <script setup lang="ts">
 import '@/assets/style/style.css';

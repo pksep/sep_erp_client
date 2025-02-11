@@ -157,7 +157,7 @@ const getAvatars = (id: number): string => {
     : `${baseUrl}/avatar.png`;
 };
 
-const login = async ({ login, password, saveSession }) => {
+const login = async ({ login, password, saveSession }): Promise<void> => {
   const res = await authStore.loginAuth({
     login,
     password,
