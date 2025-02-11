@@ -1,5 +1,6 @@
 import { defineConfig } from '@playwright/test';
-import { ENV } from './config'; // Import environment configuration
+import { ENV } from './config';
+
 import path from 'path';
 
 export default defineConfig({
@@ -20,5 +21,8 @@ export default defineConfig({
       testMatch: '**/main.spec.ts' // Match the dynamically generated test entry point
     }
   ],
-  globalSetup: path.resolve(__dirname, 'setupTests.ts') // Run setupTests.ts before tests
+  reporter: [
+    ['line'], // Console output
+    ['allure-playwright'] // Allure reporter
+  ] // Run setupTests.ts before tests
 });

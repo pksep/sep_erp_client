@@ -97,17 +97,23 @@ export class PageObject extends AbstractPage {
    * @param login - The login username.
    * @param password - The login password.
    */
+
   async fillLoginForm(
     page: Page,
     tabel: string,
     login: string,
     password: string
   ): Promise<void> {
+    const delay = (ms: number) =>
+      new Promise(resolve => setTimeout(resolve, ms));
+
     // Wait for and select the "tabel" option
+    await delay(1000);
     await page.waitForSelector(
       'select[data-testid="Authorization-Form-SelectTabel"]',
       { state: 'visible' }
     );
+
     const tableSelectElement = await page.$(
       'select[data-testid="Authorization-Form-SelectTabel"]'
     );
@@ -160,9 +166,16 @@ export class PageObject extends AbstractPage {
 
   async nav(dataTestId: string): Promise<true | string> {
     try {
-      const elementHandles = await this.page.$(`[data-testid="${dataTestId}"]`);
+      const elementHandles = await this.page.$$(
+        `[data-testid="${dataTestId}"]`
+      );
+      // Check if elementHandle is not null
+      if (!elementHandles) {
+        return `Element with data-testid="${dataTestId}" not found`;
+      }
+
       const elementCount = elementHandles.length;
-      console.log(dataTestId);
+      //logger.info(dataTestId);
       if (elementCount === 0) {
         const errorMessage = `Navigation failed: Element with data-testid "${dataTestId}" not found.`;
         logger.error(errorMessage);
@@ -186,7 +199,14 @@ export class PageObject extends AbstractPage {
       logger.info(`Breadcrumb: ${pageBreadcrumb}`);
       return true;
     } catch (error) {
-      const errorMessage = `Navigation failed: ${error.message}`;
+      let errorMessage: string;
+
+      if (error instanceof Error) {
+        errorMessage = `Navigation failed: ${error.message}`;
+      } else {
+        errorMessage = 'Navigation failed: An unknown error occurred';
+      }
+
       logger.error(errorMessage);
       return errorMessage;
     }
@@ -203,7 +223,15 @@ export class PageObject extends AbstractPage {
       logger.info(`URL path verification passed: ${actualPath}`);
       return true;
     } catch (error) {
-      const errorMessage = `URL path verification failed: ${error.message}`;
+      let errorMessage: string;
+
+      if (error instanceof Error) {
+        errorMessage = `URL path verification failed: ${error.message}`;
+      } else {
+        errorMessage =
+          'URL path verification failed: An unknown error occurred';
+      }
+
       logger.error(errorMessage);
       return errorMessage;
     }
@@ -220,12 +248,25 @@ export class PageObject extends AbstractPage {
   }
   async checkLanguage(expectedLanguage: string): Promise<void> {
     const languageElement = await this.page.$('selector-for-language-element');
+
+    // Check if languageElement is not null
+    if (!languageElement) {
+      throw new Error('Language element not found');
+    }
+
     const language = await languageElement.textContent();
-    if (language !== expectedLanguage) {
+
+    // Check if language text is not null
+    if (!language) {
+      throw new Error('Language text is not available');
+    }
+
+    if (language.trim() !== expectedLanguage) {
       throw new Error(
         `Language does not match. Expected: ${expectedLanguage}, Actual: ${language}`
       );
     }
+
     logger.info(`Language verification passed: ${language}`);
   }
 
@@ -249,9 +290,9 @@ export class PageObject extends AbstractPage {
    * @param selector - The selector to wait for.
    */
   async waitForSelector(selector: string): Promise<void> {
-    console.log(`Waiting for selector: ${selector}`);
+    logger.info(`Waiting for selector: ${selector}`);
     await this.page.waitForSelector(selector, { state: 'visible' });
-    console.log(`Selector is visible: ${selector}`);
+    logger.info(`Selector is visible: ${selector}`);
   }
 
   /**
@@ -262,7 +303,7 @@ export class PageObject extends AbstractPage {
    */
   async checkTableColumns(page: Page, tableId: string): Promise<number> {
     // Locate the table with the specific id
-    console.log(tableId);
+    logger.info(tableId);
     // Try to find the table using both selectors
     let tab = await page.$(`#${tableId}`);
     if (!tab) {
@@ -293,7 +334,7 @@ export class PageObject extends AbstractPage {
     }
 
     // Return the column count
-    console.log(columnCount);
+    logger.info(columnCount);
     return columnCount;
   }
   async countColumns(headers: any): Promise<number> {
@@ -348,7 +389,7 @@ export class PageObject extends AbstractPage {
           }
         }
         if (typeof text === 'undefined') {
-          console.log('The parameter "text" is undefined.');
+          logger.info('The parameter "text" is undefined.');
         } else {
           // Normalize text content and add to headerTexts array
           headerTexts.push(this.normalizeText(text));
@@ -357,7 +398,8 @@ export class PageObject extends AbstractPage {
     }
 
     // Flatten expected headers structure to handle main and sub-columns
-    function flattenHeaders(headers: any): string[] {
+    // Flatten expected headers structure to handle main and sub-columns
+    const flattenHeaders = (headers: any): string[] => {
       const flattened: string[] = [];
 
       for (const key in headers) {
@@ -381,7 +423,7 @@ export class PageObject extends AbstractPage {
       }
 
       return flattened;
-    }
+    };
 
     const expectedHeaderLabels = flattenHeaders.call(
       this,
@@ -389,14 +431,14 @@ export class PageObject extends AbstractPage {
     );
 
     // Print both actual header texts and expected header labels for inspection
-    //console.log('Actual Header Texts:');
+    //logger.info('Actual Header Texts:');
     //headerTexts.forEach((header, index) => {
-    //    console.log(`${index + 1}: [${header}]`);
+    //    logger.info(`${index + 1}: [${header}]`);
     //});
 
-    //console.log('\nExpected Header Labels:');
+    //logger.info('\nExpected Header Labels:');
     //expectedHeaderLabels.forEach((header, index) => {
-    //    console.log(`${index + 1}: [${header}]`);
+    //    logger.info(`${index + 1}: [${header}]`);
     //});
 
     // Compare the actual header texts with the expected header labels for existence
@@ -418,32 +460,32 @@ export class PageObject extends AbstractPage {
       expectedHeadersExistInActual &&
       headersMatchInOrder
     ) {
-      console.log(
+      logger.info(
         'Header labels match the expected values in both existence and order.'
       );
       return true;
     } else {
-      console.log('Headers do not match in existence and/or order.');
+      logger.info('Headers do not match in existence and/or order.');
       if (!actualHeadersExistInExpected) {
-        console.log(
+        logger.info(
           'Missing in Expected:',
           headerTexts.filter(text => !expectedHeaderLabels.includes(text))
         );
       }
       if (!expectedHeadersExistInActual) {
-        console.log(
+        logger.info(
           'Missing in Actual:',
           expectedHeaderLabels.filter(text => !headerTexts.includes(text))
         );
       }
       if (!headersMatchInOrder) {
-        console.log('Order mismatch between actual and expected headers.');
+        logger.info('Order mismatch between actual and expected headers.');
       }
       return false;
     }
   }
 
-  // findLeftTable method
+  // findTable method
   async findTable(selector: string): Promise<void> {
     // Wait for the element to be visible and enabled
     await this.page.waitForSelector(selector, { state: 'visible' });
@@ -452,155 +494,297 @@ export class PageObject extends AbstractPage {
     const element = await this.page.$(selector);
 
     if (element) {
-      console.log('Element is present on the page');
+      logger.info('Element is present on the page');
 
       // Check if the element is visible
       const isVisible = await this.page.isVisible(selector);
       if (isVisible) {
-        //console.log('Element is visible');
-
-        // Scroll the element into view
+        // Scroll the element into view with a null check
         await this.page.evaluate(selector => {
-          document.querySelector(selector).scrollIntoViewIfNeeded();
+          const element = document.querySelector(selector);
+          if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } else {
+            console.warn(`Element with selector "${selector}" not found.`);
+          }
         }, selector);
 
         // Click on the element
         await this.page.click(selector);
-        //console.log('Element clicked');
+        //logger.info('Element clicked');
       } else {
-        //console.log('Element is not visible on the page');
+        //logger.info('Element is not visible on the page');
       }
     } else {
-      //console.log('Element is not present on the page');
+      //logger.info('Element is not present on the page');
     }
   }
+
+  async findColumn(
+    page: Page,
+    tableId: string,
+    colId: string
+  ): Promise<number | false> {
+    console.log('Task started: Finding table and printing header rows HTML.');
+
+    // Find the table with data-testid = tableId, if not found, look for id = tableId
+    let table = await page.$(`[data-testid="${tableId}"]`);
+    if (!table) {
+      table = await page.$(`#${tableId}`);
+    }
+
+    if (!table) {
+      console.error(`Table with data-testid or id "${tableId}" not found.`);
+      return false;
+    }
+
+    console.log(`Table with data-testid or id "${tableId}" found.`);
+
+    // Find all rows within the table head
+    const headerRows = await table.$$('thead tr');
+
+    // Filter out rows that do not contain any th elements
+    const filteredHeaderRows = [];
+    for (const row of headerRows) {
+      const thElements = await row.$$('th');
+      if (thElements.length > 0) {
+        filteredHeaderRows.push(row);
+      }
+    }
+
+    // Log the HTML content of the filtered rows and the row count
+    console.log(
+      `Extracted ${filteredHeaderRows.length} row(s) with header information.`
+    );
+    for (let rowIndex = 0; rowIndex < filteredHeaderRows.length; rowIndex++) {
+      const row = filteredHeaderRows[rowIndex];
+      const rowHtml = await row.evaluate(node => node.innerHTML);
+      logger.info(`Row ${rowIndex} HTML: ${rowHtml}<br>`);
+    }
+
+    if (filteredHeaderRows.length >= 2) {
+      const firstRowHeaders = await filteredHeaderRows[0].$$('th');
+      const secondRowHeaders = await filteredHeaderRows[1].$$('th');
+
+      // Identify the starting column and span in the second row
+      let startColumn = -1;
+      let spanCount = 0;
+      for (let i = 0; i < secondRowHeaders.length; i++) {
+        const headerText = await secondRowHeaders[i].evaluate(
+          node => node.innerText
+        );
+        const hasUniconDiv =
+          (await secondRowHeaders[i].$('div.unicon')) !== null;
+
+        if (headerText.trim() !== '' || hasUniconDiv) {
+          if (startColumn === -1) {
+            startColumn = i;
+          }
+
+          if (hasUniconDiv) {
+            await secondRowHeaders[i].evaluate(node => {
+              node.innerHTML = 'Tick';
+              node.classList.add('center');
+            });
+          }
+
+          spanCount++;
+          logger.info(
+            `Column ${i} contains data: "${headerText}" or is replaced with "Tick"`
+          );
+        }
+      }
+
+      logger.info(
+        `Data starts at column number: ${startColumn} and spans ${spanCount} columns.`
+      );
+
+      // Create a new merged header row element
+      const mergedHeaderRow = await page.evaluateHandle(() => {
+        const tr = document.createElement('tr');
+        return tr;
+      });
+
+      // Merge the two rows
+      for (let i = 0; i < firstRowHeaders.length; i++) {
+        let column = firstRowHeaders[i];
+        if (i >= startColumn && i < startColumn + spanCount) {
+          column = secondRowHeaders[i - startColumn];
+        }
+        await page.evaluate(
+          ({ tr, column }) => {
+            tr.appendChild(column);
+          },
+          { tr: mergedHeaderRow, column }
+        );
+      }
+
+      logger.info('Merged header row element created.');
+
+      // Get the updated headers from the merged row
+      const updatedHeaders = await mergedHeaderRow.$$('th');
+
+      // Log the new list of columns in the merged header row
+      logger.info('New merged row headers:');
+      for (let i = 0; i < updatedHeaders.length; i++) {
+        const headerHtml = await updatedHeaders[i].evaluate(
+          node => node.outerHTML
+        );
+        logger.info(`Column ${i}: ${headerHtml}`);
+      }
+
+      // Find the column index with the specified data-testid
+      let colIndex = -1;
+      for (let i = 0; i < updatedHeaders.length; i++) {
+        const headerDataTestId = await updatedHeaders[i].evaluate(node =>
+          node.getAttribute('data-testid')
+        );
+        logger.info(`Column ${i} data-testid: ${headerDataTestId}`);
+        if (headerDataTestId === colId) {
+          colIndex = i;
+          logger.info(
+            `Column with data-testid "${colId}" found at index: ${colIndex}`
+          );
+          break;
+        }
+      }
+
+      if (colIndex === -1) {
+        console.error(`Column with data-testid "${colId}" not found.`);
+        return false;
+      }
+
+      logger.info(`Column index with data-testid "${colId}": ${colIndex}`);
+      return colIndex;
+    }
+
+    console.error('Not enough header rows found.');
+    return false;
+  }
+
   async checkTableRowOrdering(
     page: Page,
-    tableId: string
+    tableId: string,
+    urgencyColIndex: number,
+    plannedShipmentColIndex: number
   ): Promise<{ success: boolean; message?: string }> {
-    // Define the selector for the table
+    // Get all rows in the table
+    logger.info(urgencyColIndex);
+
     let table = await page.$(`#${tableId}`);
     if (!table) {
       table = await page.$(`[data-testid="${tableId}"]`);
     }
 
     if (!table) {
-      throw new Error(`Table with id "${tableId}" not found`);
+      return {
+        success: false,
+        message: `Table with id "${tableId}" not found`
+      };
     }
 
-    // Get all header columns in the table
-    const headerColumns = await table.$$('th');
-    const headers = await Promise.all(
-      headerColumns.map(async (col, index) => ({
-        index,
-        text: (await col.innerText()).trim()
-      }))
-    );
+    // Get all rows in the table excluding the header rows
+    const rows = await table.$$('tbody tr');
 
-    // Step 1: Determine if the columns exist
-    const urgencyColumn = headers.find(
-      header => header.text === 'Дата по срочности'
-    );
-    const plannedShipmentColumn = headers.find(
-      header => header.text === 'Дата план. отгрузки'
-    );
+    // Debug: Log the count of rows found
+    logger.info(`Total rows found in the table: ${rows.length}`);
 
-    if (!urgencyColumn) {
-      throw new Error('Column "Дата по срочности" not found');
-    }
-    if (!plannedShipmentColumn) {
-      throw new Error('Column "Дата план. отгрузки" not found');
-    }
-
-    //console.log(`Found columns - Дата по срочности: ${urgencyColumn.index}, Дата план. отгрузки: ${plannedShipmentColumn.index}`);
-
-    // Step 2: Get all rows in the table
-    const rows = await table.$$('tr:not(:has(th))'); // Exclude header rows
     const rowData = await Promise.all(
-      rows.map(async row => {
+      rows.map(async (row, rowIndex) => {
         const cells = await row.$$('td');
+
+        // Log all column content for the current row
+        for (let colIndex = 0; colIndex < cells.length; colIndex++) {
+          const cellContent = await cells[colIndex].innerText();
+          logger.info(`Row ${rowIndex}, Column ${colIndex}: "${cellContent}"`);
+        }
+
+        // Ensure the cells at the specified column indices exist
+        const urgencyDate = cells[urgencyColIndex]
+          ? (await cells[urgencyColIndex].innerText()).trim()
+          : '';
+        const plannedShipmentDate = cells[plannedShipmentColIndex]
+          ? (await cells[plannedShipmentColIndex].innerText()).trim()
+          : '';
+
+        // Log the content of the columns
+        logger.info(
+          `Row ${rowIndex}: urgencyDate="${urgencyDate}", plannedShipmentDate="${plannedShipmentDate}"`
+        );
+
         return {
-          urgencyDate: (await cells[urgencyColumn.index].innerText()).trim(),
-          plannedShipmentDate: (
-            await cells[plannedShipmentColumn.index].innerText()
-          ).trim(),
+          urgencyDate: urgencyDate === '-' ? '' : urgencyDate,
+          plannedShipmentDate:
+            plannedShipmentDate === '-' ? '' : plannedShipmentDate,
           rowElement: row
         };
       })
     );
 
-    // Step 3: Separate rows based on the presence of urgencyDate
-    const urgencyDateRows = rowData.filter(row => row.urgencyDate);
-    const plannedShipmentDateRows = rowData.filter(row => !row.urgencyDate);
-
-    // Step 4: Sort rows
-    const compareDates = (a, b) =>
-      new Date(a).getTime() - new Date(b).getTime();
-
-    urgencyDateRows.sort((a, b) => compareDates(a.urgencyDate, b.urgencyDate));
-    plannedShipmentDateRows.sort((a, b) =>
-      compareDates(a.plannedShipmentDate, b.plannedShipmentDate)
+    // Debug: Log the count of rows with and without urgencyDate
+    logger.info(
+      `Rows with urgencyDate: ${rowData.filter(row => row.urgencyDate).length}`
+    );
+    logger.info(
+      `Rows without urgencyDate: ${rowData.filter(row => !row.urgencyDate).length}`
     );
 
-    // Step 5: Verify row ordering in the table
-    for (let i = 0; i < urgencyDateRows.length - 1; i++) {
-      if (
-        compareDates(
-          urgencyDateRows[i].urgencyDate,
-          urgencyDateRows[i + 1].urgencyDate
-        ) > 0
-      ) {
-        throw new Error(`Row ordering error in urgencyDateRows at index ${i}`);
+    // Function to parse date strings with various separators
+    const parseDate = (dateStr: string): Date => {
+      const parts = dateStr.split(/[.\-\/]/); // Split by dots, hyphens, or slashes
+      if (parts.length === 3) {
+        return new Date(`${parts[2]}-${parts[1]}-${parts[0]}`); // Convert to YYYY-MM-DD
+      }
+      return new Date(dateStr); // Fallback to default Date parsing
+    };
+
+    // Sort rows
+    const compareDates = (a: string, b: string) =>
+      parseDate(a).getTime() - parseDate(b).getTime();
+
+    // Verify row ordering for urgencyDate
+    let lastUrgencyDateIndex = -1;
+    for (let i = 0; i < rowData.length; i++) {
+      if (rowData[i].urgencyDate) {
+        if (
+          lastUrgencyDateIndex >= 0 &&
+          compareDates(
+            rowData[lastUrgencyDateIndex].urgencyDate,
+            rowData[i].urgencyDate
+          ) > 0
+        ) {
+          return {
+            success: false,
+            message: `Row ordering error in urgencyDate at index ${i}`
+          };
+        }
+        lastUrgencyDateIndex = i;
+      } else {
+        break; // Exit the loop once we encounter a row with an empty urgencyDate
       }
     }
 
-    for (let i = 0; i < plannedShipmentDateRows.length - 1; i++) {
-      if (
-        compareDates(
-          plannedShipmentDateRows[i].plannedShipmentDate,
-          plannedShipmentDateRows[i + 1].plannedShipmentDate
-        ) > 0
-      ) {
-        throw new Error(
-          `Row ordering error in plannedShipmentDateRows at index ${i}`
-        );
+    // Verify row ordering for plannedShipmentDate starting from the next row after the last checked urgencyDate
+    for (let i = lastUrgencyDateIndex + 1; i < rowData.length; i++) {
+      if (rowData[i].plannedShipmentDate) {
+        if (
+          i > lastUrgencyDateIndex + 1 &&
+          compareDates(
+            rowData[i - 1].plannedShipmentDate,
+            rowData[i].plannedShipmentDate
+          ) > 0
+        ) {
+          return {
+            success: false,
+            message: `Row ordering error in plannedShipmentDate at index ${i}`
+          };
+        }
       }
     }
 
-    console.log('Row ordering verified successfully.');
-    return true;
+    logger.info('Row ordering verified successfully.');
+    return { success: true, message: 'Row ordering verified successfully.' };
   }
-  async findColumn(page, tableId, colId): Promise<{ tableCol: number }> {
-    let table = await page.$(`#${tableId}`);
-    if (!table) {
-      table = await page.$(`[data-testid="${tableId}"]`);
-    }
-
-    if (!table) {
-      throw new Error(`Table with id "${tableId}" not found`);
-    }
-
-    //const colId2: string = 'AssemblySclad-PrintTableHeader-UrgencyDateColumn';
-
-    // Get all header columns in the table
-    const headerColumns = await table.$$('th');
-
-    // Declare the index variable
-    let index: number = -1; // Default to -1 if not found
-
-    // Map over the header columns to find the index
-    const results = await Promise.all(
-      headerColumns.map(async headerColumn => {
-        const dataTestId = await headerColumn.getAttribute('data-testid');
-        return dataTestId === colId;
-      })
-    );
-
-    // Find the index of the column
-    index = results.findIndex(result => result);
-    return index;
-  }
-
   // Уведомелние об успешности с проверкой номер заказа в тексте
   async getMessage(orderNumber: string) {
     const successMessageLocator = this.page.locator(
@@ -632,6 +816,7 @@ export class PageObject extends AbstractPage {
       state: 'visible'
     });
   }
+  
 }
 
 // Получение потомков из спецификации сущности
@@ -700,4 +885,3 @@ interface ISpetificationReturnData {
   detals: ISpetificationData[];
   listPokDet: ISpetificationData[];
   materialList: ISpetificationData[];
-}

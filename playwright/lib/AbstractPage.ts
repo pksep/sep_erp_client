@@ -21,8 +21,8 @@ export abstract class AbstractPage {
      * Abstract method for opening a page URL. 
      * This must be implemented by subclasses that inherit from AbstractPage.
      * @param url - URL для открытия.
-     */
+     
     abstract open(url: string): Promise<void>;
-
+    */
  
 }

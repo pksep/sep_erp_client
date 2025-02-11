@@ -1,20 +1,37 @@
-// main.spec.ts
-import { test } from '@playwright/test';
-// import { runTC000 } from './testcases/TC000.spec';
-// import { runTC0000 } from './testcases/TC0000.spec';
-// import { runP001 } from './testcases/P001.spec';
-import { runP003 } from './testcases/P003.spec';
-import { runP010 } from './testcases/P010.spec';
-import { runP011 } from './testcases/P011.spec';
-import { ENV } from './config';
+import { ENV } from './config'; // Import the selected suite from configuration
+import { testSuites } from './testSuiteConfig'; // Import all test suites
+import { test } from '@playwright/test'; // Import Playwright's test module
 
-const suiteName = ENV.TEST_SUITE;
+// Define the type for the keys of testSuites
+type TestSuiteKeys = keyof typeof testSuites;
 
-// Define the test suite
-test.describe(suiteName, () => {
-  // Execute the test function for TC002
+// Ensure selectedSuite is typed as one of the keys of testSuites
+const selectedSuite: TestSuiteKeys = ENV.TEST_SUITE as TestSuiteKeys; // Type assertion
 
-  //runTC000();
-  //runTC0000();
-  runP011(true);
+// Use the selected suite directly
+const suite = testSuites[selectedSuite];
+
+// Create a test.describe block for the selected test suite, including the suite description
+test.describe(`Test Suite: ${selectedSuite} - ${suite.description}`, () => {
+  // Loop through each test function in the suite and call it
+  suite.tests.forEach(({ test: testFunc, description }) => {
+    if (typeof testFunc === 'function') {
+      // Format the full description with suite ID and individual test description
+      const fullDescription = `Test Suite: ${selectedSuite} - ${description}`;
+
+      // Invoke the test function directly with proper error handling
+      try {
+        testFunc();
+      } catch (error) {
+        console.error(
+          `Error in test function for suite "${selectedSuite}":`,
+          error
+        );
+      }
+    } else {
+      console.error(
+        `Test function for suite "${selectedSuite}" is not a valid function.`
+      );
+    }
+  });
 });

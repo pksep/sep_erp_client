@@ -1,14 +1,67 @@
-﻿interface TestSuites {
-  [key: string]: string[];
-}
+import { runTC000 } from './testcases/TC000.spec';
+import { runTC001 } from './testcases/TC001.spec';
+import { runTC002 } from './testcases/TC002.spec';
+import { runP001 } from './testcases/P001.spec';
+import { runP002 } from './testcases/P002.spec';
+import { runP003 } from './testcases/P003.spec';
+// import { runP010 } from './testcases/P010.spec';
 
-export const testSuites: TestSuites = {
-  regression: ['./testcases/TC001.spec.ts', './testcases/TC002.spec.ts'],
-  suite1: ['./testcases/TC000.spec.ts'],
-  suite3: ['./testcases/P003.spec.ts'],
-  pageCreatePart: ['./testcases/P001.spec.ts'],
-  pageProductShortage: ['./testcases/P002.spec.ts'],
-  pageOrderedFromSuppliers: ['./testcasec/P010.spec.ts'],
-  pageLoadingTask: ['./testcasec/P011.spec.ts']
-  // Add other suites as needed
+// Create a mapping of test suites to their corresponding test functions with descriptions
+export const testSuites = {
+    regression: {
+        description: 'Regression test suite to verify core functionalities.',
+        tests: [
+            {
+                test: runTC001,
+                description: 'This test verifies the functionality of feature X.',
+            },
+            {
+                test: runTC002,
+                description: 'This test checks the performance of feature Y.',
+            },
+            // Add more test cases as needed
+        ],
+    },
+    page001: {
+        description: 'Page 001 test suite to verify functionalities specific to Page 001.',
+        tests: [
+            {
+                test: runP001,
+                description: 'This test checks the responsiveness of Page 001.',
+            },
+            // Add more test cases as needed
+        ],
+    },
+    page002: {
+        description: 'Page 002 test suite to verify functionalities specific to Page 002.',
+        tests: [
+            {
+                test: runP002,
+                description: 'This test checks the responsiveness of Page 002.',
+            },
+            // Add more test cases as needed
+        ],
+    },
+    page003: {
+        description: 'Page 003 test suite to verify functionalities specific to Page 003.',
+        tests: [
+            {
+                test: runP003,
+                description: 'This test checks the responsiveness of Page 003.',
+            },
+            // Add more test cases as needed
+        ],
+    },
+    // page010: {
+    //     description: 'Page 010 test suite to verify functionalities specific to Page 010.',
+    //     tests: [
+    //         {
+    //             test: runP010,
+    //             description: 'This test checks the responsiveness of Page 010.',
+    //         },
+    //         // Add more test cases as needed
+    //     ],
+    // },
+    // Add more suites as needed...
+>>>>>>> 91d4015333a0ce658937a4ee3a0af04355cbb7b9
 };

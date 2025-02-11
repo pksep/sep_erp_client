@@ -1,34 +1,10 @@
-/**
- * @file logger.ts
- * @date 2025-01-20
- * @author Robert Joyce
- * @purpose To configure a logger with different transports for handling and storing logs, including info, error, and console outputs.
- * 
- * @alterations
- * - 2025-01-20: Initial version to configure the logger with daily rotating files and console output.
- * 
- * @usage
- * 1. The logger is configured to log info-level and higher messages to rotating daily files and to the console.
- * 2. Logs are stored in the `logs` directory, with separate subdirectories for `info` and `errors` logs.
- * 3. The `info` logs are rotated daily and compressed, keeping 14 days' worth of logs. Similarly, `error` logs are handled the same way.
- * 4. Console logs display messages with color coding based on log severity (e.g., info, warn, error).
- * 5. To use the logger, simply import it in your other files:
- *    ```typescript
- *    import logger from './path/to/logger';
- *    ```
- *    Then use it to log messages:
- *    ```typescript
- *    logger.info('This is an info message');
- *    logger.error('This is an error message');
- *    logger.warn('This is a warning message');
- *    ```
- * 6. Adjust log levels and transport settings (e.g., max size, retention period) as needed by modifying this file.
- */
-
 import { createLogger, format, transports } from 'winston'; // Import necessary modules from Winston for logging
 import DailyRotateFile from 'winston-daily-rotate-file'; // Import DailyRotateFile transport for rotating log files
 import fs from 'fs'; // Import fs module to check and create directories
 import path from 'path'; // Import path module for working with file and directory paths
+
+// Import ENV configuration
+import { ENV } from '../config'; // Update the path to your actual config file location
 
 // Ensure the logs directory exists, creating it if necessary
 const logsDir = path.resolve('logs'); // Define the path for the logs directory
@@ -44,7 +20,7 @@ const infoTransport = new DailyRotateFile({
     zippedArchive: true, // Compress old log files
     maxSize: '20m', // Maximum log file size before rotating
     maxFiles: '14d', // Retain logs for 14 days
-    level: 'info', // Log level for this transport (info and below)
+    level: ENV.DEBUG ? 'debug' : 'info', // Log level for this transport based on ENV.DEBUG
 });
 
 // Transport for warnings and errors, rotating daily
@@ -60,6 +36,7 @@ const errorTransport = new DailyRotateFile({
 
 // Transport for console output, with colored logs
 const consoleTransport = new transports.Console({
+    level: ENV.DEBUG ? 'debug' : 'warn', // Set log level to 'debug' if ENV.DEBUG is true, otherwise 'warn'
     format: format.combine(
         format.colorize(), // Adds color to console output based on log level
         format.printf(({ level, message, timestamp }) => `${timestamp} [${level}]: ${message}`) // Log format for console output
@@ -68,15 +45,15 @@ const consoleTransport = new transports.Console({
 
 // Logger configuration, combining multiple transports
 const logger = createLogger({
-    level: 'info', // Default log level
+    level: ENV.DEBUG ? 'debug' : 'info', // Default log level based on ENV.DEBUG
     format: format.combine(
         format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }), // Timestamp format for logs
         format.printf(({ timestamp, level, message }) => `${timestamp} [${level.toUpperCase()}]: ${message}`) // Log message format
     ),
     transports: [
-        infoTransport, // Transport for info level logs
+        infoTransport, // Transport for info and debug level logs based on ENV.DEBUG
         errorTransport, // Transport for error level logs
-        consoleTransport, // Transport for console output
+        consoleTransport, // Transport for console output based on ENV.DEBUG
     ],
 });
 
