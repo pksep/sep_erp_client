@@ -8,7 +8,7 @@
  * - 2025-01-20: Added logging, text normalization, and error message handling methods.
  */
 
-import { Page, expect, Locator } from '@playwright/test'; // Import Playwright's Page class
+import { Page, expect, Locator, ElementHandle } from '@playwright/test'; // Import Playwright's Page class
 import { AbstractPage } from './AbstractPage'; // Import the base AbstractPage class
 import { ENV, SELECTORS } from '../config'; // Import environment and selector configurations
 import { Input } from './Input'; // Import the Input helper class for handling input fields
@@ -154,6 +154,13 @@ export class PageObject extends AbstractPage {
     // Pause the page for inspection (you can remove this in production)
   }
 
+  /**
+   * Hover over an element and read the tooltip text.
+   * @param hoverSelector - The selector for the element to hover over.
+   * @param tooltipSelector - The selector for the tooltip element.
+   * @returns The text content of the tooltip, or null if not found.
+   */
+
   async readTooltip(
     hoverSelector: string,
     tooltipSelector: string
@@ -163,6 +170,12 @@ export class PageObject extends AbstractPage {
     const tooltipText = await this.page.locator(tooltipSelector).textContent();
     return tooltipText;
   }
+
+/**
+ * Navigate to the element with the specified data-testid and log the details.
+ * @param dataTestId - The data-testid of the element to navigate to.
+ * @returns True if navigation is successful, or an error message if it fails.
+ */
 
   async nav(dataTestId: string): Promise<true | string> {
     try {
@@ -211,6 +224,13 @@ export class PageObject extends AbstractPage {
       return errorMessage;
     }
   }
+
+ /**
+ * Check if the current URL path matches the expected path.
+ * @param expectedPath - The expected URL path to compare.
+ * @returns True if the URL path matches, or an error message if it does not.
+ */
+
   async checkUrl(expectedPath: string): Promise<true | string> {
     try {
       const actualURL = new URL(this.page.url());
@@ -237,6 +257,12 @@ export class PageObject extends AbstractPage {
     }
   }
 
+ /**
+ * Check if the current page title matches the expected title.
+ * @param expectedTitle - The expected page title to compare.
+ * @throws Error if the actual title does not match the expected title.
+ */
+
   async checkTitle(expectedTitle: string): Promise<void> {
     const actualTitle = await this.page.title();
     if (actualTitle !== expectedTitle) {
@@ -246,6 +272,13 @@ export class PageObject extends AbstractPage {
     }
     logger.info(`Title verification passed: ${actualTitle}`);
   }
+
+ /**
+ * Check if the current page language matches the expected language.
+ * @param expectedLanguage - The expected language to compare.
+ * @throws Error if the actual language does not match the expected language or if the language element is not found.
+ */
+
   async checkLanguage(expectedLanguage: string): Promise<void> {
     const languageElement = await this.page.$('selector-for-language-element');
 
@@ -269,6 +302,11 @@ export class PageObject extends AbstractPage {
 
     logger.info(`Language verification passed: ${language}`);
   }
+/**
+ * Check if the current breadcrumb matches the expected breadcrumb.
+ * @param expectedBreadcrumb - The expected breadcrumb to compare.
+ * @throws Error if the actual breadcrumb does not match the expected breadcrumb.
+ */
 
   async checkBreadCrumb(expectedBreadcrumb: string): Promise<void> {
     const actualBreadcrumb = await this.page.innerText('.breadcrumb');
@@ -280,16 +318,23 @@ export class PageObject extends AbstractPage {
     logger.info(`Breadcrumb verification passed: ${actualBreadcrumb}`);
   }
 
+  /**
+ * Capture a screenshot of the current page and save it to the specified file.
+ * @param filename - The name of the file to save the screenshot.
+ * @returns A promise that resolves when the screenshot is captured and saved.
+ */
+
   async captureScreenshot(filename: string): Promise<void> {
     logger.info(`Capturing screenshot: ${filename}`);
     await this.page.screenshot({ path: filename });
   }
 
-  /**
-   * Wait for the selector to be visible.
-   * @param selector - The selector to wait for.
-   */
-  async waitForSelector(selector: string): Promise<void> {
+/**
+ * Wait for the specified selector to become visible on the page.
+ * @param selector - The selector to wait for.
+ * @returns A promise that resolves when the selector is visible.
+ */
+async waitForSelector(selector: string): Promise<void> {
     logger.info(`Waiting for selector: ${selector}`);
     await this.page.waitForSelector(selector, { state: 'visible' });
     logger.info(`Selector is visible: ${selector}`);
@@ -337,7 +382,14 @@ export class PageObject extends AbstractPage {
     logger.info(columnCount);
     return columnCount;
   }
-  /* This method counts the number of sub headers for a group of columns. IE, they have a parent column above them*/
+
+
+/**
+ * This method counts the number of sub headers for a group of columns. IE, they have a parent column above them.
+ * @param headers - The headers object containing columns and their sub-headers.
+ * @returns The total count of columns, including sub-headers.
+ */
+
   async countColumns(headers: any): Promise<number> {
     let count = 0;
     for (const key in headers) {
@@ -348,6 +400,13 @@ export class PageObject extends AbstractPage {
     }
     return count;
   }
+/**
+ * Check if the table column headers match the expected headers.
+ * @param page - The Playwright page instance.
+ * @param tableId - The ID or data-testid of the table element.
+ * @param expectedHeaders - The expected headers to compare.
+ * @returns A promise that resolves to true if the headers match, or throws an error if not.
+ */
 
   async checkTableColumnHeaders(
     page: Page,
@@ -431,17 +490,6 @@ export class PageObject extends AbstractPage {
       expectedHeaders.headers
     );
 
-    // Print both actual header texts and expected header labels for inspection
-    //logger.info('Actual Header Texts:');
-    //headerTexts.forEach((header, index) => {
-    //    logger.info(`${index + 1}: [${header}]`);
-    //});
-
-    //logger.info('\nExpected Header Labels:');
-    //expectedHeaderLabels.forEach((header, index) => {
-    //    logger.info(`${index + 1}: [${header}]`);
-    //});
-
     // Compare the actual header texts with the expected header labels for existence
     const actualHeadersExistInExpected = headerTexts.every(text =>
       expectedHeaderLabels.includes(text)
@@ -486,7 +534,12 @@ export class PageObject extends AbstractPage {
     }
   }
 
-  // findTable method
+ /**
+ * Find the table element using the specified selector, scroll it into view, and click on it.
+ * @param selector - The selector to locate the table element.
+ * @returns A promise that resolves when the element is found, scrolled into view, and clicked.
+ */
+
   async findTable(selector: string): Promise<void> {
     // Wait for the element to be visible and enabled
     await this.page.waitForSelector(selector, { state: 'visible' });
@@ -520,6 +573,13 @@ export class PageObject extends AbstractPage {
       //logger.info('Element is not present on the page');
     }
   }
+/**
+ * Find the column index with the specified data-testid in a table and handle header rows merging if necessary.
+ * @param page - The Playwright page instance.
+ * @param tableId - The ID or data-testid of the table element.
+ * @param colId - The data-testid of the column to find.
+ * @returns The index of the column with the specified data-testid, or false if not found.
+ */
 
   async findColumn(
     page: Page,
@@ -669,6 +729,136 @@ export class PageObject extends AbstractPage {
     return false;
   }
 
+    /**
+     * Checks the search history functionality and verifies that search history items
+     * can be clicked to populate the search field and trigger the search.
+     * 
+     * @param page - The Playwright page object.
+     * @param tableId - The ID of the table to perform the search on.
+     * @param searchFieldId - The ID of the search input field.
+     * @param searchTerm - The term to verify in the search history.
+     */
+    async checkSearchHistory(
+        page: Page, 
+        tableId: string, 
+        searchFieldId: string, 
+        searchTerms: string[]
+    ): Promise<void> {
+        const table = page.locator(`[data-testid="${tableId}"]`);
+        const searchTable = table.locator(`[data-testid="${searchFieldId}"]`);
+        
+        // Hover over search input to trigger dropdown
+        await searchTable.hover();
+        try {
+            await page.waitForSelector('[data-testid="Search-Cover-ShowHistoryParagraph"]', { timeout: 5000 });
+            logger.info('Element found');
+        
+            // Verify dropdown text and click
+            await page.click('[data-testid="Search-Cover-ShowHistoryParagraph"]');
+            
+            logger.info('Clicked on the element');
+        } catch (error) {
+            logger.error('Element not found:', error);
+            throw error; // Re-throw the error to halt processing if needed
+        }
+        
+        // Verify search history items and check each term
+        const searchHistory = page.locator('[data-testid="Search-Cover-History"]');
+        const historyItems = await searchHistory.locator('[data-testid="Search-Cover-HistoryParagraph"]').allInnerTexts();
+
+        // Log the history items
+        console.log('History Items:', historyItems);
+        
+        // Check if each searchTerm exists in the historyItems
+        for (const term of searchTerms) {
+            // Trim extra spaces from the search term
+            const trimmedTerm = this.normalizeText(term.trim());
+            
+            // Log the current search term
+            console.log('Current Search Term (trimmed):', trimmedTerm);
+        
+            const termExists = historyItems.some(item => this.normalizeText(item.trim()) === trimmedTerm);
+            // Log the comparison result
+            console.log(`Term "${trimmedTerm}" exists in history items:`, termExists);
+        
+            // Pause to inspect the browser state if needed
+
+        
+            expect(termExists).toBe(true);
+            if (termExists) {
+                logger.info(`Search term "${trimmedTerm}" found in history`);
+            } else {
+                logger.error(`Search term "${trimmedTerm}" not found in history`);
+            }
+        }
+        
+        
+    }
+
+
+    /**
+     * Performs negative tests on the search functionality to ensure it handles
+     * invalid inputs gracefully.
+     * 
+     * @param page - The Playwright page object.
+     * @param tableId - The ID of the table to perform the search on.
+     * @param searchFieldId - The ID of the search input field.
+     */
+    async performNegativeSearchTests(
+        page: Page, 
+        tableId: string, 
+        searchFieldId: string
+    ): Promise<void> {
+      const table = page.locator(`[data-testid="${tableId}"]`);
+      const searchTable = table.locator(`[data-testid="${searchFieldId}"]`);
+        
+        // Function to filter out rows with `th` elements
+        async function getValidRows(): Promise<ElementHandle<Element>[]> {
+            const allRows = await table.locator('tbody tr').elementHandles() as ElementHandle<Element>[];
+            const validRows: ElementHandle<Element>[] = [];
+            
+            for (const row of allRows) {
+                const thCount = await row.$$('th');
+                if (thCount.length === 0) {
+                    validRows.push(row);
+                }
+            }
+            return validRows;
+        }
+        
+        // Perform a search with an empty input and verify no results
+        await searchTable.fill('');
+        await searchTable.press('Enter');
+        await page.waitForTimeout(2000); // Wait for results to update
+        const validRowsAfterEmptySearch = await getValidRows();
+        expect(validRowsAfterEmptySearch.length).toBeGreaterThan(0);
+        
+        // Perform a search with special characters
+        const invalidSearchTerm = '!@#$%^&*()';
+        await searchTable.fill(invalidSearchTerm);
+        await searchTable.press('Enter');
+        await page.waitForTimeout(2000); // Wait for results to update
+        const validRowsAfterSpecialCharsSearch = await getValidRows();
+        expect(validRowsAfterSpecialCharsSearch.length).toBe(0);
+        
+        // Perform a search with a very long string
+        const longSearchTerm = 'a'.repeat(1000); // Adjust length as needed
+        await searchTable.fill(longSearchTerm);
+        await searchTable.press('Enter');
+        await page.waitForTimeout(2000); // Wait for results to update
+        const validRowsAfterLongStringSearch = await getValidRows();
+        expect(validRowsAfterLongStringSearch.length).toBe(0);
+    }
+
+  /**
+   * Check the ordering of table rows based on the urgency date and planned shipment date columns.
+   * @param page - The Playwright page instance.
+   * @param tableId - The ID or data-testid of the table element.
+   * @param urgencyColIndex - The index of the urgency date column.
+   * @param plannedShipmentColIndex - The index of the planned shipment date column.
+   * @returns An object containing the success status and an optional message if the ordering check fails.
+   */
+      
   async checkTableRowOrdering(
     page: Page,
     tableId: string,
@@ -731,14 +921,7 @@ export class PageObject extends AbstractPage {
       })
     );
   
-    // Debug: Log the count of rows with and without urgencyDate
-    logger.info(
-      `Rows with urgencyDate: ${rowData.filter(row => row.urgencyDate).length}`
-    );
-    logger.info(
-      `Rows without urgencyDate: ${rowData.filter(row => !row.urgencyDate).length}`
-    );
-  
+ 
     // Function to parse date strings with various separators
     const parseDate = (dateStr: string): Date => {
       const parts = dateStr.split(/[.\-\/]/); // Split by dots, hyphens, or slashes
@@ -778,10 +961,15 @@ export class PageObject extends AbstractPage {
   }
   
 
-  /**  Нажатие на кнопку
-   * @param textButton - текст в кнопке
-   * @param locator - локатор селектора [data-testid=**] или класс
-   */
+
+/**
+ * Click a button with the specified text and locator.
+ * @param textButton - The text content of the button to click.
+ * @param locator - The selector to locate the button element.
+ * @returns A promise that resolves when the button is clicked.
+ */
+
+
   async clickButton(textButton: string, locator: string) {
     const button = this.page.locator(locator, { hasText: textButton });
     await expect(button).toHaveText(textButton);
@@ -790,9 +978,13 @@ export class PageObject extends AbstractPage {
     await button.click();
   }
 
-  /**  Уведомелние об успешности с проверкой номер заказа в тексте
-   * @param orderNumber - проверяем, что в теле сообщения об успехи есть данный текст
-   */
+
+/**
+ * Verify the success message contains the specified order number.
+ * @param orderNumber - The order number to check within the success message.
+ * @returns A promise that resolves when the message is verified.
+ */
+
   async getMessage(orderNumber: string) {
     const successMessageLocator = this.page.locator(
       '[data-testid="InformFolder-MessageType-Paragraph"]'
@@ -804,7 +996,15 @@ export class PageObject extends AbstractPage {
     expect(successMessageText).toContain(orderNumber);
   }
 
-  // Закрываем уведомление об успешности
+
+/**
+ * Perform a search in the main table using the specified search term.
+ * @param nameSearch - The search term to fill in the search input.
+ * @param locator - The selector to locate the table element.
+ * @returns A promise that resolves when the search is performed.
+ */
+
+
   async closeSuccessMessege() {
     const successMessageLocator = this.page.locator(
       '[data-testid="InformFolder-MessageType-DestroyDiv"] .unicon'
@@ -813,23 +1013,30 @@ export class PageObject extends AbstractPage {
     await successMessageLocator.click();
   }
 
-  /**  Поиск в основой таблице
+  /**  
+   * Поиск в основой таблице
    * @param nameSearch - имя которое вводим в поиск таблицы и осуществляем поиск
    * @param locator - локатор селектора [data-testid=**]
    */
+
   async searchTable(nameSearch: string, locator: string) {
     const table = this.page.locator(locator);
     const searchTable = table
       .locator('[data-testid="Search-Cover-Input"]')
       .nth(0);
     await searchTable.fill(nameSearch);
+
     expect(await searchTable.inputValue()).toBe(nameSearch);
     await searchTable.press('Enter');
   }
 
-  /**  Ожидание тела таблицы
-   * @param locator - локатор селектора [data-testid=**]
-   */
+
+/**
+ * Wait for the table body to become visible.
+ * @param locator - The selector to locate the table element. [data-testid=**]
+ * @returns A promise that resolves when the table body is visible.
+ */
+
   async waitingTableBody(locator: string) {
     const locatorTable = this.page.locator(locator);
 
@@ -837,6 +1044,18 @@ export class PageObject extends AbstractPage {
       state: 'visible'
     });
   }
+
+
+  
+}
+
+/**
+ * Extract data from the specification entity and categorize it into different lists.
+ * @param rows - The locator for the table rows.
+ * @returns An object containing categorized lists of specifications data.
+ */
+
+export async function extractDataSpetification(
 
   async checkHeader(header: string, url: string) {
     const checkHeader = this.page.locator(url);
@@ -1096,6 +1315,7 @@ export class PageObject extends AbstractPage {
 
 // Получение потомков из спецификации сущности
 async function extractDataSpetification(
+
   rows: Locator
 ): Promise<ISpetificationReturnData> {
   const cbedListData: ISpetificationData[] = [];
@@ -1150,11 +1370,26 @@ async function extractDataSpetification(
     materialList: materialListData
   };
 }
+/**
+ * Interface representing specification data.
+ * @property designation - The designation of the specification item.
+ * @property name - The name of the specification item.
+ * @property quantity - The quantity of the specification item.
+ */
+
 export interface ISpetificationData {
   designation: string;
   name: string;
   quantity: number; // Убедитесь, что все необходимые поля указаны
 }
+/**
+ * Interface representing the return data structure of specifications.
+ * @property cbeds - An array of specification data for cbeds.
+ * @property detals - An array of specification data for detals.
+ * @property listPokDet - An array of specification data for listPokDet.
+ * @property materialList - An array of specification data for materials.
+ */
+
 interface ISpetificationReturnData {
   cbeds: ISpetificationData[];
   detals: ISpetificationData[];
