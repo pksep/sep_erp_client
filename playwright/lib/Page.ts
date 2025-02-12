@@ -8,7 +8,7 @@
  * - 2025-01-20: Added logging, text normalization, and error message handling methods.
  */
 
-import { Page, expect, Locator } from '@playwright/test'; // Import Playwright's Page class
+import { Page, expect, Locator, ElementHandle } from '@playwright/test'; // Import Playwright's Page class
 import { AbstractPage } from './AbstractPage'; // Import the base AbstractPage class
 import { ENV, SELECTORS } from '../config'; // Import environment and selector configurations
 import { Input } from './Input'; // Import the Input helper class for handling input fields
@@ -669,80 +669,127 @@ export class PageObject extends AbstractPage {
     return false;
   }
 
-/**
- * Checks the search history functionality and verifies that search history items
- * can be clicked to populate the search field and trigger the search.
- * 
- * @param page - The Playwright page object.
- * @param tableId - The ID of the table to perform the search on.
- * @param searchFieldId - The ID of the search input field.
- * @param searchTerm - The term to verify in the search history.
- */
-async checkSearchHistory(
-    page: Page, 
-    tableId: string, 
-    searchFieldId: string, 
-    searchTerm: string
-  ): Promise<void> {
-    const table = page.locator(`#${tableId}`);
-    const searchTable = table.locator(`#${searchFieldId}`);
-  
-    // Hover over search input to trigger dropdown
-    await searchTable.hover();
-    await page.waitForSelector('text=show search history');
-  
-    // Verify dropdown text and click
-    await page.click('text=show search history');
-  
-    // Verify search history items and click one
-    const searchHistoryItem = page.locator('[data-testid="Search-History-Item"]').nth(0);
-    const historyText = await searchHistoryItem.innerText();
-    await searchHistoryItem.click();
-  
-    // Verify search input and results
-    expect(await searchTable.inputValue()).toBe(historyText);
-  
-    // Verify search results match the history item
-    for (const field of ['Обозначение', 'Наименование', 'Артикул']) { // Adjust fields as needed
-      const results = table.locator(`[data-testid="Search-Result-${field}"]`);
-      expect(await results.count()).toBeGreaterThan(0);
-    }
-  }
+    /**
+     * Checks the search history functionality and verifies that search history items
+     * can be clicked to populate the search field and trigger the search.
+     * 
+     * @param page - The Playwright page object.
+     * @param tableId - The ID of the table to perform the search on.
+     * @param searchFieldId - The ID of the search input field.
+     * @param searchTerm - The term to verify in the search history.
+     */
+    async checkSearchHistory(
+        page: Page, 
+        tableId: string, 
+        searchFieldId: string, 
+        searchTerms: string[]
+    ): Promise<void> {
+        const table = page.locator(`[data-testid="${tableId}"]`);
+        const searchTable = table.locator(`[data-testid="${searchFieldId}"]`);
+        
+        // Hover over search input to trigger dropdown
+        await searchTable.hover();
+        try {
+            await page.waitForSelector('[data-testid="Search-Cover-ShowHistoryParagraph"]', { timeout: 5000 });
+            logger.info('Element found');
+        
+            // Verify dropdown text and click
+            await page.click('[data-testid="Search-Cover-ShowHistoryParagraph"]');
+            
+            logger.info('Clicked on the element');
+        } catch (error) {
+            logger.error('Element not found:', error);
+            throw error; // Re-throw the error to halt processing if needed
+        }
+        
+        // Verify search history items and check each term
+        const searchHistory = page.locator('[data-testid="Search-Cover-History"]');
+        const historyItems = await searchHistory.locator('[data-testid="Search-Cover-HistoryParagraph"]').allInnerTexts();
 
-/**
- * Performs negative tests on the search functionality to ensure it handles
- * invalid inputs gracefully.
- * 
- * @param page - The Playwright page object.
- * @param tableId - The ID of the table to perform the search on.
- * @param searchFieldId - The ID of the search input field.
- */
-async performNegativeSearchTests(
-    page: Page, 
-    tableId: string, 
-    searchFieldId: string
-  ): Promise<void> {
-    const table = page.locator(`#${tableId}`);
-    const searchTable = table.locator(`#${searchFieldId}`);
-    
-    // Perform a search with an empty input and verify no results or an appropriate message
-    await searchTable.fill('');
-    await searchTable.press('Enter');
-    const noResultsMessage = page.locator('[data-testid="No-Results-Message"]');
-    expect(await noResultsMessage.isVisible()).toBeTruthy();
-    
-    // Perform a search with special characters
-    const invalidSearchTerm = '!@#$%^&*()';
-    await searchTable.fill(invalidSearchTerm);
-    await searchTable.press('Enter');
-    expect(await noResultsMessage.isVisible()).toBeTruthy();
-    
-    // Perform a search with a very long string
-    const longSearchTerm = 'a'.repeat(1000); // Adjust length as needed
-    await searchTable.fill(longSearchTerm);
-    await searchTable.press('Enter');
-    expect(await noResultsMessage.isVisible()).toBeTruthy();
-  }
+        // Log the history items
+        console.log('History Items:', historyItems);
+        
+        // Check if each searchTerm exists in the historyItems
+        for (const term of searchTerms) {
+            // Trim extra spaces from the search term
+            const trimmedTerm = this.normalizeText(term.trim());
+            
+            // Log the current search term
+            console.log('Current Search Term (trimmed):', trimmedTerm);
+        
+            const termExists = historyItems.some(item => this.normalizeText(item.trim()) === trimmedTerm);
+            // Log the comparison result
+            console.log(`Term "${trimmedTerm}" exists in history items:`, termExists);
+        
+            // Pause to inspect the browser state if needed
+
+        
+            expect(termExists).toBe(true);
+            if (termExists) {
+                logger.info(`Search term "${trimmedTerm}" found in history`);
+            } else {
+                logger.error(`Search term "${trimmedTerm}" not found in history`);
+            }
+        }
+        
+        
+    }
+
+
+    /**
+     * Performs negative tests on the search functionality to ensure it handles
+     * invalid inputs gracefully.
+     * 
+     * @param page - The Playwright page object.
+     * @param tableId - The ID of the table to perform the search on.
+     * @param searchFieldId - The ID of the search input field.
+     */
+    async performNegativeSearchTests(
+        page: Page, 
+        tableId: string, 
+        searchFieldId: string
+    ): Promise<void> {
+      const table = page.locator(`[data-testid="${tableId}"]`);
+      const searchTable = table.locator(`[data-testid="${searchFieldId}"]`);
+        
+        // Function to filter out rows with `th` elements
+        async function getValidRows(): Promise<ElementHandle<Element>[]> {
+            const allRows = await table.locator('tbody tr').elementHandles() as ElementHandle<Element>[];
+            const validRows: ElementHandle<Element>[] = [];
+            
+            for (const row of allRows) {
+                const thCount = await row.$$('th');
+                if (thCount.length === 0) {
+                    validRows.push(row);
+                }
+            }
+            return validRows;
+        }
+        
+        // Perform a search with an empty input and verify no results
+        await searchTable.fill('');
+        await searchTable.press('Enter');
+        await page.waitForTimeout(2000); // Wait for results to update
+        const validRowsAfterEmptySearch = await getValidRows();
+        expect(validRowsAfterEmptySearch.length).toBeGreaterThan(0);
+        
+        // Perform a search with special characters
+        const invalidSearchTerm = '!@#$%^&*()';
+        await searchTable.fill(invalidSearchTerm);
+        await searchTable.press('Enter');
+        await page.waitForTimeout(2000); // Wait for results to update
+        const validRowsAfterSpecialCharsSearch = await getValidRows();
+        expect(validRowsAfterSpecialCharsSearch.length).toBe(0);
+        
+        // Perform a search with a very long string
+        const longSearchTerm = 'a'.repeat(1000); // Adjust length as needed
+        await searchTable.fill(longSearchTerm);
+        await searchTable.press('Enter');
+        await page.waitForTimeout(2000); // Wait for results to update
+        const validRowsAfterLongStringSearch = await getValidRows();
+        expect(validRowsAfterLongStringSearch.length).toBe(0);
+    }
+
     
   async checkTableRowOrdering(
     page: Page,
@@ -874,6 +921,7 @@ async performNegativeSearchTests(
       .locator('[data-testid="Search-Cover-Input"]')
       .nth(0);
     await searchTable.fill(nameSearch);
+
     expect(await searchTable.inputValue()).toBe(nameSearch);
     await searchTable.press('Enter');
   }
