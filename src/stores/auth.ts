@@ -13,6 +13,12 @@ interface IMessageType {
   message: string;
 }
 
+interface ISessionType {
+  id: number;
+  tabel: string;
+  login: string;
+}
+
 const cookies = new Cookies(null, { path: '/', sameSite: 'lax' });
 
 export const useAuthStore = defineStore('auth', {
@@ -119,9 +125,23 @@ export const useAuthStore = defineStore('auth', {
       this._sessionHistory = null;
       cookies.remove(`userSession-${id}`);
     },
-    getSessions(): Cookies[] {
+    getSessions(): ISessionType[] | null {
       const allCookies = cookies.getAll();
-      return Object.values(allCookies);
+      const regex = /^userSession-\d+$/;
+      const filteredValues = Object.entries(allCookies)
+        .filter(([key]) => regex.test(key))
+        .map(([, value]) => value);
+      const values = filteredValues.filter(
+        (item: ISessionType): item is ISessionType => {
+          return (
+            item &&
+            typeof item.id === 'number' &&
+            typeof item.login === 'string' &&
+            typeof item.tabel === 'string'
+          );
+        }
+      );
+      return values;
     },
     getSession(id: number): void {
       if (cookies.get(`userSession-${id}`))
