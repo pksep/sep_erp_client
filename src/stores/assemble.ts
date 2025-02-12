@@ -21,6 +21,7 @@ import { showMessage } from '@/utils';
 
 export interface IFetchAssemblePagination {
   page: number;
+  shipmentId?: number;
   isBan: boolean;
   cbedIds: number[];
   productIds: number[];

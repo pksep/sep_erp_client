@@ -610,7 +610,7 @@ const state = reactive({
   keyWhenModalGenerateFileOpen: random(1, 999),
   key_operation_m: null,
   shipmentKey: null,
-
+  selectShipmentId: null,
   keyOperationPathModal: null,
   metaloworking_props: null,
 
@@ -709,6 +709,7 @@ const keySearch = async str => {
     parentId: null
   };
   state.detalIds = [];
+  state.selectShipmentId = null;
   clearPaginationData();
   state.searchString = str;
   await updateData();
@@ -781,10 +782,14 @@ const printPage = () => {
   });
 };
 
-const toSetOrders = async shipments => {
+const toSetOrders = async shipment => {
   state.loader = true;
+  console.log(shipment);
   await selectObjectRef.value.clearObject();
-  await clearAllMetallworking({ detalIds: shipments.detal_ids });
+  await clearAllMetallworking({
+    detalIds: shipment.detal_ids,
+    shipmentId: shipment.id
+  });
   state.loader = false;
 };
 
@@ -883,6 +888,7 @@ const updateData = async () => {
     isBan: state.isArchive,
     parentData: state.parentData,
     detalIds: state.detalIds,
+    shipmentId: state.selectShipmentId,
     searchString: state.searchString,
     responsibleUserId: state.responsibleUserId
   });
@@ -895,13 +901,17 @@ const clearPaginationData = () => {
   state.searchString = '';
 };
 
-const clearAllMetallworking = async (data?) => {
+const clearAllMetallworking = async (data?: {
+  shipmentId?: number;
+  detalIds?: number[];
+}) => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
   state.parentData = {
     parentType: null,
     parentId: null
   };
+  state.selectShipmentId = data?.shipmentId ? data?.shipmentId : null;
   state.responsibleUserId = null;
   state.detalIds = data?.detalIds?.length ? data.detalIds : [];
   clearPaginationData();

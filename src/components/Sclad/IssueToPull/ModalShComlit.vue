@@ -43,7 +43,6 @@
               </span>
               <DatePicterCustom
                 :key="state.dateShipments"
-                :dateStart="dateToFormat(state.date_shipments)"
                 :date-start="dateToFormat(state.dateShipments)"
                 data-testid="ModalShComlit-DatePicter-PlannedShipmentDate"
               />

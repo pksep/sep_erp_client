@@ -222,11 +222,12 @@ const unmountSelectObject = async data => {
   state.loader = false;
 };
 
-const toSetOrders = async shipments => {
+const toSetOrders = async shipment => {
   state.loader = true;
   await selectObjectRef.value.clearObject();
   await operationTableRef.value.clearAllMetallworking({
-    detalIds: shipments.detal_ids
+    shipmentId: shipment.id,
+    detalIds: shipment.detal_ids
   });
   state.loader = false;
 };
