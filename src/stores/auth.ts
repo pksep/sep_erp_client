@@ -125,23 +125,32 @@ export const useAuthStore = defineStore('auth', {
       this._sessionHistory = null;
       cookies.remove(`userSession-${id}`);
     },
-    getSessions(): ISessionType[] | null {
+    getSessions(): ISessionType[] {
       const allCookies = cookies.getAll();
+      if (!allCookies) return [];
+
+      const objectCookies: Record<string, ISessionType> = allCookies;
+
+      if (!objectCookies) return [];
+
       const regex = /^userSession-\d+$/;
-      const filteredValues = Object.entries(allCookies)
-        .filter(([key]) => regex.test(key))
-        .map(([, value]) => value);
-      const values = filteredValues.filter(
-        (item: ISessionType): item is ISessionType => {
-          return (
-            item &&
-            typeof item.id === 'number' &&
-            typeof item.login === 'string' &&
-            typeof item.tabel === 'string'
-          );
+      const validSessions: ISessionType[] = [];
+
+      for (const [key, value] of Object.entries(objectCookies)) {
+        // Проверяем, соответствует ли ключ регулярному выражению
+        if (regex.test(key)) {
+          // Проверяем, соответствует ли значение типу ISessionType
+          if (
+            value &&
+            typeof value.id === 'number' &&
+            typeof value.login === 'string' &&
+            typeof value.tabel === 'string'
+          ) {
+            validSessions.push(value as ISessionType);
+          }
         }
-      );
-      return values;
+      }
+      return validSessions;
     },
     getSession(id: number): void {
       if (cookies.get(`userSession-${id}`))
