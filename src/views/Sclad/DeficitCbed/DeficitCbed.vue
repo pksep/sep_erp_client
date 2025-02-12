@@ -520,6 +520,7 @@ const authStore = useAuthStore();
 const state = reactive({
   searchString: '',
   cbedIds: [],
+  shipmentId: null,
 
   parametrs: null,
   startProductionModalKey: random(1, 888),
@@ -696,9 +697,10 @@ const openNeedsShipmentsToSclad = izd => {
   state.modalNeedShipKey = random(1, 999);
 };
 
-const toSetOrders = async shipments => {
+const toSetOrders = async shipment => {
   clearPaginationData();
-  state.cbedIds = shipments.cbed_ids;
+  state.cbedIds = shipment.cbed_ids;
+  state.shipmentId = shipment.id;
   cbedStore.clearAllCbed();
   await updateData();
   state.loader = false;
@@ -708,6 +710,7 @@ const toSetOrdersAss = async work => {
   clearPaginationData();
   cbedStore.clearAllCbed();
   state.cbedIds = work.cbed_ids;
+  state.shipmentId = null;
   await updateData();
 };
 
@@ -717,7 +720,7 @@ const updateData = async () => {
     stautsWorking: state.selectEnumStatus,
     statusDeficit: state.selectEnumDeficit,
     cbedIds: state.cbedIds,
-
+    shipmentId: state.shipmentId,
     searchString: state.searchString
   });
   state.loader = false;
@@ -731,6 +734,7 @@ const clearAllCbed = async () => {
   state.loader = true;
   clearPaginationData();
   state.cbedIds = [];
+  state.shipmentId = null;
   cbedStore.clearAllCbed();
   await updateData();
   state.loader = false;
