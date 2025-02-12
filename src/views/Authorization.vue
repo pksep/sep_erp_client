@@ -59,7 +59,7 @@
         >
           <template v-for="session of state.sessions" :key="session.id">
             <YSelectList
-              :cn="selectListStyle"
+              :classNames="selectListStyle"
               class="authorization__block-sessions__account-info__section"
               data-testid="Authorization-SessionsAccount-SelectList"
             >
