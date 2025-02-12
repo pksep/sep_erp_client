@@ -43,7 +43,7 @@
               data-testid="Authorization-Sessions-CreateIconSvg"
               name="plus"
               width="32"
-              height="30"
+              height="32"
             />
           </div>
           <h3

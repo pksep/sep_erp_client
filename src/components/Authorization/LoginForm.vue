@@ -169,6 +169,8 @@ onMounted(async () => {
   display: inline-grid;
   grid-template-columns: 9.4% 99.6%;
   justify-items: start;
+  margin-top: 5px;
+  margin-bottom: 5px;
   align-items: center;
 }
 
@@ -220,9 +222,13 @@ label.authorization__label.authorization__label_checkbox {
   & :deep(.filter__header) {
     --radius: 12px;
     width: var(--width);
+    color: var(--grey4);
     border-color: #66666659;
     padding: 16px 15px;
     max-width: var(--width);
+    & input.combobox__input::placeholder {
+      color: var(--grey4);
+    }
   }
 }
 

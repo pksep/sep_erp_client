@@ -119,3 +119,7 @@ export interface IBanDialogProps {
 export interface IFilterProps {
   disableSortByOwn?: boolean;
 }
+
+export interface IPushNotificationProps {
+  isNotApp?: boolean;
+}

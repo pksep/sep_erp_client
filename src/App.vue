@@ -1,5 +1,5 @@
 <template>
-  <PushNotification />
+  <PushNotification :is-not-app="state.renderApplication" />
   <div id="nav" v-if="state.renderApplication">
     <HeadersNav @exit="unAuth" />
     <MenuItem />

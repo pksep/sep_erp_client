@@ -67,10 +67,13 @@ fieldset.input-yui-kit.authorization__input {
 }
 
 fieldset.input-yui-kit :deep(input.input-yui-kit__input) {
-  padding-top: 15px;
-  padding-bottom: 17px;
+  padding-top: 18.5px;
+  padding-bottom: 18.5px;
   padding-left: 15px;
   font-size: 16px;
+  &::placeholder {
+    color: var(--grey4);
+  }
 }
 
 .authorization__inputs__password {
