@@ -928,6 +928,7 @@ const state = reactive({
     parentType: null,
     parentId: null
   },
+  shipmentId: null,
   detalIds: [],
   searchString: '',
 
@@ -1001,13 +1002,17 @@ const changeCss = parametr => {
 const returnHidesTh = () => {
   return [...hide_ths_print.value];
 };
-const clearAllMetallworking = async (data?: { detalIds?: number[] }) => {
+const clearAllMetallworking = async (data?: {
+  detalIds?: number[];
+  shipmentId?: number;
+}) => {
   state.loader = true;
   metalWorkingStore.clearMetallworking();
   state.parentDataFromProps = {
     parentType: null,
     parentId: null
   };
+  state.shipmentId = data?.shipmentId ? data.shipmentId : null;
   state.detalIds = data?.detalIds?.length ? data.detalIds : [];
   clearPaginationData();
   await fetchMetallworking();
@@ -1031,6 +1036,7 @@ const keySearch = async (str: string) => {
     parentType: null,
     parentId: null
   };
+  state.shipmentId = null;
   state.detalIds = [];
   clearPaginationData();
   state.searchString = str;
@@ -1192,6 +1198,7 @@ const fetchMetallworking = async () => {
     page: state.currentPage,
     parentData: state.parentDataFromProps,
     detalIds: state.detalIds,
+    shipmentId: state.shipmentId,
     searchString: state.searchString,
     operationId: Number(props.type_operation_id),
     status: state.selectStatusOperationFromProps

@@ -648,6 +648,7 @@ const state = reactive({
   isScrolling: false,
   isArchive: false,
   detalIds: [],
+  shipmentId: null,
   searchString: '',
   starting_print: false,
   parentData: {
@@ -781,6 +782,7 @@ const keySearch = async str => {
 
   metalWorkingStore.clearAllMetallworkingData();
   state.detalIds = [];
+  state.shipmentId = null;
   clearPaginationData();
   state.searchString = str;
   state.parentData = {
@@ -835,10 +837,13 @@ const exportToExcel = async () => {
   link.remove();
 };
 
-const toSetOrders = async shipments => {
+const toSetOrders = async shipment => {
   state.loader = true;
   await selectObjectRef.value.clearObject();
-  await clearAllMetallworking({ detalIds: shipments.detal_ids });
+  await clearAllMetallworking({
+    detalIds: shipment.detal_ids,
+    shipmentId: shipment.id
+  });
   state.loader = false;
 };
 
@@ -895,6 +900,7 @@ const updateData = async () => {
   await metalWorkingStore.fetchMetaloworkingPagination({
     page: state.currentPage,
     isBan: state.isArchive,
+    shipmentId: state.shipmentId,
     parentData: state.parentData,
     detalIds: state.detalIds,
     searchString: state.searchString,
@@ -917,6 +923,7 @@ const clearAllMetallworking = async (data?) => {
     parentId: null
   };
   state.responsibleUserId = null;
+  state.shipmentId = data?.shipmentId ? data.shipmentId : null;
   state.detalIds = data?.detalIds?.length ? data.detalIds : [];
   clearPaginationData();
   await updateData();

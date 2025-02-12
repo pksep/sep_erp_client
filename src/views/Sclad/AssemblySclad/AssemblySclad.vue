@@ -596,6 +596,7 @@ const state = reactive({
   currentPage: 0,
   searchString: '',
   cbedIds: [],
+  shipmentId: null,
   productIds: [],
   parentData: {
     parentType: null,
@@ -667,6 +668,7 @@ const returnUrgencyDate = metall =>
 
 const unmountSelectObject = async (data: any): Promise<void> => {
   state.cbedIds = [];
+  state.shipmentId = null;
   state.productIds = [];
   assembleStore.clearAssemble();
   clearPaginationData();
@@ -746,7 +748,7 @@ const keySearch = async str => {
   if (state.cbedIds.length || state.productIds.length) {
     shipmentListRef.value?.clearFilter();
   }
-
+  state.shipmentId = null;
   state.cbedIds = [];
   state.productIds = [];
   clearPaginationData();
@@ -795,7 +797,7 @@ const exportToExcel = async (): Promise<void> => {
 
 const moreMinNull = (num: number): number => moreMinusNum(num);
 
-const toSetOrders = async (shipments: any): Promise<void> => {
+const toSetOrders = async (shipment: any): Promise<void> => {
   state.loader = true;
   if (state.parentData.parentId) {
     state.parentData = {
@@ -806,8 +808,9 @@ const toSetOrders = async (shipments: any): Promise<void> => {
   }
 
   await clearAllAssemble({
-    cbed_ids: shipments.cbed_ids,
-    product_ids: [shipments.product_id]
+    shipmentId: shipment.id,
+    cbed_ids: shipment.cbed_ids,
+    product_ids: [shipment.product_id]
   });
   state.loader = false;
 };
@@ -884,6 +887,7 @@ const updateData = async () => {
     page: state.currentPage,
     parentData: state.parentData,
     productIds: state.productIds,
+    shipmentId: state.shipmentId,
     cbedIds: state.cbedIds,
     searchString: state.searchString
   });
@@ -898,6 +902,7 @@ const clearPaginationData = () => {
 const clearAllAssemble = async (data?: any): Promise<void> => {
   state.loader = true;
   assembleStore.clearAssemble();
+  state.shipmentId = data?.shipmentId ? data.shipmentId : null;
   state.cbedIds = data?.cbed_ids?.length ? data.cbed_ids : [];
   state.productIds = data?.product_ids?.length ? data.product_ids : [];
   clearPaginationData();
