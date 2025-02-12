@@ -212,15 +212,18 @@ label.authorization__label.authorization__label_checkbox {
 
 .authorization__combobox {
   --width: 460px;
-  & :deep(.combobox__input) {
+  & :deep(input.combobox__input) {
     width: var(--width);
     appearance: none;
+    font-size: 16px;
+    padding: 16px 15px;
+    border-radius: var(--radius);
   }
   & :deep(.filter__header) {
     --radius: 12px;
     width: var(--width);
     color: var(--grey4);
-    padding: 8px 0;
+    padding: 0;
     border-color: #66666659;
     max-width: var(--width);
     & input.combobox__input::placeholder {
@@ -236,11 +239,6 @@ label.authorization__label.authorization__label_checkbox {
     width: initial;
     margin-top: 5px;
   }
-}
-
-.authorization__combobox :deep(input.combobox__input) {
-  font-size: 16px;
-  padding: 8px 15px;
 }
 
 header.authorization__block__header {

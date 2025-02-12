@@ -125,7 +125,7 @@
         >
           <template #header>
             <YButton
-              class="authorization__active-btn"
+              class="authorization__active-btn authorization__active-exit"
               type="ghost"
               size="large"
               @click="state.isNotLogin = true"
@@ -411,7 +411,7 @@ figure.authorization__block-session__figure {
 
 .authorization__block-sessions__account__picture {
   grid-area: a;
-  margin-bottom: -4px;
+  margin-bottom: -3px;
   & .authorization__block-sessions__account__picture__image {
     border-radius: 50%;
     width: 60px;
@@ -487,5 +487,10 @@ figure.authorization__block-session__figure {
   & .authorization__active-btn__text {
     margin-bottom: 3px;
   }
+}
+
+.button-yui-kit.authorization__active-exit {
+  padding: 14px 13px;
+  gap: 10px;
 }
 </style>
