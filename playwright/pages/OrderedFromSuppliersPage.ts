@@ -95,17 +95,8 @@ export class CreateOrderedFromSuppliersPage extends PageObject {
     expect(await cellOwnQuantity.inputValue()).toBe(qunatity);
   }
 
-  // Нажатие на кнопку запустить в производство
-  async clickButtonLaunchIntoProduction() {
-    const buttonLaunchIntoProduction = this.page.locator('.btn-status', {
-      hasText: ' В производство '
-    });
-    await expect(buttonLaunchIntoProduction).toBeVisible();
-    await buttonLaunchIntoProduction.click();
-  }
-
   // Проверяем, что в последнем созданном заказе номер заказа совпадает
-  async checkOrderNumber(orderNumber: string) {
+  async compareOrderNumbers(orderNumber: string) {
     await this.page
       .locator('[data-testid="OrderSuppliers-LinkImage"]')
       .last()

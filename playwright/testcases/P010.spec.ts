@@ -50,17 +50,19 @@ export const runP010 = (isSingleTest: boolean, iterations: number) => {
 
     await orderedFromSuppliersPage.checkModalWindowLaunchIntoProduction();
 
+    await orderedFromSuppliersPage.checkCurrentDate(
+      '[data-testid="ModalStartProduction-OrderDateValue"]'
+    );
+
+    const checkOrderNumber = await orderedFromSuppliersPage.checkOrderNumber();
+    console.log(`Полученный номер заказа: ${checkOrderNumber}`);
+
     await orderedFromSuppliersPage.clickButton(
       ' В производство ',
       '.btn-status'
     );
 
-    const orderNumber = await orderedFromSuppliersPage.orderNumber();
-    console.log(`Полученный номер заказа: ${orderNumber}`);
-
-    await orderedFromSuppliersPage.clickButtonLaunchIntoProduction();
-
-    await orderedFromSuppliersPage.getMessage(orderNumber);
+    await orderedFromSuppliersPage.getMessage(checkOrderNumber);
 
     await orderedFromSuppliersPage.clickButton(
       ' Отменить ',
@@ -76,6 +78,6 @@ export const runP010 = (isSingleTest: boolean, iterations: number) => {
       '[data-testid="OrderSuppliers-ScrollTable-TableContainer"]'
     );
 
-    await orderedFromSuppliersPage.checkOrderNumber(orderNumber);
+    await orderedFromSuppliersPage.compareOrderNumbers(checkOrderNumber);
   });
 };
