@@ -1,16 +1,36 @@
 <template>
   <header class="authorization__block__header" data-testid="LoginForm-Header">
     <slot name="header" />
-    <figure class="authorization__block__figure" data-testid="LoginForm-Header-Figure">
+    <figure
+      class="authorization__block__figure"
+      data-testid="LoginForm-Header-Figure"
+    >
       <picture data-testid="LoginForm-HeaderFigure-HeaderPicture">
-        <img src="@/assets/icons/Logotype.png" alt="логотип sep-erp" data-testid="LoginForm-HeaderPicture-HeaderImg" />
+        <img
+          src="@/assets/icons/Logotype.png"
+          alt="логотип sep-erp"
+          data-testid="LoginForm-HeaderPicture-HeaderImg"
+        />
       </picture>
     </figure>
   </header>
-  <div class="authorization__block__login" data-testid="LoginForm-HeaderPicture-HeaderImg">
-    <h1 class="authorization__title" data-testid="LoginForm-Title">Вход в ERP-систему</h1>
-    <div class="authorization__inputs" data-testid="LoginForm-Inputs-TabelNumber">
-      <label class="authorization__label authorization__label_darken" for="tabel" data-testid="LoginForm-TabelNumber-Label">Табельный номер</label>
+  <div
+    class="authorization__block__login"
+    data-testid="LoginForm-HeaderPicture-HeaderImg"
+  >
+    <h1 class="authorization__title" data-testid="LoginForm-Title">
+      Вход в ERP-систему
+    </h1>
+    <div
+      class="authorization__inputs"
+      data-testid="LoginForm-Inputs-TabelNumber"
+    >
+      <label
+        class="authorization__label authorization__label_darken"
+        for="tabel"
+        data-testid="LoginForm-TabelNumber-Label"
+        >Табельный номер</label
+      >
       <YCombobox
         class="authorization__combobox"
         data-testid="LoginForm-TabelNumber-Combobox"
@@ -23,7 +43,12 @@
       />
     </div>
     <div class="authorization__inputs" data-testid="LoginForm-Inputs-Login">
-      <label class="authorization__label authorization__label_darken"  for="initial" data-testid="LoginForm-Login-Label">Логин</label>
+      <label
+        class="authorization__label authorization__label_darken"
+        for="initial"
+        data-testid="LoginForm-Login-Label"
+        >Логин</label
+      >
       <YCombobox
         class="authorization__combobox"
         data-testid="LoginForm-Login-Combobox"
@@ -36,12 +61,11 @@
         @change="getLogin"
       />
     </div>
-    <Password v-model="state.data.password"
-      data-testid="LoginForm-Password"
-    />
-    <div class="authorization__save-account"
+    <Password v-model="state.data.password" data-testid="LoginForm-Password" />
+    <div
+      class="authorization__save-account"
       data-testid="LoginForm-SaveAccount"
-        >
+    >
       <YCheckbox
         size="big"
         id="save"
@@ -73,6 +97,10 @@
 <script setup lang="ts">
 import { reactive, watch, onMounted } from 'vue';
 import Password from '@/components/Authorization/Password';
+import type { IDataTestIdProp } from './interfaces/interfaces';
+
+/* eslint-disable-next-line @typescript-eslint/no-unused-vars */
+const props = withDefaults(defineProps<IDataTestIdProp>(), {});
 
 const state = reactive({
   data: {
@@ -150,7 +178,7 @@ onMounted(async () => {
   border-radius: 12px !important;
   justify-content: center;
   &.disabled-yui-kit {
-      background: var(--grey1);
+    background: var(--grey1);
   }
 }
 

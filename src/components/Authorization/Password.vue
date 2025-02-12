@@ -1,21 +1,32 @@
 <template>
-  <div class="authorization__inputs">
-    <div class="authorization__inputs__password">
-      <label class="authorization__label" for="password">Пароль</label>
+  <div class="authorization__inputs" data-testid="Password-Inputs">
+    <div
+      class="authorization__inputs__password"
+      data-testid="Password-Inputs-Wrapper"
+    >
+      <label
+        class="authorization__label"
+        for="password"
+        data-testid="Password-Inputs-Title"
+        >Пароль</label
+      >
       <YIcon
         name="eye"
         @click="changeType"
         v-if="state.typePassword === 'text'"
+        data-testid="Password-Inputs-OpenEye"
       />
       <YIcon
         name="eyeOff"
         @click="changeType"
         v-if="state.typePassword === 'password'"
+        data-testid="Password-Inputs-CloseEye"
       />
     </div>
     <YInput
       class="authorization__input"
       :type="state.typePassword"
+      data-testid="Password-Inputs-Input"
       name="password"
       id="password"
       placeholder="Введите пароль"
@@ -26,6 +37,10 @@
 
 <script setup lang="ts">
 import { reactive } from 'vue';
+import type { IDataTestIdProp } from './interfaces/interfaces';
+
+/* eslint-disable-next-line @typescript-eslint/no-unused-vars */
+const props = withDefaults(defineProps<IDataTestIdProp>(), {});
 
 const state = reactive({
   typePassword: 'password'

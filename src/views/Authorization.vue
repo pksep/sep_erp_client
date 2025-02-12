@@ -1,63 +1,106 @@
 <template>
-  <main class="authorization">
-    <section class="authorization__block">
+  <main class="authorization" data-testid="Authorization">
+    <section class="authorization__block" data-testid="Authorization-Section">
       <article
         class="authorization__block-sessions"
+        data-testid="Authorization-Section-Sessions"
         v-if="state.sessions?.length && state.isNotLogin"
       >
-        <figure class="authorization__block-session__figure">
-          <picture>
-            <img src="@/assets/icons/LogotypeWhite.png" alt="логотип sep-erp" />
+        <figure
+          class="authorization__block-session__figure"
+          data-testid="Authorization-Section-SessionsFigure"
+        >
+          <picture data-testid="Authorization-SessionsFigure-Picture">
+            <img
+              src="@/assets/icons/LogotypeWhite.png"
+              alt="логотип sep-erp"
+              data-testid="Authorization-SessionsFigure-PictureImage"
+            />
           </picture>
         </figure>
-        <h1 class="authorization__block-sessions__heading">
+        <h1
+          class="authorization__block-sessions__heading"
+          data-testid="Authorization-Sessions-Title"
+        >
           Вход в ERP-систему
         </h1>
-        <h2 class="authorization__block-sessions__subheading">
+        <h2
+          class="authorization__block-sessions__subheading"
+          data-testid="Authorization-Sessions-Subtitle"
+        >
           C возвращением! <YIcon name="handEmoji" width="40" height="40" />
         </h2>
         <div
           class="authorization__block-sessions__account authorization__block-sessions__account_create"
           @click="addAccount"
+          data-testid="Authorization-Sessions-AccountCreate"
         >
-          <div class="authorization__block-sessions__account__create-icon">
-            <YIcon name="plus" width="32" height="30" />
+          <div
+            class="authorization__block-sessions__account__create-icon"
+            data-testid="Authorization-Sessions-CreateIcon"
+          >
+            <YIcon
+              data-testid="Authorization-Sessions-CreateIconSvg"
+              name="plus"
+              width="32"
+              height="30"
+            />
           </div>
-          <h3 class="authorization__block-sessions__account__title">
+          <h3
+            class="authorization__block-sessions__account__title"
+            data-testid="Authorization-SessionsAccount-Title"
+          >
             Добавить аккаунт
           </h3>
         </div>
-        <div class="authorization__block-sessions__account__scroll">
+        <div
+          class="authorization__block-sessions__account__scroll"
+          data-testid="Authorization-SessionsAccount-TitleScroll"
+        >
           <template v-for="session of state.sessions" :key="session.id">
             <YSelectList
               :cn="selectListStyle"
               class="authorization__block-sessions__account-info__section"
+              data-testid="Authorization-SessionsAccount-SelectList"
             >
               <template #header>
                 <picture
                   class="authorization__block-sessions__account__picture"
+                  data-testid="Authorization-SelectListAccount-Picture"
                 >
                   <img
                     class="authorization__block-sessions__account__picture__image"
                     :src="getAvatars(session.id)"
                     alt="аватар пользователя"
+                    data-testid="Authorization-SelectListAccount-Picture"
                   />
                 </picture>
-                <h3 class="authorization__block-sessions__account__title">
+                <h3
+                  class="authorization__block-sessions__account__title"
+                  data-testid="Authorization-SelectList-Title"
+                >
                   {{ session.login }}
                 </h3>
-                <p class="authorization__block-sessions__account__description">
+                <p
+                  class="authorization__block-sessions__account__description"
+                  data-testid="Authorization-SelectList-Description"
+                >
                   {{ session.tabel }}
                 </p>
               </template>
               <template #options>
                 <span
                   class="authorization__block-sessions__account-info__login__overline"
+                  data-testid="Authorization-SelectList-Overline"
                 />
-                <Password v-model="state.loginData.password" />
+                <Password
+                  v-model="state.loginData.password"
+                  data-testid="Authorization-SelectList-Password"
+                />
                 <YButton
                   class="authorization-options__login"
                   type="submit"
+                  data-testid="Authorization-SelectList-Login"
                   :disabled="state.isDisabledLogin"
                   size="small"
                   @click="
@@ -75,7 +118,11 @@
         </div>
       </article>
       <template v-else>
-        <LoginForm @unmount="login" v-model="state.loginData">
+        <LoginForm
+          @unmount="login"
+          v-model="state.loginData"
+          data-testid="Authorization-LoginForm"
+        >
           <template #header>
             <YButton
               class="authorization__active-btn"
@@ -83,27 +130,42 @@
               size="large"
               @click="state.isNotLogin = true"
               v-if="!state.isNotLogin"
+              data-testid="Authorization-Login-ButtonExit"
             >
               <template #left-icon>
-                <YIcon name="chevron-left" />
+                <YIcon
+                  name="chevron-left"
+                  data-testid="Authorization-ButtonExit-Icon"
+                />
               </template>
-              <span class="authorization__active-btn__text"> Назад </span>
+              <span
+                class="authorization__active-btn__text"
+                data-testid="Authorization-ButtonExit-IconText"
+              >
+                Назад
+              </span>
             </YButton>
           </template>
         </LoginForm>
       </template>
-      <div class="authorization__active-toolbar" v-if="state.sessions?.length">
+      <div
+        class="authorization__active-toolbar"
+        v-if="state.sessions?.length"
+        data-testid="Authorization-ToolbarActive"
+      >
         <span
           :class="[
             `authorization__active-toolbar__circle`,
             { active: state.isNotLogin }
           ]"
+          data-testid="Authorization-ToolbarActive-CircleLeft"
         ></span>
         <span
           :class="[
             `authorization__active-toolbar__circle`,
             { active: !state.isNotLogin }
           ]"
+          data-testid="Authorization-ToolbarActive-CircleRight"
         ></span>
       </div>
     </section>
