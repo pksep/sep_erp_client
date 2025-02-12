@@ -61,8 +61,8 @@
             <YSelectList
               class="authorization__block-sessions__account-info__section"
               data-testid="Authorization-SessionsAccount-SelectList"
-              headerClasses="authorization__block-sessions__account-info"
-              optionsClasses="authorization__block-sessions__account-info__login"
+              header-classes="authorization__block-sessions__account-info"
+              options-classes="authorization__block-sessions__account-info__login"
             >
               <template #header>
                 <picture
