@@ -775,7 +775,7 @@ textarea.input-yui-kit__input {
 }
 
 .td-row-all {
-  background: #b6b6b6;
+  background: var(--blue11);
 }
 
 .left-block-modal {

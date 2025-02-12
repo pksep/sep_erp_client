@@ -74,6 +74,7 @@ import BaseInventaryEdit from '@/views/Inventary/AddEdit';
 import Archive from '@/views/Archive/Archive.vue';
 import OparationDetalMetalloworking from '@/views/Metalloworking/OperationMetall.vue';
 import AddMaterialBase from '@/views/Materials/BaseMaterialAdd.vue';
+import EditMaterialBase from '@/views/Materials/BaseMaterialEdit.vue';
 import AddEditBaseProvider from '@/views/Provider/AddEdit.vue';
 import AddBaseInstrument from '@/views/Instrument/BaseInstrumentAdd.vue';
 import EditBaseInstrument from '@/views/Instrument/BaseInstrumentEdit.vue';
@@ -377,9 +378,15 @@ export const routes = [
     component: WorkTable
   },
   {
-    path: '/material/add/:type/:id',
-    name: 'Создать/Редактировать',
+    path: '/material/add',
+    name: 'Создать',
     component: AddMaterialBase,
+    props: true
+  },
+  {
+    path: '/material/edit/:copy/:id',
+    name: 'Редактировать',
+    component: EditMaterialBase,
     props: true
   },
   {

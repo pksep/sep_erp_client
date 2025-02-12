@@ -51,6 +51,7 @@
       title="Наименование (Марка/Типоразмер)"
       @unmount-clear-items="clearInstrument"
       @change="clickItem"
+      @dbchange="state.showInstrument = true"
     />
     <ModalInstrumentInformation
       v-if="state.showInstrument"
@@ -132,7 +133,6 @@ const clickItem = async (parametrs: ParametrsType): Promise<void> => {
     if (state.getOneNameInstrument?.id !== parametrs.id) {
       await instrumentStore.fetchOneNameInstrument(parametrs.id);
     }
-    state.showInstrument = true;
     state.keyWhenModalGenerateFileOpen = random(1, 999);
   }
 };

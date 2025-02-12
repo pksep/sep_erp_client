@@ -1,4 +1,5 @@
 import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
+import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 
 type listItem = {
   id: number;
@@ -47,11 +48,12 @@ export interface IDragDropFileProps {
 
 export interface IDynamicComponentTableProps {
   items?: any[];
-  type: string;
+  type?: string;
   title: string;
   width?: string;
   attention?: boolean;
   hide_filter_responsibil?: boolean;
+  selectedItemId?: number;
 }
 
 export interface ILoaderProps {
@@ -122,4 +124,12 @@ export interface IFilterProps {
 
 export interface IPushNotificationProps {
   isNotApp?: boolean;
+}
+
+export interface ISelectFromTableProps {
+  title: string;
+  type: PaginationTableTypes;
+  parentId: number;
+  rootParentId: number;
+  defaultSelected?: any;
 }

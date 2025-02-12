@@ -6,7 +6,7 @@
       <YButton
         size="small"
         type="primary"
-        @click="$router.push({ path: '/material/add/create/0' })"
+        @click="$router.push({ path: '/material/add' })"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
@@ -18,7 +18,7 @@
         type="primary"
         @click="
           $router.push({
-            path: `/material/add/copy/${state.selectedMaterial?.id}`
+            path: `/material/edit/true/${state.selectedMaterial?.id}`
           })
         "
         :disabled="!state.selectedMaterial"
@@ -33,7 +33,7 @@
         type="primary"
         @click="
           router.push({
-            path: `/material/add/edit/${state.selectedMaterial?.id}`
+            path: `/material/edit/false/${state.selectedMaterial?.id}`
           })
         "
         :disabled="!state.selectedMaterial"
