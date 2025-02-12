@@ -587,6 +587,7 @@ const state = reactive({
   isArchive: false,
   cbedIds: [],
   productIds: [],
+  selectShipmentId: null,
   searchString: '',
 
   sort_type: AssembleFilterTypeIzd.all,
@@ -670,6 +671,7 @@ const keySearch = async str => {
 
   state.cbedIds = [];
   state.productIds = [];
+  state.selectShipmentId = null;
   clearPaginationData();
   state.searchString = str || '';
   await updateData();
@@ -825,6 +827,7 @@ const toSetOrders = async shipments => {
   state.loader = true;
 
   await clearAllAssemble({
+    shipmentId: shipments.id,
     cbed_ids: shipments.cbed_ids,
     product_ids: [shipments.product_id]
   });
@@ -847,6 +850,7 @@ const updateData = async () => {
     isBan: state.isArchive,
     productIds: state.productIds,
     cbedIds: state.cbedIds,
+    shipmentId: state.selectShipmentId,
     searchString: state.searchString,
     type_izd: state.sortTypeValue,
     sortReadines: state.sortReadinessValue,
@@ -867,6 +871,7 @@ const clearAllAssemble = async (data?: any): Promise<void> => {
   state.responsibleUserId = null;
   state.sortTypeValue = AssembleFilterTypeIzd.all;
   state.sortReadinessValue = 'any';
+  state.selectShipmentId = data?.shipmentId ? data.shipmentId : null;
   state.cbedIds = data?.cbed_ids?.length ? data.cbed_ids : [];
   state.productIds = data?.product_ids?.length ? data.product_ids : [];
   clearPaginationData();

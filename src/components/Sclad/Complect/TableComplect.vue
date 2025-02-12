@@ -504,6 +504,7 @@ const state = reactive({
 
   parentTypeFromProp: null,
   cbed_ids: [],
+  shipmentId: null,
   cbed_ids_workers: [],
   product_id: null,
   product_ids: [],
@@ -572,11 +573,12 @@ const addWaybill = (to = 'add') => {
   state.type_open = to;
 };
 
-const toUnmountSetOrders = async shipments => {
+const toUnmountSetOrders = async shipment => {
   state.loader = true;
   assembleStore.breackFIlterAssembl();
-  state.cbed_ids = shipments.cbed_ids;
-  state.product_id = shipments.product_id;
+  state.cbed_ids = shipment.cbed_ids;
+  state.shipmentId = shipment.id;
+  state.product_id = shipment.product_id;
   state.assemblesSearchString = '';
   state.assemblesCurrentPage = 1;
   state.cbed_ids_workers = [];
@@ -594,6 +596,7 @@ const clearSets = () => {
   state.cbed_ids_workers = [];
   state.product_ids = [];
   state.product_id = null;
+  state.shipmentId = null;
   state.assemblesSearchString = '';
   state.assemblesCurrentPage = 1;
   assembleStore.clearAssemble();
@@ -604,6 +607,7 @@ const toUnmountSetOrdersAss = async work => {
   state.cbed_ids_workers = work.cbed_ids;
   state.product_ids = work.product_ids;
   state.product_id = null;
+  state.shipmentId = null;
   state.assemblesSearchString = '';
   state.assemblesCurrentPage = 1;
   emit('unmountClearSelectedObject');
@@ -722,6 +726,7 @@ const updateAssemble = async () => {
           product_id: state.product_id
         }
       : null,
+    shipmentId: state.shipmentId,
     byWorkers: isFilterByWorkers
       ? {
           cbed_ids: state.cbed_ids_workers,

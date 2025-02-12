@@ -194,6 +194,7 @@ const state = reactive({
     parentId: null
   },
   cbedIds: [],
+  shipmentId: null,
 
   assembly_set: null,
   starting_print: false,
@@ -243,6 +244,7 @@ const toSetOrders = async shipments => {
   state.loader = true;
   await selectObjectRef.value.clearObject();
   await tableOperationRef.value.clearAllAssembly({
+    shipmentId: shipments.id,
     cbedIds: shipments.cbed_ids,
     productIds: [shipments.productId]
   });
@@ -299,7 +301,7 @@ const printPage = async () => {
       state.css.tbody_header = 'fixed_table_85';
       state.starting_print = false;
     }
-  });
+  } as any);
 };
 
 const uploadToExcel = () => {
@@ -337,7 +339,7 @@ const uploadToExcel = () => {
     bookSST: false,
     type: 'base64'
   };
-  const wbout = XLSX.write(workbook, wopts);
+  const wbout = XLSX.write(workbook, wopts as any);
   const mediaType =
     'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
     wbout;

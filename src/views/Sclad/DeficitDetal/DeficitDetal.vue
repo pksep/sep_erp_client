@@ -371,6 +371,7 @@ const authStore = useAuthStore();
 const state = reactive({
   searchString: '',
   detalIds: [],
+  shipmentId: null,
   showProductionModal: false,
   startProductionModalKey: random(1, 999),
 
@@ -573,9 +574,10 @@ const openNeedsShipmentsToSclad = izd => {
   state.modal_need_ship_key = random(1, 999);
 };
 
-const toSetOrders = async shipments => {
+const toSetOrders = async shipment => {
   clearPaginationData();
-  state.detalIds = shipments.detal_ids;
+  state.shipmentId = shipment.id;
+  state.detalIds = shipment.detal_ids;
   detalStore.clearDetal();
   await updateData();
   state.loader = false;
@@ -584,6 +586,7 @@ const toSetOrders = async shipments => {
 const toSetOrdersMetal = async work => {
   clearPaginationData();
   detalStore.clearDetal();
+  state.shipmentId = null;
   state.detalIds = work.detal_ids;
   await updateData();
 };
@@ -592,6 +595,7 @@ const updateData = async () => {
   state.loader = true;
   await detalStore.fetchDeficit({
     stautsWorking: state.selectEnumStatus,
+    shipmentId: state.shipmentId,
     statusDeficit: state.selectEnumDeficit,
     detalIds: state.detalIds,
     searchString: state.searchString
@@ -607,6 +611,7 @@ const clearAllDetal = async () => {
   state.loader = true;
   clearPaginationData();
   state.detalIds = [];
+  state.shipmentId = null;
   detalStore.clearDetal();
   await updateData();
   state.loader = false;

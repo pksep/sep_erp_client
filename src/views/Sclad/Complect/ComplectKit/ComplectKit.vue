@@ -537,6 +537,7 @@ const state = reactive({
   currentPage: 1,
   isAssembleScroll: false,
   cbedsIds: [],
+  shipmentId: null,
   productIds: [],
 
   idForSchipment: null,
@@ -595,6 +596,7 @@ watch(
       state.val_search_str = '';
       state.currentPage = 1;
       state.cbedsIds = [];
+      state.shipmentId = null;
       state.productIds = [];
       await updateData();
       state.loader = false;
@@ -612,6 +614,7 @@ watch(
     state.val_search_str = '';
     state.currentPage = 1;
     state.cbedsIds = [];
+    state.shipmentId = null;
     state.productIds = [];
     await updateData();
     state.loader = false;
@@ -623,6 +626,7 @@ const clearAssembleFilters = async () => {
   state.responsible_user = null;
   state.sort_kit_count = 'all';
   state.val_search_str = '';
+  state.shipmentId = null;
   state.currentPage = 1;
   state.cbedsIds = [];
   state.productIds = [];
@@ -634,6 +638,7 @@ const toSetOrdersAss = async work => {
   state.loader = true;
   state.responsible_user = null;
   state.val_search_str = '';
+  state.shipmentId = null;
   state.productIds = work.product_ids;
   state.cbedsIds = work.cbed_ids;
   assembleStore.clearAssemble();
@@ -642,13 +647,14 @@ const toSetOrdersAss = async work => {
   state.loader = false;
 };
 
-const toSetOrders = async shipments => {
+const toSetOrders = async shipment => {
   state.loader = true;
   state.responsible_user = null;
   state.sort_kit_count = 'all';
   state.val_search_str = '';
-  state.cbedsIds = shipments.cbed_ids;
-  state.productIds = [shipments.product_id];
+  state.shipmentId = shipment.id;
+  state.cbedsIds = shipment.cbed_ids;
+  state.productIds = [shipment.product_id];
 
   assembleStore.clearAssemble();
   state.currentPage = 1;
@@ -696,6 +702,7 @@ const unmount_user = async user => {
     state.sort_kit_count = 'all';
     state.val_search_str = '';
     state.cbedsIds = [];
+    state.shipmentId = null;
     state.productIds = [];
     state.responsible_user = user;
     await updateData();
@@ -777,6 +784,7 @@ const keySearch = async str => {
   state.val_search_str = str;
   state.currentPage = 1;
   state.sort_kit_count = 'all';
+  state.shipmentId = null;
   state.cbedsIds = [];
   state.productIds = [];
   state.responsible_user = null;
@@ -805,6 +813,7 @@ const updateData = async () => {
     offset: 0,
     status: state.val_status,
     search_str: state.val_search_str,
+    shipmentId: state.shipmentId,
     sort_kit_count: state.sort_kit_count,
     responsible_id: state.responsible_user?.id,
     assembly_id: routerAssemblyId(),

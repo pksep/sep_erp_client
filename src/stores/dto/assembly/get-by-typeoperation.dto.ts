@@ -11,6 +11,7 @@ export class GetByTypeOperationDto {
 export class GetAllAssembleKitDto {
   offset: number;
   currentPage: number;
+  shipmentId?: number;
   status: string;
   search_str: string;
   sort_kit_count: string;
