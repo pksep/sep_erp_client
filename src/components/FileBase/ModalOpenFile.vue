@@ -458,7 +458,7 @@ section.file-modal__content {
     justify-self: end;
   }
 }
-:deep(.select-list-yui-kit) {
+.file-modal__info__block__select-type {
   --width: 487px;
 }
 
@@ -540,6 +540,6 @@ section.file-modal__content {
 }
 
 :deep(.file-modal__info__block__parameters__responsible .filter__options) {
-  width: 296px;
+  max-height: 176px;
 }
 </style>
