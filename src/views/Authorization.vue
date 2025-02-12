@@ -59,9 +59,10 @@
         >
           <template v-for="session of state.sessions" :key="session.id">
             <YSelectList
-              :classNames="selectListStyle"
               class="authorization__block-sessions__account-info__section"
               data-testid="Authorization-SessionsAccount-SelectList"
+              headerClasses="authorization__block-sessions__account-info"
+              optionsClasses="authorization__block-sessions__account-info__login"
             >
               <template #header>
                 <picture
@@ -205,11 +206,6 @@ const state = reactive({
 });
 
 const unAuth = (): void => authStore.unAuth();
-
-const selectListStyle = computed(() => ({
-  header: 'authorization__block-sessions__account-info',
-  options: 'authorization__block-sessions__account-info__login'
-}));
 
 const getAvatars = (id: number): string => {
   const baseUrl = import.meta.env.DEV ? '/src/assets/img' : '/img';
