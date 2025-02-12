@@ -154,6 +154,13 @@ export class PageObject extends AbstractPage {
     // Pause the page for inspection (you can remove this in production)
   }
 
+  /**
+   * Hover over an element and read the tooltip text.
+   * @param hoverSelector - The selector for the element to hover over.
+   * @param tooltipSelector - The selector for the tooltip element.
+   * @returns The text content of the tooltip, or null if not found.
+   */
+
   async readTooltip(
     hoverSelector: string,
     tooltipSelector: string
@@ -163,6 +170,12 @@ export class PageObject extends AbstractPage {
     const tooltipText = await this.page.locator(tooltipSelector).textContent();
     return tooltipText;
   }
+
+/**
+ * Navigate to the element with the specified data-testid and log the details.
+ * @param dataTestId - The data-testid of the element to navigate to.
+ * @returns True if navigation is successful, or an error message if it fails.
+ */
 
   async nav(dataTestId: string): Promise<true | string> {
     try {
@@ -211,6 +224,13 @@ export class PageObject extends AbstractPage {
       return errorMessage;
     }
   }
+
+ /**
+ * Check if the current URL path matches the expected path.
+ * @param expectedPath - The expected URL path to compare.
+ * @returns True if the URL path matches, or an error message if it does not.
+ */
+
   async checkUrl(expectedPath: string): Promise<true | string> {
     try {
       const actualURL = new URL(this.page.url());
@@ -237,6 +257,12 @@ export class PageObject extends AbstractPage {
     }
   }
 
+ /**
+ * Check if the current page title matches the expected title.
+ * @param expectedTitle - The expected page title to compare.
+ * @throws Error if the actual title does not match the expected title.
+ */
+
   async checkTitle(expectedTitle: string): Promise<void> {
     const actualTitle = await this.page.title();
     if (actualTitle !== expectedTitle) {
@@ -246,6 +272,13 @@ export class PageObject extends AbstractPage {
     }
     logger.info(`Title verification passed: ${actualTitle}`);
   }
+
+ /**
+ * Check if the current page language matches the expected language.
+ * @param expectedLanguage - The expected language to compare.
+ * @throws Error if the actual language does not match the expected language or if the language element is not found.
+ */
+
   async checkLanguage(expectedLanguage: string): Promise<void> {
     const languageElement = await this.page.$('selector-for-language-element');
 
@@ -269,6 +302,11 @@ export class PageObject extends AbstractPage {
 
     logger.info(`Language verification passed: ${language}`);
   }
+/**
+ * Check if the current breadcrumb matches the expected breadcrumb.
+ * @param expectedBreadcrumb - The expected breadcrumb to compare.
+ * @throws Error if the actual breadcrumb does not match the expected breadcrumb.
+ */
 
   async checkBreadCrumb(expectedBreadcrumb: string): Promise<void> {
     const actualBreadcrumb = await this.page.innerText('.breadcrumb');
@@ -280,16 +318,23 @@ export class PageObject extends AbstractPage {
     logger.info(`Breadcrumb verification passed: ${actualBreadcrumb}`);
   }
 
+  /**
+ * Capture a screenshot of the current page and save it to the specified file.
+ * @param filename - The name of the file to save the screenshot.
+ * @returns A promise that resolves when the screenshot is captured and saved.
+ */
+
   async captureScreenshot(filename: string): Promise<void> {
     logger.info(`Capturing screenshot: ${filename}`);
     await this.page.screenshot({ path: filename });
   }
 
-  /**
-   * Wait for the selector to be visible.
-   * @param selector - The selector to wait for.
-   */
-  async waitForSelector(selector: string): Promise<void> {
+/**
+ * Wait for the specified selector to become visible on the page.
+ * @param selector - The selector to wait for.
+ * @returns A promise that resolves when the selector is visible.
+ */
+async waitForSelector(selector: string): Promise<void> {
     logger.info(`Waiting for selector: ${selector}`);
     await this.page.waitForSelector(selector, { state: 'visible' });
     logger.info(`Selector is visible: ${selector}`);
@@ -337,7 +382,14 @@ export class PageObject extends AbstractPage {
     logger.info(columnCount);
     return columnCount;
   }
-  /* This method counts the number of sub headers for a group of columns. IE, they have a parent column above them*/
+
+
+/**
+ * This method counts the number of sub headers for a group of columns. IE, they have a parent column above them.
+ * @param headers - The headers object containing columns and their sub-headers.
+ * @returns The total count of columns, including sub-headers.
+ */
+
   async countColumns(headers: any): Promise<number> {
     let count = 0;
     for (const key in headers) {
@@ -348,6 +400,13 @@ export class PageObject extends AbstractPage {
     }
     return count;
   }
+/**
+ * Check if the table column headers match the expected headers.
+ * @param page - The Playwright page instance.
+ * @param tableId - The ID or data-testid of the table element.
+ * @param expectedHeaders - The expected headers to compare.
+ * @returns A promise that resolves to true if the headers match, or throws an error if not.
+ */
 
   async checkTableColumnHeaders(
     page: Page,
@@ -431,17 +490,6 @@ export class PageObject extends AbstractPage {
       expectedHeaders.headers
     );
 
-    // Print both actual header texts and expected header labels for inspection
-    //logger.info('Actual Header Texts:');
-    //headerTexts.forEach((header, index) => {
-    //    logger.info(`${index + 1}: [${header}]`);
-    //});
-
-    //logger.info('\nExpected Header Labels:');
-    //expectedHeaderLabels.forEach((header, index) => {
-    //    logger.info(`${index + 1}: [${header}]`);
-    //});
-
     // Compare the actual header texts with the expected header labels for existence
     const actualHeadersExistInExpected = headerTexts.every(text =>
       expectedHeaderLabels.includes(text)
@@ -486,7 +534,12 @@ export class PageObject extends AbstractPage {
     }
   }
 
-  // findTable method
+ /**
+ * Find the table element using the specified selector, scroll it into view, and click on it.
+ * @param selector - The selector to locate the table element.
+ * @returns A promise that resolves when the element is found, scrolled into view, and clicked.
+ */
+
   async findTable(selector: string): Promise<void> {
     // Wait for the element to be visible and enabled
     await this.page.waitForSelector(selector, { state: 'visible' });
@@ -520,6 +573,13 @@ export class PageObject extends AbstractPage {
       //logger.info('Element is not present on the page');
     }
   }
+/**
+ * Find the column index with the specified data-testid in a table and handle header rows merging if necessary.
+ * @param page - The Playwright page instance.
+ * @param tableId - The ID or data-testid of the table element.
+ * @param colId - The data-testid of the column to find.
+ * @returns The index of the column with the specified data-testid, or false if not found.
+ */
 
   async findColumn(
     page: Page,
@@ -790,7 +850,15 @@ export class PageObject extends AbstractPage {
         expect(validRowsAfterLongStringSearch.length).toBe(0);
     }
 
-    
+  /**
+   * Check the ordering of table rows based on the urgency date and planned shipment date columns.
+   * @param page - The Playwright page instance.
+   * @param tableId - The ID or data-testid of the table element.
+   * @param urgencyColIndex - The index of the urgency date column.
+   * @param plannedShipmentColIndex - The index of the planned shipment date column.
+   * @returns An object containing the success status and an optional message if the ordering check fails.
+   */
+      
   async checkTableRowOrdering(
     page: Page,
     tableId: string,
@@ -893,7 +961,13 @@ export class PageObject extends AbstractPage {
   }
   
 
-  // Нажатие на кнопку
+/**
+ * Click a button with the specified text and locator.
+ * @param textButton - The text content of the button to click.
+ * @param locator - The selector to locate the button element.
+ * @returns A promise that resolves when the button is clicked.
+ */
+
   async clickButton(textButton: string, locator: string) {
     const button = this.page.locator(locator, { hasText: textButton });
     await expect(button).toHaveText(textButton);
@@ -902,7 +976,12 @@ export class PageObject extends AbstractPage {
     await button.click();
   }
 
-  // Уведомелние об успешности с проверкой номер заказа в тексте
+/**
+ * Verify the success message contains the specified order number.
+ * @param orderNumber - The order number to check within the success message.
+ * @returns A promise that resolves when the message is verified.
+ */
+
   async getMessage(orderNumber: string) {
     const successMessageLocator = this.page.locator(
       '[data-testid="InformFolder-MessageType-Paragraph"]'
@@ -914,7 +993,13 @@ export class PageObject extends AbstractPage {
     expect(successMessageText).toContain(orderNumber);
   }
 
-  // Поиск в основой таблице
+/**
+ * Perform a search in the main table using the specified search term.
+ * @param nameSearch - The search term to fill in the search input.
+ * @param locator - The selector to locate the table element.
+ * @returns A promise that resolves when the search is performed.
+ */
+
   async searchTable(nameSearch: string, locator: string) {
     const table = this.page.locator(locator);
     const searchTable = table
@@ -926,7 +1011,12 @@ export class PageObject extends AbstractPage {
     await searchTable.press('Enter');
   }
 
-  // Ожидание тела таблицы
+/**
+ * Wait for the table body to become visible.
+ * @param locator - The selector to locate the table element.
+ * @returns A promise that resolves when the table body is visible.
+ */
+
   async waitingTableBody(locator: string) {
     const locatorTable = this.page.locator(locator);
 
@@ -938,7 +1028,12 @@ export class PageObject extends AbstractPage {
   
 }
 
-// Получение потомков из спецификации сущности
+/**
+ * Extract data from the specification entity and categorize it into different lists.
+ * @param rows - The locator for the table rows.
+ * @returns An object containing categorized lists of specifications data.
+ */
+
 export async function extractDataSpetification(
   rows: Locator
 ): Promise<ISpetificationReturnData> {
@@ -994,11 +1089,26 @@ export async function extractDataSpetification(
     materialList: materialListData
   };
 }
+/**
+ * Interface representing specification data.
+ * @property designation - The designation of the specification item.
+ * @property name - The name of the specification item.
+ * @property quantity - The quantity of the specification item.
+ */
+
 export interface ISpetificationData {
   designation: string;
   name: string;
   quantity: number; // Убедитесь, что все необходимые поля указаны
 }
+/**
+ * Interface representing the return data structure of specifications.
+ * @property cbeds - An array of specification data for cbeds.
+ * @property detals - An array of specification data for detals.
+ * @property listPokDet - An array of specification data for listPokDet.
+ * @property materialList - An array of specification data for materials.
+ */
+
 interface ISpetificationReturnData {
   cbeds: ISpetificationData[];
   detals: ISpetificationData[];
