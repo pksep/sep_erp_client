@@ -14,11 +14,8 @@
       </picture>
     </figure>
   </header>
-  <div
-    class="authorization__block__login"
-    data-testid="LoginForm-HeaderPicture-HeaderImg"
-  >
-    <h1 class="authorization__title" data-testid="LoginForm-Title">
+  <div class="authorization__block__login" data-testid="LoginForm-Block">
+    <h1 class="authorization__title" data-testid="LoginForm-Block-Title">
       Вход в ERP-систему
     </h1>
     <div
@@ -229,6 +226,15 @@ label.authorization__label.authorization__label_checkbox {
     & input.combobox__input::placeholder {
       color: var(--grey4);
     }
+  }
+  & :deep(.filter__options) {
+    padding: 5px 10px;
+    max-height: 185px;
+    max-width: 100%;
+  }
+  & :deep(li.truncate-yui-kit) {
+    width: initial;
+    margin-top: 5px;
   }
 }
 
