@@ -84,7 +84,7 @@
               cols="30"
               rows="10"
               v-model="state.description"
-              placeholder="Введите примечание"
+              :placeholder="state.isEdit ? 'Введите примечание' : 'Отсутствует'"
             />
           </div>
 
@@ -127,6 +127,7 @@
               :default-option="defaultOptionResponsible"
               title="Ответственный:"
               @change="selectUser"
+              class="file-modal__info__block__parameters__responsible"
             />
           </div>
           <div class="file-modal__info__block__parameters">
@@ -536,5 +537,9 @@ section.file-modal__content {
 
 :deep(fieldset.input-yui-kit:disabled .input-yui-kit__input) {
   background-color: white !important;
+}
+
+:deep(.file-modal__info__block__parameters__responsible .filter__options) {
+  width: 296px;
 }
 </style>
