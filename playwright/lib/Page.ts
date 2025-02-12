@@ -961,12 +961,14 @@ async waitForSelector(selector: string): Promise<void> {
   }
   
 
+
 /**
  * Click a button with the specified text and locator.
  * @param textButton - The text content of the button to click.
  * @param locator - The selector to locate the button element.
  * @returns A promise that resolves when the button is clicked.
  */
+
 
   async clickButton(textButton: string, locator: string) {
     const button = this.page.locator(locator, { hasText: textButton });
@@ -975,6 +977,7 @@ async waitForSelector(selector: string): Promise<void> {
 
     await button.click();
   }
+
 
 /**
  * Verify the success message contains the specified order number.
@@ -993,12 +996,28 @@ async waitForSelector(selector: string): Promise<void> {
     expect(successMessageText).toContain(orderNumber);
   }
 
+
 /**
  * Perform a search in the main table using the specified search term.
  * @param nameSearch - The search term to fill in the search input.
  * @param locator - The selector to locate the table element.
  * @returns A promise that resolves when the search is performed.
  */
+
+
+  async closeSuccessMessege() {
+    const successMessageLocator = this.page.locator(
+      '[data-testid="InformFolder-MessageType-DestroyDiv"] .unicon'
+    );
+    await expect(successMessageLocator).toBeVisible();
+    await successMessageLocator.click();
+  }
+
+  /**  
+   * Поиск в основой таблице
+   * @param nameSearch - имя которое вводим в поиск таблицы и осуществляем поиск
+   * @param locator - локатор селектора [data-testid=**]
+   */
 
   async searchTable(nameSearch: string, locator: string) {
     const table = this.page.locator(locator);
@@ -1011,9 +1030,10 @@ async waitForSelector(selector: string): Promise<void> {
     await searchTable.press('Enter');
   }
 
+
 /**
  * Wait for the table body to become visible.
- * @param locator - The selector to locate the table element.
+ * @param locator - The selector to locate the table element. [data-testid=**]
  * @returns A promise that resolves when the table body is visible.
  */
 
@@ -1025,6 +1045,7 @@ async waitForSelector(selector: string): Promise<void> {
     });
   }
 
+
   
 }
 
@@ -1035,6 +1056,266 @@ async waitForSelector(selector: string): Promise<void> {
  */
 
 export async function extractDataSpetification(
+
+  async checkHeader(header: string, url: string) {
+    const checkHeader = this.page.locator(url);
+    await expect(checkHeader.locator('h3').nth(0)).toHaveText(header);
+  }
+
+  /** Проверка текущей даты в локаторе
+   * @param locator - локатор селектора [data-testid=**]
+   */
+  async checkCurrentDate(locator: string) {
+    const orderDateValueSelector = locator;
+    await this.page.waitForSelector(orderDateValueSelector, {
+      state: 'visible'
+    });
+
+    const orderDateText = await this.page
+      .locator(orderDateValueSelector)
+      .textContent();
+
+    if (!orderDateText) {
+      throw new Error('Не удалось получить текст даты из локатора.');
+    }
+
+    const trimmedDateText = orderDateText.trim();
+    console.log(`Текущая дата из локатора: ${trimmedDateText}`);
+
+    const datePattern = /^\d{2}\.\d{2}\.\d{4}$/;
+
+    if (!datePattern.test(trimmedDateText)) {
+      throw new Error(
+        `Дата "${trimmedDateText}" не соответствует формату DD.MM.YYYY`
+      );
+    }
+
+    const [day, month, year] = trimmedDateText.split('.').map(Number);
+    const orderDate = new Date(year, month - 1, day);
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const isSameDate = orderDate.getTime() === today.getTime();
+
+    console.log(`Сравнение текущей даты с сегодняшней: ${isSameDate}`);
+    expect(isSameDate).toBe(true);
+  }
+
+  // Проверка модального окна Запустить в производство
+  async checkModalWindowLaunchIntoProduction() {
+    const modalWindow = await this.page.locator(
+      '[data-testid="ModalStartProduction-ModalContent"]'
+    );
+    expect(
+      await modalWindow
+        .locator('h3', { hasText: ' Запустить в производство ' })
+        .nth(0)
+    ).toBeVisible();
+
+    expect(
+      await modalWindow.locator('h3', { hasText: 'Примечание' })
+    ).toBeVisible();
+
+    expect(
+      await modalWindow.locator('h3', { hasText: ' Комплектация ' })
+    ).toBeVisible();
+
+    await this.page
+      .locator('[data-testid="ModalStartProduction-NoteTextarea"]')
+      .isVisible();
+
+    const buttonCansel = await this.page.locator(
+      '[data-testid="ModalStartProduction-ModalContent"] .btn-status',
+      { hasText: ' Отмена ' }
+    );
+    expect(buttonCansel).toBeVisible();
+
+    const buttonLaunchProduction = await this.page.locator(
+      '[data-testid="ModalStartProduction-ModalContent"] .btn-status',
+      { hasText: ' В производство ' }
+    );
+    expect(buttonLaunchProduction).toBeVisible();
+
+    await this.page
+      .locator(
+        '[data-testid="ModalStartProduction-ModalContent"] table tbody tr'
+      )
+      .isVisible();
+  }
+
+  /**  Проверяем и вводим количество в модальном окне Запустить в производство
+   * @param qunatity - проверяем чтобы в инпуте было данное значение
+   * @param qunatityOrder - если указан данный параметр, то вводим данное значение в поле инпута
+   */
+  async checkOrderQuantity(qunatity: string, qunatityOrder?: string) {
+    const modalWindowLaunchIntoProduction = this.page.locator(
+      '[data-testid="ModalStartProduction-ModalContent"]'
+    );
+    if (qunatityOrder) {
+      await modalWindowLaunchIntoProduction
+        .locator('input')
+        .fill(qunatityOrder);
+    }
+    expect(
+      await modalWindowLaunchIntoProduction.locator('input').inputValue()
+    ).toBe(qunatity);
+  }
+
+  //  Сохраняем номер заказа из модального окна Запустить в производство
+  async checkOrderNumber() {
+    const orderNumberValue = this.page.locator(
+      '[data-testid="ModalStartProduction-OrderNumberValue"]'
+    );
+    await expect(orderNumberValue).toBeVisible();
+    const orderNumberText = await orderNumberValue.textContent();
+
+    if (!orderNumberText) {
+      throw new Error('Номер заказа не найден');
+    }
+
+    return orderNumberText?.trim();
+  }
+
+  /**  Получаем значение из ячейки первой строки таблицы
+   * @param locator - локатор таблицы [data-testid=**]
+   * @param cellIndex - номер ячейки из которой извлекаем значение
+   * @param clickCell - нужно ли кликнуть по ячейке
+   */
+  async getValueFromFirstRow(
+    locator: string,
+    cellIndex: number,
+    clickCell: ClickCell = ClickCell.No
+  ) {
+    const rows = await this.page.locator(`${locator} tbody tr`);
+
+    const rowCount = await rows.count();
+    if (rowCount === 0) {
+      throw new Error('В таблице нет строк.');
+    }
+
+    const firstRow = rows.nth(0);
+
+    const cells = await firstRow.locator('td').allInnerTexts();
+
+    if (cellIndex < 1 || cellIndex > cells.length) {
+      throw new Error(
+        `Индекс ячейки ${cellIndex} вне диапазона. Доступные ячейки: 1-${cells.length}.`
+      );
+    }
+
+    const valueInCell = cells[cellIndex - 1];
+
+    console.log(`Значение в ячейке ${cellIndex} первой строки: ${valueInCell}`);
+
+    if (clickCell === ClickCell.Yes) {
+      await firstRow
+        .locator('td')
+        .nth(cellIndex - 1)
+        .click();
+      console.log(`Кликнули по ячейке ${cellIndex} первой строки.`);
+    }
+
+    return valueInCell;
+  }
+
+  /** Проверяем, что в первой строке содержится искомое имя
+   * @param name - искомое значение
+   * @param locator - локатор таблицы [data-testid=**]
+   */
+  async checkNameInLineFromFirstRow(name: string, locator: string) {
+    const cells = await this.page.locator(`${locator} tbody td`);
+
+    const cellTexts = await cells.allInnerTexts();
+
+    const containsSearchValue = cellTexts.some(cellText =>
+      cellText.trim().toLowerCase().includes(name.trim().toLowerCase())
+    );
+
+    if (containsSearchValue) {
+      logger.info('Имя найдено');
+
+      const secondCell = cells.nth(1);
+      const isSecondCellVisible = await secondCell.isVisible();
+
+      if (isSecondCellVisible) {
+        await secondCell.click();
+        logger.info('Кликнули по второй ячейке');
+      } else {
+        logger.info('Вторая ячейка не видима для клика');
+      }
+    } else {
+      logger.info('Имя не найдено');
+    }
+
+    await expect(containsSearchValue).toBe(true);
+  }
+
+  /** Получение потомков из спецификации сущности
+   *Перебираем таблицу спецификацию сущности и сохраняем в отдельные массивые
+   * @param descendantsCbedArray - массив куда планируем сохранить сборки
+   * @param descendantsDetailArray - массив куда планируем сохранить детали
+   */
+  async preservingDescendants(
+    descendantsCbedArray: ISpetificationData[],
+    descendantsDetailArray: ISpetificationData[]
+  ) {
+    const rows = this.page.locator('.tables_bf:nth-child(1) tbody tr');
+    const rowCount = await rows.count();
+
+    expect(rowCount).toBeGreaterThan(0); // Проверка на наличие строк
+
+    if (rowCount === 0) {
+      throw new Error('Нет строк в таблице');
+    }
+
+    const { cbeds, detals, materialList, listPokDet } =
+      await extractDataSpetification(rows);
+
+    descendantsCbedArray.push(...cbeds);
+    descendantsDetailArray.push(...detals);
+
+    console.log(`cbeds: `, descendantsCbedArray);
+    console.log(`detals: `, descendantsDetailArray);
+    console.log('materialList: ', materialList);
+    console.log('listPokDet: ', listPokDet);
+  }
+
+  // Проверка модального окна отправить в архив
+  async checkModalWindowForTransferringToArchive() {
+    const modalWindow = this.page.locator(
+      '[data-testid="ModalPromptMini-Modal-Container"]'
+    );
+    await expect(modalWindow).toBeVisible();
+    await expect(modalWindow.locator('.unicon')).toBeVisible();
+    await expect(
+      modalWindow.locator('button', { hasText: ' Отмена ' })
+    ).toBeVisible();
+    await expect(
+      modalWindow.locator('button', { hasText: ' Подтвердить ' })
+    ).toBeVisible();
+
+    const modalText = await modalWindow
+      .locator('[data-testid="ModalPromptMini-Cross-Container"]')
+      .textContent();
+
+    const regex = /Перенести \d+ в архив\?/;
+
+    if (!modalText || !regex.test(modalText)) {
+      throw new Error(
+        `Ожидаемый текст "Перенести * в архив?" не найден в модальном окне. Найденный текст: "${modalText}"`
+      );
+    }
+
+    console.log(
+      `Текст "Перенести * в архив?" успешно найден в модальном окне.`
+    );
+  }
+}
+
+// Получение потомков из спецификации сущности
+async function extractDataSpetification(
+
   rows: Locator
 ): Promise<ISpetificationReturnData> {
   const cbedListData: ISpetificationData[] = [];
@@ -1114,4 +1395,9 @@ interface ISpetificationReturnData {
   detals: ISpetificationData[];
   listPokDet: ISpetificationData[];
   materialList: ISpetificationData[];
+}
+
+export enum ClickCell {
+  Yes = 1,
+  No = 0
 }

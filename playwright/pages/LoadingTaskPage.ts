@@ -23,6 +23,7 @@ export class CreateLoadingTaskPage extends PageObject {
     }
   }
 
+  // Проверить, что выбранное изделие отображается
   async checkProduct(nameProduct: string) {
     const product = this.page
       .locator('[data-testid="AddAddOrder-SelectProductLink"]')
@@ -30,6 +31,7 @@ export class CreateLoadingTaskPage extends PageObject {
     expect(await product).toBe(nameProduct);
   }
 
+  // Выбрать покупателя
   async choiceBuyer(number: string) {
     const dropdownBuyer = this.page.locator('.buyer_select');
     expect(await dropdownBuyer.locator('option').count()).toBeGreaterThan(0);
@@ -37,39 +39,10 @@ export class CreateLoadingTaskPage extends PageObject {
 
     await dropdownBuyer.selectOption(number);
   }
-
-  async preservingDescendants(
-    descendantsCbedArray: ISpetificationData[],
-    descendantsDetailArray: ISpetificationData[]
-  ) {
-    const rows = this.page.locator('.tables_bf:nth-child(1) tbody tr');
-    const rowCount = await rows.count();
-
-    expect(rowCount).toBeGreaterThan(0); // Проверка на наличие строк
-
-    if (rowCount === 0) {
-      throw new Error('Нет строк в таблице');
-    }
-
-    const { cbeds, detals, materialList, listPokDet } =
-      await extractDataSpetification(rows);
-
-    descendantsCbedArray.push(...cbeds);
-    descendantsDetailArray.push(...detals);
-
-    console.log(`cbeds: `, descendantsCbedArray);
-    console.log(`detals: `, descendantsDetailArray);
-    console.log('materialList: ', materialList);
-    console.log('listPokDet: ', listPokDet);
-  }
 }
 
 import { expect, Page, Locator } from '@playwright/test';
-import {
-  PageObject,
-  extractDataSpetification,
-  ISpetificationData
-} from '../lib/Page';
+import { PageObject, ISpetificationData } from '../lib/Page';
 import logger from '../lib/logger';
 import { exec } from 'child_process';
 import { time } from 'console';

@@ -53,16 +53,6 @@ export class CreateOrderedFromSuppliersPage extends PageObject {
     expect(selectSuppler).toBe(supplier);
   }
 
-  // Проверка кнопки Изменить выбор и нажатие на неё
-  async clickButtonChangeSelection() {
-    const buttonChangeSelection = this.page.locator(
-      '[data-testid="ModalAddOrder-SupplierOrderDetails-ChangeSelectionButton"]'
-    );
-
-    await expect(buttonChangeSelection).toHaveText('Изменить выбор');
-    await buttonChangeSelection.click();
-  }
-
   // Поиск в модальном окне
   async searchModalWindow(nameSearch: string) {
     await this.waitingTableBodyModalWindow();
@@ -95,7 +85,7 @@ export class CreateOrderedFromSuppliersPage extends PageObject {
     await checkbox.click();
   }
 
-  //
+  // Водим количество для заказа
   async enteringOrderQuantity(qunatity: string) {
     const cellOwnQuantity = this.page.locator(
       '[data-testid="ModalAddOrder-ProductionTable-TableRowYourQuantityCell-4439"] input'
@@ -105,52 +95,8 @@ export class CreateOrderedFromSuppliersPage extends PageObject {
     expect(await cellOwnQuantity.inputValue()).toBe(qunatity);
   }
 
-  // Проверка и нажатие на кнопку Заказать
-  async clickButtonOrder(qunatity: string) {
-    const buttonOrder = this.page.locator(
-      '[data-testid="ModalAddOrder-ProductionTable-OrderButton"]'
-    );
-    await expect(buttonOrder).toHaveText('Заказать');
-    await buttonOrder.click();
-
-    const modalWindowLaunchIntoProduction = this.page.locator(
-      '[data-testid="ModalStartProduction-ModalContent"]'
-    );
-    await expect(
-      modalWindowLaunchIntoProduction.locator('h3').nth(0)
-    ).toHaveText(' Запустить в производство ');
-
-    expect(
-      await modalWindowLaunchIntoProduction.locator('input').inputValue()
-    ).toBe(qunatity);
-  }
-
-  // Сохраняем номер заказа
-  async orderNumber() {
-    const orderNumberValue = this.page.locator(
-      '[data-testid="ModalStartProduction-OrderNumberValue"]'
-    );
-    await expect(orderNumberValue).toBeVisible();
-    const orderNumberText = await orderNumberValue.textContent();
-
-    if (!orderNumberText) {
-      throw new Error('Номер заказа не найден');
-    }
-
-    return orderNumberText?.trim();
-  }
-
-  // Нажатие на кнопку запустить в производство
-  async clickButtonLaunchIntoProduction() {
-    const buttonLaunchIntoProduction = this.page.locator('.btn-status', {
-      hasText: ' В производство '
-    });
-    await expect(buttonLaunchIntoProduction).toBeVisible();
-    await buttonLaunchIntoProduction.click();
-  }
-
   // Проверяем, что в последнем созданном заказе номер заказа совпадает
-  async checkOrderNumber(orderNumber: string) {
+  async compareOrderNumbers(orderNumber: string) {
     await this.page
       .locator('[data-testid="OrderSuppliers-LinkImage"]')
       .last()

@@ -11,6 +11,9 @@ export const runP010 = (isSingleTest: boolean, iterations: number) => {
   console.log(`Starting test: Verify Order From Suppliers Page Functionality`);
 
   test('Test Case - Create Metalworking Work', async ({ page }) => {
+    // Количество запускоемого в производство
+    let qunatityOrder = '2';
+
     const orderedFromSuppliersPage = new CreateOrderedFromSuppliersPage(page);
 
     await performLogin(page, '001', 'Перов Д.А.', '54321');
@@ -32,16 +35,34 @@ export const runP010 = (isSingleTest: boolean, iterations: number) => {
 
     await orderedFromSuppliersPage.checkTheBox();
 
-    await orderedFromSuppliersPage.enteringOrderQuantity('2');
+    await orderedFromSuppliersPage.enteringOrderQuantity(qunatityOrder);
 
-    await orderedFromSuppliersPage.clickButtonOrder('2');
+    await orderedFromSuppliersPage.clickButton(
+      'Заказать',
+      '[data-testid="ModalAddOrder-ProductionTable-OrderButton"]'
+    );
+    await orderedFromSuppliersPage.checkOrderQuantity(qunatityOrder);
 
-    const orderNumber = await orderedFromSuppliersPage.orderNumber();
-    console.log(`Полученный номер заказа: ${orderNumber}`);
+    await orderedFromSuppliersPage.clickButton(
+      ' Заказать ',
+      '[data-testid="ModalAddOrder-ProductionTable-OrderButton"]'
+    );
 
-    await orderedFromSuppliersPage.clickButtonLaunchIntoProduction();
+    await orderedFromSuppliersPage.checkModalWindowLaunchIntoProduction();
 
-    await orderedFromSuppliersPage.getMessage(orderNumber);
+    await orderedFromSuppliersPage.checkCurrentDate(
+      '[data-testid="ModalStartProduction-OrderDateValue"]'
+    );
+
+    const checkOrderNumber = await orderedFromSuppliersPage.checkOrderNumber();
+    console.log(`Полученный номер заказа: ${checkOrderNumber}`);
+
+    await orderedFromSuppliersPage.clickButton(
+      ' В производство ',
+      '.btn-status'
+    );
+
+    await orderedFromSuppliersPage.getMessage(checkOrderNumber);
 
     await orderedFromSuppliersPage.clickButton(
       ' Отменить ',
@@ -57,6 +78,6 @@ export const runP010 = (isSingleTest: boolean, iterations: number) => {
       '[data-testid="OrderSuppliers-ScrollTable-TableContainer"]'
     );
 
-    await orderedFromSuppliersPage.checkOrderNumber(orderNumber);
+    await orderedFromSuppliersPage.compareOrderNumbers(checkOrderNumber);
   });
 };
