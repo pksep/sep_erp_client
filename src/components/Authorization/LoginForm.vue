@@ -201,7 +201,7 @@ label.authorization__label.authorization__label_checkbox {
   place-content: center;
   gap: 25px;
   margin-top: 44px;
-  margin-bottom: 144px;
+  margin-bottom: 129px;
 }
 
 .authorization__inputs {
@@ -223,8 +223,8 @@ label.authorization__label.authorization__label_checkbox {
     --radius: 12px;
     width: var(--width);
     color: var(--grey4);
+    padding: 8px 0;
     border-color: #66666659;
-    padding: 16px 15px;
     max-width: var(--width);
     & input.combobox__input::placeholder {
       color: var(--grey4);
@@ -234,6 +234,7 @@ label.authorization__label.authorization__label_checkbox {
 
 .authorization__combobox :deep(input.combobox__input) {
   font-size: 16px;
+  padding: 8px 15px;
 }
 
 header.authorization__block__header {
