@@ -270,13 +270,13 @@ onMounted(async () => {
 <style scoped>
 main.authorization {
   padding: 55px;
-  min-height: 100vh;
+  height: 100vh;
   background-color: #d8e7fd;
 }
 
 section.authorization__block {
   border-radius: 25px;
-  padding: 30px 10px;
+  padding: 45px 10px;
   background: var(--white);
   overflow: hidden;
   height: 100%;
@@ -284,7 +284,7 @@ section.authorization__block {
 
 section.authorization__block:has(.authorization__active-toolbar) {
   &:deep(.authorization__block__login) {
-    margin-bottom: 130px;
+    margin-bottom: 70px;
   }
 }
 
@@ -481,7 +481,6 @@ figure.authorization__block-session__figure {
   display: inline-grid;
   justify-self: start;
   align-items: center;
-  margin-left: 40px;
   & :deep(span:first-child) {
     margin-top: 2px;
   }

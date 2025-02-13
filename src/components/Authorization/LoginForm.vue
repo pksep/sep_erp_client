@@ -252,15 +252,14 @@ header.authorization__block__header {
   display: grid;
   grid-auto-flow: column;
   align-items: center;
+  padding: 0 40px;
   width: 100%;
-  margin-top: -1px;
   & .authorization__block__figure {
     & img {
       width: 60px;
       height: 60px;
     }
     margin: 0;
-    margin-right: 50px;
     justify-self: end;
   }
 }
