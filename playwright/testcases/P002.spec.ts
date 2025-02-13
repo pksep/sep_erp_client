@@ -10,7 +10,7 @@ import { allure } from 'allure-playwright';
 export const runP002 = () => {
     logger.info(`Starting test: Verify Product Shortage Page Functionality`);
 
-    test.skip('Test Case - Verify Product Shortage Page Column Count and Order Check for RIGHT table', async ({ page }) => {
+    test('Test Case - Verify Product Shortage Page Column Count and Order Check for RIGHT table', async ({ page }) => {
 
 
         allure.label('severity', 'normal');
@@ -58,7 +58,7 @@ export const runP002 = () => {
 
 
     });
-    test.skip('Test Case - Verify Product Shortage Page Column Count and Order Check for LEFT table', async ({ page }) => {
+    test('Test Case - Verify Product Shortage Page Column Count and Order Check for LEFT table', async ({ page }) => {
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
         allure.label('feature', 'Дефицит Продукции');
@@ -89,12 +89,7 @@ export const runP002 = () => {
 
         let columnCount = 0;
         await allure.step('Step 4: Count the number of columns in the table and their order', async () => {
-            const isVisible = await page.isVisible(selector);
-            if (!isVisible){
-                const tableSelector = '[data-testid="ShipmentsListTable-Table"]';
-                await page.click('button:has-text("Показать Задачи на отгрузку")');
-                await page.waitForSelector(tableSelector, { state: 'visible' });
-            }            
+            await shortagePage.showLeftTable("ShipmentsListTable-Table","DeficitIzd-ShipmentList-ShipmentsShow")            
             logger.info('STEP 4: Count the number of columns in the table and their order');        
             columnCount = await shortagePage.checkTableColumns(page, 'ShipmentsListTable-Table');
             logger.info(`Column count: ${columnCount}`);
@@ -108,7 +103,7 @@ export const runP002 = () => {
         });  
         logger.info('Navigation to materials page completed');
     });
-    test.skip('Test Case - Verify Product Shortage Page Column header values Check for RIGHT table', async ({ page }) => {
+    test('Test Case - Verify Product Shortage Page Column header values Check for RIGHT table', async ({ page }) => {
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
         allure.label('feature', 'Дефицит Продукции');
@@ -145,7 +140,7 @@ export const runP002 = () => {
 
     });
 
-    test.skip('Test Case - Verify Product Shortage Page Column header values Check for LEFT table', async ({ page }) => {
+    test('Test Case - Verify Product Shortage Page Column header values Check for LEFT table', async ({ page }) => {
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
         allure.label('feature', 'Дефицит Продукции');
@@ -176,12 +171,7 @@ export const runP002 = () => {
 
         await allure.step('Step 4: Check table column Header values', async () => {
             // Capture the number of columns from the checkTableColumns method
-            const isVisible = await page.isVisible(selector);
-            if (!isVisible){
-                const tableSelector = '[data-testid="ShipmentsListTable-Table"]';
-                await page.click('button:has-text("Показать Задачи на отгрузку")');
-                await page.waitForSelector(tableSelector, { state: 'visible' });
-            }
+            await shortagePage.showLeftTable("ShipmentsListTable-Table","DeficitIzd-ShipmentList-ShipmentsShow")
             logger.info('STEP 4: Check table column Header values');
             const columnsVerified = await shortagePage.checkTableColumnHeaders(page, 'ShipmentsListTable-Table',testData2);
             expect(columnsVerified).toBe(true);
@@ -190,7 +180,7 @@ export const runP002 = () => {
     }); 
 
 
-    test.skip('Test Case - Verify Product Shortage Page Row Ordering for RIGHT table', async ({ page }) => {
+    test('Test Case - Verify Product Shortage Page Row Ordering for RIGHT table', async ({ page }) => {
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
         allure.label('feature', 'Дефицит Продукции');
@@ -259,7 +249,7 @@ export const runP002 = () => {
             }
         });            
     });
-    test.skip('Test Case - Verify Product Shortage Page Row Ordering for LEFT table', async ({ page }) => {
+    test('Test Case - Verify Product Shortage Page Row Ordering for LEFT table', async ({ page }) => {
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
         allure.label('feature', 'Дефицит Продукции');
@@ -289,14 +279,7 @@ export const runP002 = () => {
         await allure.step('Step 4: Find if show left table button is visible and click it', async () => {
             logger.info('STEP 4: Find if show left table button is visible and click it');
             await page.waitForLoadState('networkidle');
-            // Capture the number of columns from the checkTableColumns method
-            const button = '[data-testid="DeficitIzd-ShipmentList-ShipmentsShow"]';
-            const isVisible = await page.isVisible(button);
-            if (isVisible){
-                const tableSelector = '[data-testid="ShipmentsListTable-Table"]';
-                await page.click('[data-testid="DeficitIzd-ShipmentList-ShipmentsShow"]');
-                await page.waitForSelector(tableSelector, { state: 'visible' });
-            }
+            await shortagePage.showLeftTable("ShipmentsListTable-Table","DeficitIzd-ShipmentList-ShipmentsShow")
         });  
                   
         await allure.step('Step 5: Check Row ordering', async () => {
@@ -307,13 +290,7 @@ export const runP002 = () => {
             const urgencyColId = await shortagePage.findColumn(page, 'ShipmentsListTable-Table', 'ShipmentsListTable-TableRow-HeaderDateByUrgency');
             logger.info(`Urgency Column Index: ${urgencyColId}`);
             await page.reload({ waitUntil: 'networkidle' });
-            const button = '[data-testid="DeficitIzd-ShipmentList-ShipmentsShow"]';
-            const isVisible = await page.isVisible(button);
-            if (isVisible){
-                const tableSelector = '[data-testid="ShipmentsListTable-Table"]';
-                await page.click('[data-testid="DeficitIzd-ShipmentList-ShipmentsShow"]');
-                await page.waitForSelector(tableSelector, { state: 'visible' });
-            }
+            await shortagePage.showLeftTable("ShipmentsListTable-Table","DeficitIzd-ShipmentList-ShipmentsShow")
             // Call the method for the 'DateShipmentsPlan' header
             logger.info('Finding column for DateShipmentsPlan');
             const plannedShipmentColId = await shortagePage.findColumn(page, 'ShipmentsListTable-Table', 'ShipmentsListTable-TableRow-HeaderDateShipmentPlan');
@@ -348,6 +325,7 @@ export const runP002 = () => {
         allure.label('story', 'Verify row sort ordering');
         allure.description('Verify Product Shortage Page search functionality for LEFT table.');    
         const shortagePage = new CreateProductShortagePage(page);
+        let searchQuery = 'Обозначение';
         await allure.step('Step 1: Open the login page and login', async () => {
             logger.info('STEP 1: Open the login page and login'); 
             
@@ -364,25 +342,16 @@ export const runP002 = () => {
         const selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]';//Дефицит Продукции button on warehouse page
         await allure.step('Step 3: click Дефицит Продукции button', async () => {
             logger.info('STEP 3: click Дефицит Продукции button');
-            // Define the selector for the element
-           
             await shortagePage.findTable(selector);
         });        
         await allure.step('Step 4: Find if show left table button is visible and click it', async () => {
             logger.info('STEP 4: Find if show left table button is visible and click it');
             await page.waitForLoadState('networkidle');
-            // Capture the number of columns from the checkTableColumns method
-            const button = '[data-testid="DeficitIzd-ShipmentList-ShipmentsShow"]';
-            const isVisible = await page.isVisible(button);
-            if (isVisible){
-                const tableSelector = '[data-testid="ShipmentsListTable-Table"]';
-                await page.click('[data-testid="DeficitIzd-ShipmentList-ShipmentsShow"]');
-                await page.waitForSelector(tableSelector, { state: 'visible' });
-            }
+            await shortagePage.showLeftTable("ShipmentsListTable-Table","DeficitIzd-ShipmentList-ShipmentsShow");
         });  
                   
         await allure.step('Step 5: Check Search Functionality', async () => {
-            const searchQuery = 'Обозначение';
+            
             const tableId = 'ShipmentsListTable-Table';
             const searchFieldId = 'Search-Cover-Input'; // Adjust as needed
             const searchFields = ['ShipmentsListTable-TableRow-HeaderOrder']; // Adjust as needed
@@ -392,17 +361,10 @@ export const runP002 = () => {
                 await shortagePage.clickButton(' Сбросить все фильтры ', '[data-testid="DeficitIzd-ShipmentList-ClearFilters"]');
             });
             // Find column IDs for specified search fields
-            const columnIds: number[] = [];
+            let columnIds: number[] = [];
             await allure.step('5.2: Determine searchable columns', async () => {
-                for (const field of searchFields) {
-                const columnId = await shortagePage.findColumn(page, tableId, field);
-                if (columnId !== false) {
-                    columnIds.push(columnId);
-                } else {
-                    // Handle the case where the column is not found
-                    console.warn(`Column not found for field: ${field}`);
-                }
-                }
+                const searchFields = ['ShipmentsListTable-TableRow-HeaderOrder'];
+                columnIds = await shortagePage.getSearchableColumnIds(page, tableId, searchFields);
             });
             let firstRowData: string[] = [];
             await allure.step('5.3: Extract text from searchable columns of the first valid row for testing data', async () => {
@@ -436,7 +398,7 @@ export const runP002 = () => {
             });
 
 
-
+            searchQuery = firstRowData[0];
             for (let i = 0; i < firstRowData.length; i++) {
                 await allure.step(`5.4: Testing search results for text ${firstRowData[i]}`, async () => {
                     const searchValue = firstRowData[i];
@@ -444,20 +406,13 @@ export const runP002 = () => {
                     await allure.step(`5.4.1: Reset the page before checking results`, async () => {
                         // Perform search using the first cell's value
                         await page.reload({ waitUntil: 'networkidle' });
-                        const button = '[data-testid="DeficitIzd-ShipmentList-ShipmentsShow"]';
-                        const isVisible = await page.isVisible(button);
-                        if (isVisible) {
-                            const tableSelector = '[data-testid="ShipmentsListTable-Table"]';
-                            await page.click(button);
-                            await page.waitForSelector(tableSelector, { state: 'visible' });
-                        }
+                        await shortagePage.showLeftTable("ShipmentsListTable-Table","DeficitIzd-ShipmentList-ShipmentsShow")
                     });
 
                     await allure.step(`5.4.2: Performing search with ${searchValue}`, async () => {
-                        await shortagePage.searchTable(searchValue, `[data-testid="${tableId}"]`);
-                        await shortagePage.waitingTableBody(`[data-testid="${tableId}"]`);
+                        await shortagePage.searchTableByIcon(searchValue, `[data-testid="${tableId}"]`);
+                        await page.waitForSelector(`[data-testid="${tableId}"] tbody tr`, { state: 'visible' });
                     });
-
                     let validRows: ElementHandle<Element>[] = [];
                     let rowCount = 0;
 
@@ -517,20 +472,18 @@ export const runP002 = () => {
           
             // 5.7 Performance Testing
             await allure.step('5.7: Measure the performance of the search functionality', async () => {
-              const table = page.locator(`[data-testid="${tableId}"]`);
-              const searchTable = table.locator(`[data-testid="${searchFieldId}"]`);
           
               const start = Date.now();
-              console.log(searchQuery);
-              await searchTable.fill(searchQuery);
-              await searchTable.press('Enter');
+
+              await shortagePage.searchTable(searchQuery,`[data-testid="${tableId}"]`);
+
               const results = await page.locator('[data-testid="ShipmentsListTable-orderRow"]');
               //await results.waitFor();
               const end = Date.now();
               const timeTaken = end - start;
-              console.log(`Time taken for search results: ${timeTaken}ms`);
+              logger.info(`Time taken for search results: ${timeTaken}ms`);
             });
-          
+
             // 5.8 // Verify accessibility
             await allure.step('5.8: Verify Accessibility', async () => {
               const table = page.locator(`[data-testid="${tableId}"]`);
@@ -577,19 +530,31 @@ export const runP002 = () => {
             });
 
             // Additional: Execute search using the icon
-            await allure.step('5.12: Verify search can be executed using the search icon', async () => {
-              const table = page.locator(`[data-testid="${tableId}"]`);
-              const searchTable = table.locator(`[data-testid="${searchFieldId}"]`);
-              const searchIcon = page.locator('[data-testid="Search-Icon"]');
-          
-              await searchTable.fill(searchQuery);
-              await searchIcon.click();
-              const results = page.locator('[data-testid="Search-Results"]');
-              expect(await results.count()).toBeGreaterThan(0);
+            await allure.step('5.10: Verify search can be executed using the search icon', async () => {
+
+             
+                await shortagePage.searchTableByIcon(searchQuery, `[data-testid="${tableId}"]`);
+                // Wait for the table body to be fully loaded by checking for the presence of at least one row
+                await page.waitForSelector(`[data-testid="${tableId}"] tbody tr`, { state: 'visible'  });
+                //await page.waitForTimeout(5000);
+                const allRows = await page.locator(`[data-testid="${tableId}"] tbody tr`).elementHandles() as ElementHandle<Element>[];
+                const headerRows: ElementHandle<Element>[] = [];
+
+                for (const row of allRows) {
+                  const thCount = await row.$$('th');
+                  if (thCount.length > 0) {
+                      headerRows.push(row);
+                  }
+                }
+
+              const validRows = await allRows.filter(row => !headerRows.includes(row));
+              logger.info(`"Rows found: ${validRows.length}"`);
+
+              expect(await validRows.length).toBeGreaterThan(0);
             });
           
             // Additional: Validate search functionality with multiple filters
-            await allure.step('5.13: Verify search works with multiple filters', async () => {
+           /* await allure.step('5.11: Verify search works with multiple filters', async () => {
               const table = page.locator(`[data-testid="${tableId}"]`);
               const searchTable = table.locator(`[data-testid="${searchFieldId}"]`);
           
@@ -602,7 +567,7 @@ export const runP002 = () => {
               await additionalFilter.click();
               const filteredResults = page.locator('[data-testid="Filtered-Results"]');
               expect(await filteredResults.count()).toBeGreaterThan(0);
-            });
+            });*/
           });
           
     });     

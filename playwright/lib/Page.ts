@@ -758,6 +758,7 @@ export class PageObject extends AbstractPage {
       logger.info('Element found');
 
       // Verify dropdown text and click
+      await page.waitForSelector(`[data-testid="Search-Cover-ShowHistoryParagraph"]`, { state: 'visible' });
       await page.click('[data-testid="Search-Cover-ShowHistoryParagraph"]');
 
       logger.info('Clicked on the element');
@@ -773,7 +774,7 @@ export class PageObject extends AbstractPage {
       .allInnerTexts();
 
     // Log the history items
-    console.log('History Items:', historyItems);
+    logger.info('History Items:', historyItems);
 
     // Check if each searchTerm exists in the historyItems
     for (const term of searchTerms) {
@@ -781,13 +782,13 @@ export class PageObject extends AbstractPage {
       const trimmedTerm = this.normalizeText(term.trim());
 
       // Log the current search term
-      console.log('Current Search Term (trimmed):', trimmedTerm);
+      logger.info('Current Search Term (trimmed):', trimmedTerm);
 
       const termExists = historyItems.some(
         item => this.normalizeText(item.trim()) === trimmedTerm
       );
       // Log the comparison result
-      console.log(`Term "${trimmedTerm}" exists in history items:`, termExists);
+      logger.info(`Term "${trimmedTerm}" exists in history items:`, termExists);
 
       // Pause to inspect the browser state if needed
 
@@ -798,6 +799,7 @@ export class PageObject extends AbstractPage {
         logger.error(`Search term "${trimmedTerm}" not found in history`);
       }
     }
+
   }
 
   /**
@@ -1031,6 +1033,22 @@ export class PageObject extends AbstractPage {
     await searchTable.press('Enter');
   }
 
+    /**
+   * Поиск в основой таблице
+   * @param nameSearch - имя которое вводим в поиск таблицы и осуществляем поиск but my clickign search icon
+   * @param locator - локатор селектора [data-testid=**]
+   */
+  async searchTableByIcon(nameSearch: string, locator: string) {
+    const table = this.page.locator(locator);
+    const searchTable = table
+      .locator('[data-testid="Search-Cover-Input"]')
+      .nth(0);
+    await searchTable.fill(nameSearch);
+
+    expect(await searchTable.inputValue()).toBe(nameSearch);
+    const searchIcon = table.locator('[data-testid="Search-Cover-Icon"]');
+    await searchIcon.click();
+  }
   /**
    * Wait for the table body to become visible.
    * @param locator - The selector to locate the table element. [data-testid=**]
@@ -1068,7 +1086,7 @@ export class PageObject extends AbstractPage {
     }
 
     const trimmedDateText = orderDateText.trim();
-    console.log(`Текущая дата из локатора: ${trimmedDateText}`);
+    logger.info(`Текущая дата из локатора: ${trimmedDateText}`);
 
     const datePattern = /^\d{2}\.\d{2}\.\d{4}$/;
 
@@ -1086,7 +1104,7 @@ export class PageObject extends AbstractPage {
 
     const isSameDate = orderDate.getTime() === today.getTime();
 
-    console.log(`Сравнение текущей даты с сегодняшней: ${isSameDate}`);
+    logger.info(`Сравнение текущей даты с сегодняшней: ${isSameDate}`);
     expect(isSameDate).toBe(true);
   }
 
@@ -1194,14 +1212,14 @@ export class PageObject extends AbstractPage {
 
     const valueInCell = cells[cellIndex - 1];
 
-    console.log(`Значение в ячейке ${cellIndex} первой строки: ${valueInCell}`);
+    logger.info(`Значение в ячейке ${cellIndex} первой строки: ${valueInCell}`);
 
     if (clickCell === ClickCell.Yes) {
       await firstRow
         .locator('td')
         .nth(cellIndex - 1)
         .click();
-      console.log(`Кликнули по ячейке ${cellIndex} первой строки.`);
+      logger.info(`Кликнули по ячейке ${cellIndex} первой строки.`);
     }
 
     return valueInCell;
@@ -1238,7 +1256,56 @@ export class PageObject extends AbstractPage {
 
     await expect(containsSearchValue).toBe(true);
   }
-
+  /** 
+   * Show the left table if it is not visible
+   * @param tableId of the table to search for
+   */
+  async showLeftTable(tableId: string, buttonId: string){
+    await this.page.waitForLoadState('networkidle');
+    // Capture the number of columns from the checkTableColumns method
+    const button = `[data-testid="${buttonId}"]`;
+    const table = `[data-testid="${tableId}"]`;
+    const isVisible = await this.page.isVisible(table);
+    if (!isVisible){
+        await this.page.click(button);
+        await this.page.waitForSelector(table, { state: 'visible' });
+    }
+  }
+  /** 
+   * Get the ids of all the columns data-testid passed in and return an array of Ids
+   * @param tableId of the table to search for
+   * @param page curent Page
+   * @param searchFields the array of data-testids to search for
+   * @returns array of integers
+   */
+  async getSearchableColumnIds(page: Page, tableId: string, searchFields: string[]): Promise<number[]> {
+    const columnIds: number[] = [];
+  
+    // Wait for the table to be visible
+    const tableSelector = `[data-testid="${tableId}"], #${tableId}`;
+    await page.waitForSelector(tableSelector, { state: 'visible', timeout: 10000 });
+    logger.info(`Table with ID ${tableId} is visible`);
+  
+    for (const field of searchFields) {
+      logger.info(`Finding column for field: ${field}`);
+      const columnId = await this.findColumn(page, tableId, field);
+      logger.info(`Found column ID: ${columnId} for field: ${field}`);
+  
+      if (columnId !== false) {
+        columnIds.push(columnId);
+        logger.info(`Column ID ${columnId} added to columnIds array`);
+      } else {
+        // Handle the case where the column is not found
+        logger.warn(`Column not found for field: ${field}`);
+      }
+    }
+  
+    logger.info(`Final column IDs: ${JSON.stringify(columnIds)}`);
+    console.log(`Final column IDs: ${JSON.stringify(columnIds)}`); // Additional console log
+  
+    return columnIds;
+  }
+  
   /** Получение потомков из спецификации сущности
    *Перебираем таблицу спецификацию сущности и сохраняем в отдельные массивые
    * @param descendantsCbedArray - массив куда планируем сохранить сборки
@@ -1263,10 +1330,10 @@ export class PageObject extends AbstractPage {
     descendantsCbedArray.push(...cbeds);
     descendantsDetailArray.push(...detals);
 
-    console.log(`cbeds: `, descendantsCbedArray);
-    console.log(`detals: `, descendantsDetailArray);
-    console.log('materialList: ', materialList);
-    console.log('listPokDet: ', listPokDet);
+    logger.info(`cbeds: `, descendantsCbedArray);
+    logger.info(`detals: `, descendantsDetailArray);
+    logger.info('materialList: ', materialList);
+    logger.info('listPokDet: ', listPokDet);
   }
 
   // Проверка модального окна отправить в архив
@@ -1295,7 +1362,7 @@ export class PageObject extends AbstractPage {
       );
     }
 
-    console.log(
+    logger.info(
       `Текст "Перенести * в архив?" успешно найден в модальном окне.`
     );
   }
