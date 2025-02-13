@@ -15,9 +15,7 @@
         <YButton
           size="small"
           @click="printDocument(state.urlImg, state.typeDocument)"
-          :disabled="
-            !printableFormats.includes(state.name.split('.').slice(-1)[0])
-          "
+          :disabled="!printableFormats.includes(state.type.name)"
         >
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="printer" />
@@ -39,7 +37,7 @@
       <div class="file-modal__content__file-name">
         <span class="file-modal__content__file-name__title">Файл: </span>
         <span class="file-modal__content__file-name__content">
-          {{ state.name || '-' }}
+          {{ state.name + '.' + state.typeFile.name }}
         </span>
       </div>
 
@@ -135,7 +133,9 @@
               Файл:
             </label>
 
-            <span v-if="!state.isEdit">{{ state.name || '-' }}</span>
+            <span v-if="!state.isEdit">
+              {{ state.name + '.' + state.typeFile.name }}
+            </span>
             <YInput
               v-else
               id="file"
@@ -311,7 +311,7 @@ const handleCancelEdit = () => {
 
 const update = async (): Promise<void> => {
   const data = {
-    name: state.name,
+    name: state.name + '.' + state.typeFile.name,
     version: state.version,
     responsible_user_id: state.responsibleUserId,
     id: state.id,
@@ -365,7 +365,11 @@ const setState = async () => {
   state.typeDocument = state.fileTypeMap[file.type];
   state.description = file.description;
   state.responsibleUserId = file.responsible_user_id;
-  state.name = file.name;
+  const nameParts = file.name.split('.');
+  if (nameParts.length > 1) {
+    nameParts.pop();
+  }
+  state.name = nameParts.join('.');
   state.version = file.version;
   state.id = file.id;
   state.ava = file.ava;
@@ -413,7 +417,7 @@ section.file-modal__content {
   display: grid;
   grid-auto-flow: column;
   justify-content: start;
-  gap: 10px;
+  gap: 15px;
 }
 .file-modal__content__file-name {
   display: flex;
