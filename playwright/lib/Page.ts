@@ -579,7 +579,67 @@ export class PageObject extends AbstractPage {
    * @param colId - The data-testid of the column to find.
    * @returns The index of the column with the specified data-testid, or false if not found.
    */
-
+  async findColumn(page: Page, tableId: string, colId: string): Promise<number | false> {
+    logger.info(`Task started: Finding table "${tableId}" and printing header rows HTML.`);
+  
+    const columnIndex = await page.evaluate(({ tableId, colId }) => {
+      const table = document.querySelector(`[data-testid="${tableId}"]`) || document.getElementById(tableId);
+      if (!table) {
+        console.error(`Table with data-testid or id "${tableId}" not found.`);
+        return false;
+      }
+  
+      const headerRows = Array.from(table.querySelectorAll('thead tr, tbody tr:has(th)')).filter(row => row.querySelectorAll('th').length > 0);
+  
+      if (headerRows.length >= 2) {
+        const firstRowHeaders = Array.from(headerRows[0].querySelectorAll('th'));
+        const secondRowHeaders = Array.from(headerRows[1].querySelectorAll('th'));
+  
+        let startColumn = -1;
+        let spanCount = 0;
+        secondRowHeaders.forEach((header, index) => {
+          const headerText = header.innerText.trim();
+          if (headerText !== '' || header.querySelector('div.unicon')) {
+            if (startColumn === -1) {
+              startColumn = index;
+            }
+            spanCount++;
+          }
+        });
+  
+        const mergedHeaderRow = document.createElement('tr');
+        firstRowHeaders.forEach((column, index) => {
+          if (index >= startColumn && index < startColumn + spanCount) {
+            column = secondRowHeaders[index - startColumn];
+          }
+          mergedHeaderRow.appendChild(column.cloneNode(true));
+        });
+  
+        const updatedHeaders = Array.from(mergedHeaderRow.querySelectorAll('th'));
+        for (let i = 0; i < updatedHeaders.length; i++) {
+          const headerDataTestId = updatedHeaders[i].getAttribute('data-testid');
+          if (headerDataTestId === colId) {
+            return i;
+          }
+        }
+      } else {
+        console.error('Not enough header rows found.');
+        return false;
+      }
+  
+      return false;
+    }, { tableId, colId });
+  
+    if (columnIndex !== false) {
+      logger.info(`Column with data-testid "${colId}" found at index: ${columnIndex}`);
+    } else {
+      logger.error(`Column with data-testid "${colId}" not found.`);
+    }
+  
+    return columnIndex;
+  }
+  
+/*
   async findColumn(
     page: Page,
     tableId: string,
@@ -591,6 +651,7 @@ export class PageObject extends AbstractPage {
     await page.evaluate(() => {
       alert('This is an alert message!');
     });
+
     await this.page.waitForTimeout(3000);
     // Find the table with data-testid = tableId, if not found, look for id = tableId
     let table = await page.$(`[data-testid="${tableId}"]`);
@@ -728,7 +789,7 @@ export class PageObject extends AbstractPage {
 
     logger.error('Not enough header rows found.');
     return false;
-  }
+  }*/
 
   /**
    * Checks the search history functionality and verifies that search history items
@@ -1288,7 +1349,9 @@ export class PageObject extends AbstractPage {
   
     for (const field of searchFields) {
       logger.info(`Finding column for field: ${field}`);
+
       const columnId = await this.findColumn(page, tableId, field);
+    
       logger.info(`Found column ID: ${columnId} for field: ${field}`);
   
       if (columnId !== false) {
@@ -1305,6 +1368,7 @@ export class PageObject extends AbstractPage {
   
     return columnIds;
   }
+  
   
   /** Получение потомков из спецификации сущности
    *Перебираем таблицу спецификацию сущности и сохраняем в отдельные массивые
