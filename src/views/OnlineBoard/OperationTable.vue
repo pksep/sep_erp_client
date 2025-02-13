@@ -69,10 +69,10 @@
             <strong> {{ item?.type_izd === 'cbed' ? 'СБ' : 'Изд.' }}</strong>
           </td>
           <td data-testid="OperationTable-tdUrgencyDate" class="center">
-            {{ returnUrgencyDate(item.entity) }}
+            {{ returnUrgencyDate(item) }}
           </td>
           <td data-testid="OperationTable-tdPlanDate" class="center">
-            {{ returnFirstDate(item.entity) }}
+            {{ returnFirstDate(item) }}
           </td>
           <td data-testid="OperationTable-tdOrdered" class="center">
             {{ item.actualCount }}
@@ -194,15 +194,16 @@ const selectItem = (item, e) => {
   state.tdSelect = eSelectSpan(state.tdSelect, e);
 };
 
-const returnFirstDate = entity => {
-  const { shipments } = entity;
-
-  return shipments?.length ? dateToFormat(shipments[0].date_shipments) : '-';
+const returnFirstDate = productionEntity => {
+  return productionEntity?.shipment
+    ? dateToFormat(productionEntity?.shipment.date_shipments)
+    : '-';
 };
 
-const returnUrgencyDate = entity => {
-  const { shipments } = entity;
-  return shipments?.length ? dateToFormat(shipments[0]?.date_by_urgency) : '-';
+const returnUrgencyDate = productionEntity => {
+  return productionEntity?.shipment
+    ? dateToFormat(productionEntity?.shipment.date_by_urgency)
+    : '-';
 };
 
 const openModal = item => {
