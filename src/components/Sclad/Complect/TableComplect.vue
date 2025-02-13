@@ -1,5 +1,5 @@
 <template>
-  <div data-testid="TableComplect-TableComplect-Container">
+  <div data-testid="TableComplect-TableComplect-Container" class="main">
     <div
       style="margin-top: 20px; display: flex; gap: 10px"
       data-testid="TableComplect-ShipmentList"
@@ -786,10 +786,10 @@ onUnmounted(() => {
 }
 
 .table-scroll__listener {
-  overflow-y: scroll;
   width: 100%;
   max-height: 700px;
   height: 75vh;
+  overflow: scroll;
 }
 
 table {
@@ -806,5 +806,6 @@ table {
   display: flex;
   gap: 4px;
   position: relative;
+  overflow: scroll;
 }
 </style>
