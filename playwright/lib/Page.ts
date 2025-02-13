@@ -14,6 +14,8 @@ import { ENV, SELECTORS } from '../config'; // Import environment and selector c
 import { Input } from './Input'; // Import the Input helper class for handling input fields
 import { Button } from './Button'; // Import the Button helper class for handling button clicks
 import logger from './logger'; // Import logger utility for logging messages
+import { table } from 'console';
+import { exec } from 'child_process';
 
 /**
  * PageObject class that provides common page actions, such as interacting with inputs, buttons, and retrieving text.
@@ -974,12 +976,18 @@ export class PageObject extends AbstractPage {
    * @returns A promise that resolves when the button is clicked.
    */
 
-  async clickButton(textButton: string, locator: string) {
+  async clickButton(
+    textButton: string,
+    locator: string,
+    click: Click = Click.Yes
+  ) {
     const button = this.page.locator(locator, { hasText: textButton });
     await expect(button).toHaveText(textButton);
     await expect(button).toBeVisible();
 
-    await button.click();
+    if (click === Click.Yes) {
+      await button.click();
+    }
   }
 
   /**
@@ -987,7 +995,6 @@ export class PageObject extends AbstractPage {
    * @param orderNumber - The order number to check within the success message.
    * @returns A promise that resolves when the message is verified.
    */
-
   async getMessage(orderNumber: string) {
     const successMessageLocator = this.page.locator(
       '[data-testid="InformFolder-MessageType-Paragraph"]'
@@ -1005,7 +1012,6 @@ export class PageObject extends AbstractPage {
    * @param locator - The selector to locate the table element.
    * @returns A promise that resolves when the search is performed.
    */
-
   async closeSuccessMessege() {
     const successMessageLocator = this.page.locator(
       '[data-testid="InformFolder-MessageType-DestroyDiv"] .unicon'
@@ -1019,7 +1025,6 @@ export class PageObject extends AbstractPage {
    * @param nameSearch - имя которое вводим в поиск таблицы и осуществляем поиск
    * @param locator - локатор селектора [data-testid=**]
    */
-
   async searchTable(nameSearch: string, locator: string) {
     const table = this.page.locator(locator);
     const searchTable = table
@@ -1036,7 +1041,6 @@ export class PageObject extends AbstractPage {
    * @param locator - The selector to locate the table element. [data-testid=**]
    * @returns A promise that resolves when the table body is visible.
    */
-
   async waitingTableBody(locator: string) {
     const locatorTable = this.page.locator(locator);
 
@@ -1088,6 +1092,24 @@ export class PageObject extends AbstractPage {
 
     console.log(`Сравнение текущей даты с сегодняшней: ${isSameDate}`);
     expect(isSameDate).toBe(true);
+  }
+
+  /** Проверка текущей даты в локаторе
+   * @param locator - локатор селектора [data-testid=**]
+   */
+  async checkCurrentDateNew(locator: string) {
+    const checkDate = await this.page.locator(locator).textContent();
+    const today = new Date();
+    const formattedToday = today.toLocaleDateString('ru-RU');
+
+    if (!checkDate || !checkDate.includes(formattedToday)) {
+      throw new Error(
+        `Ожидаемая дата "${formattedToday}" не найдена в тексте: "${checkDate}".`
+      );
+    }
+
+    console.log(`Текущая дата "${formattedToday}" успешно найдена в тексте.`);
+    return formattedToday;
   }
 
   // Проверка модального окна Запустить в производство
@@ -1165,15 +1187,15 @@ export class PageObject extends AbstractPage {
     return orderNumberText?.trim();
   }
 
-  /**  Получаем значение из ячейки первой строки таблицы
+  /**  Получаем значение из ячейки первой строки таблицы и можем кликнуть по ячейки
    * @param locator - локатор таблицы [data-testid=**]
    * @param cellIndex - номер ячейки из которой извлекаем значение
-   * @param clickCell - нужно ли кликнуть по ячейке
+   * @param click - нужно ли кликнуть по ячейке
    */
   async getValueFromFirstRow(
     locator: string,
     cellIndex: number,
-    clickCell: ClickCell = ClickCell.No
+    click: Click = Click.No
   ) {
     const rows = await this.page.locator(`${locator} tbody tr`);
 
@@ -1196,7 +1218,7 @@ export class PageObject extends AbstractPage {
 
     console.log(`Значение в ячейке ${cellIndex} первой строки: ${valueInCell}`);
 
-    if (clickCell === ClickCell.Yes) {
+    if (click === Click.Yes) {
       await firstRow
         .locator('td')
         .nth(cellIndex - 1)
@@ -1207,11 +1229,54 @@ export class PageObject extends AbstractPage {
     return valueInCell;
   }
 
+  /**  Получаем значение из ячейки первой строки таблицы и можем кликнуть по ячейки
+   * @param locator - локатор таблицы [data-testid=**]
+   * @param cellIndex - номер ячейки из которой извлекаем значение
+   * @param click - нужно ли кликнуть по ячейке
+   */
+  async clickIconOperation(
+    locator: string,
+    cellIndex: number,
+    click: Click = Click.No
+  ) {
+    const rows = await this.page.locator(`${locator} tbody tr`);
+
+    const rowCount = await rows.count();
+    if (rowCount === 0) {
+      throw new Error('В таблице нет строк.');
+    }
+
+    const firstRow = rows.nth(0);
+
+    const cells = await firstRow.locator('td').allInnerTexts();
+
+    if (cellIndex < 1 || cellIndex > cells.length) {
+      throw new Error(
+        `Индекс ячейки ${cellIndex} вне диапазона. Доступные ячейки: 1-${cells.length}.`
+      );
+    }
+
+    const valueInCell = cells[cellIndex - 1];
+
+    console.log(`Значение в ячейке ${cellIndex} первой строки: ${valueInCell}`);
+
+    if (click === Click.Yes) {
+      const iconOperation = await firstRow
+        .locator('td')
+        .nth(cellIndex - 1)
+        .locator('.link_img');
+      await iconOperation.click();
+      console.log(`Кликнули по ячейке ${cellIndex} первой строки.`);
+    }
+
+    return valueInCell;
+  }
+
   /** Проверяем, что в первой строке содержится искомое имя
    * @param name - искомое значение
    * @param locator - локатор таблицы [data-testid=**]
    */
-  async checkNameInLineFromFirstRow(name: string, locator: string) {
+  async checkboxMarkNameInLineFromFirstRow(name: string, locator: string) {
     const cells = await this.page.locator(`${locator} tbody td`);
 
     const cellTexts = await cells.allInnerTexts();
@@ -1239,34 +1304,29 @@ export class PageObject extends AbstractPage {
     await expect(containsSearchValue).toBe(true);
   }
 
-  /** Получение потомков из спецификации сущности
-   *Перебираем таблицу спецификацию сущности и сохраняем в отдельные массивые
-   * @param descendantsCbedArray - массив куда планируем сохранить сборки
-   * @param descendantsDetailArray - массив куда планируем сохранить детали
+  /** Проверяем, что в первой строке содержится искомое имя
+   * @param name - искомое значение
+   * @param locator - локатор таблицы [data-testid=**]
    */
-  async preservingDescendants(
-    descendantsCbedArray: ISpetificationData[],
-    descendantsDetailArray: ISpetificationData[]
-  ) {
-    const rows = this.page.locator('.tables_bf:nth-child(1) tbody tr');
-    const rowCount = await rows.count();
+  async checkNameInLineFromFirstRow(name: string, locator: string) {
+    const cells = await this.page.locator(`${locator} tbody td`);
 
-    expect(rowCount).toBeGreaterThan(0); // Проверка на наличие строк
+    const cellTexts = await cells.allInnerTexts();
 
-    if (rowCount === 0) {
-      throw new Error('Нет строк в таблице');
+    const containsSearchValue = cellTexts.some(cellText =>
+      cellText.trim().toLowerCase().includes(name.trim().toLowerCase())
+    );
+
+    if (containsSearchValue) {
+      logger.info('Имя найдено');
+
+      const secondCell = cells.nth(1);
+      const isSecondCellVisible = await secondCell.isVisible();
+    } else {
+      logger.info('Имя не найдено');
     }
 
-    const { cbeds, detals, materialList, listPokDet } =
-      await extractDataSpetification(rows);
-
-    descendantsCbedArray.push(...cbeds);
-    descendantsDetailArray.push(...detals);
-
-    console.log(`cbeds: `, descendantsCbedArray);
-    console.log(`detals: `, descendantsDetailArray);
-    console.log('materialList: ', materialList);
-    console.log('listPokDet: ', listPokDet);
+    await expect(containsSearchValue).toBe(true);
   }
 
   // Проверка модального окна отправить в архив
@@ -1299,9 +1359,174 @@ export class PageObject extends AbstractPage {
       `Текст "Перенести * в архив?" успешно найден в модальном окне.`
     );
   }
+
+  /**
+   * Нажимаем по ячейке заголовка таблицы
+   * @param locator - локатор таблицы [data-testid=**]
+   * @param cellIndex - номер ячейки заголовка, по которой планируем кликнуть
+   */
+  async clickOnTheTableHeaderCell(cellIndex: number, locator: string) {
+    const headerCells = await this.page.locator(`${locator} thead th`);
+
+    const cellCount = await headerCells.count();
+    if (cellIndex < 1 || cellIndex > cellCount) {
+      throw new Error(
+        `Индекс ячейки ${cellIndex} вне диапазона. Доступные ячейки: 1-${cellCount}.`
+      );
+    }
+
+    await headerCells.nth(cellIndex - 1).click();
+    console.log(`Кликнули по ячейке ${cellIndex} заголовка таблицы.`);
+  }
+
+  /** Получение потомков из спецификации сущности
+   *Перебираем таблицу спецификацию сущности и сохраняем в отдельные массивые
+   * @param descendantsCbedArray - массив куда планируем сохранить сборки
+   * @param descendantsDetailArray - массив куда планируем сохранить детали
+   */
+  async preservingDescendants(
+    descendantsCbedArray: ISpetificationData[],
+    descendantsDetailArray: ISpetificationData[]
+  ) {
+    const rows = this.page.locator('.tables_bf:nth-child(1) tbody tr');
+    const rowCount = await rows.count();
+
+    expect(rowCount).toBeGreaterThan(0); // Проверка на наличие строк
+
+    if (rowCount === 0) {
+      throw new Error('Нет строк в таблице');
+    }
+
+    const { cbeds, detals, materialList, listPokDet } =
+      await extractDataSpetification(rows);
+
+    descendantsCbedArray.push(...cbeds);
+    descendantsDetailArray.push(...detals);
+
+    console.log(`cbeds: `, descendantsCbedArray);
+    console.log(`detals: `, descendantsDetailArray);
+    console.log('materialList: ', materialList);
+    console.log('listPokDet: ', listPokDet);
+  }
+
+  // Проверяем модальное окно Производственный путь детали
+  async productionPathDetailskModalWindow() {
+    const modalWindow = this.page.locator(
+      '[data-testid="ModalOperationPathMetaloworking-destroyModalRight"]'
+    );
+    expect(await modalWindow).toBeVisible();
+    expect(
+      await modalWindow.locator('h3', {
+        hasText: ' Производственный путь Детали '
+      })
+    ).toBeVisible();
+    expect(
+      await modalWindow.locator('h3', { hasText: 'Детали операций' })
+    ).toBeVisible();
+
+    expect(
+      await modalWindow.locator('.btn-status', { hasText: ' Актуализировать ' })
+    ).toBeVisible();
+    expect(
+      await modalWindow.locator('.btn-status', { hasText: ' Печать ' })
+    ).toBeVisible();
+  }
+
+  /**  Проверка модального окна отметки о выполнении
+   * @param nameOperation - Передаем имя операции для проверки
+   * @param nameProduct - Передаем имя сущности для проверки
+   * @param designationProduct - Передаем обозначение сущности для проверки
+   */
+  async completionMarkModalWindow(
+    nameOperation: string,
+    nameProduct: string,
+    designationProduct: string
+  ) {
+    const modalWindow = this.page.locator('[data-testid="ModalMark-Content"]');
+    expect(await modalWindow).toBeVisible();
+    expect(
+      await modalWindow.locator('h3', { hasText: 'Отметка о выполнении' })
+    ).toBeVisible();
+    expect(
+      await modalWindow.locator('h3', { hasText: 'Поля для заполнения' })
+    ).toBeVisible();
+    expect(
+      await modalWindow.locator('h3', { hasText: 'Примечание' })
+    ).toBeVisible();
+    await this.page.waitForTimeout(500);
+
+    // Проверка операции в отметки о выполнеии с выбранной операцией произдвоственного пути
+    const operation = await modalWindow
+      .locator('[data-testid="ModalMark-Operation-Current"] span')
+      .textContent();
+    console.log(`Тип операции: ${operation}`);
+
+    if (!operation || !operation.includes(nameOperation)) {
+      throw new Error(
+        `Ожидаемое значение "${nameOperation}" не найдено в тексте операции: "${operation}"`
+      );
+    }
+
+    console.log(
+      `Ожидаемое значение "${nameOperation}" успешно найдено в тексте операции.`
+    );
+
+    // Проверка, совпадения названия в модальном окне отметки о выполнеии
+    const checkDesignation = await modalWindow
+      .locator('[data-testid="ModalMark-ObjName-Name"]')
+      .textContent();
+    expect(await checkDesignation?.includes(nameProduct)).toBeTruthy();
+
+    // Проверка, совпадения обозначения в модальном окне отметки о выполнеии
+    const checkName = await modalWindow
+      .locator('[data-testid="ModalMark-ObjName-Designation"]')
+      .textContent();
+    expect(await checkName?.includes(designationProduct)).toBeTruthy();
+
+    // Проверка, что текущая дата отображается в тексте элемента
+    await this.checkCurrentDateNew('[data-testid="ModalMark-Date"]');
+
+    // Провека, что в инпуте Дата Исполнения текущая дата
+    const dateToday = await this.checkCurrentDateNew(
+      '[data-testid="ModalMark-Date"]'
+    );
+
+    const dateInput = await modalWindow
+      .locator('[data-testid="DatePicter-DatePicker-Input"]')
+      .inputValue();
+    expect(dateInput).toBe(dateToday);
+
+    // Проверка количество выполненных отметок
+    const numberOfCompletedParts = await modalWindow
+      .locator('[type="number"]')
+      .nth(0);
+    expect(await numberOfCompletedParts.inputValue()).toBe('1');
+
+    // Проверка чекбокса
+    const checkboxMarriage = await modalWindow.locator('[type="checkbox"]');
+    expect(checkboxMarriage).not.toBeChecked();
+
+    // Фактическое время выполнения
+    const actualExecutionTime = await modalWindow
+      .locator('[type="number"]')
+      .nth(1);
+    expect(await actualExecutionTime.inputValue()).toBe('0');
+
+    // Проверка отображения textarea
+    expect(await modalWindow.locator('textarea')).toBeVisible();
+
+    // Проверка кнопки в модальном окне
+    await this.clickButton(' Сохранить Отметку ', '.btn-status', Click.No);
+  }
 }
 
 // Получение потомков из спецификации сущности
+/**
+ * Interface representing specification data.
+ * @property designation - The designation of the specification item.
+ * @property name - The name of the specification item.
+ * @property quantity - The quantity of the specification item.
+ */
 async function extractDataSpetification(
   rows: Locator
 ): Promise<ISpetificationReturnData> {
@@ -1357,12 +1582,6 @@ async function extractDataSpetification(
     materialList: materialListData
   };
 }
-/**
- * Interface representing specification data.
- * @property designation - The designation of the specification item.
- * @property name - The name of the specification item.
- * @property quantity - The quantity of the specification item.
- */
 
 export interface ISpetificationData {
   designation: string;
@@ -1384,7 +1603,7 @@ interface ISpetificationReturnData {
   materialList: ISpetificationData[];
 }
 
-export enum ClickCell {
+export enum Click {
   Yes = 1,
   No = 0
 }
