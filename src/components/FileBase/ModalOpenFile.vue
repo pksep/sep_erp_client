@@ -41,7 +41,7 @@
         </span>
       </div>
 
-      <div class="file-modal__content__btns">
+      <div class="file-modal__content__btns mini-gap">
         <YButton disabled type="outline" size="small"
           >История изменений</YButton
         >
@@ -418,6 +418,10 @@ section.file-modal__content {
   grid-auto-flow: column;
   justify-content: start;
   gap: 15px;
+
+  &.mini-gap {
+    gap: 10px;
+  }
 }
 .file-modal__content__file-name {
   display: flex;
