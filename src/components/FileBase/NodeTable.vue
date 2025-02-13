@@ -323,7 +323,7 @@
         @click="state.showInstrument = !state.showInstrument"
         data-testid="ContentComponent-Instrument-title"
       >
-        Инструмент и осnatка
+        Инструмент и оснастка
         {{ props.file.instrument ? props.file.instrument.length : '' }}
       </h3>
       <div
