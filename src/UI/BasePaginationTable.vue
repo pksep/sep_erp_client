@@ -22,34 +22,39 @@
         }
       "
       :hide_filter_responsibil="props.isShowResponsibleFilter"
-      data-testid="BasePaginationTable-QuickFilter-Component"
+      :data-testid="`BasePaginationTable${toPascalCase(props.type)}-QuickFilter-Component`"
     />
     <MiniLoader
       v-if="state.loader"
-      data-testid="BasePaginationTable-MiniLoader-Component"
+      :data-testid="`BasePaginationTable${toPascalCase(props.type)}-MiniLoader-Component`"
     />
-    <table data-testid="BasePaginationTable-Table-Component">
+    <table
+      :data-testid="`BasePaginationTable${toPascalCase(props.type)}-Table-Component`"
+    >
       <thead>
-        <tr data-testid="BasePaginationTable-TableHeader-Row">
+        <tr
+          :data-testid="`BasePaginationTable${toPascalCase(props.type)}-TableHeader-Row`"
+        >
           <th
             style="font-size: 12px"
-            data-testid="BasePaginationTable-TableHeader-TotalItemsCount"
+            :data-testid="`BasePaginationTable${toPascalCase(props.type)}-TableHeader-TotalItemsCount`"
           >
             Кол-во: {{ props.totalItemsCount }}
           </th>
           <th
             style="font-size: 12px"
-            data-testid="BasePaginationTable-TableHeader-WithOperationsItemsCount"
+            :data-testid="`BasePaginationTable${toPascalCase(props.type)}-TableHeader-WithOperationsItemsCount`"
           >
             Без операций:
             {{ props.withOperationsItemsCount }}
           </th>
           <th
             style="font-size: 12px"
-            data-testid="BasePaginationTable-TableHeader-SortOperations"
+            :data-testid="`BasePaginationTable${toPascalCase(props.type)}-TableHeader-SortOperations`"
           >
             <span
               class="hover tooltip"
+              :data-testid="`BasePaginationTable${toPascalCase(props.type)}-View`"
               @click="
                 () => {
                   state.isSortedByOperations = !state.isSortedByOperations;
@@ -58,7 +63,7 @@
               >Сортировать
               <span
                 class="tooltiptext"
-                data-testid="BasePaginationTable-span-span"
+                :data-testid="`BasePaginationTable${toPascalCase(props.type)}-View`"
                 >Показать
                 {{ state.isSortedByOperations ? 'все' : 'без операций' }}</span
               ></span
@@ -68,25 +73,40 @@
       </thead>
       <tbody
         class="fixed_table_10"
-        data-testid="BasePaginationTable-TableBody-Fixed"
+        :data-testid="`BasePaginationTable${toPascalCase(props.type)}-TableBody-Fixed`"
       >
-        <slot name="header" data-testid="BasePaginationTable-slot-slot"></slot>
-        <tr data-testid="BasePaginationTable-TableBody-SearchRow">
-          <td colspan="3" data-testid="BasePaginationTable-td-td">
+        <slot name="header" />
+        <tr
+          :data-testid="`BasePaginationTable${toPascalCase(props.type)}-TableBody-SearchRow`"
+        >
+          <td
+            colspan="3"
+            :data-testid="`BasePaginationTable${toPascalCase(props.type)}-TableRow-Search`"
+          >
             <Search
               :placeholder="'Поиск по Артиклу Артиклу и Наименованию'"
               @unmount="keySearch"
-              data-testid="BasePaginationTable-Search-Component"
+              :data-testid="`BasePaginationTable${toPascalCase(props.type)}-Search-Component`"
             />
           </td>
         </tr>
       </tbody>
-      <tbody data-testid="BasePaginationTable-TableBody-Dynamic">
-        <slot name="table-body"></slot>
-        <tr data-testid="BasePaginationTable-TableBody-EmptyRowTr">
-          <td data-testid="BasePaginationTable-TableBody-EmptyRow"></td>
-          <td data-testid="BasePaginationTable-TableBody-EmptyRow"></td>
-          <td data-testid="BasePaginationTable-TableBody-EmptyRow"></td>
+      <tbody
+        :data-testid="`BasePaginationTable${toPascalCase(props.type)}-TableBody-Dynamic`"
+      >
+        <slot name="table-body" />
+        <tr
+          :data-testid="`BasePaginationTable${toPascalCase(props.type)}-TableBody-EmptyRowTr`"
+        >
+          <td
+            :data-testid="`BasePaginationTable${toPascalCase(props.type)}-TableBody-EmptyRow`"
+          ></td>
+          <td
+            data-testid="`BasePaginationTable${toPascalCase(props.type)}-TableBody-EmptyRow`"
+          ></td>
+          <td
+            data-testid="`BasePaginationTable${toPascalCase(props.type)}-TableBody-EmptyRow`"
+          ></td>
         </tr>
       </tbody>
     </table>
@@ -149,6 +169,9 @@ watch(
     keySearch('');
   }
 );
+
+const toPascalCase = str =>
+  str.replace(/(?:^\w|[\s_-]\w)/g, m => m.toUpperCase()).replace(/[\s_-]/g, '');
 
 const clearFilters = () => {
   emit('clearAllItemsMutation');
