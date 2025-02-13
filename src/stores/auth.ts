@@ -137,9 +137,7 @@ export const useAuthStore = defineStore('auth', {
       const validSessions: ISessionType[] = [];
 
       for (const [key, value] of Object.entries(objectCookies)) {
-        // Проверяем, соответствует ли ключ регулярному выражению
         if (regex.test(key)) {
-          // Проверяем, соответствует ли значение типу ISessionType
           if (
             value &&
             typeof value.id === 'number' &&
