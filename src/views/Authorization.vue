@@ -179,6 +179,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { useSolidworksStore } from '../stores/solidworks';
+import PATH_TO_SERVER from '@/utils/path';
 import LoginForm from '@/components/Authorization/LoginForm.vue';
 import Password from '@/components/Authorization/Password.vue';
 
@@ -215,7 +216,7 @@ const getAvatars = (id: number): string => {
   if (!profileFilterImage[0]?.image) return '';
   const profileImage = profileFilterImage[0].image;
   return profileImage && profileImage != 'ava_defolt.png'
-    ? `${baseUrl}/${profileImage}`
+    ? `${PATH_TO_SERVER}/${profileImage}`
     : `${baseUrl}/avatar.png`;
 };
 
@@ -417,6 +418,7 @@ figure.authorization__block-session__figure {
 
 .authorization__block-sessions__account-info__section {
   --width: 469px;
+  user-select: none;
 }
 
 :deep(
@@ -480,13 +482,17 @@ figure.authorization__block-session__figure {
   justify-self: start;
   align-items: center;
   margin-left: 40px;
+  & :deep(span:first-child) {
+    margin-top: 2px;
+  }
   & .authorization__active-btn__text {
-    margin-bottom: 3px;
+    font-size: 20px;
+    color: var(--text-black);
   }
 }
 
 .button-yui-kit.authorization__active-exit {
-  padding: 14px 13px;
+  padding: 11.5px 13px;
   gap: 10px;
 }
 </style>

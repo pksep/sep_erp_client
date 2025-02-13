@@ -172,11 +172,17 @@ onMounted(async () => {
 }
 
 .authorization__login {
-  --white: var(--grey6);
+  background: #77a6ff;
   font-size: 20px;
   border-radius: 12px !important;
+  padding: 16px 13px;
   justify-content: center;
+  &:hover {
+    color: var(--white);
+    background: #548cf6;
+  }
   &.disabled-yui-kit {
+    color: var(--grey6);
     background: var(--grey1);
   }
 }
@@ -191,6 +197,7 @@ onMounted(async () => {
 
 label.authorization__label.authorization__label_checkbox {
   font-size: 18px;
+  user-select: none;
 }
 
 .authorization__block__login {
@@ -248,8 +255,11 @@ header.authorization__block__header {
   width: 100%;
   margin-top: -1px;
   & .authorization__block__figure {
-    width: 60px;
-    height: 60px;
+    & img {
+      width: 60px;
+      height: 60px;
+    }
+    margin: 0;
     margin-right: 50px;
     justify-self: end;
   }
