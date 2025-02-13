@@ -16,7 +16,7 @@ export class CreatShortagePartsPage extends PageObject {
    * @param locator - локатор таблицы [data-testid=**]
    */
   async checkNameInLineFromFirstRowBUG(name: string, locator: string) {
-    const cells = await this.page.locator(`${locator} tbody td`);
+    const cells = await this.page.locator(`${locator} tbody:nth-of-type(2) td`);
 
     const cellTexts = await cells.allInnerTexts();
 
