@@ -39,4 +39,17 @@ const showMessage = (
 const checkIsArrayExist = (arr: any[]): boolean =>
   arr.map(el => el?.length).reduce((acc, a) => acc + a, 0) > 0;
 
-export { showMessage, checkIsArrayExist };
+const getImageString = async (cdnURL: string, img: string): Promise<string> => {
+  const baseUrl = '/img';
+  if (!(img && img != 'ava_defolt.png')) {
+    return `${baseUrl}/avatar.png`;
+  }
+  const serverPath = `${cdnURL}${img}`;
+  const getImageFromCDN = await fetch(serverPath, { method: 'HEAD' });
+  if (img && img != 'ava_defolt.png' && getImageFromCDN.ok) {
+    return serverPath;
+  }
+  return `${baseUrl}/avatar.png`;
+};
+
+export { showMessage, checkIsArrayExist, getImageString };

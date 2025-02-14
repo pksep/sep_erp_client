@@ -178,9 +178,10 @@ import { computed, onMounted, onBeforeMount, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import { useSolidworksStore } from '../stores/solidworks';
+import { useSolidworksStore } from '@/stores/solidworks';
 import LoginForm from '@/components/Authorization/LoginForm.vue';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { getImageString } from '@/utils';
 import Password from '@/components/Authorization/Password.vue';
 
 const usersStore = useUsersStore();
@@ -218,22 +219,9 @@ const getAvatarImages = async (): Promise<void> => {
   return await Promise.all(
     profiles.map(async item => ({
       id: item.id,
-      url: await getImageString(item.image)
+      url: await getImageString(PATH_TO_FILE_CDN, item.image)
     }))
   );
-};
-
-const getImageString = async (img: string): Promise<string> => {
-  const baseUrl = '/img';
-  if (!(img && img != 'ava_defolt.png')) {
-    return `${baseUrl}/avatar.png`;
-  }
-  const serverPath = `${PATH_TO_FILE_CDN}${img}`;
-  const getImageFromCDN = await fetch(serverPath, { method: 'HEAD' });
-  if (img && img != 'ava_defolt.png' && getImageFromCDN.ok) {
-    return serverPath;
-  }
-  return `${baseUrl}/avatar.png`;
 };
 
 const login = async ({ login, password, saveSession }): Promise<void> => {
