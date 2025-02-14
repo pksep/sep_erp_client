@@ -342,6 +342,7 @@ const update = async (): Promise<void> => {
 };
 
 const printDocument = (image, tp) => {
+  console.log('PRINTING START...'); // no delete!
   print({
     printable: image,
     type: tp === 'pdf' ? 'pdf' : 'image',
