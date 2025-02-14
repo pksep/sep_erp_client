@@ -225,6 +225,9 @@ const getAvatarImages = async (): Promise<void> => {
 
 const getImageString = async (img: string): Promise<string> => {
   const baseUrl = '/img';
+  if (!(img && img != 'ava_defolt.png')) {
+    return `${baseUrl}/avatar.png`;
+  }
   const serverPath = `${PATH_TO_FILE_CDN}${img}`;
   const getImageFromCDN = await fetch(serverPath, { method: 'HEAD' });
   if (img && img != 'ava_defolt.png' && getImageFromCDN.ok) {
