@@ -26,6 +26,7 @@
     <YInput
       class="authorization__input"
       :type="state.typePassword"
+      autocomplete="off"
       data-testid="Password-Inputs-Input"
       name="password"
       id="password"
@@ -71,6 +72,7 @@ fieldset.input-yui-kit :deep(input.input-yui-kit__input) {
   padding-bottom: 18.5px;
   padding-left: 15px;
   font-size: 16px;
+  border-radius: 12px;
   &::placeholder {
     color: var(--grey4);
   }

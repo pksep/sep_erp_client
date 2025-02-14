@@ -71,7 +71,7 @@
                 >
                   <img
                     class="authorization__block-sessions__account__picture__image"
-                    :src="getAvatars(session.id)"
+                    :src="getAvatar(session.id)"
                     alt="аватар пользователя"
                     data-testid="Authorization-SelectListAccount-Picture"
                   />
@@ -174,7 +174,7 @@
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils/';
-import { computed, onMounted, onBeforeMount, reactive } from 'vue';
+import { computed, onMounted, onBeforeMount, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
@@ -199,6 +199,8 @@ const state = reactive({
     profiles: [],
     password: ''
   },
+  profileImage: null,
+  image: null,
   isNotLogin: true,
   isDisabledLogin: false,
   getUsers: computed(() => usersStore.getUsers),
@@ -208,17 +210,36 @@ const state = reactive({
 
 const unAuth = (): void => authStore.unAuth();
 
-const getAvatars = (id: number): string => {
-  const baseUrl = '/img';
+const getAvatar = (id: number): string => {
   const profileFilterImage = state.loginData?.profiles.filter(
     item => item.id == id
   );
   if (!profileFilterImage[0]?.image) return '';
-  const profileImage = profileFilterImage[0].image;
-  return profileImage && profileImage != 'ava_defolt.png'
-    ? `${PATH_TO_SERVER}/${profileImage}`
-    : `${baseUrl}/avatar.png`;
+  state.profileImage = profileFilterImage[0].image;
+  return state.image;
 };
+
+const getAvatarImages = async (): Promise<string> => {
+  const baseUrl = '/img';
+  const serverPath = `${PATH_TO_SERVER}/${state.profileImage}`;
+  const getImageFromCDN = await fetch(serverPath, { method: 'HEAD' });
+  if (
+    state.profileImage &&
+    state.profileImage != 'ava_defolt.png' &&
+    getImageFromCDN.ok
+  ) {
+    return serverPath;
+  } else {
+    return `${baseUrl}/avatar.png`;
+  }
+};
+
+watch(
+  () => state.profileImage,
+  async value => {
+    state.image = await getAvatarImages(value);
+  }
+);
 
 const login = async ({ login, password, saveSession }): Promise<void> => {
   const res = await authStore.loginAuth({
