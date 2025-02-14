@@ -308,7 +308,7 @@ article.authorization__block-sessions {
 .authorization__block-sessions__account__scroll {
   display: grid;
   overflow-y: auto;
-  gap: 25px;
+  gap: 15px;
   scrollbar-width: none;
 }
 
@@ -322,7 +322,7 @@ article.authorization__block-sessions {
 
 .authorization__block-sessions__account,
 :deep(.authorization__block-sessions__account-info) {
-  --width: 469px;
+  --width: 467px;
   cursor: pointer;
   padding: 15px 25px !important;
   border: 0 !important;
@@ -364,6 +364,7 @@ article.authorization__block-sessions {
 .authorization__block-sessions__account_create {
   align-items: center;
   grid-template-columns: 0.1fr 0.9fr;
+  margin-bottom: -5px;
   padding: 15px 25px;
   & .authorization__block-sessions__account__title {
     color: var(--grey5);
@@ -378,6 +379,7 @@ article.authorization__block-sessions {
   align-items: center;
   gap: 14px;
   margin: 0;
+  margin-bottom: 15px;
 }
 
 .authorization__block-sessions__account__title {
@@ -417,7 +419,7 @@ figure.authorization__block-session__figure {
 }
 
 .authorization__block-sessions__account-info__section {
-  --width: 469px;
+  --width: 467px;
   user-select: none;
 }
 
