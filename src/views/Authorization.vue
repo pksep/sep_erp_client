@@ -174,13 +174,13 @@
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils/';
-import { computed, onMounted, onBeforeMount, reactive, watch } from 'vue';
+import { computed, onMounted, onBeforeMount, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { useSolidworksStore } from '../stores/solidworks';
-import PATH_TO_SERVER from '@/utils/path';
 import LoginForm from '@/components/Authorization/LoginForm.vue';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import Password from '@/components/Authorization/Password.vue';
 
 const usersStore = useUsersStore();
@@ -199,8 +199,7 @@ const state = reactive({
     profiles: [],
     password: ''
   },
-  profileImage: null,
-  image: null,
+  image: [],
   isNotLogin: true,
   isDisabledLogin: false,
   getUsers: computed(() => usersStore.getUsers),
@@ -211,35 +210,28 @@ const state = reactive({
 const unAuth = (): void => authStore.unAuth();
 
 const getAvatar = (id: number): string => {
-  const profileFilterImage = state.loginData?.profiles.filter(
-    item => item.id == id
+  return state.image.find(item => item.id == id)?.url;
+};
+
+const getAvatarImages = async (): Promise<void> => {
+  const profiles = state.loginData?.profiles;
+  return await Promise.all(
+    profiles.map(async item => ({
+      id: item.id,
+      url: await getImageString(item.image)
+    }))
   );
-  if (!profileFilterImage[0]?.image) return '';
-  state.profileImage = profileFilterImage[0].image;
-  return state.image;
 };
 
-const getAvatarImages = async (): Promise<string> => {
+const getImageString = async (img: string): Promise<string> => {
   const baseUrl = '/img';
-  const serverPath = `${PATH_TO_SERVER}/${state.profileImage}`;
+  const serverPath = `${PATH_TO_FILE_CDN}${img}`;
   const getImageFromCDN = await fetch(serverPath, { method: 'HEAD' });
-  if (
-    state.profileImage &&
-    state.profileImage != 'ava_defolt.png' &&
-    getImageFromCDN.ok
-  ) {
+  if (img && img != 'ava_defolt.png' && getImageFromCDN.ok) {
     return serverPath;
-  } else {
-    return `${baseUrl}/avatar.png`;
   }
+  return `${baseUrl}/avatar.png`;
 };
-
-watch(
-  () => state.profileImage,
-  async value => {
-    state.image = await getAvatarImages(value);
-  }
-);
 
 const login = async ({ login, password, saveSession }): Promise<void> => {
   const res = await authStore.loginAuth({
@@ -285,6 +277,8 @@ onMounted(async () => {
     logins: state.getUsers.map(item => item.login),
     profiles: state.getUsers
   };
+
+  state.image = await getAvatarImages();
 });
 </script>
 
