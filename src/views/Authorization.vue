@@ -297,7 +297,6 @@ section.authorization__block {
   padding: 45px 10px;
   background: var(--white);
   overflow: hidden;
-  height: 100%;
 }
 
 section.authorization__block:has(.authorization__active-toolbar) {
@@ -318,9 +317,10 @@ article.authorization__block-sessions {
   padding: 40px;
   background: var(--gradient4);
   width: 725px;
-  overflow: hidden;
   height: calc(100vh - 206px);
   border-radius: 25px;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .authorization__block-sessions__account__scroll {
