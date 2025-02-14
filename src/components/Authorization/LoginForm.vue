@@ -9,6 +9,7 @@
         <img
           src="@/assets/icons/Logotype.png"
           alt="логотип sep-erp"
+          loading="lazy"
           data-testid="LoginForm-HeaderPicture-HeaderImg"
         />
       </picture>
