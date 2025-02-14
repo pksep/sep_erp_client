@@ -184,7 +184,7 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
 
       await shortageParts.waitingTableBody(deficitTable);
 
-      await shortageParts.checkboxMarkNameInLineFromFirstRowBUG(
+      await shortageParts.checkNameInLineFromFirstRowBUG(
         part.designation,
         deficitTable
       );
@@ -363,76 +363,47 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
 
     await completingAssembliesToPlan.goto(SELECTORS.MAINMENU.WAREHOUSE.URL);
 
-    const selector = '[data-testid="Sclad-stockOrderMetalworking"]';
+    const selector = '[data-testid="Sclad-completionCbedPlan"]';
     await completingAssembliesToPlan.findTable(selector);
 
-    const deficitTable = '[data-testid="DeficitCbed-ScrollTable"]';
+    const TableComplect = '[data-testid="TableComplect-TableComplect-Table"]';
 
     await page.waitForLoadState('networkidle');
 
     // for (const cbed of descendantsCbedArray) {
-    await completingAssembliesToPlan.searchTable(cbedDesignation, deficitTable);
-
-    await page.waitForLoadState('networkidle');
-
-    await completingAssembliesToPlan.waitingTableBody(deficitTable);
-
-    await completingAssembliesToPlan.checkNameInLineFromFirstRow(
+    await completingAssembliesToPlan.searchTable(
       cbedDesignation,
-      deficitTable
-    );
-
-    await completingAssembliesToPlan.waitingTableBody(deficitTable);
-
-    await completingAssembliesToPlan.clickIconOperation(
-      deficitTable,
-      12,
-      Click.Yes
+      TableComplect
     );
 
     await page.waitForLoadState('networkidle');
 
-    await completingAssembliesToPlan.productionPathDetailskModalWindow();
+    await completingAssembliesToPlan.waitingTableBody(TableComplect);
 
-    const productionTable = '[data-testid="OperationPathInfo-table"]';
-    await completingAssembliesToPlan.waitingTableBody(productionTable);
+    const test = await completingAssembliesToPlan.getValueFromFirstRow(
+      TableComplect,
+      3
+    );
+    console.log(`Проверка текста ${test}`);
     await completingAssembliesToPlan.getValueFromFirstRow(
-      productionTable,
-      7,
+      TableComplect,
+      3,
+      Click.No,
       Click.Yes
     );
 
-    const firstOperation =
-      await completingAssembliesToPlan.getValueFromFirstRow(productionTable, 2);
-    console.log(firstOperation);
-    logger.info(firstOperation);
-
-    await completingAssembliesToPlan.clickButton(
-      ' Добавить Отметку для выбранной операции ',
-      '[data-testid="ModalOperationPathMetaloworking-add-mark-button"]'
-    );
-
-    // Ожидаем загрузки
     await page.waitForLoadState('networkidle');
 
-    // Проверяем модальное окно отметки о выполнении
-    await completingAssembliesToPlan.completionMarkModalWindow(
-      firstOperation,
-      cbedName,
-      cbedDesignation
+    await completingAssembliesToPlan.assemblyInvoiceModalWindow(
+      TypeInvoice.Сборка,
+      true
     );
 
     await completingAssembliesToPlan.clickButton(
-      ' Сохранить Отметку ',
-      '.btn-status'
+      ' Скомплектовать в набор ',
+      '[data-testid="ModalAddWaybill-ControlButtons-CompleteSetButton"]'
     );
 
-    await completingAssembliesToPlan.productionPathDetailskModalWindow();
-    await completingAssembliesToPlan.waitingTableBody(productionTable);
-
-    await page.mouse.dblclick(1, 1);
-
-    await completingAssembliesToPlan.waitingTableBody(deficitTable);
     // }
   });
 
@@ -525,7 +496,7 @@ import { CreatShortageAssembliesPage } from '../pages/ShortageAssembliesPage';
 import { CreateCompletingAssembliesToPlanPage } from '../pages/CompletingAssembliesToPlan';
 import { CreatShortagePartsPage } from '../pages/ShortagePartsPage';
 import { CreatShortageProductPage } from '../pages/ShortageProductPage';
-import { ISpetificationData, Click } from '../lib/Page';
+import { ISpetificationData, Click, TypeInvoice } from '../lib/Page';
 import { ENV, SELECTORS } from '../config';
 import logger from '../lib/logger';
 import { cli } from 'winston/lib/winston/config';
