@@ -209,7 +209,7 @@ const state = reactive({
 const unAuth = (): void => authStore.unAuth();
 
 const getAvatars = (id: number): string => {
-  const baseUrl = import.meta.env.DEV ? '/src/assets/img' : '/img';
+  const baseUrl = '/img';
   const profileFilterImage = state.loginData?.profiles.filter(
     item => item.id == id
   );

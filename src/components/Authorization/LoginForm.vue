@@ -66,7 +66,6 @@
       <YCheckbox
         size="big"
         id="save"
-        :disabled="state.isDisabledLogin"
         v-model="state.isSaveSession"
         data-testid="LoginForm-SaveAccount-Checkbox"
         class="authorization__save-account__checkbox"
@@ -95,6 +94,7 @@
 import { reactive, watch, onMounted } from 'vue';
 import Password from '@/components/Authorization/Password';
 import type { IDataTestIdProp } from './interfaces/interfaces';
+import { showMessage } from '@/utils/';
 
 /* eslint-disable-next-line @typescript-eslint/no-unused-vars */
 const props = withDefaults(defineProps<IDataTestIdProp>(), {});
@@ -106,7 +106,7 @@ const state = reactive({
     logins: [],
     tabels: []
   },
-  isSaveSession: false,
+  isSaveSession: true,
   isDisabledLogin: true
 });
 
@@ -116,22 +116,50 @@ const loginData = defineModel();
 
 const getLogin = (val: string): void => {
   state.data.login = val;
-  state.data.tabel = state.data.tabels[state.data.logins.indexOf(val)];
+  state.data.tabel = state.data.tabels[state.data.logins.indexOf(val)] || '';
 };
 
 const getTabel = (tabel: string): void => {
   state.data.tabel = tabel;
-  state.data.login = state.data.logins[state.data.tabels.indexOf(tabel)];
+  state.data.login = state.data.logins[state.data.tabels.indexOf(tabel)] || '';
 };
 
-const login = (): void =>
+watch(
+  () => state.data.tabel,
+  newValue => {
+    getTabel(newValue);
+  }
+);
+
+watch(
+  () => state.data.login,
+  newValue => {
+    getLogin(newValue);
+  }
+);
+
+const login = (): void => {
+  const profileId = state.data.profiles.filter(
+    item => item.login === state.data?.login
+  )[0]?.id;
+
+  if (!profileId) {
+    showMessage(
+      '',
+      'Пользователь не найден или данные введены неправильно',
+      'e'
+    );
+
+    return;
+  }
+
   emits('unmount', {
-    id: state.data.profiles.filter(item => item.login === state.data.login)[0]
-      .id,
+    id: profileId,
     login: state.data.login,
     password: state.data.password,
     saveSession: state.isSaveSession
   });
+};
 
 watch(
   loginData,
@@ -210,7 +238,7 @@ label.authorization__label.authorization__label_checkbox {
 
 .authorization__inputs {
   display: grid;
-  gap: 4px;
+  gap: 7px;
 }
 
 .authorization__save-account__checkbox:disabled {
