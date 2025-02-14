@@ -15,7 +15,7 @@
         <YButton
           size="small"
           @click="printDocument(state.urlImg, state.typeDocument)"
-          :disabled="!printableFormats.includes(state.type.name)"
+          :disabled="!printableFormats.includes(state.typeFile.name)"
         >
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="printer" />
