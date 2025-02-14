@@ -187,12 +187,10 @@ const changeParams = async (type, val): Promise<void> => {
 
 const keySearch = async (str: string): Promise<void> => {
   if (str === state.searchData) return;
-  state.loader = true;
   filesStore.clearAllFiles();
   state.searchData = str;
   state.currentPage = 1;
   await fetchFiles(state.filterOptions);
-  state.loader = false;
 };
 
 const paginationFetch = async () => {
