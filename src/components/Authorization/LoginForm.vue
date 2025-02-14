@@ -128,14 +128,16 @@ watch(
   () => state.data.tabel,
   newValue => {
     getTabel(newValue);
-  }
+  },
+  { once: true }
 );
 
 watch(
   () => state.data.login,
   newValue => {
     getLogin(newValue);
-  }
+  },
+  { once: true }
 );
 
 const login = (): void => {
@@ -170,11 +172,14 @@ watch(
 );
 
 watch(
-  [() => state.data.login, () => state.data.password],
-  () =>
-    (state.isDisabledLogin = !(
-      state.data.login != null && state.data.password?.length > 2
-    ))
+  [() => state.data.login, () => state.data.tabel, () => state.data.password],
+  () => {
+    state.isDisabledLogin = !(
+      state.data.login != '' &&
+      state.data.tabel != '' &&
+      state.data.password?.length > 2
+    );
+  }
 );
 
 onMounted(async () => {
