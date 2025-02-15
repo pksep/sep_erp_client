@@ -16,6 +16,7 @@ import { Button } from './Button'; // Import the Button helper class for handlin
 import logger from './logger'; // Import logger utility for logging messages
 import { table } from 'console';
 import { exec } from 'child_process';
+import exp from 'constants';
 
 /**
  * PageObject class that provides common page actions, such as interacting with inputs, buttons, and retrieving text.
@@ -1195,7 +1196,8 @@ export class PageObject extends AbstractPage {
   async getValueFromFirstRow(
     locator: string,
     cellIndex: number,
-    click: Click = Click.No
+    click: Click = Click.No,
+    dblclick: Click = Click.No
   ) {
     const rows = await this.page.locator(`${locator} tbody tr`);
 
@@ -1224,6 +1226,13 @@ export class PageObject extends AbstractPage {
         .nth(cellIndex - 1)
         .click();
       console.log(`Кликнули по ячейке ${cellIndex} первой строки.`);
+    }
+    if (dblclick === Click.Yes) {
+      await firstRow
+        .locator('td')
+        .nth(cellIndex - 1)
+        .dblclick();
+      console.log(`Дважды кликнули по ячейке ${cellIndex} первой строки.`);
     }
 
     return valueInCell;
@@ -1518,6 +1527,105 @@ export class PageObject extends AbstractPage {
     // Проверка кнопки в модальном окне
     await this.clickButton(' Сохранить Отметку ', '.btn-status', Click.No);
   }
+
+  async assemblyInvoiceModalWindow(
+    typeInvoice: TypeInvoice,
+    checkbox: boolean,
+    enterQuantity?: string
+  ) {
+    const modalWindow = await this.page.locator(
+      '[data-testid="ModalAddWaybill-WaybillDetails-Right"]'
+    );
+    await expect(modalWindow).toBeVisible();
+    const headerModal = await modalWindow
+      .locator('[data-testid="ModalAddWaybill-WaybillDetails-Heading"]')
+      .textContent();
+    const infoHeader = await modalWindow
+      .locator('[data-testid="ModalAddWaybill-WaybillDetails-InfoHeading"]')
+      .textContent();
+    const configuration = await modalWindow
+      .locator('[data-testid="ModalAddWaybill-Complectation-Header"]')
+      .textContent();
+    expect(headerModal).toContain(
+      await this.checkCurrentDateNew(
+        '[data-testid="ModalAddWaybill-WaybillDetails-Heading"]'
+      )
+    );
+    if (typeInvoice === TypeInvoice.Сборка) {
+      const headerInvoiceModal = 'Накладная на комплектацию Сборки';
+      const infoHeaderModal = 'Информация по Сборочной единице';
+      const assemblyComfiguration = 'Комплектация Сборочной единицы';
+      expect(headerModal).toContain(headerInvoiceModal);
+      expect(infoHeader).toContain(infoHeaderModal);
+      expect(configuration).toContain(assemblyComfiguration);
+    } else {
+      const headerInvoiceModal = 'Накладная на комплектацию Изделия';
+      const infoHeaderModal = 'Информация по Изделию';
+      const productConfiguration = 'Комплектация Изделия';
+      expect(headerModal).toContain(headerInvoiceModal);
+      expect(infoHeader).toContain(infoHeaderModal);
+      expect(configuration).toContain(productConfiguration);
+    }
+
+    const yourQuantity = await modalWindow.locator(
+      '[data-testid="ModalAddWaybill-WaybillDetails-OwnQuantityInput"]'
+    );
+    const needQuantity = await this.getValueFromFirstRow(
+      '[data-testid="ModalAddWaybill-WaybillDetails-TableContainer"]',
+      4
+    );
+    expect(yourQuantity).toHaveValue(needQuantity);
+    if (enterQuantity) {
+      await yourQuantity.fill(enterQuantity);
+      expect(await yourQuantity.inputValue()).toBe(enterQuantity);
+      await yourQuantity.press('Enter');
+    }
+
+    expect(
+      await modalWindow
+        .locator('[data-testid="ModalAddWaybill-Complectation-Build"]')
+        .textContent()
+    ).toContain('Сборки');
+
+    expect(
+      await modalWindow
+        .locator('[data-testid="ModalAddWaybill-DetailsTable-Heading"]')
+        .textContent()
+    ).toContain('Детали');
+    expect(
+      await modalWindow
+        .locator(
+          '[data-testid="ModalAddWaybill-PurchasedDetailsTable-Heading"]'
+        )
+        .textContent()
+    ).toContain(' Покупные детали ');
+    expect(
+      await modalWindow
+        .locator('[data-testid="ModalAddWaybill-MaterialsTable-Heading"]')
+        .textContent()
+    ).toContain(' Материалы ');
+
+    await this.clickButton(
+      ' Отменить ',
+      '[data-testid="ModalAddWaybill-ControlButtons-CancelButton"]',
+      Click.No
+    );
+    await this.clickButton(
+      ' Актуализировать ',
+      '[data-testid="ModalAddWaybill-ControlButtons-ActualizeButton"]',
+      Click.No
+    );
+    await this.clickButton(
+      ' Вывести на печать ',
+      '[data-testid="ModalAddWaybill-ControlButtons-PrintButton"]',
+      Click.No
+    );
+    await this.clickButton(
+      ' Создать приход ',
+      '[data-testid="ModalAddWaybill-ControlButtons-CreateIncomeButton"]',
+      Click.No
+    );
+  }
 }
 
 // Получение потомков из спецификации сущности
@@ -1606,4 +1714,9 @@ interface ISpetificationReturnData {
 export enum Click {
   Yes = 1,
   No = 0
+}
+
+export enum TypeInvoice {
+  Сборка = 'Сборка',
+  Изделие = 'Изделие'
 }
