@@ -68,8 +68,8 @@ fieldset.input-yui-kit.authorization__input {
 }
 
 fieldset.input-yui-kit :deep(input.input-yui-kit__input) {
-  padding-top: 18.5px;
-  padding-bottom: 18.5px;
+  padding-top: 18px;
+  padding-bottom: 18px;
   padding-left: 15px;
   font-size: 16px;
   border-radius: 12px;
@@ -86,6 +86,7 @@ fieldset.input-yui-kit :deep(input.input-yui-kit__input) {
   & svg.icon-yui-kit {
     color: var(--grey6);
     cursor: pointer;
+    margin-right: 3px;
   }
 }
 

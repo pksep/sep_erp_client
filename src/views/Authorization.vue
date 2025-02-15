@@ -269,6 +269,12 @@ onMounted(async () => {
     profiles: state.getUsers
   };
 
+  const sessionForRemove = state.sessions.filter(
+    session => !state.loginData.profiles.some(item => item.id === session.id)
+  );
+  if (sessionForRemove[0]?.id) {
+    authStore.removeSession(sessionForRemove[0].id);
+  }
   state.image = await getAvatarImages();
 });
 </script>
@@ -285,6 +291,7 @@ section.authorization__block {
   padding: 45px 10px;
   background: var(--white);
   overflow: hidden;
+  height: 100%;
 }
 
 section.authorization__block:has(.authorization__active-toolbar) {

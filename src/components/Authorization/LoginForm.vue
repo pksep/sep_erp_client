@@ -257,7 +257,7 @@ label.authorization__label.authorization__label_checkbox {
     width: var(--width);
     appearance: none;
     font-size: 16px;
-    padding: 16px 15px;
+    padding: 17px 15px;
     border-radius: var(--radius);
   }
   & :deep(.filter__header) {
