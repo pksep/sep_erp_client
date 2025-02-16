@@ -53,7 +53,9 @@
           >
             <template v-if="har.show !== false">
               <td :class="['table-yui-kit__td', props.style?.tdStyle?.name]">
-                <span v-if="har.disabled"> {{ har.name }} </span>
+                <span v-if="har.disabled || har.permanentDisable">
+                  {{ har.name }}
+                </span>
                 <YInput v-else class="initial table-input" v-model="har.name" />
               </td>
               <td :class="['table-yui-kit__td', props.style?.tdStyle?.ez]">
@@ -64,7 +66,7 @@
                   :options="state.units"
                   @change="val => (har.ez = state.units.indexOf(val) + 1)"
                   :default-option="har.ez"
-                  :disabled="har.disabled"
+                  :disabled="har.disabled || har.permanentDisable"
                 />
               </td>
               <td :class="['table-yui-kit__td', props.style?.tdStyle?.znach]">
@@ -86,6 +88,9 @@
                     Задать
                   </YButton>
                 </template>
+                <template v-else-if="har.disabled">
+                  {{ har.znach }}
+                </template>
                 <template v-else>
                   <span v-if="har.notEditable">{{ har.znach }}</span>
                   <YInputNumber
@@ -93,6 +98,7 @@
                     :min="0"
                     class="initial table-input"
                     v-model="har.znach"
+                    :disabled="har.disabled"
                   />
                 </template>
               </td>

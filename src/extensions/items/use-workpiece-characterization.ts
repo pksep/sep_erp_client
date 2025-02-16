@@ -19,33 +19,38 @@ export const useWorkpieceCharacterizationItems = entity => [
     key: 'length',
     ez: 'мм',
     znach: entity.state['length'],
-    show: false
+    show: false,
+    permanentDisable: true
   },
   {
     name: 'Ширина (Ш)',
     key: 'width',
     ez: 'мм',
     znach: entity.state.width,
-    show: false
+    show: false,
+    permanentDisable: true
   },
   {
     name: 'Высота (В)',
     key: 'height',
     ez: 'мм',
     znach: entity.state.height,
-    show: false
+    show: false,
+    permanentDisable: true
   },
   {
     name: 'Толщина стенки (ТС)',
     key: 'wallThickness',
     ez: 'мм',
     znach: entity.state.wallThickness,
-    show: false
+    show: false,
+    permanentDisable: true
   },
   {
     name: 'Диаметр (НД)',
     key: 'outsideDiameter',
     ez: 'мм',
+    permanentDisable: true,
     znach: entity.state.outsideDiameter,
     show: false
   },
@@ -54,6 +59,7 @@ export const useWorkpieceCharacterizationItems = entity => [
     key: 'thickness',
     ez: 'мм',
     znach: entity.state.thickness,
+    permanentDisable: true,
     show: false
   },
   {
@@ -61,6 +67,7 @@ export const useWorkpieceCharacterizationItems = entity => [
     key: 'areaCrossSectional',
     ez: 'м.кв',
     znach: entity.state.areaCrossSectional,
+    permanentDisable: true,
     show: false
   },
   {
@@ -68,6 +75,7 @@ export const useWorkpieceCharacterizationItems = entity => [
     key: 'density',
     ez: 'кг/м.куб',
     znach: entity.state.density,
+    permanentDisable: true,
     show: false
   },
   {
