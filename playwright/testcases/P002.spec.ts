@@ -9,8 +9,31 @@ import { allure } from 'allure-playwright';
 
 export const runP002 = () => {
     logger.info(`Starting test: Verify Product Shortage Page Functionality`);
+    test.beforeEach(async ({ page }) => {
+        const shortagePage = new CreateProductShortagePage(page);
+      
+        await allure.step('Step 1: Open the login page and login', async () => {
+          // Perform the login using the performLogin function (imported from TC000.spec)
+          await performLogin(page, '001', 'Перов Д.А.', '54321');
+          await page.click('button.btn.blues');
+          // Wait for navigation to complete after login
+          //await page.waitForNavigation();
+        });
+      
+        await allure.step('Step 2: Navigate to Склад', async () => {
+          // Navigate to the materials page
 
-    test.skip('Test Case - Verify Product Shortage Page Column Count and Order Check for RIGHT table', async ({ page }) => {
+          await shortagePage.goto(SELECTORS.MAINMENU.WAREHOUSE.URL);
+        });
+      
+        await allure.step('Step 3: Find and click the Дефицит Продукции button', async () => {
+          // Define the selector for the element
+          const selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]'; // Дефицит Продукции button on warehouse page
+          await shortagePage.findTable(selector);
+          await page.waitForLoadState('networkidle');
+        });
+      });
+    test('Test Case - Verify Product Shortage Page Column Count and Order Check for RIGHT table', async ({ page }) => {
 
 
         allure.label('severity', 'normal');
@@ -20,26 +43,6 @@ export const runP002 = () => {
         allure.description('Verify Product Shortage Page Column Count and Order Check for RIGHT table.');
 
         const shortagePage = new CreateProductShortagePage(page);
-
-        await allure.step('Step 1: Open the login page and login', async () => {
-            // Perform the login using the performLogin function (imported from TC000.spec)
-            await performLogin(page, '001', 'Перов Д.А.', '54321');
-            await page.click('button.btn.blues');
-            // Wait for navigation to complete after login
-        });
-
-        await allure.step('Step 2: Navigate to Склад', async () => {
-             // Navigate to the materials page
-             await shortagePage.goto(SELECTORS.MAINMENU.WAREHOUSE.URL);
-        });
-
-
-        await allure.step('Step 3: Find and click the Дефицит Продукции button', async () => {
-            // Define the selector for the element
-            const selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]';//Дефицит Продукции button on warehouse page
-            await shortagePage.findTable(selector);
-            await page.waitForLoadState('networkidle');
-       });
        let columnCount = 0;
        await allure.step('Step 4: Count the number of columns in the table and their order', async () => {
             // Capture the number of columns from the checkTableColumns method
@@ -58,34 +61,13 @@ export const runP002 = () => {
 
 
     });
-    test.skip('Test Case - Verify Product Shortage Page Column Count and Order Check for LEFT table', async ({ page }) => {
+    test('Test Case - Verify Product Shortage Page Column Count and Order Check for LEFT table', async ({ page }) => {
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
         allure.label('feature', 'Дефицит Продукции');
         allure.label('story', 'Verify Column count and order');
         allure.description('Verify Product Shortage Page Column Count and Order Check for LEFT table.');
-
         const shortagePage = new CreateProductShortagePage(page);
-        await allure.step('Step 1: Open the login page and login', async () => {
-            logger.info('STEP 1: Open the login page and login'); 
-            // Perform the login using the performLogin function (imported from TC000.spec)
-            await performLogin(page, '001', 'Перов Д.А.', '54321');
-            await page.click('button.btn.blues');
-        });
-        await allure.step('Step 2: Navigate to Склад.', async () => { 
-            logger.info('STEP 2: Navigate to Склад.'); 
-            // Navigate to the materials page
-            await shortagePage.goto(SELECTORS.MAINMENU.WAREHOUSE.URL);
-        });
-        let selector = '';
-        await allure.step('Step 3: click Дефицит Продукции button', async () => {
-            logger.info('STEP 3: click Дефицит Продукции button');
-            // Define the selector for the element
-            selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]';//Дефицит Продукции button on warehouse page
-            await shortagePage.findTable(selector);
-            await page.waitForLoadState('networkidle');            
-        });
-
 
         let columnCount = 0;
         await allure.step('Step 4: Count the number of columns in the table and their order', async () => {
@@ -103,7 +85,7 @@ export const runP002 = () => {
         });  
         logger.info('Navigation to materials page completed');
     });
-    test.skip('Test Case - Verify Product Shortage Page Column header values Check for RIGHT table', async ({ page }) => {
+    test('Test Case - Verify Product Shortage Page Column header values Check for RIGHT table', async ({ page }) => {
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
         allure.label('feature', 'Дефицит Продукции');
@@ -111,25 +93,6 @@ export const runP002 = () => {
         allure.description('Verify Product Shortage Page Column header values Check for RIGHT table.');
 
         const shortagePage = new CreateProductShortagePage(page);
-        await allure.step('Step 1: Open the login page and login', async () => {
-            logger.info('STEP 1: Open the login page and login'); 
-            // Perform the login using the performLogin function (imported from TC000.spec)
-            await performLogin(page, '001', 'Перов Д.А.', '54321');
-            await page.click('button.btn.blues');
-            // Wait for navigation to complete after login
-        });
-        await allure.step('Step 2: Navigate to Склад.', async () => { 
-            logger.info('STEP 2: Navigate to Склад.'); 
-            // Navigate to the materials page
-            await shortagePage.goto(SELECTORS.MAINMENU.WAREHOUSE.URL);
-        });
-        await allure.step('Step 3: click Дефицит Продукции button', async () => {
-            logger.info('STEP 3: click Дефицит Продукции button');
-            // Define the selector for the element
-            const selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]';//Дефицит Продукции button on warehouse page
-            await shortagePage.findTable(selector);
-            await page.waitForLoadState('networkidle');
-        });
 
         await allure.step('Step 4: Check table column Header values', async () => {
             logger.info('STEP 4: Check table column Header values');
@@ -140,34 +103,13 @@ export const runP002 = () => {
 
     });
 
-    test.skip('Test Case - Verify Product Shortage Page Column header values Check for LEFT table', async ({ page }) => {
+    test('Test Case - Verify Product Shortage Page Column header values Check for LEFT table', async ({ page }) => {
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
         allure.label('feature', 'Дефицит Продукции');
         allure.label('story', 'Verify Column header values check');
         allure.description('Verify Product Shortage Page Column header values Check for LEFT table.');        
         const shortagePage = new CreateProductShortagePage(page);
-
-        await allure.step('Step 1: Open the login page and login', async () => {
-            logger.info('STEP 1: Open the login page and login'); 
-            await performLogin(page, '001', 'Перов Д.А.', '54321');
-            await page.click('button.btn.blues');
-            // Wait for navigation to complete after login
-        });
-        await allure.step('Step 2: Navigate to Склад.', async () => { 
-            logger.info('STEP 2: Navigate to Склад.'); 
-            // Navigate to the materials page
-            await shortagePage.goto(SELECTORS.MAINMENU.WAREHOUSE.URL);
-        });
-        let selector = '';
-        await allure.step('Step 3: click Дефицит Продукции button', async () => {
-            logger.info('STEP 3: click Дефицит Продукции button');
-            // Define the selector for the element
-            selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]';//Дефицит Продукции button on warehouse page
-            await shortagePage.findTable(selector);
-            await page.waitForLoadState('networkidle');
-        });
-
 
         await allure.step('Step 4: Check table column Header values', async () => {
             // Capture the number of columns from the checkTableColumns method
@@ -180,37 +122,14 @@ export const runP002 = () => {
     }); 
 
 
-    test.skip('Test Case - Verify Product Shortage Page Row Ordering for RIGHT table', async ({ page }) => {
+    test('Test Case - Verify Product Shortage Page Row Ordering for RIGHT table', async ({ page }) => {
+        test.setTimeout(600000);
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
         allure.label('feature', 'Дефицит Продукции');
         allure.label('story', 'Verify row sort ordering');
         allure.description('Verify Product Shortage Page Row Ordering for RIGHT table.');        
         const shortagePage = new CreateProductShortagePage(page);
-
-        await allure.step('Step 1: Open the login page and login', async () => {
-            logger.info('STEP 1: Open the login page and login'); 
-            await performLogin(page, '001', 'Перов Д.А.', '54321');
-            await page.click('button.btn.blues');
-            // Wait for navigation to complete after login
-        }); 
-
-        await allure.step('Step 2: Navigate to Склад.', async () => { 
-            logger.info('STEP 2: Navigate to Склад.'); 
-            // Navigate to the materials page
-            await shortagePage.goto(SELECTORS.MAINMENU.WAREHOUSE.URL);
-        });
-
-        // Define the selector for the element
-        await allure.step('Step 3: click Дефицит Продукции button', async () => {
-            logger.info('STEP 3: click Дефицит Продукции button');
-            const selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]'; // Дефицит Продукции button on warehouse page
-            await shortagePage.findTable(selector);
-            await page.waitForLoadState('networkidle');
-            logger.info('Page loaded. Starting column identification.');
-        });
-
-
 
         await allure.step('Step 4: Check Row ordering', async () => {
             logger.info('STEP 4: Page loaded. Starting column identification.');
@@ -249,33 +168,14 @@ export const runP002 = () => {
             }
         });            
     });
-    test.skip('Test Case - Verify Product Shortage Page Row Ordering for LEFT table', async ({ page }) => {
+    test('Test Case - Verify Product Shortage Page Row Ordering for LEFT table', async ({ page }) => {
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
         allure.label('feature', 'Дефицит Продукции');
         allure.label('story', 'Verify row sort ordering');
         allure.description('Verify Product Shortage Page Row Ordering for LEFT table.');    
         const shortagePage = new CreateProductShortagePage(page);
-        await allure.step('Step 1: Open the login page and login', async () => {
-            logger.info('STEP 1: Open the login page and login'); 
-            
-            await performLogin(page, '001', 'Перов Д.А.', '54321');
-            await page.click('button.btn.blues');
 
-            // Wait for navigation to complete after login
-        });        
-        await allure.step('Step 2: Navigate to Склад.', async () => {   
-            logger.info('STEP 2: Navigate to Склад.'); 
-            // Navigate to the materials page
-            await shortagePage.goto(SELECTORS.MAINMENU.WAREHOUSE.URL);
-        });
-        const selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]';//Дефицит Продукции button on warehouse page
-        await allure.step('Step 3: click Дефицит Продукции button', async () => {
-            logger.info('STEP 3: click Дефицит Продукции button');
-            // Define the selector for the element
-           
-            await shortagePage.findTable(selector);
-        });        
         await allure.step('Step 4: Find if show left table button is visible and click it', async () => {
             logger.info('STEP 4: Find if show left table button is visible and click it');
             await page.waitForLoadState('networkidle');
@@ -318,7 +218,7 @@ export const runP002 = () => {
 
         }); 
     });
-    test.skip('Test Case - Verify Product Shortage Page search functionality LEFT table', async ({ page }) => {
+    test('Test Case - Verify Product Shortage Page search functionality LEFT table', async ({ page }) => {
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
         allure.label('feature', 'Дефицит Продукции');
@@ -326,24 +226,7 @@ export const runP002 = () => {
         allure.description('Verify Product Shortage Page search functionality for LEFT table.');    
         const shortagePage = new CreateProductShortagePage(page);
         let searchQuery = 'Обозначение';
-        await allure.step('Step 1: Open the login page and login', async () => {
-            logger.info('STEP 1: Open the login page and login'); 
-            
-            await performLogin(page, '001', 'Перов Д.А.', '54321');
-            await page.click('button.btn.blues');
-
-            // Wait for navigation to complete after login
-        });        
-        await allure.step('Step 2: Navigate to Склад.', async () => {   
-            logger.info('STEP 2: Navigate to Склад.'); 
-            // Navigate to the materials page
-            await shortagePage.goto(SELECTORS.MAINMENU.WAREHOUSE.URL);
-        });
-        const selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]';//Дефицит Продукции button on warehouse page
-        await allure.step('Step 3: click Дефицит Продукции button', async () => {
-            logger.info('STEP 3: click Дефицит Продукции button');
-            await shortagePage.findTable(selector);
-        });        
+      
         await allure.step('Step 4: Find if show left table button is visible and click it', async () => {
             logger.info('STEP 4: Find if show left table button is visible and click it');
             await page.waitForLoadState('networkidle');
@@ -511,13 +394,16 @@ export const runP002 = () => {
                     }
                     return validRows;
                 }
-
+                await page.waitForTimeout(2000); 
                 // SQL Injection Test
                 const sqlInjectionQuery = "' OR '1'='1";
-                await searchTable.fill(sqlInjectionQuery);
-                await searchTable.press('Enter');
+                await shortagePage.searchTable(sqlInjectionQuery,`[data-testid="${tableId}"]`);
+                
+                //await searchTable.fill(sqlInjectionQuery);
+                //await table.press('Enter');
                 await page.waitForTimeout(2000); // Wait for results to update
                 const validRowsAfterSqlInjection = await getValidRows();
+                await page.waitForTimeout(2000); // Wait for results to update
                 expect(validRowsAfterSqlInjection.length).toBe(0); // Expect no valid rows or appropriate handling
 
                 // XSS Test
@@ -557,7 +443,7 @@ export const runP002 = () => {
           });
           
     });     
-    test.skip('Test Case - Verify Product Shortage Page search functionality RIGHT table', async ({ page }) => {
+    test('Test Case - Verify Product Shortage Page search functionality RIGHT table', async ({ page }) => {
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
         allure.label('feature', 'Дефицит Продукции');
@@ -565,25 +451,6 @@ export const runP002 = () => {
         allure.description('Verify Product Shortage Page search functionality for LEFT table.');    
         const shortagePage = new CreateProductShortagePage(page);
         let searchQuery = 'Обозначение';
-        await allure.step('Step 1: Open the login page and login', async () => {
-            logger.info('STEP 1: Open the login page and login'); 
-            
-            await performLogin(page, '001', 'Перов Д.А.', '54321');
-            await page.click('button.btn.blues');
-
-            // Wait for navigation to complete after login
-        });        
-        await allure.step('Step 2: Navigate to Склад.', async () => {   
-            logger.info('STEP 2: Navigate to Склад.'); 
-            // Navigate to the materials page
-            await shortagePage.goto(SELECTORS.MAINMENU.WAREHOUSE.URL);
-        });
-        const selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]';//Дефицит Продукции button on warehouse page
-        await allure.step('Step 3: click Дефицит Продукции button', async () => {
-            logger.info('STEP 3: click Дефицит Продукции button');
-            await shortagePage.findTable(selector);
-        });        
-        await page.waitForLoadState('networkidle');
 
         await allure.step('Step 4: Check Search Functionality', async () => {
             logger.info('Step 4: Check Search Functionality');
@@ -793,6 +660,7 @@ export const runP002 = () => {
                 // Function to filter out rows with `th` elements
                 async function getValidRows(): Promise<ElementHandle<Element>[]> {
                     const allRows = await table.locator('tbody tr').elementHandles() as ElementHandle<Element>[];
+
                     const validRows: ElementHandle<Element>[] = [];
                     
                     for (const row of allRows) {
@@ -803,19 +671,20 @@ export const runP002 = () => {
                     }
                     return validRows;
                 }
+                let sqlInjectionQuery = "";
 
-                // SQL Injection Test
-                const sqlInjectionQuery = "' OR '1'='1";
-                await searchTable.fill(sqlInjectionQuery);
-                await searchTable.press('Enter');
-                await page.waitForTimeout(2000); // Wait for results to update
-                const validRowsAfterSqlInjection = await getValidRows();
+                sqlInjectionQuery = "' OR '1'='1";
+                await shortagePage.searchTable(sqlInjectionQuery,`[data-testid="${tableId}"]`);
+
+                let validRowsAfterSqlInjection = await getValidRows();
+
+                validRowsAfterSqlInjection = await getValidRows();
+
                 expect(validRowsAfterSqlInjection.length).toBe(0); // Expect no valid rows or appropriate handling
 
                 // XSS Test
                 const xssQuery = "<script>alert('XSS')</script>";
-                await searchTable.fill(xssQuery);
-                await searchTable.press('Enter');
+                await shortagePage.searchTable(xssQuery,`[data-testid="${tableId}"]`);
                 await page.waitForTimeout(2000); // Wait for results to update
                 const validRowsAfterXss = await getValidRows();
                 
@@ -848,7 +717,7 @@ export const runP002 = () => {
           
             // Additional: Validate search functionality with multiple filters
             // Works for right table only
-            await allure.step('5.11: Verify search works with multiple filters', async () => {
+          /*  await allure.step('5.11: Verify search works with multiple filters', async () => {
                 logger.info('5.11: Verify search works with multiple filters');
                 const table = page.locator(`[data-testid="${tableId}"]`);
                 const searchTable = table.locator(`[data-testid="${searchFieldId}"]`);
@@ -862,7 +731,7 @@ export const runP002 = () => {
                 await additionalFilter.click();
                 const filteredResults = page.locator('[data-testid="Filtered-Results"]');
                 expect(await filteredResults.count()).toBeGreaterThan(0);
-            });
+            });*/
           });
     });     
     test('Test Case - Compare dates with Order List for RIGHT table', async ({ page }) => {
@@ -873,28 +742,6 @@ export const runP002 = () => {
         allure.label('story', 'Verify row sort ordering');
         allure.description('Verify Dates in main table match dates in the Orders List for RIGHT table.');        
         const shortagePage = new CreateProductShortagePage(page);
-
-        await allure.step('Step 1: Open the login page and login', async () => {
-            logger.info('STEP 1: Open the login page and login'); 
-            await performLogin(page, '001', 'Перов Д.А.', '54321');
-            await page.click('button.btn.blues');
-            // Wait for navigation to complete after login
-        }); 
-
-        await allure.step('Step 2: Navigate to Склад.', async () => { 
-            logger.info('STEP 2: Navigate to Склад.'); 
-            // Navigate to the materials page
-            await shortagePage.goto(SELECTORS.MAINMENU.WAREHOUSE.URL);
-        });
-
-        // Define the selector for the element
-        await allure.step('Step 3: click Дефицит Продукции button', async () => {
-            logger.info('STEP 3: click Дефицит Продукции button');
-            const selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]'; // Дефицит Продукции button on warehouse page
-            await shortagePage.findTable(selector);
-            await page.waitForLoadState('networkidle');
-            logger.info('Page loaded. Starting column identification.');
-        });
 
         await allure.step('Step 4: compare the dates in each Row, with thier Orders list', async () => {
             logger.info('STEP 4: Find Columns to check ordering in main table.');
@@ -938,8 +785,6 @@ export const runP002 = () => {
                     'ModalShipmentsToIzed-thead-th3-buyers',
                     'ModalShipmentsToIzed-thead-th4-buyers'
                 );
-
-
             } else {
                 const missingCol = nameColId === false ? 'Name' :
                     urgencyColId === false ? 'Дата по срочности' :

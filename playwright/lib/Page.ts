@@ -1214,8 +1214,8 @@ async checkDatesWithOrderList(
         // Process the row as it doesn't have the .not-deficit CSS class
         const cells = await row.$$('td');
         urgencyModalDate = await cells[urgencyModalCellNumber].innerText();
-        console.log("ppppp");
-        console.log(urgencyModalDate);
+        
+        logger.info("Urgency Modal Date:" ,urgencyModalDate);
         plannedShipmentModalDate = await cells[plannedShipmentModalCellNumber].innerText();
         logger.info(`Found the row without .not-deficit class. Urgency Date: ${urgencyModalCellNumber}, Planned Shipment Date: ${plannedShipmentModalCellNumber}`);
     
