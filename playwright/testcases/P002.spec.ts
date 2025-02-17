@@ -1,6 +1,6 @@
 import { test, expect,ElementHandle } from '@playwright/test';
 import { runTC000, performLogin } from './TC000.spec'; // Adjust the import path as necessary
-import { CreateProductShortagePage } from '../pages/ProductShortagePage'; 
+import { CreateShortageProductPage } from '../pages/ShortageProductPage'; 
 import { ENV, SELECTORS } from '../config'; // Import the configuration
 import testData from '../testdata/DD18-T2.json'; // Import your test data
 import testData2 from '../testdata/DD18-T1.json'; // Import your test data
@@ -10,7 +10,7 @@ import { allure } from 'allure-playwright';
 export const runP002 = () => {
     logger.info(`Starting test: Verify Product Shortage Page Functionality`);
     test.beforeEach(async ({ page }) => {
-        const shortagePage = new CreateProductShortagePage(page);
+        const shortagePage = new CreateShortageProductPage(page);
       
         await allure.step('Step 1: Open the login page and login', async () => {
           // Perform the login using the performLogin function (imported from TC000.spec)
@@ -42,7 +42,7 @@ export const runP002 = () => {
         allure.label('story', 'Verify Column count and order');
         allure.description('Verify Product Shortage Page Column Count and Order Check for RIGHT table.');
 
-        const shortagePage = new CreateProductShortagePage(page);
+        const shortagePage = new CreateShortageProductPage(page);
        let columnCount = 0;
        await allure.step('Step 4: Count the number of columns in the table and their order', async () => {
             // Capture the number of columns from the checkTableColumns method
@@ -67,7 +67,7 @@ export const runP002 = () => {
         allure.label('feature', 'Дефицит Продукции');
         allure.label('story', 'Verify Column count and order');
         allure.description('Verify Product Shortage Page Column Count and Order Check for LEFT table.');
-        const shortagePage = new CreateProductShortagePage(page);
+        const shortagePage = new CreateShortageProductPage(page);
 
         let columnCount = 0;
         await allure.step('Step 4: Count the number of columns in the table and their order', async () => {
@@ -92,7 +92,7 @@ export const runP002 = () => {
         allure.label('story', 'Verify Column header values check');
         allure.description('Verify Product Shortage Page Column header values Check for RIGHT table.');
 
-        const shortagePage = new CreateProductShortagePage(page);
+        const shortagePage = new CreateShortageProductPage(page);
 
         await allure.step('Step 4: Check table column Header values', async () => {
             logger.info('STEP 4: Check table column Header values');
@@ -109,7 +109,7 @@ export const runP002 = () => {
         allure.label('feature', 'Дефицит Продукции');
         allure.label('story', 'Verify Column header values check');
         allure.description('Verify Product Shortage Page Column header values Check for LEFT table.');        
-        const shortagePage = new CreateProductShortagePage(page);
+        const shortagePage = new CreateShortageProductPage(page);
 
         await allure.step('Step 4: Check table column Header values', async () => {
             // Capture the number of columns from the checkTableColumns method
@@ -129,7 +129,7 @@ export const runP002 = () => {
         allure.label('feature', 'Дефицит Продукции');
         allure.label('story', 'Verify row sort ordering');
         allure.description('Verify Product Shortage Page Row Ordering for RIGHT table.');        
-        const shortagePage = new CreateProductShortagePage(page);
+        const shortagePage = new CreateShortageProductPage(page);
 
         await allure.step('Step 4: Check Row ordering', async () => {
             logger.info('STEP 4: Page loaded. Starting column identification.');
@@ -174,7 +174,7 @@ export const runP002 = () => {
         allure.label('feature', 'Дефицит Продукции');
         allure.label('story', 'Verify row sort ordering');
         allure.description('Verify Product Shortage Page Row Ordering for LEFT table.');    
-        const shortagePage = new CreateProductShortagePage(page);
+        const shortagePage = new CreateShortageProductPage(page);
 
         await allure.step('Step 4: Find if show left table button is visible and click it', async () => {
             logger.info('STEP 4: Find if show left table button is visible and click it');
@@ -224,7 +224,7 @@ export const runP002 = () => {
         allure.label('feature', 'Дефицит Продукции');
         allure.label('story', 'Verify row sort ordering');
         allure.description('Verify Product Shortage Page search functionality for LEFT table.');    
-        const shortagePage = new CreateProductShortagePage(page);
+        const shortagePage = new CreateShortageProductPage(page);
         let searchQuery = 'Обозначение';
       
         await allure.step('Step 4: Find if show left table button is visible and click it', async () => {
@@ -449,7 +449,7 @@ export const runP002 = () => {
         allure.label('feature', 'Дефицит Продукции');
         allure.label('story', 'Verify row sort ordering');
         allure.description('Verify Product Shortage Page search functionality for LEFT table.');    
-        const shortagePage = new CreateProductShortagePage(page);
+        const shortagePage = new CreateShortageProductPage(page);
         let searchQuery = 'Обозначение';
 
         await allure.step('Step 4: Check Search Functionality', async () => {
@@ -741,7 +741,7 @@ export const runP002 = () => {
         allure.label('feature', 'Дефицит Продукции');
         allure.label('story', 'Verify row sort ordering');
         allure.description('Verify Dates in main table match dates in the Orders List for RIGHT table.');        
-        const shortagePage = new CreateProductShortagePage(page);
+        const shortagePage = new CreateShortageProductPage(page);
 
         await allure.step('Step 4: compare the dates in each Row, with thier Orders list', async () => {
             logger.info('STEP 4: Find Columns to check ordering in main table.');

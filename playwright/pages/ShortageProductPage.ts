@@ -5,7 +5,7 @@ import { exec } from 'child_process';
 import { time } from 'console';
 import exp from 'constants';
 
-export class CreatShortageProductPage extends PageObject {
+export class CreateShortageProductPage extends PageObject {
   constructor(page: Page) {
     super(page);
     this.page = page;
