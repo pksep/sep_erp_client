@@ -59,14 +59,15 @@
                 <YInput v-else class="initial table-input" v-model="har.name" />
               </td>
               <td :class="['table-yui-kit__td', props.style?.tdStyle?.ez]">
-                <span v-if="har.disabled"> {{ har.ez }} </span>
+                <span v-if="har.disabled || har.permanentDisable">
+                  {{ har.ez }}
+                </span>
                 <YDropdown
                   v-else
                   class="characteristic__dropdown"
                   :options="state.units"
                   @change="val => (har.ez = state.units.indexOf(val) + 1)"
                   :default-option="har.ez"
-                  :disabled="har.disabled || har.permanentDisable"
                 />
               </td>
               <td :class="['table-yui-kit__td', props.style?.tdStyle?.znach]">
@@ -95,7 +96,6 @@
                   <span v-if="har.notEditable">{{ har.znach }}</span>
                   <YInputNumber
                     v-else
-                    :min="0"
                     class="initial table-input"
                     v-model="har.znach"
                     :disabled="har.disabled"

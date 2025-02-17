@@ -284,8 +284,6 @@ watch([() => state.zag.zam, () => state.zag.general], async () => {
   if (state.zag.general && state.obj.workpieceCharacterization) {
     state.obj.workpieceCharacterization[0].znach.name = state.zag.general.name;
     state.listMaterial = [state.zag.general];
-    state.zag.general.characteristics.length.znach =
-      state.obj.workpieceCharacterization.length;
     state.obj.workpieceCharacterization =
       state.obj.workpieceCharacterization.map(item =>
         getCharacteristics(state.zag.general.characteristics, item)
