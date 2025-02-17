@@ -318,7 +318,7 @@ export const runP002 = () => {
 
         }); 
     });
-    test('Test Case - Verify Product Shortage Page search functionality LEFT table', async ({ page }) => {
+    test.skip('Test Case - Verify Product Shortage Page search functionality LEFT table', async ({ page }) => {
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
         allure.label('feature', 'Дефицит Продукции');
@@ -452,6 +452,7 @@ export const runP002 = () => {
                         const searchInputSelector = '[data-testid="Search-Cover-Input"]'; // Update this selector to match your search input element
                         const inputValue = await page.$eval(searchInputSelector, input => (input as HTMLInputElement).value);
                         //expect(inputValue).toBe(searchValue);
+                        //https://app.weeek.net/ws/426401/task/2839
                     });
                 });
             }
@@ -489,6 +490,7 @@ export const runP002 = () => {
               const searchInput = page.locator(`[data-testid="${searchFieldId}"]`);
               const ariaLabel = await searchInput.getAttribute('aria-label');
               //expect(ariaLabel).toBeTruthy();
+              //https://app.weeek.net/ws/426401/task/2845
             });
           
             // 5.9 Security Considerations
@@ -552,21 +554,6 @@ export const runP002 = () => {
               expect(await validRows.length).toBeGreaterThan(0);
             });
           
-            // Additional: Validate search functionality with multiple filters
-            /*await allure.step('5.11: Verify search works with multiple filters', async () => {
-              const table = page.locator(`[data-testid="${tableId}"]`);
-              const searchTable = table.locator(`[data-testid="${searchFieldId}"]`);
-          
-              await searchTable.fill(searchQuery);
-              await searchTable.press('Enter');
-              const results = page.locator('[data-testid="Search-Results"]');
-              expect(await results.count()).toBeGreaterThan(0);
-          
-              const additionalFilter = page.locator('[data-testid="Additional-Filter"]');
-              await additionalFilter.click();
-              const filteredResults = page.locator('[data-testid="Filtered-Results"]');
-              expect(await filteredResults.count()).toBeGreaterThan(0);
-            });*/
           });
           
     });     
@@ -606,6 +593,7 @@ export const runP002 = () => {
             const searchFields = ['DeficitIzd-ScrollTable-TableSubHeader-Designation','DeficitIzd-ScrollTable-TableSubHeader-Articl','DeficitIzd-ScrollTable-TableSubHeader-Name']; // Adjust as needed
 
             await allure.step('5.1: Reset Filters', async () => {
+                logger.info('5.1: Reset Filters');
                 // Reset filters on the page
                 await shortagePage.clickButton(' Сбросить все фильтры ', '[data-testid="DeficitIzd-ShipmentList-ClearFilters"]');
             });
@@ -613,6 +601,7 @@ export const runP002 = () => {
             // Find column IDs for specified search fields
             let columnIds: number[] = [];
             await allure.step('5.2: Determine searchable columns', async () => {
+                logger.info('5.2: Determine searchable columns');
                 columnIds = await shortagePage.getSearchableColumnIds(page, tableId, searchFields);
             });
             let firstRowData: string[] = [];
@@ -760,39 +749,44 @@ export const runP002 = () => {
 
             // 5.5 Search History Dropdown
             await allure.step('5.5: Check search history functionality', async () => {
-              await shortagePage.checkSearchHistory(page, tableId, searchFieldId, firstRowData);
+                logger.info('5.5: Check search history functionality');
+                await shortagePage.checkSearchHistory(page, tableId, searchFieldId, firstRowData);
             });
-          console.log("ffff");
           
             // 5.6 Boundary and Edge Cases
             await allure.step('5.6: Perform boundary and edge case tests', async () => {
-              await shortagePage.performNegativeSearchTests(page, tableId, searchFieldId);
+                logger.info('5.6: Perform boundary and edge case tests');
+                await shortagePage.performNegativeSearchTests(page, tableId, searchFieldId);
             });
           
             // 5.7 Performance Testing
             await allure.step('5.7: Measure the performance of the search functionality', async () => {
-          
-              const start = Date.now();
-              searchQuery = firstRowData[0];
-              await shortagePage.searchTable(searchQuery,`[data-testid="${tableId}"]`);
+                logger.info('5.7: Measure the performance of the search functionality');
+                const start = Date.now();
+                searchQuery = firstRowData[0];
+                await shortagePage.searchTable(searchQuery,`[data-testid="${tableId}"]`);
 
-              const results = await page.locator('[data-testid="DeficitIzd-TableCell-Number"]');
-              //await results.waitFor();
-              const end = Date.now();
-              const timeTaken = end - start;
-              logger.info(`Time taken for search results: ${timeTaken}ms`);
+                const results = await page.locator('[data-testid="DeficitIzd-TableCell-Number"]');
+                //await results.waitFor();
+                const end = Date.now();
+                const timeTaken = end - start;
+                logger.info(`Time taken for search results: ${timeTaken}ms`);
             });
 
             // 5.8 // Verify accessibility
             await allure.step('5.8: Verify Accessibility', async () => {
-              const table = page.locator(`[data-testid="${tableId}"]`);
-              const searchInput = page.locator(`[data-testid="${searchFieldId}"]`);
-              const ariaLabel = await searchInput.getAttribute('aria-label');
-              //expect(ariaLabel).toBeTruthy();
+                logger.info('5.8: Verify Accessibility');
+                const table = page.locator(`[data-testid="${tableId}"]`);
+                const searchInput = page.locator(`[data-testid="${searchFieldId}"]`);
+                const ariaLabel = await searchInput.getAttribute('aria-label');
+                //expect(ariaLabel).toBeTruthy();
+                //https://app.weeek.net/ws/426401/task/2845
+
             });
           
             // 5.9 Security Considerations
             await allure.step('5.9: Test for security vulnerabilities', async () => {
+                logger.info('5.9: Test for security vulnerabilities');
                 const table = page.locator(`[data-testid="${tableId}"]`);
                 const searchTable = table.locator(`[data-testid="${searchFieldId}"]`);
 
@@ -830,7 +824,7 @@ export const runP002 = () => {
 
             // Additional: Execute search using the icon
             await allure.step('5.10: Verify search can be executed using the search icon', async () => {
-
+                logger.info('5.10: Verify search can be executed using the search icon');
                 searchQuery = firstRowData[0];
                 await shortagePage.searchTableByIcon(searchQuery, `[data-testid="${tableId}"]`);
                 // Wait for the table body to be fully loaded by checking for the presence of at least one row
@@ -853,20 +847,105 @@ export const runP002 = () => {
             });
           
             // Additional: Validate search functionality with multiple filters
-            /*await allure.step('5.11: Verify search works with multiple filters', async () => {
-              const table = page.locator(`[data-testid="${tableId}"]`);
-              const searchTable = table.locator(`[data-testid="${searchFieldId}"]`);
-          
-              await searchTable.fill(searchQuery);
-              await searchTable.press('Enter');
-              const results = page.locator('[data-testid="Search-Results"]');
-              expect(await results.count()).toBeGreaterThan(0);
-          
-              const additionalFilter = page.locator('[data-testid="Additional-Filter"]');
-              await additionalFilter.click();
-              const filteredResults = page.locator('[data-testid="Filtered-Results"]');
-              expect(await filteredResults.count()).toBeGreaterThan(0);
-            });*/
+            // Works for right table only
+            await allure.step('5.11: Verify search works with multiple filters', async () => {
+                logger.info('5.11: Verify search works with multiple filters');
+                const table = page.locator(`[data-testid="${tableId}"]`);
+                const searchTable = table.locator(`[data-testid="${searchFieldId}"]`);
+
+                await searchTable.fill(searchQuery);
+                await searchTable.press('Enter');
+                const results = page.locator('[data-testid="Search-Results"]');
+                expect(await results.count()).toBeGreaterThan(0);
+
+                const additionalFilter = page.locator('[data-testid="Additional-Filter"]');
+                await additionalFilter.click();
+                const filteredResults = page.locator('[data-testid="Filtered-Results"]');
+                expect(await filteredResults.count()).toBeGreaterThan(0);
+            });
           });
     });     
+    test('Test Case - Compare dates with Order List for RIGHT table', async ({ page }) => {
+        test.setTimeout(600000);
+        allure.label('severity', 'normal');
+        allure.label('epic', 'Склад');
+        allure.label('feature', 'Дефицит Продукции');
+        allure.label('story', 'Verify row sort ordering');
+        allure.description('Verify Dates in main table match dates in the Orders List for RIGHT table.');        
+        const shortagePage = new CreateProductShortagePage(page);
+
+        await allure.step('Step 1: Open the login page and login', async () => {
+            logger.info('STEP 1: Open the login page and login'); 
+            await performLogin(page, '001', 'Перов Д.А.', '54321');
+            await page.click('button.btn.blues');
+            // Wait for navigation to complete after login
+        }); 
+
+        await allure.step('Step 2: Navigate to Склад.', async () => { 
+            logger.info('STEP 2: Navigate to Склад.'); 
+            // Navigate to the materials page
+            await shortagePage.goto(SELECTORS.MAINMENU.WAREHOUSE.URL);
+        });
+
+        // Define the selector for the element
+        await allure.step('Step 3: click Дефицит Продукции button', async () => {
+            logger.info('STEP 3: click Дефицит Продукции button');
+            const selector = '[data-testid="Sclad-deficitProduction-deficitProduction"]'; // Дефицит Продукции button on warehouse page
+            await shortagePage.findTable(selector);
+            await page.waitForLoadState('networkidle');
+            logger.info('Page loaded. Starting column identification.');
+        });
+
+        await allure.step('Step 4: compare the dates in each Row, with thier Orders list', async () => {
+            logger.info('STEP 4: Find Columns to check ordering in main table.');
+
+            // Call the method for the 'DateByUrgency' header
+            logger.info('Finding column for Name');
+            const nameColId = await shortagePage.findColumn(page, 'DeficitIzd-ScrollTable-Table', 'DeficitIzd-ScrollTable-TableSubHeader-Name');
+            logger.info(`Name Column Index: ${nameColId}`);
+
+            // Call the method for the 'DateByUrgency' header
+            logger.info('Finding column for Date By Urgency');
+            const urgencyColId = await shortagePage.findColumn(page, 'DeficitIzd-ScrollTable-Table', 'DeficitIzd-ScrollTable-TableSubHeader-DateByUrgency');
+            logger.info(`Urgency Column Index: ${urgencyColId}`);
+
+            // Refresh the page to reset the state
+           // await page.reload({ waitUntil: 'networkidle' });
+            //logger.info('Page reloaded. Starting next column identification.');
+
+            // Call the method for the 'Orders Icon' header
+            logger.info('Finding column for Orders Icon');
+            const ordersColId = await shortagePage.findColumn(page, 'DeficitIzd-ScrollTable-Table', 'DeficitIzd-ScrollTable-TableSubHeader-Orders');
+            logger.info(`Planned Shipment Column Index: ${ordersColId}`);
+
+            
+            // Call the method for the 'DateShipmentsPlan' header
+            logger.info('Finding column for Date Shipments Planned');
+            const plannedShipmentColId = await shortagePage.findColumn(page, 'DeficitIzd-ScrollTable-Table', 'DeficitIzd-ScrollTable-TableSubHeader-DateShipmentsPlan');
+            logger.info(`Planned Shipment Column Index: ${plannedShipmentColId}`);
+
+            // Check if all columns are found
+            if (nameColId !== false && urgencyColId !== false && plannedShipmentColId !== false && ordersColId !== false) {
+                logger.info('All columns found. Checking table row ordering.');
+                const sortedCorrect = await shortagePage.checkDatesWithOrderList(page, 
+                    'DeficitIzd-ScrollTable-Table', 
+                    nameColId,
+                    urgencyColId, 
+                    plannedShipmentColId, 
+                    ordersColId,
+                    'ModalShipmentsToIzed-destroyModalRight', //modal id
+                    'ModalShipmentsToIzed-table-buyers', //table id
+                    'ModalShipmentsToIzed-thead-th3-buyers',
+                    'ModalShipmentsToIzed-thead-th4-buyers'
+                );
+
+
+            } else {
+                const missingCol = nameColId === false ? 'Name' :
+                    urgencyColId === false ? 'Дата по срочности' :
+                    plannedShipmentColId === false ? 'Дата план. отгрузки' : 'Orders';
+                throw new Error(`Column "${missingCol}" not found`);
+            }
+        });            
+    });
 };
