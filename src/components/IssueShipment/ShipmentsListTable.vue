@@ -198,7 +198,7 @@
     <ModalShipments
       :key="state.keyModalShipments"
       v-if="state.shipId && state.keyModalShipments"
-      :id_shipments="state.shipId && state.keyModalShipments"
+      :id_shipments="state.shipId"
       @unmount_shpment="cleanSelectedShipments"
       data-testid="ShipmentsListTable-modalShipments"
     />
