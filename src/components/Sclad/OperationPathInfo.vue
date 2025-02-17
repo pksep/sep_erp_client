@@ -310,7 +310,7 @@ const unmount_marks_create = result => {
 };
 
 const addMark = operation => {
-  const createdKol = returnKolvoCreateWorking(operation.marks, false);
+  const createdKol = returnKolvoCreateWorking(operation, false);
 
   if (
     createdKol >=
@@ -353,8 +353,8 @@ const deleteMarkChild = async markId => {
   showMessage('', 'Отметка успешно отправлена в архив', 's');
 };
 
-const returnKolvoCreateMark = (oper, brak = true) => {
-  return returnKolvoCreateWorking(oper.marks, brak);
+const returnKolvoCreateMark = (oper, brak = false) => {
+  return returnKolvoCreateWorking(oper, brak);
 };
 
 const returnStatus = oper => {
