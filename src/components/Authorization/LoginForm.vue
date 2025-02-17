@@ -38,6 +38,7 @@
         :default-option="state.data.tabel"
         placeholder="Введите табельный номер"
         @change="getTabel"
+        @error="findData"
       />
     </div>
     <div class="authorization__inputs" data-testid="LoginForm-Inputs-Login">
@@ -57,6 +58,7 @@
         :disable-open="state.data.logins?.length == 0"
         :options="state.data.logins"
         @change="getLogin"
+        @error="findData"
       />
     </div>
     <Password v-model="state.data.password" data-testid="LoginForm-Password" />
@@ -114,6 +116,21 @@ const state = reactive({
 const emits = defineEmits(['unmount']);
 
 const loginData = defineModel();
+
+const findData = (): void => {
+  const arrLogins = state.data.logins;
+  const arrTabels = state.data.tabels;
+  const arrLoginsFilter = arrLogins.includes(state.data.login);
+  const arrTabelsFilter = arrTabels.includes(state.data.tabel);
+  if (!(arrLoginsFilter || arrTabelsFilter)) {
+    showMessage(
+      '',
+      'Пользователь не найден или данные введены неправильно',
+      'e'
+    );
+  }
+  return;
+};
 
 const getLogin = (val: string): void => {
   state.data.login = val;
