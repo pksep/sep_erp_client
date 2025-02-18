@@ -1,3 +1,10 @@
+import { expect, Page, Locator } from '@playwright/test';
+import { PageObject, ISpetificationData } from '../lib/Page';
+import logger from '../lib/logger';
+import { exec } from 'child_process';
+import { time } from 'console';
+
+// Страница: Задачи на отгрузку
 export class CreateLoadingTaskPage extends PageObject {
   constructor(page: Page) {
     super(page);
@@ -40,9 +47,3 @@ export class CreateLoadingTaskPage extends PageObject {
     await dropdownBuyer.selectOption(number);
   }
 }
-
-import { expect, Page, Locator } from '@playwright/test';
-import { PageObject, ISpetificationData } from '../lib/Page';
-import logger from '../lib/logger';
-import { exec } from 'child_process';
-import { time } from 'console';

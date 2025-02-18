@@ -17,6 +17,7 @@ import logger from './logger'; // Import logger utility for logging messages
 import { table } from 'console';
 import { exec } from 'child_process';
 import exp from 'constants';
+import { thru } from 'lodash';
 
 /**
  * PageObject class that provides common page actions, such as interacting with inputs, buttons, and retrieving text.
@@ -1350,7 +1351,7 @@ async checkDatesWithOrderList(
    * @param cellIndex - номер ячейки из которой извлекаем значение
    * @param click - нужно ли кликнуть по ячейке
    */
-  async getValueFromFirstRow(
+  async getValueOrClickFromFirstRow(
     locator: string,
     cellIndex: number,
     click: Click = Click.No,
@@ -1383,6 +1384,56 @@ async checkDatesWithOrderList(
         .nth(cellIndex - 1)
         .click();
       logger.info(`Кликнули по ячейке ${cellIndex} первой строки.`);
+    }
+    if (dblclick === Click.Yes) {
+      await firstRow
+        .locator('td')
+        .nth(cellIndex - 1)
+        .dblclick();
+      console.log(`Дважды кликнули по ячейке ${cellIndex} первой строки.`);
+    }
+
+    return valueInCell;
+  }
+
+  /**  Получаем значение из ячейки первой строки таблицы и можем кликнуть по ячейки
+   * @param locator - локатор таблицы [data-testid=**]
+   * @param cellIndex - номер ячейки из которой извлекаем значение
+   * @param click - нужно ли кликнуть по ячейке
+   */
+  async getValueOrClickFromFirstRowNoThead(
+    locator: string,
+    cellIndex: number,
+    click: Click = Click.No,
+    dblclick: Click = Click.No
+  ) {
+    const rows = await this.page.locator(`${locator} tbody tr.td-row`);
+
+    const rowCount = await rows.count();
+    if (rowCount === 0) {
+      throw new Error('В таблице нет строк.');
+    }
+
+    const firstRow = rows.nth(0);
+
+    const cells = await firstRow.locator('td').allInnerTexts();
+
+    if (cellIndex < 1 || cellIndex > cells.length) {
+      throw new Error(
+        `Индекс ячейки ${cellIndex} вне диапазона. Доступные ячейки: 1-${cells.length}.`
+      );
+    }
+
+    const valueInCell = cells[cellIndex - 1];
+
+    console.log(`Значение в ячейке ${cellIndex} первой строки: ${valueInCell}`);
+
+    if (click === Click.Yes) {
+      await firstRow
+        .locator('td')
+        .nth(cellIndex - 1)
+        .click();
+      console.log(`Кликнули по ячейке ${cellIndex} первой строки.`);
     }
     if (dblclick === Click.Yes) {
       await firstRow
@@ -1438,7 +1489,7 @@ async checkDatesWithOrderList(
     return valueInCell;
   }
 
-  /** Проверяем, что в первой строке содержится искомое имя
+  /** Проверяем, что в первой строке содержится искомое имя и отмечаем чекбокс во второй ячейки
    * @param name - искомое значение
    * @param locator - локатор таблицы [data-testid=**]
    */
@@ -1742,6 +1793,12 @@ async checkDatesWithOrderList(
     await this.clickButton(' Сохранить Отметку ', '.btn-status', Click.No);
   }
 
+  /** Провреяем модальное окно Накладная на комплектацию в зависимости от сущности.
+   * Вводим количество для оприходования и отмечаем чекбокс первого заказа в списке.
+   * @param typeInvoice - Тип сущности Изделие/Сборка.
+   * @param checkbox - Отмечаем чекбокс первого заказа в таблице.
+   * @param enterQuantity - Вводим количество в ячейку Свое количество.
+   */
   async assemblyInvoiceModalWindow(
     typeInvoice: TypeInvoice,
     checkbox: boolean,
@@ -1793,6 +1850,15 @@ async checkDatesWithOrderList(
       await yourQuantity.fill(enterQuantity);
       expect(await yourQuantity.inputValue()).toBe(enterQuantity);
       await yourQuantity.press('Enter');
+    }
+
+    if (checkbox === true) {
+      await this.getValueFromFirstRow(
+        '[data-testid="ModalAddWaybill-ShipmentDetailsTable-Table"]',
+        6,
+        Click.Yes,
+        Click.No
+      );
     }
 
     expect(
