@@ -5,7 +5,8 @@ import { exec } from 'child_process';
 import { time } from 'console';
 import exp from 'constants';
 
-// Страница: Дефицит Сборочных единиц
+/* Дефицит Сборочных Едениц */
+
 export class CreatShortageAssembliesPage extends PageObject {
   constructor(page: Page) {
     super(page);
