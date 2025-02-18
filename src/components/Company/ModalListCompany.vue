@@ -70,7 +70,7 @@ const props = withDefaults(defineProps<ModalListCompany>(), {
   defaultCompanies: () => []
 });
 
-const emits = defineEmits(['close', 'change']);
+const emits = defineEmits(['unmount', 'change']);
 const authStore = useAuthStore();
 
 const state = reactive({
@@ -95,17 +95,11 @@ const unmountCompanies = () => {
 };
 
 const closeModal = () => {
-<<<<<<< Updated upstream:src/components/BaseProvider/ModalListProviderNew.vue
-  setTimeout(() => {
-    emits('close');
-  }, 0);
-=======
   state.openModal = false;
 
   setTimeout(() => {
     emits('unmount');
   }, 100);
->>>>>>> Stashed changes:src/components/Company/ModalListCompany.vue
 };
 
 onMounted(async () => {

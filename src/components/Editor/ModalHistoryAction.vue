@@ -1,13 +1,8 @@
 <template>
   <YModal
     :open="state.openModal"
-<<<<<<< Updated upstream
     @close="handleClose"
     class="modal-history-action right-menu-modal"
-=======
-    @close="closeModal"
-    class="modal-history-action"
->>>>>>> Stashed changes
   >
     <h3 class="modal-history-action__title">История изменений</h3>
     <div
@@ -66,11 +61,10 @@ import { useActionsStore } from '@/stores/actions';
 import { formatForTable } from '@/components/Actions/js/methods';
 import { parseDate } from '@sep-erp-server/zod-shared';
 import type { IModalHistoryActionProps } from './interfaces/interfaces.ts';
-const emit = defineEmits(['close']);
 
 const handleClose = () => {
   setTimeout(() => {
-    emit('close');
+    emits('close');
   }, 0);
 };
 
@@ -139,11 +133,8 @@ const callPagination = event => {
 
 onMounted(async () => {
   actionsStore.clearAllActions();
-<<<<<<< Updated upstream
   await fetchActions();
-=======
   fetchActions();
->>>>>>> Stashed changes
   state.openModal = true;
 });
 
