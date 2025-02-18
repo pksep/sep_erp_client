@@ -16,8 +16,9 @@ export const ENV = {
   BASE_URL: process.env.BASE_URL || 'http://dev.npoamotiv.ru/',
   HEADLESS: process.env.HEADLESS === 'false',
   TIMEOUT: process.env.TIMEOUT ? parseInt(process.env.TIMEOUT) : 5000,
-  DEBUG: 'info',
-  TEST_SUITE: 'page004',
+  DEBUG: false,
+  TEST_SUITE: 'api001',
+
   //TEST_SUITE: 'pageCreatePart'
   //TEST_SUITE: 'pageProductShortage'
   // TEST_SUITE: 'pageOrderedFromSuppliers',
