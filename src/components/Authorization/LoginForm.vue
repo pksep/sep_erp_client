@@ -193,8 +193,10 @@ watch(
   [() => state.data.login, () => state.data.tabel, () => state.data.password],
   () => {
     state.isDisabledLogin = !(
-      state.data.login != '' &&
-      state.data.tabel != '' &&
+      state.data.login &&
+      state.data.tabel &&
+      state.data?.login != '' &&
+      state.data?.tabel != '' &&
       state.data.password?.length > 2
     );
   }
