@@ -11,6 +11,7 @@ export enum Supplier {
   Поставщики = 'Поставщики'
 }
 
+// Страница: Заказаны у поставщиков
 export class CreateOrderedFromSuppliersPage extends PageObject {
   constructor(page: Page) {
     super(page);
