@@ -1,5 +1,5 @@
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
 export interface ICharacteristicTableProps {
   title: string;
@@ -10,7 +10,7 @@ export interface ICharacteristicTableProps {
 
 export interface IButtonSaveAndCancelProps {
   exitPath: string;
-  type?: ActionObjectTypes;
+  type?: ActionEntityTypes;
   name?: string;
   action?: ActionsEnum;
 }

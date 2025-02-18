@@ -34,6 +34,7 @@ export const useEquipmentStore = defineStore('equipment', {
   },
   actions: {
     async fetchEquipmentTypePagination(data) {
+      data.page--;
       const res = await Req(`api/equipment/pagination/type`, {
         method: 'post',
         headers: {
@@ -52,6 +53,7 @@ export const useEquipmentStore = defineStore('equipment', {
       }
     },
     async fetchEquipmentSubtypePagination(data) {
+      data.page--;
       const res = await Req(`api/equipment/pagination/subtype`, {
         method: 'post',
         headers: {
@@ -85,6 +87,7 @@ export const useEquipmentStore = defineStore('equipment', {
     },
 
     async fetchEquipmentPagination(data) {
+      data.page--;
       const res = await Req(`api/equipment/pagination/equipment`, {
         method: 'post',
         headers: {

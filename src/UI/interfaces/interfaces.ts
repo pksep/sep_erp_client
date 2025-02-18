@@ -120,6 +120,7 @@ export interface IBanDialogProps {
 
 export interface IFilterProps {
   disableSortByOwn?: boolean;
+  label?: string;
 }
 
 export interface ISelectFromTableProps {
@@ -128,4 +129,11 @@ export interface ISelectFromTableProps {
   parentId: number;
   rootParentId: number;
   defaultSelected?: any;
+}
+
+export interface IFilterTypeProps {
+  label?: string;
+  title?: string;
+  placeholder?: string;
+  is: string;
 }

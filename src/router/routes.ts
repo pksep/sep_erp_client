@@ -18,8 +18,6 @@ import SaveBaseData from '@/views/Settings/SaveBaseData';
 import AddEditUser from '@/views/Settings/AddEditUser';
 import BaseFile from '@/views/File/BaseFile';
 import BaseMaterial from '@/views/Materials/BaseMaterial';
-import BaseBuyer from '@/views/Buyer/BaseBuyer';
-import BaseProvider from '@/views/Provider/BaseProvider';
 import BaseTools from '@/views/Instrument/BaseTools';
 import BaseEquipment from '@/views/Equipment/BaseEquipment';
 import BaseDetals from '@/views/Detal/BaseDetals';
@@ -36,6 +34,8 @@ import ProductionTask from '@/views/Production/ProductionTask/ProductionTask';
 import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask';
 import ProductionTaskByUser from '@/views/Production/ProductionTask/TaskByUser';
 import SuccessAuthorizationSolidWorks from '@/views/SolidWorks/SuccessAuthorization.vue';
+import BaseContacts from '@/views/Contact/BaseContacts.vue';
+import BaseCompany from '@/views/Company/BaseCompany.vue';
 
 // Sclad
 import DefcitDetal from '@/views/Sclad/DeficitDetal/DeficitDetal.vue';
@@ -75,7 +75,6 @@ import Archive from '@/views/Archive/Archive.vue';
 import OparationDetalMetalloworking from '@/views/Metalloworking/OperationMetall.vue';
 import AddMaterialBase from '@/views/Materials/BaseMaterialAdd.vue';
 import EditMaterialBase from '@/views/Materials/BaseMaterialEdit.vue';
-import AddEditBaseProvider from '@/views/Provider/AddEdit.vue';
 import AddBaseInstrument from '@/views/Instrument/BaseInstrumentAdd.vue';
 import EditBaseInstrument from '@/views/Instrument/BaseInstrumentEdit.vue';
 import AddBaseEquipment from '@/views/Equipment/BaseEquipmentAdd.vue';
@@ -86,8 +85,6 @@ import CreateCbEd from '@/views/Cbed/CreateCbed.vue';
 import EditCbEd from '@/views/Cbed/EditCbed.vue';
 import CreateProduct from '@/views/Product/CreateProduct.vue';
 import EditProduct from '@/views/Product/EditProduct.vue';
-import CreateBuyer from '@/views/Buyer/AddBuyer.vue';
-import EditBuyer from '@/views/Buyer/EditBuyer.vue';
 import OparationDetalAssembly from '@/views/Assembly/OperationAssemble.vue';
 import NotFound from '@/views/UI/NotFound.vue';
 import AddOrder from '@/views/IssueShipment/AddOrder.vue';
@@ -293,16 +290,6 @@ export const routes = [
     component: DefcitDetal
   },
   {
-    path: '/buyer/edit/:id',
-    name: 'Редактировать покупателя',
-    component: EditBuyer
-  },
-  {
-    path: '/buyer/create',
-    name: 'Создать покупателя',
-    component: CreateBuyer
-  },
-  {
     path: '/product/edit/:copy/:id',
     name: 'Обновление Изделия',
     component: EditProduct
@@ -361,18 +348,6 @@ export const routes = [
     props: true
   },
   {
-    path: '/provider/edit/:id',
-    name: 'Редактировать Поставщика',
-    component: AddEditBaseProvider,
-    props: true
-  },
-  {
-    path: '/baseprovider/addedit/:type',
-    name: 'Добавить/Редактировать Поставщика',
-    component: AddEditBaseProvider,
-    props: true
-  },
-  {
     path: '/',
     name: 'Главная',
     component: WorkTable
@@ -405,16 +380,6 @@ export const routes = [
     component: BaseTools
   },
   {
-    path: '/baseprovider',
-    name: 'База Поставщиков',
-    component: BaseProvider
-  },
-  {
-    path: '/basebuyer',
-    name: 'База Покупателей',
-    component: BaseBuyer
-  },
-  {
     path: '/basematerial',
     name: 'База Материалов',
     component: BaseMaterial
@@ -423,6 +388,16 @@ export const routes = [
     path: '/filebase',
     name: 'База Файлов',
     component: BaseFile
+  },
+  {
+    path: '/contactbase',
+    name: 'База контактов',
+    component: BaseContacts
+  },
+  {
+    path: '/companybase',
+    name: 'База компаний',
+    component: BaseCompany
   },
   {
     path: '/settings',

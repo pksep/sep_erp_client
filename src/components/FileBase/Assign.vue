@@ -103,7 +103,6 @@ import BaseTools from '@/components/Instrument/ModalBaseTool';
 import ModalBaseBuyer from '@/components/BaseBuyer/ModalBaseBuyer';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
-import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
 import ModalBaseInventary from '@/components/Inventary/ModalBaseInventary';
 import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
@@ -117,8 +116,6 @@ import { useFilesStore } from '@/stores/files';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useInventaryStore } from '@/stores/inventary';
 import { useUsersStore } from '@/stores/users';
-import { useProvidersStore } from '@/stores/providers';
-import { useBuyerStore } from '@/stores/buyer';
 import { IAssignProps } from '@/components/FileBase/interfaces/interfaces';
 import {
   ModelBuyer,
@@ -131,8 +128,9 @@ import {
   ModelProviders,
   ModelUser
 } from '@sep-erp-server/zod-shared';
+import { useCompanyStore } from '@/stores/company';
+import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
 
-const providerStore = useProvidersStore();
 const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();
 const instrumentStore = useInstrumentStore();
@@ -141,8 +139,8 @@ const equipmentStore = useEquipmentStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const materialStore = useMaterialStore();
-const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
+const companyStore = useCompanyStore();
 
 const props = withDefaults(defineProps<IAssignProps>(), {});
 const emit = defineEmits(['unmount']);
@@ -289,21 +287,15 @@ const responsMaterials = (mat): void => {
 
 const responsProvider = (provider: ModelProviders): void => {
   if (!provider || !props.itemFiles.id) return;
-  providerStore
-    .attachFileToProvider({
-      provider_id: provider.id,
-      file_id: props.itemFiles.id
-    })
+  companyStore
+    .attachFileToCompany(provider.id, props.itemFiles.id)
     .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
 };
 
 const responsBuyer = (buyer: ModelBuyer): void => {
   if (!buyer || !props.itemFiles.id) return;
-  buyerStore
-    .attachFileToBuyer({
-      buyer_id: buyer.id,
-      file_id: props.itemFiles.id
-    })
+  companyStore
+    .attachFileToCompany(buyer.id, props.itemFiles.id)
     .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
 };
 

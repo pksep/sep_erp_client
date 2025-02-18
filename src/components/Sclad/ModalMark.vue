@@ -231,7 +231,7 @@ import { useUsersStore } from '@/stores/users';
 import * as _ from 'lodash';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
 import {
-  ActionObjectTypes,
+  ActionEntityTypes,
   leftToDoByMarks,
   moreMinusNum,
   openInNewTab,
@@ -314,13 +314,13 @@ const changeMarkKol = event => {
 
 const openChangeEntityPage = () => {
   switch (state.izd.entityType) {
-    case ActionObjectTypes.detal:
+    case ActionEntityTypes.detal:
       openInNewTab(`/detal/edit/false/${state.izd.entityId}`);
       break;
-    case ActionObjectTypes.product:
+    case ActionEntityTypes.product:
       openInNewTab(`/product/edit/false/${state.izd.entityId}`);
       break;
-    case ActionObjectTypes.cbed:
+    case ActionEntityTypes.cbed:
       openInNewTab(`/cbed/edit/false/${state.izd.entityId}`);
       break;
   }

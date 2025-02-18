@@ -20,9 +20,7 @@
         <TableInstument v-if="state.selectItem == 6" />
         <TableEquipment v-if="state.selectItem == 7" />
         <TableInventary v-if="state.selectItem == 8" />
-        <TableProvider v-if="state.selectItem == 9" />
-        <TableBuyer v-if="state.selectItem == 10" />
-        <TableFile v-if="state.selectItem == 11" />
+        <TableFile v-if="state.selectItem == 9" />
       </div>
     </div>
   </div>
@@ -34,14 +32,11 @@ import TableFile from '@/components/Archive/TableFile';
 import TableUser from '@/components/Archive/TableUser';
 import TableCbed from '@/components/Archive/TableCbed';
 import TableDetal from '@/components/Archive/TableDetal';
-import TableBuyer from '@/components/Archive/TableBuyer';
 import TableMaterial from '@/components/Archive/TableMaterial';
-import TableProvider from '@/components/Archive/TableProvider';
 import TableInstument from '@/components/Archive/TableInstument';
 import TableEquipment from '@/components/Archive/TableEquipment';
 import TableInventary from '@/components/Archive/TableInventary';
 import { reactive } from 'vue';
-import { useBuyerStore } from '@/stores/buyer';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
@@ -50,9 +45,7 @@ import { useEquipmentStore } from '@/stores/equipment';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useInventaryStore } from '@/stores/inventary';
 import { useUsersStore } from '@/stores/users';
-import { useProvidersStore } from '@/stores/providers';
 
-const providerStore = useProvidersStore();
 const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();
 const instrumentStore = useInstrumentStore();
@@ -61,7 +54,6 @@ const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
-const buyerStore = useBuyerStore();
 const state = reactive({
   loader: false,
   arrData: [
@@ -73,8 +65,6 @@ const state = reactive({
     'Инстумент и Оснастка',
     'Оборудование',
     'Техника и Инвентарь',
-    'Поставщики',
-    'Покупатели',
     'Файлы'
   ],
   selectItem: 0
@@ -108,12 +98,6 @@ const filterType = async number => {
       break;
     case 8:
       await inventaryStore.fetchAllNameInventaryArchive();
-      break;
-    case 9:
-      await providerStore.fetchGetProvidersArchive();
-      break;
-    case 10:
-      await buyerStore.fetchAllBuyersArchive();
       break;
   }
   state.loader = false;

@@ -2,7 +2,7 @@
   <CreatorMaterial
     title="Создание материала"
     v-model="state.obj"
-    :is="ActionObjectTypes.material"
+    :is="ActionEntityTypes.material"
     :action="ActionsEnum.create"
     @save="saveMaterial"
   />
@@ -13,7 +13,7 @@ import { reactive, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import CreatorMaterial from '@/views/Materials/CreatorMaterial.vue';
 import { showMessage } from '@/utils';

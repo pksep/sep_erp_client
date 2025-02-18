@@ -1,6 +1,6 @@
 import { computed } from 'vue';
 
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -15,12 +15,12 @@ const stores = {
   material: computed(() => useMaterialStore())
 };
 
-export const useBanDetal = async (type: ActionObjectTypes, id: number) => {
+export const useBanDetal = async (type: ActionEntityTypes, id: number) => {
   switch (type) {
-    case ActionObjectTypes.product:
+    case ActionEntityTypes.product:
       await stores.product.value.fetchDeleteProduct(id);
       break;
-    case ActionObjectTypes.cbed:
+    case ActionEntityTypes.cbed:
       await stores.cbed.value.deleteCbedById(id);
       break;
     case ActionObjectTypes.instrument:

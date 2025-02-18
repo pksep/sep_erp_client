@@ -56,16 +56,15 @@
  * Кликнул на "добавить заказ" => "поставщик"
  */
 
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, onUnmounted, reactive } from 'vue';
 import { useActionsStore } from '@/stores/actions';
 import { formatForTable } from '@/components/Actions/js/methods';
 import { parseDate } from '@sep-erp-server/zod-shared';
 import type { IModalHistoryActionProps } from './interfaces/interfaces.ts';
-const emit = defineEmits(['close']);
 
 const handleClose = () => {
   setTimeout(() => {
-    emit('close');
+    emits('close');
   }, 0);
 };
 
@@ -83,6 +82,8 @@ const state = reactive({
   openModal: false
 });
 
+const emits = defineEmits(['close']);
+
 const fetchActions = async () => {
   try {
     state.loader = true;
@@ -96,6 +97,18 @@ const fetchActions = async () => {
     console.error(err);
   }
 };
+
+const closeModal = () => {
+  state.openModal = false;
+
+  setTimeout(() => {
+    emits('close');
+  }, 100);
+};
+
+onUnmounted(() => {
+  closeModal();
+});
 
 /*
 const paginationFetch = async () => {
@@ -121,6 +134,7 @@ const callPagination = event => {
 onMounted(async () => {
   actionsStore.clearAllActions();
   await fetchActions();
+  fetchActions();
   state.openModal = true;
 });
 

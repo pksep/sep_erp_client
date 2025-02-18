@@ -1,5 +1,6 @@
 <template>
   <div class="filters">
+    <p v-if="props.label">{{ props.label }}</p>
     <button
       :class="[`filters__btn`, { active: state.isSortedByAttention }]"
       @click="
@@ -46,7 +47,8 @@ const emits = defineEmits(['unmount']);
 const state = reactive({
   isSortedByAttention: false,
   isSortedByDate: false,
-  isSortedByOwn: false
+  isSortedByOwn: false,
+  isClear: false
 });
 
 const props = withDefaults(defineProps<IFilterProps>(), {
@@ -73,6 +75,19 @@ div.filters {
   display: flex;
   flex-direction: row;
   column-gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+
+  p {
+    margin: 0;
+  }
+
+  & > p {
+    margin-right: 15px;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 19.36px;
+  }
 }
 
 button.filters__btn {

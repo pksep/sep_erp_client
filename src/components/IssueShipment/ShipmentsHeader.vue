@@ -84,13 +84,13 @@ import { sliceName, dateToFormat } from '@sep-erp-server/zod-shared';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, onMounted, reactive, watch } from 'vue';
-import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
+import { useCompanyStore } from '@/stores/company';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
-const buyerStore = useBuyerStore();
+const companyStore = useCompanyStore();
 const state = reactive({
   select_product: null,
   is_not_product: false,
@@ -99,7 +99,7 @@ const state = reactive({
   productModalKey: random(1, 999),
   parametrs_product: null,
   getOneShipments: computed(() => shipmentsStore.getOneShipments),
-  allBuyer: computed(() => buyerStore.allBuyer),
+  allBuyer: computed(() => companyStore.allCompanies),
   pretterNumberOrder: computed(() => {
     if (!state.getOneShipments || !state.getOneShipments?.number_order)
       return '';

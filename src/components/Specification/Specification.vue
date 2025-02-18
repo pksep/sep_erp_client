@@ -118,7 +118,7 @@ import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 
 import type { ISpecificationProps } from '@/components/Specification/interfaces/interfaces';
-import { ActionObjectTypes, IzdType } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, IzdType } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
@@ -206,7 +206,7 @@ const createMaterial = (id: number): void => {
 const responsCbed = (res): void => {
   state.listCbed = res;
   emits('unmountResponseList', {
-    type: ActionObjectTypes.cbed,
+    type: ActionEntityTypes.cbed,
     data: res
   });
 };
@@ -214,7 +214,7 @@ const responsCbed = (res): void => {
 const responsDetal = (detal): void => {
   state.listDetal = detal;
   emits('unmountResponseList', {
-    type: ActionObjectTypes.detal,
+    type: ActionEntityTypes.detal,
     data: detal
   });
 };
@@ -226,7 +226,7 @@ const unmountMaterial = (mat): void => {
   }));
 
   emits('unmountResponseList', {
-    type: state.instanMaterial === 2 ? 'pokDetal' : ActionObjectTypes.material,
+    type: state.instanMaterial === 2 ? 'pokDetal' : ActionEntityTypes.material,
     data: mat
   });
 };

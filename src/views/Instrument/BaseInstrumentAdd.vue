@@ -9,7 +9,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
 import CreatorInstrument from '@/views/Instrument/CreatorInstrument.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { useRouter } from 'vue-router';

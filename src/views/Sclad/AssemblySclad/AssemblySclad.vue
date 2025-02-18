@@ -211,7 +211,7 @@
               </td>
               <td class="center" id="th3">
                 <strong>{{
-                  assemble.type_izd === ActionObjectTypes.product
+                  assemble.type_izd === ActionEntityTypes.product
                     ? 'Изд.'
                     : 'СБ'
                 }}</strong>
@@ -402,7 +402,7 @@ import {
   moreMinusNum
 } from '@sep-erp-server/zod-shared';
 import { usePrintTable } from '@/extensions/use-print-table';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
@@ -542,7 +542,7 @@ const getNeeds = (assembly: any): number => {
   const cbed = assembly.cbed;
   if (!cbed) return 0;
 
-  return assembly.type_izd === ActionObjectTypes.cbed
+  return assembly.type_izd === ActionEntityTypes.cbed
     ? cbed.deficit_by_sclad
     : cbed.shipments_kolvo;
 };
@@ -598,7 +598,7 @@ const toSetOrders = async (shipments: any): Promise<void> => {
 const openIzd = (ass: any): boolean => {
   const id = ass.cbed.id;
   if (!id) return false;
-  if (ass.type_izd === ActionObjectTypes.cbed) {
+  if (ass.type_izd === ActionEntityTypes.cbed) {
     state.open_cbed = id;
     state.cbedModalKey = random(1, 999);
   } else {

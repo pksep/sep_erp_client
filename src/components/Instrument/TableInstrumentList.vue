@@ -107,6 +107,8 @@ const state = reactive({
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument)
 });
 
+const emits = defineEmits(['set']);
+
 const clickItem = async (parametrs: ParametrsType): Promise<void> => {
   if (parametrs.type === PaginationTableTypes.type) {
     if (state.selectEntities.typeId === parametrs.id) {
@@ -134,6 +136,7 @@ const clickItem = async (parametrs: ParametrsType): Promise<void> => {
       await instrumentStore.fetchOneNameInstrument(parametrs.id);
     }
     state.keyWhenModalGenerateFileOpen = random(1, 999);
+    emits('set', state.getOneNameInstrument);
   }
 };
 
