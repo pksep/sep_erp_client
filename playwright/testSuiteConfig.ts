@@ -1,9 +1,12 @@
+import { runAPI001 } from './testcases/API001.spec';
 import { runTC000 } from './testcases/TC000.spec';
 import { runTC001 } from './testcases/TC001.spec';
 import { runTC002 } from './testcases/TC002.spec';
 import { runP001 } from './testcases/P001.spec';
 import { runP002 } from './testcases/P002.spec';
 import { runP003 } from './testcases/P003.spec';
+//import { runP004 } from './testcases/P004.spec';
+
 import { runP010 } from './testcases/P010.spec';
 import { runP011 } from './testcases/P011.spec';
 // import { runP010 } from './testcases/P010.spec';
@@ -20,6 +23,17 @@ export const testSuites = {
       {
         test: runTC002,
         description: 'This test checks the performance of feature Y.'
+      }
+      // Add more test cases as needed
+    ]
+  },
+  api001: {
+    description:
+      'API 001 test suite to verify functionalities specific to API 001.',
+    tests: [
+      {
+        test: runAPI001,
+        description: 'This test checks the responsiveness of API 001.'
       }
       // Add more test cases as needed
     ]
@@ -57,6 +71,17 @@ export const testSuites = {
       // Add more test cases as needed
     ]
   },
+/*  page004: {
+    description:
+      'Page 004 test suite to verify functionalities specific to Page 004.',
+    tests: [
+      {
+        test: runP004,
+        description: 'This test checks the responsiveness of Page 004.'
+      }
+      // Add more test cases as needed
+    ]
+  },  */
   page010: {
     description: 'Ordered from suppliers.',
     tests: [
