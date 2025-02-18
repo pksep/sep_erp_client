@@ -416,27 +416,53 @@ const selectElement = async type => {
   let selectObj;
 
   if (type === IzdType.detal) {
+    const isDetalAlreadySelected = isElementAlreadySelect(
+      state.selectedDetal.id,
+      'detals'
+    );
+
     selectObj = await detalStore.getOneDetal({
       id: state.selectedDetal.id,
       modelsInclude: [ModuleInclude.cbed, ModuleInclude.product]
     });
-    if (props.selectIsMany) state.selectedElements.detals.push(selectObj);
+    if (props.selectIsMany && !isDetalAlreadySelected)
+      state.selectedElements.detals.push(selectObj);
   } else if (type === IzdType.cbed) {
+    const isCbedAlreadySelected = isElementAlreadySelect(
+      state.selectedCbEd.id,
+      'cbeds'
+    );
     selectObj = await cbedStore.getOneCbEdById({
       id: state.selectedCbEd.id,
       modelsInclude: [ModuleInclude.detal, ModuleInclude.product]
     });
-    if (props.selectIsMany) state.selectedElements.cbeds.push(selectObj);
+    if (props.selectIsMany && !isCbedAlreadySelected)
+      state.selectedElements.cbeds.push(selectObj);
   } else if (type === IzdType.product) {
+    const isProductAlreadySelected = isElementAlreadySelect(
+      state.selecteProduct.id,
+      'products'
+    );
+
     selectObj = await productStore.getAllProductById({
       id: state.selecteProduct.id,
       modelsInclude: [ModuleInclude.detal, ModuleInclude.cbed]
     });
-    if (props.selectIsMany) state.selectedElements.products.push(selectObj);
+
+    if (props.selectIsMany && !isProductAlreadySelected)
+      state.selectedElements.products.push(selectObj);
   }
   if (!props.selectIsMany) {
     return emitElememt(selectObj, type);
   }
+};
+
+const isElementAlreadySelect = (id: number, key: string): boolean => {
+  const findElementIndex = state.selectedElements[key].findIndex(
+    entity => entity.id === id
+  );
+
+  return findElementIndex !== -1;
 };
 
 const emitElememt = (selectObj, type) => {

@@ -22,6 +22,7 @@
           Сортировка по родителям:
         </h4>
         <SelectObject
+          :is-show-detal="false"
           :select-is-many="true"
           @unmount="unmountSelectObjects"
           data-testid="HeadFilter-Filter-SelectObject"
