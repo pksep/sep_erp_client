@@ -23,10 +23,10 @@ export const useBanDetal = async (type: ActionEntityTypes, id: number) => {
     case ActionEntityTypes.cbed:
       await stores.cbed.value.deleteCbedById(id);
       break;
-    case ActionObjectTypes.instrument:
+    case ActionEntityTypes.instrument:
       await stores.instrument.value.banNameInstrument(id);
       break;
-    case ActionObjectTypes.material:
+    case ActionEntityTypes.material:
       await stores.material.value.bannedMaterial(id);
       break;
     default:
