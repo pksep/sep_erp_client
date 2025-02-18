@@ -298,6 +298,9 @@ label.authorization__label.authorization__label_checkbox {
   & :deep(li.truncate-yui-kit) {
     width: initial;
     margin-top: 5px;
+    &:last-child {
+      margin-bottom: 5px;
+    }
   }
 }
 
