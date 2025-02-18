@@ -13,15 +13,15 @@ const SHOW_LEFT_TABLE_BUTTON = "ComplectKit-ShipmentList-ShipmentsShow";
 const LEFT_DATA_TABLE = "ShipmentsListTable-Table";
 const LEFT_DATA_TABLE_URGENCY_DATA_COL = "ShipmentsListTable-TableRow-HeaderDateByUrgency";
 const LEFT_DATA_TABLE_PLANNED_DATA_COL = "ShipmentsListTable-TableRow-HeaderDateShipmentPlan";
-const LEFT_DATA_TABLE_SEARCHABLE_FIELD = "DeficitCbed-TableHeader-SearchInput";
+const LEFT_DATA_TABLE_SEARCHABLE_FIELD = "ShipmentsListTable-TableRow-HeaderOrder";
 
-const RIGHT_DATA_TABLE = "DeficitCbed-TableHeader";
+const RIGHT_DATA_TABLE = "DeficitCbed-Table";
 const RIGHT_DATA_TABLE_URGENCY_DATA_COL = "DeficitCbed-TableHeader-UrgencyDate";
 const RIGHT_DATA_TABLE_PLANNED_DATA_COL = "DeficitCbed-TableHeader-PlanDate";
-const RIGHT_DATA_TABLE_SUBPLANNED_DATA_COL = "DeficitCbed-TableSubHeader-DateShipmentsPlan";//??????
-const RIGHT_DATA_TABLE_SEARCABLE_COLS1 = "DeficitCbed-TableHeader-Type";
-const RIGHT_DATA_TABLE_SEARCABLE_COLS2 = "DeficitCbed-TableHeader-Designation";
-const RIGHT_DATA_TABLE_SEARCABLE_COLS3 = "DeficitCbed-TableHeader-Name";
+const RIGHT_DATA_TABLE_SUBPLANNED_DATA_COL = "DeficitCbed-TableHeader-Orders";//??????
+const RIGHT_DATA_TABLE_SEARCHABLE_COLS1 = "DeficitCbed-TableHeader-Type";
+const RIGHT_DATA_TABLE_SEARCHABLE_COLS2 = "DeficitCbed-TableHeader-Designation";
+const RIGHT_DATA_TABLE_SEARCHABLE_COLS3 = "DeficitCbed-TableHeader-Name";
 const RIGHT_DATA_TABLE_ORDERS_ICON_COL = "DeficitCbed-TableHeader-Orders";
 
 const RIGHT_MODAL_WINDOW_ID = "ModalShipmentsToIzed-destroyModalRight";
@@ -55,12 +55,12 @@ export const runP004 = () => {
         await allure.step('Step 3: Find and click the Дефицит Сборочных Едениц button', async () => {
           // Define the selector for the element
           const selector = `[data-testid="${WAREHOUSE_PAGE_BUTTON}"]`; // Дефицит Сборочных Едениц button on warehouse page
-          console.log(selector);
+
           await shortagePage.findTable(selector);
           await page.waitForLoadState('networkidle');
         });
       });
-    test.skip('Test Case - Verify Дефицит Сборочных Еденицe (Assembly Unit Shortage) Page Column Count and Order Check for RIGHT table', async ({ page }) => {
+    test('Test Case - Verify Дефицит Сборочных Еденицe (Assembly Unit Shortage) Page Column Count and Order Check for RIGHT table', async ({ page }) => {
 
 
         allure.label('severity', 'normal');
@@ -82,13 +82,12 @@ export const runP004 = () => {
             const expectedColumnCount = await shortagePage.countColumns(testData.headers);
             logger.info(`Expected column count: ${expectedColumnCount}`);
             expect(columnCount).toBe(expectedColumnCount);
-            logger.info('Navigation to materials page completed');
         });
 
 
 
     });
-    test.skip('Test Case - Verify Дефицит Сборочных Еденицe (Assembly Unit Shortage) Page Column Count and Order Check for LEFT table', async ({ page }) => {
+    test('Test Case - Verify Дефицит Сборочных Еденицe (Assembly Unit Shortage) Page Column Count and Order Check for LEFT table', async ({ page }) => {
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
         allure.label('feature', 'Дефицит Сборочных Едениц');
@@ -112,7 +111,7 @@ export const runP004 = () => {
         });  
         logger.info('Navigation to materials page completed');
     });
-    test.skip('Test Case - Verify Дефицит Сборочных Еденицe (Assembly Unit Shortage) Page Column header values Check for RIGHT table', async ({ page }) => {
+    test('Test Case - Verify Дефицит Сборочных Еденицe (Assembly Unit Shortage) Page Column header values Check for RIGHT table', async ({ page }) => {
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
         allure.label('feature', 'Дефицит Сборочных Едениц');
@@ -130,7 +129,7 @@ export const runP004 = () => {
 
     });
 
-    test.skip('Test Case - Verify Дефицит Сборочных Еденицe (Assembly Unit Shortage) Page Column header values Check for LEFT table', async ({ page }) => {
+    test('Test Case - Verify Дефицит Сборочных Еденицe (Assembly Unit Shortage) Page Column header values Check for LEFT table', async ({ page }) => {
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
         allure.label('feature', 'Дефицит Сборочных Едениц');
@@ -149,7 +148,7 @@ export const runP004 = () => {
     }); 
 
 
-    test.skip('Test Case - Verify Дефицит Сборочных Еденицe (Assembly Unit Shortage) Page Row Ordering for RIGHT table', async ({ page }) => {
+    test('Test Case - Verify Дефицит Сборочных Еденицe (Assembly Unit Shortage) Page Row Ordering for RIGHT table', async ({ page }) => {
         test.setTimeout(600000);
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
@@ -195,7 +194,7 @@ export const runP004 = () => {
             }
         });            
     });
-    test.skip('Test Case - Verify Дефицит Сборочных Еденицe (Assembly Unit Shortage) Page Row Ordering for LEFT table', async ({ page }) => {
+    test('Test Case - Verify Дефицит Сборочных Еденицe (Assembly Unit Shortage) Page Row Ordering for LEFT table', async ({ page }) => {
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
         allure.label('feature', 'Дефицит Сборочных Едениц');
@@ -470,7 +469,7 @@ export const runP004 = () => {
           });
           
     });     
-    test.skip('Test Case - Verify Дефицит Сборочных Еденицe (Assembly Unit Shortage) Page search functionality RIGHT table', async ({ page }) => {
+    test('Test Case - Verify Дефицит Сборочных Еденицe (Assembly Unit Shortage) Page search functionality RIGHT table', async ({ page }) => {
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
         allure.label('feature', 'Дефицит Сборочных Едениц');
@@ -510,7 +509,7 @@ export const runP004 = () => {
             
                 // Ensure the table is visible
                 const tableSelector = `[data-testid="${tableId}"] tbody tr`;
-                await page.waitForSelector(tableSelector, { state: 'visible' });
+                await page.waitForSelector(tableSelector, { state: 'visible' });////////////
             
                 // Get the total number of rows in the table
                 const totalRowCount = await page.locator(tableSelector).count();
@@ -762,7 +761,7 @@ export const runP004 = () => {
             });*/
           });
     });     
-    test.skip('Test Case - Compare dates with Order List for RIGHT table', async ({ page }) => {
+    test('Test Case - Compare dates with Order List for RIGHT table', async ({ page }) => {
         test.setTimeout(600000);
         allure.label('severity', 'normal');
         allure.label('epic', 'Склад');
@@ -776,7 +775,7 @@ export const runP004 = () => {
 
             // Call the method for the 'Name' header
             logger.info('Finding column for Name');
-            const nameColId = await shortagePage.findColumn(page, RIGHT_DATA_TABLE, RIGHT_DATA_TABLE_SEARCABLE_COLS3);
+            const nameColId = await shortagePage.findColumn(page, RIGHT_DATA_TABLE, RIGHT_DATA_TABLE_SEARCHABLE_COLS3);
             logger.info(`Name Column Index: ${nameColId}`);
 
             // Call the method for the 'DateByUrgency' header
@@ -791,7 +790,7 @@ export const runP004 = () => {
 
             // Call the method for the 'DateShipmentsPlan' header
             logger.info('Finding column for Date Shipments Planned');
-            const plannedShipmentColId = await shortagePage.findColumn(page, RIGHT_DATA_TABLE, RIGHT_DATA_TABLE_SUBPLANNED_DATA_COL);
+            const plannedShipmentColId = await shortagePage.findColumn(page, RIGHT_DATA_TABLE, RIGHT_DATA_TABLE_PLANNED_DATA_COL);
             logger.info(`Planned Shipment Column Index: ${plannedShipmentColId}`);
 
             // Check if all columns are found

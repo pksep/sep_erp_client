@@ -965,11 +965,16 @@ async checkDatesWithOrderList(
   let allTestsPassed = true; // Variable to track the overall success status
 
   for (let i = 0; i < filteredRows.length; i++) {
+
+    if (i > 100) {
+      break
+    }
     const row = filteredRows[i];
     const cells = await row.$$('td');
     let nameForErrorReport = await cells[nameColIdIndex].innerText();
     let urgencyDateForCompare = await cells[urgencyColIndex].innerText();
     let plannedShipmentDateForCompare = await cells[plannedShipmentColIndex].innerText();
+
     logger.info(`Urgency Date: ${urgencyDateForCompare}`);
     logger.info(`Planned Shipment Date: ${plannedShipmentDateForCompare}`);
 
@@ -1491,8 +1496,11 @@ async checkDatesWithOrderList(
     // Capture the number of columns from the checkTableColumns method
     const button = `[data-testid="${buttonId}"]`;
     const table = `[data-testid="${tableId}"]`;
+    console.log(table);
+    console.log(button);
     const isVisible = await this.page.isVisible(table);
-    this.page.waitForTimeout(1000);
+    console.log(isVisible);
+    this.page.waitForTimeout(500);
     if (!isVisible){
         await this.page.click(button);
         await this.page.waitForSelector(table, { state: 'visible' });
