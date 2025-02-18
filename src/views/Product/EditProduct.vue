@@ -4,7 +4,7 @@
     v-else
     :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} изделия`"
     v-model="state.obj"
-    :is="ActionObjectTypes.product"
+    :is="ActionEntityTypes.product"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
     "
@@ -17,7 +17,7 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useProductStore } from '@/stores/product';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import Creator from '@/layouts/Creator.vue';

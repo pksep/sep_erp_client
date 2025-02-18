@@ -237,12 +237,10 @@ import TableShipments from '@/components/IssueShipment/TableKomplect';
 
 import { computed, onBeforeMount, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useBuyerStore } from '@/stores/buyer';
 import { useShipmentStore } from '@/stores/shipments';
 import { IModalShipmentsProps } from '@/components/IssueShipment/interfaces/interfaces';
 
 const shipmentsStore = useShipmentStore();
-const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
 const props = withDefaults(defineProps<IModalShipmentsProps>(), {});
 
@@ -415,7 +413,6 @@ const openShipment = () => {
 
 onBeforeMount(async () => {
   state.loader = true;
-  await buyerStore.fetchAllBuyers(true);
   try {
     if (!props.id_shipments) return destroyModalF('unmount_shpment');
     await childrenSord(props.id_shipments);

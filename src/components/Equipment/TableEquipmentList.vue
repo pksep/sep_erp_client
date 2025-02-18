@@ -41,6 +41,7 @@
       title="Наименование (Марка/Типоразмер)"
       @unmount-clear-items="clearEquipment"
       @change="clickItem"
+      @dbchange="dblclickItem"
     />
     <ModalInformation
       v-if="state.showModal"
@@ -94,6 +95,8 @@ const state = reactive({
   }
 });
 
+const emits = defineEmits(['set']);
+
 const clickItem = async (parametrs: ParametrsType): Promise<void> => {
   if (parametrs.type === PaginationTableTypes.type) {
     if (state.selectEntities.typeId === parametrs.id) {
@@ -117,12 +120,14 @@ const clickItem = async (parametrs: ParametrsType): Promise<void> => {
 
   if (parametrs.type === PaginationTableTypes.item) {
     state.selectEntities.itemId = parametrs.id;
-    if (state.equipment?.id !== parametrs.id) {
-      await equipmentStore.fetchOneEquipment(parametrs.id);
-      state.showModal = true;
-      state.keyWhenModalGenerateFileOpen = random(10, 999);
-    }
+    const equipment = await equipmentStore.fetchOneEquipment(parametrs.id);
+    emits('set', equipment);
   }
+};
+
+const dblclickItem = async (): Promise<void> => {
+  state.showModal = true;
+  state.keyWhenModalGenerateFileOpen = random(10, 999);
 };
 
 const clearEquipmentType = () => {

@@ -91,6 +91,8 @@ const state = reactive({
   }
 });
 
+const emits = defineEmits(['set']);
+
 const clickItem = async (parametrs: ParametrsType): Promise<void> => {
   if (parametrs.type === PaginationTableTypes.type) {
     state.selectEntities.itemId = null;
@@ -112,6 +114,7 @@ const clickItem = async (parametrs: ParametrsType): Promise<void> => {
       await inventaryStore.fetchOneInventary(parametrs.id);
     state.showModal = true;
     state.keyWhenModalGenerateFileOpen = random(1, 999);
+    emits('set', state.getOneInventary);
   }
 };
 

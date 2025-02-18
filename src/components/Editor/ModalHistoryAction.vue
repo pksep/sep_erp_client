@@ -1,8 +1,13 @@
 <template>
   <YModal
     :open="state.openModal"
+<<<<<<< Updated upstream
     @close="handleClose"
     class="modal-history-action right-menu-modal"
+=======
+    @close="closeModal"
+    class="modal-history-action"
+>>>>>>> Stashed changes
   >
     <h3 class="modal-history-action__title">История изменений</h3>
     <div
@@ -56,7 +61,7 @@
  * Кликнул на "добавить заказ" => "поставщик"
  */
 
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, onUnmounted, reactive } from 'vue';
 import { useActionsStore } from '@/stores/actions';
 import { formatForTable } from '@/components/Actions/js/methods';
 import { parseDate } from '@sep-erp-server/zod-shared';
@@ -83,6 +88,8 @@ const state = reactive({
   openModal: false
 });
 
+const emits = defineEmits(['close']);
+
 const fetchActions = async () => {
   try {
     state.loader = true;
@@ -96,6 +103,18 @@ const fetchActions = async () => {
     console.error(err);
   }
 };
+
+const closeModal = () => {
+  state.openModal = false;
+
+  setTimeout(() => {
+    emits('close');
+  }, 100);
+};
+
+onUnmounted(() => {
+  closeModal();
+});
 
 /*
 const paginationFetch = async () => {
@@ -120,7 +139,11 @@ const callPagination = event => {
 
 onMounted(async () => {
   actionsStore.clearAllActions();
+<<<<<<< Updated upstream
   await fetchActions();
+=======
+  fetchActions();
+>>>>>>> Stashed changes
   state.openModal = true;
 });
 

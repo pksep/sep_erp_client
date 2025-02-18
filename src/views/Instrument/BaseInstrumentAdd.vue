@@ -1,7 +1,11 @@
 <template>
   <CreatorInstrument
     title="Создание инструмента или оснастки"
+<<<<<<< Updated upstream
     :is="ActionObjectTypes.instrument"
+=======
+    :is="ActionEntityTypes.cbed"
+>>>>>>> Stashed changes
     :action="ActionsEnum.create"
     @save="saveInstrument"
   />
@@ -9,7 +13,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import CreatorInstrument from '@/views/Instrument/CreatorInstrument.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { useRouter } from 'vue-router';

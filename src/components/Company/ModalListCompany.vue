@@ -2,39 +2,36 @@
   <YModal
     :open="state.openModal"
     @close="closeModal"
-    class="modal-providers right-menu-modal"
+    class="modal-companies right-menu-modal"
   >
-    <div class="modal-providers-content">
-      <h3>Добавить поставщика</h3>
-      <h4>База поставщиков</h4>
-      <SelectProviderTable
-        @select="selectProvider"
-        :selected-providers="state.selectedProviders"
+    <div class="modal-companies-content">
+      <h3>Компании</h3>
+
+      <SelectCompanyTable
+        @select="selectCompany"
+        :selected-companies="state.selectedCompanies"
       />
 
-      <table class="table-yui-kit" v-if="state.selectedProviders.length > 0">
+      <table class="table-yui-kit" v-if="state.selectedCompanies.length > 0">
         <thead class="table-yui-kit__thead">
           <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="65">№</th>
-            <th class="table-yui-kit__th colored" width="150">ИНН</th>
-            <th class="table-yui-kit__th colored" width="433">Выбранное</th>
+            <th class="table-yui-kit__th colored" width="765">Наименование</th>
             <th class="table-yui-kit__th colored" width="50"></th>
           </tr>
         </thead>
         <tbody class="table-yui-kit__tbody">
           <tr
             class="table-yui-kit__tr"
-            v-for="(provider, i) of state.selectedProviders"
-            :key="provider.id"
+            v-for="company of state.selectedCompanies"
+            :key="company.id"
           >
-            <td class="table-yui-kit__td">{{ i + 1 }}</td>
             <td class="table-yui-kit__td table-yui-kit__td-left">
-              {{ provider.inn }}
+              {{ company.name }}
+              <span class="warning-block" v-if="company.attention">
+                <YIcon name="alert-triangle" width="20" height="20" />
+              </span>
             </td>
-            <td class="table-yui-kit__td table-yui-kit__td-left">
-              {{ provider.name }}
-            </td>
-            <td class="table-yui-kit__td center" @click="unselect(provider.id)">
+            <td class="table-yui-kit__td center" @click="unselect(company.id)">
               <YButton type="ghost" size="small">
                 <YIcon name="delete-small" />
               </YButton>
@@ -46,7 +43,7 @@
       <div class="base-modal__footer">
         <div class="base-modal__section-button-return">
           <YButton @click="closeModal" type="outline"> Отменить </YButton>
-          <YButton @click="unmountProviders"> Добавить </YButton>
+          <YButton @click="unmountCompanies"> Добавить </YButton>
         </div>
       </div>
     </div>
@@ -62,15 +59,15 @@
 
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import SelectProviderTable from '@/components/BaseProvider/SelectProviderTable.vue';
-import { ModelProviders } from '@sep-erp-server/zod-shared';
+import { ModelCompany } from '@sep-erp-server/zod-shared/dist/company';
+import SelectCompanyTable from '@/components/Company/SelectCompanyTable.vue';
 
-type ModalListProviderNew = {
-  defaultProviders: ModelProviders[];
+type ModalListCompany = {
+  defaultCompanies: ModelCompany[];
 };
 
-const props = withDefaults(defineProps<ModalListProviderNew>(), {
-  defaultProviders: () => []
+const props = withDefaults(defineProps<ModalListCompany>(), {
+  defaultCompanies: () => []
 });
 
 const emits = defineEmits(['close', 'change']);
@@ -78,45 +75,54 @@ const authStore = useAuthStore();
 
 const state = reactive({
   openModal: false,
-  selectedProviders: [],
+  selectedCompanies: [],
   hasAccess: computed(() =>
-    authStore.hasRoleAccess('baseProvider', 'changeEverything')
+    authStore.hasRoleAccess('companyBase', 'changeEverything')
   )
 });
 
-const selectProvider = (providers: ModelProviders[]) => {
-  state.selectedProviders = [...providers];
+const selectCompany = (companies: ModelCompany[]) => {
+  state.selectedCompanies = [...companies];
 };
 
 const unselect = (id: number) => {
-  state.selectedProviders = state.selectedProviders.filter(p => p.id !== id);
+  state.selectedCompanies = state.selectedCompanies.filter(p => p.id !== id);
 };
 
-const unmountProviders = () => {
-  emits('change', state.selectedProviders);
+const unmountCompanies = () => {
+  emits('change', state.selectedCompanies);
   closeModal();
 };
 
 const closeModal = () => {
+<<<<<<< Updated upstream:src/components/BaseProvider/ModalListProviderNew.vue
   setTimeout(() => {
     emits('close');
   }, 0);
+=======
+  state.openModal = false;
+
+  setTimeout(() => {
+    emits('unmount');
+  }, 100);
+>>>>>>> Stashed changes:src/components/Company/ModalListCompany.vue
 };
 
 onMounted(async () => {
-  state.selectedProviders = props.defaultProviders;
+  state.selectedCompanies = props.defaultCompanies;
   state.openModal = true;
 });
 </script>
 
 <style scoped>
-.modal-providers {
-  width: 765px;
+.modal-companies {
+  width: 1123px;
   height: 100%;
   overflow-y: scroll;
 
-  & .modal-providers-content {
+  & .modal-companies-content {
     display: grid;
+    justify-items: left;
     gap: 15px;
     padding: 30px;
 
@@ -135,7 +141,7 @@ onMounted(async () => {
     }
   }
 
-  & .modal-providers-content:after {
+  & .modal-companies-content:after {
     content: '';
     display: block;
     height: 97px;
@@ -177,7 +183,7 @@ table.table-yui-kit {
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
   gap: 20px;
-  width: 699px;
+  width: 1056px;
 }
 
 .center {
@@ -189,5 +195,16 @@ table.table-yui-kit {
 
 .table-yui-kit {
   overflow: hidden;
+}
+
+.badges {
+  display: flex;
+  margin: 0;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+table.table-yui-kit td.table-yui-kit__td div.badges > div {
+  margin: 0;
 }
 </style>

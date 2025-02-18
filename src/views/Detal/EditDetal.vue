@@ -4,7 +4,7 @@
     v-else
     v-model="state.obj"
     :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} детали`"
-    :is="ActionObjectTypes.detal"
+    :is="ActionEntityTypes.detal"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
     "
@@ -32,7 +32,7 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useDetalStore } from '@/stores/detal';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { ActionObjectTypes, ModuleInclude } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, ModuleInclude } from '@sep-erp-server/zod-shared';
 import { useWorkpieceCharacterizationItems } from '@/extensions/items/use-workpiece-characterization';
 import Creator from '@/layouts/Creator';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';

@@ -215,7 +215,7 @@
       :search="state.obj.designation"
     />
 
-    <ModalListProviderNew
+    <ModalListProvider
       v-if="state.modals.showProvider"
       @close="state.modals.showProvider = false"
       :default-providers="state.obj.providers"
@@ -249,7 +249,7 @@ import { useInstrumentStore } from '@/stores/instrument';
 import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
 import { OptionsObject } from 'sep-yui/dist/components/Select/interface/interface';
 import { sha256 } from 'js-sha256';
-import ModalListProviderNew from '@/components/BaseProvider/ModalListProviderNew.vue';
+import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
 import DynamicComponentTableNew from '@/UI/DynamicComponentTableNew.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 

@@ -251,7 +251,7 @@
       :search="state.obj.designation"
     />
 
-    <ModalListProviderNew
+    <ModalListProvider
       v-if="state.modals.showProvider"
       @close="state.modals.showProvider = false"
       :default-providers="state.obj.providers"
@@ -286,7 +286,7 @@ import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { ICreatorProps } from '@/layouts/interfaces/interfaces';
 import { sha256 } from 'js-sha256';
-import ModalListProviderNew from '@/components/BaseProvider/ModalListProviderNew.vue';
+import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
 import { useMaterialStore } from '@/stores/material';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import SelectMaterialTypeTable from '@/views/Materials/SelectMaterialTypeTable.vue';

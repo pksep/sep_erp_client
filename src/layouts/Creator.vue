@@ -7,7 +7,7 @@
           <!-- row 1 -->
           <div class="editor__information-top">
             <div
-              v-if="props.is === ActionObjectTypes.product"
+              v-if="props.is === ActionEntityTypes.product"
               class="editor__information-inputs"
             >
               <span>Заводской номер: </span>
@@ -27,19 +27,19 @@
             </div>
             <div
               :class="`editor__information-inputs ${
-                props.is === ActionObjectTypes.product ? 'w-full' : ''
+                props.is === ActionEntityTypes.product ? 'w-full' : ''
               }`"
             >
               <span>Наименование: </span>
               <YInput
                 :class="`initial editor__information-input  ${
-                  props.is === ActionObjectTypes.product ? 'w-full' : ''
+                  props.is === ActionEntityTypes.product ? 'w-full' : ''
                 }`"
                 v-model="state.obj.name"
                 placeholder="Введите наименование"
               />
             </div>
-            <div v-if="props.is !== ActionObjectTypes.product">
+            <div v-if="props.is !== ActionEntityTypes.product">
               <YSelectFilter
                 class="editor__information-responsible"
                 :options="unwrapTitle(state.getUsers)"
@@ -49,7 +49,7 @@
               />
             </div>
             <div
-              v-if="props.is !== ActionObjectTypes.product"
+              v-if="props.is !== ActionEntityTypes.product"
               class="editor__information-attention"
             >
               <label
@@ -75,7 +75,7 @@
           </div>
           <!-- row 3 -->
           <div
-            v-if="props.is === ActionObjectTypes.product"
+            v-if="props.is === ActionEntityTypes.product"
             class="editor__information-btns"
           >
             <div class="editor__information-attention">
@@ -122,7 +122,7 @@
         <section class="editor__characteristic">
           <CharacteristicTable
             :title="
-              props.is === ActionObjectTypes.detal
+              props.is === ActionEntityTypes.detal
                 ? 'Характеристики детали'
                 : 'Характеристики'
             "
@@ -130,13 +130,13 @@
           />
           <CharacteristicTable
             title="Характеристики заготовки"
-            v-if="props.is === ActionObjectTypes.detal"
+            v-if="props.is === ActionEntityTypes.detal"
             v-model="state.obj.workpieceCharacterization"
             no-added-btn
           />
 
           <ParameterDetailsTable
-            v-if="props.is === ActionObjectTypes.detal"
+            v-if="props.is === ActionEntityTypes.detal"
             title="Параметры детали"
             v-model="state.obj.parametrs"
           />
@@ -241,7 +241,7 @@ import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useRoute } from 'vue-router';
 import {
-  ActionObjectTypes,
+  ActionEntityTypes,
   isThisExclusionDesignation,
   ModelDocuments
 } from '@sep-erp-server/zod-shared';
@@ -287,9 +287,9 @@ const state = reactive({
     ],
     list: {
       material: [],
-      detal: props.is === ActionObjectTypes.detal ? null : [],
-      pokDet: props.is === ActionObjectTypes.detal ? null : [],
-      cbed: props.is === ActionObjectTypes.detal ? null : []
+      detal: props.is === ActionEntityTypes.detal ? null : [],
+      pokDet: props.is === ActionEntityTypes.detal ? null : [],
+      cbed: props.is === ActionEntityTypes.detal ? null : []
     },
     documents: [],
     accessory: {}
@@ -309,7 +309,7 @@ const state = reactive({
       text: 'Принадлежность',
       isDisabled: computed(() => props.action !== ActionsEnum.update),
       clickFn: () => openAccessoryDialog(),
-      isHide: computed(() => props.is === ActionObjectTypes.product)
+      isHide: computed(() => props.is === ActionEntityTypes.product)
     },
     {
       text: 'История изменений',
@@ -319,7 +319,7 @@ const state = reactive({
     {
       text: 'Публикация',
       isDisabled: true,
-      isHide: computed(() => props.is !== ActionObjectTypes.product)
+      isHide: computed(() => props.is !== ActionEntityTypes.product)
     }
   ],
   parametrs: {
@@ -388,16 +388,16 @@ const openTechnologyProcess = (): any => {
 
 const responseList = (responseObj): void => {
   switch (responseObj.type) {
-    case ActionObjectTypes.cbed:
+    case ActionEntityTypes.cbed:
       state.obj.list.cbed = responseObj.data;
       break;
-    case ActionObjectTypes.detal:
+    case ActionEntityTypes.detal:
       state.obj.list.detal = responseObj.data;
       break;
     case 'pokDetal':
       state.obj.list.pokDet = responseObj.data;
       break;
-    case ActionObjectTypes.material:
+    case ActionEntityTypes.material:
       state.obj.list.material = responseObj.data;
       break;
     default:
@@ -416,11 +416,11 @@ const responseList = (responseObj): void => {
 
 const getTypeObject = (is: string): string => {
   switch (is) {
-    case ActionObjectTypes.product:
+    case ActionEntityTypes.product:
       return 'Продукт';
-    case ActionObjectTypes.cbed:
+    case ActionEntityTypes.cbed:
       return 'Сборочная единица';
-    case ActionObjectTypes.detal:
+    case ActionEntityTypes.detal:
       return 'Деталь';
   }
 };
@@ -460,18 +460,18 @@ const save = async (): Promise<void> => {
   state.formData.append('techProcessID', state.techProcesses?.id || null);
   state.formData.append('name', state.obj.name);
   state.formData.append('designation', state.obj.designation);
-  if (props.is === ActionObjectTypes.product) {
+  if (props.is === ActionEntityTypes.product) {
     state.formData.append('articl', state.obj.articl);
   }
   if (
-    props.is === ActionObjectTypes.product &&
+    props.is === ActionEntityTypes.product &&
     props.action === ActionsEnum.copy
   ) {
     state.formData.append('is_custom', state.obj.is_custom);
   }
   state.formData.append('responsible', state.obj.responsible);
   state.formData.append('description', state.obj.description);
-  if (props.is !== ActionObjectTypes.detal) {
+  if (props.is !== ActionEntityTypes.detal) {
     state.formData.append('parametrs', JSON.stringify(state.obj.parametrs));
   }
   state.formData.append(

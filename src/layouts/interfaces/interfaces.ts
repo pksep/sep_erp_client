@@ -1,9 +1,9 @@
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
 export interface ICreatorProps {
   title: string;
-  is: ActionObjectTypes;
+  is: ActionEntityTypes;
   action: ActionsEnum;
   store?: any;
 }
