@@ -6,13 +6,15 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useMaterialStore } from '@/stores/material';
 import { useInstrumentStore } from '@/stores/instrument';
+import { useEquipmentStore } from '@/stores/equipment';
 
 const stores = {
   product: computed(() => useProductStore()),
   cbed: computed(() => useCbedStore()),
   detal: computed(() => useDetalStore()),
   instrument: computed(() => useInstrumentStore()),
-  material: computed(() => useMaterialStore())
+  material: computed(() => useMaterialStore()),
+  equipment: computed(() => useEquipmentStore())
 };
 
 export const useBanDetal = async (type: ActionEntityTypes, id: number) => {
@@ -28,6 +30,9 @@ export const useBanDetal = async (type: ActionEntityTypes, id: number) => {
       break;
     case ActionEntityTypes.material:
       await stores.material.value.bannedMaterial(id);
+      break;
+    case ActionEntityTypes.equipment:
+      await stores.equipment.value.banEquipment(id);
       break;
     default:
       await stores.detal.value.deleteDetelyId(id);

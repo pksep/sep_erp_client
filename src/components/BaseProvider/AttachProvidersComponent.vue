@@ -1,36 +1,27 @@
 <template>
-  <div class="attach-company-component">
-    <table class="table-yui-kit" v-if="state.obj.companies?.length">
+  <div class="attach-provider-component">
+    <table class="table-yui-kit" v-if="state.obj.providers.length > 0">
       <thead class="table-yui-kit__thead">
         <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored" width="68">№</th>
-          <th class="table-yui-kit__th colored">Наименование</th>
-          <th
-            class="table-yui-kit__th colored"
-            width="50"
-            v-if="state.isEdit"
-          ></th>
+          <th class="table-yui-kit__th colored" width="193">ИНН</th>
+          <th class="table-yui-kit__th colored" width="275">Наименование</th>
+          <th class="table-yui-kit__th colored" width="50"></th>
         </tr>
       </thead>
       <tbody class="table-yui-kit__tbody">
         <tr
           class="table-yui-kit__tr"
-          v-for="(company, i) in state.obj.companies"
-          :key="i"
+          v-for="(provider, i) of state.obj.providers"
+          :key="provider.id"
         >
-          <td class="table-yui-kit__td center">{{ i + 1 }}</td>
-          <td class="table-yui-kit__td">
-            {{ company.name }}
-            <span class="warning-block" v-if="company.attention">
-              <YIcon name="alert-triangle" width="20" height="20" />
-            </span>
-          </td>
-          <td class="table-yui-kit__td center" v-if="state.isEdit">
+          <td class="table-yui-kit__td">{{ provider.inn }}</td>
+          <td class="table-yui-kit__td">{{ provider.name }}</td>
+          <td class="table-yui-kit__td small center">
             <YButton
               class="table-yui-kit__td__delete-button"
               type="ghost"
               size="small"
-              @click="deleteCompany(i)"
+              @click="deleteProvider(i)"
             >
               <YIcon name="delete-small" />
             </YButton>
@@ -41,10 +32,10 @@
 
     <YButton
       v-if="state.isEdit"
-      @click="state.showSelectCompanyModal = true"
+      @click="state.showSelectProviderModal = true"
       :class="{
-        'attach-company-component__btn': true,
-        'no-empty': state.obj.companies?.length
+        'attach-provider-component__btn': true,
+        'no-empty': state.obj.providers?.length
       }"
       size="small"
     >
@@ -55,35 +46,35 @@
     </YButton>
 
     <ModalListProvider
-      v-if="state.showSelectCompanyModal"
-      @close="state.showSelectCompanyModal = false"
-      :default-providers="state.obj.companies"
-      @change="unmountCompaniesModal"
+      v-if="state.showSelectProviderModal"
+      @close="state.showSelectProviderModal = false"
+      :default-providers="state.obj.providers"
+      @change="unmountProvidersModal"
     />
   </div>
 </template>
 
 <script setup lang="ts">
 import { onMounted, reactive, watch } from 'vue';
-import { IAttachCompanyComponent } from '@/components/Company/interfaces/interface';
+import { IAttachProviderComponent } from '@/components/BaseProvider/interfaces/interfaces';
 import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
 
-const props = withDefaults(defineProps<IAttachCompanyComponent>(), {
+const props = withDefaults(defineProps<IAttachProviderComponent>(), {
   editable: false
 });
 
 const state = reactive({
   isEdit: props.editable,
-  showSelectCompanyModal: false,
+  showSelectProviderModal: false,
   obj: {
-    companies: []
+    providers: []
   }
 });
 
 const obj = defineModel();
 
 onMounted(async () => {
-  state.obj = { companies: obj };
+  state.obj = { providers: obj };
 });
 
 watch(
@@ -93,17 +84,17 @@ watch(
   }
 );
 
-const unmountCompaniesModal = (res): void => {
-  state.obj.companies = res;
+const unmountProvidersModal = (res): void => {
+  state.obj.providers = res;
 };
 
-const deleteCompany = (index: number): void => {
-  state.obj.companies = state.obj.companies.filter((_, i) => i !== index);
+const deleteProvider = (index: number): void => {
+  state.obj.providers = state.obj.providers.filter((_, i) => i !== index);
 };
 </script>
 
 <style scoped>
-.attach-company-component {
+.attach-provider-component {
   width: 100%;
   margin-top: 10px;
 
@@ -124,10 +115,6 @@ const deleteCompany = (index: number): void => {
         background-color: transparent;
 
         & .icon-yui-kit {
-          color: var(--grey4);
-        }
-
-        &:hover .icon-yui-kit {
           color: var(--red6);
         }
 
@@ -178,7 +165,7 @@ const deleteCompany = (index: number): void => {
   }
 }
 
-.attach-company-component__btn {
+.attach-provider-component__btn {
   &.no-empty {
     justify-self: end;
     margin-top: 15px;

@@ -11,6 +11,7 @@
                 class="initial editor__information-input"
                 v-model="state.obj.name"
                 placeholder="Введите наименование"
+                input-message="Наименование"
               />
             </div>
             <YButton
@@ -221,7 +222,11 @@ const state = reactive({
   historyActionName: computed(() => [
     {
       key: 'Тип обьекта:',
-      value: 'Интрумент'
+      value: 'Оборудования'
+    },
+    {
+      key: 'Наименование:',
+      value: state.obj.name
     }
   ])
 });
@@ -455,16 +460,6 @@ onMounted(async () => {
   font-size: 18px;
 }
 
-.editor__media__btn {
-  justify-self: end;
-}
-
-.editor__media__dnd {
-  height: 64px;
-  background: #f8f9fd !important;
-  border-radius: 5px;
-}
-
 .editor__layout {
   display: grid;
   align-items: start;
@@ -506,7 +501,6 @@ onMounted(async () => {
       display: grid;
       align-content: start;
       padding: 15px;
-      gap: 10px;
       background: var(--white);
       min-height: 60vh;
     }

@@ -92,7 +92,7 @@ const save = () => emits('save');
 
 .editor-button__center {
   display: grid;
-  gap: 15px;
+  gap: 20px;
   grid-auto-flow: column;
   grid-column-start: 2;
   justify-self: center;
