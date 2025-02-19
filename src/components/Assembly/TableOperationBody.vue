@@ -219,7 +219,7 @@ const shipmentListRef = ref(null);
 const tableOperationRef = ref(null);
 
 const unmountSelectObject = async data => {
-  if (!data?.obj?.id || data?.select_type === 'detal') {
+  if (!data?.obj?.id) {
     await tableOperationRef.value.clearAllAssembly();
     return null;
   }
