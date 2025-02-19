@@ -40,16 +40,18 @@ const selectedObjectRef = ref(null);
 const unmount_select_object = data => {
   if (!data) {
     state.loader = true;
-    assembleStore.breackFIlterAssembl();
+    assembleStore.clearAssemble();
     state.parentType = null;
     state.loader = false;
     return;
   }
   const { select_type, obj } = data;
+  assembleStore.clearAssemble();
   state.parentType = {
     parent_id: obj.id,
     parent_type: select_type
   };
+
   state.loader = false;
 };
 

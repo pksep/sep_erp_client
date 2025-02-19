@@ -674,7 +674,7 @@ const unmount_operation_path_metal = async metall => {
 };
 
 const unmountSelectObject = async data => {
-  if (!data?.obj?.id || data?.select_type === 'detal') {
+  if (!data?.obj?.id) {
     state.loader = true;
     await clearAllMetallworking();
     state.loader = false;

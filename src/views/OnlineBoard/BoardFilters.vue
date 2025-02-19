@@ -22,6 +22,7 @@
         </h4>
         <SelectObject
           data-testid="BoardFilters-selectObject"
+          :is-show-detal="false"
           :selectIsMany="true"
           @unmount="unmountSelectObjects"
         />

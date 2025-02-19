@@ -207,7 +207,7 @@ const clearMetallworkingHandle = async () => {
 };
 
 const unmountSelectObject = async data => {
-  if (!data?.obj?.id || data?.select_type === IzdType.detal) {
+  if (!data?.obj?.id) {
     await operationTableRef.value.clearAllMetallworking();
     return null;
   }
