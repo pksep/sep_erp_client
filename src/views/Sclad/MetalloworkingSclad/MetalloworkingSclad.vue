@@ -3,7 +3,11 @@
     <h3>Металлообработка склад</h3>
 
     <h4>Сортировка по родителю:</h4>
-    <SelectObject @unmount="unmountSelectObject" ref="selectObjectRef" />
+    <SelectObject
+      @unmount="unmountSelectObject"
+      :is-show-detal="false"
+      ref="selectObjectRef"
+    />
     <div
       class="filter-resp"
       data-testid="MetalloworkingSclad-FiltersSection-FilterResp"
