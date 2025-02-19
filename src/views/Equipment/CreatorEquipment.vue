@@ -11,7 +11,6 @@
                 class="initial editor__information-input"
                 v-model="state.obj.name"
                 placeholder="Введите наименование"
-                input-message="Наименование"
               />
             </div>
             <YButton
@@ -253,11 +252,11 @@ const closeFileModal = () => {
   state.modals.fileModal = false;
 };
 
-const serhType = inst => {
-  equipmentStore.searchTypeEq(inst);
+const serhType = eq => {
+  equipmentStore.searchTypeEq(eq);
 };
-const serhPType = inst => {
-  equipmentStore.searchPTypeEq(inst);
+const serhPType = eq => {
+  equipmentStore.searchPTypeEq(eq);
 };
 
 const filterUsers = (val: string): void => {
@@ -284,7 +283,7 @@ const clickSubType = equipmentType => {
     state.obj.rootParentId = equipmentType.NodePTPEquipment.equipmentTId;
   } else {
     state.obj.rootParentId =
-      equipmentType.instruments[0].NodePTPEquipment.equipmentTId;
+      equipmentType.equipmentTypes[0].NodePTPEquipment.equipmentTId;
   }
 };
 const handleChangeParent = () => {
