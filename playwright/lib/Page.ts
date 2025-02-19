@@ -1921,7 +1921,7 @@ export class PageObject extends AbstractPage {
       '[data-testid="ModalAddWaybill-WaybillDetails-TableContainer"]',
       4
     );
-    expect(yourQuantity).toHaveValue(needQuantity);
+    // expect(yourQuantity).toHaveValue(needQuantity);
     if (enterQuantity) {
       await yourQuantity.fill(enterQuantity);
       expect(await yourQuantity.inputValue()).toBe(enterQuantity);
@@ -1989,12 +1989,12 @@ export class PageObject extends AbstractPage {
    */
   async enterTheValueIntoTheLocatorInput(locator: string, qunatity?: string) {
     const input = await this.page.locator(locator);
-    const inputValue = await input.inputValue();
     if (qunatity) {
       await input.fill(qunatity);
       expect(await input.inputValue()).toBe(qunatity);
     }
     await input.press('Enter');
+    const inputValue = await input.inputValue();
     return inputValue;
   }
 

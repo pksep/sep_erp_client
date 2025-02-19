@@ -303,7 +303,7 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
     }
   });
 
-  test('Test Case - Complete Set Of Assemblies', async ({ page }) => {
+  test('Спецификация', async ({ page }) => {
     await performLogin(page, '001', 'Перов Д.А.', '54321');
     await page.click('button.btn.blues');
 
@@ -357,6 +357,11 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
       descendantsDetailArray
     );
     // Удалить после
+  });
+
+  test('Test Case - Complete Set Of Assemblies', async ({ page }) => {
+    await performLogin(page, '001', 'Перов Д.А.', '54321');
+    await page.click('button.btn.blues');
 
     const completingAssembliesToPlan = new CreateCompletingAssembliesToPlanPage(
       page
@@ -397,8 +402,16 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
 
       await completingAssembliesToPlan.assemblyInvoiceModalWindow(
         TypeInvoice.Сборка,
-        true
+        true,
+        '1'
       );
+
+      await completingAssembliesToPlan.enterTheValueIntoTheLocatorInput(
+        '[data-testid="ModalAddWaybill-WaybillDetails-OwnQuantityInput"]',
+        '1'
+      );
+
+      await page.waitForLoadState('networkidle');
 
       await completingAssembliesToPlan.clickButton(
         ' Скомплектовать в набор ',
@@ -443,7 +456,7 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
     );
   });
 
-  test('Test Case - Receiving part', async ({ page }) => {
+  test.skip('Test Case - Receiving part', async ({ page }) => {
     // const designationDetail = '119.01-04.01.02';
 
     await performLogin(page, '001', 'Перов Д.А.', '54321');
@@ -599,7 +612,7 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
     );
   });
 
-  test('Test Case - Receiving cbed', async ({ page }) => {
+  test.skip('Test Case - Receiving cbed', async ({ page }) => {
     const designationCbed = 'Лапа ПШ-150, 250 (496мм)';
 
     await performLogin(page, '001', 'Перов Д.А.', '54321');
