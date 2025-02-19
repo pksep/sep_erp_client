@@ -51,6 +51,7 @@
           <tbody
             class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
             @scroll="e => nextTick(() => callPagination(e))"
+            ref="tbodyRef"
           >
             <tr
               v-for="company in filteredCompanies"
@@ -124,7 +125,7 @@
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
 import { useCompanyStore } from '@/stores/company';
-import { computed, nextTick, onMounted, reactive, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { ISelectCompanyTableProps } from '@/components/Company/interfaces/interface';
 import { ModelCompany } from '@sep-erp-server/zod-shared/dist/company';
 import FilterType from '@/UI/FilterType.vue';
@@ -149,13 +150,15 @@ const state = reactive({
   params: null
 });
 
+const tbodyRef = ref<HTMLTableSectionElement | null>(null);
+
 const filteredCompanies = computed(() =>
   state.allCompanies.filter(
     p => !state.selectedCompanies.some(s => s.id === p.id)
   )
 );
-
 const unmountFilterParams = async (params): Promise<void> => {
+  state.currentPage = 1;
   state.params = {
     ...state.params,
     ...params
@@ -164,6 +167,7 @@ const unmountFilterParams = async (params): Promise<void> => {
 };
 
 const unmountFilterTypes = async (types: string[]): Promise<void> => {
+  state.currentPage = 1;
   state.params = {
     ...state.params,
     filterByTypes: types
@@ -216,6 +220,10 @@ const updateData = async () => {
     searchString: state.searchString,
     ...state.params
   });
+
+  if (state.currentPage === 1) {
+    tbodyRef.value.scrollTop = 1;
+  }
 };
 
 const paginationFetch = async () => {

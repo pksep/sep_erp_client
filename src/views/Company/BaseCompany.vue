@@ -90,7 +90,6 @@ const state = reactive({
     isSortedByAttention: false,
     isSortedByDate: false,
     isSortedByOwn: false,
-    contactIds: [],
     filterByTypes: [],
     equipmentIds: [],
     instrumentIds: [],

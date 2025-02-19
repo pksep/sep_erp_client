@@ -34,7 +34,7 @@ export const useCompanyStore = defineStore('company', {
       if (data.page === 1) {
         this._companies = result.rows;
       } else {
-        this._companies.push(...result.rows);
+        this._companies = [...this._companies, ...result.rows];
       }
       this._companiesCount = result.count;
       return true;

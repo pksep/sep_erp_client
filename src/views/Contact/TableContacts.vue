@@ -29,6 +29,7 @@
       <tbody
         class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
         @scroll="e => nextTick(() => callPagination(e))"
+        ref="tbodyRef"
       >
         <tr
           v-for="contact in state.allContacts"
@@ -123,7 +124,7 @@
 </template>
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
-import { computed, nextTick, onMounted, reactive, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { useContactsStore } from '@/stores/contacts';
 import ModalContact from '@/components/Contact/ModalContact.vue';
 import { ITableContactProps } from '@/views/Contact/interfaces/interface';
@@ -158,6 +159,8 @@ const state = reactive({
   checkedIds: [],
   params: null
 });
+
+const tbodyRef = ref<HTMLTableSectionElement | null>(null);
 
 const isChecked = (id: number) => state.checkedIds.includes(id);
 
@@ -212,6 +215,10 @@ const updateData = async (): Promise<void> => {
     searchString: state.searchString,
     ...state.params
   });
+
+  if (state.currentPage === 1) {
+    tbodyRef.value.scrollTop = 1;
+  }
 };
 
 const paginationFetch = async () => {

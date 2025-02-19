@@ -51,6 +51,7 @@
           <tbody
             class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
             @scroll="e => nextTick(() => callPagination(e))"
+            ref="tbodyRef"
           >
             <tr
               v-for="contact in filteredContacts"
@@ -96,12 +97,11 @@
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
 import { useContactsStore } from '@/stores/contacts';
-import { computed, nextTick, onMounted, reactive, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { ISelectContactTableProps } from '@/components/Contact/interfaces/interface';
 import { ModelContact } from '@sep-erp-server/zod-shared';
 import FilterType from '@/UI/FilterType.vue';
 import Filter from '@/UI/Filter.vue';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared/dist/company/enums/enums';
 
 const contactStore = useContactsStore();
 
@@ -120,6 +120,8 @@ const state = reactive({
   selectedContacts: [],
   params: null
 });
+
+const tbodyRef = ref<HTMLTableSectionElement | null>(null);
 
 const filteredContacts = computed(() =>
   state.allContacts.filter(
@@ -188,6 +190,10 @@ const updateData = async () => {
     searchString: state.searchString,
     ...state.params
   });
+
+  if (state.currentPage === 1) {
+    tbodyRef.value.scrollTop = 1;
+  }
 };
 
 const paginationFetch = async () => {
