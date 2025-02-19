@@ -17,7 +17,7 @@
         data-testid="Password-Inputs-OpenEye"
       />
       <YIcon
-        name="eyeOff"
+        name="eye-off"
         @click="changeType"
         v-if="state.typePassword === 'password'"
         data-testid="Password-Inputs-CloseEye"

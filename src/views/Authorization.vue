@@ -28,7 +28,8 @@
           class="authorization__block-sessions__subheading"
           data-testid="Authorization-Sessions-Subtitle"
         >
-          C возвращением! <YIcon name="handEmoji" width="40" height="40" />
+          C возвращением!
+          <YIcon name="hand-sign-emoji" width="40" height="40" />
         </h2>
         <div
           class="authorization__block-sessions__account authorization__block-sessions__account_create"
