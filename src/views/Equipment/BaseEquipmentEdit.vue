@@ -92,7 +92,7 @@ const checkedUpdate = async () => {
   state.obj.parentId = state.getOneNameEquipment.equipmentPTypeId;
   state.obj.rootParent = state.getOneNameEquipment.equipmentType;
   state.obj.parent = state.getOneNameEquipment.equipmentPType;
-  state.obj.providers = state.getOneNameEquipment.providers;
+  state.obj.providers = state.getOneNameEquipment.companies;
   state.obj.nameInstrument = state.getOneNameEquipment.nameInstrument;
 };
 

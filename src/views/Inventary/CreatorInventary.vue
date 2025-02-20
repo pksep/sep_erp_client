@@ -326,13 +326,11 @@ const save = async (): Promise<void> => {
   state.formData.append('attention', state.obj.attention);
   state.formData.append('parent_pt_id', state.obj.parentId);
   state.formData.append('parent_t_id', state.obj.rootParentId);
-  // state.formData.append(
-  //   'providers',
-  //   JSON.stringify(state.obj.providers.map(p => ({ id: p.id })))
-  // );
-  if (state.obj.responsible) {
-    state.formData.append('responsible_user_id', state.obj.responsible);
-  }
+  state.formData.append(
+    'companyIds',
+    JSON.stringify(state.obj.providers.map(p => p.id))
+  );
+  state.formData.append('responsible_user_id', state.obj.responsible || null);
 
   const files = state.obj.documents.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
