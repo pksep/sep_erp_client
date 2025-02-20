@@ -28,6 +28,7 @@
           <th data-testid="CommonTable-Header-OrderNumber">
             № Заказа покупателя
           </th>
+          <th data-testid="CommonTable-Header-Orders">Заказы</th>
           <th data-testid="CommonTable-Header-UrgencyDate">
             Дата по срочности
           </th>
@@ -116,6 +117,15 @@
             {{ item?.shipment?.number_order || '-' }}
           </td>
           <!-- № Заказа покупателя -->
+          <td class="center" data-testid="CommonTable-Row-Shipments">
+            <img
+              src="@/assets/img/link.jpg"
+              @click="openShipments(item)"
+              class="link_img"
+              atl="Показать"
+            />
+          </td>
+          <!--Заказы-->
           <td class="center">
             {{ dateToFormat(item?.shipment?.date_by_urgency) }}
           </td>
@@ -252,6 +262,13 @@
     :key="state.randomKeyDetalModal"
     data-testid="CommonTable-ModalDetal"
   />
+  <ModalShipmentsToIzed
+    v-if="state.shipmentKey"
+    :key="state.shipmentKey"
+    :id="state.idForSchipment"
+    :type="state.typeForShipment"
+    data-testid="CommonTable-ModalShipmentsToIzed"
+  />
 </template>
 
 <script setup lang="ts">
@@ -275,6 +292,9 @@ import {
   dateToFormat
 } from '@sep-erp-server/zod-shared';
 import AvaTable from '@/UI/AvaTable';
+import { random } from 'lodash';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 
@@ -304,7 +324,11 @@ const state = reactive({
   randomKeyCbedModal: null,
   randomKeyProductModal: null,
 
-  screenY: 0
+  screenY: 0,
+
+  shipmentKey: null,
+  typeForShipment: null,
+  idForSchipment: null
 });
 
 const showOperationLength = (entity): void =>
@@ -418,6 +442,19 @@ const dragleavePriory = (event, inx: number): void => {
 };
 
 const moreMinNull = (num: number): number => moreMinusNum(num);
+
+const openShipments = (productionOperation): void => {
+  state.typeForShipment = productionOperation.cbed_id
+    ? IzdType.cbed
+    : productionOperation.product_id
+      ? EntityTypes.product
+      : productionOperation.detal_id
+        ? EntityTypes.detal
+        : null;
+
+  state.shipmentKey = random(1, 999);
+  state.idForSchipment = productionOperation.entity.id;
+};
 </script>
 
 <style scoped>
