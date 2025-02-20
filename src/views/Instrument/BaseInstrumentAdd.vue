@@ -1,7 +1,7 @@
 <template>
   <CreatorInstrument
     title="Создание инструмента или оснастки"
-    :is="ActionObjectTypes.instrument"
+    :is="ActionEntityTypes.instrument"
     :action="ActionsEnum.create"
     @save="saveInstrument"
   />
@@ -12,6 +12,7 @@ import { useInstrumentStore } from '@/stores/instrument';
 import CreatorInstrument from '@/views/Instrument/CreatorInstrument.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { useRouter } from 'vue-router';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
 const instrumentStore = useInstrumentStore();
 const router = useRouter();
