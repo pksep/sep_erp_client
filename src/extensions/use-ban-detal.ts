@@ -15,7 +15,7 @@ const stores = {
   material: computed(() => useMaterialStore())
 };
 
-export const useBanDetal = async (type: ActionEntityTypes, id: number) => {
+export const useBanItem = async (type: ActionEntityTypes, id: number) => {
   switch (type) {
     case ActionEntityTypes.product:
       await stores.product.value.fetchDeleteProduct(id);

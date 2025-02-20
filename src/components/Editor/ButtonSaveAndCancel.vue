@@ -36,7 +36,7 @@ import { computed, reactive } from 'vue';
 import { useNavigationStore } from '@/stores/navigation';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import type { IButtonSaveAndCancelProps } from './interfaces/interfaces';
-import { useBanDetal } from '@/extensions/use-ban-detal';
+import { useBanItem } from '@/extensions/use-ban-item';
 import BanDialog from '@/UI/BanDialog';
 
 const props = defineProps<IButtonSaveAndCancelProps>();
@@ -62,7 +62,7 @@ const openBan = (): void => {
 };
 
 const banned = () => {
-  useBanDetal(props.type, id.value);
+  useBanItem(props.type, id.value);
   state.banDialogOpen = false;
   exit();
 };
