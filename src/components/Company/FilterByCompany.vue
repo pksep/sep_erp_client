@@ -142,6 +142,7 @@ p {
 
         & svg {
           color: var(--grey4);
+          flex-shrink: 0;
 
           &:hover {
             cursor: pointer;

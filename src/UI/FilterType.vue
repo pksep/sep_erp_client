@@ -12,7 +12,7 @@
 <script setup lang="ts">
 import { IFilterTypeProps } from '@/UI/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared/dist/company/enums/enums';
+import { DtoEnumCompanyType } from '@sep-erp-server/zod-shared/dist/company/enums/enums';
 
 const props = withDefaults(defineProps<IFilterTypeProps>(), {
   options: () => [],
@@ -36,19 +36,24 @@ onMounted(() => {
   if (props.is === 'companyType') {
     state.options = [
       {
-        value: EnumCompanyType.buyer,
+        value: DtoEnumCompanyType.buyer,
         label: 'Покупатель',
         type: 'green'
       },
       {
-        value: EnumCompanyType.provider,
+        value: DtoEnumCompanyType.provider,
         label: 'Поставщик',
         type: 'blue'
       },
       {
-        value: EnumCompanyType.dealer,
+        value: DtoEnumCompanyType.dealer,
         label: 'Дилер',
         type: 'violet'
+      },
+      {
+        value: DtoEnumCompanyType.noType,
+        label: 'Не выбрано',
+        type: 'orange'
       }
     ];
   }
