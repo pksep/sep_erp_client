@@ -53,8 +53,17 @@ export const useFilesStore = defineStore('files', {
       return true;
     },
 
-    async fetchFilesNames() {
-      const res = await Req(`api/documents/names`);
+    async checkNameUniq(name: string) {
+      const res = await Req(`api/documents/name/check`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ name: name.trim() })
+      });
+      if (!res.ok) return 0;
+
       return await res.json();
     },
 
