@@ -617,7 +617,7 @@ const checkModalType = item => {
       openInNewTab(`/instrument/edit/false/${item.instrument_id}`);
       break;
     case ActionEntityTypes.inventary:
-      openInNewTab(`/inventary/edit/${item.inventary_id}`);
+      openInNewTab(`/inventary/edit/false/${item.inventary_id}`);
       break;
     case ActionEntityTypes.equipment:
       openInNewTab(`/equipment/edit/false/${item.equipment_id}`);

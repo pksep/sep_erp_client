@@ -28,3 +28,7 @@ export interface ITableProviderProps {
 export interface IGeneralTableProviderProps {
   allProvider: any[];
 }
+
+export interface IAttachProviderComponent {
+  editable?: boolean;
+}

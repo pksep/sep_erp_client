@@ -110,7 +110,7 @@ onMounted(async () => {
 }
 
 .attach-file-component {
-  margin-top: 20px;
+  margin-top: 10px;
   display: grid;
   align-content: start;
   gap: 10px;
