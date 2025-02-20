@@ -155,6 +155,7 @@ const formatForTableHandle = actions => {
 .modal-history-action {
   min-height: 100vh;
   & :deep(.modal-yui-kit__modal-content) {
+    width: 758px;
     display: grid;
     padding: 30px;
     gap: 15px;
@@ -169,6 +170,7 @@ const formatForTableHandle = actions => {
 table.table-yui-kit {
   margin: 0;
   border: 0;
+  width: 100%;
 }
 
 .modal-history-action__information-title {
@@ -181,5 +183,17 @@ table.table-yui-kit {
   grid-auto-flow: column;
   justify-content: start;
   gap: 15px;
+}
+
+tr.table-yui-kit__tr {
+  height: 40px;
+
+  & td {
+    text-align: left;
+  }
+}
+
+:deep(.table-yui-kit__td p) {
+  margin: 0;
 }
 </style>

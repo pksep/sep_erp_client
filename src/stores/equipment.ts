@@ -124,6 +124,7 @@ export const useEquipmentStore = defineStore('equipment', {
       if (!res.ok) return false;
       const result = await res.json();
       this.addOneEquipmentType(result);
+      return result;
     },
     async removeEquipmentType(id) {
       const res = await Req(`api/equipment/${id}`, {

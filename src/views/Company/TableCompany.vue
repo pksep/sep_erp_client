@@ -171,6 +171,8 @@ const keySearch = async (key: string): Promise<void> => {
 };
 
 const updateData = async (): Promise<void> => {
+  if (state.currentPage === 1) {
+  }
   await companyStore.fetchAllCompaniesPagination({
     page: state.currentPage,
     searchString: state.searchString,
