@@ -399,14 +399,6 @@ export const useMaterialStore = defineStore('material', {
       this.pushAllMaterials([]);
       return [];
     },
-    async fetchAllProviderMaterial() {
-      const res = await Req(`api/material/materialprovider`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.sortMaterialbyParent(result);
-      return result;
-    },
 
     async fetchGetAllShipmentsMaterial() {
       const res = await Req(`api/material/materialshipment`);
