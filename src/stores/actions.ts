@@ -40,7 +40,7 @@ export const useActionsStore = defineStore('actions', {
       return await Reqi(`api/actions/object-types`);
     },
     addActionsPagination(result) {
-      this._actions = result.rows;
+      this._actions = this._actions.concat(result.rows);
       this._actionsCount = result.rows.length ? result.count : 0;
     },
     clearAllActions() {

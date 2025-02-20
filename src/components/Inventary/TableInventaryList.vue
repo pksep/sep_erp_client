@@ -39,13 +39,14 @@
       title="Наименование (Марка/Типоразмер)"
       @unmount-clear-items="clearInventary"
       @change="clickItem"
-      @dbchange="dblClickItem"
     />
     <ModalInformation
       v-if="state.showModal"
       :id="state.getOneInventary?.id"
       :key="state.keyWhenModalGenerateFileOpen"
     />
+
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
@@ -111,13 +112,10 @@ const clickItem = async (parametrs: ParametrsType): Promise<void> => {
     state.selectEntities.itemId = parametrs.id;
     if (state.getOneInventary?.id !== parametrs.id)
       await inventaryStore.fetchOneInventary(parametrs.id);
+    state.showModal = true;
+    state.keyWhenModalGenerateFileOpen = random(1, 999);
     emits('set', state.getOneInventary);
   }
-};
-
-const dblClickItem = async (): Promise<void> => {
-  state.showModal = true;
-  state.keyWhenModalGenerateFileOpen = random(1, 999);
 };
 
 const clearInventaryType = () => {

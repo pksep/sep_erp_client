@@ -68,9 +68,9 @@ import MovementObject from '@/views/Sclad/MovementObject/MovementObject';
 import Rack from '@/views/Sclad/Racks/Rack.vue';
 import EditRack from '@/views/Sclad/Racks/EditRack';
 import CreateRack from '@/views/Sclad/Racks/CreateRack';
+
 import BaseInventary from '@/views/Inventary/BaseInventary';
-import BaseInventaryAdd from '@/views/Inventary/BaseInventaryAdd.vue';
-import BaseInventaryEdit from '@/views/Inventary/BaseInventaryEdit.vue';
+import BaseInventaryEdit from '@/views/Inventary/AddEdit';
 import Archive from '@/views/Archive/Archive.vue';
 import OparationDetalMetalloworking from '@/views/Metalloworking/OperationMetall.vue';
 import AddMaterialBase from '@/views/Materials/BaseMaterialAdd.vue';
@@ -95,7 +95,7 @@ import AddOrder from '@/views/IssueShipment/AddOrder.vue';
  */
 export const routes = [
   {
-    path: '/inventary/edit/:copy/:id',
+    path: '/inventary/:edit/:id',
     name: 'Редактировать Технику|Инвентарь',
     component: BaseInventaryEdit,
     props: true
@@ -103,7 +103,7 @@ export const routes = [
   {
     path: '/inventary/create/',
     name: 'Создать Технику|Инвентарь',
-    component: BaseInventaryAdd
+    component: BaseInventaryEdit
   },
   {
     path: '/inventary',

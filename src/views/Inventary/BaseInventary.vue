@@ -18,9 +18,7 @@
         type="primary"
         :disabled="!state.getOneInventary"
         @click="
-          $router.push({
-            path: `/inventary/edit/true/${state.getOneInventary.id}`
-          })
+          $router.push({ path: `/inventary/copy/${state.getOneInventary.id}` })
         "
       >
         <template v-slot:left-icon>
@@ -33,9 +31,7 @@
         type="primary"
         :disabled="!state.getOneInventary"
         @click="
-          $router.push({
-            path: `/inventary/edit/false/${state.getOneInventary.id}`
-          })
+          $router.push({ path: `/inventary/edit/${state.getOneInventary.id}` })
         "
       >
         <template v-slot:left-icon>

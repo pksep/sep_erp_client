@@ -23,6 +23,7 @@ const changeSlide = (id: number): void => {
 
 const setFiles = async () => {
   if (!props.data) return 0;
+  console.log(props.data);
 
   // Принимает параметры name, path, (ban*)
   state.files = [];

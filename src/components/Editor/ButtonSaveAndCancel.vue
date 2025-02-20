@@ -36,7 +36,7 @@ import { computed, reactive } from 'vue';
 import { useNavigationStore } from '@/stores/navigation';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import type { IButtonSaveAndCancelProps } from './interfaces/interfaces';
-import { useBanItem } from '@/extensions/use-ban-item';
+import { useBanDetal } from '@/extensions/use-ban-detal';
 import BanDialog from '@/UI/BanDialog';
 
 const props = defineProps<IButtonSaveAndCancelProps>();
@@ -62,7 +62,7 @@ const openBan = (): void => {
 };
 
 const banned = () => {
-  useBanItem(props.type, id.value);
+  useBanDetal(props.type, id.value);
   state.banDialogOpen = false;
   exit();
 };
@@ -92,7 +92,7 @@ const save = () => emits('save');
 
 .editor-button__center {
   display: grid;
-  gap: 20px;
+  gap: 15px;
   grid-auto-flow: column;
   grid-column-start: 2;
   justify-self: center;
