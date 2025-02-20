@@ -595,11 +595,7 @@ export class PageObject extends AbstractPage {
    * @param colId - The data-testid of the column to find.
    * @returns The index of the column with the specified data-testid, or false if not found.
    */
-  async findColumn(
-    page: Page,
-    tableId: string,
-    colId: string
-  ): Promise<number | false> {
+  async findColumn(page: Page, tableId: string, colId: string): Promise<number | false> {
     page.on('console', msg => {
       if (msg.type() === 'log') {
         logger.info(`Browser log: ${msg.text()}`);
@@ -611,94 +607,73 @@ export class PageObject extends AbstractPage {
         logger.error(`Browser error: ${msg.text()}`);
       }
     });
-
-    logger.info(
-      `Task started: Finding table "${tableId}" and printing header rows HTML.`
-    );
-
-    const columnIndex = await page.evaluate(
-      ({ tableId, colId }) => {
-        const table =
-          document.querySelector(`[data-testid="${tableId}"]`) ||
-          document.getElementById(tableId);
-        if (!table) {
-          console.error(`Table with data-testid or id "${tableId}" not found.`);
-          return false;
-        }
-        console.info(`Found table. now looking for column "${colId}".`);
-        const headerRows = Array.from(
-          table.querySelectorAll('thead tr, tbody tr:has(th)')
-        ).filter(row => row.querySelectorAll('th').length > 0);
-
-        if (headerRows.length >= 2) {
-          const firstRowHeaders = Array.from(
-            headerRows[0].querySelectorAll('th')
-          );
-          const secondRowHeaders = Array.from(
-            headerRows[1].querySelectorAll('th')
-          );
-
-          let startColumn = -1;
-          let spanCount = 0;
-          secondRowHeaders.forEach((header, index) => {
-            const headerText = header.innerText.trim();
-            if (headerText !== '' || header.querySelector('div.unicon')) {
-              if (startColumn === -1) {
-                startColumn = index;
-              }
-              spanCount++;
-            }
-          });
-
-          const mergedHeaderRow = document.createElement('tr');
-          firstRowHeaders.forEach((column, index) => {
-            if (index >= startColumn && index < startColumn + spanCount) {
-              column = secondRowHeaders[index - startColumn];
-            }
-            mergedHeaderRow.appendChild(column.cloneNode(true));
-          });
-
-          const updatedHeaders = Array.from(
-            mergedHeaderRow.querySelectorAll('th')
-          );
-          for (let i = 0; i < updatedHeaders.length; i++) {
-            const headerDataTestId =
-              updatedHeaders[i].getAttribute('data-testid');
-            if (headerDataTestId === colId) {
-              return i;
-            }
-          }
-        } else {
-          // Handle the case where there's only one header row
-          const singleRowHeaders = Array.from(
-            headerRows[0].querySelectorAll('th')
-          );
-          for (let i = 0; i < singleRowHeaders.length; i++) {
-            const headerDataTestId =
-              singleRowHeaders[i].getAttribute('data-testid');
-            if (headerDataTestId === colId) {
-              return i;
-            }
-          }
-          console.error('Not enough header rows found.');
-          return false;
-        }
-
+    
+    logger.info(`Task started: Finding table "${tableId}" and printing header rows HTML.`);
+ 
+    const columnIndex = await page.evaluate(({ tableId, colId }) => {
+      const table = document.querySelector(`[data-testid="${tableId}"]`) || document.getElementById(tableId);
+      if (!table) {
+        console.error(`Table with data-testid or id "${tableId}" not found.`);
         return false;
-      },
-      { tableId, colId }
-    );
+      }
+      console.info(`Found table. now looking for column "${colId}".`);
+      const headerRows = Array.from(table.querySelectorAll('thead tr, tbody tr:has(th)')).filter(row => row.querySelectorAll('th').length > 0);
 
+      if (headerRows.length >= 2) {
+        const firstRowHeaders = Array.from(headerRows[0].querySelectorAll('th'));
+        const secondRowHeaders = Array.from(headerRows[1].querySelectorAll('th'));
+  
+        let startColumn = -1;
+        let spanCount = 0;
+        secondRowHeaders.forEach((header, index) => {
+          const headerText = header.innerText.trim();
+          if (headerText !== '' || header.querySelector('div.unicon')) {
+            if (startColumn === -1) {
+              startColumn = index;
+            }
+            spanCount++;
+          }
+        });
+  
+        const mergedHeaderRow = document.createElement('tr');
+        firstRowHeaders.forEach((column, index) => {
+          if (index >= startColumn && index < startColumn + spanCount) {
+            column = secondRowHeaders[index - startColumn];
+          }
+          mergedHeaderRow.appendChild(column.cloneNode(true));
+        });
+  
+        const updatedHeaders = Array.from(mergedHeaderRow.querySelectorAll('th'));
+        for (let i = 0; i < updatedHeaders.length; i++) {
+          const headerDataTestId = updatedHeaders[i].getAttribute('data-testid');
+          if (headerDataTestId === colId) {
+            return i;
+          }
+        }
+      } else {
+        // Handle the case where there's only one header row
+        const singleRowHeaders = Array.from(headerRows[0].querySelectorAll('th'));
+        for (let i = 0; i < singleRowHeaders.length; i++) {
+          const headerDataTestId = singleRowHeaders[i].getAttribute('data-testid');
+          if (headerDataTestId === colId) {
+            return i;
+          }
+        }        
+        console.error('Not enough header rows found.');
+        return false;
+      }
+  
+      return false;
+    }, { tableId, colId });
+  
     if (columnIndex !== false) {
-      logger.info(
-        `Column with data-testid "${colId}" found at index: ${columnIndex}`
-      );
+      logger.info(`Column with data-testid "${colId}" found at index: ${columnIndex}`);
     } else {
       logger.error(`Column with data-testid "${colId}" not found.`);
     }
     return columnIndex;
   }
-
+  
   /**
    * Checks the search history functionality and verifies that search history items
    * can be clicked to populate the search field and trigger the search.
@@ -727,10 +702,7 @@ export class PageObject extends AbstractPage {
       logger.info('Element found');
 
       // Verify dropdown text and click
-      await page.waitForSelector(
-        `[data-testid="Search-Cover-ShowHistoryParagraph"]`,
-        { state: 'visible' }
-      );
+      await page.waitForSelector(`[data-testid="Search-Cover-ShowHistoryParagraph"]`, { state: 'visible' });
       await page.click('[data-testid="Search-Cover-ShowHistoryParagraph"]');
 
       logger.info('Clicked on the element');
@@ -771,6 +743,7 @@ export class PageObject extends AbstractPage {
         logger.error(`Search term "${trimmedTerm}" not found in history`);
       }
     }
+
   }
 
   /**
@@ -939,7 +912,7 @@ export class PageObject extends AbstractPage {
 
     return { success: true };
   }
-  /**
+/**
    * Check the ordering of table rows based on the urgency date and planned shipment date columns.
    * @param page - The Playwright page instance.
    * @param tableId - The ID or data-testid of the table element.
@@ -948,33 +921,44 @@ export class PageObject extends AbstractPage {
    * @returns An object containing the success status and an optional message if the ordering check fails.
    */
 
-  async checkDatesWithOrderList(
-    page: Page,
-    tableId: string,
-    nameColIdIndex: number,
-    urgencyColIndex: number,
-    plannedShipmentColIndex: number,
-    ordersIconColIndex: number,
-    modalSelector: string,
-    modalTableSelector: string,
-    urgencyModalColId: string,
-    plannedShipmentModalColId: string
-  ): Promise<{ success: boolean; message?: string }> {
-    // Step 1: Get all rows in the table
-    logger.info(urgencyColIndex);
+async checkDatesWithOrderList(
+  page: Page,
+  tableId: string,
+  nameColIdIndex: number,
+  urgencyColIndex: number,
+  plannedShipmentColIndex: number,
+  ordersIconColIndex: number,
+  modalSelector: string,
+  modalTableSelector: string,
+  urgencyModalColId: string,
+  plannedShipmentModalColId: string
+): Promise<{ success: boolean; message?: string }> {
+  // Step 1: Get all rows in the table
+  logger.info(urgencyColIndex);
 
-    let table = await page.$(`#${tableId}`);
-    if (!table) {
-      table = await page.$(`[data-testid="${tableId}"]`);
+  let table = await page.$(`#${tableId}`);
+  if (!table) {
+    table = await page.$(`[data-testid="${tableId}"]`);
+  }
+
+  if (!table) {
+    return {
+      success: false,
+      message: `Table with id "${tableId}" not found`
+    };
+  }
+
+  // Step 2: Get all rows in the table
+  const rows = await table.$$('tbody tr');
+  
+  // Step 3: Filter out rows that contain `th` elements
+  const filteredRows = [];
+  for (const row of rows) {
+    const thElements = await row.$$('th');
+    if (thElements.length === 0) {
+      filteredRows.push(row);
     }
-
-
-    if (!table) {
-      return {
-        success: false,
-        message: `Table with id "${tableId}" not found`
-      };
-    }
+  }
 
   // Step 4: Log total rows found
   logger.info(`Total rows found in the table: ${filteredRows.length}`);
@@ -1014,83 +998,32 @@ export class PageObject extends AbstractPage {
         urgencyModalColId,
         plannedShipmentModalColId
 
+      );
 
-    // Step 2: Get all rows in the table
-    const rows = await table.$$('tbody tr');
-
-    // Step 3: Filter out rows that contain `th` elements
-    const filteredRows = [];
-    for (const row of rows) {
-      const thElements = await row.$$('th');
-      if (thElements.length === 0) {
-        filteredRows.push(row);
+      if (!result.success) {
+        // Log the error and continue testing
+        allTestsPassed = false; // Mark the overall success status as false
+        logger.error(`Test failed for order ${nameForErrorReport}. Dates do not match.`);
       }
+
+    } else {
+      logger.warn(`No icon found in the ordersIconColIndex column for row with urgency date ${urgencyDateForCompare} and planned shipment date ${plannedShipmentDateForCompare}`);
     }
-
-    // Step 4: Log total rows found
-    logger.info(`Total rows found in the table: ${filteredRows.length}`);
-
-    let allTestsPassed = true; // Variable to track the overall success status
-
-    for (let i = 0; i < filteredRows.length; i++) {
-      const row = filteredRows[i];
-      const cells = await row.$$('td');
-      let nameForErrorReport = await cells[nameColIdIndex].innerText();
-      let urgencyDateForCompare = await cells[urgencyColIndex].innerText();
-      let plannedShipmentDateForCompare =
-        await cells[plannedShipmentColIndex].innerText();
-      logger.info(`Urgency Date: ${urgencyDateForCompare}`);
-      logger.info(`Planned Shipment Date: ${plannedShipmentDateForCompare}`);
-
-      // Click on the icon in the ordersIconColIndex column
-      const iconCell = cells[ordersIconColIndex];
-      const icon = await iconCell.$('img.link_img');
-      if (icon) {
-        // Scroll the icon into view before clicking it
-        await iconCell.evaluate(node =>
-          node.scrollIntoView({ behavior: 'smooth', block: 'center' })
-        );
-        await page.waitForTimeout(500); // Optional: wait for smooth scroll to finish
-
-        await icon.click();
-        logger.info(
-          `Clicked on the icon in row with urgency date ${urgencyDateForCompare} and planned shipment date ${plannedShipmentDateForCompare}`
-        );
-        const result = await this.ordersListVerifyModalDates(
-          page,
-          modalSelector,
-          modalTableSelector,
-          urgencyDateForCompare,
-          plannedShipmentDateForCompare,
-          urgencyModalColId,
-          plannedShipmentModalColId
-        );
-
-        if (!result.success) {
-          // Log the error and continue testing
-          allTestsPassed = false; // Mark the overall success status as false
-          logger.error(
-            `Test failed for order ${nameForErrorReport}. Dates do not match.`
-          );
-        }
-      } else {
-        logger.warn(
-          `No icon found in the ordersIconColIndex column for row with urgency date ${urgencyDateForCompare} and planned shipment date ${plannedShipmentDateForCompare}`
-        );
-      }
-    }
-
-    // Return the overall success status
-    if (!allTestsPassed) {
-      return {
-        success: false,
-        message:
-          'One or more orders failed the date comparison test. Check logs for details.'
-      };
-    }
-
-    return { success: true };
   }
+
+  // Return the overall success status
+  if (!allTestsPassed) {
+    return {
+      success: false,
+      message: "One or more orders failed the date comparison test. Check logs for details."
+    };
+  }
+
+  return { success: true };
+}
+
+
+
 
   /**
    * Click a button with the specified text and locator.
@@ -1098,6 +1031,7 @@ export class PageObject extends AbstractPage {
    * @param locator - The selector to locate the button element.
    * @returns A promise that resolves when the button is clicked.
    */
+
   async clickButton(
     textButton: string,
     locator: string,
@@ -1158,7 +1092,7 @@ export class PageObject extends AbstractPage {
     await searchTable.press('Enter');
   }
 
-  /**
+    /**
    * Поиск в основой таблице
    * @param nameSearch - имя которое вводим в поиск таблицы и осуществляем поиск but my clickign search icon
    * @param locator - локатор селектора [data-testid=**]
@@ -1174,7 +1108,6 @@ export class PageObject extends AbstractPage {
     const searchIcon = table.locator('[data-testid="Search-Cover-Icon"]');
     await searchIcon.click();
   }
-
   /**
    * Wait for the table body to become visible.
    * @param locator - The selector to locate the table element. [data-testid=**]
@@ -1184,19 +1117,6 @@ export class PageObject extends AbstractPage {
     const locatorTable = this.page.locator(locator);
 
     await this.page.waitForSelector(`${locator} tbody tr`, {
-      state: 'visible'
-    });
-  }
-
-  /**
-   * Wait for the table body to become visible.
-   * @param locator - The selector to locate the table element. [data-testid=**]
-   * @returns A promise that resolves when the table body is visible.
-   */
-  async waitingTableBodyNoThead(locator: string) {
-    const locatorTable = this.page.locator(locator);
-
-    await this.page.waitForSelector(`${locator} tbody .td-row`, {
       state: 'visible'
     });
   }
@@ -1246,6 +1166,7 @@ export class PageObject extends AbstractPage {
     expect(isSameDate).toBe(true);
   }
 
+
   async ordersListVerifyModalDates(
     page: Page,
     modalSelectorId: string,
@@ -1256,53 +1177,29 @@ export class PageObject extends AbstractPage {
     plannedShipmentDateId: string
   ): Promise<{ success: boolean; message?: string }> {
     // Step 1: Check that the modal has opened
-
-    await page.waitForSelector(`[data-testid="${modalSelectorId}"]`, {
-      state: 'visible',
-      timeout: 5000
-    });
-
+    await page.waitForSelector(`[data-testid="${modalSelectorId}"]`, { state: 'visible', timeout: 50000 });
     logger.info(`Modal opened: ${modalSelectorId}`);
 
     // Step 2: Find the table in the modal
     //const modalTable = await page.$(`[data-testid="${modalTableSelectorId}"]`);
 
-
-    const table = await page.waitForSelector(
-      `[data-testid="${modalTableSelectorId}"]`,
-      { state: 'visible', timeout: 5000 }
-    );
-
+    const table = await page.waitForSelector(`[data-testid="${modalTableSelectorId}"]`, { state: 'visible', timeout: 50000 });
     if (!table) {
-      logger.error(
-        `Table with selector "${modalTableSelectorId}" not found in the modal.`
-      );
+      logger.error(`Table with selector "${modalTableSelectorId}" not found in the modal.`);
       return {
         success: false,
         message: `Table with selector "${modalTableSelectorId}" not found in the modal.`
       };
     }
     await page.waitForTimeout(1000);
-    logger.info(
-      `Table with selector "${modalTableSelectorId}" found in the modal.`
-    );
+    logger.info(`Table with selector "${modalTableSelectorId}" found in the modal.`);
     // Step 3: Find the columns in the modal table
     console.log(modalTableSelectorId, urgencyDateId, plannedShipmentDateId);
-    const urgencyModalCellNumber = await this.findColumn(
-      page,
-      modalTableSelectorId,
-      urgencyDateId
-    );
+    const urgencyModalCellNumber = await this.findColumn(page, modalTableSelectorId, urgencyDateId);
 
     logger.info(`Urgency Modal Cell: ${urgencyModalCellNumber}`);
-    const plannedShipmentModalCellNumber = await this.findColumn(
-      page,
-      modalTableSelectorId,
-      plannedShipmentDateId
-    );
-    logger.info(
-      `Planned Shipment Modal Cell: ${plannedShipmentModalCellNumber}`
-    );
+    const plannedShipmentModalCellNumber = await this.findColumn(page, modalTableSelectorId, plannedShipmentDateId);
+    logger.info(`Planned Shipment Modal Cell: ${plannedShipmentModalCellNumber}`);
 
     if (!urgencyModalCellNumber || !plannedShipmentModalCellNumber) {
       logger.error(`Required columns not found in the modal table.`);
@@ -1326,30 +1223,25 @@ export class PageObject extends AbstractPage {
         filteredRows.push(row);
       } else {
       }
-    }
+    }  
     let urgencyModalDate = '';
     let plannedShipmentModalDate = '';
     let counter = 0;
     for (const row of filteredRows) {
-      const rowHtml = await row.evaluate(node => node.outerHTML);
-      logger.info(`Row HTML: ${rowHtml}`);
+        const rowHtml = await row.evaluate(node => node.outerHTML);
+        logger.info(`Row HTML: ${rowHtml}`);
       counter++;
       // Check if the row has the .not-deficit CSS class
-      const hasNotDeficitClass = await row.evaluate(node =>
-        node.classList.contains('not-deficit')
-      );
+      const hasNotDeficitClass = await row.evaluate(node => node.classList.contains('not-deficit'));
       if (!hasNotDeficitClass) {
         // Process the row as it doesn't have the .not-deficit CSS class
         const cells = await row.$$('td');
         urgencyModalDate = await cells[urgencyModalCellNumber].innerText();
-
-        logger.info('Urgency Modal Date:', urgencyModalDate);
-        plannedShipmentModalDate =
-          await cells[plannedShipmentModalCellNumber].innerText();
-        logger.info(
-          `Found the row without .not-deficit class. Urgency Date: ${urgencyModalCellNumber}, Planned Shipment Date: ${plannedShipmentModalCellNumber}`
-        );
-
+        
+        logger.info("Urgency Modal Date:" ,urgencyModalDate);
+        plannedShipmentModalDate = await cells[plannedShipmentModalCellNumber].innerText();
+        logger.info(`Found the row without .not-deficit class. Urgency Date: ${urgencyModalCellNumber}, Planned Shipment Date: ${plannedShipmentModalCellNumber}`);
+    
         // Perform any further actions with this row
         break; // Exit the loop after finding the first matching row
       }
@@ -1358,29 +1250,23 @@ export class PageObject extends AbstractPage {
 
     logger.info(`Modal Urgency Date: ${urgencyModalDate}`);
     logger.info(`Modal Planned Shipment Date: ${plannedShipmentModalDate}`);
-
+  
     // Step 5: Confirm that the modal dates match the parent table dates
-    if (
-      urgencyModalColValForCompare.trim() !== urgencyModalDate.trim() ||
-      plannedShipmentModalColValForCompare.trim() !==
-        plannedShipmentModalDate.trim()
-    ) {
-      this.page.mouse.dblclick(1, 1);
+    if (urgencyModalColValForCompare.trim() !== urgencyModalDate.trim() || plannedShipmentModalColValForCompare.trim() !== plannedShipmentModalDate.trim()) {
+      this.page.mouse.dblclick(1,1);
       logger.error(`counter: ${counter}`);
-      logger.error(
-        `Dates do not match. Parent table: ${urgencyModalColValForCompare}, ${plannedShipmentModalColValForCompare}. Modal: ${urgencyModalDate}, ${plannedShipmentModalDate}.`
-      );
+      logger.error(`Dates do not match. Parent table: ${urgencyModalColValForCompare}, ${plannedShipmentModalColValForCompare}. Modal: ${urgencyModalDate}, ${plannedShipmentModalDate}.`);
       return {
         success: false,
         message: `Dates do not match. Parent table: ${urgencyModalColValForCompare}, ${plannedShipmentModalColValForCompare}. Modal: ${urgencyModalDate}, ${plannedShipmentModalDate}.`
       };
     }
-    this.page.mouse.dblclick(1, 1);
-    logger.info(
-      `Dates MATCH for row with urgency date ${urgencyModalColValForCompare} and planned shipment date ${plannedShipmentModalColValForCompare}.`
-    );
+    this.page.mouse.dblclick(1,1);
+    logger.info(`Dates MATCH for row with urgency date ${urgencyModalColValForCompare} and planned shipment date ${plannedShipmentModalColValForCompare}.`);
     return { success: true };
   }
+
+  
 
   /** Проверка текущей даты в локаторе
    * @param locator - локатор селектора [data-testid=**]
@@ -1399,6 +1285,7 @@ export class PageObject extends AbstractPage {
     console.log(`Текущая дата "${formattedToday}" успешно найдена в тексте.`);
     return formattedToday;
   }
+
 
   // Проверка модального окна Запустить в производство
   async checkModalWindowLaunchIntoProduction() {
@@ -1650,12 +1537,12 @@ export class PageObject extends AbstractPage {
     await expect(containsSearchValue).toBe(true);
   }
 
-  /**
+  /** 
    * Show the left table if it is not visible
    * @param tableId of the table to search for
    * @param buttonId of the button that we will click on
    */
-  async showLeftTable(tableId: string, buttonId: string) {
+  async showLeftTable(tableId: string, buttonId: string){
     await this.page.waitForLoadState('networkidle');
     // Capture the number of columns from the checkTableColumns method
     const button = `[data-testid="${buttonId}"]`;
@@ -1663,44 +1550,35 @@ export class PageObject extends AbstractPage {
     console.log(table);
     console.log(button);
     const isVisible = await this.page.isVisible(table);
-
     console.log(isVisible);
     this.page.waitForTimeout(500);
     if (!isVisible){
         await this.page.click(button);
         await this.page.waitForSelector(table, { state: 'visible' });
-
     }
   }
-  /**
+  /** 
    * Get the ids of all the columns data-testid passed in and return an array of Ids
    * @param tableId of the table to search for
    * @param page curent Page
    * @param searchFields the array of data-testids to search for
    * @returns array of integers
    */
-  async getSearchableColumnIds(
-    page: Page,
-    tableId: string,
-    searchFields: string[]
-  ): Promise<number[]> {
+  async getSearchableColumnIds(page: Page, tableId: string, searchFields: string[]): Promise<number[]> {
     const columnIds: number[] = [];
-
+  
     // Wait for the table to be visible
     const tableSelector = `[data-testid="${tableId}"], #${tableId}`;
-    await page.waitForSelector(tableSelector, {
-      state: 'visible',
-      timeout: 10000
-    });
+    await page.waitForSelector(tableSelector, { state: 'visible', timeout: 10000 });
     logger.info(`Table with ID ${tableId} is visible`);
-
+  
     for (const field of searchFields) {
       logger.info(`Finding column for field: ${field}`);
 
       const columnId = await this.findColumn(page, tableId, field);
-
+    
       logger.info(`Found column ID: ${columnId} for field: ${field}`);
-
+  
       if (columnId !== false) {
         columnIds.push(columnId);
         logger.info(`Column ID ${columnId} added to columnIds array`);
@@ -1709,12 +1587,15 @@ export class PageObject extends AbstractPage {
         logger.warn(`Column not found for field: ${field}`);
       }
     }
-
+  
     logger.info(`Final column IDs: ${JSON.stringify(columnIds)}`);
     console.log(`Final column IDs: ${JSON.stringify(columnIds)}`); // Additional console log
-
+  
     return columnIds;
   }
+  
+  
+
 
   /** Проверяем, что в первой строке содержится искомое имя
    * @param name - искомое значение
@@ -1790,6 +1671,7 @@ export class PageObject extends AbstractPage {
     await headerCells.nth(cellIndex - 1).click();
     console.log(`Кликнули по ячейке ${cellIndex} заголовка таблицы.`);
   }
+
 
   /** Получение потомков из спецификации сущности
    *Перебираем таблицу спецификацию сущности и сохраняем в отдельные массивые
@@ -1878,6 +1760,7 @@ export class PageObject extends AbstractPage {
         `Ожидаемое значение "${nameOperation}" не найдено в тексте операции: "${operation}"`
       );
     }
+
 
     console.log(
       `Ожидаемое значение "${nameOperation}" успешно найдено в тексте операции.`
@@ -1979,11 +1862,11 @@ export class PageObject extends AbstractPage {
     const yourQuantity = await modalWindow.locator(
       '[data-testid="ModalAddWaybill-WaybillDetails-OwnQuantityInput"]'
     );
-    const needQuantity = await this.getValueOrClickFromFirstRow(
+    const needQuantity = await this.getValueFromFirstRow(
       '[data-testid="ModalAddWaybill-WaybillDetails-TableContainer"]',
       4
     );
-    // expect(yourQuantity).toHaveValue(needQuantity);
+    expect(yourQuantity).toHaveValue(needQuantity);
     if (enterQuantity) {
       await yourQuantity.fill(enterQuantity);
       expect(await yourQuantity.inputValue()).toBe(enterQuantity);
@@ -1991,7 +1874,7 @@ export class PageObject extends AbstractPage {
     }
 
     if (checkbox === true) {
-      await this.getValueOrClickFromFirstRow(
+      await this.getValueFromFirstRow(
         '[data-testid="ModalAddWaybill-ShipmentDetailsTable-Table"]',
         6,
         Click.Yes,
@@ -2042,44 +1925,7 @@ export class PageObject extends AbstractPage {
       ' Создать приход ',
       '[data-testid="ModalAddWaybill-ControlButtons-CreateIncomeButton"]',
       Click.No
-    );
-  }
 
-  /** Вводим значение в инпут по локатору или можем его вернуть
-   * @param locator - локатор инпута
-   * @param qunatity - значение которое можно ввести в данный инпут
-   */
-  async enterTheValueIntoTheLocatorInput(locator: string, qunatity?: string) {
-    const input = await this.page.locator(locator);
-    if (qunatity) {
-      await input.fill(qunatity);
-      expect(await input.inputValue()).toBe(qunatity);
-    }
-    await input.press('Enter');
-    const inputValue = await input.inputValue();
-    return inputValue;
-  }
-
-  async completesSetsModalWindow() {
-    const locatorModalWindow = '[data-testid="ModalKitsList-RightContent"]';
-    const modalWindow = this.page.locator(locatorModalWindow);
-
-    await expect(modalWindow).toBeVisible();
-    await this.waitingTableBody(locatorModalWindow);
-
-    await expect(
-      modalWindow.locator('h3', { hasText: 'Скомплектованные наборы' })
-    ).toBeVisible();
-
-    await this.clickButton(
-      ' Выбрать ',
-      '[data-testid="ModalKitsList-SelectButton"]',
-      Click.No
-    );
-    await this.clickButton(
-      ' Отменить ',
-      '[data-testid="ModalKitsList-CancelButton"]',
-      Click.No
     );
   }
 }
