@@ -61,7 +61,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
     async fetchCreateProductionTask(data: ICreateProductionTaskData) {
-      const result = await Reqi(`api/production-task/create`, {
+      const result = await Reqi(`api/production-task/`, {
         method: 'POST',
         body: JSON.stringify(data),
         headers: {
@@ -101,7 +101,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       this.refreshStatusProductionTask(data);
     },
     async fetchUpdateProductionTask(data: IUpdateProductionTaskData) {
-      const result = await Reqi(`api/production-task/update`, {
+      const result = await Reqi(`api/production-task/`, {
         method: 'PUT',
         body: JSON.stringify(data),
         headers: {
