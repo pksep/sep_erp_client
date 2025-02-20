@@ -159,7 +159,10 @@ const checkContact = (contact: ModelContact, checked: boolean) => {
 };
 
 const isCheckedAll = () => {
-  return state.checkedContacts.length === filteredContacts.value.length;
+  return (
+    state.checkedContacts.length === filteredContacts.value.length &&
+    filteredContacts.value.length > 0
+  );
 };
 
 const checkFileAll = (checked: boolean) => {

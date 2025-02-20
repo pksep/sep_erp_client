@@ -143,7 +143,10 @@ const checkCompany = (id: number, checked: boolean) => {
 };
 
 const isCheckedAll = () => {
-  return state.allCompanies.length === state.checkedIds.length;
+  return (
+    state.allCompanies.length === state.checkedIds.length &&
+    state.allCompanies.length > 0
+  );
 };
 
 const checkCompaniesAll = (checked: boolean) => {

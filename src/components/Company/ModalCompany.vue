@@ -503,7 +503,7 @@ h4 {
   & > div {
     display: flex;
     gap: 15px;
-    align-items: center;
+    align-items: start;
   }
 }
 

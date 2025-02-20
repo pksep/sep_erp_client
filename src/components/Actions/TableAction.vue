@@ -611,7 +611,7 @@ const checkModalType = item => {
       state.entityId = item.product_id;
       break;
     case ActionEntityTypes.material:
-      openInNewTab(`/material/add/edit/${item.material_id}`);
+      openInNewTab(`/material/edit/false/${item.material_id}`);
       break;
     case ActionEntityTypes.instrument:
       openInNewTab(`/instrument/edit/false/${item.instrument_id}`);

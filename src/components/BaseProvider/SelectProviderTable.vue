@@ -120,7 +120,10 @@ const checkProvider = (provider: ModelProviders, checked: boolean) => {
 };
 
 const isCheckedAll = () => {
-  return state.checkedProviders.length === filteredProviders.value.length;
+  return (
+    state.checkedProviders.length === filteredProviders.value.length &&
+    filteredProviders.value.length > 0
+  );
 };
 
 const checkFileAll = (checked: boolean) => {

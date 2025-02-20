@@ -175,7 +175,10 @@ const checkContact = (id: number, checked: boolean) => {
 };
 
 const isCheckedAll = () => {
-  return state.allContacts.length === state.checkedIds.length;
+  return (
+    state.allContacts.length === state.checkedIds.length &&
+    state.allContacts.length > 0
+  );
 };
 
 const checkContactsAll = (checked: boolean) => {

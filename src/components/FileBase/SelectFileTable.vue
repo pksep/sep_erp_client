@@ -122,7 +122,10 @@ const checkFile = (file: ModelDocuments, checked: boolean) => {
 };
 
 const isCheckedAll = () => {
-  return state.checkedDocuments.length === state.documents.length;
+  return (
+    state.checkedDocuments.length === state.documents.length &&
+    state.documents.length > 0
+  );
 };
 
 const checkFileAll = (checked: boolean) => {

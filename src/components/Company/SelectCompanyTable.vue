@@ -189,7 +189,10 @@ const checkCompany = (company: ModelCompany, checked: boolean) => {
 };
 
 const isCheckedAll = () => {
-  return state.checkedCompanies.length === filteredCompanies.value.length;
+  return (
+    state.checkedCompanies.length === filteredCompanies.value.length &&
+    filteredCompanies.value.length > 0
+  );
 };
 
 const checkFileAll = (checked: boolean) => {
