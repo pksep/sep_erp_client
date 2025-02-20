@@ -296,13 +296,6 @@
           </button>
         </div>
 
-        <ShComplit
-          v-if="state.getOneShipments?.sh_complit_id"
-          :sh_complit_id="state.getOneShipments?.sh_complit_id"
-          :ship="state.getOneShipments"
-          data-testid="ModalShipments-ShipmentDetails-ShComplit"
-        />
-
         <ModalOpenFile
           :parametrs="state.itemFiles"
           v-if="state.itemFiles"
@@ -369,7 +362,6 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import ShComplit from '@/components/IssueShipment/ShComplit';
 import TableSpetification from '@/components/CbEd/TableSptification';
 import { ActionEntityTypes, eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -400,7 +392,7 @@ const { destroyModalLeft, hiddens, destroyModalRight, destroyModalF } =
 const state = reactive({
   keyWhenModalGenerate: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
-
+  shComplits: [],
   select_tr_inx: null,
   tr: null,
   formData: new FormData(),
@@ -467,13 +459,11 @@ const unmount_filemodal = data => {
 };
 
 const unmount_sh_complit_handle = async is_true => {
-  state.loader = true;
   if (is_true) {
     for (const item of state.selected_sh) {
       item.status = 'Отгружено';
     }
   } else emit('unmount_sh_complit');
-  state.loader = false;
 };
 
 const childrenSord = async id => {
@@ -520,6 +510,7 @@ const childrenSord = async id => {
     });
 
     if (childrens) {
+      state.shComplits = childrens?.sh_complits || [];
       const child = childrens.childrens.filter(el => el.id != result.id);
       state.childrens = child;
     }

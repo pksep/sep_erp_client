@@ -94,7 +94,15 @@
                   <th data-testid="ModalShComlit-TableHead-Complectation">
                     Комплектация, особенности заказа
                   </th>
-                  <th data-testid="ModalShComlit-TableHead-Quantity">Кол-во</th>
+                  <th data-testid="ModalShComlit-TableHead-Quantity">
+                    Заказано всего
+                  </th>
+                  <th data-testid="ModalShComlit-TableHead-Shipped">
+                    Отгруженное кол-во
+                  </th>
+                  <th data-testid="ModalShComlit-TableHead-Need-By-Shipment">
+                    Требуется по заказу
+                  </th>
                   <th data-testid="ModalShComlit-TableHead-FreeQuantity">
                     Свободное кол-во
                   </th>
@@ -121,127 +129,22 @@
                   <!-- Создается промежуточная модель отгрузки  -->
                 </tr>
               </thead>
-              <tbody data-testid="ModalShComlit-TableBody">
-                <tr data-testid="ModalShComlit-TableBodyRow">
-                  <td
-                    class="center"
-                    data-testid="ModalShComlit-TableBody-ProductName"
-                  >
-                    {{ state.shipments?.product?.name }}
-                  </td>
-                  <td
-                    class="center"
-                    @click="openComplectation(state.shipments)"
-                    data-testid="ModalShComlit-TableBody-Complectation"
-                  >
-                    <img
-                      src="@/assets/img/link.jpg"
-                      class="link_img"
-                      atl="Показать"
-                      v-if="
-                        organiseListToFormat({
-                          kol: state.shipments.kol,
-                          listCbed: state.shipments?.product?.listCbed,
-                          listDetal: state.shipments?.product?.listDetal
-                        }).length
-                      "
-                      data-testid="ModalShComlit-TableBody-ComplectationImage"
-                    />
-                    <p
-                      v-else
-                      data-testid="ModalShComlit-TableBody-NoComplectation"
-                    >
-                      Нет комплектации
-                    </p>
-                  </td>
-                  <td
-                    class="center"
-                    data-testid="ModalShComlit-TableBody-Quantity"
-                  >
-                    {{ state.shipments?.kol }}
-                  </td>
-                  <!-- Кол-во -->
-                  <td
-                    class="center"
-                    data-testid="ModalShComlit-TableBody-FreeQuantity"
-                  >
-                    {{ readyShipments(state.shipments) }}
-                  </td>
-                  <!-- Готово к отгрузки -->
-                  <td
-                    style="width: 50px; word-break: break-all"
-                    class="click center active"
-                    @click="openDocuments(state.shipments)"
-                    data-testid="ModalShComlit-TableBody-Base"
-                  >
-                    {{ state.shipments.base }}
-                  </td>
-                  <td
-                    class="center"
-                    data-testid="ModalShComlit-TableBody-Buyer"
-                  >
-                    {{ state.shipments?.buyer?.name }}
-                  </td>
-                  <td
-                    class="center"
-                    data-testid="ModalShComlit-TableBody-NeedForShipment"
-                  >
-                    0
-                  </td>
-                  <!-- Потребность к отгрузке -->
-                  <td
-                    class="center"
-                    data-testid="ModalShComlit-TableBody-FabricNumber"
-                  >
-                    {{ state.shipments?.product?.designation }}
-                  </td>
-                  <td
-                    class="center"
-                    data-testid="ModalShComlit-TableBody-ShipmentDate"
-                  >
-                    {{ dateToFormat(state.shipments.dateShipments) }}
-                  </td>
-                  <td
-                    class="center cursor"
-                    @click="selectUser('executor')"
-                    data-testid="ModalShComlit-TableBody-Executor"
-                  >
-                    {{
-                      state.createrUser ? state.createrUser?.initial : 'Выбрать'
-                    }}
-                  </td>
-                  <td
-                    class="center cursor"
-                    @click="selectUser('controller')"
-                    data-testid="ModalShComlit-TableBody-Controller"
-                  >
-                    {{
-                      state.responsibleUser
-                        ? state.responsibleUser?.initial
-                        : 'Выбрать'
-                    }}
-                  </td>
-                </tr>
-              </tbody>
 
-              <tbody
-                v-if="state.childrens && state.childrens.length"
-                data-testid="ModalShComlit-TableBodyChildren"
-              >
+              <tbody data-testid="ModalShComlit-TableBodyChildren">
                 <tr
-                  v-for="sh of state.childrens"
-                  :key="sh"
+                  v-for="(shipmentShildren, index) of state.childrens"
+                  :key="shipmentShildren"
                   data-testid="ModalShComlit-TableBodyChildRow"
                 >
                   <td
                     class="center"
                     data-testid="ModalShComlit-TableBodyChild-ProductName"
                   >
-                    {{ sh?.product?.name }}
+                    {{ shipmentShildren?.product?.name }}
                   </td>
                   <td
                     class="center"
-                    @click="openComplectation(sh)"
+                    @click="openComplectation(shipmentShildren)"
                     data-testid="ModalShComlit-TableBodyChild-Complectation"
                   >
                     <img
@@ -250,9 +153,9 @@
                       atl="Показать"
                       v-if="
                         organiseListToFormat({
-                          kol: sh.kol,
-                          listCbed: sh?.product?.listCbed,
-                          listDetal: sh?.product?.listDetal
+                          kol: shipmentShildren?.kol,
+                          listCbed: shipmentShildren?.product?.listCbed,
+                          listDetal: shipmentShildren?.product?.listDetal
                         }).length
                       "
                       data-testid="ModalShComlit-TableBodyChild-ComplectationImage"
@@ -266,29 +169,52 @@
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalShComlit-TableBodyChild-Quantity"
+                    data-testid="ModalShComlit-TableBody-Quantity"
                   >
-                    {{ sh?.kol }}
+                    {{ shipmentShildren?.kol + shipmentShildren?.shipped }}
                   </td>
+                  <!-- Заказано всего -->
+                  <td
+                    class="center"
+                    data-testid="ModalShComlit-TableBody-Shipped"
+                  >
+                    {{ shipmentShildren?.shipped }}
+                  </td>
+                  <!-- Отгруженное кол-во -->
+                  <td
+                    class="center"
+                    data-testid="ModalShComlit-TableBody-Need-By-Shipment"
+                  >
+                    <input
+                      type="number"
+                      @input="event => changeShippedKol(event, index)"
+                      :value="shipmentShildren.countToShipp"
+                      :style="{ width: '50px' }"
+                      :min="1"
+                      data-testid="ModalShComlit-TableBody-Need-By-Shipment-Input"
+                    />
+                  </td>
+                  <!-- Требуется по заказу -->
+
                   <td
                     class="center"
                     data-testid="ModalShComlit-TableBodyChild-FreeQuantity"
                   >
-                    {{ readyShipments(sh) }}
+                    {{ readyShipments(shipmentShildren) }}
                   </td>
                   <td
                     style="width: 50px; word-break: break-all"
                     class="click center active"
-                    @click="openDocuments(sh)"
+                    @click="openDocuments(shipmentShildren)"
                     data-testid="ModalShComlit-TableBodyChild-Base"
                   >
-                    {{ sh.base }}
+                    {{ shipmentShildren.base }}
                   </td>
                   <td
                     class="center"
                     data-testid="ModalShComlit-TableBodyChild-Buyer"
                   >
-                    {{ sh?.buyer?.name }}
+                    {{ shipmentShildren?.buyer?.name }}
                   </td>
                   <td
                     class="center"
@@ -301,13 +227,13 @@
                     class="center"
                     data-testid="ModalShComlit-TableBodyChild-FabricNumber"
                   >
-                    {{ sh?.product?.designation }}
+                    {{ shipmentShildren?.product?.designation }}
                   </td>
                   <td
                     class="center"
                     data-testid="ModalShComlit-TableBodyChild-ShipmentDate"
                   >
-                    {{ dateToFormat(sh.date_shipments) }}
+                    {{ dateToFormat(shipmentShildren.date_shipments) }}
                   </td>
                   <td
                     class="center cursor"
@@ -333,6 +259,9 @@
               </tbody>
             </table>
           </div>
+          <p data-testid="ModalShComlit-TableBodyChild-Controller-Info">
+            Заказы с нулевым требованием по заказу не будут включены в отгрузку
+          </p>
         </div>
 
         <div data-testid="ModalShComlit-NoteSection">
@@ -389,19 +318,18 @@
             <button
               class="btn-status btn-black"
               @click="save"
-              v-if="state.isReadyForShipping"
               data-testid="ModalShComlit-Button-Ship"
             >
               Отгрузить
             </button>
-            <p
+            <!-- <p
               v-else
               style="color: red; font-weight: bold; text-align: center"
               data-testid="ModalShComlit-Button-Error"
             >
               Вы не можете отгрузить заказ. <br />готово к отгрузке меньше
               заказаного кол-ва
-            </p>
+            </p> -->
           </div>
         </div>
       </div>
@@ -512,12 +440,13 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
   ),
+  countToShipp: 0,
   isReadyForShipping: computed(() => {
     {
       if (props.selected_sh?.length) {
         let isReady = true;
         for (const selectedSh of props.selected_sh) {
-          isReady = selectedSh.kol <= selectedSh.product.quantity;
+          isReady = selectedSh?.kol <= selectedSh.product.quantity;
           if (!isReady) {
             return isReady;
           }
@@ -528,6 +457,28 @@ const state = reactive({
     }
   })
 });
+
+const changeShippedKol = (event, index: number): void => {
+  const newValue = Number(event.target.value);
+  const selectedShipment = state.childrens[index];
+  const maxValueByShipment = selectedShipment.kol;
+
+  const maxValue =
+    selectedShipment.product.quantity < maxValueByShipment
+      ? selectedShipment.product.quantity
+      : maxValueByShipment;
+
+  if (newValue < 0 || !Number.isInteger(newValue) || newValue > maxValue) {
+    event.target.value = state.childrens[index].countToShipp;
+    showMessage(
+      '',
+      `Вы не можете отгрузить число меньше 0 или больше ${maxValue} для данного заказа`,
+      'w'
+    );
+  } else {
+    state.childrens[index].countToShipp = newValue;
+  }
+};
 
 const destroyModal = (is_true = false) => {
   emits('unmount', is_true);
@@ -584,8 +535,13 @@ const selectUser = type => {
 };
 
 const save = async () => {
-  const child = state.childrens.map(el => ({ id: el.id }));
-  child.push({ id: state.shipments.id });
+  const child = state.childrens
+    .map(el => ({
+      id: el.id,
+      shipped: el.countToShipp
+    }))
+    .filter(shipmentChildren => shipmentChildren.shipped);
+
   await fetchSave(child);
 };
 
@@ -644,35 +600,48 @@ const readyShipments = sh => {
 };
 
 onMounted(async () => {
-  state.loader = true;
-
   try {
     if (!props.shipments_id && !props.selected_sh?.length) {
       showMessage('', 'Выберите задачу на отгрузку', 'w');
       return destroyModal();
     }
-
-    if (!props.selected_sh || !props.selected_sh?.length) {
-      // Если заказов нет и только один переданный
+    if (props.shipments_id) {
+      state.loader = true;
       const result = await shipmentsStore.fetchAllShipmentsById({
         id: props.shipments_id,
         light: true
       });
 
-      if (!result) return destroyModal();
-      state.shipments = result;
-    } else {
-      state.shipments = props.selected_sh[0];
-      state.childrens = props.selected_sh.filter(
-        el => el.id !== state.shipments.id
-      );
+      state.childrens.push(result);
+      state.loader = false;
     }
 
+    if (props.selected_sh?.length) {
+      state.childrens = state.childrens.concat(props.selected_sh);
+    }
+
+    state.childrens = state.childrens
+      .map(children => {
+        const quantityToShipp = children.kol;
+        return {
+          ...children,
+          countToShipp:
+            children.product.quantity < quantityToShipp
+              ? children.product.quantity
+              : quantityToShipp
+        };
+      })
+      .filter(children => children.countToShipp);
+    if (!state.childrens.length) {
+      showMessage('', 'Вы не можете отгрузить данные заказы', 'w');
+      return destroyModalF();
+    }
+
+    state.shipments = state.childrens[0];
     update();
   } catch (err) {
     console.error(err, 'shcomplitModal');
   }
-  state.loader = false;
 });
 </script>
 

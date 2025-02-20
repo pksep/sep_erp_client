@@ -1,5 +1,5 @@
 <template>
-  <div v-if="state.shipments" data-testid="ShComplit-MainContainer">
+  <div data-testid="ShComplit-MainContainer">
     <div class="block head_block" data-testid="ShComplit-head-block">
       <p>
         <span data-testid="ShComplit-order-number-label">
@@ -77,7 +77,6 @@
         :title="''"
         :key="state.table_document_key"
         :documents="state.documentsData"
-        data-testid="ShComplit-documents-table"
       />
 
       <div style="margin-bottom: 50px">
@@ -110,7 +109,6 @@
       :parametrs="state.docFiles"
       v-if="state.showModalFiles"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="ShComplit-modal-open-file"
     />
   </div>
 </template>
@@ -202,7 +200,7 @@ const updateShComplite = async () => {
 
 onMounted(async () => {
   try {
-    if (!props.sh_complit_id) return false;
+    // if (!props.sh_complit_id) return false;
     const complite = await shipmentsStore.fetchShComplitById(
       props.sh_complit_id
     );

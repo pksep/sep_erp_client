@@ -143,6 +143,14 @@ export const useShipmentStore = defineStore('shipments', {
       this.allShipments(result);
       return result;
     },
+    async fetchGetOneShipment(id: number): Promise<ModelShipments | null> {
+      const res = await Req(`api/shipments/oneships/${id}`);
+      if (!res.ok) return null;
+
+      const result = await res.json();
+      this.setOneShipment(result);
+      return result;
+    },
     /**
      * @todo удалить. нигде не используется
      * @date 15.10.2024

@@ -21,7 +21,14 @@
         >
           Печать
         </button>
-
+        <button
+          v-if="state.hasAcess"
+          data-testid="IssueToPull-Button-Ship-Complit"
+          class="btn-small"
+          @click="openShComplit"
+        >
+          Открыть отгрузки
+        </button>
         <button
           v-if="state.hasAcess"
           data-testid="IssueToPull-Button-Ship"
@@ -33,13 +40,11 @@
       </div>
     </div>
     <Loader data-testid="IssueToPull-Loader-Loading" v-if="state.loader" />
-    <ModalShComlit
-      data-testid="IssueToPull-ModalShComlit-ShipmentModal"
-      v-if="state.showShipmentModal && state.selectShipments"
-      :key="state.shipmentKey"
-      :is_change_komplit="true"
-      :shipments_id="state.selectShipments.id"
-      @unmount="state.shipmentComplit"
+
+    <ModalShComplitList
+      v-if="state.showShComplitModal"
+      :key="state.shipmentComplitKey"
+      :shipment-id="state.selectShipments?.id"
     />
   </div>
 </template>
@@ -47,18 +52,20 @@
 <script setup lang="ts">
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock';
 import { computed, reactive, ref } from 'vue';
-import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit';
 import { useAuthStore } from '@/stores/auth';
 import { showMessage } from '@/utils';
 import { random } from 'lodash';
+import ModalShComplitList from '@/components/Sclad/ModalShComplitList.vue';
 
 const authStore = useAuthStore();
 const state = reactive({
   loader: false,
   shipmentKey: random(1, 999),
+  shipmentComplitKey: random(1, 999),
   selectShipments: null,
   isPrint: false,
   showShipmentModal: false,
+  showShComplitModal: false,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
   ),
@@ -73,6 +80,14 @@ const unmountSelectShipment = sh => {
 const printPage = () => {
   state.isPrint = true;
   setTimeout(() => (state.isPrint = false));
+};
+
+const openShComplit = () => {
+  if (!state.selectShipments || !state.selectShipments?.id)
+    return showMessage('', 'Для начала выберите задачу', 'w');
+
+  state.showShComplitModal = true;
+  state.shipmentComplitKey = random(1, 999);
 };
 
 const openShipment = () => {
