@@ -1,96 +1,101 @@
 <template>
-  <header class="authorization__block__header" data-testid="LoginForm-Header">
-    <slot name="header" />
-    <figure
-      class="authorization__block__figure"
-      data-testid="LoginForm-Header-Figure"
-    >
-      <picture data-testid="LoginForm-HeaderFigure-HeaderPicture">
-        <img
-          src="@/assets/icons/Logotype.png"
-          alt="логотип sep-erp"
-          loading="lazy"
-          data-testid="LoginForm-HeaderPicture-HeaderImg"
+  <section :data-testid="props.dataTestid">
+    <header class="authorization__block__header" data-testid="LoginForm-Header">
+      <slot name="header" />
+      <figure
+        class="authorization__block__figure"
+        data-testid="LoginForm-Header-Figure"
+      >
+        <picture data-testid="LoginForm-HeaderFigure-HeaderPicture">
+          <img
+            src="@/assets/icons/Logotype.png"
+            alt="логотип sep-erp"
+            loading="lazy"
+            data-testid="LoginForm-HeaderPicture-HeaderImg"
+          />
+        </picture>
+      </figure>
+    </header>
+    <div class="authorization__block__login" data-testid="LoginForm-Block">
+      <h1 class="authorization__title" data-testid="LoginForm-Block-Title">
+        Вход в ERP-систему
+      </h1>
+      <div
+        class="authorization__inputs"
+        data-testid="LoginForm-Inputs-TabelNumber"
+      >
+        <label
+          class="authorization__label authorization__label_darken"
+          for="tabel"
+          data-testid="LoginForm-TabelNumber-Label"
+          >Табельный номер</label
+        >
+        <YCombobox
+          class="authorization__combobox"
+          data-testid="LoginForm-TabelNumber-Combobox"
+          id="tabel"
+          :options="state.data.tabels"
+          :disable-open="state.data.tabels?.length == 0"
+          :default-option="state.data.tabel"
+          placeholder="Введите табельный номер"
+          @change="getTabel"
+          @error="findData"
         />
-      </picture>
-    </figure>
-  </header>
-  <div class="authorization__block__login" data-testid="LoginForm-Block">
-    <h1 class="authorization__title" data-testid="LoginForm-Block-Title">
-      Вход в ERP-систему
-    </h1>
-    <div
-      class="authorization__inputs"
-      data-testid="LoginForm-Inputs-TabelNumber"
-    >
-      <label
-        class="authorization__label authorization__label_darken"
-        for="tabel"
-        data-testid="LoginForm-TabelNumber-Label"
-        >Табельный номер</label
-      >
-      <YCombobox
-        class="authorization__combobox"
-        data-testid="LoginForm-TabelNumber-Combobox"
-        id="tabel"
-        :options="state.data.tabels"
-        :disable-open="state.data.tabels?.length == 0"
-        :default-option="state.data.tabel"
-        placeholder="Введите табельный номер"
-        @change="getTabel"
-        @error="findData"
+      </div>
+      <div class="authorization__inputs" data-testid="LoginForm-Inputs-Login">
+        <label
+          class="authorization__label authorization__label_darken"
+          for="initial"
+          data-testid="LoginForm-Login-Label"
+          >Логин</label
+        >
+        <YCombobox
+          class="authorization__combobox"
+          data-testid="LoginForm-Login-Combobox"
+          name="initial"
+          id="initial"
+          placeholder="Введите логин"
+          :default-option="state.data.login"
+          :disable-open="state.data.logins?.length == 0"
+          :options="state.data.logins"
+          @change="getLogin"
+          @error="findData"
+        />
+      </div>
+      <Password
+        v-model="state.data.password"
+        data-testid="LoginForm-Password"
       />
-    </div>
-    <div class="authorization__inputs" data-testid="LoginForm-Inputs-Login">
-      <label
-        class="authorization__label authorization__label_darken"
-        for="initial"
-        data-testid="LoginForm-Login-Label"
-        >Логин</label
+      <div
+        class="authorization__save-account"
+        data-testid="LoginForm-SaveAccount"
       >
-      <YCombobox
-        class="authorization__combobox"
-        data-testid="LoginForm-Login-Combobox"
-        name="initial"
-        id="initial"
-        placeholder="Введите логин"
-        :default-option="state.data.login"
-        :disable-open="state.data.logins?.length == 0"
-        :options="state.data.logins"
-        @change="getLogin"
-        @error="findData"
-      />
-    </div>
-    <Password v-model="state.data.password" data-testid="LoginForm-Password" />
-    <div
-      class="authorization__save-account"
-      data-testid="LoginForm-SaveAccount"
-    >
-      <YCheckbox
-        size="big"
-        id="save"
-        v-model="state.isSaveSession"
-        data-testid="LoginForm-SaveAccount-Checkbox"
-        class="authorization__save-account__checkbox"
-      />
-      <label
-        for="save"
-        class="authorization__label authorization__label_checkbox"
-        data-testid="LoginForm-Checkbox-Label"
+        <YCheckbox
+          size="big"
+          id="save"
+          v-model="state.isSaveSession"
+          data-testid="LoginForm-SaveAccount-Checkbox"
+          class="authorization__save-account__checkbox"
+        />
+        <label
+          for="save"
+          class="authorization__label authorization__label_checkbox"
+          data-testid="LoginForm-Checkbox-Label"
+        >
+          Запомнить аккаунт
+        </label>
+      </div>
+      <YButton
+        class="authorization__login"
+        type="submit"
+        :disabled="state.isDisabledLogin"
+        size="small"
+        data-testid="LoginForm-Login-Button"
+        @click="login"
+        >Войти</YButton
       >
-        Запомнить аккаунт
-      </label>
     </div>
-    <YButton
-      class="authorization__login"
-      type="submit"
-      :disabled="state.isDisabledLogin"
-      size="small"
-      data-testid="LoginForm-Login-Button"
-      @click="login"
-      >Войти</YButton
-    >
-  </div>
+  </section>
 </template>
 
 <script setup lang="ts">
@@ -99,7 +104,6 @@ import Password from '@/components/Authorization/Password';
 import type { IDataTestIdProp } from './interfaces/interfaces';
 import { showMessage } from '@/utils/';
 
-/* eslint-disable-next-line @typescript-eslint/no-unused-vars */
 const props = withDefaults(defineProps<IDataTestIdProp>(), {});
 
 const state = reactive({

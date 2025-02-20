@@ -455,15 +455,13 @@ figure.authorization__block-session__figure {
   }
   & fieldset.input-yui-kit {
     margin: 0;
-    padding-top: 2.5px;
-    padding-bottom: 2.5px;
     border-radius: 12px;
     &::before {
       border: 0;
     }
     & input.input-yui-kit__input {
-      padding-top: 16px;
-      padding-bottom: 16px;
+      padding-top: 18.5px;
+      padding-bottom: 18.5px;
     }
   }
   & button.button-yui-kit.authorization-options__login {

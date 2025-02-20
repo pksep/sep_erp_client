@@ -71,6 +71,7 @@ fieldset.input-yui-kit :deep(input.input-yui-kit__input) {
   padding-top: 18px;
   padding-bottom: 18px;
   padding-left: 15px;
+  width: calc(100% + 5px);
   font-size: 16px;
   border-radius: 12px;
   &::placeholder {
