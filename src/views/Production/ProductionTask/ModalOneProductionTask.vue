@@ -18,6 +18,28 @@
         </h3>
 
         <div v-if="state.productionTask">
+          <div
+            class="information__container"
+            data-testid="ModalOneProductionTask-InformationBlock"
+          >
+            <InformationBlocks
+              v-if="state.productionTask?.details_filters?.byOrder?.orderId"
+              :shipment-ids="
+                state.productionTask.details_filters.byOrder.orderId
+              "
+            />
+            <div data-testid="ModalOneProductionTask-Description-Container">
+              <h3 data-testid="ModalOneProductionTask-Description-Header">
+                Примечание
+              </h3>
+              <textarea
+                maxlength="250"
+                v-model="state.productionTask.description"
+                data-testid="ModalOneProductionTask-Description-Textarea"
+              ></textarea>
+            </div>
+          </div>
+
           <h3 data-testid="ModalOneProductionTask-SelectedPositionsTitle">
             Выбранные позиции
           </h3>
@@ -26,7 +48,7 @@
             :items="state.productionTask.workingPosition"
             :key="state.productionTask.workingPosition.length"
             :type-working="state.productionTask.working_type"
-            :changePrioryIdx="true"
+            :change-priory-idx="true"
             :delite-position="true"
             @unmount-change-position="unmountChangePosition"
             data-testid="ModalOneProductionTask-CommonTable"
@@ -76,6 +98,7 @@ import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/
 
 import { IModalProductionTaskOneProps } from './interfaces/production-task';
 import { showMessage } from '@/utils';
+import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
 
 const productionTaskStore = useProductionTaskStore();
 
@@ -88,8 +111,6 @@ const state = reactive({
   loader: false,
   productionTask: null
 });
-
-console.log('props/details_filters', props.productionTaskId);
 
 const updateProductionTask = async () => {
   state.loader = true;
@@ -110,7 +131,8 @@ const updateProductionTask = async () => {
   }
   const result = await productionTaskStore.fetchUpdateProductionTask({
     production_operation_pos: productionOperationPos,
-    productionTaskId: props.productionTaskId
+    productionTaskId: props.productionTaskId,
+    description: state.productionTask.description
   });
   result
     ? showMessage('', 'Успешно обновлено', 's')
@@ -132,7 +154,6 @@ onMounted(async () => {
     props.productionTaskId
   );
 
-  console.log('productionTask: ', state.productionTask);
   state.loader = false;
 });
 </script>
@@ -145,6 +166,10 @@ onMounted(async () => {
 .left-block-modal {
   width: 10%;
   animation: width-right 1s 1 ease;
+}
+.information__container {
+  display: flex;
+  justify-content: space-between;
 }
 @keyframes width {
   from {

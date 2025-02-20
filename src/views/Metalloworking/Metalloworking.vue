@@ -396,7 +396,7 @@
                 <td id="th7" class="center">
                   <img
                     src="@/assets/img/link.jpg"
-                    @click="returnShipmentsDateModal(metalowork?.detal)"
+                    @click="openShipments(metalowork?.detal)"
                     class="link_img"
                     atl="Показать"
                   />
@@ -833,7 +833,7 @@ const openOperation = async () => {
   state.loader = false;
 };
 
-const returnShipmentsDateModal = izd => {
+const openShipments = izd => {
   state.shipmentKey = random(1, 999);
   state.typeForShipment = EntityTypes.detal;
   state.idForSchipment = izd.id;

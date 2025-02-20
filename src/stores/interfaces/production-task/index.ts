@@ -11,6 +11,7 @@ export interface IUpdateStatusProductionTaskData {
 export interface IUpdateProductionTaskData {
   productionTaskId: number;
   production_operation_pos: IProductionTaskPositions[];
+  description: string;
 }
 
 interface IOperationPosition {
@@ -30,6 +31,7 @@ export interface ICreateProductionTaskData {
   readonly typeWork: StockOrderType;
   readonly details_filters: IDescriptionFilters;
   readonly productionOperationPos: IProductionTaskPositions[];
+  readonly description: string;
 }
 export interface IGetProductionTaskPafination {
   page: number;
