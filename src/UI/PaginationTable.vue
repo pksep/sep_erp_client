@@ -86,7 +86,7 @@ const props = withDefaults(defineProps<IPaginationTableProps>(), {
 const state = reactive({
   isActive: false,
   loader: false,
-  page: 1,
+  page: 0,
   searchString: '',
   isTableScrolling: false
 });
@@ -163,7 +163,7 @@ const clearFilters = async () => {
 
 const clearPaginationData = () => {
   emit('unmountClearItems');
-  state.page = 1;
+  state.page = 0;
 };
 
 const updateData = async () => {
@@ -241,7 +241,7 @@ watch(
 watch(
   () => state.searchString,
   async () => {
-    state.page = 1;
+    state.page = 0;
     await updateData();
   }
 );

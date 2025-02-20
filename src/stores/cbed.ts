@@ -48,7 +48,7 @@ export const useCbedStore = defineStore('cbed', {
       return result;
     },
     async getAllCbedPagination(data, deleteOlds = false) {
-      if (abortController && data.page === 1) {
+      if (abortController && data.page === 0) {
         abortController.abort();
       }
 
@@ -66,7 +66,7 @@ export const useCbedStore = defineStore('cbed', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      if (deleteOlds || data.page === 1) {
+      if (deleteOlds || data.page === 0) {
         this.setCbedPagination(result);
       } else {
         this.addAllCbedPagination(result);

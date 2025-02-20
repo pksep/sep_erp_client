@@ -45,7 +45,7 @@ export const useDetalStore = defineStore('detal', {
       data: IGetAllDetalPagination,
       deleteOlds = false
     ): Promise<boolean> {
-      if (abortController && data.page === 1) {
+      if (abortController && data.page === 0) {
         abortController.abort();
       }
 
@@ -64,7 +64,7 @@ export const useDetalStore = defineStore('detal', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      if (deleteOlds || data.page === 1) {
+      if (deleteOlds || data.page === 0) {
         this.setDetalPagination(result);
       } else {
         this.addDetalPagination(result);

@@ -34,7 +34,6 @@ export const useEquipmentStore = defineStore('equipment', {
   },
   actions: {
     async fetchEquipmentTypePagination(data) {
-      data.page--;
       const res = await Req(`api/equipment/pagination/type`, {
         method: 'post',
         headers: {
@@ -46,14 +45,13 @@ export const useEquipmentStore = defineStore('equipment', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      if (data.page === 1) {
+      if (data.page === 0) {
         this.setAllEquipmentTypePagination(result);
       } else {
         this.pushAllEquipmentTypePagination(result);
       }
     },
     async fetchEquipmentSubtypePagination(data) {
-      data.page--;
       const res = await Req(`api/equipment/pagination/subtype`, {
         method: 'post',
         headers: {
@@ -65,7 +63,7 @@ export const useEquipmentStore = defineStore('equipment', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      if (data.page === 1) {
+      if (data.page === 0) {
         this.setAllEquipmentSubtypePagination(result);
       } else {
         this.pushAllEquipmentSubtypePagination(result);
@@ -87,7 +85,6 @@ export const useEquipmentStore = defineStore('equipment', {
     },
 
     async fetchEquipmentPagination(data) {
-      data.page--;
       const res = await Req(`api/equipment/pagination/equipment`, {
         method: 'post',
         headers: {
@@ -99,7 +96,7 @@ export const useEquipmentStore = defineStore('equipment', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      if (data.page === 1) {
+      if (data.page === 0) {
         this.setAllEquipmentPagination(result);
         this.addOneEquipment(null);
       } else {

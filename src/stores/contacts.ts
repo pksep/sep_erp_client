@@ -29,7 +29,7 @@ export const useContactsStore = defineStore('contacts', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      if (data.page === 1) {
+      if (data.page === 0) {
         this._contacts = result.rows;
       } else {
         this._contacts.push(...result.rows);

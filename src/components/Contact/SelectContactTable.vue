@@ -111,7 +111,7 @@ const props = withDefaults(defineProps<ISelectContactTableProps>(), {
 });
 
 const state = reactive({
-  currentPage: 1,
+  currentPage: 0,
   searchString: '',
   loader: false,
   allContacts: computed(() => contactStore.allContacts),
@@ -179,7 +179,7 @@ const setSelected = () => {
 };
 
 const keySearch = async (key: string): Promise<void> => {
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.searchString = key;
   await updateData();
 };
@@ -191,7 +191,7 @@ const updateData = async () => {
     ...state.params
   });
 
-  if (state.currentPage === 1) {
+  if (state.currentPage === 0) {
     tbodyRef.value.scrollTop = 1;
   }
 };

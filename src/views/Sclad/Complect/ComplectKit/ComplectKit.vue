@@ -343,7 +343,7 @@ const route = useRoute();
 const scrollRef = ref(null);
 
 const state = reactive({
-  currentPage: 1,
+  currentPage: 0,
   isAssembleScroll: false,
   cbedsIds: [],
   productIds: [],
@@ -400,7 +400,7 @@ watch(
       state.loader = true;
       assembleStore.clearAssemble();
       state.val_search_str = '';
-      state.currentPage = 1;
+      state.currentPage = 0;
       state.cbedsIds = [];
       state.productIds = [];
       await updateData();
@@ -417,7 +417,7 @@ watch(
     state.responsible_user = null;
     state.sort_kit_count = 'all';
     state.val_search_str = '';
-    state.currentPage = 1;
+    state.currentPage = 0;
     state.cbedsIds = [];
     state.productIds = [];
     await updateData();
@@ -430,7 +430,7 @@ const clearAssembleFilters = async () => {
   state.responsible_user = null;
   state.sort_kit_count = 'all';
   state.val_search_str = '';
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.cbedsIds = [];
   state.productIds = [];
   await updateData();
@@ -444,7 +444,7 @@ const toSetOrdersAss = async work => {
   state.productIds = work.product_ids;
   state.cbedsIds = work.cbed_ids;
   assembleStore.clearAssemble();
-  state.currentPage = 1;
+  state.currentPage = 0;
   await updateData();
   state.loader = false;
 };
@@ -458,7 +458,7 @@ const toSetOrders = async shipments => {
   state.productIds = [shipments.product_id];
 
   assembleStore.clearAssemble();
-  state.currentPage = 1;
+  state.currentPage = 0;
   await updateData();
   state.loader = false;
 };
@@ -490,7 +490,7 @@ const unmount_user = async user => {
   if (state.type_open_user === 'filter_responsible') {
     state.loader = true;
     assembleStore.clearAssemble();
-    state.currentPage = 1;
+    state.currentPage = 0;
     state.sort_kit_count = 'all';
     state.val_search_str = '';
     state.cbedsIds = [];
@@ -598,13 +598,13 @@ const showInformIzdel = ass => {
 const keySearch = async str => {
   state.loader = true;
   state.val_search_str = str;
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.sort_kit_count = 'all';
   state.cbedsIds = [];
   state.productIds = [];
   state.responsible_user = null;
   assembleStore.clearAssemble();
-  state.currentPage = 1;
+  state.currentPage = 0;
   await updateData();
   state.loader = false;
 };
@@ -693,7 +693,7 @@ const clearAllKomplect = async () => {
   state.loader = true;
   state.val_search_str = '';
   assembleStore.clearAssemble();
-  state.currentPage = 1;
+  state.currentPage = 0;
   await updateData();
   state.loader = false;
 };
@@ -702,7 +702,7 @@ onMounted(async () => {
   state.loader = true;
 
   assembleStore.clearAssemble();
-  state.currentPage = 1;
+  state.currentPage = 0;
   await updateData();
 
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });

@@ -140,7 +140,7 @@ const props = withDefaults(defineProps<ISelectCompanyTableProps>(), {
 });
 
 const state = reactive({
-  currentPage: 1,
+  currentPage: 0,
   searchString: '',
   loader: false,
   allCompanies: computed(() => companyStore.allCompanies),
@@ -158,7 +158,7 @@ const filteredCompanies = computed(() =>
   )
 );
 const unmountFilterParams = async (params): Promise<void> => {
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.params = {
     ...state.params,
     ...params
@@ -167,7 +167,7 @@ const unmountFilterParams = async (params): Promise<void> => {
 };
 
 const unmountFilterTypes = async (types: string[]): Promise<void> => {
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.params = {
     ...state.params,
     filterByTypes: types
@@ -209,7 +209,7 @@ const setSelected = () => {
 };
 
 const keySearch = async (key: string): Promise<void> => {
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.searchString = key;
   await updateData();
 };
@@ -221,7 +221,7 @@ const updateData = async () => {
     ...state.params
   });
 
-  if (state.currentPage === 1) {
+  if (state.currentPage === 0) {
     tbodyRef.value.scrollTop = 1;
   }
 };

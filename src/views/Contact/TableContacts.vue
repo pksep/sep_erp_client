@@ -144,7 +144,7 @@ const props = withDefaults(defineProps<ITableContactProps>(), {
 });
 
 const state = reactive({
-  currentPage: 1,
+  currentPage: 0,
   searchString: '',
   loader: false,
   isSortedByAttention: false,
@@ -204,7 +204,7 @@ const closeCompanyModal = () => {
 };
 
 const keySearch = async (key: string): Promise<void> => {
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.searchString = key;
   await updateData();
 };
@@ -216,7 +216,7 @@ const updateData = async (): Promise<void> => {
     ...state.params
   });
 
-  if (state.currentPage === 1) {
+  if (state.currentPage === 0) {
     tbodyRef.value.scrollTop = 1;
   }
 };
@@ -256,7 +256,7 @@ watch(
   () => props.params,
   () => {
     state.params = JSON.parse(JSON.stringify(props.params));
-    state.currentPage = 1;
+    state.currentPage = 0;
     updateData();
   },
   { deep: true }

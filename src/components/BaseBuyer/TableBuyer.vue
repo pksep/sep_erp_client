@@ -70,7 +70,7 @@ const props = withDefaults(defineProps<ITableBuyerProps>(), {
 
 const state = reactive({
   span_buyer: null,
-  currentPage: 1,
+  currentPage: 0,
   searchString: '',
   isSortedByAttention: false,
   isSortedByDate: false,
@@ -99,7 +99,7 @@ const setBuyer = (buyer, e) => {
 
 const keySearch = async key => {
   state.loader = true;
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.searchString = key;
   await updateData();
   state.loader = false;

@@ -70,7 +70,7 @@ const props = withDefaults(defineProps<ISelectFromTableProps>(), {
 });
 
 const state = reactive({
-  page: 1,
+  page: 0,
   searchString: '',
   isTableScrolling: false,
   typeId: computed(() => props.rootParentId),
@@ -121,7 +121,7 @@ const handleClick = async entity => {
 };
 
 const clearPaginationData = () => {
-  state.page = 1;
+  state.page = 0;
 };
 
 const updateData = async () => {
@@ -186,7 +186,7 @@ watch(
 watch(
   () => state.searchString,
   async () => {
-    state.page = 1;
+    state.page = 0;
     await updateData();
   }
 );

@@ -607,7 +607,7 @@ const addDock = val => {
 
 const addProvider = async () => {
   await companyStore.fetchAllCompaniesPagination({
-    page: 1,
+    page: 0,
     filterByTypes: [EnumCompanyType.provider]
   });
   state.key_provider_modal = random(1, 999);

@@ -45,7 +45,7 @@ export const useInventaryStore = defineStore('inventary', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      if (data.page === 1) {
+      if (data.page === 0) {
         this.setAllInventaryTypePagination(result);
       } else {
         this.pushAllInventaryTypePagination(result);
@@ -77,7 +77,7 @@ export const useInventaryStore = defineStore('inventary', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      if (data.page === 1) {
+      if (data.page === 0) {
         this.setAllInventarySubtypePagination(result);
       } else {
         this.pushAllInventarySubtypePagination(result);
@@ -95,7 +95,7 @@ export const useInventaryStore = defineStore('inventary', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      if (data.page === 1) {
+      if (data.page === 0) {
         this.setAllInventaryPagination(result);
         this.addOneInventaryMytation(null);
       } else {

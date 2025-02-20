@@ -31,7 +31,7 @@ export const useCompanyStore = defineStore('company', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      if (data.page === 1) {
+      if (data.page === 0) {
         this._companies = result.rows;
       } else {
         this._companies = [...this._companies, ...result.rows];
