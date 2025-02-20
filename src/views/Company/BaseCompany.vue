@@ -15,6 +15,7 @@
             class="base_company__content__filter_component"
             @unmount="unmountFilterParams"
             label="По особенностям:"
+            disable-sort-by-own
           />
           <div class="divider" />
           <FilterByAttachment

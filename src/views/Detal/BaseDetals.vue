@@ -2,7 +2,7 @@
   <main class="detailsdb">
     <div class="detailsdb__header">
       <h3 class="detailsdb__title">База изделий, сборок и деталей</h3>
-      <Filter @unmount="unmountFilterParams" />
+      <Filter @unmount="unmountFilterParams" disable-sort-by-own />
     </div>
     <section class="detailsdb__tables">
       <TableProduct
