@@ -432,8 +432,8 @@ const save = async (): Promise<void> => {
     JSON.stringify(state.obj.unitsMeasurement)
   );
   state.formData.append(
-    'providers',
-    JSON.stringify(state.obj.providers.map(p => ({ id: p.id })))
+    'companyIds',
+    JSON.stringify(state.obj.providers.map(p => p.id))
   );
 
   const files = state.obj.documents.map(file => file.id);
