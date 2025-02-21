@@ -1,3 +1,4 @@
+<!-- @TODO компонент нигде не юзается. удалить-->
 <template>
   <div data-testid="ShComplit-MainContainer">
     <div class="block head_block" data-testid="ShComplit-head-block">
@@ -82,11 +83,7 @@
       <div style="margin-bottom: 50px">
         <h3 data-testid="ShComplit-add-files-heading">Добавить файлы</h3>
         <div style="height: 50px">
-          <FileLoader
-            :typeGetFile="'getfile'"
-            @unmount="file_unmount"
-            data-testid="ShComplit-file-loader"
-          />
+          <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
         </div>
       </div>
       <div
@@ -200,7 +197,7 @@ const updateShComplite = async () => {
 
 onMounted(async () => {
   try {
-    // if (!props.sh_complit_id) return false;
+    if (!props.sh_complit_id) return false;
     const complite = await shipmentsStore.fetchShComplitById(
       props.sh_complit_id
     );

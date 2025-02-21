@@ -40,7 +40,12 @@
       </div>
     </div>
     <Loader data-testid="IssueToPull-Loader-Loading" v-if="state.loader" />
-
+    <ModalShComlit
+      v-if="state.showShipmentModal && state.selectShipments?.id"
+      :key="state.shipmentKey"
+      :shipments_id="state.selectShipments.id"
+      data-testid="IssueToPull-ShipmentDetails-ModalShComlit"
+    />
     <ModalShComplitList
       v-if="state.showShComplitModal"
       :key="state.shipmentComplitKey"
@@ -55,7 +60,8 @@ import { computed, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { showMessage } from '@/utils';
 import { random } from 'lodash';
-import ModalShComplitList from '@/components/Sclad/ModalShComplitList.vue';
+import ModalShComplitList from '@/components/Sclad/ModalShComplitList';
+import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit';
 
 const authStore = useAuthStore();
 const state = reactive({
