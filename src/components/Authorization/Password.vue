@@ -50,7 +50,7 @@ const state = reactive({
 const password = defineModel();
 
 const changeType = (): void =>
-  (state.typePassword = state.typePassword != 'text' ? 'text' : 'password');
+  (state.typePassword = state.typePassword !== 'text' ? 'text' : 'password');
 </script>
 
 <style scoped>
