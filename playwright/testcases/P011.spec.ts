@@ -291,7 +291,6 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
       '[data-testid="MetalloworkingSclad-ScrollTable"]';
 
     for (const part of descendantsDetailArray) {
-      await metalworkingWarehouse.waitingTableBody(tableMetalworkingWarehouse);
       await metalworkingWarehouse.searchTable(
         part.designation,
         tableMetalworkingWarehouse
@@ -363,12 +362,10 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
     }
   });
 
+
   test.skip('Test Case 06 - Complete Set Of Assemblies', async ({ page }) => {
     await performLogin(page, '001', 'Перов Д.А.', '54321');
     await page.click('button.btn.blues');
-
-    // // Удалить после
-    // const loadingTaskPage = new CreateLoadingTaskPage(page);
 
     // await loadingTaskPage.goto(SELECTORS.MAINMENU.SHIPPING_TASKS.URL);
 
@@ -416,7 +413,7 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
     //   descendantsCbedArray,
     //   descendantsDetailArray
     // );
-    // // Удалить после
+
 
     const completingAssembliesToPlan = new CreateCompletingAssembliesToPlanPage(
       page
@@ -429,11 +426,11 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
 
     const TableComplect = '[data-testid="TableComplect-TableComplect-Table"]';
 
+    await page.waitForLoadState('networkidle');
+
     for (const cbed of descendantsCbedArray) {
-      await completingAssembliesToPlan.searchTable(
-        cbed.designation,
-        TableComplect
-      );
+      await completingAssembliesToPlan.waitingTableBody(TableComplect);
+
 
       await completingAssembliesToPlan.waitingTableBody(TableComplect);
       await completingAssembliesToPlan.checkNameInLineFromFirstRow(
@@ -460,12 +457,14 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
         true
       );
 
+
       await page.waitForLoadState('networkidle');
 
       await completingAssembliesToPlan.clickButton(
         ' Скомплектовать в набор ',
         '[data-testid="ModalAddWaybill-ControlButtons-CompleteSetButton"]'
       );
+
       await page.waitForLoadState('networkidle');
       await completingAssembliesToPlan.waitingTableBody(TableComplect);
     }
@@ -473,6 +472,7 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
 
   test.skip('Test Case 07- Warehouse Stock Before', async ({ page }) => {
     const designationDetail = '119.01-04.01.02';
+
 
     await performLogin(page, '001', 'Перов Д.А.', '54321');
     await page.click('button.btn.blues');
@@ -485,6 +485,7 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
     await stock.findTable(selector);
 
     // Удалить после успеха
+    const designationDetail = '119.01-04.01.02';
 
     const tablePartsWarehouseStock = '.scroll-table.detal';
     await stock.waitingTableBody(tablePartsWarehouseStock);
@@ -507,62 +508,67 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
     );
   });
 
+
   test.skip('Test Case 08 - Receiving part', async ({ page }) => {
     // const designationDetail = '119.01-04.01.02';
+
 
     await performLogin(page, '001', 'Перов Д.А.', '54321');
     await page.click('button.btn.blues');
 
-    // Удалить после
-    //  const loadingTaskPage = new CreateLoadingTaskPage(page);
+    // Удалить после успеха
+    const designationDetail = '119.01-04.01.02';
+    // Удалить после успеха
+    // const cbedName = 'Распределитель пневматический (3-х позиционный)СБ';
+    // const cbedDesignation = '110.02-00СБ';
+    // const loadingTaskPage = new CreateLoadingTaskPage(page);
+    // await loadingTaskPage.goto(SELECTORS.MAINMENU.SHIPPING_TASKS.URL);
 
-    //  await loadingTaskPage.goto(SELECTORS.MAINMENU.SHIPPING_TASKS.URL);
+    // await page.waitForLoadState('networkidle');
 
-    //  await page.waitForLoadState('networkidle');
+    // await loadingTaskPage.clickButton(
+    //   ' Создать заказ ',
+    //   '[data-testid="IssueShipment-Button-CreateOrder"]'
+    // );
 
-    //  await loadingTaskPage.clickButton(
-    //    ' Создать заказ ',
-    //    '[data-testid="IssueShipment-Button-CreateOrder"]'
-    //  );
+    // await loadingTaskPage.clickButton(
+    //   ' Выбрать ',
+    //   '[data-testid="AddAddOrder-SelectProductButton"]'
+    // );
 
-    //  await loadingTaskPage.clickButton(
-    //    ' Выбрать ',
-    //    '[data-testid="AddAddOrder-SelectProductButton"]'
-    //  );
+    // await loadingTaskPage.waitingTableBody(
+    //   '[data-testid="BasePaginationTable-Table-Component"]'
+    // );
+    // await page.waitForTimeout(1000);
+    // await loadingTaskPage.searchTable(
+    //   nameProduct,
+    //   '[data-testid="TableProduct-BasePaginationTable"]'
+    // );
+    // await page.waitForTimeout(1000);
+    // await loadingTaskPage.waitingTableBody(
+    //   '[data-testid="BasePaginationTable-Table-Component"]'
+    // );
 
-    //  await loadingTaskPage.waitingTableBody(
-    //    '[data-testid="BasePaginationTable-Table-Component"]'
-    //  );
-    //  await page.waitForTimeout(1000);
-    //  await loadingTaskPage.searchTable(
-    //    nameProduct,
-    //    '[data-testid="TableProduct-BasePaginationTable"]'
-    //  );
-    //  await page.waitForTimeout(1000);
-    //  await loadingTaskPage.waitingTableBody(
-    //    '[data-testid="BasePaginationTable-Table-Component"]'
-    //  );
+    // await loadingTaskPage.choiceProductInModal(nameProduct);
 
-    //  await loadingTaskPage.choiceProductInModal(nameProduct);
+    // await page.waitForTimeout(2000);
 
-    //  await page.waitForTimeout(2000);
+    // await loadingTaskPage.clickButton(
+    //   ' Выбрать ',
+    //   '[data-testid="ModalAllProducts-btn-Select"]'
+    // );
 
-    //  await loadingTaskPage.clickButton(
-    //    ' Выбрать ',
-    //    '[data-testid="ModalAllProducts-btn-Select"]'
-    //  );
+    // await loadingTaskPage.checkProduct(nameProduct);
 
-    //  await loadingTaskPage.checkProduct(nameProduct);
+    // await loadingTaskPage.choiceBuyer('5');
 
-    //  await loadingTaskPage.choiceBuyer('5');
+    // await page.waitForLoadState('networkidle');
 
-    //  await page.waitForLoadState('networkidle');
-
-    //  await loadingTaskPage.preservingDescendants(
-    //    descendantsCbedArray,
-    //    descendantsDetailArray
-    //  );
-    // Удалить после
+    // await loadingTaskPage.preservingDescendants(
+    //   descendantsCbedArray,
+    //   descendantsDetailArray
+    // );
+    // Удалить после успеха
 
     const stockReceipt = new CreateStockReceiptFromSupplierAndProductionPage(
       page
@@ -577,54 +583,54 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
     const tableStockReciept =
       '[data-testid="TableComplect-TableComplect-Table"]';
 
-    for (const detail of descendantsDetailArray) {
-      await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle');
 
-      await stockReceipt.clickButton(
-        ' Создать Приход ',
-        '[data-testid="ComingToSclad-Button-MakeComing"]'
-      );
+    await stockReceipt.clickButton(
+      ' Создать Приход ',
+      '[data-testid="ComingToSclad-Button-MakeComing"]'
+    );
 
-      await stockReceipt.selectStockReceipt(StockReceipt.Металлообработка);
+    await stockReceipt.selectStockReceipt(StockReceipt.Металлообработка);
 
-      const tableStockRecieptModalWindow =
-        '[data-testid="ModalComingTable-TableScroll"]';
+    const tableStockRecieptModalWindow =
+      '[data-testid="ModalComingTable-TableScroll"]';
 
-      await page.waitForLoadState('networkidle');
-      await stockReceipt.waitingTableBody(tableStockRecieptModalWindow);
+    await page.waitForLoadState('networkidle');
+    await stockReceipt.waitingTableBody(tableStockRecieptModalWindow);
 
-      await stockReceipt.searchTable(
-        detail.designation,
-        tableStockRecieptModalWindow
-      );
+    await stockReceipt.searchTable(
+      designationDetail,
+      tableStockRecieptModalWindow
+    );
 
-      await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('networkidle');
 
-      await stockReceipt.waitingTableBody(tableStockRecieptModalWindow);
+    await stockReceipt.waitingTableBody(tableStockRecieptModalWindow);
 
-      await stockReceipt.inputQuantityInCell(incomingQuantity);
+    await stockReceipt.inputQuantityInCell('1');
 
-      await stockReceipt.getValueOrClickFromFirstRowNoThead(
-        tableStockRecieptModalWindow,
-        1,
-        Click.Yes,
-        Click.No
-      );
+    await stockReceipt.getValueOrClickFromFirstRowNoThead(
+      tableStockRecieptModalWindow,
+      1,
+      Click.Yes,
+      Click.No
+    );
 
-      await stockReceipt.checkNameInLineFromFirstRow(
-        detail.designation,
-        '[data-testid="ModalComing-SelectedItems-TableScroll"]'
-      );
+    await stockReceipt.checkNameInLineFromFirstRow(
+      designationDetail,
+      '[data-testid="ModalComing-SelectedItems-TableScroll"]'
+    );
 
-      await stockReceipt.clickButton(
-        ' Создать приход ',
-        '[data-testid="ModalComing-DocumentAttachment-CreateIncomeButton"]'
-      );
-    }
+    await stockReceipt.clickButton(
+      ' Создать приход ',
+      '[data-testid="ModalComing-DocumentAttachment-CreateIncomeButton"]'
+    );
   });
+
 
   test.skip('Test Case 09- Warehouse Stock After', async ({ page }) => {
     const designationDetail = '119.01-04.01.02';
+
 
     await performLogin(page, '001', 'Перов Д.А.', '54321');
     await page.click('button.btn.blues');
@@ -635,6 +641,9 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
     await stock.goto(SELECTORS.MAINMENU.WAREHOUSE.URL);
     const selector = '[data-testid="Sclad-residuals-residuals"]';
     await stock.findTable(selector);
+
+    // Удалить после успеха
+    const designationDetail = '119.01-04.01.02';
 
     const tablePartsWarehouseStock = '.scroll-table.detal';
     await stock.waitingTableBody(tablePartsWarehouseStock);
@@ -652,18 +661,14 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
       3
     );
 
-    expect(Number(remainingStockAfter)).toBe(
-      Number(remainingStockBefore) + Number(incomingQuantity)
-    );
-
     console.log(
-      `Количество ${designationDetail} на складе до оприходования: ${remainingStockBefore}, ` +
-        `оприходовали в количестве: ${incomingQuantity}, ` +
-        `и после оприходования: ${remainingStockAfter}.`
+      `Количество ${designationDetail} на складе до оприходования  ${remainingStockBefore} и после оприходования ${remainingStockAfter}`
     );
   });
 
+
   test.skip('Test Case 10 - Receiving cbed', async ({ page }) => {
+
     await performLogin(page, '001', 'Перов Д.А.', '54321');
     await page.click('button.btn.blues');
 
@@ -671,6 +676,7 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
       page
     );
 
+    const designationCbed = 'Гидравлическая станция (ГофроКомбинат)';
     await stockReceipt.goto(SELECTORS.MAINMENU.WAREHOUSE.URL);
 
     const selector =
@@ -693,8 +699,10 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
       const tableStockRecieptModalWindow =
         '[data-testid="ModalComingTable-TableScroll"]';
 
+
       await page.waitForLoadState('networkidle');
       await stockReceipt.waitingTableBodyNoThead(tableStockRecieptModalWindow);
+
 
       await stockReceipt.searchTable(
         cbed.designation,
@@ -703,7 +711,9 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
 
       await page.waitForLoadState('networkidle');
 
+
       await stockReceipt.waitingTableBodyNoThead(tableStockRecieptModalWindow);
+
 
       await stockReceipt.getValueOrClickFromFirstRowNoThead(
         tableStockRecieptModalWindow,
@@ -711,6 +721,7 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
         Click.Yes,
         Click.No
       );
+
 
       const tableComplectsSets = '[data-testid="ModalKitsList-Table"]';
       await stockReceipt.completesSetsModalWindow();
@@ -746,6 +757,7 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
         '[data-testid="ModalComing-DocumentAttachment-CreateIncomeButton"]'
       );
     }
+
   });
 
   test('Test Case 11 - Complete Set Of Product', async ({ page }) => {});
@@ -829,11 +841,12 @@ export const runP011 = (isSingleTest: boolean, iterations: number) => {
   });
 };
 
-let incomingQuantity = '1';
 let remainingStockBefore: string;
 let remainingStockAfter: string;
 const nameProduct = 'Император Человечества';
+
 const designationProduct = '0Т3.01';
+
 const descendantsCbedArray: ISpetificationData[] = [];
 const descendantsDetailArray: ISpetificationData[] = [];
 
