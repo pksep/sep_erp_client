@@ -36,6 +36,7 @@
       v-if="state.fileModal"
       :fileArrModal="state.obj.documents"
       @unmount="unmountFileModal"
+      @close="state.fileModal = false"
     />
   </section>
 </template>

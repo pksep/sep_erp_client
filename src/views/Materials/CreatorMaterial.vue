@@ -253,7 +253,7 @@
 
     <ModalListProvider
       v-if="state.modals.showProvider"
-      @close="state.modals.showProvider = false"
+      @unmount="state.modals.showProvider = false"
       :default-providers="state.obj.providers"
       @change="unmountProviderModal"
     />
