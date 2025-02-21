@@ -1,5 +1,8 @@
 <template>
-  <div class="authorization__inputs" data-testid="Password-Inputs">
+  <div
+    class="authorization__inputs"
+    :data-testid="props.dataTestid"
+  >
     <div
       class="authorization__inputs__password"
       data-testid="Password-Inputs-Wrapper"
@@ -40,7 +43,6 @@
 import { reactive } from 'vue';
 import type { IDataTestIdProp } from './interfaces/interfaces';
 
-/* eslint-disable-next-line @typescript-eslint/no-unused-vars */
 const props = withDefaults(defineProps<IDataTestIdProp>(), {});
 
 const state = reactive({
