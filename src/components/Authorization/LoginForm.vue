@@ -163,11 +163,11 @@ watch(
 );
 
 const login = (): void => {
-  const profileId = state.data.profiles.filter(
-    item => item.login === state.data?.login
-  )[0]?.id;
+  const profile = state.data.profiles.find(
+    item => item.tabel === state.data?.tabel
+  );
 
-  if (!profileId) {
+  if (!profile?.id) {
     showMessage(
       '',
       'Пользователь не найден или данные введены неправильно',
@@ -178,7 +178,7 @@ const login = (): void => {
   }
 
   emits('unmount', {
-    id: profileId,
+    id: profile?.id,
     login: state.data.login,
     password: state.data.password,
     saveSession: state.isSaveSession
