@@ -24,11 +24,9 @@ export const useStockOrderStore = defineStore('stock-order', {
   },
   actions: {
     async fetchAllStockOrders(archive = false) {
-      const res = await Req(`api/stock-order/all/${archive}`);
-      if (!res.ok) return false;
+      const res = await Reqi(`api/stock-order/all/${archive}`);
 
-      const result = await res.json();
-      this.addAllStockOrders(result);
+      if (res) this.addAllStockOrders(res);
     },
     async fetchAllStockOrdersWithPagination(data) {
       const res = await Req(`api/stock-order/pagination`, {
