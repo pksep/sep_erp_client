@@ -185,7 +185,6 @@ div.table-yui-kit__border {
   margin: 15px;
   box-sizing: content-box;
   overflow-x: unset;
-  margin-bottom: 15px;
 }
 
 table.table-yui-kit td.table-yui-kit__td {

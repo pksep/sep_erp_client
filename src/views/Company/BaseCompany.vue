@@ -11,7 +11,7 @@
             is="companyType"
             @change="unmountFilterTypes"
           />
-          <Filter
+          <FilterByFeatures
             class="base_company__content__filter_component"
             @unmount="unmountFilterParams"
             label="По особенностям:"
@@ -71,12 +71,12 @@ import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import TableCompany from '@/views/Company/TableCompany.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
-import Filter from '@/UI/Filter.vue';
 import BanDialog from '@/UI/BanDialog.vue';
 import { useCompanyStore } from '@/stores/company';
 import FilterType from '@/UI/FilterType.vue';
 import FilterByAttachment from '@/components/Company/FilterByAttachment.vue';
 import { IFilterAttachmentList } from '@/components/Company/interfaces/interface';
+import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
 
 const authStore = useAuthStore();
 const state = reactive({

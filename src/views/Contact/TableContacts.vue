@@ -20,7 +20,7 @@
           <td class="table-yui-kit__td table-yui-kit__td-search" colspan="6">
             <YSearch
               v-model="state.searchString"
-              :placeholder="`Поиск по наименованиям и ИНН`"
+              :placeholder="`Поиск по ИНН и Наименованию`"
               @input="keySearch"
             />
           </td>
@@ -287,6 +287,14 @@ div.table-yui-kit__border {
 
 table.table-yui-kit td.center {
   text-align: center;
+}
+
+table.table-yui-kit td.table-yui-kit__td {
+  padding: 7px 8px;
+
+  .warning-block {
+    margin-top: 1px;
+  }
 }
 
 .table-yui-kit__td ol {

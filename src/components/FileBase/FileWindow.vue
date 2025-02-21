@@ -17,7 +17,11 @@
       />
     </div>
 
-    <div class="file-window__table-wrapper">
+    <div
+      :class="[
+        { 'in-modal': props.inModal, 'file-window__table-wrapper': true }
+      ]"
+    >
       <SelectFileTable
         v-if="props.inModal"
         ref="refTable"
@@ -253,6 +257,10 @@ onMounted(async (): Promise<void> => {
   min-width: calc((100vw - 240px) / 2);
   background-color: white;
   border-radius: 15px;
+
+  &.in-modal {
+    min-width: min-content;
+  }
 }
 
 .file-window__switch {

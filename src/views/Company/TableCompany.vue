@@ -19,7 +19,7 @@
           <td class="table-yui-kit__td table-yui-kit__td-search" colspan="5">
             <YSearch
               v-model="state.searchString"
-              :placeholder="`Поиск по наименованиям и ИНН`"
+              :placeholder="`Поиск по ИНН и Наименованию`"
               @input="keySearch"
             />
           </td>
@@ -47,7 +47,7 @@
           <td class="table-yui-kit__td" width="45%">
             {{ company.name }}
             <span class="warning-block" v-if="company.attention">
-              <YIcon name="alert-triangle" width="20" height="20" />
+              <YIcon name="alert-triangle" width="16" height="16" />
             </span>
           </td>
           <td class="table-yui-kit__td" width="25%">
@@ -242,6 +242,14 @@ div.table-yui-kit__border {
 
   & tr.table-yui-kit__tr:nth-child(2n + 1) {
     background-color: var(--blue15);
+  }
+}
+
+table.table-yui-kit td.table-yui-kit__td {
+  padding: 7px 8px;
+
+  .warning-block {
+    margin-top: 1px;
   }
 }
 
