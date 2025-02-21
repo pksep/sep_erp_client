@@ -322,14 +322,6 @@
             >
               Отгрузить
             </button>
-            <!-- <p
-              v-else
-              style="color: red; font-weight: bold; text-align: center"
-              data-testid="ModalShComlit-Button-Error"
-            >
-              Вы не можете отгрузить заказ. <br />готово к отгрузке меньше
-              заказаного кол-ва
-            </p> -->
           </div>
         </div>
       </div>
