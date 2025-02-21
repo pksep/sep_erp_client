@@ -3,10 +3,26 @@
     <h3 data-testid="CreateProductionTask-Title">
       Создание производственного задания
     </h3>
-    <HeadFilter
-      @unmount="unmountRefreshFilter"
-      data-testid="CreateProductionTask-HeadFilter"
-    />
+    <div class="container__header">
+      <HeadFilter
+        @unmount="unmountRefreshFilter"
+        data-testid="CreateProductionTask-HeadFilter"
+      />
+      <InformationBlocks
+        v-if="state.historySearch?.byOrder?.orderId"
+        :shipment-ids="state.historySearch.byOrder.orderId"
+      />
+      <div data-testid="CreateProductionTask-Description-Container">
+        <h3 data-testid="CreateProductionTask-Description-Header">
+          Примечание
+        </h3>
+        <textarea
+          maxlength="250"
+          v-model="state.description"
+          data-testid="CreateProductionTask-Description-Textarea"
+        ></textarea>
+      </div>
+    </div>
 
     <div v-if="!state.loader" data-testid="CreateProductionTask-Content">
       <CommonTable
@@ -107,6 +123,7 @@ import CreateProductionTaskFooter from '@/views/Production/ProductionTask/Create
 import { showMessage } from '@/utils/';
 import { ICreateProductionTaskData } from '@/stores/interfaces/production-task';
 import { copyObject, StockOrderType } from '@sep-erp-server/zod-shared';
+import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
 
 const productionTaskStore = useProductionTaskStore();
 const usersStore = useUsersStore();
@@ -140,7 +157,8 @@ const state = reactive({
   keyOperationsTableMo: null,
 
   productionOperationType: StockOrderType.metall,
-  historySearch: null
+  historySearch: null,
+  description: null
 });
 
 const arrayByWorkType = (typeWork: StockOrderType) =>
@@ -221,6 +239,7 @@ const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
       productIds: filters.byParents.productIds
     }
   };
+
   state.historySearch = detailSorting;
 
   state.productionOperationType = filters.productionOperationType;
@@ -261,7 +280,6 @@ const createProductionTask = async (
 
             return currentOperation.map(curOperation => ({
               id: curOperation.id,
-              // TODO: remove full_name field
               full_name: operation.full_name,
               tOperationId: operation.tOperationId,
               employeeIds: el.selectedUsers
@@ -282,7 +300,8 @@ const createProductionTask = async (
       idx: el.idx,
       quantity: el.myQuantity,
       operationPositions: el.operationPositions
-    }))
+    })),
+    description: state.description
   };
 
   state.loader = true;
@@ -298,6 +317,8 @@ const createProductionTask = async (
 
   productionOperations.length = 0;
   operations.length = 0;
+
+  window.location.reload();
   state.loader = false;
 };
 </script>
@@ -307,5 +328,13 @@ const createProductionTask = async (
   display: flex;
   flex-direction: column;
   width: 70%;
+}
+.container__header {
+  display: flex;
+  justify-content: space-between;
+}
+
+textarea {
+  width: 350px;
 }
 </style>

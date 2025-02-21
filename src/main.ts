@@ -34,6 +34,13 @@ app.config.globalProperties.$tt = (mainKey, subKey = '') => {
 
 document.documentElement.setAttribute('lang', i18n.global.locale);
 
+app.config.warnHandler = (msg, instance, trace) => {
+  if (msg.includes('Extraneous non-props attributes')) {
+    return;
+  }
+  console.warn(msg, trace);
+};
+
 app
   .use(piniaStore)
   .use(i18n)

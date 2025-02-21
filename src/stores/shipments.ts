@@ -114,35 +114,6 @@ export const useShipmentStore = defineStore('shipments', {
       if (!res.ok) return false;
       return true;
     },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 20.05.2024
-     */
-    async fetchAllShipmentsNoStatus(status = 2) {
-      const res = await Req(`api/shipments/status/${status}`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.allShipments(result);
-      return result;
-    },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 20.05.2024
-     */
-    /**
-     *
-     * @returns
-     * @deprecated используйте {@link #fetchAllShipmentsPagination()} вместо этого метода.
-     */
-    async fetchAllShipmentsTo() {
-      const res = await Req(`api/shipments/all/to/shipments/`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.allShipments(result);
-      return result;
-    },
     async fetchGetOneShipment(id: number): Promise<ModelShipments | null> {
       const res = await Req(`api/shipments/oneships/${id}`);
       if (!res.ok) return null;
@@ -151,39 +122,6 @@ export const useShipmentStore = defineStore('shipments', {
       this.setOneShipment(result);
       return result;
     },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 15.10.2024
-     */
-    /**
-     *
-     * @param {*} data {
-     * 	paginate: number,
-     * 	status: string,
-     * 	date_range: {
-     * 		start: new Date(),
-     * 		end: new Date(),
-     * 	},
-     * buyer_id: number
-     * }
-     * @returns
-     */
-    async fetchAllShipmentsPagination(data: ShipmentsPaginateDto) {
-      const res = await Req(`api/shipments/all/to/shipments_pagination`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.allShipments(result);
-      return result;
-    },
-
     /**
      *
      * @param {*} data {
@@ -306,40 +244,21 @@ export const useShipmentStore = defineStore('shipments', {
       const result = await res.json();
       return result;
     },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 20.05.2024
-     */
-    async fetchAllShipmentsAssemble({ light = false }) {
-      const res = await Req(`api/shipments/assemble/${light}`);
-      if (!res.ok) return false;
 
-      const result = await res.json();
-      this.allShipments(result);
-      return result;
-    },
-
-    /**
-     * @todo удалить. нигде не используется
-     * @date 13.01.2025
-     */
     /**
      * Получаемм атрибуты для задачи на отгрузку по ID
-     * @param shipmentsId
+     * @param shipmentIds
      * @param attributes
      * @returns
      */
-    async fetchAttributesForShipment(dto: GetAttributesDto) {
-      const result = await Reqi(`api/shipments/get-attributes-by-id/`, {
+    async fetchAttributes(dto: GetAttributesDto) {
+      const result = await Reqi(`api/shipments/attributes/`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          ...dto,
-          attributes: JSON.stringify(dto.attributes)
-        })
+        body: JSON.stringify(dto)
       });
 
       return result;
@@ -383,18 +302,6 @@ export const useShipmentStore = defineStore('shipments', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      return result;
-    },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 13.01.2025
-     */
-    async fetchAllShipmentsMetaloworking({ light = false }) {
-      const res = await Req(`api/shipments/metaloworking/${light}`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.allShipments(result);
       return result;
     },
     async fetchDocumentsShipments(id) {
