@@ -17,7 +17,6 @@ import logger from './logger'; // Import logger utility for logging messages
 import { table } from 'console';
 import { exec } from 'child_process';
 import exp from 'constants';
-import { thru } from 'lodash';
 
 /**
  * PageObject class that provides common page actions, such as interacting with inputs, buttons, and retrieving text.
@@ -421,17 +420,17 @@ export class PageObject extends AbstractPage {
     if (!tab) {
       tab = await page.$(`[data-testid="${tableId}"]`);
     }
-  
+
     if (!tab) {
       throw new Error(`Table with id "${tableId}" not found`);
     }
-  
+
     // Get all rows in the table containing th tags
     const allRows = await tab.$$('tr:has(th)');
-  
+
     // Initialize the column count and headerTexts
     let headerTexts: string[] = [];
-  
+
     // Loop through each row containing th tags
     for (const row of allRows) {
       // Check if the row's data-testid contains "SearchRow"
@@ -439,13 +438,13 @@ export class PageObject extends AbstractPage {
       if (dataTestId && dataTestId.includes('Search')) {
         continue; // Ignore this row
       }
-  
+
       // Get the text content of each th element in the row
       const columns = await row.$$('th');
       for (const col of columns) {
         let text = await col.innerText();
         const colDataTestId = await col.getAttribute('data-testid'); // Get the data-testid attribute
-  
+
         if (!text.trim()) {
           // Check if the column contains a div with class "unicon"
           const hasUniconDiv = await col.$('div.unicon');
@@ -459,7 +458,7 @@ export class PageObject extends AbstractPage {
           // Normalize text content and add to headerTexts array
           headerTexts.push(this.normalizeText(text));
         }
-  
+
         // Log the column text or 'Tick'
         if (text === 'Tick') {
           logger.info('Column text: Tick');
@@ -468,11 +467,11 @@ export class PageObject extends AbstractPage {
         }
       }
     }
-  
+
     // Flatten expected headers structure to handle main and sub-columns
     const flattenHeaders = (headers: any): string[] => {
       const flattened: string[] = [];
-  
+
       for (const key in headers) {
         if (
           headers[key] &&
@@ -480,7 +479,7 @@ export class PageObject extends AbstractPage {
           headers[key].label
         ) {
           flattened.push(this.normalizeText(headers[key].label));
-  
+
           if (headers[key].subHeaders) {
             for (const subKey in headers[key].subHeaders) {
               flattened.push(
@@ -492,15 +491,15 @@ export class PageObject extends AbstractPage {
           flattened.push(this.normalizeText(headers[key]));
         }
       }
-  
+
       return flattened;
     };
-  
+
     const expectedHeaderLabels = flattenHeaders.call(
       this,
       expectedHeaders.headers
     );
-  
+
     // Compare the actual header texts with the expected header labels for existence
     const actualHeadersExistInExpected = headerTexts.every(text =>
       expectedHeaderLabels.includes(text)
@@ -508,12 +507,12 @@ export class PageObject extends AbstractPage {
     const expectedHeadersExistInActual = expectedHeaderLabels.every(text =>
       headerTexts.includes(text)
     );
-  
+
     // Compare the ordering of actual header texts with the expected header labels
     const headersMatchInOrder = headerTexts.every(
       (text, index) => text === expectedHeaderLabels[index]
     );
-  
+
     // Log the result for debugging purposes
     if (
       actualHeadersExistInExpected &&
@@ -544,8 +543,6 @@ export class PageObject extends AbstractPage {
       return false;
     }
   }
-  
-  
 
   /**
    * Find the table element using the specified selector, scroll it into view, and click on it.
@@ -968,52 +965,12 @@ export class PageObject extends AbstractPage {
       table = await page.$(`[data-testid="${tableId}"]`);
     }
 
-
     if (!table) {
       return {
         success: false,
         message: `Table with id "${tableId}" not found`
       };
     }
-
-  // Step 4: Log total rows found
-  logger.info(`Total rows found in the table: ${filteredRows.length}`);
-
-  let allTestsPassed = true; // Variable to track the overall success status
-
-  for (let i = 0; i < filteredRows.length; i++) {
-
-    if (i > 100) {
-      break
-    }
-    const row = filteredRows[i];
-    const cells = await row.$$('td');
-    let nameForErrorReport = await cells[nameColIdIndex].innerText();
-    let urgencyDateForCompare = await cells[urgencyColIndex].innerText();
-    let plannedShipmentDateForCompare = await cells[plannedShipmentColIndex].innerText();
-
-    logger.info(`Urgency Date: ${urgencyDateForCompare}`);
-    logger.info(`Planned Shipment Date: ${plannedShipmentDateForCompare}`);
-
-    // Click on the icon in the ordersIconColIndex column
-    const iconCell = cells[ordersIconColIndex];
-    const icon = await iconCell.$('img.link_img');
-    if (icon) {
-      // Scroll the icon into view before clicking it
-      await iconCell.evaluate(node => node.scrollIntoView({ behavior: 'smooth', block: 'center' }));
-      await page.waitForTimeout(500); // Optional: wait for smooth scroll to finish
-
-      await icon.click();
-      logger.info(`Clicked on the icon in row with urgency date ${urgencyDateForCompare} and planned shipment date ${plannedShipmentDateForCompare}`);
-      const result = await this.ordersListVerifyModalDates(
-        page,
-        modalSelector,
-        modalTableSelector,
-        urgencyDateForCompare,
-        plannedShipmentDateForCompare,
-        urgencyModalColId,
-        plannedShipmentModalColId
-
 
     // Step 2: Get all rows in the table
     const rows = await table.$$('tbody tr');
@@ -1033,12 +990,16 @@ export class PageObject extends AbstractPage {
     let allTestsPassed = true; // Variable to track the overall success status
 
     for (let i = 0; i < filteredRows.length; i++) {
+      if (i > 100) {
+        break;
+      }
       const row = filteredRows[i];
       const cells = await row.$$('td');
       let nameForErrorReport = await cells[nameColIdIndex].innerText();
       let urgencyDateForCompare = await cells[urgencyColIndex].innerText();
       let plannedShipmentDateForCompare =
         await cells[plannedShipmentColIndex].innerText();
+
       logger.info(`Urgency Date: ${urgencyDateForCompare}`);
       logger.info(`Planned Shipment Date: ${plannedShipmentDateForCompare}`);
 
@@ -1266,7 +1227,6 @@ export class PageObject extends AbstractPage {
 
     // Step 2: Find the table in the modal
     //const modalTable = await page.$(`[data-testid="${modalTableSelectorId}"]`);
-
 
     const table = await page.waitForSelector(
       `[data-testid="${modalTableSelectorId}"]`,
@@ -1666,10 +1626,9 @@ export class PageObject extends AbstractPage {
 
     console.log(isVisible);
     this.page.waitForTimeout(500);
-    if (!isVisible){
-        await this.page.click(button);
-        await this.page.waitForSelector(table, { state: 'visible' });
-
+    if (!isVisible) {
+      await this.page.click(button);
+      await this.page.waitForSelector(table, { state: 'visible' });
     }
   }
   /**
@@ -1979,11 +1938,7 @@ export class PageObject extends AbstractPage {
     const yourQuantity = await modalWindow.locator(
       '[data-testid="ModalAddWaybill-WaybillDetails-OwnQuantityInput"]'
     );
-    const needQuantity = await this.getValueOrClickFromFirstRow(
-      '[data-testid="ModalAddWaybill-WaybillDetails-TableContainer"]',
-      4
-    );
-    // expect(yourQuantity).toHaveValue(needQuantity);
+
     if (enterQuantity) {
       await yourQuantity.fill(enterQuantity);
       expect(await yourQuantity.inputValue()).toBe(enterQuantity);
