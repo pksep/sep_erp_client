@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="authorization__inputs"
-    :data-testid="props.dataTestid"
-  >
+  <div class="authorization__inputs" :data-testid="props.dataTestid">
     <div
       class="authorization__inputs__password"
       data-testid="Password-Inputs-Wrapper"
