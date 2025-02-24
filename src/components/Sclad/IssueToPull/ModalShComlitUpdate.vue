@@ -241,7 +241,11 @@ import { reactive, onMounted, computed, defineAsyncComponent } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import { IModalShComlitUpdateProps } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
-import { differencesShipments, dateToFormat, EnumCompanyType  } from '@sep-erp-server/zod-shared';
+import {
+  differencesShipments,
+  dateToFormat,
+  EnumCompanyType
+} from '@sep-erp-server/zod-shared';
 import { useCompanyStore } from '@/stores/company';
 
 const shipmentsStore = useShipmentStore();

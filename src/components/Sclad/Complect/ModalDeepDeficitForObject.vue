@@ -627,7 +627,7 @@ import {
   ActionEntityTypes,
   InstansMaterial,
   openInNewTab,
-EnumCompanyType
+  EnumCompanyType
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';

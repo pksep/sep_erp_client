@@ -966,7 +966,7 @@ import {
   EntityTypes,
   dataFormat,
   dateToFormat,
- EnumCompanyType
+  EnumCompanyType
 } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 
