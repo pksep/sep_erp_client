@@ -248,7 +248,7 @@ table.table-yui-kit td.table-yui-kit__td:has(span) {
 }
 
 tr.table-yui-kit__tr:hover:has(td.table-yui-kit__td_buttons) {
-    --background: var(--white);
+  --background: var(--white);
 }
 
 .table-yui-kit__td_buttons {
