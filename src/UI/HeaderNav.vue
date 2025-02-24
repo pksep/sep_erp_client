@@ -23,12 +23,13 @@
             avatar: state.getAuth?.role?.avatar || '/src/assets/img/avatar.png'
           },
           languages: {
-            items: ['En', 'Ru'],
-            defaultValue: 'Ru'
+            items: ['en', 'ru'],
+            defaultValue: i18n.global.locale.value
           },
           avatar: ''
         }"
         @click="(val: any) => transitions(val)"
+        @languageSwitch="languageSwitch"
       />
     </div>
   </header>
@@ -37,6 +38,7 @@
 import { computed, onBeforeUnmount, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
+import i18n from '@/langs/config';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -69,6 +71,11 @@ const transitions = (options: string): void => {
 const idInterval = () =>
   setInterval(() => (state.clocks = new Date().toLocaleString('ru-RU')), 1000);
 idInterval();
+
+const languageSwitch = lang => {
+  i18n.global.locale.value = lang.value;
+  document.documentElement.lang = i18n.global.locale.value;
+};
 
 onBeforeUnmount(() => clearInterval(idInterval()));
 </script>
@@ -140,5 +147,9 @@ onBeforeUnmount(() => clearInterval(idInterval()));
 
 .header__profile {
   margin-left: -4px;
+}
+
+:deep(.switch-yui-kit-item) {
+  text-transform: capitalize;
 }
 </style>
