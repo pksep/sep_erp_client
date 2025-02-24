@@ -11,7 +11,7 @@
           <div class="basefile__modal-file__header">
             <h4>Файл <span>№</span>{{ index + 1 }}</h4>
             <YButton type="ghost" size="small" @click="removeFile(index)">
-              <YIcon name="delete-small" />
+              <YIcon name="delete-small" width="28" height="30" />
             </YButton>
           </div>
           <div class="basefile__modal-image">
@@ -320,14 +320,14 @@ onMounted(async () => {
 }
 
 .basefile__modal-image {
-  display: grid;
   grid-area: b;
   border-radius: 15px;
   background-image: url('@/assets/img/transparent.png');
   place-items: center;
+  height: 389px;
   & img {
     width: 100%;
-    height: 80%;
+    height: 100%;
     object-fit: contain;
   }
 }
@@ -377,7 +377,7 @@ onMounted(async () => {
 .select-list-yui-kit {
   --width: 100%;
   & :deep(.select-list-yui-kit__list) {
-    width: 270px;
+    width: 354px;
   }
 }
 
