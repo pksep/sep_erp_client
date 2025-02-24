@@ -6,17 +6,17 @@
   >
     <h3 class="basefile__modal-title">Добавление документа</h3>
     <section class="basefile__modal-section">
-      <template v-for="(file, index) of state.arrItemsFile" :key="file">
+      <template v-for="(file, index) of state.arrItemsFile" :key="file.id">
         <div class="basefile__modal-file">
           <div class="basefile__modal-file__header">
-            <h4>Файл {{ index + 1 }}</h4>
+            <h4>Файл <span>№</span>{{ index + 1 }}</h4>
             <YButton type="ghost" size="small" @click="removeFile(index)">
-              <YIcon name="delete-small" />
+              <YIcon name="delete-small" width="28" height="30" />
             </YButton>
           </div>
           <div class="basefile__modal-image">
-            <span v-if="file.typefile != 'img'">.{{ file.typename }}</span>
-            <template v-if="file.typefile == 'img'">
+            <div v-if="file.typefile !== 'img'">.{{ file.typename }}</div>
+            <template v-else>
               <img :src="file.url" :alt="file.typename" />
             </template>
           </div>
@@ -30,7 +30,11 @@
               <label for="base" class="basefile__modal-inputs__label"
                 >Главный:
               </label>
-              <YCheckbox id="base" v-model="state.arrItemsFile[index].ava" />
+              <YCheckbox
+                id="base"
+                v-model="state.arrItemsFile[index].ava"
+                size="big"
+              />
             </span>
             <span class="basefile__modal-inputs__span">
               <label for="version" class="basefile__modal-inputs__label"
@@ -51,8 +55,19 @@
                 id="file"
                 type="text"
                 placeholder="Введите наименование"
-                class="initial"
+                :class="
+                  state.arrItemsFile[index].noUnique
+                    ? 'warning pressed'
+                    : 'initial'
+                "
+                :input-message="
+                  state.arrItemsFile[index].noUnique
+                    ? 'Такое наименование уже существует'
+                    : 'Введите наименование'
+                "
                 v-model="state.arrItemsFile[index].NameDocument"
+                @update:modelValue="checkUniqueName(index)"
+                required
               />
             </span>
             <span class="basefile__modal-inputs__span">
@@ -72,10 +87,15 @@
       </template>
     </section>
     <div class="basefile__modal-btns" v-if="state.hasAcess">
-      <YButton @click="state.openModal = false" type="outline">
+      <YButton
+        @click="state.openModal = false"
+        type="outline"
+        class="cancel-btn"
+      >
         Отменить
       </YButton>
       <YButton
+        class="upload-btn"
         @click="
           async () => {
             await addFiles();
@@ -100,6 +120,8 @@ import { useAuthStore } from '@/stores/auth';
 import { useFilesStore } from '@/stores/files';
 import { IModalAddFileProps } from '@/components/FileBase/interfaces/interfaces';
 import { FileType, photoPreloadUrl } from '@sep-erp-server/zod-shared';
+import { debounce } from 'lodash';
+import { showMessage } from '@/utils';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
@@ -128,7 +150,34 @@ const state = reactive({
   )
 });
 
+const checkUniqueName = debounce(async (index: number): Promise<void> => {
+  const currentFile =
+    state.arrItemsFile[index].NameDocument +
+    '.' +
+    state.arrItemsFile[index].extension;
+
+  const id = await filesStore.checkNameUniq(currentFile);
+
+  const isDuplicate =
+    state.arrItemsFile.filter(
+      file => file.NameDocument + '.' + file.extension === currentFile
+    ).length > 1;
+
+  state.arrItemsFile[index].noUnique = id !== 0 || isDuplicate;
+  state.arrItemsFile[index] = JSON.parse(
+    JSON.stringify(state.arrItemsFile[index])
+  );
+}, 300);
+
 const addFiles = async (getFormData = 'pushfile') => {
+  if (state.arrItemsFile.some(f => f.noUnique)) {
+    showMessage('', 'Файл с таким именем уже существует', 'w');
+    return;
+  }
+  if (state.arrItemsFile.some(f => f.NameDocument.length < 3)) {
+    showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
+    return;
+  }
   const formData = new FormData();
   const dataArr = [];
 
@@ -174,7 +223,7 @@ const addFiles = async (getFormData = 'pushfile') => {
 
 const removeFile = (index: number): void => {
   state.arrItemsFile.splice(index, 1);
-  if (index == 0) state.openModal = false;
+  if (!state.arrItemsFile.length) state.openModal = false;
 };
 
 onMounted(async () => {
@@ -184,12 +233,15 @@ onMounted(async () => {
   state.openModal = true;
 
   const arr = props.parametrs;
-  arr.forEach((doc, index) => {
+  for (const doc of arr) {
+    const index = arr.indexOf(doc);
+    arr[index].noUnique = (await filesStore.checkNameUniq(doc.name)) !== 0;
     photoPreloadUrl(doc, res => {
       arr[index].VersionDocument = 1;
       arr[index].DescriptionDocument = '';
       arr[index].typefile = res.type;
       arr[index].NameDocument = doc.name.split('.')[0];
+      arr[index].extension = doc.name.split('.')[1];
 
       if (res.type == 'img') {
         arr[index].url = res.url;
@@ -198,9 +250,7 @@ onMounted(async () => {
       }
       state.arrItemsFile.push(...[arr[index]]);
     });
-  });
-
-  state.data_names = await filesStore.fetchFilesNames();
+  }
 });
 </script>
 
@@ -232,26 +282,30 @@ onMounted(async () => {
 .basefile__modal-file__header {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  margin-right: 25px;
   align-items: center;
   grid-area: a;
   h4 {
     color: var(--text-blue);
     font-size: 20px;
     margin: 0;
+
+    & span {
+      font-family: sans-serif;
+    }
   }
 
   & .button-yui-kit {
     justify-self: end;
-    padding: 2px;
+    padding: 0;
+    transform: translateY(-5px);
     min-height: 24px;
     & .icon-yui-kit {
-      color: var(--color, #d5d5d6);
+      color: var(--grey4);
     }
     &:hover {
       background-color: transparent;
       & .icon-yui-kit {
-        --color: var(--red5);
+        color: var(--red5);
       }
     }
   }
@@ -263,7 +317,7 @@ onMounted(async () => {
   align-self: start;
   padding: 25px;
   border-radius: 15px;
-  grid-template-columns: 50% 50%;
+  grid-template-columns: 35fr 65fr;
   column-gap: 20px;
   row-gap: 12px;
   grid-template-areas:
@@ -272,22 +326,38 @@ onMounted(async () => {
 }
 
 .basefile__modal-image {
-  display: grid;
   grid-area: b;
   border-radius: 15px;
+  overflow: hidden;
   background-image: url('@/assets/img/transparent.png');
   place-items: center;
+  height: 389px;
   & img {
     width: 100%;
-    height: 80%;
+    height: 100%;
+    object-fit: contain;
+    display: flex;
+    justify-content: center;
+    align-content: center;
+  }
+
+  & div {
+    width: 100%;
+    height: 100%;
+    color: #77a6ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 53.96px;
   }
 }
 
 .basefile__modal-inputs {
   display: grid;
   grid-area: c;
+  margin-bottom: 59px;
   gap: 15px;
-  margin-right: 25px;
   & .basefile__modal-inputs__span {
     display: grid;
     grid-template-columns: 0.5fr 1fr;
@@ -308,15 +378,27 @@ onMounted(async () => {
   align-self: end;
   grid-auto-flow: column;
   background: var(--white);
-  box-shadow: 0px 0px 22px 0px #00000012;
+  box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
-  gap: 20px;
+  gap: 15px;
+
+  & .cancel-btn {
+    width: 150px;
+    height: 50px;
+    justify-content: center;
+  }
+
+  & .upload-btn {
+    width: 200px;
+    height: 50px;
+    justify-content: center;
+  }
 }
 
 .select-list-yui-kit {
   --width: 100%;
   & :deep(.select-list-yui-kit__list) {
-    width: 270px;
+    width: 354px;
   }
 }
 
@@ -329,5 +411,13 @@ onMounted(async () => {
 
 :deep(fieldset.basefile__modal-inputs__number) {
   width: 91px;
+}
+
+:deep(fieldset.input-yui-kit) {
+  margin: 0;
+}
+
+:deep(#file) {
+  width: 100%;
 }
 </style>

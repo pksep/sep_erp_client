@@ -143,6 +143,14 @@
               placeholder="Введите наименование"
               class="initial"
               v-model="state.name"
+              :class="state.noUnique ? 'warning pressed' : 'initial'"
+              :input-message="
+                state.noUnique
+                  ? 'Такое наименование уже существует'
+                  : 'Введите наименование'
+              "
+              @update:modelValue="checkUniqueName"
+              required
             />
           </div>
           <div class="file-modal__info__block__parameters">
@@ -190,6 +198,8 @@ import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.sch
 import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { OptionsObject } from '@/utils/types/types';
+import { debounce } from 'lodash';
+import { showMessage } from '@/utils';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -238,8 +248,16 @@ const state = reactive({
   getUsers: computed(() => usersStore.getUsers),
   openModal: false,
   type: '',
-  ava: false
+  ava: false,
+  noUnique: false
 });
+
+const checkUniqueName = debounce(async (): Promise<void> => {
+  const id = await filesStore.checkNameUniq(
+    state.name + '.' + state.typeFile.name
+  );
+  state.noUnique = id !== 0 && id !== state.id;
+}, 300);
 
 const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
@@ -310,6 +328,16 @@ const handleCancelEdit = () => {
 };
 
 const update = async (): Promise<void> => {
+  if (state.noUnique) {
+    showMessage('', 'Файл с таким именем уже существует', 'w');
+    return;
+  }
+
+  if (state.name.length < 3) {
+    showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
+    return;
+  }
+
   const data = {
     name: state.name + '.' + state.typeFile.name,
     version: state.version,

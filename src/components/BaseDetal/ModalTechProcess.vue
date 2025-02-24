@@ -158,11 +158,7 @@
         <MediaSlider v-if="state.dataMedia" static :data="state.dataMedia" />
         <TableDocument enable-change :documents="state.documentsData" />
         <div class="modal-tech-process__documents-dnd">
-          <DragAndDrop
-            title="Прикрепить документ"
-            type-get-file="getfile"
-            @unmount="fileUnmount"
-          />
+          <DragAndDrop title="Прикрепить документ" @unmount="fileUnmount" />
         </div>
         <YButton
           @click="addFileModal"
