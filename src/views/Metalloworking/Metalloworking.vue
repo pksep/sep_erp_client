@@ -106,7 +106,7 @@
                   data-testid="Metalloworking-TableHeader-Designation"
                   width="15%"
                 >
-                  Обозначение Детали
+                  Обозначение
                   <input
                     type="checkbox"
                     id="checbox_th"
@@ -120,7 +120,7 @@
                   data-testid="Metalloworking-TableHeader-Name"
                   width="10%"
                 >
-                  Наименование Детали
+                  Наименование
                   <input
                     type="checkbox"
                     id="checbox_th"
