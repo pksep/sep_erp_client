@@ -109,7 +109,7 @@ import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IStateFilterDetal } from '@/components/BaseDetal/interfaces/interfaces';
-import { ModuleInclude, ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { ModuleInclude, ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import BanDialog from '@/UI/BanDialog';
 
 const productStore = useProductStore();
@@ -317,14 +317,14 @@ const openBanDialog = () => {
   Object.entries(state.selected).map(async ([type, category]) => {
     if (category != null && !category?.passive) {
       switch (type) {
-        case ActionObjectTypes.product:
+        case ActionEntityTypes.product:
           state.selectedItem = {
             id: category.id,
             name: category.name,
             type: type
           };
           break;
-        case ActionObjectTypes.cbed:
+        case ActionEntityTypes.cbed:
           state.selectedItem = {
             id: category.id,
             name: category.name,
@@ -346,10 +346,10 @@ const openBanDialog = () => {
 const banned = async () => {
   const type = state.selectedItem.type;
   switch (type) {
-    case ActionObjectTypes.product:
+    case ActionEntityTypes.product:
       await productStore.fetchDeleteProduct(state.selectedItem.id);
       break;
-    case ActionObjectTypes.cbed:
+    case ActionEntityTypes.cbed:
       await cbedStore.deleteCbedById(state.selectedItem.id);
       break;
     default:

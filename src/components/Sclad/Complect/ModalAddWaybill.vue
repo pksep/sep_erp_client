@@ -318,7 +318,7 @@
                     class="center href"
                     @click="
                       () => {
-                        openRevisionPage(cbed.id, ActionObjectTypes.cbed);
+                        openRevisionPage(cbed.id, ActionEntityTypes.cbed);
                       }
                     "
                   >
@@ -517,7 +517,7 @@
                     class="center href"
                     @click="
                       () => {
-                        openRevisionPage(det.id, ActionObjectTypes.detal);
+                        openRevisionPage(det.id, ActionEntityTypes.detal);
                       }
                     "
                   >
@@ -646,7 +646,7 @@
                     class="center href"
                     @click="
                       () => {
-                        openRevisionPage(mat.id, ActionObjectTypes.material);
+                        openRevisionPage(mat.id, ActionEntityTypes.material);
                       }
                     "
                   >
@@ -934,7 +934,7 @@ import {
   moreMinusNum,
   compareShipmentWorkingDate,
   lessPlusNum,
-  ActionObjectTypes
+  ActionEntityTypes
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalDescription from '@/UI/ModalDescription';
@@ -954,7 +954,7 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { useAuthStore } from '@/stores/auth';
-import { useBuyerStore } from '@/stores/buyer';
+import { useCompanyStore } from '@/stores/company';
 import { useAssembleStore } from '@/stores/assemble';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { useMetalworkingStore } from '@/stores/metaloworking';
@@ -965,12 +965,13 @@ import {
   openInNewTab,
   EntityTypes,
   dataFormat,
-  dateToFormat
+  dateToFormat,
+ EnumCompanyType
 } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 
 const stockOrderStore = useStockOrderStore();
-const buyerStore = useBuyerStore();
+const companyStore = useCompanyStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const scladStore = useScladStore();
@@ -1053,7 +1054,7 @@ const state = reactive({
   setToScladKits: false,
 
   showZagParam: false,
-  allBuyer: computed(() => buyerStore.allBuyer),
+  allBuyer: computed(() => companyStore.allCompanies),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   )
@@ -1147,7 +1148,7 @@ const returnFirstDate = shipments => {
 
 const openRevisionPage = (
   entityId: number,
-  entityType: ActionObjectTypes
+  entityType: ActionEntityTypes
 ): void => {
   openInNewTab(`/revision/${entityType}/${entityId}`);
 };
@@ -1360,11 +1361,11 @@ const initFetch = async () => {
   if (shipments) {
     try {
       for (const item of shipments) {
-        if (state.ass.type_izd === ActionObjectTypes.cbed)
+        if (state.ass.type_izd === ActionEntityTypes.cbed)
           item.kol = ReturnCountIzdType(
             item,
             state.ass.cbed,
-            ActionObjectTypes.cbed
+            ActionEntityTypes.cbed
           );
 
         state.shipmentsList.push(item);
@@ -1392,7 +1393,9 @@ const initFetch = async () => {
   counAllKolvoIzd(izd);
   sortedShipmentsAndWorkings(izd, wokring);
 
-  await buyerStore.fetchAllBuyers(true);
+  await companyStore.fetchAllCompaniesPagination({
+    filterByTypes: [EnumCompanyType.buyer]
+  });
 
   state.loader = true;
   const complitKits = await assembleStore.fetchAssembleKitByAssId(state.ass.id);

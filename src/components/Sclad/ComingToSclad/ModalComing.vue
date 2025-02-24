@@ -394,7 +394,6 @@ import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import SelectTypeComing from '@/components/Sclad/SelectTypeComing';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { useAssembleStore } from '@/stores/assemble';
-import { useProvidersStore } from '@/stores/providers';
 import { onMounted, reactive, computed, watch } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
@@ -416,14 +415,17 @@ import {
   compareShipmentWorkingDate,
   moreMinusNum,
   returnTypePosition,
-  ActionObjectTypes
+  ActionEntityTypes
 } from '@sep-erp-server/zod-shared';
+import { useWaybillsStore } from '@/stores/waybills';
+import { useDeliveriesStore } from '@/stores/deliveries';
 
 const stockOrderStore = useStockOrderStore();
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
-const providerStore = useProvidersStore();
+const waybillsStore = useWaybillsStore();
+const deliveriesStore = useDeliveriesStore();
 const metalWorkingStore = useMetalworkingStore();
 
 const emits = defineEmits(['unmount']);
@@ -463,7 +465,7 @@ const state = reactive({
   typeComing: '',
   kitsListKey: null,
   selectAssembly: null,
-  getAllDeliveries: computed(() => providerStore.getAllDeliveries),
+  getAllDeliveries: computed(() => deliveriesStore.getAllDeliveries),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   getMetaloworkingsCount: computed(
     () => metalWorkingStore.getMetaloworkingsCount
@@ -573,7 +575,7 @@ const unmount_position = position_list => {
 };
 
 const deleteOneSelectItem = (item: any): void => {
-  if (item.type === ActionObjectTypes.detal)
+  if (item.type === ActionEntityTypes.detal)
     toggleSelectReturn(item, state.getMetaloworkings, state.scladArrSelected);
   else toggleSelectReturn(item, state.getAssembles, state.scladArrSelected);
 };
@@ -664,7 +666,7 @@ const pushToServer = async () => {
   state.formData.append('typeComing', state.typeComing);
 
   state.loader = true;
-  await providerStore.fetchPushWaybillCreate(state.formData);
+  await waybillsStore.fetchPushWaybillCreate(state.formData);
   state.loader = false;
 
   destroyModalF();
@@ -830,7 +832,7 @@ const editSum = (inx, val) => {
 
 onMounted(async () => {
   state.loader = true;
-  await providerStore.fetchGetDeliveriesComing();
+  await deliveriesStore.fetchGetDeliveriesComing();
   editVariable();
   await stockOrderStore.fetchAllStockOrders();
   state.loader = false;

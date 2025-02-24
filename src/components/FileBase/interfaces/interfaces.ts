@@ -1,3 +1,5 @@
+import { ModelDocuments } from '@sep-erp-server/zod-shared';
+
 export interface IAssignProps {
   itemFiles: {
     id: number;
@@ -26,6 +28,7 @@ export interface IModalBaseFilesProps {
 
 export interface IModalOpenFileProps {
   parametrs: any;
+  editable?: boolean;
 }
 
 export interface INodeTableProps {
@@ -33,14 +36,10 @@ export interface INodeTableProps {
 }
 
 export interface ITableDocumentProps {
-  documents: any[];
+  documents: ModelDocuments[];
   enableChange?: boolean;
   title?: string;
   changeSlide?: (id: number) => void;
   showAll?: boolean;
-}
-
-export interface ITablesProps {
-  documents: any[];
   searchData?: string;
 }

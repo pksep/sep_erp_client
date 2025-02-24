@@ -27,11 +27,11 @@
 <script setup lang="ts">
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
-import { useBuyerStore } from '@/stores/buyer';
+import { useCompanyStore } from '@/stores/company';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 
-const buyerStore = useBuyerStore();
+const companyStore = useCompanyStore();
 
 const state = reactive({
   loader: false,
@@ -42,7 +42,7 @@ const getBuyerInfo = async (buyerId: number): Promise<void | boolean> => {
   if (!buyerId) return false;
   try {
     state.loader = true;
-    state.entity = await buyerStore.getById({ id: buyerId, light: true });
+    state.entity = await companyStore.fetchOneCompany(buyerId);
 
     state.loader = false;
   } catch (e) {

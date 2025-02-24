@@ -3,8 +3,8 @@
   <Creator
     v-else
     v-model="state.obj"
-    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание'} детали`"
-    :is="ActionObjectTypes.detal"
+    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} детали`"
+    :is="ActionEntityTypes.detal"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
     "
@@ -33,14 +33,12 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useDetalStore } from '@/stores/detal';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
-  ActionObjectTypes,
+  ActionEntityTypes,
   ModuleInclude,
   moreMinusNum
 } from '@sep-erp-server/zod-shared';
 import { useWorkpieceCharacterizationItems } from '@/extensions/items/use-workpiece-characterization';
-
 import Creator from '@/layouts/Creator';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
@@ -48,7 +46,6 @@ import ModalMaterialInformation from '@/components/Materials/ModalMaterialInform
 const state = reactive({
   loader: false,
   obj: {},
-  dataMedia: [],
   getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
   material: {
     id: null,
@@ -177,8 +174,13 @@ const updateForEditDetal = async () => {
     documents: state.getOneSelectDetal.documents,
     list: {
       material: state.getOneSelectDetal.materialList
+    },
+    accessory: {
+      products: state.getOneSelectDetal.products,
+      cbeds: state.getOneSelectDetal.cbed
     }
   };
+
   const detalParameters = state.getOneSelectDetal.parametrs;
   const parametrs = [
     {
@@ -246,11 +248,6 @@ const updateForEditDetal = async () => {
     );
   }
   if (route.params.copy == 'false') {
-    state.documentsData = state.getOneSelectDetal.documents;
-
-    state.documentsData.forEach(file =>
-      state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
-    );
     state.id = state.getOneSelectDetal.id;
 
     const { techProcesses } = await detalStore.getOneDetalTechProcess(

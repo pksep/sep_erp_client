@@ -2,9 +2,9 @@
   <Loader v-if="state.loader" />
   <Creator
     v-else
-    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание'} сборочной единицы`"
+    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} сборочной единицы`"
     v-model="state.obj"
-    :is="ActionObjectTypes.cbed"
+    :is="ActionEntityTypes.cbed"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
     "
@@ -18,7 +18,7 @@ import { computed, onMounted, reactive } from 'vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { useCbedStore } from '@/stores/cbed';
 import { useRoute, useRouter } from 'vue-router';
-import { ActionObjectTypes, ModuleInclude } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, ModuleInclude } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import Creator from '@/layouts/Creator';
 import Loader from '@/UI/Loader.vue';
@@ -52,6 +52,10 @@ const updateForEdit = async () => {
       pokDet: state.getOneSelectCbEd.listPokDet,
       material: state.getOneSelectCbEd.materialList,
       products: state.getOneSelectCbEd.products
+    },
+    accessory: {
+      products: state.getOneSelectCbEd.products,
+      cbeds: state.getOneSelectCbEd.cbed
     },
     documents: state.getOneSelectCbEd.documents
   };

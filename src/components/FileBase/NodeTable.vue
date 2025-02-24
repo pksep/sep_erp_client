@@ -3,7 +3,9 @@
     <div class="node-table__accessory">
       <template
         v-if="
-          checkIsArrayExist(state.infoAccessories.map(item => item.entries))
+          state.infoAccessories
+            .map(item => item.entries)
+            .some(arr => arr?.length > 0)
         "
       >
         <Accessory :items="props.file" />
@@ -27,7 +29,6 @@ import { reactive } from 'vue';
 import { useFeatureFlags } from '@/extensions/use-feature-flags';
 import Accessory from '@/components/Accessory/Accessory';
 import { useAccessories } from '@/extensions/items/use-info-accessories';
-import { checkIsArrayExist } from '@/utils';
 import type { INodeTableProps } from '@/components/FileBase/interfaces/interfaces';
 
 const flags = useFeatureFlags();

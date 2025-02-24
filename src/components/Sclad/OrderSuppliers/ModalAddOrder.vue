@@ -406,7 +406,6 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useScladStore } from '@/stores/sclad';
 import { useDeficitStore } from '@/stores/deficit';
-import { useProvidersStore } from '@/stores/providers';
 import { IModalAddOrderProps } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import {
   returnEzName,
@@ -415,8 +414,12 @@ import {
   dateToTimestampFormat,
   IzdType
 } from '@sep-erp-server/zod-shared';
+import { useCompanyStore } from '@/stores/company';
+import { EnumCompanyType } from '@sep-erp-server/zod-shared';
+import { useDeliveriesStore } from '@/stores/deliveries';
 
-const providerStore = useProvidersStore();
+const companyStore = useCompanyStore();
+const deliveriesStore = useDeliveriesStore();
 const deficitStore = useDeficitStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -441,7 +444,7 @@ const state = reactive({
   formData: new FormData(),
 
   key_provider_modal: random(1, 999),
-  allProvider: [],
+  allProvider: companyStore.allCompanies,
   provider: null,
   number_check: '',
   nds: 20,
@@ -603,8 +606,10 @@ const addDock = val => {
 };
 
 const addProvider = async () => {
-  const res = await providerStore.fetchGetProviders();
-  state.allProvider = res;
+  await companyStore.fetchAllCompaniesPagination({
+    page: 1,
+    filterByTypes: [EnumCompanyType.provider]
+  });
   state.key_provider_modal = random(1, 999);
 };
 
@@ -736,11 +741,11 @@ const save = async () => {
   let res = null;
   if (props.orderParametr) {
     state.formData.append('id', props.orderParametr.id);
-    res = await providerStore.updateDeliveries(state.formData);
+    res = await deliveriesStore.updateDeliveries(state.formData);
     if (!res)
       return showMessage('', 'Произошла ошибка при обновлении поставки', 'e');
   } else {
-    res = await providerStore.fetchNewDeliveries(state.formData);
+    res = await deliveriesStore.fetchNewDeliveries(state.formData);
     if (!res)
       return showMessage('', 'Произошла ошибка при создании поставки', 'e');
   }

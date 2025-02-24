@@ -1,823 +1,107 @@
 <template>
-  <div class="main_block_content">
-    <h3>{{ $route.name }}</h3>
-    <div class="block title_block">
-      <p>
-        <span>Обозначение: </span
-        ><input
-          type="text"
-          @blur="checkDesignationUniq"
-          v-model.trim="state.obj.designation"
-        />
-      </p>
-      <p>
-        <span>Артикул: </span
-        ><input type="text" v-model.trim="state.obj.articl" />
-      </p>
-      <p>
-        <span>Наименование: </span
-        ><input type="text" v-model.trim="state.obj.name" />
-      </p>
-      <span>Ответственный: </span>
-      <select class="select-small sle" v-model="state.obj.responsible">
-        <option v-for="user in state.getUsers" :key="user" :value="user.id">
-          {{ user.login }}
-        </option>
-      </select>
-      <p>
-        <label class="label" for="attention">Выделить</label>
-        <input type="checkbox" id="attention" v-model="state.attention" />
-      </p>
-    </div>
-    <div class="content_block">
-      <div class="left_content">
-        <div class="content_left_block">
-          <div>
-            <div>
-              <Specification
-                :table-specification="tableSpecification"
-                :izd="state.getOneSelectProduct"
-                :type="IzdType.product"
-              />
-              <ModalBaseMaterial
-                :key="state.modalMaterialKey"
-                v-if="state.modalMaterialIsShow"
-                @unmount-material="unmountMaterial"
-                :instanMaterial="state.instanMaterial"
-                :getOneMaterial="false"
-                :allMaterial="state.listMaterials"
-              />
-              <ModalBaseDetal
-                v-if="state.showBFM"
-                :key="state.generateKeyBFM"
-                @unmount-response-detal="responsDetal"
-                :get-list-detal="true"
-                :list-detal="state.listDetal"
-              />
-              <div>
-                <h3>Параметры</h3>
-                <table class="tables_bf">
-                  <thead>
-                    <tr>
-                      <th>Наименование</th>
-                      <th>ЕИ</th>
-                      <th>Значение</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr
-                      class="tr_haracteristic td-row"
-                      v-for="(par, inx) in state.obj.parametrs"
-                      :key="par.name"
-                      @click="state.selectParametrs = { par, inx }"
-                    >
-                      <td>
-                        <input
-                          type="text"
-                          :value="par.name"
-                          class="inputs-small"
-                          @change="
-                            e =>
-                              changeParametrs(
-                                (e.target as HTMLInputElement).value,
-                                'name',
-                                inx
-                              )
-                          "
-                        />
-                      </td>
-                      <td>
-                        <input
-                          type="text"
-                          :value="par.ez"
-                          style="width: 50px; text-align: center"
-                          class="inputs-small small"
-                          @change="
-                            e =>
-                              changeParametrs(
-                                (e.target as HTMLInputElement).value,
-                                'ez',
-                                inx
-                              )
-                          "
-                        />
-                      </td>
-                      <td>
-                        <input
-                          type="text"
-                          :value="par.znach"
-                          style="width: 50px; text-align: center"
-                          class="inputs-small"
-                          @change="
-                            e =>
-                              changeParametrs(
-                                (e.target as HTMLInputElement).value,
-                                'znach',
-                                inx
-                              )
-                          "
-                        />
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-                <div class="btn-control" v-if="state.hasAcess">
-                  <button class="btn-add btn-small" @click="addParametrs">
-                    Добавить
-                  </button>
-                  <button class="btn-small" @click="removeParametrs">
-                    Удалить
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="content_left_block_right">
-            <div>
-              <h3>Описание / Примечание</h3>
-              <textarea
-                maxlength="250"
-                class="textarea"
-                v-model.trim="state.obj.description"
-                cols="30"
-                rows="10"
-              ></textarea>
-            </div>
-            <div>
-              <TableDocument
-                v-if="state.documentsData.length"
-                :title="''"
-                :documents="state.documentsData"
-                :key="state.table_document_key"
-              />
-            </div>
-            <div>
-              <h3>Документы</h3>
-              <div style="height: 50px">
-                <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
-              </div>
-              <div class="btn-control" style="margin-top: 20px">
-                <button class="btn-small" @click="addFileModal">
-                  Добавить из базы
-                </button>
-              </div>
-            </div>
-            <h3
-              class="link_h3"
-              @click="showTechProcess"
-              v-if="state.techProcesses"
-            >
-              Технологический процес
-              <span style="font-size: 12px">
-                ({{
-                  state.techProcesses && state.techProcesses.operations
-                    ? state.techProcesses.operations.length
-                    : '0'
-                }}
-                операции)</span
-              >
-            </h3>
-            <h3 v-else class="link_h3" @click="createTechProcess">
-              Добавить технологический процесс
-            </h3>
-            <h3 class="link_h3">Себестоимость</h3>
-            <h3 class="link_h3" @click="historyAction">История изменений</h3>
-          </div>
-        </div>
-        <div class="container__out-btn-control" v-if="state.hasAcess">
-          <div class="btn-control out-btn-control control-save">
-            <button class="btn-status" @click="exit">В базу</button>
-            <button
-              class="btn-status btn-black"
-              style="height: 0px"
-              :disabled="state.loader"
-              @click="saveProduct"
-            >
-              Сохранить
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="right_content">
-        <div v-if="state.dataMedia">
-          <h3>Медиа файлы</h3>
-          <MediaSlider
-            v-if="state.dataMedia"
-            :static="true"
-            :data="state.dataMedia"
-            :key="state.dataMedia.length"
-            :width="'width: 30%;'"
-            :width_main="'width: 97%;'"
-          />
-        </div>
-        <div>
-          <h3>Характеристики</h3>
-          <table class="tables_bf">
-            <thead>
-              <tr>
-                <th>Наименование</th>
-                <th>ЕИ</th>
-                <th>Значение</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                class="tr_haracteristic td-row"
-                v-for="(har, inx) in state.obj.characteristic"
-                :key="har.name"
-                @click="state.selectHaracteristic = { har, inx }"
-              >
-                <td>
-                  <input
-                    type="text"
-                    :value="har.name"
-                    class="inputs-small"
-                    @change="e => changeHaracteristic(e.target, 'name', inx)"
-                  />
-                </td>
-                <td>
-                  <input
-                    type="text"
-                    :value="har.ez"
-                    style="width: 50px; text-align: center"
-                    class="inputs-small small"
-                    @change="e => changeHaracteristic(e.target, 'ez', inx)"
-                  />
-                </td>
-                <td>
-                  <input
-                    type="text"
-                    :value="har.znach"
-                    style="width: 50px; text-align: center"
-                    class="inputs-small"
-                    @change="e => changeHaracteristic(e.target, 'znach', inx)"
-                  />
-                </td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div class="btn-control" v-if="state.hasAcess">
-            <button class="btn-add btn-small" @click="addHaracteristic">
-              Добавить
-            </button>
-            <button class="btn-small" @click="removeHaracteristic">
-              Удалить
-            </button>
-          </div>
-        </div>
-        <h3 class="link_h3" @click="showModalNode">Принадлежность</h3>
-        <NodeParent
-          v-if="state.getOneSelectProduct && state.show_node_modal"
-          :izd="state.getOneSelectProduct"
-          :key="state.key_node_modal"
-          :no_show_det="'true'"
-          :no_show_cb="'true'"
-          :css="'full'"
-          :title="' '"
-        />
-      </div>
-    </div>
-    <ModalBaseCbed
-      v-if="state.showCbed"
-      :key="state.generateKeyCbed"
-      @responsCbed="responsCbed"
-      :getListCbed="true"
-      :listCbed="state.listCbed"
-    />
-    <ModalBaseFiles
-      v-if="state.showModalFile"
-      :key="state.fileModalKey"
-      :fileArrModal="state.documentsData"
-      @unmount="unmountFileModal"
-      :search="state.obj.articl"
-    />
-    <ModalTechProcess
-      v-if="state.techProcessKey"
-      :key="state.techProcessKey"
-      :entity-type="IzdType.product"
-      :entity-id="state.getOneSelectProduct.id"
-      :documents="state.documentsData"
-      @unmount="unmount_tech_process"
-      :techProcessID="state.techProcesses?.id"
-    />
-    <ModalHistoryAction
-      v-if="state.action_modal_key"
-      :key="state.action_modal_key"
-      :name="`Артикул: ${state.obj.articl}, Наименование: ${state.obj.name}`"
-      :type="IzdType.product"
-      :object_id="state.getOneSelectProduct.id"
-    />
-
-    <ModalShipmentsToIzedUpdated
-      v-if="state.shipmentKey"
-      :key="state.shipmentKey"
-      :id="state.id"
-      :type="EntityTypes.product"
-      @unmount="unmountUpdateSpecification"
-    />
-    <Loader v-if="state.loader" />
-  </div>
+  <Loader v-if="state.loader" />
+  <Creator
+    v-else
+    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} изделия`"
+    v-model="state.obj"
+    :is="ActionEntityTypes.product"
+    :action="
+      route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
+    "
+    @save="saveProduct"
+    :store="productStore"
+  />
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
-import { showMessage } from '@/utils/';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
-import NodeParent from '@/components/Materials/TableNode';
-import MediaSlider from '@/components/FileBase/MediaSlider';
-import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
-import TableDocument from '@/components/FileBase/TableDocument';
-import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
-import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
-import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
-import Specification from '@/components/Specification/Specification';
-import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { useAuthStore } from '@/stores/auth';
-import { useNavigationStore } from '@/stores/navigation';
 import { useProductStore } from '@/stores/product';
-import { useUsersStore } from '@/stores/users';
-import {
-  EntityTypes,
-  IzdType,
-  ModelDetal,
-  ModelDocuments
-} from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { ModuleInclude } from '@sep-erp-server/zod-shared';
-import { sha256 } from 'js-sha256';
-import { useSpecificationItems } from '@/extensions/items/table-specification-items';
-import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
-import ModalShipmentsToIzedUpdated from '@/components/Sclad/ModalShipmentsToIzedUpdated';
+import { ActionsEnum } from '@/layouts/enums/enums';
+import Creator from '@/layouts/Creator.vue';
 
-const usersStore = useUsersStore();
 const productStore = useProductStore();
-const authStore = useAuthStore();
-const navigationStore = useNavigationStore();
 const route = useRoute();
 const router = useRouter();
 
 const state = reactive({
-  idWithThisDesignation: Number(route.params.id),
-  shipmentKey: null,
-  isSpecificationChanged: false,
-  obj: {
-    articl: '',
-    name: '',
-    responsible: '',
-    description: '',
-    parametrs: [{ name: 'Норма времени на сборку', ez: 'ч', znach: 0 }],
-    characteristic: [
-      { name: 'Рекомендуемый остаток', ez: 'шт', znach: 0 },
-      { name: 'Минимальный остаток', ez: 'шт', znach: 0 }
-    ],
-    designation: ''
-  },
-  docFiles: [],
-  formData: null,
-  modalMaterialKey: random(10, 999),
-  modalMaterialIsShow: false,
-  materialList: [],
-  listPokDet: [],
-  listDetal: [],
-  listCbed: [],
-  shipmentsToUpdate: [],
-  listDetalInitial: [],
-  listCbedInitial: [],
-
-  listMaterials: [],
-
-  selectHaracteristic: null,
-  selectParametrs: null,
-
-  techProcessKey: null,
-  variableDensity: 0,
-  techProcesses: null,
-
-  attention: false,
-
-  select_model: 1,
-
-  showBFM: false,
-  generateKeyBFM: random(1, 999),
-  show_node_modal: false,
-  key_node_modal: random(1, 999),
-
-  showCbed: false,
-  generateKeyCbed: random(1, 999),
-
   id: null,
-  documentsData: [],
-  dataMedia: [],
-  isEditAndCopt: computed(() => route.params.copy === 'true'),
-  table_document_key: random(10, 999),
-
-  showModalFile: false,
-  fileModalKey: random(1, 999),
   loader: false,
-  hashObjet: {},
-  action_modal_key: null,
-  getUsers: computed(() => usersStore.getUsers),
+  obj: {},
+  dataMedia: [],
   getOneSelectProduct: computed(() => productStore.getOneSelectProduct),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseProduct', 'changeEverything')
-  ),
-
-  instanMaterial: 2
+  techProcesses: {},
+  documentsData: []
 });
-
-const tableSpecification = useSpecificationItems({
-  entity: {
-    cbed: state.listCbed,
-    detal: state.listDetal,
-    pokDet: state.listPokDet,
-    material: state.materialList
-  }
-});
-
-watch(
-  () => state.documentsData.length,
-  function () {
-    state.table_document_key = random(1, 999);
-  }
-);
-
-const unmount_tech_process = tp => {
-  if (!tp?.id) return false;
-
-  state.techProcesses = tp;
-  localStorage.setItem('tpID', tp.id);
-  if (tp.opers.length) {
-    state.obj.parametrs[0].znach = 0;
-    tp.opers.forEach(op => {
-      state.obj.parametrs[0].znach =
-        Number(state.obj.parametrs[0].znach) +
-        (Number(op.preTime) + Number(op.helperTime) + Number(op.mainTime));
-    });
-    state.obj.parametrs[0].znach = parseFloat(
-      (state.obj.parametrs[0].znach / 60).toFixed(2)
-    );
-  }
-};
-
-const unmountUpdateSpecification = async (shipmentsIds: number[]) => {
-  state.shipmentsToUpdate = shipmentsIds?.length ? shipmentsIds : [];
-  state.isSpecificationChanged = false;
-  await saveProduct();
-};
-
-const unmountFileModal = (res: ModelDocuments): void => {
-  if (res) state.documentsData = res;
-  state.documentsData.forEach(file =>
-    state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
-  );
-};
-
-const file_unmount = e => {
-  if (!e) return 0;
-  state.formData = e.formData;
-
-  for (const file of state.formData.getAll('document')) {
-    state.documentsData.push(file);
-    const sliderData = {
-      path: file.url,
-      type: file.typefile,
-      name: file.name
-    };
-    state.dataMedia.push(sliderData);
-  }
-};
-
-const unmountMaterial = mat => {
-  if (state.instanMaterial == 2) {
-    state.listPokDet = mat.materialList;
-  }
-  if (state.instanMaterial == 3) {
-    state.materialList = mat.materialList;
-  }
-};
-
-const historyAction = () => {
-  state.action_modal_key = random(1, 888);
-};
-const checkDesignationUniq = async () => {
-  if (isThisExclusionDesignation(state.obj.designation, true)) {
-    state.idWithThisDesignation = 0;
-    return;
-  }
-  const hash = sha256(state.obj.designation);
-  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
-    state.idWithThisDesignation = state.hashObjet[hash];
-  } else {
-    state.loader = true;
-    const result = await productStore.checkDesignationUniq(
-      state.obj.designation
-    );
-    state.idWithThisDesignation = result;
-    state.hashObjet[hash] = result;
-    state.loader = false;
-  }
-  if (
-    (state.idWithThisDesignation !== Number(route.params.id) ||
-      state.isEditAndCopt) &&
-    state.idWithThisDesignation
-  ) {
-    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
-  }
-};
-
-const saveProduct = async () => {
-  await checkDesignationUniq();
-  if (state.obj.name.length < 3) {
-    return showMessage(
-      '',
-      'Наименование должно быть длинее или равно 3-м символам',
-      'w'
-    );
-  }
-  if (
-    (state.idWithThisDesignation !== Number(route.params.id) ||
-      state.isEditAndCopt) &&
-    state.idWithThisDesignation
-  ) {
-    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
-  }
-  if (route.params.copy == 'false' && state.isSpecificationChanged) {
-    state.shipmentKey = random(1, 999);
-    return;
-  }
-
-  if (!state.formData) state.formData = new FormData();
-  state.loader = true;
-  state.formData.append('techProcessID', state.techProcesses?.id || null);
-  state.formData.append('name', state.obj.name);
-  state.formData.append('articl', state.obj.articl);
-  state.formData.append('responsible', state.obj.responsible);
-  state.formData.append('description', state.obj.description);
-  state.formData.append('parametrs', JSON.stringify(state.obj.parametrs));
-  state.formData.append(
-    'characteristic',
-    JSON.stringify(state.obj.characteristic)
-  );
-  state.formData.append('designation', state.obj.designation);
-  state.formData.append('attention', state.attention);
-
-  if (state.listDetal.length)
-    state.formData.append('listDetal', JSON.stringify(state.listDetal));
-  if (state.listCbed.length)
-    state.formData.append('listCbed', JSON.stringify(state.listCbed));
-  if (state.listPokDet.length)
-    state.formData.append('listPokDet', JSON.stringify(state.listPokDet));
-  if (state.materialList.length)
-    state.formData.append('materialList', JSON.stringify(state.materialList));
-  if (state.shipmentsToUpdate.length)
-    state.formData.append(
-      'shipmentsToUpdate',
-      JSON.stringify(state.shipmentsToUpdate)
-    );
-
-  const files = state.documentsData.map(file => file.id);
-  state.formData.append('file_base', JSON.stringify(files));
-
-  if (route.params.copy == 'false') {
-    state.formData.append('id', state.id);
-    showMessage('', 'Изделие успешно обновлена.', 's');
-    await productStore.updateProduct(state.formData);
-  } else {
-    showMessage('', 'Изделие успешно создано.', 's');
-    productStore.createNewProduct(state.formData);
-  }
-
-  setTimeout(() => {
-    state.loader = false;
-    window.location.reload();
-  }, 1000);
-};
-
-const responsDetal = (detal: ModelDetal): void => {
-  if (!state.isSpecificationChanged) {
-    state.isSpecificationChanged = !isListsEquial(
-      state.listDetalInitial,
-      detal
-    );
-  }
-  state.listDetal = detal;
-};
-
-const addHaracteristic = () => {
-  if (!state.obj.characteristic) state.obj.characteristic = [];
-  state.obj.characteristic.push({ name: '', ez: '', znach: 0 });
-};
-
-const addParametrs = () => {
-  state.obj.parametrs.push({ name: '', ez: '', znach: 0 });
-};
-
-const removeHaracteristic = () => {
-  if (state.selectHaracteristic?.inx < 2 || !state.selectHaracteristic?.inx)
-    return false;
-  if (state.selectHaracteristic) {
-    state.obj.characteristic.splice(state.selectHaracteristic.inx, 1);
-    state.selectHaracteristic = null;
-  }
-};
-
-const removeParametrs = () => {
-  if (state.selectParametrs) {
-    state.obj.parametrs.splice(state.selectParametrs.inx, 1);
-    state.selectParametrs = null;
-  }
-};
-
-const changeHaracteristic = (val, inst, inx) => {
-  if (inst == 'name') state.obj.characteristic[inx].name = val;
-  if (inst == 'ez') state.obj.characteristic[inx].ez = val;
-  if (inst == 'znach') state.obj.characteristic[inx].znach = val;
-};
-
-const changeParametrs = (val, inst, inx) => {
-  if (inst == 'name') state.obj.parametrs[inx].name = val;
-  if (inst == 'ez') state.obj.parametrs[inx].ez = val;
-  if (inst == 'znach') state.obj.parametrs[inx].znach = val;
-};
-
-const showTechProcess = () => (state.techProcessKey = random(1, 999));
-
-const createTechProcess = () => (state.techProcessKey = random(1, 999));
-
-const exit = () => {
-  router.push('/basedetals');
-  navigationStore.delitPathNavigate(route.path);
-};
-
-const responsCbed = res => {
-  if (!state.isSpecificationChanged) {
-    state.isSpecificationChanged = !isListsEquial(state.listCbedInitial, res);
-  }
-  state.listCbed = res;
-};
-
-const isListsEquial = (firstArray: any[], secondArray: any[]): boolean => {
-  if (firstArray.length !== secondArray.length) return false;
-  for (const currentItem of firstArray) {
-    const findItemIndex = secondArray.find(elem => elem.id === currentItem.id);
-    if (!findItemIndex) return false;
-  }
-  return true;
-};
 
 const updateForEdit = async () => {
-  state.attention = state.getOneSelectProduct.attention;
-  state.obj.name = state.getOneSelectProduct.name;
-  state.obj.articl = state.getOneSelectProduct.articl;
-  state.obj.responsible = state.getOneSelectProduct.responsibleId || null;
-  state.obj.description = state.getOneSelectProduct.description;
-  state.obj.parametrs = state.getOneSelectProduct.parametrs;
-  state.obj.characteristic = state.getOneSelectProduct.characteristic;
-  state.materialList = state.getOneSelectProduct.materialList;
-  state.listPokDet = state.getOneSelectProduct.listPokDet;
-  state.listDetal = state.getOneSelectProduct.listDetal;
-  state.listCbed = state.getOneSelectProduct.listCbed;
-
-  state.listDetalInitial = [].concat(state.getOneSelectProduct.listDetal);
-  state.listCbedInitial = [].concat(state.getOneSelectProduct.listCbed);
-
-  state.obj.designation = state.getOneSelectProduct.designation;
+  state.obj = {
+    id: state.getOneSelectProduct.id,
+    name: state.getOneSelectProduct.name,
+    articl: state.getOneSelectProduct.articl,
+    designation: state.getOneSelectProduct.designation,
+    responsible: state.getOneSelectProduct.responsibleId,
+    description: state.getOneSelectProduct.description,
+    parametrs: state.getOneSelectProduct.parametrs,
+    characteristic: state.getOneSelectProduct.characteristic,
+    attention: state.getOneSelectProduct.attention,
+    is_custom: state.getOneSelectProduct.is_custom,
+    list: {
+      cbed: state.getOneSelectProduct.listCbed,
+      detal: state.getOneSelectProduct.listDetal,
+      pokDet: state.getOneSelectProduct.listPokDet,
+      material: state.getOneSelectProduct.materialList,
+      products: state.getOneSelectProduct.products
+    },
+    documents: state.getOneSelectProduct.documents
+  };
 
   if (route.params.copy == 'false') {
     state.documentsData = state.getOneSelectProduct.documents;
-    state.getOneSelectProduct.documents.forEach(file =>
+
+    state.documentsData.forEach(file =>
       state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
     );
+    state.id = state.getOneSelectProduct.id;
 
     const { techProcesses } = await productStore.getOneProductTechProcess(
       state.getOneSelectProduct.id
     );
-    if (techProcesses) state.techProcesses = techProcesses;
-
-    state.id = state.getOneSelectProduct.id;
+    if (techProcesses) state.obj.techProcesses = techProcesses;
   }
 };
 
-const addFileModal = () => {
-  state.fileModalKey = random(1, 999);
-  state.showModalFile = true;
-};
+const saveProduct = async (formData: FormData): Promise<void> => {
+  if (route.params.copy === 'false') {
+    await productStore.updateProduct(formData);
+  } else {
+    const res = await productStore.createNewProduct(formData);
 
-const showModalNode = () => {
-  state.show_node_modal = !state.show_node_modal;
-  state.key_node_modal = random(1, 999);
+    setTimeout(() => {
+      router.push({
+        path: `/product/edit/false/${res.id}`
+      });
+    }, 1000);
+  }
 };
 
 onMounted(async () => {
   if (!route.params?.id) return router.back();
 
+  state.loader = true;
   const res = await productStore.getAllProductById({
     id: Number(route.params.id),
     modelsInclude: [
       ModuleInclude.detal,
-      ModuleInclude.cbed,
-      ModuleInclude.document,
-      ModuleInclude.material
+      ModuleInclude.product,
+      ModuleInclude.document
+      // ModuleInclude.material
     ]
   });
   productStore.setOneProduct(res);
-
-  state.loader = true;
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
-
   await updateForEdit();
   state.loader = false;
 });
 </script>
-
-<style scoped>
-.sle {
-  background-color: white;
-}
-.content_block {
-  display: flex;
-}
-.absolute_znach {
-  position: absolute;
-  margin-left: 90px;
-  margin-top: -21px;
-  user-select: none;
-}
-.control-save {
-  width: 60%;
-  position: fixed;
-  bottom: 10px;
-  background-color: white;
-}
-.small {
-  width: 120px;
-}
-.tr_haracteristic td {
-  height: 10px;
-}
-.td_center {
-  text-align: center;
-}
-.title_block {
-  display: flex;
-}
-.title_block * {
-  margin-left: 5px;
-}
-.title_block > div {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-.title_block input[type='text'] {
-  width: 190px;
-}
-.title_block {
-  height: 47px;
-  display: flex;
-  align-items: center;
-}
-.content_left_block {
-  width: 100%;
-  display: flex;
-}
-.content_left_block > div {
-  margin: 10px;
-}
-.tables_bf th {
-  width: 100%;
-}
-.content_left_block_left {
-  width: 50%;
-}
-.content_left_block_right {
-  width: 50%;
-}
-.left_content {
-  width: 1050px;
-}
-textarea {
-  width: 100%;
-}
-.right_content {
-  padding: 10px;
-}
-.td_link {
-  cursor: pointer;
-  user-select: none;
-  text-decoration: underline;
-  color: rgb(17, 90, 124);
-  font-size: 14px;
-  text-align: center;
-  font-weight: bold;
-}
-.td_link:hover {
-  color: rgb(36, 140, 189);
-}
-.select-small {
-  width: 110px;
-}
-</style>

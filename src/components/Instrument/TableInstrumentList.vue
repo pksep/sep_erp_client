@@ -51,6 +51,7 @@
       title="Наименование (Марка/Типоразмер)"
       @unmount-clear-items="clearInstrument"
       @change="clickItem"
+      @dbchange="state.showInstrument = true"
     />
     <ModalInstrumentInformation
       v-if="state.showInstrument"
@@ -106,6 +107,8 @@ const state = reactive({
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument)
 });
 
+const emits = defineEmits(['set']);
+
 const clickItem = async (parametrs: ParametrsType): Promise<void> => {
   if (parametrs.type === PaginationTableTypes.type) {
     if (state.selectEntities.typeId === parametrs.id) {
@@ -132,8 +135,8 @@ const clickItem = async (parametrs: ParametrsType): Promise<void> => {
     if (state.getOneNameInstrument?.id !== parametrs.id) {
       await instrumentStore.fetchOneNameInstrument(parametrs.id);
     }
-    state.showInstrument = true;
     state.keyWhenModalGenerateFileOpen = random(1, 999);
+    emits('set', state.getOneNameInstrument);
   }
 };
 

@@ -1,5 +1,9 @@
 <template>
-  <YModal :open="state.openModal" @close="addFiles()" class="basefile__modal">
+  <YModal
+    :open="state.openModal"
+    @close="state.openModal = false"
+    class="basefile__modal"
+  >
     <h3 class="basefile__modal-title">Добавление документа</h3>
     <section class="basefile__modal-section">
       <template v-for="(file, index) of state.arrItemsFile" :key="file">
@@ -29,6 +33,17 @@
               <YCheckbox id="base" v-model="state.arrItemsFile[index].ava" />
             </span>
             <span class="basefile__modal-inputs__span">
+              <label for="version" class="basefile__modal-inputs__label"
+                >Версия:
+              </label>
+              <YInputNumber
+                id="version"
+                class="initial basefile__modal-inputs__number"
+                v-model="state.arrItemsFile[index].VersionDocument"
+                min="1"
+              />
+            </span>
+            <span class="basefile__modal-inputs__span">
               <label class="basefile__modal-inputs__label" for="file"
                 >Файл:
               </label>
@@ -50,17 +65,6 @@
                 @change="
                   item => (state.arrItemsFile[index].TypeDocument = item)
                 "
-                :default-option="state.dropdownDefaultValue"
-              />
-            </span>
-            <span class="basefile__modal-inputs__span">
-              <label for="version" class="basefile__modal-inputs__label"
-                >Версия:
-              </label>
-              <YInputNumber
-                id="version"
-                class="initial basefile__modal-inputs__number"
-                v-model="state.arrItemsFile[index].VersionDocument"
               />
             </span>
           </div>
@@ -105,6 +109,7 @@ const props = withDefaults(defineProps<IModalAddFileProps>(), {});
 
 const state = reactive({
   fileTypeMap: {
+    ['']: 'Без типа',
     [FileType.MD]: 'Медиа (тип МД)',
     [FileType.KD]: 'Конструкторская документация (тип КД)',
     [FileType.CHZ]: 'Чертежи (тип ЧЖ)',
@@ -129,11 +134,16 @@ const addFiles = async (getFormData = 'pushfile') => {
 
   for (const inx in state.arrItemsFile) {
     const currentFileItem = state.arrItemsFile[inx];
-
     formData.append('document', currentFileItem);
 
+    if (currentFileItem.TypeDocument) {
+      currentFileItem.TypeDocument = Object.keys(state.fileTypeMap).find(
+        key => state.fileTypeMap[key] === currentFileItem.TypeDocument
+      );
+    }
+
     dataArr.push({
-      type: currentFileItem.type,
+      type: currentFileItem.TypeDocument,
       version: currentFileItem.VersionDocument,
       description: currentFileItem.DescriptionDocument,
       name: currentFileItem.NameDocument,
@@ -196,7 +206,7 @@ onMounted(async () => {
 
 <style scoped>
 .basefile__modal {
-  width: 50%;
+  width: 953px;
   min-height: 100vh;
   overflow-y: scroll;
   overflow-x: hidden;
@@ -234,6 +244,7 @@ onMounted(async () => {
   & .button-yui-kit {
     justify-self: end;
     padding: 2px;
+    min-height: 24px;
     & .icon-yui-kit {
       color: var(--color, #d5d5d6);
     }
@@ -282,9 +293,6 @@ onMounted(async () => {
     grid-template-columns: 0.5fr 1fr;
     align-items: center;
     justify-items: start;
-    & .input-yui-kit {
-      width: 100%;
-    }
   }
   & .basefile__modal-inputs__label {
     margin: 0;
@@ -310,5 +318,16 @@ onMounted(async () => {
   & :deep(.select-list-yui-kit__list) {
     width: 270px;
   }
+}
+
+:deep(.select-list-yui-kit__current) {
+  font-size: 14px;
+}
+:deep(.select-list-yui-kit__item) {
+  font-size: 14px;
+}
+
+:deep(fieldset.basefile__modal-inputs__number) {
+  width: 91px;
 }
 </style>

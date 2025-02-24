@@ -28,7 +28,9 @@ export default {
     reclamation: 'Reclamation',
     archive: 'Archive',
     production: 'Production',
-    action: 'Actions'
+    action: 'Actions',
+    contacts: 'Contacts',
+    companies: 'Companies'
   },
   production: {
     metalworking: 'Metalworking',

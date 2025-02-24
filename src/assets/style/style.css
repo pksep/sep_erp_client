@@ -777,7 +777,7 @@ textarea.input-yui-kit__input {
 }
 
 .td-row-all {
-  background: #b6b6b6;
+  background: var(--blue11);
 }
 
 .left-block-modal {
@@ -1320,4 +1320,22 @@ input.input-yui-kit {
 
 .button-yui-kit.medium {
   padding: 16.5px 13px;
+}
+
+.input-yui-kit {
+  .button-yui-kit.medium{
+    padding: 0 6px;
+  }
+}
+
+.warning-block {
+  float: right;
+  color: #ffb833;
+  margin: -2px 2px;
+  height: 20px;
+  vertical-align: middle;
+
+  &:hover {
+    color: #ffb833;
+  }
 }

@@ -103,13 +103,13 @@
               >
                 <td
                   class="hover"
-                  @dblclick="openDefitObj(item, ActionObjectTypes.cbed, true)"
+                  @dblclick="openDefitObj(item, ActionEntityTypes.cbed, true)"
                 >
                   {{ item.designation }}
                 </td>
                 <td
                   class="hover"
-                  @dblclick="setObject(item, ActionObjectTypes.cbed)"
+                  @dblclick="setObject(item, ActionEntityTypes.cbed)"
                 >
                   {{ item.name }}
                 </td>
@@ -137,7 +137,7 @@
                   class="center href"
                   @click="
                     () => {
-                      openRevisionPage(item.id, ActionObjectTypes.cbed);
+                      openRevisionPage(item.id, ActionEntityTypes.cbed);
                     }
                   "
                 >
@@ -145,7 +145,7 @@
                 </td>
                 <!-- Кол-во -->
                 <td class="center">
-                  {{ getDeficit(item, ActionObjectTypes.cbed) }}
+                  {{ getDeficit(item, ActionEntityTypes.cbed) }}
                 </td>
                 <!-- Дефицит -->
                 <td class="center">{{ item?.in_kit }}</td>
@@ -173,7 +173,7 @@
                 </td>
                 <!-- Операции -->
                 <td class="center">
-                  {{ getPrecentDone(item, ActionObjectTypes.cbed) }}
+                  {{ getPrecentDone(item, ActionEntityTypes.cbed) }}
                 </td>
                 <!-- % Готовности -->
               </tr>
@@ -215,7 +215,7 @@
                   class="center href"
                   @click="
                     () => {
-                      openRevisionPage(item.id, ActionObjectTypes.detal);
+                      openRevisionPage(item.id, ActionEntityTypes.detal);
                     }
                   "
                 >
@@ -294,7 +294,7 @@
                   class="href center"
                   @click="
                     () => {
-                      openRevisionPage(item.id, ActionObjectTypes.material);
+                      openRevisionPage(item.id, ActionEntityTypes.material);
                     }
                   "
                 >
@@ -497,7 +497,7 @@ import { useProductStore } from '@/stores/product';
 import { IModalDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { IzdType } from '@sep-erp-server/zod-shared';
 import {
-  ActionObjectTypes,
+  ActionEntityTypes,
   lessPlusNum,
   copyObject,
   precentWorksAsOperation
@@ -584,7 +584,7 @@ const pushingComplect = async (): Promise<void> => {
 
       const { collected } = await assembleStore.countValueKitByObj({
         izd_id: cbed.id,
-        izd_type: ActionObjectTypes.cbed
+        izd_type: ActionEntityTypes.cbed
       });
       cbed.collected = collected;
 
@@ -709,7 +709,7 @@ const pushingComplect = async (): Promise<void> => {
 
 const openRevisionPage = (
   entityId: number,
-  entityType: ActionObjectTypes
+  entityType: ActionEntityTypes
 ): void => {
   openInNewTab(`/revision/${entityType}/${entityId}`);
 };
@@ -766,7 +766,7 @@ const printInit = () => {
 const openDefitObj = async ({ id: objId }, type, isForChild) => {
   state.loader = true;
   const { assemble } =
-    type === ActionObjectTypes.cbed
+    type === ActionEntityTypes.cbed
       ? await cbedStore.fetchIncludesCbed({
           includes: ['assemble'],
           id: objId
@@ -819,7 +819,7 @@ const needs = item => {
 
 const getDeficit = (item, type) => {
   let part_count = freeQuantity(item) + (item?.collected || 0);
-  if (type !== ActionObjectTypes.cbed)
+  if (type !== ActionEntityTypes.cbed)
     part_count = part_count * item.count_to_obj;
 
   const part_needs = needs(item);
@@ -854,7 +854,7 @@ const openOperationPathMetall = async detal => {
  */
 const getPrecentDone = (item, type) => {
   const sclad_issue =
-    type == ActionObjectTypes.cbed ? item.assemble : item.metaloworking;
+    type == ActionEntityTypes.cbed ? item.assemble : item.metaloworking;
   if (!sclad_issue) return `0%`;
 
   return precentWorksAsOperation(sclad_issue);

@@ -2,7 +2,7 @@
   <Creator
     v-model="state.obj"
     title="Создать деталь"
-    :is="ActionObjectTypes.detal"
+    :is="ActionEntityTypes.detal"
     :action="ActionsEnum.create"
     :store="detalStore"
     :style="styleObject"
@@ -26,7 +26,7 @@
 import { reactive, onBeforeMount, watch } from 'vue';
 import { random } from 'lodash';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { ActionObjectTypes, moreMinusNum } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, moreMinusNum } from '@sep-erp-server/zod-shared';
 import { useDetalStore } from '@/stores/detal';
 import { useRouter } from 'vue-router';
 
