@@ -141,12 +141,50 @@ const getCharacteristics = (characteristics, item) => {
   }
 };
 
+watch(() => state.obj, () => {
+    let characteristics = {
+        length: {
+          znach: 0,
+        },
+        areaCrossSectional: {
+            znach: 0
+        },
+        density: {
+            znach: 0
+        }
+    }
+    state.obj.workpieceCharacterization.map(item => {
+        switch (item.key) {
+        case 'length':
+            characteristics.length.znach = item.znach
+            break;
+        case 'areaCrossSectional':
+            characteristics.areaCrossSectional.znach = item.znach || 0
+            break;
+        case 'density':
+            characteristics.density.znach = item.znach || 0
+            break;
+        }
+    })
+    state.obj.workpieceCharacterization.map(item => {
+        if (item.key === 'mass') {
+          item.znach = calculateMass(characteristics)
+        } else if (item.key === 'trash') {
+            item.znach =
+moreMinusNum(
+        calculateMass(characteristics) -
+          Number(characteristics.areaCrossSectional?.znach)
+      )
+
+        }
+    })
+}, {deep: true})
+
 watch([() => state.zag.zam, () => state.zag.general], () => {
   if (state.zag.general && state.obj.workpieceCharacterization) {
     state.obj.workpieceCharacterization[0].znach.name = state.zag.general.name;
     state.listMaterial = [state.zag.general];
-    state.zag.general.characteristics.length.znach =
-      state.obj.workpieceCharacterization.length;
+    console.log('zag-general:',state.obj.workpieceCharacterization)
     state.obj.workpieceCharacterization =
       state.obj.workpieceCharacterization.map(item =>
         getCharacteristics(state.zag.general.characteristics, item)

@@ -98,6 +98,7 @@
                     v-else
                     class="initial table-input"
                     v-model="har.znach"
+                    :min="0"
                     :disabled="har.disabled"
                   />
                 </template>
@@ -244,6 +245,10 @@ table.table-yui-kit td.table-yui-kit__td:has(span) {
   border-radius: 0;
   padding: 0;
   border: none;
+}
+
+tr.table-yui-kit__tr:hover:has(td.table-yui-kit__td_buttons) {
+    --background: var(--white);
 }
 
 .table-yui-kit__td_buttons {
