@@ -53,8 +53,17 @@ export const useFilesStore = defineStore('files', {
       return true;
     },
 
-    async fetchFilesNames() {
-      const res = await Req(`api/documents/names`);
+    async checkNameUniq(name: string) {
+      const res = await Req(`api/documents/name/check`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ name: name.trim() })
+      });
+      if (!res.ok) return 0;
+
       return await res.json();
     },
 
@@ -125,6 +134,14 @@ export const useFilesStore = defineStore('files', {
       });
 
       if (!res.ok) return false;
+      const updatedFile = await res.json();
+
+      const index = this._filesByParams.findIndex(
+        file => file.id === updatedFile.id
+      );
+      if (index !== -1) {
+        this._filesByParams[index] = updatedFile;
+      }
       return true;
     },
 
@@ -144,10 +161,6 @@ export const useFilesStore = defineStore('files', {
     updateFilesByParam(files) {
       this._filesByParams = this._filesByParams.concat(files.rows);
       this._filesByParamCount = files.count;
-    },
-
-    pushFilesMutation(file) {
-      this._filesByParams.unshift(file);
     }
   }
 });

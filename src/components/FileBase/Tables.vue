@@ -141,7 +141,7 @@ onMounted(() => {
 });
 
 watch(
-  () => JSON.stringify(props.documents),
+  () => JSON.parse(JSON.stringify(props.documents)),
   () => {
     nextTick(() => adjustWidths());
   }

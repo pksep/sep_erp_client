@@ -98,22 +98,20 @@ const menuItems = [
     accessKey: 'baseTech'
   },
   {
-    path: '/baseprovider',
-    icon: 'supplierDatabase',
-    label: 'leftMenu.supplier',
-    accessKey: 'baseProvider'
-  },
-  {
-    path: '/basebuyer',
-    icon: 'usersGroup',
-    label: 'leftMenu.buyer',
-    accessKey: 'baseBuyer'
-  },
-  {
     path: '/filebase',
     icon: 'fileDatabase',
     label: 'leftMenu.file',
     accessKey: 'baseFile'
+  },
+  {
+    path: '/contactbase',
+    icon: 'usersGroup',
+    label: 'leftMenu.contacts'
+  },
+  {
+    path: '/companybase',
+    icon: 'company',
+    label: 'leftMenu.companies'
   },
   {
     path: '/issueshipment',

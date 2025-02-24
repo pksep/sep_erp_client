@@ -32,11 +32,11 @@
 
 <script setup lang="ts">
 import { useRouter, useRoute } from 'vue-router';
-import { computed, reactive } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { useNavigationStore } from '@/stores/navigation';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import type { IButtonSaveAndCancelProps } from './interfaces/interfaces';
-import { useBanDetal } from '@/extensions/use-ban-detal';
+import { useBanItem } from '@/extensions/use-ban-item';
 import BanDialog from '@/UI/BanDialog';
 
 const props = defineProps<IButtonSaveAndCancelProps>();
@@ -48,7 +48,7 @@ const state = reactive({
 const navigationStore = useNavigationStore();
 const router = useRouter();
 const route = useRoute();
-const id = computed(() => +route.params.id);
+const id = ref(+route.params.id);
 
 const emits = defineEmits(['save']);
 
@@ -62,13 +62,15 @@ const openBan = (): void => {
 };
 
 const banned = () => {
-  useBanDetal(props.type, id.value);
+  useBanItem(props.type, id.value);
   state.banDialogOpen = false;
   exit();
 };
 
-const createCopy = () =>
-  router.push({ path: `/${props.type}/edit/true/${id.value}` });
+const createCopy = async () => {
+  await router.push({ path: `/` });
+  await router.push({ path: `/${props.type}/edit/true/${id.value}` });
+};
 
 const save = () => emits('save');
 </script>
@@ -92,7 +94,7 @@ const save = () => emits('save');
 
 .editor-button__center {
   display: grid;
-  gap: 15px;
+  gap: 20px;
   grid-auto-flow: column;
   grid-column-start: 2;
   justify-self: center;

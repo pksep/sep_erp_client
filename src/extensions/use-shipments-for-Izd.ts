@@ -1,7 +1,7 @@
 import {
   moreMinusNum,
   comparisonTimestamp,
-  ActionObjectTypes
+  ActionEntityTypes
 } from '@sep-erp-server/zod-shared';
 import { ReturnCountIzdTypeType } from '@/extensions/interface/interface';
 
@@ -11,8 +11,8 @@ const shipmentForIzd = state => {
     izd: any,
     type: ReturnCountIzdTypeType
   ): number => {
-    if (type === ActionObjectTypes.product) return item.kol || 0;
-    if (type == ActionObjectTypes.material) return item.shipments_material || 0;
+    if (type === ActionEntityTypes.product) return item.kol || 0;
+    if (type == ActionEntityTypes.material) return item.shipments_material || 0;
 
     try {
       let count = 0;

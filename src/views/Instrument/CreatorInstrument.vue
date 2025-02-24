@@ -181,11 +181,7 @@
           </template>
 
           <div class="editor__media__dnd">
-            <DragAndDrop
-              title="Прикрепить документ"
-              type-get-file="getfile"
-              @unmount="fileUnmount"
-            />
+            <DragAndDrop title="Прикрепить документ" @unmount="fileUnmount" />
           </div>
           <YButton
             @click="addFileModal"
@@ -215,7 +211,7 @@
       :search="state.obj.designation"
     />
 
-    <ModalListProviderNew
+    <ModalListProvider
       v-if="state.modals.showProvider"
       @close="state.modals.showProvider = false"
       :default-providers="state.obj.providers"
@@ -249,7 +245,7 @@ import { useInstrumentStore } from '@/stores/instrument';
 import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
 import { OptionsObject } from '@/utils/types/types';
 import { sha256 } from 'js-sha256';
-import ModalListProviderNew from '@/components/BaseProvider/ModalListProviderNew.vue';
+import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
 import DynamicComponentTableNew from '@/UI/DynamicComponentTableNew.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 

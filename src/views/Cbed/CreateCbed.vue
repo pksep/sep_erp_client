@@ -1,7 +1,7 @@
 <template>
   <Creator
     title="Создание сборочной единицы"
-    :is="ActionObjectTypes.cbed"
+    :is="ActionEntityTypes.cbed"
     :action="ActionsEnum.create"
     :store="cbedStore"
     @save="saveCbed"
@@ -11,7 +11,7 @@
 <script setup lang="ts">
 import Creator from '@/layouts/Creator';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { useCbedStore } from '@/stores/cbed';
 import { useRouter } from 'vue-router';
 

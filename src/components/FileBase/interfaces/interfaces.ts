@@ -18,7 +18,6 @@ export interface IMiniTableProps {
 }
 
 export interface IModalAddFileProps {
-  typeGetFile: string;
   parametrs: any;
 }
 
@@ -28,6 +27,7 @@ export interface IModalBaseFilesProps {
 
 export interface IModalOpenFileProps {
   parametrs: any;
+  editable?: boolean;
 }
 
 export interface INodeTableProps {

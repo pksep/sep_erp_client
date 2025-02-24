@@ -1,7 +1,7 @@
 <template>
   <Creator
     title="Создать деталь"
-    :is="ActionObjectTypes.detal"
+    :is="ActionEntityTypes.detal"
     :action="ActionsEnum.create"
     :store="detalStore"
     @save="saveDetal"
@@ -10,7 +10,7 @@
 <script setup lang="ts">
 import Creator from '@/layouts/Creator';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { useDetalStore } from '@/stores/detal';
 import { useRouter } from 'vue-router';
 

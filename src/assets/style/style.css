@@ -1326,3 +1326,14 @@ input.input-yui-kit {
   }
 }
 
+.warning-block {
+  float: right;
+  color: #ffb833;
+  margin: -2px 2px;
+  height: 20px;
+  vertical-align: middle;
+
+  &:hover {
+    color: #ffb833;
+  }
+}

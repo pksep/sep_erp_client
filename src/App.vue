@@ -5,7 +5,12 @@
     <MenuItem />
     <UserActionNotificationsVue />
     <div class="container">
-      <YBreadCrumbs :items="routes" :key="route.path" @click="routesSelect" />
+      <YBreadCrumbs
+        v-if="breadcrumbs"
+        :items="breadcrumbs"
+        :key="route.path"
+        @click="routesSelect"
+      />
       <Suspense>
         <template #default>
           <router-view />
@@ -25,35 +30,48 @@ import '@/assets/style/style.css';
 import HeadersNav from '@/UI/HeaderNav';
 import MenuItem from '@/components/MenuLeft';
 import Authorization from '@/views/Authorization';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive } from 'vue';
 import UserActionNotificationsVue from '@/UI/UserActionNotifications';
 import PushNotification from '@/UI/PushNotification';
 import { useAuthStore } from '@/stores/auth';
 import { useRoute, useRouter } from 'vue-router';
+import { routes } from '@/router/routes';
 
 const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 
-const routes = ref([
-  {
-    title: 'Главная',
-    path: '/'
-  }
-]);
-
-watch(
-  route,
-  () =>
-    route.path !== '/' &&
-    routes.value.splice(1, 1, {
-      title: route.name,
-      path: route.path
-    })
+const breadcrumbs = computed(() =>
+  route.path === '/' ? null : getBreadCrumbs(route)
 );
 
+const getBreadCrumbs = (route, answer = []) => {
+  console.log(route);
+  answer.unshift({
+    title: route.name,
+    path: route.path
+  });
+
+  const routeItem = routes.find(r => r.name === route.name);
+
+  if (routeItem && routeItem.meta?.parent) {
+    const parentRoute = routes.find(r => r.path === routeItem.meta.parent);
+
+    if (parentRoute) {
+      return getBreadCrumbs(parentRoute, answer);
+    }
+  }
+
+  return [
+    {
+      title: 'Главная',
+      path: '/'
+    },
+    ...answer
+  ];
+};
+
 const routesSelect = item => {
-  routes.value = routes.value.slice(0, item.inx);
   router.push(item);
 };
 

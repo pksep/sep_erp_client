@@ -40,10 +40,10 @@
 
 import { reactive, onMounted } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useProvidersStore } from '@/stores/providers';
 import { IModalListWaybillForStockProps } from '@/components/Sclad/Complect/interfaces/interfaces';
+import { useWaybillsStore } from '@/stores/waybills';
 
-const providerStore = useProvidersStore();
+const providerStore = useWaybillsStore();
 
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =

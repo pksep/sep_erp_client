@@ -83,7 +83,9 @@ export default {
     writeOff: 'Списание',
     reports: 'Отчеты',
     reclamation: 'Рекламация',
-    archive: 'Архив'
+    archive: 'Архив',
+    contacts: 'База контактов',
+    companies: 'База компаний'
   },
   production: {
     metalworking: 'Металлообработка',

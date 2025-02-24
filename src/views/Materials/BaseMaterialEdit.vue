@@ -4,7 +4,7 @@
     v-else
     :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создать копирвание'} материала`"
     v-model="state.obj"
-    :is="ActionObjectTypes.material"
+    :is="ActionEntityTypes.material"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
     "
@@ -16,7 +16,7 @@ import { reactive, computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
-import { ActionObjectTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import CreatorMaterial from '@/views/Materials/CreatorMaterial.vue';
 import { showMessage } from '@/utils';
