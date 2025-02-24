@@ -217,7 +217,7 @@ const addFiles = async (getFormData = 'pushfile') => {
 
 const removeFile = (index: number): void => {
   state.arrItemsFile.splice(index, 1);
-  if (index == 0) state.openModal = false;
+  if (!state.arrItemsFile.length) state.openModal = false;
 };
 
 onMounted(async () => {
@@ -359,7 +359,7 @@ onMounted(async () => {
   background: var(--white);
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
-  gap: 20px;
+  gap: 15px;
 
   & .cancel-btn {
     width: 150px;
