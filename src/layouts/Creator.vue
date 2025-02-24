@@ -1,8 +1,8 @@
 <template>
   <main class="editor">
     <h3 class="editor__headings">{{ props.title }}</h3>
-    <div class="editor__layout">
-      <div class="editor__left">
+    <section class="editor__layout">
+      <aside class="editor__left">
         <section class="editor__information">
           <!-- row 1 -->
           <div class="editor__information-top">
@@ -127,27 +127,28 @@
                 : 'Характеристики'
             "
             v-model="state.obj.characteristic"
+            :style="props.style?.characteristics"
           />
           <CharacteristicTable
             title="Характеристики заготовки"
             v-if="props.is === ActionEntityTypes.detal"
             v-model="state.obj.workpieceCharacterization"
             no-added-btn
+            :style="props.style?.characteristicsZag"
           />
-
-          <ParameterDetailsTable
-            v-if="props.is === ActionEntityTypes.detal"
-            title="Параметры детали"
-            v-model="state.obj.parametrs"
-          />
-
           <CharacteristicTable
-            v-else
-            title="Параметры"
+            :title="
+              props.is === ActionEntityTypes.detal
+                ? 'Параметры детали'
+                : 'Параметры'
+            "
             v-model="state.obj.parametrs"
+            :no-added-btn="props.is === ActionEntityTypes.detal"
+            :no-deleted-btn="props.is === ActionEntityTypes.detal"
+            :style="props.style?.parametrs"
           />
         </section>
-      </div>
+      </aside>
 
       <div class="editor__right">
         <section class="editor__description">
@@ -190,7 +191,7 @@
           </YButton>
         </section>
       </div>
-    </div>
+    </section>
     <ButtonSaveAndCancel
       @save="save"
       exit-path="/basedetals"
@@ -257,7 +258,6 @@ import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.sch
 import NodeTable from '@/components/FileBase/NodeTable';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
-import ParameterDetailsTable from '@/components/Editor/ParameterDetailsTable.vue';
 import { OptionsObject } from '@/utils/types/types';
 
 const usersStore = useUsersStore();
@@ -276,10 +276,22 @@ const state = reactive({
     responsible: 0,
     description: '',
     parametrs: [
-      { name: 'Норма времени на сборку', ez: 'ч', znach: 0, disabled: true }
+      {
+        name: 'Норма времени на сборку',
+        ez: 'ч',
+        znach: 0,
+        disabled: true,
+        notEditable: props.is === ActionEntityTypes.detal
+      }
     ],
     characteristic: [
-      { name: 'Масса детали', ez: 'кг', znach: 0, disabled: true }
+      {
+        name: 'Масса детали',
+        ez: 'кг',
+        znach: 0,
+        disabled: true,
+        notEditable: props.is === ActionEntityTypes.detal
+      }
     ],
     list: {
       material: [],
@@ -475,12 +487,17 @@ const save = async (): Promise<void> => {
     JSON.stringify(state.obj.characteristic)
   );
   state.formData.append('attention', state.obj.attention);
-  // TODO передавать только значение
-  // console.log('workpieceCharacterization', state.obj.workpieceCharacterization)
-  state.formData.append(
-    'workpieceCharacterization',
-    state.obj.workpieceCharacterization
-  );
+
+  if (state.obj.workpieceCharacterization) {
+    const workpieceCharacterizationValues = state.obj.workpieceCharacterization
+      .map(item => item.key && { [item.key]: item.znach })
+      .reduce((acc, obj) => ({ ...acc, ...obj }));
+
+    state.formData.append(
+      'workpiece_characterization',
+      JSON.stringify(workpieceCharacterizationValues)
+    );
+  }
 
   state.formData.append('listDetal', JSON.stringify(state.obj.list.detal));
   state.formData.append('listCbed', JSON.stringify(state.obj.list.cbed));
@@ -516,16 +533,21 @@ const changeSlide = (id: number): void => {
 watch(
   () => obj.value,
   () => {
-    state.obj = obj.value;
+    if (props.action !== ActionsEnum.create) {
+      state.obj = obj.value;
+    } else {
+      state.obj = { ...state.obj, ...obj.value };
+    }
     state.tableSpecification = useSpecificationItems({
       entity: {
-        cbed: state.obj.list.cbed,
-        detal: state.obj.list.detal,
-        pokDet: state.obj.list.pokDet,
-        material: state.obj.list.material
+        cbed: state.obj.list?.cbed,
+        detal: state.obj.list?.detal,
+        pokDet: state.obj.list?.pokDet,
+        material: state.obj.list?.material
       }
     });
-  }
+  },
+  { deep: true }
 );
 
 const handleChangeIsCustom = (checked: boolean): void => {
@@ -537,6 +559,8 @@ const handleChangeIsCustom = (checked: boolean): void => {
 onMounted(async () => {
   if (props.action !== ActionsEnum.create) {
     state.obj = obj.value;
+  } else if (obj.value) {
+    state.obj = { ...obj.value, ...state.obj };
   }
 
   state.loader = true;

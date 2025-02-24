@@ -9,11 +9,15 @@
         class="base-modal__section-select__button"
         size="small"
         :disabled="state.isDisabled"
+        v-if="!props.getOne"
         @click="respons"
       >
         Выбрать
       </YButton>
-      <div class="table-yui-kit__border" v-if="state.list.length > 0">
+      <div
+        class="table-yui-kit__border"
+        v-if="state.list.length > 0 && !props.getOne"
+      >
         <table class="table-yui-kit">
           <thead class="table-yui-kit__thead">
             <tr class="table-yui-kit__tr">
@@ -101,8 +105,8 @@ const state = reactive<IStateType>({
 
 const selected = defineModel();
 
-const respons = () => {
-  if (!selected.value) return 0;
+const respons = (): void => {
+  if (!selected.value) return;
   const add = !state.list.some(item => item.id === selected.value.id);
 
   const defaultList = {
@@ -110,20 +114,25 @@ const respons = () => {
     name: selected.value.name,
     id: selected.value.id,
     quantity: 1,
-    units: 1
+    units: 1,
+    characteristics: selected.value.characteristics || null
   };
   if (add && !props.getOne) {
     state.list.push(defaultList);
-    return 0;
+    return;
   } else if (add && props.getOne) {
     state.list = [defaultList];
-    return 0;
+    return;
   }
   emits('response', state.list);
   state.openModal = false;
 };
 
-const returnList = () => {
+const returnList = (): void => {
+  if (!selected.value) return;
+  const add = !state.list.some(item => item.id === selected.value.id);
+
+  if (add && props.getOne) state.list = [selected.value];
   emits('response', state.list);
   state.openModal = false;
 };

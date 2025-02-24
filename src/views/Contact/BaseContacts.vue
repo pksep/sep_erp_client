@@ -104,7 +104,7 @@ const unmountFilterTypes = async (types: string[]): Promise<void> => {
   };
 };
 
-const unmountFilterParams = async (params): Promise<void> => {
+const unmountFilterParams = async (): Promise<void> => {
   state.params = {
     ...state.params
     // ...params

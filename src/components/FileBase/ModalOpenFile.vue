@@ -369,7 +369,7 @@ const update = async (): Promise<void> => {
   state.openModal = false;
 };
 
-const printDocument = (image, tp) => {
+const printDocument = image => {
   console.log('PRINTING START...'); // no delete!
   print({
     printable: image,

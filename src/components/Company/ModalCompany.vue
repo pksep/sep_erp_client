@@ -207,7 +207,7 @@ import RequisiteTable from '@/components/Contact/RequisiteTable.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import AttachContactComponent from '@/components/Contact/AttachContactComponent.vue';
 import SelectAttachment from '@/components/Company/SelectAttachment.vue';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared/dist/company/enums/enums';
+import { EnumCompanyType } from '@sep-erp-server/zod-shared';
 import {
   CreateCompanyDtoZodType,
   UpdateCompanyDtoZodType

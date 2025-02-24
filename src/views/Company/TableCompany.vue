@@ -100,7 +100,7 @@ import { handleScroll } from '@/utils/pagination';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { useCompanyStore } from '@/stores/company';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared/dist/company/enums/enums';
+import { EnumCompanyType } from '@sep-erp-server/zod-shared';
 import { ITableCompanyProps } from '@/views/Company/interfaces/interface';
 
 const companyStore = useCompanyStore();
@@ -165,8 +165,6 @@ const keySearch = async (key: string): Promise<void> => {
 };
 
 const updateData = async (): Promise<void> => {
-  if (state.currentPage === 1) {
-  }
   await companyStore.fetchAllCompaniesPagination({
     page: state.currentPage,
     searchString: state.searchString,

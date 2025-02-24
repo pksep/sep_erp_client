@@ -129,7 +129,7 @@ import ModalContact from '@/components/Contact/ModalContact.vue';
 import { ITableContactProps } from '@/views/Contact/interfaces/interface';
 import { getEmails } from '@/utils/requisites';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared/dist/company/enums/enums';
+import { EnumCompanyType } from '@sep-erp-server/zod-shared';
 
 const contactStore = useContactsStore();
 

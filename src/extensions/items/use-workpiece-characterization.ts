@@ -2,61 +2,96 @@ export const useWorkpieceCharacterizationItems = entity => [
   {
     name: 'Материал заготовки',
     ez: 'шт',
-    znach: entity.znach[0]
+    key: 'matZag',
+    znach: entity.znach[0],
+    disabled: true,
+    isCharacteristic: true
   },
   {
     name: 'Материал заготовки(Заменитель)',
     ez: 'шт',
-    znach: entity.znach[1]
+    key: 'matZagZam',
+    znach: entity.znach[1],
+    disabled: true
   },
   {
     name: 'Длина (Д)',
+    key: 'length',
     ez: 'мм',
-    znach: entity.state.workpiece_characterization.length
+    znach: entity.state['length'],
+    show: false,
+    permanentDisable: true
   },
   {
     name: 'Ширина (Ш)',
+    key: 'width',
     ez: 'мм',
-    znach: entity.state.workpiece_characterization.width
+    znach: entity.state.width,
+    show: false,
+    permanentDisable: true
   },
   {
     name: 'Высота (В)',
+    key: 'height',
     ez: 'мм',
-    znach: entity.state.workpiece_characterization.height
+    znach: entity.state.height,
+    show: false,
+    permanentDisable: true
   },
   {
     name: 'Толщина стенки (ТС)',
+    key: 'wallThickness',
     ez: 'мм',
-    znach: entity.state.workpiece_characterization.wallThickness
+    znach: entity.state.wallThickness,
+    show: false,
+    permanentDisable: true
   },
   {
     name: 'Диаметр (НД)',
+    key: 'outsideDiameter',
     ez: 'мм',
-    znach: entity.state.workpiece_characterization.outsideDiameter
+    permanentDisable: true,
+    znach: entity.state.outsideDiameter,
+    show: false
   },
   {
     name: 'Толщина (Т)',
+    key: 'thickness',
     ez: 'мм',
-    znach: entity.state.workpiece_characterization.thickness
+    znach: entity.state.thickness,
+    permanentDisable: true,
+    show: false
   },
   {
     name: 'Площадь сечения (ПС)',
+    key: 'areaCrossSectional',
     ez: 'м.кв',
-    znach: entity.state.workpiece_characterization.areaCrossSectional
+    znach: entity.state.areaCrossSectional,
+    permanentDisable: true,
+    show: false
   },
   {
     name: 'Плотность (П)',
+    key: 'density',
     ez: 'кг/м.куб',
-    znach: entity.state.workpiece_characterization.density
+    znach: entity.state.density,
+    permanentDisable: true,
+    show: false
   },
   {
     name: 'Расчетная масса заготовки',
     ez: 'кг',
-    znach: entity.state.workpiece_characterization.mass
+    key: 'mass',
+    znach: entity.state.mass,
+    notEditable: true,
+    disabled: true
   },
   {
     name: 'Отходы',
+    key: 'trash',
     ez: 'кг',
-    znach: entity.state.workpiece_characterization.trash
+    znach: entity.state.trash,
+    notEditable: true,
+    disabled: true
   }
 ];

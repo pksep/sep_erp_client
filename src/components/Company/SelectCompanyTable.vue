@@ -126,10 +126,9 @@ import { handleScroll } from '@/utils/pagination';
 import { useCompanyStore } from '@/stores/company';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { ISelectCompanyTableProps } from '@/components/Company/interfaces/interface';
-import { ModelCompany } from '@sep-erp-server/zod-shared/dist/company';
 import FilterType from '@/UI/FilterType.vue';
 import Filter from '@/UI/Filter.vue';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared/dist/company/enums/enums';
+import { ModelCompany, EnumCompanyType } from '@sep-erp-server/zod-shared';
 
 const companyStore = useCompanyStore();
 

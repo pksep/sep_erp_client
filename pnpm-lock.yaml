@@ -58,7 +58,7 @@ importers:
         version: 3.5.0(vue@3.5.10(typescript@5.6.2))
       sep-yui:
         specifier: github:NPO-Automotive/sep_yui#rls
-        version: git+https://git@github.com:NPO-Automotive/sep_yui.git#5b707392438524ebea4c2e6feb3eb15f25c7a849(storybook@8.5.8(prettier@3.2.4))(typescript@5.6.2)(vue@3.5.10(typescript@5.6.2))
+        version: git+https://git@github.com:NPO-Automotive/sep_yui.git#4224c10be245534a400e230addaf7c43e6608c37(storybook@8.5.8(prettier@3.2.4))(typescript@5.6.2)(vue@3.5.10(typescript@5.6.2))
       socket.io-client:
         specifier: ^4.8.0
         version: 4.8.0
@@ -3023,8 +3023,8 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
-  sep-yui@git+https://git@github.com:NPO-Automotive/sep_yui.git#5b707392438524ebea4c2e6feb3eb15f25c7a849:
-    resolution: {commit: 5b707392438524ebea4c2e6feb3eb15f25c7a849, repo: git@github.com:NPO-Automotive/sep_yui.git, type: git}
+  sep-yui@git+https://git@github.com:NPO-Automotive/sep_yui.git#4224c10be245534a400e230addaf7c43e6608c37:
+    resolution: {commit: 4224c10be245534a400e230addaf7c43e6608c37, repo: git@github.com:NPO-Automotive/sep_yui.git, type: git}
     version: 0.0.67
     peerDependencies:
       vue: '>=3'
@@ -3641,7 +3641,7 @@ snapshots:
     dependencies:
       '@babel/helper-validator-identifier': 7.25.9
       js-tokens: 4.0.0
-      picocolors: 1.1.0
+      picocolors: 1.1.1
 
   '@babel/compat-data@7.26.3': {}
 
@@ -6936,7 +6936,7 @@ snapshots:
 
   semver@7.6.3: {}
 
-  sep-yui@git+https://git@github.com:NPO-Automotive/sep_yui.git#5b707392438524ebea4c2e6feb3eb15f25c7a849(storybook@8.5.8(prettier@3.2.4))(typescript@5.6.2)(vue@3.5.10(typescript@5.6.2)):
+  sep-yui@git+https://git@github.com:NPO-Automotive/sep_yui.git#4224c10be245534a400e230addaf7c43e6608c37(storybook@8.5.8(prettier@3.2.4))(typescript@5.6.2)(vue@3.5.10(typescript@5.6.2)):
     dependencies:
       '@fontsource-variable/inter': 5.1.1
       '@fontsource/source-sans-pro': 5.1.0

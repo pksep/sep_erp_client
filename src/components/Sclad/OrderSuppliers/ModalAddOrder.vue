@@ -415,7 +415,7 @@ import {
   IzdType
 } from '@sep-erp-server/zod-shared';
 import { useCompanyStore } from '@/stores/company';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared/dist/company/enums/enums';
+import { EnumCompanyType } from '@sep-erp-server/zod-shared';
 import { useDeliveriesStore } from '@/stores/deliveries';
 
 const companyStore = useCompanyStore();

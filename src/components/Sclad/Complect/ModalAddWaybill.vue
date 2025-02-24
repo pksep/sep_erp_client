@@ -965,10 +965,10 @@ import {
   openInNewTab,
   EntityTypes,
   dataFormat,
-  dateToFormat
+  dateToFormat,
+  EnumCompanyType
 } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared/dist/company/enums/enums';
 
 const stockOrderStore = useStockOrderStore();
 const companyStore = useCompanyStore();
