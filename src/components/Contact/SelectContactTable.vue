@@ -68,8 +68,8 @@
               </td>
               <td class="table-yui-kit__td" width="677">
                 {{ contact.initial }}
-                <span class="warning-block" v-if="contact.attention">
-                  <YIcon name="alert-triangle" width="20" height="20" />
+                <span class="warning-block small" v-if="contact.attention">
+                  <YIcon name="alert-triangle" width="16" height="16" />
                 </span>
               </td>
               <td class="table-yui-kit__td" width="302">

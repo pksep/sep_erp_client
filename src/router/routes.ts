@@ -396,7 +396,7 @@ export const routes = [
   },
   {
     path: '/companybase',
-    name: 'База компаний',
+    name: 'Компании',
     component: BaseCompany
   },
   {

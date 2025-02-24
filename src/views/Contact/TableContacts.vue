@@ -63,8 +63,8 @@
             >
               {{ contact.companies[0].name }}
             </p>
-            <span class="warning-block" v-if="contact.attention">
-              <YIcon name="alert-triangle" width="20" height="20" />
+            <span class="warning-block small" v-if="contact.attention">
+              <YIcon name="alert-triangle" width="16" height="16" />
             </span>
           </td>
           <td class="table-yui-kit__td" width="14%">
@@ -73,28 +73,28 @@
           <td class="table-yui-kit__td" width="19%">
             <div class="badges">
               <YBadges
-                v-if="contact.type.includes(EnumCompanyType.buyer)"
+                v-if="contact.type?.includes(EnumCompanyType.buyer)"
                 text="Покупатель"
                 type="green"
                 readonly
                 disabled
               />
               <YBadges
-                v-if="contact.type.includes(EnumCompanyType.provider)"
+                v-if="contact.type?.includes(EnumCompanyType.provider)"
                 text="Поставщик"
                 type="blue"
                 readonly
                 disabled
               />
               <YBadges
-                v-if="contact.type.includes(EnumCompanyType.dealer)"
+                v-if="contact.type?.includes(EnumCompanyType.dealer)"
                 text="Дилер"
                 type="violet"
                 readonly
                 disabled
               />
               <YBadges
-                v-if="contact.type.length === 0"
+                v-if="!contact.type || contact.type?.length === 0"
                 text="Не выбрано"
                 type="orange"
                 readonly

@@ -112,6 +112,7 @@ onBeforeUnmount(() => clearInterval(idInterval()));
 .header__search {
   max-width: 533px;
   width: 533px;
+  height: 40px;
 }
 
 .header__user-menu {

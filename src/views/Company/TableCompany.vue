@@ -46,7 +46,7 @@
           <td class="table-yui-kit__td" width="162">{{ company.inn }}</td>
           <td class="table-yui-kit__td" width="45%">
             {{ company.name }}
-            <span class="warning-block" v-if="company.attention">
+            <span class="warning-block small" v-if="company.attention">
               <YIcon name="alert-triangle" width="16" height="16" />
             </span>
           </td>
@@ -171,8 +171,6 @@ const keySearch = async (key: string): Promise<void> => {
 };
 
 const updateData = async (): Promise<void> => {
-  if (state.currentPage === 1) {
-  }
   await companyStore.fetchAllCompaniesPagination({
     page: state.currentPage,
     searchString: state.searchString,

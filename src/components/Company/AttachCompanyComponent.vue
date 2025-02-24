@@ -22,8 +22,8 @@
           <td class="table-yui-kit__td center">{{ i + 1 }}</td>
           <td class="table-yui-kit__td">
             {{ company.name }}
-            <span class="warning-block" v-if="company.attention">
-              <YIcon name="alert-triangle" width="20" height="20" />
+            <span class="warning-block small" v-if="company.attention">
+              <YIcon name="alert-triangle" width="16" height="16" />
             </span>
           </td>
           <td class="table-yui-kit__td center" v-if="state.isEdit">

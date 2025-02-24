@@ -417,6 +417,12 @@ h4 {
       overflow: scroll;
       padding: 0 30px 0 0;
 
+      & .company-modal-content__heading {
+        & h3 {
+          font-size: 20px;
+        }
+      }
+
       & .company-modal-content__info {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -457,6 +463,14 @@ h4 {
         & .company-modal-content__info__right {
           h4 {
             margin-top: 20px;
+          }
+
+          & .short-information__information-title {
+            font-size: 16px;
+          }
+
+          & .short-information__information-text span {
+            font-size: 16px;
           }
 
           & .company-modal-content__info__right__heading {
