@@ -63,9 +63,6 @@
             >
               {{ contact.companies[0].name }}
             </p>
-            <span class="warning-block small" v-if="contact.attention">
-              <YIcon name="alert-triangle" width="16" height="16" />
-            </span>
           </td>
           <td class="table-yui-kit__td" width="14%">
             {{ getEmails(contact.requisites) }}

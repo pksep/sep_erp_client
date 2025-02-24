@@ -7,6 +7,7 @@
         @click="() => (state.showSelectCompanyModal = true)"
         size="small"
         pill
+        class="filters_by_company__button"
       >
         Выбрать
       </YButton>
@@ -90,6 +91,10 @@ p {
     display: flex;
     align-items: center;
     gap: 15px;
+  }
+
+  & .filters_by_company__button {
+    height: 40px;
   }
 
   & .filters_by_company__accordion {

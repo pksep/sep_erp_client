@@ -188,6 +188,7 @@ h3 {
     justify-content: end;
     gap: 10px;
     margin-top: 15px;
+    height: 40px;
   }
 }
 </style>
