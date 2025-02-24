@@ -15,8 +15,8 @@
             </YButton>
           </div>
           <div class="basefile__modal-image">
-            <span v-if="file.typefile != 'img'">.{{ file.typename }}</span>
-            <template v-if="file.typefile == 'img'">
+            <div v-if="file.typefile !== 'img'">.{{ file.typename }}</div>
+            <template v-else>
               <img :src="file.url" :alt="file.typename" />
             </template>
           </div>
@@ -328,6 +328,7 @@ onMounted(async () => {
 .basefile__modal-image {
   grid-area: b;
   border-radius: 15px;
+  overflow: hidden;
   background-image: url('@/assets/img/transparent.png');
   place-items: center;
   height: 389px;
@@ -335,6 +336,20 @@ onMounted(async () => {
     width: 100%;
     height: 100%;
     object-fit: contain;
+    display: flex;
+    justify-content: center;
+    align-content: center;
+  }
+
+  & div {
+    width: 100%;
+    height: 100%;
+    color: #77a6ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 53.96px;
   }
 }
 
