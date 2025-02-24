@@ -146,6 +146,13 @@
           </div>
         </div>
 
+        <div
+          class="company-modal-content__orders"
+          v-if="state.obj.type.length > 0"
+        >
+          <CompanyOrders :type="state.obj.type" />
+        </div>
+
         <div class="company-modal-content__attachment">
           <SelectAttachment
             @unmount="unmountAttachment"
@@ -214,6 +221,7 @@ import {
 } from '@sep-erp-server/zod-shared/dist/company';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import CompanyOrders from '@/components/Company/CompanyOrders.vue';
 
 const props = withDefaults(defineProps<IModalCompany>(), {});
 
@@ -487,6 +495,10 @@ h4 {
             }
           }
         }
+      }
+
+      & .company-modal-content__orders {
+        margin-top: 20px;
       }
     }
 

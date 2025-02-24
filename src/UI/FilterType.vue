@@ -56,6 +56,29 @@ onMounted(() => {
         type: 'orange'
       }
     ];
+  } else if (props.is === 'statusType') {
+    state.options = [
+      {
+        value: 'value1',
+        label: 'Удалено',
+        type: 'pink'
+      },
+      {
+        value: 'value2',
+        label: 'Отгружено',
+        type: 'green'
+      },
+      {
+        value: 'value3',
+        label: 'Заказано',
+        type: 'orange'
+      },
+      {
+        value: 'value4',
+        label: 'Просрочено',
+        type: 'red'
+      }
+    ];
   }
 });
 </script>

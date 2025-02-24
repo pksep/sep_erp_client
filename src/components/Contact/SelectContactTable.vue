@@ -4,7 +4,7 @@
       <FilterType
         label="По типу:"
         placeholder="Тип:"
-        is="contactType"
+        is="companyType"
         @change="unmountFilterTypes"
       />
       <Filter
