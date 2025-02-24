@@ -96,14 +96,20 @@ import AddOrder from '@/views/IssueShipment/AddOrder.vue';
 export const routes = [
   {
     path: '/inventary/edit/:copy/:id',
-    name: 'Редактировать Технику|Инвентарь',
+    name: 'Редактирование техники и инвентаря',
     component: BaseInventaryEdit,
-    props: true
+    props: true,
+    meta: { parent: '/inventary' },
+    beforeEnter: (to, from, next) => {
+      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} техники и инвентаря`;
+      next();
+    }
   },
   {
     path: '/inventary/create/',
-    name: 'Создать Технику|Инвентарь',
-    component: BaseInventaryAdd
+    name: 'Создание техники и инвентаря',
+    component: BaseInventaryAdd,
+    meta: { parent: '/inventary' }
   },
   {
     path: '/inventary',
@@ -291,23 +297,39 @@ export const routes = [
   },
   {
     path: '/product/edit/:copy/:id',
-    name: 'Обновление Изделия',
-    component: EditProduct
+    name: 'Редактирование изделия',
+    component: EditProduct,
+    meta: { parent: '/basedetals' },
+    beforeEnter: (to, from, next) => {
+      if (to.params.copy === 'false') {
+        to.name = 'Редактирование изделия';
+      } else {
+        to.name = 'Создание изделия';
+      }
+      next();
+    }
   },
   {
     path: '/cbed/edit/:copy/:id',
-    name: 'Обновление',
-    component: EditCbEd
+    name: 'Редактирование сборочной единицы',
+    component: EditCbEd,
+    meta: { parent: '/basedetals' },
+    beforeEnter: (to, from, next) => {
+      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} сборочной единицы`;
+      next();
+    }
   },
   {
     path: '/createproduct',
-    name: 'Создать изделие',
-    component: CreateProduct
+    name: 'Создание изделия',
+    component: CreateProduct,
+    meta: { parent: '/basedetals' }
   },
   {
     path: '/cbed/create',
-    name: 'Создать Сборочную Ед.',
-    component: CreateCbEd
+    name: 'Создание сборочной единицы',
+    component: CreateCbEd,
+    meta: { parent: '/basedetals' }
   },
   {
     path: '/sclad',
@@ -316,36 +338,55 @@ export const routes = [
   },
   {
     path: '/detal/edit/:copy/:id',
-    name: 'Редактировать Деталь',
-    component: EditDetal
+    name: 'Редактирование детали',
+    component: EditDetal,
+    props: true,
+    meta: { parent: '/basedetals' },
+    beforeEnter: (to, from, next) => {
+      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} детали`;
+      next();
+    }
   },
   {
     path: '/detal/add',
-    name: 'Добавить деталь',
-    component: AddDetal
+    name: 'Создание детали',
+    component: AddDetal,
+    meta: { parent: '/basedetals' }
   },
   {
     path: '/equipment/edit/:copy/:id',
-    name: 'Редактировать/Копировать Оборудование',
+    name: 'Редактирование оборудования',
     component: EditBaseEquipment,
-    props: true
+    props: true,
+    meta: { parent: '/baseequipment' },
+    beforeEnter: (to, from, next) => {
+      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} оборудования`;
+      next();
+    }
   },
   {
     path: '/equipment/add',
-    name: 'Добавить Оборудование',
-    component: AddBaseEquipment
+    name: 'Создание оборудования',
+    component: AddBaseEquipment,
+    meta: { parent: '/baseequipment' }
   },
   {
     path: '/instrument/edit/:copy/:id',
-    name: 'Редактировать инструмент',
+    name: 'Редактирование инструмента',
     component: EditBaseInstrument,
-    props: true
+    props: true,
+    meta: { parent: '/basetools' },
+    beforeEnter: (to, from, next) => {
+      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} инструмента`;
+      next();
+    }
   },
   {
     path: '/instrument/add/:type',
-    name: 'Добавить инструмент',
+    name: 'Создание инструмента',
     component: AddBaseInstrument,
-    props: true
+    props: true,
+    meta: { parent: '/basetools' }
   },
   {
     path: '/',
@@ -354,15 +395,21 @@ export const routes = [
   },
   {
     path: '/material/add',
-    name: 'Создать',
+    name: 'Создание материала',
     component: AddMaterialBase,
-    props: true
+    props: true,
+    meta: { parent: '/basematerial' }
   },
   {
     path: '/material/edit/:copy/:id',
-    name: 'Редактировать',
+    name: 'Редактирование материала',
     component: EditMaterialBase,
-    props: true
+    props: true,
+    meta: { parent: '/basematerial' },
+    beforeEnter: (to, from, next) => {
+      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} материала`;
+      next();
+    }
   },
   {
     path: '/basedetals',
