@@ -176,11 +176,7 @@
           </template>
 
           <div class="editor__specification-media__dnd">
-            <DragAndDrop
-              title="Прикрепить документ"
-              type-get-file="getfile"
-              @unmount="fileUnmount"
-            />
+            <DragAndDrop title="Прикрепить документ" @unmount="fileUnmount" />
           </div>
           <YButton
             @click="addFileModal"

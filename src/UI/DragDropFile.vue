@@ -4,7 +4,6 @@
     v-if="state.keyWhenModalGenerate"
     :parametrs="state.docFiles"
     @unmount="unmount"
-    :type-get-file="props.typeGetFile"
     :key="state.keyWhenModalGenerate"
   />
 </template>

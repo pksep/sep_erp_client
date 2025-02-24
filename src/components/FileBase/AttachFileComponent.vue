@@ -14,11 +14,7 @@
     </template>
 
     <div class="attach-file-component__dnd" v-if="state.isEdit">
-      <DragAndDrop
-        title="Прикрепить документ"
-        type-get-file="getfile"
-        @unmount="fileUnmount"
-      />
+      <DragAndDrop title="Прикрепить документ" @unmount="fileUnmount" />
     </div>
     <YButton
       @click="addFileModal"

@@ -151,13 +151,19 @@ const state = reactive({
 });
 
 const checkUniqueName = debounce(async (index: number): Promise<void> => {
-  const id = await filesStore.checkNameUniq(
+  const currentFile =
     state.arrItemsFile[index].NameDocument +
-      '.' +
-      state.arrItemsFile[index].extension
-  );
+    '.' +
+    state.arrItemsFile[index].extension;
 
-  state.arrItemsFile[index].noUnique = id !== 0;
+  const id = await filesStore.checkNameUniq(currentFile);
+
+  const isDuplicate =
+    state.arrItemsFile.filter(
+      file => file.NameDocument + '.' + file.extension === currentFile
+    ).length > 1;
+
+  state.arrItemsFile[index].noUnique = id !== 0 || isDuplicate;
   state.arrItemsFile[index] = JSON.parse(
     JSON.stringify(state.arrItemsFile[index])
   );
