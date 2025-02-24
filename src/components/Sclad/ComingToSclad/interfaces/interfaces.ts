@@ -21,6 +21,7 @@ export interface IModalKitsListProps {
 export interface IModalUpComingProps {
   order?: any;
   waybill_id?: number;
+  dataTestid?: string;
 }
 
 export interface IModalComingTableProps {

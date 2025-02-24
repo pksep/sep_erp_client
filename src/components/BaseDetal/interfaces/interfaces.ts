@@ -17,6 +17,7 @@ export interface IHaracteristicZagProps {
 
 export interface IModalAddOperationProps {
   operation: any;
+  dataTestid?: string;
 }
 
 export interface IModalDetalProps {

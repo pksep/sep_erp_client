@@ -6,4 +6,5 @@ export interface IModalShComlitProps {
 
 export interface IModalShComlitUpdateProps {
   complit: any;
+  dataTestid?: string;
 }

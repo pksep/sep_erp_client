@@ -45,6 +45,7 @@ export interface IModalNormTimeOperationProps {
 
 export interface IModalShComplitList {
   shipmentId: number;
+  dataTestid?: string;
 }
 
 export interface IModalShipmentsToIzedProps {

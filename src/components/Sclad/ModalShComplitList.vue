@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div :data-testid="props.dataTestid">
     <Loader v-if="state.loader" data-testid="ModalShComplitList-loader" />
     <div
       v-else

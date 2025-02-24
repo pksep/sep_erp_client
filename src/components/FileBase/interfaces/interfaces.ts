@@ -26,6 +26,7 @@ export interface IModalBaseFilesProps {
 
 export interface IModalOpenFileProps {
   parametrs: any;
+  dataTestid?: string;
 }
 
 export interface INodeTableProps {
