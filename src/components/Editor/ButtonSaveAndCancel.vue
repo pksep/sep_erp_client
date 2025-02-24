@@ -32,7 +32,7 @@
 
 <script setup lang="ts">
 import { useRouter, useRoute } from 'vue-router';
-import { computed, reactive } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { useNavigationStore } from '@/stores/navigation';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import type { IButtonSaveAndCancelProps } from './interfaces/interfaces';
@@ -48,7 +48,7 @@ const state = reactive({
 const navigationStore = useNavigationStore();
 const router = useRouter();
 const route = useRoute();
-const id = computed(() => +route.params.id);
+const id = ref(+route.params.id);
 
 const emits = defineEmits(['save']);
 
@@ -67,8 +67,10 @@ const banned = () => {
   exit();
 };
 
-const createCopy = () =>
-  router.push({ path: `/${props.type}/edit/true/${id.value}` });
+const createCopy = async () => {
+  await router.push({ path: `/` });
+  await router.push({ path: `/${props.type}/edit/true/${id.value}` });
+};
 
 const save = () => emits('save');
 </script>

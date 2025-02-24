@@ -17,6 +17,24 @@ const router = createRouter({
   routes: routes as RouteRecordRaw[]
 });
 
+router.beforeEach((to, from, next) => {
+  if (to.name === 'Редактировать Технику|Инвентарь') {
+    const copy = to.params.copy;
+    const newRouteName =
+      copy === 'true'
+        ? 'Редактировать Технику (Копия)'
+        : 'Редактировать Технику';
+
+    // You can change the title dynamically or adjust route metadata
+    document.title = newRouteName; // For example, change the page title
+
+    // Optionally, store the updated route name in the `meta` or `state`
+    to.meta.routeName = newRouteName;
+  }
+
+  next();
+});
+
 const routerSseEvents = new RouterSseEvents();
 router.beforeEach(
   async (
