@@ -476,7 +476,7 @@ const changeShippedKol = (event, index: number): void => {
     event.target.value = state.childrens[index].countToShipp;
     showMessage(
       '',
-      `Вы не можете отгрузить число меньше 0 или больше ${maxValue} для данного заказа`,
+      `Вы не можете отгрузить число меньше 1 или больше ${maxValue} для данного заказа`,
       'w'
     );
   } else {
@@ -624,18 +624,16 @@ onMounted(async () => {
       state.childrens = state.childrens.concat(props.selected_sh);
     }
 
-    state.childrens = state.childrens
-      .map(children => {
-        const quantityToShipp = children.kol;
-        return {
-          ...children,
-          countToShipp:
-            children.product.quantity < quantityToShipp
-              ? children.product.quantity
-              : quantityToShipp
-        };
-      })
-      .filter(children => children.countToShipp);
+    state.childrens = state.childrens.map(children => {
+      const quantityToShipp = children.kol;
+      return {
+        ...children,
+        countToShipp:
+          children.product.quantity < quantityToShipp
+            ? children.product.quantity
+            : quantityToShipp
+      };
+    });
     if (!state.childrens.length) {
       showMessage('', 'Вы не можете отгрузить данные заказы', 'w');
       return destroyModalF();
