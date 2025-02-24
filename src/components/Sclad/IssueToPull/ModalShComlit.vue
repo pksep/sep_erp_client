@@ -315,13 +315,23 @@
             >
               Отменить
             </button>
+
             <button
+              data-testid="ModalShComlit-Button-Ship"
               class="btn-status btn-black"
               @click="save"
-              data-testid="ModalShComlit-Button-Ship"
+              v-if="state.isReadyForShipping"
             >
               Отгрузить
             </button>
+            <p
+              data-testid="ModalShComlit-Text-Ship"
+              v-else
+              style="color: red; font-weight: bold; text-align: center"
+            >
+              Вы не можете отгрузить заказ. <br />готово к отгрузки меньше
+              заказаного кол-ва
+            </p>
           </div>
         </div>
       </div>
@@ -434,19 +444,16 @@ const state = reactive({
   ),
   countToShipp: 0,
   isReadyForShipping: computed(() => {
-    {
-      if (props.selected_sh?.length) {
-        let isReady = true;
-        for (const selectedSh of props.selected_sh) {
-          isReady = selectedSh?.kol <= selectedSh.product.quantity;
-          if (!isReady) {
-            return isReady;
-          }
+    const shipmentsReadyToShippCount = state.childrens.reduce(
+      (prev, current) => {
+        if (current.countToShipp) {
+          prev += 1;
         }
-      }
-      if (!state.shipments?.product) return true;
-      return readyShipments(state.shipments) >= state.shipments.kol;
-    }
+        return prev;
+      },
+      0
+    );
+    return Boolean(shipmentsReadyToShippCount);
   })
 });
 
@@ -460,7 +467,12 @@ const changeShippedKol = (event, index: number): void => {
       ? selectedShipment.product.quantity
       : maxValueByShipment;
 
-  if (newValue < 0 || !Number.isInteger(newValue) || newValue > maxValue) {
+  if (
+    newValue < 0 ||
+    !Number.isInteger(newValue) ||
+    newValue > maxValue ||
+    !event.target.value
+  ) {
     event.target.value = state.childrens[index].countToShipp;
     showMessage(
       '',
