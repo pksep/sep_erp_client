@@ -59,7 +59,7 @@
               :key="i"
             >
               <td class="table-yui-kit__td">{{ i + 1 }}</td>
-              <td class="table-yui-kit__td">{{ attachment.name }}</td>
+              <td class="table-yui-kit__td left">{{ attachment.name }}</td>
             </tr>
           </tbody>
         </table>
@@ -337,6 +337,10 @@ p {
 
       & td.table-yui-kit__td {
         padding: 5px 8px;
+
+        &.left {
+          text-align: left;
+        }
       }
     }
   }

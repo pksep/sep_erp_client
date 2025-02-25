@@ -19,7 +19,7 @@
           <td class="table-yui-kit__td table-yui-kit__td-search" colspan="5">
             <YSearch
               v-model="state.searchString"
-              :placeholder="`Поиск по наименованиям и ИНН`"
+              :placeholder="`Поиск по ИНН и Наименованию`"
               @input="keySearch"
             />
           </td>
@@ -28,6 +28,7 @@
       <tbody
         class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
         @scroll="e => nextTick(() => callPagination(e))"
+        ref="tbodyRef"
       >
         <tr
           v-for="company in state.allCompanies"
@@ -45,8 +46,8 @@
           <td class="table-yui-kit__td" width="162">{{ company.inn }}</td>
           <td class="table-yui-kit__td" width="45%">
             {{ company.name }}
-            <span class="warning-block" v-if="company.attention">
-              <YIcon name="alert-triangle" width="20" height="20" />
+            <span class="warning-block small" v-if="company.attention">
+              <YIcon name="alert-triangle" width="16" height="16" />
             </span>
           </td>
           <td class="table-yui-kit__td" width="25%">
@@ -97,7 +98,7 @@
 </template>
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
-import { computed, nextTick, onMounted, reactive, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { useCompanyStore } from '@/stores/company';
 import { EnumCompanyType } from '@sep-erp-server/zod-shared/dist/company/enums/enums';
@@ -115,7 +116,7 @@ const props = withDefaults(defineProps<ITableCompanyProps>(), {
 });
 
 const state = reactive({
-  currentPage: 1,
+  currentPage: 0,
   searchString: '',
   loader: false,
   isScrolling: false,
@@ -126,6 +127,8 @@ const state = reactive({
   checkedIds: [],
   params: null
 });
+
+const tbodyRef = ref<HTMLTableSectionElement | null>(null);
 
 const isChecked = (id: number) => state.checkedIds.includes(id);
 
@@ -140,7 +143,10 @@ const checkCompany = (id: number, checked: boolean) => {
 };
 
 const isCheckedAll = () => {
-  return state.allCompanies.length === state.checkedIds.length;
+  return (
+    state.allCompanies.length === state.checkedIds.length &&
+    state.allCompanies.length > 0
+  );
 };
 
 const checkCompaniesAll = (checked: boolean) => {
@@ -159,19 +165,21 @@ const closeModal = () => {
 };
 
 const keySearch = async (key: string): Promise<void> => {
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.searchString = key;
   await updateData();
 };
 
 const updateData = async (): Promise<void> => {
-  if (state.currentPage === 1) {
-  }
   await companyStore.fetchAllCompaniesPagination({
     page: state.currentPage,
     searchString: state.searchString,
     ...state.params
   });
+
+  if (state.currentPage === 0) {
+    tbodyRef.value.scrollTop = 1;
+  }
 };
 
 const paginationFetch = async () => {
@@ -209,7 +217,7 @@ watch(
   () => props.params,
   () => {
     state.params = JSON.parse(JSON.stringify(props.params));
-    state.currentPage = 1;
+    state.currentPage = 0;
     updateData();
   },
   { deep: true }
@@ -232,6 +240,14 @@ div.table-yui-kit__border {
 
   & tr.table-yui-kit__tr:nth-child(2n + 1) {
     background-color: var(--blue15);
+  }
+}
+
+table.table-yui-kit td.table-yui-kit__td {
+  padding: 7px 8px;
+
+  .warning-block {
+    margin-top: 1px;
   }
 }
 

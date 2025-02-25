@@ -213,7 +213,7 @@
 
     <ModalListProvider
       v-if="state.modals.showProvider"
-      @close="state.modals.showProvider = false"
+      @unmount="state.modals.showProvider = false"
       :default-providers="state.obj.providers"
       @change="unmountProviderModal"
     />
@@ -243,7 +243,7 @@ import { ActionsEnum } from '@/layouts/enums/enums';
 import { ICreatorProps } from '@/layouts/interfaces/interfaces';
 import { useInstrumentStore } from '@/stores/instrument';
 import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
-import { OptionsObject } from 'sep-yui/dist/components/Select/interface/interface';
+import { OptionsObject } from '@/utils/types/types';
 import { sha256 } from 'js-sha256';
 import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
 import DynamicComponentTableNew from '@/UI/DynamicComponentTableNew.vue';
@@ -411,12 +411,10 @@ const save = async (): Promise<void> => {
   state.formData.append('parentId', state.obj.parentId);
   state.formData.append('rootParentId', state.obj.rootParentId);
   state.formData.append(
-    'providers',
-    JSON.stringify(state.obj.providers.map(p => ({ id: p.id })))
+    'companyIds',
+    JSON.stringify(state.obj.providers.map(p => p.id))
   );
-  if (state.obj.responsible) {
-    state.formData.append('responsible_user_id', state.obj.responsible);
-  }
+  state.formData.append('responsible_user_id', state.obj.responsible);
 
   const files = state.obj.documents.map(file => file.id);
   state.formData.append('documents_base', JSON.stringify(files));

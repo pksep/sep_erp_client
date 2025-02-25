@@ -7,6 +7,7 @@
         @click="() => (state.showSelectCompanyModal = true)"
         size="small"
         pill
+        class="filters_by_company__button"
       >
         Выбрать
       </YButton>
@@ -92,6 +93,10 @@ p {
     gap: 15px;
   }
 
+  & .filters_by_company__button {
+    height: 40px;
+  }
+
   & .filters_by_company__accordion {
     --background: transparent;
     --padding: 0;
@@ -142,6 +147,7 @@ p {
 
         & svg {
           color: var(--grey4);
+          flex-shrink: 0;
 
           &:hover {
             cursor: pointer;

@@ -1,5 +1,6 @@
 import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import { EnumCompanyType } from '@sep-erp-server/zod-shared/dist/company/enums/enums';
 
 type listItem = {
   id: number;
@@ -120,6 +121,11 @@ export interface IBanDialogProps {
 
 export interface IFilterProps {
   disableSortByOwn?: boolean;
+  label?: string;
+}
+
+export interface IFilterOrders {
+  type?: EnumCompanyType[];
   label?: string;
 }
 

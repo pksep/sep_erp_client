@@ -216,7 +216,7 @@ const authStore = useAuthStore();
 
 const state = reactive({
   searchStr: '',
-  currentPage: 1,
+  currentPage: 0,
   range: null,
   isScrolling: false,
 
@@ -265,7 +265,7 @@ const keySearch = str => {
   state.loader = true;
   waybillsStore.clearWaybill();
   state.searchStr = str;
-  state.currentPage = 1;
+  state.currentPage = 0;
   getWaybills();
   state.loader = false;
 };
@@ -314,7 +314,7 @@ const changeDatePicterRange = range => {
     waybillsStore.clearWaybill();
     state.range = range;
     state.searchStr = '';
-    state.currentPage = 1;
+    state.currentPage = 0;
     getWaybills();
     state.loader = false;
   }

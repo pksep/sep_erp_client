@@ -98,7 +98,7 @@ const checkedUpdate = async () => {
   state.obj.parentId = state.getOneNameInstrument.parent.id;
   state.obj.rootParent = state.getOneNameInstrument.instrumentType;
   state.obj.parent = state.getOneNameInstrument.parent;
-  state.obj.providers = state.getOneNameInstrument.providers;
+  state.obj.providers = state.getOneNameInstrument.companies;
 };
 
 onMounted(async () => {

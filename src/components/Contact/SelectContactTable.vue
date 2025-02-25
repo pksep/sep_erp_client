@@ -4,13 +4,14 @@
       <FilterType
         label="По типу:"
         placeholder="Тип:"
-        is="contactType"
+        is="companyType"
         @change="unmountFilterTypes"
       />
       <Filter
         class="base_contact__content__filter_component"
         @unmount="unmountFilterParams"
         label="По особенностям:"
+        disable-sort-by-own
       />
     </div>
 
@@ -51,6 +52,7 @@
           <tbody
             class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
             @scroll="e => nextTick(() => callPagination(e))"
+            ref="tbodyRef"
           >
             <tr
               v-for="contact in filteredContacts"
@@ -66,8 +68,8 @@
               </td>
               <td class="table-yui-kit__td" width="677">
                 {{ contact.initial }}
-                <span class="warning-block" v-if="contact.attention">
-                  <YIcon name="alert-triangle" width="20" height="20" />
+                <span class="warning-block small" v-if="contact.attention">
+                  <YIcon name="alert-triangle" width="16" height="16" />
                 </span>
               </td>
               <td class="table-yui-kit__td" width="302">
@@ -96,12 +98,11 @@
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
 import { useContactsStore } from '@/stores/contacts';
-import { computed, nextTick, onMounted, reactive, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { ISelectContactTableProps } from '@/components/Contact/interfaces/interface';
 import { ModelContact } from '@sep-erp-server/zod-shared';
 import FilterType from '@/UI/FilterType.vue';
 import Filter from '@/UI/Filter.vue';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared/dist/company/enums/enums';
 
 const contactStore = useContactsStore();
 
@@ -111,7 +112,7 @@ const props = withDefaults(defineProps<ISelectContactTableProps>(), {
 });
 
 const state = reactive({
-  currentPage: 1,
+  currentPage: 0,
   searchString: '',
   loader: false,
   allContacts: computed(() => contactStore.allContacts),
@@ -120,6 +121,8 @@ const state = reactive({
   selectedContacts: [],
   params: null
 });
+
+const tbodyRef = ref<HTMLTableSectionElement | null>(null);
 
 const filteredContacts = computed(() =>
   state.allContacts.filter(
@@ -156,7 +159,10 @@ const checkContact = (contact: ModelContact, checked: boolean) => {
 };
 
 const isCheckedAll = () => {
-  return state.checkedContacts.length === filteredContacts.value.length;
+  return (
+    state.checkedContacts.length === filteredContacts.value.length &&
+    filteredContacts.value.length > 0
+  );
 };
 
 const checkFileAll = (checked: boolean) => {
@@ -177,7 +183,7 @@ const setSelected = () => {
 };
 
 const keySearch = async (key: string): Promise<void> => {
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.searchString = key;
   await updateData();
 };
@@ -188,6 +194,10 @@ const updateData = async () => {
     searchString: state.searchString,
     ...state.params
   });
+
+  if (state.currentPage === 0) {
+    tbodyRef.value.scrollTop = 1;
+  }
 };
 
 const paginationFetch = async () => {

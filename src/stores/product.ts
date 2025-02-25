@@ -249,7 +249,7 @@ export const useProductStore = defineStore('product', {
       return res;
     },
     async getAllProductPagination(data, deleteOlds = false) {
-      if (abortController && data.page === 1) {
+      if (abortController && data.page === 0) {
         abortController.abort();
       }
 
@@ -265,7 +265,7 @@ export const useProductStore = defineStore('product', {
         signal
       });
 
-      if (deleteOlds || data.page === 1) {
+      if (deleteOlds || data.page === 0) {
         this.setProductsPagination(res);
       } else {
         this.addProductsPagination(res);

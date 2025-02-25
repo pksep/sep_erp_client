@@ -74,7 +74,7 @@ const props = withDefaults(defineProps<ITableProviderProps>(), {
 
 const state = reactive({
   span_provider: null,
-  currentPage: 1,
+  currentPage: 0,
   searchString: '',
   loader: false,
   isSortedByAttention: false,
@@ -98,7 +98,7 @@ watch(
   async newValue => {
     state.materialProvidersFromProps = newValue;
     state.loader = true;
-    state.currentPage = 1;
+    state.currentPage = 0;
     state.searchString = '';
     await updateData();
     state.loader = false;
@@ -116,7 +116,7 @@ const setProvider = (provider, e) => {
 
 const keySearch = async key => {
   state.loader = true;
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.searchString = key;
   state.materialProvidersFromProps = [];
   await updateData();

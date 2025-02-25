@@ -146,6 +146,13 @@
           </div>
         </div>
 
+        <div
+          class="company-modal-content__orders"
+          v-if="state.obj.type.length > 0"
+        >
+          <CompanyOrders :type="state.obj.type" />
+        </div>
+
         <div class="company-modal-content__attachment">
           <SelectAttachment
             @unmount="unmountAttachment"
@@ -214,6 +221,7 @@ import {
 } from '@sep-erp-server/zod-shared/dist/company';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import CompanyOrders from '@/components/Company/CompanyOrders.vue';
 
 const props = withDefaults(defineProps<IModalCompany>(), {});
 
@@ -417,6 +425,12 @@ h4 {
       overflow: scroll;
       padding: 0 30px 0 0;
 
+      & .company-modal-content__heading {
+        & h3 {
+          font-size: 20px;
+        }
+      }
+
       & .company-modal-content__info {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -459,6 +473,14 @@ h4 {
             margin-top: 20px;
           }
 
+          & .short-information__information-title {
+            font-size: 16px;
+          }
+
+          & .short-information__information-text span {
+            font-size: 16px;
+          }
+
           & .company-modal-content__info__right__heading {
             height: 40px;
             display: flex;
@@ -473,6 +495,10 @@ h4 {
             }
           }
         }
+      }
+
+      & .company-modal-content__orders {
+        margin-top: 20px;
       }
     }
 
@@ -503,7 +529,7 @@ h4 {
   & > div {
     display: flex;
     gap: 15px;
-    align-items: center;
+    align-items: start;
   }
 }
 

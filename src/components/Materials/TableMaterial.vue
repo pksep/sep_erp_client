@@ -80,7 +80,7 @@ const props = withDefaults(defineProps<ITableMaterialProps>(), {
 const state = reactive({
   isActive: false,
   loader: false,
-  page: 1,
+  page: 0,
   searchString: '',
   isTableScrolling: false
 });
@@ -190,7 +190,7 @@ const clearPaginationData = () => {
   emit('unmountClearItems');
   scrollTop();
   state.searchString = '';
-  state.page = 1;
+  state.page = 0;
 };
 
 const keySearch = async key => {

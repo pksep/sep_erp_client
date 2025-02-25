@@ -47,8 +47,16 @@
       </div>
       <div class="base-modal__footer">
         <div class="base-modal__section-button-return">
-          <YButton @click="emit('close')" type="outline"> Отменить</YButton>
-          <YButton @click="returnFileSelectList"> Добавить</YButton>
+          <YButton @click="handleClose" type="outline"> Отменить</YButton>
+          <YButton
+            @click="returnFileSelectList"
+            :disabled="
+              JSON.stringify(props.fileArrModal) ===
+              JSON.stringify(state.modalArrFiles)
+            "
+          >
+            Добавить</YButton
+          >
         </div>
       </div>
     </div>
@@ -95,6 +103,7 @@ const state = reactive({
 });
 
 const handleClose = () => {
+  state.openModal = false;
   setTimeout(() => {
     emit('close');
   }, 0);
@@ -132,7 +141,7 @@ const dbPushFile = file => {
 
 const returnFileSelectList = () => {
   emit('unmount', state.modalArrFiles);
-  state.openModal = false;
+  handleClose();
 };
 
 onMounted(async () => {

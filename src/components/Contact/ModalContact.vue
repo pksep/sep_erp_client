@@ -183,8 +183,8 @@ const closeModal = () => {
 const saveContact = async (): Promise<void> => {
   const data: CreateContactDtoZodType = {
     initial: state.obj.initial,
-    position: state.obj.position,
-    description: state.obj.description,
+    position: state.obj.position || '',
+    description: state.obj.description || '',
     attention: state.obj.attention,
     requisites: state.obj.requisites,
     companyIds: state.obj.companies.map(item => item.id)

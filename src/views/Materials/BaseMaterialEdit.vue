@@ -93,7 +93,7 @@ const checkedUpdate = async () => {
   state.loader = true;
   const includes = await materialStore.getIncludeForMaterial({
     id: material.id,
-    includes: ['documents', 'providers']
+    includes: ['documents', 'companies']
   });
   state.loader = false;
 
@@ -108,7 +108,7 @@ const checkedUpdate = async () => {
   state.obj.characteristics = state.getOneMaterial.characteristics;
 
   state.obj.documents = includes.documents;
-  state.obj.providers = includes.providers;
+  state.obj.providers = includes.companies;
 };
 /**
  * Показываем характеристику по ключу
