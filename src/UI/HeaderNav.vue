@@ -152,4 +152,9 @@ onBeforeUnmount(() => clearInterval(idInterval()));
 :deep(.switch-yui-kit-item) {
   text-transform: capitalize;
 }
+
+:deep(.header__profile .menu-yui-kit__heading .menu-yui-kit__button-icon path) {
+  stroke: black;
+  stroke-width: 2px;
+}
 </style>
