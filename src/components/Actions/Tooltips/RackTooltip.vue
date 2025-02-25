@@ -1,14 +1,11 @@
 <template>
-  <div class="tooltiptext"
-:data-testid="props.dataTestid">
+  <div class="tooltiptext" :data-testid="props.dataTestid">
     <table data-testid="RackTooltip-Table">
       <thead data-testid="RackTooltip-Thead">
         <tr data-testid="RackTooltip-Thead-row">
           <th data-testid="RackTooltip-Thead-Name">Наименование</th>
           <th data-testid="RackTooltip-Thead-Depth">Глубина</th>
-          <th data-testid="RackTooltip-Thead-WidthHeight">
-            Ширина/Высота
-          </th>
+          <th data-testid="RackTooltip-Thead-WidthHeight">Ширина/Высота</th>
         </tr>
       </thead>
 

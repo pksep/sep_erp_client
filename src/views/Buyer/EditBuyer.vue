@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div data-testid="EditBuyer">
     <h3 data-testid="EditBuyer-Title-EditBuyer">Редактировать покупателя</h3>
     <div class="block">
       <span data-testid="EditBuyer-Label-Name">Наименование:</span>
@@ -22,26 +22,43 @@
         type="text"
         v-model="state.obj.cpp"
       />
-      <label class="label" style="margin: 3px" for="attention">Выделить</label>
+      <label
+        data-testid="EditBuyer-Label-Attention"
+        class="label"
+        style="margin: 3px"
+        for="attention"
+        >Выделить</label
+      >
       <input
         style="width: 10px"
         type="checkbox"
         id="attention"
+        data-testid="EditBuyer-Label-Input"
         v-model="state.attention"
       />
     </div>
-    <div class="main_content">
-      <div class="left_content">
-        <div>
-          <h3>Реквизиты</h3>
-          <table class="recvizits">
-            <tbody>
-              <tr v-for="(rek, index) in state.obj.rekvisit" :key="index">
-                <th>{{ rek.name }}</th>
-                <td class="td-row">
+    <div class="main_content" data-testid="EditBuyer-Main">
+      <div class="left_content" data-testid="EditBuyer-Main-Left">
+        <div data-testid="EditBuyer-Details-Wrapper">
+          <h3 data-testid="EditBuyer-Details-Title">Реквизиты</h3>
+          <table class="recvizits" data-testid="EditBuyer-Details-Table">
+            <tbody data-testid="EditBuyer-Details-Tbody">
+              <tr
+                v-for="(rek, index) in state.obj.rekvisit"
+                :key="index"
+                :data-testid="`EditBuyer-TableRowDetails-${rek.name}`"
+              >
+                <th :data-testid="`EditBuyer-TableHeadDetails-${rek.name}`">
+                  {{ rek.name }}
+                </th>
+                <td
+                  class="td-row"
+                  :data-testid="`EditBuyer-TableCellDetails-${rek.name}`"
+                >
                   <input
                     type="text"
                     class="rek"
+                    :data-testid="`EditBuyer-TableRowDetails-Input${rek.name}`"
                     :value="rek.description"
                     @change="
                       e =>
@@ -53,105 +70,169 @@
             </tbody>
           </table>
         </div>
-        <div>
-          <h3>Контакты</h3>
-          <table class="recvizits">
-            <tbody>
+        <div data-testid="EditBuyer-Contacts-Wrapper">
+          <h3 data-testid="EditBuyer-Contacts-Title">Контакты</h3>
+          <table class="recvizits" data-testid="EditBuyer-Contacts-Table">
+            <tbody data-testid="EditBuyer-Contacts-Table">
               <tr
                 class="td-row"
                 v-for="(cont, index) in state.obj.contact"
                 :key="cont"
                 @click="getContact(cont, index)"
+                :data-testid="`EditBuyer-Contacts-${cont.initial}`"
               >
-                <th v-text="cont.initial"></th>
-                <td v-text="cont.description"></td>
+                <th
+                  v-text="cont.initial"
+                  :data-testid="`EditBuyer-ContactsTableHead-${cont.initial}`"
+                ></th>
+                <td
+                  v-text="cont.description"
+                  :data-testid="`EditBuyer-ContactsTableHeadDescription-${cont.initial}`"
+                ></td>
               </tr>
             </tbody>
           </table>
-          <div class="btn-control" v-if="state.hasAcess">
-            <button class="btn-small" @click="delContact" v-if="state.contact">
+          <div
+            class="btn-control"
+            v-if="state.hasAcess"
+            data-testid="EditBuyer-Buttons-Wrapper"
+          >
+            <button
+              class="btn-small"
+              @click="delContact"
+              v-if="state.contact"
+              data-testid="EditBuyer-Buttons-Remove"
+            >
               Удалить
             </button>
-            <button class="btn-small" @click="editContact" v-if="state.contact">
+            <button
+              class="btn-small"
+              @click="editContact"
+              v-if="state.contact"
+              data-testid="EditBuyer-Buttons-Editor"
+            >
               Редактировать
             </button>
-            <button class="btn-small btn-add" @click="addContact">
+            <button
+              class="btn-small btn-add"
+              @click="addContact"
+              data-testid="EditBuyer-Buttons-Add"
+            >
               Добавить
             </button>
           </div>
         </div>
-        <div>
-          <h3>Описание / Примечание</h3>
+        <div data-testid="EditBuyer-Description-Wrapper">
+          <h3 data-testid="EditBuyer-Description-Title">
+            Описание / Примечание
+          </h3>
           <textarea
             maxlength="250"
             v-model="state.obj.description"
             cols="30"
             rows="10"
+            data-testid="EditBuyer-Description-Textarea"
           ></textarea>
         </div>
       </div>
 
-      <div class="right_content">
-        <div>
-          <div class="slider">
-            <h3>Фото и видео</h3>
+      <div class="right_content" data-testid="EditBuyer-RightContent">
+        <div data-testid="EditBuyer-Slider-Wrapper">
+          <div class="slider" data-testid="EditBuyer-Slider-Content">
+            <h3 data-testid="EditBuyer-Slider-Title">Фото и видео</h3>
             <MediaSlider
               v-if="state.dataMedia"
+              data-testid="EditBuyer-Slider-MediaSlider"
               :static="true"
               :data="state.dataMedia"
               :key="state.dataMedia.length"
+              :key1="123"
               :width="'width: 30%;'"
               :width_main="'width: 97%;'"
             />
           </div>
-          <h3>Документы</h3>
-          <table style="width: 100%">
-            <thead>
-              <tr>
-                <th>Файл</th>
+          <h3 data-testid="EditBuyer-Documents-Title">Документы</h3>
+          <table style="width: 100%" data-testid="EditBuyer-Documents-Table">
+            <thead data-testid="EditBuyer-Documents-Thead">
+              <tr data-testid="EditBuyer-Documents-TableRow">
+                <th data-testid="EditBuyer-Documents-TableHeadTitle">Файл</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody data-testid="EditBuyer-Documents-TableBody">
               <tr
                 class="td-row"
                 v-for="doc in state.obj.documents"
                 :key="doc"
                 @click="clickDoc(doc)"
+                :data-testid="`EditBuyer-TableBody-Documents${doc.id}`"
               >
-                <td>{{ doc.name }}</td>
+                <td :data-testid="`EditBuyer-TableBody-TableRow${doc.id}`">
+                  {{ doc.name }}
+                </td>
               </tr>
             </tbody>
           </table>
-          <div style="height: 50px">
-            <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
+          <div style="height: 50px" data-testid="EditBuyer-FileLoader-Wrapper">
+            <FileLoader
+              :typeGetFile="'getfile'"
+              @unmount="file_unmount"
+              data-testid="EditBuyer-FileLoader"
+            />
           </div>
-          <div class="btn-control" style="margin-top: 50px">
-            <button class="btn-small" @click="addFileModal">
+          <div
+            class="btn-control"
+            style="margin-top: 50px"
+            data-testid="EditBuyer-ButtonControl-Wrapper"
+          >
+            <button
+              class="btn-small"
+              @click="addFileModal"
+              data-testid="EditBuyer-ButtonControl-Add"
+            >
               Добавить из базы
             </button>
           </div>
         </div>
       </div>
     </div>
-    <div class="edit-save-block block" v-if="state.hasAcess">
-      <button class="btn-status" @click="exit">Отменить</button>
-      <button class="btn-status btn-black" @click="addbuyer">Сохранить</button>
+    <div
+      class="edit-save-block block"
+      v-if="state.hasAcess"
+      data-testid="EditBuyer-EditSaveBlock-Access"
+    >
+      <button
+        class="btn-status"
+        data-testid="EditBuyer-EditSaveBlock-Exit"
+        @click="exit"
+      >
+        Отменить
+      </button>
+      <button
+        class="btn-status btn-black"
+        @click="addbuyer"
+        data-testid="EditBuyer-EditSaveBlock-AddBuyer"
+      >
+        Сохранить
+      </button>
     </div>
     <ModalAddContact
       :key="state.keyModal"
       @unmount="unmount"
       v-if="state.isShow"
       :parametrs="state.contact"
+      data-testid="EditBuyer-ModalAddContact"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
+      data-testid="EditBuyer-ModalOpenFile"
     />
     <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.obj.documents"
+      data-testid="EditBuyer-ModalBaseFiles"
       @unmount="unmount_filemodal"
     />
   </div>
@@ -378,47 +459,60 @@ onMounted(async () => {
   height: 120px;
   display: flex;
 }
+
 .pointer-files-to-add label {
   display: flex;
   align-items: center;
 }
+
 .rek {
   border: none;
   width: 95%;
 }
+
 .block {
   width: 100vh;
 }
+
 .block * {
   margin: 5px;
 }
+
 .input_name {
   width: 310px;
 }
+
 .recvizits td {
   width: 400px;
 }
+
 .recvizits th {
   width: 169px;
 }
+
 textarea {
   width: 100%;
 }
+
 .left_content {
   width: 600px;
 }
+
 .right_content {
   width: 600px;
   margin-left: 40px;
 }
+
 .main_content {
   display: flex;
   margin-bottom: 50px;
 }
+
 .material_post_table th,
 td {
   width: 33%;
 }
+
 .material_post_table {
   width: 100%;
 }

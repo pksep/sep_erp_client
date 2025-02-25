@@ -4,9 +4,7 @@
       <thead data-testid="ProductTooltip-Thead">
         <tr data-testid="ProductTooltip-Thead-TableRow">
           <th data-testid="ProductTooltip-Thead-Name">Наименование</th>
-          <th data-testid="ProductTooltip-Thead-Designation">
-            Обозначение
-          </th>
+          <th data-testid="ProductTooltip-Thead-Designation">Обозначение</th>
           <th data-testid="ProductTooltip-Thead-Articl">Артикул</th>
         </tr>
       </thead>

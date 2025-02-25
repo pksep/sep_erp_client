@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div data-testid="AddBuyer">
     <h3 data-testid="AddBuyer-Title-CreateBuyer">Создать покупателя</h3>
     <div class="block">
       <span data-testid="AddBuyer-Label-Name">Наименование:</span>
@@ -61,15 +61,22 @@
         <div>
           <h3 data-testid="AddBuyer-Title-Contacts">Контакты</h3>
           <table data-testid="AddBuyer-Table-Contacts" class="recvizits">
-            <tbody>
+            <tbody data-testid="AddBuyer-Table-ContactsTbody">
               <tr
                 class="td-row"
                 v-for="(cont, index) in state.obj.contact"
                 :key="cont"
+                :data-testid="`AddBuyer-Table-ContactsTbody${cont.id}`"
                 @click="getContact(cont, index)"
               >
-                <th v-text="cont.initial"></th>
-                <td v-text="cont.description"></td>
+                <th
+                  v-text="cont.initial"
+                  :data-testid="`AddBuyer-Table-TheadInitial${cont.id}`"
+                ></th>
+                <td
+                  v-text="cont.description"
+                  :data-testid="`AddBuyer-Table-Description${cont.id}`"
+                ></td>
               </tr>
             </tbody>
           </table>
@@ -117,9 +124,9 @@
         </div>
       </div>
 
-      <div class="right_content">
-        <div>
-          <div v-if="state.dataMedia">
+      <div class="right_content" data-testid="AddBuyer-RightContent">
+        <div data-testid="AddBuyer-MediaFiles">
+          <div data-testid="AddBuyer-MediaFiles-Wrapper" v-if="state.dataMedia">
             <h3 data-testid="AddBuyer-Title-MediaFiles">Медиа файлы</h3>
             <MediaSlider
               data-testid="AddBuyer-MediaSlider-MediaFiles"
@@ -133,24 +140,31 @@
           </div>
           <h3 data-testid="AddBuyer-Title-Documents">Документы</h3>
           <table data-testid="AddBuyer-Table-Documents" style="width: 100%">
-            <thead>
-              <tr>
-                <th>Файл</th>
+            <thead data-testid="AddBuyer-Table-TableHead">
+              <tr data-testid="AddBuyer-Table-TableRow">
+                <th data-testid="AddBuyer-Table-TableHeader">Файл</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody data-testid="AddBuyer-TableBody">
               <tr
                 class="td-row"
                 v-for="doc in state.obj.documents"
+                :data-testid="`AddBuyer-TableBody-TableRow${doc.id}`"
                 :key="doc"
                 @click="clickDoc(doc)"
               >
-                <td>{{ doc.name }}</td>
+                <td :data-testid="`AddBuyer-TableBody-Name${doc.id}`">
+                  {{ doc.name }}
+                </td>
               </tr>
             </tbody>
           </table>
           <div data-testid="AddBuyer-Div-FileLoader" style="height: 50px">
-            <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
+            <FileLoader
+              data-testid="AddBuyer-FileLoader"
+              :typeGetFile="'getfile'"
+              @unmount="file_unmount"
+            />
           </div>
           <div
             data-testid="AddBuyer-Div-AddFileControls"
@@ -168,7 +182,11 @@
         </div>
       </div>
     </div>
-    <div class="edit-save-block block" v-if="state.hasAcess">
+    <div
+      class="edit-save-block block"
+      v-if="state.hasAcess"
+      data-testid="AddBuyer-SaveBlock"
+    >
       <button
         data-testid="AddBuyer-Button-Cancel"
         class="btn-status"
@@ -384,47 +402,60 @@ const addFileModal = () => {
   height: 120px;
   display: flex;
 }
+
 .pointer-files-to-add label {
   display: flex;
   align-items: center;
 }
+
 .rek {
   border: none;
   width: 95%;
 }
+
 .block {
   width: 1050px;
 }
+
 .block * {
   margin: 5px;
 }
+
 .input_name {
   width: 310px;
 }
+
 .recvizits td {
   width: 400px;
 }
+
 .recvizits th {
   width: 169px;
 }
+
 textarea {
   width: 100%;
 }
+
 .left_content {
   width: 600px;
 }
+
 .right_content {
   width: 600px;
   margin-left: 40px;
 }
+
 .main_content {
   display: flex;
   margin-bottom: 50px;
 }
+
 .material_post_table th,
 td {
   width: 33%;
 }
+
 .material_post_table {
   width: 100%;
 }
