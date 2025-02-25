@@ -291,7 +291,7 @@
               >
                 {{ returnFirstDate(ass, 'date_by_urgency') }}
               </td>
-              <!-- Due Date -->
+              <!-- Дата по срочности -->
               <td
                 data-testid="ComplectKit-TableCell-PlannedShipmentDate"
                 :rowspan="kitsLength(ass) + 1"
@@ -752,10 +752,8 @@ const selectUser = (type_open = 'set_for_kits', inx = null) => {
 };
 
 const returnFirstDate = (ass, key: string): string => {
-  const { shipments } = ass?.cbed;
-
-  return shipments && shipments.length && shipments[0]?.[key]
-    ? dateToFormat(shipments[0][key])
+  return ass?.shipment && ass?.shipment?.[key]
+    ? dateToFormat(ass?.shipment?.[key])
     : '-';
 };
 
