@@ -1,29 +1,29 @@
 <template>
-  <div class="tooltiptext" data-testid="BuyerTooltip-TooltiptextContainer">
-    <table data-testid="BuyerTooltip-table">
-      <thead data-testid="BuyerTooltip-thead">
-        <tr data-testid="BuyerTooltip-thead-tr">
-          <th data-testid="BuyerTooltip-thead-tr-th-name">Наименование</th>
-          <th data-testid="BuyerTooltip-thead-tr-th-inn">ИНН</th>
-          <th data-testid="BuyerTooltip-thead-tr-th-kpp">КПП</th>
+  <div class="tooltiptext" :data-testid="props.dataTestid">
+    <table data-testid="BuyerTooltip-Table">
+      <thead data-testid="BuyerTooltip-Thead">
+        <tr data-testid="BuyerTooltip-Thead-TableRow">
+          <th data-testid="BuyerTooltip-Thead-Name">Наименование</th>
+          <th data-testid="BuyerTooltip-Thead-Inn">ИНН</th>
+          <th data-testid="BuyerTooltip-Thead-Kpp">КПП</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity" data-testid="BuyerTooltip-tbody">
-        <tr class="td-row" data-testid="BuyerTooltip-tbody-tr">
-          <td data-testid="BuyerTooltip-tbody-tr-td-name">
+      <tbody v-if="state.entity" data-testid="BuyerTooltip-Tbody">
+        <tr class="td-row" data-testid="BuyerTooltip-Tbody-TableRow">
+          <td data-testid="BuyerTooltip-Tbody-Name">
             {{ state.entity.name }}
           </td>
-          <td data-testid="BuyerTooltip-tbody-tr-td-inn">
+          <td data-testid="BuyerTooltip-Tbody-Inn">
             {{ state.entity?.inn || '-' }}
           </td>
-          <td data-testid="BuyerTooltip-tbody-tr-td-kpp">
+          <td data-testid="BuyerTooltip-Tbody-Kpp">
             {{ state.entity?.cpp || '-' }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" data-testid="BuyerTooltip-loader-component" />
+    <Loader v-if="state.loader" data-testid="BuyerTooltip-Loader" />
   </div>
 </template>
 <script setup lang="ts">

@@ -1,31 +1,31 @@
 <template>
-  <div class="tooltiptext" data-testid="ProductTooltip-TooltiptextContainer">
-    <table data-testid="ProductTooltip-table">
-      <thead data-testid="ProductTooltip-thead">
-        <tr data-testid="ProductTooltip-thead-row">
-          <th data-testid="ProductTooltip-thead-row-name">Наименование</th>
-          <th data-testid="ProductTooltip-thead-row-designation">
+  <div class="tooltiptext" :data-testid="props.dataTestid">
+    <table data-testid="ProductTooltip-Table">
+      <thead data-testid="ProductTooltip-Thead">
+        <tr data-testid="ProductTooltip-Thead-TableRow">
+          <th data-testid="ProductTooltip-Thead-Name">Наименование</th>
+          <th data-testid="ProductTooltip-Thead-Designation">
             Обозначение
           </th>
-          <th data-testid="ProductTooltip-thead-row-articl">Артикул</th>
+          <th data-testid="ProductTooltip-Thead-Articl">Артикул</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity" data-testid="ProductTooltip-tbody">
-        <tr class="td-row" data-testid="ProductTooltip-tbody-row">
-          <td data-testid="ProductTooltip-tbody-row-name">
+      <tbody v-if="state.entity" data-testid="ProductTooltip-Tbody">
+        <tr class="td-row" data-testid="ProductTooltip-Tbody-TableRow">
+          <td data-testid="ProductTooltip-Tbody-Name">
             {{ state.entity.name }}
           </td>
-          <td data-testid="ProductTooltip-tbody-row-designation">
+          <td data-testid="ProductTooltip-Tbody-Designation">
             {{ state.entity.designation || '-' }}
           </td>
-          <td data-testid="ProductTooltip-tbody-row-articl">
+          <td data-testid="ProductTooltip-Tbody-Articl">
             {{ state.entity.articl }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" data-testid="ProductTooltip-loader" />
+    <Loader v-if="state.loader" data-testid="ProductTooltip-Loader" />
   </div>
 </template>
 <script setup lang="ts">

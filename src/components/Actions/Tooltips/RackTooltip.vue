@@ -1,25 +1,26 @@
 <template>
-  <div class="tooltiptext" data-testid="RackTooltip-TooltiptextContainer">
-    <table data-testid="RackTooltip-table">
-      <thead data-testid="RackTooltip-thead">
-        <tr data-testid="RackTooltip-thead-row">
-          <th data-testid="RackTooltip-thead-row-name">Наименование</th>
-          <th data-testid="RackTooltip-thead-row-depth">Глубина</th>
-          <th data-testid="RackTooltip-thead-row-width-height">
+  <div class="tooltiptext"
+:data-testid="props.dataTestid">
+    <table data-testid="RackTooltip-Table">
+      <thead data-testid="RackTooltip-Thead">
+        <tr data-testid="RackTooltip-Thead-row">
+          <th data-testid="RackTooltip-Thead-Name">Наименование</th>
+          <th data-testid="RackTooltip-Thead-Depth">Глубина</th>
+          <th data-testid="RackTooltip-Thead-WidthHeight">
             Ширина/Высота
           </th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity" data-testid="RackTooltip-tbody">
-        <tr class="td-row" data-testid="RackTooltip-tbody-row">
-          <td data-testid="RackTooltip-tbody-row-name">
+      <tbody v-if="state.entity" data-testid="RackTooltip-Tbody">
+        <tr class="td-row" data-testid="RackTooltip-Tbody-TableRow">
+          <td data-testid="RackTooltip-Tbody-Name">
             Стеллаж-{{ state.entity.id }}
           </td>
-          <td data-testid="RackTooltip-tbody-row-depth">
+          <td data-testid="RackTooltip-Tbody-Depth">
             {{ state.entity.deept || '-' }}
           </td>
-          <td data-testid="RackTooltip-tbody-row-width-height">
+          <td data-testid="RackTooltip-Tbody-WidthHeight">
             {{ state.entity.shelf[0]?.cells?.length || 0 }} /{{
               state.entity.shelf.length
             }}
@@ -27,7 +28,7 @@
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" data-testid="RackTooltip-loader" />
+    <Loader v-if="state.loader" data-testid="RackTooltip-Loader" />
   </div>
 </template>
 <script setup lang="ts">

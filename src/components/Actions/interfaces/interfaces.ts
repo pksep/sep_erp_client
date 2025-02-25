@@ -6,4 +6,5 @@ export interface ITableActionProps {
 
 export interface ITooltipProps {
   entityId: number;
+  dataTestid?: string;
 }
