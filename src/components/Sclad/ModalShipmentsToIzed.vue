@@ -166,7 +166,7 @@
                     Дата Заказа
                   </th>
                   <th data-testid="ModalShipmentsToIzed-thead-th3-sclad">
-                    Кол-во Изделий на Заказ
+                    Кол-во Сущностей на Заказ
                   </th>
                   <th data-testid="ModalShipmentsToIzed-thead-th4-sclad">
                     Оприходовано по заказу
