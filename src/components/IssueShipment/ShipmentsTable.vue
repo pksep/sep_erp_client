@@ -4,32 +4,32 @@
       <table class="table-yui-kit" id="tableshipments">
         <thead class="table-yui-kit__thead table-file-head">
           <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" id="check" width="28">
+            <th class="table-yui-kit__th colored" id="check" width="26">
               {{ ' ' }}
             </th>
-            <th class="table-yui-kit__th colored" width="68">№</th>
-            <th class="table-yui-kit__th colored" width="110">
+            <th class="table-yui-kit__th colored" width="63">№</th>
+            <th class="table-yui-kit__th colored" width="109">
               Артикул изделия
             </th>
-            <th class="table-yui-kit__th colored" width="190">
+            <th class="table-yui-kit__th colored" width="251">
               Наименование изделия
             </th>
-            <th class="table-yui-kit__th colored" width="70">Кол-во, шт</th>
-            <th class="table-yui-kit__th colored" width="70">Кол-во, дней</th>
-            <th class="table-yui-kit__th colored" width="85">Осталось дней</th>
-            <th class="table-yui-kit__th colored" width="115">Основание</th>
-            <th class="table-yui-kit__th colored" width="180">Покупатель</th>
-            <th class="table-yui-kit__th colored" width="125">
-              Ур. комплектации
+            <th class="table-yui-kit__th colored" width="69">Кол-во, шт</th>
+            <th class="table-yui-kit__th colored" width="69">Кол-во, дней</th>
+            <th class="table-yui-kit__th colored" width="84">Осталось дней</th>
+            <th class="table-yui-kit__th colored" width="114">Основание</th>
+            <th class="table-yui-kit__th colored" width="179">Покупатель</th>
+            <th class="table-yui-kit__th colored" width="122">
+              Уровень комплектации
             </th>
-            <th class="table-yui-kit__th colored" width="101">Статус</th>
-            <th class="table-yui-kit__th colored" width="153">
+            <th class="table-yui-kit__th colored" width="100">Статус</th>
+            <th class="table-yui-kit__th colored" width="181">
               Дата по срочности
             </th>
-            <th class="table-yui-kit__th colored" width="120">
+            <th class="table-yui-kit__th colored" width="119">
               Дата плановой отгрузки
             </th>
-            <th class="table-yui-kit__th colored" width="120">
+            <th class="table-yui-kit__th colored" width="119">
               Дата фактической отгрузки
             </th>
           </tr>
@@ -57,22 +57,22 @@
             "
             @dblclick="shipmentsModal"
           >
-            <td class="table-yui-kit__td" width="28">{{ ' ' }}</td>
-            <td class="table-yui-kit__td" width="68">{{ index + 1 }}</td>
-            <td class="table-yui-kit__td left" width="110">
+            <td class="table-yui-kit__td" width="26">{{ ' ' }}</td>
+            <td class="table-yui-kit__td" width="63">{{ index + 1 }}</td>
+            <td class="table-yui-kit__td left" width="109">
               {{ shipments.product ? shipments.product.articl : 'Нет Изделия' }}
             </td>
             <td
               class="table-yui-kit__td left link"
-              width="190"
+              width="251"
               @click="state.selectedProductId = shipments.product.id"
             >
               {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
             </td>
-            <td class="table-yui-kit__td" width="70">
+            <td class="table-yui-kit__td" width="69">
               {{ shipments.kol }}
             </td>
-            <td class="table-yui-kit__td" width="70">
+            <td class="table-yui-kit__td" width="69">
               {{
                 dateDifferenceHandle(
                   shipments.date_order,
@@ -80,27 +80,28 @@
                 )
               }}
             </td>
-            <td class="table-yui-kit__td" width="85">
+            <td class="table-yui-kit__td" width="84">
               {{ daysToGo(shipments.date_shipments) }}
             </td>
             <td
               class="table-yui-kit__td left link"
-              width="115"
+              width="114"
               @click="openDocuments(shipments)"
             >
               {{ shipments.base }}
             </td>
-            <td class="table-yui-kit__td left" width="180">
+            <td class="table-yui-kit__td left" width="179">
               {{ shipments.buyer ? shipments.buyer?.name : 'нет' }}
             </td>
-            <td class="table-yui-kit__td" width="125">
+            <td class="table-yui-kit__td" width="122">
               <div class="td-flex">
                 <YCircularProgress :percent="shipments?.lvl_complectation" />
                 {{ shipments?.lvl_complectation + '%' }}
               </div>
             </td>
-            <td class="table-yui-kit__td left" width="101">
+            <td class="table-yui-kit__td left" width="100">
               <YBadges
+                class="badge"
                 v-if="!!shipments.status"
                 :text="shipments.status"
                 :type="
@@ -115,13 +116,13 @@
                 disabled
               />
             </td>
-            <td class="table-yui-kit__td" width="153">
+            <td class="table-yui-kit__td" width="181">
               {{ dateToFormat(shipments.date_by_urgency) }}
             </td>
-            <td class="table-yui-kit__td left" width="120">
+            <td class="table-yui-kit__td left" width="119">
               {{ dateToFormat(shipments.date_order) }}
             </td>
-            <td class="table-yui-kit__td left" width="120">
+            <td class="table-yui-kit__td left" width="119">
               {{ dateToFormat(shipments.date_shipments) }}
             </td>
           </tr>
@@ -471,7 +472,7 @@ defineExpose({
 
 <style scoped>
 div.shipments-content {
-  padding: 15px 10px 15px 15px;
+  padding: 15px;
   background-color: var(--white);
   border-radius: 10px;
 }
@@ -479,7 +480,6 @@ div.shipments-content {
 div.table-yui-kit__border {
   overflow: scroll;
   height: 480px;
-  margin-right: 5px;
 
   &::-webkit-scrollbar {
     height: 0;
@@ -492,6 +492,7 @@ div.table-yui-kit__border {
 
   & table.table-yui-kit {
     width: max-content;
+    border: none;
 
     & *:hover {
       --background: inherit;
@@ -557,5 +558,9 @@ div.table-yui-kit__border {
 table.table-yui-kit th.table-yui-kit__th {
   padding: 12px 4px;
   font-size: 14px;
+}
+
+:deep(.badge .badges-text) {
+  padding: 2px 4px 4px 5px;
 }
 </style>
