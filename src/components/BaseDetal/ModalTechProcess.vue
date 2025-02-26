@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="TableOperation-RightMenuModal-Container"
-  >
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="deleteStorage(true)"
@@ -67,25 +64,37 @@
                 }
               "
               @click="e => selectTr(e.target, operation)"
-              data-testid="TableOperation-Process-Row"
+              :data-testid="`TableOperation-Process-Row${operation.id}`"
             >
-              <td data-testid="TableOperation-Process-Row-Number">
+              <td
+                :data-testid="`TableOperation-Process-Row-Number${operation.id}`"
+              >
                 {{ inx + 1 }}
               </td>
-              <td data-testid="TableOperation-Process-Row-OperationName">
+              <td
+                :data-testid="`TableOperation-Process-Row-OperationName${operation.id}`"
+              >
                 {{ operation.full_name }}
               </td>
               <!-- Наименование операции -->
-              <td data-testid="TableOperation-Process-Row-PreTime">
+              <td
+                :data-testid="`TableOperation-Process-Row-PreTime${operation.id}`"
+              >
                 {{ operation.preTime }}
               </td>
-              <td data-testid="TableOperation-Process-Row-HelperTime">
+              <td
+                :data-testid="`TableOperation-Process-Row-HelperTime${operation.id}`"
+              >
                 {{ operation.helperTime }}
               </td>
-              <td data-testid="TableOperation-Process-Row-MainTime">
+              <td
+                :data-testid="`TableOperation-Process-Row-MainTime${operation.id}`"
+              >
                 {{ operation.mainTime }}
               </td>
-              <td data-testid="TableOperation-Process-Row-Equipment">
+              <td
+                :data-testid="`TableOperation-Process-Row-Equipment${operation.id}`"
+              >
                 <select
                   v-if="operation.eqList"
                   class="select-small operation_select"
@@ -98,24 +107,26 @@
                         'eq'
                       )
                   "
-                  data-testid="TableOperation-Process-Row-EquipmentSelect"
+                  :data-testid="`TableOperation-Process-Row-EquipmentSelect${operation.id}`"
                 >
                   <option
                     v-for="eq in JSON.parse(operation.eqList)"
                     :key="eq"
                     :value="eq.id"
-                    data-testid="TableOperation-Process-Row-EquipmentOption"
+                    :data-testid="`TableOperation-Process-Row-EquipmentOption${operation.id}`"
                   >
                     {{ eq.name }}
                   </option>
                 </select>
                 <span
                   v-else
-                  data-testid="TableOperation-Process-Row-EquipmentEmpty"
+                  :data-testid="`TableOperation-Process-Row-EquipmentEmpty${operation.id}`"
                   >-</span
                 >
               </td>
-              <td data-testid="TableOperation-Process-Row-Instrument">
+              <td
+                :data-testid="`TableOperation-Process-Row-Instrument${operation.id}`"
+              >
                 <select
                   v-if="operation.instrumentList"
                   class="select-small operation_select"
@@ -128,24 +139,26 @@
                         'inst'
                       )
                   "
-                  data-testid="TableOperation-Process-Row-InstrumentSelect"
+                  :data-testid="`TableOperation-Process-Row-InstrumentSelect${operation.id}`"
                 >
                   <option
                     v-for="inst in JSON.parse(operation.instrumentList)"
                     :key="inst"
                     :value="inst.id"
-                    data-testid="TableOperation-Process-Row-InstrumentOption"
+                    :data-testid="`TableOperation-Process${operation.id}-InstrumentOption${inst.id}`"
                   >
                     {{ inst.name }}
                   </option>
                 </select>
                 <span
                   v-else
-                  data-testid="TableOperation-Process-Row-InstrumentEmpty"
+                  :data-testid="`TableOperation-Process-Row-InstrumentEmpty${operation.id}`"
                   >-</span
                 >
               </td>
-              <td data-testid="TableOperation-Process-Row-OsnInstrument">
+              <td
+                :data-testid="`TableOperation-Process-Row-OsnInstrument${operation.id}`"
+              >
                 <select
                   v-if="operation.instrumentOsnList"
                   class="select-small operation_select"
@@ -158,20 +171,20 @@
                         'osn'
                       )
                   "
-                  data-testid="TableOperation-Process-Row-OsnInstrumentSelect"
+                  :data-testid="`TableOperation-Process-Row-OsnInstrumentSelect${operation.id}`"
                 >
                   <option
                     v-for="inst in JSON.parse(operation.instrumentOsnList)"
                     :key="inst"
                     :value="inst.id"
-                    data-testid="TableOperation-Process-Row-OsnInstrumentOption"
+                    :data-testid="`TableOperation-Process${operation.id}-OsnInstrumentOption${inst.id}`"
                   >
                     {{ inst.name }}
                   </option>
                 </select>
                 <span
                   v-else
-                  data-testid="TableOperation-Process-Row-OsnInstrumentEmpty"
+                  :data-testid="`TableOperation-Process-OsnInstrumentEmpty${operation.id}`"
                   >-</span
                 >
               </td>
@@ -188,20 +201,20 @@
                         'mer'
                       )
                   "
-                  data-testid="TableOperation-Process-Row-MeasuringInstrumentSelect"
+                  :data-testid="`TableOperation-Process-MeasuringInstrumentSelect${operation.id}`"
                 >
                   <option
                     v-for="inst in JSON.parse(operation.instrumentMerList)"
                     :key="inst"
                     :value="inst.id"
-                    data-testid="TableOperation-Process-Row-MeasuringInstrumentOption"
+                    :data-testid="`TableOperation-Process${operation.id}-MeasuringInstrumentOption${inst.id}`"
                   >
                     {{ inst.name }}
                   </option>
                 </select>
                 <span
                   v-else
-                  data-testid="TableOperation-Process-Row-MeasuringInstrumentEmpty"
+                  :data-testid="`TableOperation-Process-Row-MeasuringInstrumentEmpty${operation.id}`"
                   >-</span
                 >
               </td>
@@ -273,9 +286,11 @@
                     : []"
                   :key="doc"
                   class="td-row"
-                  data-testid="TableOperation-Docs-Row"
+                  :data-testid="`TableOperation-Docs-Row${doc.id}`"
                 >
-                  <td data-testid="TableOperation-Docs-Row-FileName">
+                  <td
+                    :data-testid="`TableOperation-Docs-Row-FileName${doc.id}`"
+                  >
                     {{ doc.name }}
                   </td>
                 </tr>
@@ -284,9 +299,11 @@
                   :key="doc"
                   class="td-row"
                   @click="setDocs(doc)"
-                  data-testid="TableOperation-Docs-OperationRow"
+                  :data-testid="`TableOperation-Docs-OperationRow${doc.id}`"
                 >
-                  <td data-testid="TableOperation-Docs-OperationRow-FileName">
+                  <td
+                    :data-testid="`TableOperation-Docs-OperationRow-FileName${doc.id}`"
+                  >
                     {{ doc.name }}
                   </td>
                 </tr>

@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalBaseDetails-rightMenuModal">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -66,60 +66,62 @@
                 <tr
                   v-for="det of state.detalList"
                   :key="det"
-                  data-testid="ModalBaseDetails-tr-det"
+                  :data-testid="`ModalBaseDetails-tr-det${det.id}`"
                 >
                   <td
                     class="td_kolvo"
-                    data-testid="ModalBaseDetails-td-designation"
+                    :data-testid="`ModalBaseDetails-designation${det.id}`"
                   >
                     <input
                       class="inputs-small"
                       type="text"
                       :value="det.designation"
                       @change="e => changeDesignation(e.target, det)"
-                      data-testid="ModalBaseDetails-input-designation"
+                      :data-testid="`ModalBaseDetails-input-designation${det.id}`"
                     />
                   </td>
-                  <td data-testid="ModalBaseDetails-td-name">{{ det.name }}</td>
-                  <td data-testid="ModalBaseDetails-td-units">
+                  <td :data-testid="`ModalBaseDetails-Td-Name${det.id}`">
+                    {{ det.name }}
+                  </td>
+                  <td :data-testid="`ModalBaseDetails-Td-Units${det.id}`">
                     <select
                       class="select-small"
                       @change="e => selecter(e.target, det)"
                       v-model="det.units"
-                      data-testid="ModalBaseDetails-select-units"
+                      :data-testid="`ModalBaseDetails-selectUnits${det.id}`"
                     >
                       <option
                         value="1"
                         v-if="det.units == 1 || det.units"
-                        data-testid="ModalBaseDetails-option-piece"
+                        :data-testid="`ModalBaseDetails-option-Piece${det.id}`"
                       >
                         шт
                       </option>
                       <option
                         value="2"
                         v-if="det.units == 2 || det.units"
-                        data-testid="ModalBaseDetails-option-liter"
+                        :data-testid="`ModalBaseDetails-option-liter${det.id}`"
                       >
                         л
                       </option>
                       <option
                         value="3"
                         v-if="det.units == 3 || det.units"
-                        data-testid="ModalBaseDetails-option-kilogram"
+                        :data-testid="`ModalBaseDetails-option-kilogram${det.id}`"
                       >
                         кг
                       </option>
                       <option
                         value="4"
                         v-if="det.units == 4 || det.units"
-                        data-testid="ModalBaseDetails-option-meter"
+                        :data-testid="`ModalBaseDetails-option-meter${det.id}`"
                       >
                         м
                       </option>
                       <option
                         value="5"
                         v-if="det.units == 5 || det.units"
-                        data-testid="ModalBaseDetails-option-cubicMeter"
+                        :data-testid="`ModalBaseDetails-option-cubicMeter${det.id}`"
                       >
                         м.куб
                       </option>
@@ -127,20 +129,20 @@
                   </td>
                   <td
                     class="td_kolvo"
-                    data-testid="ModalBaseDetails-td-quantity"
+                    :data-testid="`ModalBaseDetails-td-quantity${det.id}`"
                   >
                     <input
                       class="inputs-small"
                       type="number"
                       :value="det.quantity"
                       @change="e => changeKolvo(e.target, det)"
-                      data-testid="ModalBaseDetails-input-quantity"
+                      :data-testid="`ModalBaseDetails-input-quantity${det.id}`"
                     />
                   </td>
                   <td
                     class="delete_span"
                     @click="delDet(det.id)"
-                    data-testid="ModalBaseDetails-td-delete"
+                    :data-testid="`ModalBaseDetails-td-delete${det.id}`"
                   >
                     удалить
                   </td>

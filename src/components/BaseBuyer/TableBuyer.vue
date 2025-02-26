@@ -2,7 +2,7 @@
   <div
     @scroll="callPagination"
     class="scroll-table"
-    data-testid="TableBuyer-scroll-table"
+    data-testid="TableBuyer-ScrollTable"
   >
     <QuickFilter
       v-if="props.attention"
@@ -21,22 +21,22 @@
       data-testid="TableBuyer-QuickFilter"
     />
     <Loader v-if="state.loader" data-testid="TableBuyer-Loader" />
-    <table class="provider_table" data-testid="TableBuyer-provider_table">
-      <thead data-testid="TableBuyer-thead">
-        <tr data-testid="TableBuyer-thead-tr">
-          <th data-testid="TableBuyer-thead-tr-th-inn">ИНН</th>
-          <th style="width: 440px" data-testid="TableBuyer-thead-tr-th-name">
+    <table class="provider_table" data-testid="TableBuyer-ProviderTable">
+      <thead data-testid="TableBuyer-Thead">
+        <tr data-testid="TableBuyer-Thead-Tr">
+          <th data-testid="TableBuyer-thead-Inn">ИНН</th>
+          <th style="width: 440px" data-testid="TableBuyer-Thead-Name">
             Наименование покупателя
           </th>
         </tr>
       </thead>
-      <tbody data-testid="TableBuyer-tbody">
-        <tr data-testid="TableBuyer-tbody-search-tr">
+      <tbody data-testid="TableBuyer-Tbody">
+        <tr data-testid="TableBuyer-Tbody-TrSearch">
           <td colspan="2">
             <Search
               :placeholder="`Поиск по наименованиям и ИНН`"
               @unmount="keySearch"
-              data-testid="TableBuyer-tbody-search-tr-Search"
+              data-testid="TableBuyer-Tbody-Search"
             />
           </td>
         </tr>
@@ -45,24 +45,24 @@
           :key="buyer"
           class="td-row"
           @click="e => setBuyer(buyer, (e.target as HTMLElement).parentElement)"
-          data-testid="TableBuyer-tbody-buyer-tr"
+          :data-testid="`TableBuyer-Tbody-TrBuyer${buyer.id}`"
         >
-          <td data-testid="TableBuyer-tbody-buyer-tr-td-inn">
+          <td :data-testid="`TableBuyer-Tbody-TrBuyerInn${buyer.id}`">
             {{ buyer.inn }}
           </td>
-          <td data-testid="TableBuyer-tbody-buyer-tr-td-name">
+          <td :data-testid="`TableBuyer-Tbody-TrBuyerName${buyer.id}`">
             {{ buyer.name
             }}<span
               class="exclamation_item"
               v-if="buyer.attention"
-              data-testid="TableBuyer-tbody-buyer-tr-td-name-exclamation"
+              :data-testid="`TableBuyer-Tbody-TrNameExclamation${buyer.id}`"
               >!</span
             >
           </td>
         </tr>
-        <tr data-testid="TableBuyer-tbody-loading-tr">
-          <td>...</td>
-          <td>...</td>
+        <tr data-testid="TableBuyer-Tbody-EmptyTr">
+          <td data-testid="TableBuyer-Tbody-EmptyTd1">...</td>
+          <td data-testid="TableBuyer-Tbody-EmptyTd2">...</td>
         </tr>
       </tbody>
     </table>

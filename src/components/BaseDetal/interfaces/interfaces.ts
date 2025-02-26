@@ -1,4 +1,5 @@
-import { IzdType } from '@sep-erp-server/zod-shared';
+import type { IzdType } from '@sep-erp-server/zod-shared';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 type listDetalType = {
   id: number;
@@ -15,23 +16,23 @@ export interface IHaracteristicZagProps {
   acess?: boolean;
 }
 
-export interface IModalAddOperationProps {
+export interface IModalAddOperationProps extends IDataTestidProp {
   operation: any;
   dataTestid?: string;
 }
 
-export interface IModalDetalProps {
+export interface IModalDetalProps extends IDataTestidProp {
   id: number;
 }
 
-export interface IModalTechProcessProps {
+export interface IModalTechProcessProps extends IDataTestidProp {
   techProcessID?: number;
   entityId?: number;
   entityType?: IzdType;
   documents?: any[];
 }
 
-export interface IModalBaseDetalProps {
+export interface IModalBaseDetalProps extends IDataTestidProp {
   getListDetal?: boolean;
   listDetal?: listDetalType[];
   get_one?: boolean;
