@@ -1,7 +1,16 @@
 <template>
   <div>
     <div class="shipments_filter">
-      <YCalendar :is-range="true" />
+      <YCalendar
+        is-range
+        @change="unmount_datepicter_range"
+        :range="state.range"
+      />
+      <!--      <DatePicterRange-->
+      <!--        @unmount_handler="unmount_datepicter_range"-->
+      <!--        v-if="state.key_data_pickter"-->
+      <!--        :set_ranges="state.range"-->
+      <!--      />-->
       <FilterType
         :selected-values="state.status"
         title="Статус:"
@@ -86,10 +95,11 @@ const unmount_sh_complit = date => {
   console.log(date);
 };
 
-// const unmount_datepicter_range = async range => {
-//   console.log(range);
-//   // state.range = range;
-// };
+const unmount_datepicter_range = range => {
+  if (range.start && range.end) {
+    state.range = range;
+  }
+};
 
 const unmountSortStatus = async val => {
   if (val.length > 0) {
