@@ -239,6 +239,7 @@ const cancelEdit = (): void => {
     padding: 30px 0 30px 30px;
 
     & .contact-modal-content {
+      outline: none;
       padding: 0 30px 0 0;
       width: 100%;
       display: grid;
