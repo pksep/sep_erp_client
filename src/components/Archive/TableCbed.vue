@@ -1,9 +1,9 @@
 <template>
-  <table class="table-base-detal" data-testid="TableCbed-table">
-    <thead data-testid="TableCbed-thead">
-      <tr data-testid="TableCbed-thead-row-count">
+  <table class="table-base-detal" data-testid="TableCbed-Table">
+    <thead data-testid="TableCbed-Thead">
+      <tr data-testid="TableCbed-Thead-TableRowCount">
         <th
-          data-testid="TableCbed-thead-count"
+          data-testid="TableCbed-Thead-Count"
           colspan="2"
           style="font-size: 12px"
         >
@@ -11,50 +11,51 @@
         </th>
       </tr>
     </thead>
-    <tbody class="fixed_table_10" data-testid="TableCbed-tbody-header">
-      <tr data-testid="TableCbed-tbody-header-title">
-        <th
-          data-testid="TableCbed-tbody-header-title-text"
-          colspan="2"
-          scope="col"
-        >
+    <thead class="fixed_table_10" data-testid="TableCbed-Thead2">
+      <tr data-testid="TableCbed-Thead2-TableRow">
+        <th data-testid="TableCbed-Thead2-TitleText" colspan="2" scope="col">
           Сборочная единица (Тип СБ)
         </th>
       </tr>
-      <tr data-testid="TableCbed-tbody-header-columns">
-        <th data-testid="TableCbed-tbody-header-designation">Обознчачение</th>
-        <th data-testid="TableCbed-tbody-header-name">Наименование</th>
+      <tr data-testid="TableCbed-Thead2-TableColumns">
+        <th data-testid="TableCbed-Thead2-Designation">Обознчачение</th>
+        <th data-testid="TableCbed-Thead2-Name">Наименование</th>
       </tr>
-      <tr data-testid="TableCbed-tbody-header-search">
-        <td data-testid="TableCbed-tbody-header-search-input" colspan="2">
+      <tr data-testid="TableCbed-Thead2-SearchTableRow">
+        <td data-testid="TableCbed-Thead2-SearchTableCell" colspan="2">
           <Search
-            data-testid="TableCbed-tbody-header-search-component"
+            data-testid="TableCbed-Thead2-SearchInput"
             :placeholder="'Поиск по Обозначению и Наименованию'"
             @unmount="keySearch"
           />
         </td>
       </tr>
-    </tbody>
-    <tbody data-testid="TableCbed-tbody-data">
+    </thead>
+    <tbody data-testid="TableCbed-Tbody">
       <tr
-        data-testid="TableCbed-tbody-data-row"
         v-for="cb in state.allCbed"
         :key="cb"
         class="td-row"
         @click="e => setObject(cb, (e.target as HTMLElement).parentElement)"
+        :data-testid="`TableCbed-Tbody-TableRow${cb.id}`"
       >
-        <td data-testid="TableCbed-tbody-data-designation">
+        <td :data-testid="`TableCbed-Designation-TableCell${cb.id}`">
           {{ cb.designation }}
         </td>
-        <td data-testid="TableCbed-tbody-data-name">
+        <td :data-testid="`TableCbed-Name-TableCell${cb.id}`">
           {{ cb.name
-          }}<span class="exclamation_item" v-if="cb.attention">!</span>
+          }}<span
+            class="exclamation_item"
+            data-testid="TableCbed-ExclaminationItem"
+            v-if="cb.attention"
+            >!</span
+          >
         </td>
       </tr>
     </tbody>
   </table>
   <ModalCbed
-    data-testid="TableCbed-modal"
+    data-testid="TableCbed-Modal"
     :id="state.open_cbed"
     :key="state.cbedModalKey"
     v-if="state.open_cbed"

@@ -1,7 +1,7 @@
 <template>
   <table class="table-base-detal" data-testid="TableIzd-Table">
-    <thead>
-      <tr>
+    <thead data-testid="TableIzd-Thead">
+      <tr data-testid="TableIzd-Header-TableRow">
         <th
           colspan="3"
           style="font-size: 12px"
@@ -11,26 +11,27 @@
         </th>
       </tr>
     </thead>
-    <tbody class="fixed_table_10">
-      <tr>
-        <th colspan="3" scope="col" data-testid="TableIzd-Header-Product">
+    <thead data-testid="TableIzd-Thead2" class="fixed_table_10">
+      <tr data-testid="TableIzd-Thead2-TableRow">
+        <th colspan="3" scope="col" data-testid="TableIzd-Thead2-Product">
           Изделие
         </th>
       </tr>
       <tr>
-        <th data-testid="TableIzd-Header-Designation">Обозначение</th>
-        <th data-testid="TableIzd-Header-Articl">Артикул</th>
-        <th data-testid="TableIzd-Header-Name">Наименование</th>
+        <th data-testid="TableIzd-Thead2-Designation">Обозначение</th>
+        <th data-testid="TableIzd-Thead2-Articl">Артикул</th>
+        <th data-testid="TableIzd-Thead2-Name">Наименование</th>
       </tr>
       <tr>
         <td colspan="3" data-testid="TableIzd-Search">
           <Search
+            data-testid="TableIzd-SearchInput"
             :placeholder="'Поиск по Артиклу, Наименованию и Номеру'"
             @unmount="keySearch"
           />
         </td>
       </tr>
-    </tbody>
+    </thead>
     <tbody>
       <tr
         v-for="product in state.allProduct"
@@ -39,18 +40,23 @@
         @click="
           e => setObject(product, (e.target as HTMLElement).parentElement)
         "
-        data-testid="TableIzd-Row"
+        :data-testid="`TableIzd-Row${product.id}`"
       >
-        <td data-testid="TableIzd-Row-Designation">
+        <td :data-testid="`TableIzd-Row-Designation${product.id}`">
           {{ product.designation }}
         </td>
-        <td data-testid="TableIzd-Row-Articl">{{ product.articl }}</td>
-        <td data-testid="TableIzd-Row-Name">{{ product.name }}</td>
+        <td :data-testid="`TableIzd-Row-Articl${product.id}`">
+          {{ product.articl }}
+        </td>
+        <td :data-testid="`TableIzd-Row-Name${product.id}`">
+          {{ product.name }}
+        </td>
       </tr>
     </tbody>
   </table>
 
   <ModalProduct
+    data-testid="TableIzd-ModalProduct"
     :id="state.parametrs_product"
     :key="state.productModalKey"
     v-if="state.parametrs_product"
