@@ -178,22 +178,22 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { eSelectSpan, dateToFormat, IzdType } from '@sep-erp-server/zod-shared';
+import { eSelectSpan, dateToFormat } from '@sep-erp-server/zod-shared';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
 import { reactive, computed, watch, onMounted, nextTick } from 'vue';
-import { useAssembleStore } from '@/stores/assemble';
+// import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
 import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
-import { statusShipment, shipmentsNullOne } from '@sep-erp-server/zod-shared';
+import { statusShipment } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 
 const shipmentsStore = useShipmentStore();
-const assembleStore = useAssembleStore();
+// const assembleStore = useAssembleStore();
 
 const emit = defineEmits(['unmount', 'unmount_sh_complit', 'unmount_search']);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
