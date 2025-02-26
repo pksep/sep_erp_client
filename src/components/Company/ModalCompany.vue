@@ -418,6 +418,7 @@ h4 {
     padding: 30px 0 30px 30px;
 
     & .company-modal-content {
+      outline: none;
       width: 100%;
       display: grid;
       height: calc(100vh - 160px);

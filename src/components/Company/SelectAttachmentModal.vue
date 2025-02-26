@@ -208,6 +208,7 @@ watch(
   gap: 20px;
   position: sticky;
   bottom: 30px;
+  height: 80px;
 }
 
 .table-yui-kit__border {
