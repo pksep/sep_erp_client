@@ -88,7 +88,6 @@ onMounted(async () => {
 <style scoped>
 .base-modal {
   width: 95%;
-  max-width: min-content;
 }
 
 :deep(.switch) {
@@ -99,5 +98,9 @@ onMounted(async () => {
 :deep(.base-modal__section__tables) {
   display: grid;
   grid-template-columns: initial;
+}
+
+:deep(table.table-yui-kit tbody.table-yui-kit__tbody) {
+  min-height: 62vh;
 }
 </style>

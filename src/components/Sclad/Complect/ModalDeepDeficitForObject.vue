@@ -7,7 +7,7 @@
           <h3>
             Полный дефицит на комплектацию
             {{
-              props.assembly?.type_izd === ActionObjectTypes.cbed
+              props.assembly?.type_izd === ActionEntityTypes.cbed
                 ? 'Сборки'
                 : 'Изделия'
             }}
@@ -175,7 +175,7 @@
               <td class="hover">{{ item.designation }}</td>
               <td
                 class="hover"
-                @dblclick="setObject(item, ActionObjectTypes.cbed)"
+                @dblclick="setObject(item, ActionEntityTypes.cbed)"
               >
                 {{ item.name }}
               </td>
@@ -195,7 +195,7 @@
               <!-- Собрано наборов родителя -->
               <td
                 class="center href"
-                @click="openNeedsShipmentsToSclad(item, ActionObjectTypes.cbed)"
+                @click="openNeedsShipmentsToSclad(item, ActionEntityTypes.cbed)"
               >
                 {{ commonNeeds(item) }}
               </td>
@@ -206,7 +206,7 @@
                 class="center href"
                 @click="
                   () => {
-                    openRevisionPage(item.id, ActionObjectTypes.cbed);
+                    openRevisionPage(item.id, ActionEntityTypes.cbed);
                   }
                 "
               >
@@ -214,7 +214,7 @@
               </td>
               <!-- Кол-во -->
               <td class="center">
-                {{ getDeficit(item, ActionObjectTypes.cbed) }}
+                {{ getDeficit(item, ActionEntityTypes.cbed) }}
               </td>
               <!-- Дефицит -->
               <td class="center">{{ item?.in_kit }}</td>
@@ -242,7 +242,7 @@
               </td>
               <!-- Операции -->
               <td class="center">
-                {{ getPrecentDone(item, ActionObjectTypes.cbed) }}
+                {{ getPrecentDone(item, ActionEntityTypes.cbed) }}
               </td>
               <!-- % Готовности -->
             </tr>
@@ -270,7 +270,7 @@
               <td>{{ item.designation }}</td>
               <td
                 class="hover"
-                @dblclick="setObject(item, ActionObjectTypes.detal)"
+                @dblclick="setObject(item, ActionEntityTypes.detal)"
               >
                 {{ item.name }}
               </td>
@@ -291,7 +291,7 @@
               <td
                 class="center href"
                 @click="
-                  openNeedsShipmentsToSclad(item, ActionObjectTypes.detal)
+                  openNeedsShipmentsToSclad(item, ActionEntityTypes.detal)
                 "
               >
                 {{ commonNeeds(item) }}
@@ -303,7 +303,7 @@
                 class="center href"
                 @click="
                   () => {
-                    openRevisionPage(item.id, ActionObjectTypes.detal);
+                    openRevisionPage(item.id, ActionEntityTypes.detal);
                   }
                 "
               >
@@ -311,7 +311,7 @@
               </td>
               <!-- Кол-во -->
               <td class="center">
-                {{ getDeficit(item, ActionObjectTypes.detal) }}
+                {{ getDeficit(item, ActionEntityTypes.detal) }}
               </td>
               <!-- Дефицит -->
               <td class="center">{{ item?.in_kit }}</td>
@@ -339,7 +339,7 @@
               </td>
               <!-- Операции -->
               <td class="center">
-                {{ getPrecentDone(item, ActionObjectTypes.detal) }}
+                {{ getPrecentDone(item, ActionEntityTypes.detal) }}
               </td>
               <!-- % Готовности -->
             </tr>
@@ -367,7 +367,7 @@
               <td>{{ item.designation }}</td>
               <td
                 class="hover"
-                @dblclick="setObject(item, ActionObjectTypes.material)"
+                @dblclick="setObject(item, ActionEntityTypes.material)"
               >
                 {{ item.name }}
               </td>
@@ -386,7 +386,7 @@
                 class="center"
                 v-if="
                   item?.KOLVO_COLLECTED_PARENT &&
-                  item.parent_type !== ActionObjectTypes.detal
+                  item.parent_type !== ActionEntityTypes.detal
                 "
                 @click="openComplectInTab(item)"
               >
@@ -402,7 +402,7 @@
                 class="center href"
                 @click="
                   () => {
-                    openRevisionPage(item.id, ActionObjectTypes.material);
+                    openRevisionPage(item.id, ActionEntityTypes.material);
                   }
                 "
               >
@@ -410,7 +410,7 @@
               </td>
               <!-- Кол-во -->
               <td class="center">
-                {{ getDeficit(item, ActionObjectTypes.material) }}
+                {{ getDeficit(item, ActionEntityTypes.material) }}
               </td>
               <!-- Дефицит -->
               <td class="center">{{ item?.in_kit }}</td>
@@ -456,7 +456,7 @@
               <td>{{ item.designation }}</td>
               <td
                 class="hover"
-                @dblclick="setObject(item, ActionObjectTypes.material)"
+                @dblclick="setObject(item, ActionEntityTypes.material)"
               >
                 {{ item.name }}
               </td>
@@ -475,7 +475,7 @@
                 class="center"
                 v-if="
                   item?.KOLVO_COLLECTED_PARENT &&
-                  item.parent_type !== ActionObjectTypes.detal
+                  item.parent_type !== ActionEntityTypes.detal
                 "
                 @click="openComplectInTab(item)"
               >
@@ -491,7 +491,7 @@
                 class="center href"
                 @click="
                   () => {
-                    openRevisionPage(item.id, ActionObjectTypes.material);
+                    openRevisionPage(item.id, ActionEntityTypes.material);
                   }
                 "
               >
@@ -499,7 +499,7 @@
               </td>
               <!-- Кол-во -->
               <td class="center">
-                {{ getDeficit(item, ActionObjectTypes.material) }}
+                {{ getDeficit(item, ActionEntityTypes.material) }}
               </td>
               <!-- Дефицит -->
               <td class="center">{{ item?.in_kit }}</td>
@@ -624,9 +624,10 @@ import {
   dateToFormat,
   precentWorksAsOperation,
   IzdType,
-  ActionObjectTypes,
+  ActionEntityTypes,
   InstansMaterial,
-  openInNewTab
+  openInNewTab,
+  EnumCompanyType
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -640,7 +641,6 @@ import { reactive, onMounted, computed } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { useAuthStore } from '@/stores/auth';
-import { useBuyerStore } from '@/stores/buyer';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
@@ -649,13 +649,14 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useScladStore } from '@/stores/sclad';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalDeepDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
+import { useCompanyStore } from '@/stores/company';
 
 const stockOrderStore = useStockOrderStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
-const buyerStore = useBuyerStore();
+const companyStore = useCompanyStore();
 const metalWorkingStore = useMetalworkingStore();
 const assembleStore = useAssembleStore();
 const scladStore = useScladStore();
@@ -715,7 +716,7 @@ const state = reactive({
   allKolvo: 0,
   allKolvoSclad: 0,
   allKolvoLeftToDo: 0,
-  allBuyer: computed(() => buyerStore.allBuyer),
+  allBuyer: computed(() => companyStore.allCompanies),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   ),
@@ -738,15 +739,15 @@ const unmountOperationPathMetal = (metall: any): void =>
 
 const appendCollectedCountParent = async (
   item: any,
-  type: ActionObjectTypes
+  type: ActionEntityTypes
 ): Promise<any> => {
   if (
-    props.assembly.type_izd === ActionObjectTypes.cbed &&
-    item.parent_type === ActionObjectTypes.cbed
+    props.assembly.type_izd === ActionEntityTypes.cbed &&
+    item.parent_type === ActionEntityTypes.cbed
   ) {
     if (item.parent_id === state.izdel.id) {
       item.KOLVO_COLLECTED_PARENT = props.assembly.collected;
-      if (type === ActionObjectTypes.cbed || type === ActionObjectTypes.detal) {
+      if (type === ActionEntityTypes.cbed || type === ActionEntityTypes.detal) {
         const { needs_by_parent_scald_orders } =
           await scladStore.fetchNeedsByParent({
             type,
@@ -771,7 +772,7 @@ const appendCollectedCountParent = async (
         parent_type: props.assembly.type_izd
       });
     item.count_to_needs = needs_by_parent_scald_orders;
-  } else if (item.parent_type === ActionObjectTypes.cbed) {
+  } else if (item.parent_type === ActionEntityTypes.cbed) {
     const find = state.izdel.cbs.find(el => el.id === item.parent_id);
     if (find) {
       item.KOLVO_COLLECTED_PARENT = find.collected;
@@ -785,7 +786,7 @@ const appendCollectedCountParent = async (
         });
       item.count_to_needs = needs_by_parent_scald_orders;
     }
-  } else if (item.parent_type === ActionObjectTypes.detal) {
+  } else if (item.parent_type === ActionEntityTypes.detal) {
     const find = state.izdel.dets.find(el => el.id === item.parent_id);
     if (find) {
       item.KOLVO_COLLECTED_PARENT = item.KOLVO_COLLECTED_PARENT
@@ -799,7 +800,7 @@ const appendCollectedCountParent = async (
 
 const openRevisionPage = (
   entityId: number,
-  entityType: ActionObjectTypes
+  entityType: ActionEntityTypes
 ): void => {
   openInNewTab(`/revision/${entityType}/${entityId}`);
 };
@@ -870,7 +871,7 @@ const pushingComplect = async () => {
         });
 
   for (const part of cbeds) {
-    const cbed = await appendCollectedCountParent(part, ActionObjectTypes.cbed);
+    const cbed = await appendCollectedCountParent(part, ActionEntityTypes.cbed);
 
     const { assemble } = await cbedStore.fetchIncludesCbed({
       includes: ['assemble'],
@@ -900,7 +901,7 @@ const pushingComplect = async () => {
   for (const part of detals) {
     const detal = await appendCollectedCountParent(
       part,
-      ActionObjectTypes.detal
+      ActionEntityTypes.detal
     );
 
     const { metaloworking } = await detalStore.fetchIncludesDetal({
@@ -923,7 +924,7 @@ const pushingComplect = async () => {
   for (const part of materials) {
     const material = await appendCollectedCountParent(
       part,
-      ActionObjectTypes.material
+      ActionEntityTypes.material
     );
 
     if (material.instance_type === InstansMaterial.purchased) {
@@ -932,14 +933,14 @@ const pushingComplect = async () => {
   }
 };
 
-const setObject = (entity: any, type: ActionObjectTypes): void => {
+const setObject = (entity: any, type: ActionEntityTypes): void => {
   if (!entity.id) return;
 
-  if (type === ActionObjectTypes.detal) {
+  if (type === ActionEntityTypes.detal) {
     state.parametrs_detal = entity?.id;
     state.detalModalKey = random(1, 999);
   }
-  if (type === ActionObjectTypes.cbed) {
+  if (type === ActionEntityTypes.cbed) {
     state.parametrs_cbed = entity?.id;
     state.cbedModalKey = random(1, 999);
   }
@@ -977,9 +978,9 @@ const morePlusNums = (nums: number): number => {
   return lessPlusNum(nums);
 };
 
-const getDeficit = (item: any, type: ActionObjectTypes): number => {
+const getDeficit = (item: any, type: ActionEntityTypes): number => {
   let part_count = freeQuantity(item) + (item?.KOLVO_COLLECTED_PARENT || 0);
-  if (type !== ActionObjectTypes.cbed)
+  if (type !== ActionEntityTypes.cbed)
     part_count = part_count * item.count_to_obj;
 
   return morePlusNums(part_count - item.count_to_needs);
@@ -988,16 +989,16 @@ const getDeficit = (item: any, type: ActionObjectTypes): number => {
 const printConfiguration = (onlyDeficits = false): void => {
   if (onlyDeficits) {
     state.izdel.cbs = state.izdel.cbs.filter(
-      el => !getDeficit(el, ActionObjectTypes.cbed)
+      el => !getDeficit(el, ActionEntityTypes.cbed)
     );
     state.izdel.dets = state.izdel.dets.filter(
-      el => !getDeficit(el, ActionObjectTypes.detal)
+      el => !getDeficit(el, ActionEntityTypes.detal)
     );
     state.izdel.pds = state.izdel.pds.filter(
-      el => !getDeficit(el, ActionObjectTypes.material)
+      el => !getDeficit(el, ActionEntityTypes.material)
     );
     state.izdel.mats = state.izdel.mats.filter(
-      el => !getDeficit(el, ActionObjectTypes.material)
+      el => !getDeficit(el, ActionEntityTypes.material)
     );
   }
 
@@ -1124,11 +1125,13 @@ const initFetch = async () => {
   try {
     state.loader = true;
     await pushingComplect();
-    await buyerStore.fetchAllBuyers(true);
+    await companyStore.fetchAllCompaniesPagination({
+      filterByTypes: [EnumCompanyType.buyer]
+    });
     await stockOrderStore.fetchAllStockOrders();
 
     const { shipments } =
-      props.assembly.type_izd === ActionObjectTypes.cbed
+      props.assembly.type_izd === ActionEntityTypes.cbed
         ? await cbedStore.fetchIncludesCbed({
             includes: ['shipments'],
             id: state.izdel.id
@@ -1140,11 +1143,11 @@ const initFetch = async () => {
 
     if (shipments) {
       for (const item of shipments) {
-        if (props.assembly.type_izd === ActionObjectTypes.cbed)
+        if (props.assembly.type_izd === ActionEntityTypes.cbed)
           item.kol = ReturnCountIzdType(
             item,
             state.izdel,
-            ActionObjectTypes.cbed
+            ActionEntityTypes.cbed
           );
 
         state.shipmentsList.push(item);

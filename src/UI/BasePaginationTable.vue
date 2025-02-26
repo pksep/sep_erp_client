@@ -68,7 +68,7 @@ const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
 });
 
 const state = reactive({
-  currentPage: 1,
+  currentPage: 0,
   searchData: '',
   isScrolling: false,
   loader: false
@@ -104,7 +104,7 @@ const clearFilters = (): void => {
   scrollToTop();
   emit('clearAllItemsMutation');
   state.isScrolling = false;
-  state.currentPage = 1;
+  state.currentPage = 0;
 };
 
 const updateData = async (): Promise<void> => {

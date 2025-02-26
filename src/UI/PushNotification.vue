@@ -17,8 +17,11 @@
 <script setup lang="ts">
 import { useNotificationsStore } from '@/stores/notifications';
 import { computed, reactive, watch, CSSProperties } from 'vue';
+import type { IPushNotificationProps } from './interfaces/interfaces';
 
 const notificationsStore = useNotificationsStore();
+
+const props = withDefaults(defineProps<IPushNotificationProps>(), {});
 
 const state = reactive({
   messages: [],
@@ -31,7 +34,7 @@ const destroy = (id: string): void => {
 };
 
 const style = (inx: number): CSSProperties => {
-  const headerHeight = 68;
+  const headerHeight = props.isNotApp ? 68 : 15;
   const pushNotificationHeight = 75;
   const gap = 5;
   return {

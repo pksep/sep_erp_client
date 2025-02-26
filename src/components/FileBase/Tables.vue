@@ -56,9 +56,9 @@
 <script setup lang="ts">
 import { eSelectSpan, getReversDate } from '@sep-erp-server/zod-shared';
 import { reactive, ref, nextTick, onMounted, watch, onUnmounted } from 'vue';
-import { ITablesProps } from '@/components/FileBase/interfaces/interfaces';
+import { ITableDocumentProps } from '@/components/FileBase/interfaces/interfaces';
 
-const props = withDefaults(defineProps<ITablesProps>(), { search_data: '' });
+const props = withDefaults(defineProps<ITableDocumentProps>(), {});
 const emit = defineEmits(['dbPushFile', 'pushFile', 'keySearch', 'pagination']);
 
 const state = reactive({
@@ -141,7 +141,7 @@ onMounted(() => {
 });
 
 watch(
-  () => JSON.stringify(props.documents),
+  () => JSON.parse(JSON.stringify(props.documents)),
   () => {
     nextTick(() => adjustWidths());
   }

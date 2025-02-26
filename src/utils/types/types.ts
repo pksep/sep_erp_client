@@ -7,3 +7,8 @@ export type IHandleScroll = {
   scrollElement: string;
   el: any;
 };
+
+export type OptionsObject = {
+  key: string;
+  value: string;
+};

@@ -2,7 +2,7 @@
   <div class="editor-buttons">
     <div class="editor-button__center">
       <YButton @click="exit" type="outline" size="medium"> Отменить </YButton>
-      <YButton @click="saveCbed" size="medium"> Сохранить </YButton>
+      <YButton @click="save" size="medium"> Сохранить </YButton>
     </div>
     <div
       class="editor-button__right"
@@ -32,11 +32,11 @@
 
 <script setup lang="ts">
 import { useRouter, useRoute } from 'vue-router';
-import { reactive } from 'vue';
+import { reactive, ref } from 'vue';
 import { useNavigationStore } from '@/stores/navigation';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import type { IButtonSaveAndCancelProps } from './interfaces/interfaces';
-import { useBanDetal } from '@/extensions/use-ban-detal';
+import { useBanItem } from '@/extensions/use-ban-item';
 import BanDialog from '@/UI/BanDialog';
 
 const props = defineProps<IButtonSaveAndCancelProps>();
@@ -48,7 +48,7 @@ const state = reactive({
 const navigationStore = useNavigationStore();
 const router = useRouter();
 const route = useRoute();
-const id = route.params.id;
+const id = ref(+route.params.id);
 
 const emits = defineEmits(['save']);
 
@@ -62,15 +62,17 @@ const openBan = (): void => {
 };
 
 const banned = () => {
-  useBanDetal(props.type, id);
+  useBanItem(props.type, id.value);
   state.banDialogOpen = false;
   exit();
 };
 
-const createCopy = () =>
-  router.push({ path: `/${props.type}/edit/true/${id}` });
+const createCopy = async () => {
+  await router.push({ path: `/` });
+  await router.push({ path: `/${props.type}/edit/true/${id.value}` });
+};
 
-const saveCbed = () => emits('save');
+const save = () => emits('save');
 </script>
 
 <style>
@@ -92,7 +94,7 @@ const saveCbed = () => emits('save');
 
 .editor-button__center {
   display: grid;
-  gap: 15px;
+  gap: 20px;
   grid-auto-flow: column;
   grid-column-start: 2;
   justify-self: center;

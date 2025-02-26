@@ -1,17 +1,33 @@
 import Req from '@/utils/req';
 import { defineStore } from 'pinia';
+import Cookies from 'universal-cookie';
 
 interface ILoginAuthData {
   login: string;
   password: string;
+  saveSession?: boolean;
 }
+
+interface IMessageType {
+  status: number;
+  message: string;
+}
+
+interface ISessionType {
+  id: number;
+  tabel: string;
+  login: string;
+}
+
+const cookies = new Cookies(null, { path: '/', sameSite: 'lax' });
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     _auth: localStorage.getItem('auth')
       ? JSON.parse(localStorage.getItem('auth'))
       : null,
-    _roleAccesses: null
+    _roleAccesses: null,
+    _sessionHistory: null
   }),
   getters: {
     getAuth: state => state._auth,
@@ -24,14 +40,15 @@ export const useAuthStore = defineStore('auth', {
               acessType
             ]
           : state._roleAccesses?.accesses[relativeItem][acessType];
-      }
+      },
+    getSessionHistory: state => state._sessionHistory
   },
   actions: {
     /**
      * @param data
      * @returns
      */
-    async loginAuth(data: ILoginAuthData) {
+    async loginAuth(data: ILoginAuthData): Promise<IMessageType> {
       const res = await Req(`api/auth/login`, {
         headers: {
           Accept: 'application/json',
@@ -43,7 +60,7 @@ export const useAuthStore = defineStore('auth', {
 
       if (!res)
         return {
-          type: 'e',
+          status: 401,
           message: 'Пользователь не авторизирован'
         };
 
@@ -51,24 +68,24 @@ export const useAuthStore = defineStore('auth', {
 
       if (auth && !auth.id) {
         return {
-          type: 'e',
+          status: res.status,
           message: auth.message
         };
       }
 
       if (auth.id) {
-        this.updateAuth({ auth });
+        this.updateAuth({ auth }, data.saveSession);
         return {
-          type: 's',
+          status: res.status,
           message: 'Пользователь авторизован'
         };
       }
       return {
-        type: 'e',
+        status: res.status,
         message: 'Произошла ошибка при авторизации'
       };
     },
-    async loadRoleAccesses() {
+    async loadRoleAccesses(): Promise<void> {
       if (this._auth && this._auth.role && this._auth.role.id) {
         const res = await Req(`api/roles/one/${this._auth.role.id}`);
 
@@ -76,7 +93,7 @@ export const useAuthStore = defineStore('auth', {
         this.setRoleAccesses(result);
       }
     },
-    updateAuth({ auth }) {
+    updateAuth({ auth }, saveSession = false): void {
       if (!auth?.role || !auth?.role?.accesses) this.unAuth();
       this.setRoleAccesses({
         ...auth.role,
@@ -85,14 +102,57 @@ export const useAuthStore = defineStore('auth', {
 
       this._auth = auth;
       localStorage.setItem('auth', JSON.stringify(auth));
+      if (saveSession) {
+        this._sessionHistory = {
+          id: auth.id,
+          tabel: auth.tabel,
+          login: auth.login
+        };
+        cookies.set(`userSession-${auth.id}`, this._sessionHistory, {
+          maxAge: 86400
+        });
+      }
     },
-    unAuth() {
+    unAuth(): void {
       this._auth = null;
       this._roleAccesses = null;
       localStorage.removeItem('auth');
     },
-    setRoleAccesses(role) {
+    setRoleAccesses(role): void {
       this._roleAccesses = role;
+    },
+    removeSession(id: number): void {
+      this._sessionHistory = null;
+      cookies.remove(`userSession-${id}`);
+    },
+    getSessions(): ISessionType[] {
+      const allCookies = cookies.getAll();
+      if (!allCookies) return [];
+
+      const objectCookies: Record<string, ISessionType> = allCookies;
+
+      if (!objectCookies) return [];
+
+      const regex = /^userSession-\d+$/;
+      const validSessions: ISessionType[] = [];
+
+      for (const [key, value] of Object.entries(objectCookies)) {
+        if (regex.test(key)) {
+          if (
+            value &&
+            typeof value.id === 'number' &&
+            typeof value.login === 'string' &&
+            typeof value.tabel === 'string'
+          ) {
+            validSessions.push(value as ISessionType);
+          }
+        }
+      }
+      return validSessions;
+    },
+    getSession(id: number): void {
+      if (cookies.get(`userSession-${id}`))
+        this._sessionHistory = cookies.get(`userSession-${id}`);
     }
   }
 });

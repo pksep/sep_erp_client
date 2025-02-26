@@ -72,7 +72,7 @@ const state = reactive({
 onMounted(async () => {
   productionTaskStore.cleanProductionTask();
   await productionTaskStore.fetchGetProductionTaskPagination({
-    page: 1,
+    page: 0,
     status: StatusProductionTask.active
   });
 

@@ -1,4 +1,6 @@
 import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
+import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import { EnumCompanyType } from '@sep-erp-server/zod-shared/dist/company/enums/enums';
 
 type listItem = {
   id: number;
@@ -47,11 +49,12 @@ export interface IDragDropFileProps {
 
 export interface IDynamicComponentTableProps {
   items?: any[];
-  type: string;
+  type?: string;
   title: string;
   width?: string;
   attention?: boolean;
   hide_filter_responsibil?: boolean;
+  selectedItemId?: number;
 }
 
 export interface ILoaderProps {
@@ -118,4 +121,29 @@ export interface IBanDialogProps {
 
 export interface IFilterProps {
   disableSortByOwn?: boolean;
+  label?: string;
+}
+
+export interface IPushNotificationProps {
+  isNotApp?: boolean;
+}
+
+export interface IFilterOrders {
+  type?: EnumCompanyType[];
+  label?: string;
+}
+
+export interface ISelectFromTableProps {
+  title: string;
+  type: PaginationTableTypes;
+  parentId: number;
+  rootParentId: number;
+  defaultSelected?: any;
+}
+
+export interface IFilterTypeProps {
+  label?: string;
+  title?: string;
+  placeholder?: string;
+  is: string;
 }

@@ -45,7 +45,7 @@ export const useEquipmentStore = defineStore('equipment', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      if (data.page === 1) {
+      if (data.page === 0) {
         this.setAllEquipmentTypePagination(result);
       } else {
         this.pushAllEquipmentTypePagination(result);
@@ -63,7 +63,7 @@ export const useEquipmentStore = defineStore('equipment', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      if (data.page === 1) {
+      if (data.page === 0) {
         this.setAllEquipmentSubtypePagination(result);
       } else {
         this.pushAllEquipmentSubtypePagination(result);
@@ -96,7 +96,7 @@ export const useEquipmentStore = defineStore('equipment', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      if (data.page === 1) {
+      if (data.page === 0) {
         this.setAllEquipmentPagination(result);
         this.addOneEquipment(null);
       } else {
@@ -124,6 +124,7 @@ export const useEquipmentStore = defineStore('equipment', {
       if (!res.ok) return false;
       const result = await res.json();
       this.addOneEquipmentType(result);
+      return result;
     },
     async removeEquipmentType(id) {
       const res = await Req(`api/equipment/${id}`, {

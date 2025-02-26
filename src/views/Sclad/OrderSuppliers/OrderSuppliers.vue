@@ -211,7 +211,6 @@ import ModalAddOrder from '@/components/Sclad/OrderSuppliers/ModalAddOrder';
 import ModalWorker from '@/components/Sclad/ModalWorker';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import DatePicterRange from '@/UI/DatePicterRange';
-import { useProvidersStore } from '@/stores/providers';
 import { useAuthStore } from '@/stores/auth';
 import { reactive, computed, watch, onMounted } from 'vue';
 import { useStockOrderStore } from '@/stores/stock-order';
@@ -220,12 +219,13 @@ import {
   dateToFormat,
   dateToTimestampFormat
 } from '@sep-erp-server/zod-shared';
+import { useDeliveriesStore } from '@/stores/deliveries';
 
 const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
-const providerStore = useProvidersStore();
+const deliveriesStore = useDeliveriesStore();
 const state = reactive({
-  currentPage: 1,
+  currentPage: 0,
   searchString: '',
   dateRange: {
     start: dateToTimestampFormat(
@@ -257,9 +257,9 @@ const state = reactive({
   arhives: false,
 
   update_mini_nav: 0,
-  getAllDeliveriesCount: computed(() => providerStore.getAllDeliveriesCount),
+  getAllDeliveriesCount: computed(() => deliveriesStore.getAllDeliveriesCount),
   getStockOrdersCount: computed(() => stockOrderStore.getStockOrdersCount),
-  getAllDeliveries: computed(() => providerStore.getAllDeliveries),
+  getAllDeliveries: computed(() => deliveriesStore.getAllDeliveries),
   getStockOrders: computed(() => stockOrderStore.getStockOrders),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
@@ -280,7 +280,7 @@ watch(
       state.loader = true;
       clearPaginationData();
       state.arhives = false;
-      providerStore.clearDelivery();
+      deliveriesStore.clearDelivery();
       stockOrderStore.clearStockOrders();
       await updateData();
       state.loader = false;
@@ -289,7 +289,7 @@ watch(
 );
 const unmountOrder = async (): Promise<void> => {
   state.loader = true;
-  providerStore.clearDelivery();
+  deliveriesStore.clearDelivery();
   stockOrderStore.clearStockOrders();
   await updateData();
   state.orderParametr = null;
@@ -321,7 +321,7 @@ const changeDatePicterRange = (val: any): void => {
 };
 
 const clearPaginationData = (): void => {
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.searchString = '';
 };
 
@@ -335,7 +335,7 @@ const filterType = async (number: number): Promise<void> => {
   }
   clearPaginationData();
 
-  providerStore.clearDelivery();
+  deliveriesStore.clearDelivery();
   stockOrderStore.clearStockOrders();
 
   if (number === 1) {
@@ -356,7 +356,7 @@ const filterType = async (number: number): Promise<void> => {
 const updateData = async (): Promise<void> => {
   state.loader = true;
   if (state.select_nav <= 2 || state.select_nav === 5) {
-    await providerStore.fetchGetDeliveriesPagination({
+    await deliveriesStore.fetchGetDeliveriesPagination({
       dateRange: state.dateRange,
       page: state.currentPage
     });
@@ -386,7 +386,7 @@ const keySearch = async str => {
   clearPaginationData();
   state.arhives = false;
   state.searchString = str;
-  providerStore.clearDelivery();
+  deliveriesStore.clearDelivery();
   stockOrderStore.clearStockOrders();
   await updateData();
   state.loader = false;
@@ -416,7 +416,7 @@ const callPagination = event => {
 
 onMounted(async () => {
   state.loader = true;
-  providerStore.clearDelivery();
+  deliveriesStore.clearDelivery();
   stockOrderStore.clearStockOrders();
   await updateData();
   state.loader = false;

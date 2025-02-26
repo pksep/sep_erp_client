@@ -58,11 +58,12 @@
 <script setup lang="ts">
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
-import { useProvidersStore } from '@/stores/providers';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { ITableProviderProps } from '@/components/BaseProvider/interfaces/interfaces';
+import { useCompanyStore } from '@/stores/company';
+import { EnumCompanyType } from '@sep-erp-server/zod-shared/dist/company/enums/enums';
 
-const providerStore = useProvidersStore();
+const companyStore = useCompanyStore();
 
 const emit = defineEmits(['unmount', 'sortToMyObject']);
 const props = withDefaults(defineProps<ITableProviderProps>(), {
@@ -73,15 +74,15 @@ const props = withDefaults(defineProps<ITableProviderProps>(), {
 
 const state = reactive({
   span_provider: null,
-  currentPage: 1,
+  currentPage: 0,
   searchString: '',
   loader: false,
   isSortedByAttention: false,
   isSortedByDate: false,
   isScrolling: false,
   materialProvidersFromProps: [],
-  allProvider: computed(() => providerStore.allProvider),
-  allProviderCount: computed(() => providerStore.allProviderCount)
+  allProvider: computed(() => companyStore.allCompanies),
+  allProviderCount: computed(() => companyStore.allCompaniesCount)
 });
 
 watch(
@@ -97,8 +98,7 @@ watch(
   async newValue => {
     state.materialProvidersFromProps = newValue;
     state.loader = true;
-    providerStore.clearAllProvider();
-    state.currentPage = 1;
+    state.currentPage = 0;
     state.searchString = '';
     await updateData();
     state.loader = false;
@@ -116,8 +116,7 @@ const setProvider = (provider, e) => {
 
 const keySearch = async key => {
   state.loader = true;
-  providerStore.clearAllProvider();
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.searchString = key;
   state.materialProvidersFromProps = [];
   await updateData();
@@ -128,12 +127,13 @@ const updateData = async () => {
   const materialProvidersIds = state.materialProvidersFromProps.map(
     currentProvider => currentProvider.id
   );
-  await providerStore.fetchAllProvidersPaginatoin({
+  await companyStore.fetchAllCompaniesPagination({
     page: state.currentPage,
     searchString: state.searchString,
     isSortedByAttention: state.isSortedByAttention,
     isSortedByDate: state.isSortedByDate,
-    materialProvidersIds: JSON.stringify(materialProvidersIds)
+    materialIds: materialProvidersIds,
+    filterByTypes: [EnumCompanyType.provider]
   });
 };
 
@@ -157,7 +157,6 @@ const callPagination = event => {
 };
 onMounted(async () => {
   state.loader = true;
-  providerStore.clearAllProvider();
   await updateData();
   state.loader = false;
 });

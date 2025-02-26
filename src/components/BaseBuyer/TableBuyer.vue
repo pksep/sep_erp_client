@@ -34,7 +34,7 @@
         </tr>
         <tr
           v-for="buyer in state.allBuyer"
-          :key="buyer"
+          :key="buyer.id"
           class="td-row"
           @click="e => setBuyer(buyer, (e.target as HTMLElement).parentElement)"
         >
@@ -53,13 +53,13 @@
   </div>
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import { EnumCompanyType, eSelectSpan } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
-import { useBuyerStore } from '@/stores/buyer';
 import { ITableBuyerProps } from '@/components/BaseBuyer/interfaces/interfaces';
 import { handleScroll } from '@/utils/pagination';
+import { useCompanyStore } from '@/stores/company';
 
-const buyerStore = useBuyerStore();
+const companyStore = useCompanyStore();
 
 const emit = defineEmits(['unmount', 'sortToMyObject']);
 const props = withDefaults(defineProps<ITableBuyerProps>(), {
@@ -69,14 +69,14 @@ const props = withDefaults(defineProps<ITableBuyerProps>(), {
 
 const state = reactive({
   span_buyer: null,
-  currentPage: 1,
+  currentPage: 0,
   searchString: '',
   isSortedByAttention: false,
   isSortedByDate: false,
   isScrolling: false,
   loader: false,
-  allBuyer: computed(() => buyerStore.allBuyer),
-  allBuyerCount: computed(() => buyerStore.allBuyerCount)
+  allBuyer: computed(() => companyStore.allCompanies),
+  allBuyerCount: computed(() => companyStore.allCompaniesCount)
 });
 
 watch(
@@ -98,8 +98,7 @@ const setBuyer = (buyer, e) => {
 
 const keySearch = async key => {
   state.loader = true;
-  buyerStore.clearAllBuyer();
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.searchString = key;
   await updateData();
   state.loader = false;
@@ -107,11 +106,12 @@ const keySearch = async key => {
 
 const updateData = async () => {
   state.loader = true;
-  await buyerStore.fetchAllBuyersPaginatoin({
+  await companyStore.fetchAllCompaniesPagination({
     page: state.currentPage,
     searchString: state.searchString,
     isSortedByAttention: state.isSortedByAttention,
-    isSortedByDate: state.isSortedByDate
+    isSortedByDate: state.isSortedByDate,
+    filterByTypes: [EnumCompanyType.provider]
   });
   state.loader = false;
 };
@@ -139,7 +139,6 @@ const callPagination = event => {
 };
 onMounted(async () => {
   state.loader = true;
-  buyerStore.clearAllBuyer();
   await updateData();
   state.loader = false;
 });

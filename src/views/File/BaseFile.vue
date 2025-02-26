@@ -70,15 +70,10 @@
         :file="state.itemFiles"
       />
     </div>
-    <ModalAddFile
-      :parametrs="state.docFiles"
-      v-if="state.isChangeFolderFile"
-      @unmount="unmount"
-      :key="state.keyWhenModalGenerate"
-    />
     <ModalOpenFile
-      :parametrs="state.itemFiles"
       v-if="state.showModalOpenFile"
+      :parametrs="state.itemFiles"
+      editable
       @unmount="unmount"
       :key="state.keyWhenModalGenerateFileOpen"
     />
@@ -96,7 +91,6 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import { computed, reactive } from 'vue';
 import Assign from '@/components/FileBase/Assign';
-import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import NodeTable from '@/components/FileBase/NodeTable';
 import FileWindow from '@/components/FileBase/FileWindow';
@@ -114,7 +108,6 @@ const state = reactive({
   targetLink: null,
   docFiles: [],
   isBanCategory: '',
-  isChangeFolderFile: false,
   keyWhenModalGenerate: random(10, 999),
   keyWhenModalGenerateFileOpen: random(10, 999),
   showModalOpenFile: false,
@@ -135,23 +128,15 @@ const unmount = (res): void => {
   if (!res) {
     state.docFiles = [];
     state.showModalOpenFile = false;
-    return 0;
+    return;
   }
-  if (res.files && res.files.length) {
-    for (const file of res.files) {
-      filesStore.pushFilesMutation(file);
-    }
-  }
+
   showMessage('', res.message, res.type);
+  state.itemFiles = null;
 };
 
-const banned = async (): void => {
-  if (state.isBanCategory === 'ban') {
-    state.isUnpin = false;
-  } else {
-    state.isUnpin = true;
-  }
-
+const banned = async (): Promise<void> => {
+  state.isUnpin = state.isBanCategory !== 'ban';
   const result = await filesStore.bannedFiles({
     id: state.itemFiles.id,
     unpin: state.isUnpin

@@ -209,14 +209,14 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { handleScroll } from '@/utils/pagination';
 import { reactive, computed, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useProvidersStore } from '@/stores/providers';
+import { useWaybillsStore } from '@/stores/waybills';
 
-const providerStore = useProvidersStore();
+const waybillsStore = useWaybillsStore();
 const authStore = useAuthStore();
 
 const state = reactive({
   searchStr: '',
-  currentPage: 1,
+  currentPage: 0,
   range: null,
   isScrolling: false,
 
@@ -238,8 +238,8 @@ const state = reactive({
   loader: false,
   parametrs: 0,
   key_up_coming: null,
-  getAllWaybills: computed(() => providerStore.getAllWaybills),
-  getAllWaybillsCount: computed(() => providerStore.getAllWaybillsCount),
+  getAllWaybills: computed(() => waybillsStore.getAllWaybills),
+  getAllWaybillsCount: computed(() => waybillsStore.getAllWaybillsCount),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',
@@ -253,7 +253,7 @@ const state = reactive({
 const unmount_waybill = async res => {
   state.loader = true;
   if (res && res?.action_type && res.action_type == 'del')
-    providerStore.removeWaybillById(res.id);
+    waybillsStore.removeWaybillById(res.id);
   state.loader = false;
 };
 
@@ -263,9 +263,9 @@ const unmount_description = () => {
 
 const keySearch = str => {
   state.loader = true;
-  providerStore.clearWaybill();
+  waybillsStore.clearWaybill();
   state.searchStr = str;
-  state.currentPage = 1;
+  state.currentPage = 0;
   getWaybills();
   state.loader = false;
 };
@@ -311,17 +311,17 @@ const changeDatePicterRange = range => {
     range.start.toString() !== state.range?.start.toString()
   ) {
     state.loader = true;
-    providerStore.clearWaybill();
+    waybillsStore.clearWaybill();
     state.range = range;
     state.searchStr = '';
-    state.currentPage = 1;
+    state.currentPage = 0;
     getWaybills();
     state.loader = false;
   }
 };
 
 const getWaybills = async () => {
-  await providerStore.fetchWaybill({
+  await waybillsStore.fetchWaybill({
     searchString: state.searchStr,
     currentPage: state.currentPage,
     start: state.range.end,
@@ -365,7 +365,7 @@ const startComing = () => {
 };
 
 onMounted(() => {
-  providerStore.clearWaybill();
+  waybillsStore.clearWaybill();
 });
 </script>
 

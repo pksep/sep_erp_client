@@ -1,48 +1,68 @@
 <template>
-  <YModal :open="state.openModal" class="modal-files right-menu-modal">
+  <YModal
+    :open="state.openModal"
+    @close="handleClose"
+    class="modal-files right-menu-modal"
+  >
     <div class="modal-files-content">
       <h3>База файлов</h3>
 
-      <FileWindow @getFilesToClick="getFilesToClick" @dbPushFile="dbPushFile" />
-
-      <div class="btn-control" v-if="state.hasAcess">
-        <YButton @click="addFile">Выбрать</YButton>
+      <FileWindow
+        @getFilesToClick="getFilesToClick"
+        @dbPushFile="dbPushFile"
+        in-modal
+        :selected-documents="state.modalArrFiles"
+        @setFiles="setFiles"
+      />
+      <div>
+        <table class="table-yui-kit" v-if="state.modalArrFiles.length > 0">
+          <thead class="table-yui-kit__thead">
+            <tr class="table-yui-kit__tr">
+              <th class="table-yui-kit__th colored" width="65px">№</th>
+              <th class="table-yui-kit__th colored" width="150px">Тип</th>
+              <th class="table-yui-kit__th colored" width="550px">Выбранное</th>
+              <th class="table-yui-kit__th colored" width="50px"></th>
+            </tr>
+          </thead>
+          <tbody class="table-yui-kit__tbody">
+            <tr
+              class="table-yui-kit__tr"
+              v-for="(file, i) of state.modalArrFiles"
+              :key="file.id"
+            >
+              <td class="table-yui-kit__td" width="65px">{{ i + 1 }}</td>
+              <td class="table-yui-kit__td" width="150px">{{ file.type }}</td>
+              <td class="table-yui-kit__td" width="550px">{{ file.name }}</td>
+              <td
+                class="table-yui-kit__td table-yui-kit__td_button"
+                width="50px"
+              >
+                <YButton type="ghost" @click="deleteFile(file.id)" size="small">
+                  <YIcon name="delete-small" />
+                </YButton>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-
-      <table class="table-yui-kit" v-if="state.modalArrFiles.length > 0">
-        <thead class="table-yui-kit__thead">
-          <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="100%">Выбранное</th>
-            <th class="table-yui-kit__th colored"></th>
-          </tr>
-        </thead>
-        <tbody class="table-yui-kit__tbody">
-          <tr
-            class="table-yui-kit__tr"
-            v-for="file of state.modalArrFiles"
-            :key="file.id"
+      <div class="base-modal__footer">
+        <div class="base-modal__section-button-return">
+          <YButton @click="handleClose" type="outline"> Отменить</YButton>
+          <YButton
+            @click="returnFileSelectList"
+            :disabled="
+              JSON.stringify(props.fileArrModal) ===
+              JSON.stringify(state.modalArrFiles)
+            "
           >
-            <td class="table-yui-kit__td">{{ file.name }}</td>
-            <td class="table-yui-kit__td table-yui-kit__td_button">
-              <YButton type="ghost" @click="deleteFile(file.id)" size="small">
-                <YIcon name="delete-small" />
-              </YButton>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div class="base-modal__section-button-return">
-        <YButton @click="state.openModal = false" type="outline">
-          Отменить
-        </YButton>
-        <YButton @click="returnFileSelectList"> Добавить </YButton>
+            Добавить</YButton
+          >
+        </div>
       </div>
     </div>
     <ModalOpenFile
       :parametrs="state.itemFile"
       v-if="state.WhenModalGenerateFileOpenShow"
-      @unmount="unmount"
       :key="state.keyWhenModalGenerateFileOpen"
     />
   </YModal>
@@ -66,7 +86,7 @@ import { IModalBaseFilesProps } from '@/components/FileBase/interfaces/interface
 const authStore = useAuthStore();
 const filesStore = useFilesStore();
 const props = withDefaults(defineProps<IModalBaseFilesProps>(), {});
-const emit = defineEmits(['unmount']);
+const emit = defineEmits(['unmount', 'close']);
 
 const state = reactive({
   itemFile: null,
@@ -82,26 +102,24 @@ const state = reactive({
   )
 });
 
+const handleClose = () => {
+  state.openModal = false;
+  setTimeout(() => {
+    emit('close');
+  }, 0);
+};
+
 /**
  * @TODO не определена функция.
  * @date 19.07.2024
  */
-const unmount = data => {
-  console.log(data);
-};
 
 const getFilesToClick = file => {
   state.itemFile = file;
 };
 
-const addFile = () => {
-  if (!state.itemFile) return false;
-
-  let change = true;
-  for (const file of state.modalArrFiles) {
-    if (file.id == state.itemFile.id) change = false;
-  }
-  if (change) state.modalArrFiles = [...state.modalArrFiles, state.itemFile];
+const setFiles = files => {
+  state.modalArrFiles = files;
 };
 
 const deleteFile = id => {
@@ -123,7 +141,7 @@ const dbPushFile = file => {
 
 const returnFileSelectList = () => {
   emit('unmount', state.modalArrFiles);
-  state.openModal = false;
+  handleClose();
 };
 
 onMounted(async () => {
@@ -134,7 +152,8 @@ onMounted(async () => {
 
 <style scoped>
 .modal-files {
-  width: 50%;
+  overflow-y: scroll;
+  width: 1028px;
   height: 100%;
 
   & .modal-files-content {
@@ -142,6 +161,12 @@ onMounted(async () => {
 
     & > h3 {
       margin: 0 0 10px 0;
+    }
+
+    &:after {
+      content: '';
+      display: block;
+      height: 97px;
     }
   }
 
@@ -156,9 +181,13 @@ onMounted(async () => {
 
 table.table-yui-kit {
   margin-top: 20px;
+  margin-right: 144px;
+  overflow: hidden;
 
   & td.table-yui-kit__td {
     padding: 3px 8px;
+    text-align: left;
+    max-width: 550px;
 
     & button.button-yui-kit {
       padding: 2px;
@@ -170,6 +199,13 @@ table.table-yui-kit {
   }
 }
 
+.base-modal__footer {
+  position: fixed;
+  bottom: 0;
+  background-color: var(--white);
+  padding-bottom: 30px;
+}
+
 .base-modal__section-button-return {
   display: grid;
   place-content: center;
@@ -178,7 +214,7 @@ table.table-yui-kit {
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
   gap: 20px;
-  margin-top: 20px;
+  width: 962px;
 }
 
 .table-base-detal tr {
@@ -199,99 +235,16 @@ table {
   font-size: 14px;
 }
 
-.content-modal-right-menu-hidden > div {
-  animation: hidden-content-replace 1s 1 ease;
+:deep(.file-window__filters) {
+  justify-content: start;
 }
 
-.content-modal-right-menu {
-  animation: width 1s 1 ease;
-  height: 100vh;
-  width: 50%;
+:deep(.switch-yui-kit-list) {
+  --white: #f8f9fd;
+  padding: 0 6px !important;
 }
 
-.left-block-modal {
-  width: 50%;
-  height: 10000px;
-  animation: width-right 1s 1 ease;
-}
-
-.left-block-modal-hidden {
-  animation: width-right-replace 1s 1 ease;
-}
-
-.content-modal-right-menu > div {
-  animation: hidden-content 1s 1 ease;
-}
-
-@keyframes width {
-  from {
-    width: 1%;
-  }
-
-  to {
-    width: 50%;
-  }
-}
-
-@keyframes width-right {
-  from {
-    width: 0%;
-  }
-
-  to {
-    width: 50%;
-  }
-}
-
-@keyframes hidden-content {
-  from {
-    opacity: 0;
-  }
-
-  80% {
-    opacity: 0;
-  }
-
-  90% {
-    opacity: 0.5;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes width-replace {
-  from {
-    width: 30vw;
-  }
-
-  to {
-    width: 00vw;
-  }
-}
-
-@keyframes width-right-replace {
-  from {
-    width: 70vw;
-  }
-
-  to {
-    width: 0vw;
-  }
-}
-
-@keyframes hidden-content-replace {
-  from {
-    opacity: 1;
-  }
-
-  20% {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 0;
-  }
+:deep(.select-list-yui-kit__current) {
+  --white: #f8f9fd;
 }
 </style>

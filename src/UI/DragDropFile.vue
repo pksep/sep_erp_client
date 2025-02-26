@@ -1,10 +1,13 @@
 <template>
-  <YDragAndDrop @file-dropped="fileDropped" :title="props.title || undefined" />
+  <YDragAndDrop
+    @file-dropped="fileDropped"
+    :title="props.title || undefined"
+    class="drag-and-drop"
+  />
   <ModalAddFile
     v-if="state.keyWhenModalGenerate"
     :parametrs="state.docFiles"
     @unmount="unmount"
-    :type-get-file="props.typeGetFile"
     :key="state.keyWhenModalGenerate"
   />
 </template>
@@ -53,5 +56,9 @@ watch(
 
 :global(.dnd-yui-kit__label) {
   cursor: pointer;
+}
+
+:global(.drag-and-drop svg.icon-yui-kit) {
+  width: 20.13px;
 }
 </style>

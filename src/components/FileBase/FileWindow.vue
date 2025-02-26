@@ -17,8 +17,24 @@
       />
     </div>
 
-    <div class="file-window__table-wrapper">
+    <div
+      :class="[
+        { 'in-modal': props.inModal, 'file-window__table-wrapper': true }
+      ]"
+    >
+      <SelectFileTable
+        v-if="props.inModal"
+        ref="refTable"
+        class="file-window__table"
+        :documents="filteredDocuments"
+        @push-file="getFilesToClick"
+        @db-push-file="dbPushFile"
+        @key-search="keySearch"
+        @pagination="callPagination"
+        @select="setChecked"
+      />
       <Tables
+        v-else
         ref="refTable"
         class="file-window__table"
         :documents="state.filesByParams"
@@ -29,26 +45,51 @@
       />
     </div>
 
+    <YButton
+      size="small"
+      class="add_button"
+      @click="setSelected"
+      v-if="props.inModal"
+      :disabled="!state.checkedDocuments.length"
+    >
+      <template v-slot:left-icon>
+        <YIcon width="16" height="16" name="plus" />
+      </template>
+      Добавить
+    </YButton>
+
     <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
 import Tables from '@/components/FileBase/Tables';
 import { handleScroll } from '@/utils/pagination';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useFilesStore } from '@/stores/files';
 import {
-  filterOptions,
   FileType,
-  FileCategory
+  FileCategory,
+  ModelDocuments
 } from '@sep-erp-server/zod-shared';
+import SelectFileTable from '@/components/FileBase/SelectFileTable.vue';
 
 const filesStore = useFilesStore();
 const emits = defineEmits([
   'getFilesToClick',
   'dbPushFile',
-  'changeCategoryFilter'
+  'changeCategoryFilter',
+  'setFiles'
 ]);
+
+type IPropsFileWindow = {
+  inModal?: boolean;
+  selectedDocuments?: ModelDocuments[];
+};
+
+const props = withDefaults(defineProps<IPropsFileWindow>(), {
+  inModal: false,
+  selectedDocuments: () => []
+});
 
 const state = reactive({
   searchData: '',
@@ -57,7 +98,7 @@ const state = reactive({
   filterOptions: {
     category: null,
     typeFile: null
-  } as filterOptions,
+  },
   fileTypeMap: {
     '': 'Фильтрация по типу',
     [FileType.MD]: 'Медиа (тип МД)',
@@ -69,13 +110,21 @@ const state = reactive({
   currentParam: '',
   loader: false,
   isScrolling: false,
-  currentPage: 1,
+  currentPage: 0,
   filesByParamsCount: computed(() => filesStore.filesByParamsCount),
   filesByParams: computed(() => filesStore.filesByParams),
   category: ['Все', 'Архив', 'Без связи', 'Без типа'],
   defaultCategory: 0,
-  dropdownDefaultValue: ''
+  dropdownDefaultValue: '',
+  selectedDocuments: [],
+  checkedDocuments: []
 });
+
+const filteredDocuments = computed(() =>
+  state.filesByParams.filter(
+    f => !state.selectedDocuments.some(s => s.id === f.id)
+  )
+);
 
 const allFilesLink = ref();
 
@@ -89,7 +138,7 @@ const dbPushFile = file => {
   emits('dbPushFile', file);
 };
 
-const fetchFiles = async (filterOptions: filterOptions) => {
+const fetchFiles = async filterOptions => {
   await filesStore.fetchFilesByParams({
     searchString: state.searchData,
     page: state.currentPage,
@@ -130,8 +179,10 @@ const changeParams = async (type, val): Promise<void> => {
 
   emits('changeCategoryFilter', state.filterOptions.category);
 
+  state.checkedDocuments = [];
+
   state.loader = true;
-  state.currentPage = 1;
+  state.currentPage = 0;
   filesStore.clearAllFiles();
 
   await fetchFiles(state.filterOptions);
@@ -140,12 +191,10 @@ const changeParams = async (type, val): Promise<void> => {
 
 const keySearch = async (str: string): Promise<void> => {
   if (str === state.searchData) return;
-  state.loader = true;
   filesStore.clearAllFiles();
   state.searchData = str;
-  state.currentPage = 1;
+  state.currentPage = 0;
   await fetchFiles(state.filterOptions);
-  state.loader = false;
 };
 
 const paginationFetch = async () => {
@@ -170,12 +219,33 @@ const callPagination = (event: Event): void => {
   state.loader = false;
 };
 
+const setChecked = files => {
+  state.checkedDocuments = files;
+};
+
+const setSelected = () => {
+  state.selectedDocuments = [
+    ...state.selectedDocuments,
+    ...state.checkedDocuments
+  ];
+  emits('setFiles', state.selectedDocuments);
+  state.checkedDocuments = [];
+};
+
+watch(
+  () => props.selectedDocuments,
+  () => {
+    state.selectedDocuments = props.selectedDocuments;
+  }
+);
+
 onMounted(async (): Promise<void> => {
   state.targetLink = allFilesLink.value;
   state.loader = true;
   filesStore.clearAllFiles();
   await fetchFiles(state.filterOptions);
   state.loader = false;
+  state.selectedDocuments = props.selectedDocuments;
 });
 </script>
 
@@ -187,6 +257,10 @@ onMounted(async (): Promise<void> => {
   min-width: calc((100vw - 240px) / 2);
   background-color: white;
   border-radius: 15px;
+
+  &.in-modal {
+    min-width: min-content;
+  }
 }
 
 .file-window__switch {
@@ -209,5 +283,10 @@ onMounted(async (): Promise<void> => {
   --width: 354px;
   margin-left: 15px;
   font-size: 14px;
+}
+
+.add_button {
+  margin-top: 10px;
+  margin-left: auto;
 }
 </style>

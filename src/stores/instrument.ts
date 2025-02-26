@@ -108,7 +108,7 @@ export const useInstrumentStore = defineStore('instrument', {
         },
         body: JSON.stringify(data)
       });
-      if (data.page === 1) {
+      if (data.page === 0) {
         this.setAllTypeInstrumentPagination(res);
       } else {
         this.pushAllTypeInstrumentPagination(res);
@@ -125,7 +125,7 @@ export const useInstrumentStore = defineStore('instrument', {
         },
         body: JSON.stringify(data)
       });
-      if (data.page === 1) {
+      if (data.page === 0) {
         this.setAllSubtypeInstrumentPagination(res);
       } else {
         this.pushAllSubtypeInstrumentPagination(res);
@@ -143,7 +143,7 @@ export const useInstrumentStore = defineStore('instrument', {
         body: JSON.stringify(data)
       });
 
-      if (data.page === 1) {
+      if (data.page === 0) {
         this.setAllInstrumentPagination(res);
         this.addOneNameInstrument(null);
       } else {

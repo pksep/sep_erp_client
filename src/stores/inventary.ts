@@ -45,7 +45,7 @@ export const useInventaryStore = defineStore('inventary', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      if (data.page === 1) {
+      if (data.page === 0) {
         this.setAllInventaryTypePagination(result);
       } else {
         this.pushAllInventaryTypePagination(result);
@@ -77,7 +77,7 @@ export const useInventaryStore = defineStore('inventary', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      if (data.page === 1) {
+      if (data.page === 0) {
         this.setAllInventarySubtypePagination(result);
       } else {
         this.pushAllInventarySubtypePagination(result);
@@ -95,7 +95,7 @@ export const useInventaryStore = defineStore('inventary', {
 
       if (!res.ok) return false;
       const result = await res.json();
-      if (data.page === 1) {
+      if (data.page === 0) {
         this.setAllInventaryPagination(result);
         this.addOneInventaryMytation(null);
       } else {
@@ -412,7 +412,7 @@ export const useInventaryStore = defineStore('inventary', {
     filterByPTypeInventary(id) {
       this._searchPTypeInv = this._inventarySubtype;
       this._inventarySubtype = this._inventarySubtype.filter(
-        inv => inv.id == id
+        inv => inv.inventary_type_id == id
       );
     },
     clearFilterTypeInventary() {

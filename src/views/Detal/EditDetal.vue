@@ -3,12 +3,13 @@
   <Creator
     v-else
     v-model="state.obj"
-    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание'} детали`"
-    :is="ActionObjectTypes.detal"
+    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} детали`"
+    :is="ActionEntityTypes.detal"
     :action="
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
     "
     @save="saveDetal"
+    :style="styleObject"
     :store="detalStore"
   />
   <ModalBaseMaterial
@@ -32,10 +33,12 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useDetalStore } from '@/stores/detal';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { ActionObjectTypes, ModuleInclude } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  ModuleInclude,
+  moreMinusNum
+} from '@sep-erp-server/zod-shared';
 import { useWorkpieceCharacterizationItems } from '@/extensions/items/use-workpiece-characterization';
-
 import Creator from '@/layouts/Creator';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
@@ -43,10 +46,10 @@ import ModalMaterialInformation from '@/components/Materials/ModalMaterialInform
 const state = reactive({
   loader: false,
   obj: {},
-  dataMedia: [],
   getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
   material: {
     id: null,
+    entity: null,
     show: false,
     key: random(1, 100),
     showInformation: false,
@@ -83,7 +86,83 @@ const chooseModal = (zag): void => {
   state.listMaterial = zag && [zag];
 };
 
+const styleObject = {
+  characteristics: {
+    tdStyle: {
+      name: ['left']
+    }
+  },
+  parametrs: {
+    tdStyle: {
+      name: ['left']
+    },
+    thWidth: {
+      name: 60,
+      ez: 20,
+      znach: 20
+    }
+  },
+  characteristicsZag: {
+    tdStyle: {
+      name: ['left']
+    },
+    thWidth: {
+      name: 50,
+      ez: 15,
+      znach: 25
+    }
+  }
+};
+
+const calculateMass = characteristics => {
+  if (state.getOneSelectDetal.workpiece_characterization.mass) {
+    return state.getOneSelectDetal.workpiece_characterization.mass;
+  } else {
+    return (
+      characteristics.density?.znach *
+      (characteristics.areaCrossSectional?.znach *
+        characteristics.length?.znach)
+    );
+  }
+};
+
+const getCharacteristics = (characteristics, item) => {
+  if (item.key in characteristics) {
+    return {
+      ...item,
+      disabled: characteristics[item.key].used,
+      show:
+        item.key === 'length' ||
+        characteristics[item.key].znach > 0 ||
+        item.znach > 0,
+      notEditable: characteristics[item.key].used,
+      znach: characteristics[item.key].znach
+    };
+  } else if (item.key === 'mass') {
+    return {
+      ...item,
+      znach: calculateMass(characteristics)
+    };
+  } else if (item.key === 'trash') {
+    return {
+      ...item,
+      znach:
+        state.getOneSelectDetal.workpiece_characterization.trash ||
+        moreMinusNum(
+          calculateMass(characteristics) -
+            Number(characteristics.areaCrossSectional?.znach)
+        )
+    };
+  } else {
+    return item;
+  }
+};
+
 const updateForEditDetal = async () => {
+  const characteristic = state.getOneSelectDetal.characteristic.map(item => ({
+    ...item,
+    notEditable: true
+  }));
   state.obj = {
     id: state.getOneSelectDetal.id,
     name: state.getOneSelectDetal.name,
@@ -91,28 +170,42 @@ const updateForEditDetal = async () => {
     description: state.getOneSelectDetal.description,
     responsible: state.getOneSelectDetal.responsibleId,
     attention: state.getOneSelectDetal.attention,
-    characteristic: state.getOneSelectDetal.characteristic,
+    characteristic: characteristic,
     documents: state.getOneSelectDetal.documents,
     list: {
       material: state.getOneSelectDetal.materialList
+    },
+    accessory: {
+      products: state.getOneSelectDetal.products,
+      cbeds: state.getOneSelectDetal.cbed
     }
   };
 
+  const detalParameters = state.getOneSelectDetal.parametrs;
   const parametrs = [
     {
       name: 'Норма времени подготовительная (учитывается только один раз при изготовлении партии)',
+      styleName: ['left'],
       disabled: true,
-      ...state.getOneSelectDetal.parametrs.preTime
+      notEditable: true,
+      ez: detalParameters.preTime?.ez || 'ч',
+      znach: detalParameters.preTime?.znach || 0
     },
     {
       name: 'Норма времени вспомогательная',
+      styleName: ['left'],
       disabled: true,
-      ...state.getOneSelectDetal.parametrs.helperTime
+      notEditable: true,
+      ez: detalParameters.helperTime?.ez || 'ч',
+      znach: detalParameters.helperTime?.znach || 0
     },
     {
       name: 'Норма времени основная',
+      styleName: ['left'],
       disabled: true,
-      ...state.getOneSelectDetal.parametrs.mainTime
+      notEditable: true,
+      ez: detalParameters.mainTime?.ez || 'ч',
+      znach: detalParameters.mainTime?.znach || 0
     }
   ];
 
@@ -121,8 +214,8 @@ const updateForEditDetal = async () => {
     if (state.getOneSelectDetal.mat_zag_zam == item.id) state.zag.zam = item;
   });
 
-  const workpieceCharacterization = useWorkpieceCharacterizationItems({
-    state: state.getOneSelectDetal,
+  let workpieceCharacterization = useWorkpieceCharacterizationItems({
+    state: state.getOneSelectDetal.workpiece_characterization,
     znach: [
       {
         showModal: true,
@@ -131,7 +224,7 @@ const updateForEditDetal = async () => {
         openInformationModal: () => {
           state.material.showInformation = true;
           state.material.keyInformation = random(1, 100);
-          state.material.id = state.listMaterial[0].id;
+          state.material.id = state.zag.general?.id;
         }
       },
       {
@@ -141,18 +234,20 @@ const updateForEditDetal = async () => {
         openInformationModal: () => {
           state.material.showInformation = true;
           state.material.showKey = random(1, 100);
-          state.material.id = state.listMaterial[0].id;
+          state.material.id = state.zag.zam?.id;
         }
       }
     ]
   });
 
-  if (route.params.copy == 'false') {
-    state.documentsData = state.getOneSelectDetal.documents;
-
-    state.documentsData.forEach(file =>
-      state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
+  if (state.zag.general) {
+    state.zag.general.characteristics['length'].znach =
+      state.getOneSelectDetal.workpiece_characterization.length || 0;
+    workpieceCharacterization = workpieceCharacterization.map(item =>
+      getCharacteristics(state.zag.general.characteristics, item)
     );
+  }
+  if (route.params.copy == 'false') {
     state.id = state.getOneSelectDetal.id;
 
     const { techProcesses } = await detalStore.getOneDetalTechProcess(
@@ -166,8 +261,12 @@ const updateForEditDetal = async () => {
 };
 
 const saveDetal = async (formData: FormData): Promise<void> => {
+  const detalFormData = formData;
   if (route.params.copy === 'false') {
-    await detalStore.fetchUpdateDetal(formData);
+    if (state.zag.general)
+      detalFormData.append('mat_zag', state.zag.general.id);
+    if (state.zag.zam) detalFormData.append('mat_zag_zam', state.zag.zam.id);
+    await detalStore.fetchUpdateDetal(detalFormData);
   } else {
     const res = await detalStore.createNewDetal(formData);
     setTimeout(() => {
@@ -178,10 +277,53 @@ const saveDetal = async (formData: FormData): Promise<void> => {
   }
 };
 
-watch([() => state.zag.zam, () => state.zag.general], () => {
+watch(
+  () => state.obj,
+  () => {
+    const characteristics = {
+      length: {
+        znach: 0
+      },
+      areaCrossSectional: {
+        znach: 0
+      },
+      density: {
+        znach: 0
+      }
+    };
+    state.obj.workpieceCharacterization.map(item => {
+      switch (item.key) {
+        case 'length':
+          characteristics.length.znach = item.znach;
+          break;
+        case 'areaCrossSectional':
+          characteristics.areaCrossSectional.znach = item.znach || 0;
+          break;
+        case 'density':
+          characteristics.density.znach = item.znach || 0;
+          break;
+      }
+      if (item.key === 'mass') {
+        item.znach = calculateMass(characteristics);
+      } else if (item.key === 'trash') {
+        item.znach = moreMinusNum(
+          calculateMass(characteristics) -
+            Number(characteristics.areaCrossSectional?.znach)
+        );
+      }
+    });
+  },
+  { deep: true }
+);
+
+watch([() => state.zag.zam, () => state.zag.general], async () => {
   if (state.zag.general && state.obj.workpieceCharacterization) {
     state.obj.workpieceCharacterization[0].znach.name = state.zag.general.name;
     state.listMaterial = [state.zag.general];
+    state.obj.workpieceCharacterization =
+      state.obj.workpieceCharacterization.map(item =>
+        getCharacteristics(state.zag.general.characteristics, item)
+      );
   }
   if (state.zag.zam && state.obj.workpieceCharacterization) {
     state.obj.workpieceCharacterization[1].znach.name = state.zag.zam.name;

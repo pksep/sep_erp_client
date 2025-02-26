@@ -1,0 +1,99 @@
+<template>
+  <div class="filter_type_component">
+    <p v-if="props.label">{{ props.label }}</p>
+    <YFilterTag
+      :options="state.options"
+      :title="props.title"
+      @change="handleChange"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { IFilterTypeProps } from '@/UI/interfaces/interfaces';
+import { onMounted, reactive } from 'vue';
+import { DtoEnumCompanyType } from '@sep-erp-server/zod-shared';
+
+const props = withDefaults(defineProps<IFilterTypeProps>(), {
+  options: () => [],
+  title: 'Тип:',
+  is: ''
+});
+
+const state = reactive({
+  options: []
+});
+
+const emits = defineEmits<{
+  (e: 'change', value: string[]): void;
+}>();
+
+const handleChange = (newValue: string[]) => {
+  emits('change', newValue);
+};
+
+onMounted(() => {
+  if (props.is === 'companyType') {
+    state.options = [
+      {
+        value: DtoEnumCompanyType.buyer,
+        label: 'Покупатель',
+        type: 'green'
+      },
+      {
+        value: DtoEnumCompanyType.provider,
+        label: 'Поставщик',
+        type: 'blue'
+      },
+      {
+        value: DtoEnumCompanyType.dealer,
+        label: 'Дилер',
+        type: 'violet'
+      },
+      {
+        value: DtoEnumCompanyType.noType,
+        label: 'Не выбрано',
+        type: 'orange'
+      }
+    ];
+  } else if (props.is === 'statusType') {
+    state.options = [
+      {
+        value: 'value1',
+        label: 'Удалено',
+        type: 'pink'
+      },
+      {
+        value: 'value2',
+        label: 'Отгружено',
+        type: 'green'
+      },
+      {
+        value: 'value3',
+        label: 'Заказано',
+        type: 'orange'
+      },
+      {
+        value: 'value4',
+        label: 'Просрочено',
+        type: 'red'
+      }
+    ];
+  }
+});
+</script>
+
+<style scoped>
+.filter_type_component {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+
+  & > p {
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 19.36px;
+    margin: 0;
+  }
+}
+</style>

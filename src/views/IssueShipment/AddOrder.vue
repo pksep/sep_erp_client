@@ -373,10 +373,13 @@ import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
-import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
-import { IzdType, ModelDocuments } from '@sep-erp-server/zod-shared';
+import {
+  EnumCompanyType,
+  IzdType,
+  ModelDocuments
+} from '@sep-erp-server/zod-shared';
 import { sha256 } from 'js-sha256';
 import {
   eSelectSpan,
@@ -384,10 +387,11 @@ import {
   dateToFormat,
   sliceName
 } from '@sep-erp-server/zod-shared';
+import { useCompanyStore } from '@/stores/company';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
-const buyerStore = useBuyerStore();
+const companyStore = useCompanyStore();
 const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
@@ -455,7 +459,7 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
   ),
-  allBuyer: computed(() => buyerStore.allBuyer),
+  allBuyer: computed(() => companyStore.allBuyer),
   getOneShipments: computed(() => shipmentsStore.getOneShipments),
   getParentsShipments: computed(() => shipmentsStore.getParentsShipments)
 });
@@ -997,7 +1001,9 @@ onMounted(async () => {
 
   state.loader = true;
 
-  await buyerStore.fetchAllBuyers(true);
+  await companyStore.fetchAllCompaniesPagination({
+    filterByTypes: [EnumCompanyType.buyer]
+  });
 
   state.list_cbed_detal = [];
   state.list_hidden_cbed_detal = [];
