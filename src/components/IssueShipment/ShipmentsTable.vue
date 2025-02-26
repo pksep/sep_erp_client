@@ -1,199 +1,176 @@
 <template>
-  <div class="scroll-table" @scroll="callPagination">
-    <table id="tableshipments">
-      <thead>
-        <tr class="fixed_table_85">
-          <th v-if="props.isShowPlus" style="cursor: pointer" id="check">
-            <unicon name="check" fill="royalblue" />
-          </th>
-          <th v-else>№</th>
-          <th>Заказ</th>
-          <th>Артикул изделия</th>
-          <th>Наименование изделия</th>
-          <th style="width: 100px; word-break: break-all" id="complect">
-            Комплектация/особенности заказа
-          </th>
-          <th>Кол-во, шт.</th>
-          <th>Кол-во, дней</th>
-          <th>Осталось дней</th>
-          <th style="width: 50px">Основание</th>
-          <th>Покупатель</th>
-          <th>Ур. комплектации</th>
-          <th v-if="props.isShowKitRemnants">Комплектация по остаткам</th>
-          <th>Готовность к отгрузке в %</th>
-          <th>Статус</th>
-          <th>Дата план. отгрузки</th>
-          <th>Дата Факт. отгрузки</th>
-          <th>Примечание</th>
-        </tr>
-        <tr>
-          <th colspan="4">
-            <Search
-              :placeholder="'Поиск по Номеру заказа, артиклу или наименованию'"
-              @unmount="keySearch"
-            />
-          </th>
-          <th colspan="13"></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="(shipments, index) of state.getShipments"
-          :key="shipments"
-          class="td-row"
-          @click="
-            e => toSelect(shipments, (e.target as HTMLElement).parentElement)
-          "
-          @dblclick="shipmentsModal"
+  <div class="shipments-content">
+    <div class="table-yui-kit__border table-yui-kit-with-scroll">
+      <table class="table-yui-kit" id="tableshipments">
+        <thead class="table-yui-kit__thead table-file-head">
+          <tr class="table-yui-kit__tr">
+            <th class="table-yui-kit__th colored" id="check" width="28">
+              {{ ' ' }}
+            </th>
+            <th class="table-yui-kit__th colored" width="68">№</th>
+            <th class="table-yui-kit__th colored" width="110">
+              Артикул изделия
+            </th>
+            <th class="table-yui-kit__th colored" width="190">
+              Наименование изделия
+            </th>
+            <th class="table-yui-kit__th colored" width="70">Кол-во, шт</th>
+            <th class="table-yui-kit__th colored" width="70">Кол-во, дней</th>
+            <th class="table-yui-kit__th colored" width="85">Осталось дней</th>
+            <th class="table-yui-kit__th colored" width="115">Основание</th>
+            <th class="table-yui-kit__th colored" width="180">Покупатель</th>
+            <th class="table-yui-kit__th colored" width="125">
+              Ур. комплектации
+            </th>
+            <th class="table-yui-kit__th colored" width="101">Статус</th>
+            <th class="table-yui-kit__th colored" width="153">
+              Дата по срочности
+            </th>
+            <th class="table-yui-kit__th colored" width="120">
+              Дата плановой отгрузки
+            </th>
+            <th class="table-yui-kit__th colored" width="120">
+              Дата фактической отгрузки
+            </th>
+          </tr>
+          <tr class="table-yui-kit__tr">
+            <th class="table-yui-kit__th" colspan="15">
+              <div class="search">
+                <YSearch
+                  :placeholder="'Поиск по Номеру заказа, артиклу или наименованию'"
+                  @unmount="keySearch"
+                />
+              </div>
+            </th>
+          </tr>
+        </thead>
+        <tbody
+          class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
+          @scroll="e => nextTick(() => callPagination(e))"
         >
-          <td v-if="props.isShowPlus" id="check">
-            <div
-              class="center_block checkbox_parent"
-              style="border: none; border-bottom: 1px solid #e4e4e4ce"
+          <tr
+            class="table-yui-kit__tr"
+            v-for="(shipments, index) of state.getShipments"
+            :key="shipments"
+            @click="
+              e => toSelect(shipments, (e.target as HTMLElement).parentElement)
+            "
+            @dblclick="shipmentsModal"
+          >
+            <td class="table-yui-kit__td" width="28">{{ ' ' }}</td>
+            <td class="table-yui-kit__td" width="68">{{ index + 1 }}</td>
+            <td class="table-yui-kit__td left" width="110">
+              {{ shipments.product ? shipments.product.articl : 'Нет Изделия' }}
+            </td>
+            <td
+              class="table-yui-kit__td left link"
+              width="190"
+              @click="state.selectedProductId = shipments.product.id"
             >
-              <p
-                class="checkbox_block"
-                @click="e => toSetShipments(shipments, e.target)"
-              ></p>
-            </div>
-          </td>
-          <td v-else style="text-align: center">{{ index + 1 }}</td>
-          <td>{{ shipmentsNullOneHandle(shipments.number_order) }}</td>
-          <td>
-            {{ shipments.product ? shipments.product.articl : 'Нет Изделия' }}
-          </td>
-          <td>
-            {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
-          </td>
-          <td
-            class="center"
-            v-if="props.isShowKitRemnants"
-            @click="openComplectation(shipments)"
-            id="complect"
-          >
-            <img src="@/assets/img/link.jpg" class="link_img" atl="Показать" />
-          </td>
-          <td class="center">{{ shipments.kol }}</td>
-          <td class="center">
-            {{
-              dateDifferenceHandle(
-                shipments.date_order,
-                shipments.date_shipments
-              )
-            }}
-          </td>
-          <td class="center">
-            {{ daysToGo(shipments.date_shipments) }}
-          </td>
-          <td
-            style="width: 50px; word-break: break-all"
-            class="center active"
-            @click="openDocuments(shipments)"
-          >
-            {{ shipments.base }}
-          </td>
-          <td class="center">
-            {{ shipments.buyer ? shipments.buyer?.name : 'нет' }}
-          </td>
-          <!-- Покупатель -->
-          <th
-            :class="`center ${Number(shipments?.lvl_complectation) < 100 ? 'work_operation' : 'success_operation'}`"
-          >
-            {{ shipments?.lvl_complectation + '%' }}
-          </th>
-          <td class="center">
-            <img
-              src="@/assets/img/link.jpg"
-              @click="openWaybillModal(shipments)"
-              class="link_img"
-              atl="Показать"
-            />
-          </td>
-          <td class="center">0</td>
-          <td
-            v-if="shipments.status == state.enumShipments[0]"
-            class="work_operation center"
-          >
-            {{ shipments.status }}
-          </td>
-          <td
-            v-if="shipments.status == state.enumShipments[1]"
-            class="delete_operation center"
-          >
-            {{ shipments.status }}
-          </td>
-          <td
-            v-if="shipments.status == state.enumShipments[2]"
-            class="success_operation center"
-          >
-            {{ shipments.status }}
-          </td>
-          <td
-            v-if="shipments.status == state.enumShipments[3]"
-            class="delete_operation center"
-          >
-            {{ shipments.status }}
-          </td>
-          <td>
-            {{ dateToFormat(shipments.date_shipments) }}
-          </td>
+              {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
+            </td>
+            <td class="table-yui-kit__td" width="70">
+              {{ shipments.kol }}
+            </td>
+            <td class="table-yui-kit__td" width="70">
+              {{
+                dateDifferenceHandle(
+                  shipments.date_order,
+                  shipments.date_shipments
+                )
+              }}
+            </td>
+            <td class="table-yui-kit__td" width="85">
+              {{ daysToGo(shipments.date_shipments) }}
+            </td>
+            <td
+              class="table-yui-kit__td left link"
+              width="115"
+              @click="openDocuments(shipments)"
+            >
+              {{ shipments.base }}
+            </td>
+            <td class="table-yui-kit__td left" width="180">
+              {{ shipments.buyer ? shipments.buyer?.name : 'нет' }}
+            </td>
+            <td class="table-yui-kit__td" width="125">
+              <div class="td-flex">
+                <YCircularProgress :percent="shipments?.lvl_complectation" />
+                {{ shipments?.lvl_complectation + '%' }}
+              </div>
+            </td>
+            <td class="table-yui-kit__td left" width="101">
+              <YBadges
+                v-if="!!shipments.status"
+                :text="shipments.status"
+                :type="
+                  {
+                    Удалено: 'pink',
+                    Отгружено: 'green',
+                    Заказано: 'orange',
+                    Просрочено: 'red'
+                  }[shipments.status]
+                "
+                readonly
+                disabled
+              />
+            </td>
+            <td class="table-yui-kit__td" width="153">
+              {{ dateToFormat(shipments.date_by_urgency) }}
+            </td>
+            <td class="table-yui-kit__td left" width="120">
+              {{ dateToFormat(shipments.date_order) }}
+            </td>
+            <td class="table-yui-kit__td left" width="120">
+              {{ dateToFormat(shipments.date_shipments) }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
 
-          <td class="centerтам">
-            {{
-              shipments?.sh_complit?.date_shipments_fakt
-                ? dateToFormat(shipments?.sh_complit?.date_shipments_fakt)
-                : '-'
-            }}
-          </td>
-          <td class="center fix_size" v-if="!state.description_show">
-            <img
-              src="@/assets/img/link.jpg"
-              @click="openDescription(shipments.description)"
-              class="link_img"
-              atl="Показать"
-            />
-          </td>
-          <td v-else>{{ shipments.description }}</td>
-        </tr>
-      </tbody>
-    </table>
+      <Loader v-if="state.loader" />
+      <ModalDescription
+        v-if="state.showDescriptionModal"
+        :key="state.descriptionKey"
+        :parametrs="state.description"
+      />
+      <ModalOpenFile
+        :parametrs="state.itemFiles"
+        v-if="state.itemFiles !== null"
+        :key="state.keyWhenModalGenerateFileOpen"
+      />
+      <ModalKomplect
+        v-if="state.parametrs_komplect"
+        :key="state.komplect_generate_key"
+        :parametrs="state.parametrs_komplect"
+        :shipments="state.selectShipments"
+      />
+      <ModalShipments
+        :key="state.key_modal_shipments"
+        v-if="state.show_modal_shipments && state.selectShipments.id"
+        :id_shipments="state.selectShipments.id"
+        :shipment_sclad="props.shipment_sclad"
+        @unmount_sh_complit="unmount_sh_complit"
+        @unmount_shpment="unmount_shpment"
+      />
+      <ModalAddWaybill
+        v-if="state.keyAddWaybill && state.selectedAss?.id"
+        :key="state.keyAddWaybill"
+        :type_open="'open'"
+        :assemblyId="state.selectedAss?.id"
+        @unmount="
+          () => {
+            keySearch('');
+          }
+        "
+      />
 
-    <Loader v-if="state.loader" />
-    <ModalDescription
-      v-if="state.showDescriptionModal"
-      :key="state.descriptionKey"
-      :parametrs="state.description"
-    />
-    <ModalOpenFile
-      :parametrs="state.itemFiles"
-      v-if="state.itemFiles !== null"
-      :key="state.keyWhenModalGenerateFileOpen"
-    />
-    <ModalKomplect
-      v-if="state.parametrs_komplect"
-      :key="state.komplect_generate_key"
-      :parametrs="state.parametrs_komplect"
-      :shipments="state.selectShipments"
-    />
-    <ModalShipments
-      :key="state.key_modal_shipments"
-      v-if="state.show_modal_shipments && state.selectShipments.id"
-      :id_shipments="state.selectShipments.id"
-      :shipment_sclad="props.shipment_sclad"
-      @unmount_sh_complit="unmount_sh_complit"
-      @unmount_shpment="unmount_shpment"
-    />
-    <ModalAddWaybill
-      v-if="state.keyAddWaybill && state.selectedAss?.id"
-      :key="state.keyAddWaybill"
-      :type_open="'open'"
-      :assemblyId="state.selectedAss?.id"
-      @unmount="
-        () => {
-          keySearch('');
-        }
-      "
-    />
+      <ModalProduct
+        v-if="!!state.selectedProductId"
+        :id="state.selectedProductId"
+        @unmount="state.selectedProductId = null"
+      />
+    </div>
   </div>
 </template>
 <script setup lang="ts">
@@ -206,12 +183,13 @@ import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
-import { reactive, computed, watch, onMounted } from 'vue';
+import { reactive, computed, watch, onMounted, nextTick } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
 import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { statusShipment, shipmentsNullOne } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
@@ -253,7 +231,8 @@ const state = reactive({
   keyAddWaybill: null,
   selectedAss: null,
   getShipmentsCount: computed(() => shipmentsStore.getShipmentsCount),
-  getShipments: computed(() => shipmentsStore.getShipments)
+  getShipments: computed(() => shipmentsStore.getShipments),
+  selectedProductId: null
 });
 
 watch(
@@ -491,24 +470,92 @@ defineExpose({
 </script>
 
 <style scoped>
-.osob {
-  display: flex;
-  flex-direction: column;
-  flex-wrap: wrap;
+div.shipments-content {
+  padding: 15px 10px 15px 15px;
+  background-color: var(--white);
+  border-radius: 10px;
 }
-.osob * {
-  margin: 0px;
+
+div.table-yui-kit__border {
+  overflow: scroll;
+  height: 480px;
+  margin-right: 5px;
+
+  &::-webkit-scrollbar {
+    height: 0;
+    width: 0;
+  }
+
+  &:hover::-webkit-scrollbar {
+    height: 5px;
+  }
+
+  & table.table-yui-kit {
+    width: max-content;
+
+    & *:hover {
+      --background: inherit;
+    }
+
+    & thead.table-yui-kit__thead {
+      z-index: 1;
+
+      & tr.table-yui-kit__tr {
+        & th.table-yui-kit__th {
+          padding: 7px 4px;
+
+          & .search {
+            width: 566px;
+
+            & > div {
+              height: 40px;
+            }
+          }
+        }
+      }
+    }
+
+    & tbody.table-yui-kit__tbody.table-file-body {
+      height: 270px;
+
+      & tr.table-yui-kit__tr {
+        &:nth-of-type(2n) {
+          --background: var(--blue15);
+        }
+
+        & td.table-yui-kit__td {
+          &.left {
+            text-align: left;
+
+            & > div {
+              margin: 0;
+            }
+
+            &.link {
+              margin: 0;
+              cursor: pointer;
+              color: var(--blue1);
+              text-decoration: underline;
+            }
+          }
+
+          & .td-flex {
+            margin-left: 22px;
+            display: flex;
+            gap: 10px;
+
+            & > div {
+              margin: 0;
+            }
+          }
+        }
+      }
+    }
+  }
 }
-.scroll-table {
-  height: 90vh;
-  max-height: 1000px;
-  overflow-y: scroll;
-  direction: ltr;
-  width: 100%;
-}
-.fixed_table_85 {
-  position: sticky;
-  top: 0px;
-  background: #b6b6b6;
+
+table.table-yui-kit th.table-yui-kit__th {
+  padding: 12px 4px;
+  font-size: 14px;
 }
 </style>

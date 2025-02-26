@@ -146,4 +146,5 @@ export interface IFilterTypeProps {
   title?: string;
   placeholder?: string;
   is: string;
+  selectedValues?: string[];
 }

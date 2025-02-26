@@ -1,39 +1,33 @@
 <template>
   <div>
-    <div>
-      <div class="block header_block">
-        <DatePicterRange
-          @unmount_handler="unmount_datepicter_range"
-          v-if="state.key_data_pickter"
-          :set_ranges="state.range"
-        />
-        <strong style="margin-left: 10px">Фильтр по статусу: </strong>
-        <SortStatus
-          :key="state.status_sort_key"
-          :status_on="[statusShipment.order, statusShipment.overbue]"
-          @unmount="unmount_sort_status"
-        />
-        <SortBuyer :key="state.sort_buyer_key" @unmount="unmount_sort_buyer" />
-        <button class="btn-small" @click="clearAllFilters">
-          Сбросить все фильтры
-        </button>
-      </div>
+    <div class="shipments_filter">
+      <!--      <DatePicterRange-->
+      <!--        @unmount_handler="unmount_datepicter_range"-->
+      <!--        v-if="state.key_data_pickter"-->
+      <!--        :set_ranges="state.range"-->
+      <!--      />-->
+      <FilterType
+        :selected-values="state.status"
+        title="Статус:"
+        is="statusType"
+        @change="unmountSortStatus"
+      />
+      <SortBuyer :key="state.sort_buyer_key" @unmount="unmount_sort_buyer" />
+      <YButton @click="clearAllFilters" disabled pill>Сбросить</YButton>
     </div>
-    <div>
-      <div style="width: 100%">
-        <ShipmentsTable
-          :isShowPlus="props.isShowPlus"
-          :isShowKitRemnants="props.isShowKitRemnants"
-          ref="shipmentsTableRef"
-          :range="state.rangeToTable"
-          :is_print="props.is_print"
-          :shipmentStatus="state.status"
-          :shipment_sclad="true"
-          :buyer_id="state.buyerId"
-          @unmount_sh_complit="unmount_sh_complit"
-          @unmount="unmount_table_shipments"
-        />
-      </div>
+    <div class="shipments_block">
+      <ShipmentsTable
+        :isShowPlus="props.isShowPlus"
+        :isShowKitRemnants="props.isShowKitRemnants"
+        ref="shipmentsTableRef"
+        :range="state.rangeToTable"
+        :is_print="props.is_print"
+        :shipmentStatus="state.status"
+        :shipment_sclad="true"
+        :buyer_id="state.buyerId"
+        @unmount_sh_complit="unmount_sh_complit"
+        @unmount="unmount_table_shipments"
+      />
     </div>
 
     <Loader v-if="state.loader" />
@@ -44,11 +38,11 @@
 import { random } from 'lodash';
 import DatePicterRange from '@/UI/DatePicterRange';
 import SortBuyer from '@/components/IssueShipment/SortBuyer';
-import SortStatus from '@/components/IssueShipment/SortStatus';
 import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable';
 import { reactive, onMounted, watch, ref } from 'vue';
 import { IShipmentsTableBlockProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { statusShipment } from '@sep-erp-server/zod-shared';
+import FilterType from '@/UI/FilterType.vue';
 
 const emit = defineEmits(['unmount_select_shipment']);
 const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
@@ -103,8 +97,17 @@ const unmount_datepicter_range = async range => {
   state.range = range;
 };
 
-const unmount_sort_status = async val => {
-  state.status = val;
+const unmountSortStatus = async val => {
+  if (val.length > 0) {
+    state.status = val;
+  } else {
+    state.status = [
+      statusShipment.order,
+      statusShipment.overbue,
+      statusShipment.ban,
+      statusShipment.done
+    ];
+  }
 };
 
 const unmount_sort_buyer = async num => {
@@ -138,27 +141,18 @@ defineExpose({
 </script>
 
 <style scoped>
-.komplect_p {
-  margin: 0px;
+.shipments_filter {
   display: flex;
-  justify-content: space-between;
+  margin-top: 15px;
+  height: 44px;
 }
+
+.shipments_block {
+  margin-top: 15px;
+}
+
 .komplect_p span {
   border-bottom: 1px solid #d3d3d3;
   border-left: 1px solid #d3d3d3;
-}
-.komplect_td {
-  padding: 0px !important;
-}
-.kol {
-  width: 30px;
-  justify-content: center;
-  align-items: center;
-  display: flex;
-}
-.prod_name {
-  width: 100px;
-  height: fit-content;
-  text-align: start;
 }
 </style>

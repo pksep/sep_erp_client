@@ -107,6 +107,10 @@ const printPage = () => {
 </script>
 
 <style scoped>
+h3 {
+  margin: 10px 0 0;
+}
+
 .osob {
   display: flex;
   flex-direction: column;
