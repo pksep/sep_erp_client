@@ -91,7 +91,7 @@ const checkedUpdate = async () => {
   state.obj.parentId = state.getOneNameInventary.parent_pt_id;
   state.obj.rootParent = state.getOneNameInventary.parent_type;
   state.obj.parent = state.getOneNameInventary.parent_pt;
-  state.obj.providers = state.getOneNameInventary.parent_type;
+  state.obj.providers = state.getOneNameInventary.companies;
 };
 
 onMounted(async () => {

@@ -11,10 +11,11 @@
             is="companyType"
             @change="unmountFilterTypes"
           />
-          <Filter
+          <FilterByFeatures
             class="base_company__content__filter_component"
             @unmount="unmountFilterParams"
             label="По особенностям:"
+            disable-sort-by-own
           />
           <div class="divider" />
           <FilterByAttachment
@@ -70,12 +71,12 @@ import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import TableCompany from '@/views/Company/TableCompany.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
-import Filter from '@/UI/Filter.vue';
 import BanDialog from '@/UI/BanDialog.vue';
 import { useCompanyStore } from '@/stores/company';
 import FilterType from '@/UI/FilterType.vue';
 import FilterByAttachment from '@/components/Company/FilterByAttachment.vue';
 import { IFilterAttachmentList } from '@/components/Company/interfaces/interface';
+import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
 
 const authStore = useAuthStore();
 const state = reactive({
@@ -90,12 +91,13 @@ const state = reactive({
     isSortedByAttention: false,
     isSortedByDate: false,
     isSortedByOwn: false,
-    contactIds: [],
     filterByTypes: [],
-    equipmentIds: [],
-    instrumentIds: [],
-    inventaryIds: [],
-    materialIds: []
+    filterByEntities: {
+      equipmentIds: [],
+      instrumentIds: [],
+      inventaryIds: [],
+      materialIds: []
+    }
   }
 });
 
@@ -118,10 +120,10 @@ const unmountFilterTypes = async (types: string[]): Promise<void> => {
 const unmountFilterByAttachment = async (
   obj: IFilterAttachmentList
 ): Promise<void> => {
-  state.params.materialIds = obj.material.map(m => m.id);
-  state.params.equipmentIds = obj.equipment.map(e => e.id);
-  state.params.instrumentIds = obj.instrument.map(i => i.id);
-  state.params.inventaryIds = obj.inventary.map(i => i.id);
+  state.params.filterByEntities.materialIds = obj.material.map(m => m.id);
+  state.params.filterByEntities.equipmentIds = obj.equipment.map(e => e.id);
+  state.params.filterByEntities.instrumentIds = obj.instrument.map(i => i.id);
+  state.params.filterByEntities.inventaryIds = obj.inventary.map(i => i.id);
 };
 
 const handleSelectCompanies = (ids: number[]): void => {
@@ -186,6 +188,7 @@ h3 {
     justify-content: end;
     gap: 10px;
     margin-top: 15px;
+    height: 40px;
   }
 }
 </style>

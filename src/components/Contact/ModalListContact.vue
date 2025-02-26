@@ -27,8 +27,8 @@
           >
             <td class="table-yui-kit__td table-yui-kit__td-left">
               {{ contact.initial }}
-              <span class="warning-block" v-if="contact.attention">
-                <YIcon name="alert-triangle" width="20" height="20" />
+              <span class="warning-block small" v-if="contact.attention">
+                <YIcon name="alert-triangle" width="16" height="16" />
               </span>
             </td>
             <td class="table-yui-kit__td center" @click="unselect(contact.id)">
@@ -144,6 +144,10 @@ onMounted(async () => {
 
 table.table-yui-kit {
   margin-top: 20px;
+
+  & th.table-yui-kit__th {
+    font-size: 14px;
+  }
 
   & td.table-yui-kit__td {
     padding: 3px 8px;

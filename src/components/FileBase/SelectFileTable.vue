@@ -122,7 +122,10 @@ const checkFile = (file: ModelDocuments, checked: boolean) => {
 };
 
 const isCheckedAll = () => {
-  return state.checkedDocuments.length === state.documents.length;
+  return (
+    state.checkedDocuments.length === state.documents.length &&
+    state.documents.length > 0
+  );
 };
 
 const checkFileAll = (checked: boolean) => {
@@ -182,7 +185,6 @@ div.table-yui-kit__border {
   margin: 15px;
   box-sizing: content-box;
   overflow-x: unset;
-  margin-bottom: 15px;
 }
 
 table.table-yui-kit td.table-yui-kit__td {

@@ -346,7 +346,7 @@ const state = reactive({
 
   isScrolling: false,
   assemblesSearchString: '',
-  assemblesCurrentPage: 1,
+  assemblesCurrentPage: 0,
 
   idForSchipment: null,
   typeForShipment: null,
@@ -413,7 +413,7 @@ const toUnmountSetOrders = async shipments => {
   state.cbed_ids = shipments.cbed_ids;
   state.product_id = shipments.product_id;
   state.assemblesSearchString = '';
-  state.assemblesCurrentPage = 1;
+  state.assemblesCurrentPage = 0;
   state.cbed_ids_workers = [];
   state.product_ids = [];
   assembleStore.clearAssemble();
@@ -430,7 +430,7 @@ const clearSets = () => {
   state.product_ids = [];
   state.product_id = null;
   state.assemblesSearchString = '';
-  state.assemblesCurrentPage = 1;
+  state.assemblesCurrentPage = 0;
   assembleStore.clearAssemble();
 };
 
@@ -440,7 +440,7 @@ const toUnmountSetOrdersAss = async work => {
   state.product_ids = work.product_ids;
   state.product_id = null;
   state.assemblesSearchString = '';
-  state.assemblesCurrentPage = 1;
+  state.assemblesCurrentPage = 0;
   emit('unmountClearSelectedObject');
   assembleStore.clearAssemble();
   state.parentTypeFromProp = null;
@@ -503,7 +503,7 @@ const keySearch = async (str: string): Promise<void> => {
   emit('unmountClearSelectedObject');
   await shipmentListRef.value.clearFilter();
   state.assemblesSearchString = str.trim();
-  state.assemblesCurrentPage = 1;
+  state.assemblesCurrentPage = 0;
   state.parentTypeFromProp = null;
   assembleStore.clearAssemble();
   await updateAssemble();

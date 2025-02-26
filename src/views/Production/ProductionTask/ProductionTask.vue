@@ -111,7 +111,7 @@ onMounted(async () => {
   productionTaskStore.cleanProductionTask();
   state.loader = true;
   await productionTaskStore.fetchGetProductionTaskPagination({
-    page: 1
+    page: 0
   });
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   state.loader = false;

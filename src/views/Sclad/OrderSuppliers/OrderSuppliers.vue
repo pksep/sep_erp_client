@@ -225,7 +225,7 @@ const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
 const deliveriesStore = useDeliveriesStore();
 const state = reactive({
-  currentPage: 1,
+  currentPage: 0,
   searchString: '',
   dateRange: {
     start: dateToTimestampFormat(
@@ -321,7 +321,7 @@ const changeDatePicterRange = (val: any): void => {
 };
 
 const clearPaginationData = (): void => {
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.searchString = '';
 };
 

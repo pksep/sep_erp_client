@@ -29,7 +29,7 @@ export const useContactsStore = defineStore('contacts', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      if (data.page === 1) {
+      if (data.page === 0) {
         this._contacts = result.rows;
       } else {
         this._contacts.push(...result.rows);
@@ -108,7 +108,7 @@ export const useContactsStore = defineStore('contacts', {
 
       const result = await res.json();
       this._contacts = this._contacts.map(c =>
-        c.id === result.id ? result : c
+        c.id === result.id ? { ...c, ...result } : c
       );
       this._oneContact = null;
 

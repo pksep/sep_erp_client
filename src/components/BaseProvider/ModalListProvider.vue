@@ -46,7 +46,15 @@
       <div class="base-modal__footer">
         <div class="base-modal__section-button-return">
           <YButton @click="closeModal" type="outline"> Отменить </YButton>
-          <YButton @click="unmountProviders"> Добавить </YButton>
+          <YButton
+            @click="unmountProviders"
+            :disabled="
+              JSON.stringify(state.selectedProviders) ===
+              JSON.stringify(props.defaultProviders)
+            "
+          >
+            Добавить
+          </YButton>
         </div>
       </div>
     </div>

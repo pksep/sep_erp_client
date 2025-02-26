@@ -20,7 +20,7 @@
           <td class="table-yui-kit__td table-yui-kit__td-search" colspan="6">
             <YSearch
               v-model="state.searchString"
-              :placeholder="`Поиск по наименованиям и ИНН`"
+              :placeholder="`Поиск по ИНН и Наименованию`"
               @input="keySearch"
             />
           </td>
@@ -29,6 +29,7 @@
       <tbody
         class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
         @scroll="e => nextTick(() => callPagination(e))"
+        ref="tbodyRef"
       >
         <tr
           v-for="contact in state.allContacts"
@@ -62,9 +63,6 @@
             >
               {{ contact.companies[0].name }}
             </p>
-            <span class="warning-block" v-if="contact.attention">
-              <YIcon name="alert-triangle" width="20" height="20" />
-            </span>
           </td>
           <td class="table-yui-kit__td" width="14%">
             {{ getEmails(contact.requisites) }}
@@ -72,28 +70,28 @@
           <td class="table-yui-kit__td" width="19%">
             <div class="badges">
               <YBadges
-                v-if="contact.type.includes(EnumCompanyType.buyer)"
+                v-if="contact.type?.includes(EnumCompanyType.buyer)"
                 text="Покупатель"
                 type="green"
                 readonly
                 disabled
               />
               <YBadges
-                v-if="contact.type.includes(EnumCompanyType.provider)"
+                v-if="contact.type?.includes(EnumCompanyType.provider)"
                 text="Поставщик"
                 type="blue"
                 readonly
                 disabled
               />
               <YBadges
-                v-if="contact.type.includes(EnumCompanyType.dealer)"
+                v-if="contact.type?.includes(EnumCompanyType.dealer)"
                 text="Дилер"
                 type="violet"
                 readonly
                 disabled
               />
               <YBadges
-                v-if="contact.type.length === 0"
+                v-if="!contact.type || contact.type?.length === 0"
                 text="Не выбрано"
                 type="orange"
                 readonly
@@ -123,7 +121,7 @@
 </template>
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
-import { computed, nextTick, onMounted, reactive, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { useContactsStore } from '@/stores/contacts';
 import ModalContact from '@/components/Contact/ModalContact.vue';
 import { ITableContactProps } from '@/views/Contact/interfaces/interface';
@@ -143,7 +141,7 @@ const props = withDefaults(defineProps<ITableContactProps>(), {
 });
 
 const state = reactive({
-  currentPage: 1,
+  currentPage: 0,
   searchString: '',
   loader: false,
   isSortedByAttention: false,
@@ -159,6 +157,8 @@ const state = reactive({
   params: null
 });
 
+const tbodyRef = ref<HTMLTableSectionElement | null>(null);
+
 const isChecked = (id: number) => state.checkedIds.includes(id);
 
 const checkContact = (id: number, checked: boolean) => {
@@ -172,7 +172,10 @@ const checkContact = (id: number, checked: boolean) => {
 };
 
 const isCheckedAll = () => {
-  return state.allContacts.length === state.checkedIds.length;
+  return (
+    state.allContacts.length === state.checkedIds.length &&
+    state.allContacts.length > 0
+  );
 };
 
 const checkContactsAll = (checked: boolean) => {
@@ -201,7 +204,7 @@ const closeCompanyModal = () => {
 };
 
 const keySearch = async (key: string): Promise<void> => {
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.searchString = key;
   await updateData();
 };
@@ -212,6 +215,10 @@ const updateData = async (): Promise<void> => {
     searchString: state.searchString,
     ...state.params
   });
+
+  if (state.currentPage === 0) {
+    tbodyRef.value.scrollTop = 1;
+  }
 };
 
 const paginationFetch = async () => {
@@ -249,7 +256,7 @@ watch(
   () => props.params,
   () => {
     state.params = JSON.parse(JSON.stringify(props.params));
-    state.currentPage = 1;
+    state.currentPage = 0;
     updateData();
   },
   { deep: true }
@@ -277,6 +284,14 @@ div.table-yui-kit__border {
 
 table.table-yui-kit td.center {
   text-align: center;
+}
+
+table.table-yui-kit td.table-yui-kit__td {
+  padding: 7px 8px;
+
+  .warning-block {
+    margin-top: 1px;
+  }
 }
 
 .table-yui-kit__td ol {

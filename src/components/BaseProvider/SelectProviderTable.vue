@@ -87,7 +87,7 @@ const props = withDefaults(defineProps<ITableProviderProps>(), {
 
 const state = reactive({
   searchData: '',
-  currentPage: 1,
+  currentPage: 0,
   searchString: '',
   loader: false,
   isSortedByAttention: false,
@@ -119,7 +119,10 @@ const checkProvider = (provider: ModelProviders, checked: boolean) => {
 };
 
 const isCheckedAll = () => {
-  return state.checkedProviders.length === filteredProviders.value.length;
+  return (
+    state.checkedProviders.length === filteredProviders.value.length &&
+    filteredProviders.value.length > 0
+  );
 };
 
 const checkFileAll = (checked: boolean) => {
@@ -140,7 +143,7 @@ const setSelected = () => {
 };
 
 const keySearch = async (key: string): Promise<void> => {
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.searchString = key;
   state.materialProvidersFromProps = [];
   await updateData();
@@ -184,7 +187,7 @@ watch(
   async newValue => {
     state.materialProvidersFromProps = newValue;
     state.loader = true;
-    state.currentPage = 1;
+    state.currentPage = 0;
     state.searchString = '';
     await updateData();
     state.loader = false;

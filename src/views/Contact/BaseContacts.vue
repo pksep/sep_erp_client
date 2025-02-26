@@ -11,10 +11,11 @@
             is="companyType"
             @change="unmountFilterTypes"
           />
-          <Filter
+          <FilterByFeatures
             class="base_contact__content__filter_component"
             @unmount="unmountFilterParams"
             label="По особенностям:"
+            disable-sort-by-own
           />
           <div class="divider" />
           <FilterByCompany
@@ -70,12 +71,12 @@ import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import TableContacts from '@/views/Contact/TableContacts.vue';
 import ModalContact from '@/components/Contact/ModalContact.vue';
-import Filter from '@/UI/Filter.vue';
 import { useContactsStore } from '@/stores/contacts';
 import BanDialog from '@/UI/BanDialog.vue';
 import FilterType from '@/UI/FilterType.vue';
 import { ModelCompany } from '@sep-erp-server/zod-shared/dist/company';
 import FilterByCompany from '@/components/Company/FilterByCompany.vue';
+import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
 
 const authStore = useAuthStore();
 const state = reactive({
@@ -106,8 +107,8 @@ const unmountFilterTypes = async (types: string[]): Promise<void> => {
 
 const unmountFilterParams = async (): Promise<void> => {
   state.params = {
-    ...state.params
-    // ...params
+    ...state.params,
+    ...params
   };
 };
 
@@ -179,6 +180,7 @@ h3 {
     justify-content: end;
     gap: 10px;
     margin-top: 15px;
+    height: 40px;
   }
 }
 </style>

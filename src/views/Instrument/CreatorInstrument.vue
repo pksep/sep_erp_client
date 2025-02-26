@@ -213,7 +213,7 @@
 
     <ModalListProvider
       v-if="state.modals.showProvider"
-      @close="state.modals.showProvider = false"
+      @unmount="state.modals.showProvider = false"
       :default-providers="state.obj.providers"
       @change="unmountProviderModal"
     />
@@ -411,12 +411,10 @@ const save = async (): Promise<void> => {
   state.formData.append('parentId', state.obj.parentId);
   state.formData.append('rootParentId', state.obj.rootParentId);
   state.formData.append(
-    'providers',
-    JSON.stringify(state.obj.providers.map(p => ({ id: p.id })))
+    'companyIds',
+    JSON.stringify(state.obj.providers.map(p => p.id))
   );
-  if (state.obj.responsible) {
-    state.formData.append('responsible_user_id', state.obj.responsible);
-  }
+  state.formData.append('responsible_user_id', state.obj.responsible);
 
   const files = state.obj.documents.map(file => file.id);
   state.formData.append('documents_base', JSON.stringify(files));

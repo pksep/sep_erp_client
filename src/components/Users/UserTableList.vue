@@ -78,7 +78,7 @@ const state = reactive({
   loader: false,
   //для пагинации
   isScrolling: false,
-  currentPage: 1,
+  currentPage: 0,
   searchStr: '',
   span: null,
   getUsersPaginate: computed(() => usersStore.getUsersPaginate),
@@ -91,7 +91,7 @@ const scrollTable = ref(null);
 const switchIsArchiveUsersHandle = async () => {
   state.loader = true;
   state.searchStr = '';
-  state.currentPage = 1;
+  state.currentPage = 0;
   usersStore.clearUsersFromPagination();
   state.isArchiveUsers = !state.isArchiveUsers;
   emits('unmount_switch_archive', state.isArchiveUsers);
@@ -101,7 +101,7 @@ const switchIsArchiveUsersHandle = async () => {
 const keySearch = async str => {
   state.loader = true;
   state.searchStr = str;
-  state.currentPage = 1;
+  state.currentPage = 0;
   usersStore.clearUsersFromPagination();
   await fetchUsersWithPagination();
   state.loader = false;

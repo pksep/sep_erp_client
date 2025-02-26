@@ -11,6 +11,7 @@
         class="base_company__content__filter_component"
         @unmount="unmountFilterParams"
         label="По особенностям:"
+        disable-sort-by-own
       />
     </div>
 
@@ -51,6 +52,7 @@
           <tbody
             class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
             @scroll="e => nextTick(() => callPagination(e))"
+            ref="tbodyRef"
           >
             <tr
               v-for="company in filteredCompanies"
@@ -66,8 +68,8 @@
               </td>
               <td class="table-yui-kit__td" width="677">
                 {{ company.name }}
-                <span class="warning-block" v-if="company.attention">
-                  <YIcon name="alert-triangle" width="20" height="20" />
+                <span class="warning-block small" v-if="company.attention">
+                  <YIcon name="alert-triangle" width="16" height="16" />
                 </span>
               </td>
               <td class="table-yui-kit__td" width="302">
@@ -124,7 +126,7 @@
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
 import { useCompanyStore } from '@/stores/company';
-import { computed, nextTick, onMounted, reactive, watch } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { ISelectCompanyTableProps } from '@/components/Company/interfaces/interface';
 import FilterType from '@/UI/FilterType.vue';
 import Filter from '@/UI/Filter.vue';
@@ -138,7 +140,7 @@ const props = withDefaults(defineProps<ISelectCompanyTableProps>(), {
 });
 
 const state = reactive({
-  currentPage: 1,
+  currentPage: 0,
   searchString: '',
   loader: false,
   allCompanies: computed(() => companyStore.allCompanies),
@@ -148,13 +150,15 @@ const state = reactive({
   params: null
 });
 
+const tbodyRef = ref<HTMLTableSectionElement | null>(null);
+
 const filteredCompanies = computed(() =>
   state.allCompanies.filter(
     p => !state.selectedCompanies.some(s => s.id === p.id)
   )
 );
-
 const unmountFilterParams = async (params): Promise<void> => {
+  state.currentPage = 0;
   state.params = {
     ...state.params,
     ...params
@@ -163,6 +167,7 @@ const unmountFilterParams = async (params): Promise<void> => {
 };
 
 const unmountFilterTypes = async (types: string[]): Promise<void> => {
+  state.currentPage = 0;
   state.params = {
     ...state.params,
     filterByTypes: types
@@ -183,7 +188,10 @@ const checkCompany = (company: ModelCompany, checked: boolean) => {
 };
 
 const isCheckedAll = () => {
-  return state.checkedCompanies.length === filteredCompanies.value.length;
+  return (
+    state.checkedCompanies.length === filteredCompanies.value.length &&
+    filteredCompanies.value.length > 0
+  );
 };
 
 const checkFileAll = (checked: boolean) => {
@@ -204,7 +212,7 @@ const setSelected = () => {
 };
 
 const keySearch = async (key: string): Promise<void> => {
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.searchString = key;
   await updateData();
 };
@@ -215,6 +223,10 @@ const updateData = async () => {
     searchString: state.searchString,
     ...state.params
   });
+
+  if (state.currentPage === 0) {
+    tbodyRef.value.scrollTop = 1;
+  }
 };
 
 const paginationFetch = async () => {

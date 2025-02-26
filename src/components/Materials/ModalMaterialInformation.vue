@@ -48,7 +48,7 @@
         <YButton
           @click="
             router.push({
-              path: `/material/add/edit/${state.getOneMaterial.id}`
+              path: `/material/edit/false/${state.getOneMaterial.id}`
             })
           "
           type="outline"

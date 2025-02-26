@@ -1,5 +1,6 @@
 import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import { EnumCompanyType } from '@sep-erp-server/zod-shared/dist/company/enums/enums';
 
 type listItem = {
   id: number;
@@ -125,6 +126,11 @@ export interface IFilterProps {
 
 export interface IPushNotificationProps {
   isNotApp?: boolean;
+}
+
+export interface IFilterOrders {
+  type?: EnumCompanyType[];
+  label?: string;
 }
 
 export interface ISelectFromTableProps {

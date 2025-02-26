@@ -17,7 +17,11 @@
       />
     </div>
 
-    <div class="file-window__table-wrapper">
+    <div
+      :class="[
+        { 'in-modal': props.inModal, 'file-window__table-wrapper': true }
+      ]"
+    >
       <SelectFileTable
         v-if="props.inModal"
         ref="refTable"
@@ -106,7 +110,7 @@ const state = reactive({
   currentParam: '',
   loader: false,
   isScrolling: false,
-  currentPage: 1,
+  currentPage: 0,
   filesByParamsCount: computed(() => filesStore.filesByParamsCount),
   filesByParams: computed(() => filesStore.filesByParams),
   category: ['Все', 'Архив', 'Без связи', 'Без типа'],
@@ -178,7 +182,7 @@ const changeParams = async (type, val): Promise<void> => {
   state.checkedDocuments = [];
 
   state.loader = true;
-  state.currentPage = 1;
+  state.currentPage = 0;
   filesStore.clearAllFiles();
 
   await fetchFiles(state.filterOptions);
@@ -189,7 +193,7 @@ const keySearch = async (str: string): Promise<void> => {
   if (str === state.searchData) return;
   filesStore.clearAllFiles();
   state.searchData = str;
-  state.currentPage = 1;
+  state.currentPage = 0;
   await fetchFiles(state.filterOptions);
 };
 
@@ -253,6 +257,10 @@ onMounted(async (): Promise<void> => {
   min-width: calc((100vw - 240px) / 2);
   background-color: white;
   border-radius: 15px;
+
+  &.in-modal {
+    min-width: min-content;
+  }
 }
 
 .file-window__switch {

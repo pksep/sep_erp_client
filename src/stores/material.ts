@@ -101,7 +101,7 @@ export const useMaterialStore = defineStore('material', {
       });
       const result = await res.json();
 
-      if (data.page === 1) {
+      if (data.page === 0) {
         await this.setAllMaterialsTypePagination(result);
       } else {
         await this.pushAllMaterialsTypePagination(result);
@@ -149,7 +149,7 @@ export const useMaterialStore = defineStore('material', {
         body: JSON.stringify(data)
       });
       const result = await res.json();
-      if (data.page === 1) {
+      if (data.page === 0) {
         await this.setAllMaterialsSubtypePagination(result);
       } else {
         await this.pushAllMaterialsSubtypePagination(result);
@@ -322,7 +322,7 @@ export const useMaterialStore = defineStore('material', {
       });
       if (!res.ok) return false;
       const result = await res.json();
-      if (data.page === 1) {
+      if (data.page === 0) {
         this.setAllMaterialsPagination(result);
         this.addOneMaterial(null);
       } else {
@@ -398,14 +398,6 @@ export const useMaterialStore = defineStore('material', {
     async fetchMaterialsNoLight() {
       this.pushAllMaterials([]);
       return [];
-    },
-    async fetchAllProviderMaterial() {
-      const res = await Req(`api/material/materialprovider`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.sortMaterialbyParent(result);
-      return result;
     },
 
     async fetchGetAllShipmentsMaterial() {

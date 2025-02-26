@@ -20,7 +20,7 @@
           :key="i"
           @dblclick="openContactInfo(contact.id)"
         >
-          <td class="table-yui-kit__td">{{ i + 1 }}</td>
+          <td class="table-yui-kit__td center">{{ i + 1 }}</td>
           <td class="table-yui-kit__td">{{ contact.initial }}</td>
           <td class="table-yui-kit__td">
             {{ getPhoneNumbers(contact.requisites) }}
@@ -216,6 +216,10 @@ const closeModal = () => {
         line-height: 19.36px;
         text-align: left;
         color: #181818;
+
+        &.center {
+          text-align: center;
+        }
       }
     }
   }
