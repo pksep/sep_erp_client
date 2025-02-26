@@ -86,10 +86,10 @@ const unmount_sh_complit = date => {
   console.log(date);
 };
 
-const unmount_datepicter_range = async range => {
-  console.log(range);
-  // state.range = range;
-};
+// const unmount_datepicter_range = async range => {
+//   console.log(range);
+//   // state.range = range;
+// };
 
 const unmountSortStatus = async val => {
   if (val.length > 0) {

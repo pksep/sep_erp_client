@@ -317,17 +317,17 @@ const keySearch = async str => {
   await updateData();
   state.loader = false;
 };
-const openWaybillModal = async shipments => {
-  state.loader = true;
-  const { productId } = shipments;
-  const assembly = await assembleStore.fetchAsseblyByIzdId({
-    id: productId,
-    type_izd: IzdType.product
-  });
-  state.keyAddWaybill = random(1, 999);
-  state.selectedAss = assembly;
-  state.loader = false;
-};
+// const openWaybillModal = async shipments => {
+//   state.loader = true;
+//   const { productId } = shipments;
+//   const assembly = await assembleStore.fetchAsseblyByIzdId({
+//     id: productId,
+//     type_izd: IzdType.product
+//   });
+//   state.keyAddWaybill = random(1, 999);
+//   state.selectedAss = assembly;
+//   state.loader = false;
+// };
 
 const shipmentsModal = () => {
   if (state.selectShipments) {
@@ -337,9 +337,9 @@ const shipmentsModal = () => {
   }
 };
 
-const shipmentsNullOneHandle = sh => {
-  return shipmentsNullOne(sh);
-};
+// const shipmentsNullOneHandle = sh => {
+//   return shipmentsNullOne(sh);
+// };
 
 const _select = shipments => {
   if (state.selectShipments && state.selectShipments.id == shipments.id)
@@ -354,18 +354,18 @@ const toSelect = (shipments, e) => {
   _select(shipments);
 };
 
-const toSetShipments = (shipments, e) => {
-  state.select_tr = eSelectSpan(state.select_tr, e, 'checkbox_block_select');
-  _select(shipments);
-  emit('unmount', shipments);
-  setTimeout(() => state.tr?.classList.remove('td-row-all'), 0);
-};
-
-const openDescription = description => {
-  state.showDescriptionModal = true;
-  state.descriptionKey = random(1, 999);
-  state.description = description;
-};
+// const toSetShipments = (shipments, e) => {
+//   state.select_tr = eSelectSpan(state.select_tr, e, 'checkbox_block_select');
+//   _select(shipments);
+//   emit('unmount', shipments);
+//   setTimeout(() => state.tr?.classList.remove('td-row-all'), 0);
+// };
+//
+// const openDescription = description => {
+//   state.showDescriptionModal = true;
+//   state.descriptionKey = random(1, 999);
+//   state.description = description;
+// };
 
 const dateDifferenceHandle = (date1: string, date2: string) => {
   const diffInMillis = new Date(date2).getTime() - new Date(date1).getTime();
@@ -382,24 +382,24 @@ const daysToGo = (isoDateString: string) => {
   return different;
 };
 
-const openComplectation = async sh => {
-  state.loader = true;
-  const { list_cbed_detal } = await shipmentsStore.fetchAttributesForShipment({
-    id: sh.id,
-    attributes: ['list_cbed_detal']
-  });
-  state.loader = false;
-  if (!list_cbed_detal)
-    return showMessage(
-      '',
-      'Не удалось получить комплектацию задачи на отгрузку',
-      'w'
-    );
-
-  state.komplect_generate_key = random(1, 999);
-  state.parametrs_komplect = list_cbed_detal;
-  state.selectShipments = sh;
-};
+// const openComplectation = async sh => {
+//   state.loader = true;
+//   const { list_cbed_detal } = await shipmentsStore.fetchAttributesForShipment({
+//     id: sh.id,
+//     attributes: ['list_cbed_detal']
+//   });
+//   state.loader = false;
+//   if (!list_cbed_detal)
+//     return showMessage(
+//       '',
+//       'Не удалось получить комплектацию задачи на отгрузку',
+//       'w'
+//     );
+//
+//   state.komplect_generate_key = random(1, 999);
+//   state.parametrs_komplect = list_cbed_detal;
+//   state.selectShipments = sh;
+// };
 
 const openDocuments = async shipments => {
   if (!shipments.id) return showMessage('', 'Документов нет', 'w');
