@@ -117,7 +117,7 @@
               />
             </td>
             <td class="table-yui-kit__td" width="181">
-              {{ dateToFormat(shipments.date_by_urgency) }}
+              <YCalendar is-small :set-date="shipments.date_by_urgency" />
             </td>
             <td class="table-yui-kit__td left" width="119">
               {{ dateToFormat(shipments.date_order) }}
@@ -562,5 +562,14 @@ table.table-yui-kit th.table-yui-kit__th {
 
 :deep(.badge .badges-text) {
   padding: 2px 4px 4px 5px;
+}
+
+:deep(.date-picker-yui-kit__wrapper .small) {
+  padding: 0;
+  min-height: 24px;
+}
+
+:deep(.date-picker-yui-kit__header-btn) {
+  height: 32px;
 }
 </style>

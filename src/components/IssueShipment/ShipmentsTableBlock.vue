@@ -1,11 +1,7 @@
 <template>
   <div>
     <div class="shipments_filter">
-      <!--      <DatePicterRange-->
-      <!--        @unmount_handler="unmount_datepicter_range"-->
-      <!--        v-if="state.key_data_pickter"-->
-      <!--        :set_ranges="state.range"-->
-      <!--      />-->
+      <YCalendar :is-range="true" />
       <FilterType
         :selected-values="state.status"
         title="Статус:"
@@ -36,7 +32,6 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import DatePicterRange from '@/UI/DatePicterRange';
 import SortBuyer from '@/components/IssueShipment/SortBuyer';
 import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable';
 import { reactive, onMounted, watch, ref } from 'vue';
@@ -59,8 +54,6 @@ const state = reactive({
   sort_buyer_key: random(1, 999),
   status_sort_key: random(1, 999),
   status: [statusShipment.order, statusShipment.overbue],
-
-  key_data_pickter: 0,
   range: null,
   rangeToTable: null,
   buyerId: null
@@ -70,11 +63,12 @@ const shipmentsTableRef = ref(null);
 watch(
   () => state.range,
   async (newValue, oldValue) => {
+    console.log(newValue);
     if (
       String(newValue?.start) !== String(oldValue?.start) ||
       String(newValue?.end) !== String(oldValue?.end)
     ) {
-      state.rangeToTable = newValue;
+      // state.rangeToTable = newValue;
     }
   }
 );
@@ -93,8 +87,8 @@ const unmount_sh_complit = date => {
 };
 
 const unmount_datepicter_range = async range => {
-  state.key_data_pickter = random(1, 999);
-  state.range = range;
+  console.log(range);
+  // state.range = range;
 };
 
 const unmountSortStatus = async val => {
@@ -132,7 +126,6 @@ const clearAllFilters = async () => {
 onMounted(async () => {
   state.loader = true;
   state.status_sort_key = random(1, 999);
-  state.key_data_pickter = random(1, 999);
   state.loader = false;
 });
 defineExpose({
@@ -145,6 +138,7 @@ defineExpose({
   display: flex;
   margin-top: 15px;
   height: 44px;
+  gap: 10px;
 }
 
 .shipments_block {
@@ -154,5 +148,10 @@ defineExpose({
 .komplect_p span {
   border-bottom: 1px solid #d3d3d3;
   border-left: 1px solid #d3d3d3;
+}
+
+:deep(.date-picker-yui-kit__header .small) {
+  padding: 0;
+  min-height: 24px;
 }
 </style>

@@ -46,7 +46,6 @@ const breadcrumbs = computed(() =>
 );
 
 const getBreadCrumbs = (route, answer = []) => {
-  console.log(route);
   answer.unshift({
     title: route.name,
     path: route.path
