@@ -124,6 +124,10 @@ export interface IFilterProps {
   label?: string;
 }
 
+export interface IPushNotificationProps {
+  isNotApp?: boolean;
+}
+
 export interface IFilterOrders {
   type?: EnumCompanyType[];
   label?: string;

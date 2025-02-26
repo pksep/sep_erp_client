@@ -53,12 +53,11 @@
   </div>
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import { EnumCompanyType, eSelectSpan } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { ITableBuyerProps } from '@/components/BaseBuyer/interfaces/interfaces';
 import { handleScroll } from '@/utils/pagination';
 import { useCompanyStore } from '@/stores/company';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared/dist/company/enums/enums';
 
 const companyStore = useCompanyStore();
 

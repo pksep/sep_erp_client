@@ -1,5 +1,3 @@
-/* @import 'v-calendar/style.css'; */
-
 #app {
   font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -10,7 +8,7 @@
 
 body {
   margin: 0px;
-  background-color: #f8f9fd;
+  background-color: var(--background,#f8f9fd);
 }
 
 .exclamation {

@@ -1,32 +1,29 @@
 <template>
-  <div>
-    <div id="nav" v-if="state.renderApplication">
-      <HeadersNav @exit="unAuth" />
-      <MenuItem />
-      <UserActionNotificationsVue />
-      <PushNotification />
-      <div class="container">
-        <YBreadCrumbs
-          v-if="breadcrumbs"
-          :items="breadcrumbs"
-          :key="route.path"
-          @click="routesSelect"
-        />
-        <Suspense>
-          <template #default>
-            <router-view />
-          </template>
-          <template #fallback>
-            <Loader />
-          </template>
-        </Suspense>
-      </div>
+  <PushNotification :is-not-app="state.renderApplication" />
+  <div id="nav" v-if="state.renderApplication">
+    <HeadersNav @exit="unAuth" />
+    <MenuItem />
+    <UserActionNotificationsVue />
+    <div class="container">
+      <YBreadCrumbs
+        v-if="breadcrumbs"
+        :items="breadcrumbs"
+        :key="route.path"
+        @click="routesSelect"
+      />
+      <Suspense>
+        <template #default>
+          <router-view />
+        </template>
+        <template #fallback>
+          <Loader />
+        </template>
+      </Suspense>
     </div>
-    <div v-if="!state.renderApplication">
-      <Authorization />
-    </div>
-    <div class="garland_image"></div>
   </div>
+  <template v-if="!state.renderApplication">
+    <Authorization />
+  </template>
 </template>
 <script setup lang="ts">
 import '@/assets/style/style.css';

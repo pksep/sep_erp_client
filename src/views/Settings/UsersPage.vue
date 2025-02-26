@@ -162,9 +162,11 @@ import { showMessage } from '@/utils';
 import { reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useUsersStore } from '@/stores/users';
+import { useAuthStore } from '@/stores/auth';
 import { dataFormat, timeFormat } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
+const authStore = useAuthStore();
 const router = useRouter();
 
 const state = reactive({
@@ -237,6 +239,7 @@ const userBan = async () => {
 
   const mes = await usersStore.banUserById(state.id);
   showMessage('', mes.message, mes.type);
+  authStore.removeSession(state.id);
 
   if (mes.type == 's') {
     state.loader = true;

@@ -75,8 +75,7 @@ import { handleScroll } from '@/utils/pagination';
 import { useCompanyStore } from '@/stores/company';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { ITableProviderProps } from '@/components/BaseProvider/interfaces/interfaces';
-import { ModelProviders } from '@sep-erp-server/zod-shared';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared/dist/company/enums/enums';
+import { EnumCompanyType, ModelProviders } from '@sep-erp-server/zod-shared';
 
 const companyStore = useCompanyStore();
 

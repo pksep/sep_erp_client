@@ -626,7 +626,8 @@ import {
   IzdType,
   ActionEntityTypes,
   InstansMaterial,
-  openInNewTab
+  openInNewTab,
+  EnumCompanyType
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -648,7 +649,6 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useScladStore } from '@/stores/sclad';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalDeepDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared/dist/company/enums/enums';
 import { useCompanyStore } from '@/stores/company';
 
 const stockOrderStore = useStockOrderStore();
