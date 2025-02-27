@@ -1,14 +1,17 @@
 import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import {
+  GetTOperationsListDto,
   ICreateProductionTaskData,
+  IGetOperarationListResponse,
   IGetProductionTaskPafination,
   IGetTaskByUser,
   IOnlineBoardData,
   IPlanProductionTaskData,
   IUpdateMarks,
   IUpdateProductionTaskData,
-  IUpdateStatusProductionTaskData
+  IUpdateStatusProductionTaskData,
+  ProductionTaskByTypeOperatoinDto
 } from '@/stores/interfaces/production-task';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
 
@@ -32,7 +35,7 @@ export const useProductionTaskStore = defineStore('production_task', {
   },
   actions: {
     async fetchOnlineBoardItems(data: IOnlineBoardData) {
-      const result = await Reqi(`api/online-board/get-list`, {
+      const result = await Reqi(`api/online-board/list`, {
         method: 'POST',
         body: JSON.stringify(data),
         headers: {
@@ -46,7 +49,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
     async fetchPlanForProductionTask(data: IPlanProductionTaskData) {
-      const result = await Reqi(`api/production-task/get-plan`, {
+      const result = await Reqi(`api/production-task/by-plan`, {
         method: 'POST',
         body: JSON.stringify(data),
         headers: {
@@ -74,7 +77,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
     async fetchGetProductionTaskPagination(data: IGetProductionTaskPafination) {
-      const result = await Reqi(`api/production-task/get-list`, {
+      const result = await Reqi(`api/production-task/list`, {
         method: 'POST',
         body: JSON.stringify(data),
         headers: {
@@ -89,7 +92,7 @@ export const useProductionTaskStore = defineStore('production_task', {
     async fetchUpdateStatusProductionTask(
       data: IUpdateStatusProductionTaskData
     ) {
-      const result = await Reqi(`api/production-task/update-status`, {
+      const result = await Reqi(`api/production-task/status`, {
         method: 'PUT',
         body: JSON.stringify(data),
         headers: {
@@ -114,7 +117,7 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
     async fetchGetTaskByUser(data: IGetTaskByUser) {
-      const result = await Reqi(`api/production-task/get-by-user`, {
+      const result = await Reqi(`api/production-task/by-user`, {
         method: 'POST',
         body: JSON.stringify(data),
         headers: {
@@ -129,17 +132,17 @@ export const useProductionTaskStore = defineStore('production_task', {
       return result;
     },
     async fetchGetTaskCount() {
-      const result = await Reqi(`api/production-task/get-count`);
+      const result = await Reqi(`api/production-task/count`);
       return result;
     },
     async fetchProductionTaskById(productionTaskId: number) {
       const result = await Reqi(
-        `api/production-task/get-by-id/${productionTaskId}`
+        `api/production-task/by-id/${productionTaskId}`
       );
       return result;
     },
     async fetchGetTaskForAllUser() {
-      const result = await Reqi(`api/production-task/get-for-all-users`);
+      const result = await Reqi(`api/production-task/for-all-users`);
       if (result) this.refreshAllTaskForAllUser(result);
 
       return result;
@@ -154,6 +157,21 @@ export const useProductionTaskStore = defineStore('production_task', {
         }
       });
 
+      return result;
+    },
+    async fetchTOpeartionList(
+      data: GetTOperationsListDto
+    ): Promise<IGetOperarationListResponse[]> {
+      const result = await Reqi(`api/production-task/toperations-list`, {
+        query: data
+      });
+
+      return result;
+    },
+    async fetchGetTaskByTOperation(data: ProductionTaskByTypeOperatoinDto) {
+      const result = await Reqi(`api/production-task/by-toperation`, {
+        query: data
+      });
       return result;
     },
     refreshPlanProductionTask(result: any, wType: StockOrderType) {

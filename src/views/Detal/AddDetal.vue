@@ -361,11 +361,13 @@ const routeToBaseDetal = res => {
   if (res.id) showMessage('', 'Деталь усешно создана.', 's');
 
   setTimeout(() => {
+    state.loader = false;
     router.push({
       path: `/detal/edit/false/${res.id}`
     });
-  }, 3000);
+  }, 1);
 };
+
 const checkDesignationUniq = async () => {
   if (isThisExclusionDesignation(state.obj.designation)) {
     state.idWithThisDesignation = 0;
@@ -385,6 +387,7 @@ const checkDesignationUniq = async () => {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 };
+
 const saveDetal = async (): Promise<void> => {
   if (!haracteristicZagRef.value.isAllVariableRecord()) {
     return showMessage(
@@ -405,7 +408,7 @@ const saveDetal = async (): Promise<void> => {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
   if (!state.formData) state.formData = new FormData();
-
+  state.loader = true;
   state.formData.append('techProcessID', null);
   state.formData.append('name', state.obj.name);
   state.formData.append('designation', state.obj.designation);

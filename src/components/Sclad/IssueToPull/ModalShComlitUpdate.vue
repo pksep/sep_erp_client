@@ -117,20 +117,21 @@
                     Наименование изделия
                   </th>
                   <th
-                    data-testid="ModalShComlitUpdate-ShippedProductTableHeadQuantity"
+                    data-testid="ModalShComlitUpdate-ShippedProductTableHead-Shipped-By-ShComplit"
                   >
-                    Кол-во
+                    Отгружено по этой отгрузке
                   </th>
                   <th
-                    data-testid="ModalShComlitUpdate-ShippedProductTableHeadComplectation"
+                    data-testid="ModalShComlitUpdate-ShippedProductTableHead-Shipped"
                   >
-                    Комплектация
+                    Отгружено всего
                   </th>
                   <th
-                    data-testid="ModalShComlitUpdate-ShippedProductTableHeadDesignation"
+                    data-testid="ModalShComlitUpdate-ShippedProductTableHead-Kol"
                   >
-                    Обозначение
+                    Оставшееся количество
                   </th>
+
                   <th
                     data-testid="ModalShComlitUpdate-ShippedProductTableHeadShipmentDate"
                   >
@@ -150,8 +151,10 @@
               </thead>
               <tbody data-testid="ModalShComlitUpdate-ShippedProductTableBody">
                 <tr
+                  @dblclick="() => openModalShipment(sh.id)"
                   v-for="sh of state.child"
                   :key="sh"
+                  class="td-row"
                   data-testid="ModalShComlitUpdate-ShippedProductTableRow"
                 >
                   <td
@@ -184,44 +187,19 @@
                   <!-- Наименование изделия -->
                   <td
                     class="center"
-                    data-testid="ModalShComlitUpdate-ShippedProductTableBodyQuantity"
+                    data-testid="ModalShComlitUpdate-shippedByShComplit"
                   >
+                    {{ sh.shippedByShComplit }}
+                  </td>
+                  <!--  Отгружено по этой отгрузке -->
+                  <td class="center" data-testid="ModalShComlitUpdate-shipped">
+                    {{ sh.shipped }}
+                  </td>
+                  <!--  Отгружено по этой отгрузке -->
+                  <td class="center" data-testid="ModalShComlitUpdate-kol">
                     {{ sh.kol }}
                   </td>
-                  <!-- Кол-во -->
-                  <td
-                    class="center"
-                    @click="openComplectation(sh)"
-                    data-testid="ModalShComlitUpdate-ShippedProductTableBodyComplectation"
-                  >
-                    <img
-                      src="@/assets/img/link.jpg"
-                      class="link_img"
-                      atl="Показать"
-                      v-if="
-                        organiseListToFormat({
-                          kol: sh.kol,
-                          listCbed: sh?.product?.listCbed,
-                          listDetal: sh?.product?.listDetal
-                        }).length
-                      "
-                      data-testid="ModalShComlitUpdate-ShippedProductTableBodyComplectationImage"
-                    />
-                    <p
-                      v-else
-                      data-testid="ModalShComlitUpdate-ShippedProductTableBodyNoComplectation"
-                    >
-                      Нет комплектации
-                    </p>
-                  </td>
-                  <!-- Комплектация -->
-                  <td
-                    class="center"
-                    data-testid="ModalShComlitUpdate-ShippedProductTableBodyDesignation"
-                  >
-                    {{ sh?.product?.designation }}
-                  </td>
-                  <!-- Заводской номер -->
+                  <!--  Отгружено по этой отгрузке -->
                   <td
                     class="center"
                     data-testid="ModalShComlitUpdate-ShippedProductTableBodyShipmentDate"
@@ -231,7 +209,7 @@
                   <!-- Дата факт. отгрузки -->
                   <td
                     class="center cursor"
-                    @click="selectUser('executor')"
+                    @click.stop="selectUser('executor')"
                     data-testid="ModalShComlitUpdate-ShippedProductTableBodyExecutor"
                   >
                     {{
@@ -241,7 +219,7 @@
                   <!-- ФИО сборщика -->
                   <td
                     class="center cursor"
-                    @click="selectUser('controller')"
+                    @click.stop="selectUser('controller')"
                     data-testid="ModalShComlitUpdate-ShippedProductTableBodyController"
                   >
                     {{
@@ -254,108 +232,6 @@
                 </tr>
               </tbody>
             </table>
-          </div>
-        </div>
-
-        <div data-testid="ModalShComlitUpdate-OrderInfo">
-          <h3 data-testid="ModalShComlitUpdate-OrderInfoTitle">
-            Информация о Заказе
-          </h3>
-
-          <ShipmentsHeader data-testid="ModalShComlitUpdate-ShipmentsHeader" />
-
-          <div
-            v-if="
-              state.childrens &&
-              state.childrens?.length &&
-              state.getOneShipments?.id
-            "
-            data-testid="ModalShComlitUpdate-OrderPositions"
-          >
-            <h4 data-testid="ModalShComlitUpdate-OrderPositionsTitle">
-              Позиции по Счету:
-            </h4>
-            <TableShipments
-              v-if="state.childrens?.length"
-              :fixed_table="'fixed_table_10'"
-              :shipmentsArr="state.childrens"
-              :cheked_show="true"
-              :select_sh="state.getOneShipments?.id"
-              @unmount_dbclick="unmount_dbclick"
-              @unmount_sh="unmount_sh"
-              :return_dbclick="true"
-              :no_set="true"
-              :is_search="false"
-              data-testid="ModalShComlitUpdate-TableShipments"
-            />
-          </div>
-        </div>
-
-        <div
-          width="300px;"
-          class="flex_direction"
-          data-testid="ModalShComlitUpdate-AdditionalInfo"
-        >
-          <div data-testid="ModalShComlitUpdate-AdditionalInfoNote">
-            <h3 data-testid="ModalShComlitUpdate-AdditionalInfoNoteTitle">
-              Примечание
-            </h3>
-            <textarea
-              maxlength="250"
-              v-model="state.description"
-              disabled
-              data-testid="ModalShComlitUpdate-AdditionalInfoNoteTextarea"
-            ></textarea>
-          </div>
-          <div
-            class="file_content"
-            data-testid="ModalShComlitUpdate-AdditionalInfoDocuments"
-          >
-            <h3 data-testid="ModalShComlitUpdate-AdditionalInfoDocumentsTitle">
-              Документы
-            </h3>
-            <div
-              v-if="
-                state.getOneShipments?.documents &&
-                state.getOneShipments?.documents?.length
-              "
-              data-testid="ModalShComlitUpdate-AdditionalInfoDocumentsList"
-            >
-              <table
-                data-testid="ModalShComlitUpdate-AdditionalInfoDocumentsTable"
-              >
-                <thead
-                  data-testid="ModalShComlitUpdate-AdditionalInfoDocumentsTableHead"
-                >
-                  <tr
-                    data-testid="ModalShComlitUpdate-AdditionalInfoDocumentsTableHeadRow"
-                  >
-                    <th
-                      data-testid="ModalShComlitUpdate-AdditionalInfoDocumentsTableHeadFileName"
-                    >
-                      Файл
-                    </th>
-                  </tr>
-                </thead>
-                <tbody
-                  data-testid="ModalShComlitUpdate-AdditionalInfoDocumentsTableBody"
-                >
-                  <tr
-                    v-for="fil of state.getOneShipments.documents"
-                    :key="fil"
-                    class="td-row"
-                    @click="setDocs(fil)"
-                    data-testid="ModalShComlitUpdate-AdditionalInfoDocumentsTableRow"
-                  >
-                    <td
-                      data-testid="ModalShComlitUpdate-AdditionalInfoDocumentsTableRowFileName"
-                    >
-                      {{ fil.name }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
           </div>
         </div>
 
@@ -392,12 +268,14 @@
           </div>
         </div>
       </div>
-      <ModalKomplect
-        v-if="state.selectShipment"
-        :key="state.komplectGenerateKey"
-        :shipment-id="state.selectShipment?.id"
-        data-testid="ModalShComlitUpdate-ModalKomplect"
+
+      <ModalShipments
+        :key="state.modalShipmentKey"
+        v-if="state.modalShipmentKey"
+        :id_shipments="state.selectShipmentId"
+        data-testid="ModalShComlitUpdate-modal-shipments"
       />
+
       <ModalAddFile
         :parametrs="state.docFiles"
         v-if="state.isChangeFolderFile"
@@ -439,15 +317,14 @@ import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import TableDocument from '@/components/FileBase/TableDocument';
-import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
-import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
 import { useModal } from '@/extensions/use-modal';
-import { reactive, onMounted, computed, defineAsyncComponent } from 'vue';
+import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useShipmentStore } from '@/stores/shipments';
 import { IModalShComlitUpdateProps } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
-import { dateToFormat, organiseListToFormat } from '@sep-erp-server/zod-shared';
+import { dateToFormat } from '@sep-erp-server/zod-shared';
+import ModalShipments from '@/components/IssueShipment/ModalShipments';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -471,7 +348,8 @@ const state = reactive({
   keyModalUser: random(1, 999),
 
   child: [],
-  selectShipment: null,
+  modalShipmentKey: null,
+  selectShipmentId: null,
 
   numberComplit: '',
   date_shipments: new Date().toLocaleDateString('ru-RU'),
@@ -497,10 +375,6 @@ const state = reactive({
   getOneShipments: computed(() => shipmentsStore.getOneShipments)
 });
 
-const TableShipments = defineAsyncComponent(
-  () => import('@/components/IssueShipment/TableKomplect')
-);
-
 const unmount_user_modal = data => {
   if (!data) return false;
 
@@ -517,30 +391,6 @@ const unmount = data => {
   console.log(data);
 };
 
-/**
- * @TODO функция не определена.
- * @date 22.07.2024
- */
-const unmount_sh = data => {
-  console.log(data);
-};
-
-/**
- * @TODO функция не определена.
- * @date 22.07.2024
- */
-const unmount_dbclick = data => {
-  console.log(data);
-};
-
-/**
- * @TODO функция не определена.
- * @date 22.07.2024
- */
-const setDocs = data => {
-  console.log(data);
-};
-
 const file_unmount = e => {
   if (!e) return 0;
   state.formData = e.formData;
@@ -553,31 +403,9 @@ const file_unmount = e => {
   }
 };
 
-const childrenSord = async id => {
-  try {
-    const result = await shipmentsStore.fetchAllShipmentsById({
-      id,
-      light: true
-    });
-
-    if (!result) return destroyModalF();
-    shipmentsStore.setOneShipment(result);
-
-    const ship_id_for_children = result.parent_id || result.id;
-
-    const childrens = await shipmentsStore.fetchIncludesFolderSh({
-      id: ship_id_for_children,
-      includes: ['childrens']
-    });
-    if (childrens) {
-      const child = childrens.childrens.filter(el => el.id != result.id);
-      state.childrens = child;
-    }
-    const res = [result];
-    state.childrens.push(res[0]);
-  } catch (err) {
-    console.error(err, 'shipments modal beforeCreateF');
-  }
+const openModalShipment = (shipmentId: number): void => {
+  state.modalShipmentKey = random(1, 999);
+  state.selectShipmentId = shipmentId;
 };
 
 const update = async () => {
@@ -591,13 +419,6 @@ const update = async () => {
 
   state.child = res.shipments;
 
-  let find = null;
-  for (const item of state.child) {
-    if (!item.parent_id) find = item;
-  }
-  if (find) await childrenSord(find.id);
-  else if (state.child?.length) await childrenSord(state.child[0].id);
-
   state.description = res.description;
   state.documentsData = res?.documents || [];
   state.loader = false;
@@ -610,11 +431,6 @@ const combackComplit = async () => {
   else showMessage('', 'Не удалось поменять статус', 'e');
 
   return destroyModalF();
-};
-
-const openComplectation = shipment => {
-  state.komplectGenerateKey = random(1, 999);
-  state.selectShipment = shipment;
 };
 
 const selectUser = type => {

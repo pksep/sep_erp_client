@@ -80,7 +80,7 @@
                   Дата план. отгрузки
                 </th>
                 <th data-testid="ModalShipmentsToIzed-thead-th5-buyers">
-                  Кол-во Изделий на Заказ
+                  Кол-во сущностей на заказ
                 </th>
                 <th data-testid="ModalShipmentsToIzed-thead-th6-buyers">
                   Дефицит на заказ
@@ -166,7 +166,7 @@
                     Дата Заказа
                   </th>
                   <th data-testid="ModalShipmentsToIzed-thead-th3-sclad">
-                    Кол-во Изделий на Заказ
+                    Кол-во изделий на Заказ
                   </th>
                   <th data-testid="ModalShipmentsToIzed-thead-th4-sclad">
                     Оприходовано по заказу

@@ -1,5 +1,6 @@
+<!-- @TODO компонент нигде не юзается. удалить-->
 <template>
-  <div v-if="state.shipments" data-testid="ShComplit-MainContainer">
+  <div data-testid="ShComplit-MainContainer">
     <div class="block head_block" data-testid="ShComplit-head-block">
       <p>
         <span data-testid="ShComplit-order-number-label">
@@ -77,17 +78,12 @@
         :title="''"
         :key="state.table_document_key"
         :documents="state.documentsData"
-        data-testid="ShComplit-documents-table"
       />
 
       <div style="margin-bottom: 50px">
         <h3 data-testid="ShComplit-add-files-heading">Добавить файлы</h3>
         <div style="height: 50px">
-          <FileLoader
-            :typeGetFile="'getfile'"
-            @unmount="file_unmount"
-            data-testid="ShComplit-file-loader"
-          />
+          <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
         </div>
       </div>
       <div
@@ -110,7 +106,6 @@
       :parametrs="state.docFiles"
       v-if="state.showModalFiles"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="ShComplit-modal-open-file"
     />
   </div>
 </template>

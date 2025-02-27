@@ -43,6 +43,10 @@ export interface IModalNormTimeOperationProps {
   izdelie: any;
 }
 
+export interface IModalShComplitList {
+  shipmentId: number;
+}
+
 export interface IModalShipmentsToIzedProps {
   id: number;
   type: EntityTypes;
