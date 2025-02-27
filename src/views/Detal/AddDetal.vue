@@ -366,6 +366,7 @@ const routeToBaseDetal = res => {
     });
   }, 3000);
 };
+
 const checkDesignationUniq = async () => {
   if (isThisExclusionDesignation(state.obj.designation)) {
     state.idWithThisDesignation = 0;
@@ -385,6 +386,7 @@ const checkDesignationUniq = async () => {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 };
+
 const saveDetal = async (): Promise<void> => {
   if (!haracteristicZagRef.value.isAllVariableRecord()) {
     return showMessage(
