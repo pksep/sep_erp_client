@@ -82,3 +82,20 @@ export interface IUpdateMarks {
   productionTaskId: number;
   employeePositions: any[];
 }
+
+export interface IGetOperarationListResponse {
+  tOperationId: number;
+  tOperationName: string;
+  count: number;
+}
+
+export class GetTOperationsListDto {
+  productionTaskIds?: number[];
+  productionOperationType: StockOrderType;
+}
+
+export class ProductionTaskByTypeOperatoinDto {
+  productionTaskIds?: number[];
+  productionOperationType: StockOrderType;
+  tOperationId: number;
+}
