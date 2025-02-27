@@ -47,6 +47,7 @@ const state = reactive({
   loader: false,
   obj: {},
   getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
+  listMaterial: [],
   material: {
     id: null,
     entity: null,
