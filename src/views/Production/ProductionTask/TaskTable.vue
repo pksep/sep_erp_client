@@ -103,10 +103,6 @@ const click = (item: any): void => {
 </script>
 
 <style soped>
-.table-container {
-  width: 100%;
-}
-
 .select {
   width: auto;
   height: auto;
