@@ -732,8 +732,10 @@ const updateAssemble = async () => {
 };
 
 const paginationFetch = async () => {
+  state.loader = true;
   state.assemblesCurrentPage++;
   const res = await updateAssemble();
+  state.loader = false;
   return res;
 };
 
