@@ -38,8 +38,8 @@
               :key="operation"
               class="table-yui-kit__tr"
               draggable="true"
-              @dragstart="e => dragstartOperation(e)"
-              @dragleave="e => dragleaveOperation(e, inx)"
+              @dragstart="e => dragstartOperation(e, operation.idx)"
+              @dragleave="e => dragleaveOperation(e, operation.idx, inx)"
               @click="e => selectTr(e.target, operation)"
             >
               <td class="table-yui-kit__td table-yui-kit__td-center">
@@ -186,7 +186,11 @@
 
 import { showMessage } from '@/utils/';
 import { random, isEmpty } from 'lodash';
-import { eSelectSpan, photoPreloadUrl } from '@sep-erp-server/zod-shared';
+import {
+  eSelectSpan,
+  IzdType,
+  photoPreloadUrl
+} from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
@@ -280,36 +284,6 @@ const openHistory = (): void => {
   state.parametrs.historyKey = random(10, 999);
 };
 
-/*
-const changeOperation = (val, operation, type) => {
-  let eqID = operation.eqID;
-  let instrumentID = operation.instrumentID;
-  let instrumentMerID = operation.instrumentMerID;
-  let instrumentOsnID = operation.instrumentOsnID;
-
-  if (type == 'eq') eqID = val;
-  if (type == 'inst') instrumentID = val;
-  if (type == 'mer') instrumentMerID = val;
-  if (type == 'osn') instrumentOsnID = val;
-
-  operationStore.updateOperationTech({
-    eqID,
-    instrumentID,
-    instrumentMerID,
-    instrumentOsnID,
-    id: operation.id
-  });
-};
-*/
-
-/*
-const bannedOperation = () => {
-  if (!state.operationSelect) return 0;
-
-  operationStore.banOperation(state.operationSelect.id);
-};
-*/
-
 const deleteStorage = (close = false) => {
   localStorage.removeItem('tpID');
   operationStore.removeOperationStorage();
@@ -358,14 +332,17 @@ const saveTechProcess = async () => {
   return (state.openModal = false);
 };
 
-const dragstartOperation = position => {
+const dragstartOperation = (position: any, idx: number): void => {
+  if (idx === 1 || props.entityType !== IzdType.detal) return;
   if (position.screenY) state.screenY = position.screenY;
 };
 
-const dragleaveOperation = (position, inx) => {
+const dragleaveOperation = (position: any, idx: number, inx: number): void => {
+  if (idx === 1 || props.entityType !== IzdType.detal) return;
   if (state.screenY && position.screenY) {
     if (state.screenY > position.screenY)
       operationStore.movingOperation({ inx, positionTo: 'top' });
+
     if (state.screenY < position.screenY)
       operationStore.movingOperation({ inx, positionTo: 'bottom' });
   }
@@ -436,7 +413,6 @@ table.table-yui-kit {
   border: 0;
   table-layout: fixed;
 }
-
 td.table-yui-kit__td:not(.table-yui-kit__td-center) {
   text-align: left;
 }
@@ -492,6 +468,10 @@ th.table-yui-kit__th {
   border: none;
   place-content: center;
   grid-auto-flow: column;
+  position: sticky;
+  bottom: 30px;
+  left: 30px;
+  right: 30px;
   background: var(--white);
   box-shadow: var(--shadow2);
   padding: 15px;
