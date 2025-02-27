@@ -9,7 +9,7 @@
       data-testid="OnlineBoard-operationTable"
       :items="state.getOnlineBoardItems"
       :key="state.keyOperationTable"
-      :workingType="state.workingType"
+      :working-type="state.workingType"
     />
 
     <div
