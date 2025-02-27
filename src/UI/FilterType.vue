@@ -13,7 +13,7 @@
 <script setup lang="ts">
 import { IFilterTypeProps } from '@/UI/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
-import { DtoEnumCompanyType } from '@sep-erp-server/zod-shared';
+import { DtoEnumCompanyType } from '@sep-erp-server/zod-shared/dist/company/enums/enums';
 
 const props = withDefaults(defineProps<IFilterTypeProps>(), {
   options: () => [],

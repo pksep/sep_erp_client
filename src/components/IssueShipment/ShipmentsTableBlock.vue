@@ -4,21 +4,21 @@
       <YCalendar
         is-range
         @change="unmount_datepicter_range"
-        :range="state.range"
+        :range="state.rangeToTable"
       />
-      <!--      <DatePicterRange-->
-      <!--        @unmount_handler="unmount_datepicter_range"-->
-      <!--        v-if="state.key_data_pickter"-->
-      <!--        :set_ranges="state.range"-->
-      <!--      />-->
       <FilterType
         :selected-values="state.status"
         title="Статус:"
         is="statusType"
         @change="unmountSortStatus"
       />
-      <SortBuyer :key="state.sort_buyer_key" @unmount="unmount_sort_buyer" />
-      <YButton @click="clearAllFilters" disabled pill>Сбросить</YButton>
+      <FilterSelect
+        title="Покупатели: "
+        :selected-label="state.selectedBuyer?.name"
+        @click="state.showBuyersModal = true"
+        @clear="clearSelectedBuyer"
+      />
+      <YButton @click="clearAllFilters" pill>Сбросить</YButton>
     </div>
     <div class="shipments_block">
       <ShipmentsTable
@@ -29,24 +29,31 @@
         :is_print="props.is_print"
         :shipmentStatus="state.status"
         :shipment_sclad="true"
-        :buyer_id="state.buyerId"
+        :buyer_id="state.selectedBuyer?.id"
         @unmount_sh_complit="unmount_sh_complit"
         @unmount="unmount_table_shipments"
       />
     </div>
+
+    <ModalListBuyer
+      v-if="state.showBuyersModal"
+      :default-buyer="state.selectedBuyer"
+      @unmount="state.showBuyersModal = false"
+      @change="selectBuyer"
+    />
 
     <Loader v-if="state.loader" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { random } from 'lodash';
-import SortBuyer from '@/components/IssueShipment/SortBuyer';
 import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable';
-import { reactive, onMounted, watch, ref } from 'vue';
+import { reactive, ref } from 'vue';
 import { IShipmentsTableBlockProps } from '@/components/IssueShipment/interfaces/interfaces';
-import { statusShipment } from '@sep-erp-server/zod-shared';
+import { ModelCompany, statusShipment } from '@sep-erp-server/zod-shared';
 import FilterType from '@/UI/FilterType.vue';
+import FilterSelect from '@/UI/FilterSelect.vue';
+import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 
 const emit = defineEmits(['unmount_select_shipment']);
 const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
@@ -56,31 +63,18 @@ const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
 });
 const state = reactive({
   showShipmentModal: false,
+  showBuyersModal: false,
+  selectedBuyer: null,
   selectShipments: null,
   loader: false,
-  promtKeys: null,
-  tr: null,
-  sort_buyer_key: random(1, 999),
-  status_sort_key: random(1, 999),
   status: [statusShipment.order, statusShipment.overbue],
-  range: null,
-  rangeToTable: null,
-  buyerId: null
+  rangeToTable: {
+    start: new Date(),
+    end: new Date()
+  }
 });
 
 const shipmentsTableRef = ref(null);
-watch(
-  () => state.range,
-  async (newValue, oldValue) => {
-    console.log(newValue);
-    if (
-      String(newValue?.start) !== String(oldValue?.start) ||
-      String(newValue?.end) !== String(oldValue?.end)
-    ) {
-      // state.rangeToTable = newValue;
-    }
-  }
-);
 
 const unmount_table_shipments = sh => {
   state.selectShipments = sh;
@@ -97,7 +91,7 @@ const unmount_sh_complit = date => {
 
 const unmount_datepicter_range = range => {
   if (range.start && range.end) {
-    state.range = range;
+    state.rangeToTable = range;
   }
 };
 
@@ -114,8 +108,12 @@ const unmountSortStatus = async val => {
   }
 };
 
-const unmount_sort_buyer = async num => {
-  state.buyerId = num;
+const selectBuyer = (buyer: ModelCompany) => {
+  state.selectedBuyer = buyer;
+};
+
+const clearSelectedBuyer = () => {
+  state.selectedBuyer = null;
 };
 
 const shipmentComplit = async (result = false) => {
@@ -123,21 +121,16 @@ const shipmentComplit = async (result = false) => {
 
   shipmentsTableRef.value.updateClearPagination();
   state.status = [statusShipment.done];
-  state.status_sort_key = random(1, 999);
   state.loader = false;
 };
 
 const clearAllFilters = async () => {
-  state.sort_buyer_key = random(1, 999);
-  state.status_sort_key = random(1, 999);
-  state.range = null;
+  state.selectedBuyer = null;
+  state.rangeToTable = { start: new Date(), end: new Date() };
+  state.status = [statusShipment.order, statusShipment.overbue];
   shipmentsTableRef.value.clearAllFilters();
 };
-onMounted(async () => {
-  state.loader = true;
-  state.status_sort_key = random(1, 999);
-  state.loader = false;
-});
+
 defineExpose({
   shipmentComplit
 });

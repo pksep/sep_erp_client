@@ -148,3 +148,8 @@ export interface IFilterTypeProps {
   is: string;
   selectedValues?: string[];
 }
+
+export interface IFilterSelectProps {
+  title: string;
+  selectedLabel: string | null;
+}

@@ -1,13 +1,16 @@
 <template>
   <div class="shipments-content">
-    <div class="table-yui-kit__border table-yui-kit-with-scroll">
+    <div
+      class="table-yui-kit__border table-yui-kit-with-scroll"
+      @scroll="e => nextTick(() => callPagination(e))"
+    >
       <table class="table-yui-kit" id="tableshipments">
         <thead class="table-yui-kit__thead table-file-head">
           <tr class="table-yui-kit__tr">
             <th class="table-yui-kit__th colored" id="check" width="26">
               {{ ' ' }}
             </th>
-            <th class="table-yui-kit__th colored" width="63">№</th>
+            <th class="table-yui-kit__th colored" width="64">№</th>
             <th class="table-yui-kit__th colored" width="109">
               Артикул изделия
             </th>
@@ -38,7 +41,7 @@
               <div class="search">
                 <YSearch
                   :placeholder="'Поиск по Номеру заказа, артиклу или наименованию'"
-                  @unmount="keySearch"
+                  @input="keySearch"
                 />
               </div>
             </th>
@@ -46,7 +49,6 @@
         </thead>
         <tbody
           class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
-          @scroll="e => nextTick(() => callPagination(e))"
         >
           <tr
             class="table-yui-kit__tr"
@@ -58,7 +60,7 @@
             @dblclick="shipmentsModal"
           >
             <td class="table-yui-kit__td" width="26">{{ ' ' }}</td>
-            <td class="table-yui-kit__td" width="63">{{ index + 1 }}</td>
+            <td class="table-yui-kit__td" width="64">{{ index + 1 }}</td>
             <td class="table-yui-kit__td left" width="109">
               {{ shipments.product ? shipments.product.articl : 'Нет Изделия' }}
             </td>
@@ -176,7 +178,7 @@
 </template>
 <script setup lang="ts">
 import print from 'print-js';
-import { random } from 'lodash';
+import { debounce, random } from 'lodash';
 import { showMessage } from '@/utils/';
 import { eSelectSpan, dateToFormat } from '@sep-erp-server/zod-shared';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
@@ -197,8 +199,7 @@ const shipmentsStore = useShipmentStore();
 
 const emit = defineEmits(['unmount', 'unmount_sh_complit', 'unmount_search']);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
-  shipmentStatus: () => [statusShipment.done, statusShipment.overbue],
-  buyer_id: 0
+  shipmentStatus: () => [statusShipment.done, statusShipment.overbue]
 });
 
 const state = reactive({
@@ -284,15 +285,13 @@ watch(
 watch(
   () => props.buyer_id,
   async newValue => {
-    if (newValue !== 0) {
-      state.loader = true;
-      shipmentsStore.clearShipments();
-      state.currentPage = 0;
-      state.searchString = '';
-      state.buyerIdFromProps = newValue;
-      await updateData();
-      state.loader = false;
-    }
+    state.loader = true;
+    shipmentsStore.clearShipments();
+    state.currentPage = 0;
+    state.searchString = '';
+    state.buyerIdFromProps = newValue;
+    await updateData();
+    state.loader = false;
   }
 );
 
@@ -309,14 +308,13 @@ const updateClearPagination = async () => {
   await updateData();
 };
 
-const keySearch = async str => {
-  state.loader = true;
+const keySearch = debounce(async (str): Promise<void> => {
   shipmentsStore.clearShipments();
   state.currentPage = 0;
   state.searchString = str;
   await updateData();
-  state.loader = false;
-};
+}, 1000);
+
 // const openWaybillModal = async shipments => {
 //   state.loader = true;
 //   const { productId } = shipments;
@@ -447,18 +445,16 @@ const paginationFetch = async () => {
 };
 
 const callPagination = event => {
-  state.loader = true;
+  console.log('test');
   handleScroll({
     event,
     fetchFunction: paginationFetch,
     filesCount: state.getShipmentsCount,
     allFilesLength: state.getShipments.length,
     state: state,
-    scrollElement: '.scroll-table',
+    scrollElement: '.table-yui-kit-with-scroll',
     el: document
   });
-
-  state.loader = false;
 };
 onMounted(async () => {
   shipmentsStore.clearShipments();
@@ -517,11 +513,15 @@ div.table-yui-kit__border {
     }
 
     & tbody.table-yui-kit__tbody.table-file-body {
-      height: 270px;
-
       & tr.table-yui-kit__tr {
         &:nth-of-type(2n) {
           --background: var(--blue15);
+        }
+
+        &:last-child {
+          td {
+            border-bottom: 0.5px solid #e0e0e0;
+          }
         }
 
         & td.table-yui-kit__td {
