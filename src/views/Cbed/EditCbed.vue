@@ -642,17 +642,26 @@ const saveCbed = async () => {
   const files = state.documentsData.map(file => file.id).filter(Boolean);
   state.formData.append('file_base', JSON.stringify(files));
 
-  if (route.params.copy == 'false') {
+  if (route.params.copy === 'false') {
     state.formData.append('id', state.id);
     await cbedStore.updateCbed(state.formData);
-  } else {
-    await cbedStore.createNewCbEd(state.formData);
-  }
 
+    reloadPage();
+  } else {
+    const cbed = await cbedStore.createNewCbEd(state.formData);
+    cbed && reloadPage(cbed.id);
+  }
+};
+
+const reloadPage = (cbedId?: number): void => {
   setTimeout(() => {
     state.formData = new FormData();
     state.loader = false;
-    window.location.reload();
+    cbedId
+      ? router.push({
+          path: `/cbed/edit/false/${cbedId}`
+        })
+      : window.location.reload();
   }, 1000);
 };
 
@@ -782,7 +791,7 @@ onMounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({
     light: true,
-    checked_caсhе: false,
+    checkedCaсhе: false,
     includeRole: false
   });
   let izd_products = await cbedStore.fetchIncludesCbed({
