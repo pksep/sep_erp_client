@@ -624,16 +624,18 @@ onMounted(async () => {
       state.childrens = state.childrens.concat(props.selected_sh);
     }
 
-    state.childrens = state.childrens.map(children => {
-      const quantityToShipp = children.kol;
-      return {
-        ...children,
-        countToShipp:
-          children.product.quantity < quantityToShipp
-            ? children.product.quantity
-            : quantityToShipp
-      };
-    });
+    state.childrens = state.childrens
+      .map(children => {
+        const quantityToShipp = children.kol;
+        return {
+          ...children,
+          countToShipp:
+            children.product.quantity < quantityToShipp
+              ? children.product.quantity
+              : quantityToShipp
+        };
+      })
+      .filter(children => children.countToShipp);
     if (!state.childrens.length) {
       showMessage('', 'Вы не можете отгрузить данные заказы', 'w');
       return destroyModalF();
