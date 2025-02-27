@@ -212,15 +212,15 @@
     <ModalBaseFiles
       v-if="state.parametrs.fileModal"
       :key="state.parametrs.fileKey"
-      :fileArrModal="state.obj.documents"
+      :file-arr-modal="state.obj.documents"
       @unmount="unmountFileModal"
       :search="state.obj.designation"
     />
     <ModalTechProcess
       v-if="state.parametrs.techProcessesModal"
-      :key="state.parametrs.techProcessesKey"
       :entity-type="props.is"
       @unmount="unmountTechProcess"
+      @close="state.parametrs.techProcessesModal = false"
       :documents="state.obj.documents"
       :tech-process-id="state.obj.techProcesses?.id"
       :entity-id="state.obj.id"

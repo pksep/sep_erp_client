@@ -1,5 +1,9 @@
 <template>
-  <YModal :open="state.openModal" class="modal-tech-process">
+  <YModal
+    :open="state.openModal"
+    @close="closeModal"
+    class="modal-tech-process"
+  >
     <h3 class="modal-tech-process__title">Технологический процесс</h3>
     <section class="modal-tech-process__table">
       <div class="table-yui-kit__border">
@@ -110,28 +114,8 @@
     <section class="modal-tech-process__documents">
       <div class="modal-tech-process__documents-media">
         <h4 class="modal-tech-process__heading">Медиа файлы</h4>
-        <MediaSlider v-if="state.dataMedia" static :data="state.dataMedia" />
-        <TableDocument enable-change :documents="state.documentsData" />
-        <div class="modal-tech-process__documents-dnd">
-          <DragAndDrop title="Прикрепить документ" @unmount="fileUnmount" />
-        </div>
-        <YButton
-          @click="addFileModal"
-          class="modal-tech-process__documents-media__btn"
-          size="small"
-        >
-          <template #left-icon>
-            <YIcon width="16" height="16" name="plus" />
-          </template>
-          Добавить из базы
-        </YButton>
+        <AttachFileComponent v-model="state.documentsData" editable />
       </div>
-      <ModalBaseFiles
-        v-if="state.parametrs.fileModal"
-        :key="state.parametrs.fileKey"
-        :fileArrModal="state.documentsData"
-        @unmount="unmountFileModal"
-      />
       <div class="modal-tech-process__textarea">
         <h4 class="modal-tech-process__heading">Описание / примечание</h4>
         <YTextarea
@@ -192,24 +176,20 @@ import {
   photoPreloadUrl
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, onUnmounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import { useTechProcess } from '@/stores/techprocess';
 import { IModalTechProcessProps } from '@/components/BaseDetal/interfaces/interfaces';
-import DragAndDrop from '@/UI/DragDropFile';
-import TableDocument from '@/components/FileBase/TableDocument';
-import MediaSlider from '@/components/FileBase/MediaSlider';
-import ModalAddOperation from '@/components/BaseDetal/ModalAddOperation';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
+import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 
 const techProcessStore = useTechProcess();
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
 
-const emits = defineEmits(['unmount']);
+const emits = defineEmits(['unmount', 'close']);
 
 const props = withDefaults(defineProps<IModalTechProcessProps>(), {});
 
@@ -260,20 +240,6 @@ const getName = (arr: Array, id: number): string => {
   return str;
 };
 
-const fileUnmount = (res): Promise<void> =>
-  res?.files.map(f =>
-    state.dataMedia.push({ name: f.name, path: f.url, ban: f.ban })
-  );
-
-const addFileModal = (): void => {
-  state.parametrs.fileModal = true;
-  state.parametrs.fileKey = random(1, 999);
-};
-
-const unmountFileModal = (res): void => {
-  if (res) state.dataMedia.push({ ...res, path: PATH_TO_FILE_CDN + res.path });
-};
-
 const openCreateInformation = (): void => {
   state.parametrs.operationShow = true;
   state.parametrs.operationKey = random(10, 999);
@@ -289,6 +255,18 @@ const deleteStorage = (close = false) => {
   operationStore.removeOperationStorage();
   emits('unmount');
   if (close) return (state.openModal = false);
+};
+
+onUnmounted(() => {
+  closeModal();
+});
+
+const closeModal = () => {
+  state.openModal = false;
+
+  setTimeout(() => {
+    emits('close');
+  }, 100);
 };
 
 const saveTechProcess = async () => {
@@ -425,6 +403,7 @@ th.table-yui-kit__th {
 .modal-tech-process {
   min-height: 100vh;
   padding: 10px;
+  display: grid;
   width: 80%;
   overflow-x: hidden;
   & :deep(.modal-yui-kit__modal-content) {
