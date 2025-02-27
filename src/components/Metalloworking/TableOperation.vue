@@ -38,7 +38,7 @@
               data-testid="TableOperation-Header-DetalDesignation"
               width="3%"
             >
-              Обозначение Детали
+              Обозначение
               <input
                 type="checkbox"
                 id="checbox_th"
@@ -53,7 +53,7 @@
               data-testid="TableOperation-Header-DetalName"
               width="6%"
             >
-              Наименование Детали
+              Наименование
               <input
                 type="checkbox"
                 id="checbox_th"
