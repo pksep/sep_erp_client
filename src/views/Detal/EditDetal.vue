@@ -732,23 +732,30 @@ const saveDetal = async (): Promise<void> => {
   state.formData.append('materialList', JSON.stringify(state.materialList));
   if (props.editAndCopt == 'true') {
     const res = await detalStore.createNewDetal(state.formData);
-    res?.id && showMessage('', 'Деталь успешно создана.', 's');
+    res?.id;
+    if (res?.id) {
+      showMessage('', 'Деталь успешно создана.', 's');
+      await reloadPage(res?.id);
+    }
   } else {
     const res = await detalStore.fetchUpdateDetal(state.formData);
-    res?.id && showMessage('', 'Деталь успешно обновлена.', 's');
+    if (res?.id) {
+      showMessage('', 'Деталь успешно обновлена.', 's');
+      await reloadPage(res?.id);
+    }
   }
-
-  clearData();
 };
 
-const clearData = () => {
-  setTimeout(() => {
-    state.loader = false;
+const reloadPage = async (detalId?: number): Promise<void> => {
+  setTimeout(async () => {
     state.formData = new FormData();
-    window.location.reload();
-  }, 1000);
+    state.loader = false;
 
-  navigationStore.delitPathNavigate(route.path);
+    await router.push({
+      path: `/detal/edit/false/${detalId}`
+    });
+    location.reload();
+  }, 1000);
 };
 
 const addPokMat = () => {

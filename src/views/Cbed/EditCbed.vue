@@ -645,23 +645,23 @@ const saveCbed = async () => {
   if (route.params.copy === 'false') {
     state.formData.append('id', state.id);
     await cbedStore.updateCbed(state.formData);
-
-    reloadPage();
+    reloadPage(state.id);
   } else {
     const cbed = await cbedStore.createNewCbEd(state.formData);
+
     cbed && reloadPage(cbed.id);
   }
 };
 
-const reloadPage = (cbedId?: number): void => {
-  setTimeout(() => {
+const reloadPage = async (cbedId?: number): Promise<void> => {
+  setTimeout(async () => {
     state.formData = new FormData();
     state.loader = false;
-    cbedId
-      ? router.push({
-          path: `/cbed/edit/false/${cbedId}`
-        })
-      : window.location.reload();
+
+    await router.push({
+      path: `/cbed/edit/false/${cbedId}`
+    });
+    location.reload();
   }, 1000);
 };
 
@@ -753,7 +753,7 @@ const updateForEdit = async () => {
     state.documentsData.forEach(file =>
       state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
     );
-    state.id = state.getOneSelectCbEd.id;
+    if (route.params.copy == 'false') state.id = state.getOneSelectCbEd.id;
 
     const { techProcesses } = await cbedStore.getOneCbedTechProcess(
       state.getOneSelectCbEd.id
@@ -777,6 +777,8 @@ const showModalNode = () => {
 
 onMounted(async () => {
   if (!route.params?.id) return router.back();
+
+  if (route.params.copy == 'false') state.id = Number(route.params.id);
 
   const res = await cbedStore.getOneCbEdById({
     id: Number(route.params.id),
