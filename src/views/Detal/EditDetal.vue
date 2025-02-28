@@ -324,6 +324,7 @@
           <h3
             class="link_h3"
             @click="showTechProcess"
+            v-if="!state.isEditAndCopt"
             data-testid="EditDetalContent_left_block_rightTechprocessH3"
           >
             Технологический процес
@@ -695,7 +696,10 @@ const saveDetal = async (): Promise<void> => {
 
   state.loader = true;
 
-  state.formData.append('techProcessID', state.techProcessID || null);
+  state.formData.append(
+    'techProcessID',
+    state.isEditAndCopt ? null : state.techProcesses?.id || null
+  );
   state.formData.append('name', state.obj.name);
   state.formData.append('designation', state.obj.designation);
   state.formData.append('responsible', state.obj.responsible);
