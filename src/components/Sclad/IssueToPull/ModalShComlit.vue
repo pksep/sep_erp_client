@@ -188,6 +188,7 @@
                     <input
                       type="number"
                       @input="event => changeShippedKol(event, index)"
+                      :disabled="!shipmentShildren.countToShipp"
                       :value="shipmentShildren.countToShipp"
                       :style="{ width: '50px' }"
                       :min="1"
@@ -329,8 +330,8 @@
               v-else
               style="color: red; font-weight: bold; text-align: center"
             >
-              Вы не можете отгрузить заказ. <br />готово к отгрузки меньше
-              заказаного кол-ва
+              Вы не можете отгрузить заказ. <br />
+              Нет свободных изделий к отгрузке
             </p>
           </div>
         </div>
@@ -624,22 +625,16 @@ onMounted(async () => {
       state.childrens = state.childrens.concat(props.selected_sh);
     }
 
-    state.childrens = state.childrens
-      .map(children => {
-        const quantityToShipp = children.kol;
-        return {
-          ...children,
-          countToShipp:
-            children.product.quantity < quantityToShipp
-              ? children.product.quantity
-              : quantityToShipp
-        };
-      })
-      .filter(children => children.countToShipp);
-    if (!state.childrens.length) {
-      showMessage('', 'Вы не можете отгрузить данные заказы', 'w');
-      return destroyModalF();
-    }
+    state.childrens = state.childrens.map(children => {
+      const quantityToShipp = children.kol;
+      return {
+        ...children,
+        countToShipp:
+          children.product.quantity < quantityToShipp
+            ? children.product.quantity
+            : quantityToShipp
+      };
+    });
 
     state.shipments = state.childrens[0];
     update();
