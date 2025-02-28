@@ -639,7 +639,9 @@ const saveProduct = async () => {
     const newProduct = await productStore.createNewProduct(state.formData);
     setTimeout(async () => {
       state.loader = false;
+
       await router.push(`/product/edit/false/${newProduct.id}`);
+      location.reload();
       state.formData = new FormData();
     }, 1000);
   }
@@ -778,6 +780,7 @@ const showModalNode = () => {
 
 onMounted(async () => {
   if (!route.params?.id) return router.back();
+  if (route.params.copy == 'false') state.id = Number(route.params?.id);
 
   const res = await productStore.getAllProductById({
     id: Number(route.params.id),
