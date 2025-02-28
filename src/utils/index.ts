@@ -36,4 +36,16 @@ const showMessage = (
   }
 };
 
-export { showMessage };
+const toPascalCase = (input: string): string => {
+  return input
+    .split(/[^a-zA-Z0-9]+/)
+    .map(word => {
+      if (word.length > 0) {
+        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+      }
+      return '';
+    })
+    .join('');
+};
+
+export { showMessage, toPascalCase };

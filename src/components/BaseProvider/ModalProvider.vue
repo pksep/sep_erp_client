@@ -1,7 +1,7 @@
 <template>
   <div
     class="right-menu-modal"
-    data-testid="ModalProvider-RightMenuModal-Container"
+    :data-testid="`ModalProvider-RightMenuModal-Container${props.dataTestid}`"
   >
     <div
       :class="destroyModalLeft"
@@ -12,25 +12,41 @@
       :class="destroyModalRight"
       data-testid="ModalProvider-ContentModalRight-Container"
     >
-      <div :style="hiddens">
-        <div>
-          <div class="flex-box-main">
-            <div class="left-block-bprovider">
+      <div :style="hiddens" data-testid="ModalProvider-Hiddens">
+        <div data-testid="ModalProvider-Wrapper">
+          <div data-testid="ModalProvider-Main" class="flex-box-main">
+            <div
+              class="left-block-bprovider"
+              data-testid="ModalProvider-LeftBlock"
+            >
               <h3 data-testid="ModalProvider-Title-ProvidersBase">
                 База поставщиков
               </h3>
-              <div class="scroll-table" style="height: 400px">
+              <div
+                data-testid="ModalProvider-TableProvider-Scroll"
+                class="scroll-table"
+                style="height: 400px"
+              >
                 <table
                   class="provider_table_modal"
                   data-testid="ModalProvider-TableProvider-Table"
                 >
-                  <thead>
-                    <tr>
-                      <th>ИНН</th>
-                      <th style="width: 440px">Наименование поставщика</th>
+                  <thead data-testid="ModalProvider-TableProvider-TableHead">
+                    <tr data-testid="ModalProvider-TableProvider-TableRow">
+                      <th
+                        data-testid="ModalProvider-TableProvider-TableHeadInn"
+                      >
+                        ИНН
+                      </th>
+                      <th
+                        data-testid="ModalProvider-TableProvider-TableHeadName"
+                        style="width: 440px"
+                      >
+                        Наименование поставщика
+                      </th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody data-testid="ModalProvider-TableProvider-Tbody">
                     <tr
                       v-for="provider in props.allProvider"
                       :key="provider"
@@ -42,19 +58,35 @@
                             (e.target as HTMLElement).parentElement
                           )
                       "
-                      data-testid="ModalProvider-TableProvider-Row"
+                      :data-testid="`ModalProvider-TableProvider-Row${provider.id}`"
                     >
-                      <td>{{ provider.inn }}</td>
-                      <td>{{ provider.name }}</td>
+                      <td
+                        :data-testid="`ModalProvider-TableProvider-Inn${provider.id}`"
+                      >
+                        {{ provider.inn }}
+                      </td>
+                      <td
+                        :data-testid="`ModalProvider-TableProvider-Name${provider.id}`"
+                      >
+                        {{ provider.name }}
+                      </td>
                     </tr>
-                    <tr>
-                      <td>...</td>
-                      <td>...</td>
+                    <tr data-testid="ModalProvider-TableProvider-TableRowEmpty">
+                      <td data-testid="ModalProvider-TableProvider-TdEmpty">
+                        ...
+                      </td>
+                      <td data-testid="ModalProvider-TableProvider-TdEmpty">
+                        ...
+                      </td>
                     </tr>
                   </tbody>
                 </table>
               </div>
-              <div class="btn-control" v-if="props.getProvider">
+              <div
+                class="btn-control"
+                v-if="props.getProvider"
+                data-testid="ModalProvider-Select-ButtonControl"
+              >
                 <button
                   class="btn-small btn-add"
                   @click="returnProvider"
@@ -64,30 +96,39 @@
                 </button>
               </div>
             </div>
-            <div class="right-block-bprovider">
+            <div
+              data-testid="ModalProvider-RightBlock"
+              class="right-block-bprovider"
+            >
               <h3 data-testid="ModalProvider-Title-DetailedProviderInfo">
                 Подробная информация о поставщике
               </h3>
-              <div class="block">
-                <div class="first-block-description">
-                  <p>
-                    <span>Наименование: </span
+              <div class="block" data-testid="ModalProvider-Block">
+                <div
+                  class="first-block-description"
+                  data-testid="ModalProvider-Block-Description"
+                >
+                  <p data-testid="ModalProvider-BlockParagraph-Name">
+                    <span data-testid="ModalProvider-BlockParagraph-NameText"
+                      >Наименование: </span
                     ><input
                       type="text"
                       :value="state.obj.name"
                       data-testid="ModalProvider-Input-ProviderName"
                     />
                   </p>
-                  <p>
-                    <span>ИНН: </span
+                  <p data-testid="ModalProvider-BlockParagraph-Inn">
+                    <span data-testid="ModalProvider-BlockParagraph-InnText"
+                      >ИНН: </span
                     ><input
                       type="text"
                       :value="state.obj.inn"
                       data-testid="ModalProvider-Input-ProviderInn"
                     />
                   </p>
-                  <p>
-                    <span>КПП: </span
+                  <p data-testid="ModalProvider-BlockParagraph-Cpp">
+                    <span data-testid="ModalProvider-BlockParagraph-CppText"
+                      >КПП: </span
                     ><input
                       type="text"
                       :value="state.obj.cpp"
@@ -95,11 +136,16 @@
                     />
                   </p>
                 </div>
-                <div>
-                  <div class="block-d-r">
-                    <div>
-                      <div>
-                        <h3>Реквизиты</h3>
+                <div data-testid="ModalProvider-BlockDetails-Wrapper">
+                  <div
+                    class="block-d-r"
+                    data-testid="ModalProvider-BlockDetails"
+                  >
+                    <div data-testid="ModalProvider-BlockDetails-Div1">
+                      <div data-testid="ModalProvider-BlockDetails-Div2">
+                        <h3 data-testid="ModalProvider-BlockDetails-Title">
+                          Реквизиты
+                        </h3>
                         <table
                           class="table_rek"
                           data-testid="ModalProvider-Table-Requisites"
@@ -107,15 +153,26 @@
                           <tr
                             class="td-row"
                             v-for="rek in state.obj.rekvisit"
-                            :key="rek"
+                            :key="rek.id"
+                            :data-testid="`ModalProvider-Table-Requisites${rek.id}`"
                           >
-                            <th>{{ rek.name }}</th>
-                            <td>{{ rek.description }}</td>
+                            <th
+                              :data-testid="`ModalProvider-Table-RequisitesHeaderName${rek.id}`"
+                            >
+                              {{ rek.name }}
+                            </th>
+                            <td
+                              :data-testid="`ModalProvider-Table-RequisitesDescription${rek.id}`"
+                            >
+                              {{ rek.description }}
+                            </td>
                           </tr>
                         </table>
                       </div>
-                      <div>
-                        <h3>Контакты</h3>
+                      <div data-testid="ModalProvider-Contacts-Wrapper">
+                        <h3 data-testid="ModalProvider-Contacts-Title">
+                          Контакты
+                        </h3>
                         <table
                           class="table_rek"
                           data-testid="ModalProvider-Table-Contacts"
@@ -123,29 +180,47 @@
                           <tr
                             class="td-row"
                             v-for="cont in state.obj.contact"
-                            :key="cont"
+                            :key="cont.id"
+                            :data-testid="`ModalProvider-Table-ContactsRow${cont.id}`"
                           >
-                            <th>{{ cont.initial }}</th>
-                            <th>{{ cont.description }}</th>
+                            <th
+                              :data-testid="`ModalProvider-Table-ContactsInitial${cont.id}`"
+                            >
+                              {{ cont.initial }}
+                            </th>
+                            <th
+                              :data-testid="`ModalProvider-Table-ContactsDescription${cont.id}`"
+                            >
+                              {{ cont.description }}
+                            </th>
                           </tr>
                         </table>
                       </div>
-                      <div>
-                        <h3>Описание / примечание</h3>
+                      <div data-testid="ModalProvider-Description-Wrapper">
+                        <h3 data-testid="ModalProvider-Description-Textarea">
+                          Описание / примечание
+                        </h3>
                         <textarea
                           maxlength="250"
                           :value="state.obj.description"
                           class="table_rek"
                           data-testid="ModalProvider-Textarea-ProviderDescription"
                         ></textarea>
-                        <h3>История изменений</h3>
+                        <h3
+                          data-testid="ModalProvider-Description-HistoryOfChange"
+                        >
+                          История изменений
+                        </h3>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
-              <div>
-                <div class="btn-control block endgroup">
+              <div data-testid="ModalProvider-Print">
+                <div
+                  class="btn-control block endgroup"
+                  data-testid="ModalProvider-PrintButtons"
+                >
                   <button
                     class="btn-black"
                     data-testid="ModalProvider-Button-PrintProviderInfo"
