@@ -591,12 +591,8 @@ const unmount_har_zam = ({
   mat_zag,
   mat_zag_zam
 }) => {
-  if (state.isChangeZam) {
-    state.mat_zag = mat_zag;
-    state.mat_zag_zam = mat_zag_zam;
-  } else {
-    state.isChangeZam = true;
-  }
+  state.mat_zag = mat_zag;
+  state.mat_zag_zam = mat_zag_zam;
 
   state.obj.workpiece_characterization = workpiece_characterization;
   state.obj.characteristic = characteristic;
@@ -822,10 +818,18 @@ onBeforeMount(async () => {
   state.obj.characteristic = detal.characteristic;
   state.obj.responsible = detal.user ? detal.user.id : null;
 
+  const materialsMap = [];
+
   for (const material of detal.materials) {
-    if (detal?.mat_zag === material.id) state.mat_zag = material;
-    if (detal?.mat_zag_zam === material.id) state.mat_zag_zam = material;
+    if (detal?.mat_zag === material.id) {
+      materialsMap[0] = material;
+    }
+    if (detal?.mat_zag_zam === material.id) {
+      materialsMap[1] = material;
+    }
   }
+
+  [state.mat_zag, state.mat_zag_zam] = materialsMap;
 
   const { techProcesses } = await detalStore.getOneDetalTechProcess(detal.id);
 
