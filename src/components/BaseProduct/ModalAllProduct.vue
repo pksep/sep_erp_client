@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalAllProducts-rightMenuModal">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -71,6 +71,7 @@ import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
 import TableProduct from '@/components/BaseProduct/TableProduct';
+import { IDataTestidProp } from '@/utils/types/types';
 
 const productStore = useProductStore();
 const authStore = useAuthStore();
@@ -89,6 +90,8 @@ const state = reactive({
     authStore.hasRoleAccess('baseProduct', 'changeEverything')
   )
 });
+
+const props = defineProps<IDataTestidProp>();
 
 const setProduct = ({ product, e }) => {
   state.selecteProduct = product;
