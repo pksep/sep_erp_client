@@ -209,22 +209,22 @@
                   <!-- Дата факт. отгрузки -->
                   <td
                     class="center cursor"
-                    @click.stop="selectUser('executor')"
+                    @click.stop="selectUser('executor', sh.id)"
                     data-testid="ModalShComlitUpdate-ShippedProductTableBodyExecutor"
                   >
                     {{
-                      state.createrUser ? state.createrUser?.initial : 'Выбрать'
+                      sh?.builder?.initial ? sh?.builder?.initial : 'Выбрать'
                     }}
                   </td>
                   <!-- ФИО сборщика -->
                   <td
                     class="center cursor"
-                    @click.stop="selectUser('controller')"
+                    @click.stop="selectUser('controller', sh.id)"
                     data-testid="ModalShComlitUpdate-ShippedProductTableBodyController"
                   >
                     {{
-                      state.responsibleUser
-                        ? state.responsibleUser?.initial
+                      sh?.controller?.initial
+                        ? sh?.controller?.initial
                         : 'Выбрать'
                     }}
                   </td>
@@ -346,7 +346,7 @@ const state = reactive({
   komplectGenerateKey: random(1, 999),
   showModalUser: false,
   keyModalUser: random(1, 999),
-
+  selectShippedId: null,
   child: [],
   modalShipmentKey: null,
   selectShipmentId: null,
@@ -377,9 +377,17 @@ const state = reactive({
 
 const unmount_user_modal = data => {
   if (!data) return false;
+  const shipmentInedx = state.child.findIndex(
+    shippedShipment => shippedShipment.id === state.selectShippedId
+  );
 
-  if (state.typeOpen == 'executor') state.createrUser = data;
-  if (state.typeOpen == 'controller') state.responsibleUser = data;
+  if (shipmentInedx !== -1) {
+    state.child[shipmentInedx][
+      state.typeOpen === 'executor' ? 'builder' : 'controller'
+    ] = data;
+  }
+
+  state.selectShippedId = null;
   state.typeOpen = '';
 };
 
@@ -433,8 +441,12 @@ const combackComplit = async () => {
   return destroyModalF();
 };
 
-const selectUser = type => {
+const selectUser = (
+  type: 'executor' | 'controller',
+  shipmentId: number
+): void => {
   state.typeOpen = type;
+  state.selectShippedId = shipmentId;
 
   state.showModalUser = true;
   state.keyModalUser = random(1, 999);
@@ -443,6 +455,15 @@ const selectUser = type => {
 const fetchUpdate = async () => {
   state.formData.append('id', props.complit.id);
   state.formData.append('description', state.description);
+  const childrens = state.child.map(childShipment => {
+    return {
+      id: childShipment.id,
+      shipped: childShipment.shippedByShComplit,
+      builderId: childShipment.builder?.id || null,
+      controllerId: childShipment.controller?.id || null
+    };
+  });
+  state.formData.append('shippedShipments', JSON.stringify(childrens));
 
   const updateResult = await shipmentsStore.fetchCreateShUpdate(state.formData);
   if (updateResult)
@@ -456,7 +477,9 @@ onMounted(async () => {
   state.loader = true;
   if (!props.complit) return destroyModalF();
   await buyerStore.fetchAllBuyers(true);
+
   await update();
+
   state.loader = false;
 });
 </script>
