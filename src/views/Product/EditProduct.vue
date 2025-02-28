@@ -254,7 +254,11 @@
                 операции)</span
               >
             </h3>
-            <h3 v-else class="link_h3" @click="createTechProcess">
+            <h3
+              v-else-if="!state.isEditAndCopt"
+              class="link_h3"
+              @click="createTechProcess"
+            >
               Добавить технологический процесс
             </h3>
             <h3 class="link_h3">Себестоимость</h3>
@@ -602,7 +606,11 @@ const saveProduct = async () => {
 
   if (!state.formData) state.formData = new FormData();
   state.loader = true;
-  state.formData.append('techProcessID', state.techProcesses?.id || null);
+
+  state.formData.append(
+    'techProcessID',
+    state.isEditAndCopt ? null : state.techProcesses?.id || null
+  );
   state.formData.append('name', state.obj.name);
   state.formData.append('articl', state.obj.articl);
   state.formData.append('responsible', state.obj.responsible);
