@@ -489,7 +489,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { useRoute, useRouter } from 'vue-router';
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onBeforeMount, reactive, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
@@ -509,6 +509,7 @@ const navigationStore = useNavigationStore();
 const props = withDefaults(defineProps<IEditDetalProps>(), {});
 
 const state = reactive({
+  isChangeZam: false,
   obj: {
     designation: '',
     name: '',
@@ -590,8 +591,13 @@ const unmount_har_zam = ({
   mat_zag,
   mat_zag_zam
 }) => {
-  state.mat_zag = mat_zag;
-  state.mat_zag_zam = mat_zag_zam;
+  if (state.isChangeZam) {
+    state.mat_zag = mat_zag;
+    state.mat_zag_zam = mat_zag_zam;
+  } else {
+    state.isChangeZam = true;
+  }
+
   state.obj.workpiece_characterization = workpiece_characterization;
   state.obj.characteristic = characteristic;
 };
@@ -787,7 +793,7 @@ const showModalNode = () => {
   state.key_node_modal = random(1, 999);
 };
 
-onMounted(async () => {
+onBeforeMount(async () => {
   if (!route.params?.id) return router.back();
 
   const res = await detalStore.getOneDetal({
@@ -805,7 +811,7 @@ onMounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
 
-  const detal = state.getOneSelectDetal;
+  const detal = res;
   state.obj.designation = detal.designation;
   state.obj.name = detal.name;
   state.obj.description = detal.description;
@@ -816,10 +822,10 @@ onMounted(async () => {
   state.obj.characteristic = detal.characteristic;
   state.obj.responsible = detal.user ? detal.user.id : null;
 
-  detal.materials.forEach(e => {
-    if (detal?.mat_zag == e.id) state.mat_zag = e;
-    if (detal?.mat_zag_zam == e.id) state.mat_zag_zam = e;
-  });
+  for (const material of detal.materials) {
+    if (detal?.mat_zag === material.id) state.mat_zag = material;
+    if (detal?.mat_zag_zam === material.id) state.mat_zag_zam = material;
+  }
 
   const { techProcesses } = await detalStore.getOneDetalTechProcess(detal.id);
 
