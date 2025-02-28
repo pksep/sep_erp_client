@@ -642,6 +642,7 @@ const saveProduct = async () => {
     setTimeout(() => {
       state.loader = false;
       state.formData = new FormData();
+      window.location.reload();
     }, 1000);
   } else {
     const newProduct = await productStore.createNewProduct(state.formData);
@@ -649,7 +650,7 @@ const saveProduct = async () => {
       state.loader = false;
 
       await router.push(`/product/edit/false/${newProduct.id}`);
-      location.reload();
+      window.location.reload();
       state.formData = new FormData();
     }, 1000);
   }
