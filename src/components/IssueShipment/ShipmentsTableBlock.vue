@@ -11,6 +11,7 @@
         title="Статус:"
         is="statusType"
         @change="unmountSortStatus"
+        :max-show-count="1"
       />
       <FilterSelect
         title="Покупатели: "

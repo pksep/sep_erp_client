@@ -51,15 +51,28 @@
           class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
         >
           <tr
-            class="table-yui-kit__tr"
             v-for="(shipments, index) of state.getShipments"
             :key="shipments"
-            @click="
-              e => toSelect(shipments, (e.target as HTMLElement).parentElement)
-            "
-            @dblclick="shipmentsModal"
+            @click="() => handleActiveShipment(shipments)"
+            :class="[
+              'table-yui-kit__tr',
+              { active: state.activedShipment?.id === shipments.id }
+            ]"
           >
-            <td class="table-yui-kit__td" width="26">{{ ' ' }}</td>
+            <td class="table-yui-kit__td" width="26">
+              <YPopover
+                :options="[
+                  {
+                    value: 'Комплектация',
+                    function: () => (state.selectedShipment = shipments)
+                  },
+                  {
+                    value: 'Примечание',
+                    function: openDescription
+                  }
+                ]"
+              />
+            </td>
             <td class="table-yui-kit__td" width="64">{{ index + 1 }}</td>
             <td class="table-yui-kit__td left" width="109">
               {{ shipments.product ? shipments.product.articl : 'Нет Изделия' }}
@@ -67,7 +80,7 @@
             <td
               class="table-yui-kit__td left link"
               width="251"
-              @click="state.selectedProductId = shipments.product.id"
+              @click="state.selectedProductId = shipments.product?.id"
             >
               {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
             </td>
@@ -142,16 +155,15 @@
         v-if="state.itemFiles !== null"
         :key="state.keyWhenModalGenerateFileOpen"
       />
-      <ModalKomplect
-        v-if="state.parametrs_komplect"
-        :key="state.komplect_generate_key"
-        :parametrs="state.parametrs_komplect"
-        :shipments="state.selectShipments"
+      <ModalShipmentComplect
+        v-if="!!state.selectedShipment"
+        :shipment="state.selectedShipment"
+        @close="state.selectedShipment = null"
       />
       <ModalShipments
         :key="state.key_modal_shipments"
-        v-if="state.show_modal_shipments && state.selectShipments.id"
-        :id_shipments="state.selectShipments.id"
+        v-if="state.show_modal_shipments && state.selectedShipment.id"
+        :id_shipments="state.selectedShipment.id"
         :shipment_sclad="props.shipment_sclad"
         @unmount_sh_complit="unmount_sh_complit"
         @unmount_shpment="unmount_shpment"
@@ -180,19 +192,18 @@
 import print from 'print-js';
 import { debounce, random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { eSelectSpan, dateToFormat } from '@sep-erp-server/zod-shared';
-import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
+import { dateToFormat, ModelShipments } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
 import { reactive, computed, watch, onMounted, nextTick } from 'vue';
-// import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
 import { IShipmentsTableProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { statusShipment } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentComplect.vue';
 
 const shipmentsStore = useShipmentStore();
 // const assembleStore = useAssembleStore();
@@ -203,7 +214,8 @@ const props = withDefaults(defineProps<IShipmentsTableProps>(), {
 });
 
 const state = reactive({
-  selectShipments: null,
+  selectedShipment: null,
+  activedShipment: null,
   tr: null,
   select_tr: null,
   description_show: false,
@@ -315,6 +327,11 @@ const keySearch = debounce(async (str): Promise<void> => {
   await updateData();
 }, 1000);
 
+const handleActiveShipment = (shipment: ModelShipments) => {
+  state.activedShipment = shipment;
+  emit('unmount', shipment);
+};
+
 // const openWaybillModal = async shipments => {
 //   state.loader = true;
 //   const { productId } = shipments;
@@ -327,43 +344,11 @@ const keySearch = debounce(async (str): Promise<void> => {
 //   state.loader = false;
 // };
 
-const shipmentsModal = () => {
-  if (state.selectShipments) {
-    state.arrShipmentsState = state.getShipments;
-    state.key_modal_shipments = random(1, 999);
-    state.show_modal_shipments = true;
-  }
+const openDescription = description => {
+  state.showDescriptionModal = true;
+  state.descriptionKey = random(1, 999);
+  state.description = description;
 };
-
-// const shipmentsNullOneHandle = sh => {
-//   return shipmentsNullOne(sh);
-// };
-
-const _select = shipments => {
-  if (state.selectShipments && state.selectShipments.id == shipments.id)
-    state.selectShipments = null;
-
-  state.selectShipments = shipments;
-  emit('unmount', state.selectShipments);
-};
-
-const toSelect = (shipments, e) => {
-  state.tr = eSelectSpan(state.tr, e);
-  _select(shipments);
-};
-
-// const toSetShipments = (shipments, e) => {
-//   state.select_tr = eSelectSpan(state.select_tr, e, 'checkbox_block_select');
-//   _select(shipments);
-//   emit('unmount', shipments);
-//   setTimeout(() => state.tr?.classList.remove('td-row-all'), 0);
-// };
-//
-// const openDescription = description => {
-//   state.showDescriptionModal = true;
-//   state.descriptionKey = random(1, 999);
-//   state.description = description;
-// };
 
 const dateDifferenceHandle = (date1: string, date2: string) => {
   const diffInMillis = new Date(date2).getTime() - new Date(date1).getTime();
@@ -380,26 +365,9 @@ const daysToGo = (isoDateString: string) => {
   return different;
 };
 
-// const openComplectation = async sh => {
-//   state.loader = true;
-//   const { list_cbed_detal } = await shipmentsStore.fetchAttributesForShipment({
-//     id: sh.id,
-//     attributes: ['list_cbed_detal']
-//   });
-//   state.loader = false;
-//   if (!list_cbed_detal)
-//     return showMessage(
-//       '',
-//       'Не удалось получить комплектацию задачи на отгрузку',
-//       'w'
-//     );
-//
-//   state.komplect_generate_key = random(1, 999);
-//   state.parametrs_komplect = list_cbed_detal;
-//   state.selectShipments = sh;
-// };
+const openDocuments = async (shipments: ModelShipments) => {
+  if (!shipments.base) return;
 
-const openDocuments = async shipments => {
   if (!shipments.id) return showMessage('', 'Документов нет', 'w');
   const ships = await shipmentsStore.fetchDocumentsShipments(shipments.id);
 
@@ -426,6 +394,10 @@ const clearAllFilters = async () => {
 };
 const updateData = async () => {
   state.loader = true;
+  if (state.currentPage === 0) {
+    state.activedShipment = null;
+    emit('unmount', null);
+  }
   await shipmentsStore.fetchShipmentsPagination({
     offset: state.currentPage,
     status: props.shipmentStatus,
@@ -445,7 +417,6 @@ const paginationFetch = async () => {
 };
 
 const callPagination = event => {
-  console.log('test');
   handleScroll({
     event,
     fetchFunction: paginationFetch,
@@ -475,7 +446,7 @@ div.shipments-content {
 
 div.table-yui-kit__border {
   overflow: scroll;
-  height: 480px;
+  height: calc(100vh - 315px);
 
   &::-webkit-scrollbar {
     height: 0;
@@ -490,12 +461,12 @@ div.table-yui-kit__border {
     width: max-content;
     border: none;
 
-    & *:hover {
-      --background: inherit;
-    }
-
     & thead.table-yui-kit__thead {
       z-index: 1;
+
+      & *:hover {
+        --background: inherit;
+      }
 
       & tr.table-yui-kit__tr {
         & th.table-yui-kit__th {
@@ -516,6 +487,10 @@ div.table-yui-kit__border {
       & tr.table-yui-kit__tr {
         &:nth-of-type(2n) {
           --background: var(--blue15);
+          &:hover,
+          &.active {
+            --background: var(--blue11);
+          }
         }
 
         &:last-child {
@@ -571,5 +546,9 @@ table.table-yui-kit th.table-yui-kit__th {
 
 :deep(.date-picker-yui-kit__header-btn) {
   height: 32px;
+}
+
+:deep(.td-row-all) {
+  background: transparent;
 }
 </style>

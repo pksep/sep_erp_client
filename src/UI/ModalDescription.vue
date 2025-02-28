@@ -5,9 +5,9 @@
       @click="closeModal('unmount', state.description)"
     ></div>
     <div :class="destroyModalRight">
-      <div :style="hiddens">
+      <div :style="hiddens" class="modal-content">
         <h3>Примечание</h3>
-        <textarea maxlength="250" v-model="state.description"></textarea>
+        <YTextarea readonly maxlength="250" v-model="state.description" />
       </div>
     </div>
   </div>
@@ -39,3 +39,25 @@ onMounted(() => {
   if (props.parametrs) state.description = props.parametrs;
 });
 </script>
+
+<style scoped>
+.modal-content {
+  padding: 30px;
+
+  & h3 {
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 24.2px;
+    letter-spacing: 0;
+    margin: 0 0 15px;
+  }
+}
+
+:deep(.input-yui-kit) {
+  --white: var(--blue15);
+}
+
+:deep(.content-modal-right-menu) {
+  width: 587px;
+}
+</style>

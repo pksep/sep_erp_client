@@ -6,6 +6,7 @@
       :title="props.title"
       @change="handleChange"
       :selected-values="props.selectedValues"
+      :max-show-count="props.maxShowCount"
     />
   </div>
 </template>
@@ -19,7 +20,8 @@ const props = withDefaults(defineProps<IFilterTypeProps>(), {
   options: () => [],
   title: 'Тип:',
   is: '',
-  selectedValues: () => []
+  selectedValues: () => [],
+  maxShowCount: 9
 });
 
 const state = reactive({
