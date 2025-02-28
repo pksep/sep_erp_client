@@ -184,6 +184,7 @@ import { IModalTechProcessProps } from '@/components/BaseDetal/interfaces/interf
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
+import ModalAddOperation from '@/components/BaseDetal/ModalAddOperation.vue';
 
 const techProcessStore = useTechProcess();
 const authStore = useAuthStore();
@@ -318,8 +319,9 @@ const dragstartOperation = (position: any, idx: number): void => {
 const dragleaveOperation = (position: any, idx: number, inx: number): void => {
   if (idx === 1 || props.entityType !== IzdType.detal) return;
   if (state.screenY && position.screenY) {
-    if (state.screenY > position.screenY)
+    if (state.screenY > position.screenY) {
       operationStore.movingOperation({ inx, positionTo: 'top' });
+    }
 
     if (state.screenY < position.screenY)
       operationStore.movingOperation({ inx, positionTo: 'bottom' });
