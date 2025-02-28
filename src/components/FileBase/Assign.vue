@@ -1,80 +1,80 @@
 <template>
   <div
     class="mini_modal_background"
-    data-testid="Assign-mini_modal_background"
+    data-testid="Assign-MiniModalBackground"
   ></div>
   <div class="mini-modal" v-if="state.hasAcess" data-testid="Assign-mini-modal">
-    <div class="cross" @click="exitModal">
-      <span data-testid="Assign-cross-span">Присвоить</span>
-      <unicon name="times" fill="gray" data-testid="Assign-cross-unicon" />
+    <div data-testid="Assign-Cross" class="cross" @click="exitModal">
+      <span data-testid="Assign-Cross-Span">Присвоить</span>
+      <unicon name="times" fill="gray" data-testid="Assign-CrossUnicon" />
     </div>
     <button
       class="btn-small"
       @click="addingFileToDetal"
-      data-testid="Assign-btn-small-addingFileToDetal"
+      data-testid="Assign-ButtonSmall-addingFileToDetal"
     >
       Присвоить к детали
     </button>
     <button
       class="btn-small"
       @click="addingFileToCbed"
-      data-testid="Assign-btn-small-addingFileToCbed"
+      data-testid="Assign-ButtonSmall-addingFileToCbed"
     >
       Присвоить к Сборочной единице
     </button>
     <button
       class="btn-small"
       @click="addingFileToProduct"
-      data-testid="Assign-btn-small-addingFileToProduct"
+      data-testid="Assign-ButtonSmall-addingFileToProduct"
     >
       Присвоить к Изделию
     </button>
     <button
       class="btn-small"
       @click="addingFileToEquipment"
-      data-testid="Assign-btn-small-addingFileToEquipment"
+      data-testid="Assign-ButtonSmall-addingFileToEquipment"
     >
       Присвоить к Оборудованию
     </button>
     <button
       class="btn-small"
       @click="addingFileToTools"
-      data-testid="Assign-btn-small-addingFileToTools"
+      data-testid="Assign-ButtonSmall-addingFileToTools"
     >
       Присвоить к Инструменту или оснастки
     </button>
     <button
       class="btn-small"
       @click="addingFileToMaterial"
-      data-testid="Assign-btn-small-addingFileToMaterial"
+      data-testid="Assign-ButtonSmall-addingFileToMaterial"
     >
       Присвоить к Материалу
     </button>
     <button
       class="btn-small"
       @click="addingFileToProvider"
-      data-testid="Assign-btn-small-addingFileToProvider"
+      data-testid="Assign-ButtonSmall-addingFileToProvider"
     >
       Присвоить к Поставщику
     </button>
     <button
       class="btn-small"
       @click="addingFileToBuyer"
-      data-testid="Assign-btn-small-addingFileToBuyer"
+      data-testid="Assign-ButtonSmall-addingFileToBuyer"
     >
       Присвоить к Покупателю
     </button>
     <button
       class="btn-small"
       @click="addingFileToInventary"
-      data-testid="Assign-btn-small-addingFileToInventary"
+      data-testid="Assign-ButtonSmall-addingFileToInventary"
     >
       Присвоить к Техники или инвентарю
     </button>
     <button
       class="btn-small"
       @click="addingFileToUser"
-      data-testid="Assign-btn-small-addingFileToUser"
+      data-testid="Assign-ButtonSmall-addingFileToUser"
     >
       Присвоить к Пользователю
     </button>

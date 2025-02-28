@@ -70,69 +70,94 @@
         </thead>
         <tbody data-testid="IssueController-Table-Body">
           <tr
-            data-testid="IssueController-Table-Body-Row"
             v-for="issue in state.getMyController"
             @click="showIssue(issue)"
             :key="issue"
+            :data-testid="`IssueController-Table-Body-Row${issue.id}`"
           >
-            <td data-testid="IssueController-Table-Body-Number" class="center">
+            <td
+              :data-testid="`IssueController-TableBody-Number${issue.id}`"
+              class="center"
+            >
               {{ issue.name.split('от')[0].slice(1, 2) }}
             </td>
-            <td data-testid="IssueController-Table-Body-Date" class="center">
+            <td
+              :data-testid="`IssueController-TableBody-Date${issue.id}`"
+              class="center"
+            >
               {{ issue.dateUse }}
             </td>
             <td
-              data-testid="IssueController-Table-Body-DaysLeft"
+              :data-testid="`IssueController-TableBody-DaysLeft${issue.id}`"
               class="center"
             >
               {{ incrementDay(issue.dateUse, issue.normTime) }}
             </td>
-            <td data-testid="IssueController-Table-Body-Source">
+            <td :data-testid="`IssueController-TableBody-Source${issue.id}`">
               {{ issue.sourse ? JSON.parse(issue.sourse).login : '' }}
             </td>
-            <td data-testid="IssueController-Table-Body-Name">
+            <td :data-testid="`IssueController-TableBody-Name${issue.id}`">
               {{ issue.name }}
             </td>
-            <td data-testid="IssueController-Table-Body-Urgency" class="center">
-              {{ state.srokList[issue.srok] }}
-            </td>
-            <td data-testid="IssueController-Table-Body-Executor">
-              <select class="select-small">
-                <option v-for="us in issue.users" :value="us.id" :key="us.id">
-                  {{ us.login }}
-                </option>
-              </select>
-            </td>
-            <td data-testid="IssueController-Table-Body-DueDate">
-              {{ dateIncrementHours(issue.dateUse, issue.normTime) }}
-            </td>
             <td
-              data-testid="IssueController-Table-Body-TimeToComplete"
+              :data-testid="`IssueController-TableBody-Urgency${issue.id}`"
               class="center"
             >
-              {{ issue.normTime }}
+              {{ state.srokList[issue.srok] }}
             </td>
-            <td data-testid="IssueController-Table-Body-Controller">
-              <select class="select-small">
+            <td :data-testid="`IssueController-TableBody-Executor${issue.id}`">
+              <select
+                class="select-small"
+                :data-testid="`IssueController-TableBody-ExecutorSelect${issue.id}`"
+              >
                 <option
-                  v-for="us in issue.controllers"
+                  v-for="us in issue.users"
                   :value="us.id"
-                  :key="us"
+                  :key="us.id"
+                  :data-testid="`IssueController-TableBody${issue.id}-ExecutorSelectOption${us.id}`"
                 >
                   {{ us.login }}
                 </option>
               </select>
             </td>
-            <td data-testid="IssueController-Table-Body-ControlDate">
+            <td :data-testid="`IssueController-TableBody-DueDate${issue.id}`">
               {{ dateIncrementHours(issue.dateUse, issue.normTime) }}
             </td>
             <td
-              data-testid="IssueController-Table-Body-TimeToControl"
+              :data-testid="`IssueController-TableBody-TimeToComplete${issue.id}`"
+              class="center"
+            >
+              {{ issue.normTime }}
+            </td>
+            <td
+              :data-testid="`IssueController-TableBody-Controller${issue.id}`"
+            >
+              <select
+                class="select-small"
+                :data-testid="`IssueController-TableBody-ControllerSelect${issue.id}`"
+              >
+                <option
+                  v-for="us in issue.controllers"
+                  :value="us.id"
+                  :key="us"
+                  :data-testid="`IssueController-TableBody${issue.id}-ControllerSelect${us.id}`"
+                >
+                  {{ us.login }}
+                </option>
+              </select>
+            </td>
+            <td
+              :data-testid="`IssueController-TableBody-ControlDate${issue.id}`"
+            >
+              {{ dateIncrementHours(issue.dateUse, issue.normTime) }}
+            </td>
+            <td
+              :data-testid="`IssueController-Table-Body-TimeToControl${issue.id}`"
               class="center"
             >
               {{ issue.srok_control }}
             </td>
-            <td data-testid="IssueController-Table-Body-Status">
+            <td :data-testid="`IssueController-TableBody-Status${issue.id}`">
               {{ issue.status }}
             </td>
           </tr>

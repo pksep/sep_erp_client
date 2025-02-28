@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalAddFile-right-menu-modal">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -22,66 +22,85 @@
         <div class="block scroll-table" data-testid="ModalAddFile-scroll-table">
           <div
             v-for="(file, index) of state.arrItemsFile"
-            :key="file"
-            data-testid="ModalAddFile-file-item"
+            :key="file.id"
+            :data-testid="`ModalAddFile-File-Item${file.id}`"
           >
-            <h4>Файл {{ index + 1 }}</h4>
-            <div class="main_info" data-testid="ModalAddFile-main-info">
-              <div class="fb-img-block" data-testid="ModalAddFile-fb-img-block">
+            <h4 :data-testid="`ModalAddFile-File-Title${file.id}`">
+              Файл {{ index + 1 }}
+            </h4>
+            <div
+              class="main_info"
+              :data-testid="`ModalAddFile-MainInfo${file.id}`"
+            >
+              <div
+                class="fb-img-block"
+                :data-testid="`ModalAddFile-Image-Block${file.id}`"
+              >
                 <span
                   class="span-type-files"
                   v-if="file.typefile != 'img'"
-                  data-testid="ModalAddFile-span-type-files"
+                  :data-testid="`ModalAddFile-SpanType-Files${file.id}`"
                 >
                   .{{ file.typename }}
                 </span>
                 <div
                   class="imgShow-modal-div"
                   v-if="file.typefile == 'img'"
-                  data-testid="ModalAddFile-imgShow-modal-div"
+                  :data-testid="`ModalAddFile-imgShow-ModalDiv${file.id}`"
                 >
                   <img
                     class="imgShow-modal"
                     :src="file.url"
                     alt=""
-                    data-testid="ModalAddFile-imgShow-modal"
+                    :data-testid="`ModalAddFile-imgShow-modal${file.id}`"
                   />
                 </div>
               </div>
               <div
                 class="main-fb-modal-block"
-                data-testid="ModalAddFile-main-fb-modal-block"
+                :data-testid="`ModalAddFile-MainBlock-block${file.id}`"
               >
-                <div data-testid="ModalAddFile-main-fb-modal-block-first-div">
-                  <span>Файл: </span>
-                  <div class="tooltip" data-testid="ModalAddFile-tooltip">
+                <div :data-testid="`ModalAddFile-MainBlock${file.id}`">
+                  <span :data-testid="`ModalAddFile-MainBlock-File${file.id}`"
+                    >Файл:
+                  </span>
+                  <div
+                    class="tooltip"
+                    :data-testid="`ModalAddFile-Tooltip${file.id}`"
+                  >
                     <input
                       type="text"
+                      :data-testid="`ModalAddFile-tooltipInput-FileName${file.id}`"
                       :placeholder="file.name"
                       :class="
                         returnZnachName(file.name) && !file.newVersion
                           ? 'succsess_border'
                           : 'del_border'
                       "
-                      data-testid="ModalAddFile-input-file-name"
                     />
                     <span
                       class="tooltiptext"
                       v-if="returnNamesExist(file.name).length"
-                      data-testid="ModalAddFile-tooltiptext"
+                      :data-testid="`ModalAddFile-TooltipText${file.id}`"
                     >
-                      <strong>Список похожих файлов: </strong>
+                      <strong
+                        :data-testid="`ModalAddFile-TooltipText-ListSomeFiles${file.id}`"
+                        >Список похожих файлов:
+                      </strong>
                       <span
                         v-for="(name, inx) of returnNamesExist(file.name)"
                         :key="name"
-                        data-testid="ModalAddFile-tooltip-name"
+                        :data-testid="`ModalAddFile-Tooltip${file.id}-${toPascalCase(name)}`"
                         >{{ inx + 1 + ' . ' + name }}</span
                       >
                     </span>
                   </div>
-                  <span>Тип:</span>
+                  <span :data-testid="`ModalAddFile-TypeText${file.id}`"
+                    >Тип:</span
+                  >
                   <select
                     class="select-small"
+                    :data-testid="`ModalAddFile-DocumentType${file.id}`"
                     @change="
                       e =>
                         fileRead(
@@ -90,48 +109,49 @@
                           index
                         )
                     "
-                    data-testid="ModalAddFile-select-documentType"
                   >
                     <option
-                      data-testid="ModalAddFile-documentType-Default"
+                      :data-testid="`ModalAddFile-DocumentType-Option${file.id}`"
                       value=""
                     >
                       Изменить тип
                     </option>
                     <option
                       value="МД"
-                      data-testid="ModalAddFile-documentType-Media"
+                      :data-testid="`ModalAddFile-DocumentType-Media${file.id}`"
                     >
                       Медиа (тип МД)
                     </option>
                     <option
                       value="КД"
-                      data-testid="ModalAddFile-documentType-Construct"
+                      :data-testid="`ModalAddFile-DocumentType-Construct${file.id}`"
                     >
                       Конструкторская документация (тип КД)
                     </option>
                     <option
                       value="ЧЖ"
-                      data-testid="ModalAddFile-documentType-Drawings"
+                      :data-testid="`ModalAddFile-DocumentType-Drawings${file.id}`"
                     >
                       Чертежи (тип ЧЖ)
                     </option>
                     <option
                       value="СД"
-                      data-testid="ModalAddFile-documentType-CoEmpty"
+                      :data-testid="`ModalAddFile-DocumentType-CoEmpty${file.id}`"
                     >
                       Сопутствующие документы (тип СД)
                     </option>
                     <option
                       value="DXF"
-                      data-testid="ModalAddFile-documentType-DXF"
+                      :data-testid="`ModalAddFile-DocumentType-DXF${file.id}`"
                     >
                       Резка листа (тип DXF)
                     </option>
                   </select>
                 </div>
-                <div data-testid="ModalAddFile-main-fb-modal-block-second-div">
-                  <span>Переименовать: </span>
+                <div :data-testid="`ModalAddFile-Rename${file.id}`">
+                  <span :data-testid="`ModalAddFile-Rename-Text${file.id}`"
+                    >Переименовать:
+                  </span>
                   <input
                     type="text"
                     :value="
@@ -151,16 +171,16 @@
                           index
                         )
                     "
-                    data-testid="ModalAddFile-input-rename-file"
+                    :data-testid="`ModalAddFile-InputRename-File${file.id}`"
                   />
                   <p
                     v-if="!returnZnachName(file.name)"
-                    data-testid="ModalAddFile-p-new-version"
+                    :data-testid="`ModalAddFile-NewVersion${file.id}`"
                   >
                     <label
                       for="newVersion"
                       class="newVersion_label"
-                      data-testid="ModalAddFile-label-new-version"
+                      :data-testid="`ModalAddFile-Label-NewVersion${file.id}`"
                     >
                       Новая версия
                     </label>
@@ -171,12 +191,14 @@
                       @click="
                         e => fileRead(!file.newVersion, 'newVersion', index)
                       "
-                      data-testid="ModalAddFile-checkbox-new-version"
+                      :data-testid="`ModalAddFile-Checkbox-NewVersion${file.id}`"
                     />
                   </p>
                 </div>
-                <p data-testid="ModalAddFile-p-version">
-                  <span>Версия: </span>
+                <p :data-testid="`ModalAddFile-Version${file.id}`">
+                  <span :data-testid="`ModalAddFile-Version-Title${file.id}`"
+                    >Версия:
+                  </span>
                   <input
                     type="text"
                     disabled
@@ -189,13 +211,13 @@
                           index
                         )
                     "
-                    data-testid="ModalAddFile-input-version"
+                    :data-testid="`ModalAddFile-InputVersion${file.id}`"
                   />
                   <span>
                     <label
                       class="label"
                       for="base"
-                      data-testid="ModalAddFile-label-base"
+                      :data-testid="`ModalAddFile-LabelBase${file.id}`"
                     >
                       Главный:
                     </label>
@@ -204,16 +226,18 @@
                         id="base"
                         type="checkbox"
                         @change="e => fileRead(!file.ava, 'ava', index)"
-                        data-testid="ModalAddFile-checkbox-base"
+                        :data-testid="`ModalAddFile-CheckboxBase${file.id}`"
                       />
                     </span>
                   </span>
                 </p>
                 <p
                   class="right-menu-p"
-                  data-testid="ModalAddFile-p-description"
+                  :data-testid="`ModalAddFile-Description-Paragraph${file.id}`"
                 >
-                  <span>Примечание: </span>
+                  <span :data-testid="`ModalAddFile-Description${file.id}`"
+                    >Примечание:
+                  </span>
                   <input
                     type="text"
                     placeholder="Описание файла"
@@ -225,7 +249,7 @@
                           index
                         )
                     "
-                    data-testid="ModalAddFile-input-description"
+                    :data-testid="`ModalAddFile-Input-Description${file.id}`"
                   />
                 </p>
               </div>
@@ -235,11 +259,11 @@
         <div
           class="container__out-btn-control"
           v-if="state.hasAcess"
-          data-testid="ModalAddFile-container-out-btn-control"
+          data-testid="ModalAddFile-Control-Container"
         >
           <div
             class="btn-control out-btn-control"
-            data-testid="ModalAddFile-btn-control-out-btn-control"
+            data-testid="ModalAddFile-Control"
           >
             <button
               class="btn-status"
@@ -248,7 +272,7 @@
                   destroyModalF();
                 }
               "
-              data-testid="ModalAddFile-button-cancel"
+              data-testid="ModalAddFile-Button-Cancel"
             >
               Отменить
             </button>
@@ -256,7 +280,7 @@
               class="btn-status btn-black"
               @click="addFiles('getfile')"
               v-if="props.typeGetFile == 'getfile'"
-              data-testid="ModalAddFile-button-load-files"
+              data-testid="ModalAddFile-Button-LoadFiles"
             >
               Загрузить файлы
             </button>
@@ -268,7 +292,7 @@
                 }
               "
               v-if="props.typeGetFile !== 'getfile'"
-              data-testid="ModalAddFile-button-load-all-files"
+              data-testid="ModalAddFile-Button-LoadAllFiles"
             >
               Загрузить все файлы
             </button>
@@ -292,6 +316,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useFilesStore } from '@/stores/files';
 import { IModalAddFileProps } from '@/components/FileBase/interfaces/interfaces';
 import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
+import { toPascalCase } from '@/utils';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();

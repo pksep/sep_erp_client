@@ -47,60 +47,88 @@
         </thead>
         <tbody data-testid="IssueMy-Table-Body">
           <tr
-            data-testid="IssueMy-Table-Body-Row"
             v-for="issue of state.getMyIssues"
             :key="issue"
             @click="showIssue(issue)"
             class="td-row"
+            :data-testid="`IssueMy-TableBody-Row${issue.id}`"
           >
-            <td data-testid="IssueMy-Table-Body-Number" class="center">
+            <td
+              :data-testid="`IssueMy-TableBody-Number${issue.id}`"
+              class="center"
+            >
               {{ issue.name.split('от')[0].slice(1, 2) }}
             </td>
-            <td data-testid="IssueMy-Table-Body-Date" class="center">
+            <td
+              :data-testid="`IssueMy-TableBody-Date${issue.id}`"
+              class="center"
+            >
               {{ issue.dateUse }}
             </td>
-            <td data-testid="IssueMy-Table-Body-Source">
+            <td :data-testid="`IssueMy-TableBody-Source${issue.id}`">
               {{ issue.sourse ? JSON.parse(issue.sourse).login : '' }}
             </td>
-            <td data-testid="IssueMy-Table-Body-Executor">
-              <select class="select-small">
-                <option v-for="us in issue.users" :value="us.id" :key="us">
-                  {{ us.login }}
-                </option>
-              </select>
-            </td>
-            <td data-testid="IssueMy-Table-Body-Controller">
-              <select class="select-small">
+            <td :data-testid="`IssueMy-TableBody-Executor${issue.id}`">
+              <select
+                class="select-small"
+                :data-testid="`IssueMy-TableBody-ExecutorSelect${issue.id}`"
+              >
                 <option
-                  v-for="us in issue.controllers"
+                  v-for="us in issue.users"
                   :value="us.id"
                   :key="us"
+                  :data-testid="`IssueMy-TableBody${issue.id}-ExecutorSelectOption${us.id}`"
                 >
                   {{ us.login }}
                 </option>
               </select>
             </td>
-            <td data-testid="IssueMy-Table-Body-Note">
+            <td :data-testid="`IssueMy-TableBody-Controller${issue.id}`">
+              <select
+                class="select-small"
+                :data-testid="`IssueMy-TableBody-ControllerSelect${issue.id}`"
+              >
+                <option
+                  v-for="us in issue.controllers"
+                  :value="us.id"
+                  :key="us"
+                  :data-testid="`IssueMy-TableBody${issue.id}-ControllerSelect${us.id}`"
+                >
+                  >
+                  {{ us.login }}
+                </option>
+              </select>
+            </td>
+            <td :data-testid="`IssueMy-TableBody-Note${issue.id}`">
               {{ issue.description }}
             </td>
-            <td data-testid="IssueMy-Table-Body-Binding">
-              <select class="select-small">
+            <td :data-testid="`IssueMy-TableBody-Binding${issue.id}`">
+              <select
+                class="select-small"
+                :data-testid="`IssueMy-TableBody-BindingSelect${issue.id}`"
+              >
                 <option
                   v-for="us in JSON.parse(issue.izdList)"
                   :value="us.id"
                   :key="us"
+                  :data-testid="`IssueMy-TableBody${issue.id}-BindingSelect${us.id}`"
                 >
                   {{ us.name }}
                 </option>
               </select>
             </td>
-            <td data-testid="IssueMy-Table-Body-Urgency" class="center">
+            <td
+              :data-testid="`IssueMy-TableBody-Urgency${issue.id}`"
+              class="center"
+            >
               {{ state.srokList[issue.srok] }}
             </td>
-            <td data-testid="IssueMy-Table-Body-DueDate">
+            <td :data-testid="`IssueMy-Table-Body-DueDate${issue.id}`">
               {{ dateIncrementHours(issue.dateUse, issue.normTime) }}
             </td>
-            <td data-testid="IssueMy-Table-Body-Status">{{ issue.status }}</td>
+            <td :data-testid="`IssueMy-TableBody-Status${issue.id}`">
+              {{ issue.status }}
+            </td>
           </tr>
         </tbody>
       </table>

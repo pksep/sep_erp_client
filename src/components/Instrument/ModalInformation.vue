@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="right-menu-modal informat"
-    data-testid="ModalInformation-Container"
-  >
+  <div class="right-menu-modal informat" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -84,12 +81,17 @@
                     v-for="doc in state.getOneNameInstrument.documents"
                     :key="doc"
                     @click="setDocs(doc)"
+                    :data-testid="`ModalInformation-DocumentsTableBody-TableRow${doc.id}`"
                   >
-                    <td>{{ doc.name }}</td>
+                    <td
+                      :data-testid="`ModalInformation-DocumentsTableBody-TableCell${doc.id}`"
+                    >
+                      {{ doc.name }}
+                    </td>
                   </tr>
                 </tbody>
               </table>
-              <div class="btn-control">
+              <div class="btn-control" data-testid="ModalInformation-Buttons">
                 <button
                   class="btn-small"
                   @click="openDock"

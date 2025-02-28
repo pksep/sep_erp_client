@@ -262,57 +262,57 @@
                 v-else
                 data-testid="FileCard-EditBlock"
               >
-                <div data-testid="FileCard-EditBlock-Form">
-                  <p data-testid="FileCard-EditBlock-Form-Name">
+                <div data-testid="FileCard-EditBlockForm">
+                  <p data-testid="FileCard-EditBlockForm-Name">
                     <span>Наименование: </span>
                     <input
                       type="text"
                       v-model="state.name"
-                      data-testid="FileCard-EditBlock-Form-NameInput"
+                      data-testid="FileCard-EditBlockForm-NameInput"
                     />
                   </p>
-                  <p data-testid="FileCard-EditBlock-Form-Version">
+                  <p data-testid="FileCard-EditBlockForm-Version">
                     <span>Версия: </span>
                     <input
                       type="text"
                       v-model="state.version"
-                      data-testid="FileCard-EditBlock-Form-VersionInput"
+                      data-testid="FileCard-EditBlockForm-VersionInput"
                     />
                   </p>
-                  <p data-testid="FileCard-EditBlock-Form-Type">
+                  <p data-testid="FileCard-EditBlockForm-Type">
                     <span>Тип:</span>
                     <select
                       v-model="state.type_document"
                       class="select-small"
-                      data-testid="FileCard-EditBlock-Form-TypeSelect"
+                      data-testid="FileCard-EditBlockForm-TypeSelect"
                     >
                       <option
                         v-for="docs of state.typeDocs"
                         :key="docs"
-                        data-testid="FileCard-EditBlock-Form-TypeOption"
+                        :data-testid="`FileCard-EditBlockForm-TypeOption${toPascalCase(docs)}`"
                       >
                         {{ docs }}
                       </option>
                     </select>
                   </p>
-                  <p data-testid="FileCard-EditBlock-Form-Responsible">
+                  <p data-testid="FileCard-EditBlockForm-Responsible">
                     <span>Ответственный: </span>
                     <select
                       v-model="state.responsible_user_id"
                       class="select-small"
-                      data-testid="FileCard-EditBlock-Form-ResponsibleSelect"
+                      data-testid="FileCard-EditBlockForm-ResponsibleSelect"
                     >
                       <option
                         v-for="user of state.getUsers"
                         :key="user"
                         :value="user.id"
-                        data-testid="FileCard-EditBlock-Form-ResponsibleOption"
+                        :data-testid="`FileCard-EditBlockForm-ResponsibleOption${user.id}`"
                       >
                         {{ user.login }}
                       </option>
                     </select>
                   </p>
-                  <h3 data-testid="FileCard-EditBlock-Form-DescriptionTitle">
+                  <h3 data-testid="FileCard-EditBlockForm-DescriptionTitle">
                     Описание:
                   </h3>
                   <textarea
@@ -320,7 +320,7 @@
                     cols="30"
                     rows="10"
                     v-model="state.description"
-                    data-testid="FileCard-EditBlock-Form-DescriptionTextarea"
+                    data-testid="FileCard-EditBlockForm-DescriptionTextarea"
                   ></textarea>
                 </div>
               </div>
@@ -342,7 +342,7 @@
 import print from 'print-js';
 import { isArray } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { showMessage } from '@/utils/';
+import { toPascalCase, showMessage } from '@/utils/';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useFilesStore } from '@/stores/files';

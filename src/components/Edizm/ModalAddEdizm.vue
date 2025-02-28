@@ -1,12 +1,12 @@
 <template>
-  <div class="right-menu-modal">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
       data-testid="ModalAddEdizm-Overlay-Left"
     ></div>
     <div :class="destroyModalRight" data-testid="ModalAddEdizm-Overlay-Right">
-      <div :style="hiddens">
+      <div :style="hiddens" data-testid="ModalAddEdizm-Hiddens">
         <h3 data-testid="ModalAddEdizm-Title">
           {{ state.titleapp }} единицы измерения
         </h3>
@@ -16,33 +16,51 @@
           v-if="props.parametrs.type == 'create'"
           data-testid="ModalAddEdizm-TypeSelect"
         >
-          <option>Выберите тип ЕИ</option>
+          <option data-testid="ModalAddEdizm-TypeSelect-Eiz">
+            Выберите тип ЕИ
+          </option>
           <option
             v-for="typeE of props.parametrs.typeE"
             :key="typeE"
             :value="typeE.id"
+            :data-testid="`ModalAddEdizm-TypeSelect-OptionsE${typeE.id}`"
           >
             {{ typeE.name }}
           </option>
         </select>
-        <p class="right-menu-p">
-          <span>Ктаркая запись: </span
+        <p
+          class="right-menu-p"
+          data-testid="ModalAddEdizm-RightMenu-ParagraphShort"
+        >
+          <span data-testid="ModalAddEdizm-RightMenu-ShortTitle"
+            >Краткая запись: </span
           ><input
             type="text"
             v-model.trim="state.inputs_short"
             data-testid="ModalAddEdizm-ShortNameInput"
           />
         </p>
-        <p class="right-menu-p">
-          <span>Полная запись : </span
+        <p
+          class="right-menu-p"
+          data-testid="ModalAddEdizm-RightMenu-ParagraphFull"
+        >
+          <span data-testid="ModalAddEdizm-RightMenu-ParagraphFull"
+            >Полная запись : </span
           ><input
             type="text"
             v-model.trim="state.inputs"
             data-testid="ModalAddEdizm-FullNameInput"
           />
         </p>
-        <div class="container__out-btn-control" v-if="state.hasAcess">
-          <div class="btn-control out-btn-control">
+        <div
+          class="container__out-btn-control"
+          v-if="state.hasAcess"
+          data-testid="ModalAddEdizm-Container-Control"
+        >
+          <div
+            class="btn-control out-btn-control"
+            data-testid="ModalAddEdizm-Container-ButtonsControl"
+          >
             <button
               class="btn-status btn-black"
               @click="addEditEdizm"
