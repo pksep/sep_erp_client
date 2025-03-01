@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalKomplect-right-menu-modal">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -9,87 +9,79 @@
       :class="destroyModalRight"
       data-testid="ModalKomplect-destroyModalRight"
     >
-      <div :style="hiddens" data-testid="ModalKomplect-hiddens">
-        <h3
-          data-testid="ModalKomplect-order-number-{{ props.shipments?.number_order }}"
-        >
+      <div :style="hiddens" data-testid="ModalKomplect-Hiddens">
+        <h3 data-testid="ModalKomplect-Order-Number">
           Комплектация заказа {{ props.shipments?.number_order }}
         </h3>
         <div v-if="state.komplect.length">
-          <table data-testid="ModalKomplect-komplect-table">
-            <thead data-testid="ModalKomplect-komplect-table-head">
-              <tr data-testid="ModalKomplect-komplect-table-head-row">
-                <th data-testid="ModalKomplect-komplect-table-head-number">
-                  №
-                </th>
+          <table data-testid="ModalKomplect-Komplect-Table">
+            <thead data-testid="ModalKomplect-TableHead">
+              <tr data-testid="ModalKomplect-TableHead-Row">
+                <th data-testid="ModalKomplect-TableHead-Number">№</th>
                 <th
                   v-if="props.change_complect || props.is_change_komplit"
-                  data-testid="ModalKomplect-komplect-table-head-action"
+                  data-testid="ModalKomplect-TableHead-Action"
                 >
                   <unicon
                     name="glass-tea"
                     fill="#ee0942d0"
                     width="20"
-                    data-testid="ModalKomplect-komplect-table-head-action-icon"
+                    data-testid="ModalKomplect-TableHead-ActionIcon"
                   />
                 </th>
-                <th data-testid="ModalKomplect-komplect-table-head-designation">
+                <th data-testid="ModalKomplect-TableHead-Designation">
                   Обозначение
                 </th>
-                <th data-testid="ModalKomplect-komplect-table-head-name">
-                  Наименование
-                </th>
-                <th data-testid="ModalKomplect-komplect-table-head-quantity">
-                  Кол-во
-                </th>
+                <th data-testid="ModalKomplect-TableHead-Name">Наименование</th>
+                <th data-testid="ModalKomplect-TableHead-Quantity">Кол-во</th>
               </tr>
             </thead>
-            <tbody data-testid="ModalKomplect-komplect-table-body">
+            <tbody data-testid="ModalKomplect-TableBody">
               <tr
                 v-for="(izd, inx) of state.komplect"
-                :key="izd"
+                :key="izd.id"
                 class="td-row"
-                :data-testid="`ModalKomplect-komplect-table-body-row-${inx}`"
+                :data-testid="`ModalKomplect-TableBody-row-${izd.id}`"
               >
                 <td
                   class="center"
-                  :data-testid="`ModalKomplect-komplect-table-body-row-number-${inx}`"
+                  :data-testid="`ModalKomplect-TableBody-row-number-${izd.id}`"
                 >
                   {{ inx + 1 }}
                 </td>
                 <td
                   v-if="props.change_complect || props.is_change_komplit"
-                  :data-testid="`ModalKomplect-komplect-table-body-row-action-${inx}`"
+                  :data-testid="`ModalKomplect-TableBody-row-action-${izd.id}`"
                 >
                   <div
                     class="center_block checkbox_parent"
                     style="border: none; border-bottom: 1px solid #e4e4e4ce"
-                    data-testid="ModalKomplect-komplect-table-body-row-action-checkbox"
+                    data-testid="ModalKomplect-TableBody-RowActionCheckbox"
                   >
                     <p
                       class="checkbox_block_del"
                       @click="delitComplect(izd)"
-                      :data-testid="`ModalKomplect-komplect-table-body-row-action-checkbox-delete-${inx}`"
+                      :data-testid="`ModalKomplect-TableBody-RowActionCheckboxDelete${izd.id}`"
                     ></p>
                   </div>
                 </td>
                 <td
                   style="width: 10%"
                   @click="openModal(izd.id, izd.type)"
-                  :data-testid="`ModalKomplect-komplect-table-body-row-designation-${inx}`"
+                  :data-testid="`ModalKomplect-TableBody-row-Designation${izd.id}`"
                 >
                   {{ izd.designation }}
                 </td>
                 <td
                   style="width: 99%"
                   @click="openModal(izd.id, izd.type)"
-                  :data-testid="`ModalKomplect-komplect-table-body-row-name-${inx}`"
+                  :data-testid="`ModalKomplect-TableBody-RowName${izd.id}`"
                 >
                   {{ izd.name }}
                 </td>
                 <td
                   class="center"
-                  data-testid="ModalKomplect-komplect-table-body-row-quantity"
+                  :data-testid="`ModalKomplect-TableBody-RowQuantity${izd.id}`"
                 >
                   <input
                     v-if="props.change_complect || props.is_change_komplit"
@@ -98,11 +90,11 @@
                     @change="e => changeKolIzd(inx, e.target)"
                     v-model="izd.quantity"
                     min="1"
-                    :data-testid="`ModalKomplect-komplect-table-body-row-quantity-input-${inx}`"
+                    :data-testid="`ModalKomplect-TableBody-RowQuantityInput${izd.id}`"
                   />
                   <span
                     v-else
-                    :data-testid="`ModalKomplect-komplect-table-body-row-quantity-span-${inx}`"
+                    :data-testid="`ModalKomplect-TableBody-RowQuantitySpan${izd.id}`"
                     >{{ izd.quantity }}</span
                   >
                 </td>
@@ -114,19 +106,19 @@
             :shipments="props.shipments"
             v-if="state.print_show"
             @unmount_print="unmount_print"
-            data-testid="ModalKomplect-print-complet"
+            data-testid="ModalKomplect-Print-Complet"
           />
-          <div class="btn-control" data-testid="ModalKomplect-btn-control">
+          <div class="btn-control" data-testid="ModalKomplect-Button-Control">
             <button
               class="btn-add btn-small"
               @click="printComplit"
-              data-testid="ModalKomplect-print-button"
+              data-testid="ModalKomplect-Button-Print"
             >
               Печать
             </button>
           </div>
         </div>
-        <strong v-else data-testid="ModalKomplect-no-completation"
+        <strong v-else data-testid="ModalKomplect-NoCompletation"
           >Комплектация отсутствует</strong
         >
       </div>
@@ -135,13 +127,13 @@
       v-if="state.parametrs_detal"
       :key="state.detalModalKey"
       :id="state.parametrs_detal"
-      data-testid="ModalKomplect-modal-detal"
+      data-testid="ModalKomplect-Modal-Detal"
     />
     <ModalCbed
       v-if="state.parametrs_cbed"
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
-      data-testid="ModalKomplect-modal-cbed"
+      data-testid="ModalKomplect-Modal-Cbed"
     />
   </div>
 </template>

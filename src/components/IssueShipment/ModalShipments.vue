@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="right-menu-modal informat"
-    data-testid="ModalShipments-right-menu-modal"
-  >
+  <div class="right-menu-modal informat" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount_shpment')"
@@ -12,20 +9,21 @@
       :class="destroyModalRight"
       data-testid="ModalShipments-destroyModalRight"
     >
-      <div :style="hiddens" data-testid="ModalShipments-hiddens">
+      <div :style="hiddens" data-testid="ModalShipments-Hiddens">
         <div>
-          <ShipmentsHeader />
+          <ShipmentsHeader data-testid="ModalShipments-Header" />
 
-          <div id="tablebody">
-            <div>
+          <div id="tablebody" data-testid="ModalShipments-Table">
+            <div data-testid="ModalShipments-Table-Wrapper">
               <div
                 v-if="
                   state.childrens &&
                   state.childrens.length &&
                   state.getOneShipments?.id
                 "
+                data-testid="ModalShipments-TableChildren"
               >
-                <h4 data-testid="ModalShipments-positions-header">
+                <h4 data-testid="ModalShipments-Positions-Header">
                   Позиции по Счету:
                 </h4>
                 <TableShipments
@@ -39,7 +37,7 @@
                   :return_dbclick="true"
                   :no_set="true"
                   :is_search="false"
-                  data-testid="ModalShipments-table-shipments"
+                  data-testid="ModalShipments-Table-Shipments"
                 />
 
                 <TableSpetification
@@ -50,7 +48,7 @@
                   :materialList="state.materialList"
                   :izd="state.selectProduct"
                   :type_izd="'izd'"
-                  data-testid="ModalShipments-table-specification"
+                  data-testid="ModalShipments-Table-Specification"
                 />
               </div>
             </div>
@@ -58,11 +56,11 @@
             <div
               v-if="props.shipment_sclad"
               id="tablebody_select"
-              data-testid="ModalShipments-table-shipment"
+              data-testid="ModalShipments-Table-Shipment"
             >
               <div
                 v-if="state.selected_sh && state.selected_sh.length"
-                data-testid="ModalShipments-table-Selected"
+                data-testid="ModalShipments-Table-Selected"
               >
                 <h4 data-testid="ModalShipments-Selected">
                   Выбранные на отгрузку :
@@ -134,40 +132,40 @@
               <tbody data-testid="ModalShipments-SpecificationTable-TableBody">
                 <tr
                   v-for="(obj, inx) of state.specificationList"
-                  :key="obj"
+                  :key="obj.id"
                   class="td-row"
                   @click="
                     e => selectTr(inx, (e.target as HTMLElement).parentElement)
                   "
-                  :data-testid="`ModalShipments-SpecificationTable-TableRow-${inx}`"
+                  :data-testid="`ModalShipments-SpecificationTable-TableRow-${obj.id}`"
                 >
                   <td
                     class="center"
-                    :data-testid="`ModalShipments-SpecificationTable-Row${inx}-ColumnIndex`"
+                    :data-testid="`ModalShipments-SpecificationTable${obj.id}-ColumnIndex`"
                   >
                     {{ inx + 1 }}
                   </td>
                   <td
-                    :data-testid="`ModalShipments-SpecificationTable-Row${inx}-ColumnDesignation`"
+                    :data-testid="`ModalShipments-SpecificationTable${obj.id}-ColumnDesignation`"
                   >
                     {{ obj?.designation }}
                   </td>
                   <td
                     @click="showInformIzdel(obj?.id, obj?.type)"
-                    :data-testid="`ModalShipments-SpecificationTable-Row${inx}-ColumnName`"
+                    :data-testid="`ModalShipments-SpecificationTable${obj.id}-ColumnName`"
                   >
                     {{ obj?.name }}
                   </td>
                   <td
                     class="center"
-                    :data-testid="`ModalShipments-SpecificationTable-Row${inx}-ColumnQuantity`"
+                    :data-testid="`ModalShipments-SpecificationTable${obj.id}-ColumnQuantity`"
                   >
                     <input
                       type="text"
                       :value="obj.quantity"
                       class="input_kol center"
                       disabled
-                      :data-testid="`ModalShipments-SpecificationTable-Row${inx}-InputQuantity`"
+                      :data-testid="`ModalShipments-SpecificationTable${obj.id}-InputQuantity`"
                     />
                   </td>
                 </tr>
@@ -215,15 +213,14 @@
                     data-testid="ModalShipments-AdditionalInfo-DocumentsTableBody"
                   >
                     <tr
-                      v-for="(fil, index) of state.getOneShipments?.documents ||
-                      []"
-                      :key="fil"
+                      v-for="fil of state.getOneShipments?.documents || []"
+                      :key="fil.id"
                       class="td-row"
                       @click="setDocs(fil)"
-                      :data-testid="`ModalShipments-AdditionalInfo-DocumentsTableRow-${index}`"
+                      :data-testid="`ModalShipments-AdditionalInfo-DocumentsTableRow${fil.id}`"
                     >
                       <td
-                        :data-testid="`ModalShipments-AdditionalInfo-DocumentsRow${index}-ColumnFile`"
+                        :data-testid="`ModalShipments-DocumentsRow-ColumnFile${fil.id}`"
                       >
                         {{ fil.name }}
                       </td>

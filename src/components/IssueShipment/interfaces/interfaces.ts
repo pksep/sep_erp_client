@@ -1,31 +1,35 @@
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { IzdType, statusShipment } from '@sep-erp-server/zod-shared';
 
+import type { IDataTestidProp } from '@/utils/types/types';
+
 export type modelsInclude = IzdType.cbed | IzdType.product | IzdType.detal;
 
-export interface IModalKomplectProps {
+export interface IModalKomplectProps extends IDataTestidProp {
   shipmentId: number;
   change_complect?: any;
   is_change_komplit?: boolean;
   shipments?: any;
 }
 
-export interface IModalShipmentsProps {
+export interface IModalShipmentsProps extends IDataTestidProp {
   id_shipments: number;
   shipment_sclad?: boolean;
 }
 
-export interface IModalShipmentsListProps extends IShipmentsListTableProps {}
+export interface IModalShipmentsListProps
+  extends IShipmentsListTableProps,
+    IDataTestidProp {}
 
-export interface IPrintComplectProps {
+export interface IPrintComplectProps extends IDataTestidProp {
   shipments?: any;
 }
 
-export interface IShComplitProps {
+export interface IShComplitProps extends IDataTestidProp {
   sh_complit_id: number;
 }
 
-export interface IShipmentsListTableProps {
+export interface IShipmentsListTableProps extends IDataTestidProp {
   modelsInclude?: modelsInclude[];
   byCustomer?: OrderTypeEnum[];
   showProductName?: boolean;
@@ -35,7 +39,7 @@ export interface IShipmentsListTableProps {
   musiltiselect?: boolean;
 }
 
-export interface IShipmentsTableProps {
+export interface IShipmentsTableProps extends IDataTestidProp {
   isSclad?: boolean;
   range?: {
     start: string;
@@ -49,24 +53,24 @@ export interface IShipmentsTableProps {
   isShowPlus?: boolean;
 }
 
-export interface IShipmentsTableBlockProps {
+export interface IShipmentsTableBlockProps extends IDataTestidProp {
   isSclad?: boolean;
   is_print?: boolean;
   isShowKitRemnants?: boolean;
   isShowPlus?: boolean;
 }
 
-export interface ISortStatusProps {
+export interface ISortStatusProps extends IDataTestidProp {
   status_on?: statusShipment[];
 }
 
-export interface ITableComplectScladProps {
+export interface ITableComplectScladProps extends IDataTestidProp {
   shipmentsArr?: any[];
   shipment_sclad?: boolean;
   is_print?: boolean;
 }
 
-export interface ITableKomplectProps {
+export interface ITableKomplectProps extends IDataTestidProp {
   shipmentsArr?: any[];
   no_set: boolean;
   fixed_table?: string;

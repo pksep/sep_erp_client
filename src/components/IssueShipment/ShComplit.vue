@@ -1,59 +1,75 @@
 <!-- @TODO компонент нигде не юзается. удалить-->
 <template>
   <div data-testid="ShComplit-MainContainer">
-    <div class="block head_block" data-testid="ShComplit-head-block">
-      <p>
-        <span data-testid="ShComplit-order-number-label">
-          <strong>№ Заказа: </strong>
-          <span npo-copy data-testid="ShComplit-order-number-value">
+    <div class="block head_block" data-testid="ShComplit-HeadBlock">
+      <p data-testid="ShComplit-OrderNumber-OrderParagraph">
+        <span data-testid="ShComplit-OrderNumber-Label">
+          <strong data-testid="ShComplit-OrderParagraph-Number"
+            >№ Заказа:
+          </strong>
+          <span npo-copy data-testid="ShComplit-OrderNumber-Value">
             {{ state.number_order || '-' }}
           </span>
         </span>
-        <span data-testid="ShComplit-designation-label">
-          <strong>Обозначение: </strong>
-          <span npo-copy data-testid="ShComplit-designation-value">
+        <span data-testid="ShComplit-Designation-Label">
+          <strong data-testid="ShComplit-OrderParagraph-DesignationTitle"
+            >Обозначение:
+          </strong>
+          <span
+            npo-copy
+            data-testid="ShComplit-OrderParagraph-DesignationValue"
+          >
             {{ state.designation || '-' }}
           </span>
         </span>
       </p>
-      <p>
-        <span data-testid="ShComplit-order-date-label">
+      <p data-testid="ShComplit-OrderDate-Paragraph">
+        <span data-testid="ShComplit-OrderDate-Label">
           <strong>Дата заказа: </strong>
-          <span npo-copy data-testid="ShComplit-order-date-value">
+          <span npo-copy data-testid="ShComplit-OrderDate-Value">
             {{ state.date_order || '-' }}
           </span>
         </span>
-        <span data-testid="ShComplit-transport-label">
+        <span data-testid="ShComplit-Transport-Label">
           <strong>Транспортная компания: </strong>
-          <span data-testid="ShComplit-transport-value">
+          <span data-testid="ShComplit-Transport-Value">
             {{ state.transport || '-' }}
           </span>
         </span>
       </p>
-      <p style="width: 100%">
-        <span data-testid="ShComplit-planned-shipping-date-label">
-          <strong>Дата планируемой отгрузки: </strong>
-          <span data-testid="ShComplit-planned-shipping-date-value">
+      <p
+        style="width: 100%"
+        data-testid="ShComplit-PlanedShippingDate-Paragraph"
+      >
+        <span data-testid="ShComplit-PlannedShipping-DateLabel">
+          <strong data-testid="ShComplit-PlannedShipping-Title"
+            >Дата планируемой отгрузки:
+          </strong>
+          <span data-testid="ShComplit-PlannedShippingDate-Value">
             {{ dateToFormat(state.date_shipments) || '-' }}
           </span>
         </span>
-        <span data-testid="ShComplit-actual-shipping-date-label">
-          <strong>Дата фактический отгрузки: </strong>
-          <span data-testid="ShComplit-actual-shipping-date-value">
+        <span data-testid="ShComplit-ActualShipping-DateLabel">
+          <strong data-testid="ShComplit-ActualShipping-Title"
+            >Дата фактический отгрузки:
+          </strong>
+          <span data-testid="ShComplit-ActualShipping-DateValue">
             {{ state.date_shipments_fakt || '-' }}
           </span>
         </span>
       </p>
-      <p style="width: 100%">
-        <span data-testid="ShComplit-assembler-initial-label">
-          <strong>ФИО сборщика: </strong>
-          <span data-testid="ShComplit-assembler-initial-value">
+      <p style="width: 100%" data-testid="ShComplit-ActualShipping-Paragraph">
+        <span data-testid="ShComplit-AssemblerInitial-Label">
+          <strong data-testid="ShComplit-AssemblerInitial-Title"
+            >ФИО сборщика:
+          </strong>
+          <span data-testid="ShComplit-Assembler-InitialValue">
             {{ state.creater_user ? state.creater_user?.initial : 'Не выбран' }}
           </span>
         </span>
-        <span data-testid="ShComplit-controller-initial-label">
+        <span data-testid="ShComplit-Controller-InitialLabel">
           <strong>ФИО контроль: </strong>
-          <span data-testid="ShComplit-controller-initial-value">
+          <span data-testid="ShComplit-Controller-InitialValue">
             {{
               state.responsible_user
                 ? state.responsible_user?.initial
@@ -64,13 +80,13 @@
       </p>
     </div>
 
-    <div class="wh_50p">
-      <div>
-        <h3 data-testid="ShComplit-note-heading">Примечание</h3>
+    <div class="wh_50p" data-testid="ShComplit-Note-Block">
+      <div data-testid="ShComplit-Note-Wrapper">
+        <h3 data-testid="ShComplit-Note-Heading">Примечание</h3>
         <textarea
           maxlength="250"
           v-model="state.description"
-          data-testid="ShComplit-note-textarea"
+          data-testid="ShComplit-Note-Textarea"
         ></textarea>
       </div>
       <TableDocument
@@ -78,24 +94,32 @@
         :title="''"
         :key="state.table_document_key"
         :documents="state.documentsData"
+        data-testid="ShComplit-TableDocument"
       />
 
-      <div style="margin-bottom: 50px">
-        <h3 data-testid="ShComplit-add-files-heading">Добавить файлы</h3>
-        <div style="height: 50px">
-          <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
+      <div data-testid="ShComplit-AddFiles-Wrapper" style="margin-bottom: 50px">
+        <h3 data-testid="ShComplit-AddFiles-Heading">Добавить файлы</h3>
+        <div
+          data-testid="ShComplit-AddFiles-FileLoaderBlock"
+          style="height: 50px"
+        >
+          <FileLoader
+            :typeGetFile="'getfile'"
+            @unmount="file_unmount"
+            data-testid="ShComplit-AddFiles-FileLoader"
+          />
         </div>
       </div>
       <div
         class="btn-control"
         v-if="state.hasAcess && state.btn_update"
         style="margin-top: 50px"
-        data-testid="ShComplit-update-ButtonContainer"
+        data-testid="ShComplit-Update-ButtonContainer"
       >
         <button
           class="btn-small"
           @click="updateShComplite"
-          data-testid="ShComplit-update-button"
+          data-testid="ShComplit-Update-Button"
         >
           Внести изменения
         </button>
@@ -106,6 +130,7 @@
       :parametrs="state.docFiles"
       v-if="state.showModalFiles"
       :key="state.keyWhenModalGenerateFileOpen"
+      data-testid="ShComplit-OpenFie"
     />
   </div>
 </template>

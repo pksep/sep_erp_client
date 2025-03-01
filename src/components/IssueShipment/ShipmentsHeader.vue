@@ -1,17 +1,17 @@
 <template>
   <div data-testid="ShipmentsHeader-MainContainer">
-    <h3 data-testid="ShipmentsHeader-order-number">
+    <h3 data-testid="ShipmentsHeader-OrderNumber">
       Заказ {{ state.pretterNumberOrder }}
     </h3>
-    <div class="block" data-testid="ShipmentsHeader-block">
-      <p class="p_flex">
-        <span data-testid="ShipmentsHeader-order-date-label">Дата заказа:</span>
+    <div class="block" data-testid="ShipmentsHeader-Block">
+      <p class="p_flex" data-testid="ShipmentsHeader-Paragraph">
+        <span data-testid="ShipmentsHeader-OrderDate-Label">Дата заказа:</span>
         <DatePicterCustom
           :key="state.getOneShipments?.date_order"
           :dateStart="dateToFormat(state.getOneShipments?.date_order)"
-          data-testid="ShipmentsHeader-order-date-picker"
+          data-testid="ShipmentsHeader-OrderDate-Picker"
         />
-        <span data-testid="ShipmentsHeader-selected-product-label"
+        <span data-testid="ShipmentsHeader-SelectedProduct-Label"
           >Выбранное изделие:
         </span>
         <span
@@ -19,13 +19,13 @@
           class="select_span_href"
           @click="openIzd(state.select_product)"
           npo-copy
-          data-testid="ShipmentsHeader-selected-product-name"
+          data-testid="ShipmentsHeader-SelectedProduct-Name"
           >{{ sliceNameHandle(state.select_product.name) }}</span
         >
         <label
           v-else
           for="is_not_product"
-          data-testid="ShipmentsHeader-order-without-product-label"
+          data-testid="ShipmentsHeader-OrderWithout-ProductLabel"
           >Заказ без изделия:</label
         >
         <input
@@ -33,28 +33,28 @@
           type="checkbox"
           v-model="state.is_not_product"
           disabled
-          data-testid="ShipmentsHeader-order-without-product-checkbox"
+          data-testid="ShipmentsHeader-OrderWithout-ProductCheckbox"
         />
-        <span data-testid="ShipmentsHeader-quantity-label">Количество:</span>
+        <span data-testid="ShipmentsHeader-Quantity-Label">Количество:</span>
         <input
           v-if="state.getOneShipments?.kol"
           type="number"
           min="1"
           v-model="state.getOneShipments.kol"
           disabled
-          data-testid="ShipmentsHeader-quantity-input"
+          data-testid="ShipmentsHeader-Quantity-Input"
         />
       </p>
-      <p class="p_flex">
-        <span data-testid="ShipmentsHeader-planned-shipping-date-label"
+      <p class="p_flex" data-testid="ShipmentsHeader-PlannedShipping-Paragraph">
+        <span data-testid="ShipmentsHeader-PlannedShipping-DateLabel"
           >Дата план. отгрузки:</span
         >
         <DatePicterCustom
           :key="state.getOneShipments?.date_shipments"
           :dateStart="dateToFormat(state.getOneShipments?.date_shipments)"
-          data-testid="ShipmentsHeader-planned-shipping-date-picker"
+          data-testid="ShipmentsHeader-PlannedShipping-DatePicker"
         />
-        <label for="bran" data-testid="ShipmentsHeader-reservation-label"
+        <label for="bran" data-testid="ShipmentsHeader-Reservation-Label"
           >Бронь:</label
         >
         <input
@@ -63,45 +63,45 @@
           type="checkbox"
           v-model="state.getOneShipments.bron"
           disabled
-          data-testid="ShipmentsHeader-reservation-checkbox"
+          data-testid="ShipmentsHeader-Reservation-Checkbox"
         />
         <label
           for="file_folder"
           class="hover"
-          data-testid="ShipmentsHeader-basis-label"
+          data-testid="ShipmentsHeader-Basis-Label"
           >Основание:</label
         >
         <span
           class="active"
           style="margin-left: 20px; margin-right: 20px"
-          data-testid="ShipmentsHeader-basis-value"
+          data-testid="ShipmentsHeader-Basis-Value"
           >{{ state.getOneShipments?.base }}</span
         >
 
-        <span class="hover" data-testid="ShipmentsHeader-buyer-label"
+        <span class="hover" data-testid="ShipmentsHeader-Buyer-Label"
           >Покупатель:</span
         >
         <span
           class="tooltip"
           v-if="state.buyer"
-          data-testid="ShipmentsHeader-buyer-select"
+          data-testid="ShipmentsHeader-Buyer-Select"
         >
           <select
             class="select-small buyer_select"
             v-model="state.buyer"
             disabled
-            data-testid="ShipmentsHeader-buyer-select-dropdown"
+            data-testid="ShipmentsHeader-Buyer-SelectDropdown"
           >
             <option
               v-for="buyer in state.allBuyer"
-              :key="buyer"
+              :key="buyer.id"
               :value="buyer.id"
-              data-testid="ShipmentsHeader-buyer-option"
+              :data-testid="`ShipmentsHeader-Buyer-Option${buyer.id}`"
             >
               {{ buyer.name }}
             </option>
           </select>
-          <span class="tooltiptext" data-testid="ShipmentsHeader-buyer-tooltip">
+          <span class="tooltiptext" data-testid="ShipmentsHeader-Buyer-Tooltip">
             {{ returnObj() }}</span
           >
         </span>
@@ -111,7 +111,7 @@
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
-      data-testid="ShipmentsHeader-modal-product"
+      data-testid="ShipmentsHeader-Modal-Product"
     />
   </div>
 </template>

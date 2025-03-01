@@ -2,112 +2,131 @@
   <div
     class="scroll-table"
     @scroll="callPagination"
-    data-testid="ShipmentsTable-scroll-table"
+    data-testid="ShipmentsTable-ScrollTable"
   >
-    <table id="tableshipments" data-testid="ShipmentsTable-table">
-      <thead>
-        <tr class="fixed_table_85">
+    <table id="tableshipments" data-testid="ShipmentsTable-Table">
+      <thead data-testid="ShipmentsTable-TableHead">
+        <tr class="fixed_table_85" data-testid="ShipmentsTable-TableRow">
           <th
             v-if="props.isShowPlus"
             style="cursor: pointer"
             id="check"
-            data-testid="ShipmentsTable-check-th"
+            data-testid="ShipmentsTable-TableHead-Check"
           >
-            <unicon name="check" fill="royalblue" />
+            <unicon
+              name="check"
+              fill="royalblue"
+              data-testid="ShipmentsTable-TableHead-CheckIcon"
+            />
           </th>
-          <th v-else data-testid="ShipmentsTable-number-th">№</th>
-          <th data-testid="ShipmentsTable-order-th">Заказ</th>
-          <th data-testid="ShipmentsTable-articl-th">Артикул изделия</th>
-          <th data-testid="ShipmentsTable-name-th">Наименование изделия</th>
+          <th v-else data-testid="ShipmentsTable-TableHead-Number">№</th>
+          <th data-testid="ShipmentsTable-TableHead-Order">Заказ</th>
+          <th data-testid="ShipmentsTable-TableHead-Article">
+            Артикул изделия
+          </th>
+          <th data-testid="ShipmentsTable-TableHead-Name">
+            Наименование изделия
+          </th>
           <th
             style="width: 100px"
             id="complect"
-            data-testid="ShipmentsTable-complect-th"
+            data-testid="ShipmentsTable-TableHead-Complect"
           >
             Комплектация/особенности заказа
           </th>
-          <th data-testid="ShipmentsTable-quantity-th">Кол-во, шт.</th>
-          <th data-testid="ShipmentsTable-days-th">Кол-во, дней</th>
-          <th data-testid="ShipmentsTable-days-left-th">Осталось дней</th>
-          <th style="width: 50px" data-testid="ShipmentsTable-basis-th">
+          <th data-testid="ShipmentsTable-TableHead-Quantity">Кол-во, шт.</th>
+          <th data-testid="ShipmentsTable-TableHead-Days">Кол-во, дней</th>
+          <th data-testid="ShipmentsTable-TableHead-DaysLeft">Осталось дней</th>
+          <th style="width: 50px" data-testid="ShipmentsTable-TableHead-Basis">
             Основание
           </th>
-          <th data-testid="ShipmentsTable-buyer-th">Покупатель</th>
-          <th data-testid="ShipmentsTable-completion-level-th">
+          <th data-testid="ShipmentsTable-TableHead-Buyer">Покупатель</th>
+          <th data-testid="ShipmentsTable-TableHead-CompletionLevel">
             Ур. комплектации
           </th>
           <th
             v-if="props.isShowKitRemnants"
-            data-testid="ShipmentsTable-kit-remnants-th"
+            data-testid="ShipmentsTable-TableHead-KitRemnants"
           >
             Комплектация по остаткам
           </th>
-          <th data-testid="ShipmentsTable-readiness-th">
+          <th data-testid="ShipmentsTable-readiness-TableHead">
             Готовность к отгрузке в %
           </th>
-          <th data-testid="ShipmentsTable-status-th">Статус</th>
-          <th data-testid="ShipmentsTable-urgency-date-th">
+          <th data-testid="ShipmentsTable-TableHead-Status">Статус</th>
+          <th data-testid="ShipmentsTable-TableHead-UrgencyDate">
             Дата по срочности
           </th>
-          <th data-testid="ShipmentsTable-planned-shipment-date-th">
+          <th data-testid="ShipmentsTable-TableHead-PlannedShipmentDate">
             Дата план. отгрузки
           </th>
-          <th data-testid="ShipmentsTable-actual-shipment-date-th">
+          <th data-testid="ShipmentsTable-TableHead-ActualShipmentDate">
             Дата Факт. отгрузки
           </th>
-          <th data-testid="ShipmentsTable-note-th">Примечание</th>
+          <th data-testid="ShipmentsTable-TableHead-Note">Примечание</th>
         </tr>
-        <tr data-testid="ShipmentsTable-search-row">
-          <th colspan="4">
+        <tr data-testid="ShipmentsTable-SearchRow">
+          <th data-testid="ShipmentsTable-Search-Head" colspan="4">
             <Search
               :placeholder="'Поиск по Номеру заказа, артиклу или наименованию'"
               @unmount="keySearch"
-              data-testid="ShipmentsTable-search-th"
+              data-testid="ShipmentsTable-Search-Input"
             />
           </th>
-          <th colspan="14"></th>
+          <th
+            colspan="14"
+            data-testid="ShipmentsTable-Search-TableHeadEmpty"
+          ></th>
         </tr>
       </thead>
       <tbody>
         <tr
           v-for="(shipments, index) of state.getShipments"
-          :key="shipments"
+          :key="shipments.id"
           class="td-row"
           @click="
             e => toSelect(shipments, (e.target as HTMLElement).parentElement)
           "
           @dblclick="shipmentsModal"
-          data-testid="ShipmentsTable-shipment-row"
+          :data-testid="`ShipmentsTable-ShipmentRow${shipments.id}`"
         >
           <td
             v-if="props.isShowPlus"
             id="check"
-            data-testid="ShipmentsTable-shipment-check-td"
+            :data-testid="`ShipmentsTable-ShipmentCheck-TableCell${shipments.id}`"
           >
             <div
               class="center_block checkbox_parent"
               style="border: none; border-bottom: 1px solid #e4e4e4ce"
+              :data-testid="`ShipmentsTable-ShipmentCheck-CheckboxParent${shipments.id}`"
             >
               <p
                 class="checkbox_block"
                 @click="e => toSetShipments(shipments, e.target)"
+                :data-testid="`ShipmentsTable-ShipmentCheck-CheckboxParentParagraph${shipments.id}`"
               ></p>
             </div>
           </td>
           <td
             v-else
             style="text-align: center"
-            data-testid="ShipmentsTable-shipment-number-td"
+            :data-testid="`ShipmentsTable-TableCell-Index${shipments.id}`"
           >
             {{ index + 1 }}
           </td>
-          <td data-testid="ShipmentsTable-shipment-order-td">
+          <td
+            :data-testid="`ShipmentsTable-TableCell-NumberOrder${shipments.id}`"
+          >
             {{ shipmentsNullOneHandle(shipments.number_order) }}
           </td>
-          <td data-testid="ShipmentsTable-shipment-articl-td">
+          <td
+            :data-testid="`ShipmentsTable-TableCell-NumberOrder${shipments.id}`"
+          >
             {{ shipments.product ? shipments.product.articl : 'Нет Изделия' }}
           </td>
-          <td data-testid="ShipmentsTable-shipment-name-td">
+          <td
+            :data-testid="`ShipmentsTable-TableCell-NumberOrder${shipments.id}`"
+          >
             {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
           </td>
           <td
@@ -115,14 +134,25 @@
             v-if="props.isShowKitRemnants"
             @click="openComplectation(shipments)"
             id="complect"
-            data-testid="ShipmentsTable-shipment-kit-remnants-td"
+            :data-testid="`ShipmentsTable-TableCell-RenameKit${shipments.id}`"
           >
-            <img src="@/assets/img/link.jpg" class="link_img" atl="Показать" />
+            <img
+              src="@/assets/img/link.jpg"
+              class="link_img"
+              atl="Показать"
+              :data-testid="`ShipmentsTable-TableCell-LinkImage${shipments.id}`"
+            />
           </td>
-          <td class="center" data-testid="ShipmentsTable-shipment-quantity-td">
+          <td
+            class="center"
+            :data-testid="`ShipmentsTable-TableCell-Quantity${shipments.id}`"
+          >
             {{ shipments.kol }}
           </td>
-          <td class="center" data-testid="ShipmentsTable-shipment-days-td">
+          <td
+            class="center"
+            :data-testid="`ShipmentsTable-TableCell-Days${shipments.id}`"
+          >
             {{
               dateDifferenceHandle(
                 shipments.date_order,
@@ -130,70 +160,77 @@
               )
             }}
           </td>
-          <td class="center" data-testid="ShipmentsTable-shipment-days-left-td">
+          <td
+            class="center"
+            :data-testid="`ShipmentsTable-TableCell-DaysToGo${shipments.id}`"
+          >
             {{ daysToGo(shipments.date_shipments) }}
           </td>
           <td
             style="width: 50px; word-break: break-all"
             class="center active"
             @click="openDocuments(shipments)"
-            data-testid="ShipmentsTable-shipment-basis-td"
+            :data-testid="`ShipmentsTable-TableCell-Basic${shipments.id}`"
           >
             {{ shipments.base }}
           </td>
-          <td class="center" data-testid="ShipmentsTable-shipment-buyer-td">
+          <td
+            class="center"
+            :data-testid="`ShipmentsTable-TableCell-Buyer${shipments.id}`"
+          >
             {{ shipments.buyer ? shipments.buyer?.name : 'нет' }}
           </td>
           <!-- Покупатель -->
           <th
             :class="`center ${Number(shipments?.lvl_complectation) < 100 ? 'work_operation' : 'success_operation'}`"
-            data-testid="ShipmentsTable-shipment-completion-level-td"
+            :data-testid="`ShipmentsTable-TableCell-CompletionLevel${shipments.id}`"
           >
             {{ shipments?.lvl_complectation + '%' }}
           </th>
           <!-- Ур. комплектации -->
           <td
             class="center"
-            data-testid="ShipmentsTable-shipment-waybill-link-td"
+            :data-testid="`ShipmentsTable-TableCell-Waybill${shipments.id}`"
           >
             <img
               src="@/assets/img/link.jpg"
               @click="openWaybillModal(shipments)"
               class="link_img"
+              :data-testid="`ShipmentsTable-TableCell-WaybillImage${shipments.id}`"
               atl="Показать"
             />
           </td>
           <td
             class="center"
-            data-testid="ShipmentsTable-shipment-status-code-td"
+            :data-testid="`ShipmentsTable-TableCell-StatusCode${shipments.id}`"
           >
             0
           </td>
           <td
             v-if="shipments.status == state.enumShipments[0]"
             class="work_operation center"
-            data-testid="ShipmentsTable-shipment-status-ordered-td"
+            :data-testid="`ShipmentsTable-TableCell-ShipmentsStatus${shipments.id}`"
           >
             {{ shipments.status }}
           </td>
           <td
             v-if="shipments.status == state.enumShipments[1]"
             class="delete_operation center"
-            data-testid="ShipmentsTable-shipment-status-deleted-td"
+            :data-testid="`ShipmentsTable-TableCell-StatusDeleted${shipments.id}`"
           >
             {{ shipments.status }}
           </td>
           <td
             v-if="shipments.status == state.enumShipments[2]"
             class="success_operation center"
-            data-testid="ShipmentsTable-shipment-status-shipped-td"
+            :data-testid="`ShipmentsTable-TableCell-Shipped${shipments.id}`"
           >
             {{ shipments.status }}
           </td>
           <td
             v-if="shipments.status == state.enumShipments[3]"
             class="delete_operation center"
-            data-testid="ShipmentsTable-shipment-status-overdue-td"
+            :data-testid="`ShipmentsTable-TableCell-StatusOverDue${shipments.id}`"
           >
             {{ shipments.status }}
           </td>
@@ -201,7 +238,7 @@
             @click.stop
             @dblclick.stop
             v-if="!props.isSclad"
-            data-testid="ShipmentsTable-shipment-urgency-date-td"
+            :data-testid="`ShipmentsTable-TableCell-StatusUrgencyDate${shipments.id}`"
           >
             <button
               v-if="shipments.date_by_urgency"
@@ -212,7 +249,7 @@
                   changeDatePicter('', shipments.id, shipments.date_by_urgency);
                 }
               "
-              data-testid="ShipmentsTable-shipment-urgency-date-clear-button"
+              :data-testid="`ShipmentsTable-TableCell-StatusUrgencyDateClear${shipments.id}`"
             >
               X
             </button>
@@ -233,23 +270,25 @@
                   ? dateToFormat(shipments.date_by_urgency)
                   : null
               "
-              data-testid="ShipmentsTable-shipment-urgency-date-picker"
+              :data-testid="`ShipmentsTable-TableCell-DatePicker${shipments.id}`"
             />
           </td>
           <td
             class="center"
             v-else
-            data-testid="ShipmentsTable-shipment-urgency-date-static-td"
+            :data-testid="`ShipmentsTable-TableCell-DateStatic${shipments.id}`"
           >
             {{ dateToFormat(shipments.date_by_urgency) }}
           </td>
-          <td data-testid="ShipmentsTable-shipment-planned-shipment-date-td">
+          <td
+            :data-testid="`ShipmentsTable-TableCell-PlannedShipmentDate${shipments.id}`"
+          >
             {{ dateToFormat(shipments.date_shipments) }}
           </td>
 
           <td
             class="center"
-            data-testid="ShipmentsTable-shipment-actual-shipment-date-td"
+            :data-testid="`ShipmentsTable-TableCell-ActualShipmentDate${shipments.id}`"
           >
             {{
               shipments?.sh_complit?.date_shipments_fakt
@@ -260,17 +299,20 @@
           <td
             class="center fix_size"
             v-if="!state.description_show"
-            data-testid="ShipmentsTable-shipment-description-link-td"
+            :data-testid="`ShipmentsTable-TableCell-ShipmentDescriptionLink${shipments.id}`"
           >
             <img
               src="@/assets/img/link.jpg"
               @click="openDescription(shipments.description)"
               class="link_img"
               atl="Показать"
-              data-testid="ShipmentsTable-shipment-description-link-img"
+              :data-testid="`ShipmentsTable-TableCell-ShipmentLinkImage${shipments.id}`"
             />
           </td>
-          <td v-else data-testid="ShipmentsTable-shipment-description-td">
+          <td
+            v-else
+            :data-testid="`ShipmentsTable-TableCell-ShipmentDescription${shipments.id}`"
+          >
             {{ shipments.description }}
           </td>
         </tr>
@@ -282,11 +324,13 @@
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
       :parametrs="state.description"
+      data-testid="ShipmentsTable-TableCell-ModalDescription"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles !== null"
       :key="state.keyWhenModalGenerateFileOpen"
+      data-testid="ShipmentsTable-TableCell-ModalOpenFile"
     />
 
     <ModalKomplect
@@ -294,6 +338,7 @@
       :key="state.komplect_generate_key"
       :shipment-id="state.selectShipments?.id"
       :shipments="state.selectShipments"
+      data-testid="ShipmentsTable-TableCell-ModalKomplect"
     />
 
     <ModalShipments
@@ -303,12 +348,14 @@
       :shipment_sclad="props.shipment_sclad"
       @unmount_sh_complit="unmountShComplit"
       @unmount_shpment="unmount_shpment"
+      data-testid="ShipmentsTable-TableCell-ModalShipments"
     />
     <ModalAddWaybill
       v-if="state.keyAddWaybill && state.selectedAss?.id"
       :key="state.keyAddWaybill"
       :type_open="'open'"
       :assemblyId="state.selectedAss?.id"
+      data-testid="ShipmentsTable-TableCell-AddWaybill"
       @unmount="
         () => {
           keySearch('');
@@ -324,6 +371,7 @@
           : 'Вы желаете удалить дату по срочности?'
       "
       @unmount="unmountPrompt"
+      data-testid="ShipmentsTable-TableCell-PromptMini"
     />
   </div>
 </template>
