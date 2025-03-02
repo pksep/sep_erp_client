@@ -1,9 +1,9 @@
 <template>
-  <div class="main" data-testid="TableOperation-MainContainer">
+  <div class="main" :data-testid="props.dataTestid">
     <div
       @scroll="callPagination"
       class="scroll-table"
-      data-testid="TableOperation-scroll-table"
+      data-testid="TableOperation-ScrollTable"
     >
       <table id="tablebody" data-testid="TableOperation-TableBody">
         <thead
@@ -460,7 +460,7 @@
             :key="metal"
             :class="metal.entity.ban === true ? 'delete_operation' : ''"
             @click="setMetalloworking(metal)"
-            data-testid="TableOperation-TableBody-"
+            :data-testid="`TableOperation-TableBody${metal.id}`"
           >
             <td
               class="center"

@@ -57,14 +57,14 @@
           <tbody>
             <tr
               v-for="(prod, inx) of props.items"
-              :key="prod"
+              :key="prod.id"
               :class="`td-row ${prod.ban ? 'delete_operation' : ''}`"
-              data-testid="ModalComingTable-ProductRow"
+              :data-testid="`ModalComingTable-ProductRow${prod.id}`"
             >
               <td
                 class="center_block checkbox_parent"
                 style="border: none; border-bottom: 1px solid #e4e4e4ce"
-                data-testid="ModalComingTable-Product-Checkbox"
+                :data-testid="`ModalComingTable-Product-Checkbox${prod.id}`"
               >
                 <p
                   class="checkbox_block"
@@ -73,30 +73,35 @@
                       returnEntity(prod);
                     }
                   "
-                  data-testid="ModalComingTable-Product-CheckboxBlock"
+                  :data-testid="`ModalComingTable-Product-CheckboxBlock${prod.id}`"
                 ></p>
               </td>
-              <td data-testid="ModalComingTable-Product-Designation">
+              <td
+                :data-testid="`ModalComingTable-Product-Designation${prod.id}`"
+              >
                 {{ prod.designation || '-' }}
               </td>
               <!-- Обозначение -->
               <td
                 class="td-row"
                 @click="showInformIzdel(prod, prod.type)"
-                data-testid="ModalComingTable-Product-Name"
+                :data-testid="`ModalComingTable-Product-Name${prod.id}`"
               >
                 {{ prod.name || '-' }}
               </td>
               <td
                 class="center"
-                data-testid="ModalComingTable-Product-OrderMadeLeft"
+                :data-testid="`ModalComingTable-Product-OrderMadeLeft${prod.id}`"
               >
                 {{ prod.kolvo_shipments }} | {{ prod.kolvo_create }} |
                 {{ moreMinNull(prod.kolvo_shipments - prod.kolvo_create || 0) }}
               </td>
               <!-- Заказано/Сделано/Осталось -->
 
-              <td class="center" data-testid="ModalComingTable-Product-Type">
+              <td
+                class="center"
+                :data-testid="`ModalComingTable-Product-Type${prod.id}`"
+              >
                 {{
                   prod.type == PositionItemType.cbed
                     ? 'СБ'
@@ -107,7 +112,9 @@
                         : '-'
                 }}
               </td>
-              <td data-testid="ModalComingTable-Product-QuantityInput">
+              <td
+                :data-testid="`ModalComingTable-Product-QuantityInput${prod.id}`"
+              >
                 <input
                   type="number"
                   @input="e => editKol(e, inx, prod.maxCreateKol)"
@@ -118,14 +125,14 @@
               <!-- Кол-во/План приход -->
               <td
                 class="center"
-                data-testid="ModalComingTable-Product-MaxAvailable"
+                :data-testid="`ModalComingTable-Product-MaxAvailable${prod.id}`"
               >
                 {{ prod.maxCreateKol }}
               </td>
               <!-- Макс. Доступное по отметкам -->
               <td
                 class="center"
-                data-testid="ModalComingTable-Product-OrdersLink"
+                :data-testid="`ModalComingTable-Product-OrdersLink${prod.id}`"
               >
                 <img
                   src="@/assets/img/link.jpg"
@@ -144,14 +151,14 @@
                     precentWorksAsOperation(prod)
                   ) + ' center'
                 "
-                data-testid="ModalComingTable-Product-ReadinessPercentage"
+                :data-testid="`ModalComingTable-Product-ReadinessPercentage${prod.id}`"
               >
                 {{ precentWorksAsOperation(prod) }}%
               </td>
               <!-- процент готовности -->
               <td
                 class="center"
-                data-testid="ModalComingTable-Product-PlannedArrivalDate"
+                :data-testid="`ModalComingTable-Product-PlannedArrivalDate${prod.id}`"
               >
                 {{ compareShipmentWorkingDate(prod) }}
               </td>

@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <section :data-testid="props.dataTestid">
     <div class="block header_block">
       <DatePicterRange
         @unmount="changeDatePicterRange"
@@ -192,7 +192,7 @@
       />
       <Loader v-if="state.loader" data-testid="ResultWork-Loader-loader" />
     </div>
-  </div>
+  </section>
 </template>
 
 <script setup lang="ts">

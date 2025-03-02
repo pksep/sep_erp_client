@@ -1,7 +1,7 @@
 <template>
   <div
     :class="props.border_show ? '' + props.css : 'right-div-bfp ' + props.css"
-    data-testid="TableNode-mainContainer"
+    :data-testid="props.dataTestid"
   >
     <h3 data-testid="TableNode-title">
       {{ props.title ? props.title : 'Принадлежность' }}
@@ -12,20 +12,20 @@
           ? 'node_item' + props.css
           : 'block node_item' + props.css
       "
-      data-testid="TableNode-nodeItem"
+      data-testid="TableNode-NodeItem"
     >
       <h3
         class="link_h3"
         @click="state.showIzd = !state.showIzd"
         v-if="props.izd.products && !props.no_show_izd"
-        data-testid="TableNode-showIzd"
+        data-testid="TableNode-ShowIzd"
       >
         Изделие: {{ props.izd.products.length }}
       </h3>
       <div
         class="scroll-table table-fbp"
         v-if="state.showIzd"
-        data-testid="TableNode-izdTableContainer"
+        data-testid="TableNode-IzdTableContainer"
       >
         <table data-testid="TableNode-izdTable">
           <thead data-testid="TableNode-izdTableHead">

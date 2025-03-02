@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="right-menu-modal informat"
-    data-testid="ModalMaterialInformation-Container"
-  >
+  <div class="right-menu-modal informat" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -12,10 +9,11 @@
       :class="destroyModalRight"
       data-testid="ModalMaterialInformation-RightContent"
     >
-      <div :style="hiddens">
+      <div :style="hiddens" data-testid="ModalMaterialInformation-Hiddens">
         <div
           class="right_info_block"
           v-if="state.getOneMaterial && state.getOneMaterial.name"
+          data-testid="ModalMaterialInformation-Block"
         >
           <div class="block">
             <h3 data-testid="ModalMaterialInformation-Title">
@@ -52,8 +50,10 @@
             >
               Полная Информация
             </button>
-            <div>
-              <span>Описание / Примечание</span>
+            <div data-testid="ModalMaterialInformation-DescriptionTextarea">
+              <span data-testid="ModalMaterialInformation-Description"
+                >Описание / Примечание</span
+              >
               <textarea
                 maxlength="250"
                 style="width: 90%; height: 120px"
@@ -63,7 +63,10 @@
                 data-testid="ModalMaterialInformation-DescriptionTextarea"
               ></textarea>
             </div>
-            <div v-if="state.getOneMaterial.documents?.length > 0">
+            <div
+              v-if="state.getOneMaterial.documents?.length > 0"
+              data-testid="ModalMaterialInformation-Documents"
+            >
               <h3 data-testid="ModalMaterialInformation-DocumentsTitle">
                 Документы
               </h3>
@@ -74,7 +77,9 @@
                 <thead
                   data-testid="ModalMaterialInformation-DocumentsTableHeader"
                 >
-                  <tr>
+                  <tr
+                    data-testid="ModalMaterialInformation-DocumentsTable-TableRow"
+                  >
                     <th
                       data-testid="ModalMaterialInformation-DocumentsTableHeaderFile"
                     >
@@ -90,17 +95,20 @@
                     v-for="doc in state.getOneMaterial.documents"
                     :key="doc"
                     @click="setDocs(doc)"
-                    data-testid="ModalMaterialInformation-DocumentsTableRow"
+                    :data-testid="`ModalMaterialInformation-DocumentsTableRow${doc.id}`"
                   >
                     <td
-                      data-testid="ModalMaterialInformation-DocumentsTableRowFileName"
+                      :data-testid="`ModalMaterialInformation-DocumentsTableRowFileName${doc.id}`"
                     >
                       {{ doc.name }}
                     </td>
                   </tr>
                 </tbody>
               </table>
-              <div class="btn-control">
+              <div
+                class="btn-control"
+                data-testid="ModalMaterialInformation-Button-Control"
+              >
                 <button
                   class="btn-small"
                   @click="openDock"
@@ -113,6 +121,7 @@
                 :parametrs="state.itemFiles"
                 v-if="state.showFile"
                 :key="state.keyWhenModalGenerateFileOpen"
+                data-testid="ModalMaterialInformation-OpenFile"
               />
             </div>
             <h3
@@ -127,6 +136,7 @@
               :allProvider="state.getOneMaterial.providers"
               :key="state.keyProvidersModalEq"
               v-if="state.showProvidersEq"
+              data-testid="ModalMaterialInformation-ModalProvider"
             />
           </div>
         </div>
