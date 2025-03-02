@@ -43,7 +43,7 @@
           <h3 data-testid="ModalUpComing-SelectedPositionsTitle">
             Выбранные позиции
           </h3>
-          <div class="table-scroll">
+          <div class="table-scroll" data-testid="ModalUpComing-TableScroll">
             <table
               v-if="state.typeComing === 'Постащики'"
               data-testid="ModalUpComing-SelectedProductsTable"
@@ -141,41 +141,118 @@
               </tbody>
             </table>
 
-            <table v-else data-testid="ModalUpComing-SelectedProductsTable">
-              <thead data-testid="ModalUpComing-SelectedProductsTableHeader">
-                <tr data-testid="ModalUpComing-SelectedProductsTableHeaderRow">
+            <table v-else data-testid="ModalUpComing-ScladArrSelectedTable">
+              <thead data-testid="ModalUpComing-ScladArrSelectedTableHeader">
+                <tr data-testid="ModalUpComing-ScladArrSelectedTableHeaderRow">
                   <th
-                    data-testid="ModalUpComing-SelectedProductsTableHeader-Designation"
+                    data-testid="ModalUpComing-ScladArrSelectedTableHeader-Designation"
                   >
                     Обознчачение
                   </th>
                   <th
-                    data-testid="ModalUpComing-SelectedProductsTableHeader-Name"
+                    data-testid="ModalUpComing-ScladArrSelectedTableHeader-Name"
                   >
                     Наименование
                   </th>
                   <th
-                    data-testid="ModalUpComing-SelectedProductsTableHeader-EI"
+                    data-testid="ModalUpComing-ScladArrSelectedTableHeader-EI"
                   >
                     ЕИ
                   </th>
                   <th
-                    data-testid="ModalUpComing-SelectedProductsTableHeader-Quantity"
+                    data-testid="ModalUpComing-ScladArrSelectedTableHeader-Quantity"
                   >
                     Кол-во
                   </th>
                   <th
-                    data-testid="ModalUpComing-SelectedProductsTableHeader-PlannedDate"
+                    data-testid="ModalUpComing-ScladArrSelectedTableHeader-PlannedDate"
                   >
-                    План
+                    План. дата прихода
                   </th>
                 </tr>
               </thead>
+              <tbody data-testid="ModalUpComing-SelectedProductsTableBody">
+                <tr
+                  v-for="(prod, inx) of state.scladArrSelected"
+                  :key="inx"
+                  class="td-row"
+                  :data-testid="`ModalUpComing-ScladArrSelected-TableRow${prod.id}`"
+                >
+                  <td
+                    :data-testid="`ModalUpComing-ScladArrSelected-Name${prod.id}`"
+                  >
+                    {{ prod.designation || prod.art }}
+                  </td>
+                  <td>{{ prod.name }}</td>
+                  <td
+                    class="center"
+                    :data-testid="`ModalUpComing-ScladArrSelected-Unit${prod.id}`"
+                  >
+                    шт
+                  </td>
+                  <td
+                    class="center"
+                    :data-testid="`ModalUpComing-ScladArrSelected-Kol${prod.id}`"
+                  >
+                    {{ prod.kol }}
+                  </td>
+                  <td
+                    class="center"
+                    :data-testid="`ModalUpComing-ScladArrSelected-ShipmentWorkingDate${prod.id}`"
+                  >
+                    {{ compareShipmentWorkingDate(prod) }}
+                  </td>
+                </tr>
+              </tbody>
             </table>
+          </div>
+          <h3 data-testid="ModalUpComing-Title">Примечание</h3>
+          <textarea
+            maxlength="250"
+            class="textarea"
+            v-model="state.description"
+            data-testid="ModalUpComing-TextArea"
+          ></textarea>
+        </div>
+
+        <div
+          class="block"
+          style="padding: 5px"
+          data-testid="ModalUpComing-Block"
+        >
+          <MediaSlider
+            :width="'width: 93%;'"
+            data-testid="ModalUpComing-MediaSlider"
+            v-if="state.waybill?.documents && state.waybill.documents.length"
+            :data="state.waybill.documents"
+            :key="state.waybill.documents"
+          />
+        </div>
+
+        <div class="container__out-btn-control">
+          <div class="btn-control out-btn-control">
+            <button class="btn-status">Печать</button>
           </div>
         </div>
       </div>
     </div>
+    <ModalAddFile
+      :parametrs="state.docFiles"
+      v-if="state.isChangeFolderFile"
+      @unmount="unmount"
+      :typeGetFile="'getfile'"
+      :key="state.keyWhenModalGenerate"
+      data-testid="ModalUpComing-ModalAddFile"
+    />
+    <ModalProvider
+      :key="state.key_provider_modal"
+      v-if="state.allProvider.length"
+      :allProvider="state.allProvider"
+      :getProvider="true"
+      @unmount="unmountProvider"
+      data-testid="ModalUpComing-ModalProvider"
+    />
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
