@@ -459,7 +459,7 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
   ),
-  allBuyer: computed(() => companyStore.allBuyer),
+  allBuyer: computed(() => companyStore.allCompanies),
   getOneShipments: computed(() => shipmentsStore.getOneShipments),
   getParentsShipments: computed(() => shipmentsStore.getParentsShipments)
 });

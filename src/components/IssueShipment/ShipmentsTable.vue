@@ -54,6 +54,7 @@
             v-for="(shipments, index) of state.getShipments"
             :key="shipments"
             @click="() => handleActiveShipment(shipments)"
+            @dblclick="() => openShipmentModal(shipments)"
             :class="[
               'table-yui-kit__tr',
               { active: state.activedShipment?.id === shipments.id }
@@ -132,7 +133,10 @@
               />
             </td>
             <td class="table-yui-kit__td" width="181">
-              <YCalendar is-small :set-date="shipments.date_by_urgency" />
+              <UrgencyCalendar
+                :date="shipments.date_by_urgency"
+                :shipment-id="shipments.id"
+              />
             </td>
             <td class="table-yui-kit__td left" width="119">
               {{ dateToFormat(shipments.date_order) }}
@@ -162,7 +166,7 @@
       />
       <ModalShipments
         :key="state.key_modal_shipments"
-        v-if="state.show_modal_shipments && state.selectedShipment.id"
+        v-if="state.show_modal_shipments"
         :id_shipments="state.selectedShipment.id"
         :shipment_sclad="props.shipment_sclad"
         @unmount_sh_complit="unmount_sh_complit"
@@ -204,6 +208,7 @@ import { statusShipment } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentComplect.vue';
+import UrgencyCalendar from '@/components/IssueShipment/UrgencyCalendar.vue';
 
 const shipmentsStore = useShipmentStore();
 // const assembleStore = useAssembleStore();
@@ -330,6 +335,13 @@ const keySearch = debounce(async (str): Promise<void> => {
 const handleActiveShipment = (shipment: ModelShipments) => {
   state.activedShipment = shipment;
   emit('unmount', shipment);
+};
+
+const openShipmentModal = (shipment: ModelShipments) => {
+  state.selectedShipment = shipment;
+  state.arrShipmentsState = state.getShipments;
+  state.key_modal_shipments = random(1, 999);
+  state.show_modal_shipments = true;
 };
 
 // const openWaybillModal = async shipments => {

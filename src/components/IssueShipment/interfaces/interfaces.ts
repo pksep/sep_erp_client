@@ -104,3 +104,8 @@ export interface ITableKomplectProps {
   is_search?: boolean;
   pagination_offset?: number;
 }
+
+export interface IUrgencyCalendar {
+  date: Date;
+  shipmentId: number;
+}

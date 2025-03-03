@@ -14,7 +14,8 @@ import {
   comparison,
   shipmentsNull,
   dateToFormat,
-  ShipmentsType
+  ShipmentsType,
+  ChangeDateUrgencyDto
 } from '@sep-erp-server/zod-shared';
 
 export const useShipmentStore = defineStore('shipments', {
@@ -383,6 +384,20 @@ export const useShipmentStore = defineStore('shipments', {
 
       const result = await res.json();
       this.allShipments(result);
+      return result;
+    },
+    async fetchUpdateDateUrgency(data: ChangeDateUrgencyDto) {
+      const res = await Req(`api/shipments/urgency`, {
+        method: 'put',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
       return result;
     },
     async fetchDocumentsShipments(id) {
