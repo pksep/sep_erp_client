@@ -17,10 +17,10 @@
       >
         <div :style="hiddens" data-testid="ModalShComplitList-Hiddens">
           <h3 data-testid="ModalShComplitList-Title">Список Отгрузок</h3>
-          <p data-testid="ModalShComplitList-type-Name">
+          <p data-testid="ModalShComplitList-Type-Name">
             Для
 
-            <strong data-testid="ModalShComplitList-TypeProduct"
+            <strong data-testid="ModalShComplitList-Type-Product"
               >Заказа:</strong
             >
 
@@ -137,7 +137,7 @@
       <ModalShComlitUpdate
         :key="state.shComplitModalKey"
         :complit="{ id: state.selectShComplitId }"
-        :data-testid="`ModalShComplitList-Modal-Shcomplitupdate${state.selectShComplitId}`"
+        :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectShipmentId}`"
       />
     </div>
   </div>

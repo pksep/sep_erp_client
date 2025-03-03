@@ -1,261 +1,272 @@
 <template>
-  <Loader v-if="state.loader" data-testid="ModalShipmentsToIzed-loader" />
-  <div
-    v-else
-    class="right-menu-modal"
-    data-testid="ModalShipmentsToIzed-right-menu-modal"
-  >
+  <section :data-testid="props.dataTestid">
+    <Loader v-if="state.loader" data-testid="ModalShipmentsToIzed-Loader" />
     <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalShipmentsToIzed-destroyModalLeft"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalShipmentsToIzed-destroyModalRight"
+      v-else
+      class="right-menu-modal"
+      data-testid="ModalShipmentsToIzed-RightMenu-Modal"
     >
-      <div :style="hiddens" data-testid="ModalShipmentsToIzed-hiddens">
-        <h3 data-testid="ModalShipmentsToIzed-title">Список заказов</h3>
-        <p v-if="state.izdels" data-testid="ModalShipmentsToIzed-type-name">
-          Для
-          <strong
-            v-if="props?.type === EntityTypes.cbed"
-            data-testid="ModalShipmentsToIzed-type-cbed"
-            >Сборки:</strong
-          >
-          <strong
-            v-if="props?.type === EntityTypes.detal"
-            data-testid="ModalShipmentsToIzed-type-detal"
-            >Детали:</strong
-          >
-          <strong
-            v-if="props?.type === EntityTypes.product"
-            data-testid="ModalShipmentsToIzed-type-product"
-            >Изделия:</strong
-          >
-          <strong
-            v-if="props?.type === EntityTypes.material"
-            data-testid="ModalShipmentsToIzed-type-material"
-            >Материала:</strong
-          ><span npo-copy data-testid="ModalShipmentsToIzed-name">
-            &nbsp;{{ state.izdels?.name }}
-          </span>
-        </p>
-        Обозначение:
-        <strong npo-copy data-testid="ModalShipmentsToIzed-designation">{{
-          state.izdels?.designation
-        }}</strong>
-        <p v-if="props.type !== EntityTypes.product">
-          Потребность по заказам склада:
-          <strong class="href hover" @click="openNeedsShipmentsToSclad">{{
-            state.izdels.deficit_by_sclad
-          }}</strong>
-        </p>
-        <p>
-          Количество на складе:
-          <strong>{{ state.izdels.quantity }}</strong>
-        </p>
-        <br /><span
-          class="title_block"
-          data-testid="ModalShipmentsToIzed-title-block"
-          >Заказы покупателей:</span
-        >
-        <div class="block">
-          <table
-            v-if="state.shipmentsList.length"
-            data-testid="ModalShipmentsToIzed-table-buyers"
-          >
-            <thead data-testid="ModalShipmentsToIzed-thead-buyers">
-              <tr data-testid="ModalShipmentsToIzed-thead-row-buyers">
-                <th data-testid="ModalShipmentsToIzed-thead-th1-buyers">
-                  № Заказа
-                </th>
-                <th data-testid="ModalShipmentsToIzed-thead-th2-buyers">
-                  Дата Заказа
-                </th>
-                <th data-testid="ModalShipmentsToIzed-thead-th3-buyers">
-                  Дата по срочности
-                </th>
-                <th data-testid="ModalShipmentsToIzed-thead-th4-buyers">
-                  Дата план. отгрузки
-                </th>
-                <th data-testid="ModalShipmentsToIzed-thead-th5-buyers">
-                  Кол-во Изделий на Заказ
-                </th>
-                <th data-testid="ModalShipmentsToIzed-thead-th6-buyers">
-                  Дефицит на заказ
-                </th>
-              </tr>
-            </thead>
-
-            <tbody data-testid="ModalShipmentsToIzed-tbody-buyers">
-              <tr
-                v-for="shipment of state.shipmentsList"
-                :key="shipment?.id"
-                :class="{
-                  'td-row': true,
-                  'not-deficit': shipment?.deficitByShipments === 0
-                }"
-                @click="openShipments(shipment.id)"
-                data-testid="ModalShipmentsToIzed-tbody-tr-buyers"
-              >
-                <td data-testid="ModalShipmentsToIzed-tbody-td1-buyers">
-                  {{ shipment.number_order }}
-                </td>
-                <td
-                  class="center"
-                  data-testid="ModalShipmentsToIzed-tbody-td2-buyers"
-                >
-                  {{ dateToFormat(shipment.date_order) }}
-                </td>
-                <td
-                  class="center"
-                  data-testid="ModalShipmentsToIzed-tbody-td3-buyers"
-                >
-                  {{ dateToFormat(shipment?.date_by_urgency) }}
-                </td>
-                <td
-                  class="center"
-                  data-testid="ModalShipmentsToIzed-tbody-td4-buyers"
-                >
-                  {{ dateToFormat(shipment?.date_shipments) }}
-                </td>
-                <td
-                  class="center"
-                  data-testid="ModalShipmentsToIzed-tbody-td5-buyers"
-                >
-                  {{ shipment?.countPerShipment }}
-                </td>
-                <td
-                  class="center"
-                  data-testid="ModalShipmentsToIzed-tbody-td5-buyers"
-                >
-                  {{ shipment?.deficitByShipments }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <span v-else data-testid="ModalShipmentsToIzed-no-orders-buyers"
-            >Заказов нет
-          </span>
-        </div>
-        <div style="margin: 10px" data-testid="ModalShipmentsToIzed-total">
-          <strong data-testid="ModalShipmentsToIzed-total-label"
-            >Всего: {{ state.allKolvo }}</strong
-          >
-        </div>
-
-        <div
-          v-if="!props.only_byer_order"
-          data-testid="ModalShipmentsToIzed-sclad-orders"
-        >
-          <p data-testid="ModalShipmentsToIzed-title-sclad-orders">
-            Заказы склада:
-          </p>
-          <div class="block">
-            <table
-              v-if="state.stockOrders.length"
-              data-testid="ModalShipmentsToIzed-table-sclad"
+      <div
+        :class="destroyModalLeft"
+        @click="destroyModalF('unmount')"
+        data-testid="ModalShipmentsToIzed-DestroyModalLeft"
+      ></div>
+      <div
+        :class="destroyModalRight"
+        data-testid="ModalShipmentsToIzed-DestroyModalRight"
+      >
+        <div :style="hiddens" data-testid="ModalShipmentsToIzed-Hiddens">
+          <h3 data-testid="ModalShipmentsToIzed-Title">Список заказов</h3>
+          <p v-if="state.izdels" data-testid="ModalShipmentsToIzed-Type-Name">
+            Для
+            <strong
+              v-if="props?.type === EntityTypes.cbed"
+              data-testid="ModalShipmentsToIzed-Type-Cbed"
+              >Сборки:</strong
             >
-              <thead data-testid="ModalShipmentsToIzed-thead-sclad">
-                <tr data-testid="ModalShipmentsToIzed-thead-row-sclad">
-                  <th data-testid="ModalShipmentsToIzed-thead-th1-sclad">
+            <strong
+              v-if="props?.type === EntityTypes.detal"
+              data-testid="ModalShipmentsToIzed-Type-Detal"
+              >Детали:</strong
+            >
+            <strong
+              v-if="props?.type === EntityTypes.product"
+              data-testid="ModalShipmentsToIzed-Type-Product"
+              >Изделия:</strong
+            >
+            <strong
+              v-if="props?.type === EntityTypes.material"
+              data-testid="ModalShipmentsToIzed-Type-Material"
+              >Материала:</strong
+            ><span npo-copy data-testid="ModalShipmentsToIzed-Name">
+              &nbsp;{{ state.izdels?.name }}
+            </span>
+          </p>
+          Обозначение:
+          <strong npo-copy data-testid="ModalShipmentsToIzed-Designation">{{
+            state.izdels?.designation
+          }}</strong>
+          <p v-if="props.type !== EntityTypes.product">
+            Потребность по заказам склада:
+            <strong class="href hover" @click="openNeedsShipmentsToSclad">{{
+              state.izdels.deficit_by_sclad
+            }}</strong>
+          </p>
+          <p data-testid="ModalShipmentsToIzed-CountOfSclad">
+            Количество на складе:
+            <strong data-testid="ModalShipmentsToIzed-CountOfSclad-Quantity">{{
+              state.izdels.quantity
+            }}</strong>
+          </p>
+          <br /><span
+            class="title_block"
+            data-testid="ModalShipmentsToIzed-Title-Block"
+            >Заказы покупателей:</span
+          >
+          <div class="block" data-testid="ModalShipmentsToIzed-Table-Block">
+            <table
+              v-if="state.shipmentsList.length"
+              data-testid="ModalShipmentsToIzed-Table-Buyers"
+            >
+              <thead data-testid="ModalShipmentsToIzed-Thead-Buyers">
+                <tr data-testid="ModalShipmentsToIzed-Thead-RowBuyers">
+                  <th data-testid="ModalShipmentsToIzed-Thead-Order">
                     № Заказа
                   </th>
-                  <th data-testid="ModalShipmentsToIzed-thead-th2-sclad">
+                  <th data-testid="ModalShipmentsToIzed-Thead-DateOrder">
                     Дата Заказа
                   </th>
-                  <th data-testid="ModalShipmentsToIzed-thead-th3-sclad">
+                  <th data-testid="ModalShipmentsToIzed-Thead-DateByShipments">
+                    Дата по срочности
+                  </th>
+                  <th data-testid="ModalShipmentsToIzed-Thead-DatePlanShipping">
+                    Дата план. отгрузки
+                  </th>
+                  <th data-testid="ModalShipmentsToIzed-Thead-ColvoOrder">
                     Кол-во Изделий на Заказ
                   </th>
-                  <th data-testid="ModalShipmentsToIzed-thead-th4-sclad">
-                    Оприходовано по заказу
+                  <th data-testid="ModalShipmentsToIzed-Thead-DeficitOrder">
+                    Дефицит на заказ
                   </th>
                 </tr>
               </thead>
-              <tbody data-testid="ModalShipmentsToIzed-tbody-sclad">
-                <tr
-                  v-for="work of state.stockOrders"
-                  :key="work.id"
-                  @click="openScladShipments(work)"
-                  class="td-row"
-                  data-testid="ModalShipmentsToIzed-tbody-tr-sclad"
-                >
-                  <td data-testid="ModalShipmentsToIzed-tbody-td1-sclad">
-                    {{ work?.stock_order?.number_order + '_' + work.id }}
-                  </td>
-                  <td
-                    class="center"
-                    data-testid="ModalShipmentsToIzed-tbody-td2-sclad"
-                  >
-                    {{
-                      work?.stock_order?.date_order
-                        ? dateToFormat(work?.stock_order?.date_order)
-                        : '-'
-                    }}
-                  </td>
 
-                  <td
-                    class="center"
-                    data-testid="ModalShipmentsToIzed-tbody-td3-sclad"
-                  >
-                    {{ work.count_shipments }}
+              <tbody data-testid="ModalShipmentsToIzed-Tbody">
+                <tr
+                  v-for="shipment of state.shipmentsList"
+                  :key="shipment?.id"
+                  :class="{
+                    'td-row': true,
+                    'not-deficit': shipment?.deficitByShipments === 0
+                  }"
+                  @click="openShipments(shipment.id)"
+                  :data-testid="`ModalShipmentsToIzed-Tbody-List${shipments.id}`"
+                >
+                  <td data-testid="ModalShipmentsToIzed-Tbody-NumberOrder">
+                    {{ shipment.number_order }}
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalShipmentsToIzed-tbody-td4-sclad"
+                    data-testid="ModalShipmentsToIzed-Tbody-DateOrder"
                   >
-                    {{ work.count_create }}
+                    {{ dateToFormat(shipment.date_order) }}
+                  </td>
+                  <td
+                    class="center"
+                    data-testid="ModalShipmentsToIzed-Tbody-DateByUrgency"
+                  >
+                    {{ dateToFormat(shipment?.date_by_urgency) }}
+                  </td>
+                  <td
+                    class="center"
+                    data-testid="ModalShipmentsToIzed-Tbody-DateShipments"
+                  >
+                    {{ dateToFormat(shipment?.date_shipments) }}
+                  </td>
+                  <td
+                    class="center"
+                    data-testid="ModalShipmentsToIzed-Tbody-CountPerShipment"
+                  >
+                    {{ shipment?.countPerShipment }}
+                  </td>
+                  <td
+                    class="center"
+                    data-testid="ModalShipmentsToIzed-Tbody-DeficitByShipments"
+                  >
+                    {{ shipment?.deficitByShipments }}
                   </td>
                 </tr>
               </tbody>
             </table>
-            <span v-else data-testid="ModalShipmentsToIzed-no-orders-sclad"
+            <span v-else data-testid="ModalShipmentsToIzed-noOrders"
               >Заказов нет
             </span>
           </div>
+          <div style="margin: 10px" data-testid="ModalShipmentsToIzed-Total">
+            <strong data-testid="ModalShipmentsToIzed-TotalLabel"
+              >Всего: {{ state.allKolvo }}</strong
+            >
+          </div>
+
           <div
-            style="margin: 10px"
-            data-testid="ModalShipmentsToIzed-sclad-total"
+            v-if="!props.only_byer_order"
+            data-testid="ModalShipmentsToIzed-ScladOrders"
           >
-            <p data-testid="ModalShipmentsToIzed-sclad-total-label1">
-              <strong
-                data-testid="ModalShipmentsToIzed-sclad-total-label1-strong"
-                >Итого по заказам: {{ state.allKolvoSclad }}</strong
-              >
+            <p data-testid="ModalShipmentsToIzed-TitleSclad-Orders">
+              Заказы склада:
             </p>
-            <p data-testid="ModalShipmentsToIzed-sclad-total-label2">
-              <strong
-                data-testid="ModalShipmentsToIzed-sclad-total-label2-strong"
-                >Осталось сделать: {{ state.allKolvoLeftToDo }}</strong
+            <div
+              class="block"
+              data-testid="ModalShipmentsToIzed-TableSclad-Block"
+            >
+              <table
+                v-if="state.stockOrders.length"
+                data-testid="ModalShipmentsToIzed-Table-Sclad"
               >
-            </p>
+                <thead data-testid="ModalShipmentsToIzed-Thead-Sclad">
+                  <tr data-testid="ModalShipmentsToIzed-Thead-RowSclad">
+                    <th data-testid="ModalShipmentsToIzed-TheadSclad-Number">
+                      № Заказа
+                    </th>
+                    <th data-testid="ModalShipmentsToIzed-TheadSclad-Date">
+                      Дата Заказа
+                    </th>
+                    <th data-testid="ModalShipmentsToIzed-TheadSclad-Colvo">
+                      Кол-во Изделий на Заказ
+                    </th>
+                    <th
+                      data-testid="ModalShipmentsToIzed-TheadSclad-Capitalized"
+                    >
+                      Оприходовано по заказу
+                    </th>
+                  </tr>
+                </thead>
+                <tbody data-testid="ModalShipmentsToIzed-Tbody-Sclad">
+                  <tr
+                    v-for="work of state.stockOrders"
+                    :key="work.id"
+                    @click="openScladShipments(work)"
+                    class="td-row"
+                    :data-testid="`ModalShipmentsToIzed-TbodySclad-StockOrder${work.id}`"
+                  >
+                    <td data-testid="ModalShipmentsToIzed-TbodySclad-Number">
+                      {{ work?.stock_order?.number_order + '_' + work.id }}
+                    </td>
+                    <td
+                      class="center"
+                      data-testid="ModalShipmentsToIzed-TbodySclad-DateOrder"
+                    >
+                      {{
+                        work?.stock_order?.date_order
+                          ? dateToFormat(work?.stock_order?.date_order)
+                          : '-'
+                      }}
+                    </td>
+
+                    <td
+                      class="center"
+                      data-testid="ModalShipmentsToIzed-TbodySclad-CountShipments"
+                    >
+                      {{ work.count_shipments }}
+                    </td>
+                    <td
+                      class="center"
+                      data-testid="ModalShipmentsToIzed-TbodySclad-CountCreate"
+                    >
+                      {{ work.count_create }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <span v-else data-testid="ModalShipmentsToIzed-noOrdersSclad"
+                >Заказов нет
+              </span>
+            </div>
+            <div
+              style="margin: 10px"
+              data-testid="ModalShipmentsToIzed-ScladTotal"
+            >
+              <p data-testid="ModalShipmentsToIzed-ScladTotalLabel1">
+                <strong
+                  data-testid="ModalShipmentsToIzed-ScladTotal-Label1Strong"
+                  >Итого по заказам: {{ state.allKolvoSclad }}</strong
+                >
+              </p>
+              <p data-testid="ModalShipmentsToIzed-ScladTotal-Label2">
+                <strong
+                  data-testid="ModalShipmentsToIzed-ScladTotal-Label2Strong"
+                  >Осталось сделать: {{ state.allKolvoLeftToDo }}</strong
+                >
+              </p>
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
-  <ModalShipments
-    :key="state.keyModalShipments"
-    v-if="state.shipmentsId"
-    :id_shipments="state.shipmentsId"
-    data-testid="ModalShipmentsToIzed-ModalShipments"
-  />
-  <ModalWorker
-    :select-stock-order-id="state.selectScladOrderId"
-    v-if="state.selectScladOrderId"
-    :key="state.keyScladOrder"
-    :acess="props.acess"
-    @unmount-update-treatment="unmountUpdateTreatment"
-    @unmount-delete-treatment="unmountDeleteTreatment"
-    @unmount-delete-stock-order="unmountDeleteStockOrder"
-  />
-  <ModalNeedShipmentsToSclad
-    :id="props.id"
-    :key="state.modalNeedShipKey"
-    :type="props.type"
-    v-if="state.modalNeedShipKey && props.id"
-  />
+    <ModalShipments
+      :key="state.keyModalShipments"
+      v-if="state.shipmentsId"
+      :id_shipments="state.shipmentsId"
+      :data-testid="`ModalShipmentsToIzed-ModalShipments${state.shipmentsId}`"
+    />
+    <ModalWorker
+      :select-stock-order-id="state.selectScladOrderId"
+      v-if="state.selectScladOrderId"
+      :key="state.keyScladOrder"
+      :acess="props.acess"
+      :data-testid="`ModalShipmentsToIzed-ModalWorker${state.shipmentsId}`"
+      @unmount-update-treatment="unmountUpdateTreatment"
+      @unmount-delete-treatment="unmountDeleteTreatment"
+      @unmount-delete-stock-order="unmountDeleteStockOrder"
+    />
+    <ModalNeedShipmentsToSclad
+      :id="props.id"
+      :key="state.modalNeedShipKey"
+      :type="props.type"
+      :data-testid="`ModalShipmentsToIzed-ModalNeedShipmentsToSclad${state.shipmentsId}`"
+      v-if="state.modalNeedShipKey && props.id"
+    />
+  </section>
 </template>
 <script setup lang="ts">
 /**

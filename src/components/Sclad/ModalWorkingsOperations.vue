@@ -1,45 +1,42 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ModalWorkingsOperations-right-menu-modal"
-  >
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
-      data-testid="ModalWorkingsOperations-destroyModalLeft"
+      data-testid="ModalWorkingsOperations-DestroyModalLeft"
     ></div>
     <div
       :class="destroyModalRight"
-      data-testid="ModalWorkingsOperations-destroyModalRight"
+      data-testid="ModalWorkingsOperations-DestroyModalRight"
     >
-      <div :style="hiddens" data-testid="ModalWorkingsOperations-hiddens">
-        <h3 data-testid="ModalWorkingsOperations-h3-title">
+      <div :style="hiddens" data-testid="ModalWorkingsOperations-Hiddens">
+        <h3 data-testid="ModalWorkingsOperations-Title">
           {{ props.is_type === 'ass' ? 'Сборочные единицы' : 'Детали' }} по
           операциям
         </h3>
         <div
           class="operation-block"
-          data-testid="ModalWorkingsOperations-operation-block"
+          data-testid="ModalWorkingsOperations-OperationBlock"
         >
           <div
             class="type-operation"
             v-for="oper of state.getTypeOperations"
             :key="oper"
             @click="showOperation(oper)"
-            data-testid="ModalWorkingsOperations-type-operation"
+            :data-testid="`ModalWorkingsOperations-Type-Operation${oper.id}`"
           >
-            <span data-testid="ModalWorkingsOperations-type-operation-id"
+            <span data-testid="ModalWorkingsOperations-Type-OperationId"
               >{{ oper.id }}.</span
             >
-            <span data-testid="ModalWorkingsOperations-type-operation-name">
+            <span data-testid="ModalWorkingsOperations-Type-OperationName">
               <span
                 npo-copy
-                data-testid="ModalWorkingsOperations-type-operation-name-copy"
+                data-testid="ModalWorkingsOperations-Type-OperationNameCopy"
               >
                 {{ oper.name }}
               </span>
               <span
-                data-testid="ModalWorkingsOperations-type-operation-couns-working"
+                data-testid="ModalWorkingsOperations-Type-OperationCounsWorking"
                 >({{ oper.couns_working }})</span
               >
             </span>
@@ -47,7 +44,7 @@
         </div>
       </div>
     </div>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="ModalWorkingsOperations-Loader" />
   </div>
 </template>
 
