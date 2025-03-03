@@ -28,6 +28,7 @@
               <span data-testid="ModalShComlitUpdate-DateShipmentLabel"
                 >Дата фактический отгрузки:
               </span>
+              <!-- @TODO нет изменения даты фактической отгрузки -->
               <DatePicterCustom
                 :key="state.date_shipments_fakt"
                 :dateStart="state.date_shipments_fakt"
@@ -208,7 +209,7 @@
                   </td>
                   <!-- Дата факт. отгрузки -->
                   <td
-                    class="center cursor"
+                    class="center cursor href"
                     @click.stop="selectUser('executor', sh.id)"
                     data-testid="ModalShComlitUpdate-ShippedProductTableBodyExecutor"
                   >
@@ -218,7 +219,7 @@
                   </td>
                   <!-- ФИО сборщика -->
                   <td
-                    class="center cursor"
+                    class="center cursor href"
                     @click.stop="selectUser('controller', sh.id)"
                     data-testid="ModalShComlitUpdate-ShippedProductTableBodyController"
                   >
@@ -323,7 +324,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useShipmentStore } from '@/stores/shipments';
 import { IModalShComlitUpdateProps } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
+import { DateMethods, dateToFormat } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 
 const shipmentsStore = useShipmentStore();
@@ -453,6 +454,7 @@ const selectUser = (
 };
 
 const fetchUpdate = async () => {
+  const dm = new DateMethods();
   state.formData.append('id', props.complit.id);
   state.formData.append('description', state.description);
   const childrens = state.child.map(childShipment => {
@@ -464,6 +466,12 @@ const fetchUpdate = async () => {
     };
   });
   state.formData.append('shippedShipments', JSON.stringify(childrens));
+  state.formData.append('transport', state.transport);
+  state.formData.append('numberComplit', state.numberComplit);
+  state.formData.append(
+    'date_shipments_fakt',
+    dm.formatToPostgresTimeFromat(state.date_shipments_fakt)
+  );
 
   const updateResult = await shipmentsStore.fetchCreateShUpdate(state.formData);
   if (updateResult)
