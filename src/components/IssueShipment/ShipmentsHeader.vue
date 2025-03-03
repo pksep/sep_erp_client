@@ -111,7 +111,7 @@
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
-      data-testid="ShipmentsHeader-Modal-Product"
+      :data-testid="`ShipmentsHeader-Modal-Product${state.parametrs_product}`"
     />
   </div>
 </template>

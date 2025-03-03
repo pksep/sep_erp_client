@@ -448,20 +448,20 @@
       v-if="state.parametrsDetal"
       :id="state.parametrsDetal"
       :is="ModalDetal"
-      data-testid="ModalComplect-ModalDetal"
+      :data-testid="`ModalComplect-ModalDetal${state.parametrsDetal}`"
     />
     <ModalCbed
       :id="state.parametrsCbed"
       :key="state.cbedModalKey"
       v-if="state.parametrsCbed"
       :is="ModalCbed"
-      data-testid="ModalComplect-ModalCbed"
+      :data-testid="`ModalComplect-ModalCbed${state.parametrsCbed}`"
     />
     <ModalMaterialInformation
       :key="state.materialKey"
       v-if="state.materialId"
       :id="state.materialId"
-      data-testid="ModalComplect-ModalMaterialInformation"
+      :data-testid="`ModalComplect-ModalMaterialInformation${state.materialId}`"
     />
     <Loader v-if="state.loader" data-testid="ModalComplect-Loader" />
   </div>

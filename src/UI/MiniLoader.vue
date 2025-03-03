@@ -91,6 +91,7 @@
 import { showMessage } from '@/utils/';
 import { checlMinusTd } from '@/workers';
 import { onBeforeUnmount, onMounted, onUnmounted, reactive, watch } from 'vue';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 const state = reactive({
   time: 0,

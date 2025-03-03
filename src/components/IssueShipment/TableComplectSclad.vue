@@ -254,20 +254,20 @@
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
       :parametrs="state.description"
-      data-testid="TableComplectSclad-modal-description"
+      :data-testid="`TableComplectSclad-Modal-Description${state.descriptionKey}`"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="TableComplectSclad-modal-open-file"
+      :data-testid="`TableComplectSclad-Modal-OpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalKomplect
       v-if="state.selectShipments?.id"
       :key="state.komplectGenerateKey"
       :shipment-id="state.selectShipments?.id"
       :shipments="state.selectShipments"
-      data-testid="TableComplectSclad-modal-komplect"
+      :data-testid="`TableComplectSclad-Modal-Komplect${state.selectShipments?.id}`"
     />
     <ModalShipments
       :key="state.keyModalShipments"
@@ -276,7 +276,7 @@
       :shipment_sclad="props.shipment_sclad"
       @unmount_sh_complit="unmount_sh_complit"
       @unmount_shpment="unmount_shpment"
-      data-testid="TableComplectSclad-modal-shipments"
+      :data-testid="`TableComplectSclad-Modal-Shipments${state.selectShipments.id}`"
     />
     <ModalAddWaybill
       v-if="state.keyAddWaybill && state.selectedAss?.id"
@@ -290,7 +290,7 @@
           state.loader = false;
         }
       "
-      data-testid="TableComplectSclad-modal-add-waybill"
+      :data-testid="`TableComplectSclad-Modal-AddWaybill${state.selectedAss?.id}`"
     />
   </div>
 </template>

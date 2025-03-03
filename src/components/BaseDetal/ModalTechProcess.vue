@@ -436,13 +436,13 @@
       v-if="state.operationPanelShow"
       :key="state.operationKey"
       :operation="state.operationSelect"
-      data-testid="TableOperation-ModalAddOperation"
+      :data-testid="`TableOperation-ModalAddOperation${state.operationKey}`"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.showFile"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="TableOperation-ModalOpenFile"
+      :data-testid="`TableOperation-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
   </div>
 </template>

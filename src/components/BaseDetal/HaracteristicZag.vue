@@ -328,7 +328,7 @@
     <ModalBaseMaterial
       :key="state.modalMaterialKey"
       v-if="state.modalMaterialKey"
-      data-testid="CharacteristicTable-ModalBaseMaterial"
+      :data-testid="`CharacteristicTable-ModalBaseMaterial${state.modalMaterialKey}`"
       @unmount_material="unmount_material"
       :instanMaterial="1"
       :getOneMaterial="true"

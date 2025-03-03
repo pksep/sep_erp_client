@@ -127,13 +127,13 @@
       v-if="state.parametrs_detal"
       :key="state.detalModalKey"
       :id="state.parametrs_detal"
-      data-testid="ModalKomplect-Modal-Detal"
+      :data-testid="`ModalKomplect-Modal-Detal${state.parametrs_detal}`"
     />
     <ModalCbed
       v-if="state.parametrs_cbed"
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
-      data-testid="ModalKomplect-Modal-Cbed"
+      :data-testid="`ModalKomplect-Modal-Cbed${state.parametrs_cbed}`"
     />
   </div>
 </template>

@@ -689,19 +689,19 @@
       :key="state.detalModalKey"
       :id="state.parametrs_detal"
       v-if="state.parametrs_detal"
-      data-testid="ContentComponent-ModalDetal"
+      :data-testid="`ContentComponent-ModalDetal${state.parametrs_detal}`"
     />
     <EquipmentModal
       :key="state.eqModalKey"
       v-if="state.eq_modal_id"
       :id="state.eq_modal_id"
-      data-testid="ContentComponent-EquipmentModal"
+      :data-testid="`ContentComponent-EquipmentModal${state.eq_modal_id}`"
     />
     <ModalProvider
       :allProvider="state.provider"
       :key="state.keyProvidersModal"
       v-if="state.provider"
-      data-testid="ContentComponent-ModalProvider"
+      :data-testid="`ContentComponent-ModalProvider${state.keyProvidersModal}`"
     />
   </div>
 </template>

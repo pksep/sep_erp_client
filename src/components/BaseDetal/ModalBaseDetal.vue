@@ -178,19 +178,19 @@
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
-      data-testid="ModalBaseDetails-ModalDetail"
+      :data-testid="`ModalBaseDetails-ModalDetail${state.parametrs_detal}`"
     />
     <ModalCbed
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
-      data-testid="ModalBaseDetails-ModalCbed"
+      :data-testid="`ModalBaseDetails-ModalCbed${state.parametrs_cbed}`"
     />
     <ModalProduct
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
-      data-testid="ModalBaseDetails-ModalProduct"
+      :data-testid="`ModalBaseDetails-ModalProduct${state.parametrs_product}`"
     />
   </div>
 </template>

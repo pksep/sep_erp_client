@@ -1,18 +1,19 @@
 import type { IDataTestidProp } from '@/utils/types/types';
-export interface IAssignProps {
+
+export interface IAssignProps extends IDataTestidProp {
   itemFiles: {
     id: number;
   };
 }
 
-export interface IMediaSliderProps {
+export interface IMediaSliderProps extends IDataTestidProp {
   data: any[];
   width?: string;
   static?: boolean;
   width_main?: string;
 }
 
-export interface IMiniTableProps {
+export interface IMiniTableProps extends IDataTestidProp {
   arrFileGet?: any[];
 }
 

@@ -93,7 +93,7 @@
           v-if="state.WhenModalGenerateFileOpenShow"
           @unmount="unmount"
           :key="state.keyWhenModalGenerateFileOpen"
-          data-testid="ModalBaseFiles-ModalOpenFile"
+          :data-testid="`ModalBaseFiles-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
         />
       </div>
     </div>

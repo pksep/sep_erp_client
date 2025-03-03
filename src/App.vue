@@ -5,18 +5,18 @@
       :message="state.getMessageInform"
       :type="state.getTypeInform"
       :key="state.getKeyInform"
-      data-testid="App-InformFolder"
+      :data-testid="`App-InformFolder-${state.getTitleInform}`"
     />
 
     <div id="nav" v-if="state.renderApplication" data-testid="App-NavContainer">
       <HeadersNav @exit="unAuth" data-testid="App-HeadersNav" />
-      <MenuItem data-testid="App-MenuItem" />
+      <MenuItem />
       <NavigationPanel data-testid="App-NavigationPanel" />
 
       <UserActionNotificationsVue data-testid="App-UserActionNotifications" />
 
       <div class="container" data-testid="App-ContainerDiv">
-        <Suspense data-testid="App-Suspense">
+        <Suspense>
           <template #default>
             <router-view data-testid="App-RouterView" />
           </template>

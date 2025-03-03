@@ -38,7 +38,6 @@
           :key="item"
           @click="showHistoryPanel(item)"
           :data-testid="`Search-Cover-HistoryParagraph${item.id}`"
-          `
         >
           {{ item }}
         </p>

@@ -324,13 +324,13 @@
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
       :parametrs="state.description"
-      data-testid="ShipmentsTable-TableCell-ModalDescription"
+      :data-testid="`ShipmentsTable-TableCell-ModalDescription${state.descriptionKey}`"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles !== null"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="ShipmentsTable-TableCell-ModalOpenFile"
+      :data-testid="`ShipmentsTable-TableCell-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
 
     <ModalKomplect
@@ -338,7 +338,7 @@
       :key="state.komplect_generate_key"
       :shipment-id="state.selectShipments?.id"
       :shipments="state.selectShipments"
-      data-testid="ShipmentsTable-TableCell-ModalKomplect"
+      :data-testid="`ShipmentsTable-TableCell-ModalKomplect${state.selectShipments?.id}`"
     />
 
     <ModalShipments
@@ -348,14 +348,14 @@
       :shipment_sclad="props.shipment_sclad"
       @unmount_sh_complit="unmountShComplit"
       @unmount_shpment="unmount_shpment"
-      data-testid="ShipmentsTable-TableCell-ModalShipments"
+      :data-testid="`ShipmentsTable-TableCell-ModalShipments${state.selectShipments.id}`"
     />
     <ModalAddWaybill
       v-if="state.keyAddWaybill && state.selectedAss?.id"
       :key="state.keyAddWaybill"
       :type_open="'open'"
       :assemblyId="state.selectedAss?.id"
-      data-testid="ShipmentsTable-TableCell-AddWaybill"
+      :data-testid="`ShipmentsTable-TableCell-AddWaybill${state.selectedAss?.id}`"
       @unmount="
         () => {
           keySearch('');
@@ -371,7 +371,7 @@
           : 'Вы желаете удалить дату по срочности?'
       "
       @unmount="unmountPrompt"
-      data-testid="ShipmentsTable-TableCell-PromptMini"
+      :data-testid="`ShipmentsTable-TableCell-PromptMini${state.keyPromptModal}`"
     />
   </div>
 </template>

@@ -56,10 +56,10 @@
   </table>
 
   <ModalProduct
-    data-testid="TableIzd-ModalProduct"
     :id="state.parametrs_product"
     :key="state.productModalKey"
     v-if="state.parametrs_product"
+    :data-testid="`TableIzd-ModalProduct${state.parametrs_product}`"
   />
 </template>
 <script setup lang="ts">

@@ -55,10 +55,10 @@
     </tbody>
   </table>
   <ModalCbed
-    data-testid="TableCbed-Modal"
     :id="state.open_cbed"
     :key="state.cbedModalKey"
     v-if="state.open_cbed"
+    :data-testid="`TableCbed-Modal${state.open_cbed}`"
   />
 </template>
 <script setup lang="ts">

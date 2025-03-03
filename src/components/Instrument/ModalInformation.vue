@@ -117,7 +117,7 @@
               :allProvider="state.getOneNameInstrument.providers"
               :key="state.keyProvidersModal"
               v-if="state.showProviders"
-              data-testid="ModalInformation-ProvidersModal"
+              :data-testid="`ModalInformation-ProvidersModal${state.keyProvidersModal}`"
             />
           </div>
         </div>

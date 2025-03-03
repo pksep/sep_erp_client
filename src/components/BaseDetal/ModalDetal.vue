@@ -190,14 +190,14 @@
     :documents="state.getOneSelectDetal.documents"
     @unmount="unmount_tech_process"
     :techProcessID="state.techProcess?.id"
-    data-testid="ModalDetal-ModalTechProcess"
+    :data-testid="`ModalDetal-ModalTechProcess${state.techProcess?.id}`"
   />
   <D3Nodes
     :key="state.d3_key"
     :id_object="props.id"
     :type_object="IzdType.detal"
     v-if="state.d3_key"
-    data-testid="ModalDetal-D3Nodes"
+    :data-testid="`ModalDetal-D3Nodes${props.id}`"
   />
   <Loader v-if="state.loader" data-testid="ModalDetal-Loader" />
 </template>

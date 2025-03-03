@@ -236,7 +236,7 @@
             v-if="state.itemFiles != null"
             @unmount="openFile"
             :key="state.keyWhenModalGenerateFileOpen"
-            data-testid="ModalProvider-ModalOpenFile-Component"
+            :data-testid="`ModalProvider-ModalOpenFile-Component${state.keyWhenModalGenerateFileOpen}`"
           />
         </div>
       </div>

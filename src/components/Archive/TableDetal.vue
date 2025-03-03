@@ -56,7 +56,7 @@
   </table>
 
   <ModalDetal
-    data-testid="TableDetal-Modal"
+    :data-testid="`TableDetal-Modal${state.parametrs_detal}`"
     :key="state.detalModalKey"
     v-if="state.parametrs_detal"
     :id="state.parametrs_detal"

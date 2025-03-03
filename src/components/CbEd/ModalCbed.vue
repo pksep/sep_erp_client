@@ -179,7 +179,7 @@
               :no_show_det="'true'"
               :css="'full'"
               :title="' '"
-              data-testid="ModalCbed-NodeParent"
+              :data-testid="`ModalCbed-NodeParent-${state.selectedCbEd}`"
             />
           </div>
         </div>
@@ -194,7 +194,7 @@
     :entity-type="IzdType.cbed"
     :documents="state.selectedCbEd.documents"
     @unmount="unmount_tech_process"
-    data-testid="ModalCbed-ModalTechProcess"
+    :data-testid="`ModalCbed-ModalTechProcess${state.selectedCbEd?.id}`"
   />
   <Loader v-if="state.loader" data-testid="ModalCbed-Loader" />
 </template>

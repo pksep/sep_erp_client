@@ -122,7 +122,7 @@
       v-if="state.eq_modal_id"
       :id="state.eq_modal_id"
       :key="state.keyModalInformation"
-      data-testid="ModalBaseEquipment-modalInformation"
+      :data-testid="`ModalBaseEquipment-modalInformation${state.eq_modal_id}`"
     />
     <Loader v-if="state.loader" data-testid="ModalBaseEquipment-loader" />
   </div>

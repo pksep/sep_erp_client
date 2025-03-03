@@ -1,5 +1,5 @@
 <template>
-  <div data-testid="MiniTable-MainContainer">
+  <div :data-testid="props.dataTestid">
     <table style="width: 100%" data-testid="MiniTable-Table">
       <thead data-testid="MiniTable-Thead">
         <tr data-testid="MiniTable-Thead-TableRow">
@@ -26,7 +26,7 @@
       :parametrs="state.itemFiles"
       v-if="state.showFile"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="MiniTable-ModalOpenFile"
+      :data-testid="`MiniTable-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
   </div>
 </template>
@@ -39,7 +39,9 @@ import { reactive } from 'vue';
 import { IMiniTableProps } from '@/components/FileBase/interfaces/interfaces';
 
 const emit = defineEmits(['unmount']);
-const props = withDefaults(defineProps<IMiniTableProps>(), {});
+const props = withDefaults(defineProps<IMiniTableProps>(), {
+  dataTestid: 'MiniTable-MainContainer'
+});
 
 const state = reactive({
   tr: null,

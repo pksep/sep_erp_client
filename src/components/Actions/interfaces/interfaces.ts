@@ -1,10 +1,11 @@
-export interface ITableActionProps {
-  typeObjects: any;
-  type: string;
-  responsibleUserId: number;
+import type { IDataTestidProp } from '@/utils/types/types';
+export interface ITableActionProps extends IDataTestidProp {
+    typeObjects: any;
+    type: string;
+    responsibleUserId: number;
 }
 
-export interface ITooltipProps {
-  entityId: number;
-  dataTestid?: string;
+export interface ITooltipProps extends IDataTestidProp {
+    entityId: number;
+    dataTestid?: string;
 }

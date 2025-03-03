@@ -152,12 +152,12 @@
       </table>
     </div>
     <ModalAddIssue
-      data-testid="IssueForMe-ModalAddIssue"
       v-if="state.showAddIssue"
       :key="state.keyAddIssue"
       @unmount="unmount_issue"
       :editIssue="state.selectedIssue"
       :is_me="'me'"
+      :data-testid="`IssueForMe-ModalAddIssue${state.keyAddIssue}`"
     />
   </div>
 </template>

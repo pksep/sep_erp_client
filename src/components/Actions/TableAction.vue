@@ -1,9 +1,5 @@
 <template>
-  <div
-    class="scroll-table"
-    ref="scrollRef"
-    data-testid="TableAction-scroll-table"
-  >
+  <div class="scroll-table" ref="scrollRef" :data-testid="props.dataTestid">
     <table data-testid="TableAction-table">
       <thead class="fixed_table_10" data-testid="TableAction-thead">
         <tr data-testid="TableAction-Thead-TableRow">
@@ -37,8 +33,8 @@
               <option
                 v-for="operation of state.getTypeOperations"
                 :value="operation"
-                :key="operation"
-                data-testid="TableAction-TableCellSelectOperation-SelectOption"
+                :key="operation.id"
+                :data-testid="`TableAction-TableCellSelectOperation-SelectOption${operation.id}`"
               >
                 {{ operation.name }}
               </option>
@@ -370,62 +366,62 @@
       :key="state.modalCbedKey"
       v-if="state.modalCbedKey"
       :id="state.entityId"
-      data-testid="TableAction-Modal-Cbed"
+      :data-testid="`TableAction-Modal-Cbed${state.entityId}`"
     />
     <ModalDetal
       :key="state.modalDetalKey"
       v-if="state.modalDetalKey"
       :id="state.entityId"
-      data-testid="TableAction-Modal-Detal"
+      :data-testid="`TableAction-Modal-Detal${state.entityId}`"
     />
 
     <ModalProduct
       :key="state.modalProductKey"
       v-if="state.modalProductKey"
       :id="state.entityId"
-      data-testid="TableAction-Modal-Product"
+      :data-testid="`TableAction-Modal-Product${state.entityId}`"
     />
 
     <ModalOpenFile
       :parametrs="{ id: state.entityId }"
       v-if="state.modalDocumentKey"
       :key="state.modalDocumentKey"
-      data-testid="TableAction-Modal-Document"
+      :data-testid="`TableAction-Modal-Document${state.entityId}`"
     />
 
     <ModalTechProcess
       v-if="state.modalTechProcessKey"
       :key="state.modalTechProcessKey"
       :techProcessID="state.entityId"
-      data-testid="TableAction-Modal-TechProcess"
+      :data-testid="`TableAction-Modal-TechProcess${state.entityId}`"
     />
 
     <ModalShipments
       :key="state.modalShipmentKey"
       v-if="state.modalShipmentKey"
       :id_shipments="state.entityId"
-      data-testid="TableAction-Modal-Shipments"
+      :data-testid="`TableAction-Modal-Shipments${state.entityId}`"
     />
 
     <ModalUpComing
       :key="state.modalWaybillKey"
       v-if="state.modalWaybillKey"
       :waybill_id="state.entityId"
-      data-testid="TableAction-Modal-Upcoming"
+      :data-testid="`TableAction-Modal-Upcoming${state.entityId}`"
     />
 
     <ModalShComlitUpdate
       v-if="state.modalShComplitKey"
       :key="state.modalShComplitKey"
       :complit="{ id: state.entityId }"
-      data-testid="TableAction-Modal-ShComplitUpdate"
+      :data-testid="`TableAction-Modal-ShComplitUpdate${state.entityId}`"
     />
 
     <ModalAddOperation
       v-if="state.modalOperationKey"
       :key="state.modalOperationKey"
       :operation="{ id: state.entityId }"
-      data-testid="TableAction-Modal-AddOperation"
+      :data-testid="`TableAction-Modal-AddOperation${state.entityId}`"
     />
 
     <ModalMark
@@ -434,7 +430,7 @@
       :update="true"
       :is-hide-complet="true"
       :mark-id="state.entityId"
-      data-testid="TableAction-Modal-Mark"
+      :data-testid="`TableAction-Modal-Mark${state.entityId}`"
     />
   </div>
 </template>

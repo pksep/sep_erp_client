@@ -165,7 +165,7 @@
       </table>
     </div>
     <ModalAddIssue
-      data-testid="IssueController-ModalAddIssue"
+      :data-testid="`IssueController-ModalAddIssue${state.selectedIssue}`"
       v-if="state.showAddIssue"
       :key="state.keyAddIssue"
       @unmount="unmount_issue"

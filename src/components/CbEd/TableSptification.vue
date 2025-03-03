@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div :data-testid="props.dataTestid">
     <table class="tables_bf" data-testid="TableSpecification-Table">
       <thead data-testid="TableSpecification-Thead">
         <tr>
@@ -286,25 +286,25 @@
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
-      data-testid="TableSpecification-ModalCbed"
+      :data-testid="`TableSpecification-ModalCbed${state.parametrs_cbed}`"
     />
     <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
-      data-testid="TableSpecification-ModalDetal"
+      :data-testid="`TableSpecification-ModalDetal${state.parametrs_detal}`"
     />
     <ModalMaterialInformation
       :key="state.material_key"
       v-if="state.material_id"
       :id="state.material_id"
-      data-testid="TableSpecification-ModalMaterialInformation"
+      :data-testid="`TableSpecification-ModalMaterialInformation${state.material_id}`"
     />
     <ModalComplect
       v-if="state.show_complect_modal && props.izd"
       :key="state.key_complect_modal"
       :parametrs="{ type: props.type_izd, obj: props.izd }"
-      data-testid="TableSpecification-ModalComplect"
+      :data-testid="`TableSpecification-ModalComplect${props.izd}`"
     />
   </div>
 </template>
@@ -319,7 +319,8 @@ const props = withDefaults(defineProps<ITableSptificationProps>(), {
   listDetal: () => [],
   listCbed: () => [],
   materialList: () => [],
-  listPokDet: () => []
+  listPokDet: () => [],
+  dataTestid: 'TableSpecification-Root'
 });
 
 const state = reactive({

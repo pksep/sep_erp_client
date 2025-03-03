@@ -1,12 +1,12 @@
 <template>
-  <div class="rout-nav">
+  <div class="rout-nav" data-testid="NavigationPanel-RoutNav">
     <span
       class="home-link tooltip"
       @dblclick="clearAllNav"
       @click="router.push('/')"
       data-testid="NavigationPanel-homeLink-navigateHome"
     >
-      <span class="tooltiptext"
+      <span class="tooltiptext" data-testid="NavigationPanel-homeLink-Tooltip"
         >Кликните 2 раза чтобы очистить все вкладки</span
       >
       <unicon name="house-user" fill="black" icon-style="monochrome" />
@@ -14,8 +14,9 @@
 
     <div
       v-for="(nav, inx) in state.getNav"
-      :key="nav"
+      :key="nav.id"
       :class="inx == 0 ? 'links link_gradient' : 'links'"
+      :data-testid="`NavigationPanel-navLink${nav.id}`"
     >
       <span
         class="span_name active-span first_span"

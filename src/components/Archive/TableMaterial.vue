@@ -41,7 +41,7 @@
         :key="mat"
         class="td-row"
         @click="e => setObject(mat, (e.target as HTMLElement).parentElement)"
-        :data-testid="`TableMaterial-Row-${mat.id}`"
+        :data-testid="`TableMaterial-Row${mat.id}`"
       >
         <td
           v-if="mat?.subtypeMaterial?.instance_type == 1"

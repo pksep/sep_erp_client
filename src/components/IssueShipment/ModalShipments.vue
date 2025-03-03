@@ -297,21 +297,21 @@
           :parametrs="state.itemFiles"
           v-if="state.itemFiles"
           :key="state.keyWhenModalGenerateFileOpen"
-          data-testid="ModalShipments-ShipmentDetails-ModalOpenFile"
+          :data-testid="`ModalShipments-ShipmentDetails-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
         />
 
         <ModalDetal
           :key="state.detalModalKey"
           v-if="state.parametrs_detal"
           :id="state.parametrs_detal"
-          data-testid="ModalShipments-ShipmentDetails-ModalDetal"
+          :data-testid="`ModalShipments-ShipmentDetails-ModalDetal${state.parametrs_detal}`"
         />
 
         <ModalCbed
           :id="state.parametrs_cbed"
           :key="state.cbedModalKey"
           v-if="state.parametrs_cbed"
-          data-testid="ModalShipments-ShipmentDetails-ModalCbed"
+          :data-testid="`ModalShipments-ShipmentDetails-ModalCbed${state.parametrs_cbed}`"
         />
 
         <ModalBaseFiles
@@ -319,7 +319,7 @@
           :key="state.fileModalKey"
           :fileArrModal="state.documentsData"
           @unmount="unmount_filemodal"
-          data-testid="ModalShipments-ShipmentDetails-ModalBaseFiles"
+          :data-testid="`ModalShipments-ShipmentDetails-ModalBaseFiles${state.fileModalKey}`"
         />
 
         <ModalShComlit
@@ -327,7 +327,7 @@
           :key="state.shipmentKey"
           :selected_sh="state.selected_sh"
           @unmount="unmount_sh_complit_handle"
-          data-testid="ModalShipments-ShipmentDetails-ModalShComlit"
+          :data-testid="`ModalShipments-ShipmentDetails-ModalShComlit${state.shipmentKey}`"
         />
 
         <ModalHistoryAction
@@ -336,7 +336,7 @@
           :type="'shipment'"
           :object_id="state.getOneShipments?.id"
           :name="`Номер заказа: ${state.getOneShipments?.number_order}`"
-          data-testid="ModalShipments-ShipmentDetails-ModalHistoryAction"
+          :data-testid="`ModalShipments-ShipmentDetails-ModalHistoryAction${state.getOneShipments?.id}`"
         />
 
         <Loader

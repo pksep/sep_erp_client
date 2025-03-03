@@ -302,7 +302,7 @@
           :key="state.keyModalUser"
           :usersList="state.usersList"
           @unmount="responseUserList"
-          data-testid="ModalAddIssue-UsersList"
+          :data-testid="`ModalAddIssue-UsersList${state.keyModalUser}`"
         />
       </div>
     </div>
@@ -310,13 +310,13 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.fileArrModal"
-      data-testid="ModalAddIssue-BaseFiles"
+      :data-testid="`ModalAddIssue-BaseFiles${state.fileModalKey}`"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.showFile"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="ModalAddIssue-OpenFile"
+      :data-testid="`ModalAddIssue-OpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
   </div>
 </template>

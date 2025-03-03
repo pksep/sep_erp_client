@@ -1,6 +1,6 @@
 <!-- @TODO разобраться с глоабльной переменной $tt. компилятор ts её не воспринимает -->
 <template>
-  <div class="nav-menu" :data-testid="props.dataTestid">
+  <div class="nav-menu" data-testid="MenuLeft">
     <ul class="menu-ul scroll" data-testid="MenuLeft-Products-Scroll">
       <li
         v-if="state.hasAcess('baseProduct', 'read')"
@@ -145,10 +145,17 @@
               (e.target as Element).closest('.item-lu')
             )
         "
-        data-testid="MenuLeft-base-read"
+        data-testid="MenuLeft-Base-Read"
       >
-        <img src="@/assets/icons/EquipmentBase.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $tt('leftMenu.base') }}</span>
+        <img
+          src="@/assets/icons/EquipmentBase.png"
+          alt=""
+          class="icon-li"
+          data-testid="MenuLeft-Base-ReadImage"
+        />
+        <span class="text-item" data-testid="MenuLeft-Base-ReadText">{{
+          $tt('leftMenu.base')
+        }}</span>
       </li>
       <li
         v-if="state.hasAcess('baseTech', 'read')"
@@ -271,28 +278,51 @@
           e =>
             toRouter('/production', (e.target as Element).closest('.item-lu'))
         "
-        data-testid="MenuLeft-production-read"
+        data-testid="MenuLeft-Production-Read"
       >
-        <img src="@/assets/icons/Production.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $tt('leftMenu.production') }}</span>
+        <img
+          src="@/assets/icons/Production.png"
+          alt=""
+          class="icon-li"
+          data-testid="MenuLeft-Production-ReadImage"
+        />
+        <span
+          class="text-item"
+          data-testid="MenuLeft-Production-ReadImageText"
+          >{{ $tt('leftMenu.production') }}</span
+        >
       </li>
       <li
         class="item-lu"
         @click="
           e => toRouter('/actions', (e.target as Element).closest('.item-lu'))
         "
-        data-testid="MenuLeft-actions-read"
+        data-testid="MenuLeft-Actions-Read"
       >
-        <img src="@/assets/icons/Reports.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $tt('leftMenu.actions') }}</span>
+        <img
+          src="@/assets/icons/Reports.png"
+          alt=""
+          class="icon-li"
+          data-testid="MenuLeft-Actions-ReadImage"
+        />
+        <span data-testid="MenuLeft-Actions-ReadText" class="text-item">{{
+          $tt('leftMenu.actions')
+        }}</span>
       </li>
       <li
         v-if="state.hasAcess('brak', 'read')"
         class="item-lu"
-        data-testid="MenuLeft-scrap-read"
+        data-testid="MenuLeft-Scrap-Read"
       >
-        <img src="@/assets/icons/Reject.png" alt="" class="icon-li" />
-        <span class="text-item">{{ $tt('leftMenu.scrap') }}</span>
+        <img
+          src="@/assets/icons/Reject.png"
+          alt=""
+          class="icon-li"
+          data-testid="MenuLeft-Scrap-ReadImage"
+        />
+        <span data-testid="MenuLeft-Scrap-ReadText" class="text-item">{{
+          $tt('leftMenu.scrap')
+        }}</span>
       </li>
       <li
         v-if="state.hasAcess('trash', 'read')"

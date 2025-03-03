@@ -170,7 +170,7 @@
       v-if="state.showModalInformation"
       :key="state.keyModalInformation"
       :id="state.PPTInstrument.id"
-      data-testid="ModalBaseTool-ModalInstrumentInformation"
+      :data-testid="`ModalBaseTool-ModalInstrumentInformation${state.PPTInstrument.id}`"
     />
     <Loader v-if="state.loader" data-testid="ModalBaseTool-Loader" />
   </div>

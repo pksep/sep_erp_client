@@ -2,7 +2,7 @@
   <div
     @scroll="callPagination"
     class="scroll-table"
-    data-testid="TableBuyer-ScrollTable"
+    :data-testid="props.dataTestid"
   >
     <QuickFilter
       v-if="props.attention"
@@ -80,7 +80,8 @@ const buyerStore = useBuyerStore();
 const emit = defineEmits(['unmount', 'sortToMyObject']);
 const props = withDefaults(defineProps<ITableBuyerProps>(), {
   attention: false,
-  hide_filter_responsibil: true
+  hide_filter_responsibil: true,
+  dataTestid: 'TableBuyer-ScrollTable'
 });
 
 const state = reactive({

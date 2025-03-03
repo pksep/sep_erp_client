@@ -110,7 +110,7 @@
                 :parametrs="state.itemFiles"
                 v-if="state.showFile"
                 :key="state.keyWhenModalGenerateFileOpen"
-                data-testid="ModalInformation-Equpment-ModalOpenFile"
+                :data-testid="`ModalInformation-Equpment-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
               />
             </div>
             <h3
@@ -125,7 +125,7 @@
               :allProvider="state.equipment.providers"
               :key="state.keyProvidersModalEq"
               v-if="state.showProvidersEq"
-              data-testid="ModalInformation-ModalProvider"
+              :data-testid="`ModalInformation-ModalProvider${state.keyProvidersModalEq}`"
             />
           </div>
         </div>

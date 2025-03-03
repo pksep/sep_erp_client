@@ -511,7 +511,7 @@
       @unmount_instrument="unmount_instrument"
       :listInstrument="state.instrumentList"
       :typeInstrument="1"
-      data-testid="TableOperation-BaseTools-Instrument"
+      :data-testid="`TableOperation-BaseTools-Instrument${state.instrumentKey}`"
     />
 
     <BaseTools
@@ -520,7 +520,7 @@
       @unmount_instrument="unmount_instrument_mer"
       :listInstrument="state.instrumentMerList"
       :typeInstrument="3"
-      data-testid="TableOperation-BaseTools-MeasuringInstrument"
+      :data-testid="`TableOperation-BaseTools-MeasuringInstrument${state.metInstrumentKey}`"
     />
 
     <BaseTools
@@ -529,7 +529,7 @@
       @unmount_instrument="unmount_instrument_osn"
       :listInstrument="state.instrumentOsnList"
       :typeInstrument="2"
-      data-testid="TableOperation-BaseTools-OsnInstrument"
+      :data-testid="`TableOperation-BaseTools-OsnInstrument${state.osnInstrumentKey}`"
     />
 
     <ModalBaseEquipment
@@ -537,14 +537,14 @@
       v-if="state.eqIsShow"
       @unmount_eq="unmount_eq"
       :listEquipment="state.eqList"
-      data-testid="TableOperation-ModalBaseEquipment-Equipment"
+      :data-testid="`TableOperation-ModalBaseEquipment-Equipment${state.eqKey}`"
     />
 
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.showFile"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="TableOperation-ModalOpenFile-OpenFile"
+      :data-testid="`TableOperation-ModalOpenFile-OpenFile${state.eqKey}`"
     />
   </div>
 </template>

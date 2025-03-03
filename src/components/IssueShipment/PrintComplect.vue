@@ -200,7 +200,7 @@
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
-      data-testid="PrintComplect-Modal-Product"
+      :data-testid="`PrintComplect-Modal-Product${state.parametrs_product}`"
     />
   </div>
 </template>

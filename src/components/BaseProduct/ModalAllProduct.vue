@@ -51,7 +51,7 @@
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
-      data-testid="ModalAllProducts-ModalProduct"
+      :data-testid="`ModalAllProducts-ModalProduct${state.parametrs_product}`"
     />
   </div>
 </template>

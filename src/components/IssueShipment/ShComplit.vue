@@ -130,7 +130,7 @@
       :parametrs="state.docFiles"
       v-if="state.showModalFiles"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="ShComplit-OpenFie"
+      :data-testid="`ShComplit-OpenFie${state.keyWhenModalGenerateFileOpen}`"
     />
   </div>
 </template>

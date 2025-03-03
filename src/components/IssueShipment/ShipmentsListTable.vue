@@ -227,13 +227,13 @@
       v-if="state.shipId && state.keyModalShipments"
       :id_shipments="state.shipId"
       @unmount_shpment="cleanSelectedShipments"
-      data-testid="ShipmentsListTable-ModalShipments"
+      :data-testid="`ShipmentsListTable-ModalShipments${state.shipId}`"
     />
     <ModalWorker
       :select-stock-order-id="state.stockOrderId"
       v-if="state.stockOrderId && state.keyStockOrderModal"
       :key="state.keyStockOrderModal"
-      data-testid="ShipmentsListTable-ModalWorker"
+      :data-testid="`ShipmentsListTable-ModalWorker${state.stockOrderId}`"
     />
     <div
       class="container__out-btn-control"
