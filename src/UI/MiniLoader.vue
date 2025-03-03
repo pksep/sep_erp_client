@@ -1,5 +1,5 @@
 <template>
-  <div data-testid="MiniLoader-MiniLoader-Root">
+  <div :data-testid="props.dataTestid">
     <div class="main_svg" data-testid="MiniLoader-MiniLoader-Icon">
       <svg
         version="1.1"
@@ -96,6 +96,8 @@ const state = reactive({
   time: 0,
   id_interval: null
 });
+
+const props = defineProps<IDataTestidProp>();
 
 const reload = () => document.location.reload();
 const reloadToHome = () => (document.location.href = '/');

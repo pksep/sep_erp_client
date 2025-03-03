@@ -1,36 +1,41 @@
 <template>
-  <div
-    class="mini_modal_background"
-    data-testid="ModalPromptMini-Background-Container"
-  ></div>
-  <div class="mini-modal" data-testid="ModalPromptMini-Modal-Container">
+  <div :data-testid="props.dataTestid">
     <div
-      class="cross"
-      @click="emits('unmount', false)"
-      data-testid="ModalPromptMini-Cross-Container"
-    >
-      <span data-testid="ModalPromptMini-Span-Text">{{ props.text }}</span>
-      <unicon
-        name="times"
-        fill="gray"
-        data-testid="ModalPromptMini-Unicon-Close"
-      />
-    </div>
-    <div class="btn-control" data-testid="ModalPromptMini-BtnControl-Container">
-      <button
-        class="btn-small btn-del"
+      class="mini_modal_background"
+      data-testid="ModalPromptMini-Modal-Background"
+    ></div>
+    <div class="mini-modal" data-testid="ModalPromptMini-Modal-Container">
+      <div
+        class="cross"
         @click="emits('unmount', false)"
-        data-testid="ModalPromptMini-Button-Cancel"
+        data-testid="ModalPromptMini-Cross-Container"
       >
-        Отмена
-      </button>
-      <button
-        class="btn-small btn-add"
-        @click="emits('unmount', true)"
-        data-testid="ModalPromptMini-Button-Confirm"
+        <span data-testid="ModalPromptMini-Span-Text">{{ props.text }}</span>
+        <unicon
+          name="times"
+          fill="gray"
+          data-testid="ModalPromptMini-Unicon-Close"
+        />
+      </div>
+      <div
+        class="btn-control"
+        data-testid="ModalPromptMini-BtnControl-Container"
       >
-        Подтвердить
-      </button>
+        <button
+          class="btn-small btn-del"
+          @click="emits('unmount', false)"
+          data-testid="ModalPromptMini-Button-Cancel"
+        >
+          Отмена
+        </button>
+        <button
+          class="btn-small btn-add"
+          @click="emits('unmount', true)"
+          data-testid="ModalPromptMini-Button-Confirm"
+        >
+          Подтвердить
+        </button>
+      </div>
     </div>
   </div>
 </template>

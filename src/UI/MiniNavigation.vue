@@ -1,5 +1,5 @@
 <template>
-  <div data-testid="MiniNavigation-MiniNavigation-root" ref="miniNavRefs">
+  <div :data-testid="props.dataTestid" ref="miniNavRefs">
     <div
       data-testid="MiniNavigation-POS-Menu"
       :class="props.pos == 'x' ? 'pos_x menu_span' : 'pos_y menu_span'"

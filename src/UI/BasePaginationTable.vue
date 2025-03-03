@@ -3,7 +3,7 @@
     :style="{ width: props.width }"
     :class="`scroll-table ${props.type}`"
     ref="scrollRef"
-    data-testid="BasePaginationTable-ScrollTable-Container"
+    :data-testid="props.dataTestid"
   >
     <QuickFilter
       @attention="

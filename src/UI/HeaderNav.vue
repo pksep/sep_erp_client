@@ -1,5 +1,5 @@
 <template>
-  <div class="header-nav" data-testid="HeaderNav-HeaderNav-root">
+  <div class="header-nav" :data-testid="props.dataTestid">
     <div class="logo-block" data-testid="HeaderNav-HeaderNav-LogoBlock">
       <img
         src="@/assets/logo2.png"
@@ -85,6 +85,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
+import type { IDataTestidProp } from '@/utils/types/types';
+
+const props = defineProps<IDataTestidProp>();
 
 const authStore = useAuthStore();
 const state = reactive({

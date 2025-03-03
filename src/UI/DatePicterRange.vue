@@ -1,5 +1,5 @@
 <template>
-  <div class="picter" data-testid="DatePicterRange-DatePicter-root">
+  <div class="picter" :data-testid="props.dataTestid">
     <DatePicker
       :masks="state.masks"
       v-model="state.range"
