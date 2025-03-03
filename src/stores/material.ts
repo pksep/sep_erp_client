@@ -245,7 +245,9 @@ export const useMaterialStore = defineStore('material', {
       this.getAllTypeMaterial();
     },
     async bannedMaterial(id) {
-      const res = await Req(`api/material/material/${id}`);
+      const res = await Req(`api/material/ban/${id}`, {
+        method: 'delete'
+      });
       if (!res.ok) return false;
 
       this.filterBannedMaterial(id);
