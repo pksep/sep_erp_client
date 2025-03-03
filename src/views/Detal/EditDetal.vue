@@ -324,6 +324,7 @@
           <h3
             class="link_h3"
             @click="showTechProcess"
+            v-if="!state.isEditAndCopt"
             data-testid="EditDetalContent_left_block_rightTechprocessH3"
           >
             Технологический процес
@@ -591,12 +592,8 @@ const unmount_har_zam = ({
   mat_zag,
   mat_zag_zam
 }) => {
-  if (state.isChangeZam) {
-    state.mat_zag = mat_zag;
-    state.mat_zag_zam = mat_zag_zam;
-  } else {
-    state.isChangeZam = true;
-  }
+  state.mat_zag = mat_zag;
+  state.mat_zag_zam = mat_zag_zam;
 
   state.obj.workpiece_characterization = workpiece_characterization;
   state.obj.characteristic = characteristic;
@@ -699,7 +696,10 @@ const saveDetal = async (): Promise<void> => {
 
   state.loader = true;
 
-  state.formData.append('techProcessID', state.techProcessID || null);
+  state.formData.append(
+    'techProcessID',
+    state.isEditAndCopt ? null : state.techProcesses?.id || null
+  );
   state.formData.append('name', state.obj.name);
   state.formData.append('designation', state.obj.designation);
   state.formData.append('responsible', state.obj.responsible);
@@ -822,10 +822,18 @@ onBeforeMount(async () => {
   state.obj.characteristic = detal.characteristic;
   state.obj.responsible = detal.user ? detal.user.id : null;
 
+  const materialsMap = [];
+
   for (const material of detal.materials) {
-    if (detal?.mat_zag === material.id) state.mat_zag = material;
-    if (detal?.mat_zag_zam === material.id) state.mat_zag_zam = material;
+    if (detal?.mat_zag === material.id) {
+      materialsMap[0] = material;
+    }
+    if (detal?.mat_zag_zam === material.id) {
+      materialsMap[1] = material;
+    }
   }
+
+  [state.mat_zag, state.mat_zag_zam] = materialsMap;
 
   const { techProcesses } = await detalStore.getOneDetalTechProcess(detal.id);
 

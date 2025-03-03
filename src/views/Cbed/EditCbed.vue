@@ -159,6 +159,7 @@
           <h3
             class="link_h3"
             @click="showTechProcess"
+            v-if="!state.isEditAndCopt"
             style="margin-top: 50px"
             data-testid="EditCbed-techProcess-title"
           >
@@ -614,7 +615,10 @@ const saveCbed = async () => {
   }
   if (!state.formData) state.formData = new FormData();
   state.loader = true;
-  state.formData.append('techProcessID', state.techProcesses?.id || null);
+  state.formData.append(
+    'techProcessID',
+    state.isEditAndCopt ? null : state.techProcesses?.id || null
+  );
   state.formData.append('name', state.obj.name);
   state.formData.append('designation', state.obj.designation);
   state.formData.append('responsible', state.obj.responsible);
