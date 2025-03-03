@@ -65,11 +65,14 @@
                 :options="[
                   {
                     value: 'Комплектация',
-                    function: () => (state.selectedShipment = shipments)
+                    function: () => {
+                      state.selectedShipment = shipments;
+                      state.showShipmentComplectModal = true;
+                    }
                   },
                   {
                     value: 'Примечание',
-                    function: openDescription
+                    function: () => openDescription(shipments.description)
                   }
                 ]"
               />
@@ -160,9 +163,9 @@
         :key="state.keyWhenModalGenerateFileOpen"
       />
       <ModalShipmentComplect
-        v-if="!!state.selectedShipment"
+        v-if="state.showShipmentComplectModal"
         :shipment="state.selectedShipment"
-        @close="state.selectedShipment = null"
+        @close="state.showShipmentComplectModal = false"
       />
       <ModalShipments
         :key="state.key_modal_shipments"
@@ -241,6 +244,7 @@ const state = reactive({
 
   key_modal_shipments: random(1, 999),
   show_modal_shipments: false,
+  showShipmentComplectModal: false,
   isScrolling: false,
   enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено'],
   sortStatusFromProps: [statusShipment.order, statusShipment.overbue],

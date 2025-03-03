@@ -71,7 +71,7 @@ const state = reactive({
   status: [statusShipment.order, statusShipment.overbue],
   rangeToTable: {
     start: new Date(),
-    end: new Date()
+    end: new Date(new Date().setDate(new Date().getDate() + 1))
   }
 });
 

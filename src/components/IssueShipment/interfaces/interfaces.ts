@@ -31,6 +31,7 @@ export interface IModalKomplectProps {
 
 export interface IModalComplectProps {
   shipment: ModelShipments;
+  inEditor?: boolean;
 }
 
 export interface IModalShipmentsProps {
@@ -73,7 +74,6 @@ export interface IShipmentsTableProps {
   isShowKitRemnants?: boolean;
   shipmentStatus?: statusShipment[];
   buyer_id?: number | null;
-  isShowPlus?: boolean;
 }
 
 export interface IShipmentsTableBlockProps {
@@ -106,6 +106,6 @@ export interface ITableKomplectProps {
 }
 
 export interface IUrgencyCalendar {
-  date: Date;
+  date: string;
   shipmentId: number;
 }

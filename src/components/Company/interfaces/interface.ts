@@ -9,6 +9,7 @@ import {
 
 export interface IModalCompany {
   id?: number;
+  viewOnly?: boolean;
 }
 
 export interface IAttachCompanyComponent {
