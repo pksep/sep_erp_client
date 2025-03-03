@@ -2,71 +2,75 @@
   <div
     class="main_container__table-content-history"
     @scroll="callPagination"
-    data-testid="TableRevision-MainContainer"
+    :data-testid="props.dataTestid"
   >
-    <h3 data-testid="TableRevision-history-title">История изменений</h3>
-    <table data-testid="TableRevision-table">
+    <h3 data-testid="TableRevision-History-Title">История изменений</h3>
+    <table data-testid="TableRevision-Table">
       <thead>
         <tr>
-          <th data-testid="TableRevision-th-number">№</th>
+          <th data-testid="TableRevision-TableHead-Number">№</th>
           <th
             v-if="props.typeObject !== EntityTypes.material"
-            data-testid="TableRevision-th-designation"
+            data-testid="TableRevision-TableHead-Designation"
           >
             Обозначение
           </th>
-          <th data-testid="TableRevision-th-name">Название</th>
-          <th data-testid="TableRevision-th-responsible">Ответственный</th>
-          <th data-testid="TableRevision-th-was">Было</th>
-          <th data-testid="TableRevision-th-became">Стало</th>
-          <th data-testid="TableRevision-th-date-time">
+          <th data-testid="TableRevision-TableHead-Name">Название</th>
+          <th data-testid="TableRevision-TableHead-Responsible">
+            Ответственный
+          </th>
+          <th data-testid="TableRevision-TableHead-Was">Было</th>
+          <th data-testid="TableRevision-TableHead-Became">Стало</th>
+          <th data-testid="TableRevision-TableHead-DateTime">
             Дата и Время изменения
           </th>
-          <th data-testid="TableRevision-th-entity-type">Тип сущности</th>
+          <th data-testid="TableRevision-TableHead-entity-type">
+            Тип сущности
+          </th>
         </tr>
 
         <tr>
-          <td colspan="7" data-testid="TableRevision-search-row">
+          <td colspan="7" data-testid="TableRevision-SearchRow">
             <Search
               :placeholder="'Поиск по Наименованию'"
               @unmount="keySearch"
-              data-testid="TableRevision-search-input"
+              data-testid="TableRevision-SearchInput"
             />
           </td>
         </tr>
       </thead>
 
-      <tbody>
+      <tbody data-testid="TableRevision-TBody">
         <tr
           v-for="(item, key) of state.getRevisions"
           :key="key"
-          data-testid="TableRevision-row"
+          :data-testid="`TableRevision-TableBody-Row${item.id}`"
         >
-          <td class="center" data-testid="TableRevision-td-number">
+          <td class="center" data-testid="TableRevision-TableData-Number">
             {{ key + 1 }}
           </td>
           <td
             v-if="props.typeObject !== EntityTypes.material"
-            data-testid="TableRevision-td-designation"
+            data-testid="TableRevision-TableData-Designation"
           >
             {{ item.articl || item.designation || '-' }}
           </td>
-          <td data-testid="TableRevision-td-name">{{ item.name }}</td>
-          <td class="center" data-testid="TableRevision-td-responsible">
+          <td data-testid="TableRevision-TableData-Name">{{ item.name }}</td>
+          <td class="center" data-testid="TableRevision-TableData-Responsible">
             {{ getUserLogin(item.user_id) }}
           </td>
-          <td class="center" data-testid="TableRevision-td-was">
+          <td class="center" data-testid="TableRevision-TableData-Was">
             {{ item.last_count }}
           </td>
-          <td class="center" data-testid="TableRevision-td-became">
+          <td class="center" data-testid="TableRevision-TableData-Became">
             {{ item.new_count }}
           </td>
           <td
             class="center"
             v-html="getTimer(item.createdAt)"
-            data-testid="TableRevision-td-date-time"
+            data-testid="TableRevision-TableData-DateTime"
           ></td>
-          <td class="center" data-testid="TableRevision-td-entity-type">
+          <td class="center" data-testid="TableRevision-TableData-EntityType">
             {{
               $tt(`entityNames.${state?.selectedObject || EntityTypes.product}`)
             }}

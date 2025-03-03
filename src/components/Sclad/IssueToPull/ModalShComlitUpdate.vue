@@ -150,9 +150,9 @@
                 <tr
                   @dblclick="() => openModalShipment(sh.id)"
                   v-for="sh of state.child"
-                  :key="sh"
+                  :key="sh.id"
                   class="td-row"
-                  data-testid="ModalShComlitUpdate-ShippedProductTableRow"
+                  :data-testid="`ModalShComlitUpdate-ShippedProductTableRow${sh.id}`"
                 >
                   <td
                     class="center"

@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="scroll-table table_material"
-    data-testid="TableTypeMaterial-Container"
-  >
+  <div class="scroll-table table_material" :data-testid="props.dataTestid">
     <table style="width: 200px">
       <thead>
         <tr>
@@ -70,7 +67,7 @@
           v-for="p_type of state.allSubTypeMaterial"
           :key="p_type"
           @click="e => clickMat(p_type, undefined, e.target)"
-          :data-testid="`TableTypeMaterial-Subtype-${p_type.name}`"
+          :data-testid="`TableTypeMaterial-Subtype-${p_type.id}`"
         >
           <td>{{ p_type.name }}</td>
         </tr>
@@ -84,8 +81,11 @@ import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { useMaterialStore } from '@/stores/material';
 import { reactive, onMounted, computed } from 'vue';
 import { InstansMaterial } from '@sep-erp-server/zod-shared';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 const materialStore = useMaterialStore();
+
+const props = defineProps<IDataTestidProp>();
 
 const state = reactive({
   instansLet: 0,

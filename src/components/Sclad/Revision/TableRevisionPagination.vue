@@ -2,16 +2,16 @@
   <div
     class="main_container__table-content"
     @scroll="callPagination"
-    data-testid="TableRevisionPagination-MainContainer"
+    :data-testid="props.dataTestid"
   >
-    <Loader v-if="state.loader" data-testid="TableRevisionPagination-loader" />
-    <table class="table-base-detal" data-testid="TableRevisionPagination-table">
+    <Loader v-if="state.loader" data-testid="TableRevisionPagination-Loader" />
+    <table class="table-base-detal" data-testid="TableRevisionPagination-Table">
       <thead>
-        <tr data-testid="TableRevisionPagination-th-row-count">
+        <tr data-testid="TableRevisionPagination-TableHead-RowCount">
           <th
             colspan="4"
             style="font-size: 12px"
-            data-testid="TableRevisionPagination-th-count"
+            data-testid="TableRevisionPagination-TableHead-Count"
           >
             Кол-во: {{ props.totalCount }}
           </th>
@@ -19,66 +19,72 @@
       </thead>
       <tbody
         class="fixed_table_10"
-        data-testid="TableRevisionPagination-tbody-header"
+        data-testid="TableRevisionPagination-TableBody-Header"
       >
-        <tr data-testid="TableRevisionPagination-tr-header">
+        <tr data-testid="TableRevisionPagination-TableRow-Header">
           <th
             :colspan="props.typeObject === EntityTypes.product ? '3' : '2'"
             scope="col"
-            data-testid="TableRevisionPagination-th-title"
+            data-testid="TableRevisionPagination-TableHead-Title"
           >
             {{ props.title }}
           </th>
           <th
             colspan="2"
             scope="col"
-            data-testid="TableRevisionPagination-th-quantity"
+            data-testid="TableRevisionPagination-TableHead-Quantity"
           >
             Количество
           </th>
         </tr>
-        <tr data-testid="TableRevisionPagination-tr-columns">
+        <tr data-testid="TableRevisionPagination-TableRow-Columns">
           <th
             v-if="props.typeObject === EntityTypes.material"
-            data-testid="TableRevisionPagination-th-type"
+            data-testid="TableRevisionPagination-TableHead-type"
           >
             Тип
           </th>
           <th
             v-if="props.typeObject === EntityTypes.product"
-            data-testid="TableRevisionPagination-th-factory-number"
+            data-testid="TableRevisionPagination-TableHead-FactoryNumber"
           >
             Заводской номер
           </th>
           <th
             v-if="props.typeObject !== EntityTypes.material"
-            data-testid="TableRevisionPagination-th-designation"
+            data-testid="TableRevisionPagination-TableHead-Designation"
           >
             Обозначение
           </th>
-          <th data-testid="TableRevisionPagination-th-name">Наименование</th>
-          <th data-testid="TableRevisionPagination-th-current">Текущее</th>
-          <th data-testid="TableRevisionPagination-th-actual">Фактическое</th>
+          <th data-testid="TableRevisionPagination-TableHead-Name">
+            Наименование
+          </th>
+          <th data-testid="TableRevisionPagination-TableHead-Current">
+            Текущее
+          </th>
+          <th data-testid="TableRevisionPagination-TableHead-Actual">
+            Фактическое
+          </th>
         </tr>
-        <tr data-testid="TableRevisionPagination-tr-search">
+        <tr data-testid="TableRevisionPagination-TableRow-Search">
           <td
             :colspan="props.typeObject === EntityTypes.product ? '5' : '4'"
-            data-testid="TableRevisionPagination-td-search"
+            data-testid="TableRevisionPagination-TableData-Search"
           >
             <Search
               :placeholder="props.searchStringPlaceholder"
               @unmount="keySearch"
-              data-testid="TableRevisionPagination-search-input"
+              data-testid="TableRevisionPagination-SearchInput"
             />
           </td>
         </tr>
       </tbody>
-      <tbody data-testid="TableRevisionPagination-tbody-items">
+      <tbody data-testid="TableRevisionPagination-TableBody">
         <tr
           v-for="item in props.items"
-          :key="item"
+          :key="item.id"
           class="td-row"
-          data-testid="TableRevisionPagination-tr-item"
+          :data-testid="`TableRevisionPagination-TableRow-Item${item.id}`"
         >
           <td
             v-if="props.typeObject === EntityTypes.material"
@@ -86,7 +92,7 @@
               e =>
                 setObjectDblClick(item, (e.target as HTMLElement).parentElement)
             "
-            data-testid="TableRevisionPagination-td-type"
+            data-testid="TableRevisionPagination-TableData-Type"
           >
             {{ item?.material?.name }}
           </td>
@@ -104,7 +110,7 @@
               e =>
                 setObjectDblClick(item, (e.target as HTMLElement).parentElement)
             "
-            data-testid="TableRevisionPagination-td-factory-number"
+            data-testid="TableRevisionPagination-TableData-FactoryNumber"
           >
             {{ item.designation }}
           </td>
@@ -122,7 +128,7 @@
               e =>
                 setObjectDblClick(item, (e.target as HTMLElement).parentElement)
             "
-            data-testid="TableRevisionPagination-td-designation"
+            data-testid="TableRevisionPagination-TableData-Designation"
           >
             {{ item.articl || item.designation }}
           </td>
@@ -139,25 +145,31 @@
               e =>
                 setObjectDblClick(item, (e.target as HTMLElement).parentElement)
             "
-            data-testid="TableRevisionPagination-td-name"
+            data-testid="TableRevisionPagination-TableData-Name"
           >
             {{ item.name }}
             <span
               class="exclamation_item"
               v-if="item.attention"
-              data-testid="TableRevisionPagination-span-attention"
+              data-testid="TableRevisionPagination-span-Attention"
               >!</span
             >
           </td>
-          <td class="center" data-testid="TableRevisionPagination-td-current">
+          <td
+            class="center"
+            data-testid="TableRevisionPagination-TableData-Current"
+          >
             {{ item?.update_kolvo || item.quantity }}
           </td>
-          <td class="center" data-testid="TableRevisionPagination-td-actual">
+          <td
+            class="center"
+            data-testid="TableRevisionPagination-TableData-Actual"
+          >
             <div
               class="edit_pen"
               :contenteditable="true"
               @keyup.enter="e => updateKolvo(item, e)"
-              data-testid="TableRevisionPagination-div-edit-pen"
+              data-testid="TableRevisionPagination-EditPen"
             >
               {{ item.quantity }}
             </div>
@@ -171,7 +183,7 @@
       :key="state.keyPromptModal"
       :text="'Изменить количество на: ' + state.update_kolvo + ' ?'"
       @unmount="unmount_prompt"
-      data-testid="TableRevisionPagination-modal-prompt"
+      data-testid="TableRevisionPagination-ModalPrompt"
     />
   </div>
 </template>

@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="right-menu-modal informat"
-    data-testid="ModalComplectKit-Container"
-  >
+  <div class="right-menu-modal informat" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -11,7 +8,7 @@
     <div :class="destroyModalRight" data-testid="ModalComplectKit-RightContent">
       <div :style="hiddens" data-testid="ModalComplectKit-Hiddens">
         <div data-testid="ModalComplectKit-ContentWrapper">
-          <p c data-testid="ModalComplectKit-AssemblyName">
+          <p data-testid="ModalComplectKit-AssemblyName">
             <strong>Наименование: </strong>
             <span npo-copy>{{ state.assembly?.cbed?.name }}</span>
           </p>
@@ -45,41 +42,49 @@
             v-for="(kit, inxKit) of state.assemblyKit"
             :key="kit.id"
             class="block"
-            data-testid="ModalComplectKit-AssemblyBlock"
+            :data-testid="`ModalComplectKit-AssemblyBlock${kit.id}`"
           >
-            <table data-testid="ModalComplectKit-AssemblyTable">
-              <thead data-testid="ModalComplectKit-AssemblyTableHead">
-                <tr data-testid="ModalComplectKit-AssemblyTableHeader">
+            <table :data-testid="`ModalComplectKit-AssemblyTable${kit.id}`">
+              <thead
+                :data-testid="`ModalComplectKit-AssemblyTableHead${kit.id}`"
+              >
+                <tr
+                  :data-testid="`ModalComplectKit-AssemblyTableHeader${kit.id}`"
+                >
                   <td
-                    data-testid="ModalComplectKit-AssemblyTableHeaderKitNumber"
+                    :data-testid="`ModalComplectKit-AssemblyTableHeaderKitNumber${kit.id}`"
                   >
                     № Набора
                   </td>
                   <td
-                    data-testid="ModalComplectKit-AssemblyTableHeaderKitQuantity"
+                    :data-testid="`ModalComplectKit-AssemblyTableHeaderKitQuantity${kit.id}`"
                   >
                     Кол-во в наборе
                   </td>
                   <td
-                    data-testid="ModalComplectKit-AssemblyTableHeaderKitTransferred"
+                    :data-testid="`ModalComplectKit-AssemblyTableHeaderKitTransferred${kit.id}`"
                   >
                     Передано на сборку
                   </td>
                   <td
-                    data-testid="ModalComplectKit-AssemblyTableHeaderReceiver"
+                    :data-testid="`ModalComplectKit-AssemblyTableHeaderReceiver${kit.id}`"
                   >
                     Получатель
                   </td>
-                  <td data-testid="ModalComplectKit-AssemblyTableHeaderSelect">
+                  <td
+                    :data-testid="`ModalComplectKit-AssemblyTableHeaderSelect${kit.id}`"
+                  >
                     Выделить
                   </td>
                 </tr>
               </thead>
-              <tbody data-testid="ModalComplectKit-AssemblyTableBody">
-                <tr data-testid="ModalComplectKit-AssemblyTableRow">
+              <tbody
+                :data-testid="`ModalComplectKit-AssemblyTableBody${kit.id}`"
+              >
+                <tr :data-testid="`ModalComplectKit-AssemblyTableRow${kit.id}`">
                   <td
                     class="cetner"
-                    data-testid="ModalComplectKit-AssemblyTableKitOrder"
+                    :data-testid="`ModalComplectKit-AssemblyTableKitOrder${kit.id}`"
                   >
                     {{
                       kit?.number_order ||
@@ -88,26 +93,26 @@
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalComplectKit-AssemblyTableKitCollected"
+                    :data-testid="`ModalComplectKit-AssemblyTableKitCollected${kit.id}`"
                   >
                     {{ kit.kolvo_collected }}
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalComplectKit-AssemblyTableKitSubmitted"
+                    :data-testid="`ModalComplectKit-AssemblyTableKitSubmitted${kit.id}`"
                   >
                     {{ kit.kolvo_submitted }}
                   </td>
                   <td
                     class="center hover href"
                     @click="selectUser(kit)"
-                    data-testid="ModalComplectKit-AssemblyTableKitReceiver"
+                    :data-testid="`ModalComplectKit-AssemblyTableKitReceiver${kit.id}`"
                   >
                     {{ showReceivingInitial(kit) }}
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalComplectKit-AssemblyTableKitInput"
+                    :data-testid="`ModalComplectKit-AssemblyTableKitInput${kit.id}`"
                   >
                     <input
                       type="number"
@@ -124,17 +129,17 @@
             <div
               class="btn-control"
               v-if="state.hasAcess"
-              data-testid="ModalComplectKit-StartButtonContainer"
+              :data-testid="`ModalComplectKit-StartButtonContainer${kit.id}`"
             >
               <button
                 class="btn-small btn-add"
                 @click="startToWokring(inxKit)"
-                data-testid="ModalComplectKit-StartButton"
+                :data-testid="`ModalComplectKit-StartButton${kit.id}`"
               >
                 ПРОВЕСТИ
               </button>
             </div>
-            <hr data-testid="ModalComplectKit-HorizontalRule" />
+            <hr data-testid="`ModalComplectKit-HorizontalRule${kit.id}`" />
           </div>
         </div>
       </div>

@@ -1,6 +1,6 @@
 <!-- компонент не работает. нужно определить функцию getRowspanCount из миксина -->
 <template>
-  <div class="table_body">
+  <div class="table_body" :data-testid="props.dataTestid">
     <table id="tablebody">
       <tbody
         class="fixed_table_10"

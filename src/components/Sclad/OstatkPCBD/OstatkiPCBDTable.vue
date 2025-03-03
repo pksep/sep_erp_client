@@ -2,7 +2,7 @@
   <div
     @scroll="callPagination"
     :class="`scroll-table ${props.type}`"
-    data-testid="OstatkiPCBDTable-ScrollContainer"
+    :data-testid="props.dataTestid"
   >
     <Loader v-if="state.loader" data-testid="OstatkiPCBDTable-Loader" />
     <table class="table-base-detal" data-testid="OstatkiPCBDTable-Table">
@@ -77,7 +77,7 @@
             e => setItem({ item, e: (e.target as HTMLElement).parentElement })
           "
           @dblclick="emit('dblclickItem', item.id)"
-          data-testid="OstatkiPCBDTable-Row"
+          :data-testid="`OstatkiPCBDTable-Row${item.id}`"
         >
           <td
             v-if="!props.isShowInKit"

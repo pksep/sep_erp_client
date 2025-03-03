@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ModalDeepDeficitForObject-RightModal"
-  >
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyLocal()"
@@ -331,7 +328,7 @@
                 v-for="item of state.izdel.cbs"
                 :key="item?.id"
                 class="td-row"
-                :data-testid="`ModalDeepDeficitForObject-CBSRows-TableRow-${item.id}`"
+                :data-testid="`ModalDeepDeficitForObject-CBSRows-TableRow${item.id}`"
               >
                 <td
                   class="hover"
@@ -486,7 +483,7 @@
                 v-for="item of state.izdel.dets"
                 :key="item?.id"
                 class="td-row"
-                :data-testid="`ModalDeepDeficitForObject-DetailsRows-TableRow-${item.id}`"
+                :data-testid="`ModalDeepDeficitForObject-DetailsRows-TableRow${item.id}`"
               >
                 <td
                   data-testid="ModalDeepDeficitForObject-DetailsRows-DesignationCell"
@@ -639,7 +636,7 @@
                 v-for="item of state.izdel.pds"
                 :key="item?.id"
                 class="td-row"
-                :data-testid="`ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsTableRow-${item.id}`"
+                :data-testid="`ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsTableRow${item.id}`"
               >
                 <td
                   data-testid="ModalDeepDeficitForObject-DetailsRows-PurchasedDetailsDesignationCell"
@@ -791,7 +788,7 @@
                 v-for="item of state.izdel.mats"
                 :key="item?.id"
                 class="td-row"
-                :data-testid="`ModalDeepDeficitForObject-MaterialsRows-TableRow-${item.id}`"
+                :data-testid="`ModalDeepDeficitForObject-MaterialsRows-TableRow${item.id}`"
               >
                 <td
                   data-testid="ModalDeepDeficitForObject-MaterialsRows-DesignationCell"

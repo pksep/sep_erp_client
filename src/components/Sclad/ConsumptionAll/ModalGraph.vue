@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalGraph-right-menu-modal">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -40,10 +40,13 @@
 
 import DatePicterRange from '@/UI/DatePicterRange';
 import { useModal } from '@/extensions/use-modal';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, hiddens, destroyModalRight, destroyModalF } =
   useModal(emit);
+
+const props = defineProps<IDataTestidProp>();
 
 /**
  * @TODO функция не реализована.

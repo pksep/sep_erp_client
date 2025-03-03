@@ -1,5 +1,5 @@
 <template>
-  <div data-testid="TableComplect-TableComplect-Container">
+  <div :data-testid="props.dataTestid">
     <div
       style="margin-top: 20px; display: flex; gap: 10px"
       data-testid="TableComplect-ShipmentList"
@@ -118,12 +118,12 @@
           <tbody
             v-for="(ass, inx) of state.getAssembles"
             :key="ass"
-            data-testid="TableComplect-TableComplect-TBody"
+            :data-testid="`TableComplect-TableComplect-TBody${ass.id}`"
           >
             <tr
               @click="e => setTr(ass, (e.target as HTMLElement).parentElement)"
               class="td-row"
-              :data-testid="`TableComplect-TableComplect-TableRow-${inx}`"
+              :data-testid="`TableComplect-TableComplect-TableRow${ass.id}`"
             >
               <td
                 :rowspan="
@@ -347,7 +347,7 @@
             <tr
               v-for="kit of ass?.assembly_kits"
               :key="kit.id"
-              :data-testid="`TableComplect-TableComplect-KitsTableRow-${kit.id}`"
+              :data-testid="`TableComplect-TableComplect${ass.id}-KitsTableRow${kit.id}`"
             >
               <td
                 class="center"

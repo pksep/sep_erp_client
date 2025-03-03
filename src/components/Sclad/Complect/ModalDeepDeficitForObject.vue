@@ -482,14 +482,16 @@
             </thead>
             <tr
               v-if="state.izdel.cbs.length"
-              data-testid="MyComponent-CBSTableRows-CBSHeaderRow"
+              data-testid="ModalDeepDeficitForObject-CBSTableRows-CBSHeaderRow"
             >
               <td
                 colspan="19"
                 class="center"
-                data-testid="MyComponent-CBSTableRows-CBSHeaderCell"
+                data-testid="ModalDeepDeficitForObject-CBSTableRows-CBSHeaderCell"
               >
-                <h3 data-testid="MyComponent-CBSTableRows-CBSHeading">
+                <h3
+                  data-testid="ModalDeepDeficitForObject-CBSTableRows-CBSHeading"
+                >
                   Сборки
                 </h3>
               </td>
@@ -499,67 +501,71 @@
               v-for="item of state.izdel.cbs"
               :key="item?.id"
               class="td-row"
-              :data-testid="`MyComponent-CBSTableRows-TableRow-${item.id}`"
+              :data-testid="`ModalDeepDeficitForObject-CBSTableRows-TableRow-${item.id}`"
             >
               <td
                 v-if="state.isPrintProcess"
                 id="first_checkbox"
-                data-testid="MyComponent-CBSTableRows-PrintCheckboxCell"
+                :data-testid="`ModalDeepDeficitForObject-CBSTableRows-PrintCheckboxCell${item.id}`"
               >
                 <div
                   class="center_block checkbox_parent"
                   style="border: none; border-bottom: 1px solid #e4e4e4ce"
-                  data-testid="MyComponent-CBSTableRows-CheckboxContainer"
+                  :data-testid="`ModalDeepDeficitForObject-CBSTableRows-CheckboxContainer${item.id}`"
                 >
                   <p
                     :class="'checkbox_block checkbox_block_select'"
                     @click="e => isPrint(item, 'cbs')"
-                    data-testid="MyComponent-CBSTableRows-Checkbox"
+                    :data-testid="`ModalDeepDeficitForObject-CBSTableRows-Checkbox${item.id}`"
                   ></p>
                 </div>
               </td>
-              <td data-testid="MyComponent-CBSTableRows-ParentNameCell">
+              <td
+                :data-testid="`ModalDeepDeficitForObject-CBSTableRows-ParentNameCell${item.id}`"
+              >
                 {{ item.parent_name }}
               </td>
-              <td data-testid="MyComponent-CBSTableRows-ParentDesignationCell">
+              <td
+                :data-testid="`ModalDeepDeficitForObject-CBSTableRows-ParentDesignationCell${item.id}`"
+              >
                 {{ item.parent_designation }}
               </td>
               <td
                 class="hover"
-                data-testid="MyComponent-CBSTableRows-DesignationCell"
+                :data-testid="`ModalDeepDeficitForObject-CBSTableRows-DesignationCell${item.id}`"
               >
                 {{ item.designation }}
               </td>
               <td
                 class="hover"
                 @dblclick="setObject(item, ActionEntityTypes.cbed)"
-                data-testid="MyComponent-CBSTableRows-NameCell"
+                :data-testid="`ModalDeepDeficitForObject-CBSTableRows-NameCell${item.id}`"
               >
                 {{ item.name }}
               </td>
               <td
                 class="center"
-                data-testid="MyComponent-CBSTableRows-UnitCell"
+                :data-testid="`ModalDeepDeficitForObject-CBSTableRows-UnitCell${item.id}`"
               >
                 ШТ
               </td>
               <th
                 class="center"
-                data-testid="MyComponent-CBSTableRows-QuantityPerUnitCell"
+                :data-testid="`ModalDeepDeficitForObject-CBSTableRows-QuantityPerUnitCell${item.id}`"
               >
                 {{ item.count_to_obj }}
               </th>
               <!-- Кол-во на ед. -->
               <td
                 class="center"
-                data-testid="MyComponent-CBSTableRows-NeedCell"
+                :data-testid="`ModalDeepDeficitForObject-CBSTableRows-NeedCell${item.id}`"
               >
                 {{ item.count_to_needs }}
               </td>
               <!-- Потребность -->
               <td
                 class="center"
-                data-testid="MyComponent-CBSTableRows-DeficitCell"
+                :data-testid="`ModalDeepDeficitForObject-CBSTableRows-DeficitCell${item.id}`"
               >
                 {{ getDeficit(item, ActionEntityTypes.cbed) }}
               </td>
@@ -568,14 +574,14 @@
                 class="center"
                 v-if="item?.KOLVO_COLLECTED_PARENT"
                 @click="openComplectInTab(item)"
-                data-testid="MyComponent-CBSTableRows-ParentSetsCell"
+                :data-testid="`ModalDeepDeficitForObject-CBSTableRows-ParentSetsCell${item.id}`"
               >
                 <strong class="href">{{ item?.KOLVO_COLLECTED_PARENT }}</strong>
               </td>
               <td
                 class="center"
                 v-else
-                data-testid="MyComponent-CBSTableRows-ParentSetsEmptyCell"
+                :data-testid="`ModalDeepDeficitForObject-CBSTableRows-ParentSetsEmptyCell${item.id}`"
               >
                 {{ item?.KOLVO_COLLECTED_PARENT || 0 }}
               </td>
@@ -583,21 +589,21 @@
               <td
                 class="center href"
                 @click="openNeedsShipmentsToSclad(item, ActionEntityTypes.cbed)"
-                data-testid="MyComponent-CBSTableRows-ScladNeedCell"
+                :data-testid="`ModalDeepDeficitForObject-CBSTableRows-ScladNeedCell${item.id}`"
               >
                 {{ commonNeeds(item) }}
               </td>
               <!-- Общая потребность на склад -->
               <td
                 class="center"
-                data-testid="MyComponent-CBSTableRows-TotalDeficitCell"
+                :data-testid="`ModalDeepDeficitForObject-CBSTableRows-TotalDeficitCell${item.id}`"
               >
                 {{ item.deficit }}
               </td>
               <!-- Общий дефицит -->
               <td
                 class="center"
-                data-testid="MyComponent-CBSTableRows-FreeQuantityCell"
+                :data-testid="`ModalDeepDeficitForObject-CBSTableRows-FreeQuantityCell${item.id}`"
               >
                 {{ freeQuantity(item) }}
               </td>
@@ -609,7 +615,7 @@
                     openRevisionPage(item.id, ActionEntityTypes.cbed);
                   }
                 "
-                data-testid="MyComponent-CBSTableRows-QuantityCell"
+                :data-testid="`ModalDeepDeficitForObject-CBSTableRows-QuantityCell${item.id}`"
               >
                 {{ item.quantity }}
               </td>
@@ -617,14 +623,14 @@
               <td
                 class="center"
                 @click="openKitsModal(item.id, ActionEntityTypes.cbed)"
-                data-testid="MyComponent-CBSTableRows-InKitsCell"
+                :data-testid="`ModalDeepDeficitForObject-CBSTableRows-InKitsCell${item.id}`"
               >
                 <span class="href"> {{ item?.in_kit }}</span>
               </td>
               <!-- В наборах -->
               <td
                 class="center"
-                data-testid="MyComponent-CBSTableRows-LocationCell"
+                :data-testid="`ModalDeepDeficitForObject-CBSTableRows-LocationCell${item.id}`"
               >
                 -
               </td>
@@ -634,14 +640,14 @@
                     ? 'success_operation center'
                     : 'work_operation center'
                 "
-                data-testid="MyComponent-CBSTableRows-StatusCell"
+                :data-testid="`ModalDeepDeficitForObject-CBSTableRows-StatusCell${item.id}`"
               >
                 {{ item?.production_ordered ? trueStatus() : falseStatus() }}
               </td>
               <!-- Статус -->
               <td
                 class="center"
-                data-testid="MyComponent-CBSTableRows-OrderedCell"
+                :data-testid="`ModalDeepDeficitForObject-CBSTableRows-OrderedCell${item.id}`"
               >
                 {{ item?.production_ordered }}
               </td>
@@ -649,14 +655,14 @@
               <td
                 class="center"
                 id="operation"
-                data-testid="MyComponent-CBSTableRows-OperationsCell"
+                :data-testid="`ModalDeepDeficitForObject-CBSTableRows-OperationsCell${item.id}`"
               >
                 <img
                   src="@/assets/img/link.jpg"
                   @click="openOperationPathAssembly(item)"
                   class="link_img"
                   atl="Показать"
-                  data-testid="MyComponent-CBSTableRows-OperationsImage"
+                  :data-testid="`ModalDeepDeficitForObject-CBSTableRows-OperationsImage${item.id}`"
                 />
               </td>
               <!-- Операции -->
@@ -685,7 +691,7 @@
               v-for="item of state.izdel.dets"
               :key="item?.id"
               class="td-row"
-              :data-testid="`ModalDeepDeficitForObject-DetailsRows-TableRow-${item.id}`"
+              :data-testid="`ModalDeepDeficitForObject-DetailsRows-TableRow${item.id}`"
             >
               <td
                 v-if="state.isPrintProcess"

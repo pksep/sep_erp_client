@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalShComlit-RightMenuModal">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -133,8 +133,8 @@
               <tbody data-testid="ModalShComlit-TableBodyChildren">
                 <tr
                   v-for="(shipmentShildren, index) of state.childrens"
-                  :key="shipmentShildren"
-                  data-testid="ModalShComlit-TableBodyChildRow"
+                  :key="shipmentShildren.id"
+                  :data-testid="`ModalShComlit-TableBodyChildRow${shipmentShildren.id}`"
                 >
                   <td
                     class="center"
@@ -183,7 +183,7 @@
                   <!-- Отгруженное кол-во -->
                   <td
                     class="center"
-                    data-testid="ModalShComlit-TableBody-Need-By-Shipment"
+                    data-testid="ModalShComlit-TableBody-NeedByShipment"
                   >
                     <input
                       type="number"
@@ -191,7 +191,7 @@
                       :value="shipmentShildren.countToShipp"
                       :style="{ width: '50px' }"
                       :min="1"
-                      data-testid="ModalShComlit-TableBody-Need-By-Shipment-Input"
+                      data-testid="ModalShComlit-TableBody-NeedByShipmentInput"
                     />
                   </td>
                   <!-- Требуется по заказу -->

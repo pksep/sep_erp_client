@@ -1,41 +1,42 @@
 import { modelsInclude } from '@/components/IssueShipment/interfaces/interfaces';
+import type { IDataTestidProp } from '@/utils/types/types';
 
-export interface IModalComplectKitProps {
-  selectKit?: any;
+export interface IModalComplectKitProps extends IDataTestidProp {
+    selectKit?: any;
 }
 
-export interface IModalUncomplectKitProps {
-  selectKit?: any;
+export interface IModalUncomplectKitProps extends IDataTestidProp {
+    selectKit?: any;
 }
 
-export interface IModalAddWaybillProps {
-  assemblyId: number;
-  type_open?: 'see' | 'add';
+export interface IModalAddWaybillProps extends IDataTestidProp {
+    assemblyId: number;
+    type_open?: 'see' | 'add';
 }
 
-export interface IModalDeepDeficitForObjectProps {
-  assembly?: any;
-  prevIzd?: {
-    id?: number;
+export interface IModalDeepDeficitForObjectProps extends IDataTestidProp {
+    assembly?: any;
+    prevIzd?: {
+        id?: number;
+        type?: string;
+    };
+}
+
+export interface IModalDeficitForObjectProps extends IDataTestidProp {
+    assemblyIdProps?: number;
+    prevIzd?: {
+        id: number;
+        type: string;
+    }[];
+}
+
+export interface IModalListWaybillForStockProps extends IDataTestidProp {
+    stock_id: number;
+    stock_type: string;
+}
+
+export interface ITableComplectProps extends IDataTestidProp {
     type?: string;
-  };
-}
-
-export interface IModalDeficitForObjectProps {
-  assemblyIdProps?: number;
-  prevIzd?: {
-    id: number;
-    type: string;
-  }[];
-}
-
-export interface IModalListWaybillForStockProps {
-  stock_id: number;
-  stock_type: string;
-}
-
-export interface ITableComplectProps {
-  type?: string;
-  parentType?: any;
-  modelsInclude?: modelsInclude[];
+    parentType?: any;
+    modelsInclude?: modelsInclude[];
 }
