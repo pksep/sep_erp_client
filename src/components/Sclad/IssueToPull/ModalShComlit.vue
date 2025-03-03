@@ -624,7 +624,7 @@ const save = async () => {
     }))
     .filter(shipmentChildren => shipmentChildren.shipped);
 
-  await fetchSave(child);
+  await fetchSave(child, child[0]);
 };
 
 const fetchSave = async (child = [], shId = state.shipments.id) => {
@@ -646,8 +646,8 @@ const fetchSave = async (child = [], shId = state.shipments.id) => {
   state.formData.append('date_create', state.dateCreate);
   state.formData.append('transport', state.transport);
   state.formData.append('shipments_id', shId);
-  state.formData.append('responsible_user_id', state.responsibleUser.id || '');
-  state.formData.append('creater_user_id', state.createrUser.id || '');
+  state.formData.append('responsible_user_id', state.responsibleUser?.id || '');
+  state.formData.append('creater_user_id', state.createrUser?.id || '');
   state.formData.append('childrens', JSON.stringify(child));
 
   state.loader = true;

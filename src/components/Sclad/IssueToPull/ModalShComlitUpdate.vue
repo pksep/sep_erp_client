@@ -28,8 +28,9 @@
               <span data-testid="ModalShComlitUpdate-DateShipmentLabel"
                 >Дата фактический отгрузки:
               </span>
-              <!-- @TODO нет изменения даты фактической отгрузки -->
+
               <DatePicterCustom
+                @unmount="changeDatePicter"
                 :key="state.date_shipments_fakt"
                 :dateStart="state.date_shipments_fakt"
                 data-testid="ModalShComlitUpdate-DatePicterCustom"
@@ -277,14 +278,6 @@
         data-testid="ModalShComlitUpdate-modal-shipments"
       />
 
-      <ModalAddFile
-        :parametrs="state.docFiles"
-        v-if="state.isChangeFolderFile"
-        @unmount="unmount"
-        :typeGetFile="'getfile'"
-        :key="state.keyWhenModalGenerate"
-        data-testid="ModalShComlitUpdate-ModalAddFile"
-      />
       <ModalOpenFile
         :parametrs="state.docFiles"
         v-if="state.showModalFiles"
@@ -314,7 +307,6 @@
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import DatePicterCustom from '@/UI/DatePicter';
-import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import TableDocument from '@/components/FileBase/TableDocument';
@@ -342,7 +334,6 @@ const state = reactive({
   keyWhenModalGenerate: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
   showModalFiles: false,
-  isChangeFolderFile: false,
   formData: new FormData(),
   komplectGenerateKey: random(1, 999),
   showModalUser: false,
@@ -392,12 +383,8 @@ const unmount_user_modal = data => {
   state.typeOpen = '';
 };
 
-/**
- * @TODO функция не определена.
- * @date 22.07.2024
- */
-const unmount = data => {
-  console.log(data);
+const changeDatePicter = val => {
+  state.date_shipments_fakt = val;
 };
 
 const file_unmount = e => {
@@ -470,7 +457,7 @@ const fetchUpdate = async () => {
   state.formData.append('numberComplit', state.numberComplit);
   state.formData.append(
     'date_shipments_fakt',
-    dm.formatToPostgresTimeFromat(state.date_shipments_fakt)
+    dm.formatToPostgresTimeFromat(dm.toJsDateFormat(state.date_shipments_fakt))
   );
 
   const updateResult = await shipmentsStore.fetchCreateShUpdate(state.formData);
