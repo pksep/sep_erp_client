@@ -29,29 +29,38 @@
         v-if="state.productionOperationType === StockOrderType.ass"
         :items="state.getProductionTaskAss"
         :type-working="StockOrderType.ass"
-        @unmount-save-position="unmountSavePosition"
+        @unmount-add-position="unmountAddPosition"
         data-testid="CreateProductionTask-CommonTable-Ass"
       />
       <CommonTable
         v-if="state.productionOperationType === StockOrderType.metall"
         :items="state.getProductionTaskMo"
         :type-working="StockOrderType.metall"
-        @unmount-save-position="unmountSavePosition"
+        @unmount-add-position="unmountAddPosition"
         data-testid="CreateProductionTask-CommonTable-Metall"
       />
 
-      <div data-testid="CreateProductionTask-SelectedPositions">
+      <div
+        data-testid="CreateProductionTask-SelectedPositions"
+        v-if="state.selectedPositionPO.length"
+      >
         <h3 data-testid="CreateProductionTask-SelectedPositions-Title">
           Выбранные позиции
         </h3>
         <CommonTable
-          v-if="state.selectedPositionPO.length"
           :items="state.selectedPositionPO"
-          :key="state.selectTypeForCreatePZ.length"
+          :key="state.selectedPositionPO.length"
           :type-working="state.selectTypeForCreatePZ"
-          :changePrioryIdx="true"
+          :change-priory-idx="true"
           data-testid="CreateProductionTask-CommonTable-SelectedPositions"
         />
+        <button
+          class="btn-small btn-add btn"
+          @click="updateOperationList"
+          data-testid="CommonTable-Footer-FormOperations"
+        >
+          Сформировать операции
+        </button>
       </div>
       <div
         class="operation-block"
@@ -122,7 +131,7 @@ import OperationTable from '@/views/Production/ProductionTask/OperationTable';
 import CreateProductionTaskFooter from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTaskFooter';
 import { showMessage } from '@/utils/';
 import { ICreateProductionTaskData } from '@/stores/interfaces/production-task';
-import { copyObject, StockOrderType } from '@sep-erp-server/zod-shared';
+import { StockOrderType, copyObject } from '@sep-erp-server/zod-shared';
 import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
 
 const productionTaskStore = useProductionTaskStore();
@@ -166,62 +175,21 @@ const arrayByWorkType = (typeWork: StockOrderType) =>
     ? state.uniqueOperationsAss
     : state.uniqueOperationsMo;
 
-const unmountSavePosition = async ({ items, typeWorking: typeWork }) => {
-  state.selectedPositionPO = [];
-
-  if (typeWork === StockOrderType.ass) {
-    state.uniqueOperationsAss = [];
-    state.assemblyPositions = [];
-  }
-  if (typeWork === StockOrderType.metall) {
-    state.uniqueOperationsMo = [];
-    state.metaloworkingPositions = [];
-  }
-
-  const useArray = arrayByWorkType(typeWork);
-
-  for (const item of items) {
-    const opers = item.entity?.techProcesses?.operations;
-    if (!opers) continue;
-
-    if (typeWork === StockOrderType.ass) state.assemblyPositions.push(item);
-    if (typeWork === StockOrderType.metall)
-      state.metaloworkingPositions.push(item);
-
-    // Формируем список уникальных операций
-    for (const operation of opers) {
-      const findOper = useArray.find(
-        el => el.tOperationId === operation.tOperationId
-      );
-
-      item.selectedUsers = [];
-
-      if (!findOper) {
-        useArray.push({
-          ...operation,
-          counts: 1,
-          productionOperatioins: copyObject([item])
-        });
-      } else {
-        findOper.counts += 1;
-        findOper.productionOperatioins.push(copyObject(item));
-      }
-    }
-  }
-
+const unmountAddPosition = async ({ item, typeWorking: typeWork }) => {
+  state.selectedPositionPO.push(item);
   // Отображаем список операций
   if (typeWork === StockOrderType.ass) {
-    state.keyOperationsTableAss = uuidv4();
-    state.selectedPositionPO = state.assemblyPositions;
+    state.assemblyPositions.push(item);
     state.selectTypeForCreatePZ = StockOrderType.ass;
   } else if (typeWork === StockOrderType.metall) {
-    state.keyOperationsTableMo = uuidv4();
-    state.selectedPositionPO = state.metaloworkingPositions;
+    state.metaloworkingPositions.push(item);
     state.selectTypeForCreatePZ = StockOrderType.metall;
   }
 };
 
 const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
+  clearAllState();
+
   state.loader = true;
   const parametrs = {
     byParents: filters?.byParents,
@@ -315,11 +283,61 @@ const createProductionTask = async (
         'e'
       );
 
-  productionOperations.length = 0;
-  operations.length = 0;
-
   window.location.reload();
   state.loader = false;
+};
+
+const updateOperationList = (): void => {
+  state.uniqueOperationsAss.length = 0;
+  state.uniqueOperationsMo.length = 0;
+
+  const useArrayOperations = arrayByWorkType(state.selectTypeForCreatePZ);
+  const useArray =
+    state.selectTypeForCreatePZ === StockOrderType.ass
+      ? state.assemblyPositions
+      : state.metaloworkingPositions;
+
+  for (const item of useArray) {
+    const opers = item.entity?.techProcesses?.operations;
+    if (!opers) continue;
+
+    // Формируем список уникальных операций
+    for (const operation of opers) {
+      const findOper = useArrayOperations.find(
+        el => el.tOperationId === operation.tOperationId
+      );
+
+      item.selectedUsers.length = 0;
+
+      if (!findOper) {
+        useArrayOperations.push({
+          ...operation,
+          counts: 1,
+          productionOperatioins: copyObject([item])
+        });
+      } else {
+        findOper.counts += 1;
+        findOper.productionOperatioins.push(copyObject(item));
+      }
+    }
+  }
+
+  if (state.selectTypeForCreatePZ === StockOrderType.ass) {
+    state.keyOperationsTableAss = uuidv4();
+  } else if (state.selectTypeForCreatePZ === StockOrderType.metall) {
+    state.keyOperationsTableMo = uuidv4();
+  }
+};
+
+const clearAllState = (): void => {
+  state.uniqueOperationsAss.length = 0;
+  state.uniqueOperationsMo.length = 0;
+  state.assemblyPositions.length = 0;
+  state.metaloworkingPositions.length = 0;
+
+  state.selectedPositionPO.length = 0;
+
+  state.selectTypeForCreatePZ = null;
 };
 </script>
 

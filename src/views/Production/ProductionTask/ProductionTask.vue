@@ -38,6 +38,7 @@
           @unmount-click="selectRows"
           @unmount-dbclick="dbClickRows"
           @change-status="changeStatus"
+          :show-status="true"
           data-testid="ProductionTask-TaskTable"
         />
       </div>

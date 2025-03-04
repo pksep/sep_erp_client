@@ -2,15 +2,21 @@
   <div class="table-container">
     <table data-testid="TaskTable-Table">
       <thead class="fixed_table" data-testid="TaskTable-Header">
-        <tr>
-          <th>№</th>
-          <th>Дата Создания</th>
-          <th>ПЗ на сборку/металлообработку</th>
-          <th>Общее время выполнения ПЗ, мин./часы</th>
-          <th>Общий % выполнения ПЗ</th>
-          <th>Дата выполнения</th>
+        <tr data-testid="TaskTable-Tr">
+          <th data-testid="TaskTable-Th-Number">№</th>
+          <th data-testid="TaskTable-Th-NumberPZ">Номер ПЗ</th>
+          <th data-testid="TaskTable-Th-TypePZ">
+            ПЗ на сборку/металлообработку
+          </th>
+          <th data-testid="TaskTable-Th-TimeExecution">
+            Общее время выполнения ПЗ, мин./часы
+          </th>
+          <th data-testid="TaskTable-Th-PrecentExecution">
+            Общий % выполнения ПЗ
+          </th>
+          <th data-testid="TaskTable-Th-DateDone">Дата выполнения</th>
           <!-- Действующее не действующее  -->
-          <th v-if="props.showStatus" data-testid="TaskTable-StatusHeader">
+          <th v-if="props.showStatus" data-testid="TaskTable-Th-Status">
             Статус
           </th>
         </tr>
@@ -21,46 +27,54 @@
           :key="inx"
           :class="{
             'td-row': true,
-            'td-row-all': item.id === state.selectItem?.id
+            'td-row-all': item.id === state.selectItem?.id,
+            tooltip: true
           }"
           @dblclick="dbClick(item)"
           @click="click(item)"
-          data-testid="TaskTable-Row"
+          data-testid="TaskTable-Tbody-Tr"
         >
-          <td class="center" data-testid="TaskTable-Number">{{ inx + 1 }}</td>
-          <td class="center" data-testid="TaskTable-CreationDate">
+          <td class="center" data-testid="TaskTable-Td-Number">
+            {{ inx + 1 }}
+          </td>
+          <td class="center" data-testid="TaskTable-Td-NumberPZ">
+            {{ item.id }} от
             {{ new Date(item.createdAt).toLocaleDateString('ru-RU') }}
           </td>
-          <td class="center" data-testid="TaskTable-TaskType">
+          <td class="center" data-testid="TaskTable-Td-TaskType">
             {{ item.working_type === StockOrderType.metall ? 'М' : 'Сб' }}
           </td>
-          <td class="center" data-testid="TaskTable-ExecutionTime">
+          <td class="center" data-testid="TaskTable-Td-ExecutionTime">
             {{ item.commonTimeExecution }}
-          </td>
-          <td class="center" data-testid="TaskTable-CompletionPercentage"></td>
-          <td class="center" data-testid="TaskTable-DueDate">
-            {{ new Date(item.due_data).toLocaleDateString('ru-RU') }}
           </td>
           <td
             class="center"
+            data-testid="TaskTable-Td-CompletionPercentage"
+          ></td>
+          <td class="center" data-testid="TaskTable-Td-DueDate">
+            {{ new Date(item.due_data).toLocaleDateString('ru-RU') }}
+          </td>
+          <td
+            class="center tooltip"
             v-if="props.showStatus"
-            data-testid="TaskTable-Status"
+            data-testid="TaskTable-Td-Status"
           >
             <select
               class="select"
               v-model="item.status"
               @change="changeStatus(item)"
-              data-testid="TaskTable-StatusSelect"
+              data-testid="TaskTable-Td-StatusSelect"
             >
               <option
                 v-for="status in Object.values(StatusProductionTask)"
                 :key="status"
                 :value="status"
-                data-testid="TaskTable-StatusOption"
+                data-testid="TaskTable-Td-StatusOption"
               >
                 {{ status }}
               </option>
             </select>
+            <span class="tooltiptext">Примечание: {{ item.description }}</span>
           </td>
         </tr>
       </tbody>
