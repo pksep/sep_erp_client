@@ -52,6 +52,8 @@
           :key="state.selectedPositionPO.length"
           :type-working="state.selectTypeForCreatePZ"
           :change-priory-idx="true"
+          :delite-position="true"
+          @unmount-add-position="unmountRemovePosition"
           data-testid="CreateProductionTask-CommonTable-SelectedPositions"
         />
         <button
@@ -327,6 +329,12 @@ const updateOperationList = (): void => {
   } else if (state.selectTypeForCreatePZ === StockOrderType.metall) {
     state.keyOperationsTableMo = uuidv4();
   }
+};
+
+const unmountRemovePosition = ({ item }) => {
+  state.selectedPositionPO = state.selectedPositionPO.filter(
+    el => el.id !== item.id
+  );
 };
 
 const clearAllState = (): void => {

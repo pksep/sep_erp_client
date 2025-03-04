@@ -334,9 +334,14 @@ const changeMyQuntity = (item, element): void => {
   item.myQuantity = keyQuntity;
 };
 
-const toggleEntity = (item: any): void => {
-  if (item.myQuantity < 1) {
-    return showMessage('', 'Вы не можете ставить значение меньше единицы', 'w');
+const toggleEntity = (item: any, multiselect?: boolean): void => {
+  if (item.myQuantity < 1 && !multiselect) {
+    if (!props.delitePosition)
+      return showMessage(
+        '',
+        'Вы не можете ставить значение меньше единицы',
+        'w'
+      );
   }
 
   const findIndex = state.items.findIndex(el => el.id === item.id);
@@ -355,7 +360,7 @@ const selectAllItem = (): void => {
       'w'
     );
 
-  state.items.forEach(el => toggleEntity(el));
+  state.items.forEach(el => toggleEntity(el, true));
 };
 
 const emitSelectPosition = (item): void => {
