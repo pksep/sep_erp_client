@@ -74,6 +74,8 @@ export interface IShipmentsTableProps {
   isShowKitRemnants?: boolean;
   shipmentStatus?: statusShipment[];
   buyer_id?: number | null;
+  shipments?: ModelShipments[];
+  inModal?: boolean;
 }
 
 export interface IShipmentsTableBlockProps {

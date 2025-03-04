@@ -180,6 +180,10 @@ input {
   width: max-content;
 }
 
+input[type='checkbox'] {
+  padding: 0;
+}
+
 .fullName-yui-kit {
   z-index: 10 !important;
 }

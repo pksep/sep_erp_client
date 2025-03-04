@@ -77,6 +77,10 @@ watchEffect(() => (state.tableSpecification = props.tableSpecification));
   font-weight: bold;
   padding: 14.5px 0 !important;
   font-size: 16px;
+
+  &:hover {
+    background-color: var(--white);
+  }
 }
 
 div.table-yui-kit__border {
@@ -90,6 +94,7 @@ table.table-yui-kit {
   font-size: 14px;
   width: 100%;
   table-layout: fixed;
+  background-color: var(--white);
 }
 
 table.table-yui-kit th.table-yui-kit__th.colored {

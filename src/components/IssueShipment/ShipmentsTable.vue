@@ -11,10 +11,20 @@
               {{ ' ' }}
             </th>
             <th class="table-yui-kit__th colored" width="64">№</th>
+            <th
+              class="table-yui-kit__th colored"
+              width="116"
+              v-if="props.inModal"
+            >
+              Заказ
+            </th>
             <th class="table-yui-kit__th colored" width="109">
               Артикул изделия
             </th>
-            <th class="table-yui-kit__th colored" width="251">
+            <th
+              class="table-yui-kit__th colored"
+              :width="props.inModal ? '190' : '251'"
+            >
               Наименование изделия
             </th>
             <th class="table-yui-kit__th colored" width="69">Кол-во, шт</th>
@@ -26,7 +36,10 @@
               Уровень комплектации
             </th>
             <th class="table-yui-kit__th colored" width="100">Статус</th>
-            <th class="table-yui-kit__th colored" width="181">
+            <th
+              class="table-yui-kit__th colored"
+              :width="props.inModal ? '157' : '181'"
+            >
               Дата по срочности
             </th>
             <th class="table-yui-kit__th colored" width="119">
@@ -35,9 +48,30 @@
             <th class="table-yui-kit__th colored" width="119">
               Дата фактической отгрузки
             </th>
+            <th
+              v-if="props.inModal"
+              width="120"
+              class="table-yui-kit__th colored"
+            >
+              Н/Ч требуется
+            </th>
+            <th
+              v-if="props.inModal"
+              width="120"
+              class="table-yui-kit__th colored"
+            >
+              Н/Ч выполнено
+            </th>
+            <th
+              v-if="props.inModal"
+              width="120"
+              class="table-yui-kit__th colored"
+            >
+              Н/Ч осталось
+            </th>
           </tr>
           <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th" colspan="15">
+            <th class="table-yui-kit__th" colspan="100">
               <div class="search">
                 <YSearch
                   :placeholder="'Поиск по Номеру заказа, артиклу или наименованию'"
@@ -78,12 +112,15 @@
               />
             </td>
             <td class="table-yui-kit__td" width="64">{{ index + 1 }}</td>
+            <td class="table-yui-kit__td left" width="116">
+              {{ shipments.number_order }}
+            </td>
             <td class="table-yui-kit__td left" width="109">
               {{ shipments.product ? shipments.product.articl : 'Нет Изделия' }}
             </td>
             <td
               class="table-yui-kit__td left link"
-              width="251"
+              :width="props.inModal ? '190' : '251'"
               @click="state.selectedProductId = shipments.product?.id"
             >
               {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
@@ -135,7 +172,10 @@
                 disabled
               />
             </td>
-            <td class="table-yui-kit__td" width="181">
+            <td
+              class="table-yui-kit__td"
+              :width="props.inModal ? '157' : '181'"
+            >
               <UrgencyCalendar
                 :date="shipments.date_by_urgency"
                 :shipment-id="shipments.id"
@@ -146,6 +186,15 @@
             </td>
             <td class="table-yui-kit__td left" width="119">
               {{ dateToFormat(shipments.date_shipments) }}
+            </td>
+            <td v-if="props.inModal" width="120" class="table-yui-kit__td">
+              -
+            </td>
+            <td v-if="props.inModal" width="120" class="table-yui-kit__td">
+              -
+            </td>
+            <td v-if="props.inModal" width="120" class="table-yui-kit__td">
+              -
             </td>
           </tr>
         </tbody>
@@ -214,7 +263,6 @@ import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentCompl
 import UrgencyCalendar from '@/components/IssueShipment/UrgencyCalendar.vue';
 
 const shipmentsStore = useShipmentStore();
-// const assembleStore = useAssembleStore();
 
 const emit = defineEmits(['unmount', 'unmount_sh_complit', 'unmount_search']);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
@@ -254,7 +302,7 @@ const state = reactive({
   keyAddWaybill: null,
   selectedAss: null,
   getShipmentsCount: computed(() => shipmentsStore.getShipmentsCount),
-  getShipments: computed(() => shipmentsStore.getShipments),
+  getShipments: computed(() => props.shipments || shipmentsStore.getShipments),
   selectedProductId: null
 });
 
@@ -342,23 +390,13 @@ const handleActiveShipment = (shipment: ModelShipments) => {
 };
 
 const openShipmentModal = (shipment: ModelShipments) => {
-  state.selectedShipment = shipment;
-  state.arrShipmentsState = state.getShipments;
-  state.key_modal_shipments = random(1, 999);
-  state.show_modal_shipments = true;
+  if (!props.inModal) {
+    state.selectedShipment = shipment;
+    state.arrShipmentsState = state.getShipments;
+    state.key_modal_shipments = random(1, 999);
+    state.show_modal_shipments = true;
+  }
 };
-
-// const openWaybillModal = async shipments => {
-//   state.loader = true;
-//   const { productId } = shipments;
-//   const assembly = await assembleStore.fetchAsseblyByIzdId({
-//     id: productId,
-//     type_izd: IzdType.product
-//   });
-//   state.keyAddWaybill = random(1, 999);
-//   state.selectedAss = assembly;
-//   state.loader = false;
-// };
 
 const openDescription = description => {
   state.showDescriptionModal = true;
@@ -444,8 +482,10 @@ const callPagination = event => {
   });
 };
 onMounted(async () => {
-  shipmentsStore.clearShipments();
-  await updateData();
+  if (!props.shipments) {
+    shipmentsStore.clearShipments();
+    await updateData();
+  }
 });
 defineExpose({
   clearAllFilters,
@@ -462,7 +502,7 @@ div.shipments-content {
 
 div.table-yui-kit__border {
   overflow: scroll;
-  height: calc(100vh - 315px);
+  max-height: calc(100vh - 315px);
 
   &::-webkit-scrollbar {
     height: 0;
