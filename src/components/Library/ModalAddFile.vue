@@ -148,7 +148,7 @@
       :parametrs="state.document"
       v-if="state.isShowFileModal"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="ModalAddFile-ModalOpenFile"
+      :data-testid="`ModalAddFile-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
   </div>
 </template>

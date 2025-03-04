@@ -350,21 +350,21 @@
     <ModalMaterialParent
       :mat_id="state.mat_id"
       v-if="state.mat_id"
-      data-testid="TableMaterial-ModalMaterialParent"
+      :data-testid="`TableMaterial-ModalMaterialParent${state.mat_id}`"
       :key="state.materialParentKey"
     />
     <ModalShipmentsToMaterial
       :shipments="state.shipments"
       :shipments_key="state.shipments_key"
-      data-testid="TableMaterial-ModalShipmentsToMaterial"
       :izd="state.material"
       :key="state.shipments_key"
       v-if="state.shipments_key"
+      :data-testid="`TableMaterial-ModalShipmentsToMaterial${state.shipments_key}`"
     />
     <ModalDescription
       v-if="state.descriptionKey"
       :key="state.descriptionKey"
-      data-testid="TableMaterial-ModalDescription"
+      :data-testid="`TableMaterial-ModalDescription${state.descriptionKey}`"
       :parametrs="state.description"
     />
     <Loader

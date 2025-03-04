@@ -778,13 +778,13 @@
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="TableOperation-OpenFile"
+      :data-testid="`TableOperation-OpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalDescription
       v-if="state.descriptionKey"
       :key="state.descriptionKey"
       :parametrs="state.description"
-      data-testid="TableOperation-DescriptionKey"
+      :data-testid="`TableOperation-DescriptionKey${state.descriptionKey}`"
     />
     <ModalMark
       v-if="state.metalId"
@@ -793,7 +793,7 @@
       :t-operation-id="state.metalTOperationId"
       :key="state.markKey"
       :type-izd="ProductionOperationType.metalworking"
-      data-testid="TableOperation-Mark"
+      :data-testid="`TableOperation-Mark${state.metalTOperationId}`"
       @unmount="unmountMarks"
     />
     <ModalShipmentsToIzed
@@ -801,7 +801,7 @@
       :key="state.shipmentKey"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
-      data-testid="TableOperation-shipmentsToIzed"
+      :data-testid="`TableOperation-shipmentsToIzed${state.idForSchipment}`"
     />
     <ModalProductList
       v-if="state.selectDetal"
@@ -810,20 +810,20 @@
       :products="state.selectDetal.products"
       :typeInSpetifications="'det'"
       :childId="state.selectDetal.id"
-      data-testid="TableOperation-Products"
+      :data-testid="`TableOperation-Products${state.keyParentsModal}`"
     />
     <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
-      data-testid="TableOperation-Detal"
+      :data-testid="`TableOperation-Detal${state.parametrs_detal}`"
     />
     <ModalOperationPathMetaloworking
       @unmount="unmountOperationPathMetal"
       :metaloworkingId="state.metaloworkingProps.id"
       v-if="state.keyOperationPathModal"
       :key="state.keyOperationPathModal"
-      data-testid="TableOperation-OperationPathMetal"
+      :data-testid="`TableOperation-OperationPathMetal${state.metaloworkingProps.id}`"
     />
     <Loader v-if="state.loader" data-testid="TableOperation-Loader" />
   </div>

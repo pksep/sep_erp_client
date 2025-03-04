@@ -121,7 +121,7 @@
                 :parametrs="state.itemFiles"
                 v-if="state.showFile"
                 :key="state.keyWhenModalGenerateFileOpen"
-                data-testid="ModalMaterialInformation-OpenFile"
+                :data-testid="`ModalMaterialInformation-OpenFile${state.keyWhenModalGenerateFileOpen}`"
               />
             </div>
             <h3
@@ -136,7 +136,7 @@
               :allProvider="state.getOneMaterial.providers"
               :key="state.keyProvidersModalEq"
               v-if="state.showProvidersEq"
-              data-testid="ModalMaterialInformation-ModalProvider"
+              :data-testid="`ModalMaterialInformation-ModalProvider${state.keyProvidersModalEq}`"
             />
           </div>
         </div>

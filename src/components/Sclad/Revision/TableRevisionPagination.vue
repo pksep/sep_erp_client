@@ -183,7 +183,7 @@
       :key="state.keyPromptModal"
       :text="'Изменить количество на: ' + state.update_kolvo + ' ?'"
       @unmount="unmount_prompt"
-      data-testid="TableRevisionPagination-ModalPrompt"
+      :data-testid="`TableRevisionPagination-ModalPrompt${state.keyPromptModal}`"
     />
   </div>
 </template>

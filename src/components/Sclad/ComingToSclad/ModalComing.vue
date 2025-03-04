@@ -584,23 +584,23 @@
       v-if="state.isChangeFolderFile"
       @unmount="unmount"
       :typeGetFile="'getfile'"
-      data-testid="ModalComing-DocumentAttachment-ModalAddFile"
+      :data-testid="`ModalComing-DocumentAttachment-ModalAddFile${state.keyWhenModalGenerate}`"
       :key="state.keyWhenModalGenerate"
     />
 
     <ModalProvider
       :key="state.key_provider_modal"
-      data-testid="ModalComing-DocumentAttachment-ModalProvider"
       v-if="state.key_provider_modal"
       :allProvider="state.allProvider"
       :getProvider="true"
       @unmount="unmount_provider"
+      :data-testid="`ModalComing-DocumentAttachment-ModalProvider${state.key_provider_modal}`"
     />
 
     <ModalNewPosition
       :key="state.key_position"
       v-if="state.show_position"
-      data-testid="ModalComing-DocumentAttachment-ModalNewPosition"
+      :data-testid="`ModalComing-DocumentAttachment-ModalNewPosition${state.key_position}`"
       @unmount="unmount_position"
     />
 
@@ -608,7 +608,7 @@
       v-if="state.selectAssembly?.id && state.kitsListKey"
       :assemblyId="state.selectAssembly?.id"
       :max-create-quantity="state.selectAssembly.maxCreateKol"
-      data-testid="ModalComing-DocumentAttachment-ModalKits"
+      :data-testid="`ModalComing-DocumentAttachment-ModalKits${state.selectAssembly?.id}`"
       :key="state.kitsListKey"
       @unmount="unmount_kits_list"
     />

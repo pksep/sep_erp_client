@@ -395,52 +395,52 @@
         :type_open="state.type_open"
         :assemblyId="state.selectedAss?.id"
         @unmount="clearFetchAssemble"
-        data-testid="TableComplect-TableComplect-ModalAddWaybill"
+        :data-testid="`TableComplect-TableComplect-ModalAddWaybill${state.selectedAss?.id}`"
       />
       <ModalOpenFile
         :parametrs="state.itemFiles"
         v-if="state.itemFiles.length"
         :key="state.keyWhenModalGenerateFileOpen"
-        data-testid="TableComplect-TableComplect-ModalOpenFile"
+        :data-testid="`TableComplect-TableComplect-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
       />
       <ModalShipmentsToIzed
         v-if="state.shipmentKey"
         :key="state.shipmentKey"
         :id="state.idForSchipment"
         :type="state.typeForShipment"
-        data-testid="TableComplect-TableComplect-ModalShipmentsToIzed"
+        :data-testid="`TableComplect-TableComplect-ModalShipmentsToIzed${state.shipmentKey}`"
       />
       <ModalOperationPath
         @unmount="unmount_operation_path"
         :assembleId="state.ass_props.id"
         v-if="state.ass_props"
         :key="state.keyOperationPathModal"
-        data-testid="TableComplect-TableComplect-ModalOperationPath"
+        :data-testid="`TableComplect-TableComplect-ModalOperationPath${state.ass_props.id}`"
       />
       <ModalDescription
         v-if="state.descriptionKey"
         :key="state.descriptionKey"
         :parametrs="state.description"
-        data-testid="TableComplect-TableComplect-ModalDescription"
+        :data-testid="`TableComplect-TableComplect-ModalDescription${state.descriptionKey}`"
       />
       <ModalCbed
         :id="state.parametrs_cbed"
         :key="state.informModalKey"
         v-if="state.parametrs_cbed"
-        data-testid="TableComplect-TableComplect-ModalCbed"
+        :data-testid="`TableComplect-TableComplect-ModalCbed${state.parametrs_cbed}`"
       />
       <ModalDeficitForObject
         :assemblyIdProps="state.selectedAss.id"
         :key="state.keyDefKomplectObject"
         :prev-izd="[]"
         v-if="state.selectedAss && state.keyDefKomplectObject"
-        data-testid="TableComplect-TableComplect-ModalDeficitForObject"
+        :data-testid="`TableComplect-TableComplect-ModalDeficitForObject${state.selectedAss.id}`"
       />
       <ModalProduct
         :id="state.parametrs_product"
         :key="state.informModalKey"
         v-if="state.parametrs_product"
-        data-testid="TableComplect-TableComplect-ModalProduct"
+        :data-testid="`TableComplect-TableComplect-ModalProduct${state.parametrs_product}`"
       />
       <Loader
         v-if="state.loader"

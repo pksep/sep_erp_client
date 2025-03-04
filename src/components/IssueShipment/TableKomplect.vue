@@ -347,26 +347,26 @@
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
       :parametrs="state.description"
-      data-testid="TableKomplect-ModalDescription"
+      :data-testid="`TableKomplect-ModalDescription${state.descriptionKey}`"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="TableKomplect-ModalOpenFile"
+      :data-testid="`TableKomplect-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalKomplect
       v-if="state.selectShipments?.id"
       :key="state.komplect_generate_key"
       :shipment-id="state.selectShipments?.id"
       :shipments="state.selectShipments"
-      data-testid="TableKomplect-ModalKomplect"
+      :data-testid="`TableKomplect-ModalKomplect${state.selectShipments?.id}`"
     />
     <ModalShipments
       v-if="state.show_modal_shipments && state.selectShipments.id"
       :key="state.key_modal_shipments"
       :id_shipments="state.selectShipments.id"
-      data-testid="TableKomplect-ModalShipments"
+      :data-testid="`TableKomplect-ModalShipments${state.selectShipments.id}`"
     />
   </div>
 </template>

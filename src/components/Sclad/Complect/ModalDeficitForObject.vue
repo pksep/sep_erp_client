@@ -964,20 +964,20 @@
       v-if="state.parametrsDetal"
       :id="state.parametrsDetal"
       :key="state.detalModalKey"
-      data-testid="ModalDeepDeficitForObject-MaterialsRows-ModalDetal"
+      :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalDetal${state.parametrsDetal}`"
     />
     <ModalCbed
       v-if="state.parametrsCbed"
       :id="state.parametrsCbed"
       :key="state.cbedModalKey"
-      data-testid="ModalDeepDeficitForObject-MaterialsRows-ModalCbed"
+      :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalCbed${state.parametrsCbed}`"
     />
     <ModalDeficitForObject
       :assembly-id-props="state.selectAssemblyId"
       :key="state.keyDefKomplectObject"
       :prev-izd="state.prevIzdArray"
       v-if="state.selectAssemblyId && state.keyDefKomplectObject && state.izdel"
-      data-testid="ModalDeepDeficitForObject-MaterialsRows-ModalDeficitForObject"
+      :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalDeficitForObject${state.selectAssemblyId}`"
     />
     <ModalDeficitForObjectChild
       :assembly-id-props="state.selectAssemblyId"
@@ -991,41 +991,41 @@
           type: state.assembly.type_izd
         })
       "
-      data-testid="ModalDeepDeficitForObject-MaterialsRows-ModalDeficitForObjectChild"
+      :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalDeficitForObjectChild${state.selectAssemblyId}`"
     />
     <ModalDeepDeficitForObject
       :assembly="copyObject(state.assembly)"
       v-if="state.keyDeepDeficitForObject"
       :key="state.keyDeepDeficitForObject"
-      data-testid="ModalDeepDeficitForObject-MaterialsRows-ModalDeepDeficitForObject"
+      :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalDeepDeficitForObject${state.keyDeepDeficitForObject}`"
     />
     <ModalOperationPathMetaloworking
       @unmount="unmountOperationPathMetal"
       :metaloworking-id="state.metalProps.id"
       v-if="state.metalProps"
       :key="state.keyOperationPathMetall"
-      data-testid="ModalDeepDeficitForObject-MaterialsRows-ModalOperationPathMetaloworking"
+      :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalOperationPathMetaloworking${state.metalProps.id}`"
     />
     <ModalOperationPath
       @unmount="unmountOperationPath"
       :assemble-id="state.assemblyProps.id"
       v-if="state.assemblyProps"
       :key="state.keyOperationPathAssembly"
-      data-testid="ModalDeepDeficitForObject-MaterialsRows-ModalOperationPath"
+      :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalOperationPath${state.assemblyProps.id}`"
     />
     <AssemblyKitByParent
       :entity-id="state.entityKitsModalId"
       :entity-type="state.entityKitsModalType"
       v-if="state.entityKitsModalId && state.entityKitsModalId"
       :key="state.kitsModalKey"
-      data-testid="ModalDeepDeficitForObject-MaterialsRows-AssemblyKitByParent"
+      :data-testid="`ModalDeepDeficitForObject-MaterialsRows-AssemblyKitByParent${state.entityKitsModalId}`"
     />
     <ModalNeedShipmentsToSclad
       :id="state.selectIzd?.id"
       :key="state.modalNeedShipKey"
       :type="state.typeSelectIzd"
       v-if="state.modalNeedShipKey && state.selectIzd"
-      data-testid="ModalDeepDeficitForObject-MaterialsRows-ModalNeedShipmentsToSclad"
+      :data-testid="`ModalDeepDeficitForObject-MaterialsRows-ModalNeedShipmentsToSclad${state.selectIzd?.id}`"
     />
     <Loader
       v-if="state.loader"

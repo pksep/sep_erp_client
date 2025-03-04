@@ -614,7 +614,7 @@
       @unmount="unmount"
       :typeGetFile="'getfile'"
       :key="state.keyWhenModalGenerate"
-      data-testid="ModalAddOrder-Modals-ModalAddFile"
+      :data-testid="`ModalAddOrder-Modals-ModalAddFile${state.keyWhenModalGenerate}`"
     />
 
     <ModalProvider
@@ -623,42 +623,42 @@
       :allProvider="state.allProvider"
       :getProvider="true"
       @unmount="unmount_provider"
-      data-testid="ModalAddOrder-Modals-ModalProvider"
+      :data-testid="`ModalAddOrder-Modals-ModalProvider${state.keyProviderModal}`"
     />
 
     <ModalNewPosition
       :key="state.keyPosition"
       v-if="state.showPosition"
       @unmount="unmount_position"
-      data-testid="ModalAddOrder-Modals-ModalNewPosition"
+      :data-testid="`ModalAddOrder-Modals-ModalNewPosition${state.keyPosition}`"
     />
 
     <ModalOpenFile
       :parametrs="state.docFiles"
       v-if="state.showModalFiles"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="ModalAddOrder-Modals-ModalOpenFile"
+      :data-testid="`ModalAddOrder-Modals-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
 
     <ModalProduct
       v-if="state.parametrsObject && state.productModalKey"
       :id="state.parametrsObject"
       :key="state.productModalKey"
-      data-testid="ModalAddOrder-Modals-ModalProduct"
+      :data-testid="`ModalAddOrder-Modals-ModalProduct${state.productModalKey}`"
     />
 
     <ModalCbed
       v-if="state.parametrsObject && state.cbedModalKey"
       :id="state.parametrsObject"
       :key="state.cbedModalKey"
-      data-testid="ModalAddOrder-Modals-ModalCbed"
+      :data-testid="`ModalAddOrder-Modals-ModalCbed${state.cbedModalKey}`"
     />
 
     <ModalDetal
       v-if="state.parametrsObject && state.detalModalKey"
       :id="state.parametrsObject"
       :key="state.detalModalKey"
-      data-testid="ModalAddOrder-Modals-ModalDetal"
+      :data-testid="`ModalAddOrder-Modals-ModalDetal${state.detalModalKey}`"
     />
 
     <ModalShipmentsToIzed
@@ -667,7 +667,7 @@
       :id="state.idForSchipment"
       :type="state.typeForShipment"
       :acess="state.hasAcess"
-      data-testid="ModalAddOrder-Modals-ModalShipmentsToIzed"
+      :data-testid="`ModalAddOrder-Modals-ModalShipmentsToIzed${state.idForSchipment}`"
     />
 
     <ModalStartProduction
@@ -676,7 +676,7 @@
       :parametrs="state.paremetrsForStartProduction"
       :key="state.productionModalKey"
       @unmount="unmountStartProduction"
-      data-testid="ModalAddOrder-Modals-ModalStartProduction"
+      :data-testid="`ModalAddOrder-Modals-ModalStartProduction${state.productionModalKey}`"
     />
   </div>
 </template>

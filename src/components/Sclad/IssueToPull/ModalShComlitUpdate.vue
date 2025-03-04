@@ -270,7 +270,7 @@
         :key="state.modalShipmentKey"
         v-if="state.modalShipmentKey"
         :id_shipments="state.selectShipmentId"
-        data-testid="ModalShComlitUpdate-modal-shipments"
+        :data-testid="`ModalShComlitUpdate-Modal-Shipments${state.selectShipmentId}`"
       />
 
       <ModalAddFile
@@ -279,20 +279,20 @@
         @unmount="unmount"
         :typeGetFile="'getfile'"
         :key="state.keyWhenModalGenerate"
-        data-testid="ModalShComlitUpdate-ModalAddFile"
+        :data-testid="`ModalShComlitUpdate-ModalAddFile${state.keyWhenModalGenerate}`"
       />
       <ModalOpenFile
         :parametrs="state.docFiles"
         v-if="state.showModalFiles"
         :key="state.keyWhenModalGenerateFileOpen"
-        data-testid="ModalShComlitUpdate-ModalOpenFile"
+        :data-testid="`ModalShComlitUpdate-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
       />
       <ModalUsersList
         v-if="state.showModalUser"
         :key="state.keyModalUser"
         :get_one="true"
         @unmount="unmount_user_modal"
-        data-testid="ModalShComlitUpdate-ModalUsersList"
+        :data-testid="`ModalShComlitUpdate-ModalUsersList${state.keyModalUser}`"
       />
       <Loader v-if="state.loader" data-testid="ModalShComlitUpdate-Loader" />
     </div>

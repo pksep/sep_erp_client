@@ -1314,54 +1314,54 @@
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
       :key="state.detalModalKey"
-      data-testid="ModalDeepDeficitForObject-ControlButtonsSection-ModalDetal"
+      :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalDetal${state.parametrs_detal}`"
     />
     <ModalCbed
       v-if="state.parametrs_cbed"
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
-      data-testid="ModalDeepDeficitForObject-ControlButtonsSection-ModalCbed"
+      :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalCbed${state.parametrs_cbed}`"
     />
     <ModalNeedShipmentsToSclad
       :id="state.selectIzd?.id"
       :key="state.modalNeedShipKey"
       :type="state.typeSelectIzd"
       v-if="state.modalNeedShipKey && state.selectIzd"
-      data-testid="ModalDeepDeficitForObject-ControlButtonsSection-ModalNeedShipmentsToSclad"
+      :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalNeedShipmentsToSclad${state.typeSelectIzd}`"
     />
     <ModalOperationPathMetaloworking
       @unmount="unmountOperationPathMetal"
       :metaloworkingId="state.metal_props.id"
       v-if="state.metal_props"
       :key="state.keyOperationPathMetall"
-      data-testid="ModalDeepDeficitForObject-ControlButtonsSection-ModalOperationPathMetaloworking"
+      :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalOperationPathMetaloworking${state.keyOperationPathMetall}`"
     />
     <ModalOperationPath
       @unmount="unmountOperationPath"
       :assembleId="state.assembly_props.id"
       v-if="state.assembly_props"
       :key="state.keyOperationPathAssembly"
-      data-testid="ModalDeepDeficitForObject-ControlButtonsSection-ModalOperationPath"
+      :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalOperationPath${state.assembly_props.id}`"
     />
     <ModalShipments
       :key="state.key_modal_shipments"
       v-if="state.shipments_id"
       :id_shipments="state.shipments_id"
-      data-testid="ModalDeepDeficitForObject-ControlButtonsSection-ModalShipments"
+      :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalShipments${state.shipments_id}`"
     />
     <ModalWorker
       :select-stock-order-id="state.select_worker_id"
       v-if="state.select_worker_id"
       :key="state.key_worker"
       :acess="state.hasAcess"
-      data-testid="ModalDeepDeficitForObject-ControlButtonsSection-ModalWorker"
+      :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalWorker${state.select_worker_id}`"
     />
     <AssemblyKitByParent
       :entity-id="state.entityKitsModalId"
       :entity-type="state.entityKitsModalType"
       v-if="state.entityKitsModalId && state.entityKitsModalId"
       :key="state.kitsModalKey"
-      data-testid="ModalDeepDeficitForObject-ControlButtonsSection-AssemblyKitByParent"
+      :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-AssemblyKitByParent${state.entityKitsModalId}`"
     />
     <Loader
       v-if="state.loader"

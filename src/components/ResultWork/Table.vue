@@ -188,7 +188,7 @@
         v-if="state.descriptionKey"
         :key="state.descriptionKey"
         :parametrs="state.description"
-        data-testid="ResultWork-ModalDescription-description"
+        :data-testid="`ResultWork-ModalDescription-Description${state.descriptionKey}`"
       />
       <Loader v-if="state.loader" data-testid="ResultWork-Loader-loader" />
     </div>

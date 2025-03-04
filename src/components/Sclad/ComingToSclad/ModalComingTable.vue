@@ -171,26 +171,26 @@
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
-      data-testid="ModalComingTable-ModalDetal"
+      :data-testid="`ModalComingTable-ModalDetal${state.parametrs_detal}`"
     />
     <ModalCbed
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
-      data-testid="ModalComingTable-ModalCbed"
+      :data-testid="`ModalComingTable-ModalCbed${state.parametrs_cbed}`"
     />
     <ModalProduct
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
-      data-testid="ModalComingTable-ModalProduct"
+      :data-testid="`ModalComingTable-ModalProduct${state.parametrs_product}`"
     />
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
-      data-testid="ModalComingTable-ModalShipmentsToIzed"
+      :data-testid="`ModalComingTable-ModalShipmentsToIzed${state.idForSchipment}`"
     />
 
     <Loader

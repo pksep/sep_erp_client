@@ -242,7 +242,7 @@
       @unmount="unmount"
       :typeGetFile="'getfile'"
       :key="state.keyWhenModalGenerate"
-      data-testid="ModalUpComing-ModalAddFile"
+      :data-testid="`ModalUpComing-ModalAddFile${state.keyWhenModalGenerate}`"
     />
     <ModalProvider
       :key="state.key_provider_modal"
@@ -250,7 +250,7 @@
       :allProvider="state.allProvider"
       :getProvider="true"
       @unmount="unmountProvider"
-      data-testid="ModalUpComing-ModalProvider"
+      :data-testid="`ModalUpComing-ModalProvider${state.key_provider_modal}`"
     />
     <Loader v-if="state.loader" />
   </div>

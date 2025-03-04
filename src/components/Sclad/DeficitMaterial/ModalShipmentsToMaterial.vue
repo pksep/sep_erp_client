@@ -98,14 +98,14 @@
     :key="state.key_modal_shipments"
     v-if="state.shipments_id"
     :id_shipments="state.shipments_id"
-    data-testid="ModalShipmentsToMaterial-ModalShipments"
+    :data-testid="`ModalShipmentsToMaterial-ModalShipments${state.shipments_id}`"
   />
   <ModalWorker
     :select-stock-order-id="state.select_worker_id"
     v-if="state.select_worker_id"
     :key="state.key_worker"
     :acess="state.hasAcess"
-    data-testid="ModalShipmentsToMaterial-ModalWorker"
+    :data-testid="`ModalShipmentsToMaterial-ModalWorker${state.select_worker_id}`"
   />
 </template>
 <script setup lang="ts">

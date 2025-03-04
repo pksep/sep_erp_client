@@ -151,7 +151,7 @@
     :key="state.keyModalUser"
     :get_one="true"
     @unmount="unmountUser"
-    data-testid="ModalComplectKit-ModalUsersList"
+    :data-testid="`ModalComplectKit-ModalUsersList${state.keyModalUser}`"
   />
 
   <Loader v-if="state.loader" data-testid="ModalComplectKit-Loader" />

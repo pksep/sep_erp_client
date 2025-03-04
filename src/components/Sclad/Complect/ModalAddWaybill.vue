@@ -1587,7 +1587,7 @@
                   <th
                     data-testid="ModalAddWaybill-MaterialsTable-SupplierOrdersColumn"
                   >
-                    Заказы пос��авщика
+                    Заказы пос������авщика
                   </th>
                 </tr>
               </thead>
@@ -1821,57 +1821,57 @@
       :metaloworkingId="state.metalProps.id"
       v-if="state.metalProps"
       :key="state.keyOperationPathMetall"
-      data-testid="ModalAddWaybill-ControlButtons-ModalOperationPathMetaloworking"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalOperationPathMetaloworking${state.metalProps.id}`"
     />
     <ModalOperationPath
       @unmount="unmountOperationPath"
       :assembleId="state.assemblyProps.id"
       v-if="state.assemblyProps"
       :key="state.keyOperationPathAssembly"
-      data-testid="ModalAddWaybill-ControlButtons-ModalOperationPath"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalOperationPath${state.assemblyProps.id}`"
     />
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
-      data-testid="ModalAddWaybill-ControlButtons-ModalShipmentsToIzed"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalShipmentsToIzed${state.idForSchipment}`"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="ModalAddWaybill-ControlButtons-ModalOpenFile"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalDescription
       v-if="state.description"
       :key="state.descriptionKey"
       :parametrs="state.description"
-      data-testid="ModalAddWaybill-ControlButtons-ModalDescription"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalDescription${state.descriptionKey}`"
     />
     <ModalDetal
       v-if="state.parametrsDetal"
       :key="state.detalModalKey"
       :id="state.parametrsDetal"
-      data-testid="ModalAddWaybill-ControlButtons-ModalDetal"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalDetal${state.parametrsDetal}`"
     />
     <ModalCbed
       v-if="state.parametrsCbed"
       :id="state.parametrsCbed"
       :key="state.cbedModalKey"
-      data-testid="ModalAddWaybill-ControlButtons-ModalCbed"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalCbed${state.parametrsCbed}`"
     />
     <ModalShipments
       :key="state.keyModalShipments"
       v-if="state.shipmentsId"
       :id_shipments="state.shipmentsId"
-      data-testid="ModalAddWaybill-ControlButtons-ModalShipments"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalShipments${state.shipmentsId}`"
     />
     <ModalWorker
       :select-stock-order-id="state.selectWorkerId"
       v-if="state.selectWorkerId"
       :key="state.keyWorker"
-      data-testid="ModalAddWaybill-ControlButtons-ModalWorker"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalWorker${state.selectWorkerId}`"
     />
     <ModalAddWaybill
       v-if="state.selected_assembly?.id"
@@ -1885,7 +1885,7 @@
           state.loader = false;
         }
       "
-      data-testid="ModalAddWaybill-ControlButtons-ModalAddWaybill"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalAddWaybill${state.selected_assembly?.id}`"
     />
     <ModalComing
       :parent-data="{
@@ -1897,14 +1897,14 @@
       v-if="state.keyComing"
       :parametrs="state.parametrs"
       @unmount="unmountWaybill"
-      data-testid="ModalAddWaybill-ControlButtons-ModalComing"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalComing${state.detalKolIzd}`"
     />
     <ModalNeedShipmentsToSclad
       :id="state.selectIzd?.id"
       :key="state.modalNeedShipKey"
       :type="state.typeSelectIzd"
       v-if="state.modalNeedShipKey && state.selectIzd"
-      data-testid="ModalAddWaybill-ControlButtons-ModalNeedShipmentsToSclad"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalNeedShipmentsToSclad${state.typeSelectIzd}`"
     />
   </div>
 </template>
