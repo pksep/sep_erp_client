@@ -1,6 +1,6 @@
 <template>
-  <div>
-    <h3 data-testid="BaseDetals-Title-BaseDetailsTitle">База деталей</h3>
+  <div data-testid="BaseDetals">
+    <h3 data-testid="BaseDetals-Title">База деталей</h3>
     <div class="main">
       <div class="main_table_control">
         <div>

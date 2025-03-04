@@ -318,7 +318,7 @@
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="AddOrder-Modal-OpenFile"
+      :data-testid="`AddOrder-Modal-OpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalDetal
       :key="state.detalModalKey"
@@ -336,14 +336,14 @@
       :key="state.keyGenerateBuyer"
       v-if="state.showBuyer"
       @unmount="unmount_buyer"
-      data-testid="AddOrder-Modal-ListBuyer"
+      :data-testid="`AddOrder-Modal-ListBuyer${state.keyGenerateBuyer}`"
     />
     <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documentsData"
       @unmount="unmount_filemodal"
-      data-testid="AddOrder-Modal-BaseFiles"
+      :data-testid="`AddOrder-Modal-BaseFiles${state.fileModalKey}`"
     />
     <ModalHistoryAction
       v-if="state.actionModalKey && state.numberOrder"

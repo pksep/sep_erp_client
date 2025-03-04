@@ -268,12 +268,12 @@
           <h3
             class="link_h3"
             @click="showTechProcess"
-            data-testid="EditDetalContent_left_block_rightTechprocessH3"
+            data-testid="EditDetal-LeftTechprocess-Title"
           >
             Технологический процес
             <span
               style="font-size: 12px"
-              data-testid="EditDetalContent_left_block_rightTechprocessSpan"
+              data-testid="EditDetal-RightTech-ProcessSpan"
             >
               ({{
                 state.techProcesses?.operations?.length
@@ -290,7 +290,7 @@
             :techProcessID="state.techProcessID"
             :entity-id="state.id"
             :entity-type="IzdType.detal"
-            data-testid="EditDetal-ModalProcess${state.techProcessID}"
+            :data-testid="`EditDetal-ModalProcess${state.techProcessID}`"
           />
           <h3 class="link_h3" data-testid="EditDetal-CostPrice">
             Себестоимость
@@ -316,7 +316,7 @@
             :no_show_det="'true'"
             :css="'full'"
             :title="' '"
-            data-testid="EditDetal-NodeParent"
+            :data-testid="`EditDetal-NodeParent${state.key_node_modal}`"
           />
         </div>
       </div>
