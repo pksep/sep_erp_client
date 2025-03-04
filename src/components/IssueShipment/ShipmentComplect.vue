@@ -43,7 +43,7 @@
  */
 
 import { random } from 'lodash';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { IModalComplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { IzdType } from '@sep-erp-server/zod-shared';
@@ -76,7 +76,7 @@ const state = reactive({
 
 const assembleStore = useAssembleStore();
 
-onMounted(async () => {
+const updateData = async () => {
   state.loader = true;
   const assembly = await assembleStore.fetchAsseblyByIzdId({
     id: props.shipment.productId,
@@ -114,7 +114,9 @@ onMounted(async () => {
 
   state.loader = false;
   state.openModal = true;
-});
+};
+
+onMounted(updateData);
 
 const printComplit = () => {
   print({
@@ -137,6 +139,14 @@ const closeModal = () => {
     emits('close');
   }, 100);
 };
+
+watch(
+  () => props.shipment,
+  async () => {
+    console.log(props.shipment);
+    await updateData();
+  }
+);
 </script>
 
 <style scoped>

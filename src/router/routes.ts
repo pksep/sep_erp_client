@@ -266,9 +266,14 @@ export const routes = [
   },
   {
     path: '/addorder/:edit/:parent/:id',
-    name: 'Добавить Заказ',
+    name: 'Создание заказа',
     component: AddOrder,
-    props: true
+    props: true,
+    meta: { parent: '/issueshipment' },
+    beforeEnter: (to, from, next) => {
+      to.name = `${to.params.edit === 'false' ? 'Редактирование' : 'Создание'} заказа`;
+      next();
+    }
   },
   {
     path: '/issueshipment',

@@ -30,7 +30,7 @@ export interface IModalKomplectProps {
 }
 
 export interface IModalComplectProps {
-  shipment: ModelShipments;
+  shipment: ModelShipments | { productId: number };
   inEditor?: boolean;
 }
 
