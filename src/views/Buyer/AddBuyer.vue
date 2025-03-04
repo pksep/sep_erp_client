@@ -42,20 +42,27 @@
         <div>
           <h3 data-testid="AddBuyer-Title-Requisites">Реквизиты</h3>
           <table data-testid="AddBuyer-Table-Requisites" class="recvizits">
-            <tr v-for="(rek, index) in state.obj.rekvisit" :key="rek.name">
-              <th>{{ rek.name }}</th>
-              <td class="td-row">
-                <input
-                  data-testid="AddBuyer-Input-RequisiteDescription"
-                  type="text"
-                  class="rek"
-                  :value="rek.description"
-                  @change="
-                    e => changeRek((e.target as HTMLInputElement).value, index)
-                  "
-                />
-              </td>
-            </tr>
+            <tbody>
+              <tr
+                v-for="(rek, index) in state.obj.rekvisit"
+                :key="rek.name"
+                :data-testid="`AddBuyer-Table-Requisites${toPascalCase(rek.name)}`"
+              >
+                <th>{{ rek.name }}</th>
+                <td class="td-row">
+                  <input
+                    data-testid="AddBuyer-Input-RequisiteDescription"
+                    type="text"
+                    class="rek"
+                    :value="rek.description"
+                    @change="
+                      e =>
+                        changeRek((e.target as HTMLInputElement).value, index)
+                    "
+                  />
+                </td>
+              </tr>
+            </tbody>
           </table>
         </div>
         <div>
@@ -203,20 +210,20 @@
       </button>
     </div>
     <ModalAddContact
-      data-testid="AddBuyer-Modal-AddContact"
       :key="state.keyModal"
       @unmount="unmount"
       v-if="state.isShow"
       :parametrs="state.contact"
+      :data-testid="`AddBuyer-Modal-AddContact${state.keyModal}`"
     />
     <ModalOpenFile
-      data-testid="AddBuyer-Modal-OpenFile"
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
+      data-testid="`AddBuyer-Modal-OpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalBaseFiles
-      data-testid="AddBuyer-Modal-BaseFiles"
+      :data-testid="`AddBuyer-Modal-BaseFiles${state.fileModalKey}`"
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.obj.documents"
@@ -239,6 +246,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import { useBuyerStore } from '@/stores/buyer';
 import { sha256 } from 'js-sha256';
+import { toPascalCase } from '@/utils';
 
 const route = useRoute();
 const router = useRouter();

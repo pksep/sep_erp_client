@@ -295,16 +295,16 @@
     </div>
     <router-view />
     <ModalOpenFile
-      data-testid="BaseBuyer-Modal-OpenFile"
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
+      :data-testid="`BaseBuyer-Modal-OpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalDescription
-      data-testid="BaseBuyer-Modal-Description"
       v-if="state.descriptionKey"
       :key="state.descriptionKey"
       :parametrs="state.description"
+      :data-testid="`BaseBuyer-Modal-Description${state.descriptionKey}`"
     />
     <Loader data-testid="BaseBuyer-Loader" v-if="state.loader" />
   </div>

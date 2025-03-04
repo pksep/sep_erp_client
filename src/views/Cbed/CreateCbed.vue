@@ -1,43 +1,66 @@
 <template>
   <div class="main_block_content" data-testid="CreateCbed-MainContainer">
-    <div class="left_content" data-testid="CreateCbed-left-content">
-      <h3 data-testid="CreateCbed-title">Создать сборочную единицу</h3>
-      <div class="block title_block" data-testid="CreateCbed-title-block">
-        <p data-testid="CreateCbed-title-inputs">
-          <span>Обозначение: </span
+    <div class="left_content" data-testid="CreateCbed-LeftContent">
+      <h3 data-testid="CreateCbed-Title">Создать сборочную единицу</h3>
+      <div class="block title_block" data-testid="CreateCbed-Title-Block">
+        <p data-testid="CreateCbed-Title-Paragraph">
+          <span data-testid="CreateCbed-Input-Name">Обозначение: </span
           ><input
             type="text"
             @blur="checkDesignationUniq"
             v-model.trim="state.obj.designation"
-            data-testid="CreateCbed-input-designation"
+            data-testid="CreateCbed-Input-Designation"
           />
-          <span>Наименование: </span
+          <span data-testid="CreateCbed-Text-Name">Наименование: </span
           ><input
             type="text"
             v-model.trim="state.obj.name"
-            data-testid="CreateCbed-input-name"
+            data-testid="CreateCbed-Input-Name"
           />
-          <span>Ответственный: </span>
-          <select class="select-small sle" v-model="state.obj.responsible">
-            <option v-for="user in state.getUsers" :key="user" :value="user.id">
+          <span data-testid="CreateCbed-Text-Responsible">Ответственный: </span>
+          <select
+            data-testid="CreateCbed-Select-Responsible"
+            class="select-small sle"
+            v-model="state.obj.responsible"
+          >
+            <option
+              v-for="user in state.getUsers"
+              :data-testid="`CreateCbed-Option-Responsible${user.id}`"
+              :key="user"
+              :value="user.id"
+            >
               {{ user.login }}
             </option>
           </select>
-          <label class="label" for="attention">Выделить</label>
-          <input type="checkbox" id="attention" v-model="state.attention" />
+          <label
+            class="label"
+            for="attention"
+            data-testid="CreateCbed-Label-Highlight"
+            >Выделить</label
+          >
+          <input
+            type="checkbox"
+            id="attention"
+            v-model="state.attention"
+            data-testid="CreateCbed-Label-HighlightCheckbox"
+          />
         </p>
       </div>
 
-      <div class="content_left_block">
-        <div class="content_left_block_left">
-          <div>
-            <h3>Комплектация</h3>
+      <div class="content_left_block" data-testid="CreateCbed-ContentBlock">
+        <div
+          class="content_left_block_left"
+          data-testid="CreateCbed-ContentBlock-Left"
+        >
+          <div data-testid="CreateCbed-Complectation-Wrapper">
+            <h3 data-testid="CreateCbed-Complectation-Title">Комплектация</h3>
             <TableSpetification
               :listCbed="state.listCbed"
               :listDetal="state.listDetal"
               :listPokDet="state.listPokDet"
               :materialList="state.materialList"
               :type_izd="'cbed'"
+              data-testid="CreateCbed-Complectation-TableSpetification"
             />
             <!-- Покупные Детали -->
             <ModalBaseMaterial
@@ -47,6 +70,7 @@
               :instanMaterial="state.instanMaterial"
               :getOneMaterial="false"
               :allMaterial="state.listMaterials"
+              :data-testid="`CreateCbed-ModalBaseMaterial${state.modalMaterialKey}`"
             />
             <ModalBaseDetal
               v-if="state.showBFM"
@@ -54,38 +78,54 @@
               @responsDetal="responsDetal"
               :getListDetal="true"
               :listDetal="state.listDetal"
+              :data-testid="`CreateCbed-ModalBaseDetal${state.generateKeyBFM}`"
             />
-            <div class="btn-control">
+            <div class="btn-control" data-testid="CreateCbed-Button-Control">
               <select
                 class="btn-add select-small"
                 v-model="state.select_model"
                 @change="changeSelected"
+                data-testid="CreateCbed-SelectModel"
               >
-                <option value="1">Добавить</option>
-                <option value="2">Сборочную единицу (тип СБ)</option>
-                <option value="3">Деталь (тип Д)</option>
-                <option value="4">
+                <option data-testid="CreateCbed-SelectModel-Option1" value="1">
+                  Добавить
+                </option>
+                <option data-testid="CreateCbed-SelectModel-Option2" value="2">
+                  Сборочную единицу (тип СБ)
+                </option>
+                <option data-testid="CreateCbed-SelectModel-Option3" value="3">
+                  Деталь (тип Д)
+                </option>
+                <option value="4" data-testid="CreateCbed-SelectModel-Option4">
                   Стандартную или покупную деталь (тип ПД)
                 </option>
-                <option value="5">Расходный материал (тип РМ)</option>
+                <option value="5" data-testid="CreateCbed-SelectModel-Option5">
+                  Расходный материал (тип РМ)
+                </option>
               </select>
             </div>
           </div>
         </div>
-        <div class="content_left_block_right">
-          <div>
-            <h3>Описание / Примечание</h3>
+        <div
+          class="content_left_block_right"
+          data-testid="CreateCbed-Description"
+        >
+          <div data-testid="CreateCbed-Description-Wrapper">
+            <h3 data-testid="CreateCbed-Description-Title">
+              Описание / Примечание
+            </h3>
             <textarea
               maxlength="250"
               class="textarea"
               v-model.trim="state.obj.description"
+              data-testid="CreateCbed-Description-Textarea"
               cols="30"
               rows="10"
             ></textarea>
           </div>
-          <div>
-            <div class="slider">
-              <h3>Фото и видео</h3>
+          <div data-testid="CreateCbed-Slider">
+            <div class="slider" data-testid="CreateCbed-Slider-Wrapper">
+              <h3 data-testid="CreateCbed-Slider-Title">Фото и видео</h3>
               <MediaSlider
                 v-if="state.dataMedia.length"
                 :static="true"
@@ -93,147 +133,223 @@
                 :key="state.dataMedia.length"
                 :width="'width: 30%;'"
                 :width_main="'width: 97%;'"
+                data-testid="CreateCbed-Slider-MediaSlider"
               />
             </div>
-            <h3>Документы</h3>
+            <h3 data-testid="CreateCbed-Documents">Документы</h3>
             <MiniTableDocument
               :arrFileGet="state.documentsData"
               @unmount="setDocs"
               style="margin-top: 50px"
               :key="state.documentsData.length"
+              data-testid="CreateCbed-Documents-Table"
             />
-            <div style="height: 50px">
-              <FileLoader :typeGetFile="'getfile'" @unmount="unmountFile" />
+            <div
+              style="height: 50px"
+              data-testid="CreateCbed-FileLoader-Wrapper"
+            >
+              <FileLoader
+                :typeGetFile="'getfile'"
+                @unmount="unmountFile"
+                data-testid="CreateCbed-FileLoader"
+              />
             </div>
           </div>
-          <div class="btn-control" style="margin-top: 20px">
-            <button class="btn-small" @click="addFileModal">
+          <div
+            class="btn-control"
+            style="margin-top: 20px"
+            data-testid="CreateCbed-Button-Control"
+          >
+            <button
+              class="btn-small"
+              @click="addFileModal"
+              data-testid="CreateCbed-AddedBase"
+            >
               Добавить из базы
             </button>
           </div>
-          <h3 class="link_h3">Себестоимость</h3>
-          <h3 class="link_h3">История изменений</h3>
+          <h3 class="link_h3" data-testid="CreateCbed-CostPrice">
+            Себестоимость
+          </h3>
+          <h3 class="link_h3" data-testid="CreateCbed-HistoryChange">
+            История изменений
+          </h3>
         </div>
       </div>
       <div
         class="btn-control out-btn-control control-save"
         v-if="state.hasAcess"
+        data-testid="CreateCbed-Button-Control"
       >
-        <button class="btn-status" @click="exit">В базу</button>
+        <button
+          class="btn-status"
+          @click="exit"
+          data-testid="CreateCbed-Button-InBase"
+        >
+          В базу
+        </button>
         <button
           class="btn-status btn-black"
           style="height: 0px"
           @click="saveCbed"
+          data-testid="CreateCbed-Button-Save"
         >
           Сохранить
         </button>
       </div>
     </div>
 
-    <div class="right_content">
-      <div>
-        <h3>Параметры</h3>
-        <table class="tables_bf">
-          <thead>
-            <tr>
-              <th>Наименование</th>
-              <th>ЕИ</th>
-              <th>Значение</th>
+    <div class="right_content" data-testid="CreateCbed-RightContent">
+      <div data-testid="CreateCbed-RightContent-Wrapper">
+        <h3 data-testid="CreateCbed-RightContent-Title">Параметры</h3>
+        <table
+          class="tables_bf"
+          data-testid="CreateCbed-RightContent-ParametersTable"
+        >
+          <thead data-testid="CreateCbed-ParametersTable-Thead">
+            <tr data-testid="CreateCbed-ParametersTable-TableRow">
+              <th data-testid="CreateCbed-ParametersTableHead-Name">
+                Наименование
+              </th>
+              <th data-testid="CreateCbed-ParametersTableHead-Ez">ЕИ</th>
+              <th data-testid="CreateCbed-ParametersTableHead-Znach">
+                Значение
+              </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody data-testid="CreateCbed-ParametersTable-Tbody">
             <tr
               class="tr_haracteristic td-row"
               v-for="(par, inx) in state.obj.parametrs"
               :key="inx"
               @click="state.selectParametrs = { par, inx }"
+              :data-testid="`CreateCbed-ParametersTableBody-TableRow${inx}`"
             >
-              <td>
+              <td data-testid="CreateCbed-ParametersBody-Name">
                 <input
                   type="text"
                   class="inputs-small"
                   v-model="state.obj.parametrs[inx]['name']"
+                  data-testid="CreateCbed-ParametersBody-NameInput"
                 />
               </td>
-              <td>
+              <td data-testid="CreateCbed-ParametersBody-Ez">
                 <input
                   type="text"
                   style="width: 50px; text-align: center"
                   class="inputs-small small"
+                  data-testid="CreateCbed-ParametersBody-EzInput"
                   v-model="state.obj.parametrs[inx]['ez']"
                 />
               </td>
-              <td>
+              <td data-testid="CreateCbed-ParametersBody-Input">
                 <input
                   type="text"
                   style="width: 50px; text-align: center"
                   class="inputs-small"
+                  data-testid="CreateCbed-ParametersBody-ZnachInput"
                   v-model="state.obj.parametrs[inx]['znach']"
                 />
               </td>
             </tr>
           </tbody>
         </table>
-        <div class="btn-control" v-if="state.hasAcess">
-          <button class="btn-add btn-small" @click="addParametrs">
+        <div
+          class="btn-control"
+          v-if="state.hasAcess"
+          data-testid="CreateCbed-ParametersBody-ButtonControl"
+        >
+          <button
+            class="btn-add btn-small"
+            @click="addParametrs"
+            data-testid="CreateCbed-ParametersBody-Added"
+          >
             Добавить
           </button>
-          <button class="btn-small" @click="removeParametrs">Удалить</button>
+          <button
+            class="btn-small"
+            @click="removeParametrs"
+            data-testid="CreateCbed-ParametersBody-Delete"
+          >
+            Удалить
+          </button>
         </div>
       </div>
-      <div>
-        <h3>Характеристики</h3>
-        <table class="tables_bf">
-          <thead>
-            <tr>
-              <th>Наименование</th>
-              <th>ЕИ</th>
-              <th>Значение</th>
+      <div data-testid="CreateCbed-Characteristics">
+        <h3 data-testid="CreateCbed-Characteristics-Title">Характеристики</h3>
+        <table class="tables_bf" data-testid="CreateCbed-Characteristics-Table">
+          <thead data-testid="CreateCbed-Characteristics-Thead">
+            <tr data-testid="CreateCbed-CharacteristicsHead-TableRow">
+              <th data-testid="CreateCbed-CharacteristicsHead-Name">
+                Наименование
+              </th>
+              <th data-testid="CreateCbed-CharacteristicsHead-Ez">ЕИ</th>
+              <th data-testid="CreateCbed-CharacteristicsHead-Znach">
+                Значение
+              </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody data-testid="CreateCbed-Characteristics-Tbody">
             <tr
               class="tr_haracteristic td-row"
               v-for="(har, inx) in state.obj.characteristic"
               :key="inx"
               @click="state.selectHaracteristic = { har, inx }"
+              :data-testid="`CreateCbed-Characteristics-TableRow${inx}`"
             >
-              <td>
+              <td data-testid="CreateCbed-CharacteristicsData-Name">
                 <input
                   type="text"
                   class="inputs-small"
                   v-model="state.obj.characteristic[inx]['name']"
+                  data-testid="CreateCbed-CharacteristicsData-NameInput"
                 />
               </td>
-              <td>
+              <td data-testid="CreateCbed-CharacteristicsData-Ez">
                 <input
                   type="text"
                   style="width: 50px; text-align: center"
                   class="inputs-small small"
+                  data-testid="CreateCbed-CharacteristicsData-EzInput"
                   v-model="state.obj.characteristic[inx]['ez']"
                 />
               </td>
-              <td>
+              <td data-testid="CreateCbed-CharacteristicsData-Znach">
                 <input
                   type="text"
                   style="width: 50px; text-align: center"
                   class="inputs-small"
+                  data-testid="CreateCbed-CharacteristicsData-ZnachInput"
                   v-model="state.obj.characteristic[inx]['znach']"
                 />
               </td>
             </tr>
           </tbody>
         </table>
-        <div class="btn-control" v-if="state.hasAcess">
-          <button class="btn-add btn-small" @click="addHaracteristic">
+        <div
+          class="btn-control"
+          v-if="state.hasAcess"
+          data-testid="CreateCbed-ButtonControl"
+        >
+          <button
+            class="btn-add btn-small"
+            @click="addHaracteristic"
+            data-testid="CreateCbed-ButtonControl-Add"
+          >
             Добавить
           </button>
-          <button class="btn-small" @click="removeHaracteristic">
+          <button
+            class="btn-small"
+            @click="removeHaracteristic"
+            data-testid="CreateCbed-ButtonControl-Remove"
+          >
             Удалить
           </button>
         </div>
       </div>
-      <h3 class="link_h3">Принадлежность</h3>
+      <h3 class="link_h3" data-testid="CreateCbed-ButtonControl-Applicable">
+        Принадлежность
+      </h3>
     </div>
     <ModalBaseCbed
       v-if="state.showCbed"
@@ -241,6 +357,7 @@
       @responsCbed="responsCbed"
       :getListCbed="true"
       :listCbed="state.listCbed"
+      :data-testid="`CreateCbed-ModalBaseCbed${state.generateKeyCbed}`"
     />
     <ModalBaseFiles
       v-if="state.showModalFile"
@@ -248,8 +365,9 @@
       :fileArrModal="state.documentsData"
       @unmount="unmountFilemodal"
       :search="state.obj.designation"
+      :data-testid="`CreateCbed-ModalBaseFiles${state.fileModalKey}`"
     />
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="CreateCbed-Loader" />
   </div>
 </template>
 <script setup lang="ts">

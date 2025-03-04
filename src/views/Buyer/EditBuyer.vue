@@ -220,19 +220,19 @@
       @unmount="unmount"
       v-if="state.isShow"
       :parametrs="state.contact"
-      data-testid="EditBuyer-ModalAddContact"
+      :data-testid="`EditBuyer-ModalAddContact${state.keyModal}`"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="EditBuyer-ModalOpenFile"
+      :data-testid="`EditBuyer-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.obj.documents"
-      data-testid="EditBuyer-ModalBaseFiles"
+      :data-testid="`EditBuyer-ModalBaseFiles${state.fileModalKey}`"
       @unmount="unmount_filemodal"
     />
   </div>
