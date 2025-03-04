@@ -479,7 +479,7 @@
       v-if="state.keyModalUncomplect && state.selectOneAssKit"
       :key="state.keyModalUncomplect"
       :select-kit="state.selectOneAssKit"
-      @unmount="unmount_uncomplect"
+      @unmount="unmountUncomplect"
     />
     <ModalListWaybillForStock
       data-testid="ComplectKit-Modal-WaybillListForStock"
@@ -662,22 +662,27 @@ const toSetOrders = async shipment => {
   state.loader = false;
 };
 
-const unmount_uncomplect = () => {
+const unmountUncomplect = async (): Promise<void> => {
   state.selectOneAssKit = null;
   state.keyModalUncomplect = null;
+  state.selectOneAssKit = null;
 
   document
     .querySelectorAll('.checkbox_block_select')
     .forEach(e => e.classList.remove('checkbox_block_select'));
+
+  await clearAllKomplect();
 };
 
-const unmountComplect = () => {
+const unmountComplect = async (): Promise<void> => {
   state.selectOneAssKit = null;
   state.keyComplectKitModal = null;
-
+  state.selectOneAssKit = null;
   document
     .querySelectorAll('.checkbox_block_select')
     .forEach(e => e.classList.remove('checkbox_block_select'));
+
+  await clearAllKomplect();
 };
 
 const returnOffsetInx = inx => {

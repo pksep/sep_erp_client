@@ -2382,6 +2382,8 @@ const initFetch = async () => {
 
   state.myCount = moreMinusNum(state.actualScladShips - state.ass.collected);
 
+  if (state.myCount <= 0) return destroyModalF('unmount');
+
   watchCountsForComplit();
 };
 
