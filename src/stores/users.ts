@@ -3,6 +3,7 @@ import { defineStore } from 'pinia';
 import {
   DeleteFileFromUserDto,
   GetUsersDto,
+  IGetArchiveEntities,
   ModelUser,
   UpCreateUserDto
 } from '@sep-erp-server/zod-shared';
@@ -128,8 +129,15 @@ export const useUsersStore = defineStore('users', {
       this.updateUsersPagination(result);
       return result;
     },
-    async getAllUsersArchive() {
-      const res = await Req(`api/users/archive/`);
+    async getAllUsersArchive(data: IGetArchiveEntities) {
+      const res = await Req(`api/users/archive/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res.ok) return false;
 
       const result = await res.json();

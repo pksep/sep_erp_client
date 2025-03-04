@@ -52,6 +52,7 @@
       </tr>
     </tbody>
   </table>
+  <Loader v-if="state.loader" data-testid="TableUser-Loader" />
 </template>
 <script setup lang="ts">
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
@@ -63,6 +64,7 @@ const usersStore = useUsersStore();
 const state = reactive({
   selected: null,
   tr: null,
+  loader: false,
   getUsers: computed(() => usersStore.getUsers)
 });
 
@@ -71,8 +73,10 @@ const setObject = (user, e) => {
   state.tr = eSelectSpan(state.tr, e);
 };
 
-const keySearch = str => {
-  usersStore.searchUser(String(str));
+const keySearch = async (str: string): Promise<void> => {
+  state.loader = true;
+  await usersStore.getAllUsersArchive({ searchString: str });
+  state.loader = false;
 };
 </script>
 <style>

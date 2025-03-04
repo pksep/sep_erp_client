@@ -1,4 +1,5 @@
 import Req from '@/utils/req';
+import { IGetArchiveEntities } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useInventaryStore = defineStore('inventary', {
@@ -212,8 +213,15 @@ export const useInventaryStore = defineStore('inventary', {
       this.addAllInventary(result);
       return result;
     },
-    async fetchAllNameInventaryArchive() {
-      const res = await Req(`api/inventary/name/archive/`);
+    async fetchAllNameInventaryArchive(data: IGetArchiveEntities) {
+      const res = await Req(`api/inventary/name/archive/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res.ok) return false;
       const result = await res.json();
       this.addAllInventary(result);
