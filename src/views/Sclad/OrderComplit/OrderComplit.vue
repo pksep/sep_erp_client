@@ -38,6 +38,9 @@
               >
                 Номер Отгрузки
               </th>
+              <th class="fix_size" data-testid="OrderComplit-TableCell-Note">
+                Примечание
+              </th>
               <th class="fix_size" data-testid="OrderComplit-TableCell-Buyer">
                 Покупатель
               </th>
@@ -65,9 +68,6 @@
               >
                 Комплектация
               </th>
-              <th class="fix_size" data-testid="OrderComplit-TableCell-Note">
-                Примечание
-              </th>
             </tr>
             <tr data-testid="OrderComplit-TableRow-Search">
               <th colspan="9">
@@ -79,86 +79,95 @@
               </th>
             </tr>
           </tbody>
-          <tbody>
+          <tbody
+            v-for="(shComplit, inx) of state.getShComplits"
+            :key="shComplit"
+          >
             <tr
-              v-for="(sh_complit, inx) of state.getShComplits"
-              :key="sh_complit"
               class="td-row"
               @click="
                 e =>
-                  setComplit(
-                    sh_complit,
-                    (e.target as HTMLElement).parentElement
-                  )
+                  setComplit(shComplit, (e.target as HTMLElement).parentElement)
               "
-              @dblclick="openComplitModal(sh_complit)"
+              @dblclick="openComplitModal(shComplit)"
               data-testid="OrderComplit-TableRow-ShippedTask"
             >
-              <td class="center" data-testid="OrderComplit-TableCell-Number">
+              <td
+                :rowspan="shComplit.shipped_shipments?.length + 1"
+                class="center"
+                data-testid="OrderComplit-TableCell-Number"
+              >
                 {{ inx + 1 }}
               </td>
               <td
+                :rowspan="shComplit.shipped_shipments?.length + 1"
                 class="center"
                 data-testid="OrderComplit-TableCell-ActualShipmentDate"
               >
-                {{ dateToFormat(sh_complit.date_shipments_fakt) }}
+                {{ dateToFormat(shComplit.date_shipments_fakt) }}
               </td>
               <td
+                :rowspan="shComplit.shipped_shipments?.length + 1"
                 class="center"
                 data-testid="OrderComplit-TableCell-ShipmentNumber"
               >
-                {{ sh_complit.number_complit }}
+                {{ shComplit.number_complit }}
               </td>
               <td
-                class="center fix_size"
-                data-testid="OrderComplit-TableCell-Buyer"
-              >
-                {{ getBuyer(sh_complit?.shipments) }}
-              </td>
-              <td
-                class="center fix_size"
-                data-testid="OrderComplit-TableCell-OrderNumberAndDate"
-              >
-                {{ getNumberShipments(sh_complit?.shipments) }}
-              </td>
-              <td
-                class="center fix_size"
-                data-testid="OrderComplit-TableCell-ProductArticle"
-              >
-                {{ getProduct(sh_complit?.shipments)?.articl }}
-              </td>
-              <td
-                class="center fix_size"
-                data-testid="OrderComplit-TableCell-ProductName"
-              >
-                {{ getProduct(sh_complit?.shipments)?.name }}
-              </td>
-              <td
-                class="center fix_size"
-                data-testid="OrderComplit-TableCell-Complectation"
-                @click="openComplectation(sh_complit?.shipments)"
+                :rowspan="shComplit.shipped_shipments?.length + 1"
+                class="center"
+                data-testid="OrderComplit-TableCell-Note"
               >
                 <img
                   src="@/assets/img/link.jpg"
-                  class="link_img"
-                  atl="Показать"
-                  v-if="sh_complit?.shipments"
-                  data-testid="OrderComplit-Image-ShowComplectation"
-                />
-                <p v-else data-testid="OrderComplit-Paragraph-NoComplectation">
-                  Нет комплектации
-                </p>
-              </td>
-              <!-- Комплектация -->
-              <td class="center" data-testid="OrderComplit-TableCell-Note">
-                <img
-                  src="@/assets/img/link.jpg"
-                  @click="openDescription(sh_complit.description)"
+                  @click="openDescription(shComplit.description)"
                   class="link_img"
                   atl="Показать"
                   data-testid="OrderComplit-Image-ShowDescription"
                 />
               </td>
+            </tr>
+            <tr
+              v-for="shippedShipment of shComplit.shipped_shipments"
+              :key="shippedShipment"
+            >
+              <td
+                class="center fix_size"
+                data-testid="OrderComplit-TableCell-Buyer"
+              >
+                {{ shippedShipment?.buyer?.name || 'На склад' }}
+              </td>
+              <td
+                class="center fix_size"
+                data-testid="OrderComplit-TableCell-OrderNumberAndDate"
+              >
+                {{ getNumberShipments(shippedShipment) }}
+              </td>
+              <td
+                class="center fix_size"
+                data-testid="OrderComplit-TableCell-ProductArticle"
+              >
+                {{ shippedShipment?.product?.articl }}
+              </td>
+              <td
+                class="center fix_size"
+                data-testid="OrderComplit-TableCell-ProductName"
+              >
+                {{ shippedShipment?.product?.name }}
+              </td>
+              <td
+                class="center fix_size"
+                data-testid="OrderComplit-TableCell-Complectation"
+                @click="openComplectation(shippedShipment)"
+              >
+                <img
+                  src="@/assets/img/link.jpg"
+                  class="link_img"
+                  atl="Показать"
+                  data-testid="OrderComplit-Image-ShowComplectation"
+                />
+              </td>
+              <!-- Комплектация -->
             </tr>
           </tbody>
         </table>
@@ -235,10 +244,10 @@ const unmount_complit_modal = async () => {
   state.loader = false;
 };
 
-const getBuyer = (ship = []) => {
-  if (!ship.length) return 'На склад';
-  return ship[0]?.buyer?.name || 'На склад';
-};
+// const getBuyer = (ship = []) => {
+//   if (!ship.length) return 'На склад';
+//   return ship[0]?.buyer?.name || 'На склад';
+// };
 
 const getNumberShipments = (ship = []) => {
   if (!ship.length) return 'Нет заказа';
@@ -248,17 +257,17 @@ const getNumberShipments = (ship = []) => {
   return 'Нет номера';
 };
 
-const getProduct = (ship = []) => {
-  if (!ship.length)
-    return {
-      name: '-',
-      articl: '-'
-    };
-  return {
-    name: ship[0]?.product?.name || '-',
-    articl: ship[0]?.product?.articl || '-'
-  };
-};
+// const getProduct = (ship = []) => {
+//   if (!ship.length)
+//     return {
+//       name: '-',
+//       articl: '-'
+//     };
+//   return {
+//     name: ship[0]?.product?.name || '-',
+//     articl: ship[0]?.product?.articl || '-'
+//   };
+// };
 
 const keySearch = async str => {
   state.loader = true;
@@ -281,7 +290,7 @@ const setComplit = (complit, e) => {
 
 const openComplectation = sh => {
   state.komplect_generate_key = random(1, 999);
-  state.selectShipment = sh[0];
+  state.selectShipment = sh;
 };
 
 const openComplitModal = sh_complit => {
