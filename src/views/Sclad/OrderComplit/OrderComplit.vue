@@ -120,7 +120,7 @@
               >
                 <img
                   src="@/assets/img/link.jpg"
-                  @click="openDescription(shComplit.description)"
+                  @click.stop="openDescription(shComplit.description)"
                   class="link_img"
                   atl="Показать"
                   data-testid="OrderComplit-Image-ShowDescription"
@@ -128,7 +128,8 @@
               </td>
             </tr>
             <tr
-              v-for="shippedShipment of shComplit.shipped_shipments"
+              class="td-row"
+              v-for="shippedShipment of shComplit.shipments"
               :key="shippedShipment"
             >
               <td
@@ -141,7 +142,7 @@
                 class="center fix_size"
                 data-testid="OrderComplit-TableCell-OrderNumberAndDate"
               >
-                {{ getNumberShipments(shippedShipment) }}
+                {{ shippedShipment?.number_order || 'Нет номера' }}
               </td>
               <td
                 class="center fix_size"
@@ -192,7 +193,7 @@
       v-if="state.selected_complit"
       :key="state.shipment_key"
       :complit="state.selected_complit"
-      @unmount="unmount_complit_modal"
+      @unmount="unmountComplitModal"
     />
     <Loader data-testid="OrderComplit-Loader-Loading" v-if="state.loader" />
   </div>
@@ -217,8 +218,6 @@ import {
 const shipmentsStore = useShipmentStore();
 
 const state = reactive({
-  showShipmentModal: false,
-  shipmentKey: random(1, 999),
   selectShipment: null,
   loader: false,
   isScrolling: false,
@@ -238,36 +237,11 @@ const state = reactive({
   getShComplitsCount: computed(() => shipmentsStore.getShComplitsCount)
 });
 
-const unmount_complit_modal = async () => {
+const unmountComplitModal = async () => {
   state.loader = true;
   await keySearch('');
   state.loader = false;
 };
-
-// const getBuyer = (ship = []) => {
-//   if (!ship.length) return 'На склад';
-//   return ship[0]?.buyer?.name || 'На склад';
-// };
-
-const getNumberShipments = (ship = []) => {
-  if (!ship.length) return 'Нет заказа';
-  for (const item of ship) {
-    if (item.number_order) return item.number_order;
-  }
-  return 'Нет номера';
-};
-
-// const getProduct = (ship = []) => {
-//   if (!ship.length)
-//     return {
-//       name: '-',
-//       articl: '-'
-//     };
-//   return {
-//     name: ship[0]?.product?.name || '-',
-//     articl: ship[0]?.product?.articl || '-'
-//   };
-// };
 
 const keySearch = async str => {
   state.loader = true;
