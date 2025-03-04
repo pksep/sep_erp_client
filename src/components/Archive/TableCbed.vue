@@ -53,6 +53,7 @@
       </tr>
     </tbody>
   </table>
+  <Loader v-if="state.loader" data-testid="TableCbed-Loader" />
   <ModalCbed
     data-testid="TableCbed-modal"
     :id="state.open_cbed"
@@ -72,6 +73,7 @@ const cbedStore = useCbedStore();
 const state = reactive({
   selected: null,
   tr: null,
+  loader: false,
   open_cbed: null,
   cbedModalKey: null,
   allCbed: computed(() => cbedStore.allCbed)
@@ -86,8 +88,10 @@ const setObject = (cbed, e) => {
   state.cbedModalKey = random(1, 999);
 };
 
-const keySearch = str => {
-  cbedStore.searchCbed(String(str));
+const keySearch = async (str: string): Promise<void> => {
+  state.loader = true;
+  await cbedStore.getAllCbedArchive({ searchString: str });
+  state.loader = false;
 };
 </script>
 

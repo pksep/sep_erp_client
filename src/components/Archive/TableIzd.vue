@@ -49,6 +49,7 @@
       </tr>
     </tbody>
   </table>
+  <Loader v-if="state.loader" data-testid="TableIzd-Loader" />
 
   <ModalProduct
     :id="state.parametrs_product"
@@ -68,6 +69,7 @@ const state = reactive({
   selected: null,
   tr: null,
   parametrs_product: null,
+  loader: false,
   productModalKey: null,
   allProduct: computed(() => productStore.allProduct)
 });
@@ -82,8 +84,10 @@ const setObject = (product, e) => {
   state.productModalKey = random(1, 999);
 };
 
-const keySearch = str => {
-  productStore.searchProduct(String(str));
+const keySearch = async (str: string): Promise<void> => {
+  state.loader = true;
+  await productStore.getAllProductArchive({ searchString: str });
+  state.loader = false;
 };
 </script>
 <style>

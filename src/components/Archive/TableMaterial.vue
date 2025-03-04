@@ -58,6 +58,7 @@
       </tr>
     </tbody>
   </table>
+  <Loader v-if="state.loader" data-testid="TableMaterial-Loader" />
 </template>
 <script setup lang="ts">
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
@@ -69,6 +70,7 @@ const materialStore = useMaterialStore();
 const state = reactive({
   selected: null,
   tr: null,
+  loader: false,
   getAllMaterials: computed(() => materialStore.getAllMaterials)
 });
 
@@ -77,8 +79,10 @@ const setObject = (mat, e) => {
   state.tr = eSelectSpan(state.tr, e);
 };
 
-const keySearch = str => {
-  materialStore.searchMaterialMutation(String(str));
+const keySearch = async (str: string): Promise<void> => {
+  state.loader = true;
+  await materialStore.fetchGetArchiveMaterials({ searchString: str });
+  state.loader = false;
 };
 </script>
 <style>

@@ -52,6 +52,7 @@
       </tr>
     </tbody>
   </table>
+  <Loader v-if="state.loader" data-testid="TableBuyer-Loader" />
 </template>
 <script setup lang="ts">
 import { computed, reactive } from 'vue';
@@ -63,6 +64,7 @@ const buyerStore = useBuyerStore();
 const state = reactive({
   selected: null,
   tr: null,
+  loader: false,
   allBuyer: computed(() => buyerStore.allBuyer)
 });
 
@@ -71,8 +73,10 @@ const setObject = (buyer, e) => {
   state.tr = eSelectSpan(state.tr, e);
 };
 
-const keySearch = str => {
-  buyerStore.searchBuyerMutations(String(str));
+const keySearch = async (str: string): Promise<void> => {
+  state.loader = true;
+  await buyerStore.fetchAllBuyersArchive({ searchString: str });
+  state.loader = false;
 };
 </script>
 <style>

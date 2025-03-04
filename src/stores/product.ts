@@ -6,7 +6,7 @@ import {
   GetRemainsProductDto
 } from '@/stores/dto/product.dto';
 import { myQuantityForDeficit } from '@/utils/deficits';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import { IzdType, IGetArchiveEntities } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 
 const defaultState = {
@@ -95,8 +95,15 @@ export const useProductStore = defineStore('product', {
       return result;
     },
 
-    async getAllProductArchive() {
-      const res = await Req(`api/product/archive/`);
+    async getAllProductArchive(data: IGetArchiveEntities) {
+      const res = await Req(`api/product/archive/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res.ok) return false;
 
       const result = await res.json();

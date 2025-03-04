@@ -3,7 +3,11 @@ import { checlMinusTd } from '@/workers';
 import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetOneDetalDto, GetRemainsDetalDto } from '@/stores/dto/detal.dto';
-import { IzdType, sortState } from '@sep-erp-server/zod-shared';
+import {
+  IGetArchiveEntities,
+  IzdType,
+  sortState
+} from '@sep-erp-server/zod-shared';
 import { myQuantityForDeficit } from '@/utils/deficits';
 import { showMessage } from '@/utils';
 
@@ -166,8 +170,15 @@ export const useDetalStore = defineStore('detal', {
       const result = await res.json();
       return result;
     },
-    async getAllDetalsArchive() {
-      const res = await Req(`api/detal/archive/`);
+    async getAllDetalsArchive(data: IGetArchiveEntities) {
+      const res = await Req(`api/detal/archive/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res.ok) return false;
 
       const result = await res.json();

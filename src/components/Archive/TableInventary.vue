@@ -32,6 +32,7 @@
       </tr>
     </tbody>
   </table>
+  <Loader v-if="state.loader" data-testid="TableInventary-Loader" />
 </template>
 <script setup lang="ts">
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
@@ -41,6 +42,7 @@ import { useInventaryStore } from '@/stores/inventary';
 const inventaryStore = useInventaryStore();
 const state = reactive({
   selected: null,
+  loader: false,
   tr: null,
   getInventary: computed(() => inventaryStore.getInventary)
 });
@@ -50,8 +52,10 @@ const setObject = (inv, e) => {
   state.tr = eSelectSpan(state.tr, e);
 };
 
-const keySearch = str => {
-  inventaryStore.searchInventary(String(str));
+const keySearch = async (str: string): Promise<void> => {
+  state.loader = true;
+  await inventaryStore.fetchAllNameInventaryArchive({ searchString: str });
+  state.loader = false;
 };
 </script>
 <style>
