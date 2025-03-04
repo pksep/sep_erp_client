@@ -28,7 +28,9 @@
               <span data-testid="ModalShComlitUpdate-DateShipmentLabel"
                 >Дата фактический отгрузки:
               </span>
+
               <DatePicterCustom
+                @unmount="changeDatePicter"
                 :key="state.date_shipments_fakt"
                 :dateStart="state.date_shipments_fakt"
                 data-testid="ModalShComlitUpdate-DatePicterCustom"
@@ -208,23 +210,23 @@
                   </td>
                   <!-- Дата факт. отгрузки -->
                   <td
-                    class="center cursor"
-                    @click.stop="selectUser('executor')"
+                    class="center cursor href"
+                    @click.stop="selectUser('executor', sh.id)"
                     data-testid="ModalShComlitUpdate-ShippedProductTableBodyExecutor"
                   >
                     {{
-                      state.createrUser ? state.createrUser?.initial : 'Выбрать'
+                      sh?.builder?.initial ? sh?.builder?.initial : 'Выбрать'
                     }}
                   </td>
                   <!-- ФИО сборщика -->
                   <td
-                    class="center cursor"
-                    @click.stop="selectUser('controller')"
+                    class="center cursor href"
+                    @click.stop="selectUser('controller', sh.id)"
                     data-testid="ModalShComlitUpdate-ShippedProductTableBodyController"
                   >
                     {{
-                      state.responsibleUser
-                        ? state.responsibleUser?.initial
+                      sh?.controller?.initial
+                        ? sh?.controller?.initial
                         : 'Выбрать'
                     }}
                   </td>
@@ -276,14 +278,6 @@
         data-testid="ModalShComlitUpdate-modal-shipments"
       />
 
-      <ModalAddFile
-        :parametrs="state.docFiles"
-        v-if="state.isChangeFolderFile"
-        @unmount="unmount"
-        :typeGetFile="'getfile'"
-        :key="state.keyWhenModalGenerate"
-        data-testid="ModalShComlitUpdate-ModalAddFile"
-      />
       <ModalOpenFile
         :parametrs="state.docFiles"
         v-if="state.showModalFiles"
@@ -313,7 +307,6 @@
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import DatePicterCustom from '@/UI/DatePicter';
-import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import TableDocument from '@/components/FileBase/TableDocument';
@@ -323,7 +316,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useBuyerStore } from '@/stores/buyer';
 import { useShipmentStore } from '@/stores/shipments';
 import { IModalShComlitUpdateProps } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
-import { dateToFormat } from '@sep-erp-server/zod-shared';
+import { DateMethods, dateToFormat } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 
 const shipmentsStore = useShipmentStore();
@@ -341,12 +334,11 @@ const state = reactive({
   keyWhenModalGenerate: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
   showModalFiles: false,
-  isChangeFolderFile: false,
   formData: new FormData(),
   komplectGenerateKey: random(1, 999),
   showModalUser: false,
   keyModalUser: random(1, 999),
-
+  selectShippedId: null,
   child: [],
   modalShipmentKey: null,
   selectShipmentId: null,
@@ -377,18 +369,22 @@ const state = reactive({
 
 const unmount_user_modal = data => {
   if (!data) return false;
+  const shipmentInedx = state.child.findIndex(
+    shippedShipment => shippedShipment.id === state.selectShippedId
+  );
 
-  if (state.typeOpen == 'executor') state.createrUser = data;
-  if (state.typeOpen == 'controller') state.responsibleUser = data;
+  if (shipmentInedx !== -1) {
+    state.child[shipmentInedx][
+      state.typeOpen === 'executor' ? 'builder' : 'controller'
+    ] = data;
+  }
+
+  state.selectShippedId = null;
   state.typeOpen = '';
 };
 
-/**
- * @TODO функция не определена.
- * @date 22.07.2024
- */
-const unmount = data => {
-  console.log(data);
+const changeDatePicter = val => {
+  state.date_shipments_fakt = val;
 };
 
 const file_unmount = e => {
@@ -433,16 +429,36 @@ const combackComplit = async () => {
   return destroyModalF();
 };
 
-const selectUser = type => {
+const selectUser = (
+  type: 'executor' | 'controller',
+  shipmentId: number
+): void => {
   state.typeOpen = type;
+  state.selectShippedId = shipmentId;
 
   state.showModalUser = true;
   state.keyModalUser = random(1, 999);
 };
 
 const fetchUpdate = async () => {
+  const dm = new DateMethods();
   state.formData.append('id', props.complit.id);
   state.formData.append('description', state.description);
+  const childrens = state.child.map(childShipment => {
+    return {
+      id: childShipment.id,
+      shipped: childShipment.shippedByShComplit,
+      builderId: childShipment.builder?.id || null,
+      controllerId: childShipment.controller?.id || null
+    };
+  });
+  state.formData.append('shippedShipments', JSON.stringify(childrens));
+  state.formData.append('transport', state.transport);
+  state.formData.append('numberComplit', state.numberComplit);
+  state.formData.append(
+    'date_shipments_fakt',
+    dm.formatToPostgresTimeFromat(dm.toJsDateFormat(state.date_shipments_fakt))
+  );
 
   const updateResult = await shipmentsStore.fetchCreateShUpdate(state.formData);
   if (updateResult)
@@ -456,7 +472,9 @@ onMounted(async () => {
   state.loader = true;
   if (!props.complit) return destroyModalF();
   await buyerStore.fetchAllBuyers(true);
+
   await update();
+
   state.loader = false;
 });
 </script>

@@ -48,14 +48,14 @@
               />
             </span>
           </p>
+
           <p style="width: 100%">
             <span data-testid="ModalShComlit-Label-FabricNumber"
               >Заводской №:
             </span>
-            <input type="text" v-model="state.fabricNumber" />
             <input
               type="text"
-              v-model="state.fabric_number"
+              v-model="state.fabricNumber"
               data-testid="ModalShComlit-Input-FabricNumber"
             />
             <span
@@ -79,6 +79,38 @@
               v-model="state.transport"
               data-testid="ModalShComlit-Input-TransportCompany"
             />
+          </p>
+          <p style="width: 100%">
+            <span data-testid="ModalShComlit-ResponsibleContainer">
+              <span data-testid="ModalShComlit-Label-Responsible"
+                >Ответственный за создание отгрузки:
+              </span>
+              <span
+                class="center cursor href"
+                @click="selectUserToShComplit('responsible')"
+              >
+                {{
+                  state.responsibleUser?.initial
+                    ? state.responsibleUser?.initial
+                    : 'Выбрать'
+                }}
+              </span>
+            </span>
+            <span data-testid="ModalShComlit-ResponsibleContainer">
+              <span data-testid="ModalShComlit-Label-Responsible"
+                >Исполняющий создание отгрузки:
+              </span>
+              <span
+                class="center cursor href"
+                @click="selectUserToShComplit('createUser')"
+              >
+                {{
+                  state.createrUser?.initial
+                    ? state.createrUser?.initial
+                    : 'Выбрать'
+                }}
+              </span>
+            </span>
           </p>
         </div>
 
@@ -188,6 +220,7 @@
                     <input
                       type="number"
                       @input="event => changeShippedKol(event, index)"
+                      :disabled="!shipmentShildren.countToShipp"
                       :value="shipmentShildren.countToShipp"
                       :style="{ width: '50px' }"
                       :min="1"
@@ -236,22 +269,24 @@
                     {{ dateToFormat(shipmentShildren.date_shipments) }}
                   </td>
                   <td
-                    class="center cursor"
-                    @click="selectUser('executor')"
+                    class="center cursor href"
+                    @click.stop="selectUser('executor', shipmentShildren.id)"
                     data-testid="ModalShComlit-TableBodyChild-Executor"
                   >
                     {{
-                      state.createrUser ? state.createrUser?.initial : 'Выбрать'
+                      shipmentShildren?.builder?.initial
+                        ? shipmentShildren?.builder?.initial
+                        : 'Выбрать'
                     }}
                   </td>
                   <td
-                    class="center cursor"
-                    @click="selectUser('controller')"
+                    class="center cursor href"
+                    @click="selectUser('controller', shipmentShildren.id)"
                     data-testid="ModalShComlit-TableBodyChild-Controller"
                   >
                     {{
-                      state.responsibleUser
-                        ? state.responsibleUser?.initial
+                      shipmentShildren?.controller?.initial
+                        ? shipmentShildren?.controller?.initial
                         : 'Выбрать'
                     }}
                   </td>
@@ -329,8 +364,8 @@
               v-else
               style="color: red; font-weight: bold; text-align: center"
             >
-              Вы не можете отгрузить заказ. <br />готово к отгрузки меньше
-              заказаного кол-ва
+              Вы не можете отгрузить заказ. <br />
+              Нет свободных изделий к отгрузке
             </p>
           </div>
         </div>
@@ -363,6 +398,14 @@
         @unmount="unmountUserModal"
         data-testid="ModalShComlit-ModalUsersList"
       />
+
+      <ModalUsersListToShComplit
+        v-if="state.showModalUserToShComplit"
+        :key="state.keyModalUserToShComplit"
+        :get_one="true"
+        @unmount="unmountUserModalToShComplit"
+        data-testid="ModalShComlit-ModalUsersListToShComplit"
+      />
       <Loader v-if="state.loader" data-testid="ModalShComlit-Loader" />
     </div>
   </div>
@@ -382,6 +425,7 @@ import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalUsersList from '@/components/Users/ModalListUser';
+import ModalUsersListToShComplit from '@/components/Users/ModalListUser';
 import TableDocument from '@/components/FileBase/TableDocument';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import { showMessage } from '@/utils';
@@ -406,6 +450,7 @@ const props = withDefaults(defineProps<IModalShComlitProps>(), {});
 
 const state = reactive({
   docFiles: [],
+  selectShippedId: null,
   keyWhenModalGenerate: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
   showModalFiles: false,
@@ -415,6 +460,9 @@ const state = reactive({
   komplectGenerateKey: random(1, 999),
   showModalUser: false,
   keyModalUser: random(1, 999),
+
+  showModalUserToShComplit: false,
+  keyModalUserToShComplit: random(1, 999),
 
   shipments: null,
 
@@ -426,8 +474,8 @@ const state = reactive({
 
   nameCheck: '',
 
-  responsibleUser: '',
-  createrUser: '',
+  responsibleUser: null,
+  createrUser: null,
   typeOpen: '',
 
   loader: false,
@@ -438,12 +486,13 @@ const state = reactive({
   selectShipment: null,
   documentsData: [],
   tableDocumentKey: random(10, 999),
+  countToShipp: 0,
   dateShipmentsFakt: new Date().toLocaleDateString('ru-RU'),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
   ),
-  countToShipp: 0,
-  isReadyForShipping: computed(() => {
+
+  isReadyForShipping: computed((): boolean => {
     const shipmentsReadyToShippCount = state.childrens.reduce(
       (prev, current) => {
         if (current.countToShipp) {
@@ -502,8 +551,26 @@ const unmount = data => {
 const unmountUserModal = data => {
   if (!data) return false;
 
-  if (state.typeOpen === 'executor') state.createrUser = data;
-  if (state.typeOpen === 'controller') state.responsibleUser = data;
+  const shipmentInedx = state.childrens.findIndex(
+    shippedShipment => shippedShipment.id === state.selectShippedId
+  );
+
+  if (shipmentInedx !== -1) {
+    state.childrens[shipmentInedx][
+      state.typeOpen === 'executor' ? 'builder' : 'controller'
+    ] = data;
+  }
+
+  state.selectShippedId = null;
+  state.typeOpen = '';
+};
+
+const unmountUserModalToShComplit = data => {
+  if (!data) return false;
+
+  if (state.typeOpen === 'responsible') state.responsibleUser = data;
+  if (state.typeOpen === 'createUser') state.createrUser = data;
+  state.selectShippedId = null;
   state.typeOpen = '';
 };
 
@@ -531,11 +598,22 @@ const openComplectation = shipment => {
   state.selectShipment = shipment;
 };
 
-const selectUser = type => {
+const selectUser = (
+  type: 'executor' | 'controller',
+  shipmentId: number
+): void => {
   state.typeOpen = type;
+  state.selectShippedId = shipmentId;
 
   state.showModalUser = true;
   state.keyModalUser = random(1, 999);
+};
+
+const selectUserToShComplit = (type: 'responsible' | 'createUser'): void => {
+  state.typeOpen = type;
+
+  state.showModalUserToShComplit = true;
+  state.keyModalUserToShComplit = random(1, 999);
 };
 
 const save = async () => {
@@ -546,7 +624,7 @@ const save = async () => {
     }))
     .filter(shipmentChildren => shipmentChildren.shipped);
 
-  await fetchSave(child);
+  await fetchSave(child, child[0]);
 };
 
 const fetchSave = async (child = [], shId = state.shipments.id) => {
@@ -568,8 +646,8 @@ const fetchSave = async (child = [], shId = state.shipments.id) => {
   state.formData.append('date_create', state.dateCreate);
   state.formData.append('transport', state.transport);
   state.formData.append('shipments_id', shId);
-  state.formData.append('responsible_user_id', state.responsibleUser.id || '');
-  state.formData.append('creater_user_id', state.createrUser.id || '');
+  state.formData.append('responsible_user_id', state.responsibleUser?.id || '');
+  state.formData.append('creater_user_id', state.createrUser?.id || '');
   state.formData.append('childrens', JSON.stringify(child));
 
   state.loader = true;
@@ -592,7 +670,6 @@ const openDocuments = async shipments => {
     for (const doc of ships.documents) {
       if (doc.name == shipments.base) {
         state.keyWhenModalGenerateFileOpen = random(1, 999);
-        state.itemFiles = [doc];
       }
     }
   } else showMessage('', 'Документов нет', 'w');
@@ -624,22 +701,16 @@ onMounted(async () => {
       state.childrens = state.childrens.concat(props.selected_sh);
     }
 
-    state.childrens = state.childrens
-      .map(children => {
-        const quantityToShipp = children.kol;
-        return {
-          ...children,
-          countToShipp:
-            children.product.quantity < quantityToShipp
-              ? children.product.quantity
-              : quantityToShipp
-        };
-      })
-      .filter(children => children.countToShipp);
-    if (!state.childrens.length) {
-      showMessage('', 'Вы не можете отгрузить данные заказы', 'w');
-      return destroyModalF();
-    }
+    state.childrens = state.childrens.map(children => {
+      const quantityToShipp = children.kol;
+      return {
+        ...children,
+        countToShipp:
+          children.product.quantity < quantityToShipp
+            ? children.product.quantity
+            : quantityToShipp
+      };
+    });
 
     state.shipments = state.childrens[0];
     update();
@@ -650,15 +721,17 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.head_block * {
-  margin: 5px;
-}
 .head_block > p {
   display: flex;
+  gap: 15px;
   align-items: center;
 }
 .head_block {
-  height: 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: flex-start;
+  height: 220px;
 }
 .head_block input {
   width: 90px;
