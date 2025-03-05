@@ -1,9 +1,12 @@
 <template>
-  <div data-testid="Metalloworking-Title">
-    <h3>Металлообработка</h3>
+  <div data-testid="Metalloworking">
+    <h3 data-testid="Metalloworking-Title">Металлообработка</h3>
 
-    <div class="block open_operations">
-      <div>
+    <div
+      class="block open_operations"
+      data-testid="Metalloworking-BlockOperation"
+    >
+      <div data-testid="Metalloworking-Buttons-Detals">
         <button
           class="btn"
           @click="openOperation"
@@ -334,7 +337,7 @@
                 :class="
                   metalowork?.detal?.ban ? 'delete_operation td-row' : 'td-row'
                 "
-                data-testid="Metalloworking-TableRow"
+                :data-testid="`Metalloworking-TableRow${metalowork.id}`"
               >
                 <th id="th1" data-testid="Metalloworking-TableData-Number">
                   {{ inx + 1 }}
@@ -393,24 +396,42 @@
                 </td>
                 <!-- Дата план отгрузки -->
 
-                <td id="th7" class="center">
+                <td
+                  id="th7"
+                  class="center"
+                  data-testid="Metalloworking-TableData-Order"
+                >
                   <img
                     src="@/assets/img/link.jpg"
                     @click="openShipments(metalowork?.detal)"
                     class="link_img"
                     atl="Показать"
+                    data-testid="Metalloworking-TableData-OrderImage"
                   />
                 </td>
                 <!-- Заказы -->
-                <td id="th8" class="params_td" v-if="state.showZagParam">
+                <td
+                  id="th8"
+                  class="params_td"
+                  v-if="state.showZagParam"
+                  data-testid="Metalloworking-TableData-TableZagTd"
+                >
                   <TableZag
                     :characteristics="
                       metalowork.detal?.workpiece_characterization
                     "
+                    data-testid="Metalloworking-TableData-TableZag"
                   />
                 </td>
-                <td id="th8" v-else></td>
-                <td id="th9">
+                <td
+                  data-testid="Metalloworking-TableData-TableZagEmpty"
+                  id="th8"
+                  v-else
+                ></td>
+                <td
+                  id="th9"
+                  data-testid="Metalloworking-TableData-MetalloworDetal"
+                >
                   {{
                     metalowork.detal && metalowork.detal.mat_za_obj
                       ? metalowork.detal.mat_za_obj.name
@@ -431,14 +452,24 @@
                   id="th11"
                   v-if="metalowork.precentCreated >= 100"
                   :class="'success_operation tooltip center'"
+                  data-testid="Metalloworking-TableData-Operation"
                 >
                   <span>{{ metalowork.precentCreated }}% </span>
                 </td>
-                <td id="th11" v-else :class="'work_operation tooltip center'">
+                <td
+                  id="th11"
+                  v-else
+                  :class="'work_operation tooltip center'"
+                  data-testid="Metalloworking-TableData-PercentCreated"
+                >
                   <span>{{ metalowork.precentCreated }}% </span>
                 </td>
                 <!-- Готовность -->
-                <td class="center" id="th12">
+                <td
+                  class="center"
+                  id="th12"
+                  data-testid="Metalloworking-TableData-Complete"
+                >
                   <img
                     src="@/assets/img/link.jpg"
                     v-if="metalowork.detal"
@@ -448,18 +479,30 @@
                   />
                 </td>
                 <!-- Документы -->
-                <td id="th13" class="hover center">
+                <td
+                  id="th13"
+                  class="hover center"
+                  data-testid="Metalloworking-TableData-Documents"
+                >
                   {{ metalowork?.timeComplite }}
                 </td>
                 <!-- Время на изготовление -->
-                <td id="th14" class="center">
+                <td
+                  id="th14"
+                  class="center"
+                  data-testid="Metalloworking-TableData-TimeToProduction"
+                >
                   {{
                     Number(
                       metalowork.detal?.workpiece_characterization?.trash
                     )?.toFixed(3) || 'Нет детали'
                   }}
                 </td>
-                <td id="th15" class="center">
+                <td
+                  id="th15"
+                  class="center"
+                  data-testid="Metalloworking-TableData-Description"
+                >
                   <img
                     src="@/assets/img/link.jpg"
                     @click="openDescription(metalowork.description)"
@@ -473,12 +516,20 @@
           </table>
         </div>
       </div>
-      <div class="table_block_btn-control">
-        <div v-if="state.hasAcess" class="btn-sub-group">
+      <div
+        class="table_block_btn-control"
+        data-testid="Metalloworking-ButtonControl"
+      >
+        <div
+          v-if="state.hasAcess"
+          class="btn-sub-group"
+          data-testid="Metalloworking-Button-ButtonSubGroup"
+        >
           <button
             v-if="!state.isArchive"
             class="btn-small btn-del"
             @click="removeObject"
+            data-testid="Metalloworking-Button-MoveToArchive"
           >
             Переместить в архив
           </button>
@@ -486,6 +537,7 @@
             class="btn-small btn-add"
             v-if="state.isArchive"
             @click="combackArchive"
+            data-testid="Metalloworking-Button-ReturnToArchive"
           >
             Вернуть из Архива
           </button>
@@ -493,12 +545,17 @@
             class="btn-small btn-del"
             v-if="state.isArchive"
             @click="removeObject"
+            data-testid="Metalloworking-Button-Remove"
           >
             Удалить безвозвратно
           </button>
         </div>
 
-        <button class="btn-small" @click="exportToExcel">
+        <button
+          class="btn-small"
+          @click="exportToExcel"
+          data-testid="Metalloworking-Button-Export"
+        >
           Экспорт в EXCEL
         </button>
 
@@ -506,10 +563,18 @@
           class="btn-small"
           v-if="!state.starting_print"
           @click="state.starting_print = true"
+          data-testid="Metalloworking-Button-PrintTables"
         >
           Выбрать столбцы для печати
         </button>
-        <button class="btn-small" v-else @click="printPage">Печать</button>
+        <button
+          class="btn-small"
+          v-else
+          @click="printPage"
+          data-testid="Metalloworking-Button-PrintPage"
+        >
+          Печать
+        </button>
       </div>
     </div>
 
@@ -517,41 +582,48 @@
       v-if="state.descriptionKey"
       :key="state.descriptionKey"
       :parametrs="state.description"
+      :data-testid="`Metalloworking-ModalDescription${state.descriptionKey}`"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
+      :data-testid="`Metalloworking-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalOperationPathMetaloworking
       @unmount="unmount_operation_path_metal"
       :metaloworkingId="state.metaloworking_props.id"
       v-if="state.keyOperationPathModal"
       :key="state.keyOperationPathModal"
+      :data-testid="`Metalloworking-ModalOperationPathMetaloworking${state.keyOperationPathModal}`"
     />
     <ModalWorkingsOperations
       :key="state.key_operation_m"
       v-if="state.key_operation_m"
       :is_type="'metall'"
+      :data-testid="`Metalloworking-ModalOperationPathMetaloworking${state.key_operation_m}`"
     />
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
+      :data-testid="`Metalloworking-ModalOperationPathMetaloworking${state.idForSchipment}`"
     />
     <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
+      :data-testid="`Metalloworking-ModalOperationPathMetaloworking${state.parametrs_detal}`"
     />
     <ModalUsersList
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
       :get_one="true"
       @unmount="unmount_user"
+      :data-testid="`Metalloworking-ModalOperationPathMetaloworking${state.keyModalUser}`"
     />
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="Metalloworking-Loader" />
   </div>
 </template>
 <script setup lang="ts">

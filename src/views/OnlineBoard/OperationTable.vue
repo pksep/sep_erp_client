@@ -26,10 +26,10 @@
         </tr>
       </thead>
       <tbody
-        data-testid="OperationTable-tbody"
         v-for="(item, inx) of items"
         :key="inx"
         @click.once="e => selectItem(item, e.target)"
+        :data-testid="`OperationTable-Tbody${item.id}`"
       >
         <tr
           data-testid="OperationTable-tbodyRow"
@@ -112,22 +112,22 @@
     </table>
 
     <ModalCbed
-      data-testid="OperationTable-modalCbed"
       :id="state.selectCbed?.id"
       :key="state.cbedModalKey"
       v-if="state.selectCbed?.id"
+      :data-testid="`OperationTable-ModalCbed${state.selectCbed?.id}`"
     />
     <ModalProduct
-      data-testid="OperationTable-modalProduct"
       :id="state.selectProduct?.id"
       :key="state.productModalKey"
       v-if="state.selectProduct?.id"
+      :data-testid="`OperationTable-ModalProduct${state.selectProduct?.id}`"
     />
     <ModalDetal
-      data-testid="OperationTable-modalDetal"
       :id="state.selectDetal?.id"
       :key="state.detalModalKey"
       v-if="state.selectDetal?.id"
+      :data-testid="`OperationTable-ModalDetal${state.selectDetal?.id}`"
     />
   </div>
 </template>

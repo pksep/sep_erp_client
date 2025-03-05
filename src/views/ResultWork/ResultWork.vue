@@ -35,7 +35,7 @@
       :key="state.keyModalUser"
       :get_one="true"
       @unmount="unmount_user"
-      data-testid="ResultWork-ModalUsersList"
+      :data-testid="`ResultWork-ModalUsersList${state.keyModalUser}`"
     />
     <Loader v-if="state.loader" data-testid="ResultWork-Loader" />
   </div>

@@ -1,12 +1,14 @@
 <template>
-  <div>
+  <div data-testid="DiffSklad">
     <h3 data-testid="DiffSklad-Title-DisplaySettings">
       10. Настройки для отображения
     </h3>
-    <div class="block">
-      <div>
-        <span>Минимальный остаток: </span>
-        <p>
+    <div class="block" data-testid="DiffSklad-Block">
+      <div data-testid="DiffSklad-MinimalRemainder">
+        <span data-testid="DiffSklad-MinimalRemainderText">
+          Минимальный остаток:
+        </span>
+        <p data-testid="DiffSklad-MinimalRemainderParagraph">
           <input
             type="text"
             v-model="state.minRemainder"

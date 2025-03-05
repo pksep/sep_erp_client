@@ -21,7 +21,7 @@
         class="btn-control out-btn-control wh_70p"
       >
         <button
-          data-testid="OnlineBoard-printButton"
+          data-testid="OnlineBoard-PrintButton"
           class="btn-small btn-add"
           @click="printPage"
         >
@@ -30,7 +30,7 @@
       </div>
     </div>
 
-    <Loader data-testid="OnlineBoard-loader" v-if="state.loader" />
+    <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
   </div>
 </template>
 

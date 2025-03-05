@@ -1,9 +1,9 @@
 <template>
-  <div class="main_block_content">
+  <div class="main_block_content" data-testid="CreateProduct-Main">
     <h3 data-testid="CreateProduct-Title-CreateProduct">Создать изделие</h3>
-    <div class="block title_block">
-      <p>
-        <span>Обозначение: </span
+    <div class="block title_block" data-testid="CreateProduct-Block-Title">
+      <p data-testid="CreateProduct-DesignationParagraph">
+        <span data-testid="CreateProduct-DesignationTitle">Обозначение: </span
         ><input
           type="text"
           @blur="checkDesignationUniq"

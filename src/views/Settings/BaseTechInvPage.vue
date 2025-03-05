@@ -1,5 +1,5 @@
 <template>
-  <div class="main-dive">
+  <div class="main-dive" data-testid="BaseTechInvPage">
     <h3 data-testid="BaseTechInvPage-Title-NonProductionEquipmentAndInventory">
       9. База непроизводственной техники и инвентаря (типы и подтипы)
     </h3>
@@ -88,6 +88,7 @@
       v-if="state.showModalInventary"
       :parametrs="state.parametrs"
       @unmount="unmount"
+      :data-testid="`BaseTechInvPage-ModalAddEdit${state.keyModalInventary}`"
     />
   </div>
 </template>
