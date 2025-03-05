@@ -48,6 +48,7 @@
       </tr>
     </tbody>
   </table>
+  <Loader v-if="state.loader" data-testid="TableProvider-Loader" />
 </template>
 <script setup lang="ts">
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
@@ -58,6 +59,7 @@ const providerStore = useProvidersStore();
 
 const state = reactive({
   selected: null,
+  loader: false,
   tr: null,
   allProvider: computed(() => providerStore.allProvider)
 });
@@ -67,8 +69,10 @@ const setObject = (provider, e) => {
   state.tr = eSelectSpan(state.tr, e);
 };
 
-const keySearch = str => {
-  providerStore.searchProviderMutations(String(str));
+const keySearch = async (str: string): Promise<void> => {
+  state.loader = true;
+  await providerStore.fetchGetProvidersArchive({ searchString: str });
+  state.loader = false;
 };
 </script>
 <style>

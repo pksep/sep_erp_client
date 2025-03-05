@@ -694,8 +694,6 @@ const saveDetal = async (): Promise<void> => {
   }
   if (!state.formData) state.formData = new FormData();
 
-  state.loader = true;
-
   state.formData.append(
     'techProcessID',
     state.isEditAndCopt ? null : state.techProcesses?.id || null
@@ -737,14 +735,17 @@ const saveDetal = async (): Promise<void> => {
   });
   state.formData.append('materialList', JSON.stringify(state.materialList));
   if (props.editAndCopt == 'true') {
+    state.loader = true;
     const res = await detalStore.createNewDetal(state.formData);
-    res?.id;
+    state.loader = false;
     if (res?.id) {
       showMessage('', 'Деталь успешно создана.', 's');
       await reloadPage(res?.id);
     }
   } else {
+    state.loader = true;
     const res = await detalStore.fetchUpdateDetal(state.formData);
+    state.loader = false;
     if (res?.id) {
       showMessage('', 'Деталь успешно обновлена.', 's');
       await reloadPage(res?.id);

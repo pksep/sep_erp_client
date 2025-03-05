@@ -130,9 +130,15 @@
               )
             }}
           </td>
-          <td class="center" data-testid="ShipmentsTable-shipment-days-left-td">
+          <td
+            :class="{
+              center: true
+            }"
+            data-testid="ShipmentsTable-shipment-days-left-td"
+          >
             {{ daysToGo(shipments.date_shipments) }}
           </td>
+          <!-- осталось дней -->
           <td
             style="width: 50px; word-break: break-all"
             class="center active"
