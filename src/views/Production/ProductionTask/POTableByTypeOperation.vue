@@ -25,7 +25,7 @@
         <tr
           v-for="(item, inx) of props.items"
           :key="item.id"
-          data-testid="POTableByTypeOperation-TableRow"
+          :data-testid="`POTableByTypeOperation-TableRow${item.id}`"
         >
           <td class="center" data-testid="POTableByTypeOperation-TableNumber">
             {{ inx + 1 }}

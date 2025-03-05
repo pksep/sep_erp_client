@@ -1,6 +1,6 @@
 <template>
-  <div v-if="!state.loader">
-    <div id="print-content">
+  <div v-if="!state.loader" data-testid="TaskByUser-Title-NotLoader">
+    <div id="print-content" data-testid="TaskByUser-Title-PrintContent">
       <h3 data-testid="TaskByUser-Title-TaskId">
         Производственное задание № {{ state.task?.id }} от
         {{ getDateProuctionTask() }}
@@ -8,12 +8,14 @@
       <p data-testid="TaskByUser-User-Login">
         Сотрудник: <span class="bold">{{ state.task?.user?.login }}</span>
       </p>
-      <p>Операции:</p>
+      <p data-testid="TaskByUser-Operation">Операции:</p>
       <table class="operation-table" data-testid="TaskByUser-OperationTable">
         <thead class="th_black" data-testid="TaskByUser-OperationTable-Header">
-          <tr>
-            <th>№</th>
-            <th>Наименование</th>
+          <tr data-testid="TaskByUser-OperationTableHeader-TableRow">
+            <th data-testid="TaskByUser-OperationTableHeader-Number">№</th>
+            <th data-testid="TaskByUser-OperationTableHeader-Name">
+              Наименование
+            </th>
           </tr>
         </thead>
         <tbody data-testid="TaskByUser-OperationTable-Body">
@@ -34,31 +36,88 @@
 
       <table data-testid="TaskByUser-PlanTable">
         <thead data-testid="TaskByUser-PlanTable-Header">
-          <tr class="th_black">
-            <th rowspan="2">№</th>
-            <th rowspan="2">Тип сущности</th>
-            <th rowspan="2">Обозначение</th>
-            <th rowspan="2">Наименование</th>
-            <th rowspan="2">Дата план. отгрузки</th>
-            <th rowspan="2">Кол-во Заказанное по ПЗ</th>
-            <th rowspan="2">Осталось сделать</th>
-            <th rowspan="2">Время на изготовление мин./ч.</th>
-            <th rowspan="2">Предыдущая операция</th>
-            <th rowspan="2">Текущая операция</th>
-            <th rowspan="2">Следующая операция</th>
-            <th colspan="4">Отметки о выполнении</th>
+          <tr
+            class="th_black"
+            data-testid="TaskByUser-PlanTableHeader-TableRow"
+          >
+            <th data-testid="TaskByUser-PlanTableHeader-Number" rowspan="2">
+              №
+            </th>
+            <th data-testid="TaskByUser-PlanTableHeader-Type" rowspan="2">
+              Тип сущности
+            </th>
+            <th
+              rowspan="2"
+              data-testid="TaskByUser-PlanTableHeader-Designation"
+            >
+              Обозначение
+            </th>
+            <th rowspan="2" data-testid="TaskByUser-PlanTableHeader-Name">
+              Наименование
+            </th>
+            <th
+              rowspan="2"
+              data-testid="TaskByUser-PlanTableHeader-DateOfShipments"
+            >
+              Дата план. отгрузки
+            </th>
+            <th
+              rowspan="2"
+              data-testid="TaskByUser-PlanTableHeader-CountShipments"
+            >
+              Кол-во Заказанное по ПЗ
+            </th>
+            <th rowspan="2" data-testid="TaskByUser-PlanTableHeader-LeftDo">
+              Осталось сделать
+            </th>
+            <th
+              data-testid="TaskByUser-PlanTableHeader-TimeProduction"
+              rowspan="2"
+            >
+              Время на изготовление мин./ч.
+            </th>
+            <th
+              data-testid="TaskByUser-PlanTableHeader-PreviousOperation"
+              rowspan="2"
+            >
+              Предыдущая операция
+            </th>
+            <th
+              rowspan="2"
+              data-testid="TaskByUser-PlanTableHeader-CurrentOperation"
+            >
+              Текущая операция
+            </th>
+            <th
+              rowspan="2"
+              data-testid="TaskByUser-PlanTableHeader-NextOperation"
+            >
+              Следующая операция
+            </th>
+            <th
+              colspan="4"
+              data-testid="TaskByUser-PlanTableHeader-MarkExcution"
+            >
+              Отметки о выполнении
+            </th>
           </tr>
           <tr>
-            <th>Добавить отметку</th>
-            <th>Дата исполнения</th>
-            <th>Время выполнения</th>
-            <th>Кол-во</th>
+            <th data-testid="TaskByUser-PlanTableHeader-AddExcution">
+              Добавить отметку
+            </th>
+            <th data-testid="TaskByUser-PlanTableHeader-DateExecution">
+              Дата исполнения
+            </th>
+            <th data-testid="TaskByUser-PlanTableHeader-TimeExecution">
+              Время выполнения
+            </th>
+            <th data-testid="TaskByUser-PlanTableHeader-Count">Кол-во</th>
           </tr>
         </thead>
         <tbody
-          data-testid="TaskByUser-PlanTable-Body"
           v-for="(item, inx) of state.getPlanSelected"
           :key="inx"
+          :data-testid="`TaskByUser-PlanTable-Body${item.id}`"
         >
           <tr data-testid="TaskByUser-PlanTable-Row">
             <td
@@ -178,7 +237,7 @@
           <tr
             v-for="emPosition of marksByProductionTask(item) || []"
             :key="emPosition.id"
-            data-testid="TaskByUser-PlanTable-SubRow"
+            :data-testid="`TaskByUser-PlanTable-SubRow${emPosition.id}`"
           >
             <td
               class="center"
@@ -234,7 +293,7 @@
           : ProductionOperationType.metalworking
       "
       @unmount="unmountMarksCreate"
-      data-testid="TaskByUser-ModalMark"
+      :data-testid="`TaskByUser-ModalMark${state.selectProductionOperation?.id}`"
     />
   </div>
   <Loader v-else data-testid="TaskByUser-Loader" />
