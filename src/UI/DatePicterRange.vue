@@ -19,7 +19,7 @@
           <input
             :value="inputValue.start"
             v-on="inputEvents.start"
-            data-testid="DatePicterRange-BlockPicter-Period"
+            data-testid="DatePicterRange-BlockPicter-PeriodInput"
           />
           <span data-testid="DatePicterRange-BlockPicter-From">по: </span>
           <input
@@ -30,7 +30,7 @@
           <button
             class="btn-small"
             @click="clearDate"
-            data-testid="DatePicterRange-BlockPicter-Period"
+            data-testid="DatePicterRange-BlockPicter-PeriodButton"
           >
             Сбросить период или дату
           </button>

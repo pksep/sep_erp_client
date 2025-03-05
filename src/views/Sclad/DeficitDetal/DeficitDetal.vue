@@ -14,10 +14,10 @@
             data-testid="DeficitDetal-SelectStatus"
           >
             <option
-              v-for="item of state.statusWorkings"
-              :key="item"
+              v-for="(item, inx) of state.statusWorkings"
+              :key="inx"
               :value="item"
-              :data-testid="`DeficitDetal-Status-Option${item}`"
+              :data-testid="`DeficitDetal-Status-Option${inx}`"
             >
               {{ item }}
             </option>
@@ -31,10 +31,10 @@
             data-testid="DeficitDetal-SelectDeficit"
           >
             <option
-              v-for="item of state.enumDeficit"
-              :key="item"
+              v-for="(item, inx) of state.enumDeficit"
+              :key="inx"
               :value="item"
-              :data-testid="`DeficitDetal-Select-Option${item}`"
+              :data-testid="`DeficitDetal-Select-Option${inx}`"
             >
               {{ item }}
             </option>

@@ -244,7 +244,7 @@ onMounted(async () => {
 <style scoped>
 .scroll-table {
   height: 700px;
-  width: fit-content;
+  width: calc(100vh - 140px);
   overflow-y: scroll;
 }
 

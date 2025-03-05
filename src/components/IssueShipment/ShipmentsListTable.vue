@@ -19,7 +19,7 @@
             <MiniLoader />
           </div>
           <table v-else data-testid="ShipmentsListTable-Table">
-            <tbody data-testid="ShipmentsListTable-TableBody">
+            <thead>
               <tr data-testid="ShipmentsListTable-TableRow-Header">
                 <th data-testid="ShipmentsListTable-TableRow-HeaderIcon">
                   <unicon name="check" fill="royalblue" />
@@ -62,6 +62,8 @@
                   />
                 </th>
               </tr>
+            </thead>
+            <tbody data-testid="ShipmentsListTable-TableBody">
               <tr
                 v-for="order of props.byCustomer.includes(
                   OrderTypeEnum.buyer

@@ -108,7 +108,7 @@
                 v-for="(srok, inx) in state.srokList"
                 :key="srok"
                 :value="inx"
-                :data-testid="`ModalAddIssue-UrgencyOption-${toPascalCase(srok)}`"
+                :data-testid="`ModalAddIssue-UrgencyOption-${inx}`"
               >
                 {{ srok }}
               </option>
@@ -122,10 +122,10 @@
               data-testid="ModalAddIssue-StatusSelect"
             >
               <option
-                v-for="srok in state.statusList"
-                :key="srok"
+                v-for="(srok, inx) in state.statusList"
+                :key="inx"
                 :value="srok"
-                :data-testid="`ModalAddIssue-StatusOption-${toPascalCase(srok)}`"
+                :data-testid="`ModalAddIssue-StatusOption-${inx}`"
               >
                 {{ srok }}
               </option>
@@ -341,7 +341,6 @@ import { computed, onMounted, reactive } from 'vue';
 import { useIssueStore } from '@/stores/issue';
 import { IModalAddIssueProps } from '@/components/Issue/interfaces/interfaces';
 import { dataFormat, photoPreloadUrl } from '@sep-erp-server/zod-shared';
-import { toPascalCase } from '@/utils';
 
 const authStore = useAuthStore();
 const issueStore = useIssueStore();
