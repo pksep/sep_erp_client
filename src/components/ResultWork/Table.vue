@@ -96,10 +96,10 @@
                 <span>{{ idx + 1 }}</span>
               </td>
               <td class="center" data-testid="ResultWork-td-tabNumber">
-                {{ userObject(mark?.user_id)?.tabel }}
+                {{ mark?.user?.tabel || '-' }}
               </td>
               <td data-testid="ResultWork-td-employee">
-                {{ userObject(mark.user_id)?.login }}
+                {{ mark?.user?.login || '-' }}
               </td>
               <td data-testid="ResultWork-td-date">{{ mark.date_build }}</td>
               <td data-testid="ResultWork-td-actionDescription">
@@ -237,12 +237,12 @@ watch(
     state.loader = false;
   }
 );
-const userObject = id => {
-  for (const user of state.getUsers) {
-    if (user.id == id) return user;
-  }
-  return null;
-};
+// const userObject = id => {
+//   for (const user of state.getUsers) {
+//     if (user.id == id) return user;
+//   }
+//   return null;
+// };
 
 const openDescription = description => {
   state.descriptionKey = random(1, 999);
