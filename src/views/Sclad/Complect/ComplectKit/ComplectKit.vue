@@ -202,9 +202,9 @@
             </tr>
           </thead>
           <tbody
-            data-testid="ComplectKit-TableBody-Main"
             v-for="(ass, inx) of state.getAssembles"
             :key="ass.id"
+            :data-testid="`ComplectKit-TableBody-Main${ass.id}`"
           >
             <tr
               data-testid="ComplectKit-TableRow-Main"
@@ -310,9 +310,9 @@
               <!-- Assembled -->
             </tr>
             <tr
-              data-testid="ComplectKit-TableRow-Kit"
               v-for="(kit, inx) of ass.assembly_kits"
               :key="kit.id"
+              :data-testid="`ComplectKit-TableRow-Kit${kit.id}`"
             >
               <td data-testid="ComplectKit-TableCell-Quantity" class="center">
                 {{ kit?.kolvo_collected }}
@@ -429,64 +429,64 @@
       </div>
     </div>
     <ModalOpenFile
-      data-testid="ComplectKit-Modal-OpenFile"
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
+      :data-testid="`ComplectKit-Modal-OpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalShipmentsToIzed
-      data-testid="ComplectKit-Modal-ShipmentsToProduct"
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
       :acess="state.hasAcess"
+      :data-testid="`ComplectKit-Modal-ShipmentsToProduct${state.idForSchipment}`"
     />
     <ModalDescription
-      data-testid="ComplectKit-Modal-Description"
       v-if="state.description"
       :key="state.descriptionKey"
       :parametrs="state.description"
+      :data-testid="`ComplectKit-Modal-Description${state.descriptionKey}`"
     />
     <ModalCbed
-      data-testid="ComplectKit-Modal-Cbed"
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
+      :data-testid="`ComplectKit-Modal-Cbed${state.parametrs_cbed}`"
     />
     <ModalProduct
-      data-testid="ComplectKit-Modal-Product"
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
+      :data-testid="`ComplectKit-Modal-Product${state.parametrs_product}`"
     />
     <ModalComplectKit
-      data-testid="ComplectKit-Modal-ComplectKit"
       v-if="state.keyComplectKitModal && state.selectOneAssKit"
       :key="state.keyComplectKitModal"
       @unmount="unmountComplect"
       :select-kit="state.selectOneAssKit"
+      :data-testid="`ComplectKit-Modal-ComplectKit${state.keyComplectKitModal}`"
     />
     <ModalUsersList
-      data-testid="ComplectKit-Modal-UsersList"
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
       :get_one="true"
       @unmount="unmount_user"
+      data-testid="ComplectKit-Modal-UsersList"
     />
     <ModalUncomplectKit
-      data-testid="ComplectKit-Modal-UncomplectKit"
       v-if="state.keyModalUncomplect && state.selectOneAssKit"
       :key="state.keyModalUncomplect"
       :select-kit="state.selectOneAssKit"
       @unmount="unmount_uncomplect"
+      :data-testid="`ComplectKit-Modal-UncomplectKit${state.keyModalUncomplect}`"
     />
     <ModalListWaybillForStock
-      data-testid="ComplectKit-Modal-WaybillListForStock"
       v-if="state.listWaybillKey && state.selectOneAssKit?.id"
       :key="state.listWaybillKey"
       :stock_id="state.selectOneAssKit.id"
       :stock_type="'assembly'"
+      :data-testid="`ComplectKit-Modal-WaybillListForStock${state.selectOneAssKit.id}`"
     />
     <Loader data-testid="ComplectKit-Loader-Main" v-if="state.loader" />
   </div>
