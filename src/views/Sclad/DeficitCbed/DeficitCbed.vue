@@ -17,7 +17,7 @@
               v-for="item of state.statusWorkings"
               :key="item"
               :value="item"
-              data-testid="DeficitCbed-Status-Option"
+              :data-testid="`DeficitCbed-Status-Option${item}`"
             >
               {{ item }}
             </option>
@@ -34,7 +34,7 @@
               v-for="item of state.enumDeficit"
               :key="item"
               :value="item"
-              data-testid="DeficitCbed-Deficit-Option"
+              :data-testid="`DeficitCbed-Deficit-Option${item}`"
             >
               {{ item }}
             </option>
@@ -231,10 +231,10 @@
           <tbody>
             <tr
               v-for="(cbed, inx) of state.allCbed"
-              :key="cbed"
+              :key="cbed.id"
               class="td-row"
               @click="setIzdels(cbed)"
-              data-testid="DeficitCbed-TableRow"
+              :data-testid="`DeficitCbed-TableRow${cbed.id}`"
             >
               <td class="center" data-testid="DeficitCbed-TableBody-Number">
                 {{ inx + 1 }}
@@ -445,26 +445,26 @@
       :parametrs="state.parametrs"
       :acess="state.hasAcess"
       @unmount="unmount_start_production"
-      data-testid="DeficitCbed-StartProductionModal"
+      :data-testid="`DeficitCbed-StartProductionModal${state.startProductionModalKey}`"
     />
     <ModalDescription
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
       :parametrs="state.description"
-      data-testid="DeficitCbed-DescriptionModal"
+      :data-testid="`DeficitCbed-DescriptionModal${state.descriptionKey}`"
     />
     <ModalNormTimeOperation
       v-if="state.showNormTimeOperation"
       :key="state.normTimeOperationKey"
       :izdelie="state.selectIzd"
       :type="ActionEntityTypes.cbed"
-      data-testid="DeficitCbed-NormTimeOperationModal"
+      :data-testid="`DeficitCbed-NormTimeOperationModal${state.normTimeOperationKey}`"
     />
     <ModalCbed
       :id="state.parametrsCbed"
       :key="state.cbedModalKey"
       v-if="state.parametrsCbed"
-      data-testid="DeficitCbed-CbedModal"
+      :data-testid="`DeficitCbed-CbedModal${state.parametrsCbed}`"
     />
     <ModalShipmentsToIzed
       :id="state.idForSchipment"
@@ -472,14 +472,14 @@
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :acess="state.hasAcess"
-      data-testid="DeficitCbed-ShipmentsToIzedModal"
+      :data-testid="`DeficitCbed-ShipmentsToIzedModal${state.idForSchipment}`"
     />
     <ModalNeedShipmentsToSclad
       :id="state.selectIzd?.id"
       :key="state.modalNeedShipKey"
       :type="ActionEntityTypes.cbed"
       v-if="state.modalNeedShipKey && state.selectIzd"
-      data-testid="DeficitCbed-NeedShipmentsToScladModal"
+      :data-testid="`DeficitCbed-NeedShipmentsToScladModal${state.selectIzd?.id}`"
     />
     <Loader v-if="state.loader" data-testid="DeficitCbed-Loader" />
   </div>

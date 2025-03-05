@@ -1,10 +1,13 @@
 <template>
   <div class="main-dive" data-testid="BaseTechInvPage">
-    <h3 data-testid="BaseTechInvPage-Title-NonProductionEquipmentAndInventory">
+    <h3 data-testid="BaseTechInvPage-Title">
       9. База непроизводственной техники и инвентаря (типы и подтипы)
     </h3>
-    <div class="cont">
-      <div class="cont scroll-table scrolls-type-490">
+    <div class="cont" data-testid="BaseTechInvPage-Cont-Wrapper">
+      <div
+        class="cont scroll-table scrolls-type-490"
+        data-testid="BaseTechInvPage-typeInventary-TableScrollCont"
+      >
         <PaginationTable
           ref="typeInventarRef"
           :items="state.getTypeInventary"
@@ -19,7 +22,7 @@
           @clickItem="clickItem"
         />
       </div>
-      <div class="btn-control">
+      <div class="btn-control" data-testid="BaseTechInvPage-ButtonControl">
         <button
           v-if="state.hasAcess"
           class="btn-add btn-small"
@@ -44,8 +47,12 @@
         </button>
       </div>
     </div>
-    <div class="cont">
-      <div class="cont scroll-table scrolls-type-490">
+
+    <div class="cont" data-testid="BaseTechInvPage-subType-ButtonCont">
+      <div
+        class="cont scroll-table scrolls-type-490"
+        data-testid="BaseTechInvPage-subType-ScrollTable"
+      >
         <PaginationTable
           ref="subtypeInventaryRef"
           :items="state.getSubtypeInventary"
@@ -59,7 +66,11 @@
           @clickItem="clickItem"
         />
       </div>
-      <div class="btn-control" v-if="state.hasAcess">
+      <div
+        class="btn-control"
+        v-if="state.hasAcess"
+        data-testid="BaseTechInvPage-ButtonControl"
+      >
         <button
           class="btn-add btn-small"
           @click="create('PODTYPE')"

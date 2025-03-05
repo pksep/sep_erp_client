@@ -12,7 +12,6 @@
     </div>
 
     <MiniNavigation
-      data-testid="OrderSuppliers-MiniNavigation-Navigation"
       @unmount="filterType"
       :key="state.update_mini_nav"
       :arrData="[
@@ -21,6 +20,7 @@
         'Только Металлообработка',
         !state.arhives ? 'Архив' : 'Не Архив'
       ]"
+      :data-testid="`OrderSuppliers-MiniNavigation-Navigation${state.update_mini_nav}`"
     />
 
     <div style="width: fit-content">
@@ -88,8 +88,8 @@
           </thead>
           <tbody
             v-for="item of state.items"
-            :key="item"
-            data-testid="OrderSuppliers-Tbody-OrderRows"
+            :key="item.id"
+            :data-testid="`OrderSuppliers-Tbody-OrderRows${item.id}`"
           >
             <tr
               data-testid="OrderSuppliers-Tr-DeliveryOrder"
@@ -204,7 +204,7 @@
                         v-for="pos of state.detals_order"
                         :key="pos?.id"
                         class="td-row"
-                        data-testid="OrderSuppliers-OrderSuppliersTable-TooltipTableRow-${pos.id}"
+                        :data-testid="`OrderSuppliers-OrderSuppliersTable-TooltipTableRow${pos.id}`"
                       >
                         <td
                           class="center"
@@ -435,14 +435,14 @@
       v-if="state.showAddOrder"
       :key="state.AddOrderKey"
       @unmount="unmountOrder"
-      data-testid="OrderSuppliers-ModalAddOrder-AddOrderModal"
+      :data-testid="`OrderSuppliers-ModalAddOrder-AddOrderModal${state.AddOrderKey}`"
     />
     <ModalWorker
       :select-stock-order-id="state.selectWorkerId"
       v-if="state.showWorker && state.selectWorkerId"
       :acess="state.hasAcess"
       :key="state.keyWorker"
-      data-testid="OrderSuppliers-ModalWorker-WorkerModal"
+      :data-testid="`OrderSuppliers-ModalWorker-WorkerModal${state.selectWorkerId}`"
     />
     <Loader
       v-if="state.loader"

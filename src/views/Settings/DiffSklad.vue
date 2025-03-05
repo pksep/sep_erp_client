@@ -15,27 +15,39 @@
             @keyup="update"
             data-testid="DiffSklad-Input-MinRemainder"
           />
-          <span>мес. потребление</span>
+          <span
+            data-testid="DiffSklad-MinimalRemainderParagraph-MonthConsumption"
+            >мес. потребление</span
+          >
         </p>
       </div>
-      <div>
-        <span>Рекомендуемый остаток: </span>
-        <p>
+      <div
+        data-testid="DiffSklad-MinimalRemainderParagraph-RecomendedRemainderWrapper"
+      >
+        <span
+          data-testid="DiffSklad-MinimalRemainderParagraph-RecomendedRemainder"
+          >Рекомендуемый остаток:
+        </span>
+        <p data-testid="DiffSklad-RecomendedRemainder-Paragraph">
           <input
             type="text"
             v-model="state.recommendedRemainder"
             @keyup="update"
             data-testid="DiffSklad-Input-RecommendedRemainder"
           />
-          <span>мес. потребление</span>
+          <span data-testid="DiffSklad-MonthConsumption">мес. потребление</span>
         </p>
       </div>
     </div>
-    <div class="container__out-btn-control">
+    <div
+      class="container__out-btn-control"
+      data-testid="DiffSklad-ButtonControl"
+    >
       <div
         class="btn-control out-btn-control"
         v-if="state.updateDeficit"
         style="margin-top: 30px"
+        data-testid="DiffSklad-UpdateDeficit"
       >
         <button
           v-if="state.hasAcess"

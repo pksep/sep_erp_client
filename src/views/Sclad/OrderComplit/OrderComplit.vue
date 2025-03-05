@@ -82,7 +82,7 @@
           <tbody>
             <tr
               v-for="(sh_complit, inx) of state.getShComplits"
-              :key="sh_complit"
+              :key="sh_complit.id"
               class="td-row"
               @click="
                 e =>
@@ -92,7 +92,7 @@
                   )
               "
               @dblclick="openComplitModal(sh_complit)"
-              data-testid="OrderComplit-TableRow-ShippedTask"
+              :data-testid="`OrderComplit-TableRow-ShippedTask${sh_complit.id}`"
             >
               <td class="center" data-testid="OrderComplit-TableCell-Number">
                 {{ inx + 1 }}
@@ -165,25 +165,25 @@
       </div>
     </div>
     <ModalDescription
-      data-testid="OrderComplit-ModalDescription-DescriptionModal"
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
       :parametrs="state.description"
+      :data-testid="`OrderComplit-ModalDescription-DescriptionModal${state.descriptionKey}`"
     />
 
     <ModalKomplect
-      data-testid="OrderComplit-ModalKomplect-ComplectationModal"
       v-if="state.selectShipment?.id"
       :key="state.komplect_generate_key"
       :shipment-id="state.selectShipment?.id"
       :shipments="state.selectShipment"
+      :data-testid="`OrderComplit-ModalKomplect-ComplectationModal${state.selectShipment?.id}`"
     />
     <ModalShComlitUpdate
-      data-testid="OrderComplit-ModalShComlitUpdate-UpdateModal"
       v-if="state.selected_complit"
       :key="state.shipment_key"
       :complit="state.selected_complit"
       @unmount="unmount_complit_modal"
+      :data-testid="`OrderComplit-ModalShComlitUpdate-UpdateModal${state.shipment_key}`"
     />
     <Loader data-testid="OrderComplit-Loader-Loading" v-if="state.loader" />
   </div>
