@@ -235,6 +235,7 @@ export const useAssembleStore = defineStore('assemble', {
      *  sort_kit_count: string,
      *  responsible_user: number,
      *  assembly_id: number
+     * isShowDeactivate:boolean
      * }
      * @returns
      */
@@ -252,6 +253,13 @@ export const useAssembleStore = defineStore('assemble', {
 
       this.allAssemble(result);
     },
+    async fetchСountDisactiveKits(): Promise<number> {
+      const res = await Req(`api/assemble/complectkit/disactive/count`);
+      if (!res.ok) return null;
+      const result = await res.json();
+      return result;
+    },
+
     /**
      *
      * @param {*} data : {

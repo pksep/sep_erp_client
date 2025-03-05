@@ -69,11 +69,18 @@
         {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
       </button>
       <button
-        style="width: 162px; font-size: 11px"
+        style="font-size: 11px"
         @click="cleanSelectedShipments"
         data-testid="ComplectKit-SelectList-ClearFilters"
       >
         Сбросить все фильтры
+      </button>
+      <button
+        class="btn-small btn-del"
+        @click="showDesactiveKits"
+        data-testid="ComplectKit-SelectList-ClearFilters"
+      >
+        Наборы на раскомплектовку ({{ state.disactiveCount }})
       </button>
     </div>
     <div class="table_block" data-testid="ComplectKit-SelectList-TableBlock">
@@ -311,6 +318,7 @@
             </tr>
             <tr
               data-testid="ComplectKit-TableRow-Kit"
+              :class="{ red_back: !kit.actual_spetificatoin }"
               v-for="(kit, inx) of ass.assembly_kits"
               :key="kit.id"
             >
@@ -539,6 +547,8 @@ const state = reactive({
   cbedsIds: [],
   shipmentId: null,
   productIds: [],
+  isShowDeactivate: false,
+  disactiveCount: 0,
 
   idForSchipment: null,
   typeForShipment: null,
@@ -628,6 +638,7 @@ const clearAssembleFilters = async () => {
   state.val_search_str = '';
   state.shipmentId = null;
   state.currentPage = 1;
+  state.isShowDeactivate = false;
   state.cbedsIds = [];
   state.productIds = [];
   await updateData();
@@ -742,7 +753,12 @@ const showUserInitial = user_id => {
 
 const start = () => {
   if (!state.selectOneAssKit) return showMessage('', 'Выберите набор', 'i');
-  state.keyComplectKitModal = random(1, 999);
+
+  const activeKits = state.selectOneAssKit.assembly_kits.filter(
+    assembleKit => assembleKit.actual_spetificatoin
+  );
+  if (activeKits.length) state.keyComplectKitModal = random(1, 999);
+  else showMessage('', 'Невозможно отправить на сборку выбрнанный набор', 'w');
 };
 
 /**
@@ -821,7 +837,8 @@ const updateData = async () => {
     responsible_id: state.responsible_user?.id,
     assembly_id: routerAssemblyId(),
     cbeds_ids: state.cbedsIds,
-    product_ids: state.productIds
+    product_ids: state.productIds,
+    isShowDeactivate: state.isShowDeactivate
   });
 
   state.loader = false;
@@ -875,7 +892,9 @@ const clearAllKomplect = async () => {
   state.val_search_str = '';
   assembleStore.clearAssemble();
   state.currentPage = 1;
+  state.isShowDeactivate = false;
   await updateData();
+
   state.loader = false;
 };
 
@@ -885,8 +904,19 @@ const cleanSelectedShipments = async (): Promise<void> => {
   await clearAssembleFilters();
 };
 
+const showDesactiveKits = async (): Promise<void> => {
+  state.loader = true;
+  state.val_search_str = '';
+  assembleStore.clearAssemble();
+  state.currentPage = 1;
+  state.isShowDeactivate = true;
+  await updateData();
+  state.loader = false;
+};
+
 onMounted(async () => {
   state.loader = true;
+  state.disactiveCount = await assembleStore.fetchСountDisactiveKits();
 
   assembleStore.clearAssemble();
   state.currentPage = 1;
@@ -930,6 +960,10 @@ onBeforeUnmount(() => {
 
 .fixed_table_85 {
   top: 0;
+}
+
+.red_back {
+  background-color: #ee09428f;
 }
 
 .fixed_table_85-1 {
