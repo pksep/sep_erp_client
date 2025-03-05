@@ -112,7 +112,7 @@
               />
             </td>
             <td class="table-yui-kit__td" width="64">{{ index + 1 }}</td>
-            <td class="table-yui-kit__td left" width="116">
+            <td class="table-yui-kit__td left" width="116" v-if="props.inModal">
               {{ shipments.number_order }}
             </td>
             <td class="table-yui-kit__td left" width="109">
