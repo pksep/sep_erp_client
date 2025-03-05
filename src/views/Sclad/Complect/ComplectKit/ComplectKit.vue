@@ -69,7 +69,7 @@
         {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
       </button>
       <button
-        style="font-size: 11px"
+        style="width: 162px; font-size: 11px"
         @click="cleanSelectedShipments"
         data-testid="ComplectKit-SelectList-ClearFilters"
       >
