@@ -74,6 +74,15 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
       return result;
     },
+    async fethcActualInKit(): Promise<boolean> {
+      const res = await Req(`api/assemble/actual/kit`, {
+        method: 'put'
+      });
+      if (!res.ok) return;
+
+      const result = await res.json();
+      return result;
+    },
     async getAssembleKitById(id: number) {
       const res = await Req(`api/assemble/complectkit/${id}`);
       if (!res.ok) return false;
