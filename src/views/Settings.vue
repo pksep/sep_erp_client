@@ -159,18 +159,20 @@ onMounted(() => {
 });
 </script>
 
-<style>
+<style scoped>
 .operation-block {
   gap: 15px 20px;
+  padding-right: 70px;
 }
 .operation-block > * {
   flex: 1 1 19%;
-  max-width: calc(20% - (20px * 5 / 4));
+  max-width: calc(20% - (20px * 4 / 5));
 }
 .type-operation {
   --font-size: 16px;
   width: 100%;
   margin: 0;
   min-height: 110px;
+  text-align: center;
 }
 </style>
