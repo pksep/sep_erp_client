@@ -1,46 +1,18 @@
 <template>
-  <div>
-    <h3>2. {{ $t('views.settings.unitsOfMeasurement') }}</h3>
-    <div class="cont">
-      <table class="edizm-table" style="width: 400px">
-        <thead>
-          <tr>
-            <th>Краткая запись</th>
-            <th>Полная запись</th>
-          </tr>
-        </thead>
-        <tbody v-for="type in state.allTypeEdizm" :key="type.id">
-          <tr>
-            <th colspan="2" scope="colgroup">
-              {{ $tt('typeUnits', type.name) }}
-            </th>
-          </tr>
-          <tr
-            v-for="edizm in type.edizm"
-            :key="edizm"
-            @click="selectItems(edizm)"
-            class="td-row"
-          >
-            <td>{{ $tt('unitDefignation', edizm.name) }}</td>
-            <td>{{ $tt('unitDefignation', edizm.short_name) }}</td>
-          </tr>
-          <tr>
-            <td>...</td>
-            <td>...</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div v-if="true" class="btn-control">
-        <button class="btn-add btn-small" @click="addEdizm('create')">
-          Создать
-        </button>
-        <button class="btn-small" @click="addEdizm('edit')">
-          Редактировать
-        </button>
-        <button class="btn-small" @click="delitEdizm">Удалить</button>
-      </div>
+  <div class="edizm-page" data-testid="EdizmPage">
+    <h3 data-testid="EdizmPage-header">
+      2. {{ $t('views.settings.unitsOfMeasurement') }}
+    </h3>
+    <div class="edizm-page__row" data-testid="EdizmPage-Row">
+      <BaseSection class="edizm-page__section">
+        <BaseTable
+          :headers="state.headers"
+          :sections="state.sections"
+          :styles="state.styles"
+        />
+      </BaseSection>
     </div>
+
     <ModalAddEdizm
       @unmount="unmount"
       :parametrs="state.parametrs"
@@ -54,20 +26,112 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import ModalAddEdizm from '@/components/Edizm/ModalAddEdizm';
-import { computed, onMounted, reactive } from 'vue';
+import { onMounted, reactive } from 'vue';
 import { useEdizmStore } from '@/stores/edizm';
+import BaseSection from '@/components/BaseSection/BaseSection.vue';
+import {
+  ISectionTable,
+  ITableStyles
+} from '@/components/BaseTable/interface/interface';
+import BaseTable from '@/components/BaseTable/BaseTable.vue';
 
 const edizmStore = useEdizmStore();
-const state = reactive({
+const state = reactive<{
+  typeapp: string;
+  showIs: boolean;
+  keyModals: number;
+  parametrs: any;
+  loader: boolean;
+  headers: string[];
+  sections: ISectionTable<[string, string]>[];
+  styles: ITableStyles[];
+}>({
   typeapp: 'create',
   showIs: false,
   keyModals: random(20, 999),
   parametrs: {},
-  itemsSelect: null,
   loader: false,
-
-  allEdizm: computed(() => edizmStore.allEdizm),
-  allTypeEdizm: computed(() => edizmStore.allTypeEdizm)
+  headers: ['Полная запись', 'Краткая запись'],
+  sections: [
+    {
+      title: 'Количественные единицы',
+      values: [
+        {
+          id: 0,
+          columns: ['Штука', 'шт']
+        },
+        {
+          id: 1,
+          columns: ['Литр', 'л']
+        },
+        {
+          id: 2,
+          columns: ['Килограмм', 'кг']
+        },
+        {
+          id: 3,
+          columns: ['Метр', 'м']
+        }
+      ]
+    },
+    {
+      title: 'Единицы массы',
+      values: [
+        {
+          id: 4,
+          columns: ['Килограмм', 'кг']
+        },
+        {
+          id: 5,
+          columns: ['Килограмм на кубический метр', 'кг/м3']
+        }
+      ]
+    },
+    {
+      title: 'Единицы длины (Длина L Ширина А Высота B)',
+      values: [
+        {
+          id: 6,
+          columns: ['Метр', 'м']
+        },
+        {
+          id: 7,
+          columns: ['Миллиметр', 'мм']
+        }
+      ]
+    },
+    {
+      title: 'Единицы времени',
+      values: [
+        {
+          id: 8,
+          columns: ['День', 'д']
+        }
+      ]
+    },
+    {
+      title: 'Единицы площади',
+      values: [{ id: 9, columns: ['Квадратный метр', 'м2'] }]
+    },
+    {
+      title: 'Единицы объёма',
+      values: []
+    },
+    {
+      title: 'Экономические единицы',
+      values: []
+    },
+    {
+      title: 'Технические единицы',
+      values: []
+    }
+  ],
+  styles: [
+    {
+      columnCount: 2,
+      styles: ['base-table__td_center']
+    }
+  ]
 });
 
 const unmount = async res => {
@@ -83,37 +147,6 @@ const unmount = async res => {
   state.loader = false;
 };
 
-const addEdizm = tip => {
-  state.keyModals = random(20, 999);
-  state.showIs = true;
-
-  if (tip == 'create') {
-    state.parametrs = {
-      type: tip,
-      typeE: state.allTypeEdizm
-    };
-    return 0;
-  }
-
-  if (tip == 'edit' && state.itemsSelect) {
-    state.parametrs = {
-      type: tip,
-      obj: state.itemsSelect
-    };
-  }
-};
-
-const selectItems = edizm => {
-  state.itemsSelect = edizm;
-};
-
-const delitEdizm = async () => {
-  if (!state.itemsSelect) return 0;
-  state.loader = true;
-  await edizmStore.removeEdizm(state.itemsSelect.id);
-  state.loader = false;
-};
-
 onMounted(async () => {
   state.loader = true;
   await edizmStore.getAllTypeEdizm();
@@ -121,8 +154,14 @@ onMounted(async () => {
 });
 </script>
 <style>
-.cont {
-  width: max-content;
+.edizm-page__row {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.edizm-page__section {
+  width: 100%;
+  max-width: 550px;
 }
 .edizm-table th {
   text-align: start;
