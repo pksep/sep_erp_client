@@ -244,12 +244,13 @@ onMounted(async () => {
 <style scoped>
 .scroll-table {
   height: 700px;
-  width: calc(100vh - 140px);
   overflow-y: scroll;
+  width: fit-content;
 }
 
 table {
   width: 100%;
+  font-size: 14px;
   table-layout: fixed;
 }
 

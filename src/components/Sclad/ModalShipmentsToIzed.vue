@@ -100,7 +100,7 @@
                     'not-deficit': shipment?.deficitByShipments === 0
                   }"
                   @click="openShipments(shipment.id)"
-                  :data-testid="`ModalShipmentsToIzed-Tbody-List${shipments.id}`"
+                  :data-testid="`ModalShipmentsToIzed-Tbody-List${shipment.id}`"
                 >
                   <td data-testid="ModalShipmentsToIzed-Tbody-NumberOrder">
                     {{ shipment.number_order }}

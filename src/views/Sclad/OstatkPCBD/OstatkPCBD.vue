@@ -235,14 +235,12 @@ const setProduct = async ({ item }) => {
   width: 470px;
 }
 .main {
-  width: fit-content;
+  display: grid;
 }
 td {
   height: 10px;
 }
-.scroll-table {
-  height: 700px;
-}
+
 .tb-title {
   text-align: center;
 }
@@ -253,10 +251,10 @@ td {
 .btn-control button {
   margin: 2px;
 }
-table {
-  font-size: 14px;
-}
+
 .main_table_control {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  justify-items: start;
 }
 </style>
