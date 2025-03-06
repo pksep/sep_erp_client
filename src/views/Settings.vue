@@ -6,52 +6,52 @@
         to="/employee"
         v-if="state.hasRoleAcess('settings', 'read', 'employees', true)"
       >
-        <div class="type-operation">
-          <span>1.</span>
-          <span>{{ $tt('settings.staff') }}</span>
-        </div>
+        <Card class="type-operation">
+          <template #left>1.</template>
+          <template #default>{{ $tt('settings.staff') }}</template>
+        </Card>
       </router-link>
       <router-link to="/edizm">
-        <div class="type-operation">
-          <span>2.</span>
-          <span>{{ $tt('settings.measurement') }}</span>
-        </div>
+        <Card class="type-operation">
+          <template #left>2.</template>
+          <template #default>{{ $tt('settings.measurement') }}</template>
+        </Card>
       </router-link>
       <router-link
         to="/materials/1"
         v-if="state.hasRoleAcess('settings', 'read', 'material', true)"
       >
-        <div class="type-operation">
-          <span>3.</span>
-          <span>{{ $tt('settings.blanks') }}</span>
-        </div>
+        <Card class="type-operation">
+          <template #left>3.</template>
+          <template #default>{{ $tt('settings.blanks') }}</template>
+        </Card>
       </router-link>
       <router-link
         v-if="state.hasRoleAcess('settings', 'read', 'material', true)"
         to="/materials/2"
       >
-        <div class="type-operation">
-          <span>4.</span>
-          <span>{{ $tt('settings.purchased') }}</span>
-        </div>
+        <Card class="type-operation">
+          <template #left>4.</template>
+          <template #default>{{ $tt('settings.purchased') }}</template>
+        </Card>
       </router-link>
       <router-link
         to="/materials/3"
         v-if="state.hasRoleAcess('settings', 'read', 'material', true)"
       >
-        <div class="type-operation">
-          <span>5.</span>
-          <span>{{ $tt('settings.consumables') }}</span>
-        </div>
+        <Card class="type-operation">
+          <template #left>5.</template>
+          <template #default>{{ $tt('settings.consumables') }}</template>
+        </Card>
       </router-link>
       <router-link
         to="/opertechproc"
         v-if="state.hasRoleAcess('settings', 'read', 'operations', true)"
       >
-        <div class="type-operation">
-          <span>6.</span>
-          <span>{{ $tt('settings.processOperations') }}</span>
-        </div>
+        <Card class="type-operation">
+          <template #left>6.</template>
+          <template #default>{{ $tt('settings.processOperations') }}</template>
+        </Card>
       </router-link>
       <router-link
         v-if="
@@ -59,19 +59,19 @@
         "
         to="/instrosn"
       >
-        <div class="type-operation">
-          <span>7.</span>
-          <span>{{ $tt('settings.equipment') }}</span>
-        </div>
+        <Card class="type-operation">
+          <template #left>7.</template>
+          <template #default>{{ $tt('settings.equipment') }}</template>
+        </Card>
       </router-link>
       <router-link
         v-if="state.hasRoleAcess('settings', 'read', 'equipment', true)"
         to="/baseoborud"
       >
-        <div class="type-operation">
-          <span>8.</span>
-          <span>{{ $tt('settings.equipmentBase') }}</span>
-        </div>
+        <Card class="type-operation">
+          <template #left>8.</template>
+          <template #default>{{ $tt('settings.equipmentBase') }}</template>
+        </Card>
       </router-link>
       <router-link
         to="/basetech"
@@ -84,76 +84,76 @@
           )
         "
       >
-        <div class="type-operation">
-          <span>9.</span>
-          <span>{{ $tt('settings.nonProduction') }}</span>
-        </div>
+        <Card class="type-operation">
+          <template #left>9.</template>
+          <template #default>{{ $tt('settings.nonProduction') }}</template>
+        </Card>
       </router-link>
       <router-link
         to="/diffsklad"
         v-if="state.hasRoleAcess('settings', 'read', 'deficit', true)"
       >
-        <div class="type-operation">
-          <span>10.</span>
-          <span>{{ $tt('settings.shortage') }}</span>
-        </div>
+        <Card class="type-operation">
+          <template #left>10.</template>
+          <template #default>{{ $tt('settings.shortage') }}</template>
+        </Card>
       </router-link>
       <router-link
         to="/uthetwtime"
         v-if="state.hasRoleAcess('settings', 'read', 'timeTracking', true)"
       >
-        <div class="type-operation">
-          <span>11.</span>
-          <span>{{ $tt('settings.workingTime') }}</span>
-        </div>
+        <Card class="type-operation">
+          <template #left>11.</template>
+          <template #default>{{ $tt('settings.workingTime') }}</template>
+        </Card>
       </router-link>
       <router-link
         to="/rolesuser"
         v-if="state.hasRoleAcess('settings', 'read', 'roles', true)"
       >
-        <div class="type-operation">
-          <span>12.</span>
-          <span>{{ $tt('settings.roles') }}</span>
-        </div>
+        <Card class="type-operation">
+          <template #left>12.</template>
+          <template #default>{{ $tt('settings.roles') }}</template>
+        </Card>
       </router-link>
       <router-link
         to="/dolznuser"
         v-if="state.hasRoleAcess('settings', 'read', 'positionEmployees', true)"
       >
-        <div class="type-operation">
-          <span>13.</span>
-          <span>{{ $tt('settings.positions') }}</span>
-        </div>
+        <Card class="type-operation">
+          <template #left>13.</template>
+          <template #default>{{ $tt('settings.positions') }}</template>
+        </Card>
       </router-link>
       <router-link
         to="/libbarysetting"
         v-if="state.hasRoleAcess('settings', 'read', 'libraryChapter', true)"
       >
-        <div class="type-operation">
-          <span>14.</span>
-          <span>{{ $tt('settings.library') }}</span>
-        </div>
+        <Card class="type-operation">
+          <template #left>14.</template>
+          <template #default>{{ $tt('settings.library') }}</template>
+        </Card>
       </router-link>
       <router-link
         to="/pricehors"
         v-if="state.hasRoleAcess('settings', 'read', 'normHours', true)"
       >
-        <div class="type-operation">
-          <span>15.</span>
-          <span>{{ $tt('settings.hourlyRate') }}</span>
-        </div>
+        <Card class="type-operation">
+          <template #left>15.</template>
+          <template #default>{{ $tt('settings.hourlyRate') }}</template>
+        </Card>
       </router-link>
       <router-link to="/savebasedata">
-        <div class="type-operation">
-          <span>16.</span>
-          <span>{{ $tt('settings.settings') }}</span>
-        </div>
+        <Card class="type-operation">
+          <template #left>16.</template>
+          <template #default>{{ $tt('settings.settings') }}</template>
+        </Card>
       </router-link>
       <router-link to="/actions">
-        <div class="type-operation">
-          <span>17.</span>
-          <span>{{ $tt('settings.action') }}</span>
-        </div>
+        <Card class="type-operation">
+          <template #left>17.</template>
+          <template #default>{{ $tt('settings.action') }}</template>
+        </Card>
       </router-link>
     </div>
   </div>
@@ -162,6 +162,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
+import { Card } from 'sep-yui';
 
 const authStore = useAuthStore();
 const state = reactive({
