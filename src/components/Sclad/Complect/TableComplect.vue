@@ -633,9 +633,11 @@ const selectAssemblyKit = (kit): void => {
 const banComplect = async () => {
   if (!state.selectedAssemblyKit?.id)
     return showMessage('', 'Выберите неактивный скомплектованный набор', 'w');
-
+  state.loader = true;
   await assembleStore.fetchAssemblyKitBan(state.selectedAssemblyKit?.id);
+  state.disactiveCount = await assembleStore.fetchСountDisactiveKits();
   await keySearch('');
+  state.loader = false;
 };
 
 const toUnmountSetOrders = async shipment => {

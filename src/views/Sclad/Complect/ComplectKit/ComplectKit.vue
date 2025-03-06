@@ -838,8 +838,11 @@ const banComplect = async () => {
   if (!state.selectedAssemblyKit?.id)
     return showMessage('', 'Выберите неактивный скомплектованный набор', 'w');
 
+  state.loader = true;
   await assembleStore.fetchAssemblyKitBan(state.selectedAssemblyKit?.id);
   await keySearch('');
+  state.disactiveCount = await assembleStore.fetchСountDisactiveKits();
+  state.loader = false;
 };
 
 const routerAssemblyId = () => {
