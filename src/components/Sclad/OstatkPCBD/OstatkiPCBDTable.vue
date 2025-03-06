@@ -5,7 +5,10 @@
     :data-testid="props.dataTestid"
   >
     <Loader v-if="state.loader" data-testid="OstatkiPCBDTable-Loader" />
-    <table class="table-base-detal" data-testid="OstatkiPCBDTable-Table">
+    <table
+      class="table-base-detal"
+      :data-testid="`OstatkiPCBDTable-Table-${props.dataTestid}`"
+    >
       <thead class="fixed_table_10">
         <tr>
           <th

@@ -19,13 +19,13 @@
           <input
             :value="inputValue.start"
             v-on="inputEvents.start"
-            data-testid="DatePicterRange-BlockPicter-PeriodInput"
+            data-testid="DatePicterRange-BlockPicter-InputValueStart"
           />
           <span data-testid="DatePicterRange-BlockPicter-From">по: </span>
           <input
             :value="inputValue.end"
             v-on="inputEvents.end"
-            data-testid="DatePicterRange-BlockPicter-InputValue"
+            data-testid="DatePicterRange-BlockPicter-InputValueEnd"
           />
           <button
             class="btn-small"
