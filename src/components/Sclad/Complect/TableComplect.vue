@@ -18,6 +18,13 @@
       >
         Сбросить все фильтры
       </button>
+      <button
+        class="btn-small btn-del"
+        @click="showDesactiveKits"
+        data-testid="TableComplect-SelectList-Disactive"
+      >
+        Неактуальные наборы ({{ state.disactiveCount }})
+      </button>
     </div>
     <div
       class="table_block"
@@ -102,6 +109,9 @@
               </th>
               <th data-testid="TableComplect-TableComplect-NoteColumn">
                 Примечание
+              </th>
+              <th data-testid="TableComplect-TableComplect-History">
+                История Изменений
               </th>
             </tr>
             <tr data-testid="TableComplect-TableComplect-SearchRow">
@@ -347,6 +357,8 @@
             <tr
               v-for="kit of ass?.assembly_kits"
               :key="kit.id"
+              @click="() => selectAssemblyKit(kit)"
+              :class="{ red_back: !kit.actual_spetificatoin, 'td-row': true }"
               :data-testid="`TableComplect-TableComplect-KitsTableRow-${kit.id}`"
             >
               <td
@@ -383,10 +395,39 @@
                 />
                 <!-- Примечание -->
               </td>
-              <!-- Примечание -->
+              <td
+                class="center"
+                data-testid="TableComplect-TableComplect-KitsRowHistory"
+              >
+                <img
+                  src="@/assets/img/link.jpg"
+                  class="link_img"
+                  atl="Показать"
+                  @click="openHistory(kit)"
+                />
+                <!-- история изменений -->
+              </td>
             </tr>
           </tbody>
         </table>
+        <div
+          data-testid="TableComplect-ButtonControl-Main"
+          class="container__out-btn-control"
+        >
+          <div
+            class="btn-control out-btn-control wh_70p"
+            v-if="state.selectedAssemblyKit?.id"
+          >
+            <button
+              data-testid="TableComplect-Button-Unassemble"
+              class="btn-small btn-del"
+              v-if="state.selectedAssemblyKit?.id"
+              @click="banComplect"
+            >
+              В архив
+            </button>
+          </div>
+        </div>
       </div>
 
       <ModalAddWaybill
@@ -442,6 +483,14 @@
         v-if="state.parametrs_product"
         data-testid="TableComplect-TableComplect-ModalProduct"
       />
+      <ModalHistoryAction
+        v-if="state.actionModalKey && state.selectedAssemblyToShowHistory?.id"
+        :key="state.actionModalKey"
+        :type="ActionEntityTypes.assembly_kit"
+        :object_id="state.selectedAssemblyToShowHistory?.id"
+        :name="`Скомплектованный набор`"
+        data-testid="ModalShipments-ShipmentDetails-ModalHistoryAction"
+      />
       <Loader
         v-if="state.loader"
         data-testid="TableComplect-TableComplect-Loader"
@@ -457,7 +506,8 @@ import {
   statusWorkings,
   returnStatus,
   IzdType,
-  dateToFormat
+  dateToFormat,
+  ActionEntityTypes
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalDescription from '@/UI/ModalDescription';
@@ -488,6 +538,7 @@ import {
   eSelectSpan
 } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
+import ModalHistoryAction from '@/components/ModalHistoryAction.vue';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
@@ -501,17 +552,19 @@ const props = withDefaults(defineProps<ITableComplectProps>(), {
 
 const state = reactive({
   keyAddWaybill: null,
-
+  isShowDeactivate: false,
+  selectedAssemblyKit: null,
   parentTypeFromProp: null,
   cbed_ids: [],
+  actionModalKey: null,
   shipmentId: null,
   cbed_ids_workers: [],
   product_id: null,
   product_ids: [],
-
+  disactiveCount: 0,
   isScrolling: false,
-  assemblesSearchString: '',
-  assemblesCurrentPage: 1,
+  searchString: '',
+  page: 1,
 
   idForSchipment: null,
   typeForShipment: null,
@@ -519,7 +572,7 @@ const state = reactive({
   loader: false,
   keyWhenModalGenerateFileOpen: random(1, 999),
   itemFiles: [],
-
+  selectedAssemblyToShowHistory: null,
   selectedAss: null,
   span: null,
   type_open: 'open',
@@ -573,14 +626,26 @@ const addWaybill = (to = 'add') => {
   state.type_open = to;
 };
 
+const selectAssemblyKit = (kit): void => {
+  state.selectedAssemblyKit = kit.actual_spetificatoin ? null : kit;
+};
+
+const banComplect = async () => {
+  if (!state.selectedAssemblyKit?.id)
+    return showMessage('', 'Выберите неактивный скомплектованный набор', 'w');
+
+  await assembleStore.fetchAssemblyKitBan(state.selectedAssemblyKit?.id);
+  await keySearch('');
+};
+
 const toUnmountSetOrders = async shipment => {
   state.loader = true;
   assembleStore.breackFIlterAssembl();
   state.cbed_ids = shipment.cbed_ids;
   state.shipmentId = shipment.id;
   state.product_id = shipment.product_id;
-  state.assemblesSearchString = '';
-  state.assemblesCurrentPage = 1;
+  state.searchString = '';
+  state.page = 1;
   state.cbed_ids_workers = [];
   state.product_ids = [];
   assembleStore.clearAssemble();
@@ -597,8 +662,9 @@ const clearSets = () => {
   state.product_ids = [];
   state.product_id = null;
   state.shipmentId = null;
-  state.assemblesSearchString = '';
-  state.assemblesCurrentPage = 1;
+  state.searchString = '';
+  state.page = 1;
+  state.isShowDeactivate = false;
   assembleStore.clearAssemble();
 };
 
@@ -608,10 +674,11 @@ const toUnmountSetOrdersAss = async work => {
   state.product_ids = work.product_ids;
   state.product_id = null;
   state.shipmentId = null;
-  state.assemblesSearchString = '';
-  state.assemblesCurrentPage = 1;
+  state.searchString = '';
+  state.page = 1;
   emit('unmountClearSelectedObject');
   assembleStore.clearAssemble();
+  state.isShowDeactivate = false;
   state.parentTypeFromProp = null;
   await updateAssemble();
   state.loader = false;
@@ -656,6 +723,11 @@ const openDescription = description => {
   state.descriptionKey = random(1, 999);
 };
 
+const openHistory = assKit => {
+  state.selectedAssemblyToShowHistory = assKit;
+  state.actionModalKey = random(1, 999);
+};
+
 const showInformIzdel = cbed => {
   if (!cbed || !cbed?.id)
     return showMessage('', 'Ошибка при открытии подробной информации', 'w');
@@ -674,11 +746,26 @@ const keySearch = async (str: string): Promise<void> => {
   state.loader = true;
   emit('unmountClearSelectedObject');
   await shipmentListRef.value?.clearFilter();
-  state.assemblesSearchString = str.trim();
-  state.assemblesCurrentPage = 1;
+  state.searchString = str.trim();
+  state.page = 1;
   state.parentTypeFromProp = null;
   assembleStore.clearAssemble();
+  state.isShowDeactivate = false;
   await updateAssemble();
+  state.loader = false;
+};
+
+const showDesactiveKits = async (): Promise<void> => {
+  state.loader = true;
+  emit('unmountClearSelectedObject');
+  await shipmentListRef.value?.clearFilter();
+  state.searchString = '';
+  state.page = 1;
+  state.parentTypeFromProp = null;
+  assembleStore.clearAssemble();
+  state.isShowDeactivate = true;
+  await updateAssemble();
+
   state.loader = false;
 };
 
@@ -717,8 +804,8 @@ const updateAssemble = async () => {
 
   await assembleStore.fetchAssemblePlan({
     type: props.type,
-    page: state.assemblesCurrentPage,
-    searchString: state.assemblesSearchString,
+    page: state.page,
+    searchString: state.searchString,
     byParent: state.parentTypeFromProp,
     byShipments: isFilterByShipment
       ? {
@@ -732,12 +819,13 @@ const updateAssemble = async () => {
           cbed_ids: state.cbed_ids_workers,
           product_ids: state.product_ids
         }
-      : null
+      : null,
+    isShowDeactivate: state.isShowDeactivate
   });
 };
 
 const paginationFetch = async () => {
-  state.assemblesCurrentPage++;
+  state.page++;
   const res = await updateAssemble();
   return res;
 };
@@ -763,6 +851,7 @@ const cleanSelectedShipments = async (): Promise<void> => {
 
 onMounted(async () => {
   state.loader = true;
+  state.disactiveCount = await assembleStore.fetchСountDisactiveKits();
   assembleStore.clearAssemble();
   await updateAssemble();
   state.loader = false;
@@ -805,6 +894,10 @@ table {
   position: sticky;
   top: 0px;
   background: #b6b6b6;
+}
+
+.red_back {
+  background-color: #ee09428f;
 }
 
 .table_block {

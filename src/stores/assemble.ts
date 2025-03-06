@@ -365,7 +365,7 @@ export const useAssembleStore = defineStore('assemble', {
     async fetchAsseblyByIzdId({ id, type_izd }) {
       return await Reqi(`api/assemble/byizd/${id}/${type_izd}`);
     },
-    async fetchAssemblyKitBan({ kit_id, uncomplect_quntity }) {
+    async fetchAssemblyKitUncomplect({ kit_id, uncomplect_quntity }) {
       const res = await Req(
         `api/assemble/uncomplect/${kit_id}/${uncomplect_quntity}`,
         {
@@ -378,6 +378,14 @@ export const useAssembleStore = defineStore('assemble', {
       this.changeAssemblyKit(result);
       return true;
     },
+    async fetchAssemblyKitBan(kit_id: number): Promise<boolean> {
+      const res = await Req(`api/assemble/complect/ban/${kit_id}`, {
+        method: 'delete'
+      });
+
+      return Boolean(res?.ok);
+    },
+
     /**
      * Получаем excel таблицу Сборки в blob
      * @returns

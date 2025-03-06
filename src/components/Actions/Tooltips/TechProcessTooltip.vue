@@ -19,7 +19,15 @@
       <tbody v-if="state.entity" data-testid="TechProcessTooltip-tbody">
         <tr class="td-row" data-testid="TechProcessTooltip-tbody-row">
           <td data-testid="TechProcessTooltip-tbody-row-type">
-            {{ state.entity?.type }}
+            {{
+              $tt(
+                `entityNames.${
+                  state.entity?.detal
+                    ? ActionEntityTypes.metaloworking
+                    : ActionEntityTypes.ass
+                }`
+              )
+            }}
           </td>
           <td data-testid="TechProcessTooltip-tbody-row-designation">
             {{ state.entity?.designation }}
@@ -37,7 +45,7 @@
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
 import { useTechProcess } from '@/stores/techprocess';
-import { ActionObjTypeRuLang } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 
@@ -55,9 +63,6 @@ const getTechProcessInfo = async (
   try {
     state.loader = true;
     state.entity = await techProcessStore.fetchTechProcess(techProcessID);
-    state.entity.type = state.entity?.detal
-      ? ActionObjTypeRuLang.metaloworking
-      : ActionObjTypeRuLang.ass;
 
     state.entity.designation = state.entity?.detal
       ? state.entity.detal.designation
