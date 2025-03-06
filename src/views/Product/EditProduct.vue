@@ -422,10 +422,12 @@ import { IzdType, ModuleInclude } from '@sep-erp-server/zod-shared';
 import { sha256 } from 'js-sha256';
 import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
 import ModalPromptMini from '@/UI/ModalPromptMini.vue';
+import { useAssembleStore } from '@/stores/assemble';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
 const authStore = useAuthStore();
+const assembleStore = useAssembleStore();
 const navigationStore = useNavigationStore();
 const route = useRoute();
 const router = useRouter();
@@ -635,7 +637,14 @@ const preSaveProduct = async () => {
   if (route.params.copy == 'true' || !state.isSpecificationChanged) {
     await saveProduct();
   } else {
-    state.keyPromptMini = random(1, 999);
+    state.loader = true;
+    const count = await assembleStore.fetchСountActiveKitsById(
+      state.id,
+      IzdType.product
+    );
+    state.loader = false;
+    if (Number(count)) state.keyPromptMini = random(1, 999);
+    else await saveProduct();
   }
 };
 

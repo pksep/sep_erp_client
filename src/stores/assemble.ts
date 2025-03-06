@@ -14,7 +14,8 @@ import {
   IzdType,
   moreMinusNum,
   precentWorksAsOperation,
-  returnKolvoCreateWorking
+  returnKolvoCreateWorking,
+  SpetificationEntityKeys
 } from '@sep-erp-server/zod-shared';
 import { GetAssembleScladPaginationDto } from './dto/assembly/get-assemble-sclad-pagination.dto';
 import { showMessage } from '@/utils';
@@ -259,7 +260,24 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
       return result;
     },
+    async fetchСountActiveKitsById(id: number, type: IzdType): Promise<number> {
+      const res = await Req(
+        `api/assemble/complectkit/active/count/${id}/${type}`
+      );
+      if (!res.ok) return null;
+      const result = await res.json();
+      return result;
+    },
 
+    async fetchFindRelativeInKitBychild(
+      id: number,
+      type: SpetificationEntityKeys
+    ): Promise<{ id: number; type: IzdType }[]> {
+      const res = await Req(`api/assemble/relative/kit/child/${id}/${type}`);
+      if (!res.ok) return null;
+      const result = await res.json();
+      return result;
+    },
     /**
      *
      * @param {*} data : {

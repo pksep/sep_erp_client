@@ -462,10 +462,12 @@ import { sha256 } from 'js-sha256';
 import { IzdType } from '@sep-erp-server/zod-shared';
 import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
 import ModalPromptMini from '@/UI/ModalPromptMini.vue';
+import { useAssembleStore } from '@/stores/assemble';
 
 const usersStore = useUsersStore();
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
+const assembleStore = useAssembleStore();
 const navigationStore = useNavigationStore();
 const router = useRouter();
 const route = useRoute();
@@ -681,7 +683,14 @@ const presaveCbed = async () => {
   if (route.params.copy == 'true' || !state.isSpecificationChanged) {
     await saveCbed();
   } else {
-    state.keyPromptMini = random(1, 999);
+    state.loader = true;
+    const count = await assembleStore.fetchСountActiveKitsById(
+      state.id,
+      IzdType.cbed
+    );
+    state.loader = false;
+    if (Number(count)) state.keyPromptMini = random(1, 999);
+    else await saveCbed();
   }
 };
 
