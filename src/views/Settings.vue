@@ -158,3 +158,19 @@ onMounted(() => {
   state.loader = false;
 });
 </script>
+
+<style>
+.operation-block {
+  gap: 15px 20px;
+}
+.operation-block > * {
+  flex: 1 1 19%;
+  max-width: calc(20% - (20px * 5 / 4));
+}
+.type-operation {
+  --font-size: 16px;
+  width: 100%;
+  margin: 0;
+  min-height: 110px;
+}
+</style>
