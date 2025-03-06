@@ -268,6 +268,7 @@
           <h3
             class="link_h3"
             @click="showTechProcess"
+            v-if="!state.isEditAndCopt"
             data-testid="EditDetal-LeftTechprocess-Title"
           >
             Технологический процес
@@ -428,7 +429,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 import { useRoute, useRouter } from 'vue-router';
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onBeforeMount, reactive, ref, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { useNavigationStore } from '@/stores/navigation';
@@ -448,6 +449,7 @@ const navigationStore = useNavigationStore();
 const props = withDefaults(defineProps<IEditDetalProps>(), {});
 
 const state = reactive({
+  isChangeZam: false,
   obj: {
     designation: '',
     name: '',
@@ -531,6 +533,7 @@ const unmount_har_zam = ({
 }) => {
   state.mat_zag = mat_zag;
   state.mat_zag_zam = mat_zag_zam;
+
   state.obj.workpiece_characterization = workpiece_characterization;
   state.obj.characteristic = characteristic;
 };
@@ -630,9 +633,10 @@ const saveDetal = async (): Promise<void> => {
   }
   if (!state.formData) state.formData = new FormData();
 
-  state.loader = true;
-
-  state.formData.append('techProcessID', state.techProcessID || null);
+  state.formData.append(
+    'techProcessID',
+    state.isEditAndCopt ? null : state.techProcesses?.id || null
+  );
   state.formData.append('name', state.obj.name);
   state.formData.append('designation', state.obj.designation);
   state.formData.append('responsible', state.obj.responsible);
@@ -670,24 +674,34 @@ const saveDetal = async (): Promise<void> => {
   });
   state.formData.append('materialList', JSON.stringify(state.materialList));
   if (props.editAndCopt == 'true') {
+    state.loader = true;
     const res = await detalStore.createNewDetal(state.formData);
-    res?.id && showMessage('', 'Деталь успешно создана.', 's');
+    state.loader = false;
+    if (res?.id) {
+      showMessage('', 'Деталь успешно создана.', 's');
+      await reloadPage(res?.id);
+    }
   } else {
+    state.loader = true;
     const res = await detalStore.fetchUpdateDetal(state.formData);
-    res?.id && showMessage('', 'Деталь успешно обновлена.', 's');
+    state.loader = false;
+    if (res?.id) {
+      showMessage('', 'Деталь успешно обновлена.', 's');
+      await reloadPage(res?.id);
+    }
   }
-
-  clearData();
 };
 
-const clearData = () => {
-  setTimeout(() => {
-    state.loader = false;
+const reloadPage = async (detalId?: number): Promise<void> => {
+  setTimeout(async () => {
     state.formData = new FormData();
-    window.location.reload();
-  }, 1000);
+    state.loader = false;
 
-  navigationStore.delitPathNavigate(route.path);
+    await router.push({
+      path: `/detal/edit/false/${detalId}`
+    });
+    location.reload();
+  }, 1000);
 };
 
 const addPokMat = () => {
@@ -719,7 +733,7 @@ const showModalNode = () => {
   state.key_node_modal = random(1, 999);
 };
 
-onMounted(async () => {
+onBeforeMount(async () => {
   if (!route.params?.id) return router.back();
 
   const res = await detalStore.getOneDetal({
@@ -737,7 +751,7 @@ onMounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
 
-  const detal = state.getOneSelectDetal;
+  const detal = res;
   state.obj.designation = detal.designation;
   state.obj.name = detal.name;
   state.obj.description = detal.description;
@@ -748,10 +762,18 @@ onMounted(async () => {
   state.obj.characteristic = detal.characteristic;
   state.obj.responsible = detal.user ? detal.user.id : null;
 
-  detal.materials.forEach(e => {
-    if (detal?.mat_zag == e.id) state.mat_zag = e;
-    if (detal?.mat_zag_zam == e.id) state.mat_zag_zam = e;
-  });
+  const materialsMap = [];
+
+  for (const material of detal.materials) {
+    if (detal?.mat_zag === material.id) {
+      materialsMap[0] = material;
+    }
+    if (detal?.mat_zag_zam === material.id) {
+      materialsMap[1] = material;
+    }
+  }
+
+  [state.mat_zag, state.mat_zag_zam] = materialsMap;
 
   const { techProcesses } = await detalStore.getOneDetalTechProcess(detal.id);
 

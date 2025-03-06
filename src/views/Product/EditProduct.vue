@@ -297,7 +297,7 @@
               >
             </h3>
             <h3
-              v-else
+              v-else-if="!state.isEditAndCopt"
               class="link_h3"
               @click="createTechProcess"
               data-testid="EditProduct-Title-TechProcessElse"
@@ -714,7 +714,11 @@ const saveProduct = async () => {
 
   if (!state.formData) state.formData = new FormData();
   state.loader = true;
-  state.formData.append('techProcessID', state.techProcesses?.id || null);
+
+  state.formData.append(
+    'techProcessID',
+    state.isEditAndCopt ? null : state.techProcesses?.id || null
+  );
   state.formData.append('name', state.obj.name);
   state.formData.append('articl', state.obj.articl);
   state.formData.append('responsible', state.obj.responsible);
@@ -746,12 +750,15 @@ const saveProduct = async () => {
     setTimeout(() => {
       state.loader = false;
       state.formData = new FormData();
+      window.location.reload();
     }, 1000);
   } else {
     const newProduct = await productStore.createNewProduct(state.formData);
     setTimeout(async () => {
       state.loader = false;
+
       await router.push(`/product/edit/false/${newProduct.id}`);
+      window.location.reload();
       state.formData = new FormData();
     }, 1000);
   }
@@ -890,6 +897,7 @@ const showModalNode = () => {
 
 onMounted(async () => {
   if (!route.params?.id) return router.back();
+  if (route.params.copy == 'false') state.id = Number(route.params?.id);
 
   const res = await productStore.getAllProductById({
     id: Number(route.params.id),

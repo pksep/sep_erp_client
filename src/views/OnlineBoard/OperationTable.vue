@@ -15,6 +15,7 @@
           </th>
           <th data-testid="OperationTable-thUrgencyDate">Дата по срочности</th>
           <th data-testid="OperationTable-thPlanDate">Дата план. отгрузки</th>
+          <th data-testid="OperationTable-thShipments">Заказы</th>
           <th data-testid="OperationTable-thOrdered">Заказано</th>
           <th
             data-testid="OperationTable-thOperations"
@@ -74,6 +75,14 @@
           <td data-testid="OperationTable-tdPlanDate" class="center">
             {{ returnFirstDate(item) }}
           </td>
+          <td data-testid="OperationTable-tdShipments" class="center">
+            <img
+              src="@/assets/img/link.jpg"
+              @click="openShipments(item)"
+              class="link_img"
+              atl="Показать"
+            />
+          </td>
           <td data-testid="OperationTable-tdOrdered" class="center">
             {{ item.actualCount }}
           </td>
@@ -129,6 +138,13 @@
       v-if="state.selectDetal?.id"
       :data-testid="`OperationTable-ModalDetal${state.selectDetal?.id}`"
     />
+
+    <ModalShipmentsToIzed
+      v-if="state.shipmentKey"
+      :key="state.shipmentKey"
+      :id="state.entityIdForShipment"
+      :type="state.entityTypeForShipment"
+    />
   </div>
 </template>
 
@@ -138,13 +154,14 @@ import { computed, reactive } from 'vue';
 import {
   eSelectSpan,
   dateToFormat,
-  StockOrderType
+  StockOrderType,
+  ActionEntityTypes
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 
 const props = defineProps({
   items: {
@@ -167,7 +184,11 @@ const state = reactive({
 
   pathCDN: computed(() => PATH_TO_FILE_CDN),
 
-  tdSelect: null
+  tdSelect: null,
+
+  shipmentKey: null,
+  entityTypeForShipment: null,
+  entityIdForShipment: null
 });
 
 const getMaxLengthOperation = computed(() => {
@@ -213,15 +234,24 @@ const openModal = item => {
     return;
   }
 
-  if (item?.type_izd === IzdType.cbed) {
+  if (item?.type_izd === ActionEntityTypes.cbed) {
     state.selectCbed = item?.entity;
     state.cbedModalKey = random(1, 999);
   }
 
-  if (item?.type_izd === IzdType.product) {
+  if (item?.type_izd === ActionEntityTypes.product) {
     state.selectProduct = item?.entity;
     state.productModalKey = random(1, 999);
   }
+};
+
+const openShipments = item => {
+  if (props.workingType === StockOrderType.metall) {
+    state.entityTypeForShipment = ActionEntityTypes.detal;
+  } else state.entityTypeForShipment = item?.type_izd;
+
+  state.shipmentKey = random(1, 999);
+  state.entityIdForShipment = item.entity.id;
 };
 </script>
 

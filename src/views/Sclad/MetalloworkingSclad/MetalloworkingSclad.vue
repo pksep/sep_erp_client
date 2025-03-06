@@ -102,7 +102,7 @@
                 id="th3"
                 data-testid="MetalloworkingSclad-DetailsTableHeader-DesignationColumn"
               >
-                Обозначение Детали
+                Обозначение
                 <input
                   type="checkbox"
                   id="checbox_th"
@@ -115,7 +115,7 @@
                 id="th4"
                 data-testid="MetalloworkingSclad-DetailsTableHeader-NameColumn"
               >
-                Наименование Детали
+                Наименование
                 <input
                   type="checkbox"
                   id="checbox_th"

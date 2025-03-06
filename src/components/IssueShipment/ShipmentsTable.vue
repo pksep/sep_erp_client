@@ -161,11 +161,14 @@
             }}
           </td>
           <td
-            class="center"
+            :class="{
+              center: true
+            }"
             :data-testid="`ShipmentsTable-TableCell-DaysToGo${shipments.id}`"
           >
             {{ daysToGo(shipments.date_shipments) }}
           </td>
+          <!-- осталось дней -->
           <td
             style="width: 50px; word-break: break-all"
             class="center active"

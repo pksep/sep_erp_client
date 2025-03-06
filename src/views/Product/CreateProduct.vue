@@ -544,7 +544,7 @@ const saveProduct = async () => {
   }
 
   if (!state.formData) state.formData = new FormData();
-
+  state.loader = true;
   state.formData.append('techProcessID', null);
   state.formData.append('name', state.obj.name);
   state.formData.append('articl', state.obj.articl);
@@ -573,6 +573,7 @@ const saveProduct = async () => {
   const res = await productStore.createNewProduct(state.formData);
 
   setTimeout(() => {
+    state.loader = false;
     state.formData = new FormData();
     router.push({
       path: `/product/edit/false/${res.id}`

@@ -23,9 +23,6 @@
           <th v-if="props.showStatus" data-testid="TaskTable-StatusHeader">
             Статус
           </th>
-          <th data-testid="TaskTable-SortingInfoHeader">
-            Информация о сортировке
-          </th>
         </tr>
       </thead>
       <tbody data-testid="TaskTable-Body">
@@ -80,15 +77,6 @@
               </option>
             </select>
           </td>
-          <td class="center" data-testid="TaskTable-SortingInfo">
-            <img
-              src="@/assets/img/link.jpg"
-              @click="openDetilsSorting(item)"
-              class="link_img"
-              atl="Показать"
-              data-testid="TaskTable-SortingInfoImage"
-            />
-          </td>
         </tr>
       </tbody>
     </table>
@@ -116,10 +104,6 @@ const emits = defineEmits(['unmountClick', 'changeStatus', 'unmountDbclick']);
 
 const changeStatus = item => emits('changeStatus', item);
 
-const openDetilsSorting = ({ details_filters }): void => {
-  console.log(details_filters);
-};
-
 const dbClick = (item: any): void => {
   state.selectItem = item;
 
@@ -134,10 +118,6 @@ const click = (item: any): void => {
 </script>
 
 <style soped>
-.table-container {
-  width: 100%;
-}
-
 .select {
   width: auto;
   height: auto;

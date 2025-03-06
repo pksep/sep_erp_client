@@ -291,7 +291,7 @@
               >
                 {{ returnFirstDate(ass, 'date_by_urgency') }}
               </td>
-              <!-- Due Date -->
+              <!-- Дата по срочности -->
               <td
                 data-testid="ComplectKit-TableCell-PlannedShipmentDate"
                 :rowspan="kitsLength(ass) + 1"
@@ -478,8 +478,8 @@
       v-if="state.keyModalUncomplect && state.selectOneAssKit"
       :key="state.keyModalUncomplect"
       :select-kit="state.selectOneAssKit"
-      @unmount="unmount_uncomplect"
       :data-testid="`ComplectKit-Modal-UncomplectKit${state.keyModalUncomplect}`"
+      @unmount="unmountUncomplect"
     />
     <ModalListWaybillForStock
       v-if="state.listWaybillKey && state.selectOneAssKit?.id"
@@ -662,22 +662,27 @@ const toSetOrders = async shipment => {
   state.loader = false;
 };
 
-const unmount_uncomplect = () => {
+const unmountUncomplect = async (): Promise<void> => {
   state.selectOneAssKit = null;
   state.keyModalUncomplect = null;
+  state.selectOneAssKit = null;
 
   document
     .querySelectorAll('.checkbox_block_select')
     .forEach(e => e.classList.remove('checkbox_block_select'));
+
+  await clearAllKomplect();
 };
 
-const unmountComplect = () => {
+const unmountComplect = async (): Promise<void> => {
   state.selectOneAssKit = null;
   state.keyComplectKitModal = null;
-
+  state.selectOneAssKit = null;
   document
     .querySelectorAll('.checkbox_block_select')
     .forEach(e => e.classList.remove('checkbox_block_select'));
+
+  await clearAllKomplect();
 };
 
 const returnOffsetInx = inx => {
@@ -752,10 +757,8 @@ const selectUser = (type_open = 'set_for_kits', inx = null) => {
 };
 
 const returnFirstDate = (ass, key: string): string => {
-  const { shipments } = ass?.cbed;
-
-  return shipments && shipments.length && shipments[0]?.[key]
-    ? dateToFormat(shipments[0][key])
+  return ass?.shipment && ass?.shipment?.[key]
+    ? dateToFormat(ass?.shipment?.[key])
     : '-';
 };
 

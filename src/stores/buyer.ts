@@ -1,7 +1,7 @@
 import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetOneBuyerDto } from '@/stores/dto/buyer.dto';
-import { sortState } from '@sep-erp-server/zod-shared';
+import { IGetArchiveEntities, sortState } from '@sep-erp-server/zod-shared';
 
 export const useBuyerStore = defineStore('buyer', {
   state: () => ({
@@ -57,8 +57,15 @@ export const useBuyerStore = defineStore('buyer', {
       this.setAllBuyerPagination(result);
       return result;
     },
-    async fetchAllBuyersArchive() {
-      const res = await Req(`api/buyer/archive`);
+    async fetchAllBuyersArchive(data: IGetArchiveEntities) {
+      const res = await Req(`api/buyer/archive`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res.ok) return false;
 
       const result = await res.json();

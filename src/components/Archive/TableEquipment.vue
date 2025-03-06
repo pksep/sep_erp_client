@@ -38,6 +38,7 @@
       </tr>
     </tbody>
   </table>
+  <Loader v-if="state.loader" data-testid="TableEquipment-Loader" />
 </template>
 <script setup lang="ts">
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
@@ -48,6 +49,7 @@ const equipmentStore = useEquipmentStore();
 const state = reactive({
   selected: null,
   tr: null,
+  loader: false,
   allEquipment: computed(() => equipmentStore.allEquipment)
 });
 
@@ -56,8 +58,10 @@ const setObject = (eq, e) => {
   state.tr = eSelectSpan(state.tr, e);
 };
 
-const keySearch = str => {
-  equipmentStore.searchEq(String(str));
+const keySearch = async (str: string): Promise<void> => {
+  state.loader = true;
+  await equipmentStore.fetchAllEquipmentArchive({ searchString: str });
+  state.loader = false;
 };
 </script>
 

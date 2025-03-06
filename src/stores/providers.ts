@@ -1,5 +1,5 @@
 import Req, { Reqi } from '@/utils/req';
-import { sortState } from '@sep-erp-server/zod-shared';
+import { IGetArchiveEntities, sortState } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useProvidersStore = defineStore('providers', {
@@ -89,8 +89,15 @@ export const useProvidersStore = defineStore('providers', {
       this.setAllProviderPagination(result);
       return result;
     },
-    async fetchGetProvidersArchive() {
-      const res = await Req(`api/provider/archive/`);
+    async fetchGetProvidersArchive(data: IGetArchiveEntities) {
+      const res = await Req(`api/provider/archive/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res.ok) return false;
 
       const result = await res.json();

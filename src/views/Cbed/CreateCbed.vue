@@ -508,7 +508,7 @@ const saveCbed = async () => {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
   if (!state.formData) state.formData = new FormData();
-
+  state.loader = true;
   state.formData.append('techProcessID', null);
   state.formData.append('name', state.obj.name);
   state.formData.append('designation', state.obj.designation);
@@ -541,6 +541,7 @@ const saveCbed = async () => {
 
   setTimeout(() => {
     state.formData = new FormData();
+    state.loader = false;
     router.push({
       path: `/cbed/edit/false/${res.id}`
     });

@@ -66,6 +66,7 @@
       </tr>
     </tbody>
   </table>
+  <Loader v-if="state.loader" data-testid="TableInstrument-Loader" />
 </template>
 <script setup lang="ts">
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
@@ -76,6 +77,7 @@ const instrumentStore = useInstrumentStore();
 const state = reactive({
   selected: null,
   tr: null,
+  loader: false,
   allInstruments: computed(() => instrumentStore.allInstruments)
 });
 
@@ -84,8 +86,10 @@ const setObject = (instr, e) => {
   state.tr = eSelectSpan(state.tr, e);
 };
 
-const keySearch = str => {
-  instrumentStore.searchNameInst(String(str));
+const keySearch = async (str: string): Promise<void> => {
+  state.loader = true;
+  await instrumentStore.getAllNameInstrumentArchive({ searchString: str });
+  state.loader = false;
 };
 </script>
 <style>

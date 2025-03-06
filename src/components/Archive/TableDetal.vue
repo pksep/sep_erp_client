@@ -54,7 +54,7 @@
       </tr>
     </tbody>
   </table>
-
+  <Loader v-if="state.loader" data-testid="TableDetal-Loader" />
   <ModalDetal
     :data-testid="`TableDetal-Modal${state.parametrs_detal}`"
     :key="state.detalModalKey"
@@ -75,6 +75,7 @@ const state = reactive({
   selected: null,
   tr: null,
   detalModalKey: null,
+  loader: false,
   parametrs_detal: null,
   allDetal: computed(() => detalStore.allDetal)
 });
@@ -88,8 +89,10 @@ const setObject = (detal, e) => {
   state.detalModalKey = random(1, 999);
 };
 
-const keySearch = str => {
-  detalStore.filterDetalToDesignation(String(str));
+const keySearch = async (str: string): Promise<void> => {
+  state.loader = true;
+  await detalStore.getAllDetalsArchive({ searchString: str });
+  state.loader = false;
 };
 </script>
 

@@ -6,7 +6,11 @@ import {
   GetOneCbedDto,
   GetRemainsCbedDto
 } from '@/stores/dto/cbed.dto';
-import { IpaginationReturnData, IzdType } from '@sep-erp-server/zod-shared';
+import {
+  IGetArchiveEntities,
+  IPaginationReturnData,
+  IzdType
+} from '@sep-erp-server/zod-shared';
 import { myQuantityForDeficit } from '@/utils/deficits';
 import { showMessage } from '@/utils';
 
@@ -109,8 +113,15 @@ export const useCbedStore = defineStore('cbed', {
       this.addAllCbed(result);
       return result;
     },
-    async getAllCbedArchive() {
-      const res = await Req(`api/cbed/archive/`);
+    async getAllCbedArchive(data: IGetArchiveEntities) {
+      const res = await Req(`api/cbed/archive/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -337,7 +348,7 @@ export const useCbedStore = defineStore('cbed', {
       this._cbedCount = 0;
       this._cbed = [];
     },
-    addAllCbedPagination(cbed: IpaginationReturnData) {
+    addAllCbedPagination(cbed: IPaginationReturnData) {
       this._cbed = this._cbed.concat(cbed.rows);
       this._cbedCount = cbed.rows.length ? cbed.count : 0;
     },

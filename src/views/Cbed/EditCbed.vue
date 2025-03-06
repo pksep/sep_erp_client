@@ -159,6 +159,7 @@
           <h3
             class="link_h3"
             @click="showTechProcess"
+            v-if="!state.isEditAndCopt"
             style="margin-top: 50px"
             data-testid="EditCbed-TechProcess-Title"
           >
@@ -614,7 +615,10 @@ const saveCbed = async () => {
   }
   if (!state.formData) state.formData = new FormData();
   state.loader = true;
-  state.formData.append('techProcessID', state.techProcesses?.id || null);
+  state.formData.append(
+    'techProcessID',
+    state.isEditAndCopt ? null : state.techProcesses?.id || null
+  );
   state.formData.append('name', state.obj.name);
   state.formData.append('designation', state.obj.designation);
   state.formData.append('responsible', state.obj.responsible);
@@ -642,17 +646,26 @@ const saveCbed = async () => {
   const files = state.documentsData.map(file => file.id).filter(Boolean);
   state.formData.append('file_base', JSON.stringify(files));
 
-  if (route.params.copy == 'false') {
+  if (route.params.copy === 'false') {
     state.formData.append('id', state.id);
     await cbedStore.updateCbed(state.formData);
+    reloadPage(state.id);
   } else {
-    await cbedStore.createNewCbEd(state.formData);
-  }
+    const cbed = await cbedStore.createNewCbEd(state.formData);
 
-  setTimeout(() => {
+    cbed && reloadPage(cbed.id);
+  }
+};
+
+const reloadPage = async (cbedId?: number): Promise<void> => {
+  setTimeout(async () => {
     state.formData = new FormData();
     state.loader = false;
-    window.location.reload();
+
+    await router.push({
+      path: `/cbed/edit/false/${cbedId}`
+    });
+    location.reload();
   }, 1000);
 };
 
@@ -744,7 +757,7 @@ const updateForEdit = async () => {
     state.documentsData.forEach(file =>
       state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
     );
-    state.id = state.getOneSelectCbEd.id;
+    if (route.params.copy == 'false') state.id = state.getOneSelectCbEd.id;
 
     const { techProcesses } = await cbedStore.getOneCbedTechProcess(
       state.getOneSelectCbEd.id
@@ -769,6 +782,8 @@ const showModalNode = () => {
 onMounted(async () => {
   if (!route.params?.id) return router.back();
 
+  if (route.params.copy == 'false') state.id = Number(route.params.id);
+
   const res = await cbedStore.getOneCbEdById({
     id: Number(route.params.id),
     modelsInclude: [
@@ -782,7 +797,7 @@ onMounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({
     light: true,
-    checked_caсhе: false,
+    checkedCaсhе: false,
     includeRole: false
   });
   let izd_products = await cbedStore.fetchIncludesCbed({

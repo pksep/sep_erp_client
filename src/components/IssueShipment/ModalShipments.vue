@@ -291,6 +291,13 @@
           >
             Печать
           </button>
+          <button
+            class="btn-small btn-add"
+            @click="actualModal"
+            data-testid="ModalShipments-AdditionalInfo-ActualButton"
+          >
+            Актуализировать данные
+          </button>
         </div>
 
         <ModalOpenFile
@@ -457,10 +464,15 @@ const unmount_filemodal = data => {
 
 const unmount_sh_complit_handle = async is_true => {
   if (is_true) {
-    for (const item of state.selected_sh) {
-      item.status = 'Отгружено';
-    }
+    await actualModal();
   } else emit('unmount_sh_complit');
+};
+
+const actualModal = async (): Promise<void> => {
+  state.loader = true;
+  state.selected_sh = [];
+  await childrenSord(props.id_shipments);
+  state.loader = false;
 };
 
 const childrenSord = async id => {

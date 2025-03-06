@@ -550,14 +550,15 @@ const isAllVariableRecord = () => {
   const keys = Object.keys(state.workpiece_characterization);
 
   for (const key of keys) {
+    const value = Number(state.workpiece_characterization[key]);
     if (
       state.selectTypeMaterial?.characteristics[key]?.znach === 'variable' &&
-      (state.workpiece_characterization[key] === 0 ||
-        !state.workpiece_characterization[key])
+      (value === 0 || !state.workpiece_characterization[key])
     ) {
       return false;
     }
   }
+
   return true;
 };
 
@@ -580,8 +581,6 @@ const isShowHaracteristics = key => {
 onMounted(async () => {
   if (!props.parent) return;
 
-  updateObj(props.parent);
-
   state.characteristic = props.parent.characteristic;
   if (props.mat_zag_props) {
     state.mat_zag = props.mat_zag_props;
@@ -591,6 +590,7 @@ onMounted(async () => {
       );
   }
   if (props.mat_zag_zam_props) state.mat_zag_zam = props.mat_zag_zam_props;
+  updateObj(props.parent);
 
   state.table_key = random(1, 999);
 });

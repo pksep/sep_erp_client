@@ -215,10 +215,13 @@
           </td>
           <!-- Кол-во Дней -->
           <td
-            class="center"
             :data-testid="`TableKomplect-Cell-Difference${shipments.id}`"
+            :class="{
+              center: true,
+              color_red: daysToGo(shipments.date_shipments) < 0
+            }"
           >
-            {{ shipments.difference }}
+            {{ daysToGo(shipments.date_shipments) }}
           </td>
           <!-- Осталось дней -->
           <td
@@ -459,6 +462,14 @@ const keySearch = str => {
 
 const shipmentsNullOneHandle = sh => {
   return shipmentsNullOne(sh);
+};
+
+const daysToGo = (isoDateString: string) => {
+  const different = dateDifferenceHandle(
+    new Date().toISOString(),
+    isoDateString
+  );
+  return different;
 };
 
 const openShipmentsModal = sh => {
