@@ -153,12 +153,23 @@
       :key="state.productModalKey"
       v-if="state.parametrs_product"
     />
+
+    <ModalPromptMini
+      v-if="state.keyPromptMini"
+      :key="state.keyPromptMini"
+      :text="'При архивации этой сущности, некоторые наборы станут неактуальными. Желаете продолжить?'"
+      @unmount="unmountPrompt"
+    />
     <Loader data-testid="BaseDetals-Loader-Loader" v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import {
+  eSelectSpan,
+  IzdType,
+  SpetificationEntityKeys
+} from '@sep-erp-server/zod-shared';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
@@ -172,17 +183,22 @@ import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { ModuleInclude } from '@sep-erp-server/zod-shared';
+import { useAssembleStore } from '@/stores/assemble';
+import ModalPromptMini from '@/UI/ModalPromptMini.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
+const assembleStore = useAssembleStore();
 const router = useRouter();
 
 const state = reactive({
   selectedCbEd: null,
   selecteProduct: null,
   tr_cb: null,
+  keyPromptMini: null,
+  selectEntityType: IzdType.product,
   tr_product: null,
   selectedDetal: null,
   tr: null,
@@ -205,6 +221,23 @@ const state = reactive({
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
   )
 });
+
+const unmountPrompt = async (data: boolean): Promise<void> => {
+  if (data) {
+    switch (state.selectEntityType) {
+      case IzdType.product:
+        await productStore.fetchDeleteProduct(state.selecteProduct.id);
+        break;
+      case IzdType.cbed:
+        await cbedStore.deleteCbedById(state.selectedCbEd.id);
+        break;
+      case IzdType.detal:
+        await detalStore.deleteDetelyId(state.selectedDetal.id);
+        break;
+    }
+  }
+  state.keyPromptMini = null;
+};
 
 const infoModalCbed = ({ cb }) => {
   if (!cb) return false;
@@ -330,17 +363,41 @@ const editCbEd = () => {
 
 const deleteDetal = async () => {
   if (!state.selectedDetal) return 0;
-  await detalStore.deleteDetelyId(state.selectedDetal.id);
+  const entities = await assembleStore.fetchFindRelativeInKitBychild(
+    state.selectedDetal.id,
+    SpetificationEntityKeys.listDetal
+  );
+  state.loader = false;
+  if (entities?.length) {
+    state.selectEntityType = IzdType.detal;
+    state.keyPromptMini = random(1, 999);
+  } else await detalStore.deleteDetelyId(state.selectedDetal.id);
 };
 
 const deleteCbed = async () => {
   if (!state.selectedCbEd) return 0;
-  await cbedStore.deleteCbedById(state.selectedCbEd.id);
+  const entities = await assembleStore.fetchFindRelativeInKitBychild(
+    state.selectedCbEd.id,
+    SpetificationEntityKeys.listCbed
+  );
+  state.loader = false;
+  if (entities?.length) {
+    state.selectEntityType = IzdType.cbed;
+    state.keyPromptMini = random(1, 999);
+  } else await cbedStore.deleteCbedById(state.selectedCbEd.id);
 };
 
 const deleteProduct = async () => {
   if (!state.selecteProduct) return 0;
-  await productStore.fetchDeleteProduct(state.selecteProduct.id);
+  const count = await assembleStore.fetchСountActiveKitsById(
+    state.selecteProduct.id,
+    IzdType.product
+  );
+  state.loader = false;
+  if (Number(count)) {
+    state.selectEntityType = IzdType.product;
+    state.keyPromptMini = random(1, 999);
+  } else await productStore.fetchDeleteProduct(state.selecteProduct.id);
 };
 </script>
 

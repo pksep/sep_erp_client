@@ -188,6 +188,14 @@
                     </tr>
                   </tbody>
                 </table>
+
+                <h3
+                  class="link_h3"
+                  @click="historyAction"
+                  data-testid="ModalAddWaybill-history-title"
+                >
+                  История изменений
+                </h3>
               </div>
 
               <table data-testid="ModalAddWaybill-ShipmentDetailsTable-Table">
@@ -1048,7 +1056,10 @@
                     :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-DeficitCell`"
                   >
                     {{
-                      returnDeficit(det.kolForIzd * state.myCount, det.quantity)
+                      returnDeficit(
+                        det.kolForIzd * state.myCount,
+                        moreMinusNum(det.quantity - det.in_kit)
+                      )
                     }}
                   </td>
                   <!-- Дефицит = Кол-во - потребность -->
@@ -1729,6 +1740,7 @@
           data-testid="ModalAddWaybill-ControlButtons-MiniLoader"
         />
         <div
+          v-if="!state.miniLoader"
           class="container__out-btn-control"
           data-testid="ModalAddWaybill-ControlButtons-Container"
         >
@@ -1909,6 +1921,15 @@
       v-if="state.modalNeedShipKey && state.selectIzd"
       data-testid="ModalAddWaybill-ControlButtons-ModalNeedShipmentsToSclad"
     />
+
+    <ModalHistoryAction
+      v-if="state.actionModalKey"
+      :key="state.actionModalKey"
+      :type="ActionEntityTypes.ass"
+      :object_id="state.ass.id"
+      :name="`Сборка ${state.ass?.cbed?.name}`"
+      data-testid="ModalAddWaybill-modalHistoryAction"
+    />
   </div>
 </template>
 
@@ -1958,6 +1979,7 @@ import {
   dateToFormat
 } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
+import ModalHistoryAction from '@/components/ModalHistoryAction.vue';
 
 const stockOrderStore = useStockOrderStore();
 const buyerStore = useBuyerStore();
@@ -1975,7 +1997,7 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 
 const state = reactive({
   ass: null,
-
+  actionModalKey: null,
   stockOrders: [],
 
   allKolvo: 0,
@@ -2070,11 +2092,9 @@ watch(
 
     state.isAllKompillet = true;
 
-    setTimeout(() => {
-      state.miniLoader = true;
-      watchCountsForComplit();
-      setTimeout(() => (state.miniLoader = false), 1000);
-    }, 1000);
+    state.miniLoader = true;
+    watchCountsForComplit();
+    setTimeout(() => (state.miniLoader = false), 1000);
   }
 );
 
@@ -2156,6 +2176,10 @@ const openRevisionPage = (
 const falseStatus = () => {
   state.isAllKompillet = false;
   return 'Не заказано';
+};
+
+const historyAction = () => {
+  state.actionModalKey = random(1, 888);
 };
 
 const openOperationPathAssembly = cbed => {

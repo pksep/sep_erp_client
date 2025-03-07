@@ -17,9 +17,13 @@
         <tr class="td-row" data-testid="StockOrderTooltip-tbody-row">
           <td data-testid="StockOrderTooltip-tbody-row-type">
             {{
-              state.entity?.type === StockOrderType.metall
-                ? ActionObjTypeRuLang.metaloworking
-                : ActionObjTypeRuLang.ass
+              $tt(
+                `entityNames.${
+                  state.entity.stock_order?.type === StockOrderType.metall
+                    ? ActionEntityTypes.metaloworking
+                    : ActionEntityTypes.ass
+                }`
+              )
             }}
           </td>
           <td data-testid="StockOrderTooltip-tbody-row-number-order">
@@ -39,7 +43,7 @@ import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
 import { useStockOrderStore } from '@/stores/stock-order';
 import {
-  ActionObjTypeRuLang,
+  ActionEntityTypes,
   dateToFormat,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
