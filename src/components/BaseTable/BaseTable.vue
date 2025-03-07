@@ -15,13 +15,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  computed,
-  ComputedRef,
-  onMounted,
-  reactive,
-  useTemplateRef
-} from 'vue';
+import { computed, ComputedRef, reactive, useTemplateRef } from 'vue';
 
 defineOptions({
   name: 'BaseTable'
@@ -39,10 +33,6 @@ const state = reactive<{ countColumn: ComputedRef<number> }>({
 
     return 0;
   })
-});
-
-onMounted(() => {
-  console.log(refThead.value);
 });
 </script>
 
