@@ -97,7 +97,7 @@
                       min="1"
                       :disabled="item.kolvo_collected < 1"
                       :value="item.uncomplectQuntity"
-                      @change="
+                      @input="
                         event => {
                           checkMaxUncomplektQuantity(event, item);
                         }
