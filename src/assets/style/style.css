@@ -701,7 +701,7 @@ textarea {
 }
 
 .btn-del:disabled {
-  top: 3px;
+  top: 0px;
   border: 1px solid #928e8f;
   border-top: 1px solid #9b9697;
   border-bottom: 1px solid #7e7a7a;
