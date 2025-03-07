@@ -1740,6 +1740,7 @@
           data-testid="ModalAddWaybill-ControlButtons-MiniLoader"
         />
         <div
+          v-if="!state.miniLoader"
           class="container__out-btn-control"
           data-testid="ModalAddWaybill-ControlButtons-Container"
         >
@@ -2091,11 +2092,9 @@ watch(
 
     state.isAllKompillet = true;
 
-    setTimeout(() => {
-      state.miniLoader = true;
-      watchCountsForComplit();
-      setTimeout(() => (state.miniLoader = false), 1000);
-    }, 1000);
+    state.miniLoader = true;
+    watchCountsForComplit();
+    setTimeout(() => (state.miniLoader = false), 1000);
   }
 );
 
