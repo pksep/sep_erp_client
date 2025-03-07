@@ -10,41 +10,45 @@
     <div>
       <div
         @scroll="callPagination"
-        class="scroll-table"
+        class="table-yui-kit__border"
         style="margin-left: 5px"
       >
-        <table>
-          <tbody class="fixed_table_10">
-            <tr>
-              <th scope="col" colspan="11"></th>
-              <th scope="col" colspan="3">За 1 шт.</th>
-              <th scope="col" colspan="4">За партию</th>
+        <table class="table-yui-kit">
+          <thead class="table-yui-kit__thead">
+            <tr class="table-yui-kit__tr">
+              <th class="table-yui-kit__th" scope="col" colspan="11"></th>
+              <th class="table-yui-kit__th" scope="col" colspan="3">
+                За 1 шт.
+              </th>
+              <th class="table-yui-kit__th" scope="col" colspan="4">
+                За партию
+              </th>
               <!-- <th scope="col" colspan="7"></th> -->
             </tr>
-            <tr>
-              <th>№</th>
-              <th>Табельный номер</th>
-              <th>Сотрудник</th>
-              <th>Дата</th>
-              <th>
+            <tr class="table-yui-kit__tr">
+              <th class="table-yui-kit__th">№</th>
+              <th class="table-yui-kit__th">Табельный номер</th>
+              <th class="table-yui-kit__th">Сотрудник</th>
+              <th class="table-yui-kit__th">Дата</th>
+              <th class="table-yui-kit__th">
                 Наименование действий (выполнение задания, выполнение операции с
                 производства или сборки, действия в ПО Конструктор - создал,
                 изменил и т.д.)
               </th>
-              <th>Тип</th>
-              <th>Обозначение</th>
-              <th>Наименование</th>
-              <th>Заказ</th>
+              <th class="table-yui-kit__th">Тип</th>
+              <th class="table-yui-kit__th">Обозначение</th>
+              <th class="table-yui-kit__th">Наименование</th>
+              <th class="table-yui-kit__th">Заказ</th>
 
-              <th>Кол-во, шт.</th>
-              <th>Подготовит-е время, н.ч.</th>
-              <th>Вспомогат-е время, н.ч.</th>
-              <th>Машинное время, н.ч.</th>
-              <th>Подготовит-е время, н.ч.</th>
-              <th>Вспомогат-е время, н.ч.</th>
-              <th>Машинное время, н.ч.</th>
-              <th>Всего, н.ч.</th>
-              <th>Примечание</th>
+              <th class="table-yui-kit__th">Кол-во, шт.</th>
+              <th class="table-yui-kit__th">Подготовит-е время, н.ч.</th>
+              <th class="table-yui-kit__th">Вспомогат-е время, н.ч.</th>
+              <th class="table-yui-kit__th">Машинное время, н.ч.</th>
+              <th class="table-yui-kit__th">Подготовит-е время, н.ч.</th>
+              <th class="table-yui-kit__th">Вспомогат-е время, н.ч.</th>
+              <th class="table-yui-kit__th">Машинное время, н.ч.</th>
+              <th class="table-yui-kit__th">Всего, н.ч.</th>
+              <th class="table-yui-kit__th">Примечание</th>
               <!-- "закомментировать и описать в комментариях, что нужно к ним вернуться позже"
           Давид 22.08.2024
           <th>Задания, н.ч.</th>
@@ -54,11 +58,15 @@
           <th>Итого по сотруднику за период, н.ч.</th>
           <th>Потери выработки за период, н.ч.</th> -->
             </tr>
-          </tbody>
+          </thead>
 
-          <tbody>
-            <tr v-for="(mark, idx) of state.getMarks" :key="mark.id">
-              <td class="center">
+          <tbody class="table-yui-kit__tbody">
+            <tr
+              v-for="(mark, idx) of state.getMarks"
+              :key="mark.id"
+              class="table-yui-kit__tr"
+            >
+              <td class="table-yui-kit__td">
                 <span>{{ idx + 1 }}</span>
               </td>
               <td class="center">{{ userObject(mark?.user_id)?.tabel }}</td>
