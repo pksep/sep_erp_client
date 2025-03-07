@@ -422,7 +422,7 @@
           <router-link to="/complect_kit/0"> Показать все наборы</router-link>
         </button>
         <button
-          data-testid="ComplectKit-Button-Unassemble"
+          data-testid="ComplectKit-Button-Archive"
           class="btn-small btn-del"
           v-if="state.selectedAssemblyKit?.id"
           @click="banComplect"
@@ -747,7 +747,12 @@ const toProduction = (ass, e = null) => {
       state.selectedAssembly = null;
       e.classList.remove('checkbox_block_select');
     } else {
-      state.selectedAssembly = ass;
+      state.selectedAssembly = {
+        ...ass,
+        assembly_kits: ass.assembly_kits.filter(
+          assembleKit => assembleKit.actual_spetificatoin
+        )
+      };
       document
         .querySelectorAll('.checkbox_block_select')
         .forEach(e => e.classList.remove('checkbox_block_select'));
@@ -830,8 +835,11 @@ const keySearch = async str => {
 const uncomplect = async () => {
   if (!state.selectedAssembly)
     return showMessage('', 'Выберите скомплектованный набор', 'w');
-
-  state.keyModalUncomplect = random(1, 999);
+  const activeKits = state.selectedAssembly.assembly_kits.filter(
+    assembleKit => assembleKit.actual_spetificatoin
+  );
+  if (activeKits.length) state.keyModalUncomplect = random(1, 999);
+  else showMessage('', 'Невозможно раскомплектовать выбрнанный набор', 'w');
 };
 
 const banComplect = async () => {
@@ -841,7 +849,7 @@ const banComplect = async () => {
   state.loader = true;
   await assembleStore.fetchAssemblyKitBan(state.selectedAssemblyKit?.id);
   await keySearch('');
-  state.disactiveCount = await assembleStore.fetchСountDisactiveKits();
+  state.disactiveCount = await assembleStore.fetchСountDisactiveKits('all');
   state.loader = false;
 };
 
@@ -890,7 +898,12 @@ const numShipmentsKit = ({ shipments }) => {
 };
 
 const openListWaybillForStock = assembly => {
-  state.selectedAssembly = assembly;
+  state.selectedAssembly = {
+    ...assembly,
+    assembly_kits: assembly.assembly_kits.filter(
+      assembleKit => assembleKit.actual_spetificatoin
+    )
+  };
   state.listWaybillKey = random(1, 999);
 };
 
@@ -941,7 +954,7 @@ const showDesactiveKits = async (): Promise<void> => {
 
 onMounted(async () => {
   state.loader = true;
-  state.disactiveCount = await assembleStore.fetchСountDisactiveKits();
+  state.disactiveCount = await assembleStore.fetchСountDisactiveKits('all');
 
   assembleStore.clearAssemble();
   state.currentPage = 1;

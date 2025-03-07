@@ -254,8 +254,8 @@ export const useAssembleStore = defineStore('assemble', {
 
       this.allAssemble(result);
     },
-    async fetchСountDisactiveKits(): Promise<number> {
-      const res = await Req(`api/assemble/complectkit/disactive/count`);
+    async fetchСountDisactiveKits(type: IzdType | 'all'): Promise<number> {
+      const res = await Req(`api/assemble/complectkit/disactive/count/${type}`);
       if (!res.ok) return null;
       const result = await res.json();
       return result;
@@ -426,9 +426,11 @@ export const useAssembleStore = defineStore('assemble', {
     updateProcessAssemble(newAssemble: any): void {
       const assembly = this._assembles.find(obj => obj.id === newAssemble.id);
       if (!assembly) return;
-
+      const kits = assembly?.assembly_kits?.slice(0);
       Object.assign(assembly, newAssemble);
       assembly.precentCreated = precentWorksAsOperation(newAssemble);
+
+      assembly.assembly_kits = kits;
 
       if (assembly?.current) {
         const updatedOperations = newAssemble.tech_process.operations.find(

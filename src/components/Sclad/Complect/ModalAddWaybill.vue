@@ -1056,7 +1056,10 @@
                     :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-DeficitCell`"
                   >
                     {{
-                      returnDeficit(det.kolForIzd * state.myCount, det.quantity)
+                      returnDeficit(
+                        det.kolForIzd * state.myCount,
+                        moreMinusNum(det.quantity - det.in_kit)
+                      )
                     }}
                   </td>
                   <!-- Дефицит = Кол-во - потребность -->

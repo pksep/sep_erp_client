@@ -635,7 +635,9 @@ const banComplect = async () => {
     return showMessage('', 'Выберите неактивный скомплектованный набор', 'w');
   state.loader = true;
   await assembleStore.fetchAssemblyKitBan(state.selectedAssemblyKit?.id);
-  state.disactiveCount = await assembleStore.fetchСountDisactiveKits();
+  state.disactiveCount = await assembleStore.fetchСountDisactiveKits(
+    props.type
+  );
   await keySearch('');
   state.loader = false;
 };
@@ -853,7 +855,9 @@ const cleanSelectedShipments = async (): Promise<void> => {
 
 onMounted(async () => {
   state.loader = true;
-  state.disactiveCount = await assembleStore.fetchСountDisactiveKits();
+  state.disactiveCount = await assembleStore.fetchСountDisactiveKits(
+    props.type
+  );
   assembleStore.clearAssemble();
   await updateAssemble();
   state.loader = false;
