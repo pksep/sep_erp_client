@@ -1,5 +1,7 @@
 import { v4 } from 'uuid';
 import { useNotificationsStore } from '@/stores/notifications';
+import { ModelUser } from '@sep-erp-server/zod-shared';
+import { OptionsObject } from '@/utils/types/types';
 
 const showMessage = (
   title: string,
@@ -52,4 +54,7 @@ const getImageString = async (cdnURL: string, img: string): Promise<string> => {
   return `${baseUrl}/avatar.png`;
 };
 
-export { showMessage, checkIsArrayExist, getImageString };
+const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
+  objectItems.map(item => ({ key: item.login, value: item.initial }));
+
+export { showMessage, checkIsArrayExist, getImageString, unwrapTitle };

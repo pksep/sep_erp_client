@@ -3,15 +3,25 @@
     <h3 class="result-work__title" data-testid="ResultWork-Title">
       Результаты работы
     </h3>
-    <div data-testid="ResultWork-ResponsibleBlock">
-      <YCalendar is-range data-testid="ResultWork-ResponsibleBlock-Calendar" />
+    <div
+      class="result-work__responsible-block"
+      data-testid="ResultWork-ResponsibleBlock"
+    >
+      <YCalendar
+        is-range
+        data-testid="ResultWork-ResponsibleBlock-Calendar"
+        :range="state.dateRange"
+        @change="changeDatePicker"
+      />
       <YSelectFilter
         title="Операция:"
         data-testid="ResultWork-ResponsibleBlock-SelectOperation"
+        :options="state.obj.marks"
       />
       <YSelectFilter
         title="Сотрудник:"
         data-testid="ResultWork-ResponsibleBlock-SelectEmployee"
+        :options="state.obj.users"
         @change="selectUser"
       />
       <YButton
@@ -27,7 +37,9 @@
 
     <TableResultWorkers
       v-if="!state.loader"
+      v-model="state.obj"
       :responsible-user-id="state.responsibleUserId"
+      :date-range="state.dateRange"
     />
     <ModalUsersList v-if="state.openModal" get_one @unmount="unmountUser" />
     <YLoader data-testid="ResultWork-Loader" v-if="state.loader" />
@@ -41,9 +53,17 @@ import TableResultWorkers from '@/components/ResultWork/Table';
 import ModalUsersList from '@/components/Users/ModalListUser';
 
 const state = reactive({
+  obj: {
+    users: [],
+    marks: []
+  },
   loader: false,
   responsibleUserId: null,
-  openModal: false
+  openModal: false,
+  dateRange: {
+    start: new Date(1985, 1, 1),
+    end: new Date()
+  }
 });
 
 const selectUser = () => {
@@ -57,6 +77,21 @@ const clearResponsibleUser = () => {
 const unmountUser = async (user: any): Promise<void> => {
   state.responsibleUserId = user?.id;
 };
+
+const changeDatePicker = async val => {
+  state.dateRange = val;
+};
 </script>
 
-<style scoped></style>
+<style scoped>
+.result-work {
+  display: grid;
+  border: none;
+  padding: 0;
+  align-items: initial;
+  margin: 0;
+  & * {
+    margin: 0;
+  }
+}
+</style>
