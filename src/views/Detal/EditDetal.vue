@@ -661,6 +661,7 @@ const checkDesignationUniq = async () => {
     state.hashObjet[hash] = result;
     state.loader = false;
   }
+
   if (
     (state.idWithThisDesignation !== Number(route.params.id) ||
       state.isEditAndCopt) &&
@@ -692,6 +693,7 @@ const saveDetal = async (): Promise<void> => {
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
+
   if (!state.formData) state.formData = new FormData();
 
   state.formData.append(
@@ -754,15 +756,13 @@ const saveDetal = async (): Promise<void> => {
 };
 
 const reloadPage = async (detalId?: number): Promise<void> => {
-  setTimeout(async () => {
-    state.formData = new FormData();
-    state.loader = false;
+  state.formData = new FormData();
+  state.loader = false;
 
-    await router.push({
-      path: `/detal/edit/false/${detalId}`
-    });
-    location.reload();
-  }, 1000);
+  await router.push({
+    path: `/detal/edit/false/${detalId}`
+  });
+  location.reload();
 };
 
 const addPokMat = () => {
