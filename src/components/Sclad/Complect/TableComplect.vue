@@ -1,7 +1,7 @@
 <template>
   <div data-testid="TableComplect-TableComplect-Container">
     <div
-      style="margin-top: 20px; display: flex; gap: 10px"
+      style="margin-top: 20px; display: flex; gap: 10px; align-items: center"
       data-testid="TableComplect-ShipmentList"
     >
       <button
