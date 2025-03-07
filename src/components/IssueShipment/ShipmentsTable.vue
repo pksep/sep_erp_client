@@ -2,7 +2,7 @@
   <div class="shipments-content">
     <div
       class="table-yui-kit__border table-yui-kit-with-scroll"
-      @scroll="e => nextTick(() => callPagination(e))"
+      @scroll="e => nextTick(() => !props.inModal && callPagination(e))"
     >
       <table class="table-yui-kit" id="tableshipments">
         <thead class="table-yui-kit__thead table-file-head">
@@ -11,14 +11,8 @@
               {{ ' ' }}
             </th>
             <th class="table-yui-kit__th colored" width="64">№</th>
-            <th
-              class="table-yui-kit__th colored"
-              width="116"
-              v-if="props.inModal"
-            >
-              Заказ
-            </th>
-            <th class="table-yui-kit__th colored" width="109">
+            <th class="table-yui-kit__th colored" width="116">Заказ</th>
+            <th class="table-yui-kit__th colored" width="119">
               Артикул изделия
             </th>
             <th
@@ -112,10 +106,10 @@
               />
             </td>
             <td class="table-yui-kit__td" width="64">{{ index + 1 }}</td>
-            <td class="table-yui-kit__td left" width="116" v-if="props.inModal">
+            <td class="table-yui-kit__td left" width="116">
               {{ shipments.number_order }}
             </td>
-            <td class="table-yui-kit__td left" width="109">
+            <td class="table-yui-kit__td left" width="119">
               {{ shipments.product ? shipments.product.articl : 'Нет Изделия' }}
             </td>
             <td
@@ -447,6 +441,7 @@ const clearAllFilters = async () => {
   state.loader = false;
 };
 const updateData = async () => {
+  console.log(props.range);
   state.loader = true;
   if (state.currentPage === 0) {
     state.activedShipment = null;
@@ -505,16 +500,13 @@ div.table-yui-kit__border {
   max-height: calc(100vh - 315px);
 
   &::-webkit-scrollbar {
-    height: 0;
-    width: 0;
-  }
-
-  &:hover::-webkit-scrollbar {
     height: 5px;
+    width: 0;
   }
 
   & table.table-yui-kit {
     width: max-content;
+    min-width: 100%;
     border: none;
 
     & thead.table-yui-kit__thead {

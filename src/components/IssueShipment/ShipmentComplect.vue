@@ -19,7 +19,11 @@
           :type="IzdType.cbed"
         />
       </div>
-      <YButton class="print-btn small" @click="printComplit">
+      <YButton
+        class="print-btn small"
+        @click="printComplit"
+        v-if="!props.inEditor"
+      >
         <template #left-icon>
           <YIcon width="16" height="16" name="printer" />
         </template>

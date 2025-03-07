@@ -153,4 +153,5 @@ export interface IFilterTypeProps {
 export interface IFilterSelectProps {
   title: string;
   selectedLabel: string | null;
+  isOpenModal?: boolean;
 }

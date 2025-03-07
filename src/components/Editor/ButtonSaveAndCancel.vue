@@ -6,7 +6,43 @@
     </div>
     <div
       class="editor-button__right"
-      v-if="props.action === ActionsEnum.update"
+      v-if="props.type === ActionEntityTypes.shipment"
+    >
+      <YButton
+        v-if="props.action === ActionsEnum.update"
+        type="outline"
+        @click="openBan"
+        size="medium"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="archive" />
+        </template>
+        Архив
+      </YButton>
+      <YButton v-else type="outline" @click="openBan" size="medium">
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="printer" />
+        </template>
+        Печать
+      </YButton>
+      <YButton
+        v-if="props.action === ActionsEnum.update"
+        type="outline"
+        @click="createCopy"
+        size="medium"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="plus" />
+        </template>
+        Добавить новое изделие к заказу
+      </YButton>
+    </div>
+    <div
+      class="editor-button__right"
+      v-if="
+        props.action === ActionsEnum.update &&
+        props.type !== ActionEntityTypes.shipment
+      "
     >
       <YButton @click="openBan" size="medium">
         <template v-slot:left-icon>
@@ -31,13 +67,14 @@
 </template>
 
 <script setup lang="ts">
-import { useRouter, useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { reactive, ref } from 'vue';
 import { useNavigationStore } from '@/stores/navigation';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import type { IButtonSaveAndCancelProps } from './interfaces/interfaces';
 import { useBanItem } from '@/extensions/use-ban-item';
 import BanDialog from '@/UI/BanDialog';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
 const props = defineProps<IButtonSaveAndCancelProps>();
 

@@ -16,6 +16,7 @@
       <FilterSelect
         title="Покупатели: "
         :selected-label="state.selectedBuyer?.name"
+        :is-open-modal="state.showBuyersModal"
         @click="state.showBuyersModal = true"
         @clear="clearSelectedBuyer"
       />
@@ -69,10 +70,7 @@ const state = reactive({
   selectShipments: null,
   loader: false,
   status: [statusShipment.order, statusShipment.overbue],
-  rangeToTable: {
-    start: new Date(),
-    end: new Date(new Date().setDate(new Date().getDate() + 1))
-  }
+  rangeToTable: null
 });
 
 const shipmentsTableRef = ref(null);
@@ -91,9 +89,7 @@ const unmount_sh_complit = date => {
 };
 
 const unmount_datepicter_range = range => {
-  if (range.start && range.end) {
-    state.rangeToTable = range;
-  }
+  state.rangeToTable = range;
 };
 
 const unmountSortStatus = async val => {
@@ -127,7 +123,7 @@ const shipmentComplit = async (result = false) => {
 
 const clearAllFilters = async () => {
   state.selectedBuyer = null;
-  state.rangeToTable = { start: new Date(), end: new Date() };
+  state.rangeToTable = null;
   state.status = [statusShipment.order, statusShipment.overbue];
   shipmentsTableRef.value.clearAllFilters();
 };

@@ -1,7 +1,7 @@
 <template>
   <div class="filter_select_component" @click="emits('click')">
     <div class="filter_select_component__wrapper">
-      <span>{{ props.title }}</span>
+      <span :class="{ active: props.isOpenModal }">{{ props.title }}</span>
 
       <YBadges
         :type="props.selectedLabel ? 'blue' : 'default'"
@@ -57,6 +57,12 @@ const emits = defineEmits<{
 
     &:hover {
       border: 1px solid var(--border-blue);
+    }
+
+    &:active span,
+    & span.active {
+      color: var(--border-blue);
+      transition: all 0.3s;
     }
   }
 

@@ -135,6 +135,10 @@ const printPage = () => {
 <style scoped>
 h3 {
   margin: 10px 0 0;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 19.36px;
+  color: #181818;
 }
 
 .osob * {

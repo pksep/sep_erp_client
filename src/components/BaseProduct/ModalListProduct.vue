@@ -5,6 +5,8 @@
     class="modal-products right-menu-modal"
   >
     <div class="modal-products-content">
+      <h3>Выбрать изделие</h3>
+
       <Filter
         class="base_company__content__filter_component"
         @unmount="unmountFilterParams"
@@ -13,6 +15,8 @@
       />
 
       <div class="table-content">
+        <h4>Изделие</h4>
+
         <div class="table-yui-kit__border table-yui-kit-with-scroll">
           <table class="table-yui-kit">
             <thead class="table-yui-kit__thead table-file-head">
@@ -20,13 +24,17 @@
                 <th class="table-yui-kit__th colored center" width="52">
                   <YCheckbox size="small" disabled />
                 </th>
-                <th class="table-yui-kit__th colored" width="677">
+                <th class="table-yui-kit__th colored" width="112">
+                  Обозначение
+                </th>
+                <th class="table-yui-kit__th colored" width="112">Артикул</th>
+                <th class="table-yui-kit__th colored" width="398">
                   Наименование
                 </th>
               </tr>
               <tr class="table-yui-kit__tr">
                 <td
-                  colspan="3"
+                  colspan="4"
                   class="table-yui-kit__td table-yui-kit__td-search"
                 >
                   <YSearch
@@ -68,7 +76,13 @@
                     "
                   />
                 </td>
-                <td class="table-yui-kit__td" width="677">
+                <td class="table-yui-kit__td" width="112">
+                  {{ product.designation }}
+                </td>
+                <td class="table-yui-kit__td" width="112">
+                  {{ product.articl }}
+                </td>
+                <td class="table-yui-kit__td" width="398">
                   {{ product.name }}
                   <span class="warning-block" v-if="product.attention">
                     <YIcon name="alert-triangle" width="17" height="17" />
@@ -209,7 +223,7 @@ onMounted(async () => {
 @import url('@/assets/style/base-pagination-table-globals.css');
 
 .modal-products {
-  width: 769px;
+  width: 766px;
   height: 100%;
   overflow-y: scroll;
 
@@ -223,13 +237,17 @@ onMounted(async () => {
       font-size: 20px;
       font-weight: 700;
       line-height: 24.2px;
+      color: #181818;
     }
 
-    & > h4 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 400;
-      line-height: 21.78px;
+    & h4 {
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 100%;
+      letter-spacing: 0;
+      color: var(--blue1);
+      text-align: center;
+      margin: 0 0 10px;
     }
   }
 
@@ -241,7 +259,7 @@ onMounted(async () => {
 }
 .table-content {
   padding: 12px;
-  background-color: var(--blue9);
+  background-color: var(--blue15);
   border-radius: 5px;
 }
 
@@ -281,7 +299,7 @@ table.table-yui-kit {
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
   gap: 20px;
-  width: 650px;
+  width: 680px;
 }
 
 .center {
@@ -322,17 +340,6 @@ table.table-yui-kit tr.table-yui-kit__tr {
 table.table-yui-kit td.table-yui-kit__td {
   padding: 10px 8px;
   height: 100%;
-
-  & .badges {
-    display: flex;
-    margin: 0;
-    gap: 8px;
-    flex-wrap: wrap;
-
-    & > div {
-      margin: 0;
-    }
-  }
 }
 
 .center {
@@ -343,7 +350,7 @@ table.table-yui-kit td.table-yui-kit__td {
 }
 
 :deep(.table-yui-kit tbody.table-yui-kit__tbody) {
-  --width: 650px;
+  --width: 674px;
 }
 
 :deep(.checkbox-yui-kit_small) {
