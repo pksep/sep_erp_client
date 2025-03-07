@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <main>
     <div class="block header_block">
       <DatePicterRange
         @unmount="changeDatePicterRange"
@@ -8,33 +8,36 @@
     </div>
 
     <div>
-      <div
-        @scroll="callPagination"
-        class="table-yui-kit__border"
-        style="margin-left: 5px"
-      >
+      <div @scroll="callPagination" class="table-yui-kit__border">
         <table class="table-yui-kit">
           <thead class="table-yui-kit__thead">
             <tr class="table-yui-kit__tr">
-              <th class="table-yui-kit__th" scope="col" colspan="11"></th>
-              <th class="table-yui-kit__th" scope="col" colspan="3">
+              <th class="table-yui-kit__th colored">№</th>
+              <th class="table-yui-kit__th colored">Табельный номер</th>
+              <th class="table-yui-kit__th colored">Сотрудник</th>
+              <th class="table-yui-kit__th colored">Дата</th>
+              <th class="table-yui-kit__th colored">Сущность</th>
+            </tr>
+
+            <tr class="table-yui-kit__tr">
+              <th
+                class="table-yui-kit__th colored"
+                scope="col"
+                colspan="11"
+              ></th>
+              <th class="table-yui-kit__th colored" scope="col" colspan="3">
                 За 1 шт.
               </th>
-              <th class="table-yui-kit__th" scope="col" colspan="4">
+              <th class="table-yui-kit__th colored" scope="col" colspan="4">
                 За партию
               </th>
-              <!-- <th scope="col" colspan="7"></th> -->
             </tr>
-            <tr class="table-yui-kit__tr">
-              <th class="table-yui-kit__th">№</th>
-              <th class="table-yui-kit__th">Табельный номер</th>
-              <th class="table-yui-kit__th">Сотрудник</th>
-              <th class="table-yui-kit__th">Дата</th>
-              <th class="table-yui-kit__th">
-                Наименование действий (выполнение задания, выполнение операции с
-                производства или сборки, действия в ПО Конструктор - создал,
-                изменил и т.д.)
-              </th>
+            <!-- <th class="table-yui-kit__th colored"> -->
+            <!--   Наименование действий (выполнение задания, выполнение операции с -->
+            <!--   производства или сборки, действия в ПО Конструктор - создал, -->
+            <!--   изменил и т.д.) -->
+            <!-- </th> -->
+            <!--
               <th class="table-yui-kit__th">Тип</th>
               <th class="table-yui-kit__th">Обозначение</th>
               <th class="table-yui-kit__th">Наименование</th>
@@ -49,7 +52,8 @@
               <th class="table-yui-kit__th">Машинное время, н.ч.</th>
               <th class="table-yui-kit__th">Всего, н.ч.</th>
               <th class="table-yui-kit__th">Примечание</th>
-              <!-- "закомментировать и описать в комментариях, что нужно к ним вернуться позже"
+-->
+            <!-- "закомментировать и описать в комментариях, что нужно к ним вернуться позже"
           Давид 22.08.2024
           <th>Задания, н.ч.</th>
           <th>План за день, н.ч.</th>
@@ -57,7 +61,6 @@
           <th>План за период, н.ч.</th>
           <th>Итого по сотруднику за период, н.ч.</th>
           <th>Потери выработки за период, н.ч.</th> -->
-            </tr>
           </thead>
 
           <tbody class="table-yui-kit__tbody">
@@ -69,39 +72,47 @@
               <td class="table-yui-kit__td">
                 <span>{{ idx + 1 }}</span>
               </td>
-              <td class="center">{{ userObject(mark?.user_id)?.tabel }}</td>
-              <td>{{ userObject(mark.user_id)?.login }}</td>
-              <td>{{ mark.date_build }}</td>
-              <td>{{ mark.operation?.full_name }}</td>
-              <td class="center">Д</td>
-              <td>{{ mark?.metalloworking?.detal?.designation }}</td>
-              <td>{{ mark?.metalloworking?.detal?.name }}</td>
-              <td class="center">
+              <td class="table-yui-kit__td">
+                {{ userObject(mark?.user_id)?.tabel }}
+              </td>
+              <td class="table-yui-kit__td">
+                {{ userObject(mark.user_id)?.login }}
+              </td>
+              <td class="table-yui-kit__td">{{ mark.date_build }}</td>
+              <td class="table-yui-kit__td">{{ mark.operation?.full_name }}</td>
+              <td class="table-yui-kit__td">Д</td>
+              <td class="table-yui-kit__td">
+                {{ mark?.metalloworking?.detal?.designation }}
+              </td>
+              <td class="table-yui-kit__td">
+                {{ mark?.metalloworking?.detal?.name }}
+              </td>
+              <td class="table-yui-kit__td">
                 {{ mark?.metalloworking?.number_order?.split('_')[0] }}
               </td>
 
-              <td class="center">{{ mark.kol }}</td>
-              <td class="center">
+              <td class="table-yui-kit__td">{{ mark.kol }}</td>
+              <td class="table-yui-kit__td">
                 {{ getTime(mark.operation_execution_time).preTime }}
               </td>
-              <td class="center">
+              <td class="table-yui-kit__td">
                 {{ getTime(mark.operation_execution_time).helperTime }}
               </td>
-              <td class="center">
+              <td class="table-yui-kit__td">
                 {{ getTime(mark.operation_execution_time).mainTime }}
               </td>
-              <td class="center">
+              <td class="table-yui-kit__td">
                 {{ getTime(mark.operation_execution_time).preTime * mark.kol }}
               </td>
-              <td class="center">
+              <td class="table-yui-kit__td">
                 {{
                   getTime(mark.operation_execution_time).helperTime * mark.kol
                 }}
               </td>
-              <td class="center">
+              <td class="table-yui-kit__td">
                 {{ getTime(mark.operation_execution_time).mainTime * mark.kol }}
               </td>
-              <td class="center">
+              <td class="table-yui-kit__td">
                 {{
                   getTime(mark.operation_execution_time).preTime +
                   (Number(getTime(mark.operation_execution_time).helperTime) +
@@ -109,7 +120,7 @@
                     mark.kol
                 }}
               </td>
-              <td class="center">
+              <td class="table-yui-kit__td">
                 <img
                   src="@/assets/img/link.jpg"
                   @click="
@@ -123,13 +134,12 @@
               </td>
             </tr>
 
-            <tr>
-              <th scope="col" colspan="18"></th>
-              <th>Итого, н.ч.</th>
-              <th></th>
-              <th></th>
-              <th></th>
-            </tr>
+            <tablefooter>
+              <tr class="table-yui-kit__tr">
+                <th class="table-yui-kit__th" scope="col" colspan="18"></th>
+                <th class="table-yui-kit__th">Итого, н.ч.</th>
+              </tr>
+            </tablefooter>
           </tbody>
         </table>
       </div>
@@ -143,7 +153,7 @@
       />
       <Loader v-if="state.loader" />
     </div>
-  </div>
+  </main>
 </template>
 
 <script setup lang="ts">
