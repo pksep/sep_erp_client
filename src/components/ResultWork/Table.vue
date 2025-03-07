@@ -1,35 +1,49 @@
 <template>
-  <main>
-    <div class="block header_block">
-      <DatePicterRange
-        @unmount="changeDatePicterRange"
-        :set_ranges="state.dateRange"
-      />
-    </div>
+  <section data-testid="ResultWork-Table">
+    <!-- <DatePicterRange -->
+    <!--   @unmount="changeDatePicterRange" -->
+    <!--   :set_ranges="state.dateRange" -->
+    <!-- /> -->
 
-    <div>
-      <div @scroll="callPagination" class="table-yui-kit__border">
-        <table class="table-yui-kit">
+    <div data-testid="ResultWork-Table-Section">
+      <div
+        @scroll="callPagination"
+        class="table-yui-kit__border"
+        data-testid="ResultWork-TableSection-Scroll"
+      >
+        <table
+          class="table-yui-kit"
+          data-testid="ResultWork-TableSection-ScrollTable"
+        >
           <thead class="table-yui-kit__thead">
             <tr class="table-yui-kit__tr">
-              <th class="table-yui-kit__th colored">№</th>
-              <th class="table-yui-kit__th colored">Табельный номер</th>
-              <th class="table-yui-kit__th colored">Сотрудник</th>
-              <th class="table-yui-kit__th colored">Дата</th>
-              <th class="table-yui-kit__th colored">Сущность</th>
+              <th class="table-yui-kit__th colored" rowspan="2"></th>
+              <th class="table-yui-kit__th colored" rowspan="2">№</th>
+              <th class="table-yui-kit__th colored" rowspan="2">
+                Табельный номер
+              </th>
+              <th class="table-yui-kit__th colored" rowspan="2">Сотрудник</th>
+              <th class="table-yui-kit__th colored" rowspan="2">Дата</th>
+              <th class="table-yui-kit__th colored" rowspan="2">Операция</th>
+              <th class="table-yui-kit__th colored" colspan="4">Сущность</th>
+              <th class="table-yui-kit__th colored" colspan="4">За 1 шт.</th>
             </tr>
 
             <tr class="table-yui-kit__tr">
-              <th
-                class="table-yui-kit__th colored"
-                scope="col"
-                colspan="11"
-              ></th>
-              <th class="table-yui-kit__th colored" scope="col" colspan="3">
-                За 1 шт.
+              <th class="table-yui-kit__th colored" scope="col">Тип</th>
+              <th class="table-yui-kit__th colored" scope="col">Обозначения</th>
+              <th class="table-yui-kit__th colored" scope="col">Кол-во</th>
+              <th class="table-yui-kit__th colored" scope="col">
+                Наименование
               </th>
-              <th class="table-yui-kit__th colored" scope="col" colspan="4">
-                За партию
+              <th class="table-yui-kit__th colored" scope="col">
+                Подготовительное время, Н.Ч.
+              </th>
+              <th class="table-yui-kit__th colored" scope="col">
+                Вспомогательное время, Н.Ч.
+              </th>
+              <th class="table-yui-kit__th colored" scope="col">
+                Машинное время, Н.Ч.
               </th>
             </tr>
             <!-- <th class="table-yui-kit__th colored"> -->
@@ -69,6 +83,7 @@
               :key="mark.id"
               class="table-yui-kit__tr"
             >
+              <td class="table-yui-kit__td"></td>
               <td class="table-yui-kit__td">
                 <span>{{ idx + 1 }}</span>
               </td>
@@ -80,6 +95,7 @@
               </td>
               <td class="table-yui-kit__td">{{ mark.date_build }}</td>
               <td class="table-yui-kit__td">{{ mark.operation?.full_name }}</td>
+
               <td class="table-yui-kit__td">Д</td>
               <td class="table-yui-kit__td">
                 {{ mark?.metalloworking?.detal?.designation }}
@@ -91,7 +107,7 @@
                 {{ mark?.metalloworking?.number_order?.split('_')[0] }}
               </td>
 
-              <td class="table-yui-kit__td">{{ mark.kol }}</td>
+              <!-- <td class="table-yui-kit__td">{{ mark.kol }}</td> -->
               <td class="table-yui-kit__td">
                 {{ getTime(mark.operation_execution_time).preTime }}
               </td>
@@ -101,6 +117,7 @@
               <td class="table-yui-kit__td">
                 {{ getTime(mark.operation_execution_time).mainTime }}
               </td>
+              <!--
               <td class="table-yui-kit__td">
                 {{ getTime(mark.operation_execution_time).preTime * mark.kol }}
               </td>
@@ -120,6 +137,7 @@
                     mark.kol
                 }}
               </td>
+
               <td class="table-yui-kit__td">
                 <img
                   src="@/assets/img/link.jpg"
@@ -132,20 +150,21 @@
                   atl="Показать"
                 />
               </td>
+-->
             </tr>
 
+            <!--
             <tablefooter>
               <tr class="table-yui-kit__tr">
                 <th class="table-yui-kit__th" scope="col" colspan="18"></th>
                 <th class="table-yui-kit__th">Итого, н.ч.</th>
               </tr>
             </tablefooter>
+                        -->
           </tbody>
         </table>
       </div>
-      <div class="btn-control">
-        <button class="btn-small">Печать</button>
-      </div>
+      <YButton size="small">Печать</YButton>
       <ModalDescription
         v-if="state.descriptionKey"
         :key="state.descriptionKey"
@@ -153,18 +172,18 @@
       />
       <Loader v-if="state.loader" />
     </div>
-  </main>
+  </section>
 </template>
 
 <script setup lang="ts">
-import DatePicterRange from '@/UI/DatePicterRange';
+// import DatePicterRange from '@/UI/DatePicterRange';
 import { computed, onDeactivated, onMounted, reactive, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { ITableProps } from '@/components/ResultWork/interfaces/interfaces';
 import { useMarkStore } from '@/stores/marks';
 import { OperationTime } from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription';
-import { random } from 'lodash';
+// import { random } from 'lodash';
 import { handleScroll } from '@/utils/pagination';
 
 const usersStore = useUsersStore();
@@ -205,10 +224,12 @@ const userObject = id => {
   return null;
 };
 
+/*
 const openDescription = description => {
   state.descriptionKey = random(1, 999);
   state.description = description;
 };
+*/
 
 const getTime = operation => {
   if (!operation) return { preTime: 0, helperTime: 0, mainTime: 0 };
@@ -221,6 +242,7 @@ const clearPaginationData = () => {
   marksStore.clearMarksData();
 };
 
+/*
 const changeDatePicterRange = async val => {
   if (
     String(val.end) !== String(state.dateRange.end) ||
@@ -231,6 +253,7 @@ const changeDatePicterRange = async val => {
     await updateData();
   }
 };
+*/
 
 const updateData = async () => {
   await marksStore.fetchResultWorkMarks({
@@ -271,9 +294,7 @@ onDeactivated(() => {
 </script>
 <style scoped>
 .scroll-table {
-  user-select: none;
-  width: 100%;
-  height: 70vh !important;
-  overflow-y: scroll;
+  /* overflow-y: scroll; */
+  /* user-select: none; */
 }
 </style>

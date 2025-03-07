@@ -1,81 +1,62 @@
 <template>
-  <div>
-    <h3>Результаты работы</h3>
-    <div class="type-issue">
-      <div class="filter-resp">
-        <strong style="margin-left: 20px">Фильтрация по сотрудникам:</strong>
-        <img
-          src="@/assets/img/link.jpg"
-          @click="selectUser"
-          class="link_img"
-          atl="Показать"
-        />
-      </div>
-      <button v-if="state.responsibleUserId" @click="clearResponsibleUser">
-        Сбросить фильтр
-      </button>
+  <main class="result-work" data-testid="ResultWork">
+    <h3 class="result-work__title" data-testid="ResultWork-Title">
+      Результаты работы
+    </h3>
+    <div data-testid="ResultWork-ResponsibleBlock">
+      <YCalendar is-range data-testid="ResultWork-ResponsibleBlock-Calendar" />
+      <YSelectFilter
+        title="Операция:"
+        data-testid="ResultWork-ResponsibleBlock-SelectOperation"
+      />
+      <YSelectFilter
+        title="Сотрудник:"
+        data-testid="ResultWork-ResponsibleBlock-SelectEmployee"
+        @change="selectUser"
+      />
+      <YButton
+        type="primary"
+        size="small"
+        :disabled="state.responsibleUserId ?? true"
+        @click="clearResponsibleUser"
+        data-testid="ResultWork-ResponsibleBlock-Clear"
+      >
+        Сбросить
+      </YButton>
     </div>
 
     <TableResultWorkers
       v-if="!state.loader"
       :responsible-user-id="state.responsibleUserId"
     />
-    <ModalUsersList
-      v-if="state.keyModalUser"
-      :key="state.keyModalUser"
-      :get_one="true"
-      @unmount="unmount_user"
-    />
-    <Loader v-if="state.loader" />
-  </div>
+    <ModalUsersList v-if="state.openModal" get_one @unmount="unmountUser" />
+    <YLoader data-testid="ResultWork-Loader" v-if="state.loader" />
+  </main>
 </template>
 
 <script setup lang="ts">
-import TableResultWorkers from '@/components/ResultWork/Table';
-import { random } from 'lodash';
+// import { random } from 'lodash';
 import { reactive } from 'vue';
+import TableResultWorkers from '@/components/ResultWork/Table';
 import ModalUsersList from '@/components/Users/ModalListUser';
 
 const state = reactive({
   loader: false,
   responsibleUserId: null,
-  keyModalUser: 0
+  openModal: false
 });
 
 const selectUser = () => {
-  state.keyModalUser = random(1, 999);
+  state.openModal = true;
 };
 
 const clearResponsibleUser = () => {
   state.responsibleUserId = null;
 };
 
-const unmount_user = async user => {
+const unmountUser = async (user: any): Promise<void> => {
   state.responsibleUserId = user?.id;
 };
 </script>
-<style scoped>
-.block {
-  padding: 5px;
-}
-.block .btn {
-  margin: 0px;
-}
-.block * {
-  margin-left: 5px;
-}
-.block input {
-  width: 90px;
-}
-.filter-resp {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
 
-.type-issue {
-  display: flex;
-  align-self: center;
-  gap: 10px;
-}
-</style>
+<style scoped></style>
