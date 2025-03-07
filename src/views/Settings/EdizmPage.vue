@@ -1,26 +1,23 @@
 <template>
-  <div class="edizm-page" data-testid="EdizmPage">
-    <h3 data-testid="EdizmPage-header">
-      2. {{ $t('views.settings.unitsOfMeasurement') }}
-    </h3>
-    <div class="edizm-page__row" data-testid="EdizmPage-Row">
-      <BaseSection class="edizm-page__section">
-        <BaseTable
-          :headers="state.headers"
-          :sections="state.sections"
-          :styles="state.styles"
-        />
-      </BaseSection>
-    </div>
+  <BasePage class="edizm-page" data-testid="EdizmPage">
+    <template #title>2. {{ $t('views.settings.unitsOfMeasurement') }}</template>
 
-    <ModalAddEdizm
-      @unmount="unmount"
-      :parametrs="state.parametrs"
-      v-if="state.showIs"
-      :key="state.keyModals"
-    />
-    <Loader v-if="state.loader" />
-  </div>
+    <template #default>
+      <div class="edizm-page__row" data-testid="EdizmPage-Row">
+        <BaseSection class="edizm-page__section">
+          <EdizmTable :headers="state.headers" :sections="state.sections" />
+        </BaseSection>
+      </div>
+
+      <ModalAddEdizm
+        @unmount="unmount"
+        :parametrs="state.parametrs"
+        v-if="state.showIs"
+        :key="state.keyModals"
+      />
+      <Loader v-if="state.loader" />
+    </template>
+  </BasePage>
 </template>
 
 <script setup lang="ts">
@@ -29,11 +26,9 @@ import ModalAddEdizm from '@/components/Edizm/ModalAddEdizm';
 import { onMounted, reactive } from 'vue';
 import { useEdizmStore } from '@/stores/edizm';
 import BaseSection from '@/components/BaseSection/BaseSection.vue';
-import {
-  ISectionTable,
-  ITableStyles
-} from '@/components/BaseTable/interface/interface';
-import BaseTable from '@/components/BaseTable/BaseTable.vue';
+import { ISectionTable } from '@/components/BaseTable/interface/interface';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import EdizmTable from '@/components/Edizm/EdizmTable.vue';
 
 const edizmStore = useEdizmStore();
 const state = reactive<{
@@ -42,9 +37,8 @@ const state = reactive<{
   keyModals: number;
   parametrs: any;
   loader: boolean;
-  headers: string[];
+  headers: [string, string];
   sections: ISectionTable<[string, string]>[];
-  styles: ITableStyles[];
 }>({
   typeapp: 'create',
   showIs: false,
@@ -124,12 +118,6 @@ const state = reactive<{
     {
       title: 'Технические единицы',
       values: []
-    }
-  ],
-  styles: [
-    {
-      columnCount: 2,
-      styles: ['base-table__td_center']
     }
   ]
 });
