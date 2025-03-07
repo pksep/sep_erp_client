@@ -19,4 +19,5 @@ export class GetAllAssembleKitDto {
   assembly_id?: number;
   cbeds_ids?: number[] = [];
   product_ids?: number[] = [];
+  isShowDeactivate: boolean;
 }

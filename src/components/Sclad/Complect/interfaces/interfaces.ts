@@ -1,4 +1,5 @@
 import { modelsInclude } from '@/components/IssueShipment/interfaces/interfaces';
+import { IzdType } from '@sep-erp-server/zod-shared';
 
 export interface IModalComplectKitProps {
   selectKit?: any;
@@ -35,7 +36,7 @@ export interface IModalListWaybillForStockProps {
 }
 
 export interface ITableComplectProps {
-  type?: string;
+  type?: IzdType | 'all';
   parentType?: any;
   modelsInclude?: modelsInclude[];
 }

@@ -272,7 +272,7 @@
               class="btn-status btn-black"
               style="height: 0px"
               :disabled="state.loader"
-              @click="saveProduct"
+              @click="preSaveProduct"
             >
               Сохранить
             </button>
@@ -388,6 +388,13 @@
       :object_id="state.getOneSelectProduct.id"
     />
 
+    <ModalPromptMini
+      v-if="state.keyPromptMini"
+      :key="state.keyPromptMini"
+      :text="'При обновлении спецификации, наборы на сборку станут неактуальными. Желаете продолжить?'"
+      @unmount="unmountPrompt"
+    />
+
     <Loader v-if="state.loader" />
   </div>
 </template>
@@ -414,10 +421,13 @@ import { useUsersStore } from '@/stores/users';
 import { IzdType, ModuleInclude } from '@sep-erp-server/zod-shared';
 import { sha256 } from 'js-sha256';
 import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
+import ModalPromptMini from '@/UI/ModalPromptMini.vue';
+import { useAssembleStore } from '@/stores/assemble';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
 const authStore = useAuthStore();
+const assembleStore = useAssembleStore();
 const navigationStore = useNavigationStore();
 const route = useRoute();
 const router = useRouter();
@@ -426,6 +436,7 @@ const state = reactive({
   idWithThisDesignation: Number(route.params.id),
   isSpecificationChanged: false,
   customProduct: false,
+  keyPromptMini: null,
   obj: {
     articl: '',
     name: '',
@@ -448,6 +459,8 @@ const state = reactive({
   listCbed: [],
   listDetalInitial: [],
   listCbedInitial: [],
+  listPokDetInitial: [],
+  listMaterialInitial: [],
 
   listMaterials: [],
 
@@ -508,6 +521,13 @@ watch(
   }
 );
 
+const unmountPrompt = async (data: boolean): Promise<void> => {
+  if (data) {
+    await saveProduct();
+  }
+  state.keyPromptMini = null;
+};
+
 const unmountTechProcess = tp => {
   if (!tp?.id) return false;
 
@@ -549,11 +569,21 @@ const unmountFile = e => {
 };
 
 const unmountMaterial = mat => {
+  let listToCheck = [];
   if (state.instanMaterial == 2) {
+    listToCheck = state.listPokDetInitial;
     state.listPokDet = mat.materialList;
   }
   if (state.instanMaterial == 3) {
+    listToCheck = state.listMaterialInitial;
     state.materialList = mat.materialList;
+  }
+
+  if (!state.isSpecificationChanged) {
+    state.isSpecificationChanged = !isListsEquial(
+      listToCheck,
+      mat.materialList
+    );
   }
 };
 
@@ -587,7 +617,7 @@ const checkDesignationUniq = async () => {
   }
 };
 
-const saveProduct = async () => {
+const preSaveProduct = async () => {
   await checkDesignationUniq();
   if (state.obj.name.length < 3) {
     return showMessage(
@@ -604,6 +634,21 @@ const saveProduct = async () => {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 
+  if (route.params.copy == 'true' || !state.isSpecificationChanged) {
+    await saveProduct();
+  } else {
+    state.loader = true;
+    const count = await assembleStore.fetchСountActiveKitsById(
+      state.id,
+      IzdType.product
+    );
+    state.loader = false;
+    if (Number(count)) state.keyPromptMini = random(1, 999);
+    else await saveProduct();
+  }
+};
+
+const saveProduct = async () => {
   if (!state.formData) state.formData = new FormData();
   state.loader = true;
 
@@ -759,6 +804,8 @@ const updateForEdit = async () => {
 
   state.listDetalInitial = [].concat(state.getOneSelectProduct.listDetal);
   state.listCbedInitial = [].concat(state.getOneSelectProduct.listCbed);
+  state.listMaterialInitial = [].concat(state.getOneSelectProduct.listCbed);
+  state.listPokDetInitial = [].concat(state.getOneSelectProduct.listCbed);
 
   state.obj.designation = state.getOneSelectProduct.designation;
 
