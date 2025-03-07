@@ -21,6 +21,7 @@
       <button
         class="btn-small btn-del"
         @click="showDesactiveKits"
+        :disabled="!Boolean(state.disactiveCount)"
         data-testid="TableComplect-SelectList-Disactive"
       >
         Неактуальные наборы ({{ state.disactiveCount }})

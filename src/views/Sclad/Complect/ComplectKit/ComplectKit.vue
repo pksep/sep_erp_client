@@ -76,8 +76,9 @@
         Сбросить все фильтры
       </button>
       <button
-        class="btn-small btn-del"
+        :class="{ 'btn-small': true, 'btn-del': true }"
         @click="showDesactiveKits"
+        :disabled="!Boolean(state.disactiveCount)"
         data-testid="ComplectKit-SelectList-Disactive"
       >
         Неактуальные наборы ({{ state.disactiveCount }})
