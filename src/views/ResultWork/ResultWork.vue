@@ -34,15 +34,20 @@
         Сбросить
       </YButton>
     </div>
-
     <TableResultWorkers
       v-if="!state.loader"
       v-model="state.obj"
       :date-range="state.dateRange"
     />
-    <ModalUsersList v-if="state.openModal" get_one @unmount="unmountUser" />
-    <YLoader data-testid="ResultWork-Loader" v-if="state.loader" />
+    <ModalUsersList
+      v-if="state.openModal"
+      :users-list="state.obj.users"
+      :open-modal="state.openModal"
+      @close="state.openModal = false"
+      @unmount="unmountUser"
+    />
   </main>
+  <YLoader data-testid="ResultWork-Loader" v-if="state.loader" />
 </template>
 
 <script setup lang="ts">
@@ -82,7 +87,7 @@ const unmountUser = async (user: any): Promise<void> => {
   state.openModal = false;
 };
 
-const changeDatePicker = async (val: IRangeForDatePicker): void => {
+const changeDatePicker = async (val: IRangeForDatePicker): Promise<void> => {
   state.dateRange = val;
 };
 </script>
@@ -90,19 +95,14 @@ const changeDatePicker = async (val: IRangeForDatePicker): void => {
 <style scoped>
 .result-work {
   display: grid;
-  border: none;
+  justify-content: start;
   gap: 15px;
-  padding: 0;
-  align-items: initial;
-  margin: 0;
-  & * {
-    margin: 0;
-  }
 }
 
 .result-work__title {
   font-size: 16px;
   color: var(--text-black);
+  margin: 0;
   margin-top: 10px;
 }
 

@@ -1,9 +1,10 @@
 export interface IModalListUserProps {
-  usersList: any[];
-  get_one: boolean;
+    usersList: any[];
+    getOne?: boolean;
+    openModal: boolean;
 }
 
 export interface IUserTableListProps {
-  ids: number[];
-  isLight: boolean;
+    ids: number[];
+    isLight: boolean;
 }

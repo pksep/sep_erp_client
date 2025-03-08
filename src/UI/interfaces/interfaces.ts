@@ -70,6 +70,7 @@ export interface IMiniNavigationProps {
 
 export interface IModalDescriptionProps {
   parametrs?: string;
+  openModal: boolean;
 }
 
 export interface IModalPromptMiniProps {

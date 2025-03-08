@@ -162,6 +162,7 @@
                 data-testid="ResultWork-TBodyRow-More"
               >
                 <YIcon
+                  @click="openDescription(mark.description)"
                   class="result-work__table-icon"
                   name="more-horizontal"
                   width="16"
@@ -299,7 +300,9 @@
     >
     <ModalDescription
       data-testid="ResultWork-ModalDescription"
-      v-if="false"
+      v-if="state.openModal"
+      @close="state.openModal = false"
+      :open-modal="state.openModal"
       :parametrs="state.description"
     />
     <Loader v-if="state.loader" data-testid="ResultWork-Loader" />
@@ -328,6 +331,7 @@ const state = reactive({
   page: 0,
   isScrolling: false,
   description: '',
+  openModal: false,
   getMarksCount: computed(() => marksStore.getMarksCount),
   getMarks: computed(() => marksStore.getMarks),
   getUsers: computed(() => usersStore.getUsers)
@@ -342,12 +346,10 @@ const userObject = id => {
   return null;
 };
 
-/*
 const openDescription = description => {
-  state.descriptionKey = random(1, 999);
+  state.openModal = true;
   state.description = description;
 };
-*/
 
 const getTime = operation => {
   if (!operation) return { preTime: 0, helperTime: 0, mainTime: 0 };

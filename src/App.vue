@@ -116,19 +116,6 @@ td {
   white-space: pre-wrap;
 }
 
-.result-work {
-  margin: 10px;
-  border: 1px solid #d3d3d3;
-  border-radius: 5px;
-  padding: 20px;
-  display: flex;
-  align-items: center;
-}
-
-.result-work * {
-  margin-left: 10px;
-}
-
 option {
   white-space: pre-wrap;
 }
