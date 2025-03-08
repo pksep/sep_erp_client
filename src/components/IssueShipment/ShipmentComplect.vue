@@ -81,11 +81,17 @@ const state = reactive({
 const assembleStore = useAssembleStore();
 
 const updateData = async () => {
+  const productId =
+    typeof props.shipment === 'number'
+      ? props.shipment
+      : props.shipment?.productId;
   state.loader = true;
   const assembly = await assembleStore.fetchAsseblyByIzdId({
-    id: props.shipment.productId,
+    id: productId,
     type_izd: IzdType.product
   });
+
+  if (!productId) return;
 
   if (!assembly) {
     closeModal();
@@ -147,7 +153,6 @@ const closeModal = () => {
 watch(
   () => props.shipment,
   async () => {
-    console.log(props.shipment);
     await updateData();
   }
 );

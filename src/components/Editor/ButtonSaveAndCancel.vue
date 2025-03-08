@@ -28,7 +28,7 @@
       <YButton
         v-if="props.action === ActionsEnum.update"
         type="outline"
-        @click="createCopy"
+        @click="addOrderInProduct"
         size="medium"
       >
         <template v-slot:left-icon>
@@ -109,6 +109,11 @@ const createCopy = async () => {
   await router.push({ path: `/${props.type}/edit/true/${id.value}` });
 };
 
+const addOrderInProduct = async () => {
+  await router.push({ path: `/` });
+  await router.push({ path: `/addorder/false/${id.value}/0` });
+};
+
 const save = () => emits('save');
 </script>
 
@@ -127,6 +132,10 @@ const save = () => emits('save');
   right: 24px;
   z-index: 2;
   border-radius: 10px;
+
+  & > div {
+    height: 50px;
+  }
 }
 
 .editor-button__center {

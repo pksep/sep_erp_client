@@ -21,9 +21,7 @@
             </div>
             <div class="file_content">
               <h3>Медиа файлы</h3>
-              <AttachFileComponent
-                :model-value="state.getOneShipments.documents"
-              />
+              <AttachFileComponent v-model="state.getOneShipments.documents" />
             </div>
           </div>
           <ModalHistoryAction
