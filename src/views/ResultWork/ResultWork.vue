@@ -27,7 +27,7 @@
       <YButton
         type="primary"
         size="small"
-        :disabled="state.responsibleUserId ?? true"
+        :disabled="state.isClearDisabled"
         @click="clearResponsibleUser"
         data-testid="ResultWork-ResponsibleBlock-Clear"
       >
@@ -38,7 +38,6 @@
     <TableResultWorkers
       v-if="!state.loader"
       v-model="state.obj"
-      :responsible-user-id="state.responsibleUserId"
       :date-range="state.dateRange"
     />
     <ModalUsersList v-if="state.openModal" get_one @unmount="unmountUser" />
@@ -51,34 +50,39 @@
 import { reactive } from 'vue';
 import TableResultWorkers from '@/components/ResultWork/Table';
 import ModalUsersList from '@/components/Users/ModalListUser';
+import type { IRangeForDatePicker } from 'sep-yui';
 
 const state = reactive({
   obj: {
     users: [],
-    marks: []
+    marks: [],
+    userId: null
   },
   loader: false,
-  responsibleUserId: null,
-  openModal: false,
   dateRange: {
     start: new Date(1985, 1, 1),
     end: new Date()
-  }
+  },
+  isClearDisabled: true,
+  openModal: false
 });
 
-const selectUser = () => {
+const selectUser = (): void => {
   state.openModal = true;
 };
 
-const clearResponsibleUser = () => {
-  state.responsibleUserId = null;
+const clearResponsibleUser = (): void => {
+  state.obj.userId = null;
+  state.isClearDisabled = true;
 };
 
 const unmountUser = async (user: any): Promise<void> => {
-  state.responsibleUserId = user?.id;
+  state.obj.userId = user?.id;
+  state.isClearDisabled = false;
+  state.openModal = false;
 };
 
-const changeDatePicker = async val => {
+const changeDatePicker = async (val: IRangeForDatePicker): void => {
   state.dateRange = val;
 };
 </script>
@@ -87,11 +91,25 @@ const changeDatePicker = async val => {
 .result-work {
   display: grid;
   border: none;
+  gap: 15px;
   padding: 0;
   align-items: initial;
   margin: 0;
   & * {
     margin: 0;
   }
+}
+
+.result-work__title {
+  font-size: 16px;
+  color: var(--text-black);
+  margin-top: 10px;
+}
+
+.result-work__responsible-block {
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: start;
+  gap: 10px;
 }
 </style>

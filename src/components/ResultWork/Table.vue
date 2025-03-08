@@ -1,9 +1,9 @@
 <template>
-  <section data-testid="ResultWork-Table">
-    <div data-testid="ResultWork-Table-Section">
+  <section class="result-work__table-section" data-testid="ResultWork-Table">
+    <div class="result-work__table" data-testid="ResultWork-Table-Section">
       <div
         @scroll="callPagination"
-        class="table-yui-kit__border"
+        class="result-work__table-scroll table-yui-kit__border"
         data-testid="ResultWork-TableSection-Scroll"
       >
         <table
@@ -16,7 +16,7 @@
           >
             <tr class="table-yui-kit__tr" data-testid="ResultWork-Thead-Row1">
               <th
-                class="table-yui-kit__th colored"
+                class="table-yui-kit__th__icon table-yui-kit__th colored"
                 data-testid="ResultWork-TheadRow1-More"
                 rowspan="2"
               ></th>
@@ -134,12 +134,6 @@
               <th class="table-yui-kit__th">Заказ</th>
 
               <th class="table-yui-kit__th">Кол-во, шт.</th>
-              <th class="table-yui-kit__th">Подготовит-е время, н.ч.</th>
-              <th class="table-yui-kit__th">Вспомогат-е время, н.ч.</th>
-              <th class="table-yui-kit__th">Машинное время, н.ч.</th>
-              <th class="table-yui-kit__th">Подготовит-е время, н.ч.</th>
-              <th class="table-yui-kit__th">Вспомогат-е время, н.ч.</th>
-              <th class="table-yui-kit__th">Машинное время, н.ч.</th>
               <th class="table-yui-kit__th">Всего, н.ч.</th>
               <th class="table-yui-kit__th">Примечание</th>
 -->
@@ -166,7 +160,14 @@
               <td
                 class="table-yui-kit__td"
                 data-testid="ResultWork-TBodyRow-More"
-              ></td>
+              >
+                <YIcon
+                  class="result-work__table-icon"
+                  name="more-horizontal"
+                  width="16"
+                  height="16"
+                />
+              </td>
               <td
                 class="table-yui-kit__td"
                 data-testid="ResultWork-TBodyRow-Number"
@@ -289,45 +290,44 @@
           </tbody>
         </table>
       </div>
-      <YButton size="small" data-testid="ResultWork-Button-Print"
-        >Печать</YButton
-      >
-      <ModalDescription
-        data-testid="ResultWork-ModalDescription"
-        v-if="state.descriptionKey"
-        :key="state.descriptionKey"
-        :parametrs="state.description"
-      />
-      <Loader v-if="state.loader" data-testid="ResultWork-Loader" />
     </div>
+    <YButton
+      class="result-work__print-button"
+      size="small"
+      data-testid="ResultWork-Button-Print"
+      >Печать</YButton
+    >
+    <ModalDescription
+      data-testid="ResultWork-ModalDescription"
+      v-if="false"
+      :parametrs="state.description"
+    />
+    <Loader v-if="state.loader" data-testid="ResultWork-Loader" />
   </section>
 </template>
 
 <script setup lang="ts">
-// import DatePicterRange from '@/UI/DatePicterRange';
+// import { random } from 'lodash';
 import { computed, onDeactivated, onMounted, reactive, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
-import { ITableProps } from '@/components/ResultWork/interfaces/interfaces';
 import { useMarkStore } from '@/stores/marks';
-import { OperationTime } from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription';
-// import { random } from 'lodash';
 import { handleScroll } from '@/utils/pagination';
 import { unwrapTitle } from '@/utils';
+import { OperationTime } from '@sep-erp-server/zod-shared';
+import type { IRangeForDatePicker } from 'sep-yui';
+import type { IResultWorkTableProps } from './interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const marksStore = useMarkStore();
 
-const props = withDefaults(defineProps<ITableProps>(), {
-  responsibleUserId: null
-});
+const props = defineProps<IResultWorkTableProps>();
 
 const state = reactive({
   loader: true,
   page: 0,
   isScrolling: false,
   description: '',
-  descriptionKey: 0,
   getMarksCount: computed(() => marksStore.getMarksCount),
   getMarks: computed(() => marksStore.getMarks),
   getUsers: computed(() => usersStore.getUsers)
@@ -335,15 +335,6 @@ const state = reactive({
 
 const obj = defineModel();
 
-watch(
-  () => props.responsibleUserId,
-  async () => {
-    state.loader = true;
-    clearPaginationData();
-    await updateData();
-    state.loader = false;
-  }
-);
 const userObject = id => {
   for (const user of state.getUsers) {
     if (user.id == id) return user;
@@ -370,30 +361,42 @@ const clearPaginationData = () => {
 };
 
 watch(
-  () => props.dateRange,
-  async () => {
+  () => obj.value,
+  async newValue => {
     state.loader = true;
-    clearPaginationData();
-    await updateData();
+    if (newValue?.userId) {
+      clearPaginationData();
+      await updateData(props.dateRange);
+    }
     state.loader = false;
   }
 );
 
-const updateData = async () => {
+watch(
+  () => props.dateRange,
+  async newValue => {
+    state.loader = true;
+    clearPaginationData();
+    await updateData(newValue);
+    state.loader = false;
+  }
+);
+
+const updateData = async (dateRange: IRangeForDatePicker): Promise<void> => {
   const date = {
-    start: props.dateRange.start.toLocaleString('ru-RU'),
-    end: props.dateRange.end.toLocaleString('ru-RU')
+    start: dateRange?.start.toLocaleString('ru-RU') || new Date(1985, 1, 1),
+    end: dateRange?.end.toLocaleString('ru-RU') || new Date()
   };
   await marksStore.fetchResultWorkMarks({
     page: state.page,
-    responsibleUserId: props.responsibleUserId,
+    responsibleUserId: obj.value?.userId,
     dateRange: date
   });
 };
 const paginationFetch = async () => {
   state.loader = true;
   state.page += 1;
-  await updateData();
+  await updateData(props.dateRange);
   state.loader = false;
 };
 
@@ -404,7 +407,7 @@ const callPagination = event => {
     filesCount: state.getMarksCount,
     allFilesLength: state.getMarks.length,
     state: state,
-    scrollElement: '.scroll-table',
+    scrollElement: '.result-work__table-scroll',
     el: document
   });
 };
@@ -420,12 +423,15 @@ const unwrapMarks = (marksObject: any[]): unknown[] => [
 onMounted(async () => {
   state.loader = true;
   marksStore.clearMarksData();
+
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
-  await updateData();
+
+  await updateData(props.dateRange);
 
   obj.value = {
     users: unwrapTitle(state.getUsers),
-    marks: unwrapMarks(state.getMarks)
+    marks: unwrapMarks(state.getMarks),
+    userId: null
   };
 
   state.loader = false;
@@ -439,14 +445,48 @@ onDeactivated(() => {
 table.table-yui-kit {
   width: 100%;
   border: none;
+  margin-top: 0;
   & th.table-yui-kit__th,
   td.table-yui-kit__td {
     font-size: 14px;
   }
 }
 
+table.table-yui-kit thead.table-yui-kit__thead {
+  z-index: 1;
+}
+
 table.table-yui-kit th.table-yui-kit__th.table-yui-kit__th_no-rounded {
   border-top-left-radius: 0;
   border-top-right-radius: 0;
+}
+
+table.table-yui-kit tbody.table-yui-kit__tbody {
+  height: 100%;
+}
+
+.result-work__table-icon {
+  transform: rotate(90deg);
+}
+
+.result-work__table {
+  padding: 15px;
+  overflow-y: auto;
+  background: var(--white);
+  border-radius: 10px;
+}
+
+.result-work__table-section {
+  display: grid;
+  gap: 10px;
+}
+
+.result-work__print-button {
+  justify-self: end;
+}
+
+.result-work__table-scroll {
+  height: 58vh;
+  overflow-y: auto;
 }
 </style>

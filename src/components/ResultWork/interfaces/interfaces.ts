@@ -1,7 +1,10 @@
-export interface ITableProps {
-  responsibleUserId: number | null;
-  dateRange: {
-    start: Date;
-    end: Date;
+import type { IRangeForDatePicker } from 'sep-yui';
+
+export interface IResultWorkTableProps {
+  modelValue: {
+    users: Array<any>;
+    marks: Array<any>;
+    userId: number | null;
   };
+  dateRange: IRangeForDatePicker;
 }
