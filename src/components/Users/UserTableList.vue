@@ -1,43 +1,104 @@
 <template>
-  <div class="user-table-list" data-testid="UserTableList">
+  <div class="user-table-list" :data-testid="props.dataTestid">
     <div
       class="table-yui-kit__border user-table-list__scroll-table"
       @scroll="callPagination"
       data-testid="UserTableList-ScrollTable"
     >
-      <table class="table-yui-kit">
-        <thead class="table-yui-kit__thead">
-          <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="10%">
-              <YCheckbox />
+      <table class="table-yui-kit" data-testid="UserTableList-Table">
+        <thead
+          class="table-yui-kit__thead"
+          data-testid="UserTableList-Table-Thead"
+        >
+          <tr
+            class="table-yui-kit__tr"
+            data-testid="UserTableList-Thead-TableRow"
+          >
+            <th
+              class="table-yui-kit__th colored"
+              data-testid="UserTableList-Thead-Checkbox"
+              width="10%"
+            >
+              <YCheckbox
+                size="small"
+                @change="checkAll"
+                data-testid="UserTableList-Thead-InputCheckbox"
+                :modelValue="getCheckAll(Object.values(state.checked))"
+              />
             </th>
-            <th class="table-yui-kit__th colored" width="20%">
+            <th
+              class="table-yui-kit__th colored"
+              width="20%"
+              data-testid="UserTableList-Thead-TabelNumber"
+            >
               Табельный номер
             </th>
-            <th class="table-yui-kit__th colored" width="35%">Должность</th>
-            <th class="table-yui-kit__th colored" width="35%">ФИО</th>
+            <th
+              class="table-yui-kit__th colored"
+              width="35%"
+              data-testid="UserTableList-Thead-JobTitle"
+            >
+              Должность
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="35%"
+              data-testid="UserTableList-Thead-FullName"
+            >
+              ФИО
+            </th>
           </tr>
-          <tr class="table-yui-kit__tr">
-            <td colspan="4" class="table-yui-kit__td">
+          <tr
+            class="table-yui-kit__tr"
+            data-testid="UserTableList-Thead-SearchRow"
+          >
+            <td
+              colspan="4"
+              class="table-yui-kit__td-search"
+              data-testid="UserTableList-Thead-Search"
+            >
               <YSearch
-                :placeholder="'Поиск по инициалам и Табелю'"
+                placeholder="Поиск по инициалам и Табелю"
                 v-model="state.searchStr"
+                data-testid="UserTableList-Thead-SearchInput"
               />
             </td>
           </tr>
         </thead>
-        <tbody class="table-yui-kit__tbody">
+        <tbody class="table-yui-kit__tbody" data-testid="UserTableList-TBody">
           <tr
             class="table-yui-kit__tr"
             v-for="user in state.getUsersPaginate"
-            :key="user"
+            :key="user.id"
             @click="getUsersAllFolder(user)"
+            :data-testid="`UserTableList-TBody-TableRow${user.id}`"
           >
-            <td class="table-yui-kit__td">{{ user.tabel }}</td>
-            <td class="table-yui-kit__td">
+            <td
+              class="table-yui-kit__td"
+              data-testid="UserTableList-TBody-Checkbox"
+            >
+              <YCheckbox
+                v-model="state.checked[user.id]"
+                size="small"
+                data-testid="UserTableList-TBody-CheckboxInput"
+              />
+            </td>
+            <td
+              class="table-yui-kit__td"
+              data-testid="UserTableList-TBody-TabelNumber"
+            >
+              {{ user.tabel }}
+            </td>
+            <td
+              class="table-yui-kit__td"
+              data-testid="UserTableList-TBody-JobTitle"
+            >
               {{ user.role ? user.role.name : '' }}
             </td>
-            <td class="table-yui-kit__td">
+            <td
+              class="table-yui-kit__td"
+              data-testid="UserTableList-TBody-FullName"
+            >
               {{ user.initial }}
             </td>
           </tr>
@@ -45,7 +106,7 @@
       </table>
     </div>
 
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="UserTableList-Loader" />
   </div>
 </template>
 <script setup lang="ts">
@@ -65,7 +126,8 @@ import { IUserTableListProps } from '@/components/Users/interfaces/interfaces';
 const usersStore = useUsersStore();
 const props = withDefaults(defineProps<IUserTableListProps>(), {
   isLight: true,
-  ids: () => []
+  ids: () => [],
+  dataTestid: 'UserTableList'
 });
 const emits = defineEmits(['unmountSwitchArchive', 'unmountUserToShow']);
 
@@ -73,13 +135,14 @@ const state = reactive({
   isArchiveUsers: false,
   loader: false,
   //для пагинации
+  isChecked: false,
   isScrolling: false,
-  currentPage: 0,
+  currentPage: 1,
   searchStr: '',
-  span: null,
   getUsersPaginate: computed(() => usersStore.getUsersPaginate),
   getUserBan: computed(() => usersStore.getUserBan),
-  getUsersCount: computed(() => usersStore.getUsersCount)
+  getUsersCount: computed(() => usersStore.getUsersCount),
+  checked: {}
 });
 
 // const switchIsArchiveUsersHandle = async () => {
@@ -93,19 +156,26 @@ const state = reactive({
 //   state.loader = false;
 // };
 
+const getCheckAll = (arr: boolean[]): boolean =>
+  arr.length > 0 && arr.every(val => val);
+
+const checkAll = (val: boolean | null): void => {
+  if (val === null) return;
+  Object.keys(state.checked).map(key => (state.checked[key] = val));
+};
+
 watch(
   () => state.searchStr,
   async newSearchString => {
     state.searchStr = newSearchString;
-    state.currentPage = 0;
+    state.currentPage = 1;
     usersStore.clearUsersFromPagination();
     await fetchUsersWithPagination();
   }
 );
 
-const getUsersAllFolder = async (user, e = null) => {
+const getUsersAllFolder = async user => {
   state.loader = true;
-  // state.span = eSelectSpan(state.span, e);
   const res = await usersStore.getUserById(user.id);
   if (res) emits('unmountUserToShow', user);
   state.loader = false;
@@ -144,11 +214,18 @@ const callPagination = event => {
 onMounted(async () => {
   state.loader = true;
   const res = await fetchUsersWithPagination();
-  console.log('res', res);
+
   if (res?.rows?.length) {
     const user = await usersStore.getUserById(res.rows[0].id);
+    for (const userRes of res?.rows) {
+      state.checked[userRes.id] = false;
+    }
+    if (props.ids) {
+      props.ids.map(id => (state.checked[id] = true));
+    }
     emits('unmountUserToShow', user);
   }
+  console.log('res', state.checked);
   state.loader = false;
 });
 </script>
@@ -157,6 +234,12 @@ onMounted(async () => {
   background: var(--blue15);
   padding: 15px;
   border-radius: 5px;
+}
+
+.user-table-list__scroll-table {
+  height: 50vh;
+  overflow-y: auto;
+  background: var(--white);
 }
 
 table.table-yui-kit {

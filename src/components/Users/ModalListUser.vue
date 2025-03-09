@@ -1,39 +1,105 @@
 <template>
-  <YModal :open="state.openModal" @close="closeModal" class="modal-list-user">
-    <section class="modal-list-user__section">
-      <h3 class="modal-list-user__section-title">Сотрудники</h3>
-      <UserTableList @unmount-user-to-show="setUser" is-light />
+  <YModal
+    :open="state.openModal"
+    @close="closeModal"
+    class="modal-list-user"
+    :data-testid="props.dataTestid"
+  >
+    <section
+      class="modal-list-user__section"
+      data-testid="ModalListUser-Section"
+    >
+      <h3
+        class="modal-list-user__section-title"
+        data-testid="ModalListUser-Section-Title"
+      >
+        Сотрудники
+      </h3>
+      <UserTableList
+        @unmount-user-to-show="setUser"
+        is-light
+        :ids="state.userListArr.map(user => user.id)"
+      />
       <YButton
         disabled
         size="small"
         class="modal-list-user__section-button-add"
         @click="returnUsers"
+        data-testid="ModalListUser-Section-AddButton"
       >
         <template #left-icon>
-          <YIcon name="plus" width="16" height="16" />
+          <YIcon
+            name="plus"
+            width="16"
+            height="16"
+            data-testid="ModalListUser-AddButton-Icon"
+          />
         </template>
         Добавить
       </YButton>
-      <div v-if="state.userListArr.length" class="table-yui-kit__border">
-        <table class="table-yui-kit">
-          <thead class="table-yui-kit__thead">
-            <tr class="table-yui-kit__tr">
-              <th class="table-yui-kit__th colored" width="5%">№</th>
-              <th class="table-yui-kit__th colored" width="90%">Логин</th>
-              <th class="table-yui-kit__th colored" width="5%"></th>
+      <div
+        v-if="state.userListArr.length"
+        class="table-yui-kit__border"
+        data-testid="ModalListUser-Table-Wrapper"
+      >
+        <table class="table-yui-kit" data-testid="ModalListUser-Table">
+          <thead
+            class="table-yui-kit__thead"
+            data-testid="ModalListUser-Table-Thead"
+          >
+            <tr
+              class="table-yui-kit__tr"
+              data-testid="ModalListUser-Thead-TableRow"
+            >
+              <th
+                class="table-yui-kit__th colored"
+                data-testid="ModalListUser-Thead-Number"
+                width="5%"
+              >
+                №
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                data-testid="ModalListUser-Thead-Login"
+                width="90%"
+              >
+                Логин
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                data-testid="ModalListUser-Thead-Remove"
+                width="5%"
+              ></th>
             </tr>
           </thead>
-          <tbody class="table-yui-kit__tbody">
+          <tbody class="table-yui-kit__tbody" data-testid="ModalListUser-TBody">
             <tr
               v-for="(user, inx) in state.userListArr"
               :key="user.id"
               class="table-yui-kit__tr"
+              :data-testid="`ModalListUser-TBody-TableRow${user.id}`"
             >
-              <td class="table-yui-kit__td">{{ inx + 1 }}</td>
-              <td class="table-yui-kit__td">{{ user.login }}</td>
-              <td class="table-yui-kit__td">
-                <YButton type="ghost">
-                  <YIcon name="delete-small" />
+              <td
+                data-testid="ModalListUser-TBody-Number"
+                class="table-yui-kit__td"
+              >
+                {{ inx + 1 }}
+              </td>
+              <td
+                class="table-yui-kit__td"
+                data-testid="ModalListUser-TBody-Login"
+              >
+                {{ user.login }}
+              </td>
+              <td
+                class="table-yui-kit__td"
+                data-testid="ModalListUser-TBody-Remove"
+              >
+                <YButton type="ghost" data-testid="ModalListUser-TBody-Remove">
+                  <YIcon
+                    name="delete-small"
+                    data-testid="ModalListUser-TBody-RemoveIcon"
+                  />
                 </YButton>
               </td>
             </tr>
@@ -41,15 +107,28 @@
         </table>
       </div>
     </section>
-    <div class="modal-list-user__action-btns" v-if="!props.getOne">
-      <YButton @click="closeModal" type="outline" size="medium"
+    <div
+      class="modal-list-user__action-btns"
+      v-if="!props.getOne"
+      data-testid="ModalListUser-ActionButtons"
+    >
+      <YButton
+        @click="closeModal"
+        type="outline"
+        size="medium"
+        data-testid="ModalListUser-ActionButtons-Cancel"
         >Отменить</YButton
       >
-      <YButton v-if="state.hasAcess" @click="response" size="medium">
+      <YButton
+        v-if="state.hasAcess"
+        @click="response"
+        size="medium"
+        data-testid="ModalListUser-ActionButtons-Add"
+      >
         Добавить
       </YButton>
     </div>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="ModalListUser-Loader" />
   </YModal>
 </template>
 <script setup lang="ts">
@@ -71,7 +150,9 @@ const usersStore = useUsersStore();
 const authStore = useAuthStore();
 
 const emits = defineEmits(['unmount', 'close']);
-const props = withDefaults(defineProps<IModalListUserProps>(), {});
+const props = withDefaults(defineProps<IModalListUserProps>(), {
+  dataTestid: 'ModalListUser'
+});
 
 const state = reactive({
   selectUser: null,
