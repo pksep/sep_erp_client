@@ -1,46 +1,56 @@
 <template>
   <YModal :open="state.openModal" @close="closeModal" class="modal-list-user">
     <section class="modal-list-user__section">
-      <h3 class="modal-list-user__section-title">Выбрать сотрудника</h3>
-      <!-- <UserTableList @unmount_user_to_show="setUser" is-light /> -->
-      <YButton @click="returnUsers">Выбрать</YButton>
-      <div v-if="state.userListArr.length">
-        <table>
-          <thead>
-            <tr v-for="(user, inx) in state.userListArr" :key="user">
-              <th>{{ inx + 1 }}</th>
-              <th>{{ user.login }}</th>
-              <th
-                class="delete_span"
-                v-if="state.hasAcess"
-                @click="deleteUser(user)"
-              >
-                удалить
-              </th>
+      <h3 class="modal-list-user__section-title">Сотрудники</h3>
+      <UserTableList @unmount-user-to-show="setUser" is-light />
+      <YButton
+        disabled
+        size="small"
+        class="modal-list-user__section-button-add"
+        @click="returnUsers"
+      >
+        <template #left-icon>
+          <YIcon name="plus" width="16" height="16" />
+        </template>
+        Добавить
+      </YButton>
+      <div v-if="state.userListArr.length" class="table-yui-kit__border">
+        <table class="table-yui-kit">
+          <thead class="table-yui-kit__thead">
+            <tr class="table-yui-kit__tr">
+              <th class="table-yui-kit__th colored" width="5%">№</th>
+              <th class="table-yui-kit__th colored" width="90%">Логин</th>
+              <th class="table-yui-kit__th colored" width="5%"></th>
             </tr>
           </thead>
+          <tbody class="table-yui-kit__tbody">
+            <tr
+              v-for="(user, inx) in state.userListArr"
+              :key="user.id"
+              class="table-yui-kit__tr"
+            >
+              <td class="table-yui-kit__td">{{ inx + 1 }}</td>
+              <td class="table-yui-kit__td">{{ user.login }}</td>
+              <td class="table-yui-kit__td">
+                <YButton type="ghost">
+                  <YIcon name="delete-small" />
+                </YButton>
+              </td>
+            </tr>
+          </tbody>
         </table>
       </div>
-
-      <div class="container__out-btn-control">
-        <div
-          class="btn-control out-btn-control"
-          style="margin-top: 100px"
-          v-if="!props.getOne"
-        >
-          <button class="btn-status" @click="() => {}">Отменить</button>
-          <button
-            class="btn-status btn-black"
-            v-if="state.hasAcess"
-            @click="response"
-          >
-            Сохранить
-          </button>
-        </div>
-      </div>
     </section>
+    <div class="modal-list-user__action-btns" v-if="!props.getOne">
+      <YButton @click="closeModal" type="outline" size="medium"
+        >Отменить</YButton
+      >
+      <YButton v-if="state.hasAcess" @click="response" size="medium">
+        Добавить
+      </YButton>
+    </div>
+    <Loader v-if="state.loader" />
   </YModal>
-  <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
 /**
@@ -50,7 +60,7 @@
  * Кликнул на "иконку плюсик рядом с Сотрудник" => "Выбрать сотрудника"
  */
 
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+// import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import UserTableList from '@/components/Users/UserTableList';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
@@ -67,6 +77,7 @@ const state = reactive({
   selectUser: null,
   tr: null,
   loader: false,
+  userId: 0,
   openModal: props.openModal,
   userListArr: [],
   getUsers: computed(() => usersStore.getUsers),
@@ -76,7 +87,7 @@ const state = reactive({
 });
 const setUser = (user, e) => {
   state.selectUser = user;
-  state.tr = eSelectSpan(state.tr, e);
+  // state.tr = eSelectSpan(state.tr, e);
 };
 
 const response = () => {
@@ -107,10 +118,6 @@ const returnOneUser = () => {
   state.openModal = false;
 };
 
-const deleteUser = (user): void => {
-  state.userListArr = state.userListArr.filter(u => u.id != user.id);
-};
-
 const returnUsers = (): void => {
   if (props.getOne) {
     returnOneUser();
@@ -134,8 +141,13 @@ onMounted(async () => {
 
   state.openModal = props.openModal;
 
-  if (props.usersList && props.usersList?.length)
+  if (props.usersList && props.usersList?.length) {
     state.userListArr = props.usersList;
+    return;
+  }
+  state.userListArr = state.getUsers.filter(
+    item => item.initial === props.userInitial
+  );
 });
 </script>
 
@@ -144,6 +156,53 @@ onMounted(async () => {
   min-height: 100vh;
   display: grid;
   width: 40%;
+  padding: 30px;
   overflow-x: hidden;
+}
+
+.modal-list-user__section {
+  display: grid;
+  gap: 15px;
+  padding: 30px;
+}
+
+.modal-list-user__section-title {
+  color: var(--black);
+  margin: 0;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.modal-list-user__section-button-add {
+  justify-self: end;
+}
+
+.modal-list-user__action-btns {
+  --shadow2: 0px 0px 22px 0px #00000012;
+  display: grid;
+  border: none;
+  place-content: center;
+  grid-auto-flow: column;
+  position: absolute;
+  bottom: 30px;
+  left: 30px;
+  right: 30px;
+  background: var(--white);
+  box-shadow: var(--shadow2);
+  padding: 15px;
+  margin-top: 30px;
+  margin-left: 30px;
+  margin-right: 30px;
+  gap: 20px;
+}
+
+table.table-yui-kit {
+  width: 100%;
+  border: none;
+  margin-top: 0;
+  & th.table-yui-kit__th,
+  td.table-yui-kit__td {
+    font-size: 14px;
+  }
 }
 </style>

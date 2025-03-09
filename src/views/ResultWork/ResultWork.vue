@@ -21,6 +21,7 @@
       <YSelectFilter
         title="Сотрудник:"
         data-testid="ResultWork-ResponsibleBlock-SelectEmployee"
+        default-option="Все"
         :options="state.obj.users"
         @change="selectUser"
       />
@@ -41,7 +42,7 @@
     />
     <ModalUsersList
       v-if="state.openModal"
-      :users-list="state.obj.users"
+      :user-initial="state.obj.userInitial"
       :open-modal="state.openModal"
       @close="state.openModal = false"
       @unmount="unmountUser"
@@ -61,6 +62,7 @@ const state = reactive({
   obj: {
     users: [],
     marks: [],
+    userInitial: null,
     userId: null
   },
   loader: false,
@@ -72,12 +74,13 @@ const state = reactive({
   openModal: false
 });
 
-const selectUser = (): void => {
+const selectUser = (val: string): void => {
   state.openModal = true;
+  state.obj.userInitial = val;
 };
 
 const clearResponsibleUser = (): void => {
-  state.obj.userId = null;
+  state.obj.userInitial = null;
   state.isClearDisabled = true;
 };
 

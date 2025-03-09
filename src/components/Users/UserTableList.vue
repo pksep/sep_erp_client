@@ -1,49 +1,45 @@
 <template>
-  <div>
-    <div class="type-issue">
-      <span @click="switchIsArchiveUsersHandle">{{
-        state.isArchiveUsers
-          ? 'Архив: ' + state.getUsersCount
-          : 'Активные пользователи: ' + state.getUsersCount
-      }}</span>
-    </div>
-    <div class="scroll-table" style="height: 450px" ref="scrollTable">
-      <table>
-        <thead>
-          <tr>
-            <th>Табельный номер</th>
-            <th>Должность</th>
-            <th style="width: 300px">Инициалы</th>
+  <div class="user-table-list" data-testid="UserTableList">
+    <div
+      class="table-yui-kit__border user-table-list__scroll-table"
+      @scroll="callPagination"
+      data-testid="UserTableList-ScrollTable"
+    >
+      <table class="table-yui-kit">
+        <thead class="table-yui-kit__thead">
+          <tr class="table-yui-kit__tr">
+            <th class="table-yui-kit__th colored" width="10%">
+              <YCheckbox />
+            </th>
+            <th class="table-yui-kit__th colored" width="20%">
+              Табельный номер
+            </th>
+            <th class="table-yui-kit__th colored" width="35%">Должность</th>
+            <th class="table-yui-kit__th colored" width="35%">ФИО</th>
           </tr>
-          <tr>
-            <td colspan="3">
-              <Search
-                :placeholder="'Поиск по Инициалам и Табелю'"
-                @unmount="keySearch"
+          <tr class="table-yui-kit__tr">
+            <td colspan="4" class="table-yui-kit__td">
+              <YSearch
+                :placeholder="'Поиск по инициалам и Табелю'"
+                v-model="state.searchStr"
               />
             </td>
           </tr>
         </thead>
-        <tbody>
+        <tbody class="table-yui-kit__tbody">
           <tr
-            class="td-row"
+            class="table-yui-kit__tr"
             v-for="user in state.getUsersPaginate"
             :key="user"
-            @click="
-              e =>
-                getUsersAllFolder(user, (e.target as HTMLElement).parentElement)
-            "
+            @click="getUsersAllFolder(user)"
           >
-            <td class="tabel-td">{{ user.tabel }}</td>
-            <td>{{ user.role ? user.role.name : '' }}</td>
-            <td class="center_align">
+            <td class="table-yui-kit__td">{{ user.tabel }}</td>
+            <td class="table-yui-kit__td">
+              {{ user.role ? user.role.name : '' }}
+            </td>
+            <td class="table-yui-kit__td">
               {{ user.initial }}
             </td>
-          </tr>
-          <tr class="td-row">
-            <td style="height: 10px"></td>
-            <td></td>
-            <td></td>
           </tr>
         </tbody>
       </table>
@@ -60,9 +56,9 @@
  * Кликнул на "Активные пользователи" => "список пользователей"
  */
 
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+// import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
-import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { IUserTableListProps } from '@/components/Users/interfaces/interfaces';
 
@@ -71,7 +67,7 @@ const props = withDefaults(defineProps<IUserTableListProps>(), {
   isLight: true,
   ids: () => []
 });
-const emits = defineEmits(['unmount_switch_archive', 'unmount_user_to_show']);
+const emits = defineEmits(['unmountSwitchArchive', 'unmountUserToShow']);
 
 const state = reactive({
   isArchiveUsers: false,
@@ -86,31 +82,32 @@ const state = reactive({
   getUsersCount: computed(() => usersStore.getUsersCount)
 });
 
-const scrollTable = ref(null);
+// const switchIsArchiveUsersHandle = async () => {
+//   state.loader = true;
+//   state.searchStr = '';
+//   state.currentPage = 0;
+//   usersStore.clearUsersFromPagination();
+//   state.isArchiveUsers = !state.isArchiveUsers;
+//   emits('unmount_switch_archive', state.isArchiveUsers);
+//   await fetchUsersWithPagination();
+//   state.loader = false;
+// };
 
-const switchIsArchiveUsersHandle = async () => {
-  state.loader = true;
-  state.searchStr = '';
-  state.currentPage = 0;
-  usersStore.clearUsersFromPagination();
-  state.isArchiveUsers = !state.isArchiveUsers;
-  emits('unmount_switch_archive', state.isArchiveUsers);
-  await fetchUsersWithPagination();
-  state.loader = false;
-};
-const keySearch = async str => {
-  state.loader = true;
-  state.searchStr = str;
-  state.currentPage = 0;
-  usersStore.clearUsersFromPagination();
-  await fetchUsersWithPagination();
-  state.loader = false;
-};
+watch(
+  () => state.searchStr,
+  async newSearchString => {
+    state.searchStr = newSearchString;
+    state.currentPage = 0;
+    usersStore.clearUsersFromPagination();
+    await fetchUsersWithPagination();
+  }
+);
+
 const getUsersAllFolder = async (user, e = null) => {
   state.loader = true;
-  state.span = eSelectSpan(state.span, e);
+  // state.span = eSelectSpan(state.span, e);
   const res = await usersStore.getUserById(user.id);
-  if (res) emits('unmount_user_to_show', user);
+  if (res) emits('unmountUserToShow', user);
   state.loader = false;
 };
 
@@ -139,7 +136,7 @@ const callPagination = event => {
     filesCount: state.getUsersCount,
     allFilesLength: state.getUsersPaginate.length,
     state: state,
-    scrollElement: '.scroll-table',
+    scrollElement: '.user-table-list__scroll-table',
     el: document
   });
 };
@@ -147,19 +144,29 @@ const callPagination = event => {
 onMounted(async () => {
   state.loader = true;
   const res = await fetchUsersWithPagination();
+  console.log('res', res);
   if (res?.rows?.length) {
     const user = await usersStore.getUserById(res.rows[0].id);
-    emits('unmount_user_to_show', user);
-  }
-  if (scrollTable.value) {
-    scrollTable.value.addEventListener('scroll', callPagination);
+    emits('unmountUserToShow', user);
   }
   state.loader = false;
 });
-onUnmounted(() => {
-  if (scrollTable.value) {
-    scrollTable.value.removeEventListener('scroll', callPagination);
-  }
-});
 </script>
-<style scoped></style>
+<style scoped>
+.user-table-list {
+  background: var(--blue15);
+  padding: 15px;
+  border-radius: 5px;
+}
+
+table.table-yui-kit {
+  width: 100%;
+  border: none;
+  margin-top: 0;
+  table-layout: fixed;
+  & th.table-yui-kit__th,
+  td.table-yui-kit__td {
+    font-size: 14px;
+  }
+}
+</style>
