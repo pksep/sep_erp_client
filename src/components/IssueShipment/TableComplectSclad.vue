@@ -55,7 +55,7 @@
           </th>
           <th data-testid="TableComplectSclad-Header-Note">Примечание</th>
         </tr>
-        <tr data-testid="TableComplectSclad-Header-TableRow">
+        <tr data-testid="TableComplectSclad-Header-SearchRow">
           <th colspan="4" data-testid="TableComplectSclad-Header-TableHeader">
             <Search
               :placeholder="'Поиск по Номеру заказа, артиклу или наименованию'"

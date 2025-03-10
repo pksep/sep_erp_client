@@ -41,7 +41,7 @@
                 <th data-testid="ConsumptionSclad-Th-Quantity">Кол-во</th>
                 <th data-testid="ConsumptionSclad-Th-Customer">Заказчик</th>
               </tr>
-              <tr data-testid="ConsumptionSclad-Tr-Search">
+              <tr data-testid="ConsumptionSclad-SearchRow">
                 <td colspan="1" data-testid="ConsumptionSclad-Td-Search">
                   Поиск:
                 </td>

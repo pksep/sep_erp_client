@@ -50,7 +50,7 @@
                   Наименование Покупателя
                 </th>
               </tr>
-              <tr data-testid="ShipmentsListTable-TableRow-Search">
+              <tr data-testid="ShipmentsListTable-TableRow-SearchRow">
                 <th
                   colspan="4"
                   data-testid="ShipmentsListTable-TableRow-SearchHeader"
@@ -58,7 +58,7 @@
                   <Search
                     :placeholder="'Поиск по Номеру заказа'"
                     @unmount="keySearch"
-                    data-testid="ShipmentsListTable-searchInput"
+                    data-testid="ShipmentsListTable-SearchInput"
                   />
                 </th>
               </tr>

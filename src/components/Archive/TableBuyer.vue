@@ -23,7 +23,7 @@
           Наименование покупателя
         </th>
       </tr>
-      <tr data-testid="TableBuyer-Thead2-SearchTableRow">
+      <tr data-testid="TableBuyer-Thead2-SearchRow">
         <td
           class="search"
           data-testid="TableBuyer-Thead2-SearchTableCell"

@@ -78,7 +78,7 @@
       >
         <slot name="header"></slot>
         <tr
-          :data-testid="`BasePaginationTable-TableBody-SearchRow${toPascalCase(props.type)}`"
+          :data-testid="`BasePaginationTable-TableBody${toPascalCase(props.type)}-SearchRow`"
         >
           <td
             colspan="3"

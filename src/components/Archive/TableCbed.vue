@@ -21,7 +21,7 @@
         <th data-testid="TableCbed-Thead2-Designation">Обознчачение</th>
         <th data-testid="TableCbed-Thead2-Name">Наименование</th>
       </tr>
-      <tr data-testid="TableCbed-Thead2-SearchTableRow">
+      <tr data-testid="TableCbed-Thead2-SearchRow">
         <td data-testid="TableCbed-Thead2-SearchTableCell" colspan="2">
           <Search
             data-testid="TableCbed-Thead2-SearchInput"
