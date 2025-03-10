@@ -105,7 +105,13 @@
                 </div>
               </div>
             </div>
-            <div class="attachments-item">
+            <div
+              :class="{
+                'attachments-item': true,
+                'attachments-empty': !state.base
+              }"
+              style="height: 18px"
+            >
               <span class="title">Основание:</span>
               <span class="title" v-if="!state.base">-</span>
               <span v-else class="link" @click="handleOpenModalDocument">{{
@@ -152,6 +158,7 @@
           route.params.edit === 'true' ? ActionsEnum.update : ActionsEnum.create
         "
         :name="state.numberOrder"
+        @print="printPage"
       />
 
       <ModalProduct
@@ -194,6 +201,12 @@
         :object-id="state.getOneShipments?.id"
         :name="state.historyActionName"
       />
+
+      <PrintComplect
+        v-if="state.tablebody"
+        :shipments="state.getOneShipments"
+        @unmount_print="unmount_print"
+      />
     </div>
     <Loader v-if="state.loader" />
   </div>
@@ -229,6 +242,7 @@ import { ActionsEnum } from '@/layouts/enums/enums';
 import ModalListProduct from '@/components/BaseProduct/ModalListProduct.vue';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import PrintComplect from '@/components/IssueShipment/PrintComplect.vue';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
@@ -251,8 +265,8 @@ const state = reactive({
   formData: new FormData(),
   showBuyer: false,
   documentsData: [],
-  date_order: null,
-  date_shipments: null,
+  date_order: new Date(),
+  date_shipments: new Date(),
   date_by_urgency: null,
   kol: 1,
   bron: false,
@@ -267,6 +281,7 @@ const state = reactive({
   isCustomProduct: false,
   numberOrder: null,
   childrens: [],
+  tablebody: false,
   historyActionName: computed(() => [
     {
       key: 'Номер заказа:',
@@ -279,6 +294,14 @@ const state = reactive({
   ),
   getOneShipments: computed(() => shipmentsStore.getOneShipments)
 });
+
+const printPage = () => {
+  state.tablebody = true;
+};
+
+const unmount_print = () => {
+  state.tablebody = false;
+};
 
 watch(
   () => state.kol,
@@ -520,6 +543,11 @@ const saveOrder = async () => {
   if (!state.selectedBuyer)
     return showMessage('', 'Выберите Покупателя или склад', 'w');
 
+  if (!state.date_order) return showMessage('', 'Выберите Дата заказа', 'w');
+
+  if (!state.date_shipments)
+    return showMessage('', 'Выберите Дата план. отгрузки', 'w');
+
   const data = {
     date_order: state.date_order,
     date_shipments: state.date_shipments,
@@ -630,9 +658,9 @@ onMounted(async () => {
       width: 1124px;
 
       & .add-order-component__info__left__header {
-        padding: 15px;
+        padding: 20px;
         background-color: var(--white);
-        border-radius: 10px;
+        border-radius: 5px;
         display: grid;
         gap: 20px;
 
@@ -672,10 +700,10 @@ onMounted(async () => {
           width: 518px;
           padding: 15px;
           background-color: var(--white);
-          border-radius: 10px;
+          border-radius: 5px;
 
           & h3 {
-            margin: 0 0 10px;
+            margin: 0 0 15px;
             font-weight: 400;
             font-size: 18px;
             line-height: 21.78px;
@@ -701,12 +729,17 @@ onMounted(async () => {
 
           &.attachments-empty {
             align-items: center;
+
+            & .attachments-buttons {
+              margin-left: 0;
+            }
           }
 
           & .attachments-value {
-            display: grid;
+            display: flex;
             gap: 10px;
             width: 100%;
+            flex-wrap: wrap;
           }
 
           & .attachments-buttons {
@@ -714,9 +747,11 @@ onMounted(async () => {
             gap: 10px;
             height: 30px;
             justify-content: end;
+            margin-left: auto;
 
             & > button {
               min-height: 30px;
+              padding: 6.5px 8px;
             }
           }
 

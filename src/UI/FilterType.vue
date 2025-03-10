@@ -7,6 +7,7 @@
       @change="handleChange"
       :selected-values="props.selectedValues"
       :max-show-count="props.maxShowCount"
+      :show-clear-button="props.is === 'statusType'"
     />
   </div>
 </template>

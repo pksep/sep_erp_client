@@ -39,21 +39,25 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.description__modal__content {
-  padding: 30px;
-  height: 100vh;
-  width: 587px;
+.description__modal {
+  width: max-content;
 
-  & h3 {
-    font-weight: 700;
-    font-size: 20px;
-    line-height: 24.2px;
-    letter-spacing: 0;
-    margin: 0 0 15px;
+  & .description__modal__content {
+    padding: 30px;
+    height: 100vh;
+    width: 587px;
+
+    & h3 {
+      font-weight: 700;
+      font-size: 20px;
+      line-height: 24.2px;
+      letter-spacing: 0;
+      margin: 0 0 15px;
+    }
   }
-}
 
-:deep(.input-yui-kit) {
-  --white: var(--blue15);
+  :deep(.input-yui-kit) {
+    --white: var(--blue15);
+  }
 }
 </style>

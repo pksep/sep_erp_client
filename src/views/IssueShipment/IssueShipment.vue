@@ -63,6 +63,7 @@
       :dialogOpen="state.banDialog"
       :name="state.selectShipments?.number_order"
       @ban="archive"
+      @cancel="() => (state.banDialog = false)"
     />
 
     <Loader v-if="state.loader" />

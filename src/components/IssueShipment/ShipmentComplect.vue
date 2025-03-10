@@ -34,7 +34,7 @@
   <ModalComplect
     v-if="state.showComplectModal"
     :type="IzdType.cbed"
-    :id="props.shipment.productId"
+    :id="state.shipmentId"
     @unmount="state.showComplectModal = false"
   />
 </template>
@@ -70,36 +70,58 @@ const state = reactive({
   cbedModalKey: random(1, 999),
   parametrs_detal: null,
   detalModalKey: random(1, 999),
-  tableSpecification: [],
+  tableSpecification: [
+    {
+      entities: [],
+      title: 'Сборочная единица (Тип Сб)'
+    },
+    {
+      entities: [],
+      title: 'Детали (Тип Д)'
+    },
+    {
+      entities: [],
+      title: 'Стандартные или покупные детали (Тип ПД)'
+    },
+    {
+      entities: [],
+      title: 'Расходные материалы (Тип РМ)'
+    }
+  ],
   showComplectModal: false,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
   ),
-  loader: false
+  loader: false,
+  shipmentId: null
 });
 
 const assembleStore = useAssembleStore();
 
 const updateData = async () => {
-  const productId =
+  state.shipmentId =
     typeof props.shipment === 'number'
       ? props.shipment
       : props.shipment?.productId;
   state.loader = true;
   const assembly = await assembleStore.fetchAsseblyByIzdId({
-    id: productId,
+    id: state.shipmentId,
     type_izd: IzdType.product
   });
 
-  if (!productId) return;
+  if (!state.shipmentId) return;
 
   if (!assembly) {
     closeModal();
-    return showMessage(
-      '',
-      'Не удалось получить комплектацию задачи на отгрузку',
-      'w'
-    );
+    state.tableSpecification = useSpecificationItems({
+      entity: {
+        cbed: [],
+        detal: [],
+        pokDet: [],
+        material: []
+      }
+    });
+    return;
   }
 
   const result = await assembleStore.fetchAssembleWaybil(assembly.id);
@@ -175,7 +197,7 @@ h3 {
 
 .specification__btns-full {
   width: 100%;
-  margin-block: 10px;
+  margin-block: 15px;
   justify-content: center;
 }
 

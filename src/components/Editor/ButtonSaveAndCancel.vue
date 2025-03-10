@@ -19,7 +19,7 @@
         </template>
         Архив
       </YButton>
-      <YButton v-else type="outline" @click="openBan" size="medium">
+      <YButton v-else type="outline" @click="emits('print')" size="medium">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="printer" />
         </template>
@@ -87,7 +87,7 @@ const router = useRouter();
 const route = useRoute();
 const id = ref(+route.params.id);
 
-const emits = defineEmits(['save']);
+const emits = defineEmits(['save', 'print']);
 
 const exit = (): void => {
   router.push(props.exitPath);

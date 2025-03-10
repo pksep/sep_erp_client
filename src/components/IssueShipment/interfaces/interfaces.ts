@@ -108,6 +108,6 @@ export interface ITableKomplectProps {
 }
 
 export interface IUrgencyCalendar {
-  date: string;
+  date: string | null;
   shipmentId: number;
 }

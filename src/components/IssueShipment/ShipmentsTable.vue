@@ -70,6 +70,7 @@
                 <YSearch
                   :placeholder="'Поиск по Номеру заказа, артиклу или наименованию'"
                   @input="keySearch"
+                  v-model="state.searchString"
                 />
               </div>
             </th>
@@ -215,7 +216,6 @@
         v-if="state.show_modal_shipments"
         :id_shipments="state.selectedShipment.id"
         :shipment_sclad="props.shipment_sclad"
-        @unmount_sh_complit="unmount_sh_complit"
         @unmount_shpment="unmount_shpment"
       />
       <ModalAddWaybill
@@ -258,7 +258,7 @@ import UrgencyCalendar from '@/components/IssueShipment/UrgencyCalendar.vue';
 
 const shipmentsStore = useShipmentStore();
 
-const emit = defineEmits(['unmount', 'unmount_sh_complit', 'unmount_search']);
+const emit = defineEmits(['unmount', 'unmount_search']);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
   shipmentStatus: () => [statusShipment.done, statusShipment.overbue]
 });
@@ -358,8 +358,6 @@ watch(
   }
 );
 
-const unmount_sh_complit = () => {};
-
 const unmount_shpment = async () => {
   emit('unmount');
   shipmentsStore.pushAddShipments(state.arrShipmentsState);
@@ -441,7 +439,6 @@ const clearAllFilters = async () => {
   state.loader = false;
 };
 const updateData = async () => {
-  console.log(props.range);
   state.loader = true;
   if (state.currentPage === 0) {
     state.activedShipment = null;

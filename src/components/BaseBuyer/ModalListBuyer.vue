@@ -11,6 +11,7 @@
         is="companyType"
         @change="unmountFilterTypes"
         :selected-values="[DtoEnumCompanyType.buyer]"
+        label="По типу:"
       />
 
       <FilterByFeatures
@@ -212,8 +213,7 @@ const updateData = async () => {
   await companyStore.fetchAllCompaniesPagination({
     ...state.params,
     page: state.currentPage,
-    searchString: state.searchString,
-    filterByTypes: ['buyer']
+    searchString: state.searchString
   });
 };
 const paginationFetch = async () => {
@@ -270,12 +270,6 @@ onMounted(async () => {
       line-height: 21.78px;
     }
   }
-
-  & .modal-buyers-content:after {
-    content: '';
-    display: block;
-    height: 97px;
-  }
 }
 .table-content {
   padding: 12px;
@@ -305,6 +299,7 @@ table.table-yui-kit {
 }
 
 .base-modal__footer {
+  right: 36px;
   position: fixed;
   bottom: 0;
   background-color: var(--white);
@@ -319,7 +314,7 @@ table.table-yui-kit {
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
   gap: 20px;
-  width: 1041px;
+  width: 1058px;
 }
 
 .center {
@@ -351,6 +346,10 @@ table.table-yui-kit thead.table-yui-kit__thead {
   border-radius: 15px;
   overflow: hidden;
   display: contents;
+}
+
+table.table-yui-kit tbody.table-yui-kit__tbody.table-file-body {
+  height: calc(100vh - 489px);
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {

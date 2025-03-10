@@ -32,7 +32,6 @@
         :shipmentStatus="state.status"
         :shipment_sclad="true"
         :buyer_id="state.selectedBuyer?.id"
-        @unmount_sh_complit="unmount_sh_complit"
         @unmount="unmount_table_shipments"
       />
     </div>
@@ -80,15 +79,8 @@ const unmount_table_shipments = sh => {
   emit('unmount_select_shipment', sh);
 };
 
-/**
- * @TODO функция не реализована.
- * @date 22.07.2024
- */
-const unmount_sh_complit = date => {
-  console.log(date);
-};
-
 const unmount_datepicter_range = range => {
+  console.log(range);
   state.rangeToTable = range;
 };
 

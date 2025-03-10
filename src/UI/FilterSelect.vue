@@ -59,6 +59,10 @@ const emits = defineEmits<{
       border: 1px solid var(--border-blue);
     }
 
+    & span {
+      font-size: 14px;
+    }
+
     &:active span,
     & span.active {
       color: var(--border-blue);

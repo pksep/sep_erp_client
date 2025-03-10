@@ -5,14 +5,19 @@
     :open="state.showModal"
     width="492px"
     class="dialog-change-urgency"
-    @close="closeModal"
+    @close="cancel"
   >
-    <h3 class="dialog-change-urgency__title">Изменение даты</h3>
-    <span class="dialog-change-urgency__text">
+    <h3 class="dialog-change-urgency__title">
+      {{ state.changedValue ? 'Изменение даты' : 'Удаление даты' }}
+    </h3>
+    <span v-if="state.changedValue" class="dialog-change-urgency__text">
       Вы уверены, что хотите изменить дату по срочности заказа на "{{
         dateToFormat(state.changedValue)
       }}"?
     </span>
+    <span v-else class="dialog-change-urgency__text">
+      Вы уверены, что хотите удалить дату по срочности?</span
+    >
     <div class="dialog-change-urgency__buttons">
       <YButton size="small" type="secondary" @click="cancel"> Нет </YButton>
       <YButton size="small" type="primary" @click="change"> Да </YButton>
@@ -30,6 +35,7 @@ const props = withDefaults(defineProps<IUrgencyCalendar>(), {});
 
 const state = reactive({
   date: props.date,
+  prevDate: props.date,
   changedValue: null,
   showModal: false
 });
@@ -38,9 +44,10 @@ const shipmentsStore = useShipmentStore();
 
 const openModalUrgency = (newVal: string): void => {
   state.changedValue = newVal;
+  state.prevDate = state.date;
   state.showModal = true;
   setTimeout(() => {
-    state.date = new Date(props.date);
+    state.date = state.prevDate ? new Date(state.prevDate) : null;
   }, 0);
 };
 
@@ -49,17 +56,20 @@ const closeModal = (): void => {
 };
 
 const cancel = (): void => {
-  state.date = new Date(props.date);
   closeModal();
 };
 
 const change = async (): Promise<void> => {
   const result = await shipmentsStore.fetchUpdateDateUrgency({
     shipmentId: props.shipmentId,
-    newDateUrgency: dateToFormat(state.changedValue)
+    newDateUrgency: state.changedValue ? dateToFormat(state.changedValue) : ''
   });
   if (result) {
-    state.date = new Date(state.changedValue);
+    if (state.changedValue) {
+      state.date = state.changedValue;
+    } else {
+      state.date = null;
+    }
     showMessage('Успешно', 'Заказ успешно изменен', 's');
     closeModal();
   } else {
