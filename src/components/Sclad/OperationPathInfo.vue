@@ -311,7 +311,7 @@ const unmount_marks_create = result => {
 
 const addMark = operation => {
   const createdKol = returnKolvoCreateWorking(operation.marks, false);
-
+  console.log(operation, state.complectOperation);
   if (
     createdKol >=
     state.complectOperation?.marks?.reduce((prev, current) => {
@@ -407,7 +407,7 @@ onMounted(async () => {
 
   state.operation_list = props.tp.operations;
   state.complectOperation = props.isAssembly
-    ? state.operation_list.find(operation => operation.idx === 1) || null
+    ? state.operation_list.sort((a, b) => a?.idx - b?.idx)?.[0] || null
     : null;
 
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
