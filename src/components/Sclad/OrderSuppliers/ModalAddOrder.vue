@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ModalAddOrder-SupplierOrderCreationModal-Container"
-  >
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -275,10 +272,10 @@
                 >
                   <tr
                     v-for="(pos, inx) of state.positionLists"
-                    :key="pos"
+                    :key="pos.id"
                     class="td-row"
                     @click="setSelected(pos)"
-                    data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRow-{inx}"
+                    :data-testid="`ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRow${pos.id}`"
                   >
                     <td
                       @keyup="
@@ -289,7 +286,7 @@
                           )
                       "
                       contenteditable="true"
-                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowDesignation-{inx}"
+                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowDesignation"
                     >
                       {{ pos.designation }}
                     </td>
@@ -299,12 +296,13 @@
                         class="select-small"
                         v-model="pos.units_type"
                         v-if="pos?.units_measurement"
-                        data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowUnit-{inx}"
+                        data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowUnit"
                       >
                         <option
                           v-for="item of pos.units_measurement"
-                          :key="item"
+                          :key="item.id"
                           :value="item.units_type"
+                          :data-testid="`ModalAddOrder-SupplierOrderDetails${pos.id}-SelectedPositionsTableRowUnitOption${item.id}`"
                         >
                           {{ returnEzNames(item.units_type) }}
                         </option>
@@ -313,7 +311,7 @@
                         v-else
                         :value="pos.units_type"
                         v-text="returnEzNames(pos.units_type)"
-                        data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowUnitSpan-{inx}"
+                        data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowUnitSpan"
                       ></span>
                     </td>
                     <td
@@ -322,13 +320,13 @@
                       "
                       @click="editKol(inx, null)"
                       contenteditable="true"
-                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowQuantity-{inx}"
+                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowQuantity"
                     >
                       {{ pos.kol }}
                     </td>
                     <td
                       class="tooltip"
-                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowSum-{inx}"
+                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowSum"
                     >
                       <input
                         type="number"
@@ -339,7 +337,7 @@
                         @click="editSum(inx, null)"
                         min="0"
                         :value="pos.sum"
-                        data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowSumInput-{inx}"
+                        data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowSumInput"
                       />
                       <span class="tooltiptext" contenteditable="false">{{
                         Number(pos.kol) * Number(pos.sum)
@@ -354,7 +352,7 @@
                           )
                       "
                       contenteditable="true"
-                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowNote-{inx}"
+                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowNote"
                     >
                       {{ pos.description }}
                     </td>
@@ -480,70 +478,70 @@
                   v-for="(obj, inx) of state.getRemains"
                   :key="obj.id"
                   :class="`td-row ${obj.ban ? 'delete_operation' : ''}`"
-                  :data-testid="`ModalAddOrder-ProductionTable-TableRow-${inx}`"
+                  :data-testid="`ModalAddOrder-ProductionTable-TableRow${obj.id}`"
                 >
                   <td
                     class="center_block checkbox_parent"
                     style="border: none; border-bottom: 1px solid #e4e4e4ce"
-                    :data-testid="`ModalAddOrder-ProductionTable-TableRowSelectCell-${obj.id}`"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowSelectCell${obj.id}`"
                   >
                     <p
                       class="checkbox_block"
                       @click="el => addObjectToScad(obj, el.target)"
-                      :data-testid="`ModalAddOrder-ProductionTable-TableRowCheckbox-${obj.id}`"
+                      :data-testid="`ModalAddOrder-ProductionTable-TableRowCheckbox${obj.id}`"
                     ></p>
                   </td>
                   <td
                     class="center"
-                    :data-testid="`ModalAddOrder-ProductionTable-TableRowNumberCell-${obj.id}`"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowNumberCell${obj.id}`"
                   >
                     {{ inx + 1 }}
                   </td>
                   <td
                     class="min_width-100"
                     @click="showProd(obj)"
-                    :data-testid="`ModalAddOrder-ProductionTable-TableRowDesignationCell-${obj.id}`"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowDesignationCell${obj.id}`"
                   >
                     {{ obj.designation }}
                   </td>
                   <td
                     class="td-row min_width-100"
                     @click="showProd(obj)"
-                    :data-testid="`ModalAddOrder-ProductionTable-TableRowNameCell-${obj.id}`"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowNameCell${obj.id}`"
                   >
                     {{ obj.name }}
                   </td>
                   <td
                     class="center"
-                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOnScladCell-${obj.id}`"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOnScladCell${obj.id}`"
                   >
                     {{ obj.quantity }}
                   </td>
                   <!-- На складе -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOrderedByCustomerCell-${obj.id}`"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOrderedByCustomerCell${obj.id}`"
                   >
                     {{ obj.shipments_kolvo }}
                   </td>
                   <!-- Заказано у покупателя -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddOrder-ProductionTable-TableRowMinimumBalanceCell-${obj.id}`"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowMinimumBalanceCell${obj.id}`"
                   >
                     {{ obj.min_remaining }}
                   </td>
                   <!-- Минимальный остаток -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOrderedOnProductionCell-${obj.id}`"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOrderedOnProductionCell${obj.id}`"
                   >
                     {{ obj.production_ordered }}
                   </td>
                   <!-- Заказано на производстве -->
                   <td
                     class="center min_width-50"
-                    :data-testid="`ModalAddOrder-ProductionTable-TableRowYourQuantityCell-${obj.id}`"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowYourQuantityCell${obj.id}`"
                   >
                     <input
                       class="min_width-50"
@@ -555,25 +553,20 @@
                             obj
                           )
                       "
-                      :data-testid="
-                        ModalAddOrder -
-                        ProductionTable -
-                        TableRowYourQuantityInput -
-                        { inx }
-                      "
+                      data-testid="ModalAddOrder-ProductionTable-TableRowYourQuantityInput"
                     />
                   </td>
                   <!-- Свое кол-во -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOrdersCell-${obj.id}`"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOrdersCell${obj.id}`"
                   >
                     <img
                       src="@/assets/img/link.jpg"
                       @click="showShipments(obj)"
                       class="link_img"
                       atl="Показать"
-                      :data-testid="`ModalAddOrder-ProductionTable-TableRowOrdersImage-${obj.id}`"
+                      :data-testid="`ModalAddOrder-ProductionTable-TableRowOrdersImage${obj.id}`"
                     />
                   </td>
                   <!-- Заказы -->
@@ -621,7 +614,7 @@
       @unmount="unmount"
       :typeGetFile="'getfile'"
       :key="state.keyWhenModalGenerate"
-      data-testid="ModalAddOrder-Modals-ModalAddFile"
+      :data-testid="`ModalAddOrder-Modals-ModalAddFile${state.keyWhenModalGenerate}`"
     />
 
     <ModalProvider
@@ -630,42 +623,42 @@
       :allProvider="state.allProvider"
       :getProvider="true"
       @unmount="unmount_provider"
-      data-testid="ModalAddOrder-Modals-ModalProvider"
+      :data-testid="`ModalAddOrder-Modals-ModalProvider${state.keyProviderModal}`"
     />
 
     <ModalNewPosition
       :key="state.keyPosition"
       v-if="state.showPosition"
       @unmount="unmount_position"
-      data-testid="ModalAddOrder-Modals-ModalNewPosition"
+      :data-testid="`ModalAddOrder-Modals-ModalNewPosition${state.keyPosition}`"
     />
 
     <ModalOpenFile
       :parametrs="state.docFiles"
       v-if="state.showModalFiles"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="ModalAddOrder-Modals-ModalOpenFile"
+      :data-testid="`ModalAddOrder-Modals-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
 
     <ModalProduct
       v-if="state.parametrsObject && state.productModalKey"
       :id="state.parametrsObject"
       :key="state.productModalKey"
-      data-testid="ModalAddOrder-Modals-ModalProduct"
+      :data-testid="`ModalAddOrder-Modals-ModalProduct${state.productModalKey}`"
     />
 
     <ModalCbed
       v-if="state.parametrsObject && state.cbedModalKey"
       :id="state.parametrsObject"
       :key="state.cbedModalKey"
-      data-testid="ModalAddOrder-Modals-ModalCbed"
+      :data-testid="`ModalAddOrder-Modals-ModalCbed${state.cbedModalKey}`"
     />
 
     <ModalDetal
       v-if="state.parametrsObject && state.detalModalKey"
       :id="state.parametrsObject"
       :key="state.detalModalKey"
-      data-testid="ModalAddOrder-Modals-ModalDetal"
+      :data-testid="`ModalAddOrder-Modals-ModalDetal${state.detalModalKey}`"
     />
 
     <ModalShipmentsToIzed
@@ -674,7 +667,7 @@
       :id="state.idForSchipment"
       :type="state.typeForShipment"
       :acess="state.hasAcess"
-      data-testid="ModalAddOrder-Modals-ModalShipmentsToIzed"
+      :data-testid="`ModalAddOrder-Modals-ModalShipmentsToIzed${state.idForSchipment}`"
     />
 
     <ModalStartProduction
@@ -683,7 +676,7 @@
       :parametrs="state.paremetrsForStartProduction"
       :key="state.productionModalKey"
       @unmount="unmountStartProduction"
-      data-testid="ModalAddOrder-Modals-ModalStartProduction"
+      :data-testid="`ModalAddOrder-Modals-ModalStartProduction${state.productionModalKey}`"
     />
   </div>
 </template>

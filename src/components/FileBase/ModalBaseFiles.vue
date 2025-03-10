@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalBaseFiles-RightMenuModal">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="returmFileSelectList"
@@ -50,15 +50,15 @@
                   <tr
                     v-for="file of state.modalArrFiles"
                     :key="file"
-                    data-testid="ModalBaseFiles-tr"
+                    :data-testid="`ModalBaseFiles-TableRow${file.id}`"
                   >
-                    <td data-testid="ModalBaseFiles-td-fileName">
+                    <td :data-testid="`ModalBaseFiles-td-fileName${file.id}`">
                       {{ file.name }}
                     </td>
                     <td
                       class="delete_span"
                       @click="delFile(file.id)"
-                      data-testid="ModalBaseFiles-td-deleteSpan"
+                      :data-testid="`ModalBaseFiles-td-deleteSpan${file.id}`"
                     >
                       удалить
                     </td>
@@ -93,7 +93,7 @@
           v-if="state.WhenModalGenerateFileOpenShow"
           @unmount="unmount"
           :key="state.keyWhenModalGenerateFileOpen"
-          data-testid="ModalBaseFiles-ModalOpenFile"
+          :data-testid="`ModalBaseFiles-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
         />
       </div>
     </div>

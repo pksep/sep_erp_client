@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="center-menu-modal"
-    data-testid="ModalChangeRoleVotiong-CenterMenuModalContainer"
-  >
+  <div class="center-menu-modal" :data-testid="props.dataTestid">
     <div class="center-menu-modal-block">
       <h3 data-testid="ModalChangeRoleVotiong-Heading">
         Выбор способа смены роли у пользователей
@@ -36,12 +33,16 @@
   </div>
 </template>
 <script setup lang="ts">
+import { IDataTestidProp } from '@/utils/types/types';
+
 /**
  * [TemplateDiscovery]:
  * /dolznuser
  * [DiscoveryConditions]:
  * Кликнул на 'Создать"
  */
+
+const props = defineProps<IDataTestidProp>();
 
 const emit = defineEmits(['unmount']);
 </script>

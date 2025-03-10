@@ -148,7 +148,7 @@
               <tr
                 v-for="prov in state.providers"
                 :key="prov"
-                data-testid="BaseInstrumentAdd-Tr-Supplier"
+                :data-testid="`BaseInstrumentAdd-Tr-Supplier${prov.inn}`"
               >
                 <td data-testid="BaseInstrumentAdd-Td-INN">{{ prov.inn }}</td>
                 <td data-testid="BaseInstrumentAdd-Td-Name">{{ prov.name }}</td>
@@ -246,21 +246,21 @@
       @unmount="pushProvider"
       :key="state.keyWhenModalListProvider"
       v-if="state.showProvider"
-      data-testid="BaseInstrumentAdd-ModalListProvider"
+      :data-testid="`BaseInstrumentAdd-ModalListProvider${state.keyWhenModalListProvider}`"
     />
     <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.arrFileGet"
       @unmount="unmount_filemodal"
-      data-testid="BaseInstrumentAdd-ModalBaseFiles"
+      :data-testid="`BaseInstrumentAdd-ModalBaseFiles${state.fileModalKey}`"
     />
     <ModalUsersList
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
       :get_one="true"
       @unmount="unmount_user"
-      data-testid="BaseInstrumentAdd-ModalUsersList"
+      :data-testid="`BaseInstrumentAdd-ModalUsersList${state.keyModalUser}`"
     />
     <Loader v-if="state.loader" data-testid="BaseInstrumentAdd-Loader" />
   </div>

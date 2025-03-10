@@ -44,7 +44,7 @@
       v-if="state.shipmentsModalKey"
       :by-customer="[OrderTypeEnum.buyer]"
       @unmount-multiselect="data => unmountMultiselect(data)"
-      data-testid="HeadFilter-ModalShipmentsList"
+      :data-testid="`HeadFilter-ModalShipmentsList${state.shipmentsModalKey}`"
     />
   </div>
 </template>

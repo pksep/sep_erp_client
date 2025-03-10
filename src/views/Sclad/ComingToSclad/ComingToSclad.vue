@@ -61,8 +61,8 @@
                 e =>
                   selectOrder(waybill, (e.target as HTMLElement).parentElement)
               "
-              :key="waybill"
-              data-testid="ComingToSclad-TableRow-Waybill"
+              :key="waybill.id"
+              :data-testid="`ComingToSclad-TableRow-Waybill${waybill.id}`"
             >
               <td class="center" data-testid="ComingToSclad-TableCell-Number">
                 {{ inx + 1 }}
@@ -162,7 +162,7 @@
                         v-for="prod of state.detals_order"
                         :key="prod"
                         class="td-row"
-                        data-testid="ComingToSclad-TooltipRow-Detail"
+                        :data-testid="`ComingToSclad-TooltipRow-Detail${prod.id}`"
                       >
                         <td data-testid="ComingToSclad-TooltipCell-Designation">
                           {{ prod.designation || prod.art }}
@@ -230,28 +230,28 @@
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="ComingToSclad-Modal-OpenFile"
+      :data-testid="`ComingToSclad-Modal-OpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalDescription
       :key="state.key_description"
       v-if="state.description"
       @unmount="unmount_description"
       :parametrs="state.description"
-      data-testid="ComingToSclad-Modal-Description"
+      :data-testid="`ComingToSclad-Modal-Description${state.key_description}`"
     />
     <ModalComing
       :key="state.key_coming"
       v-if="state.show_coming"
       :parametrs="state.parametrs"
       @unmount="unmount_waybill"
-      data-testid="ComingToSclad-Modal-Waybill"
+      :data-testid="`ComingToSclad-Modal-Waybill${state.show_coming}`"
     />
     <ModalUpComing
       :key="state.key_up_coming"
       v-if="state.key_up_coming"
       :order="state.order"
       @unmount="unmount_waybill"
-      data-testid="ComingToSclad-Modal-UpdateComing"
+      :data-testid="`ComingToSclad-Modal-UpdateComing${state.key_up_coming}`"
     />
 
     <Loader v-if="state.loader" data-testid="ComingToSclad-Loader" />

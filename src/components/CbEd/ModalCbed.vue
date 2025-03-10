@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="right-menu-modal informat"
-    data-testid="ModalCbed-right-menu-modal"
-  >
+  <div class="right-menu-modal informat" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -10,26 +7,27 @@
     ></div>
     <div :class="destroyModalRight" data-testid="ModalCbed-destroyModalRight">
       <div :style="hiddens" data-testid="ModalCbed-hiddens">
-        <div class="right_info_block" data-testid="ModalCbed-right_info_block">
-          <h3 data-testid="ModalCbed-h3-title">
+        <div class="right_info_block" data-testid="ModalCbed-rightInfoBlock">
+          <h3 data-testid="ModalCbed-Title">
             Краткая Информация о Сборочной Единице
           </h3>
           <div class="block" v-if="state.selectedCbEd">
-            <p data-testid="ModalCbed-p-name">
+            <p data-testid="ModalCbed-Paragraph-Name">
               <strong class="title-span">Наименование: </strong
               ><span
                 npo-copy
                 npo-copy-content
-                data-testid="ModalCbed-span-name"
+                data-testid="ModalCbed-Text-Name"
                 >{{ state.selectedCbEd.name }}</span
               >
             </p>
-            <p data-testid="ModalCbed-p-designation">
-              <strong class="title-span">Обозначение: </strong
+            <p data-testid="ModalCbed-Paragraph-Designation">
+              <strong data-testid="ModalCbed-TitleSpan" class="title-span"
+                >Обозначение: </strong
               ><span
                 npo-copy
                 npo-copy-content
-                data-testid="ModalCbed-span-designation"
+                data-testid="ModalCbed-Text-Designation"
                 >{{ state.selectedCbEd.designation }}</span
               >
             </p>
@@ -40,7 +38,7 @@
               :key="state.selectedCbEd.documents"
               data-testid="ModalCbed-MediaSlider"
             />
-            <div class="btn-control" data-testid="ModalCbed-btn-control">
+            <div class="btn-control" data-testid="ModalCbed-Button-Control">
               <button
                 style="width: 98%"
                 class="btn"
@@ -50,18 +48,18 @@
               >
                 Полная информация
               </button>
-              <div @click="openDrafts" data-testid="ModalCbed-div-open-drafts">
+              <div @click="openDrafts" data-testid="ModalCbed-OpenDrafts">
                 <unicon
                   name="share-alt"
                   fill="gray"
                   class="link_img"
                   style="width: 50px; margin-top: 15px"
-                  data-testid="ModalCbed-unicon-share-alt"
+                  data-testid="ModalCbed-Unicon-shareAlt"
                 />
               </div>
             </div>
-            <div data-testid="ModalCbed-div-specification">
-              <h3 data-testid="ModalCbed-h3-specification">
+            <div data-testid="ModalCbed-Specification">
+              <h3 data-testid="ModalCbed-Specification-Title">
                 Спецификация Сборочной единицы
               </h3>
               <TableSpetification
@@ -75,20 +73,23 @@
                 data-testid="ModalCbed-TableSpetification"
               />
             </div>
-            <div data-testid="ModalCbed-div-characteristics">
-              <h3 data-testid="ModalCbed-h3-characteristics">Характеристики</h3>
-              <div data-testid="ModalCbed-div-characteristics-list">
+            <div data-testid="ModalCbed-Characteristics">
+              <h3 data-testid="ModalCbed-Characteristics-Title">
+                Характеристики
+              </h3>
+              <div data-testid="ModalCbed-Characteristics-TitleList">
                 <p
                   v-for="har in state.selectedCbEd.characteristic"
                   :key="har"
-                  data-testid="ModalCbed-p-characteristic"
+                  :data-testid="`ModalCbed-Characteristic-Paragraph${toPascalCase(har.name)}`"
                 >
-                  <span data-testid="ModalCbed-span-characteristic-name"
+                  <span
+                    :data-testid="`ModalCbed-Characteristic-Name${toPascalCase(har.name)}`"
                     >{{ har.name }}({{ har.ez }}):
                   </span>
                   <span
                     style="font-weight: bold"
-                    data-testid="ModalCbed-span-characteristic-value"
+                    :data-testid="`ModalCbed-Characteristic-Value${toPascalCase(har.name)}`"
                     >{{ har.znach }}
                   </span>
                 </p>
@@ -96,33 +97,34 @@
             </div>
             <div
               v-if="state.selectedCbEd.parametrs"
-              data-testid="ModalCbed-div-parameters"
+              data-testid="ModalCbed-Parameters"
             >
-              <h3 data-testid="ModalCbed-h3-parameters">Параметры</h3>
+              <h3 data-testid="ModalCbed-Parameters-Title">Параметры</h3>
               <p
                 v-for="par in state.selectedCbEd.parametrs"
                 :key="par"
-                data-testid="ModalCbed-p-parameter"
+                :data-testid="`ModalCbed-Parameter-Paragraph${toPascalCase(par.name)}`"
               >
-                <span data-testid="ModalCbed-span-parameter-name"
+                <span
+                  :data-testid="`ModalCbed-Parameter-Name${toPascalCase(par.name)}`"
                   >{{ par.name }}({{ par.ez }}):
                 </span>
                 <span
                   style="font-weight: bold"
-                  data-testid="ModalCbed-span-parameter-value"
+                  :data-testid="`ModalCbed-span-parameter-value${toPascalCase(par.name)}`"
                   >{{ par.znach }}
                 </span>
               </p>
             </div>
-            <div data-testid="ModalCbed-div-description">
-              <h3 data-testid="ModalCbed-h3-description">
+            <div data-testid="ModalCbed-Description">
+              <h3 data-testid="ModalCbed-Description-Title">
                 Описание / Примечание
               </h3>
               <textarea
                 maxlength="250"
                 style="width: 90%; height: 120px"
                 :value="state.selectedCbEd.description"
-                data-testid="ModalCbed-textarea-description"
+                data-testid="ModalCbed-Description-Textarea"
               >
               </textarea>
             </div>
@@ -138,12 +140,12 @@
               class="link_h3"
               @click="showTechProcess"
               v-if="state.selectedCbEd.techProcesses"
-              data-testid="ModalCbed-h3-tech-process"
+              data-testid="ModalCbed-TechProcess"
             >
               Технологический процес
               <span
                 style="font-size: 12px"
-                data-testid="ModalCbed-span-tech-process-operations"
+                data-testid="ModalCbed-TechProcessOperations"
               >
                 ({{
                   state.selectedCbEd &&
@@ -159,14 +161,14 @@
               v-else
               class="link_h3"
               @click="createTechProcess"
-              data-testid="ModalCbed-h3-add-tech-process"
+              data-testid="ModalCbed-AddTechProcess"
             >
               Добавить технологический процесс
             </h3>
             <h3
               class="link_h3"
               @click="showModalNode"
-              data-testid="ModalCbed-h3-belonging"
+              data-testid="ModalCbed-Belonging"
             >
               Принадлежность
             </h3>
@@ -177,7 +179,7 @@
               :no_show_det="'true'"
               :css="'full'"
               :title="' '"
-              data-testid="ModalCbed-NodeParent"
+              :data-testid="`ModalCbed-NodeParent-${state.selectedCbEd}`"
             />
           </div>
         </div>
@@ -192,7 +194,7 @@
     :entity-type="IzdType.cbed"
     :documents="state.selectedCbEd.documents"
     @unmount="unmount_tech_process"
-    data-testid="ModalCbed-ModalTechProcess"
+    :data-testid="`ModalCbed-ModalTechProcess${state.selectedCbEd?.id}`"
   />
   <Loader v-if="state.loader" data-testid="ModalCbed-Loader" />
 </template>
@@ -218,8 +220,9 @@ import {
   ModuleInclude,
   openInNewTab
 } from '@sep-erp-server/zod-shared';
+import { toPascalCase } from '@/utils';
 
-import { IModalCbedProps } from '@/components/CbEd/interfaces/interfaces';
+import type { IModalCbedProps } from '@/components/CbEd/interfaces/interfaces';
 
 const cbedStore = useCbedStore();
 

@@ -63,13 +63,15 @@
                 v-for="index in state.shelfs[0]?.cells?.length + 1"
                 :key="index"
                 :id="`yth${index}`"
-                data-testid="EditRack-Th-Header"
+                :data-testid="`EditRack-Th-Header${index}`"
               >
                 <template v-if="index === 1"
-                  ><span> Ширина/Высота </span>
+                  ><span data-testid="EditRack-ThText-Width">
+                    Ширина/Высота
+                  </span>
                 </template>
                 <template v-else>
-                  <div>
+                  <div data-testid="EditRack-ThText-Number">
                     №{{ index - 1 }}
 
                     <input
@@ -94,13 +96,13 @@
               v-for="yIndex in state.shelfs?.length"
               :key="`${yIndex}-y`"
               :id="`xth${yIndex}`"
-              data-testid="EditRack-Tr-Body"
+              :data-testid="`EditRack-Tr-Body${yIndex}`"
             >
               <td
                 v-for="xIndex in state.shelfs[0]?.cells?.length + 1"
                 :key="`${xIndex}-x`"
                 :id="`yth${xIndex} `"
-                data-testid="EditRack-Td-Body"
+                :data-testid="`EditRack-Td${yIndex}-Body${xIndex}`"
               >
                 <template v-if="xIndex === 1">
                   <div :id="`xth${yIndex}`">
@@ -114,12 +116,12 @@
                         }
                       "
                       :value="state.shelfs[yIndex - 1].height"
-                      data-testid="EditRack-Input-Height"
+                      :data-testid="`EditRack-Input-Height${yIndex}`"
                     />
                   </div>
                 </template>
                 <template v-else>
-                  <div>
+                  <div :data-testid="`EditRack-Div${yIndex}-Index${xIndex}`">
                     П{{ state.shelfs.length - (yIndex - 1) }}-{{ xIndex - 1 }}
                   </div>
                 </template>

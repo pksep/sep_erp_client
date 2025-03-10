@@ -49,7 +49,7 @@
               <tr
                 v-for="(rek, index) in state.obj.rekvisit"
                 :key="rek.name + index"
-                data-testid="AddEdit-Row-Requisite"
+                :data-testid="`AddEdit-Row-Requisite${rek.id}`"
               >
                 <th data-testid="AddEdit-Cell-RequisiteName">{{ rek.name }}</th>
                 <td
@@ -80,7 +80,7 @@
                 v-for="(cont, index) in state.obj.contact"
                 :key="cont"
                 @click="getContact(cont, index)"
-                data-testid="AddEdit-Row-Contact"
+                :data-testid="`AddEdit-Row-Contact${cont.id}`"
               >
                 <th
                   v-text="cont.initial"
@@ -165,11 +165,13 @@
               <tr
                 class="td-row"
                 v-for="doc in state.obj.documents"
-                :key="doc"
+                :key="doc.id"
                 @click="clickDoc(doc)"
                 data-testid="AddEdit-Row-Document"
               >
-                <td data-testid="AddEdit-Cell-DocumentName">{{ doc.name }}</td>
+                <td :data-testid="`AddEdit-Cell-DocumentName${doc.id}`">
+                  {{ doc.name }}
+                </td>
               </tr>
             </tbody>
           </table>
@@ -231,7 +233,7 @@
                   v-for="material of state.materialList"
                   :key="material"
                   class="td-row"
-                  data-testid="AddEdit-Row-AddedMaterial"
+                  :data-testid="`AddEdit-Row-AddedMaterial${material.id}`"
                 >
                   <td data-testid="AddEdit-Cell-AddedMaterialName">
                     {{ material.name }}
@@ -263,9 +265,9 @@
               <tbody>
                 <tr
                   v-for="tool of state.toolList"
-                  :key="tool"
+                  :key="tool.id"
                   class="td-row"
-                  data-testid="AddEdit-Row-Instrument"
+                  :data-testid="`AddEdit-Row-Instrument${tool.id}`"
                 >
                   <td data-testid="AddEdit-Cell-InstrumentName">
                     {{ tool.name }}
@@ -297,9 +299,9 @@
               <tbody>
                 <tr
                   v-for="equipment of state.equipmentList"
-                  :key="equipment"
+                  :key="equipment.id"
                   class="td-row"
-                  data-testid="AddEdit-Row-Equipment"
+                  :data-testid="`AddEdit-Row-Equipment${equipment.id}`"
                 >
                   <td data-testid="AddEdit-Cell-EquipmentName">
                     {{ equipment.name }}
@@ -336,7 +338,7 @@
       @unmount="unmount"
       :parametrs="state.contact"
       v-if="state.isShow"
-      data-testid="AddEdit-ModalAddContact"
+      :data-testid="`AddEdit-ModalAddContact${state.keyModal}`"
     />
     <ModalBaseMaterial
       :key="state.modalMaterialKey"
@@ -346,34 +348,34 @@
       :getOneMaterial="false"
       :matLightList="true"
       :allMaterial="state.materialList"
-      data-testid="AddEdit-ModalBaseMaterial"
+      :data-testid="`AddEdit-ModalBaseMaterial${state.modalMaterialKey}`"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="AddEdit-ModalOpenFile"
+      :data-testid="`AddEdit-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <BaseTools
       :key="state.instrumentKey"
       v-if="state.instrumentMerIsShow"
       @unmount_instrument="unmount_instrument"
       :listInstrument="state.toolList"
-      data-testid="AddEdit-BaseTools"
+      :data-testid="`AddEdit-BaseTools${state.instrumentKey}`"
     />
     <ModalBaseEquipment
       :key="state.eqKey"
       v-if="state.eqIsShow"
       @unmount_eq="unmount_eq"
       :listEquipment="state.equipmentList"
-      data-testid="AddEdit-ModalBaseEquipment"
+      :data-testid="`AddEdit-ModalBaseEquipment${state.eqKey}`"
     />
     <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.obj.documents"
       @unmount="unmount_filemodal"
-      data-testid="AddEdit-ModalBaseFiles"
+      :data-testid="`AddEdit-ModalBaseFiles${state.fileModalKey}`"
     />
   </div>
 </template>

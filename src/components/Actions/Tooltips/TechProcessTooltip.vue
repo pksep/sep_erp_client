@@ -1,9 +1,6 @@
 <template>
-  <div
-    class="tooltiptext"
-    data-testid="TechProcessTooltip-TooltiptextContainer"
-  >
-    <table data-testid="TechProcessTooltip-table">
+  <div class="tooltiptext" :data-testid="props.dataTestid">
+    <table data-testid="TechProcessTooltip-Table">
       <thead data-testid="TechProcessTooltip-thead">
         <tr data-testid="TechProcessTooltip-thead-row">
           <th data-testid="TechProcessTooltip-thead-row-type">Тип сущности</th>

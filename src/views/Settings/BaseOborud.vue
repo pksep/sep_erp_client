@@ -1,5 +1,5 @@
 <template>
-  <div class="main-dive">
+  <div class="main-dive" data-testid="BaseOborud">
     <h3 data-testid="BaseOborud-Title-EquipmentBase">
       8. База Оборудования (типы и подтипы)
     </h3>
@@ -88,9 +88,9 @@
     <ModalAddEditEquipment
       @unmount="unmount"
       :parametrs="state.parametrs"
-      data-testid="BaseOborud-ModalAddEditEquipment"
       v-if="state.showIs"
       :key="state.keyModals"
+      :data-testid="`BaseOborud-ModalAddEditEquipment${state.keyModals}`"
     />
     <Loader v-if="state.loader" data-testid="BaseOborud-Loader" />
   </div>

@@ -1,6 +1,9 @@
 <template>
   <div data-testid="TableOperationBody-Container">
-    <div class="block header_block">
+    <div
+      class="block header_block"
+      data-testid="TableOperationBody-Container-Block"
+    >
       <p class="p_select_header" data-testid="TableOperationBody-SelectHeader">
         <label
           for="statusOperation"
@@ -16,7 +19,7 @@
           <option
             v-for="stat of state.statusOperation"
             :key="stat"
-            data-testid="TableOperationBody-StatusOption"
+            :data-testid="`TableOperationBody-StatusOption-${toPascalCase(stat)}`"
           >
             {{ stat }}
           </option>
@@ -157,6 +160,7 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useUsersStore } from '@/stores/users';
 import { ITableOperationBodyProps } from './interfaces/interfaces';
 import { IzdType, MetalloworkingStatus } from '@sep-erp-server/zod-shared';
+import { toPascalCase } from '@/utils';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();

@@ -18,7 +18,7 @@
         <tbody
           v-for="type in state.allTypeEdizm"
           :key="type.id"
-          data-testid="EdizmPage-TableBody"
+          :data-testid="`EdizmPage-TableBody${type.id}`"
         >
           <tr data-testid="EdizmPage-TableBody-TypeRow">
             <th
@@ -31,10 +31,10 @@
           </tr>
           <tr
             v-for="edizm in type.edizm"
-            :key="edizm"
+            :key="edizm.id"
             @click="selectItems(edizm)"
             class="td-row"
-            data-testid="EdizmPage-TableBody-EdizmRow"
+            :data-testid="`EdizmPage-TableBody-EdizmRow${edizm.id}`"
           >
             <td data-testid="EdizmPage-TableBody-EdizmName">
               {{ $tt('unitDefignation', edizm.name) }}
@@ -83,7 +83,7 @@
       :parametrs="state.parametrs"
       v-if="state.showIs"
       :key="state.keyModals"
-      data-testid="EdizmPage-ModalAddEdizm"
+      :data-testid="`EdizmPage-ModalAddEdizm${state.keyModals}`"
     />
     <Loader v-if="state.loader" data-testid="EdizmPage-Loader" />
   </div>

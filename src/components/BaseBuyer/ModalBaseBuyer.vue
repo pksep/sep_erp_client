@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalBaseBuyer-right-menu-modal">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -60,8 +60,11 @@ import TableBuyer from '@/components/BaseBuyer/TableBuyer';
 import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useModal } from '@/extensions/use-modal';
+import type { IModalBaseBuyerProps } from './interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
+
+const props = defineProps<IModalBaseBuyerProps>();
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);

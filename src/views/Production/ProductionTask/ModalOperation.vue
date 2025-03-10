@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalOperation-RightMenuModal">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"

@@ -11,10 +11,10 @@
             data-testid="DeficitIzd-SelectStatus"
           >
             <option
-              v-for="item of state.statusWorkings"
-              :key="item"
+              v-for="(item, inx) of state.statusWorkings"
+              :key="inx"
               :value="item"
-              data-testid="DeficitIzd-HeaderBlock"
+              :data-testid="`DeficitIzd-HeaderBlock${inx}`"
             >
               {{ item }}
             </option>
@@ -28,10 +28,10 @@
             data-testid="DeficitIzd-DeficitsList"
           >
             <option
-              v-for="item of state.enumDeficit"
-              :key="item"
+              v-for="(item, inx) of state.enumDeficit"
+              :key="inx"
               :value="item"
-              :data-testid="`DeficitIzd-Deficits-Option{item}`"
+              :data-testid="`DeficitIzd-Deficits-Option${inx}`"
             >
               {{ item }}
             </option>
@@ -459,14 +459,14 @@
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
       :parametrs="state.description"
-      data-testid="DeficitIzd-ModalDescription"
+      :data-testid="`DeficitIzd-ModalDescription${state.descriptionKey}`"
     />
     <ModalNormTimeOperation
       v-if="state.showNormTimeOperation"
       :key="state.normTimeOperationKey"
       :izdelie="state.selectIzd"
       :type="IzdType.product"
-      data-testid="DeficitIzd-ModalNormTimeOperation"
+      :data-testid="`DeficitIzd-ModalNormTimeOperation${state.normTimeOperationKey}`"
     />
     <ModalShipmentsToIzed
       :id="state.idForSchipment"
@@ -474,20 +474,20 @@
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :acess="state.hasAcess"
-      data-testid="DeficitIzd-ModalShipmentsToIzed"
+      :data-testid="`DeficitIzd-ModalShipmentsToIzed${state.idForSchipment}`"
     />
     <ModalProduct
       :id="state.parametrsProduct"
       :key="state.productModalKey"
       v-if="state.parametrsProduct"
-      data-testid="DeficitIzd-ModalProduct"
+      :data-testid="`DeficitIzd-ModalProduct${state.parametrsProduct}`"
     />
     <ModalStartProduction
       v-if="state.parametrs"
       :key="state.startProductionModalKey"
       :parametrs="state.parametrs"
       @unmount="unmount_start_production"
-      data-testid="DeficitIzd-ModalStartProduction"
+      :data-testid="`DeficitIzd-ModalStartProduction${state.startProductionModalKey}`"
     />
     <Loader v-if="state.loader" data-testid="DeficitIzd-Loader" />
   </div>

@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ModalStartProduction-ModalContainer"
-  >
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -18,7 +15,7 @@
         </h3>
         <div class="block" data-testid="ModalStartProduction-OrderInfoBlock">
           <p class="tooltip" data-testid="ModalStartProduction-OrderDate">
-            <span
+            <span data-testid="ModalStartProduction-OrderDateTitle"
               >Дата заказа:
               <span
                 style="font-weight: bold"
@@ -33,7 +30,7 @@
             >
           </p>
           <p class="tooltip" data-testid="ModalStartProduction-OrderNumber">
-            <span
+            <span data-testid="ModalStartProduction-OrderNumberTitle"
               >№ Заказа:
               <span
                 style="font-weight: bold"
@@ -58,35 +55,35 @@
           <table data-testid="ModalStartProduction-ComplectationTable">
             <thead data-testid="ModalStartProduction-ComplectationTableHeader">
               <tr
-                data-testid="ModalStartProduction-ComplectationTableHeaderRow"
+                data-testid="ModalStartProduction-ComplectationTableHeader-Row"
               >
                 <th
-                  data-testid="ModalStartProduction-ComplectationTableHeaderType"
+                  data-testid="ModalStartProduction-ComplectationTableHeader-Type"
                 >
                   Тип
                 </th>
                 <th
-                  data-testid="ModalStartProduction-ComplectationTableHeaderDesignation"
+                  data-testid="ModalStartProduction-ComplectationTableHeader-Designation"
                 >
                   Обозначение
                 </th>
                 <th
-                  data-testid="ModalStartProduction-ComplectationTableHeaderName"
+                  data-testid="ModalStartProduction-ComplectationTableHeader-Name"
                 >
                   Наименование
                 </th>
                 <th
-                  data-testid="ModalStartProduction-ComplectationTableHeaderOrderQuantity"
+                  data-testid="ModalStartProduction-ComplectationTableHeader-OrderQuantity"
                 >
                   Кол-во по заказам покупателя
                 </th>
                 <th
-                  data-testid="ModalStartProduction-ComplectationTableHeaderRecommendation"
+                  data-testid="ModalStartProduction-ComplectationTableHeader-Recommendation"
                 >
                   Рекомендация к заказу
                 </th>
                 <th
-                  data-testid="ModalStartProduction-ComplectationTableHeaderMyQuantity"
+                  data-testid="ModalStartProduction-ComplectationTableHeader-MyQuantity"
                 >
                   Свое кол-во
                 </th>
@@ -96,38 +93,59 @@
               <tr
                 v-for="(izd, idx) of state.komplect"
                 :key="idx"
-                data-testid="ModalStartProduction-ComplectationTableRow"
+                :data-testid="`ModalStartProduction-ComplectationTableRow${izd.id}`"
               >
                 <td
                   class="center"
                   v-if="props.parametrs.type === IzdType.cbed"
-                  data-testid="ModalStartProduction-ComplectationTableTypeCBED"
+                  data-testid="ModalStartProduction-ComplectationTable-TypeCbed"
                 >
                   СБ
                 </td>
                 <td
                   class="center"
                   v-if="props.parametrs.type === IzdType.detal"
-                  data-testid="ModalStartProduction-ComplectationTableTypeDetal"
+                  data-testid="ModalStartProduction-ComplectationTable-TypeDetal"
                 >
                   Д
                 </td>
                 <td
                   class="center"
                   v-if="props.parametrs.type === IzdType.product"
+                  data-testid="ModalStartProduction-ComplectationTable-TypeNumber"
                 >
                   И
                 </td>
-                <td>{{ izd.designation }}</td>
-                <td>{{ izd.name }}</td>
-                <td class="center">{{ izd.shipments_kolvo }}</td>
-                <td class="center">
+                <td
+                  data-testid="ModalStartProduction-ComplectationTable-TypeDesignation"
+                >
+                  {{ izd.designation }}
+                </td>
+                <td
+                  data-testid="ModalStartProduction-ComplectationTable-TypeName"
+                >
+                  {{ izd.name }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalStartProduction-ComplectationTable-ShipmentsKolvo"
+                >
+                  {{ izd.shipments_kolvo }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalStartProduction-ComplectationTable-ShipmentsKolvo"
+                >
                   {{ izd.min_remaining * 3 + izd.shipments_kolvo }}
                 </td>
-                <td class="center input__td">
+                <td
+                  class="center input__td"
+                  data-testid="ModalStartProduction-ComplectationTable-ShipmentsCenter"
+                >
                   <input
                     type="number"
                     v-model="izd.my_kolvo"
+                    data-testid="ModalStartProduction-ComplectationTable-ShipmentsCenterInput"
                     @change="
                       e =>
                         changeKolvo(idx, (e.target as HTMLInputElement).value)
@@ -138,8 +156,14 @@
             </tbody>
           </table>
         </div>
-        <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_30p">
+        <div
+          class="container__out-btn-control"
+          data-testid="ModalStartProduction-ComplectationTable-ButtonControlWrapper"
+        >
+          <div
+            class="btn-control out-btn-control wh_30p"
+            data-testid="ModalStartProduction-ComplectationTable-ButtonControl"
+          >
             <button
               class="btn-status"
               @click="
@@ -147,6 +171,7 @@
                   destroyModalF();
                 }
               "
+              data-testid="ModalStartProduction-ComplectationTable-CancelButton"
             >
               Отмена
             </button>
@@ -154,6 +179,7 @@
               class="btn-status btn-black"
               @click="start"
               :disabled="state.loader"
+              data-testid="ModalStartProduction-ComplectationTable-CancelButton"
             >
               В производство
             </button>
@@ -165,6 +191,7 @@
       v-if="state.loader"
       :key="state.description_loader"
       :description="state.description_loader"
+      data-testid="ModalStartProduction-Loader"
     />
   </div>
 </template>

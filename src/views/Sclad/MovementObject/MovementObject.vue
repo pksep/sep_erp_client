@@ -102,10 +102,10 @@
       Истории движений не найдены
     </h3>
     <ModalUpComing
-      data-testid="MovementObject-MovementObject-ModalUpComing-UpComingModal"
       :key="state.key_up_coming"
       v-if="state.key_up_coming"
       :waybill_id="state.waybill_id"
+      :data-testid="`MovementObject-MovementObject-ModalUpComing-UpComingModal${state.waybill_id}`"
     />
     <Loader
       data-testid="MovementObject-MovementObject-Loader-Loading"

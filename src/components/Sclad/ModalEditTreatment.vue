@@ -1,61 +1,80 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ModalEditTreatment-right-menu-modal"
-  >
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
-      data-testid="ModalEditTreatment-destroyModalLeft"
+      data-testid="ModalEditTreatment-DestroyModalLeft"
     ></div>
     <div
       :class="destroyModalRight"
-      data-testid="ModalEditTreatment-destroyModalRight"
+      data-testid="ModalEditTreatment-DestroyModalRight"
     >
-      <div :style="hiddens" data-testid="ModalEditTreatment-hiddens">
-        <h3 data-testid="ModalEditTreatment-title">
+      <div :style="hiddens" data-testid="ModalEditTreatment-Hiddens">
+        <h3 data-testid="ModalEditTreatment-Title">
           Редактирование заказа склада
         </h3>
 
         <div
           class="block two_header"
-          data-testid="ModalEditTreatment-block-two_header"
+          data-testid="ModalEditTreatment-Block-TwoHeader"
         >
           <div>
-            <p data-testid="ModalEditTreatment-order-number">
-              <span>№ Заказа: </span>
-              <span>{{ props.treatment?.id || '-' }}</span>
+            <p data-testid="ModalEditTreatment-Order-Number">
+              <span data-testid="ModalEditTreatment-Order-NumberTitle"
+                >№ Заказа:
+              </span>
+              <span data-testid="ModalEditTreatment-Order-Treatment">{{
+                props.treatment?.id || '-'
+              }}</span>
             </p>
 
-            <p data-testid="ModalEditTreatment-item-name">
-              <span>{{
+            <p data-testid="ModalEditTreatment-ItemName">
+              <span data-testid="ModalEditTreatment-Order-Detal">{{
                 type_treatment === 'detal' ? 'Деталь:' : 'Сборка:'
               }}</span>
-              <span npo-copy v-if="props.treatment?.detal?.name">{{
-                props.treatment.detal?.name
-              }}</span>
-              <span npo-copy v-else-if="props.treatment?.cbed?.name">{{
-                props.treatment.cbed?.name
-              }}</span>
-              <span npo-copy v-else-if="props.treatment?.product?.name">{{
-                props.treatment.product?.name
-              }}</span>
+              <span
+                data-testid="ModalEditTreatment-Order-DetalName"
+                npo-copy
+                v-if="props.treatment?.detal?.name"
+                >{{ props.treatment.detal?.name }}</span
+              >
+              <span
+                npo-copy
+                v-else-if="props.treatment?.cbed?.name"
+                data-testid="ModalEditTreatment-Order-CbedName"
+                >{{ props.treatment.cbed?.name }}</span
+              >
+              <span
+                npo-copy
+                v-else-if="props.treatment?.product?.name"
+                data-testid="ModalEditTreatment-Order-ProductName"
+                >{{ props.treatment.product?.name }}</span
+              >
             </p>
           </div>
-          <div>
-            <p data-testid="ModalEditTreatment-count-create">
-              <span>Количество готовых:</span>
-              <span>{{ props.treatment?.count_create }}</span>
+          <div data-testid="ModalEditTreatment-CountBlock">
+            <p data-testid="ModalEditTreatment-Count-Create">
+              <span data-testid="ModalEditTreatment-Count-Complete"
+                >Количество готовых:</span
+              >
+              <span data-testid="ModalEditTreatment-Count-CreateTitle">{{
+                props.treatment?.count_create
+              }}</span>
             </p>
-            <p class="tooltip" data-testid="ModalEditTreatment-count-shipments">
-              <span>Количество заказанных:</span>
+            <p class="tooltip" data-testid="ModalEditTreatment-Count-Shipments">
+              <span data-testid="ModalEditTreatment-Count-ShipmentsTitle"
+                >Количество заказанных:</span
+              >
               <input
                 type="number"
                 v-model="state.count_shipments"
                 :min="props.treatment?.count_create"
-                data-testid="ModalEditTreatment-count-shipments-input"
+                data-testid="ModalEditTreatment-Count-ShipmentsInput"
               />
-              <span class="tooltiptext" style="top: 10px; right: 100px"
+              <span
+                class="tooltiptext"
+                style="top: 10px; right: 100px"
+                data-testid="ModalEditTreatment-Count-ShipmentsTooltipText"
                 >Количество не может быть меньще количества изделий
                 задейственных в Технологических операциях</span
               >
@@ -63,17 +82,17 @@
           </div>
         </div>
 
-        <h3 data-testid="ModalEditTreatment-note-title">Примечание:</h3>
+        <h3 data-testid="ModalEditTreatment-Note-Title">Примечание:</h3>
         <textarea
           maxlength="250"
           v-model="state.description"
-          data-testid="ModalEditTreatment-note-textarea"
+          data-testid="ModalEditTreatment-Note-Textarea"
         ></textarea>
 
         <div
           class="btn-control out-btn-control"
           v-if="state.hasAcess"
-          data-testid="ModalEditTreatment-btn-control"
+          data-testid="ModalEditTreatment-Button-Control"
         >
           <button
             class="btn-status"
@@ -82,14 +101,14 @@
                 destroyModalF();
               }
             "
-            data-testid="ModalEditTreatment-cancel-button"
+            data-testid="ModalEditTreatment-Cancel-Button"
           >
             Отменить
           </button>
           <button
             class="btn-status btn-black"
             @click="save"
-            data-testid="ModalEditTreatment-save-button"
+            data-testid="ModalEditTreatment-Save-Button"
           >
             Сохранить
           </button>

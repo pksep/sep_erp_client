@@ -41,10 +41,11 @@
         :parametrs="state.itemFiles"
         v-if="state.showModalFiles"
         :key="state.keyWhenModalGenerateFileOpen"
+        :data-testid="`TableDocument-ModalFiles${state.keyWhenModalGenerateFileOpen}`"
         @unmount_ava="unmount_ava"
       />
     </div>
-    <div class="btn-control">
+    <div class="btn-control" data-testid="TableDocument-Button-Control">
       <button
         class="btn technology roles"
         v-if="state.arhive_documents.length"

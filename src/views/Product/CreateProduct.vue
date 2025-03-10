@@ -1,9 +1,9 @@
 <template>
-  <div class="main_block_content">
+  <div class="main_block_content" data-testid="CreateProduct-Main">
     <h3 data-testid="CreateProduct-Title-CreateProduct">Создать изделие</h3>
-    <div class="block title_block">
-      <p>
-        <span>Обозначение: </span
+    <div class="block title_block" data-testid="CreateProduct-Block-Title">
+      <p data-testid="CreateProduct-DesignationParagraph">
+        <span data-testid="CreateProduct-DesignationTitle">Обозначение: </span
         ><input
           type="text"
           @blur="checkDesignationUniq"
@@ -11,24 +11,26 @@
           data-testid="CreateProduct-Input-Designation"
         />
       </p>
-      <p>
-        <span>Артикул: </span
+      <p data-testid="CreateProduct-Paragraph-Articl">
+        <span data-testid="CreateProduct-Title-Articl">Артикул: </span
         ><input
           type="text"
           v-model.trim="state.obj.articl"
           data-testid="CreateProduct-Input-Articl"
         />
       </p>
-      <p>
-        <span>Наименование: </span
+      <p data-testid="CreateProduct-Paragraph-Name">
+        <span data-testid="CreateProduct-Title-Name">Наименование: </span
         ><input
           type="text"
           v-model.trim="state.obj.name"
           data-testid="CreateProduct-Input-Name"
         />
       </p>
-      <p>
-        <span>Ответственный: </span>
+      <p data-testid="CreateProduct-Paragraph-Responsible">
+        <span data-testid="CreateProduct-Text-Responsible"
+          >Ответственный:
+        </span>
         <select
           class="select-small sle"
           v-model="state.obj.responsible"
@@ -38,13 +40,13 @@
             v-for="user in state.getUsers"
             :key="user"
             :value="user.id"
-            data-testid="CreateProduct-Option-User"
+            :data-testid="`CreateProduct-Option-User${user.id}`"
           >
             {{ user.login }}
           </option>
         </select>
       </p>
-      <p>
+      <p data-testid="CreateProduct-Paragraph-Attention">
         <label
           class="label"
           for="attention"
@@ -59,11 +61,17 @@
         />
       </p>
     </div>
-    <div class="content_block">
-      <div class="left_content">
-        <div class="content_left_block">
-          <div class="content_left_block_left">
-            <div>
+    <div class="content_block" data-testid="CreateProduct-ContentBlock">
+      <div class="left_content" data-testid="CreateProduct-ContentLeft">
+        <div
+          class="content_left_block"
+          data-testid="CreateProduct-ContentLeft-LeftBlock"
+        >
+          <div
+            class="content_left_block_left"
+            data-testid="CreateProduct-ContentLeft-Left"
+          >
+            <div data-testid="CreateProduct-Compection">
               <h3 data-testid="CreateProduct-Title-Complectation">
                 Комплектация
               </h3>
@@ -82,6 +90,7 @@
                 :instanMaterial="state.instanMaterial"
                 :getOneMaterial="false"
                 :allMaterial="state.listMaterials"
+                :data-testid="`CreateProduct-ModalBaseMaterial${state.modalMaterialKey}`"
               />
               <ModalBaseDetal
                 v-if="state.showBFM"
@@ -89,8 +98,12 @@
                 @responsDetal="responsDetal"
                 :getListDetal="true"
                 :listDetal="state.listDetal"
+                :data-testid="`CreateProduct-ModalBaseDetal${state.generateKeyBFM}`"
               />
-              <div class="btn-control">
+              <div
+                class="btn-control"
+                data-testid="CreateProduct-ButtonControl"
+              >
                 <select
                   class="btn-add select-small"
                   v-model="state.select_model"
@@ -123,23 +136,30 @@
                   </option>
                 </select>
               </div>
-              <div>
+              <div data-testid="CreateProduct-Parameters">
                 <h3 data-testid="CreateProduct-Title-Parameters">Параметры</h3>
-                <table class="tables_bf">
-                  <thead>
-                    <tr>
-                      <th>Наименование</th>
-                      <th>ЕИ</th>
-                      <th>Значение</th>
+                <table
+                  class="tables_bf"
+                  data-testid="CreateProduct-Parameters-Table"
+                >
+                  <thead data-testid="CreateProduct-Parameters-Thead">
+                    <tr data-testid="CreateProduct-Parameters-TableRow">
+                      <th data-testid="CreateProduct-ParametersTbody-Name">
+                        Наименование
+                      </th>
+                      <th data-testid="CreateProduct-ParametersTbody-Ez">ЕИ</th>
+                      <th data-testid="CreateProduct-ParametersTbody-Znach">
+                        Значение
+                      </th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody data-testid="CreateProduct-ParametersTbody-Tbody">
                     <tr
                       class="tr_haracteristic td-row"
                       v-for="(par, inx) in state.obj.parametrs"
                       :key="inx"
                       @click="state.selectParametrs = { par, inx }"
-                      data-testid="CreateProduct-TableRow-Parameter"
+                      :data-testid="`CreateProduct-TableRow-Parameter${inx}`"
                     >
                       <td data-testid="CreateProduct-TableCell-ParameterName">
                         <input
@@ -203,8 +223,8 @@
                 data-testid="CreateProduct-Textarea-Description"
               ></textarea>
             </div>
-            <div>
-              <div class="slider">
+            <div data-testid="CreateProduct-Slider-Root">
+              <div class="slider" data-testid="CreateProduct-Slider">
                 <h3 data-testid="CreateProduct-Title-PhotosAndVideos">
                   Фото и видео
                 </h3>
@@ -215,6 +235,7 @@
                   :key="state.dataMedia.length"
                   :width="'width: 30%;'"
                   :width_main="'width: 97%;'"
+                  data-testid="CreateProduct-Slider-DataMedia"
                 />
               </div>
               <h3 data-testid="CreateProduct-Title-Documents">Документы</h3>
@@ -224,13 +245,18 @@
                 style="margin-top: 50px"
                 :key="state.documentsData.length"
               />
-              <div style="height: 50px">
-                <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
+              <div style="height: 50px" data-testid="CreateProduct-FileLoader">
+                <FileLoader
+                  :typeGetFile="'getfile'"
+                  @unmount="file_unmount"
+                  data-testid="CreateProduct-FileLoader-Input"
+                />
               </div>
               <div
                 class="btn-control"
                 style="margin-top: 20px"
                 v-if="state.hasAcess"
+                data-testid="CreateProduct-ButtonControl"
               >
                 <button
                   class="btn-small"
@@ -249,8 +275,15 @@
             </h3>
           </div>
         </div>
-        <div class="container__out-btn-control" v-if="state.hasAcess">
-          <div class="btn-control out-btn-control control-save">
+        <div
+          class="container__out-btn-control"
+          v-if="state.hasAcess"
+          data-testid="CreateProduct-ButtonControl-Container"
+        >
+          <div
+            class="btn-control out-btn-control control-save"
+            data-testid="CreateProduct-ButtonControl-ContainerStatus"
+          >
             <button
               class="btn-status"
               @click="exit"
@@ -270,24 +303,31 @@
         </div>
       </div>
 
-      <div class="right_content">
-        <div>
+      <div class="right_content" data-testid="CreateProduct-RightContent">
+        <div data-testid="CreateProduct-Characteristic-Wrapper">
           <h3 data-testid="CreateProduct-Title-Charactestic">Характеристики</h3>
-          <table class="tables_bf">
-            <thead>
-              <tr>
-                <th>Наименование</th>
-                <th>ЕИ</th>
-                <th>Значение</th>
+          <table
+            class="tables_bf"
+            data-testid="CreateProduct-CharacteristicTable"
+          >
+            <thead data-testid="CreateProduct-CharacteristicTable-Thead">
+              <tr data-testid="CreateProduct-CharacteristicTable-TableRow">
+                <th data-testid="CreateProduct-Characteristic-Name">
+                  Наименование
+                </th>
+                <th data-testid="CreateProduct-Characteristic-Ez">ЕИ</th>
+                <th data-testid="CreateProduct-Characteristic-Znach">
+                  Значение
+                </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody data-testid="CreateProduct-CharacteresticTbody">
               <tr
                 class="tr_haracteristic td-row"
                 v-for="(har, inx) in state.obj.characteristic"
                 :key="inx"
                 @click="state.selectCharacteristic = { har, inx }"
-                data-testid="CreateProduct-TableRow-Characteristic"
+                :data-testid="`CreateProduct-CharacteristicTable-Tbody${inx}`"
               >
                 <td data-testid="CreateProduct-TableCell-CharacteristicName">
                   <input
@@ -318,7 +358,11 @@
               </tr>
             </tbody>
           </table>
-          <div class="btn-control" v-if="state.hasAcess">
+          <div
+            class="btn-control"
+            v-if="state.hasAcess"
+            data-testid="CreateProduct-Button-Control"
+          >
             <button
               class="btn-add btn-small"
               @click="addHaracteristic"
@@ -346,6 +390,7 @@
       @responsCbed="responsCbed"
       :getListCbed="true"
       :listCbed="state.listCbed"
+      :data-testid="`CreateProduct-ModalBaseCbed${state.generateKeyCbed}`"
     />
     <ModalBaseFiles
       v-if="state.showModalFile"
@@ -353,8 +398,9 @@
       :fileArrModal="state.documentsData"
       @unmount="unmount_filemodal"
       :search="state.obj.articl"
+      :data-testid="`CreateProduct-ModalBaseFiles${state.fileModalKey}`"
     />
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="CreateProduct-Loader" />
   </div>
 </template>
 <script setup lang="ts">

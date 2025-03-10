@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div :data-testid="props.dataTestid">
     <div class="type-issue" data-testid="FileWindow-type-issue-1">
       <span
         @click="e => getType('all', e.target)"
@@ -77,9 +77,14 @@ import Tables from '@/components/FileBase/Tables';
 import { handleScroll } from '@/utils/pagination';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useFilesStore } from '@/stores/files';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 const filesStore = useFilesStore();
 const emit = defineEmits(['getFilesToClick', 'dbPushFile', 'changeEnv']);
+
+const props = withDefaults(defineProps<IDataTestidProp>(), {
+  dataTestid: 'FileWindow-root'
+});
 
 const state = reactive({
   searchData: '',

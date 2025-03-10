@@ -55,19 +55,28 @@
           @click="
             e => setProvider(provider, (e.target as HTMLElement).parentElement)
           "
-          data-testid="TableProvider-TbodyRow-Component"
+          :data-testid="`TableProvider-TbodyRow-Component${provider.id}`"
         >
-          <td data-testid="TableProvider-TbodyFirstColumn-Component">
+          <td
+            :data-testid="`TableProvider-TbodyFirstColumn-Component${provider.id}`"
+          >
             {{ provider.inn }}
           </td>
-          <td data-testid="TableProvider-TbodySecondColumn-Component">
+          <td
+            :data-testid="`TableProvider-TbodySecondColumn-Component${provider.id}`"
+          >
             {{ provider.name
-            }}<span class="exclamation_item" v-if="provider.attention">!</span>
+            }}<span
+              :data-testid="`TableProvider-TbodySecondColumn-Component${provider.id}`"
+              class="exclamation_item"
+              v-if="provider.attention"
+              >!</span
+            >
           </td>
         </tr>
         <tr data-testid="TableProvider-TbodyLoadingRow-Component">
-          <td>...</td>
-          <td>...</td>
+          <td data-testid="TableProvider-TbodyLoadingRow-Empty1">...</td>
+          <td data-testid="TableProvider-TbodyLoadingRow-Empty2">...</td>
         </tr>
       </tbody>
     </table>

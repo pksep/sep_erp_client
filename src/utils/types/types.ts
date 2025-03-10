@@ -7,3 +7,7 @@ export type IHandleScroll = {
   scrollElement: string;
   el: any;
 };
+
+export interface IDataTestidProp {
+  dataTestid?: string;
+}

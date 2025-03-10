@@ -87,8 +87,8 @@
       >
         <table id="tablebody" data-testid="Assembly-Table">
           <thead data-testid="Assembly-Table-Head">
-            <tr class="fixed_table" data-testid="AssemblyTableHeadFixedTable">
-              <th id="th1" data-testid="Assembly-TableHeadFixedTableTh1">
+            <tr class="fixed_table" data-testid="Assembly-TableHead-TableRow">
+              <th id="th1" data-testid="Assembly-TableHead-Index">
                 №
                 <input
                   type="checkbox"
@@ -96,10 +96,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th1')"
                   @change="thToggleShow('th1')"
-                  data-testid="Assembly-TableHeadFixedTableTh1Checkbox"
+                  data-testid="Assembly-TableHeadFixed-Checkbox"
                 />
               </th>
-              <th id="th2" data-testid="Assembly-TableHeadFixedTableTh2">
+              <th id="th2" data-testid="Assembly-TableHead-Image">
                 Изображение
                 <input
                   type="checkbox"
@@ -107,10 +107,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th2')"
                   @change="thToggleShow('th2')"
-                  data-testid="Assembly-TableHeadFixedTableTh2Checkbox"
+                  data-testid="Assembly-TableHead-ImageCheckbox"
                 />
               </th>
-              <th id="th3" data-testid="Assembly-TableHeadFixedTableTh3">
+              <th id="th3" data-testid="Assembly-TableHead-Type">
                 Тип
                 <input
                   type="checkbox"
@@ -118,10 +118,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th3')"
                   @change="thToggleShow('th3')"
-                  data-testid="Assembly-TableHeadFixedTableTh3Checkbox"
+                  data-testid="Assembly-TableHead-TypeCheckbox"
                 />
               </th>
-              <th id="th4" data-testid="Assembly-TableHeadFixedTableTh4">
+              <th id="th4" data-testid="Assembly-TableHead-Designation">
                 Обозначение
                 <input
                   type="checkbox"
@@ -129,10 +129,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th4')"
                   @change="thToggleShow('th4')"
-                  data-testid="Assembly-TableHeadFixedTableTh4Checkbox"
+                  data-testid="Assembly-TableHead-DesignationCheckbox"
                 />
               </th>
-              <th id="th5" data-testid="Assembly-TableHeadFixedTableTh5">
+              <th id="th5" data-testid="Assembly-TableHead-Name">
                 Наименование
                 <input
                   type="checkbox"
@@ -140,10 +140,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th5')"
                   @change="thToggleShow('th5')"
-                  data-testid="Assembly-TableHeadFixedTableTh5Checkbox"
+                  data-testid="Assembly-TableHead-NameCheckbox"
                 />
               </th>
-              <th id="th6" data-testid="Assembly-TableHeadFixedTableTh6">
+              <th id="th6" data-testid="Assembly-TableHead-Order">
                 Заказано
                 <input
                   type="checkbox"
@@ -151,10 +151,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th6')"
                   @change="thToggleShow('th6')"
-                  data-testid="Assembly-TableHeadFixedTableTh6Checkbox"
+                  data-testid="Assembly-TableHead-OrderCheckbox"
                 />
               </th>
-              <th id="th16" data-testid="Assembly-TableHeadFixedTableTh16">
+              <th id="th16" data-testid="Assembly-TableHead-DateByUrgency">
                 Дата по срочности
                 <input
                   type="checkbox"
@@ -162,10 +162,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th16')"
                   @change="thToggleShow('th16')"
-                  data-testid="Assembly-TableHeadFixedTableTh16Checkbox"
+                  data-testid="Assembly-TableHead-DateByUrgencyCheckbox"
                 />
               </th>
-              <th id="th7" data-testid="Assembly-TableHeadFixedTableTh7">
+              <th id="th7" data-testid="Assembly-TableHead-DatePlanShipment">
                 Дата план. отгрузки
                 <input
                   type="checkbox"
@@ -173,10 +173,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th7')"
                   @change="thToggleShow('th7')"
-                  data-testid="Assembly-TableHeadFixedTableTh7Checkbox"
+                  data-testid="Assembly-TableHead-DatePlanShipmentCheckbox"
                 />
               </th>
-              <th id="th8" data-testid="Assembly-TableHeadFixedTableTh8">
+              <th id="th8" data-testid="Assembly-TableHead-Order">
                 Заказы
                 <input
                   type="checkbox"
@@ -184,10 +184,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th8')"
                   @change="thToggleShow('th8')"
-                  data-testid="Assembly-TableHeadFixedTableTh8Checkbox"
+                  data-testid="Assembly-TableHead-OrderCheckbox"
                 />
               </th>
-              <th id="th9" data-testid="Assembly-TableHeadFixedTableTh9">
+              <th id="th9" data-testid="Assembly-TableHead-OrderOperation">
                 Операции
                 <input
                   type="checkbox"
@@ -195,10 +195,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th9')"
                   @change="thToggleShow('th9')"
-                  data-testid="Assembly-TableHeadFixedTableTh9Checkbox"
+                  data-testid="Assembly-TableHead-OrderOperationCheckbox"
                 />
               </th>
-              <th id="th10" data-testid="Assembly-TableHeadFixedTableTh10">
+              <th id="th10" data-testid="Assembly-TableHead-Complete">
                 Готовность
                 <input
                   type="checkbox"
@@ -206,14 +206,14 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th10')"
                   @change="thToggleShow('th10')"
-                  data-testid="Assembly-TableHeadFixedTableTh10Checkbox"
+                  data-testid="Assembly-TableHead-CompleteCheckbox"
                 />
               </th>
-              <th id="th11" data-testid="Assembly-TableHeadFixedTableTh11">
+              <th id="th11" data-testid="Assembly-TableHead-CompleteBuilder">
                 Готовность к сборке
                 <span
                   style="font-size: 10px; font-weight: normal"
-                  data-testid="Assembly-TableHeadFixedTableTh11Span"
+                  data-testid="Assembly-TableHead-CompleteBuilderText"
                 >
                   Кол-во на складе | Кол-во на сборке
                 </span>
@@ -223,10 +223,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th11')"
                   @change="thToggleShow('th11')"
-                  data-testid="Assembly-TableHeadFixedTableTh11Checkbox"
+                  data-testid="Assembly-TableHead-CompleteBuilderCheckbox"
                 />
               </th>
-              <th id="th12" data-testid="Assembly-TableHeadFixedTableTh12">
+              <th id="th12" data-testid="Assembly-TableHead-Documents">
                 Документы
                 <input
                   type="checkbox"
@@ -234,10 +234,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th12')"
                   @change="thToggleShow('th12')"
-                  data-testid="Assembly-TableHeadFixedTableTh12Checkbox"
+                  data-testid="Assembly-TableHead-DocumentsCheckbox"
                 />
               </th>
-              <th id="th13" data-testid="Assembly-TableHeadFixedTableTh13">
+              <th id="th13" data-testid="Assembly-TableHead-TimeForBuilder">
                 Время на сборку, ч
                 <input
                   type="checkbox"
@@ -245,10 +245,10 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th13')"
                   @change="thToggleShow('th13')"
-                  data-testid="Assembly-TableHeadFixedTableTh13Checkbox"
+                  data-testid="Assembly-TableHead-TimeForBuilderCheckbox"
                 />
               </th>
-              <th id="th14" data-testid="Assembly-TableHeadFixedTableTh14">
+              <th id="th14" data-testid="Assembly-TableHead-Description">
                 Примечание
                 <input
                   type="checkbox"
@@ -256,21 +256,21 @@
                   v-if="state.starting_print"
                   :checked="showOrHiddenTh('th14')"
                   @change="thToggleShow('th14')"
-                  data-testid="Assembly-TableHeadFixedTableTh14Checkbox"
+                  data-testid="Assembly-TableHead-DescriptionCheckbox"
                 />
               </th>
             </tr>
-            <tr id="search_th" data-testid="AssemblyTableHeadSearchTh">
-              <th colspan="5" data-testid="Assembly-TableHeadSearchThTh">
+            <tr id="search_th" data-testid="AssemblyTableHead-SearchRow">
+              <th colspan="5" data-testid="Assembly-TableHead-SearchTh">
                 <Search
                   :placeholder="'Поиск по Артиклу и Наименованию'"
                   @unmount="keySearch"
-                  data-testid="Assembly-TableHeadSearchThThSearch"
+                  data-testid="Assembly-TableHead-Search"
                 />
               </th>
               <th
                 colspan="13"
-                data-testid="Assembly-TableHeadSearchThThColspan"
+                data-testid="Assembly-TableHead-EmptyColspan"
               ></th>
             </tr>
           </thead>
@@ -284,19 +284,31 @@
               "
               @dblclick="openIzd(assemble)"
               class="td-row"
-              data-testid="AssemblyTableBodyTr"
+              :data-testid="`Assembly-TableBody-Tr${assemble.id}`"
             >
-              <td class="center" id="th1" data-testid="Assembly-TableBodyTrTd1">
+              <td
+                class="center"
+                id="th1"
+                data-testid="Assembly-TableBody-Index"
+              >
                 {{ inx + 1 }}
               </td>
-              <td class="center" id="th2" data-testid="Assembly-TableBodyTrTd2">
+              <td
+                class="center"
+                id="th2"
+                data-testid="Assembly-TableBody-AvaTable"
+              >
                 <AvaTable
                   :document-path="assemble?.cbed?.ava_path"
                   data-testid="Assembly-TableBodyTrTd2AvaTable"
                 />
               </td>
-              <td class="center" id="th3" data-testid="Assembly-TableBodyTrTd3">
-                <strong data-testid="Assembly-TableBodyTrTd3Strong">{{
+              <td
+                class="center"
+                id="th3"
+                data-testid="Assembly-TableBody-TdType"
+              >
+                <strong data-testid="Assembly-TableBody-TypeStrong">{{
                   assemble.type_izd == IzdType.product ? 'Изд.' : 'СБ'
                 }}</strong>
               </td>
@@ -304,9 +316,9 @@
                 npo-copy
                 npo-copy-content
                 id="th4"
-                data-testid="Assembly-TableBodyTrTd4"
+                data-testid="Assembly-TableBody-TdDesignation"
               >
-                <span data-testid="Assembly-TableBodyTrTd4Span">{{
+                <span data-testid="Assembly-TableBody-Designation">{{
                   assemble?.cbed?.designation || 'Нет Обозначения'
                 }}</span>
               </td>
@@ -314,36 +326,44 @@
                 npo-copy
                 npo-copy-content
                 id="th5"
-                data-testid="Assembly-TableBodyTrTd5"
+                data-testid="Assembly-TableBody-TdName"
               >
-                <span data-testid="Assembly-TableBodyTrTd5Span">{{
+                <span data-testid="Assembly-TableBody-Name">{{
                   assemble?.cbed?.name || 'Нет наименования'
                 }}</span>
               </td>
               <td
                 class="center tooltip"
                 id="th6"
-                data-testid="Assembly-TableBodyTrTd6"
+                data-testid="Assembly-TableBody-TdKolvo"
               >
-                <span data-testid="Assembly-TableBodyTrTd6Span">{{
+                <span data-testid="Assembly-TableBody-Kolvo">{{
                   moreMinNull(assemble.kolvo_shipments - assemble.kolvo_create)
                 }}</span>
               </td>
               <td
                 id="th16"
                 class="center"
-                data-testid="Assembly-TableBodyTrTd16"
+                data-testid="Assembly-TableBody-TdUrgencyDate"
               >
                 <span data-testid="Assembly-TableBodyTrTd16Span">{{
                   returnUrgencyDate(assemble)
                 }}</span>
               </td>
-              <td class="center" id="th7" data-testid="Assembly-TableBodyTrTd7">
+              <td
+                class="center"
+                id="th7"
+                data-testid="Assembly-TableBody-TdFirstDate"
+              >
                 <span data-testid="Assembly-TableBodyTrTd7Span">{{
                   returnFirstDate(assemble)
                 }}</span>
               </td>
-              <td class="center" id="th8" data-testid="Assembly-TableBodyTrTd8">
+              <td
+                class="center"
+                id="th8"
+                data-testid="Assembly-TableBody-TdDateModal"
+              >
                 <img
                   src="@/assets/img/link.jpg"
                   @click="
@@ -354,7 +374,11 @@
                   data-testid="Assembly-TableBodyTrTd8Image"
                 />
               </td>
-              <td class="center" id="th9" data-testid="Assembly-TableBodyTrTd9">
+              <td
+                class="center"
+                id="th9"
+                data-testid="Assembly-TableBody-TdOperation"
+              >
                 <p data-testid="Assembly-TableBodyTrTd9Paragraph">
                   {{ showOperationLength(assemble) }}
                 </p>
@@ -370,13 +394,18 @@
                 id="th10"
                 v-if="assemble.precentCreated >= 100"
                 :class="'success_operation tooltip center'"
-                data-testid="Assembly-TableBodyTrTd10"
+                data-testid="Assembly-TableBody-PrecentCreatedTd"
               >
-                <span data-testid="Assembly-TableBodyTrTd10Span"
+                <span data-testid="Assembly-TableBody-PrecentCreated"
                   >{{ assemble.precentCreated }}%</span
                 >
               </td>
-              <td v-else id="th13" :class="'work_operation tooltip center'">
+              <td
+                v-else
+                id="th13"
+                :class="'work_operation tooltip center'"
+                data-testid="Assembly-TableBody-PrecentCreatedTdAnother"
+              >
                 <span>{{ assemble.precentCreated }}%</span>
               </td>
               <!-- Готовность -->
@@ -388,7 +417,11 @@
                 >
               </td>
               <!-- Готовность к сборке -->
-              <td class="center" id="th12">
+              <td
+                class="center"
+                id="th12"
+                data-testid="Assembly-TableBody-PrecentCreatedTdAnother"
+              >
                 <img
                   src="@/assets/img/link.jpg"
                   v-if="assemble.cbed"
@@ -397,11 +430,19 @@
                   atl="Показать"
                 />
               </td>
-              <td class="hover center" id="th13">
+              <td
+                class="hover center"
+                id="th13"
+                data-testid="Assembly-TableBody-TimeComplite"
+              >
                 {{ assemble?.timeComplite || 0 }}
               </td>
               <!-- Время на изготовление -->
-              <td class="center" id="th14">
+              <td
+                class="center"
+                id="th14"
+                data-testid="Assembly-TableBody-Description"
+              >
                 <img
                   src="@/assets/img/link.jpg"
                   @click="openDescription(assemble.description)"
@@ -414,12 +455,16 @@
         </table>
       </div>
     </div>
-    <div class="btn-control">
-      <div v-if="state.hasAcess">
+    <div class="btn-control" data-testid="Assembly-ButtonControl">
+      <div
+        v-if="state.hasAcess"
+        data-testid="Assembly-ButtonControl-WithAccess"
+      >
         <button
           class="btn-small btn-del"
           v-if="!state.isArchive"
           @click="removeObject"
+          data-testid="Assembly-ButtonControl-MoveToArchive"
         >
           Переместить в архив
         </button>
@@ -428,6 +473,7 @@
           class="btn-small btn-add"
           v-if="state.isArchive"
           @click="combackArchive"
+          data-testid="Assembly-ButtonControl-MoveFromArchive"
         >
           Вернуть из Архива
         </button>
@@ -435,40 +481,59 @@
           class="btn-small btn-del"
           v-if="state.isArchive"
           @click="removeObject"
+          data-testid="Assembly-ButtonControl-RemoveImportant"
         >
           Удалить безвозвратно
         </button>
       </div>
-      <button class="btn-small" @click="exportToExcel">Экспорт в EXCEL</button>
+      <button
+        class="btn-small"
+        @click="exportToExcel"
+        data-testid="Assembly-Button-ExportToExcel"
+      >
+        Экспорт в EXCEL
+      </button>
       <button
         class="btn-small"
         v-if="!state.starting_print"
         @click="state.starting_print = true"
+        data-testid="Assembly-Button-PrintColumns"
       >
         Выбрать столбцы для печати
       </button>
-      <button class="btn-small" v-else @click="printPage">Печать</button>
+      <button
+        class="btn-small"
+        v-else
+        @click="printPage"
+        data-testid="Assembly-Button-Print"
+      >
+        Печать
+      </button>
     </div>
     <ModalDescription
       v-if="state.descriptionKey"
       :key="state.descriptionKey"
       :parametrs="state.description"
+      :data-testid="`Assembl-Modal-Description${state.descriptionKey}`"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
+      :data-testid="`Assembly-Modal-OpenFile${state.descriptionKey}`"
     />
     <ModalOperationPath
       @unmount="unmount_operation_path"
       :assembleId="state.assemble_props.id"
       v-if="state.keyOperationPathModal"
       :key="state.keyOperationPathModal"
+      :data-testid="`Assembly-Modal-OpenPath${state.assemble_props.id}`"
     />
     <ModalWorkingsOperations
       :key="state.key_operation_m"
       v-if="state.key_operation_m"
       :is_type="'ass'"
+      :data-testid="`Assembly-Modal-WorkingsOperations${state.key_operation_m}`"
     />
 
     <ModalShipmentsToIzed
@@ -476,23 +541,27 @@
       :key="state.shipmentKey"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
+      :data-testid="`Assembly-Modal-ShipmentsToIzed${state.idForSchipment}`"
     />
 
     <ModalCbed
       :id="state.open_cbed"
       :key="state.cbedModalKey"
       v-if="state.open_cbed"
+      :data-testid="`Assembly-Modal-Cbed${state.open_cbed}`"
     />
     <ModalProduct
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
+      :data-testid="`Assembly-Modal-Product${state.parametrs_product}`"
     />
     <ModalUsersList
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
       :get_one="true"
       @unmount="unmountUser"
+      :data-testid="`Assembly-Modal-UsersList${state.keyModalUser}`"
     />
     <Loader v-if="state.loader" />
   </div>

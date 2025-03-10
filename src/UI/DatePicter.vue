@@ -1,5 +1,5 @@
 <template>
-  <div class="picter" data-testid="DatePicter-DatePicter-root">
+  <div class="picter" :data-testid="props.dataTestid">
     <DatePicker
       v-model="state.date"
       locale="ru"
