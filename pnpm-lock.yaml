@@ -58,7 +58,7 @@ importers:
         version: 3.5.0(vue@3.5.10(typescript@5.6.2))
       sep-yui:
         specifier: github:NPO-Automotive/sep_yui#rls
-        version: git+https://git@github.com:NPO-Automotive/sep_yui.git#e908113652c3b2f60577298a647e24700e8f8b7b(storybook@8.5.8(prettier@3.2.4))(typescript@5.6.2)(vue@3.5.10(typescript@5.6.2))
+        version: git+https://git@github.com:NPO-Automotive/sep_yui.git#bacb8daf41ff3ea9a5f74e2677c077c6eb012a00(storybook@8.6.4(prettier@3.2.4))(typescript@5.6.2)(vue@3.5.10(typescript@5.6.2))
       socket.io-client:
         specifier: ^4.8.0
         version: 4.8.0
@@ -641,11 +641,11 @@ packages:
   '@fontsource-variable/inter@5.0.21':
     resolution: {integrity: sha512-1spQ5vjooBWzUSdug8njhxi0lDpIDGVV4q9Piv32X5wIati/5OvESsIxOM0kDZVWzl0uSR8kHOmsqoP8A6WqVA==}
 
-  '@fontsource-variable/inter@5.1.1':
-    resolution: {integrity: sha512-OpXFTmiH6tHkYijMvQTycFKBLK4X+SRV6tet1m4YOUH7SzIIlMqDja+ocDtiCA72UthBH/vF+3ZtlMr2rN/wIw==}
+  '@fontsource-variable/inter@5.2.5':
+    resolution: {integrity: sha512-TrWffUAFOnT8zroE9YmGybagoOgM/HjRqMQ8k9R0vVgXlnUh/vnpbGPAS/Caz1KIlOPnPGh6fvJbb7DHbFCncA==}
 
-  '@fontsource/source-sans-pro@5.1.0':
-    resolution: {integrity: sha512-GJijHmnPKwA1G8MqUVOZzbIW8jLBFsJGugAb5/IikvTHHmLp+pJy+g8EhyWbfR8pI04i/EStzW0AzOv0KQEhzg==}
+  '@fontsource/source-sans-pro@5.2.5':
+    resolution: {integrity: sha512-ypendqc4pYUc+EgF7qqPY9iVYEz1t/Qr03VojKxG/2g3dnpHa1B6DOlDxWQjQXDj5QrG6inEqGT0g+edjALZyg==}
 
   '@gar/promisify@1.1.3':
     resolution: {integrity: sha512-k2Ty1JcVojjJFwrg/ThKi2ujJ7XNLYaFGNB/bWT9wGR+oSMJHMa5w+CUq6p/pVrKeNNgA7pCqEcjSnHVoqJQFw==}
@@ -823,39 +823,41 @@ packages:
   '@socket.io/component-emitter@3.1.2':
     resolution: {integrity: sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA==}
 
-  '@storybook/addon-a11y@8.5.8':
-    resolution: {integrity: sha512-RaaelnxoJ8cHzLmyaIjDhLMkBVvKCcrULbJBHYTteJD0iEBdWQMaCTqvO9ekXYuMZt0dfTrDc9WMjZGysM2bDA==}
+  '@storybook/addon-a11y@8.6.4':
+    resolution: {integrity: sha512-B3/d2cRlnpAlE3kh+OBaly6qrWN9DEqwDyZsNeobaiXnNp11xoHZP2OWjEwXldc0pKls41jeOksXyXrILfvTng==}
     peerDependencies:
-      storybook: ^8.5.8
+      storybook: ^8.6.4
 
-  '@storybook/addon-highlight@8.5.8':
-    resolution: {integrity: sha512-kkldtFrY0oQJY/vfNLkV66hVgtp66OO8T68KoZFsmUz4a3iYgzDS8WF+Av2/9jthktFvMchjFr8NKOno9YBGIg==}
+  '@storybook/addon-highlight@8.6.4':
+    resolution: {integrity: sha512-jFREXnSE/7VuBR8kbluN+DBVkMXEV7MGuCe8Ytb1/D2Q0ohgJe395dfVgEgSMXErOwsn//NV/NgJp6JNXH2DrA==}
     peerDependencies:
-      storybook: ^8.5.8
+      storybook: ^8.6.4
 
-  '@storybook/core@8.5.8':
-    resolution: {integrity: sha512-OT02DQhkGpBgn5P+nZOZmbzxqubC4liVqbhpjp/HOGi5cOA3+fCJzDJeSDTu+pPh7dZnopC4XnR+5dWjtOJHdA==}
+  '@storybook/core@8.6.4':
+    resolution: {integrity: sha512-glDbjEBi3wokw1T+KQtl93irHO9N0LCwgylWfWVXYDdQjUJ7pGRQGnw73gPX7Ds9tg3myXFC83GjmY94UYSMbA==}
     peerDependencies:
       prettier: ^2 || ^3
     peerDependenciesMeta:
       prettier:
         optional: true
 
-  '@storybook/csf@0.1.12':
-    resolution: {integrity: sha512-9/exVhabisyIVL0VxTCxo01Tdm8wefIXKXfltAPTSr8cbLn5JAxGQ6QV3mjdecLGEOucfoVhAKtJfVHxEK1iqw==}
-
   '@storybook/global@5.0.0':
     resolution: {integrity: sha512-FcOqPAXACP0I3oJ/ws6/rrPT9WGhu915Cg8D02a9YxLo0DE9zI+a9A5gRGvmQ09fiWPukqI8ZAEoQEdWUKMQdQ==}
 
-  '@storybook/instrumenter@8.5.8':
-    resolution: {integrity: sha512-+d5bbnwqcSQlj0wkZo6/1b+8rge70EU2wTq14DO22/VSXa9nm3bwPJlEyqBT7laWmC4DJQWHVJwF/790KjT9yg==}
+  '@storybook/instrumenter@8.6.4':
+    resolution: {integrity: sha512-8OtIWLhayTUdqJEeXiPm6l3LTdSkWgQzzV2l2HIe4Adedeot+Rkwu6XHmyRDpnb0+Ish6zmMDqtJBxC2PQsy6Q==}
     peerDependencies:
-      storybook: ^8.5.8
+      storybook: ^8.6.4
 
-  '@storybook/test@8.5.8':
-    resolution: {integrity: sha512-cpdl9Vk4msRnkINwwSNLklyWXOwAsLAA7JsHMICNPR2GFVc8T+TwZHATcRToCHXhFJTZBMMBYrnqCdD5C2Kr3g==}
+  '@storybook/test@8.6.4':
+    resolution: {integrity: sha512-JPjfbaMMuCBT47pg3/MDD9vYFF5OGPAOWEB9nJWJ9IjYAb2Nd8OYJQIDoYJQNT+aLkTVLtvzGnVNwdxpouAJcQ==}
     peerDependencies:
-      storybook: ^8.5.8
+      storybook: ^8.6.4
+
+  '@storybook/theming@8.6.4':
+    resolution: {integrity: sha512-g9Ns4uenC9oAWETaJ/tEKEIPMdS+CqjNWZz5Wbw1bLNhXwADZgKrVqawzZi64+bYYtQ+i8VCTjPoFa6s2eHiDQ==}
+    peerDependencies:
+      storybook: ^8.2.0 || ^8.3.0-0 || ^8.4.0-0 || ^8.5.0-0 || ^8.6.0-0
 
   '@testing-library/dom@10.4.0':
     resolution: {integrity: sha512-pemlzrSESWbdAloYml3bAJMEfNh1Z7EduzqPKprCH5S341frlpYnUEW0H72dLxa6IsYr+mPno20GiSm+h9dEdQ==}
@@ -3255,8 +3257,8 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
-  sep-yui@git+https://git@github.com:NPO-Automotive/sep_yui.git#e908113652c3b2f60577298a647e24700e8f8b7b:
-    resolution: {commit: e908113652c3b2f60577298a647e24700e8f8b7b, repo: git@github.com:NPO-Automotive/sep_yui.git, type: git}
+  sep-yui@git+https://git@github.com:NPO-Automotive/sep_yui.git#bacb8daf41ff3ea9a5f74e2677c077c6eb012a00:
+    resolution: {commit: bacb8daf41ff3ea9a5f74e2677c077c6eb012a00, repo: git@github.com:NPO-Automotive/sep_yui.git, type: git}
     version: 0.0.67
     peerDependencies:
       vue: '>=3'
@@ -3368,8 +3370,8 @@ packages:
     resolution: {integrity: sha512-iCGQj+0l0HOdZ2AEeBADlsRC+vsnDsZsbdSiH1yNSjcfKM7fdpCMfqAL/dwF5BLiw/XhRft/Wax6zQbhq2BcjQ==}
     engines: {node: '>= 0.4'}
 
-  storybook@8.5.8:
-    resolution: {integrity: sha512-k3QDa7z4a656oO3Mx929KNm+xIdEI2nIDCKatVl1mA6vt+ge+uwoiG+ro182J9LOEppR5XXD2mQQi4u1xNsy6A==}
+  storybook@8.6.4:
+    resolution: {integrity: sha512-XXh1Acvf1r3BQX0BDLQw6yhZ7yUGvYxIcKOBuMdetnX7iXtczipJTfw0uyFwk0ltkKEE9PpJvivYmARF3u64VQ==}
     hasBin: true
     peerDependencies:
       prettier: ^2 || ^3
@@ -3549,10 +3551,6 @@ packages:
   type-fest@0.21.3:
     resolution: {integrity: sha512-t0rzBq87m3fVcduHDUFhKmyyX+9eo6WQjZvf51Ea/M0Q7+T374Jp1aUiyUl0GKxp8M/OETVHSDvmkyPgvX+X2w==}
     engines: {node: '>=10'}
-
-  type-fest@2.19.0:
-    resolution: {integrity: sha512-RAH822pAdBgcNMAfWnCBU3CFZcfZ/i1eZjwFU/dsLKumyuuP3niueg2UAukXYF0E2AAoc82ZSSf9J0WQBinzHA==}
-    engines: {node: '>=12.20'}
 
   typed-array-buffer@1.0.2:
     resolution: {integrity: sha512-gEymJYKZtKXzzBzM4jqa9w6Q1Jjm7x2d+sh19AdsD4wqnMPDYyvwpsIc2Q/835kHuo3BEQ7CjelGhfTsoBb2MQ==}
@@ -4333,9 +4331,9 @@ snapshots:
 
   '@fontsource-variable/inter@5.0.21': {}
 
-  '@fontsource-variable/inter@5.1.1': {}
+  '@fontsource-variable/inter@5.2.5': {}
 
-  '@fontsource/source-sans-pro@5.1.0': {}
+  '@fontsource/source-sans-pro@5.2.5': {}
 
   '@gar/promisify@1.1.3': {}
 
@@ -4499,21 +4497,21 @@ snapshots:
 
   '@socket.io/component-emitter@3.1.2': {}
 
-  '@storybook/addon-a11y@8.5.8(storybook@8.5.8(prettier@3.2.4))':
+  '@storybook/addon-a11y@8.6.4(storybook@8.6.4(prettier@3.2.4))':
     dependencies:
-      '@storybook/addon-highlight': 8.5.8(storybook@8.5.8(prettier@3.2.4))
-      '@storybook/test': 8.5.8(storybook@8.5.8(prettier@3.2.4))
+      '@storybook/addon-highlight': 8.6.4(storybook@8.6.4(prettier@3.2.4))
+      '@storybook/test': 8.6.4(storybook@8.6.4(prettier@3.2.4))
       axe-core: 4.10.0
-      storybook: 8.5.8(prettier@3.2.4)
+      storybook: 8.6.4(prettier@3.2.4)
 
-  '@storybook/addon-highlight@8.5.8(storybook@8.5.8(prettier@3.2.4))':
+  '@storybook/addon-highlight@8.6.4(storybook@8.6.4(prettier@3.2.4))':
     dependencies:
       '@storybook/global': 5.0.0
-      storybook: 8.5.8(prettier@3.2.4)
+      storybook: 8.6.4(prettier@3.2.4)
 
-  '@storybook/core@8.5.8(prettier@3.2.4)':
+  '@storybook/core@8.6.4(prettier@3.2.4)(storybook@8.6.4(prettier@3.2.4))':
     dependencies:
-      '@storybook/csf': 0.1.12
+      '@storybook/theming': 8.6.4(storybook@8.6.4(prettier@3.2.4))
       better-opn: 3.0.2
       browser-assert: 1.2.1
       esbuild: 0.25.0
@@ -4528,32 +4526,32 @@ snapshots:
       prettier: 3.2.4
     transitivePeerDependencies:
       - bufferutil
+      - storybook
       - supports-color
       - utf-8-validate
 
-  '@storybook/csf@0.1.12':
-    dependencies:
-      type-fest: 2.19.0
-
   '@storybook/global@5.0.0': {}
 
-  '@storybook/instrumenter@8.5.8(storybook@8.5.8(prettier@3.2.4))':
+  '@storybook/instrumenter@8.6.4(storybook@8.6.4(prettier@3.2.4))':
     dependencies:
       '@storybook/global': 5.0.0
       '@vitest/utils': 2.1.9
-      storybook: 8.5.8(prettier@3.2.4)
+      storybook: 8.6.4(prettier@3.2.4)
 
-  '@storybook/test@8.5.8(storybook@8.5.8(prettier@3.2.4))':
+  '@storybook/test@8.6.4(storybook@8.6.4(prettier@3.2.4))':
     dependencies:
-      '@storybook/csf': 0.1.12
       '@storybook/global': 5.0.0
-      '@storybook/instrumenter': 8.5.8(storybook@8.5.8(prettier@3.2.4))
+      '@storybook/instrumenter': 8.6.4(storybook@8.6.4(prettier@3.2.4))
       '@testing-library/dom': 10.4.0
       '@testing-library/jest-dom': 6.5.0
       '@testing-library/user-event': 14.5.2(@testing-library/dom@10.4.0)
       '@vitest/expect': 2.0.5
       '@vitest/spy': 2.0.5
-      storybook: 8.5.8(prettier@3.2.4)
+      storybook: 8.6.4(prettier@3.2.4)
+
+  '@storybook/theming@8.6.4(storybook@8.6.4(prettier@3.2.4))':
+    dependencies:
+      storybook: 8.6.4(prettier@3.2.4)
 
   '@testing-library/dom@10.4.0':
     dependencies:
@@ -7384,12 +7382,12 @@ snapshots:
 
   semver@7.7.1: {}
 
-  sep-yui@git+https://git@github.com:NPO-Automotive/sep_yui.git#e908113652c3b2f60577298a647e24700e8f8b7b(storybook@8.5.8(prettier@3.2.4))(typescript@5.6.2)(vue@3.5.10(typescript@5.6.2)):
+  sep-yui@git+https://git@github.com:NPO-Automotive/sep_yui.git#bacb8daf41ff3ea9a5f74e2677c077c6eb012a00(storybook@8.6.4(prettier@3.2.4))(typescript@5.6.2)(vue@3.5.10(typescript@5.6.2)):
     dependencies:
-      '@fontsource-variable/inter': 5.1.1
-      '@fontsource/source-sans-pro': 5.1.0
+      '@fontsource-variable/inter': 5.2.5
+      '@fontsource/source-sans-pro': 5.2.5
       '@popperjs/core': 2.11.8
-      '@storybook/addon-a11y': 8.5.8(storybook@8.5.8(prettier@3.2.4))
+      '@storybook/addon-a11y': 8.6.4(storybook@8.6.4(prettier@3.2.4))
       '@vueuse/components': 11.3.0(vue@3.5.10(typescript@5.6.2))
       '@vueuse/core': 11.3.0(vue@3.5.10(typescript@5.6.2))
       pinia: 2.2.4(typescript@5.6.2)(vue@3.5.10(typescript@5.6.2))
@@ -7523,9 +7521,9 @@ snapshots:
     dependencies:
       internal-slot: 1.0.7
 
-  storybook@8.5.8(prettier@3.2.4):
+  storybook@8.6.4(prettier@3.2.4):
     dependencies:
-      '@storybook/core': 8.5.8(prettier@3.2.4)
+      '@storybook/core': 8.6.4(prettier@3.2.4)(storybook@8.6.4(prettier@3.2.4))
     optionalDependencies:
       prettier: 3.2.4
     transitivePeerDependencies:
@@ -7726,8 +7724,6 @@ snapshots:
   type-fest@0.20.2: {}
 
   type-fest@0.21.3: {}
-
-  type-fest@2.19.0: {}
 
   typed-array-buffer@1.0.2:
     dependencies:

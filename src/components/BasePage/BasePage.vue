@@ -1,6 +1,10 @@
 <template>
-  <div class="base-page">
-    <h3 v-if="$slots.title" class="base-page__title">
+  <div class="base-page" data-testid="BasePage">
+    <h3
+      v-if="$slots.title"
+      class="base-page__title"
+      data-testid="BasePage-Title"
+    >
       <slot name="title" />
     </h3>
     <slot />
