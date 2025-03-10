@@ -1335,3 +1335,15 @@ input.input-yui-kit {
     color: #ffb833;
   }
 }
+
+.date-picker-yui-kit__wrapper button {
+  height: auto;
+}
+
+.date-picker-yui-kit .vc-title::after {
+  line-height: 14px;
+}
+
+.date-picker-yui-kit .vc-day-content {
+  --vc-highlight-solid-content-color: var(--text-blue) !important;
+}

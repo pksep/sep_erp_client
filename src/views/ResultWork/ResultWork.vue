@@ -165,12 +165,4 @@ button.button-yui-kit.result-work__responsible-select-employee {
 :deep(button.date-picker-yui-kit__header-btn) {
   height: 34px;
 }
-
-:global(.date-picker-yui-kit__wrapper button) {
-  height: auto;
-}
-
-:global(.date-picker-yui-kit .vc-title::after) {
-  height: auto;
-}
 </style>
