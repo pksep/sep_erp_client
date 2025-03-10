@@ -15,7 +15,7 @@
         data-testid="ResultWork-Pagination"
         style="margin-left: 5px"
       >
-        <table data-testid="ResultWork-table">
+        <table id="spec_table" data-testid="ResultWork-table">
           <tbody class="fixed_table_10">
             <tr>
               <th
@@ -105,7 +105,9 @@
               <td data-testid="ResultWork-td-actionDescription">
                 {{ mark.operation?.full_name }}
               </td>
-              <td class="center" data-testid="ResultWork-td-type">Д</td>
+              <td class="center" data-testid="ResultWork-td-type">
+                {{ mark?.assemble ? 'Сборка' : 'Металлообработка' }}
+              </td>
               <td data-testid="ResultWork-td-designation">
                 {{ mark?.entity?.designation }}
               </td>
@@ -113,7 +115,11 @@
                 {{ mark?.entity?.name }}
               </td>
               <td class="center" data-testid="ResultWork-td-order">
-                {{ mark?.metalloworking?.number_order?.split('_')[0] }}
+                {{
+                  (mark?.metalloworking || mark.assemble)?.number_order?.split(
+                    '_'
+                  )[0]
+                }}
               </td>
 
               <td class="center" data-testid="ResultWork-td-quantity">
@@ -180,7 +186,11 @@
         </table>
       </div>
       <div class="btn-control">
-        <button class="btn-small" data-testid="ResultWork-button-print">
+        <button
+          @click="printPage"
+          class="btn-small"
+          data-testid="ResultWork-button-print"
+        >
           Печать
         </button>
       </div>
@@ -204,13 +214,15 @@ import { useMarkStore } from '@/stores/marks';
 import { OperationTime } from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription';
 import { random } from 'lodash';
+import print from 'print-js';
 import { handleScroll } from '@/utils/pagination';
 
 const usersStore = useUsersStore();
 const marksStore = useMarkStore();
 
 const props = withDefaults(defineProps<ITableProps>(), {
-  responsibleUserId: null
+  responsibleUserId: null,
+  selectTypeOperation: null
 });
 
 const state = reactive({
@@ -238,6 +250,16 @@ watch(
   }
 );
 
+watch(
+  () => props.selectTypeOperation,
+  async () => {
+    state.loader = true;
+    clearPaginationData();
+    await updateData();
+    state.loader = false;
+  }
+);
+
 const openDescription = description => {
   state.descriptionKey = random(1, 999);
   state.description = description;
@@ -247,6 +269,16 @@ const getTime = operation => {
   if (!operation) return { preTime: 0, helperTime: 0, mainTime: 0 };
   const ot = new OperationTime(operation);
   return ot;
+};
+
+const printPage = (): void => {
+  print({
+    printable: 'spec_table',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Результаты работы',
+    font_size: '10pt'
+  });
 };
 
 const clearPaginationData = () => {
@@ -269,6 +301,7 @@ const updateData = async () => {
   await marksStore.fetchResultWorkMarks({
     page: state.page,
     responsibleUserId: props.responsibleUserId,
+    selectTypeOperation: props.selectTypeOperation,
     dateRange: state.dateRange
   });
 };
