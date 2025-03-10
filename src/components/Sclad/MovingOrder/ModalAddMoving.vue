@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalAddMoving-Container">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -80,9 +80,9 @@
           </p>
         </div>
 
-        <div>
+        <div data-testid="ModalAddMoving-ProductTable-Wrapper">
           <table data-testid="ModalAddMoving-ProductTable">
-            <thead>
+            <thead data-testid="ModalAddMoving-ProductThead">
               <tr data-testid="ModalAddMoving-ProductTableHeader">
                 <th data-testid="ModalAddMoving-ProductTableHeader-Select">
                   <unicon name="check" fill="royalblue" />
@@ -110,11 +110,11 @@
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody data-testid="ModalAddMoving-TableBody">
               <tr
                 v-for="(product, inx) of state.all_product"
-                :key="product"
-                data-testid="ModalAddMoving-ProductTableRow"
+                :key="product.id"
+                :data-testid="`ModalAddMoving-ProductTableRow${product.id}`"
               >
                 <td
                   class="center_block checkbox_parent"
@@ -276,6 +276,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { useProductStore } from '@/stores/product';
 import { useMovingStore } from '@/stores/moving';
+import { IDataTestidProp } from '@/utils/types/types';
 
 const productStore = useProductStore();
 const movingStore = useMovingStore();
@@ -285,6 +286,8 @@ const emits = defineEmits(['unmount']);
 const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
+
+const props = defineProps<IDataTestidProp>();
 
 const state = reactive({
   docFiles: [],

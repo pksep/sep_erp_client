@@ -1,12 +1,17 @@
 <template>
-  <div>
-    <h3>Металлообработка склад</h3>
+  <div data-testid="MetalloworkingSclad-MetallProcessingSclad">
+    <h3 data-testid="MetalloworkingSclad-MetallProcessingSclad-Title">
+      Металлообработка склад
+    </h3>
 
-    <h4>Сортировка по родителю:</h4>
+    <h4 data-testid="MetalloworkingSclad-SortedByParent">
+      Сортировка по родителю:
+    </h4>
     <SelectObject
       @unmount="unmountSelectObject"
       :is-show-detal="false"
       ref="selectObjectRef"
+      data-testid="MetalloworkingSclad-SelectObject"
     />
     <div
       class="filter-resp"
@@ -509,14 +514,14 @@
       v-if="state.description"
       :key="state.descriptionKey"
       :parametrs="state.description"
-      data-testid="MetalloworkingSclad-PrintControls-ModalDescription"
+      :data-testid="`MetalloworkingSclad-PrintControls-ModalDescription${state.descriptionKey}`"
     />
 
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="MetalloworkingSclad-PrintControls-ModalOpenFile"
+      :data-testid="`MetalloworkingSclad-PrintControls-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
 
     <ModalShipmentsToIzed
@@ -525,14 +530,14 @@
       :id="state.idForSchipment"
       :type="state.typeForShipment"
       :acess="state.hasAcess"
-      data-testid="MetalloworkingSclad-PrintControls-ModalShipmentsToIzed"
+      :data-testid="`MetalloworkingSclad-PrintControls-ModalShipmentsToIzed${state.idForSchipment}`"
     />
 
     <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
-      data-testid="MetalloworkingSclad-PrintControls-ModalDetal"
+      :data-testid="`MetalloworkingSclad-PrintControls-ModalDetal${state.parametrs_detal}`"
     />
 
     <ModalWorkersForIzd
@@ -540,7 +545,7 @@
       :metall="state.WorkersForIzdArr"
       :key="state.WorkersForIzdKey"
       :izd="state.WorkersForIzdIzd"
-      data-testid="MetalloworkingSclad-PrintControls-ModalWorkersForIzd"
+      :data-testid="`MetalloworkingSclad-PrintControls-ModalWorkersForIzd${state.WorkersForIzdKey}`"
     />
 
     <ModalPromptMini
@@ -548,7 +553,7 @@
       :text="'Перенести ' + state.seleciton_tr.length + ' в архив?'"
       :key="state.promtKeys"
       @unmount="unmount_promt"
-      data-testid="MetalloworkingSclad-PrintControls-ModalPromptMini"
+      :data-testid="`MetalloworkingSclad-PrintControls-ModalPromptMini${state.promtKeys}`"
     />
 
     <ModalUsersList
@@ -556,7 +561,7 @@
       :key="state.keyModalUser"
       :get_one="true"
       @unmount="unmount_user"
-      data-testid="MetalloworkingSclad-PrintControls-ModalUsersList"
+      :data-testid="`MetalloworkingSclad-PrintControls-ModalUsersList${state.keyModalUser}`"
     />
 
     <ModalOperationPathMetaloworking
@@ -565,7 +570,7 @@
       v-if="state.showOperationPathModal"
       :key="state.keyOperationPathModal"
       :acess="state.hasAcess"
-      data-testid="MetalloworkingSclad-PrintControls-ModalOperationPathMetaloworking"
+      :data-testid="`MetalloworkingSclad-PrintControls-ModalOperationPathMetaloworking${state.keyOperationPathModal}`"
     />
 
     <Loader

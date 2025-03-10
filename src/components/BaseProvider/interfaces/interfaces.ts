@@ -1,8 +1,10 @@
-export interface IModalAddContactProps {
+import type { IDataTestidProp } from '@/utils/types/types';
+
+export interface IModalAddContactProps extends IDataTestidProp {
   parametrs: any;
 }
 
-export interface IModalProviderProps {
+export interface IModalProviderProps extends IDataTestidProp {
   allProvider: any[];
   getProvider?: boolean;
 }

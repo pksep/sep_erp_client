@@ -1,20 +1,28 @@
 <template>
-  <div>
+  <div data-testid="TaskByUsersTable-Table-Wrapper">
     <table data-testid="TaskByUsersTable-Table">
       <thead class="fixed_table" data-testid="TaskByUsersTable-Header">
-        <tr>
-          <th>Табельный номер</th>
-          <th>ФИО</th>
-          <th>Кол-во позиций</th>
-          <th>Необходимое ВРЕМЯ на ПЗ</th>
-          <th>Смотреть ПЗ</th>
+        <tr data-testid="TaskByUsersTable-Headr-TableRow">
+          <th data-testid="TaskByUsersTable-TableHeader-TableNumber">
+            Табельный номер
+          </th>
+          <th data-testid="TaskByUsersTable-TableHeader-UserName">ФИО</th>
+          <th data-testid="TaskByUsersTable-TableHeader-PositionLength">
+            Кол-во позиций
+          </th>
+          <th data-testid="TaskByUsersTable-TableHeader-RequiredTime">
+            Необходимое ВРЕМЯ на ПЗ
+          </th>
+          <th data-testid="TaskByUsersTable-TableHeader-ViewTask">
+            Смотреть ПЗ
+          </th>
         </tr>
       </thead>
       <tbody data-testid="TaskByUsersTable-Body">
         <tr
           v-for="(user, inx) of props.userPositions"
           :key="inx"
-          data-testid="TaskByUsersTable-Row"
+          :data-testid="`TaskByUsersTable-Row${user.id}`"
         >
           <td class="center" data-testid="TaskByUsersTable-TableNumber">
             {{ user.tabel }}

@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ModalWorker-StockOrderModal-Container"
-  >
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF()"
@@ -176,7 +173,7 @@
       :treatment="state.treatment"
       :key="state.treatmentKey"
       @unmount_treatment="unmountTreatment"
-      data-testid="ModalWorker-StockOrderModal-ModalEditTreatment"
+      :data-testid="`ModalWorker-StockOrderModal-ModalEditTreatment${state.treatment}`"
     />
     <Loader
       v-if="state.loader"

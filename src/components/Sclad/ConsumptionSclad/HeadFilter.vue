@@ -1,7 +1,7 @@
 <template>
-  <div class="block header_block">
+  <div class="block header_block" :data-testid="props.dataTestid">
     <DatePicterRange data-testid="HeadFilter-DatePicterRange" />
-    <span>Заказчик: </span>
+    <span data-testid="HeadFilter-Title">Заказчик: </span>
     <div>
       <select
         class="select-small"
@@ -25,6 +25,7 @@ import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { reactive, watch } from 'vue';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { IHeadFilter } from '../../../views/Sclad/ConsumptionSclad/interfaces/filter';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 const emits = defineEmits(['unmount']);
 
@@ -40,6 +41,8 @@ const state = reactive({
 const filter: IHeadFilter = {
   customer: state.customerSelectOptions
 };
+
+const props = defineProps<IDataTestidProp>();
 
 watch(
   () => state.customerSelectOptions,

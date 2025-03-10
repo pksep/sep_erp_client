@@ -22,31 +22,34 @@
     <tbody>
       <tr
         v-for="(file, inx) in props.documents"
-        :key="file"
+        :key="file.id"
         class="td-row"
         @click="e => propEvent(file, (e.target as HTMLElement).parentElement)"
         @dblclick="dbEvent(file)"
         :class="file.ban ? 'del_background' : ''"
         :style="file.ava ? 'background: orange;' : ''"
-        data-testid="Tables-TableRow"
+        :data-testid="`Tables-TableRow${file.id}`"
       >
         <td
           class="center"
           style="width: 10px"
-          data-testid="Tables-TableData-Number"
+          :data-testid="`Tables-TableData-Number${file.id}`"
         >
           {{ inx + 1 }}
         </td>
-        <td style="width: 10px" data-testid="Tables-TableData-Type">
+        <td
+          style="width: 10px"
+          :data-testid="`Tables-TableData-Type${file.id}`"
+        >
           {{ file.type }}
         </td>
-        <td width="400px" data-testid="Tables-TableData-Name">
+        <td width="400px" :data-testid="`Tables-TableData-Name${file.id}`">
           {{ file.name }}
         </td>
-        <td width="100px" data-testid="Tables-TableData-Date">
+        <td width="100px" :data-testid="`Tables-TableData-Date${file.id}`">
           {{ file.updatedAt ? getDateRevers(file.updatedAt) : '...' }}
         </td>
-        <td class="width-350" data-testid="Tables-TableData-Note">
+        <td class="width-350" :data-testid="`Tables-TableData-Note${file.id}`">
           {{ file.description }}
         </td>
       </tr>

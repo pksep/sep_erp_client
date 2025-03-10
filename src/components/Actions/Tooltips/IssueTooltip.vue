@@ -1,29 +1,29 @@
 <template>
-  <div class="tooltiptext" data-testid="IssueTooltip-TooltiptextContainer">
-    <table data-testid="IssueTooltip-table">
-      <thead data-testid="IssueTooltip-thead">
-        <tr data-testid="IssueTooltip-thead-row">
-          <th data-testid="IssueTooltip-thead-row-name">Наименование</th>
-          <th data-testid="IssueTooltip-thead-row-normTime">Норма времени</th>
-          <th data-testid="IssueTooltip-thead-row-status">Статус</th>
+  <div class="tooltiptext" :data-testid="props.dataTestid">
+    <table data-testid="IssueTooltip-Table">
+      <thead data-testid="IssueTooltip-Thead">
+        <tr data-testid="IssueTooltip-Thead-TableRow">
+          <th data-testid="IssueTooltip-Thead-Name">Наименование</th>
+          <th data-testid="IssueTooltip-Thead-NormTime">Норма времени</th>
+          <th data-testid="IssueTooltip-Thead-Status">Статус</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity" data-testid="IssueTooltip-tbody">
-        <tr class="td-row" data-testid="IssueTooltip-tbody-row">
-          <td data-testid="IssueTooltip-tbody-row-name">
+      <tbody v-if="state.entity" data-testid="IssueTooltip-Tbody">
+        <tr class="td-row" data-testid="IssueTooltip-Tbody-TableRow">
+          <td data-testid="IssueTooltip-Tbody-Name">
             {{ state.entity.name }}
           </td>
-          <td data-testid="IssueTooltip-tbody-row-normTime">
+          <td data-testid="IssueTooltip-Tbody-NormTime">
             {{ state.entity?.normTime || '-' }}
           </td>
-          <td data-testid="IssueTooltip-tbody-row-status">
+          <td data-testid="IssueTooltip-Tbody-Status">
             {{ state.entity?.status || '-' }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" data-testid="IssueTooltip-loader" />
+    <Loader v-if="state.loader" data-testid="IssueTooltip-Loader" />
   </div>
 </template>
 <script setup lang="ts">

@@ -1,9 +1,9 @@
 <template>
-  <table class="table-base-detal" data-testid="TableDetal-table">
-    <thead data-testid="TableDetal-thead">
-      <tr data-testid="TableDetal-thead-row-count">
+  <table class="table-base-detal" data-testid="TableDetal-Table">
+    <thead data-testid="TableDetal-Thead">
+      <tr data-testid="TableDetal-Thead-TableRowCount">
         <th
-          data-testid="TableDetal-thead-count"
+          data-testid="TableDetal-Thead-Count"
           colspan="2"
           style="font-size: 12px"
         >
@@ -11,51 +11,52 @@
         </th>
       </tr>
     </thead>
-    <tbody class="fixed_table_10" data-testid="TableDetal-tbody-header">
-      <tr data-testid="TableDetal-tbody-header-title">
-        <th
-          data-testid="TableDetal-tbody-header-title-text"
-          colspan="2"
-          scope="col"
-        >
+    <thead class="fixed_table_10" data-testid="TableDetal-Thead2">
+      <tr data-testid="TableDetal-Thead2-TableRow">
+        <th data-testid="TableDetal-Thead2-TitleText" colspan="2" scope="col">
           Деталь (Тип Д)
         </th>
       </tr>
-      <tr data-testid="TableDetal-tbody-header-columns">
-        <th data-testid="TableDetal-tbody-header-designation">Обознчачение</th>
-        <th data-testid="TableDetal-tbody-header-name">Наименование</th>
+      <tr data-testid="TableDetal-Thead2-TableColumns">
+        <th data-testid="TableDetal-Thead2-Designation">Обознчачение</th>
+        <th data-testid="TableDetal-Thead2-Name">Наименование</th>
       </tr>
-      <tr data-testid="TableDetal-tbody-header-search">
-        <td data-testid="TableDetal-tbody-header-search-input" colspan="2">
+      <tr data-testid="TableDetal-Thead2-SearchTableRow">
+        <td data-testid="TableDetal-Thead2-SearchTableCell" colspan="2">
           <Search
-            data-testid="TableDetal-tbody-header-search-component"
+            data-testid="TableDetal-Thead2-SearchInput"
             :placeholder="'Поиск по Обозначению и Наименованию'"
             @unmount="keySearch"
           />
         </td>
       </tr>
-    </tbody>
-    <tbody data-testid="TableDetal-tbody-data">
+    </thead>
+    <tbody data-testid="TableDetal-Tbody">
       <tr
-        data-testid="TableDetal-tbody-data-row"
         v-for="detal in state.allDetal"
         :key="detal"
         class="td-row"
+        :data-testid="`TableDetal-Tbody-TableRow${detal.id}`"
         @click="e => setObject(detal, (e.target as HTMLElement).parentElement)"
       >
-        <td data-testid="TableDetal-tbody-data-designation">
+        <td :data-testid="`TableDetal-Designation-TableCell${detal.id}`">
           {{ detal.designation }}
         </td>
-        <td data-testid="TableDetal-tbody-data-name">
+        <td :data-testid="`TableDetal-Name-TableCell${detal.id}`">
           {{ detal.name
-          }}<span class="exclamation_item" v-if="detal.attention">!</span>
+          }}<span
+            data-testid="TableDetal-ExclaminationItem"
+            class="exclamation_item"
+            v-if="detal.attention"
+            >!</span
+          >
         </td>
       </tr>
     </tbody>
   </table>
   <Loader v-if="state.loader" data-testid="TableDetal-Loader" />
   <ModalDetal
-    data-testid="TableDetal-modal"
+    :data-testid="`TableDetal-Modal${state.parametrs_detal}`"
     :key="state.detalModalKey"
     v-if="state.parametrs_detal"
     :id="state.parametrs_detal"

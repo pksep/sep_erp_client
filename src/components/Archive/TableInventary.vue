@@ -1,34 +1,40 @@
 <template>
   <table class="table-base-detal" data-testid="TableInventary-Table">
-    <thead>
-      <tr>
+    <thead data-testid="TableInventary-TableHeader">
+      <tr data-testid="TableInventary-TabkeHeader-TableRow">
         <th style="font-size: 12px" data-testid="TableInventary-Header-Count">
           Кол-во: {{ state.getInventary.length }}
         </th>
       </tr>
     </thead>
-    <tbody class="fixed_table_10">
-      <tr>
+    <thead class="fixed_table_10">
+      <tr data-testid="TableInventary-TableRow-Inventory">
         <th data-testid="TableInventary-Header-Inventory">Инвентарь</th>
       </tr>
-      <tr>
+      <tr data-testid="TableInventary-TableRow-Name">
         <th data-testid="TableInventary-Header-Name">Наименование</th>
       </tr>
-      <tr>
+      <tr data-testid="TableInventary-TableRow-Search">
         <td colspan="1" data-testid="TableInventary-Search">
-          <Search :placeholder="'Поиск по Наименованию'" @unmount="keySearch" />
+          <Search
+            data-testid="TableInventary-SearchInput"
+            :placeholder="'Поиск по Наименованию'"
+            @unmount="keySearch"
+          />
         </td>
       </tr>
-    </tbody>
-    <tbody>
+    </thead>
+    <tbody data-testid="TableInventary-Tbody">
       <tr
         v-for="inv in state.getInventary"
         :key="inv"
         class="td-row"
         @click="e => setObject(inv, (e.target as HTMLElement).parentElement)"
-        data-testid="TableInventary-Row"
+        :data-testid="`TableInventary-Row${inv.id}`"
       >
-        <td data-testid="TableInventary-Row-Name">{{ inv.name }}</td>
+        <td :data-testid="`TableInventary-Row-Name${inv.id}`">
+          {{ inv.name }}
+        </td>
       </tr>
     </tbody>
   </table>

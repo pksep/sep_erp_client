@@ -1,10 +1,13 @@
 <template>
-  <div>
+  <div data-testid="MovingOrder">
     <h3 data-testid="MovingOrder-Title-Relocation">
       Перемещение склад / производство / офис
     </h3>
-    <div>
-      <div class="block header_block">
+    <div data-testid="MovingOrder-HeaderBlock">
+      <div
+        class="block header_block"
+        data-testid="MovingOrder-HeaderBlock-Wrapper"
+      >
         <DatePicterRange
           data-testid="MovingOrder-DatePicterRange-DateRange"
           @unmount="changeDatePicterRange"
@@ -12,8 +15,12 @@
       </div>
     </div>
 
-    <div style="width: fit-content">
-      <div class="scroll-table" style="width: 99%">
+    <div style="width: fit-content" data-testid="MovingOrder-ScrollTable-Root">
+      <div
+        class="scroll-table"
+        style="width: 99%"
+        data-testid="MovingOrder-ScrollTable-Deliveries"
+      >
         <table data-testid="MovingOrder-Table-Deliveries">
           <thead>
             <tr data-testid="MovingOrder-TableHeader-TableHeader">
@@ -47,8 +54,8 @@
               @click="
                 e => selectOrder(order, (e.target as HTMLElement).parentElement)
               "
-              :key="order"
-              data-testid="MovingOrder-TableRow-Delivery"
+              :key="order.id"
+              :data-testid="`MovingOrder-TableRow-Delivery${order.id}`"
             >
               <td data-testid="MovingOrder-TableCell-Check">
                 <unicon name="check" fill="royalblue" />
@@ -92,9 +99,9 @@
                     <tbody>
                       <tr
                         v-for="material of state.detals_order"
-                        :key="material"
+                        :key="material.id"
                         class="td-row"
-                        data-testid="MovingOrder-TableRow-DeliveryDetail"
+                        :data-testid="`MovingOrder-TableRow-DeliveryDetail${material.id}`"
                       >
                         <td
                           data-testid="MovingOrder-TableCell-DetailDesignation"
@@ -162,9 +169,9 @@
       </div>
     </div>
     <ModalAddMoving
-      data-testid="MovingOrder-ModalAddMoving-AddMovementModal"
       v-if="state.showAddMoving"
       :key="state.keyAddMovind"
+      :data-testid="`MovingOrder-ModalAddMoving-AddMovementModal${state.keyAddMovind}`"
     />
   </div>
 </template>

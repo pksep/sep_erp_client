@@ -1,43 +1,41 @@
 <template>
-  <div class="tooltiptext" data-testid="ShipmentsTooltip-TooltiptextContainer">
-    <table data-testid="ShipmentsTooltip-table">
-      <thead data-testid="ShipmentsTooltip-thead">
-        <tr data-testid="ShipmentsTooltip-thead-row">
-          <th data-testid="ShipmentsTooltip-thead-row-articl">
-            Артикул изделия
-          </th>
-          <th data-testid="ShipmentsTooltip-thead-row-date-by-urgency">
+  <div class="tooltiptext" :data-testid="props.dataTestid">
+    <table data-testid="ShipmentsTooltip-Table">
+      <thead data-testid="ShipmentsTooltip-Thead">
+        <tr data-testid="ShipmentsTooltip-Thead-TableRow">
+          <th data-testid="ShipmentsTooltip-Thead-Articl">Артикул изделия</th>
+          <th data-testid="ShipmentsTooltip-Thead-DateByUrgency">
             Дата по срочности
           </th>
-          <th data-testid="ShipmentsTooltip-thead-row-date-shipments">
+          <th data-testid="ShipmentsTooltip-Thead-DateShipments">
             Дата план. отгрузки
           </th>
-          <th data-testid="ShipmentsTooltip-thead-row-status">Статус</th>
-          <th data-testid="ShipmentsTooltip-thead-row-buyer">Покупатель</th>
+          <th data-testid="ShipmentsTooltip-Thead-Status">Статус</th>
+          <th data-testid="ShipmentsTooltip-Thead-Buyer">Покупатель</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity" data-testid="ShipmentsTooltip-tbody">
-        <tr class="td-row" data-testid="ShipmentsTooltip-tbody-row">
-          <td data-testid="ShipmentsTooltip-tbody-row-articl">
+      <tbody v-if="state.entity" data-testid="ShipmentsTooltip-Tbody">
+        <tr class="td-row" data-testid="ShipmentsTooltip-Tbody-TableRow">
+          <td data-testid="ShipmentsTooltip-Tbody-Articl">
             {{ state.entity?.product?.articl }}
           </td>
-          <td data-testid="ShipmentsTooltip-tbody-row-date-by-urgency">
+          <td data-testid="ShipmentsTooltip-Tbody-DateByUrgency">
             {{ dateToFormat(state.entity?.date_by_urgency) }}
           </td>
-          <td data-testid="ShipmentsTooltip-tbody-row-date-shipments">
+          <td data-testid="ShipmentsTooltip-Tbody-DateShipments">
             {{ dateToFormat(state.entity?.date_shipments) }}
           </td>
-          <td data-testid="ShipmentsTooltip-tbody-row-status">
+          <td data-testid="ShipmentsTooltip-Tbody-Status">
             {{ state.entity?.status }}
           </td>
-          <td data-testid="ShipmentsTooltip-tbody-row-buyer">
+          <td data-testid="ShipmentsTooltip-Tbody-Buyer">
             {{ state.entity?.buyer?.name }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" data-testid="ShipmentsTooltip-loader" />
+    <Loader v-if="state.loader" data-testid="ShipmentsTooltip-Loader" />
   </div>
 </template>
 <script setup lang="ts">

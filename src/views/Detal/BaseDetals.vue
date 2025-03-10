@@ -1,6 +1,6 @@
 <template>
-  <div>
-    <h3 data-testid="BaseDetals-Title-BaseDetailsTitle">База деталей</h3>
+  <div data-testid="BaseDetals">
+    <h3 data-testid="BaseDetals-Title">База деталей</h3>
     <div class="main">
       <div class="main_table_control">
         <div>
@@ -136,22 +136,22 @@
       </div>
     </div>
     <ModalDetal
-      data-testid="BaseDetals-ModalDetal-DetalModal"
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
+      :data-testid="`BaseDetals-ModalDetal-DetalModal${state.parametrs_detal}`"
     />
     <ModalCbed
-      data-testid="BaseDetals-ModalCbed-CbedModal"
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
+      :data-testid="`BaseDetals-ModalCbed-CbedModal${state.parametrs_cbed}`"
     />
     <ModalProduct
-      data-testid="BaseDetals-ModalProduct-ProductModal"
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
+      :data-testid="`BaseDetals-ModalProduct-ProductModal${state.parametrs_product}`"
     />
 
     <ModalPromptMini

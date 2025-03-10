@@ -1,32 +1,41 @@
 <template>
-  <div>
+  <div data-testid="DeficitDetal">
     <h3 data-testid="DeficitDetal-Title">Дефицит Деталей</h3>
-    <div>
-      <div class="block header_block">
-        <span>Статусы: </span>
-        <div>
+    <div data-testid="DeficitDetal-Block-Header">
+      <div
+        class="block header_block"
+        data-testid="DeficitDetal-BlockHeader-Root"
+      >
+        <span data-testid="DeficitDetal-Status">Статусы: </span>
+        <div data-testid="DeficitDetal-Status-Root">
           <select
             class="select-small"
             v-model="state.selectEnumStatus"
             data-testid="DeficitDetal-SelectStatus"
           >
             <option
-              v-for="item of state.statusWorkings"
-              :key="item"
+              v-for="(item, inx) of state.statusWorkings"
+              :key="inx"
               :value="item"
+              :data-testid="`DeficitDetal-Status-Option${inx}`"
             >
               {{ item }}
             </option>
           </select>
         </div>
-        <span>Дефициты: </span>
-        <div>
+        <span data-testid="DeficitDetal-Deficit">Дефициты: </span>
+        <div data-testid="DeficitDetal-Select-Root">
           <select
             class="select-small"
             v-model="state.selectEnumDeficit"
             data-testid="DeficitDetal-SelectDeficit"
           >
-            <option v-for="item of state.enumDeficit" :key="item" :value="item">
+            <option
+              v-for="(item, inx) of state.enumDeficit"
+              :key="inx"
+              :value="item"
+              :data-testid="`DeficitDetal-Select-Option${inx}`"
+            >
               {{ item }}
             </option>
           </select>
@@ -61,97 +70,239 @@
           @unmount_set_work="toSetOrdersMetal"
           data-testid="DeficitDetal-ShipmentList"
         />
-        <div class="scroll-table">
-          <table id="defdet_table">
-            <tbody class="fixed_table_85">
-              <tr>
-                <th colspan="7" class="min_width-100">
+        <div class="scroll-table" data-testid="DeficitDetal-ScrollTable">
+          <table id="defdet_table" data-testid="DeficitDetal-Table">
+            <tbody
+              class="fixed_table_85"
+              data-testid="DeficitDetal-Table-Tbody"
+            >
+              <tr data-testid="DeficitDetal-Table-TableRow">
+                <th
+                  colspan="7"
+                  class="min_width-100"
+                  data-testid="DeficitDetal-Table-Detals"
+                >
                   Детали для сборок из комплектации
                 </th>
-                <th rowspan="3" class="min_width-120">Дефицит</th>
-                <th rowspan="3" class="min_width-120">
+                <th
+                  rowspan="3"
+                  class="min_width-120"
+                  data-testid="DeficitDetal-Table-Deficit"
+                >
+                  Дефицит
+                </th>
+                <th
+                  rowspan="3"
+                  class="min_width-120"
+                  data-testid="DeficitDetal-Table-NeedBySclad"
+                >
                   Потребность по заказам склада
                 </th>
-                <th rowspan="3" class="min_width-120">Остаток</th>
-                <th rowspan="3" class="min_width-120">
+                <th
+                  rowspan="3"
+                  class="min_width-120"
+                  data-testid="DeficitDetal-Table-Remainder"
+                >
+                  Остаток
+                </th>
+                <th
+                  rowspan="3"
+                  class="min_width-120"
+                  data-testid="DeficitDetal-Table-TakingInto"
+                >
                   С учетом прихода Сб. и Изд.
                 </th>
-                <th rowspan="3" class="min_width-120">Минимальный остаток</th>
-                <th rowspan="3" class="min_width-120">Рекомендуемый остаток</th>
-                <th rowspan="3" class="min_width-120">ЧПУ</th>
-                <th rowspan="3" class="min_width-120">
+                <th
+                  rowspan="3"
+                  class="min_width-120"
+                  data-testid="DeficitDetal-Table-MinRemainder"
+                >
+                  Минимальный остаток
+                </th>
+                <th
+                  rowspan="3"
+                  class="min_width-120"
+                  data-testid="DeficitDetal-Table-RecomendRemainder"
+                >
+                  Рекомендуемый остаток
+                </th>
+                <th
+                  rowspan="3"
+                  class="min_width-120"
+                  data-testid="DeficitDetal-Table-CNC"
+                >
+                  ЧПУ
+                </th>
+                <th
+                  rowspan="3"
+                  class="min_width-120"
+                  data-testid="DeficitDetal-Table-NormTimePrepatory"
+                >
                   Норма времени (подготовительное), ч
                 </th>
-                <th rowspan="3" class="min_width-120">
+                <th
+                  rowspan="3"
+                  class="min_width-120"
+                  data-testid="DeficitDetal-Table-NormTimeAux"
+                >
                   Норма времени (вспомогательное), ч
                 </th>
-                <th rowspan="3" class="min_width-120">
+                <th
+                  rowspan="3"
+                  class="min_width-120"
+                  data-testid="DeficitDetal-Table-NormTimeMain"
+                >
                   Норма времени (основное), ч
                 </th>
-                <th rowspan="3" class="min_width-120">
+                <th
+                  rowspan="3"
+                  class="min_width-120"
+                  data-testid="DeficitDetal-Table-NormTimeMain"
+                >
                   Норма времени (общее на парт.), ч
                 </th>
-                <th rowspan="3" class="min_width-120">
+                <th
+                  rowspan="3"
+                  class="min_width-120"
+                  data-testid="DeficitDetal-Table-NormTimeOwn"
+                >
                   СВОЕ кол-во (по ум. = рекомендуемому. кол-ву)
                 </th>
-                <th rowspan="3" class="min_width-120">
+                <th
+                  rowspan="3"
+                  class="min_width-120"
+                  data-testid="DeficitDetal-Table-OrderInProduction"
+                >
                   Заказано на производстве
                 </th>
-                <th rowspan="3" class="min_width-120">
+                <th
+                  rowspan="3"
+                  class="min_width-120"
+                  data-testid="DeficitDetal-Table-GivenThePr"
+                >
                   Дефицит с учетом пр-ва
                 </th>
-                <th rowspan="3" class="min_width-120">
+                <th
+                  rowspan="3"
+                  class="min_width-120"
+                  data-testid="DeficitDetal-Table-RealResidue"
+                >
                   Реальный остаток с учетом планируемых отгрузок и планируемого
                   производства
                 </th>
                 <!-- остаток с учетом -->
-                <th rowspan="3" class="min_width-100">Статус</th>
-                <th rowspan="3" class="min_width-100">Готовность</th>
-                <th rowspan="3" class="min_width-100">Техпроцесс</th>
-                <th rowspan="3" class="min_width-100">Примечание</th>
+                <th
+                  rowspan="3"
+                  class="min_width-100"
+                  data-testid="DeficitDetal-Table-Status"
+                >
+                  Статус
+                </th>
+                <th
+                  rowspan="3"
+                  class="min_width-100"
+                  data-testid="DeficitDetal-Table-Complete"
+                >
+                  Готовность
+                </th>
+                <th
+                  rowspan="3"
+                  class="min_width-100"
+                  data-testid="DeficitDetal-Table-TechProcess"
+                >
+                  Техпроцесс
+                </th>
+                <th
+                  rowspan="3"
+                  class="min_width-100"
+                  data-testid="DeficitDetal-Table-Note"
+                >
+                  Примечание
+                </th>
               </tr>
               <tr data-testid="DeficitDetal-TableSubHeader">
-                <th class="center">№</th>
-                <th @click="selectAllItem" style="cursor: pointer">
-                  <unicon name="check" fill="royalblue" />
+                <th
+                  data-testid="DeficitDetal-TableHeader-Number"
+                  class="center"
+                >
+                  №
                 </th>
-                <th>Обозначение</th>
-                <th>Наименование</th>
-                <th>Дата по срочности</th>
-                <th>Дата план. отгрузки</th>
-                <th style="word-break: break-all">Заказы</th>
+                <th
+                  @click="selectAllItem"
+                  style="cursor: pointer"
+                  data-testid="DeficitDetal-TableHeader-Icon"
+                >
+                  <unicon
+                    name="check"
+                    fill="royalblue"
+                    data-testid="DeficitDetal-TableHeader-IconCheck"
+                  />
+                </th>
+                <th data-testid="DeficitDetal-TableHeader-Designation">
+                  Обозначение
+                </th>
+                <th data-testid="DeficitDetal-TableHeader-Name">
+                  Наименование
+                </th>
+                <th data-testid="DeficitDetal-TableHeader-DatesByUrgency">
+                  Дата по срочности
+                </th>
+                <th data-testid="DeficitDetal-TableHeader-DatesPlan">
+                  Дата план. отгрузки
+                </th>
+                <th
+                  data-testid="DeficitDetal-TableHeader-DatesOrder"
+                  style="word-break: break-all"
+                >
+                  Заказы
+                </th>
               </tr>
-              <tr data-testid="DeficitDetal-SearchRow">
-                <td colspan="1">Поиск:</td>
-                <td colspan="6">
+              <tr data-testid="DeficitDetal-SearchRow-Search">
+                <td
+                  colspan="1"
+                  data-testid="DeficitDetal-SearchData-SearchText"
+                >
+                  Поиск:
+                </td>
+                <td colspan="6" data-testid="DeficitDetal-SearchData-Search">
                   <Search
                     :placeholder="'Поиск по Артиклу и Наименованию'"
+                    data-testid="DeficitDetal-SearchData-SearchInput"
                     @unmount="keySearch"
                   />
                 </td>
               </tr>
             </tbody>
-            <tbody>
+            <tbody data-testid="DeficitDetal-Tbody">
               <tr
                 v-for="(detal, inx) of state.allDetal"
-                :key="detal"
+                :key="detal.id"
                 class="td-row"
                 @click="setIzdels(detal)"
-                :data-testid="`DeficitDetal-Row-${inx}`"
+                :data-testid="`DeficitDetal-Row-${detal.id}`"
               >
-                <td class="center">{{ inx + 1 }}</td>
-                <td>
+                <td data-testid="DeficitDetal-TableData-Index" class="center">
+                  {{ inx + 1 }}
+                </td>
+                <td data-testid="DeficitDetal-TableData-Checkbox">
                   <div
                     class="center_block checkbox_parent"
                     style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                    data-testid="DeficitDetal-TableData-Div"
                   >
                     <p
                       class="checkbox_block"
+                      data-testid="DeficitDetal-TableData-Paragraph"
                       @click="e => toProduction(detal, e.target)"
                     ></p>
                   </div>
                 </td>
-                <td class="center min_width-120" npo-copy npo-copy-content>
+                <td
+                  class="center min_width-120"
+                  npo-copy
+                  npo-copy-content
+                  data-testid="DeficitDetal-TableData-Designation"
+                >
                   {{ detal.designation }}
                 </td>
                 <td
@@ -159,76 +310,124 @@
                   @dblclick="showInformIzdel(detal.id)"
                   npo-copy
                   npo-copy-content
+                  data-testid="DeficitDetal-TableData-DesignationName"
                 >
                   {{ detal.name }}
                 </td>
-                <td class="center">
+                <td
+                  class="center"
+                  data-testid="DeficitDetal-TableData-DateByUrgency"
+                >
                   {{ returnFirstDate(detal.shipment, 'date_by_urgency') }}
                 </td>
                 <!-- Дата по срочности -->
-                <td class="center">
+                <td
+                  class="center"
+                  data-testid="DeficitDetal-TableData-DateByShipments"
+                >
                   {{ returnFirstDate(detal.shipment, 'date_shipments') }}
                 </td>
-                <td class="center" @click="returnShipmentsDateModal(detal)">
+                <td
+                  data-testid="DeficitDetal-TableData-ShipmentsDateModal"
+                  class="center"
+                  @click="returnShipmentsDateModal(detal)"
+                >
                   <img
                     src="@/assets/img/link.jpg"
                     class="link_img"
                     atl="Показать"
+                    data-testid="DeficitDetal-TableData-ShipmentsDateModalImage"
                   />
                 </td>
 
-                <td class="center">{{ detal.deficit }}</td>
+                <td class="center" data-testid="DeficitDetal-TableData-Deficit">
+                  {{ detal.deficit }}
+                </td>
                 <!-- Дефицит -->
                 <td
                   class="center min_width-100"
+                  data-testid="DeficitDetal-TableData-ShipmentsToSclad"
                   @click="openNeedsShipmentsToSclad(detal)"
                 >
-                  <a class="href">{{ detal.deficit_by_sclad }} </a>
+                  <a
+                    class="href"
+                    data-testid="DeficitDetal-TableData-DeficitByScladLink"
+                    >{{ detal.deficit_by_sclad }}
+                  </a>
                 </td>
                 <!-- Потребность по заказам склада -->
-                <td class="center">{{ detal.quantity }}</td>
+                <td
+                  data-testid="DeficitDetal-TableData-Quantity"
+                  class="center"
+                >
+                  {{ detal.quantity }}
+                </td>
                 <!-- Количество деталей -->
-                <td class="center min_width-100">
+                <td
+                  class="center min_width-100"
+                  data-testid="DeficitDetal-TableData-NumberOfDetals"
+                >
                   {{ detal.remainder_after_coming - detal.min_remaining }}
                 </td>
                 <!-- С учетом прихода Сб. и Изд. -->
-                <td class="center">{{ detal.min_remaining }}</td>
+                <td
+                  class="center"
+                  data-testid="DeficitDetal-TableData-MinRemainig"
+                >
+                  {{ detal.min_remaining }}
+                </td>
                 <!-- Минимальный остаток -->
-                <td class="center">{{ detal.min_remaining * 3 }}</td>
+                <td
+                  class="center"
+                  data-testid="DeficitDetal-TableData-MinRemainig3"
+                >
+                  {{ detal.min_remaining * 3 }}
+                </td>
                 <!-- Рекомендуемый остаток -->
-                <td class="center">{{ returnZnachCPU(detal) }}</td>
+                <td
+                  class="center"
+                  data-testid="DeficitDetal-RecomendedRemainder"
+                >
+                  {{ returnZnachCPU(detal) }}
+                </td>
                 <!-- ЧПУ --->
-                <td class="center">
+                <td class="center" data-testid="DeficitDetal-CNP">
                   {{ detal?.parametrs?.preTime.znach || 0 }}
                 </td>
                 <!-- Норма времени (подготовительное) -->
-                <td class="center">
+                <td class="center" data-testid="DeficitDetal-NormPrepatoryTime">
                   {{ detal?.parametrs?.helperTime.znach || 0 }}
                 </td>
                 <!-- Норма времени (вспомогательное) -->
-                <td class="center">
+                <td class="center" data-testid="DeficitDetal-NormAuxTime">
                   {{ detal?.parametrs?.mainTime.znach || 0 }}
                 </td>
                 <!-- Норма времени (основное) -->
-                <td class="center">
+                <td class="center" data-testid="DeficitDetal-NormMainTime">
                   {{ getTimming(detal.parametrs, detal.shipments_kolvo) }}
                 </td>
                 <!-- Норма времени (общее на парт.) -->
                 <td
                   class="center"
                   contenteditable="true"
+                  data-testid="DeficitDetal-GeneralByPane"
                   @keyup="e => alt(e.target)"
                 >
                   {{ detal?.my_kolvo || detal.min_remaining * 3 }}
                 </td>
                 <!-- СВОЕ кол-во -->
-                <td class="center">{{ detal.production_ordered }}</td>
+                <td class="center" data-testid="DeficitDetal-OwnQuantity">
+                  {{ detal.production_ordered }}
+                </td>
                 <!-- Заказано на производстве -->
-                <td class="center">
+                <td class="center" data-testid="DeficitDetal-ProductionOrdered">
                   {{ returnMinPlus(detal.deficit + detal.production_ordered) }}
                 </td>
                 <!-- Дефицит с учетом пр-ва -->
-                <td class="center">
+                <td
+                  class="center"
+                  data-testid="DeficitDetal-DeficitTakingIntoAccount"
+                >
                   {{
                     detal.production_ordered +
                     detal.quantity -
@@ -243,31 +442,49 @@
                       detal.deficit_by_sclad >=
                     detal.min_remaining
                   "
+                  data-testid="DeficitDetal-RealResidueTakingInto-Account"
                   class="center min_width-100 success_operation"
                 >
                   Заказано
                 </td>
-                <td v-else class="center min_width-100 work_operation">
+                <td
+                  v-else
+                  class="center min_width-100 work_operation"
+                  data-testid="DeficitDetal-RealResidueTakingInto-AccountNoOrdered"
+                >
                   Не заказано
                 </td>
                 <!-- Статус -->
-                <td class="center min_width-100 work_operation">0 %</td>
+                <td
+                  class="center min_width-100 work_operation"
+                  data-testid="DeficitDetal-RealResidueTakingStatus-Completion"
+                >
+                  0 %
+                </td>
                 <!-- Готовность -->
-                <td class="center">
+                <td
+                  class="center"
+                  data-testid="DeficitDetal-RealResidueTakingStatus-TechProcess"
+                >
                   <img
                     src="@/assets/img/link.jpg"
                     @click="showTechProcess(detal)"
                     class="link_img"
                     atl="Показать"
+                    data-testid="DeficitDetal-RealResidueTakingStatus-TechProcessImage"
                   />
                 </td>
                 <!-- Техпроцесс -->
-                <td class="center">
+                <td
+                  class="center"
+                  data-testid="DeficitDetal-RealResidueTakingStatus-Description"
+                >
                   <img
                     src="@/assets/img/link.jpg"
                     @click="openDescription(detal.description)"
                     class="link_img"
                     atl="Показать"
+                    data-testid="DeficitDetal-RealResidueTakingStatus-DescriptionImage"
                   />
                 </td>
                 <!-- Примечание -->
@@ -275,8 +492,14 @@
             </tbody>
           </table>
 
-          <div class="container__out-btn-control">
-            <div class="btn-control out-btn-control wh_60p">
+          <div
+            class="container__out-btn-control"
+            data-testid="DeficitDetal-ButtonControl"
+          >
+            <div
+              class="btn-control out-btn-control wh_60p"
+              data-testid="DeficitDetal-ButtonControl-Buttons"
+            >
               <button
                 class="btn-small btn-add"
                 @click="start"
@@ -296,16 +519,19 @@
       :acess="state.hasAcess"
       :parametrs="state.parametrs"
       @unmount="unmount_start_production"
+      :data-testid="`DeficitDetal-ModalStartProduction${state.startProductionModalKey}`"
     />
     <ModalDescription
       v-if="state.showDescriptionModal"
       :key="state.descriptionKey"
       :parametrs="state.description"
+      :data-testid="`DeficitDetal-ModalDescription${state.descriptionKey}`"
     />
     <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
+      :data-testid="`DeficitDetal-ModalDetal${state.parametrs_detal}`"
     />
     <ModalShipmentsToIzed
       :id="state.idForSchipment"
@@ -313,6 +539,7 @@
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :acess="state.hasAcess"
+      :data-testid="`DeficitDetal-ModalShipmentsToIzed${state.shipmentKey}`"
     />
     <ModalTechProcess
       v-if="state.techProcessID"
@@ -321,15 +548,17 @@
       :entity-type="IzdType.detal"
       @unmount="unmount_tech_process"
       :techProcessID="state.techProcessID"
+      :data-testid="`DeficitDetal-ModalTechProcess${state.techProcessID}`"
     />
     <ModalNeedShipmentsToSclad
       :id="state.select_izd.id"
       :key="state.modal_need_ship_key"
       :type="IzdType.detal"
       v-if="state.modal_need_ship_key && state.select_izd"
+      :data-testid="`DeficitDetal-ModalTechProcess${state.select_izd.id}`"
     />
 
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="DeficitDetal-Loader" />
   </div>
 </template>
 

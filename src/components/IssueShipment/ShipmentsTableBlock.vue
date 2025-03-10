@@ -3,28 +3,29 @@
     <div data-testid="ShipmentsTableBlock-HeaderContainer">
       <div
         class="block header_block"
-        data-testid="ShipmentsTableBlock-header-block"
+        data-testid="ShipmentsTableBlock-HeaderBlock"
       >
         <DatePicterRange
           @unmount_handler="unmountDatepicterRange"
           v-if="state.keyDataPickter"
           :set_ranges="state.range"
-          data-testid="ShipmentsTableBlock-date-picker-range"
+          data-testid="ShipmentsTableBlock-DatePickerRange"
         />
         <strong
           style="margin-left: 10px"
-          data-testid="ShipmentsTableBlock-status-filter-label"
+          data-testid="ShipmentsTableBlock-StatusFilter-Label"
           >Фильтр по статусу:
         </strong>
         <SortStatus
           :key="state.status_sort_key"
           :status_on="[statusShipment.order, statusShipment.overbue]"
+          data-testid="ShipmentsTableBlock-StatusFilter"
           @unmount="unmountSortStatus"
         />
         <SortBuyer
           :key="state.sortBuyerKey"
           @unmount="unmountSortBuyer"
-          data-testid="ShipmentsTableBlock-sort-buyer"
+          data-testid="ShipmentsTableBlock-SortBuyer"
         />
 
         <button
@@ -55,7 +56,7 @@
       </div>
     </div>
 
-    <Loader v-if="state.loader" data-testid="ShipmentsTableBlock-loader" />
+    <Loader v-if="state.loader" data-testid="ShipmentsTableBlock-Loader" />
   </div>
 </template>
 

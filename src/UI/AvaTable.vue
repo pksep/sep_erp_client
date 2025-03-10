@@ -1,5 +1,5 @@
 <template>
-  <div data-testid="AvaTable-Images-root">
+  <div :data-testid="props.dataTestid">
     <img
       v-if="props.documentPath"
       width="100"

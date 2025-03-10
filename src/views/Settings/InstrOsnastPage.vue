@@ -3,7 +3,7 @@
     <h3 data-testid="InstrOsnastPage-Title">
       7. База инструмента и оснастки (типы и подтипы)
     </h3>
-    <div class="cont">
+    <div class="cont" data-testid="InstrOsnastPage-Title-Cont">
       <PaginationTable
         ref="typeInstrumentRef"
         :items="state.allTypeInstrument"
@@ -97,7 +97,7 @@
       :parametrs="state.parametrs"
       v-if="state.showIs"
       :key="state.keyModals"
-      data-testid="InstrOsnastPage-ModalAddEditInstrument"
+      :data-testid="`InstrOsnastPage-ModalAddEditInstrument${state.keyModals}`"
     />
     <Loader v-if="state.loader" data-testid="InstrOsnastPage-Loader" />
   </div>

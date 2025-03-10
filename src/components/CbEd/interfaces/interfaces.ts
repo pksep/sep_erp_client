@@ -1,3 +1,5 @@
+import type { IDataTestidProp } from '@/utils/types/types';
+
 type listCbedType = {
   id: number;
   name: string;
@@ -6,14 +8,14 @@ type listCbedType = {
   quantity: number;
 };
 
-export interface IModalBaseCbedProps {
+export interface IModalBaseCbedProps extends IDataTestidProp {
   getListCbed?: boolean;
   listCbed?: listCbedType[];
   get_one?: boolean;
   relativeCbedId?: number;
 }
 
-export interface IModalCbedProps {
+export interface IModalCbedProps extends IDataTestidProp {
   id: number;
 }
 
@@ -24,7 +26,7 @@ export interface ITableCbedProps {
   width?: string;
 }
 
-export interface ITableSptificationProps {
+export interface ITableSptificationProps extends IDataTestidProp {
   listCbed?: listCbedType[];
   listDetal?: listCbedType[];
   listPokDet?: listCbedType[];

@@ -1,7 +1,7 @@
 <template>
-  <div>
-    <div class="nav-base-file-page" data-testid="BaseFile-NavBaseFilePage">
-      <div class="left-div-bfp">
+  <div data-testid="BaseFile">
+    <div class="nav-base-file-page" data-testid="BaseFile-NavBase-FilePage">
+      <div class="left-div-bfp" data-testid="BaseFile-LeftBlock">
         <h3 data-testid="BaseFile-Heading-BaseFiles">База файлов</h3>
 
         <FileWindow
@@ -11,23 +11,45 @@
           @changeEnv="changeEnv"
         />
 
-        <div>
-          <div style="height: 50px">
+        <div data-testid="BaseFile-AnotherBlock">
+          <div style="height: 50px" data-testid="BaseFile-AnotherBlock-Height">
             <FileLoader data-testid="BaseFile-FileLoader" @unmount="unmount" />
           </div>
-          <div class="btn-control" v-if="state.hasAcess">
+          <div
+            class="btn-control"
+            v-if="state.hasAcess"
+            data-testid="BaseFile-AnotherBlock-ButtonControl"
+          >
             <select
               data-testid="BaseFile-Select-ChangeType"
               class="select-small"
               v-model="state.changeType"
               @change="changeTypeF"
             >
-              <option value="Изменить тип">Изменить тип</option>
-              <option value="МД">Медиа (тип МД)</option>
-              <option value="КД">Конструкторская документация (тип КД)</option>
-              <option value="ЧЖ">Чертежи (тип ЧЖ)</option>
-              <option value="СД">Сопутствующие документы (тип СД)</option>
-              <option value="DXF">Резка листа (тип DXF)</option>
+              <option
+                data-testid="BaseFile-Option-ChangeType"
+                value="Изменить тип"
+              >
+                Изменить тип
+              </option>
+              <option data-testid="BaseFile-Option-Media" value="МД">
+                Медиа (тип МД)
+              </option>
+              <option
+                data-testid="BaseFile-Option-ConstructDocuments"
+                value="КД"
+              >
+                Конструкторская документация (тип КД)
+              </option>
+              <option value="ЧЖ" data-testid="BaseFile-Option-Drawings">
+                Чертежи (тип ЧЖ)
+              </option>
+              <option value="СД" data-testid="BaseFile-Option-Related">
+                Сопутствующие документы (тип СД)
+              </option>
+              <option data-testid="BaseFile-Option-DXF" value="DXF">
+                Резка листа (тип DXF)
+              </option>
             </select>
             <button
               data-testid="BaseFile-Button-ShowMiniModal"
@@ -46,10 +68,10 @@
           </div>
 
           <Assign
-            data-testid="BaseFile-Assign"
             v-if="state.showMiniModal && state.itemFiles"
             :itemFiles="state.itemFiles"
             @unmount="exitModalAttach"
+            data-testid="BaseFile-Assign"
           />
           <div class="btn-control" v-if="state.hasAcess">
             <button
@@ -72,26 +94,28 @@
         </div>
       </div>
       <NodeTable
-        data-testid="BaseFile-NodeTable"
         :key="state.nodeTableKey"
         v-if="state.itemFiles"
         :file="state.itemFiles"
+        :data-testid="`BaseFile-NodeTable${state.nodeTableKey}`"
       />
     </div>
     <ModalAddFile
-      data-testid="BaseFile-ModalAddFile"
+      :data-testid="`BaseFile-ModalAddFile${state.keyWhenModalGenerate}`"
       :parametrs="state.docFiles"
       v-if="state.isChangeFolderFile"
       @unmount="unmount"
       :key="state.keyWhenModalGenerate"
     />
     <ModalOpenFile
+      :data-testid="`BaseFile-OpenFile${state.keyWhenModalGenerateFileOpen}`"
       :parametrs="state.itemFiles"
       v-if="state.showModalOpenFile"
       @unmount="unmount"
       :key="state.keyWhenModalGenerateFileOpen"
     />
     <ModalPromptMini
+      :data-testid="`BaseFile-ModalPromptMini${state.promtKeys}`"
       v-if="state.promtKeys"
       :text="'Открепить файл от всех объектов?'"
       :key="state.promtKeys"

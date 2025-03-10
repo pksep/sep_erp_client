@@ -1,48 +1,77 @@
 <template>
   <div data-testid="SaveBaseData-MainContainer">
-    <h3 data-testid="SaveBaseData-title">
+    <h3 data-testid="SaveBaseData-Title">
       16. Сохранение баз данных, настроек, истории действий
     </h3>
-    <div class="main_db">
-      <div class="db_date_block">
-        <span class="span_db" data-testid="SaveBaseData-db-count">
+    <div class="main_db" data-testid="SaveBaseData-DataBase-Main">
+      <div class="db_date_block" data-testid="SaveBaseData-DataBase-Block">
+        <span class="span_db" data-testid="SaveBaseData-DataBase-Count">
           Список резервных копий: {{ state.getDB.length }} копий.
         </span>
-        <div class="scroll-table">
-          <table class="" data-testid="SaveBaseData-db-table">
-            <thead>
-              <tr class="fixed_table_10">
-                <th>№</th>
-                <th>Дата и Время</th>
-                <th>Полное название</th>
-                <th>Размер</th>
+        <div
+          class="scroll-table"
+          data-testid="SaveBaseData-DataBase-ScrollTable"
+        >
+          <table class="" data-testid="SaveBaseData-DataBase-Table">
+            <thead data-testid="SaveBaseData-DataBaseTable-Thead">
+              <tr
+                class="fixed_table_10"
+                data-testid="SaveBaseData-DataBaseTable-TableRow"
+              >
+                <th data-testid="SaveBaseData-DataBaseTableRow-Number">№</th>
+                <th data-testid="SaveBaseData-DataBaseTableRow-DateTime">
+                  Дата и Время
+                </th>
+                <th data-testid="SaveBaseData-DataBaseTableRow-FullName">
+                  Полное название
+                </th>
+                <th data-testid="SaveBaseData-DataBaseTableRow-">Размер</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody data-testid="SaveBaseData-DataBaseTableRow-Tbody">
               <tr
                 v-for="(db, inx) of state.getDB"
-                :key="db"
+                :key="db.id"
                 class="td-row"
-                data-testid="SaveBaseData-db-row"
                 @click="e => setDB(db, (e.target as HTMLElement).parentElement)"
+                :data-testid="`SaveBaseData-DataBaseTbody-TableRow${db.id}`"
               >
-                <td class="center">{{ inx + 1 }}</td>
-                <td>{{ dateToFormat(db.date) }}</td>
-                <td>{{ db.name }}</td>
-                <td class="center">{{ (db.size / 1000000).toFixed(2) }}МБ</td>
+                <td
+                  data-testid="SaveBaseData-DataBaseTableRow-Index"
+                  class="center"
+                >
+                  {{ inx + 1 }}
+                </td>
+                <td data-testid="SaveBaseData-DataBaseTableRow-DateDb">
+                  {{ dateToFormat(db.date) }}
+                </td>
+                <td data-testid="SaveBaseData-DataBaseTableRow-DbName">
+                  {{ db.name }}
+                </td>
+                <td
+                  data-testid="SaveBaseData-DataBaseTableRow-DbSize"
+                  class="center"
+                >
+                  {{ (db.size / 1000000).toFixed(2) }}МБ
+                </td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <div class="block_db">
-        <span class="span_db">Действия:</span>
-        <div class="block block_db">
+      <div class="block_db" data-testid="SaveBaseData-BlockDatabase">
+        <span class="span_db" data-testid="SaveBaseData-BlockDatabase-Action"
+          >Действия:</span
+        >
+        <div
+          class="block block_db"
+          data-testid="SaveBaseData-BlockDatabase-Block"
+        >
           <br />
           <button
             class="btn blues"
-            data-testid="SaveBaseData-generate-db-button"
+            data-testid="SaveBaseData-GenerateDB-Button"
             @click="pushNewDB"
           >
             Генерировать новую копию сейчас
@@ -50,41 +79,41 @@
 
           <div
             class="card g4"
-            data-testid="SaveBaseData-selected-db-details"
+            data-testid="SaveBaseData-SelectedDB-details"
             v-if="state.select_db"
           >
-            <div>
+            <div data-testid="SaveBaseData-DB">
               <img
                 class="img-to-card"
-                data-testid="SaveBaseData-db-photo"
+                data-testid="SaveBaseData-DB-Photo"
                 src="@/assets/img/db_photo.webp"
                 alt="db"
               />
-              <span class="date-span-db" data-testid="SaveBaseData-db-date">
+              <span class="date-span-db" data-testid="SaveBaseData-DB-Date">
                 {{ new Date(state.select_db.date).toLocaleString('ru-RU') }}
               </span>
             </div>
 
-            <div>
+            <div data-testid="SaveBaseData-UpdateDB">
               <label
                 for="is_update_db"
-                data-testid="SaveBaseData-update-db-label"
+                data-testid="SaveBaseData-UpdateDB-label"
                 class="is_update_db_span"
               >
                 <span>Актуализировать базы</span>
                 <input
-                  data-testid="SaveBaseData-update-db-checkbox"
+                  data-testid="SaveBaseData-UpdateDB-checkbox"
                   v-model="state.isUpdateDb"
                   id="is_update_db"
                   type="checkbox"
                 />
               </label>
-              <div data-testid="SaveBaseData-load-db-button" @click="loadDb">
+              <div data-testid="SaveBaseData-LoadDB-button" @click="loadDb">
                 Запустить
               </div>
               <div
                 class="delete"
-                data-testid="SaveBaseData-delete-db-button"
+                data-testid="SaveBaseData-DeleteDB-Button"
                 @click="dropDB"
               >
                 Уничтожить
@@ -92,7 +121,7 @@
             </div>
             <unicon
               class="icons_import"
-              data-testid="SaveBaseData-import-db-button"
+              data-testid="SaveBaseData-ImportDB-Button"
               name="import"
               fill="black"
               width="25"
@@ -102,12 +131,14 @@
         </div>
       </div>
     </div>
-    <div class="main_db">
-      <div class="block timing">
-        <span class="span_db">Бездействие пользователя макс.мин: </span>
+    <div class="main_db" data-testid="SaveBaseData-MainDB">
+      <div class="block timing" data-testid="SaveBaseData-Timing-Block">
+        <span data-testid="SaveBaseData-Inaction-SpanDb" class="span_db"
+          >Бездействие пользователя макс.мин:
+        </span>
         <input
           type="number"
-          data-testid="SaveBaseData-inaction-input"
+          data-testid="SaveBaseData-Inaction-Input"
           min="1"
           v-model="state.inaction"
         />
@@ -115,14 +146,14 @@
         <button
           v-if="state.hasAcess"
           class="btn blues"
-          data-testid="SaveBaseData-save-inaction-button"
           @click="saveInaction"
+          data-testid="SaveBaseData-SaveInaction-Button"
         >
           Сохранить
         </button>
       </div>
     </div>
-    <Loader v-if="state.loader" data-testid="SaveBaseData-loader" />
+    <Loader v-if="state.loader" data-testid="SaveBaseData-Loader" />
   </div>
 </template>
 

@@ -106,21 +106,21 @@
     :key="state.detalModalKey"
     v-if="state.parametrsDetal && state.typeObject === EntityTypes.detal"
     :id="state.parametrsDetal"
-    data-testid="Revision-ModalDetal"
+    :data-testid="`Revision-ModalDetal${state.parametrsDetal}`"
   />
 
   <ModalCbed
     :id="state.openCbed"
     :key="state.cbedModalKey"
     v-if="state.openCbed"
-    data-testid="Revision-ModalCbed"
+    :data-testid="`Revision-ModalCbed${state.cbedModalKey}`"
   />
 
   <ModalProduct
     :id="state.parametrsProduct"
     :key="state.productModalKey"
     v-if="state.parametrsProduct"
-    data-testid="Revision-ModalProduct"
+    :data-testid="`Revision-ModalProduct${state.parametrsProduct}`"
   />
   <Loader v-if="state.loader" data-testid="Revision-Loader" />
 </template>
