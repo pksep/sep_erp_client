@@ -312,7 +312,6 @@ const setDetal = async _id => {
   if (isEmpty(getDetal)) return destroyModalF();
   state.getOneSelectDetal = getDetal;
   state.getCharacteristics = getDetal?.workpiece_characterization;
-  // detalStore.addOneSelectDetal(getDetal);
 
   state.loader = false;
 };
