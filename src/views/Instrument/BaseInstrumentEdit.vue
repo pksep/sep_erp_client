@@ -1,99 +1,168 @@
 <template>
   <div>
-    <div>
-      <h3>Создать инструмент или оснастку</h3>
-      <div class="block block_name">
-        <p class="name_p">
-          <span> Наименование (Марка/типоразмер): </span>
+    <div data-testid="BaseEquipmentAdd-EquipmentCreationForm-Container">
+      <h3 data-testid="BaseEquipmentAdd-EquipmentCreationForm-Heading">
+        Создать инструмент или оснастку
+      </h3>
+      <div
+        class="block block_name"
+        data-testid="BaseEquipmentAdd-EquipmentCreationForm-Block"
+      >
+        <p
+          class="name_p"
+          data-testid="BaseEquipmentAdd-EquipmentCreationForm-NameP"
+        >
+          <span data-testid="BaseEquipmentAdd-EquipmentCreationForm-NameLabel">
+            Наименование (Марка/типоразмер):
+          </span>
           <input
             type="text"
             v-model.trim="state.obj.name"
             @blur="checkNameUniq"
+            data-testid="BaseEquipmentAdd-EquipmentCreationForm-NameInput"
           />
-          <label class="label" style="margin: 3px" for="attention"
-            >Выделить</label
+          <label
+            class="label"
+            style="margin: 3px"
+            for="attention"
+            data-testid="BaseEquipmentAdd-EquipmentCreationForm-AttentionLabel"
           >
+            Выделить
+          </label>
           <input
             style="width: 10px"
             type="checkbox"
             id="attention"
             v-model="state.attention"
+            data-testid="BaseEquipmentAdd-EquipmentCreationForm-AttentionCheckbox"
           />
         </p>
       </div>
     </div>
-    <div class="main_contents">
-      <div class="left_content">
-        <div>
-          <h3>Выбор типа и подтипа</h3>
+    <div class="main_contents" data-testid="BaseEquipmentAdd-MainContent">
+      <div
+        class="left_content"
+        data-testid="BaseEquipmentAdd-MainContent-LeftContent"
+      >
+        <div data-testid="BaseEquipmentAdd-MainContent-Root">
+          <h3 data-testid="BaseEquipmentAdd-MainContent-Types">
+            Выбор типа и подтипа
+          </h3>
           <div>
             <DynamicComponentTable
               :title="'Тип (инструмента или оснастки)'"
               :items="state.typeInstrument"
               :width="'width-260'"
               @clickMat="clickTInstrument"
+              data-testid="BaseEquipmentAdd-DynamicComponentTable-typeInstrument"
             />
             <DynamicComponentTable
               :title="'Подтип'"
               :items="state.subTypeInstrument"
               :width="'width-260'"
+              data-testid="BaseEquipmentAdd-DynamicComponentTable-subTypeInstrument"
               @clickMat="clickPTInstrument"
             />
           </div>
         </div>
-        <div>
-          <h3>Описание / примечание</h3>
+        <div data-testid="BaseEquipmentAdd-Description">
+          <h3 data-testid="BaseEquipmentAdd-Description-Title">
+            Описание / примечание
+          </h3>
           <textarea
             maxlength="250"
             cols="30"
             rows="10"
+            data-testid="BaseEquipmentAdd-Textarea"
             v-model.trim="state.obj.description"
           ></textarea>
         </div>
-        <h3>История изменений</h3>
-        <h3>Принадлежность</h3>
+        <h3 data-testid="BaseEquipmentAdd-HistoryChange-Title">
+          История изменений
+        </h3>
+        <h3 data-testid="BaseEquipmentAdd-HistoryChange-Accessory">
+          Принадлежность
+        </h3>
       </div>
-      <div class="right_content">
-        <div>
-          <h3>Параметры</h3>
-          <div class="block inputs_block">
-            <p>
-              <span>Срок поставки в днях: </span>
-              <input type="text" v-model.trim="state.obj.deliveryTime" />
+      <div
+        class="right_content"
+        data-testid="BaseEquipmentAdd-HistoryChange-RightContent"
+      >
+        <div data-testid="BaseEquipmentAdd-Parameters-Block">
+          <h3 data-testid="BaseEquipmentAdd-Parameters-Title">Параметры</h3>
+          <div class="block inputs_block" data-testid="BaseEquipmentAdd-Block">
+            <p data-testid="BaseEquipmentAdd-Block-Paragraph">
+              <span data-testid="BaseEquipmentAdd-DeliveryDate"
+                >Срок поставки в днях:
+              </span>
+              <input
+                type="text"
+                v-model.trim="state.obj.deliveryTime"
+                data-testid="BaseEquipmentAdd-DeliveryDateTime"
+              />
             </p>
-            <p>
-              <span>Среднестатистическое мес. потребление: </span>
-              <input type="text" v-model.trim="state.obj.mountUsed" />
+            <p data-testid="BaseEquipmentAdd-MountUsed-Paragraph">
+              <span data-testid="BaseEquipmentAdd-MountUsed-Title"
+                >Среднестатистическое мес. потребление:
+              </span>
+              <input
+                type="text"
+                v-model.trim="state.obj.mountUsed"
+                data-testid="BaseEquipmentAdd-MountUsed-Input"
+              />
             </p>
-            <p>
-              <span>Мин. остаток на складе: </span>
-              <input type="text" v-model.trim="state.obj.min_remaining" />
+            <p data-testid="BaseEquipmentAdd-MinRemainder-Paragraph">
+              <span data-testid="BaseEquipmentAdd-MinRemainder-Title"
+                >Мин. остаток на складе:
+              </span>
+              <input
+                type="text"
+                v-model.trim="state.obj.min_remaining"
+                data-testid="BaseEquipmentAdd-MinRemainder-Input"
+              />
             </p>
-            <p>
-              <span>Ответственный: </span> {{ state.responsible_user?.login }}
+            <p data-testid="BaseEquipmentAdd-Rsponsible-Paragraph">
+              <span data-testid="BaseEquipmentAdd-Rsponsible-Title"
+                >Ответственный:
+              </span>
+              {{ state.responsible_user?.login }}
 
               <img
                 src="@/assets/img/link.jpg"
                 @click="selectUser"
                 class="link_img"
                 atl="Показать"
+                data-testid="BaseEquipmentAdd-Rsponsible-Image"
               />
             </p>
           </div>
         </div>
-        <div>
-          <h3>Поставщики</h3>
-          <table class="table_provider">
-            <thead>
-              <tr>
-                <th>ИНН</th>
-                <th>Наименование</th>
+        <div data-testid="BaseEquipmentAdd-Buyers">
+          <h3 data-testid="BaseEquipmentAdd-Buyers-Title">Поставщики</h3>
+          <table
+            class="table_provider"
+            data-testid="BaseEquipmentAdd-Buyers-Table"
+          >
+            <thead data-testid="BaseEquipmentAdd-BuyersTable-Thead">
+              <tr data-testid="BaseEquipmentAdd-BuyersTable-TableRow">
+                <th data-testid="BaseEquipmentAdd-BuyersTable-Inn">ИНН</th>
+                <th data-testid="BaseEquipmentAdd-BuyersTable-Name">
+                  Наименование
+                </th>
               </tr>
             </thead>
-            <tbody>
-              <tr v-for="prov in state.providers" :key="prov">
-                <td>{{ prov.inn }}</td>
-                <td>{{ prov.name }}</td>
+            <tbody data-testid="BaseEquipmentAdd-BuyersTable-Tbody">
+              <tr
+                v-for="prov in state.providers"
+                :key="prov"
+                :data-testid="`BaseEquipmentAdd-BuyersTable-TableRow${prov.inn}`"
+              >
+                <td data-testid="BaseEquipmentAdd-BuyersTable-Inn">
+                  {{ prov.inn }}
+                </td>
+                <td data-testid="BaseEquipmentAdd-BuyersTable-Name">
+                  {{ prov.name }}
+                </td>
               </tr>
             </tbody>
           </table>
@@ -101,16 +170,28 @@
             @unmount="pushProvider"
             :key="state.keyWhenModalListProvider"
             v-if="state.showProvider"
+            :data-testid="`BaseEquipmentAdd-ListProvider${state.keyWhenModalListProvider}`"
           />
-          <div class="btn-control" v-if="state.hasAcess">
-            <button class="btn-small btn-add" @click="addProvider">
+          <div
+            class="btn-control"
+            v-if="state.hasAcess"
+            data-testid="BaseEquipmentAdd-addProvider"
+          >
+            <button
+              class="btn-small btn-add"
+              @click="addProvider"
+              data-testid="BaseEquipmentAdd-addProvider-Button"
+            >
               Добавить из базы
             </button>
           </div>
         </div>
-        <div>
-          <div v-if="state.dataMedia">
-            <h3>Медиа файлы</h3>
+        <div data-testid="BaseEquipmentAdd-Documents">
+          <div
+            v-if="state.dataMedia"
+            data-testid="BaseEquipmentAdd-Documents-DataMedia"
+          >
+            <h3 data-testid="BaseEquipmentAdd-DataMedia-Title">Медиа файлы</h3>
             <MediaSlider
               v-if="state.dataMedia"
               :static="true"
@@ -118,29 +199,66 @@
               :key="state.dataMedia.length"
               :width="'width: 30%;'"
               :width_main="'width: 97%;'"
+              data-testid="BaseEquipmentAdd-Documents-MediaSlider"
             />
           </div>
-          <h3>Документы</h3>
+          <h3 data-testid="BaseEquipmentAdd-Documents-Title">Документы</h3>
           <MiniTableDocuments
             :arrFileGet="[...state.arrFileGet, ...state.documents]"
             @unmount="setDocs"
             :key="new Date().getTime()"
+            data-testid="BaseEquipmentAdd-Documents-MiniTable"
           />
-          <div style="height: 50px">
-            <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
+          <div
+            style="height: 50px"
+            data-testid="BaseEquipmentAdd-Documents-Block"
+          >
+            <FileLoader
+              :typeGetFile="'getfile'"
+              @unmount="file_unmount"
+              data-testid="BaseEquipmentAdd-FileLoader"
+            />
           </div>
-          <div class="btn-control" v-if="state.hasAcess">
-            <button class="btn-small" @click="addFileModal">
+          <div
+            class="btn-control"
+            v-if="state.hasAcess"
+            data-testid="BaseEquipmentAdd-Button-Control"
+          >
+            <button
+              class="btn-small"
+              @click="addFileModal"
+              data-testid="BaseEquipmentAdd-Button-AddFile"
+            >
               Добавить файл из базы
             </button>
-            <button class="btn-small" @click="removeFile">Удалить</button>
+            <button
+              class="btn-small"
+              @click="removeFile"
+              data-testid="BaseEquipmentAdd-Button-RemoveFile"
+            >
+              Удалить
+            </button>
           </div>
         </div>
       </div>
     </div>
-    <div class="edit-save-block block" v-if="state.hasAcess">
-      <button class="btn-status" @click="exit">Отменить</button>
-      <button class="btn-status btn-black" @click="addInstrument">
+    <div
+      class="edit-save-block block"
+      v-if="state.hasAcess"
+      data-testid="BaseEquipmentAdd-Buttons-HasAcess"
+    >
+      <button
+        class="btn-status"
+        @click="exit"
+        data-testid="BaseEquipmentAdd-Exit-Status"
+      >
+        Отменить
+      </button>
+      <button
+        class="btn-status btn-black"
+        @click="addInstrument"
+        data-testid="BaseEquipmentAdd-Exit-Save"
+      >
         Сохранить
       </button>
     </div>
@@ -149,14 +267,16 @@
       :key="state.keyModalUser"
       :get_one="true"
       @unmount="unmount_user"
+      :data-testid="`BaseEquipmentAdd-ModalUsersList${state.keyModalUser}`"
     />
     <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.arrFileGet"
       @unmount="unmount_filemodal"
+      :data-testid="`BaseEquipmentAdd-ModalBaseFiles${state.fileModalKey}`"
     />
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="BaseEquipmentAdd-Loader" />
   </div>
 </template>
 <script setup lang="ts">

@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ModalShComlitUpdate-RightMenuModal"
-  >
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF()"
@@ -155,9 +152,9 @@
                 <tr
                   @dblclick="() => openModalShipment(sh.id)"
                   v-for="sh of state.child"
-                  :key="sh"
+                  :key="sh.id"
                   class="td-row"
-                  data-testid="ModalShComlitUpdate-ShippedProductTableRow"
+                  :data-testid="`ModalShComlitUpdate-ShippedProductTableRow${sh.id}`"
                 >
                   <td
                     class="center"
@@ -275,21 +272,21 @@
         :key="state.modalShipmentKey"
         v-if="state.modalShipmentKey"
         :id_shipments="state.selectShipmentId"
-        data-testid="ModalShComlitUpdate-modal-shipments"
+        :data-testid="`ModalShComlitUpdate-Modal-Shipments${state.selectShipmentId}`"
       />
 
       <ModalOpenFile
         :parametrs="state.docFiles"
         v-if="state.showModalFiles"
         :key="state.keyWhenModalGenerateFileOpen"
-        data-testid="ModalShComlitUpdate-ModalOpenFile"
+        :data-testid="`ModalShComlitUpdate-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
       />
       <ModalUsersList
         v-if="state.showModalUser"
         :key="state.keyModalUser"
         :get_one="true"
         @unmount="unmount_user_modal"
-        data-testid="ModalShComlitUpdate-ModalUsersList"
+        :data-testid="`ModalShComlitUpdate-ModalUsersList${state.keyModalUser}`"
       />
       <Loader v-if="state.loader" data-testid="ModalShComlitUpdate-Loader" />
     </div>

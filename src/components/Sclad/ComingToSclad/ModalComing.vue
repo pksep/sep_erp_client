@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalComing-Modal">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -113,12 +113,12 @@
                     v-for="(prod, inx) of state.product"
                     :key="inx"
                     class="td-row"
-                    :data-testid="`ModalComing-PotentialItems-TableRow-${inx}`"
+                    :data-testid="`ModalComing-PotentialItems-TableRow-${prod.id}`"
                   >
                     <td
                       class="center_block checkbox_parent"
                       style="border: none; border-bottom: 1px solid #e4e4e4ce"
-                      :data-testid="`ModalComing-PotentialItems-Row${inx}-SelectColumn`"
+                      :data-testid="`ModalComing-PotentialItemsRow${prod.id}-SelectColumn`"
                     >
                       <p
                         class="checkbox_block"
@@ -129,39 +129,39 @@
                             state.product
                           )
                         "
-                        :data-testid="`ModalComing-PotentialItems-Row${inx}-Checkbox`"
+                        :data-testid="`ModalComing-PotentialItemsRow${prod.id}-Checkbox`"
                       ></p>
                     </td>
                     <td
-                      :data-testid="`ModalComing-PotentialItems-Row${inx}-ArticleColumn`"
+                      :data-testid="`ModalComing-PotentialItemsRow${prod.id}-ArticleColumn`"
                     >
                       {{ prod.designation }}
                     </td>
                     <td
-                      :data-testid="`ModalComing-PotentialItems-Row${inx}-TypeColumn`"
+                      :data-testid="`ModalComing-PotentialItemsRow${prod.id}-TypeColumn`"
                     >
                       {{ returnTypePositions(prod.type) }}
                     </td>
                     <td
-                      :data-testid="`ModalComing-PotentialItems-Row${inx}-NameColumn`"
+                      :data-testid="`ModalComing-PotentialItemsRow${prod.id}-NameColumn`"
                     >
                       {{ prod.name }}
                     </td>
                     <td
                       class="center"
-                      :data-testid="`ModalComing-PotentialItems-Row${inx}-EIColumn`"
+                      :data-testid="`ModalComing-PotentialItemsRow${prod.id}-EIColumn`"
                     >
                       <select
                         class="select-small"
                         v-model="prod.units_type"
                         v-if="prod?.units_measurement"
-                        :data-testid="`ModalComing-PotentialItems-Row${inx}-EIDropdown`"
+                        :data-testid="`ModalComing-PotentialItemsRow${prod.id}-EIDropdown`"
                       >
                         <option
                           v-for="item of prod.units_measurement"
                           :key="item"
                           :value="item.units_type"
-                          :data-testid="`ModalComing-PotentialItems-Row${inx}-EIItem-${item.units_type}`"
+                          :data-testid="`ModalComing-PotentialItemsRow${prod.id}-EIItem-${item.units_type}`"
                         >
                           {{ returnEzNames(item.units_type) }}
                         </option>
@@ -170,12 +170,12 @@
                         v-else
                         :value="prod.units_type"
                         v-text="returnEzNames(prod.units_type)"
-                        :data-testid="`ModalComing-PotentialItems-Row${inx}-EISpan`"
+                        :data-testid="`ModalComing-PotentialItemsRow${prod.id}-EISpan`"
                       ></span>
                     </td>
                     <!-- ЕИ -->
                     <td
-                      :data-testid="`ModalComing-PotentialItems-Row${inx}-QuantityColumn`"
+                      :data-testid="`ModalComing-PotentialItems-Row${prod.id}-QuantityColumn`"
                     >
                       <input
                         type="number"
@@ -189,12 +189,12 @@
                         "
                         min="1"
                         :value="prod.kol"
-                        :data-testid="`ModalComing-PotentialItems-Row${inx}-QuantityInput`"
+                        :data-testid="`ModalComing-PotentialItemsRow${prod.id}-QuantityInput`"
                       />
                     </td>
                     <td
                       class="tooltip"
-                      :data-testid="`ModalComing-PotentialItems-Row${inx}-UnitPriceColumn`"
+                      :data-testid="`ModalComing-PotentialItemsRow${prod.id}-UnitPriceColumn`"
                     >
                       <input
                         type="number"
@@ -204,19 +204,19 @@
                         "
                         min="1"
                         :value="prod.sum"
-                        :data-testid="`ModalComing-PotentialItems-Row${inx}-UnitPriceInput`"
+                        :data-testid="`ModalComing-PotentialItemsRow${prod.id}-UnitPriceInput`"
                       />
                       <span
                         class="tooltiptext"
                         contenteditable="false"
-                        :data-testid="`ModalComing-PotentialItems-Row${inx}-Tooltip`"
+                        :data-testid="`ModalComing-PotentialItemsRow${prod.id}-Tooltip`"
                         >{{ Number(prod.kol) * Number(prod.sum) }}</span
                       >
                     </td>
                     <!-- Стоимость за ед., руб -->
                     <td
                       class="center"
-                      :data-testid="`ModalComing-PotentialItems-Row${inx}-SumColumn`"
+                      :data-testid="`ModalComing-PotentialItemsRow${prod.id}-SumColumn`"
                     >
                       {{ prod.kol * prod.sum }}
                     </td>
@@ -338,15 +338,15 @@
               </thead>
               <tbody data-testid="ModalComing-SelectedItems-ProviderTableBody">
                 <tr
-                  v-for="(prod, inx) of state.selected_products"
-                  :key="prod"
+                  v-for="prod of state.selected_products"
+                  :key="prod.id"
                   class="td-row"
-                  :data-testid="`ModalComing-SelectedItems-ProviderTableRow-${inx}`"
+                  :data-testid="`ModalComing-SelectedItems-ProviderTableRow-${prod.id}`"
                 >
                   <td
                     class="center_block checkbox_parent"
                     style="border: none; border-bottom: 1px solid #e4e4e4ce"
-                    :data-testid="`ModalComing-SelectedItems-ProviderRow${inx}-SelectColumn`"
+                    :data-testid="`ModalComing-SelectedItems-ProviderRow${prod.id}-SelectColumn`"
                   >
                     <p
                       class="checkbox_block_del"
@@ -357,49 +357,49 @@
                           state.selected_products
                         )
                       "
-                      :data-testid="`ModalComing-SelectedItems-ProviderRow${inx}-Checkbox`"
+                      :data-testid="`ModalComing-SelectedItems-ProviderRow${prod.id}-Checkbox`"
                     ></p>
                   </td>
                   <td
-                    :data-testid="`ModalComing-SelectedItems-ProviderRow${inx}-ArticleColumn`"
+                    :data-testid="`ModalComing-SelectedItems-ProviderRow${prod.id}-ArticleColumn`"
                   >
                     {{ prod.designation }}
                   </td>
                   <td
-                    :data-testid="`ModalComing-SelectedItems-ProviderRow${inx}-TypeColumn`"
+                    :data-testid="`ModalComing-SelectedItems-ProviderRow${prod.id}-TypeColumn`"
                   >
                     {{ returnTypePositions(prod.type) }}
                   </td>
                   <td
-                    :data-testid="`ModalComing-SelectedItems-ProviderRow${inx}-NameColumn`"
+                    :data-testid="`ModalComing-SelectedItems-ProviderRow${prod.id}-NameColumn`"
                   >
                     {{ prod.name }}
                   </td>
                   <td
                     class="center"
-                    :data-testid="`ModalComing-SelectedItems-ProviderRow${inx}-EIColumn`"
+                    :data-testid="`ModalComing-SelectedItems-ProviderRow${prod.id}-EIColumn`"
                   >
                     <span
                       :value="prod.units_type"
                       v-text="returnEzNames(prod.units_type)"
-                      :data-testid="`ModalComing-SelectedItems-ProviderRow${inx}-EISpan`"
+                      :data-testid="`ModalComing-SelectedItems-ProviderRow${prod.id}-EISpan`"
                     ></span>
                   </td>
                   <td
                     class="center"
-                    :data-testid="`ModalComing-SelectedItems-ProviderRow${inx}-QuantityColumn`"
+                    :data-testid="`ModalComing-SelectedItems-ProviderRow${prod.id}-QuantityColumn`"
                   >
                     {{ prod.kol }}
                   </td>
                   <td
                     class="center"
-                    :data-testid="`ModalComing-SelectedItems-ProviderRow${inx}-UnitPriceColumn`"
+                    :data-testid="`ModalComing-SelectedItems-ProviderRow${prod.id}-UnitPriceColumn`"
                   >
                     {{ prod.sum }}
                   </td>
                   <td
                     class="center"
-                    :data-testid="`ModalComing-SelectedItems-ProviderRow${inx}-SumColumn`"
+                    :data-testid="`ModalComing-SelectedItems-ProviderRow${prod.id}-SumColumn`"
                   >
                     {{ prod.kol * prod.sum }}
                   </td>
@@ -451,44 +451,44 @@
                   v-for="(prod, inx) of state.scladArrSelected"
                   :key="inx"
                   class="td-row"
-                  :data-testid="`ModalComing-SelectedItems-ScladTableRow-${inx}`"
+                  :data-testid="`ModalComing-SelectedItems-ScladTableRow-${prod.id}`"
                 >
                   <td
                     class="center_block checkbox_parent"
                     style="border: none; border-bottom: 1px solid #e4e4e4ce"
-                    :data-testid="`ModalComing-SelectedItems-ScladRow${inx}-SelectColumn`"
+                    :data-testid="`ModalComing-SelectedItems-ScladRow${prod.id}-SelectColumn`"
                   >
                     <p
                       class="checkbox_block_del"
                       @click="deleteOneSelectItem(prod)"
-                      :data-testid="`ModalComing-SelectedItems-ScladRow${inx}-Checkbox`"
+                      :data-testid="`ModalComing-SelectedItems-ScladRow${prod.id}-Checkbox`"
                     ></p>
                   </td>
                   <td
-                    :data-testid="`ModalComing-SelectedItems-ScladRow${inx}-ArticleColumn`"
+                    :data-testid="`ModalComing-SelectedItems-ScladRow${prod.id}-ArticleColumn`"
                   >
                     {{ prod.designation }}
                   </td>
                   <td
-                    :data-testid="`ModalComing-SelectedItems-ScladRow${inx}-NameColumn`"
+                    :data-testid="`ModalComing-SelectedItems-ScladRow${prod.id}-NameColumn`"
                   >
                     {{ prod.name }}
                   </td>
                   <td
                     class="center"
-                    :data-testid="`ModalComing-SelectedItems-ScladRow${inx}-QuantityColumn`"
+                    :data-testid="`ModalComing-SelectedItems-ScladRow${prod.id}-QuantityColumn`"
                   >
                     {{ prod.kol }}
                   </td>
                   <td
                     class="center"
-                    :data-testid="`ModalComing-SelectedItems-ScladRow${inx}-MaxAvailableColumn`"
+                    :data-testid="`ModalComing-SelectedItems-ScladRow${prod.id}-MaxAvailableColumn`"
                   >
                     {{ prod.maxCreateKol }}
                   </td>
                   <td
                     class="center"
-                    :data-testid="`ModalComing-SelectedItems-ScladRow${inx}-PlannedDateColumn`"
+                    :data-testid="`ModalComing-SelectedItems-ScladRow${prod.id}-PlannedDateColumn`"
                   >
                     {{ compareShipmentWorkingDate(prod) }}
                   </td>
@@ -584,23 +584,23 @@
       v-if="state.isChangeFolderFile"
       @unmount="unmount"
       :typeGetFile="'getfile'"
-      data-testid="ModalComing-DocumentAttachment-ModalAddFile"
+      :data-testid="`ModalComing-DocumentAttachment-ModalAddFile${state.keyWhenModalGenerate}`"
       :key="state.keyWhenModalGenerate"
     />
 
     <ModalProvider
       :key="state.key_provider_modal"
-      data-testid="ModalComing-DocumentAttachment-ModalProvider"
       v-if="state.key_provider_modal"
       :allProvider="state.allProvider"
       :getProvider="true"
       @unmount="unmount_provider"
+      :data-testid="`ModalComing-DocumentAttachment-ModalProvider${state.key_provider_modal}`"
     />
 
     <ModalNewPosition
       :key="state.key_position"
       v-if="state.show_position"
-      data-testid="ModalComing-DocumentAttachment-ModalNewPosition"
+      :data-testid="`ModalComing-DocumentAttachment-ModalNewPosition${state.key_position}`"
       @unmount="unmount_position"
     />
 
@@ -608,7 +608,7 @@
       v-if="state.selectAssembly?.id && state.kitsListKey"
       :assemblyId="state.selectAssembly?.id"
       :max-create-quantity="state.selectAssembly.maxCreateKol"
-      data-testid="ModalComing-DocumentAttachment-ModalKits"
+      :data-testid="`ModalComing-DocumentAttachment-ModalKits${state.selectAssembly?.id}`"
       :key="state.kitsListKey"
       @unmount="unmount_kits_list"
     />

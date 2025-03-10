@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div data-testid="UsersPage">
     <div class="table-content" data-testid="UsersPage-EmployeesSection">
       <h3 class="h3-title" data-testid="UsersPage-EmployeesTitle">
         1. Сотрудники
@@ -44,74 +44,132 @@
           </span>
         </div>
       </h3>
-      <div class="inform-block">
-        <div class="contact-inform">
-          <div class="data-user-form">
-            <div class="prim">
-              <div class="p-1">
-                <p>
-                  <span>Должность: </span>
+      <div class="inform-block" data-testid="UsersPage-InformBlock">
+        <div
+          class="contact-inform"
+          data-testid="UsersPage-InformBlock-ContactInform"
+        >
+          <div
+            class="data-user-form"
+            data-testid="UsersPage-ContactInform-DataUserForm"
+          >
+            <div class="prim" data-testid="UsersPage-DataUserForm-Prim">
+              <div class="p-1" data-testid="UsersPage-Prim-P1">
+                <p data-testid="UsersPage-Prim-RoleParagraph">
+                  <span data-testid="UsersPage-Prim-RoleText">Должность: </span>
                   <input
                     type="text"
                     :value="state.roles"
                     disabled="true"
-                    data-testid="UsersPage-Role-User"
+                    data-testid="UsersPage-Role-Input"
                   />
                 </p>
-                <p>
-                  <span>Табельный номер: </span>
+                <p data-testid="UsersPage-Prim-TableNumberParagraph">
+                  <span data-testid="UsersPage-Prim-TableNumberText"
+                    >Табельный номер:
+                  </span>
                   <input
                     type="text"
                     :value="state.tabel"
                     disabled="true"
-                    data-testid="UsersPage-Tabel-User"
+                    data-testid="UsersPage-Tabel-Input"
                   />
                 </p>
               </div>
-              <p class="p-2" data-testid="UsersPage-DateWork-User">
-                <span>Дата приема на работу: </span>
-                <input type="text" :value="state.dateWork" disabled="true" />
+              <p class="p-2" data-testid="UsersPage-DateWork-Paragraph">
+                <span data-testid="UsersPage-DateWork-Text"
+                  >Дата приема на работу:
+                </span>
+                <input
+                  data-testid="UsersPage-DateWork-Input"
+                  type="text"
+                  :value="state.dateWork"
+                  disabled="true"
+                />
               </p>
-              <div class="p-3">
-                <p data-testid="UsersPage-Login-User">
-                  <span>Логин: </span>
-                  <input type="text" :value="state.login" disabled="true" />
+              <div class="p-3" data-testid="UsersPage-Prim-P3">
+                <p data-testid="UsersPage-Login-Paragraph">
+                  <span data-testid="UsersPage-Login-Text">Логин: </span>
+                  <input
+                    type="text"
+                    :value="state.login"
+                    disabled="true"
+                    data-testid="UsersPage-Login-Input"
+                  />
                 </p>
-                <p data-testid="UsersPage-Birthday-User">
-                  <span>День рождения: </span>
-                  <input type="text" :value="state.birthday" disabled="true" />
+                <p data-testid="UsersPage-Birthday-Paragraph">
+                  <span data-testid="UsersPage-Birthday-Text"
+                    >День рождения:
+                  </span>
+                  <input
+                    type="text"
+                    :value="state.birthday"
+                    disabled="true"
+                    data-testid="UsersPage-Birthday-Input"
+                  />
                 </p>
-                <p data-testid="UsersPage-RemoteWork-User">
-                  <label for="remote_work" disabled="true">
+                <p data-testid="UsersPage-RemoteWork-Paragraph">
+                  <label
+                    for="remote_work"
+                    disabled="true"
+                    data-testid="UsersPage-RemoteWork-Label"
+                  >
                     Удаленное подключение
                   </label>
                   <input
                     id="remote_work"
+                    data-testid="UsersPage-RemoteWork-Input"
                     type="checkbox"
                     :checked="state.remote_work"
                     disabled="true"
                   />
                 </p>
               </div>
-              <h3>Контактные данные</h3>
-              <p class="p-4" data-testid="UsersPage-Phone-User">
-                <span>Моб. телефон: </span>
-                <input type="text" :value="state.phone" disabled="true" />
+              <h3 data-testid="UsersPage-ContactDate-Title">
+                Контактные данные
+              </h3>
+              <p class="p-4" data-testid="UsersPage-Phone-Paragraph">
+                <span data-testid="UsersPage-Phone-Text">Моб. телефон: </span>
+                <input
+                  type="text"
+                  :value="state.phone"
+                  disabled="true"
+                  data-testid="UsersPage-Phone-Input"
+                />
               </p>
-              <p class="p-5" data-testid="UsersPage-Adress-User">
-                <span>Постоянный адрес проживания: </span>
-                <input type="text" :value="state.adress" disabled="true" />
+              <p class="p-5" data-testid="UsersPage-Adress-Paragraph">
+                <span data-testid="UsersPage-Adress-Text"
+                  >Постоянный адрес проживания:
+                </span>
+                <input
+                  type="text"
+                  :value="state.adress"
+                  disabled="true"
+                  data-testid="UsersPage-Adress-Input"
+                />
               </p>
-              <p class="p-6" data-testid="UsersPage-AdressProps-User">
-                <span>Адрес по прописке: </span>
-                <input type="text" :value="state.adressProps" disabled="true" />
+              <p class="p-6" data-testid="UsersPage-AdressProps-Paragraph">
+                <span data-testid="UsersPage-AdressProps-Text"
+                  >Адрес по прописке:
+                </span>
+                <input
+                  type="text"
+                  :value="state.adressProps"
+                  disabled="true"
+                  data-testid="UsersPage-AdressProps-Input"
+                />
               </p>
-              <p class="p-6" data-testid="UsersPage-Email-User">
-                <span>Email: </span>
-                <input type="text" :value="state.email" disabled="true" />
+              <p class="p-6" data-testid="UsersPage-Email-Paragraph">
+                <span data-testid="UsersPage-Email-Text">Email: </span>
+                <input
+                  type="text"
+                  :value="state.email"
+                  disabled="true"
+                  data-testid="UsersPage-Email-Input"
+                />
               </p>
             </div>
-            <h3>Примечание</h3>
+            <h3 data-testid="UsersPage-Note-Title">Примечание</h3>
             <textarea
               maxlength="250"
               class="textarea-har"
@@ -119,18 +177,27 @@
               rows="10"
               v-text="state.primetch"
               disabled="true"
-              data-testid="UsersPage-Primetch-User"
+              data-testid="UsersPage-Note-Textarea"
             ></textarea>
           </div>
         </div>
-        <div class="har-inform">
-          <div class="ava-block" data-testid="UsersPage-Image-User">
-            <img :src="state.image" alt="аватарка" />
-            <h3>Роль пользователя</h3>
-            <h3>Оборот ТМЦ</h3>
+        <div class="har-inform" data-testid="UsersPage-HarInform">
+          <div class="ava-block" data-testid="UsersPage-Image-Block">
+            <img
+              :src="state.image"
+              alt="аватарка"
+              data-testid="UsersPage-Image-Logo"
+            />
+            <h3 data-testid="UsersPage-Role-Title">Роль пользователя</h3>
+            <h3 data-testid="UsersPage-TurnOver">Оборот ТМЦ</h3>
           </div>
-          <div class="ava-right-block">
-            <h3 style="margin-top: 0px">Характеристика</h3>
+          <div class="ava-right-block" data-testid="UsersPage-AvaRight-Block">
+            <h3
+              style="margin-top: 0px"
+              data-testid="UsersPage-AvaRight-Characteristic"
+            >
+              Характеристика
+            </h3>
             <textarea
               maxlength="250"
               class="textarea-har"
@@ -138,43 +205,78 @@
               rows="10"
               v-text="state.haracteristic"
               disabled="true"
-              data-testid="UsersPage-Haracteristic-User"
+              data-testid="UsersPage-Characteistic-Textarea"
             ></textarea>
           </div>
         </div>
       </div>
-      <div class="working-block" data-testid="UsersPage-WorkingBlock-Component">
-        <h3>Объем выполненных работ</h3>
-        <div class="result-work header_block">
-          <DatePicterRange data-testid="UsersPage-DatePicterRange-Component" />
+      <div class="working-block" data-testid="UsersPage-WorkingBlock">
+        <h3 data-testid="UsersPage-WorkingBlock-Title">
+          Объем выполненных работ
+        </h3>
+        <div
+          class="result-work header_block"
+          data-testid="UsersPage-DatePicterRange-Block"
+        >
+          <DatePicterRange data-testid="UsersPage-DatePicterRange" />
         </div>
-        <div class="scroll-table" style="height: 190px; margin-left: 10px">
-          <table>
-            <thead>
-              <tr>
-                <th>Дата</th>
-                <th>№ Заказа</th>
-                <th>Изделие</th>
-                <th>Операция</th>
-                <th>Норма ч.</th>
-                <th>Кол-во, ч.</th>
-                <th>Итого, ч.</th>
+        <div
+          class="scroll-table"
+          style="height: 190px; margin-left: 10px"
+          data-testid="UsersPage-ScrollTable"
+        >
+          <table data-testid="UsersPage-ScrollTable-Table">
+            <thead data-testid="UsersPage-Table-Thead">
+              <tr data-testid="UsersPage-Thead-TableRow">
+                <th data-testid="UsersPage-Thead-Date">Дата</th>
+                <th data-testid="UsersPage-Thead-Number">№ Заказа</th>
+                <th data-testid="UsersPage-Thead-Product">Изделие</th>
+                <th data-testid="UsersPage-Thead-Operation">Операция</th>
+                <th data-testid="UsersPage-Thead-Norm">Норма ч.</th>
+                <th data-testid="UsersPage-Thead-Quantity">Кол-во, ч.</th>
+                <th data-testid="UsersPage-Thead-All">Итого, ч.</th>
               </tr>
             </thead>
-            <tbody>
-              <tr v-for="iten in 6" :key="iten" class="td-row">
-                <td>13.05.2021</td>
-                <td>18-225</td>
-                <td>Выпрессовщик сайдендблоков ВСГ25</td>
-                <td>Заготовительная</td>
-                <td>5</td>
-                <td>4</td>
-                <td>8</td>
+            <tbody data-testid="UsersPage-Table-TBody">
+              <tr
+                v-for="iten in 6"
+                :key="iten"
+                class="td-row"
+                :data-testid="`UsersPage-Thead-TableRow${iten}`"
+              >
+                <td data-testid="UsersPage-TBodyData-Date">13.05.2021</td>
+                <td data-testid="UsersPage-TBodyData-Number">18-225</td>
+                <td data-testid="UsersPage-TBodyData-Product">
+                  Выпрессовщик сайдендблоков ВСГ25
+                </td>
+                <td data-testid="UsersPage-TBodyData-Operation">
+                  Заготовительная
+                </td>
+                <td data-testid="UsersPage-TBodyData-Norm">5</td>
+                <td data-testid="UsersPage-TBodyData-Quantity">4</td>
+                <td data-testid="UsersPage-TBodyData-All">8</td>
               </tr>
-              <tr>
-                <th colspan="5" scope="colgroup" style="border: none"></th>
-                <th colspan="1" scope="colgroup">Итого, ч:</th>
-                <th colspan="1" scope="colgroup">46</th>
+              <tr data-testid="UsersPage-TBody-TableRowLast">
+                <th
+                  colspan="5"
+                  scope="colgroup"
+                  style="border: none"
+                  data-testid="UsersPage-TBody-HeadEmpty"
+                ></th>
+                <th
+                  colspan="1"
+                  scope="colgroup"
+                  data-testid="UsersPage-TBody-HeadAll"
+                >
+                  Итого, ч:
+                </th>
+                <th
+                  colspan="1"
+                  scope="colgroup"
+                  data-testid="UsersPage-TBody-HeadNumber"
+                >
+                  46
+                </th>
               </tr>
             </tbody>
           </table>

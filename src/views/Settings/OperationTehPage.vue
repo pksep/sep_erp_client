@@ -74,14 +74,15 @@
             <tr
               class="td-row"
               v-for="(operation, inx) in state.operations"
-              :key="operation"
+              :key="operation.id"
               @click="
                 e =>
                   selectedF(operation, (e.target as HTMLElement).parentElement)
               "
+              :data-testid="`OperationTehPage-TableBody-TableRow${operation.id}`"
             >
-              <td>{{ inx + 1 }}</td>
-              <td>
+              <td data-testid="OperationTehPage-Index">{{ inx + 1 }}</td>
+              <td data-testid="OperationTehPage-TableData-WorkHours">
                 <input
                   type="text"
                   class="name_input"
@@ -90,7 +91,10 @@
                   data-testid="OperationTehPage-Input-OperationName"
                 />
               </td>
-              <td class="checkeds">
+              <td
+                class="checkeds"
+                data-testid="OperationTehPage-TableData-PreparationTime"
+              >
                 <input
                   type="checkbox"
                   :checked="operation.preTime"
@@ -98,7 +102,10 @@
                   data-testid="OperationTehPage-Checkbox-PreparationTime"
                 />
               </td>
-              <td class="checkeds">
+              <td
+                class="checkeds"
+                data-testid="OperationTehPage-TableData-OtherParams"
+              >
                 <input
                   type="checkbox"
                   :checked="operation.helperTime"
@@ -106,7 +113,10 @@
                   data-testid="OperationTehPage-Checkbox-HelperTime"
                 />
               </td>
-              <td class="checkeds">
+              <td
+                class="checkeds"
+                data-testid="OperationTehPage-TableData-MainTime"
+              >
                 <input
                   type="checkbox"
                   :checked="operation.mainTime"
@@ -114,7 +124,7 @@
                   data-testid="OperationTehPage-Checkbox-MainTime"
                 />
               </td>
-              <td class="checkeds">
+              <td class="checkeds" data-testid="OperationTehPage-TableData-CPU">
                 <input
                   type="checkbox"
                   :checked="operation.cpu"
@@ -122,7 +132,10 @@
                   data-testid="OperationTehPage-Checkbox-CPU"
                 />
               </td>
-              <td class="checkeds">
+              <td
+                class="checkeds"
+                data-testid="OperationTehPage-TableData-Square"
+              >
                 <input
                   type="radio"
                   name="square"
@@ -131,7 +144,10 @@
                   data-testid="OperationTehPage-Radio-Square"
                 />
               </td>
-              <td class="checkeds">
+              <td
+                class="checkeds"
+                data-testid="OperationTehPage-TableData-RadioList"
+              >
                 <input
                   type="radio"
                   name="list"
@@ -140,7 +156,10 @@
                   data-testid="OperationTehPage-Radio-List"
                 />
               </td>
-              <td class="tooltip">
+              <td
+                class="tooltip"
+                data-testid="OperationTehPage-TableData-ResponsiblePersons"
+              >
                 <multiselect
                   :key="operation.id"
                   v-model="operation.users"
@@ -150,7 +169,10 @@
                   @change="console.log"
                   data-testid="OperationTehPage-Multiselect-ResponsiblePersons"
                 />
-                <p class="tooltiptext">
+                <p
+                  class="tooltiptext"
+                  data-testid="OperationTehPage-TableData-Users"
+                >
                   {{ returnUsersLogin(operation.users) }}
                 </p>
               </td>
@@ -158,11 +180,16 @@
           </tbody>
         </table>
       </div>
-      <div class="btn-control" v-if="state.hasAcess">
+      <div
+        class="btn-control"
+        v-if="state.hasAcess"
+        data-testid="OperationTehPage-ButtonControl"
+      >
         <button
           class="btn-small btn-add"
           @click="addOperation"
           v-if="!state.isCreate"
+          data-testid="OperationTehPage-ButtonControl-AddOperation"
         >
           Добавить
         </button>
@@ -170,17 +197,29 @@
           class="btn-small btn-add"
           @click="saveOperation"
           v-if="state.isCreate"
+          data-testid="OperationTehPage-ButtonControl-SaveOperation"
         >
           Создать
         </button>
-        <button class="btn-small" ref="editButtonRef" @click="editTO">
+        <button
+          class="btn-small"
+          ref="editButtonRef"
+          @click="editTO"
+          data-testid="OperationTehPage-ButtonControl-Edit"
+        >
           Редактировать
         </button>
-        <button class="btn-small" @click="archive">В архив</button>
+        <button
+          class="btn-small"
+          @click="archive"
+          data-testid="OperationTehPage-ButtonControl-Archive"
+        >
+          В архив
+        </button>
       </div>
     </div>
   </div>
-  <Loader v-if="state.loader" />
+  <Loader v-if="state.loader" data-testid="OperationTehPage-Loader" />
 </template>
 <script setup lang="ts">
 import { eSelectSpan } from '@sep-erp-server/zod-shared';

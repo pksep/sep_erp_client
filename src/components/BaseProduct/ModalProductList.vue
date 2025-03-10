@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalProductList-RightMenuModal">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -32,18 +32,26 @@
               <tr
                 v-for="product of props.products"
                 :key="product.id"
-                data-testid="ModalProductList-ProductTableRow"
+                :data-testid="`ModalProductList-ProductTableRow${product.id}`"
               >
-                <td data-testid="ModalProductList-ProductTableArticle">
+                <td
+                  :data-testid="`ModalProductList-ProductTableArticle${product.id}`"
+                >
                   {{ product.articl }}
                 </td>
-                <td data-testid="ModalProductList-ProductTableName">
+                <td
+                  :data-testid="`ModalProductList-ProductTableName${product.id}`"
+                >
                   {{ product.name }}
                 </td>
-                <td data-testid="ModalProductList-ProductTableUnit">шт</td>
+                <td
+                  :data-testid="`ModalProductList-ProductTableUnit${product.id}`"
+                >
+                  шт
+                </td>
                 <td
                   class="center"
-                  data-testid="ModalProductList-ProductTableQuantity"
+                  :data-testid="`ModalProductList-ProductTableQuantity${product.id}`"
                 >
                   {{ parseIzd(product) }}
                 </td>
@@ -79,22 +87,26 @@
                 <tr
                   v-for="cbed of props.cbeds"
                   :key="cbed.id"
-                  data-testid="ModalProductList-AssemblyUnitTableRow"
+                  :data-testid="`ModalProductList-AssemblyUnitTableRow${cbed.id}`"
                 >
                   <td
-                    data-testid="ModalProductList-AssemblyUnitTableDesignation"
+                    :data-testid="`ModalProductList-AssemblyUnitTableDesignation${cbed.id}`"
                   >
                     {{ cbed.designation }}
                   </td>
-                  <td data-testid="ModalProductList-AssemblyUnitTableName">
+                  <td
+                    :data-testid="`ModalProductList-AssemblyUnitTableName${cbed.id}`"
+                  >
                     {{ cbed.name }}
                   </td>
-                  <td data-testid="ModalProductList-AssemblyUnitTableUnit">
+                  <td
+                    :data-testid="`ModalProductList-AssemblyUnitTableUnit${cbed.id}`"
+                  >
                     шт
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalProductList-AssemblyUnitTableQuantity"
+                    :data-testid="`ModalProductList-AssemblyUnitTableQuantity${cbed.id}`"
                   >
                     {{ parseIzd(cbed) }}
                   </td>

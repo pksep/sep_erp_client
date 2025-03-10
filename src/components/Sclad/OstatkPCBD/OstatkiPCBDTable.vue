@@ -2,10 +2,13 @@
   <div
     @scroll="callPagination"
     :class="`scroll-table ${props.type}`"
-    data-testid="OstatkiPCBDTable-ScrollContainer"
+    :data-testid="props.dataTestid"
   >
     <Loader v-if="state.loader" data-testid="OstatkiPCBDTable-Loader" />
-    <table class="table-base-detal" data-testid="OstatkiPCBDTable-Table">
+    <table
+      class="table-base-detal"
+      :data-testid="`OstatkiPCBDTable-Table-${props.dataTestid}`"
+    >
       <thead class="fixed_table_10">
         <tr>
           <th
@@ -77,7 +80,7 @@
             e => setItem({ item, e: (e.target as HTMLElement).parentElement })
           "
           @dblclick="emit('dblclickItem', item.id)"
-          data-testid="OstatkiPCBDTable-Row"
+          :data-testid="`OstatkiPCBDTable-Row${item.id}`"
         >
           <td
             v-if="!props.isShowInKit"
@@ -244,12 +247,13 @@ onMounted(async () => {
 <style scoped>
 .scroll-table {
   height: 700px;
-  width: fit-content;
   overflow-y: scroll;
+  width: fit-content;
 }
 
 table {
   width: 100%;
+  font-size: 14px;
   table-layout: fixed;
 }
 

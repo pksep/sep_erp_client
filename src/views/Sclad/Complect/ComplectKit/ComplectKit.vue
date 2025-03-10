@@ -58,7 +58,7 @@
       </div>
     </div>
     <div
-      style="margin-top: 20px; display: flex; gap: 10px"
+      style="margin-top: 20px; display: flex; gap: 10px; align-items: center"
       data-testid="ComplectKit-SelectList-Shipments"
     >
       <button
@@ -74,6 +74,14 @@
         data-testid="ComplectKit-SelectList-ClearFilters"
       >
         Сбросить все фильтры
+      </button>
+      <button
+        :class="{ 'btn-small': true, 'btn-del': true }"
+        @click="showDesactiveKits"
+        :disabled="!Boolean(state.disactiveCount)"
+        data-testid="ComplectKit-SelectList-Disactive"
+      >
+        Неактуальные наборы ({{ state.disactiveCount }})
       </button>
     </div>
     <div class="table_block" data-testid="ComplectKit-SelectList-TableBlock">
@@ -202,9 +210,9 @@
             </tr>
           </thead>
           <tbody
-            data-testid="ComplectKit-TableBody-Main"
             v-for="(ass, inx) of state.getAssembles"
             :key="ass.id"
+            :data-testid="`ComplectKit-TableBody-Main${ass.id}`"
           >
             <tr
               data-testid="ComplectKit-TableRow-Main"
@@ -310,9 +318,11 @@
               <!-- Assembled -->
             </tr>
             <tr
-              data-testid="ComplectKit-TableRow-Kit"
+              :class="{ red_back: !kit.actual_spetificatoin, 'td-row': true }"
               v-for="(kit, inx) of ass.assembly_kits"
               :key="kit.id"
+              :data-testid="`ComplectKit-TableRow-Kit${kit.id}`"
+              @click="() => selectAssemblyKit(kit)"
             >
               <td data-testid="ComplectKit-TableCell-Quantity" class="center">
                 {{ kit?.kolvo_collected }}
@@ -413,12 +423,21 @@
           <router-link to="/complect_kit/0"> Показать все наборы</router-link>
         </button>
         <button
+          data-testid="ComplectKit-Button-Archive"
+          class="btn-small btn-del"
+          v-if="state.selectedAssemblyKit?.id"
+          @click="banComplect"
+        >
+          В архив
+        </button>
+        <button
           data-testid="ComplectKit-Button-Unassemble"
           class="btn-small btn-del"
           @click="uncomplect"
         >
           Разкомплектовать
         </button>
+
         <button
           data-testid="ComplectKit-Button-TransferToAssembly"
           class="btn-small btn-add"
@@ -429,64 +448,64 @@
       </div>
     </div>
     <ModalOpenFile
-      data-testid="ComplectKit-Modal-OpenFile"
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
+      :data-testid="`ComplectKit-Modal-OpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalShipmentsToIzed
-      data-testid="ComplectKit-Modal-ShipmentsToProduct"
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
       :acess="state.hasAcess"
+      :data-testid="`ComplectKit-Modal-ShipmentsToProduct${state.idForSchipment}`"
     />
     <ModalDescription
-      data-testid="ComplectKit-Modal-Description"
       v-if="state.description"
       :key="state.descriptionKey"
       :parametrs="state.description"
+      :data-testid="`ComplectKit-Modal-Description${state.descriptionKey}`"
     />
     <ModalCbed
-      data-testid="ComplectKit-Modal-Cbed"
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
+      :data-testid="`ComplectKit-Modal-Cbed${state.parametrs_cbed}`"
     />
     <ModalProduct
-      data-testid="ComplectKit-Modal-Product"
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
+      :data-testid="`ComplectKit-Modal-Product${state.parametrs_product}`"
     />
     <ModalComplectKit
-      data-testid="ComplectKit-Modal-ComplectKit"
-      v-if="state.keyComplectKitModal && state.selectOneAssKit"
+      :data-testid="`ComplectKit-Modal-ComplectKit${state.keyComplectKitModal}`"
+      v-if="state.keyComplectKitModal && state.selectedAssembly"
       :key="state.keyComplectKitModal"
       @unmount="unmountComplect"
-      :select-kit="state.selectOneAssKit"
+      :select-kit="state.selectedAssembly"
     />
     <ModalUsersList
-      data-testid="ComplectKit-Modal-UsersList"
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
       :get_one="true"
       @unmount="unmount_user"
+      data-testid="ComplectKit-Modal-UsersList"
     />
     <ModalUncomplectKit
-      data-testid="ComplectKit-Modal-UncomplectKit"
-      v-if="state.keyModalUncomplect && state.selectOneAssKit"
+      v-if="state.keyModalUncomplect && state.selectedAssembly"
       :key="state.keyModalUncomplect"
-      :select-kit="state.selectOneAssKit"
-      @unmount="unmount_uncomplect"
+      :select-kit="state.selectedAssembly"
+      :data-testid="`ComplectKit-Modal-UncomplectKit${state.keyModalUncomplect}`"
+      @unmount="unmountUncomplect"
     />
     <ModalListWaybillForStock
-      data-testid="ComplectKit-Modal-WaybillListForStock"
-      v-if="state.listWaybillKey && state.selectOneAssKit?.id"
+      v-if="state.listWaybillKey && state.selectedAssembly?.id"
       :key="state.listWaybillKey"
-      :stock_id="state.selectOneAssKit.id"
+      :stock_id="state.selectedAssembly.id"
       :stock_type="'assembly'"
+      :data-testid="`ComplectKit-Modal-WaybillListForStock${state.selectedAssembly?.id}`"
     />
     <Loader data-testid="ComplectKit-Loader-Main" v-if="state.loader" />
   </div>
@@ -539,6 +558,8 @@ const state = reactive({
   cbedsIds: [],
   shipmentId: null,
   productIds: [],
+  isShowDeactivate: false,
+  disactiveCount: 0,
 
   idForSchipment: null,
   typeForShipment: null,
@@ -562,7 +583,8 @@ const state = reactive({
   keyModalUser: 0,
   selectUserIndex: 0,
   type_open_user: 'set_for_kits', // filter_responsible
-  selectOneAssKit: null,
+  selectedAssembly: null,
+  selectedAssemblyKit: null,
   kolvo_uncomplit: 1,
 
   val_status: 'Собрано',
@@ -621,6 +643,10 @@ watch(
   }
 );
 
+const selectAssemblyKit = (kit): void => {
+  state.selectedAssemblyKit = kit.actual_spetificatoin ? null : kit;
+};
+
 const clearAssembleFilters = async () => {
   assembleStore.clearAssemble();
   state.responsible_user = null;
@@ -628,6 +654,7 @@ const clearAssembleFilters = async () => {
   state.val_search_str = '';
   state.shipmentId = null;
   state.currentPage = 1;
+  state.isShowDeactivate = false;
   state.cbedsIds = [];
   state.productIds = [];
   await updateData();
@@ -662,22 +689,26 @@ const toSetOrders = async shipment => {
   state.loader = false;
 };
 
-const unmount_uncomplect = () => {
-  state.selectOneAssKit = null;
+const unmountUncomplect = async (): Promise<void> => {
+  state.selectedAssembly = null;
   state.keyModalUncomplect = null;
 
   document
     .querySelectorAll('.checkbox_block_select')
     .forEach(e => e.classList.remove('checkbox_block_select'));
+
+  await clearAllKomplect();
 };
 
-const unmountComplect = () => {
-  state.selectOneAssKit = null;
+const unmountComplect = async (): Promise<void> => {
+  state.selectedAssembly = null;
   state.keyComplectKitModal = null;
 
   document
     .querySelectorAll('.checkbox_block_select')
     .forEach(e => e.classList.remove('checkbox_block_select'));
+
+  await clearAllKomplect();
 };
 
 const returnOffsetInx = inx => {
@@ -714,10 +745,15 @@ const toProduction = (ass, e = null) => {
   if (e) {
     if (e.classList.contains('checkbox_block_select')) {
       state.span = null;
-      state.selectOneAssKit = null;
+      state.selectedAssembly = null;
       e.classList.remove('checkbox_block_select');
     } else {
-      state.selectOneAssKit = ass;
+      state.selectedAssembly = {
+        ...ass,
+        assembly_kits: ass.assembly_kits.filter(
+          assembleKit => assembleKit.actual_spetificatoin
+        )
+      };
       document
         .querySelectorAll('.checkbox_block_select')
         .forEach(e => e.classList.remove('checkbox_block_select'));
@@ -736,8 +772,13 @@ const showUserInitial = user_id => {
 };
 
 const start = () => {
-  if (!state.selectOneAssKit) return showMessage('', 'Выберите набор', 'i');
-  state.keyComplectKitModal = random(1, 999);
+  if (!state.selectedAssembly) return showMessage('', 'Выберите набор', 'i');
+
+  const activeKits = state.selectedAssembly.assembly_kits.filter(
+    assembleKit => assembleKit.actual_spetificatoin
+  );
+  if (activeKits.length) state.keyComplectKitModal = random(1, 999);
+  else showMessage('', 'Невозможно отправить на сборку выбрнанный набор', 'w');
 };
 
 /**
@@ -793,10 +834,24 @@ const keySearch = async str => {
 };
 
 const uncomplect = async () => {
-  if (!state.selectOneAssKit)
+  if (!state.selectedAssembly)
     return showMessage('', 'Выберите скомплектованный набор', 'w');
+  const activeKits = state.selectedAssembly.assembly_kits.filter(
+    assembleKit => assembleKit.actual_spetificatoin
+  );
+  if (activeKits.length) state.keyModalUncomplect = random(1, 999);
+  else showMessage('', 'Невозможно раскомплектовать выбрнанный набор', 'w');
+};
 
-  state.keyModalUncomplect = random(1, 999);
+const banComplect = async () => {
+  if (!state.selectedAssemblyKit?.id)
+    return showMessage('', 'Выберите неактивный скомплектованный набор', 'w');
+
+  state.loader = true;
+  await assembleStore.fetchAssemblyKitBan(state.selectedAssemblyKit?.id);
+  await keySearch('');
+  state.disactiveCount = await assembleStore.fetchСountDisactiveKits('all');
+  state.loader = false;
 };
 
 const routerAssemblyId = () => {
@@ -816,7 +871,8 @@ const updateData = async () => {
     responsible_id: state.responsible_user?.id,
     assembly_id: routerAssemblyId(),
     cbeds_ids: state.cbedsIds,
-    product_ids: state.productIds
+    product_ids: state.productIds,
+    isShowDeactivate: state.isShowDeactivate
   });
 
   state.loader = false;
@@ -843,7 +899,12 @@ const numShipmentsKit = ({ shipments }) => {
 };
 
 const openListWaybillForStock = assembly => {
-  state.selectOneAssKit = assembly;
+  state.selectedAssembly = {
+    ...assembly,
+    assembly_kits: assembly.assembly_kits.filter(
+      assembleKit => assembleKit.actual_spetificatoin
+    )
+  };
   state.listWaybillKey = random(1, 999);
 };
 
@@ -870,7 +931,9 @@ const clearAllKomplect = async () => {
   state.val_search_str = '';
   assembleStore.clearAssemble();
   state.currentPage = 1;
+  state.isShowDeactivate = false;
   await updateData();
+
   state.loader = false;
 };
 
@@ -880,8 +943,19 @@ const cleanSelectedShipments = async (): Promise<void> => {
   await clearAssembleFilters();
 };
 
+const showDesactiveKits = async (): Promise<void> => {
+  state.loader = true;
+  state.val_search_str = '';
+  assembleStore.clearAssemble();
+  state.currentPage = 1;
+  state.isShowDeactivate = true;
+  await updateData();
+  state.loader = false;
+};
+
 onMounted(async () => {
   state.loader = true;
+  state.disactiveCount = await assembleStore.fetchСountDisactiveKits('all');
 
   assembleStore.clearAssemble();
   state.currentPage = 1;
@@ -925,6 +999,10 @@ onBeforeUnmount(() => {
 
 .fixed_table_85 {
   top: 0;
+}
+
+.red_back {
+  background-color: #ee09428f;
 }
 
 .fixed_table_85-1 {

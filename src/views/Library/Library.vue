@@ -18,7 +18,7 @@
               v-for="chapt of state.getChapter"
               :key="chapt"
               @click="e => setChapter(chapt, e.target)"
-              data-testid="Library-ChapterTableRow"
+              :data-testid="`Library-ChapterTableRow${chapt.id}`"
             >
               <th npo-copy data-testid="Library-ChapterName">
                 {{ chapt.name }}
@@ -51,12 +51,12 @@
             <tbody data-testid="Library-LinksTableBody">
               <tr
                 v-for="link of state.getLinks"
-                :key="link"
+                :key="link.id"
                 class="td-row"
                 @click="
                   e => setLinks(link, (e.target as HTMLElement).parentElement)
                 "
-                data-testid="Library-LinksTableRow"
+                :data-testid="`Library-LinksTableRow${link.id}`"
               >
                 <td data-testid="Library-LinksLinkName">{{ link.name }}</td>
                 <td class="center" data-testid="Library-LinksLinkExtension">
@@ -157,13 +157,13 @@
       :select_chapter="state.select_chapter"
       :type_open="state.type_open"
       :links="state.select_link"
-      data-testid="Library-ModalAddFile"
+      :data-testid="`Library-ModalAddFile${state.keyLinlFile}`"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="Library-ModalOpenFile"
+      :data-testid="`Library-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
   </div>
 </template>

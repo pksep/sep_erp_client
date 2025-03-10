@@ -1,93 +1,191 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ModalOperationPathMetaloworking-right-menu-modal"
-  >
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount', state.fetchedMetaloworking)"
-      data-testid="ModalOperationPathMetaloworking-destroyModalLeft"
+      data-testid="ModalOperationPathMetaloworking-DestroyModalLeft"
     ></div>
     <div
       :class="destroyModalRight"
-      data-testid="ModalOperationPathMetaloworking-destroyModalRight"
+      data-testid="ModalOperationPathMetaloworking-DestroyModalRight"
     >
-      <div :style="hiddens">
-        <h3 data-testid="ModalOperationPathMetaloworking-production-path-title">
+      <div
+        :style="hiddens"
+        data-testid="ModalOperationPathMetaloworking-ProductionPath-Hiddens"
+      >
+        <h3 data-testid="ModalOperationPathMetaloworking-ProductionPath-Title">
           Производственный путь Детали
         </h3>
-        <div v-if="!state.loader">
-          <div class="block">
+        <div
+          v-if="!state.loader"
+          data-testid="ModalOperationPathMetaloworking-LoadingBlock"
+        >
+          <div
+            class="block"
+            data-testid="ModalOperationPathMetaloworking-Block"
+          >
             <table
               v-if="state.shipments && state.fetchedMetaloworking"
-              data-testid="ModalOperationPathMetaloworking-shipments-table"
+              data-testid="ModalOperationPathMetaloworking-Shipments-Table"
             >
-              <thead>
-                <tr>
-                  <th>№ Заказа</th>
-                  <th>Дата план. отгрузки</th>
-                  <th>Изделие</th>
-                  <th>Деталь</th>
-                  <th>Обозначение</th>
-                  <th>Кол-во, шт</th>
-                  <th>Готовность %</th>
+              <thead data-testid="ModalOperationPathMetaloworking-Thead">
+                <tr
+                  data-testid="ModalOperationPathMetaloworking-Thead-TableRow"
+                >
+                  <th
+                    data-testid="ModalOperationPathMetaloworking-Thead-Number"
+                  >
+                    № Заказа
+                  </th>
+                  <th
+                    data-testid="ModalOperationPathMetaloworking-Thead-DatePlanOrder"
+                  >
+                    Дата план. отгрузки
+                  </th>
+                  <th data-testid="ModalOperationPathMetaloworking-Thead-Izd">
+                    Изделие
+                  </th>
+                  <th data-testid="ModalOperationPathMetaloworking-Thead-Detal">
+                    Деталь
+                  </th>
+                  <th
+                    data-testid="ModalOperationPathMetaloworking-Thead-Designation"
+                  >
+                    Обозначение
+                  </th>
+                  <th
+                    data-testid="ModalOperationPathMetaloworking-Thead-Quantity"
+                  >
+                    Кол-во, шт
+                  </th>
+                  <th
+                    data-testid="ModalOperationPathMetaloworking-Thead-Complete"
+                  >
+                    Готовность %
+                  </th>
                 </tr>
               </thead>
-              <tbody>
-                <tr>
-                  <td>
+              <tbody data-testid="ModalOperationPathMetaloworking-Tbody">
+                <tr
+                  data-testid="ModalOperationPathMetaloworking-Tbody-TableRow"
+                >
+                  <td
+                    data-testid="ModalOperationPathMetaloworking-TableCell-TableRow"
+                  >
                     {{
                       state.fetchedMetaloworking?.shipments?.number_order || ''
                     }}
                   </td>
-                  <td>
+                  <td
+                    data-testid="ModalOperationPathMetaloworking-TableCell-DateToForm"
+                  >
                     {{
                       dateToFormat(
                         state.fetchedMetaloworking?.shipments?.date_shipments
                       ) || ''
                     }}
                   </td>
-                  <td>{{ state.fetchedMetaloworking?.product?.name || '' }}</td>
-                  <td>{{ state.fetchedMetaloworking?.detal?.name || '' }}</td>
-                  <td>
+                  <td
+                    data-testid="ModalOperationPathMetaloworking-TableCell-ProductName"
+                  >
+                    {{ state.fetchedMetaloworking?.product?.name || '' }}
+                  </td>
+                  <td
+                    data-testid="ModalOperationPathMetaloworking-TableCell-DetalName"
+                  >
+                    {{ state.fetchedMetaloworking?.detal?.name || '' }}
+                  </td>
+                  <td
+                    data-testid="ModalOperationPathMetaloworking-TableCell-DetalDesignation"
+                  >
                     {{ state.fetchedMetaloworking?.detal?.designation || '' }}
                   </td>
-                  <td>{{ state.fetchedMetaloworking?.kolvo_all }}</td>
-                  <td class="center">{{ 0 }}</td>
+                  <td
+                    data-testid="ModalOperationPathMetaloworking-TableCell-KolvoAll"
+                  >
+                    {{ state.fetchedMetaloworking?.kolvo_all }}
+                  </td>
+                  <td
+                    class="center"
+                    data-testid="ModalOperationPathMetaloworking-TableCell-Zero"
+                  >
+                    {{ 0 }}
+                  </td>
                 </tr>
               </tbody>
             </table>
 
             <table
               v-if="state.fetchedMetaloworking"
-              data-testid="ModalOperationPathMetaloworking-details-table"
+              data-testid="ModalOperationPathMetaloworking-Table2"
             >
-              <thead>
-                <tr>
-                  <th>Материал</th>
-                  <th>Тип заготовки</th>
-                  <th>Габариты заготовки, мм</th>
+              <thead
+                data-testid="ModalOperationPathMetaloworking-Table2-Header"
+              >
+                <tr
+                  data-testid="ModalOperationPathMetaloworking-Table2-TableRow"
+                >
+                  <th
+                    data-testid="ModalOperationPathMetaloworking-Table2-Material"
+                  >
+                    Материал
+                  </th>
+                  <th
+                    data-testid="ModalOperationPathMetaloworking-Table2-TypeHarpses"
+                  >
+                    Тип заготовки
+                  </th>
+                  <th
+                    data-testid="ModalOperationPathMetaloworking-Table2-DimensionsWorkpiece"
+                  >
+                    Габариты заготовки, мм
+                  </th>
                   <!-- Масса заготовки = масса детали + отходы -->
-                  <th>Масса заготовки, кг</th>
-                  <th>Масса детали, кг</th>
-                  <th>Норма расхода итого</th>
-                  <th>Кол-во отходов, кг</th>
+                  <th
+                    data-testid="ModalOperationPathMetaloworking-Table2-MassOfTheWorkpiece"
+                  >
+                    Масса заготовки, кг
+                  </th>
+                  <th
+                    data-testid="ModalOperationPathMetaloworking-Table2-MassDetal"
+                  >
+                    Масса детали, кг
+                  </th>
+                  <th
+                    data-testid="ModalOperationPathMetaloworking-Table2-ConsumptionRate"
+                  >
+                    Норма расхода итого
+                  </th>
+                  <th
+                    data-testid="ModalOperationPathMetaloworking-Table2-AmountWaste"
+                  >
+                    Кол-во отходов, кг
+                  </th>
                 </tr>
               </thead>
-              <tbody>
-                <tr>
-                  <td>
+              <tbody data-testid="ModalOperationPathMetaloworking-Table2-Tbody">
+                <tr
+                  data-testid="ModalOperationPathMetaloworking-Table2-TableRow"
+                >
+                  <td
+                    data-testid="ModalOperationPathMetaloworking-Table2-TableName"
+                  >
                     {{
                       state.fetchedMetaloworking?.detal?.mat_za_obj?.name || ''
                     }}
                   </td>
-                  <td>
+                  <td
+                    data-testid="ModalOperationPathMetaloworking-Table2-TableMaterial"
+                  >
                     {{
                       state.fetchedMetaloworking?.detal?.mat_za_obj?.material
                         ?.name || ''
                     }}
                   </td>
-                  <td class="center">
+                  <td
+                    class="center"
+                    data-testid="ModalOperationPathMetaloworking-Table2-TableCharacteristic"
+                  >
                     {{
                       state.characteristic.dxl
                         ? state.characteristic.dxl.d +
@@ -96,9 +194,22 @@
                         : ''
                     }}
                   </td>
-                  <td class="center">{{ state.characteristic.mass || '' }}</td>
-                  <td class="center">{{ state.mass_detal }}</td>
-                  <td class="center">
+                  <td
+                    class="center"
+                    data-testid="ModalOperationPathMetaloworking-Table2-TableMass"
+                  >
+                    {{ state.characteristic.mass || '' }}
+                  </td>
+                  <td
+                    data-testid="ModalOperationPathMetaloworking-Table2-TableMassDetal"
+                    class="center"
+                  >
+                    {{ state.mass_detal }}
+                  </td>
+                  <td
+                    class="center"
+                    data-testid="ModalOperationPathMetaloworking-Table2-ConsumptionRate"
+                  >
                     {{
                       state.fetchedMetaloworking?.detal
                         ? (
@@ -108,7 +219,10 @@
                         : ''
                     }}
                   </td>
-                  <td class="center">
+                  <td
+                    class="center"
+                    data-testid="ModalOperationPathMetaloworking-Table2-AmountWaste"
+                  >
                     {{
                       state.fetchedMetaloworking?.detal
                         ? (
@@ -122,7 +236,10 @@
               </tbody>
             </table>
           </div>
-          <div class="operation_table">
+          <div
+            class="operation_table"
+            data-testid="ModalOperationPathMetaloworking-OperationTable-Wrapper"
+          >
             <OperationTable
               ref="operationTable"
               @unmount_mark="unmountSelectMark"
@@ -132,22 +249,31 @@
               v-if="
                 state.fetchedMetaloworkingProcess && state.fetchedMetaloworking
               "
+              data-testid="ModalOperationPathMetaloworking-OperationTable"
             />
-            <h3 v-else>У данной детали нет активного тех процесса</h3>
+            <h3
+              data-testid="ModalOperationPathMetaloworking-OperationTable-NotFound"
+              v-else
+            >
+              У данной детали нет активного тех процесса
+            </h3>
           </div>
 
-          <div class="btn-control out-btn-control">
+          <div
+            class="btn-control out-btn-control"
+            data-testid="ModalOperationPathMetaloworking-ButtonControl"
+          >
             <button
               class="btn-status"
               @click="initialize()"
-              data-testid="ModalOperationPathMetaloworking-refresh-button"
+              data-testid="ModalOperationPathMetaloworking-Button-Refresh"
             >
               Актуализировать
             </button>
             <button
               class="btn-status btn-black"
               style="height: 0px"
-              data-testid="ModalOperationPathMetaloworking-print-button"
+              data-testid="ModalOperationPathMetaloworking-Button-Print"
             >
               Печать
             </button>
@@ -156,7 +282,7 @@
               class="btn-status btn-black"
               style="height: 0px"
               @click="deleteMarkChild"
-              data-testid="ModalOperationPathMetaloworking-archive-button"
+              data-testid="ModalOperationPathMetaloworking-Button-Archive"
             >
               В архив
             </button>
@@ -165,14 +291,17 @@
               class="btn-status btn-black"
               style="height: 0px"
               @click="addMarkChild"
-              data-testid="ModalOperationPathMetaloworking-add-mark-button"
+              data-testid="ModalOperationPathMetaloworking-Button-AddMark"
             >
               Добавить Отметку для выбранной операции
             </button>
           </div>
         </div>
       </div>
-      <Loader v-if="state.loader" />
+      <Loader
+        v-if="state.loader"
+        data-testid="ModalOperationPathMetaloworking-Loader"
+      />
     </div>
   </div>
 </template>

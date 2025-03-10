@@ -347,17 +347,17 @@
       </button>
     </div>
     <ModalOpenFile
-      data-testid="AddEditUser-Component-ModalOpenFile"
       :parametrs="state.itemFiles"
       v-if="state.keyWhenModalGenerateFileOpen"
       :key="state.keyWhenModalGenerateFileOpen"
+      :data-testid="`AddEditUser-Component-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalBaseFiles
-      data-testid="AddEditUser-Component-ModalBaseFiles"
       v-if="state.fileModalKey"
       :key="state.fileModalKey"
       :fileArrModal="state.file_base"
       @unmount="unmount_filemodal"
+      :data-testid="`AddEditUser-Component-ModalBaseFiles${state.fileModalKey}`"
     />
     <Loader data-testid="AddEditUser-Component-Loader" v-if="state.loader" />
   </div>

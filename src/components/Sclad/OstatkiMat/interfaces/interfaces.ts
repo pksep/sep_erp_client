@@ -1,6 +1,7 @@
 import { TypeCategoryEnum } from '@sep-erp-server/zod-shared';
+import type { IDataTestidProp } from '@/utils/types/types';
 
-export interface ISelectTypeObjectProps {
+export interface ISelectTypeObjectProps extends IDataTestidProp {
   items: any[];
   typeCategory?: TypeCategoryEnum;
 }

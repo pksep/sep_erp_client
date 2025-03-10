@@ -3,7 +3,7 @@
     id="cover"
     @mousemove="showhistory"
     @mouseleave="hidehistory"
-    data-testid="Search-Cover-Root"
+    :data-testid="props.dataTestid"
   >
     <div class="tb" data-testid="Search-Cover-Tb">
       <!-- finds -->
@@ -36,8 +36,8 @@
         <p
           v-for="item of state.getHistorySearch"
           :key="item"
-          data-testid="Search-Cover-HistoryParagraph"
           @click="showHistoryPanel(item)"
+          :data-testid="`Search-Cover-HistoryParagraph${item.id}`"
         >
           {{ item }}
         </p>

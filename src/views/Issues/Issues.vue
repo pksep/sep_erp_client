@@ -61,11 +61,11 @@
     </div>
     <ModalAddIssue
       v-if="state.showAddIssue"
-      data-testid="Issues-ModalAddIssueVisible"
       :key="state.keyAddIssue"
       @unmount="unmount_issue"
       :editIssue="state.selectedIssue"
       :is_me="state.is_me"
+      :data-testid="`Issues-ModalAddIssueVisible${state.keyAddIssue}`"
     />
     <Loader v-if="state.loader" data-testid="Issues-Loader" />
   </div>

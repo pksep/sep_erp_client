@@ -101,9 +101,9 @@
               <tr
                 class="td-row"
                 v-for="doc in state.getOneInventary.documents"
-                :key="doc"
+                :key="doc.id"
                 @click="setDocs(doc)"
-                data-testid="BaseInventary-TableRow-Document"
+                :data-testid="`BaseInventary-TableRow-Document${doc.id}`"
               >
                 <td data-testid="BaseInventary-TableCell-DocumentName">
                   {{ doc.name }}
@@ -124,7 +124,7 @@
             :parametrs="state.itemFiles"
             v-if="state.showFile"
             :key="state.keyWhenModalGenerateFileOpen"
-            data-testid="BaseInventary-Modal-OpenFile"
+            :data-testid="`BaseInventary-Modal-OpenFile${state.keyWhenModalGenerateFileOpen}`"
           />
         </div>
         <h3
@@ -138,7 +138,7 @@
           :allProvider="state.getOneInventary.providers"
           :key="state.keyProvidersModal"
           v-if="state.showProviders"
-          data-testid="BaseInventary-Modal-Providers"
+          :data-testid="`BaseInventary-Modal-Providers${state.keyProvidersModal}`"
         />
       </div>
     </div>

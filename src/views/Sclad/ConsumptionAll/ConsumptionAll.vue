@@ -74,7 +74,7 @@
               <tr
                 v-for="tt of 44"
                 :key="tt"
-                data-testid="ConsumptionAll-Tr-DataRow"
+                :data-testid="`ConsumptionAll-Tr-DataRow${tt}`"
               >
                 <td
                   v-if="state.activeIssue === 0"
@@ -106,7 +106,7 @@
     <ModalGraph
       v-if="state.show_graph"
       :key="state.key_graph"
-      data-testid="ConsumptionAll-Modal-ConsumptionChart"
+      :data-testid="`ConsumptionAll-Modal-ConsumptionChart${state.key_graph}`"
     />
   </div>
 </template>

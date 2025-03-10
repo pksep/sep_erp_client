@@ -1,61 +1,55 @@
 <template>
-  <div
-    class="tooltiptext"
-    v-if="state.entity"
-    data-testid="MarkTooltip-TooltiptextContainer"
-  >
-    <table data-testid="MarkTooltip-table">
-      <thead data-testid="MarkTooltip-thead">
-        <tr data-testid="MarkTooltip-thead-row">
-          <th data-testid="MarkTooltip-thead-row-typeIzd">Тип объекта</th>
-          <th data-testid="MarkTooltip-thead-row-name">Название операции</th>
-          <th data-testid="MarkTooltip-thead-row-entityName">Наименование</th>
-          <th data-testid="MarkTooltip-thead-row-entityDesignation">
-            Обозначение
-          </th>
-          <th data-testid="MarkTooltip-thead-row-userName">Инициалы</th>
-          <th data-testid="MarkTooltip-thead-row-kol">Кол-во сделанных</th>
-          <th data-testid="MarkTooltip-thead-row-dateBuild">Дата выполнения</th>
+  <div class="tooltiptext" v-if="state.entity" :data-testid="props.dataTestid">
+    <table data-testid="MarkTooltip-Table">
+      <thead data-testid="MarkTooltip-Thead">
+        <tr data-testid="MarkTooltip-Thead-TableRow">
+          <th data-testid="MarkTooltip-Thead-TypeIzd">Тип объекта</th>
+          <th data-testid="MarkTooltip-Thead-Name">Название операции</th>
+          <th data-testid="MarkTooltip-Thead-EntityName">Наименование</th>
+          <th data-testid="MarkTooltip-Thead-EntityDesignation">Обозначение</th>
+          <th data-testid="MarkTooltip-Thead-UserName">Инициалы</th>
+          <th data-testid="MarkTooltip-Thead-Quantity">Кол-во сделанных</th>
+          <th data-testid="MarkTooltip-Thead-DateBuild">Дата выполнения</th>
         </tr>
       </thead>
 
-      <tbody data-testid="MarkTooltip-tbody">
-        <tr class="td-row" data-testid="MarkTooltip-tbody-row">
-          <td data-testid="MarkTooltip-tbody-row-typeIzd">
+      <tbody data-testid="MarkTooltip-Tbody">
+        <tr class="td-row" data-testid="MarkTooltip-Tbody-TableRow">
+          <td data-testid="MarkTooltip-Tbody-TypeIzd">
             {{
               state.entity?.typeIzd === ProductionOperationType.assembly
                 ? 'СБ:'
                 : 'Д'
             }}
           </td>
-          <td data-testid="MarkTooltip-tbody-row-name">
+          <td data-testid="MarkTooltip-Tbody-Name">
             {{
               state.entity?.current?.name
                 ? `${state.entity?.current?.name}. ${state.entity?.current?.full_name}`
                 : '-'
             }}
           </td>
-          <td data-testid="MarkTooltip-tbody-row-entityName">
+          <td data-testid="MarkTooltip-Tbody-EntityName">
             {{ state.entity?.entityName || '-' }}
           </td>
-          <td data-testid="MarkTooltip-tbody-row-entityDesignation">
+          <td data-testid="MarkTooltip-Tbody-EntityDesignation">
             {{ state.entity?.entityDesignation || '-' }}
           </td>
-          <td data-testid="MarkTooltip-tbody-row-userName">
+          <td data-testid="MarkTooltip-Tbody-UserName">
             {{ state.entity?.userName }}
           </td>
-          <td data-testid="MarkTooltip-tbody-row-kol">
+          <td data-testid="MarkTooltip-Tbody-Quantity">
             <span style="font-weight: bold"
               >{{ moreMinusNum(state.entity.kol) }}
             </span>
           </td>
-          <td data-testid="MarkTooltip-tbody-row-dateBuild">
+          <td data-testid="MarkTooltip-Tbody-DateBuild">
             {{ state.entity?.dateBuild || '-' }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" data-testid="MarkTooltip-loader" />
+    <Loader v-if="state.loader" data-testid="MarkTooltip-Loader" />
   </div>
 </template>
 <script setup lang="ts">

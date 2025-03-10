@@ -1,55 +1,44 @@
 <template>
-  <div class="tooltiptext" data-testid="AssembleTooltip-TooltiptextContainer">
-    <table data-testid="AssembleTooltip-table">
-      <thead data-testid="AssembleTooltip-thead">
-        <tr data-testid="AssembleTooltip-thead-tr">
-          <th data-testid="AssembleTooltip-thead-tr-th-order-number">
-            Номер заказа
-          </th>
-          <th data-testid="AssembleTooltip-thead-tr-th-name">Наименование</th>
-          <th data-testid="AssembleTooltip-thead-tr-th-product-type">
-            Тип изделия
-          </th>
-          <th data-testid="AssembleTooltip-thead-tr-th-status">Статус</th>
+  <div class="tooltiptext" :data-testid="props.dataTestid">
+    <table data-testid="AssembleTooltip-Table">
+      <thead data-testid="AssembleTooltip-Thead">
+        <tr data-testid="AssembleTooltip-Thead-TableRow">
+          <th data-testid="AssembleTooltip-Thead-OrderNumber">Номер заказа</th>
+          <th data-testid="AssembleTooltip-Thead-Name">Наименование</th>
+          <th data-testid="AssembleTooltip-Thead-ProductType">Тип изделия</th>
+          <th data-testid="AssembleTooltip-Thead-Status">Статус</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity" data-testid="AssembleTooltip-tbody">
-        <tr class="td-row" data-testid="AssembleTooltip-tbody-tr">
-          <td data-testid="AssembleTooltip-tbody-tr-td-order-number">
+      <tbody v-if="state.entity" data-testid="AssembleTooltip-Tbody">
+        <tr class="td-row" data-testid="AssembleTooltip-TbodyTableRow">
+          <td data-testid="AssembleTooltip-Tbody-orderNumber">
             {{ state.entity.number_order }}
           </td>
-          <td data-testid="AssembleTooltip-tbody-tr-td-name">
+          <td data-testid="AssembleTooltip-Tbody-Name">
             {{
               state.entity.product?.name
                 ? state.entity.product?.name
                 : state.entity.cbed?.name || '-'
             }}
           </td>
+          <td data-testid="AssembleTooltip-Tbody-ProductType"></td>
           <td data-testid="AssembleTooltip-tbody-tr-td-product-type">
-            {{
-              state.entity.type_izd === IzdType.product
-                ? ActionObjTypeRuLang.product
-                : ActionObjTypeRuLang.cbed
-            }}
+            {{ $tt(`entityNames.${state.entity.type_izd}`) }}
           </td>
-          <td data-testid="AssembleTooltip-tbody-tr-td-status">
+          <td data-testid="AssembleTooltip-Tbody-Status">
             {{ state.entity.status || '-' }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader
-      v-if="state.loader"
-      data-testid="AssembleTooltip-loader-component"
-    />
+    <Loader v-if="state.loader" data-testid="AssembleTooltip-Loader" />
   </div>
 </template>
 <script setup lang="ts">
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
-import { ActionObjTypeRuLang, IzdType } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 

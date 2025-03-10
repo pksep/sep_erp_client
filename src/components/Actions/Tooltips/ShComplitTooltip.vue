@@ -1,35 +1,31 @@
 <template>
-  <div class="tooltiptext" data-testid="ShComplitTooltip-TooltiptextContainer">
-    <table data-testid="ShComplitTooltip-table">
-      <thead data-testid="ShComplitTooltip-thead">
-        <tr data-testid="ShComplitTooltip-thead-row">
-          <th data-testid="ShComplitTooltip-thead-row-number-order">
-            Номер заказа
-          </th>
-          <th data-testid="ShComplitTooltip-thead-row-date-order">
-            Дата заказа
-          </th>
-          <th data-testid="ShComplitTooltip-thead-row-date-shipments-fakt">
+  <div class="tooltiptext" :data-testid="props.dataTestid">
+    <table data-testid="ShComplitTooltip-Table">
+      <thead data-testid="ShComplitTooltip-Thead">
+        <tr data-testid="ShComplitTooltip-Thead-TableRow">
+          <th data-testid="ShComplitTooltip-Thead-NumberOrder">Номер заказа</th>
+          <th data-testid="ShComplitTooltip-Thead-DateOrder">Дата заказа</th>
+          <th data-testid="ShComplitTooltip-Thead-DateShipmentsFakt">
             Дата отгрузки
           </th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity" data-testid="ShComplitTooltip-tbody">
-        <tr class="td-row" data-testid="ShComplitTooltip-tbody-row">
-          <td data-testid="ShComplitTooltip-tbody-row-number-order">
+      <tbody v-if="state.entity" data-testid="ShComplitTooltip-Tbody">
+        <tr class="td-row" data-testid="ShComplitTooltip-Tbody-TableRow">
+          <td data-testid="ShComplitTooltip-Tbody-NumberOrder">
             {{ state.entity.number_order }}
           </td>
-          <td data-testid="ShComplitTooltip-tbody-row-date-order">
+          <td data-testid="ShComplitTooltip-Tbody-DateOrder">
             {{ dateToFormat(state.entity.date_order) }}
           </td>
-          <td data-testid="ShComplitTooltip-tbody-row-date-shipments-fakt">
+          <td data-testid="ShComplitTooltip-Tbody-DateShipmentsFakt">
             {{ dateToFormat(state.entity.date_shipments_fakt) }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" data-testid="ShComplitTooltip-loader" />
+    <Loader v-if="state.loader" data-testid="ShComplitTooltip-Loader" />
   </div>
 </template>
 <script setup lang="ts">

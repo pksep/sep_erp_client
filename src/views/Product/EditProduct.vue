@@ -1,9 +1,9 @@
 <template>
-  <div class="main_block_content">
+  <div class="main_block_content" data-testid="EditProduct-BlockContent">
     <h3 data-testid="EditProduct-Title-RouteName">{{ $route.name }}</h3>
-    <div class="block title_block">
-      <p>
-        <span>Обозначение: </span
+    <div class="block title_block" data-testid="EditProduct-Title-BlockContent">
+      <p data-testid="EditProduct-Paragraph-Designation">
+        <span data-testid="EditProduct-Title-Designation">Обозначение: </span
         ><input
           type="text"
           @blur="checkDesignationUniq"
@@ -11,23 +11,23 @@
           data-testid="EditProduct-Input-Designation"
         />
       </p>
-      <p>
-        <span>Артикул: </span
+      <p data-testid="EditProduct-Paragraph-Articl">
+        <span data-testid="EditProduct-Text-Articl">Артикул: </span
         ><input
           type="text"
           v-model.trim="state.obj.articl"
           data-testid="EditProduct-Input-Articl"
         />
       </p>
-      <p>
-        <span>Наименование: </span
+      <p data-testid="EditProduct-Paragraph-Name">
+        <span data-testid="EditProduct-Text-Name">Наименование: </span
         ><input
           type="text"
           v-model.trim="state.obj.name"
           data-testid="EditProduct-Input-Name"
         />
       </p>
-      <span>Ответственный: </span>
+      <span data-testid="EditProduct-Responsible-Name">Ответственный: </span>
       <select
         class="select-small sle"
         v-model="state.obj.responsible"
@@ -37,12 +37,12 @@
           v-for="user in state.getUsers"
           :key="user"
           :value="user.id"
-          data-testid="EditProduct-Option-User"
+          :data-testid="`EditProduct-Option-User${user.id}`"
         >
           {{ user.login }}
         </option>
       </select>
-      <p>
+      <p data-testid="EditProduct-Paragraph-Attention">
         <label
           class="label"
           for="attention"
@@ -56,7 +56,7 @@
           data-testid="EditProduct-Checkbox-Attention"
         />
       </p>
-      <p>
+      <p data-testid="EditProduct-Paragraph-CustomProduct">
         <label
           class="label"
           for="is_custom"
@@ -71,11 +71,20 @@
         />
       </p>
     </div>
-    <div class="content_block">
-      <div class="left_content">
-        <div class="content_left_block">
-          <div class="content_left_block_left">
-            <div>
+    <div class="content_block" data-testid="EditProduct-ContentBlock">
+      <div
+        class="left_content"
+        data-testid="EditProduct-ContentBlock-LeftContent"
+      >
+        <div
+          class="content_left_block"
+          data-testid="EditProduct-Content-LeftContentBlock"
+        >
+          <div
+            class="content_left_block_left"
+            data-testid="EditProduct-ContetnLeft-BlockLeft"
+          >
+            <div data-testid="EditProduct-Complectation">
               <h3 data-testid="EditProduct-Title-Complectation">
                 Комплектация
               </h3>
@@ -94,6 +103,7 @@
                 :instanMaterial="state.instanMaterial"
                 :getOneMaterial="false"
                 :allMaterial="state.listMaterials"
+                :data-testid="`EditProduct-ModalBaseMaterial${state.modalMaterialKey}`"
               />
               <ModalBaseDetal
                 v-if="state.showBFM"
@@ -101,8 +111,12 @@
                 @responsDetal="responsDetal"
                 :getListDetal="true"
                 :listDetal="state.listDetal"
+                :data-testid="`EditProduct-ModalBaseDetal${state.generateKeyBFM}`"
               />
-              <div class="btn-control">
+              <div
+                class="btn-control"
+                data-testid="EditProduct-ModalBaseDetal-ButtonControl"
+              >
                 <select
                   class="btn-add select-small"
                   v-model="state.select_model"
@@ -135,11 +149,14 @@
                   </option>
                 </select>
               </div>
-              <div>
+              <div data-testid="EditProduct-Parameters">
                 <h3 data-testid="EditProduct-Title-Parameters">Параметры</h3>
-                <table class="tables_bf">
-                  <thead>
-                    <tr>
+                <table
+                  class="tables_bf"
+                  data-testid="EditProduct-ParametersTables"
+                >
+                  <thead data-testid="EditProduct-ParametersTables-Thead">
+                    <tr data-testid="EditProduct-ParametersTables-TableRow">
                       <th data-testid="EditProduct-TableHeader-Name">
                         Наименование
                       </th>
@@ -149,13 +166,13 @@
                       </th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody data-testid="EditProduct-ParametersTables-Tbody">
                     <tr
                       class="tr_haracteristic td-row"
                       v-for="(par, inx) in state.obj.parametrs"
                       :key="inx"
                       @click="state.selectParametrs = { par, inx }"
-                      :data-testid="`EditProduct-TableRow-Parameter-${inx}`"
+                      :data-testid="`EditProduct-TableRow-Parameter${inx}`"
                     >
                       <td>
                         <input
@@ -209,18 +226,24 @@
               </div>
             </div>
           </div>
-          <div class="content_left_block_right">
-            <div>
-              <h3>Описание / Примечание</h3>
+          <div
+            class="content_left_block_right"
+            data-testid="EditProduct-Button-LeftBlock"
+          >
+            <div data-testid="EditProduct-Description-Block">
+              <h3 data-testid="EditProduct-Description-Title">
+                Описание / Примечание
+              </h3>
               <textarea
                 maxlength="250"
                 class="textarea"
                 v-model.trim="state.obj.description"
                 cols="30"
                 rows="10"
+                data-testid="EditProduct-Description-Textarea"
               ></textarea>
             </div>
-            <div>
+            <div data-testid="EditProduct-TableDocuments">
               <TableDocument
                 v-if="state.documentsData.length"
                 :title="''"
@@ -228,13 +251,28 @@
                 :key="state.table_document_key"
               />
             </div>
-            <div>
-              <h3>Документы</h3>
-              <div style="height: 50px">
-                <FileLoader :typeGetFile="'getfile'" @unmount="unmountFile" />
+            <div data-testid="EditProduct-Documents">
+              <h3 data-testid="EditProduct-Documents-Title">Документы</h3>
+              <div
+                style="height: 50px"
+                data-testid="EditProduct-Documents-FileLoader"
+              >
+                <FileLoader
+                  :typeGetFile="'getfile'"
+                  @unmount="unmountFile"
+                  data-testid="EditProduct-FileLoader"
+                />
               </div>
-              <div class="btn-control" style="margin-top: 20px">
-                <button class="btn-small" @click="addFileModal">
+              <div
+                class="btn-control"
+                style="margin-top: 20px"
+                data-testid="EditProduct-Button-Control"
+              >
+                <button
+                  class="btn-small"
+                  @click="addFileModal"
+                  data-testid="EditProduct-Button-AddFile"
+                >
                   Добавить из базы
                 </button>
               </div>
@@ -243,9 +281,13 @@
               class="link_h3"
               @click="showTechProcess"
               v-if="state.techProcesses"
+              data-testid="EditProduct-Title-TechProcess"
             >
               Технологический процес
-              <span style="font-size: 12px">
+              <span
+                style="font-size: 12px"
+                data-testid="EditProduct-Text-TechProcess"
+              >
                 ({{
                   state.techProcesses && state.techProcesses.operations
                     ? state.techProcesses.operations.length
@@ -258,21 +300,44 @@
               v-else-if="!state.isEditAndCopt"
               class="link_h3"
               @click="createTechProcess"
+              data-testid="EditProduct-Title-TechProcessElse"
             >
               Добавить технологический процесс
             </h3>
-            <h3 class="link_h3">Себестоимость</h3>
-            <h3 class="link_h3" @click="historyAction">История изменений</h3>
+            <h3 class="link_h3" data-testid="EditProduct-CostPrice-Title">
+              Себестоимость
+            </h3>
+            <h3
+              class="link_h3"
+              @click="historyAction"
+              data-testid="EditProduct-HistoryChange-Title"
+            >
+              История изменений
+            </h3>
           </div>
         </div>
-        <div class="container__out-btn-control" v-if="state.hasAcess">
-          <div class="btn-control out-btn-control control-save">
-            <button class="btn-status" @click="exit">В базу</button>
+        <div
+          class="container__out-btn-control"
+          v-if="state.hasAcess"
+          data-testid="EditProduct-ButtonControl"
+        >
+          <div
+            class="btn-control out-btn-control control-save"
+            data-testid="EditProduct-ButtonControl-Save"
+          >
+            <button
+              class="btn-status"
+              @click="exit"
+              data-testid="EditProduct-ButtonControl-Status"
+            >
+              В базу
+            </button>
             <button
               class="btn-status btn-black"
               style="height: 0px"
               :disabled="state.loader"
-              @click="saveProduct"
+              @click="preSaveProduct"
+              data-testid="EditProduct-ButtonControl-Save"
             >
               Сохранить
             </button>
@@ -280,9 +345,15 @@
         </div>
       </div>
 
-      <div class="right_content">
-        <div v-if="state.dataMedia">
-          <h3>Медиа файлы</h3>
+      <div
+        class="right_content"
+        data-testid="EditProduct-ButtonControl-RightContent"
+      >
+        <div
+          v-if="state.dataMedia"
+          data-testid="EditProduct-ButtonControl-DataMedia"
+        >
+          <h3 data-testid="EditProduct-DataMedia-Title">Медиа файлы</h3>
           <MediaSlider
             v-if="state.dataMedia"
             :static="true"
@@ -290,45 +361,59 @@
             :key="state.dataMedia.length"
             :width="'width: 30%;'"
             :width_main="'width: 97%;'"
+            data-testid="EditProduct-DataMedia-MediaSlider"
           />
         </div>
-        <div>
-          <h3>Характеристики</h3>
-          <table class="tables_bf">
-            <thead>
-              <tr>
-                <th>Наименование</th>
-                <th>ЕИ</th>
-                <th>Значение</th>
+        <div data-testid="EditProduct-CharacteresticTable-Wrapper">
+          <h3 data-testid="EditProduct-CharacteresticTable-Title">
+            Характеристики
+          </h3>
+          <table
+            class="tables_bf"
+            data-testid="EditProduct-Characterestic-Table"
+          >
+            <thead data-testid="EditProduct-CharacteresticTable-Thead">
+              <tr data-testid="EditProduct-CharacteresticThead-TableRow">
+                <th data-testid="EditProduct-CharacteresticThead-Name">
+                  Наименование
+                </th>
+                <th data-testid="EditProduct-CharacteresticThead-Ez">ЕИ</th>
+                <th data-testid="EditProduct-CharacteresticThead-Znach">
+                  Значение
+                </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody data-testid="EditProduct-Characterestic-Tbody">
               <tr
                 class="tr_haracteristic td-row"
                 v-for="(har, inx) in state.obj.characteristic"
                 :key="inx"
                 @click="state.selectCharacteristic = { har, inx }"
+                :data-testid="`EditProduct-Characterestic-TableRow${har.name}`"
               >
-                <td>
+                <td data-testid="EditProduct-CharacteresticTbody-Name">
                   <input
                     type="text"
                     class="inputs-small"
                     v-model="state.obj.characteristic[inx]['name']"
+                    data-testid="EditProduct-CharacteresticTbody-NameInput"
                   />
                 </td>
-                <td>
+                <td data-testid="EditProduct-CharacteresticTbody-Ez">
                   <input
                     type="text"
                     style="width: 50px; text-align: center"
                     class="inputs-small small"
                     v-model="state.obj.characteristic[inx]['ez']"
+                    data-testid="EditProduct-CharacteresticTbody-EzInput"
                   />
                 </td>
-                <td>
+                <td data-testid="EditProduct-CharacteresticTbody-Znach">
                   <input
                     type="text"
                     style="width: 50px; text-align: center"
                     class="inputs-small"
+                    data-testid="EditProduct-CharacteresticTbody-ZnachInput"
                     v-model="state.obj.characteristic[inx]['znach']"
                   />
                 </td>
@@ -336,16 +421,34 @@
             </tbody>
           </table>
 
-          <div class="btn-control" v-if="state.hasAcess">
-            <button class="btn-add btn-small" @click="addCharacteristic">
+          <div
+            class="btn-control"
+            v-if="state.hasAcess"
+            data-testid="EditProduct-ButtonControl"
+          >
+            <button
+              class="btn-add btn-small"
+              @click="addCharacteristic"
+              data-testid="EditProduct-ButtonControl-Added"
+            >
               Добавить
             </button>
-            <button class="btn-small" @click="removeCharacteristic">
+            <button
+              class="btn-small"
+              @click="removeCharacteristic"
+              data-testid="EditProduct-ButtonControl-Remove"
+            >
               Удалить
             </button>
           </div>
         </div>
-        <h3 class="link_h3" @click="showModalNode">Принадлежность</h3>
+        <h3
+          class="link_h3"
+          @click="showModalNode"
+          data-testid="EditProduct-Accessory-Title"
+        >
+          Принадлежность
+        </h3>
         <NodeParent
           v-if="state.getOneSelectProduct && state.show_node_modal"
           :izd="state.getOneSelectProduct"
@@ -354,6 +457,7 @@
           :no_show_cb="'true'"
           :css="'full'"
           :title="' '"
+          data-testid="EditProduct-Accessory"
         />
       </div>
     </div>
@@ -363,6 +467,7 @@
       @responsCbed="responsCbed"
       :getListCbed="true"
       :listCbed="state.listCbed"
+      :data-testid="`EditProduct-ModalBaseCbed${state.generateKeyCbed}`"
     />
     <ModalBaseFiles
       v-if="state.showModalFile"
@@ -370,6 +475,7 @@
       :fileArrModal="state.documentsData"
       @unmount="unmountFilemodal"
       :search="state.obj.articl"
+      :data-testid="`EditProduct-ModalBaseFiles${state.fileModalKey}`"
     />
     <ModalTechProcess
       v-if="state.techProcessKey"
@@ -379,6 +485,7 @@
       :documents="state.documentsData"
       @unmount="unmountTechProcess"
       :techProcessID="state.techProcesses?.id"
+      :data-testid="`EditProduct-ModalTechProcess${state.techProcesses?.id}`"
     />
     <ModalHistoryAction
       v-if="state.action_modal_key"
@@ -386,9 +493,17 @@
       :name="`Артикул: ${state.obj.articl}, Наименование: ${state.obj.name}`"
       :type="IzdType.product"
       :object_id="state.getOneSelectProduct.id"
+      :data-testid="`EditProduct-ModalHistoryAction${state.getOneSelectProduct.id}`"
     />
 
-    <Loader v-if="state.loader" />
+    <ModalPromptMini
+      v-if="state.keyPromptMini"
+      :key="state.keyPromptMini"
+      :text="'При обновлении спецификации, наборы на сборку станут неактуальными. Желаете продолжить?'"
+      @unmount="unmountPrompt"
+    />
+
+    <Loader v-if="state.loader" data-testid="EditProduct-Loader" />
   </div>
 </template>
 <script setup lang="ts">
@@ -414,10 +529,13 @@ import { useUsersStore } from '@/stores/users';
 import { IzdType, ModuleInclude } from '@sep-erp-server/zod-shared';
 import { sha256 } from 'js-sha256';
 import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
+import ModalPromptMini from '@/UI/ModalPromptMini.vue';
+import { useAssembleStore } from '@/stores/assemble';
 
 const usersStore = useUsersStore();
 const productStore = useProductStore();
 const authStore = useAuthStore();
+const assembleStore = useAssembleStore();
 const navigationStore = useNavigationStore();
 const route = useRoute();
 const router = useRouter();
@@ -426,6 +544,7 @@ const state = reactive({
   idWithThisDesignation: Number(route.params.id),
   isSpecificationChanged: false,
   customProduct: false,
+  keyPromptMini: null,
   obj: {
     articl: '',
     name: '',
@@ -448,6 +567,8 @@ const state = reactive({
   listCbed: [],
   listDetalInitial: [],
   listCbedInitial: [],
+  listPokDetInitial: [],
+  listMaterialInitial: [],
 
   listMaterials: [],
 
@@ -508,6 +629,13 @@ watch(
   }
 );
 
+const unmountPrompt = async (data: boolean): Promise<void> => {
+  if (data) {
+    await saveProduct();
+  }
+  state.keyPromptMini = null;
+};
+
 const unmountTechProcess = tp => {
   if (!tp?.id) return false;
 
@@ -549,11 +677,21 @@ const unmountFile = e => {
 };
 
 const unmountMaterial = mat => {
+  let listToCheck = [];
   if (state.instanMaterial == 2) {
+    listToCheck = state.listPokDetInitial;
     state.listPokDet = mat.materialList;
   }
   if (state.instanMaterial == 3) {
+    listToCheck = state.listMaterialInitial;
     state.materialList = mat.materialList;
+  }
+
+  if (!state.isSpecificationChanged) {
+    state.isSpecificationChanged = !isListsEquial(
+      listToCheck,
+      mat.materialList
+    );
   }
 };
 
@@ -587,7 +725,7 @@ const checkDesignationUniq = async () => {
   }
 };
 
-const saveProduct = async () => {
+const preSaveProduct = async () => {
   await checkDesignationUniq();
   if (state.obj.name.length < 3) {
     return showMessage(
@@ -604,6 +742,21 @@ const saveProduct = async () => {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 
+  if (route.params.copy == 'true' || !state.isSpecificationChanged) {
+    await saveProduct();
+  } else {
+    state.loader = true;
+    const count = await assembleStore.fetchСountActiveKitsById(
+      state.id,
+      IzdType.product
+    );
+    state.loader = false;
+    if (Number(count)) state.keyPromptMini = random(1, 999);
+    else await saveProduct();
+  }
+};
+
+const saveProduct = async () => {
   if (!state.formData) state.formData = new FormData();
   state.loader = true;
 
@@ -759,6 +912,8 @@ const updateForEdit = async () => {
 
   state.listDetalInitial = [].concat(state.getOneSelectProduct.listDetal);
   state.listCbedInitial = [].concat(state.getOneSelectProduct.listCbed);
+  state.listMaterialInitial = [].concat(state.getOneSelectProduct.listCbed);
+  state.listPokDetInitial = [].concat(state.getOneSelectProduct.listCbed);
 
   state.obj.designation = state.getOneSelectProduct.designation;
 

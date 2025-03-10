@@ -19,8 +19,8 @@
             class="td-row"
             v-for="(chapt, inx) of state.getChapter"
             @click="selected(chapt)"
-            :key="chapt"
-            data-testid="LibbaryPage-TableBody-ChapterRow"
+            :key="chapt.id"
+            :data-testid="`LibbaryPage-TableBody-ChapterRow${chapt.id}`"
           >
             <td data-testid="LibbaryPage-TableBody-ChapterNumber">
               {{ inx + 1 }}
@@ -65,7 +65,7 @@
       :type="state.type_open"
       :chapter="state.chapter_selected"
       @unmount="unmount_chapter"
-      data-testid="LibbaryPage-ModalAddEdit"
+      :data-testid="`LibbaryPage-ModalAddEdit${state.showGenerateModal}`"
     />
     <Loader v-if="state.loader" data-testid="LibbaryPage-Loader" />
   </div>

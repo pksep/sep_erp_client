@@ -1,5 +1,5 @@
 <template>
-  <div class="tooltiptext" data-testid="WaylbillTooltip-Container">
+  <div class="tooltiptext" :data-testid="props.dataTestid">
     <table data-testid="WaylbillTooltip-Table">
       <thead data-testid="WaylbillTooltip-Table-Thead">
         <tr>

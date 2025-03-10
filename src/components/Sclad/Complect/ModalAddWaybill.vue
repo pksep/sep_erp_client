@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ModalAddWaybill-WaybillDetails-RightModal"
-  >
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -188,6 +185,14 @@
                     </tr>
                   </tbody>
                 </table>
+
+                <h3
+                  class="link_h3"
+                  @click="historyAction"
+                  data-testid="ModalAddWaybill-history-title"
+                >
+                  История изменений
+                </h3>
               </div>
 
               <table data-testid="ModalAddWaybill-ShipmentDetailsTable-Table">
@@ -571,31 +576,31 @@
                   v-for="(cbed, inx) of state.cbed"
                   :key="cbed"
                   class="td-row"
-                  :data-testid="`ModalAddWaybill-CbedTable-TableRow-${inx}`"
+                  :data-testid="`ModalAddWaybill-CbedTable-TableRow-${cbed.id}`"
                 >
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-NumberCell`"
+                    :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NumberCell`"
                   >
                     {{ inx + 1 }}
                   </td>
                   <td
                     class="center img_preload"
-                    :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-ImageCell`"
+                    :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-ImageCell`"
                   >
                     <img
                       class="img_preload"
                       v-if="cbed.ava_path"
                       :src="PATH_TO_FILE_CDN + cbed.ava_path"
                       alt="Изображение"
-                      :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-Image`"
+                      :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-Image`"
                     />
                     <img
                       class="img_preload"
                       v-else
                       src="@/assets/img/not_fount_img.jpg"
                       alt="Изображение отсутствует"
-                      :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-DefaultImage`"
+                      :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-DefaultImage`"
                     />
                   </td>
                   <td
@@ -604,7 +609,7 @@
                     @click="openCbed(cbed)"
                     npo-copy
                     npo-copy-content
-                    :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-DesignationCell`"
+                    :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-DesignationCell`"
                   >
                     {{ cbed.designation }}
                   </td>
@@ -614,31 +619,31 @@
                     @click="openCbed(cbed)"
                     npo-copy
                     npo-copy-content
-                    :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-NameCell`"
+                    :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NameCell`"
                   >
                     {{ cbed.name }}
                   </td>
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-QuantityPerUnitCell`"
+                    :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-QuantityPerUnitCell`"
                   >
                     {{ cbed.kolForIzd }}
                   </td>
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-NeedCell`"
+                    :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NeedCell`"
                   >
                     {{ cbed.kolForIzd * state.myCount }}
                   </td>
                   <!-- Потребность -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-CollectedSetsCell`"
+                    :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-CollectedSetsCell`"
                   >
                     <router-link
                       :to="{ path: `/complect_kit/${cbed.assemble.id}` }"
                       target="_blank"
-                      :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-CollectedSetsLink`"
+                      :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-CollectedSetsLink`"
                     >
                       <span class="href">
                         {{ cbed?.assemble?.collected || 0 }}
@@ -648,7 +653,7 @@
                   <!-- Скомплектованные наборы -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-DeficitCell`"
+                    :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-DeficitCell`"
                   >
                     {{
                       returnDeficit(
@@ -666,25 +671,25 @@
                         AssembleFilterTypeIzd.cbed
                       )
                     "
-                    :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-ScladNeedCell`"
+                    :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-ScladNeedCell`"
                   >
                     <a
                       class="href"
-                      :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-ScladNeedLink`"
+                      :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-ScladNeedLink`"
                       >{{ cbed.deficit_by_sclad }}</a
                     >
                   </td>
                   <!-- Общая потребность на склад -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-TotalDeficitCell`"
+                    :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-TotalDeficitCell`"
                   >
                     {{ cbed.deficit }}
                   </td>
                   <!-- Общий дефицит -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-FreeQuantityCell`"
+                    :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-FreeQuantityCell`"
                   >
                     {{ moreMinusNum(cbed.quantity - cbed.in_kit) }}
                   </td>
@@ -696,21 +701,21 @@
                         openRevisionPage(cbed.id, ActionEntityTypes.cbed);
                       }
                     "
-                    :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-QuantityCell`"
+                    :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-QuantityCell`"
                   >
                     {{ cbed.quantity }}
                   </td>
                   <!-- Кол-во -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-InKitsCell`"
+                    :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-InKitsCell`"
                   >
                     {{ cbed.in_kit }}
                   </td>
                   <!-- В наборах -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-LocationCell`"
+                    :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-LocationCell`"
                   >
                     -
                   </td>
@@ -721,14 +726,14 @@
                         ? 'success_operation center'
                         : 'work_operation center'
                     "
-                    :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-StatusCell`"
+                    :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-StatusCell`"
                   >
                     {{ cbed.production_ordered ? trueStatus() : falseStatus() }}
                   </td>
                   <!-- Статус -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-OrderedCell`"
+                    :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-OrderedCell`"
                   >
                     {{ cbed.production_ordered }}
                   </td>
@@ -736,41 +741,41 @@
                   <td
                     class="center"
                     id="operation"
-                    :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-OperationsCell`"
+                    :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-OperationsCell`"
                   >
                     <img
                       src="@/assets/img/link.jpg"
                       @click="openOperationPathAssembly(cbed)"
                       class="link_img"
                       atl="Показать"
-                      :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-OperationsImage`"
+                      :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-OperationsImage`"
                     />
                   </td>
                   <!-- Операции -->
                   <td
                     v-if="cbed.assemble.precentCreated >= 100"
                     :class="'success_operation tooltip center'"
-                    :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-CompletionPercentageCell`"
+                    :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-CompletionPercentageCell`"
                   >
                     <span>{{ precentWorks(cbed.assemble) }}</span>
                   </td>
                   <td
                     v-else
                     :class="'work_operation tooltip center'"
-                    :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-CompletionPercentageCell`"
+                    :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-CompletionPercentageCell`"
                   >
                     <span>{{ precentWorks(cbed.assemble) }}</span>
                   </td>
                   <!-- Готовность -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-OrdersCell`"
+                    :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-OrdersCell`"
                   >
                     <img
                       src="@/assets/img/link.jpg"
                       @click="returnShipmentsDateModal(cbed)"
                       class="link_img"
-                      :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-OrdersImage`"
+                      :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-OrdersImage`"
                       atl="Показать"
                     />
                   </td>
@@ -781,7 +786,7 @@
                       @click="openDocuments(cbed)"
                       class="link_img"
                       atl="Показать"
-                      :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-DocumentsCell`"
+                      :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-DocumentsCell`"
                     />
                   </td>
                   <!-- Документы -->
@@ -791,7 +796,7 @@
                       @click="openDescription(cbed.description)"
                       class="link_img"
                       atl="Показать"
-                      :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-NoteImage`"
+                      :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NoteImage`"
                     />
                   </td>
                   <!-- Примечание -->
@@ -962,31 +967,31 @@
                   v-for="(det, inx) of state.detal"
                   :key="det"
                   class="td-row"
-                  :data-testid="`ModalAddWaybill-DetailsTable-TableRow-${inx}`"
+                  :data-testid="`ModalAddWaybill-DetailsTable-TableRow-${det.id}`"
                 >
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-NumberCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-NumberCell`"
                   >
                     {{ inx + 1 }}
                   </td>
                   <td
                     class="center img_preload"
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-ImageCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-ImageCell`"
                   >
                     <img
                       class="img_preload"
                       v-if="det.ava_path"
                       :src="PATH_TO_FILE_CDN + det.ava_path"
                       alt="Изображение"
-                      :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-Image`"
+                      :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-Image`"
                     />
                     <img
                       class="img_preload"
                       v-else
                       src="@/assets/img/not_fount_img.jpg"
                       alt="Изображение отсутствует"
-                      :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-DefaultImage`"
+                      :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-DefaultImage`"
                     />
                   </td>
                   <td
@@ -994,7 +999,7 @@
                     @click="openDetal(det)"
                     npo-copy
                     npo-copy-content
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-DesignationCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-DesignationCell`"
                   >
                     {{ det.designation }}
                   </td>
@@ -1003,13 +1008,13 @@
                     @click="openDetal(det)"
                     npo-copy
                     npo-copy-content
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-NameCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-NameCell`"
                   >
                     {{ det.name }}
                   </td>
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-QuantityPerUnitCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-QuantityPerUnitCell`"
                   >
                     {{ det.kolForIzd }}
                   </td>
@@ -1017,7 +1022,7 @@
                   <td
                     class="center"
                     v-if="state.showZagParam"
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-ZagParamCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-ZagParamCell`"
                   >
                     <TableZag
                       :characteristics="det?.workpiece_characterization"
@@ -1026,54 +1031,57 @@
                   </td>
                   <td
                     v-else
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-ZagParamEmptyCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-ZagParamEmptyCell`"
                   ></td>
                   <!-- Параметры Заготовки -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-MaterialCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-MaterialCell`"
                   >
                     {{ det.material || 'Нет заготовки' }}
                   </td>
                   <!-- Материал -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-NeedCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-NeedCell`"
                   >
                     {{ det.kolForIzd * state.myCount }}
                   </td>
                   <!-- Потребность -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-DeficitCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-DeficitCell`"
                   >
                     {{
-                      returnDeficit(det.kolForIzd * state.myCount, det.quantity)
+                      returnDeficit(
+                        det.kolForIzd * state.myCount,
+                        moreMinusNum(det.quantity - det.in_kit)
+                      )
                     }}
                   </td>
                   <!-- Дефицит = Кол-во - потребность -->
                   <td
                     class="center"
                     @click="openNeedsShipmentsToSclad(det, 'detal')"
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-ScladNeedCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-ScladNeedCell`"
                   >
                     <a
                       class="href"
-                      :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-ScladNeedLink`"
+                      :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-ScladNeedLink`"
                       >{{ det.deficit_by_sclad }}</a
                     >
                   </td>
                   <!-- Общая потребность на склад -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-TotalDeficitCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-TotalDeficitCell`"
                   >
                     {{ det.deficit }}
                   </td>
                   <!-- Дефицит = Кол-во - потребность -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-FreeQuantityCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-FreeQuantityCell`"
                   >
                     {{ moreMinusNum(det.quantity - det.in_kit) }}
                   </td>
@@ -1085,20 +1093,20 @@
                         openRevisionPage(det.id, ActionEntityTypes.detal);
                       }
                     "
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-QuantityCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-QuantityCell`"
                   >
                     {{ det.quantity }}
                   </td>
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-InKitsCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-InKitsCell`"
                   >
                     {{ det.in_kit }}
                   </td>
                   <!-- В наборах -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-LocationCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-LocationCell`"
                   >
                     {{ '-' }}
                   </td>
@@ -1109,14 +1117,14 @@
                         ? 'success_operation center'
                         : 'work_operation center'
                     "
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-StatusCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-StatusCell`"
                   >
                     {{ det.production_ordered ? trueStatus() : falseStatus() }}
                   </td>
                   <!-- Статус со склада -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-OrderedCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-OrderedCell`"
                   >
                     {{ det.production_ordered }}
                   </td>
@@ -1124,28 +1132,28 @@
                   <td
                     class="center"
                     id="operation"
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-OperationsCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-OperationsCell`"
                   >
                     <img
                       src="@/assets/img/link.jpg"
                       @click="openOperationPathMetall(det)"
                       class="link_img"
                       atl="Показать"
-                      :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-OperationsImage`"
+                      :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-OperationsImage`"
                     />
                   </td>
                   <!-- Операции -->
                   <td
                     v-if="precentWorks(det.metaloworking) === '100%'"
                     :class="'success_operation tooltip center'"
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-CompletionPercentageCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-CompletionPercentageCell`"
                   >
                     <span> {{ precentWorks(det.metaloworking) }}</span>
                   </td>
                   <td
                     v-else
                     :class="'work_operation tooltip center'"
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-CompletionPercentageCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-CompletionPercentageCell`"
                   >
                     <span>
                       {{ precentWorks(det.metaloworking) }}
@@ -1154,41 +1162,41 @@
                   <!-- Готовность -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-OrdersCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-OrdersCell`"
                   >
                     <img
                       src="@/assets/img/link.jpg"
                       @click="returnShipmentsDateModal(det, EntityTypes.detal)"
                       class="link_img"
                       atl="Показать"
-                      :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-OrdersImage`"
+                      :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-OrdersImage`"
                     />
                   </td>
                   <!-- Заказы -->
                   <td
                     class="center"
                     id="doc"
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-DocumentsCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-DocumentsCell`"
                   >
                     <img
                       src="@/assets/img/link.jpg"
                       @click="openDocuments(det)"
                       class="link_img"
                       atl="Показать"
-                      :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-DocumentsImage`"
+                      :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-DocumentsImage`"
                     />
                   </td>
                   <!-- Документы -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-NoteCell`"
+                    :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-NoteCell`"
                   >
                     <img
                       src="@/assets/img/link.jpg"
                       @click="openDescription(det.description)"
                       class="link_img"
                       atl="Показать"
-                      :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-NoteImage`"
+                      :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-NoteImage`"
                     />
                   </td>
                   <!-- Примечание -->
@@ -1348,11 +1356,11 @@
                   v-for="(mat, inx) of state.materialPok"
                   :key="mat"
                   class="td-row"
-                  :data-testid="`ModalAddWaybill-PurchasedDetailsTable-TableRow-${inx}`"
+                  :data-testid="`ModalAddWaybill-PurchasedmatailsTable-TableRow-${mat.id}`"
                 >
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-PurchasedDetailsTable-Row${inx}-NumberCell`"
+                    :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-NumberCell`"
                   >
                     {{ inx + 1 }}
                   </td>
@@ -1360,27 +1368,27 @@
                     class="center"
                     npo-copy
                     npo-copy-content
-                    :data-testid="`ModalAddWaybill-PurchasedDetailsTable-Row${inx}-NameCell`"
+                    :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-NameCell`"
                   >
                     {{ mat.name }}
                   </td>
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-PurchasedDetailsTable-Row${inx}-QuantityPerUnitCell`"
+                    :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-QuantityPerUnitCell`"
                   >
                     {{ mat.kolForIzd }}
                   </td>
                   <!-- Кол-во на ед. -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-PurchasedDetailsTable-Row${inx}-NeedCell`"
+                    :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-NeedCell`"
                   >
                     {{ mat.kolForIzd * state.myCount }}
                   </td>
                   <!-- Потребность -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-PurchasedDetailsTable-Row${inx}-DeficitCell`"
+                    :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-DeficitCell`"
                   >
                     {{
                       returnDeficit(mat.kolForIzd * state.myCount, mat.quantity)
@@ -1389,14 +1397,14 @@
                   <!-- Дефицит по комплектации -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-PurchasedDetailsTable-Row${inx}-ScladNeedCell`"
+                    :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-ScladNeedCell`"
                   >
                     {{ mat.shipments_kolvo }}
                   </td>
                   <!-- Общая  потребность на склад -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-PurchasedDetailsTable-Row${inx}-TotalDeficitCell`"
+                    :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-TotalDeficitCell`"
                   >
                     {{ mat.deficit }}
                   </td>
@@ -1408,14 +1416,14 @@
                         openRevisionPage(mat.id, ActionEntityTypes.material);
                       }
                     "
-                    :data-testid="`ModalAddWaybill-PurchasedDetailsTable-Row${inx}-QuantityCell`"
+                    :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-QuantityCell`"
                   >
                     {{ mat.quantity }}
                   </td>
                   <!-- Кол-во -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-PurchasedDetailsTable-Row${inx}-LocationCell`"
+                    :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-LocationCell`"
                   >
                     {{ '-' }}
                   </td>
@@ -1425,54 +1433,54 @@
                         ? 'success_operation center'
                         : 'work_operation center'
                     "
-                    :data-testid="`ModalAddWaybill-PurchasedDetailsTable-Row${inx}-StatusCell`"
+                    :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-StatusCell`"
                   >
                     {{ mat.deliveries_kolvo ? trueStatus() : falseStatus() }}
                   </td>
                   <!-- Статус -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-PurchasedDetailsTable-Row${inx}-OrderedQuantityCell`"
+                    :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-OrderedQuantityCell`"
                   >
                     {{ mat.deliveries_kolvo }}
                   </td>
                   <!-- Заказано у поставщиков -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-PurchasedDetailsTable-Row${inx}-PlannedArrivalDateCell`"
+                    :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-PlannedArrivalDateCell`"
                   >
                     {{ '-' }}
                   </td>
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-PurchasedDetailsTable-Row${inx}-SupplierOrdersCell`"
+                    :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-SupplierOrdersCell`"
                   >
                     {{ '' }}
                   </td>
                   <td
                     class="center"
                     id="doc"
-                    :data-testid="`ModalAddWaybill-PurchasedDetailsTable-Row${inx}-DocumentsCell`"
+                    :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-DocumentsCell`"
                   >
                     <img
                       src="@/assets/img/link.jpg"
                       @click="openDocuments(mat)"
                       class="link_img"
                       atl="Показать"
-                      :data-testid="`ModalAddWaybill-PurchasedDetailsTable-Row${inx}-DocumentsImage`"
+                      :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-DocumentsImage`"
                     />
                   </td>
                   <!-- Документы -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-PurchasedDetailsTable-Row${inx}-NoteCell`"
+                    :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-NoteCell`"
                   >
                     <img
                       src="@/assets/img/link.jpg"
                       @click="openDescription(mat?.description)"
                       class="link_img"
                       atl="Показать"
-                      :data-testid="`ModalAddWaybill-PurchasedDetailsTable-Row${inx}-NoteImage`"
+                      :data-testid="`ModalAddWaybill-PurchasedmatailsTable-Row${mat.id}-NoteImage`"
                     />
                   </td>
                   <!-- Примечание -->
@@ -1590,7 +1598,7 @@
                   <th
                     data-testid="ModalAddWaybill-MaterialsTable-SupplierOrdersColumn"
                   >
-                    Заказы поставщика
+                    Заказы пос������авщика
                   </th>
                 </tr>
               </thead>
@@ -1599,11 +1607,11 @@
                   v-for="(mat, inx) of state.material"
                   :key="mat"
                   class="td-row"
-                  :data-testid="`ModalAddWaybill-MaterialsTable-TableRow-${inx}`"
+                  :data-testid="`ModalAddWaybill-MaterialsTable-TableRow-${mat.id}`"
                 >
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${inx}-NumberCell`"
+                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-NumberCell`"
                   >
                     {{ inx + 1 }}
                   </td>
@@ -1611,55 +1619,55 @@
                     class="center"
                     npo-copy
                     npo-copy-content
-                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${inx}-NameCell`"
+                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-NameCell`"
                   >
                     {{ mat.name }}
                   </td>
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${inx}-QuantityPerUnitCell`"
+                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-QuantityPerUnitCell`"
                   >
                     {{ mat.kolForIzd }}
                   </td>
                   <!-- Кол-во на ед. -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${inx}-NeedCell`"
+                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-NeedCell`"
                   >
                     {{ mat.kolForIzd * state.myCount }}
                   </td>
                   <!-- Потребность -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${inx}-DeficitCell`"
+                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-DeficitCell`"
                   >
                     {{ morePlusNums(mat.quantity - mat.shipments_kolvo) }}
                   </td>
                   <!-- Дефицит по комплектации -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${inx}-ScladNeedCell`"
+                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-ScladNeedCell`"
                   >
                     {{ mat.shipments_kolvo }}
                   </td>
                   <!-- Общая потребность на склад -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${inx}-TotalDeficitCell`"
+                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-TotalDeficitCell`"
                   >
                     {{ mat.deficit }}
                   </td>
                   <!-- Общий дефицит -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${inx}-QuantityCell`"
+                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-QuantityCell`"
                   >
                     {{ mat.quantity }}
                   </td>
                   <!-- Кол-во -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${inx}-LocationCell`"
+                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-LocationCell`"
                   >
                     {{ '-' }}
                   </td>
@@ -1669,52 +1677,52 @@
                         ? 'success_operation center'
                         : 'work_operation center'
                     "
-                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${inx}-StatusCell`"
+                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-StatusCell`"
                   >
                     {{ mat.deliveries_kolvo ? trueStatus() : falseStatus() }}
                   </td>
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${inx}-OrderedQuantityCell`"
+                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-OrderedQuantityCell`"
                   >
                     {{ mat.deliveries_kolvo }}
                   </td>
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${inx}-PlannedArrivalDateCell`"
+                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-PlannedArrivalDateCell`"
                   >
                     {{ '-' }}
                   </td>
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${inx}-SupplierOrdersCell`"
+                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-SupplierOrdersCell`"
                   >
                     {{ '' }}
                   </td>
                   <td
                     class="center"
                     id="doc"
-                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${inx}-DocumentsCell`"
+                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-DocumentsCell`"
                   >
                     <img
                       src="@/assets/img/link.jpg"
                       @click="openDocuments(mat)"
                       class="link_img"
                       atl="Показать"
-                      :data-testid="`ModalAddWaybill-MaterialsTable-Row${inx}-DocumentsImage`"
+                      :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-DocumentsImage`"
                     />
                   </td>
                   <!-- Документы -->
                   <td
                     class="center"
-                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${inx}-NoteCell`"
+                    :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-NoteCell`"
                   >
                     <img
                       src="@/assets/img/link.jpg"
                       @click="openDescription(mat?.description)"
                       class="link_img"
                       atl="Показать"
-                      :data-testid="`ModalAddWaybill-MaterialsTable-Row${inx}-NoteImage`"
+                      :data-testid="`ModalAddWaybill-MaterialsTable-Row${mat.id}-NoteImage`"
                     />
                   </td>
                   <!-- Примечание -->
@@ -1729,6 +1737,7 @@
           data-testid="ModalAddWaybill-ControlButtons-MiniLoader"
         />
         <div
+          v-if="!state.miniLoader"
           class="container__out-btn-control"
           data-testid="ModalAddWaybill-ControlButtons-Container"
         >
@@ -1824,57 +1833,57 @@
       :metaloworkingId="state.metalProps.id"
       v-if="state.metalProps"
       :key="state.keyOperationPathMetall"
-      data-testid="ModalAddWaybill-ControlButtons-ModalOperationPathMetaloworking"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalOperationPathMetaloworking${state.metalProps.id}`"
     />
     <ModalOperationPath
       @unmount="unmountOperationPath"
       :assembleId="state.assemblyProps.id"
       v-if="state.assemblyProps"
       :key="state.keyOperationPathAssembly"
-      data-testid="ModalAddWaybill-ControlButtons-ModalOperationPath"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalOperationPath${state.assemblyProps.id}`"
     />
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
-      data-testid="ModalAddWaybill-ControlButtons-ModalShipmentsToIzed"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalShipmentsToIzed${state.idForSchipment}`"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="ModalAddWaybill-ControlButtons-ModalOpenFile"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalDescription
       v-if="state.description"
       :key="state.descriptionKey"
       :parametrs="state.description"
-      data-testid="ModalAddWaybill-ControlButtons-ModalDescription"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalDescription${state.descriptionKey}`"
     />
     <ModalDetal
       v-if="state.parametrsDetal"
       :key="state.detalModalKey"
       :id="state.parametrsDetal"
-      data-testid="ModalAddWaybill-ControlButtons-ModalDetal"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalDetal${state.parametrsDetal}`"
     />
     <ModalCbed
       v-if="state.parametrsCbed"
       :id="state.parametrsCbed"
       :key="state.cbedModalKey"
-      data-testid="ModalAddWaybill-ControlButtons-ModalCbed"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalCbed${state.parametrsCbed}`"
     />
     <ModalShipments
       :key="state.keyModalShipments"
       v-if="state.shipmentsId"
       :id_shipments="state.shipmentsId"
-      data-testid="ModalAddWaybill-ControlButtons-ModalShipments"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalShipments${state.shipmentsId}`"
     />
     <ModalWorker
       :select-stock-order-id="state.selectWorkerId"
       v-if="state.selectWorkerId"
       :key="state.keyWorker"
-      data-testid="ModalAddWaybill-ControlButtons-ModalWorker"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalWorker${state.selectWorkerId}`"
     />
     <ModalAddWaybill
       v-if="state.selected_assembly?.id"
@@ -1888,7 +1897,7 @@
           state.loader = false;
         }
       "
-      data-testid="ModalAddWaybill-ControlButtons-ModalAddWaybill"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalAddWaybill${state.selected_assembly?.id}`"
     />
     <ModalComing
       :parent-data="{
@@ -1900,14 +1909,23 @@
       v-if="state.keyComing"
       :parametrs="state.parametrs"
       @unmount="unmountWaybill"
-      data-testid="ModalAddWaybill-ControlButtons-ModalComing"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalComing${state.detalKolIzd}`"
     />
     <ModalNeedShipmentsToSclad
       :id="state.selectIzd?.id"
       :key="state.modalNeedShipKey"
       :type="state.typeSelectIzd"
       v-if="state.modalNeedShipKey && state.selectIzd"
-      data-testid="ModalAddWaybill-ControlButtons-ModalNeedShipmentsToSclad"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalNeedShipmentsToSclad${state.typeSelectIzd}`"
+    />
+
+    <ModalHistoryAction
+      v-if="state.actionModalKey"
+      :key="state.actionModalKey"
+      :type="ActionEntityTypes.ass"
+      :object_id="state.ass.id"
+      :name="`Сборка ${state.ass?.cbed?.name}`"
+      data-testid="ModalAddWaybill-modalHistoryAction"
     />
   </div>
 </template>
@@ -1958,6 +1976,7 @@ import {
   dateToFormat
 } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
+import ModalHistoryAction from '@/components/ModalHistoryAction.vue';
 
 const stockOrderStore = useStockOrderStore();
 const buyerStore = useBuyerStore();
@@ -1975,7 +1994,7 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 
 const state = reactive({
   ass: null,
-
+  actionModalKey: null,
   stockOrders: [],
 
   allKolvo: 0,
@@ -2070,11 +2089,9 @@ watch(
 
     state.isAllKompillet = true;
 
-    setTimeout(() => {
-      state.miniLoader = true;
-      watchCountsForComplit();
-      setTimeout(() => (state.miniLoader = false), 1000);
-    }, 1000);
+    state.miniLoader = true;
+    watchCountsForComplit();
+    setTimeout(() => (state.miniLoader = false), 1000);
   }
 );
 
@@ -2156,6 +2173,10 @@ const openRevisionPage = (
 const falseStatus = () => {
   state.isAllKompillet = false;
   return 'Не заказано';
+};
+
+const historyAction = () => {
+  state.actionModalKey = random(1, 888);
 };
 
 const openOperationPathAssembly = cbed => {
@@ -2381,6 +2402,8 @@ const initFetch = async () => {
   );
 
   state.myCount = moreMinusNum(state.actualScladShips - state.ass.collected);
+
+  if (state.myCount <= 0) return destroyModalF('unmount');
 
   watchCountsForComplit();
 };
