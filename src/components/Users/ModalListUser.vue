@@ -113,7 +113,6 @@
                   type="ghost"
                   size="small"
                   data-testid="ModalListUser-TBody-Remove"
-                  :disabled="state.userListArr.length === 1"
                   @click="removeUser(user.id)"
                 >
                   <YIcon
@@ -187,7 +186,7 @@ const state = reactive({
 });
 
 const getAddButton = (array: Array<any>): boolean =>
-  state.isSelectUser || !array.some(item => item.id != state.selectUser?.id);
+  state.isSelectUser || array.some(item => item.id === state.selectUser?.id);
 
 const setUser = (user): void => {
   state.selectUser = user;
@@ -217,11 +216,7 @@ const addUserToList = (): void => {
 };
 
 const removeUser = (userId: number): void => {
-  if (state.userListArr.length > 1) {
-    state.userListArr = state.userListArr.filter(
-      userObj => userObj.id != userId
-    );
-  }
+  state.userListArr = state.userListArr.filter(userObj => userObj.id != userId);
 };
 
 const returnOneUser = (): void => {

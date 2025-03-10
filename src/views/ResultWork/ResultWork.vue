@@ -25,7 +25,11 @@
         @click="selectUser"
       >
         Сотрудник:
-        <YBadges text="Все" disabled />
+        <YBadges
+          :text="state.userInitial || 'Все'"
+          :disabled="state.userInitial === 'Все'"
+        />
+        <span v-if="state.countUsers > 0"> + {{ state.countUsers }}</span>
       </YButton>
       <YSelectFilter
         title="Операция:"
@@ -51,7 +55,7 @@
     />
     <ModalUsersList
       v-if="state.openModal"
-      :user-initial="state.obj.userInitial"
+      :user-initial="state.userInitial"
       :open-modal="state.openModal"
       @close="state.openModal = false"
       @unmount="unmountUser"
@@ -63,17 +67,20 @@
 <script setup lang="ts">
 // import { random } from 'lodash';
 import { reactive } from 'vue';
+
 import TableResultWorkers from '@/components/ResultWork/Table';
 import ModalUsersList from '@/components/Users/ModalListUser';
+
 import type { IRangeForDatePicker } from 'sep-yui';
 
 const state = reactive({
   obj: {
     users: [],
     marks: [],
-    userInitial: null,
     userId: null
   },
+  userInitial: 'Все',
+  countUsers: 0,
   loader: false,
   dateRange: {
     start: new Date(1985, 1, 1),
@@ -88,14 +95,14 @@ const selectUser = (): void => {
 };
 
 const clearResponsibleUser = (): void => {
-  state.obj.userInitial = null;
+  state.userInitial = null;
   state.isClearDisabled = true;
 };
 
 const unmountUser = (user: any): void => {
-  state.obj.userId = user?.id;
-  if (user?.initials.length === 1)
-    state.obj.userInitial = user.initials || 'Все';
+  state.userInitial = user.map(item => item.login)[0];
+  state.obj.userId = user.map(item => item.id)[0];
+  state.countUsers = Math.max(0, user.length - 1);
   state.openModal = false;
 };
 
