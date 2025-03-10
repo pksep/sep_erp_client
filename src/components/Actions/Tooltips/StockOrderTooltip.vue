@@ -1,21 +1,19 @@
 <template>
-  <div class="tooltiptext" data-testid="StockOrderTooltip-TooltiptextContainer">
-    <table data-testid="StockOrderTooltip-table">
-      <thead data-testid="StockOrderTooltip-thead">
-        <tr data-testid="StockOrderTooltip-thead-row">
-          <th data-testid="StockOrderTooltip-thead-row-type">Тип</th>
-          <th data-testid="StockOrderTooltip-thead-row-number-order">
+  <div class="tooltiptext" :data-testid="props.dataTestid">
+    <table data-testid="StockOrderTooltip-Table">
+      <thead data-testid="StockOrderTooltip-Thead">
+        <tr data-testid="StockOrderTooltip-Thead-TableRow">
+          <th data-testid="StockOrderTooltip-Thead-Type">Тип</th>
+          <th data-testid="StockOrderTooltip-Thead-NumberOrder">
             Номер заказа
           </th>
-          <th data-testid="StockOrderTooltip-thead-row-date-order">
-            Дата заказа
-          </th>
+          <th data-testid="StockOrderTooltip-Thead-DateOrder">Дата заказа</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity" data-testid="StockOrderTooltip-tbody">
-        <tr class="td-row" data-testid="StockOrderTooltip-tbody-row">
-          <td data-testid="StockOrderTooltip-tbody-row-type">
+      <tbody v-if="state.entity" data-testid="StockOrderTooltip-Tbody">
+        <tr class="td-row" data-testid="StockOrderTooltip-Tbody-TableRow">
+          <td data-testid="StockOrderTooltip-Tbody-Type">
             {{
               $tt(
                 `entityNames.${
@@ -26,16 +24,16 @@
               )
             }}
           </td>
-          <td data-testid="StockOrderTooltip-tbody-row-number-order">
+          <td data-testid="StockOrderTooltip-Tbody-NumberOrder">
             {{ state.entity?.number_order || '-' }}
           </td>
-          <td data-testid="StockOrderTooltip-tbody-row-date-order">
+          <td data-testid="StockOrderTooltip-Tbody-DateOrder">
             {{ dateToFormat(state.entity?.date_order) }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" data-testid="StockOrderTooltip-loader" />
+    <Loader v-if="state.loader" data-testid="StockOrderTooltip-Loader" />
   </div>
 </template>
 <script setup lang="ts">

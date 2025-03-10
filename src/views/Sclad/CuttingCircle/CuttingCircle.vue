@@ -1,8 +1,6 @@
 <template>
-  <div>
-    <h3
-      data-testid="CuttingCircle-Title-ProductionKittingPreliminaryOperationProfileCutting"
-    >
+  <div data-testid="CuttingCircle">
+    <h3 data-testid="CuttingCircle-Title">
       Комплектация производства - Заготовительная операция - Резка круга /
       профиля
     </h3>

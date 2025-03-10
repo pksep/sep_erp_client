@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalListBuyer-right-menu-modal">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -58,8 +58,11 @@ import TableBuyer from '@/components/BaseBuyer/TableBuyer';
 import { useModal } from '@/extensions/use-modal';
 import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
+import { IModalListBuyerProps } from './interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
+
+const props = defineProps<IModalListBuyerProps>();
 
 const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =

@@ -1,5 +1,5 @@
 <template>
-  <div data-testid="ComplectationTable-Container-Root">
+  <div :data-testid="props.dataTestid">
     <h3 data-testid="ComplectationTable-Header-Complectation">Комплектация</h3>
     <table
       v-if="state.load"
@@ -27,7 +27,7 @@
         <tr
           v-for="komp of state.komplect"
           :key="komp"
-          data-testid="ComplectationTable-Tr-RowItem"
+          :data-testid="`ComplectationTable-Tr-RowItem${komp.id}`"
         >
           <td data-testid="ComplectationTable-Td-Designation">
             {{ komp.designation }}
@@ -94,7 +94,9 @@ const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 
-const props = withDefaults(defineProps<IComplectationTableProps>(), {});
+const props = withDefaults(defineProps<IComplectationTableProps>(), {
+  dataTestid: 'ComplectationTable-Container-Root'
+});
 
 const state = reactive({
   load: false,

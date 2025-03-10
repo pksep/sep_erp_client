@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal informat" data-testid="ModalKitsList-Container">
+  <div class="right-menu-modal informat" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -42,32 +42,41 @@
             <tr
               v-for="(item, inx) in state.kits"
               :key="inx"
-              data-testid="ModalKitsList-TableRow"
+              :data-testid="`ModalKitsList-TableRow${item.id}`"
             >
               <td
                 class="center_block checkbox_parent"
                 style="border: none; border-bottom: 1px solid #e4e4e4ce"
-                data-testid="ModalKitsList-TableRow-Checkbox"
+                :data-testid="`ModalKitsList-TableRow-Checkbox${item.id}`"
               >
                 <p
                   class="checkbox_block"
                   @click="e => toggleKits(item, e.target)"
-                  data-testid="ModalKitsList-TableRow-CheckboxBlock"
+                  :data-testid="`ModalKitsList-TableRow-CheckboxBlock${item.id}`"
                 ></p>
               </td>
-              <td class="center" data-testid="ModalKitsList-TableRow-Number">
+              <td
+                class="center"
+                :data-testid="`ModalKitsList-TableRow-Number${item.id}`"
+              >
                 {{ inx + 1 }}
               </td>
               <td
                 class="center"
-                data-testid="ModalKitsList-TableRow-OrderNumber"
+                :data-testid="`ModalKitsList-TableRow-OrderNumber${item.id}`"
               >
                 {{ item.number_order }}
               </td>
-              <td class="center" data-testid="ModalKitsList-TableRow-Collected">
+              <td
+                class="center"
+                :data-testid="`ModalKitsList-TableRow-Collected${item.id}`"
+              >
                 {{ item.kolvo_collected }}
               </td>
-              <td class="center" data-testid="ModalKitsList-TableRow-User">
+              <td
+                class="center"
+                :data-testid="`ModalKitsList-TableRow-User${item.id}`"
+              >
                 {{ item.user }}
               </td>
               <td
@@ -88,7 +97,7 @@
                       changeCountToReceived(event, item.kolvo_collected, item);
                     }
                   "
-                  data-testid="ModalKitsList-TableRow-QuantityInputField"
+                  :data-testid="`ModalKitsList-TableRow-QuantityInputField${item.id}`"
                 />
               </td>
             </tr>

@@ -92,7 +92,7 @@
         :production-task-id="state.selectProductionTaskId"
         v-if="state.selectProductionTaskId && state.modalProductionTaskKey"
         :key="state.modalProductionTaskKey"
-        data-testid="ProductionTask-ModalOneProductionTask"
+        :data-testid="`ProductionTask-ModalOneProductionTask${state.selectProductionTaskId}`"
       />
     </div>
   </div>

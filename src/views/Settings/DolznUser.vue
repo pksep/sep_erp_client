@@ -1,29 +1,40 @@
 <template>
-  <div>
+  <div data-testid="DolznUser">
     <h3 data-testid="DolznUser-Title-EmployeePositions">
       13. Должности сотрудников
     </h3>
-    <div class="cont">
-      <table>
-        <thead>
-          <tr>
-            <th>№</th>
-            <th class="width-350">Название должности</th>
+    <div class="cont" data-testid="DolznUser-Cont">
+      <table data-testid="DolznUser-Table">
+        <thead data-testid="DolznUser-Table-Thead">
+          <tr data-testid="DolznUser-TableHead-TableRow">
+            <th data-testid="DolznUser-TableHead-TableRowNumber">№</th>
+            <th data-testid="DolznUser-TableHead-Name" class="width-350">
+              Название должности
+            </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody data-testid="DolznUser-Tbody">
           <tr
             class="td-row"
             v-for="role in state.allRoles"
             :key="role.id"
             @click="e => clickRole(role, e.currentTarget)"
+            :data-testid="`DolznUser-Tbody-TableRow${role.id}`"
           >
-            <td>{{ role.id }}</td>
-            <td>{{ role.name }}</td>
+            <td :data-testid="`DolznUser-TableData-Number${role.id}`">
+              {{ role.id }}
+            </td>
+            <td :data-testid="`DolznUser-TableData-Name${role.id}`">
+              {{ role.name }}
+            </td>
           </tr>
         </tbody>
       </table>
-      <div class="btn-control" v-if="state.hasAcess">
+      <div
+        class="btn-control"
+        v-if="state.hasAcess"
+        data-testid="DolznUser-ButtonControl"
+      >
         <button
           class="btn-small btn-add"
           @click="addRole"
@@ -31,7 +42,7 @@
         >
           Создать
         </button>
-        <span v-if="state.role">
+        <span v-if="state.role" data-testid="DolznUser-ButtonControl-Role">
           <button
             class="btn-small"
             @click="editRole"

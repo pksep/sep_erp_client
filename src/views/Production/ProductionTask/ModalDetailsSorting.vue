@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ModalDetailsSorting-RightMenuModal"
-  >
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -32,14 +29,17 @@
  * Кликнуть на ячейку в таблице Детали по фильтрации
  */
 import { useModal } from '@/extensions/use-modal';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = defineProps({
-  details_filters: null
-});
+const props = defineProps<
+  {
+    details_filters: string;
+  } & IDataTestidProp
+>();
 
 console.log('props/details_filters', props.details_filters);
 </script>

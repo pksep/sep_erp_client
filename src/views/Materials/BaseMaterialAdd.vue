@@ -1,7 +1,10 @@
 <template>
-  <div class="main-block">
-    <div class="content-left">
-      <h3>
+  <div class="main-block" data-testid="BaseMaterialAdd-MainBlock">
+    <div
+      class="content-left"
+      data-testid="BaseMaterialAdd-EquipmentDetails-ContentLeft"
+    >
+      <h3 data-testid="BaseMaterialAdd-EquipmentDetails-Title">
         {{
           route.params.type == 'create'
             ? 'Создать'
@@ -9,46 +12,87 @@
         }}
         материал
       </h3>
-      <div class="block">
-        <div>
-          <span class="span-title">Наименование: </span
-          ><input
+      <div
+        class="block"
+        data-testid="BaseMaterialAdd-EquipmentDetails-Container"
+      >
+        <div data-testid="BaseMaterialAdd-EquipmentDetails-InputsContainer">
+          <span
+            class="span-title"
+            data-testid="BaseMaterialAdd-EquipmentDetails-NameLabel"
+            >Наименование:</span
+          >
+          <input
             type="text"
             v-model.trim="state.obj.name"
             @blur="checkNameUniq"
+            data-testid="BaseMaterialAdd-EquipmentDetails-NameInput"
           />
-          <span class="span-title">Материал: </span>
-          <span v-if="state.getLinkId == 0">Все типы</span>
-          <span v-if="state.getLinkId == 1">Материалы для деталей</span>
-          <span v-if="state.getLinkId == 2">Покупные детали </span>
-          <span v-if="state.getLinkId == 3">Расходные материалы</span>
-          <p>
-            <label class="label" for="attention">Выделить</label>
-            <input type="checkbox" id="attention" v-model="state.attention" />
+          <span
+            class="span-title"
+            data-testid="BaseMaterialAdd-EquipmentDetails-MaterialLabel"
+            >Материал:</span
+          >
+          <span
+            v-if="state.getLinkId == 0"
+            data-testid="BaseMaterialAdd-EquipmentDetails-AllMaterialsLabel"
+            >Все типы</span
+          >
+          <span
+            v-if="state.getLinkId == 1"
+            data-testid="BaseMaterialAdd-EquipmentDetails-PartsMaterialsLabel"
+            >Материалы для деталей</span
+          >
+          <span
+            v-if="state.getLinkId == 2"
+            data-testid="BaseMaterialAdd-EquipmentDetails-PurchasedPartsLabel"
+            >Покупные детали</span
+          >
+          <span
+            v-if="state.getLinkId == 3"
+            data-testid="BaseMaterialAdd-EquipmentDetails-ConsumableMaterialsLabel"
+            >Расходные материалы</span
+          >
+          <p data-testid="BaseMaterialAdd-EquipmentDetails-AttentionContainer">
+            <label
+              class="label"
+              for="attention"
+              data-testid="BaseMaterialAdd-EquipmentDetails-AttentionLabel"
+              >Выделить</label
+            >
+            <input
+              type="checkbox"
+              id="attention"
+              v-model="state.attention"
+              data-testid="BaseMaterialAdd-EquipmentDetails-AttentionCheckbox"
+            />
           </p>
         </div>
       </div>
-      <h3 data-testid="SelectTypeOrSubtype-Header">
+      <h3 data-testid="BaseMaterialAdd-Header">
         Выбор типа и подипа
 
         <span
           v-if="route.params.type == 'edit' && !state.isEditTypeSubtype"
           class="btn-change-type"
           @click="changeTypeForEdit"
-          data-testid="SelectTypeOrSubtype-Change"
+          data-testid="BaseMaterialAdd-Change"
           >Изменить тип и подтип</span
         >
         <span
           v-if="route.params.type == 'edit' && state.isEditTypeSubtype"
           class="btn-change-type"
           @click="clearTypeSubtypeForEdit"
-          data-testid="SelectTypeOrSubtype-Clear"
+          data-testid="BaseMaterialAdd-Clear"
           >Сбросить тип и подтип</span
         >
       </h3>
-      <div class="main-content-block">
-        <div class="left-block">
-          <div>
+      <div class="main-content-block" data-testid="BaseMaterialAdd-MainContent">
+        <div
+          class="left-block"
+          data-testid="BaseMaterialAdd-MainContent-LeftBlock"
+        >
+          <div data-testid="BaseMaterialAdd-DynamicComponentTable-Wrapper">
             <DynamicComponentTable
               :width="'width-260'"
               :items="state.typeMaterialToShow || []"
@@ -56,6 +100,7 @@
               :type="'type'"
               @search="searchTypeMaterial"
               @clickMat="clickMat"
+              data-testid="BaseMaterialAdd-DynamicComponentTable-TypeMaterial"
             />
             <DynamicComponentTable
               :width="'width-260'"
@@ -63,71 +108,91 @@
               :title="'Подтип (Материал заготовки)'"
               :type="'subtypeMaterial'"
               @search="searchSubtype"
+              data-testid="BaseMaterialAdd-DynamicComponentTable-SubTypeMaterial"
               @clickMat="clickMat"
             />
           </div>
-          <h3>Описание / Примечание</h3>
+          <h3 data-testid="BaseMaterialAdd-Description-Title">
+            Описание / Примечание
+          </h3>
           <textarea
             maxlength="250"
             cols="30"
             rows="10"
             v-model="state.obj.description"
+            data-testid="BaseMaterialAdd-Description-Textarea"
           ></textarea>
-          <h3>История изменений</h3>
-          <h3>Принадлежность</h3>
+          <h3 data-testid="BaseMaterialAdd-HistoryChange">История изменений</h3>
+          <h3 data-testid="BaseMaterialAdd-Acessory">Принадлежность</h3>
         </div>
-        <div class="right-block">
-          <h3>Параметры</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Наименование</th>
-                <th>ЕИ</th>
-                <th>Значение</th>
+        <div class="right-block" data-testid="BaseMaterialAdd-RightBlock">
+          <h3 data-testid="BaseMaterialAdd-Parameters-Title">Параметры</h3>
+          <table data-testid="BaseMaterialAdd-Parameters-Table">
+            <thead data-testid="BaseMaterialAdd-ParametersTable-Thead">
+              <tr data-testid="BaseMaterialAdd-ParametersTableThead-TableRow">
+                <th data-testid="BaseMaterialAdd-ParametersTableThead-Name">
+                  Наименование
+                </th>
+                <th data-testid="BaseMaterialAdd-ParametersTableThead-Ez">
+                  ЕИ
+                </th>
+                <th data-testid="BaseMaterialAdd-ParametersTableThead-Znach">
+                  Значение
+                </th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td>Срок поставки</td>
-                <td>дн (дни)</td>
+            <tbody data-testid="BaseMaterialAdd-ParametersTable-Tbody">
+              <tr data-testid="BaseMaterialAdd-ParametersTableTbody-TableRow">
+                <td data-testid="BaseMaterialAdd-ParametersTableTData-Term">
+                  Срок поставки
+                </td>
+                <td data-testid="BaseMaterialAdd-ParametersTableTData-Days">
+                  дн (дни)
+                </td>
                 <td>
                   <input
                     type="text"
                     class="select-small"
                     v-model.trim="state.obj.deliveryTime"
+                    data-testid="BaseMaterialAdd-ParametersTableTData-Input"
                   />
                 </td>
               </tr>
-              <tr>
-                <td>Количество</td>
-                <td colspan="2">
+              <tr data-testid="BaseMaterialAdd-ParametersTableTData-Days">
+                <td data-testid="BaseMaterialAdd-Quantity">Количество</td>
+                <td colspan="2" data-testid="BaseMaterialAdd-Quantity">
                   <input
                     value="1"
                     type="checkbox"
+                    data-testid="BaseMaterialAdd-Quantity-Unit0"
                     v-model="state.obj.units_measurement[0].used"
                   />
                   шт
                   <input
                     value="2"
                     type="checkbox"
+                    data-testid="BaseMaterialAdd-Quantity-Unit1"
                     v-model="state.obj.units_measurement[1].used"
                   />
                   л
                   <input
                     value="3"
                     type="checkbox"
+                    data-testid="BaseMaterialAdd-Quantity-Unit2"
                     v-model="state.obj.units_measurement[2].used"
                   />
                   кг
                   <input
                     value="4"
                     type="checkbox"
+                    data-testid="BaseMaterialAdd-Quantity-Unit3"
                     v-model="state.obj.units_measurement[3].used"
                   />
                   м
                   <input
                     value="5"
                     type="checkbox"
+                    data-testid="BaseMaterialAdd-Quantity-Unit4"
                     v-model="state.obj.units_measurement[4].used"
                   />
                   м.куб
@@ -135,71 +200,139 @@
               </tr>
             </tbody>
           </table>
-          <h3>Характеристики</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Наименование</th>
-                <th>ЕИ</th>
-                <th>Значение</th>
+          <h3 data-testid="BaseMaterialAdd-Characterestic-Title">
+            Характеристики
+          </h3>
+          <table data-testid="BaseMaterialAdd-Characterestic-Table">
+            <thead data-testid="BaseMaterialAdd-Characterestic-Thead">
+              <tr data-testid="BaseMaterialAdd-CharacteresticThead-TableRow">
+                <th data-testid="BaseMaterialAdd-CharacteresticThead-Name">
+                  Наименование
+                </th>
+                <th data-testid="BaseMaterialAdd-CharacteresticThead-Ez">ЕИ</th>
+                <th data-testid="BaseMaterialAdd-CharacteresticThead-Znach">
+                  Значение
+                </th>
               </tr>
             </thead>
-            <tbody>
-              <tr v-if="isShowCharacteristics('length')">
-                <td>Длина (Д)</td>
-                <td>мм (миллиметр)</td>
-                <td>
+            <tbody data-testid="BaseMaterialAdd-Characterestic-TBody">
+              <tr
+                v-if="isShowCharacteristics('length')"
+                data-testid="BaseMaterialAdd-CharacteresticTBody-LengthRow"
+              >
+                <td data-testid="BaseMaterialAdd-CharacteresticTBody-Length">
+                  >Длина (Д)
+                </td>
+                <td
+                  data-testid="BaseMaterialAdd-CharacteresticTBody-LengthUnit"
+                >
+                  мм (миллиметр)
+                </td>
+                <td
+                  data-testid="BaseMaterialAdd-CharacteresticTBody-LengtnZnach"
+                >
                   <input
                     type="text"
                     class="select-small"
                     v-model.trim="state.obj.characteristics['length'].znach"
+                    data-testid="BaseMaterialAdd-CharacteresticTBody-LengtnZnachInput"
                   />
                 </td>
               </tr>
 
-              <tr v-if="isShowCharacteristics('width')">
-                <td>Ширина (Ш)</td>
-                <td>мм (миллиметр)</td>
-                <td>
+              <tr
+                v-if="isShowCharacteristics('width')"
+                data-testid="BaseMaterialAdd-CharacteresticTBody-WidthRow"
+              >
+                <td data-testid="BaseMaterialAdd-CharacteresticTBody-Width">
+                  Ширина (Ш)
+                </td>
+                <td data-testid="BaseMaterialAdd-CharacteresticTBody-WidthUnit">
+                  мм (миллиметр)
+                </td>
+                <td
+                  data-testid="BaseMaterialAdd-CharacteresticTBody-WidthZnach"
+                >
                   <input
                     type="text"
                     class="select-small"
                     v-model.trim="state.obj.characteristics.width.znach"
+                    data-testid="BaseMaterialAdd-CharacteresticTBody-WidthZnachInput"
                   />
                 </td>
               </tr>
 
-              <tr v-if="isShowCharacteristics('height')">
-                <td>Высота (В)</td>
-                <td>мм (миллиметр)</td>
-                <td>
+              <tr
+                v-if="isShowCharacteristics('height')"
+                data-testid="BaseMaterialAdd-CharacteresticTBody-HeightRow"
+              >
+                <td data-testid="BaseMaterialAdd-CharacteresticTBody-Height">
+                  Высота (В)
+                </td>
+                <td
+                  data-testid="BaseMaterialAdd-CharacteresticTBody-HeightUnit"
+                >
+                  мм (миллиметр)
+                </td>
+                <td
+                  data-testid="BaseMaterialAdd-CharacteresticTBody-HeightZnach"
+                >
                   <input
                     type="text"
                     class="select-small"
                     v-model.trim="state.obj.characteristics.height.znach"
+                    data-testid="BaseMaterialAdd-CharacteresticTBody-HeightZnachInput"
                   />
                 </td>
               </tr>
 
-              <tr v-if="isShowCharacteristics('wallThickness')">
-                <td>Толщина стенки (ТС)</td>
-                <td>мм (миллиметр)</td>
-                <td>
+              <tr
+                v-if="isShowCharacteristics('wallThickness')"
+                data-testid="BaseMaterialAdd-CharacteresticTBody-WallThicknessRow"
+              >
+                <td
+                  data-testid="BaseMaterialAdd-CharacteresticTBody-WallThickness"
+                >
+                  Толщина стенки (ТС)
+                </td>
+                <td
+                  data-testid="BaseMaterialAdd-CharacteresticTBody-WallThicknessUnit"
+                >
+                  мм (миллиметр)
+                </td>
+                <td
+                  data-testid="BaseMaterialAdd-CharacteresticTBody-WallThicknessZnach"
+                >
                   <input
                     type="text"
                     class="select-small"
                     v-model.trim="state.obj.characteristics.wallThickness.znach"
+                    data-testid="BaseMaterialAdd-CharacteresticTBody-WallThicknessZnachInput"
                   />
                 </td>
               </tr>
 
-              <tr v-if="isShowCharacteristics('outsideDiameter')">
-                <td>Наружный Диаметр (НД)</td>
-                <td>мм (миллиметр)</td>
-                <td>
+              <tr
+                v-if="isShowCharacteristics('outsideDiameter')"
+                data-testid="BaseMaterialAdd-CharacteresticTBody-OutSideDiameterRow"
+              >
+                <td
+                  data-testid="BaseMaterialAdd-CharacteresticTBody-OutSideDiameter"
+                >
+                  Наружный Диаметр (НД)
+                </td>
+                <td
+                  data-testid="BaseMaterialAdd-CharacteresticTBody-OutSideDiameterUnit"
+                >
+                  мм (миллиметр)
+                </td>
+                <td
+                  data-testid="BaseMaterialAdd-CharacteresticTBody-OutSideDiameterZnach"
+                >
                   <input
                     type="text"
                     class="select-small"
+                    data-testid="BaseMaterialAdd-CharacteresticTBody-OutSideDiameterZnachInput"
                     v-model.trim="
                       state.obj.characteristics.outsideDiameter.znach
                     "
@@ -208,38 +341,73 @@
               </tr>
 
               <tr v-if="isShowCharacteristics('thickness')">
-                <td>Толщина (Т)</td>
-                <td>мм (миллиметр)</td>
-                <td>
+                <td data-testid="BaseMaterialAdd-CharacteresticTBody-Thickness">
+                  Толщина (Т)
+                </td>
+                <td
+                  data-testid="BaseMaterialAdd-CharacteresticTBody-ThicknessUnit"
+                >
+                  мм (миллиметр)
+                </td>
+                <td
+                  data-testid="BaseMaterialAdd-CharacteresticTBody-ThicknessZnach"
+                >
                   <input
                     type="text"
                     class="select-small"
                     v-model.trim="state.obj.characteristics.thickness.znach"
+                    data-testid="BaseMaterialAdd-CharacteresticTBody-OutSideDiameterZnachInput"
                   />
                 </td>
               </tr>
 
-              <tr v-if="isShowCharacteristics('areaCrossSectional')">
-                <td>Площадь сечения (ПС)</td>
-                <td>метр. кв.</td>
-                <td>
+              <tr
+                v-if="isShowCharacteristics('areaCrossSectional')"
+                data-testid="BaseMaterialAdd-CharacteresticTBody-areaCrossSectionalRow"
+              >
+                <td
+                  data-testid="BaseMaterialAdd-CharacteresticTBody-areaCrossSectional"
+                >
+                  Площадь сечения (ПС)
+                </td>
+                <td
+                  data-testid="BaseMaterialAdd-CharacteresticTBody-areaCrossSectionalUnit"
+                >
+                  метр. кв.
+                </td>
+                <td
+                  data-testid="BaseMaterialAdd-CharacteresticTBody-areaCrossSectional"
+                >
                   <input
                     type="text"
                     class="select-small"
                     v-model.trim="
                       state.obj.characteristics.areaCrossSectional.znach
                     "
+                    data-testid="BaseMaterialAdd-CharacteresticTBody-areaCrossSectionalInput"
                   />
                 </td>
               </tr>
 
-              <tr v-if="isShowCharacteristics('density')">
-                <td>Плотность (П)</td>
-                <td>кг/м.куб.</td>
-                <td>
+              <tr
+                v-if="isShowCharacteristics('density')"
+                data-testid="BaseMaterialAdd-CharacteresticTBody-DensityRow"
+              >
+                <td data-testid="BaseMaterialAdd-CharacteresticTBody-Density">
+                  Плотность (П)
+                </td>
+                <td
+                  data-testid="BaseMaterialAdd-CharacteresticTBody-DensityUnit"
+                >
+                  кг/м.куб.
+                </td>
+                <td
+                  data-testid="BaseMaterialAdd-CharacteresticTBody-DensityZnach"
+                >
                   <input
                     type="text"
                     class="select-small"
+                    data-testid="BaseMaterialAdd-CharacteresticTBody-DensityZnachInput"
                     v-model.trim="state.obj.characteristics.density.znach"
                   />
                 </td>
@@ -247,40 +415,71 @@
             </tbody>
           </table>
 
-          <h3>Поставщики</h3>
+          <h3 data-testid="BaseMaterialAdd-Buyers-Title">Поставщики</h3>
 
-          <table class="table_provider">
-            <thead>
-              <tr>
-                <th style="width: 30px">
-                  <unicon name="glass-tea" fill="#ee0942d0" width="15" />
+          <table
+            class="table_provider"
+            data-testid="BaseMaterialAdd-Buyers-Table"
+          >
+            <thead data-testid="BaseMaterialAdd-Buyers-Thead">
+              <tr data-testid="BaseMaterialAdd-Buyers-TableRow">
+                <th
+                  style="width: 30px"
+                  data-testid="BaseMaterialAdd-Buyers-TableHeader"
+                >
+                  <unicon
+                    name="glass-tea"
+                    fill="#ee0942d0"
+                    width="15"
+                    data-testid="BaseMaterialAdd-Buyers-TableHeaderIcon"
+                  />
                 </th>
-                <th>ИНН</th>
-                <th>Наименование</th>
+                <th data-testid="BaseMaterialAdd-BuyersTableHeader-Inn">ИНН</th>
+                <th data-testid="BaseMaterialAdd-BuyersTableHeader-Name">
+                  Наименование
+                </th>
               </tr>
             </thead>
 
-            <tbody>
-              <tr v-for="prov in state.providers" :key="prov">
+            <tbody data-testid="BaseMaterialAdd-BuyersTableHeader-Tbody">
+              <tr
+                v-for="prov in state.providers"
+                :key="prov"
+                :data-testid="`BaseMaterialAdd-BuyersTableBody-TableRow${prov.inn}`"
+              >
                 <td
                   class="center_block checkbox_parent"
                   style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                  data-testid="BaseMaterialAdd-BuyersTableBody-Delete"
                 >
                   <p class="checkbox_block_del" @click="delProvider(prov)"></p>
                 </td>
-                <td>{{ prov.inn }}</td>
-                <td>{{ prov.name }}</td>
+                <td data-testid="BaseMaterialAdd-BuyersTableBody-Inn">
+                  {{ prov.inn }}
+                </td>
+                <td data-testid="BaseMaterialAdd-BuyersTableBody-Name">
+                  {{ prov.name }}
+                </td>
               </tr>
             </tbody>
           </table>
-          <div class="btn-control" v-if="state.hasAcess" style="width: 84%">
-            <button class="btn-small btn-add" @click="addProvider">
+          <div
+            class="btn-control"
+            v-if="state.hasAcess"
+            style="width: 84%"
+            data-testid="BaseMaterialAdd-Button-Control"
+          >
+            <button
+              class="btn-small btn-add"
+              @click="addProvider"
+              data-testid="BaseMaterialAdd-Button-Add"
+            >
               Добавить из базы
             </button>
           </div>
-          <h3>Документы</h3>
-          <div class="slider">
-            <h3>Фото и видео</h3>
+          <h3 data-testid="BaseMaterialAdd-Documents-Text">Документы</h3>
+          <div class="slider" data-testid="BaseMaterialAdd-Documents-Slider">
+            <h3 data-testid="BaseMaterialAdd-Photo-Text">Фото и видео</h3>
             <MediaSlider
               v-if="state.dataMedia.length"
               :static="true"
@@ -288,24 +487,38 @@
               :key="state.dataMedia.length"
               :width="'width: 30%;'"
               :width_main="'width: 97%;'"
+              data-testid="BaseMaterialAdd-DocumentsDataMedia-Slider"
             />
           </div>
-          <div style="height: 50px; width: 85%; margin: 0 auto">
-            <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
+          <div
+            style="height: 50px; width: 85%; margin: 0 auto"
+            data-testid="BaseMaterialAdd-Documents-FileLoader"
+          >
+            <FileLoader
+              :typeGetFile="'getfile'"
+              @unmount="file_unmount"
+              data-testid="BaseMaterialAdd-FileLoader-Input"
+            />
           </div>
-          <div>
+          <div data-testid="BaseMaterialAdd-MiniTableDocuments">
             <MiniTableDocument
               :arrFileGet="state.arrFileGet"
               @unmount="unmount_set_docs"
               style="margin-top: 50px"
               :key="state.arrFileGet.length"
+              data-testid="BaseMaterialAdd-MiniTableDocuments-Tables"
             />
             <div
               class="btn-control"
               style="margin-top: 50px"
               v-if="state.hasAcess"
+              data-testid="BaseMaterialAdd-Documents-Added"
             >
-              <button class="btn-small" @click="addFileModal">
+              <button
+                class="btn-small"
+                @click="addFileModal"
+                data-testid="BaseMaterialAdd-Added-Button"
+              >
                 Добавить из базы
               </button>
             </div>
@@ -313,14 +526,27 @@
         </div>
       </div>
     </div>
-    <div class="content-right"></div>
-    <div class="edit-save-block block">
-      <button class="btn-status" @click="exit">Назад</button>
-      <div v-if="state.hasAcess">
+    <div data-testid="BaseMaterialAdd-ContentRight" class="content-right"></div>
+    <div
+      class="edit-save-block block"
+      data-testid="BaseMaterialAdd-EditSave-Block"
+    >
+      <button
+        class="btn-status"
+        data-testid="BaseMaterialAdd-EditSave-Exit"
+        @click="exit"
+      >
+        Назад
+      </button>
+      <div
+        v-if="state.hasAcess"
+        data-testid="BaseMaterialAdd-EditSave-AcessBlock"
+      >
         <button
           class="btn-status btn-black"
           @click="save"
           v-if="route.params.type != 'edit'"
+          data-testid="BaseMaterialAdd-AcessBlock-Save"
         >
           Сохранить
         </button>
@@ -328,6 +554,7 @@
           class="btn-status btn-black"
           @click="save(state.getOneMaterial.id)"
           v-if="route.params.type == 'edit'"
+          data-testid="BaseMaterialAdd-AcessBlock-Update"
         >
           Обновить
         </button>
@@ -337,19 +564,22 @@
       @unmount="pushProvider"
       :key="state.keyWhenModalListProvider"
       v-if="state.showProvider"
+      :data-testid="`BaseMaterialAdd-ModalListProvider${state.keyWhenModalListProvider}`"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
+      :data-testid="`BaseMaterialAdd-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.arrFileGet"
       @unmount="unmount_filemodal"
+      :data-testid="`BaseMaterialAdd-ModalBaseFile${state.fileModalKey}`"
     />
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="BaseMaterialAdd-Loader" />
   </div>
 </template>
 

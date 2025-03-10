@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="main_filter exclamation"
-    data-testid="QuickFilter-FilterContainer-Container"
-  >
+  <div class="main_filter exclamation" :data-testid="props.dataTestid">
     <span
       class="tooltip"
       @click="emits('attention')"

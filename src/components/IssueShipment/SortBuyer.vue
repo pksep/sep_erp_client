@@ -8,7 +8,7 @@
       >
         Выбрать Покупателя:
       </button>
-      <span data-testid="SortBuyer-Select-buyerName">
+      <span data-testid="SortBuyer-Select-BuyerName">
         {{ state.set_buyer ? sliceNameHandle(state.set_buyer.name) : 'все' }}
       </span>
     </p>

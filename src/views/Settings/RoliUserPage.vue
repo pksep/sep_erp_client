@@ -1,53 +1,73 @@
 <template>
   <div data-testid="RoliUserPage-MainContainer">
     <h3 data-testid="RoliUserPage-title">12. Роли пользователей</h3>
-    <div class="header_block">
-      <div>
-        <span class="span-role">Роль: </span>
+    <div class="header_block" data-testid="RoliUser-HeaderBlock">
+      <div data-testid="RoliUser-Header-RoleTitle">
+        <span class="span-role" data-testid="RoliUser-Title">Роль: </span>
 
         <select
           name="sel"
-          data-testid="RoliUserPage-role-select"
+          data-testid="RoliUserPage-RoleSelect"
           v-model="state.selectModel"
           @change="e => changeRole((e.target as HTMLInputElement).value)"
           class="role-select"
         >
-          <option v-for="role in state.allRoles" :key="role" :value="role.id">
+          <option
+            v-for="role in state.allRoles"
+            :key="role"
+            :value="role.id"
+            :data-testid="`RoliUserPage-RoleSelect-Option${role.id}`"
+          >
             {{ role.name }}
           </option>
         </select>
       </div>
 
-      <div>
+      <div data-testid="RoliUserPage-UpdateButton-Root">
         <button
           class="btn-add btn"
-          data-testid="RoliUserPage-update-button"
+          data-testid="RoliUserPage-Update-Button"
           @click="update"
           v-if="state.hasAcess && state.selectRole"
         >
           Обновить
-          <unicon name="history" fill="black" width="22" />
+          <unicon
+            name="history"
+            fill="black"
+            width="22"
+            data-testid="RoliUserPage-UpdateButton-Icon"
+          />
         </button>
       </div>
     </div>
-    <div class="cont-role-user" v-if="state.selectRole">
+    <div
+      class="cont-role-user"
+      v-if="state.selectRole"
+      data-testid="RoliUserPage-RoleUser-Root"
+    >
       <div
         class="cont-role-user__item"
-        data-testid="RoliUserPage-access-item"
         v-for="(item, inx) of state.selectRole.accesses"
         :key="inx"
+        :data-testid="`RoliUserPage-Access-Item${item.id}`"
       >
         <h3
           class="cont-role-user__item-title"
-          data-testid="RoliUserPage-access-item-title"
+          data-testid="RoliUserPage-AccessItem-Title"
         >
           {{ item?.title }}
         </h3>
-        <div class="cont-role-user__item-block">
-          <div class="cont-role-user__item-subblock">
-            <p>Читать</p>
+        <div
+          class="cont-role-user__item-block"
+          data-testid="RoliUserPage-RoleUser-Block"
+        >
+          <div
+            class="cont-role-user__item-subblock"
+            data-testid="RoliUserPage-SubBlock-Read"
+          >
+            <p data-testid="RoliUserPage-SubBlock-ReadTitle">Читать</p>
             <Checkbox
-              data-testid="RoliUserPage-checkbox-read"
+              data-testid="RoliUserPage-Checkbox-Read"
               @click="setAccessField('read')"
               :defaultValue="item.read"
               @unmount="unmountUpdateAccess"
@@ -55,11 +75,16 @@
               :key="item.read"
             />
           </div>
-          <div class="cont-role-user__item-subblock">
-            <p>Изменять все</p>
+          <div
+            class="cont-role-user__item-subblock"
+            data-testid="RoliUserPage-Checkbox-ReadChangeAll"
+          >
+            <p data-testid="RoliUserPage-ReadChangeAll-Paragraph">
+              Изменять все
+            </p>
 
             <Checkbox
-              data-testid="RoliUserPage-checkbox-changeEverything"
+              data-testid="RoliUserPage-Checkbox-changeEverything"
               @click="setAccessField('changeEverything')"
               :defaultValue="item.changeEverything"
               @unmount="unmountUpdateAccess"
@@ -69,18 +94,33 @@
           </div>
         </div>
 
-        <div class="cont-role-user cont-role-user-child" v-if="item?.childrens">
+        <div
+          class="cont-role-user cont-role-user-child"
+          v-if="item?.childrens"
+          data-testid="RoliUserPage-Checkbox-UserChild"
+        >
           <div
             class="cont-role-user__item-children"
             v-for="(childrenItem, inx) of item.childrens"
             :key="inx"
+            :data-testid="`RoliUserPage-UserTime-Children${childrenItem.id}`"
           >
-            <h3 class="cont-role-user__item-title">
+            >
+            <h3
+              class="cont-role-user__item-title"
+              data-testid="RoliUserPage-ChildrenItem-Title"
+            >
               {{ childrenItem.title }}
             </h3>
-            <div class="cont-role-user__item-block">
-              <div class="cont-role-user__item-subblock">
-                <p>Читать</p>
+            <div
+              class="cont-role-user__item-block"
+              data-testid="RoliUserPage-ChildrenItemBlock-Block"
+            >
+              <div
+                class="cont-role-user__item-subblock"
+                data-testid="RoliUserPage-ChildrenItemBlock-SubBlock"
+              >
+                <p data-testid="RoliUserPage-ChildrenItemBlock-Read">Читать</p>
                 <Checkbox
                   @click="setAccessField('read')"
                   :defaultValue="childrenItem.read"
@@ -89,8 +129,13 @@
                   :key="childrenItem.read"
                 />
               </div>
-              <div class="cont-role-user__item-subblock">
-                <p>Изменять все</p>
+              <div
+                class="cont-role-user__item-subblock"
+                data-testid="RoliUserPage-ChildrenItemBlock-ReadSubBlock"
+              >
+                <p data-testid="RoliUserPage-ReadSubBlock-Paragraph">
+                  Изменять все
+                </p>
                 <Checkbox
                   @click="setAccessField('changeEverything')"
                   :defaultValue="childrenItem.changeEverything"
@@ -105,7 +150,7 @@
       </div>
     </div>
 
-    <Loader v-if="state.loader" data-testid="RoliUserPage-loader" />
+    <Loader v-if="state.loader" data-testid="RoliUserPage-Loader" />
   </div>
 </template>
 

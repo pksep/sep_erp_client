@@ -1,14 +1,24 @@
 <template>
-  <div class="table-container">
+  <div class="table-container" data-testid="TaskTable-Container">
     <table data-testid="TaskTable-Table">
       <thead class="fixed_table" data-testid="TaskTable-Header">
-        <tr>
-          <th>№</th>
-          <th>Дата Создания</th>
-          <th>ПЗ на сборку/металлообработку</th>
-          <th>Общее время выполнения ПЗ, мин./часы</th>
-          <th>Общий % выполнения ПЗ</th>
-          <th>Дата выполнения</th>
+        <tr data-testid="TaskTable-Table-TableRow">
+          <th data-testid="TaskTable-Table-TableHead-Number">№</th>
+          <th data-testid="TaskTable-Table-TableHead-DateCreate">
+            Дата Создания
+          </th>
+          <th data-testid="TaskTable-Table-TableHead-Metalloworking">
+            ПЗ на сборку/металлообработку
+          </th>
+          <th data-testid="TaskTable-Table-TableHead-GeneralTime">
+            Общее время выполнения ПЗ, мин./часы
+          </th>
+          <th data-testid="TaskTable-Table-TableHead-MainPercent">
+            Общий % выполнения ПЗ
+          </th>
+          <th data-testid="TaskTable-Table-TableHead-DateExucution">
+            Дата выполнения
+          </th>
           <!-- Действующее не действующее  -->
           <th v-if="props.showStatus" data-testid="TaskTable-StatusHeader">
             Статус
@@ -25,38 +35,43 @@
           }"
           @dblclick="dbClick(item)"
           @click="click(item)"
-          data-testid="TaskTable-Row"
+          :data-testid="`TaskTable-TBody-Row${item.id}`"
         >
-          <td class="center" data-testid="TaskTable-Number">{{ inx + 1 }}</td>
-          <td class="center" data-testid="TaskTable-CreationDate">
+          <td class="center" data-testid="TaskTable-TBody-Number">
+            {{ inx + 1 }}
+          </td>
+          <td class="center" data-testid="TaskTable-TBody-CreationDate">
             {{ new Date(item.createdAt).toLocaleDateString('ru-RU') }}
           </td>
-          <td class="center" data-testid="TaskTable-TaskType">
+          <td class="center" data-testid="TaskTable-TBody-TaskType">
             {{ item.working_type === StockOrderType.metall ? 'М' : 'Сб' }}
           </td>
-          <td class="center" data-testid="TaskTable-ExecutionTime">
+          <td class="center" data-testid="TaskTable-TBody-ExecutionTime">
             {{ item.commonTimeExecution }}
           </td>
-          <td class="center" data-testid="TaskTable-CompletionPercentage"></td>
-          <td class="center" data-testid="TaskTable-DueDate">
+          <td
+            class="center"
+            data-testid="TaskTable-TBody-CompletionPercentage"
+          ></td>
+          <td class="center" data-testid="TaskTable-TBody-DueDate">
             {{ new Date(item.due_data).toLocaleDateString('ru-RU') }}
           </td>
           <td
             class="center"
             v-if="props.showStatus"
-            data-testid="TaskTable-Status"
+            data-testid="TaskTable-TBody-Status"
           >
             <select
               class="select"
               v-model="item.status"
               @change="changeStatus(item)"
-              data-testid="TaskTable-StatusSelect"
+              data-testid="TaskTable-TBody-StatusSelect"
             >
               <option
                 v-for="status in Object.values(StatusProductionTask)"
                 :key="status"
                 :value="status"
-                data-testid="TaskTable-StatusOption"
+                :data-testid="`TaskTable-TBody-StatusOption${status}`"
               >
                 {{ status }}
               </option>

@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div data-testid="DefMatPlanAss">
     <h3 data-testid="DefMatPlanAss-Title-DeficitMaterialsPlanAssembly">
       Дефицит материалов на план (сборка)
     </h3>

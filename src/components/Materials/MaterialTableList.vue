@@ -91,7 +91,7 @@
         :parametrs="state.itemFiles && state.itemFiles[0]"
         v-if="state.itemFiles != null"
         :key="state.keyWhenModalGenerateFileOpen"
-        data-testid="MaterialTableList-ModalOpenFile"
+        :data-testid="`MaterialTableList-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
       />
     </div>
     <Loader v-if="state.loader" data-testid="MaterialTableList-Loader" />
