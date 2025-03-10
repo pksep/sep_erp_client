@@ -70,7 +70,6 @@
             class="table-yui-kit__tr"
             v-for="user in state.getUsersPaginate"
             :key="user.id"
-            @click="getUsersAllFolder(user)"
             :data-testid="`UserTableList-TBody-TableRow${user.id}`"
           >
             <td
@@ -80,6 +79,7 @@
               <YCheckbox
                 v-model="state.checked[user.id]"
                 size="small"
+                @change="getCheckUser(user)"
                 data-testid="UserTableList-TBody-CheckboxInput"
               />
             </td>
@@ -134,6 +134,7 @@ const emits = defineEmits(['unmountSwitchArchive', 'unmountUserToShow']);
 const state = reactive({
   isArchiveUsers: false,
   loader: false,
+  ids: [],
   //для пагинации
   isChecked: false,
   isScrolling: false,
@@ -174,32 +175,29 @@ watch(
   }
 );
 
-const getUsersAllFolder = async user => {
-  state.loader = true;
-  const res = await usersStore.getUserById(user.id);
-  if (res) emits('unmountUserToShow', user);
-  state.loader = false;
+const getCheckUser = (user): void => {
+  emits('unmountUserToShow', user);
 };
 
-const fetchUsersWithPagination = async () => {
+const fetchUsersWithPagination = async (): Promise<any> => {
   const res = await usersStore.getAllUsersPagination({
     light: props.isLight,
     searchSring: state.searchStr,
     ban: state.isArchiveUsers,
     page: state.currentPage,
-    ids: props.ids
+    ids: []
   });
 
   return res;
 };
 
-const paginationFetch = async () => {
+const paginationFetch = async (): Promise<any> => {
   state.currentPage++;
   const res = await fetchUsersWithPagination();
   return res;
 };
 
-const callPagination = event => {
+const callPagination = (event: Event): void => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
@@ -211,6 +209,19 @@ const callPagination = event => {
   });
 };
 
+watch(
+  () => props.ids,
+  newValue => {
+    state.ids.map(id => {
+      if (new Set(newValue).has(id)) {
+        state.checked[id] = true;
+      } else {
+        state.checked[id] = false;
+      }
+    });
+  }
+);
+
 onMounted(async () => {
   state.loader = true;
   const res = await fetchUsersWithPagination();
@@ -221,11 +232,11 @@ onMounted(async () => {
       state.checked[userRes.id] = false;
     }
     if (props.ids) {
-      props.ids.map(id => (state.checked[id] = true));
+      state.ids = props.ids;
+      state.ids.map(id => (state.checked[id] = true));
     }
     emits('unmountUserToShow', user);
   }
-  console.log('res', state.checked);
   state.loader = false;
 });
 </script>
@@ -251,5 +262,9 @@ table.table-yui-kit {
   td.table-yui-kit__td {
     font-size: 14px;
   }
+}
+
+input {
+  padding: 0;
 }
 </style>

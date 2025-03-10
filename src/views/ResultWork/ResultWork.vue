@@ -13,17 +13,25 @@
         :range="state.dateRange"
         @change="changeDatePicker"
       />
+
+      <YButton
+        :class="[
+          'result-work__responsible-select-employee',
+          { active: state.openModal }
+        ]"
+        type="outline"
+        size="large"
+        data-testid="ResultWork-ResponsibleBlock-SelectEmployee"
+        @click="selectUser"
+      >
+        Сотрудник:
+        <YBadges text="Все" disabled />
+      </YButton>
       <YSelectFilter
         title="Операция:"
         data-testid="ResultWork-ResponsibleBlock-SelectOperation"
+        class="result-work__responsible-select-list"
         :options="state.obj.marks"
-      />
-      <YSelectFilter
-        title="Сотрудник:"
-        data-testid="ResultWork-ResponsibleBlock-SelectEmployee"
-        default-option="Все"
-        :options="state.obj.users"
-        @change="selectUser"
       />
       <YButton
         type="primary"
@@ -74,9 +82,8 @@ const state = reactive({
   openModal: false
 });
 
-const selectUser = (val: string): void => {
+const selectUser = (): void => {
   state.openModal = true;
-  state.obj.userInitial = val;
 };
 
 const clearResponsibleUser = (): void => {
@@ -84,9 +91,10 @@ const clearResponsibleUser = (): void => {
   state.isClearDisabled = true;
 };
 
-const unmountUser = async (user: any): Promise<void> => {
+const unmountUser = (user: any): void => {
   state.obj.userId = user?.id;
-  state.isClearDisabled = false;
+  if (user?.initials.length === 1)
+    state.obj.userInitial = user.initials || 'Все';
   state.openModal = false;
 };
 
@@ -114,5 +122,21 @@ const changeDatePicker = async (val: IRangeForDatePicker): Promise<void> => {
   grid-auto-flow: column;
   justify-content: start;
   gap: 10px;
+}
+
+button.button-yui-kit.result-work__responsible-select-employee {
+  border-radius: 10px;
+  padding: 10px 13px;
+  border-color: var(--border-grey);
+  color: var(--text-grey);
+  background: var(--white);
+  &:hover {
+    border-color: var(--border-blue);
+  }
+  &.active {
+    cursor: pointer;
+    color: var(--text-blue);
+    border-color: var(--border-blue);
+  }
 }
 </style>

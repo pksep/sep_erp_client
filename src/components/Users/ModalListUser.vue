@@ -21,7 +21,7 @@
         :ids="state.userListArr.map(user => user.id)"
       />
       <YButton
-        disabled
+        :disabled="getAddButton(state.userListArr)"
         size="small"
         class="modal-list-user__section-button-add"
         @click="returnUsers"
@@ -92,10 +92,16 @@
                 {{ user.login }}
               </td>
               <td
-                class="table-yui-kit__td"
+                class="table-yui-kit__td modal-list-user__table__td"
                 data-testid="ModalListUser-TBody-Remove"
               >
-                <YButton type="ghost" data-testid="ModalListUser-TBody-Remove">
+                <YButton
+                  type="ghost"
+                  size="small"
+                  data-testid="ModalListUser-TBody-Remove"
+                  :disabled="state.userListArr.length === 1"
+                  @click="removeUser(user.id)"
+                >
                   <YIcon
                     name="delete-small"
                     data-testid="ModalListUser-TBody-RemoveIcon"
@@ -155,20 +161,23 @@ const props = withDefaults(defineProps<IModalListUserProps>(), {
 });
 
 const state = reactive({
-  selectUser: null,
-  tr: null,
   loader: false,
-  userId: 0,
-  openModal: props.openModal,
+  selectUser: null,
+  isSelectUser: true,
+  openModal: false,
   userListArr: [],
   getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
   )
 });
-const setUser = (user, e) => {
+
+const getAddButton = (array: Array<any>): boolean =>
+  state.isSelectUser || !array.some(item => item.id != state.selectUser?.id);
+
+const setUser = (user): void => {
   state.selectUser = user;
-  // state.tr = eSelectSpan(state.tr, e);
+  state.isSelectUser = false;
 };
 
 const response = () => {
@@ -176,8 +185,8 @@ const response = () => {
   state.openModal = false;
 };
 
-const addUserToList = () => {
-  if (!state.selectUser) return 0;
+const addUserToList = (): void => {
+  if (!state.selectUser) return;
 
   let check = true;
   for (const user of state.userListArr) {
@@ -192,14 +201,24 @@ const addUserToList = () => {
     });
   }
 };
-const returnOneUser = () => {
-  if (!state.selectUser) return 0;
+
+const removeUser = (userId: number): void => {
+  if (state.userListArr.length > 1) {
+    state.userListArr = state.userListArr.filter(
+      userObj => userObj.id != userId
+    );
+  }
+};
+
+const returnOneUser = (): void => {
+  if (!state.selectUser) return;
 
   emits('unmount', state.selectUser);
   state.openModal = false;
 };
 
 const returnUsers = (): void => {
+  state.isSelectUser = true;
   if (props.getOne) {
     returnOneUser();
     return;
@@ -207,7 +226,7 @@ const returnUsers = (): void => {
   addUserToList();
 };
 
-const closeModal = () => {
+const closeModal = (): void => {
   state.openModal = false;
 
   setTimeout(() => {
@@ -264,7 +283,7 @@ onMounted(async () => {
   border: none;
   place-content: center;
   grid-auto-flow: column;
-  position: absolute;
+  position: sticky;
   bottom: 30px;
   left: 30px;
   right: 30px;
@@ -284,6 +303,21 @@ table.table-yui-kit {
   & th.table-yui-kit__th,
   td.table-yui-kit__td {
     font-size: 14px;
+  }
+}
+
+table.table-yui-kit td.modal-list-user__table__td {
+  & button.button-yui-kit {
+    padding: 2px;
+    & .icon-yui-kit {
+      color: var(--color, var(--red5));
+    }
+  }
+  & .disabled-yui-kit {
+    background-color: transparent;
+    & .icon-yui-kit {
+      --color: #d5d5d6;
+    }
   }
 }
 </style>
