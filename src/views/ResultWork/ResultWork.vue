@@ -31,6 +31,7 @@
         title="Операция:"
         data-testid="ResultWork-ResponsibleBlock-SelectOperation"
         class="result-work__responsible-select-list"
+        no-option-text="Все"
         :options="state.obj.marks"
       />
       <YButton
@@ -137,6 +138,20 @@ button.button-yui-kit.result-work__responsible-select-employee {
     cursor: pointer;
     color: var(--text-blue);
     border-color: var(--border-blue);
+  }
+}
+
+.result-work__responsible-select-list {
+  & :deep(.filter__header) {
+    & span.filter__header-title {
+      overflow: visible !important;
+    }
+    & .filter__options-badge {
+      max-width: 20ch;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
   }
 }
 </style>

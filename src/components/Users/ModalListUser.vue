@@ -61,9 +61,16 @@
               <th
                 class="table-yui-kit__th colored"
                 data-testid="ModalListUser-Thead-Login"
-                width="90%"
+                width="30%"
               >
-                Логин
+                Табельный номер
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                data-testid="ModalListUser-Thead-Login"
+                width="60%"
+              >
+                ФИО
               </th>
               <th
                 class="table-yui-kit__th colored"
@@ -85,6 +92,13 @@
               >
                 {{ inx + 1 }}
               </td>
+              <td
+                class="table-yui-kit__td"
+                data-testid="ModalListUser-TBody-Login"
+              >
+                {{ user.tabel }}
+              </td>
+
               <td
                 class="table-yui-kit__td"
                 data-testid="ModalListUser-TBody-Login"

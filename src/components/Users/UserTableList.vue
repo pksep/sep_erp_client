@@ -65,39 +65,39 @@
             </td>
           </tr>
         </thead>
-        <tbody class="table-yui-kit__tbody" data-testid="UserTableList-TBody">
+        <tbody class="table-yui-kit__tbody" data-testid="UserTableList-Tbody">
           <tr
             class="table-yui-kit__tr"
             v-for="user in state.getUsersPaginate"
             :key="user.id"
-            :data-testid="`UserTableList-TBody-TableRow${user.id}`"
+            :data-testid="`UserTableList-Tbody-TableRow${user.id}`"
           >
             <td
               class="table-yui-kit__td"
-              data-testid="UserTableList-TBody-Checkbox"
+              data-testid="UserTableList-Tbody-Checkbox"
             >
               <YCheckbox
                 v-model="state.checked[user.id]"
                 size="small"
                 @change="getCheckUser(user)"
-                data-testid="UserTableList-TBody-CheckboxInput"
+                data-testid="UserTableList-Tbody-CheckboxInput"
               />
             </td>
             <td
               class="table-yui-kit__td"
-              data-testid="UserTableList-TBody-TabelNumber"
+              data-testid="UserTableList-Tbody-TabelNumber"
             >
               {{ user.tabel }}
             </td>
             <td
               class="table-yui-kit__td"
-              data-testid="UserTableList-TBody-JobTitle"
+              data-testid="UserTableList-Tbody-JobTitle"
             >
               {{ user.role ? user.role.name : '' }}
             </td>
             <td
               class="table-yui-kit__td"
-              data-testid="UserTableList-TBody-FullName"
+              data-testid="UserTableList-Tbody-FullName"
             >
               {{ user.initial }}
             </td>

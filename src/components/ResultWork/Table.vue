@@ -12,7 +12,7 @@
         >
           <thead
             class="table-yui-kit__thead"
-            data-testid="ResultWork-TableTHead"
+            data-testid="ResultWork-TableThead"
           >
             <tr class="table-yui-kit__tr" data-testid="ResultWork-Thead-Row1">
               <th
@@ -65,13 +65,30 @@
               <th
                 data-testid="ResultWork-TheadRow1-1Item"
                 class="table-yui-kit__th colored"
-                colspan="4"
+                colspan="3"
               >
                 За 1 шт.
               </th>
+              <th
+                data-testid="ResultWork-TheadRow1-1Item"
+                class="table-yui-kit__th colored"
+                colspan="3"
+              >
+                За партию
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                data-testid="ResultWork-TheadRow2-AllTime"
+                rowspan="2"
+              >
+                Всего, н.ч.
+              </th>
             </tr>
 
-            <tr class="table-yui-kit__tr" data-testid="ResultWork-Thead-Row2">
+            <tr
+              class="table-yui-kit__tr result-work__table-tr2"
+              data-testid="ResultWork-Thead-Row2"
+            >
               <th
                 class="table-yui-kit__th table-yui-kit__th_no-rounded colored"
                 data-testid="ResultWork-TheadRow2-Type"
@@ -121,139 +138,143 @@
               >
                 Машинное время, Н.Ч.
               </th>
+              <th
+                class="table-yui-kit__th colored"
+                scope="col"
+                data-testid="ResultWork-TheadRow2-PreparationTime"
+              >
+                Подготовит-е время, н.ч.
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                data-testid="ResultWork-TheadRow2-HelperTime"
+              >
+                Вспомогат-е время, н.ч.
+              </th>
+              <th
+                class="table-yui-kit__th table-yui-kit__th_no-rounded colored"
+                data-testid="ResultWork-TheadRow2-MachineTime"
+              >
+                Машинное время, н.ч.
+              </th>
             </tr>
-            <!-- <th class="table-yui-kit__th colored"> -->
-            <!--   Наименование действий (выполнение задания, выполнение операции с -->
-            <!--   производства или сборки, действия в ПО Конструктор - создал, -->
-            <!--   изменил и т.д.) -->
-            <!-- </th> -->
-            <!--
-              <th class="table-yui-kit__th">Тип</th>
-              <th class="table-yui-kit__th">Обозначение</th>
-              <th class="table-yui-kit__th">Наименование</th>
-              <th class="table-yui-kit__th">Заказ</th>
-
-              <th class="table-yui-kit__th">Кол-во, шт.</th>
-              <th class="table-yui-kit__th">Всего, н.ч.</th>
-              <th class="table-yui-kit__th">Примечание</th>
--->
-            <!-- "закомментировать и описать в комментариях, что нужно к ним вернуться позже"
-          Давид 22.08.2024
-          <th>Задания, н.ч.</th>
-          <th>План за день, н.ч.</th>
-          <th>Итого по сотруднику за день</th>
-          <th>План за период, н.ч.</th>
-          <th>Итого по сотруднику за период, н.ч.</th>
-          <th>Потери выработки за период, н.ч.</th> -->
           </thead>
 
           <tbody
             class="table-yui-kit__tbody"
-            data-testid="ResultWork-TableTBody"
+            data-testid="ResultWork-TableTbody"
           >
             <tr
               v-for="(mark, idx) of state.getMarks"
               :key="mark.id"
               class="table-yui-kit__tr"
-              data-testid="ResultWork-TBodyRow"
+              data-testid="ResultWork-TbodyRow"
             >
               <td
                 class="table-yui-kit__td"
-                data-testid="ResultWork-TBodyRow-More"
+                data-testid="ResultWork-TbodyRow-More"
               >
-                <YIcon
-                  @click="openDescription(mark.description)"
-                  class="result-work__table-icon"
-                  name="more-horizontal"
-                  width="16"
-                  height="16"
+                <YPopover
+                  :options="[
+                    {
+                      value: 'Примечание',
+                      function: () => openDescription(mark.description)
+                    }
+                  ]"
                 />
               </td>
               <td
                 class="table-yui-kit__td"
-                data-testid="ResultWork-TBodyRow-Number"
+                data-testid="ResultWork-TbodyRow-Number"
               >
                 <span>{{ idx + 1 }}</span>
               </td>
               <td
                 class="table-yui-kit__td"
-                data-testid="ResultWork-TBodyRow-Tabel"
+                data-testid="ResultWork-TbodyRow-Tabel"
               >
                 {{ userObject(mark?.user_id)?.tabel }}
               </td>
               <td
                 class="table-yui-kit__td"
-                data-testid="ResultWork-TBodyRow-Login"
+                data-testid="ResultWork-TbodyRow-Login"
               >
                 {{ userObject(mark.user_id)?.login }}
               </td>
               <td
                 class="table-yui-kit__td"
-                data-testid="ResultWork-TBodyRow-Date"
+                data-testid="ResultWork-TbodyRow-Date"
               >
                 {{ mark.date_build }}
               </td>
               <td
                 class="table-yui-kit__td"
-                data-testid="ResultWork-TBodyRow-FullName"
+                data-testid="ResultWork-TbodyRow-FullName"
               >
                 {{ mark.operation?.full_name }}
               </td>
 
               <td
                 class="table-yui-kit__td"
-                data-testid="ResultWork-TBodyRow-Type"
+                data-testid="ResultWork-TbodyRow-Type"
               >
                 Д
               </td>
               <td
                 class="table-yui-kit__td"
-                data-testid="ResultWork-TBodyRow-Designation"
+                data-testid="ResultWork-TbodyRow-Designation"
               >
                 {{ mark?.metalloworking?.detal?.designation }}
               </td>
               <td
                 class="table-yui-kit__td"
-                data-testid="ResultWork-TBodyRow-Name"
+                data-testid="ResultWork-TbodyRow-Name"
               >
                 {{ mark?.metalloworking?.detal?.name }}
               </td>
               <td
                 class="table-yui-kit__td"
-                data-testid="ResultWork-TBodyRow-NumberOrder"
+                data-testid="ResultWork-TbodyRow-NumberOrder"
               >
                 {{ mark?.metalloworking?.number_order?.split('_')[0] }}
               </td>
 
-              <!-- <td class="table-yui-kit__td">{{ mark.kol }}</td> -->
               <td
                 class="table-yui-kit__td"
-                data-testid="ResultWork-TBodyRow-PreTime"
+                data-testid="ResultWork-TbodyRow-PreTime"
               >
                 {{ getTime(mark.operation_execution_time).preTime }}
               </td>
               <td
                 class="table-yui-kit__td"
-                data-testid="ResultWork-TBodyRow-HelperTime"
+                data-testid="ResultWork-TbodyRow-HelperTime"
               >
                 {{ getTime(mark.operation_execution_time).helperTime }}
               </td>
               <td
                 class="table-yui-kit__td"
-                data-testid="ResultWork-TBodyRow-MainTime"
+                data-testid="ResultWork-TbodyRow-MainTime"
               >
                 {{ getTime(mark.operation_execution_time).mainTime }}
               </td>
-              <!--
-              <td class="table-yui-kit__td">
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-preparationTime"
+              >
                 {{ getTime(mark.operation_execution_time).preTime * mark.kol }}
               </td>
-              <td class="table-yui-kit__td">
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-helperTime"
+              >
                 {{
                   getTime(mark.operation_execution_time).helperTime * mark.kol
                 }}
               </td>
-              <td class="table-yui-kit__td">
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-machineTime"
+              >
                 {{ getTime(mark.operation_execution_time).mainTime * mark.kol }}
               </td>
               <td class="table-yui-kit__td">
@@ -264,30 +285,7 @@
                     mark.kol
                 }}
               </td>
-
-              <td class="table-yui-kit__td">
-                <img
-                  src="@/assets/img/link.jpg"
-                  @click="
-                    () => {
-                      openDescription(mark.description);
-                    }
-                  "
-                  class="link_img"
-                  atl="Показать"
-                />
-              </td>
--->
             </tr>
-
-            <!--
-            <tablefooter>
-              <tr class="table-yui-kit__tr">
-                <th class="table-yui-kit__th" scope="col" colspan="18"></th>
-                <th class="table-yui-kit__th">Итого, н.ч.</th>
-              </tr>
-            </tablefooter>
-                        -->
           </tbody>
         </table>
       </div>
@@ -473,7 +471,7 @@ table.table-yui-kit tbody.table-yui-kit__tbody {
 
 .result-work__table {
   padding: 15px;
-  overflow-y: auto;
+  overflow: auto;
   background: var(--white);
   border-radius: 10px;
 }
@@ -489,6 +487,12 @@ table.table-yui-kit tbody.table-yui-kit__tbody {
 
 .result-work__table-scroll {
   height: 58vh;
-  overflow-y: auto;
+  overflow: scroll;
+  padding: 0;
+  margin: 0;
+}
+
+.result-work__table-tr2 {
+  color: var(--text-blue);
 }
 </style>
