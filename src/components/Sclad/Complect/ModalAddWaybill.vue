@@ -608,8 +608,7 @@
                   </td>
                   <td
                     class="center"
-                    @dblclick="openCbed(cbed, 'waybill')"
-                    @click="openCbed(cbed)"
+                    @click.stop="openCbed(cbed, 'waybill')"
                     npo-copy
                     npo-copy-content
                     :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-DesignationCell`"
@@ -618,8 +617,7 @@
                   </td>
                   <td
                     class="center"
-                    @dblclick="openCbed(cbed, 'waybill')"
-                    @click="openCbed(cbed)"
+                    @click.stop="openCbed(cbed)"
                     npo-copy
                     npo-copy-content
                     :data-testid="`ModalAddWaybill-CbedTable-Row${inx}-NameCell`"
@@ -999,8 +997,8 @@
                   </td>
                   <td
                     class="center"
-                    @click="openDetal(det)"
                     npo-copy
+                    @click.stop="openDetal(det)"
                     npo-copy-content
                     :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-DesignationCell`"
                   >
@@ -1008,7 +1006,7 @@
                   </td>
                   <td
                     class="center"
-                    @click="openDetal(det)"
+                    @click.stop="openDetal(det)"
                     npo-copy
                     npo-copy-content
                     :data-testid="`ModalAddWaybill-DetailsTable-Row${inx}-NameCell`"

@@ -12,7 +12,7 @@
       :class="destroyModalRight"
       data-testid="ModalOperationPathMetaloworking-destroyModalRight"
     >
-      <div :style="hiddens">
+      <div id="spec_table" :style="hiddens">
         <h3 data-testid="ModalOperationPathMetaloworking-production-path-title">
           Производственный путь Детали
         </h3>
@@ -136,7 +136,7 @@
             <h3 v-else>У данной детали нет активного тех процесса</h3>
           </div>
 
-          <div class="btn-control out-btn-control">
+          <div class="btn-control out-btn-control" id="button_control">
             <button
               class="btn-status"
               @click="initialize()"
@@ -147,6 +147,7 @@
             <button
               class="btn-status btn-black"
               style="height: 0px"
+              @click="printPage"
               data-testid="ModalOperationPathMetaloworking-print-button"
             >
               Печать
@@ -190,6 +191,7 @@ import { useModal } from '@/extensions/use-modal';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IModalOperationPathMetaloworkingProps } from '@/components/Metalloworking/interfaces/interfaces';
 import { dateToFormat } from '@sep-erp-server/zod-shared';
+import print from 'print-js';
 
 const metalworkingStore = useMetalworkingStore();
 const emit = defineEmits(['unmount']);
@@ -238,6 +240,18 @@ const addMarkChild = () => {
   if (!state.selectedOperation?.id) return;
 
   operationTable.value.addMark(state.selectedOperation);
+};
+
+const printPage = (): void => {
+  print({
+    printable: 'spec_table',
+    type: 'html',
+    targetStyles: ['*'],
+    ignoreElements: ['button_control'],
+    documentTitle: 'Производственный путь детали',
+    font_size: '10pt',
+    maxWidth: '100%'
+  } as any);
 };
 
 const deleteMarkChild = () => {
