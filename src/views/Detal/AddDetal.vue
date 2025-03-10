@@ -517,8 +517,15 @@ const saveDetal = async (): Promise<void> => {
   );
 
   // Пробегаемся по материалам и добавляем нужные поля
-  const matListsPrepend = [];
-
+  const matListsPrepend = state.materialList.map(item => {
+    return {
+      quantity: item.quantity,
+      units: item.units,
+      designation: item.designation,
+      id: item.id,
+      name: item.name
+    };
+  });
   state.formData.append('materialList', JSON.stringify(matListsPrepend));
 
   const res = await detalStore.createNewDetal(state.formData);

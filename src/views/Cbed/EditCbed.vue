@@ -217,7 +217,7 @@
             class="btn-status btn-black"
             style="height: 0px"
             :disabled="state.loader"
-            @click="saveCbed"
+            @click="presaveCbed"
             data-testid="EditCbed-Save-Button"
           >
             {{ route.params.copy == 'false' ? 'Обновить ' : 'Добавить' }}
@@ -425,6 +425,13 @@
       :search="state.obj.designation"
       :data-testid="`EditCbed-ModalBaseFiles${state.fileModalKey}`"
     />
+    <ModalPromptMini
+      v-if="state.keyPromptMini"
+      :key="state.keyPromptMini"
+      :text="'При обновлении спецификации, наборы на сборку станут неактуальными. Желаете продолжить?'"
+      @unmount="unmountPrompt"
+    />
+
     <Loader v-if="state.loader" data-testid="EditCbed-Loader" />
   </div>
 </template>
@@ -453,10 +460,13 @@ import { sha256 } from 'js-sha256';
 
 import { IzdType } from '@sep-erp-server/zod-shared';
 import { isThisExclusionDesignation } from '@sep-erp-server/zod-shared';
+import ModalPromptMini from '@/UI/ModalPromptMini.vue';
+import { useAssembleStore } from '@/stores/assemble';
 
 const usersStore = useUsersStore();
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
+const assembleStore = useAssembleStore();
 const navigationStore = useNavigationStore();
 const router = useRouter();
 const route = useRoute();
@@ -470,7 +480,7 @@ const state = reactive({
     parametrs: [{ name: 'Норма времени на сборку', ez: 'ч', znach: 0 }],
     characteristic: [{ name: 'Масса', ez: 'кг', znach: 0 }]
   },
-
+  keyPromptMini: null,
   selectedCbedNode: null,
   attention: false,
   docFiles: [],
@@ -491,6 +501,12 @@ const state = reactive({
   techProcessKey: random(10, 999),
   variableDensity: 0,
   techProcesses: null,
+
+  isSpecificationChanged: false,
+  listDetalInitial: [],
+  listCbedInitial: [],
+  listPokDetInitial: [],
+  listMaterialInitial: [],
 
   select_model: 1,
 
@@ -526,6 +542,13 @@ watch(
     state.table_document_key = random(1, 999);
   }
 );
+
+const unmountPrompt = async (data: boolean): Promise<void> => {
+  if (data) {
+    await saveCbed();
+  }
+  state.keyPromptMini = null;
+};
 
 const unmountFilemodal = res => {
   if (res) state.documentsData = res;
@@ -568,8 +591,48 @@ const unmountFile = e => {
 };
 
 const unmountMaterial = mat => {
-  if (state.instanMaterial == 2) state.listPokDet = mat.materialList;
-  if (state.instanMaterial == 3) state.materialList = mat.materialList;
+  let listToCheck = [];
+  if (state.instanMaterial == 2) {
+    listToCheck = state.listPokDetInitial;
+    state.listPokDet = mat.materialList;
+  }
+  if (state.instanMaterial == 3) {
+    listToCheck = state.listMaterialInitial;
+    state.materialList = mat.materialList;
+  }
+
+  if (!state.isSpecificationChanged) {
+    state.isSpecificationChanged = !isListsEquial(
+      listToCheck,
+      mat.materialList
+    );
+  }
+};
+
+const isListsEquial = (firstArray: any[], secondArray: any[]): boolean => {
+  if (firstArray.length !== secondArray.length) return false;
+  for (const currentItem of firstArray) {
+    const findItemIndex = secondArray.find(elem => elem.id === currentItem.id);
+    if (!findItemIndex) return false;
+  }
+  return true;
+};
+
+const responsDetal = detal => {
+  if (!state.isSpecificationChanged) {
+    state.isSpecificationChanged = !isListsEquial(
+      state.listDetalInitial,
+      detal
+    );
+  }
+  state.listDetal = detal;
+};
+
+const responsCbed = res => {
+  if (!state.isSpecificationChanged) {
+    state.isSpecificationChanged = !isListsEquial(state.listCbedInitial, res);
+  }
+  state.listCbed = res;
 };
 
 const historyAction = () => {
@@ -598,6 +661,38 @@ const checkDesignationUniq = async () => {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
 };
+
+const presaveCbed = async () => {
+  await checkDesignationUniq();
+  if (state.obj.name.length < 3) {
+    return showMessage(
+      '',
+      'Наименование должно быть длинее или равно 3-м символам',
+      'w'
+    );
+  }
+  if (
+    (state.idWithThisDesignation !== Number(route.params.id) ||
+      state.isEditAndCopt) &&
+    state.idWithThisDesignation
+  ) {
+    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
+  }
+
+  if (route.params.copy == 'true' || !state.isSpecificationChanged) {
+    await saveCbed();
+  } else {
+    state.loader = true;
+    const count = await assembleStore.fetchСountActiveKitsById(
+      state.id,
+      IzdType.cbed
+    );
+    state.loader = false;
+    if (Number(count)) state.keyPromptMini = random(1, 999);
+    else await saveCbed();
+  }
+};
+
 const saveCbed = async () => {
   await checkDesignationUniq();
   if (state.obj.name.length < 3)
@@ -693,14 +788,6 @@ const changeSelected = () => {
       break;
   }
   state.select_model = 1;
-};
-
-const responsDetal = detal => {
-  state.listDetal = detal;
-};
-
-const responsCbed = res => {
-  state.listCbed = res;
 };
 
 const addHaracteristic = () => {

@@ -1,3 +1,4 @@
+import { showMessage } from '@/utils';
 import Req, { Reqi } from '@/utils/req';
 import { IGetArchiveEntities, sortState } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
@@ -181,11 +182,13 @@ export const useProvidersStore = defineStore('providers', {
     },
 
     async fetchPushWaybillCreate(data) {
-      const result = await Reqi(`api/waybill/create`, {
+      const res = await Req(`api/waybill/create`, {
         method: 'POST',
         body: data
       });
-      if (!result) return false;
+      const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
 
       const waybill = await this.fetchWaybillById(result.id);
       this._waybills.unshift(waybill);

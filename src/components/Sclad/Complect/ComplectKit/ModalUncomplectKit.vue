@@ -102,7 +102,7 @@
                       min="1"
                       :disabled="item.kolvo_collected < 1"
                       :value="item.uncomplectQuntity"
-                      @change="
+                      @input="
                         event => {
                           checkMaxUncomplektQuantity(event, item);
                         }
@@ -186,7 +186,7 @@ const startToWokring = async (inx: number): Promise<void> => {
   const { uncomplectQuntity, id } = assembly_kit;
 
   state.loader = true;
-  const res = await assembleStore.fetchAssemblyKitBan({
+  const res = await assembleStore.fetchAssemblyKitUncomplect({
     kit_id: id,
     uncomplect_quntity: uncomplectQuntity
   });

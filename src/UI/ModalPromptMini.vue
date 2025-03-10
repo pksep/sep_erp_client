@@ -1,41 +1,32 @@
 <template>
   <div :data-testid="props.dataTestid">
     <div
-      class="mini_modal_background"
-      data-testid="ModalPromptMini-Modal-Background"
-    ></div>
-    <div class="mini-modal" data-testid="ModalPromptMini-Modal-Container">
-      <div
-        class="cross"
+      class="cross"
+      @click="emits('unmount', false)"
+      data-testid="ModalPromptMini-Cross-Container"
+    >
+      <span data-testid="ModalPromptMini-Span-Text">{{ props.text }}</span>
+      <unicon
+        name="times"
+        fill="gray"
+        data-testid="ModalPromptMini-Unicon-Close"
+      />
+    </div>
+    <div class="btn-control" data-testid="ModalPromptMini-BtnControl-Container">
+      <button
+        class="btn-small btn-del"
         @click="emits('unmount', false)"
-        data-testid="ModalPromptMini-Cross-Container"
+        data-testid="ModalPromptMini-Button-Cancel"
       >
-        <span data-testid="ModalPromptMini-Span-Text">{{ props.text }}</span>
-        <unicon
-          name="times"
-          fill="gray"
-          data-testid="ModalPromptMini-Unicon-Close"
-        />
-      </div>
-      <div
-        class="btn-control"
-        data-testid="ModalPromptMini-BtnControl-Container"
+        Отмена
+      </button>
+      <button
+        class="btn-small btn-add"
+        @click="emits('unmount', true)"
+        data-testid="ModalPromptMini-Button-Confirm"
       >
-        <button
-          class="btn-small btn-del"
-          @click="emits('unmount', false)"
-          data-testid="ModalPromptMini-Button-Cancel"
-        >
-          Отмена
-        </button>
-        <button
-          class="btn-small btn-add"
-          @click="emits('unmount', true)"
-          data-testid="ModalPromptMini-Button-Confirm"
-        >
-          Подтвердить
-        </button>
-      </div>
+        Подтвердить
+      </button>
     </div>
   </div>
 </template>

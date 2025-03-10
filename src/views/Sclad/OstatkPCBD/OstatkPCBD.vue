@@ -85,7 +85,7 @@
           v-if="state.hasAcess"
           data-testid="OstatkPCBD-Button-ResetInSets"
         >
-          Обнулить "В наборах"
+          Акутализировать "В наборах"
         </button>
       </div>
     </div>
@@ -108,7 +108,7 @@
       :data-testid="`OstatkPCBD-ModalProduct${state.parametrs_product}`"
     />
     <ModalPromptMini
-      :text="'Обнулить В наборах для всего ?'"
+      :text="'Акутализировать В наборах для всего ?'"
       v-if="state.key_show_confirm_modal"
       :key="state.key_show_confirm_modal"
       @unmount="resetInSets"
@@ -129,14 +129,14 @@ import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
-import { useScladStore } from '@/stores/sclad';
 import OstatkiPCBDTable from '@/components/Sclad/OstatkPCBD/OstatkiPCBDTable';
+import { useAssembleStore } from '@/stores/assemble';
 
 const cbedStore = useCbedStore();
 const productStore = useProductStore();
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
-const scladStore = useScladStore();
+const assembleStore = useAssembleStore();
 
 const state = reactive({
   listDetalIds: [],
@@ -180,14 +180,10 @@ const resetInSets = async is_confirm => {
   if (!is_confirm) return;
 
   state.loader = true;
-  const result = await scladStore.fetchResetInSets();
-  if (!result) showMessage('', 'Не удалось обнулить в наборах', 'e');
+  const result = await assembleStore.fethcActualInKit();
+  if (!result) showMessage('', 'Не удалось актуализировать "в наборах"', 'e');
   else {
-    showMessage('', 'В наборах успешно обнулено', 's');
-
-    cbedStore.resetInKitsCbed();
-    detalStore.resetInKitsDetal();
-    productStore.resetInKitsProduct();
+    showMessage('', 'В наборах успешно актуализировано', 's');
   }
   state.loader = false;
 };

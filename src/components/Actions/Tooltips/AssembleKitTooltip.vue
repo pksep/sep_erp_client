@@ -22,11 +22,7 @@
             {{ state.entity?.status || '-' }}
           </td>
           <td data-testid="AssembleKitTooltip-Tr-TdProductType">
-            {{
-              state.entity?.type_izd === IzdType.cbed
-                ? ActionObjTypeRuLang.cbed
-                : ActionObjTypeRuLang.product
-            }}
+            {{ $tt(`entityNames.${state.entity.type_izd}`) }}
           </td>
         </tr>
       </tbody>
@@ -41,7 +37,6 @@
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
-import { ActionObjTypeRuLang, IzdType } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 
