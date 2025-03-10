@@ -4,9 +4,9 @@
 
     <template #default>
       <div class="edizm-page__row" data-testid="EdizmPage-Row">
-        <BaseSection class="edizm-page__section">
+        <div class="edizm-page__section" data-testid="EdzimPage-section">
           <EdizmTable :headers="state.headers" :sections="state.sections" />
-        </BaseSection>
+        </div>
       </div>
 
       <ModalAddEdizm
@@ -25,7 +25,6 @@ import { random } from 'lodash';
 import ModalAddEdizm from '@/components/Edizm/ModalAddEdizm';
 import { onMounted, reactive } from 'vue';
 import { useEdizmStore } from '@/stores/edizm';
-import BaseSection from '@/components/BaseSection/BaseSection.vue';
 import { ISectionTable } from '@/components/BaseTable/interface/interface';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import EdizmTable from '@/components/Edizm/EdizmTable.vue';
@@ -50,62 +49,35 @@ const state = reactive<{
     {
       title: 'Количественные единицы',
       values: [
-        {
-          id: 0,
-          columns: ['Штука', 'шт']
-        },
-        {
-          id: 1,
-          columns: ['Литр', 'л']
-        },
-        {
-          id: 2,
-          columns: ['Килограмм', 'кг']
-        },
-        {
-          id: 3,
-          columns: ['Метр', 'м']
-        }
+        ['Штука', 'шт'],
+
+        ['Литр', 'л'],
+
+        ['Килограмм', 'кг'],
+        ['Метр', 'м']
       ]
     },
     {
       title: 'Единицы массы',
       values: [
-        {
-          id: 4,
-          columns: ['Килограмм', 'кг']
-        },
-        {
-          id: 5,
-          columns: ['Килограмм на кубический метр', 'кг/м3']
-        }
+        ['Килограмм', 'кг'],
+        ['Килограмм на кубический метр', 'кг/м3']
       ]
     },
     {
       title: 'Единицы длины (Длина L Ширина А Высота B)',
       values: [
-        {
-          id: 6,
-          columns: ['Метр', 'м']
-        },
-        {
-          id: 7,
-          columns: ['Миллиметр', 'мм']
-        }
+        ['Метр', 'м'],
+        ['Миллиметр', 'мм']
       ]
     },
     {
       title: 'Единицы времени',
-      values: [
-        {
-          id: 8,
-          columns: ['День', 'д']
-        }
-      ]
+      values: [['День', 'д']]
     },
     {
       title: 'Единицы площади',
-      values: [{ id: 9, columns: ['Квадратный метр', 'м2'] }]
+      values: [['Квадратный метр', 'м2']]
     },
     {
       title: 'Единицы объёма',
@@ -113,10 +85,6 @@ const state = reactive<{
     },
     {
       title: 'Экономические единицы',
-      values: []
-    },
-    {
-      title: 'Технические единицы',
       values: []
     }
   ]

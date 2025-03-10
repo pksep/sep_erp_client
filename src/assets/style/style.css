@@ -8,7 +8,7 @@
 
 body {
   margin: 0px;
-  background-color: var(--background,#f8f9fd);
+  background-color: var(--background, #f8f9fd);
 }
 
 .exclamation {
@@ -30,7 +30,7 @@ body {
   cursor: pointer;
 }
 
-.menu_span > span {
+.menu_span>span {
   border-right: 1px solid #d3d3d3;
   padding: 4px;
 }
@@ -122,14 +122,14 @@ body {
   box-shadow: 3px 1px 3px 1px #bfbfbf;
 }
 
-.type-operation > span:first-child,
-.card > span:first-child {
+.type-operation>span:first-child,
+.card>span:first-child {
   width: 10%;
   text-align: center;
 }
 
-.type-operation > span:last-child,
-.card > span:first-child {
+.type-operation>span:last-child,
+.card>span:first-child {
   width: 85%;
   margin-left: 5px;
   text-align: center;
@@ -327,21 +327,15 @@ table th {
 }
 
 .link_gradient {
-  background: linear-gradient(
-      217deg,
+  background: linear-gradient(217deg,
       rgba(255, 255, 255, 0.67),
-      rgba(255, 0, 0, 0) 70.71%
-    ),
-    linear-gradient(
-      127deg,
+      rgba(255, 0, 0, 0) 70.71%),
+    linear-gradient(127deg,
       rgba(255, 255, 255, 0.74),
-      rgba(0, 255, 0, 0) 70.71%
-    ),
-    linear-gradient(
-      336deg,
+      rgba(0, 255, 0, 0) 70.71%),
+    linear-gradient(336deg,
       rgb(255, 255, 255),
-      rgba(253, 253, 253, 0.66) 70.71%
-    );
+      rgba(253, 253, 253, 0.66) 70.71%);
 
   border-bottom: 2px solid #141414;
 }
@@ -414,7 +408,7 @@ table th {
   margin-bottom: 5px;
 }
 
-.main-dive > div {
+.main-dive>div {
   display: flex;
   flex-direction: column;
 }
@@ -519,7 +513,7 @@ textarea {
 }
 
 textarea.input-yui-kit__input {
-    height: initial;
+  height: initial;
 }
 
 /* Button 3 */
@@ -543,16 +537,16 @@ textarea.input-yui-kit__input {
     left 0.3s cubic-bezier(0.18, 0.89, 0.35, 1.15);
 }
 
-.button-3 .checkbox:checked + .knobs:before {
+.button-3 .checkbox:checked+.knobs:before {
   left: 25px;
   background-color: #ffffff;
 }
 
-.button-3 .checkbox:checked ~ .layer {
+.button-3 .checkbox:checked~.layer {
   background-color: #46c7ff;
 }
 
-.btn-control > * {
+.btn-control>* {
   z-index: 4;
   margin: 5px;
   padding-left: 5px;
@@ -812,7 +806,7 @@ textarea.input-yui-kit__input {
   top: 0;
 }
 
-.content-modal-right-menu > div {
+.content-modal-right-menu>div {
   animation: hidden-content 1s 1 ease;
 }
 
@@ -828,7 +822,7 @@ textarea.input-yui-kit__input {
   animation: width-replace 1s 1 ease;
 }
 
-.content-modal-right-menu-hidden > div {
+.content-modal-right-menu-hidden>div {
   animation: hidden-content-replace 1s 1 ease;
 }
 
@@ -961,7 +955,7 @@ textarea.input-yui-kit__input {
   }
 }
 
-.pointer-files-to-add > label {
+.pointer-files-to-add>label {
   border: 1px dotted black;
   font-weight: bold;
   color: #9d9d9d;
@@ -979,8 +973,7 @@ textarea.input-yui-kit__input {
   font-family: 'CasperRegular';
   src: url('../fonts/CasperRegular/CasperRegular.eot');
   src:
-    url('../fonts/CasperRegular/CasperRegular.eot?#iefix')
-      format('embedded-opentype'),
+    url('../fonts/CasperRegular/CasperRegular.eot?#iefix') format('embedded-opentype'),
     url('../fonts/CasperRegular/CasperRegular.woff') format('woff'),
     url('../fonts/CasperRegular/CasperRegular.ttf') format('truetype');
   font-style: normal;
@@ -1003,8 +996,7 @@ textarea.input-yui-kit__input {
   font-family: 'CasperItalic';
   src: url('../fonts/CasperItalic/CasperItalic.eot');
   src:
-    url('../fonts/CasperItalic/CasperItalic.eot?#iefix')
-      format('embedded-opentype'),
+    url('../fonts/CasperItalic/CasperItalic.eot?#iefix') format('embedded-opentype'),
     url('../fonts/CasperItalic/CasperItalic.woff') format('woff'),
     url('../fonts/CasperItalic/CasperItalic.ttf') format('truetype');
   font-style: normal;
@@ -1015,8 +1007,7 @@ textarea.input-yui-kit__input {
   font-family: 'CasperBoldItalic';
   src: url('../fonts/CasperBoldItalic/CasperBoldItalic.eot');
   src:
-    url('../fonts/CasperBoldItalic/CasperBoldItalic.eot?#iefix')
-      format('embedded-opentype'),
+    url('../fonts/CasperBoldItalic/CasperBoldItalic.eot?#iefix') format('embedded-opentype'),
     url('../fonts/CasperBoldItalic/CasperBoldItalic.woff') format('woff'),
     url('../fonts/CasperBoldItalic/CasperBoldItalic.ttf') format('truetype');
   font-style: normal;
@@ -1027,8 +1018,7 @@ textarea.input-yui-kit__input {
   font-family: 'UniversLTCYR-45Light';
   src: url('../fonts/UniversCYR/UniversLTCYR-45Light.eot');
   src:
-    url('../fonts/UniversCYR/UniversLTCYR-45Light.eot?#iefix')
-      format('embedded-opentype'),
+    url('../fonts/UniversCYR/UniversLTCYR-45Light.eot?#iefix') format('embedded-opentype'),
     url('../fonts/UniversCYR/UniversLTCYR-45Light.woff') format('woff'),
     url('../fonts/UniversCYR/UniversLTCYR-45Light.ttf') format('truetype');
   font-style: normal;
@@ -1039,8 +1029,7 @@ textarea.input-yui-kit__input {
   font-family: 'UniversLTCYR-55Roman';
   src: url('../fonts/UniversCYR/UniversLTCYR-55Roman.eot');
   src:
-    url('../fonts/UniversCYR/UniversLTCYR-55Roman.eot?#iefix')
-      format('embedded-opentype'),
+    url('../fonts/UniversCYR/UniversLTCYR-55Roman.eot?#iefix') format('embedded-opentype'),
     url('../fonts/UniversCYR/UniversLTCYR-55Roman.woff') format('woff'),
     url('../fonts/UniversCYR/UniversLTCYR-55Roman.ttf') format('truetype');
   font-style: normal;
@@ -1051,8 +1040,7 @@ textarea.input-yui-kit__input {
   font-family: 'UniversLTCYR-65Bold';
   src: url('../fonts/UniversCYR/UniversLTCYR-65Bold.eot');
   src:
-    url('../fonts/UniversCYR/UniversLTCYR-65Bold.eot?#iefix')
-      format('embedded-opentype'),
+    url('../fonts/UniversCYR/UniversLTCYR-65Bold.eot?#iefix') format('embedded-opentype'),
     url('../fonts/UniversCYR/UniversLTCYR-65Bold.woff') format('woff'),
     url('../fonts/UniversCYR/UniversLTCYR-65Bold.ttf') format('truetype');
   font-style: normal;
@@ -1262,6 +1250,7 @@ textarea.input-yui-kit__input {
 .select-small {
   width: 98%;
 }
+
 .container {
   flex-direction: column;
   padding: 10px;
@@ -1269,12 +1258,15 @@ textarea.input-yui-kit__input {
   margin-left: 260px;
   padding-top: 40px;
 }
+
 th {
-  border: 1px solid #d3d3d3;
+  /* border: 1px solid #d3d3d3; */
 }
+
 td {
-  border: 1px solid #d3d3d3;
+  /* border: 1px solid #d3d3d3; */
 }
+
 table {
   border: 1px solid #d3d3d3;
   border-collapse: collapse;
@@ -1282,13 +1274,14 @@ table {
 }
 
 button.button-yui-kit {
-    height: initial;
+  height: initial;
 }
 
 .button-yui-kit {
   border: none;
   min-height: 40px;
   font-size: 14px;
+
   &.small {
     gap: 10px !important;
   }
@@ -1303,17 +1296,17 @@ button.button-yui-kit {
 }
 
 .slider-yui-kit__button {
-    height: initial;
+  height: initial;
 }
 
-.icon-yui-kit > .active  {
-     color: inherit;
+.icon-yui-kit>.active {
+  color: inherit;
 }
 
 input.input-yui-kit {
-    border: 0;
-    border-radius: 0;
-    padding: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
 }
 
 .button-yui-kit.medium {
@@ -1321,7 +1314,7 @@ input.input-yui-kit {
 }
 
 .input-yui-kit {
-  .button-yui-kit.medium{
+  .button-yui-kit.medium {
     padding: 0 6px;
   }
 }

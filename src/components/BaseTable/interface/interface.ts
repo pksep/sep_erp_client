@@ -1,11 +1,6 @@
-export interface IRowTable<T extends string[]> {
-  id: number;
-  columns: T;
-}
-
-export interface ISectionTable<T extends string[]> {
+export interface ISectionTable<T> {
   title?: string;
-  values: IRowTable<T>[];
+  values: T[];
 }
 
 export interface ISectionTableRow {
