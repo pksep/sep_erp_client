@@ -107,10 +107,10 @@
               </td>
               <td class="center" data-testid="ResultWork-td-type">Д</td>
               <td data-testid="ResultWork-td-designation">
-                {{ mark?.metalloworking?.detal?.designation }}
+                {{ mark?.entity?.designation }}
               </td>
               <td data-testid="ResultWork-td-name">
-                {{ mark?.metalloworking?.detal?.name }}
+                {{ mark?.entity?.name }}
               </td>
               <td class="center" data-testid="ResultWork-td-order">
                 {{ mark?.metalloworking?.number_order?.split('_')[0] }}
@@ -237,12 +237,6 @@ watch(
     state.loader = false;
   }
 );
-// const userObject = id => {
-//   for (const user of state.getUsers) {
-//     if (user.id == id) return user;
-//   }
-//   return null;
-// };
 
 const openDescription = description => {
   state.descriptionKey = random(1, 999);
