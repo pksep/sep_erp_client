@@ -191,6 +191,7 @@
         <button
           class="btn-status btn-black"
           style="height: 0px"
+          :disabled="state.loader"
           @click="saveCbed"
           data-testid="CreateCbed-Button-Save"
         >
