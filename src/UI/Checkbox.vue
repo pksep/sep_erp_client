@@ -1,5 +1,5 @@
 <template>
-  <div class="button r button-3" data-testid="Checkbox-Button-Container">
+  <div class="button r button-3" :data-testid="props.dataTestid">
     <input
       type="checkbox"
       class="checkbox"

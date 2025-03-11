@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div :data-testid="props.dataTestid">
     <table class="tables_bf" data-testid="TableSpecification-Table">
       <thead data-testid="TableSpecification-Thead">
         <tr>
@@ -23,46 +23,57 @@
           class="td-row"
           :key="cb.id"
           @click="openCbed(cb.id)"
-          :data-testid="`TableSpecification-Row-AssemblyUnit-${cb.designation}`"
+          :data-testid="`TableSpecification-Row-AssemblyUnit${cb.id}`"
         >
-          <td>{{ inx + 1 }}</td>
-          <td>{{ cb.designation }}</td>
-          <td>{{ cb.name }}</td>
-          <td>
+          <td :data-testid="`TableSpecification-Assembly-Index${cb.id}`">
+            {{ inx + 1 }}
+          </td>
+          <td :data-testid="`TableSpecification-Assembly-Designation${cb.id}`">
+            {{ cb.designation }}
+          </td>
+          <td :data-testid="`TableSpecification-Assembly-Name${cb.id}`">
+            {{ cb.name }}
+          </td>
+          <td :data-testid="`TableSpecification-Assembly-Units${cb.id}`">
             <span
               v-if="cb.units == 1"
-              data-testid="TableSpecification-Unit-Piece"
+              :data-testid="`TableSpecification-AssemblyUnits-Piece${cb.id}`"
             >
               шт</span
             >
             <span
               v-if="cb.units == 2"
-              data-testid="TableSpecification-Unit-Liter"
+              :data-testid="`TableSpecification-AssemblyUnits-Liter${cb.id}`"
             >
               л
             </span>
             <span
               v-if="cb.units == 3"
-              data-testid="TableSpecification-Unit-Kilogram"
+              :data-testid="`TableSpecification-AssemblyUnits-Kilogram${cb.id}`"
             >
               кг</span
             >
             <span
               v-if="cb.units == 4"
-              data-testid="TableSpecification-Unit-Meter"
+              :data-testid="`TableSpecification-AssemblyUnits-Meter${cb.id}`"
             >
               м
             </span>
             <span
               v-if="cb.units == 5"
-              data-testid="TableSpecification-Unit-CubicMeter"
+              :data-testid="`TableSpecification-AssemblyUnits-CubicMeter${cb.id}`"
             >
               м.куб</span
             >
           </td>
-          <td class="center">{{ cb.quantity }}</td>
+          <td
+            class="center"
+            :data-testid="`TableSpecification-AssemblyUnits-Quantity${cb.id}`"
+          >
+            {{ cb.quantity }}
+          </td>
         </tr>
-        <tr>
+        <tr data-testid="TableSpecification-TableRowDetails">
           <th colspan="4" data-testid="TableSpecification-Header-Details">
             Детали (Тип Д)
           </th>
@@ -72,44 +83,55 @@
           :key="detal.id"
           @click="openDetal(detal.id)"
           class="td-row"
-          :data-testid="`TableSpecification-Row-Detail-${detal.designation}`"
+          :data-testid="`TableSpecification-Row-Detail${detal.id}`"
         >
-          <td>{{ inx + 1 }}</td>
-          <td>{{ detal.designation }}</td>
-          <td>{{ detal.name }}</td>
-          <td>
+          <td :data-testid="`TableSpecification-Detal-Index${detal.id}`">
+            {{ inx + 1 }}
+          </td>
+          <td :data-testid="`TableSpecification-Detal-Designation${detal.id}`">
+            {{ detal.designation }}
+          </td>
+          <td :data-testid="`TableSpecification-Detal-Name${detal.id}`">
+            {{ detal.name }}
+          </td>
+          <td :data-testid="`TableSpecification-DetalUnits-${detal.id}`">
             <span
               v-if="detal.units == 1"
-              data-testid="TableSpecification-Unit-Piece"
+              :data-testid="`TableSpecification-DetalUnit-Piece${detal.id}`"
             >
               шт</span
             >
             <span
               v-if="detal.units == 2"
-              data-testid="TableSpecification-Unit-Liter"
+              :data-testid="`TableSpecification-DetalUnit-Liter${detal.id}`"
             >
               л
             </span>
             <span
               v-if="detal.units == 3"
-              data-testid="TableSpecification-Unit-Kilogram"
+              :data-testid="`TableSpecification-DetalUnit-Kilogramm${detal.id}`"
             >
               кг</span
             >
             <span
               v-if="detal.units == 4"
-              data-testid="TableSpecification-Unit-Meter"
+              :data-testid="`TableSpecification-DetalUnit-Meter${detal.id}`"
             >
               м
             </span>
             <span
               v-if="detal.units == 5"
-              data-testid="TableSpecification-Unit-CubicMeter"
+              :data-testid="`TableSpecification-DetalUnit-CubicMeter${detal.id}`"
             >
               м.куб</span
             >
           </td>
-          <td class="center">{{ detal.quantity }}</td>
+          <td
+            class="center"
+            :data-testid="`TableSpecification-Quantity-${detal.id}`"
+          >
+            {{ detal.quantity }}
+          </td>
         </tr>
         <tr>
           <th
@@ -124,46 +146,63 @@
           class="td-row"
           @click="openMaterial(material.id)"
           :key="material.id"
-          :data-testid="`TableSpecification-Row-StandardDetail-${material.designation}`"
+          :data-testid="`TableSpecification-Row-StandardDetal-${material.id}`"
         >
-          <td>{{ inx + 1 }}</td>
-          <td>{{ material.designation }}</td>
-          <td>{{ material.name }}</td>
+          <td
+            :data-testid="`TableSpecification-StandardDetal-Index${material.id}`"
+          >
+            {{ inx + 1 }}
+          </td>
+          <td
+            :data-testid="`TableSpecification-StandardDetal-Designation${material.id}`"
+          >
+            {{ material.designation }}
+          </td>
+          <td
+            :data-testid="`TableSpecification-StandardDetal-Name${material.id}`"
+          >
+            {{ material.name }}
+          </td>
           <td>
             <span
               v-if="material.units == 1"
-              data-testid="TableSpecification-Unit-Piece"
+              :data-testid="`TableSpecification-StandartDetalUnit-Piece${material.id}`"
             >
               шт</span
             >
             <span
               v-if="material.units == 2"
-              data-testid="TableSpecification-Unit-Liter"
+              :data-testid="`TableSpecification-StandartDetalUnit-Liter${material.id}`"
             >
               л
             </span>
             <span
               v-if="material.units == 3"
-              data-testid="TableSpecification-Unit-Kilogram"
+              :data-testid="`TableSpecification-StandartDetalUnit-Kilogramm${material.id}`"
             >
               кг</span
             >
             <span
               v-if="material.units == 4"
-              data-testid="TableSpecification-Unit-Meter"
+              :data-testid="`TableSpecification-StandartDetalUnit-Meter${material.id}`"
             >
               м
             </span>
             <span
               v-if="material.units == 5"
-              data-testid="TableSpecification-Unit-CubicMeter"
+              :data-testid="`TableSpecification-StandartDetalUnit-CubicMeter${material.id}`"
             >
               м.куб</span
             >
           </td>
-          <td class="center">{{ material.quantity }}</td>
+          <td
+            class="center"
+            :data-testid="`TableSpecification-StandartDetalUnit-CubicMeter${material.id}`"
+          >
+            {{ material.quantity }}
+          </td>
         </tr>
-        <tr>
+        <tr data-testid="TableSpecification-Consumables">
           <th
             colspan="4"
             data-testid="TableSpecification-Header-ConsumableMaterials"
@@ -176,44 +215,61 @@
           class="td-row"
           @click="openMaterial(material.id)"
           :key="material.id"
-          :data-testid="`TableSpecification-Row-ConsumableMaterial-${material.designation}`"
+          :data-testid="`TableSpecification-ConsumableMaterial-Row${material.id}`"
         >
-          <td>{{ inx + 1 }}</td>
-          <td>{{ material.designation }}</td>
-          <td>{{ material.name }}</td>
+          <td
+            :data-testid="`TableSpecification-ConsumableMaterial-Name${material.id}`"
+          >
+            {{ inx + 1 }}
+          </td>
+          <td
+            :data-testid="`TableSpecification-ConsumableMaterial-Designation${material.id}`"
+          >
+            {{ material.designation }}
+          </td>
+          <td
+            :data-testid="`TableSpecification-ConsumableMaterial-Name${material.id}`"
+          >
+            {{ material.name }}
+          </td>
           <td>
             <span
               v-if="material.units == 1"
-              data-testid="TableSpecification-Unit-Piece"
+              :data-testid="`TableSpecification-ConsumableMaterialUnit-Piece${material.id}`"
             >
               шт</span
             >
             <span
               v-if="material.units == 2"
-              data-testid="TableSpecification-Unit-Liter"
+              :data-testid="`TableSpecification-ConsumableMaterialUnit-Liter${material.id}`"
             >
               л
             </span>
             <span
               v-if="material.units == 3"
-              data-testid="TableSpecification-Unit-Kilogram"
+              :data-testid="`TableSpecification-ConsumableMaterialUnit-Killogram${material.id}`"
             >
               кг</span
             >
             <span
               v-if="material.units == 4"
-              data-testid="TableSpecification-Unit-Meter"
+              :data-testid="`TableSpecification-ConsumableMaterialUnit-Meter${material.id}`"
             >
               м
             </span>
             <span
               v-if="material.units == 5"
-              data-testid="TableSpecification-Unit-CubicMeter"
+              :data-testid="`TableSpecification-ConsumableMaterialUnit-CubicMeter${material.id}`"
             >
               м.куб</span
             >
           </td>
-          <td class="center">{{ material.quantity }}</td>
+          <td
+            data-testid="TableSpecification-ConsumableMaterial-Quantity"
+            class="center"
+          >
+            {{ material.quantity }}
+          </td>
         </tr>
       </tbody>
     </table>
@@ -230,25 +286,25 @@
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
-      data-testid="TableSpecification-ModalCbed"
+      :data-testid="`TableSpecification-ModalCbed${state.parametrs_cbed}`"
     />
     <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
-      data-testid="TableSpecification-ModalDetal"
+      :data-testid="`TableSpecification-ModalDetal${state.parametrs_detal}`"
     />
     <ModalMaterialInformation
       :key="state.material_key"
       v-if="state.material_id"
       :id="state.material_id"
-      data-testid="TableSpecification-ModalMaterialInformation"
+      :data-testid="`TableSpecification-ModalMaterialInformation${state.material_id}`"
     />
     <ModalComplect
       v-if="state.show_complect_modal && props.izd"
       :key="state.key_complect_modal"
       :parametrs="{ type: props.type_izd, obj: props.izd }"
-      data-testid="TableSpecification-ModalComplect"
+      :data-testid="`TableSpecification-ModalComplect${props.izd}`"
     />
   </div>
 </template>
@@ -263,7 +319,8 @@ const props = withDefaults(defineProps<ITableSptificationProps>(), {
   listDetal: () => [],
   listCbed: () => [],
   materialList: () => [],
-  listPokDet: () => []
+  listPokDet: () => [],
+  dataTestid: 'TableSpecification-Root'
 });
 
 const state = reactive({

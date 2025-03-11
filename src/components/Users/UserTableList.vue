@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div :data-testid="props.dataTestid">
     <div class="type-issue" data-testid="UserTableList-typeIssue">
       <span
         @click="switchIsArchiveUsersHandle"

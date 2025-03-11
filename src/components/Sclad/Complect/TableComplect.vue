@@ -1,5 +1,5 @@
 <template>
-  <div data-testid="TableComplect-TableComplect-Container">
+  <div :data-testid="props.dataTestid">
     <div
       style="margin-top: 20px; display: flex; gap: 10px; align-items: center"
       data-testid="TableComplect-ShipmentList"
@@ -129,12 +129,12 @@
           <tbody
             v-for="(ass, inx) of state.getAssembles"
             :key="ass"
-            data-testid="TableComplect-TableComplect-TBody"
+            :data-testid="`TableComplect-TableComplect-TBody${ass.id}`"
           >
             <tr
               @click="e => setTr(ass, (e.target as HTMLElement).parentElement)"
               class="td-row"
-              :data-testid="`TableComplect-TableComplect-TableRow-${inx}`"
+              :data-testid="`TableComplect-TableComplect-TableRow${ass.id}`"
             >
               <td
                 :rowspan="
@@ -358,9 +358,9 @@
             <tr
               v-for="kit of ass?.assembly_kits"
               :key="kit.id"
+              :data-testid="`TableComplect-TableComplect${ass.id}-KitsTableRow${kit.id}`"
               @click="() => selectAssemblyKit(kit)"
               :class="{ red_back: !kit.actual_spetificatoin, 'td-row': true }"
-              :data-testid="`TableComplect-TableComplect-KitsTableRow-${kit.id}`"
             >
               <td
                 class="center"
@@ -437,52 +437,52 @@
         :type_open="state.type_open"
         :assemblyId="state.selectedAss?.id"
         @unmount="clearFetchAssemble"
-        data-testid="TableComplect-TableComplect-ModalAddWaybill"
+        :data-testid="`TableComplect-TableComplect-ModalAddWaybill${state.selectedAss?.id}`"
       />
       <ModalOpenFile
         :parametrs="state.itemFiles"
         v-if="state.itemFiles.length"
         :key="state.keyWhenModalGenerateFileOpen"
-        data-testid="TableComplect-TableComplect-ModalOpenFile"
+        :data-testid="`TableComplect-TableComplect-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
       />
       <ModalShipmentsToIzed
         v-if="state.shipmentKey"
         :key="state.shipmentKey"
         :id="state.idForSchipment"
         :type="state.typeForShipment"
-        data-testid="TableComplect-TableComplect-ModalShipmentsToIzed"
+        :data-testid="`TableComplect-TableComplect-ModalShipmentsToIzed${state.shipmentKey}`"
       />
       <ModalOperationPath
         @unmount="unmount_operation_path"
         :assembleId="state.ass_props.id"
         v-if="state.ass_props"
         :key="state.keyOperationPathModal"
-        data-testid="TableComplect-TableComplect-ModalOperationPath"
+        :data-testid="`TableComplect-TableComplect-ModalOperationPath${state.ass_props.id}`"
       />
       <ModalDescription
         v-if="state.descriptionKey"
         :key="state.descriptionKey"
         :parametrs="state.description"
-        data-testid="TableComplect-TableComplect-ModalDescription"
+        :data-testid="`TableComplect-TableComplect-ModalDescription${state.descriptionKey}`"
       />
       <ModalCbed
         :id="state.parametrs_cbed"
         :key="state.informModalKey"
         v-if="state.parametrs_cbed"
-        data-testid="TableComplect-TableComplect-ModalCbed"
+        :data-testid="`TableComplect-TableComplect-ModalCbed${state.parametrs_cbed}`"
       />
       <ModalDeficitForObject
         :assemblyIdProps="state.selectedAss.id"
         :key="state.keyDefKomplectObject"
         :prev-izd="[]"
         v-if="state.selectedAss && state.keyDefKomplectObject"
-        data-testid="TableComplect-TableComplect-ModalDeficitForObject"
+        :data-testid="`TableComplect-TableComplect-ModalDeficitForObject${state.selectedAss.id}`"
       />
       <ModalProduct
         :id="state.parametrs_product"
         :key="state.informModalKey"
         v-if="state.parametrs_product"
-        data-testid="TableComplect-TableComplect-ModalProduct"
+        :data-testid="`TableComplect-TableComplect-ModalProduct${state.parametrs_product}`"
       />
       <ModalHistoryAction
         v-if="state.actionModalKey && state.selectedAssemblyToShowHistory?.id"

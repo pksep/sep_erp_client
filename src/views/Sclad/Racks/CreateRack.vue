@@ -57,7 +57,7 @@
                 class="width"
                 v-for="index in state.shelfs[0].cells.length + 1"
                 :key="index"
-                data-testid="CreateRack-Th-Header"
+                :data-testid="`CreateRack-Th-Header${index}`"
               >
                 <template v-if="index === 1"> Ширина/Высота </template>
                 <template v-else>
@@ -82,12 +82,12 @@
             <tr
               v-for="yIndex in state.shelfs.length"
               :key="`${yIndex}-y`"
-              data-testid="CreateRack-Tr-Body"
+              :data-testid="`CreateRack-Tr-Body${yIndex}`"
             >
               <td
                 v-for="xIndex in state.shelfs[0].cells.length + 1"
                 :key="`${xIndex}-x`"
-                data-testid="CreateRack-Td-Body"
+                :data-testid="`CreateRack-Td${yIndex}-Body${xIndex}`"
               >
                 <template v-if="xIndex === 1">
                   <input

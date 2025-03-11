@@ -2,9 +2,13 @@
   <div
     class="main"
     v-if="state.messages?.length"
-    data-testid="UserActionNotifications-Cover-Container"
+    :data-testid="props.dataTestid"
   >
-    <div v-for="(item, inx) of state.messages" :key="inx">
+    <div
+      v-for="(item, inx) of state.messages"
+      :key="inx"
+      :data-testid="`UserActionNotifications-Block${item.id}`"
+    >
       <div
         class="message-folder-block"
         data-testid="UserActionNotifications-Block-MessageFolder"
@@ -49,6 +53,7 @@
 import { useSSEStore } from '@/stores/sse-notifications';
 import { computed, reactive, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 const sseStore = useSSEStore();
 const router = useRouter();
@@ -56,6 +61,8 @@ const state = reactive({
   messages: [],
   userActionNotified: computed(() => sseStore.getSseNotified)
 });
+
+const props = defineProps<IDataTestidProp>();
 
 watch(
   () => state.userActionNotified,

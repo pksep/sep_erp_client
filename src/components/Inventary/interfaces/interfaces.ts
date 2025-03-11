@@ -1,4 +1,6 @@
-export interface IModalAddEditProps {
+import type { IDataTestidProp } from '@/utils/types/types';
+
+export interface IModalAddEditProps extends IDataTestidProp {
   parametrs: {
     type: 'create' | 'edit';
     inventary: 'PODTYPE' | 'TYPE';
@@ -7,6 +9,6 @@ export interface IModalAddEditProps {
   };
 }
 
-export interface IModalBaseInventaryProps {
+export interface IModalBaseInventaryProps extends IDataTestidProp {
   get_one?: boolean;
 }

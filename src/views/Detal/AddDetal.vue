@@ -1,74 +1,105 @@
 <template>
-  <div class="main_block_content" data-testid="AddDetal-main_block_content">
-    <div class="left_content" data-testid="AddDetal-left_content">
-      <h3>Создать деталь</h3>
-      <div class="block title_block">
-        <p>
-          <span>Обозначение: </span
+  <div class="main_block_content" data-testid="AddDetal-MainBlockContent">
+    <div class="left_content" data-testid="AddDetal-LeftContent">
+      <h3 data-testid="AddDetal-LeftContent-Title">Создать деталь</h3>
+      <div
+        class="block title_block"
+        data-testid="AddDetal-LeftContent-MakeDetal"
+      >
+        <p data-testid="AddDetal-LeftContent-MakeDetalParagraph">
+          <span data-testid="AddDetal-DesignationText">Обозначение: </span
           ><input
             type="text"
             v-model.trim="state.obj.designation"
             @blur="checkDesignationUniq"
-            data-testid="AddDetal-designation_input"
+            data-testid="AddDetal-DesignationInput"
           />
-          <span>Наименование: </span
+          <span data-testid="AddDetal-NameText">Наименование: </span
           ><input
             type="text"
             v-model.trim="state.obj.name"
-            data-testid="AddDetal-name_input"
+            data-testid="AddDetal-NameInput"
           />
-          <span>Ответственный: </span>
+          <span data-testid="AddDetal-ResponsibleText">Ответственный: </span>
           <select
             class="select-small sle"
             v-model="state.obj.responsible"
-            data-testid="AddDetal-responsible_select"
+            data-testid="AddDetal-ResponsibleSelect"
           >
-            <option v-for="user in state.getUsers" :key="user" :value="user.id">
+            <option
+              v-for="user in state.getUsers"
+              :key="user"
+              :value="user.id"
+              :data-testid="`AddDetal-ResponsibleSelect${user.id}`"
+            >
               {{ user.login }}
             </option>
           </select>
-          <label class="label" for="attention">Выделить</label>
+          <label
+            class="label"
+            for="attention"
+            data-testid="AddDetal-Attention-Label"
+            >Выделить</label
+          >
           <input
             type="checkbox"
             id="attention"
             v-model="state.attention"
-            data-testid="AddDetal-attention_checkbox"
+            data-testid="AddDetal-Attention-Checkbox"
           />
         </p>
       </div>
 
-      <div class="content_left_block">
-        <div class="content_left_block_left">
-          <div>
-            <h3>Комплектация</h3>
-            <table class="tables_bf" data-testid="AddDetal-material_table">
-              <thead>
-                <tr data-testid="AddDetal-material_table_header">
-                  <th>Артикул</th>
-                  <th>Наименование</th>
-                  <th>Ед.</th>
-                  <th>Кол-вл</th>
+      <div
+        class="content_left_block"
+        data-testid="AddDetal-MaterialTable-ContentLeftBlock"
+      >
+        <div
+          class="content_left_block_left"
+          data-testid="AddDetal-MaterialTable-Wrapper"
+        >
+          <div data-testid="AddDetal-MaterialTable-Block">
+            <h3 data-testid="AddDetal-MaterialTable-Title">Комплектация</h3>
+            <table class="tables_bf" data-testid="AddDetal-MaterialTable">
+              <thead data-testid="AddDetal-MaterialTableHeader">
+                <tr data-testid="AddDetal-MaterialTableHeader-TableRow">
+                  <th data-testid="AddDetal-MaterialTableHeader-Article">
+                    Артикул
+                  </th>
+                  <th data-testid="AddDetal-MaterialTableHeader-Name">
+                    Наименование
+                  </th>
+                  <th data-testid="AddDetal-MaterialTableHeader-Ez">Ед.</th>
+                  <th data-testid="AddDetal-MaterialTableHeader-Colvo">
+                    Кол-вл
+                  </th>
                 </tr>
-                <tr data-testid="AddDetal-material_table_header">
+                <tr data-testid="AddDetal-MaterialTable-Header">
                   <th colspan="4">Расходные материалы (Тип РМ)</th>
                 </tr>
               </thead>
-              <tbody data-testid="AddDetal-material_table_body">
+              <tbody data-testid="AddDetal-MaterialTable-Body">
                 <tr
                   v-for="material in state.materialList"
                   :key="material.mat"
-                  data-testid="AddDetal-material_table_row"
+                  :data-testid="`AddDetal-MaterialTable-Row${material.id}`"
                 >
-                  <td>{{ material.designation }}</td>
-                  <td>{{ material.name }}</td>
-                  <td>
+                  <td data-testid="AddDetal-MaterialTableHead-Designation">
+                    {{ material.designation }}
+                  </td>
+                  <td data-testid="AddDetal-MaterialTableHead-Name">
+                    {{ material.name }}
+                  </td>
+                  <td data-testid="AddDetal-MaterialTableHead-Units">
                     <span v-if="material.units == 1"> шт</span>
                     <span v-if="material.units == 2"> л </span>
                     <span v-if="material.units == 3"> кг</span>
                     <span v-if="material.units == 4"> м </span>
                     <span v-if="material.units == 5"> м.куб</span>
                   </td>
-                  <td>{{ material.quantity }}</td>
+                  <td data-testid="AddDetal-MaterialTableHead-Quantity">
+                    {{ material.quantity }}
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -79,66 +110,105 @@
               :instanMaterial="3"
               :getOneMaterial="false"
               :allMaterial="state.materialList"
-              data-testid="AddDetal-modal_base_material"
+              :data-testid="`AddDetal-ModalBaseMaterial${state.modalMaterialKey}`"
             />
             <div
               class="btn-control"
               v-if="state.hasAcess"
-              data-testid="AddDetal-add_material_button"
+              data-testid="AddDetal-AddMaterialButton"
             >
-              <button class="btn-small btn-add" @click="addPokMat">
+              <button
+                class="btn-small btn-add"
+                @click="addPokMat"
+                data-testid="AddDetal-AddPokMat-AddButton"
+              >
                 Добавить
               </button>
             </div>
           </div>
-          <div>
-            <h3>Описание / Примечание</h3>
+          <div data-testid="AddDetal-Description">
+            <h3 data-testid="AddDetal-Description-Title">
+              Описание / Примечание
+            </h3>
             <textarea
               maxlength="250"
               class="textarea"
               v-model.trim="state.obj.description"
               cols="30"
               rows="10"
-              data-testid="AddDetal-description_textarea"
+              data-testid="AddDetal-Description-Textarea"
             ></textarea>
           </div>
         </div>
-        <div class="content_left_block_right">
-          <div>
-            <h3>Параметры детали</h3>
-            <table class="tables_bf" data-testid="AddDetal-parameters_table">
+        <div
+          class="content_left_block_right"
+          data-testid="AddDetal-LeftContentBlock-Right"
+        >
+          <div data-testid="AddDetal-LeftContent-BlockParameters">
+            <h3 data-testid="AddDetal-LeftContent-Title">Параметры детали</h3>
+            <table class="tables_bf" data-testid="AddDetal-Parameters-Table">
               <thead>
-                <tr data-testid="AddDetal-parameters_table_header">
-                  <th>Наименование</th>
-                  <th>ЕИ</th>
-                  <th>Значение</th>
+                <tr data-testid="AddDetal-Parameters-TableHeader">
+                  <th data-testid="AddDetal-Parameters-NameHeader">
+                    Наименование
+                  </th>
+                  <th data-testid="AddDetal-Parameters-EzHeader">ЕИ</th>
+                  <th data-testid="AddDetal-Parameters-ZnachHeader">
+                    Значение
+                  </th>
                 </tr>
               </thead>
-              <tbody data-testid="AddDetal-parameters_table_body">
-                <tr data-testid="AddDetal-parameters_table_row">
-                  <td>
+              <tbody data-testid="AddDetal-Parameters-TableBody">
+                <tr data-testid="AddDetal-Parameters-TableRow">
+                  <td data-testid="AddDetal-Parameters-NormTime">
                     Норма времени подготовительная (учитывается только один раз
                     при изготовлении партии)
                   </td>
-                  <td class="center">{{ state.obj.parametrs.preTime.ez }}</td>
-                  <td class="center">
+                  <td
+                    data-testid="AddDetal-Parameters-PreTimeEz"
+                    class="center"
+                  >
+                    {{ state.obj.parametrs.preTime.ez }}
+                  </td>
+                  <td
+                    class="center"
+                    data-testid="AddDetal-Parameters-PreTimeZnach"
+                  >
                     {{ state.obj.parametrs.preTime.znach }}
                   </td>
                 </tr>
 
-                <tr data-testid="AddDetal-parameters_table_row">
-                  <td>Норма времени вспомогателная</td>
-                  <td class="center">
+                <tr data-testid="AddDetal-Parameters-TableRow">
+                  <td data-testid="AddDetal-Parameters-helperTimeTitle">
+                    Норма времени вспомогательная
+                  </td>
+                  <td
+                    class="center"
+                    data-testid="AddDetal-Parameters-helperTimeEz"
+                  >
                     {{ state.obj.parametrs.helperTime.ez }}
                   </td>
-                  <td class="center">
+                  <td
+                    class="center"
+                    data-testid="AddDetal-Parameters-helperTimeZnach"
+                  >
                     {{ state.obj.parametrs.helperTime.znach }}
                   </td>
                 </tr>
-                <tr data-testid="AddDetal-parameters_table_row">
-                  <td>Норма времени основная</td>
-                  <td class="center">{{ state.obj.parametrs.mainTime.ez }}</td>
-                  <td class="center">
+                <tr data-testid="AddDetal-Parameters-TableRow">
+                  <td data-testid="AddDetal-Parameters-NormTimeMain">
+                    Норма времени основная
+                  </td>
+                  <td
+                    class="center"
+                    data-testid="AddDetal-Parameters-NormTimeMainEz"
+                  >
+                    {{ state.obj.parametrs.mainTime.ez }}
+                  </td>
+                  <td
+                    class="center"
+                    data-testid="AddDetal-Parameters-NormTimeMainZnach"
+                  >
                     {{ state.obj.parametrs.mainTime.znach }}
                   </td>
                 </tr>
@@ -150,30 +220,34 @@
               @unmount_har_zam="unmount_har_zam"
               :acess="state.hasAcess"
               ref="haracteristicZagRef"
-              data-testid="AddDetal-haractersitics_zag"
+              data-testid="AddDetal-HaractersiticsZag"
             />
           </div>
 
-          <h3 class="link_h3" data-testid="AddDetal-cost_header">
+          <h3 class="link_h3" data-testid="AddDetal-CostHeader">
             Себестоимость
           </h3>
-          <h3 class="link_h3" data-testid="AddDetal-change_history_header">
+          <h3 class="link_h3" data-testid="AddDetal-ChangeHistory-Header">
             История изменений
           </h3>
-          <h3 class="link_h3" data-testid="AddDetal-ownership_header">
+          <h3 class="link_h3" data-testid="AddDetal-Ownership-Header">
             Принадлежность
           </h3>
         </div>
       </div>
-      <div class="container__out-btn-control" v-if="state.hasAcess">
+      <div
+        class="container__out-btn-control"
+        v-if="state.hasAcess"
+        data-testid="AddDetal-ButtonControl-Wrapper"
+      >
         <div
           class="btn-control out-btn-control control-save"
-          data-testid="AddDetal-out_btn_control"
+          data-testid="AddDetal-ButtonControl"
         >
           <button
             class="btn-status"
             @click="exit"
-            data-testid="AddDetal-base_button"
+            data-testid="AddDetal-Base-Button"
           >
             В базу
           </button>
@@ -181,7 +255,7 @@
             class="btn-status btn-black"
             style="height: 0px"
             @click="saveDetal"
-            data-testid="AddDetal-save_button"
+            data-testid="AddDetal-Save-Button"
           >
             Сохранить
           </button>
@@ -189,10 +263,13 @@
       </div>
     </div>
 
-    <div class="right_content">
-      <div>
-        <div v-if="state.dataMedia" data-testid="AddDetal-media_files">
-          <h3>Медиа файлы</h3>
+    <div class="right_content" data-testid="AddDetal-RightContent-Wrapper">
+      <div data-testid="AddDetal-RightContent">
+        <div
+          v-if="state.dataMedia"
+          data-testid="AddDetal-RightContent-MediaFiles"
+        >
+          <h3 data-testid="AddDetal-RightContent-Title">Медиа файлы</h3>
           <MediaSlider
             v-if="state.dataMedia"
             :static="true"
@@ -200,30 +277,35 @@
             :key="state.dataMedia.length"
             :width="'width: 30%;'"
             :width_main="'width: 97%;'"
-            data-testid="AddDetal-media_slider"
+            data-testid="AddDetal-Media-Slider"
           />
         </div>
-        <h3 data-testid="AddDetal-documents_header">Документы</h3>
+        <h3 data-testid="AddDetal-Documents-Header">Документы</h3>
         <MiniTableDocument
           :arrFileGet="state.documentsData"
           @unmount="setDocs"
           style="margin-top: 50px"
           :key="state.documentsData.length"
-          data-testid="AddDetal-mini_table_document"
+          data-testid="AddDetal-MiniTable-Document"
         />
-        <div style="height: 50px" data-testid="AddDetal-file_loader">
-          <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
+        <div style="height: 50px" data-testid="AddDetal-FileLoader">
+          <FileLoader
+            :typeGetFile="'getfile'"
+            @unmount="file_unmount"
+            data-testid="AddDetal-FileLoader-Get"
+          />
         </div>
       </div>
       <div
         class="btn-control"
         v-if="state.hasAcess"
-        data-testid="AddDetal-add_file_button"
+        data-testid="AddDetal-AddFile-Button"
       >
         <button
           class="btn-small"
           @click="addFileModal"
           style="margin-top: 50px"
+          data-testid="AddDetal-AddButton-Modal"
         >
           Добавить из базы
         </button>
@@ -235,9 +317,9 @@
       :fileArrModal="state.documentsData"
       @unmount="unmount_filemodal"
       :search="state.obj.designation"
-      data-testid="AddDetal-modal_base_files"
+      data-testid="AddDetal-Modal-BaseFiles"
     />
-    <Loader v-if="state.loader" data-testid="AddDetal-loader" />
+    <Loader v-if="state.loader" data-testid="AddDetal-Loader" />
   </div>
 </template>
 <script setup lang="ts">
@@ -435,8 +517,15 @@ const saveDetal = async (): Promise<void> => {
   );
 
   // Пробегаемся по материалам и добавляем нужные поля
-  const matListsPrepend = [];
-
+  const matListsPrepend = state.materialList.map(item => {
+    return {
+      quantity: item.quantity,
+      units: item.units,
+      designation: item.designation,
+      id: item.id,
+      name: item.name
+    };
+  });
   state.formData.append('materialList', JSON.stringify(matListsPrepend));
 
   const res = await detalStore.createNewDetal(state.formData);

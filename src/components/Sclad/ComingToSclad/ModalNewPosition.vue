@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalNewPosition-Container">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -44,30 +44,30 @@
             <tbody data-testid="ModalNewPosition-TableBody">
               <tr
                 v-for="pos of state.position_list"
-                :key="pos"
-                data-testid="ModalNewPosition-TableRow"
+                :key="pos.id"
+                :data-testid="`ModalNewPosition-TableRow${pos.id}`"
               >
-                <td data-testid="ModalNewPosition-TableRow-Name">
+                <td :data-testid="`ModalNewPosition-TableRow-Name${pos.id}`">
                   {{ pos.name }}
                 </td>
-                <td data-testid="ModalNewPosition-TableRow-Type">
+                <td :data-testid="`ModalNewPosition-TableRow-Type${pos.id}`">
                   {{ returnTypePositions(pos.type) }}
                 </td>
                 <td
                   class="center"
-                  data-testid="ModalNewPosition-TableRow-Quantity"
+                  :data-testid="`ModalNewPosition-TableRow-Quantity${pos.id}`"
                 >
                   {{ pos.kol }}
                 </td>
                 <td
                   class="center_block checkbox_parent"
                   style="border: none; border-bottom: 1px solid #e4e4e4ce"
-                  data-testid="ModalNewPosition-TableRow-Delete"
+                  :data-testid="`ModalNewPosition-TableRow-Delete${pos.id}`"
                 >
                   <p
                     class="checkbox_block_det"
                     @click="delProd(pos)"
-                    data-testid="ModalNewPosition-TableRow-DeleteIcon"
+                    :data-testid="`ModalNewPosition-TableRow-DeleteIcon${pos.id}`"
                   ></p>
                 </td>
               </tr>
@@ -124,6 +124,7 @@ import {
   returnTypePosition,
   TypeCategoryEnum
 } from '@sep-erp-server/zod-shared';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 const emits = defineEmits(['unmount']);
 const authStore = useAuthStore();
@@ -143,6 +144,8 @@ const state = reactive({
     )
   )
 });
+
+const props = defineProps<IDataTestidProp>();
 
 const unmount_table = data => {
   if (!data) return false;

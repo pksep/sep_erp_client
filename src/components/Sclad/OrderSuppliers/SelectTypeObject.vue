@@ -1,5 +1,9 @@
 <template>
-  <div class="select_type_coming" v-if="!state.tc">
+  <div
+    class="select_type_coming"
+    v-if="!state.tc"
+    :data-testid="props.dataTestid"
+  >
     <div
       class="type-operation"
       @click="state.tc = 'Поставщики'"

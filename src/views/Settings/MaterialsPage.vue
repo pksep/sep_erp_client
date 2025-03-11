@@ -94,7 +94,7 @@
       :key="state.keyModals"
       :instance="Number(route.params.instance)"
       :type_open="state.typeOpenModal"
-      data-testid="MaterialsPage-ModalAddEditMat"
+      :data-testid="`MaterialsPage-ModalAddEditMat${state.keyModals}`"
     />
     <Loader v-if="state.loader" data-testid="MaterialsPage-Loader" />
   </div>

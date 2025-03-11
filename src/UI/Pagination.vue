@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="pagination-main"
-    data-testid="Pagination-PaginationMain-Container"
-  >
+  <div class="pagination-main" :data-testid="props.dataTestid">
     <div
       class="item menu_span td-row slider"
       @click="paginateIncrement"
@@ -28,7 +25,7 @@
           'item menu_span td-row ' + (state.current == item && 'td-row-all')
         "
         @click="changePaginate(item)"
-        data-testid="Pagination-PageItem-Container"
+        :data-testid="`Pagination-PageItem-Container${item}`"
       >
         {{ item + 1 }}
       </div>

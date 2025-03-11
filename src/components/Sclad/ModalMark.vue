@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalMark-Container">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount', 'closed')"
@@ -94,30 +94,44 @@
 
         <h3 data-testid="ModalMark-FieldsTitle">Поля для заполнения</h3>
         <div data-testid="ModalMark-Fields">
-          <p class="flex_p">
-            <span style="font-weight: bold">Дата исполнения:</span>
+          <p class="flex_p" data-testid="ModalMark-Fields-Flex">
+            <span style="font-weight: bold" data-testid="ModalMark-Fields-Title"
+              >Дата исполнения:</span
+            >
             <DatePicterCustom
               :ket="state.date"
               @unmount="changeDatePicter"
               :dateStart="state.date"
               :classs="'select_big'"
+              data-testid="ModalMark-DatePicterCustom"
             />
           </p>
-          <p>
-            <span style="font-weight: bold">Исполнитель:</span>
-            <select class="sle" v-model="state.userId">
+          <p data-testid="ModalMark-Executive-Paragraph">
+            <span
+              data-testid="ModalMark-Executive-Title"
+              style="font-weight: bold"
+              >Исполнитель:</span
+            >
+            <select
+              class="sle"
+              v-model="state.userId"
+              data-testid="ModalMark-Executive-Select"
+            >
               <option
                 v-for="user in state.userOptaions"
                 :class="user?.used ? 'select_user' : ''"
                 :key="user"
                 :value="user.id"
+                :data-testid="`ModalMark-Executive-Select${user.id}`"
               >
                 {{ user.login }}
               </option>
             </select>
           </p>
-          <p>
-            <span style="font-weight: bold"
+          <p data-testid="ModalMark-Executive-CountParagraph">
+            <span
+              style="font-weight: bold"
+              data-testid="ModalMark-Executive-CountText"
               >Количество выполненных
               {{
                 state.typeIzdFromProps === ProductionOperationType.metalworking
@@ -131,12 +145,15 @@
               :min="state.minDet"
               :max="state.objMaxDet"
               :value="state.actualKol"
+              data-testid="ModalMark-Executive-CountInput"
               @input="changeMarkKol"
             />
           </p>
 
-          <p>
-            <span style="font-weight: bold"
+          <p data-testid="ModalMark-Executive-Paragraph">
+            <span
+              style="font-weight: bold"
+              data-testid="ModalMark-Executive-Title"
               >Количество отгруженных
               {{
                 state.typeIzdFromProps === ProductionOperationType.metalworking
@@ -146,57 +163,80 @@
             >
             {{ state.quantityShipped }}
           </p>
-          <p>
-            <span style="font-weight: bold">Брак: </span>
-            <span style="font-weight: bold">
+          <p data-testid="ModalMark-FlawParagraph">
+            <span style="font-weight: bold" data-testid="ModalMark-FlawTitle"
+              >Брак:
+            </span>
+            <span
+              style="font-weight: bold"
+              data-testid="ModalMark-FlawTitleInput"
+            >
               <input
                 type="checkbox"
                 v-model="state.brak"
+                data-testid="ModalMark-FlawInput"
                 :disabled="
-                  state.objKolvoCreateInOperation + state.actualKol >
-                    state.objMaxDet && state?.currentMark?.brak
+                  state.actualKol > state.objMaxDet && state?.currentMark?.brak
                 "
               />
             </span>
           </p>
-          <p>
-            <span style="font-weight: bold"
+          <p data-testid="ModalMark-FactParagraph">
+            <span style="font-weight: bold" data-testid="ModalMark-FactTitle"
               >Фактическое время выполнения в мин.:</span
             >
-            <span style="font-weight: bold">
-              <input type="number" v-model="state.executionTime" />
+            <span
+              style="font-weight: bold"
+              data-testid="ModalMark-FactTitleInput"
+            >
+              <input
+                data-testid="ModalMark-FactInput"
+                type="number"
+                v-model="state.executionTime"
+              />
             </span>
           </p>
         </div>
 
-        <div>
-          <span style="font-weight: bold"
+        <div data-testid="ModalMark-Time1Operation">
+          <span
+            data-testid="ModalMark-Time1Operation-Title"
+            style="font-weight: bold"
             >Время выполнения 1 операции:
             {{ state.timeExecutionOneOperation }} м.</span
           >
-          <table class="table-time">
-            <thead>
-              <tr>
-                <th>Подготовительное</th>
-                <th>Вспомогательное</th>
-                <th>Основное</th>
+          <table
+            class="table-time"
+            data-testid="ModalMark-Time1Operation-Table"
+          >
+            <thead data-testid="ModalMark-Time1Operation-Thead">
+              <tr data-testid="ModalMark-Time1Operation-TableRow">
+                <th data-testid="ModalMark-Time1TableHeader-preTime">
+                  Подготовительное
+                </th>
+                <th data-testid="ModalMark-Time1TableHeader-helperTime">
+                  Вспомогательное
+                </th>
+                <th data-testid="ModalMark-Time1TableHeader-mainTime">
+                  Основное
+                </th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td>
+            <tbody data-testid="ModalMark-Time1TableBody-Tbody">
+              <tr data-testid="ModalMark-Time1TableBody-TableRow">
+                <td data-testid="ModalMark-Time1TableData-preTime">
                   <input
                     type="number"
                     v-model="state.operationExecutionTime.preTime"
                   />
                 </td>
-                <td>
+                <td data-testid="ModalMark-Time1TableData-helperTime">
                   <input
                     type="number"
                     v-model="state.operationExecutionTime.helperTime"
                   />
                 </td>
-                <td>
+                <td data-testid="ModalMark-Time1TableData-mainTime">
                   <input
                     type="number"
                     v-model="state.operationExecutionTime.mainTime"
@@ -207,15 +247,26 @@
           </table>
         </div>
 
-        <h3>Примечание</h3>
-        <textarea maxlength="250" v-model="state.description"></textarea>
+        <h3 data-testid="ModalMark-Note-Title">Примечание</h3>
+        <textarea
+          data-testid="ModalMark-Note-TextArea"
+          maxlength="250"
+          v-model="state.description"
+        ></textarea>
 
-        <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control">
+        <div
+          class="container__out-btn-control"
+          data-testid="ModalMark-Button-Control-Wrapper"
+        >
+          <div
+            class="btn-control out-btn-control"
+            data-testid="ModalMark-Button-Control"
+          >
             <button
               class="btn-status"
               @click="historyActions"
               v-if="props.update"
+              data-testid="ModalMark-Button-History"
             >
               История изменений
             </button>
@@ -223,10 +274,16 @@
               class="btn-status btn-black"
               @click="save"
               v-if="!props.update"
+              data-testid="ModalMark-Button-Save"
             >
               Сохранить Отметку
             </button>
-            <button class="btn-status btn-black" @click="fethUpdate" v-else>
+            <button
+              v-else
+              class="btn-status btn-black"
+              @click="fethUpdate"
+              data-testid="ModalMark-Button-Update"
+            >
               Обновить Отметку
             </button>
           </div>
@@ -240,6 +297,7 @@
       :type="'mark'"
       :object_id="props.markId"
       :name="`Отметка о выполнении от ${state.date}`"
+      :data-testid="`ModalMark-ModalHistoryAction${props.markId}`"
     />
   </div>
 </template>
@@ -528,7 +586,7 @@ onBeforeMount(async () => {
           state.izd.current.marks
             .filter(mark => mark.id !== Number(props.markId))
             .reduce((sum, mark) => {
-              if (!mark.brak || !mark.ban)
+              if (!mark.brak && !mark.ban)
                 sum += moreMinusNum(mark.kol - mark.quantity_shipped);
               return sum;
             }, 0)

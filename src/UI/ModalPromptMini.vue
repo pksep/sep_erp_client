@@ -1,12 +1,8 @@
 <template>
-  <div
-    class="mini_modal_background"
-    data-testid="ModalPromptMini-Background-Container"
-  ></div>
-  <div class="mini-modal" data-testid="ModalPromptMini-Modal-Container">
+  <div :data-testid="props.dataTestid">
     <div
       class="cross"
-      @click="emit('unmount', false)"
+      @click="emits('unmount', false)"
       data-testid="ModalPromptMini-Cross-Container"
     >
       <span data-testid="ModalPromptMini-Span-Text">{{ props.text }}</span>
@@ -19,14 +15,14 @@
     <div class="btn-control" data-testid="ModalPromptMini-BtnControl-Container">
       <button
         class="btn-small btn-del"
-        @click="emit('unmount', false)"
+        @click="emits('unmount', false)"
         data-testid="ModalPromptMini-Button-Cancel"
       >
         Отмена
       </button>
       <button
         class="btn-small btn-add"
-        @click="emit('unmount', true)"
+        @click="emits('unmount', true)"
         data-testid="ModalPromptMini-Button-Confirm"
       >
         Подтвердить
@@ -46,7 +42,7 @@ import { IModalPromptMiniProps } from '@/UI/interfaces/interfaces';
  */
 
 const props = withDefaults(defineProps<IModalPromptMiniProps>(), {});
-const emit = defineEmits(['unmount']);
+const emits = defineEmits(['unmount']);
 </script>
 
 <style scoped>

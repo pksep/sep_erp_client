@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="right-menu-modal informat"
-    data-testid="ModalUncomplectKit-Container"
-  >
+  <div class="right-menu-modal informat" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -29,45 +26,53 @@
             v-for="(item, inx) of state.assemblyKits"
             :key="inx"
             class="block"
-            data-testid="ModalUncomplectKit-AssemblyBlock"
+            :data-testid="`ModalUncomplectKit-AssemblyBlock${item.id}`"
           >
-            <h3 data-testid="ModalUncomplectKit-AssemblyTitle">
+            <h3 data-testid="`ModalUncomplectKit-AssemblyTitle${item.id}`">
               Набор для разкомплектовки № {{ inx + 1 }}
             </h3>
-            <table data-testid="ModalUncomplectKit-AssemblyTable">
-              <thead data-testid="ModalUncomplectKit-AssemblyTableHead">
-                <tr data-testid="ModalUncomplectKit-AssemblyTableHeader">
+            <table :data-testid="`ModalUncomplectKit-AssemblyTable${item.id}`">
+              <thead
+                :data-testid="`ModalUncomplectKit-AssemblyTableHead${item.id}`"
+              >
+                <tr
+                  :data-testid="`ModalUncomplectKit-AssemblyTableHeader${item.id}`"
+                >
                   <td
                     class="center"
-                    data-testid="ModalUncomplectKit-AssemblyTableHeaderKitNumber"
+                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitNumber${item.id}`"
                   >
                     № Набора
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalUncomplectKit-AssemblyTableHeaderKitQuantity"
+                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitQuantity${item.id}`"
                   >
                     Кол-во в наборе
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalUncomplectKit-AssemblyTableHeaderKitTransferred"
+                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitTransferred${item.id}`"
                   >
                     Передано на сборку
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalUncomplectKit-AssemblyTableHeaderUncomplect"
+                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderUncomplect${item.id}`"
                   >
                     К разкомплектовке
                   </td>
                 </tr>
               </thead>
-              <tbody data-testid="ModalUncomplectKit-AssemblyTableBody">
-                <tr data-testid="ModalUncomplectKit-AssemblyTableRow">
+              <tbody
+                :data-testid="`ModalUncomplectKit-AssemblyTableBody${item.id}`"
+              >
+                <tr
+                  :data-testid="`ModalUncomplectKit-AssemblyTableRow${item.id}`"
+                >
                   <td
                     class="cetner"
-                    data-testid="ModalUncomplectKit-AssemblyTableKitOrder"
+                    :data-testid="`ModalUncomplectKit-AssemblyTableKitOrder${item.id}`"
                   >
                     {{
                       item?.number_order ||
@@ -76,20 +81,20 @@
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalUncomplectKit-AssemblyTableKitCollected"
+                    :data-testid="`ModalUncomplectKit-AssemblyTableKitCollected${item.id}`"
                   >
                     {{ item.kolvo_collected }}
                   </td>
                   <!-- Кол-во в наборе -->
                   <td
                     class="center"
-                    data-testid="ModalUncomplectKit-AssemblyTableKitSubmitted"
+                    :data-testid="`ModalUncomplectKit-AssemblyTableKitSubmitted${item.id}`"
                   >
                     {{ item.kolvo_submitted }}
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalUncomplectKit-AssemblyTableKitInput"
+                    :data-testid="`ModalUncomplectKit-AssemblyTableKitInput${item.id}`"
                   >
                     <input
                       type="number"
@@ -111,17 +116,17 @@
             <div
               class="btn-control"
               v-if="state.hasAcess"
-              data-testid="ModalUncomplectKit-UncomplectButtonContainer"
+              :data-testid="`ModalUncomplectKit-UncomplectButtonContainer${item.id}`"
             >
               <button
                 class="btn-small btn-add"
                 @click="startToWokring(inx)"
-                data-testid="ModalUncomplectKit-UncomplectButton"
+                :data-testid="`ModalUncomplectKit-UncomplectButton${item.id}`"
               >
                 Разкомплектовать
               </button>
             </div>
-            <hr data-testid="ModalUncomplectKit-HorizontalRule" />
+            <hr :data-testid="`ModalUncomplectKit-HorizontalRule${item.id}`" />
           </div>
         </div>
       </div>

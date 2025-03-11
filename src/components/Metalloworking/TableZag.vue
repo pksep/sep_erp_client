@@ -1,8 +1,5 @@
 <template>
-  <div
-    v-if="props.characteristics"
-    data-testid="TableZag-CharacteristicsContainer"
-  >
+  <div v-if="props.characteristics" :date-testid="props.dataTestid">
     <tr v-if="props.characteristics.length" data-testid="TableZag-LengthRow">
       <td data-testid="TableZag-LengthLabel">Д</td>
       <td data-testid="TableZag-LengthUnit">мм</td>

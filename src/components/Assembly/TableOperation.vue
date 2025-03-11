@@ -1,5 +1,5 @@
 <template>
-  <div class="body_container" data-testid="TableOperation-bodyContainer">
+  <div class="body_container" :data-testid="props.dataTestid">
     <div
       @scroll="callPagination"
       class="scroll-table"
@@ -572,13 +572,13 @@
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="TableOperation-ModalOpenFile"
+      :data-testid="`TableOperation-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalDescription
       v-if="state.descriptionKey"
       :key="state.descriptionKey"
       :parametrs="state.description"
-      data-testid="TableOperation-ModalDescription"
+      :data-testid="`TableOperation-ModalDescription-${state.description}`"
     />
 
     <ModalMark
@@ -588,7 +588,7 @@
       :max-by-complect="state.maxByComplect"
       :mark-id="state.selectMarkId"
       @unmount="unmountMarksUpdate"
-      data-testid="TableOperation-ModalMark-Update"
+      :data-testid="`TableOperation-ModalMark-Update${state.selectMarkId}`"
     />
 
     <ModalMark
@@ -600,7 +600,7 @@
       :max-by-complect="state.maxByComplect"
       :type-izd="ProductionOperationType.assembly"
       @unmount="unmountMarks"
-      data-testid="TableOperation-ModalMark-Create"
+      :data-testid="`TableOperation-ModalMark-Create${state.assembleId}`"
     />
 
     <ModalShipmentsToIzed
@@ -608,26 +608,26 @@
       :key="state.shipmentKey"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
-      data-testid="TableOperation-ModalShipmentsToIzed"
+      :data-testid="`TableOperation-ModalShipmentsToIzed${state.idForSchipment}`"
     />
     <ModalProduct
       :id="state.parametrsObj"
       :key="state.modalProductKey"
       v-if="state.modalProductKey"
-      data-testid="TableOperation-ModalProduct"
+      :data-testid="`TableOperation-ModalProduct${state.parametrsObj}`"
     />
     <ModalCbed
       :id="state.parametrsObj"
       :key="state.modalCbedKey"
       v-if="state.modalCbedKey"
-      data-testid="TableOperation-ModalCbed"
+      :data-testid="`TableOperation-ModalCbed${state.parametrsObj}`"
     />
     <ModalOperationPath
       @unmount="unmount_operation_path"
       :assemble-id="state.assembleProps.id"
       v-if="state.keyOperationPathModal"
       :key="state.keyOperationPathModal"
-      data-testid="TableOperation-ModalOperationPath"
+      :data-testid="`TableOperation-ModalOperationPath${state.assembleProps.id}`"
     />
 
     <Loader v-if="state.loader" data-testid="TableOperation-Loader" />
@@ -679,6 +679,7 @@ const props = withDefaults(defineProps<ITableOperationProps>(), {
     isAssembly: false,
     parentId: null
   }),
+  dataTestid: 'TableOperation-BodyContainer',
   selectStatusOperation: () => AssembleStatus.all
 });
 

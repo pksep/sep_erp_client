@@ -44,8 +44,8 @@
           <tbody>
             <tr
               v-for="(subtypeMaterial, inx) of state.getAllMaterials"
-              :key="subtypeMaterial"
-              data-testid="OrderToWay-Tr-MaterialRow"
+              :key="subtypeMaterial.id"
+              :data-testid="`OrderToWay-Tr-MaterialRow${subtypeMaterial.id}`"
             >
               <td class="center" data-testid="OrderToWay-Td-Number">
                 {{ (state.inxMet = inx + 1) }}
@@ -125,7 +125,11 @@
               <th id="th9" data-testid="OrderToWay-Th-Details">Подробнее</th>
             </tr>
           </thead>
-          <tbody v-for="(works, inx) of state.getStockOrders" :key="works">
+          <tbody
+            v-for="(works, inx) of state.getStockOrders"
+            :key="works.id"
+            :data-testid="`OrderToWay-Tbody${works.id}`"
+          >
             <tr
               class="td-row"
               @click="setWorkers(works)"
@@ -167,10 +171,13 @@
                 data-testid="OrderToWay-Td-Details"
               >
                 <!-- Подробнее -->
-                <div class="tooltiptext">
-                  <table>
-                    <tbody>
-                      <tr>
+                <div
+                  class="tooltiptext"
+                  data-testid="OrderToWay-Table-TooltipText"
+                >
+                  <table data-testid="OrderToWay-Table">
+                    <tbody data-testid="OrderToWay-TableRow-Tbody">
+                      <tr data-testid="OrderToWay-TableRow">
                         <th data-testid="OrderToWay-Th-Designation">
                           Обозначение
                         </th>
@@ -182,8 +189,12 @@
                       </tr>
                     </tbody>
 
-                    <tbody v-for="obj of works.items" :key="obj">
-                      <tr>
+                    <tbody
+                      v-for="obj of works.items"
+                      :key="obj.id"
+                      :data-testid="`OrderToWay-WorkItems-TableRow${obj.id}`"
+                    >
+                      <tr data-testid="OrderToWay-TableRow">
                         <td data-testid="OrderToWay-Td-Designation">
                           {{ returnTypeObj(obj).designation }}
                         </td>
@@ -233,7 +244,7 @@
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="OrderToWay-ModalOpenFile-Modal"
+      :data-testid="`OrderToWay-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
   </div>
 </template>

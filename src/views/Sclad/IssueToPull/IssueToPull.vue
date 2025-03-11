@@ -44,12 +44,13 @@
       v-if="state.showShipmentModal && state.selectShipments?.id"
       :key="state.shipmentKey"
       :shipments_id="state.selectShipments.id"
-      data-testid="IssueToPull-ShipmentDetails-ModalShComlit"
+      :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.selectShipments.id}`"
     />
     <ModalShComplitList
       v-if="state.showShComplitModal"
       :key="state.shipmentComplitKey"
       :shipment-id="state.selectShipments?.id"
+      :data-testid="`IssueToPull-ShipmentDetails-ModalShComlitList${state.selectShipments.id}`"
     />
   </div>
 </template>

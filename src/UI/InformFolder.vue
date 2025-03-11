@@ -2,12 +2,12 @@
   <div
     class="main"
     v-if="state.messages.length"
-    data-testid="InformFolder-InformFolder-root"
+    :data-testid="props.dataTestid"
   >
     <div
       v-for="(msg, inx) of state.messages"
       :key="inx"
-      data-testid="InformFolder-InformFolder-Messages"
+      :data-testid="`InformFolder-InformFolder-Messages${msg.id}`"
     >
       <div
         class="message-folder-block"
@@ -44,8 +44,12 @@
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
 import { useNotificationsStore } from '@/stores/notifications';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 const notificationsStore = useNotificationsStore();
+
+const props = defineProps<IDataTestidProp>();
+
 const state = reactive({
   messages: [],
   userActionNotified: computed(() => notificationsStore.getUserActionNotified)

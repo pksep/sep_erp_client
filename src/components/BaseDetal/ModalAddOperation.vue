@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalAddOperation-RightMenuModal">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -28,7 +28,7 @@
                 v-for="operation in state.getTypeOperations"
                 :key="operation"
                 :value="operation.id"
-                data-testid="ModalAddOperation-OperationOption"
+                :data-testid="`ModalAddOperation-OperationOption${operation.id}`"
               >
                 {{ operation.name }}
               </option>
@@ -96,9 +96,11 @@
                     <tr
                       v-for="(eq, inx) in state.eqList"
                       :key="eq"
-                      data-testid="ModalAddOperation-EquipmentTableRow"
+                      :data-testid="`ModalAddOperation-EquipmentTableRow${eq.id}`"
                     >
-                      <td data-testid="ModalAddOperation-EquipmentTableCell">
+                      <td
+                        :data-testid="`ModalAddOperation-EquipmentTableCell${eq.id}`"
+                      >
                         {{ inx + 1 }}. {{ eq.name }}
                       </td>
                     </tr>
@@ -159,11 +161,11 @@
                   <tbody data-testid="ModalAddOperation-InstrumentOsnTableBody">
                     <tr
                       v-for="(ins, inx) in state.instrumentOsnList"
-                      :key="ins"
-                      data-testid="ModalAddOperation-InstrumentOsnTableRow"
+                      :key="ins.id"
+                      :data-testid="`ModalAddOperation-InstrumentOsnTableRow${ins.id}`"
                     >
                       <td
-                        data-testid="ModalAddOperation-InstrumentOsnTableCell"
+                        :data-testid="`ModalAddOperation-InstrumentOsnTableCell${ins.id}`"
                       >
                         {{ inx + 1 }}. {{ ins.name }}
                       </td>
@@ -226,11 +228,11 @@
                       <tbody>
                         <tr
                           v-for="(ins, inx) in state.instrumentList"
-                          :key="ins"
-                          data-testid="TableOperation-InstrumentSelection-Item"
+                          :key="ins.id"
+                          :data-testid="`TableOperation-InstrumentSelection-Item${ins.id}`"
                         >
                           <td
-                            data-testid="TableOperation-InstrumentSelection-ItemName"
+                            :data-testid="`TableOperation-InstrumentSelection-ItemName${ins.id}`"
                           >
                             {{ inx + 1 }}. {{ ins.name }}
                           </td>
@@ -290,11 +292,11 @@
                       <tbody>
                         <tr
                           v-for="(ins, inx) in state.instrumentMerList"
-                          :key="ins"
-                          data-testid="TableOperation-MeasuringInstrumentSelection-Item"
+                          :key="ins.id"
+                          :data-testid="`TableOperation-MeasuringInstrumentSelection-Item${ins.id}`"
                         >
                           <td
-                            data-testid="TableOperation-MeasuringInstrumentSelection-ItemName"
+                            :data-testid="`TableOperation-MeasuringInstrumentSelection-ItemName${ins.id}`"
                           >
                             {{ inx + 1 }}. {{ ins.name }}
                           </td>
@@ -362,11 +364,13 @@
                         v-for="doc in state.formData
                           ? state.formData.getAll('document')
                           : []"
-                        :key="doc"
+                        :key="doc.id"
                         class="td-row"
-                        data-testid="TableOperation-Documents-Item"
+                        :data-testid="`TableOperation-Documents-Item${doc.id}`"
                       >
-                        <td data-testid="TableOperation-Documents-ItemName">
+                        <td
+                          :data-testid="`TableOperation-Documents-ItemName${doc.id}`"
+                        >
                           {{ doc.name }}
                         </td>
                       </tr>
@@ -375,10 +379,10 @@
                         :key="doc"
                         class="td-row"
                         @click="setDocs(doc)"
-                        data-testid="TableOperation-Documents-OperationItem"
+                        :data-testid="`TableOperation-Documents-OperationItem${doc.id}`"
                       >
                         <td
-                          data-testid="TableOperation-Documents-OperationItemName"
+                          :data-testid="`TableOperation-Documents-OperationItemName${doc.id}`"
                         >
                           {{ doc.name }}
                         </td>
@@ -507,7 +511,7 @@
       @unmount_instrument="unmount_instrument"
       :listInstrument="state.instrumentList"
       :typeInstrument="1"
-      data-testid="TableOperation-BaseTools-Instrument"
+      :data-testid="`TableOperation-BaseTools-Instrument${state.instrumentKey}`"
     />
 
     <BaseTools
@@ -516,7 +520,7 @@
       @unmount_instrument="unmount_instrument_mer"
       :listInstrument="state.instrumentMerList"
       :typeInstrument="3"
-      data-testid="TableOperation-BaseTools-MeasuringInstrument"
+      :data-testid="`TableOperation-BaseTools-MeasuringInstrument${state.metInstrumentKey}`"
     />
 
     <BaseTools
@@ -525,7 +529,7 @@
       @unmount_instrument="unmount_instrument_osn"
       :listInstrument="state.instrumentOsnList"
       :typeInstrument="2"
-      data-testid="TableOperation-BaseTools-OsnInstrument"
+      :data-testid="`TableOperation-BaseTools-OsnInstrument${state.osnInstrumentKey}`"
     />
 
     <ModalBaseEquipment
@@ -533,14 +537,14 @@
       v-if="state.eqIsShow"
       @unmount_eq="unmount_eq"
       :listEquipment="state.eqList"
-      data-testid="TableOperation-ModalBaseEquipment-Equipment"
+      :data-testid="`TableOperation-ModalBaseEquipment-Equipment${state.eqKey}`"
     />
 
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.showFile"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="TableOperation-ModalOpenFile-OpenFile"
+      :data-testid="`TableOperation-ModalOpenFile-OpenFile${state.eqKey}`"
     />
   </div>
 </template>

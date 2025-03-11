@@ -1,5 +1,5 @@
 <template>
-  <div data-testid="Loader-Loader-Root">
+  <div :data-testid="props.dataTestid">
     <div class="main_svg" data-testid="Loader-Loader-Icon">
       <svg
         data-testid="Loader-Icon-Icon"

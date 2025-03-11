@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalComplect-RightMenuModal">
+  <div class="right-menu-modal" data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -75,6 +75,9 @@
                   <th data-testid="ModalComplect-CbedsTableHead-Count">
                     Кол-во
                   </th>
+                  <th data-testid="ModalComplect-CbedsTableHead-Needs">
+                    Потребность
+                  </th>
                 </tr>
               </thead>
               <tbody data-testid="ModalComplect-CbedsTableBody">
@@ -82,43 +85,45 @@
                   v-for="(cbed, inx) of state.cbeds"
                   :key="cbed.id"
                   class="td-row"
-                  data-testid="ModalComplect-CbedsTableRow"
+                  :data-testid="`ModalComplect-CbedsTableRow${cbed.id}`"
                 >
                   <td
                     class="center"
-                    data-testid="ModalComplect-CbedsTableBody-Number"
+                    :data-testid="`ModalComplect-CbedsTableBody-Number${cbed.id}`"
                   >
                     {{ inx + 1 }}
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalComplect-CbedsTableBody-Photo"
+                    :data-testid="`ModalComplect-CbedsTableBody-Photo${cbed.id}`"
                   >
                     <img
                       class="img_preload"
                       v-if="isImage(cbed?.ava_path)"
                       :src="PATH_TO_FILE_CDN + cbed.ava_path"
-                      data-testid="ModalComplect-CbedsTableBody-PhotoImage"
+                      :data-testid="`ModalComplect-CbedsTableBody-PhotoImage${cbed.id}`"
                     />
                     <img
                       class="img_preload"
                       v-else
                       src="@/assets/img/not_fount_img.jpg"
-                      data-testid="ModalComplect-CbedsTableBody-PhotoNotFound"
+                      :data-testid="`ModalComplect-CbedsTableBody-PhotoNotFound${cbed.id}`"
                     />
                   </td>
-                  <td data-testid="ModalComplect-CbedsTableBody-Designation">
+                  <td
+                    :data-testid="`ModalComplect-CbedsTableBody-Designation${cbed.id}`"
+                  >
                     {{ cbed.designation }}
                   </td>
                   <td
                     @click="showInformIzdel(cbed.id, IzdType.cbed)"
-                    data-testid="ModalComplect-CbedsTableBody-Name"
+                    :data-testid="`ModalComplect-CbedsTableBody-Name${cbed.id}`"
                   >
                     {{ cbed.name }}
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalComplect-CbedsTableBody-CountNeeds"
+                    :data-testid="`ModalComplect-CbedsTableBody-CountNeeds${cbed.id}`"
                   >
                     {{ cbed.count_to_needs }}
                   </td>
@@ -126,7 +131,7 @@
                     class="center"
                     v-show="cbed?.rowColumn"
                     :rowspan="cbed?.rowColumn"
-                    data-testid="ModalComplect-CbedsTableBody-commonNeeds"
+                    :data-testid="`ModalComplect-CbedsTableBody-commonNeeds${cbed.id}`"
                   >
                     {{ cbed.commonNeeds }}
                   </td>
@@ -184,81 +189,83 @@
                   :key="detal.id"
                   class="td-row"
                   @click="showInformIzdel(detal.id, IzdType.detal)"
-                  data-testid="ModalComplect-DetalsTableRow"
+                  :data-testid="`ModalComplect-DetalsTableRow${detal.id}`"
                 >
                   <td
                     class="center"
-                    data-testid="ModalComplect-DetalsTableBody-Number"
+                    :data-testid="`ModalComplect-DetalsTableBody-Number${detal.id}`"
                   >
                     {{ inx + 1 }}
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalComplect-DetalsTableBody-CbedPhoto"
+                    :data-testid="`ModalComplect-DetalsTableBody-CbedPhoto${detal.id}`"
                   >
                     <img
                       class="img_preload"
                       v-if="isImage(detal?.parent_ava)"
                       :src="PATH_TO_FILE_CDN + detal.parent_ava"
-                      data-testid="ModalComplect-DetalsTableBody-CbedPhotoImage"
+                      :data-testid="`ModalComplect-DetalsTableBody-CbedPhotoImage${detal.id}`"
                     />
                     <img
                       class="img_preload"
                       v-else
                       src="@/assets/img/not_fount_img.jpg"
-                      data-testid="ModalComplect-DetalsTableBody-CbedPhotoNotFound"
+                      :data-testid="`ModalComplect-DetalsTableBody-CbedPhotoNotFound${detal.id}`"
                     />
                   </td>
                   <td
-                    data-testid="ModalComplect-DetalsTableBody-CbedDesignation"
+                    :data-testid="`ModalComplect-DetalsTableBody-CbedDesignation${detal.id}`"
                   >
                     {{ detal?.parent_designation || 'нет' }}
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalComplect-DetalsTableBody-Photo"
+                    :data-testid="`ModalComplect-DetalsTableBody-Photo${detal.id}`"
                   >
                     <img
                       class="img_preload"
                       v-if="isImage(detal?.ava_path)"
                       :src="PATH_TO_FILE_CDN + detal.ava_path"
-                      data-testid="ModalComplect-DetalsTableBody-PhotoImage"
+                      :data-testid="`ModalComplect-DetalsTableBody-PhotoImage${detal.id}`"
                     />
                     <img
                       class="img_preload"
                       v-else
                       src="@/assets/img/not_fount_img.jpg"
-                      data-testid="ModalComplect-DetalsTableBody-PhotoNotFound"
+                      :data-testid="`ModalComplect-DetalsTableBody-PhotoNotFound${detal.id}`"
                     />
                   </td>
                   <td
                     class="min_width-120"
-                    data-testid="ModalComplect-DetalsTableBody-Designation"
+                    :data-testid="`ModalComplect-DetalsTableBody-Designation${detal.id}`"
                   >
                     {{ detal.designation }}
                   </td>
                   <td
                     class="min_width-120"
-                    data-testid="ModalComplect-DetalsTableBody-Name"
+                    :data-testid="`ModalComplect-DetalsTableBody-Name${detal.id}`"
                   >
                     {{ detal.name }}
                   </td>
-                  <td data-testid="ModalComplect-DetalsTableBody-Zag">
+                  <td
+                    :data-testid="`ModalComplect-DetalsTableBody-Zag${detal.id}`"
+                  >
                     {{ detal?.zag?.name }}
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalComplect-DetalsTableBody-WorkpieceCharacterization"
+                    :data-testid="`ModalComplect-DetalsTableBody-WorkpieceCharacterization${detal.id}`"
                   >
                     <TableZag
                       :characteristics="detal?.workpiece_characterization"
                       :key="detal.id"
-                      data-testid="ModalComplect-DetalsTableBody-WorkpieceCharacterizationTable"
+                      :data-testid="`ModalComplect-DetalsTableBody-WorkpieceCharacterizationTable${detal.id}`"
                     />
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalComplect-DetalsTableBody-Count"
+                    :data-testid="`ModalComplect-DetalsTableBody-Count${detal.id}`"
                   >
                     {{ detal.count_to_needs }}
                   </td>
@@ -266,7 +273,7 @@
                     class="center"
                     v-show="detal?.rowColumn"
                     :rowspan="detal?.rowColumn"
-                    data-testid="ModalComplect-DetalsTableBody-CommonNeeds"
+                    :data-testid="`ModalComplect-DetalsTableBody-CommonNeeds${detal.id}`"
                   >
                     {{ detal.commonNeeds }}
                   </td>
@@ -297,21 +304,23 @@
                 :key="material.id"
                 @click="openMaterial(material.id)"
                 class="td-row"
-                data-testid="ModalComplect-BuyMaterialsTableBody"
+                :data-testid="`ModalComplect-BuyMaterialsTableBody${material.id}`"
               >
                 <tr>
                   <td
                     class="center"
-                    data-testid="ModalComplect-BuyMaterialsTableBody-Number"
+                    :data-testid="`ModalComplect-BuyMaterialsTableBody-Number${material.id}`"
                   >
                     {{ inx + 1 }}
                   </td>
-                  <td data-testid="ModalComplect-BuyMaterialsTableBody-Name">
+                  <td
+                    :data-testid="`ModalComplect-BuyMaterialsTableBody-Name${material.id}`"
+                  >
                     {{ material?.name }}
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalComplect-BuyMaterialsTableBody-Count"
+                    :data-testid="`ModalComplect-BuyMaterialsTableBody-Count${material.id}`"
                   >
                     {{ material.count_to_needs }}
                   </td>
@@ -349,26 +358,28 @@
                   :key="material.id"
                   @click="openMaterial(material.id)"
                   class="td-row"
-                  data-testid="ModalComplect-DetailMaterialsTableRow"
+                  :data-testid="`ModalComplect-DetailMaterialsTableRow${material.id}`"
                 >
                   <td
                     class="center"
-                    data-testid="ModalComplect-DetailMaterialsTableBody-Number"
+                    :data-testid="`ModalComplect-DetailMaterialsTableBody-Number${material.id}`"
                   >
                     {{ inx + 1 }}
                   </td>
-                  <td data-testid="ModalComplect-DetailMaterialsTableBody-Name">
+                  <td
+                    :data-testid="`ModalComplect-DetailMaterialsTableBody-Name${material.id}`"
+                  >
                     {{ material?.name }}
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalComplect-DetailMaterialsTableBody-Mass"
+                    :data-testid="`ModalComplect-DetailMaterialsTableBody-Mass${material.id}`"
                   >
                     {{ material?.mass || 0 }}
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalComplect-DetailMaterialsTableBody-Length"
+                    :data-testid="`ModalComplect-DetailMaterialsTableBody-Length${material.id}`"
                   >
                     {{ material?.len || 0 }}
                   </td>
@@ -402,27 +413,29 @@
                 </tr>
               </thead>
               <tbody
-                data-testid="ModalComplect-ConsumableMaterialsTableBody"
                 v-for="(material, inx) of state.materials.three"
                 :key="material.id"
                 @click="openMaterial(material.id)"
                 class="td-row"
+                :data-testid="`ModalComplect-ConsumableMaterials-TableBody${material.id}`"
               >
-                <tr data-testid="ModalComplect-ConsumableMaterialsTableRow">
+                <tr
+                  :data-testid="`ModalComplect-ConsumableMaterials-TableRow${material.id}`"
+                >
                   <td
                     class="center"
-                    data-testid="ModalComplect-ConsumableMaterialsTableBody-Number"
+                    :data-testid="`ModalComplect-ConsumableMaterialsTableBody-Number${material.id}`"
                   >
                     {{ inx + 1 }}
                   </td>
                   <td
-                    data-testid="ModalComplect-ConsumableMaterialsTableBody-Name"
+                    :data-testid="`ModalComplect-ConsumableMaterialsTableBody-Name${material.id}`"
                   >
                     {{ material?.name }}
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalComplect-ConsumableMaterialsTableBody-Count"
+                    :data-testid="`ModalComplect-ConsumableMaterialsTableBody-Count${material.id}`"
                   >
                     {{ material.count_to_needs }}
                   </td>
@@ -438,20 +451,20 @@
       v-if="state.parametrsDetal"
       :id="state.parametrsDetal"
       :is="ModalDetal"
-      data-testid="ModalComplect-ModalDetal"
+      :data-testid="`ModalComplect-ModalDetal${state.parametrsDetal}`"
     />
     <ModalCbed
       :id="state.parametrsCbed"
       :key="state.cbedModalKey"
       v-if="state.parametrsCbed"
       :is="ModalCbed"
-      data-testid="ModalComplect-ModalCbed"
+      :data-testid="`ModalComplect-ModalCbed${state.parametrsCbed}`"
     />
     <ModalMaterialInformation
       :key="state.materialKey"
       v-if="state.materialId"
       :id="state.materialId"
-      data-testid="ModalComplect-ModalMaterialInformation"
+      :data-testid="`ModalComplect-ModalMaterialInformation${state.materialId}`"
     />
     <Loader v-if="state.loader" data-testid="ModalComplect-Loader" />
   </div>

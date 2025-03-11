@@ -1,53 +1,53 @@
 <template>
-  <div>
-    <Loader v-if="state.loader" data-testid="ModalShComplitList-loader" />
+  <div :data-testid="props.dataTestid">
+    <Loader v-if="state.loader" data-testid="ModalShComplitList-Loader" />
     <div
       v-else
       class="right-menu-modal"
-      data-testid="ModalShComplitList-right-menu-modal"
+      data-testid="ModalShComplitList-RightMenuModal"
     >
       <div
         :class="destroyModalLeft"
         @click="destroyModalF('unmount')"
-        data-testid="ModalShComplitList-destroyModalLeft"
+        data-testid="ModalShComplitList-DestroyModalLeft"
       ></div>
       <div
         :class="destroyModalRight"
-        data-testid="ModalShComplitList-destroyModalRight"
+        data-testid="ModalShComplitList-DestroyModalRight"
       >
-        <div :style="hiddens" data-testid="ModalShComplitList-hiddens">
-          <h3 data-testid="ModalShComplitList-title">Список Отгрузок</h3>
-          <p data-testid="ModalShComplitList-type-name">
+        <div :style="hiddens" data-testid="ModalShComplitList-Hiddens">
+          <h3 data-testid="ModalShComplitList-Title">Список Отгрузок</h3>
+          <p data-testid="ModalShComplitList-Type-Name">
             Для
 
-            <strong data-testid="ModalShComplitList-type-product"
+            <strong data-testid="ModalShComplitList-Type-Product"
               >Заказа:</strong
             >
 
-            ><span npo-copy data-testid="ModalShComplitList-name">
+            ><span npo-copy data-testid="ModalShComplitList-Name">
               &nbsp;{{ state.selectShipment?.number_order }}
             </span>
           </p>
 
-          <div class="block">
+          <div class="block" data-testid="ModalShComplitList-Table-Block">
             <table
               v-if="state.selectShipment?.sh_complits.length"
-              data-testid="ModalShComplitList-table-buyers"
+              data-testid="ModalShComplitList-Table-Buyers"
             >
               <thead
                 class="fixed_table_85"
-                data-testid="ModalShComplitList-thead-buyers"
+                data-testid="ModalShComplitList-Buyers"
               >
-                <tr data-testid="ModalShComplitList-thead-row-buyers">
+                <tr data-testid="ModalShComplitList-RowBuyers">
                   <th
-                    data-testid="ModalShComplitList-thead-TableHeader-number-order"
+                    data-testid="ModalShComplitList-TableHeader-NumberOrder"
                     rowspan="2"
                   >
                     № Отгрузки
                   </th>
                   <th
                     rowspan="2"
-                    data-testid="ModalShComplitList-thead-TableHeader-date-shipment-fakt"
+                    data-testid="ModalShComplitList-TableHeader-DateShipmentFakt"
                   >
                     Дата Отгрузки
                   </th>
@@ -55,13 +55,13 @@
                 </tr>
                 <tr>
                   <th
-                    data-testid="ModalShComplitList-TableHeader-number-order"
+                    data-testid="ModalShComplitList-TableHeader-NumberOrder"
                     rowspan="2"
                   >
                     Номер заказа
                   </th>
                   <th
-                    data-testid="ModalShComplitList-TableHeader-shipped"
+                    data-testid="ModalShComplitList-TableHeader-Shipped"
                     colspan="1"
                   >
                     Отгружено по заказу
@@ -73,22 +73,22 @@
                 v-for="shComplit of state.selectShipment?.sh_complits"
                 :key="shComplit?.id"
                 @dblclick.stop="() => openShComplit(shComplit.id)"
-                data-testid="ModalShComplitList-tbody"
+                :data-testid="`ModalShComplitList-Tbody${shComplit.id}`"
               >
                 <tr
                   class="td-row"
-                  data-testid="ModalShComplitList-tbody-tr-info"
+                  data-testid="ModalShComplitList-Tbody-TableRowInfo"
                 >
                   <td
                     :rowspan="shComplit.shipped_shipments?.length + 1"
-                    data-testid="ModalShComplitList-tbody-number-complit"
+                    data-testid="ModalShComplitList-Tbody-NumberComplit"
                   >
                     {{ shComplit.number_complit }}
                   </td>
                   <td
                     :rowspan="shComplit.shipped_shipments?.length + 1"
                     class="center"
-                    data-testid="ModalShComplitList-tbody-date-shipments-fakt"
+                    data-testid="ModalShComplitList-Tbody-DateShipmentsFakt"
                   >
                     {{ dateToFormat(shComplit.date_shipments_fakt) }}
                   </td>
@@ -99,10 +99,11 @@
                   @dblclick.stop="() => openShipmentModal(shippedShipment.id)"
                   v-for="shippedShipment of shComplit.shipped_shipments"
                   :key="shippedShipment"
+                  :data-testid="`ModalShComplitList-Tbody${shComplit.id}-NumberOrder${shippedShipment.id}`"
                 >
                   <td
                     class="center"
-                    data-testid="ModalShComplitList-tbody-number-order"
+                    data-testid="ModalShComplitList-Tbody-NumberOrder"
                   >
                     {{
                       shComplit.shipments?.find(
@@ -112,14 +113,14 @@
                   </td>
                   <td
                     class="center"
-                    data-testid="ModalShComplitList-tbody-shipped"
+                    data-testid="ModalShComplitList-Tbody-Shipped"
                   >
                     {{ shippedShipment.shipped }}
                   </td>
                 </tr>
               </tbody>
             </table>
-            <span v-else data-testid="ModalShComplitList-no-orders-buyers"
+            <span v-else data-testid="ModalShComplitList-NoOrdersBuyers"
               >Отгрузок нет
             </span>
           </div>
@@ -130,13 +131,13 @@
       :key="state.modalShipmentKey"
       v-if="state.modalShipmentKey"
       :id_shipments="state.selectShipmentId"
-      data-testid="ModalShComplitList-modal-shipments"
+      :data-testid="`ModalShComplitList-modal-Shipments${state.selectShComplitId}`"
     />
     <div v-if="state.selectShComplitId">
       <ModalShComlitUpdate
         :key="state.shComplitModalKey"
         :complit="{ id: state.selectShComplitId }"
-        data-testid="ModalShComplitList-modal-shcomplitupdate"
+        :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectShipmentId}`"
       />
     </div>
   </div>

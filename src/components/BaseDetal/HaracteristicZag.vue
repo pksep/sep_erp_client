@@ -21,9 +21,9 @@
             v-for="(har, inx) in state.characteristic"
             :key="inx"
             @click="selectHaracteristicFunction(har, inx)"
-            data-testid="CharacteristicTable-tr-Characteristic"
+            :data-testid="`CharacteristicTable-Tbody-TableRow${inx}`"
           >
-            <td data-testid="CharacteristicTable-td-Name">
+            <td :data-testid="`CharacteristicTable-Tbody-TableName${inx}`">
               <input
                 type="text"
                 :value="har.name"
@@ -36,10 +36,10 @@
                       inx
                     )
                 "
-                data-testid="CharacteristicTable-Input-Name"
+                :data-testid="`CharacteristicTable-Input-Name${inx}`"
               />
             </td>
-            <td class="center" data-testid="CharacteristicTable-td-Unit">
+            <td class="center" :data-testid="`CharacteristicTable-Unit${inx}`">
               <input
                 type="text"
                 :value="har.ez"
@@ -53,10 +53,13 @@
                       inx
                     )
                 "
-                data-testid="CharacteristicTable-Input-Unit"
+                :data-testid="`CharacteristicTable-Input-Unit${inx}`"
               />
             </td>
-            <td class="center" data-testid="CharacteristicTable-td-Value">
+            <td
+              class="center"
+              :data-testid="`CharacteristicTable-Value-${inx}`"
+            >
               <input
                 type="text"
                 :value="har.znach"
@@ -70,7 +73,7 @@
                       inx
                     )
                 "
-                data-testid="CharacteristicTable-Input-Value"
+                :data-testid="`CharacteristicTable-Input-Value${inx}`"
               />
             </td>
           </tr>
@@ -325,7 +328,7 @@
     <ModalBaseMaterial
       :key="state.modalMaterialKey"
       v-if="state.modalMaterialKey"
-      data-testid="CharacteristicTable-ModalBaseMaterial"
+      :data-testid="`CharacteristicTable-ModalBaseMaterial${state.modalMaterialKey}`"
       @unmount_material="unmount_material"
       :instanMaterial="1"
       :getOneMaterial="true"

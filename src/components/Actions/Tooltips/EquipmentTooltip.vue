@@ -1,24 +1,21 @@
 <template>
-  <div class="tooltiptext" data-testid="EquipmentTooltip-TooltiptextContainer">
-    <table data-testid="EquipmentTooltip-table">
-      <thead data-testid="EquipmentTooltip-thead">
-        <tr data-testid="EquipmentTooltip-thead-tr">
-          <th data-testid="EquipmentTooltip-thead-tr-th-name">Наименование</th>
+  <div class="tooltiptext" :data-testid="props.dataTestid">
+    <table data-testid="EquipmentTooltip-Table">
+      <thead data-testid="EquipmentTooltip-Thead">
+        <tr data-testid="EquipmentTooltip-Thead-TableRow">
+          <th data-testid="EquipmentTooltip-Thead-Name">Наименование</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity" data-testid="EquipmentTooltip-tbody">
-        <tr class="td-row" data-testid="EquipmentTooltip-tbody-tr">
-          <td data-testid="EquipmentTooltip-tbody-tr-td-name">
+      <tbody v-if="state.entity" data-testid="EquipmentTooltip-Tbody">
+        <tr class="td-row" data-testid="EquipmentTooltip-Tbody-TableRow">
+          <td data-testid="EquipmentTooltip-Tbody-Name">
             {{ state.entity.name }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader
-      v-if="state.loader"
-      data-testid="EquipmentTooltip-loader-component"
-    />
+    <Loader v-if="state.loader" data-testid="EquipmentTooltip-Loader" />
   </div>
 </template>
 <script setup lang="ts">
