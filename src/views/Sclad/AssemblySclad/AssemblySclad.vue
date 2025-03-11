@@ -279,14 +279,14 @@
           <tbody data-testid="AssemblySclad-PrintTableBody-TableBody">
             <tr
               v-for="(assemble, inx) of state.getAssembles"
-              :key="assemble"
+              :key="assemble.id"
               @click="
                 e =>
                   setObject(assemble, (e.target as HTMLElement).parentElement)
               "
               @dblclick="openIzd(assemble)"
               class="td-row"
-              :data-testid="`AssemblySclad-PrintTableBody-TableRow-${inx}`"
+              :data-testid="`AssemblySclad-PrintTableBody-TableRow-${assemble.id}`"
             >
               <td
                 class="center"
@@ -509,7 +509,7 @@
       v-if="state.descriptionKey"
       :key="state.descriptionKey"
       :parametrs="state.description"
-      data-testid="AssemblySclad-PrintControls-ModalDescription"
+      :data-testid="`AssemblySclad-PrintControls-ModalDescription${state.descriptionKey}`"
     />
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
@@ -517,19 +517,19 @@
       :id="state.idForSchipment"
       :type="state.typeForShipment"
       :acess="state.hasAcess"
-      data-testid="AssemblySclad-PrintControls-ModalShipmentsToIzed"
+      :data-testid="`AssemblySclad-PrintControls-ModalShipmentsToIzed${state.idForSchipment}`"
     />
     <ModalCbed
       :id="state.openCbed"
       :key="state.cbedModalKey"
       v-if="state.openCbed"
-      data-testid="AssemblySclad-PrintControls-ModalCbed"
+      :data-testid="`AssemblySclad-PrintControls-ModalCbed${state.openCbed}`"
     />
     <ModalProduct
       :id="state.parametrsProduct"
       :key="state.productModalKey"
       v-if="state.parametrsProduct"
-      data-testid="AssemblySclad-PrintControls-ModalProduct"
+      :data-testid="`AssemblySclad-PrintControls-ModalProduct${state.parametrsProduct}`"
     />
     <ModalWorkersForIzd
       v-if="state.WorkersForIzdKey && state.WorkersForIzdIzd && state.hasAcess"
@@ -537,21 +537,21 @@
       :ass="state.WorkersForIzdArr"
       :key="state.WorkersForIzdKey"
       :izd="state.WorkersForIzdIzd"
-      data-testid="AssemblySclad-PrintControls-ModalWorkersForIzd"
+      :data-testid="`AssemblySclad-PrintControls-ModalWorkersForIzd${state.WorkersForIzdKey}`"
     />
     <ModalPromptMini
       v-if="state.promtKeys && state.hasAcess"
       :text="'Перенести ' + state.selecitonTr.length + ' в архив?'"
       :key="state.promtKeys"
       @unmount="unmountPromt"
-      data-testid="AssemblySclad-PrintControls-ModalPromptMini"
+      :data-testid="`AssemblySclad-PrintControls-ModalPromptMini${state.promtKeys}`"
     />
     <ModalOperationPath
       @unmount="unmountOperationPath"
       :assembleId="state.assembleProps.id"
       v-if="state.showOperationPathModal && state.hasAcess"
       :key="state.keyOperationPathModal"
-      data-testid="AssemblySclad-PrintControls-ModalOperationPath"
+      :data-testid="`AssemblySclad-PrintControls-ModalOperationPath${state.keyOperationPathModal}`"
     />
     <Loader
       v-if="state.loader"

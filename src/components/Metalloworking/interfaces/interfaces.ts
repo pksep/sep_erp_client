@@ -1,28 +1,29 @@
 import { MetalloworkingStatus } from '@sep-erp-server/zod-shared';
+import type { IDataTestidProp } from '@/utils/types/types';
 
-export interface IModalOperationPathMetaloworkingProps {
-  metaloworkingId: number;
+export interface IModalOperationPathMetaloworkingProps extends IDataTestidProp {
+    metaloworkingId: number;
 }
 
-export interface ITableOperationProps {
-  parentData?: {
-    parentType: string | null;
-    parentId: number | null;
-  };
-  selectStatusOperation?: MetalloworkingStatus;
-  starting_print?: boolean;
-  type_operation_id: string;
-  name_operaiton: string;
-  filterByIds?: number[];
+export interface ITableOperationProps extends IDataTestidProp {
+    parentData?: {
+        parentType: string | null;
+        parentId: number | null;
+    };
+    selectStatusOperation?: MetalloworkingStatus;
+    starting_print?: boolean;
+    type_operation_id: string;
+    name_operaiton: string;
+    filterByIds?: number[];
 }
 
-export interface ITableZagProps {
-  characteristics: any;
+export interface ITableZagProps extends IDataTestidProp {
+    characteristics: any;
 }
 
-export interface ITableOperationBodyProps {
-  type_operation_id: string;
-  name_operaiton?: string;
-  filterByIds?: number[];
-  setResponsibleUsers?: boolean;
+export interface ITableOperationBodyProps extends IDataTestidProp {
+    type_operation_id: string;
+    name_operaiton?: string;
+    filterByIds?: number[];
+    setResponsibleUsers?: boolean;
 }

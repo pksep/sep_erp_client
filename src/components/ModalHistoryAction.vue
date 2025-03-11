@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -11,14 +11,14 @@
     >
       <div :style="hiddens">
         <div>
-          <h3 data-testid="ModalHistoryAction-modal-title">
+          <h3 data-testid="ModalHistoryAction-Modal-Title">
             История изменений
           </h3>
-          <p>
+          <p data-testid="ModalHistoryAction-Paragraph-ObjetName">
             <span
               style="font-weight: bold"
               npo-copy
-              data-testid="ModalHistoryAction-modal-objectName"
+              data-testid="ModalHistoryAction-Modal-ObjectName"
               >&nbsp;{{ props.name }}</span
             >
           </p>
@@ -30,13 +30,13 @@
             <table>
               <thead>
                 <tr>
-                  <th data-testid="ModalHistoryAction-table-HeaderDate">
+                  <th data-testid="ModalHistoryAction-Table-HeaderDate">
                     Дата
                   </th>
-                  <th data-testid="ModalHistoryAction-table-HeaderUser">
+                  <th data-testid="ModalHistoryAction-Table-HeaderUser">
                     Пользователь
                   </th>
-                  <th data-testid="ModalHistoryAction-table-HeaderAction">
+                  <th data-testid="ModalHistoryAction-Table-HeaderAction">
                     Дейстие
                   </th>
                 </tr>
@@ -45,21 +45,21 @@
                 <tr
                   v-for="action in state.getActions"
                   :key="action.id"
-                  data-testid="ModalHistoryAction-table-row"
+                  :data-testid="`ModalHistoryAction-Table-Row${action.id}`"
                 >
                   <td
                     style="width: 25%"
-                    data-testid="ModalHistoryAction-table-cellDate"
+                    data-testid="ModalHistoryAction-Table-cellDate"
                   >
                     {{ parseDateHandle(action.createdAt) }}
                   </td>
-                  <td data-testid="ModalHistoryAction-table-CellUser">
+                  <td data-testid="ModalHistoryAction-Table-CellUser">
                     {{ action?.user?.login }}
                   </td>
                   <td
                     style="width: 50%"
                     v-html="formatForTableHandle(action.action)"
-                    data-testid="ModalHistoryAction-table-CellAction"
+                    data-testid="ModalHistoryAction-Table-CellAction"
                   ></td>
                 </tr>
               </tbody>
@@ -97,6 +97,7 @@ import { formatForTable } from '@/components/Actions/js/methods';
 import { useModal } from '@/extensions/use-modal';
 import { parseDate } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 const actionsStore = useActionsStore();
 
@@ -104,7 +105,9 @@ const emit = defineEmits([]);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
 const props = withDefaults(
-  defineProps<{ type: string; object_id: number; name: string }>(),
+  defineProps<
+    { type: string; object_id: number; name: string } & IDataTestidProp
+  >(),
   {}
 );
 

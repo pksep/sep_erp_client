@@ -90,9 +90,9 @@
             style="width: 100%"
             data-testid="BaseEquipment-Table-Documents"
           >
-            <thead>
+            <thead data-testid="BaseEquipment-Header">
               <tr data-testid="BaseEquipment-Row-TableHeader">
-                <th>Файл</th>
+                <th data-testid="BaseEquipment-Header-Title">Файл</th>
               </tr>
             </thead>
             <tbody>
@@ -102,7 +102,7 @@
                 v-for="doc in state.equipment?.documents"
                 :key="doc"
                 @click="setDocs(doc)"
-                data-testid="BaseEquipment-Row-Document"
+                :data-testid="`BaseEquipment-Row-Document${doc.id}`"
               >
                 <td data-testid="BaseEquipment-Cell-DocumentName">
                   {{ doc.name }}
@@ -126,7 +126,7 @@
             :parametrs="state.itemFiles"
             v-if="state.showFile"
             :key="state.keyWhenModalGenerateFileOpen"
-            data-testid="BaseEquipment-Component-ModalOpenFile"
+            :data-testid="`BaseEquipment-Component-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
           />
         </div>
         <h3
@@ -140,7 +140,7 @@
           :allProvider="state.equipment?.providers"
           :key="state.keyProvidersModal"
           v-if="state.showProviders"
-          data-testid="BaseEquipment-Component-ModalProvider"
+          :data-testid="`BaseEquipment-Component-ModalProvider${state.keyProvidersModal}`"
         />
       </div>
     </div>

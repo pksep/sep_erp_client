@@ -1,6 +1,6 @@
 <template>
-  <div v-if="!state.loader">
-    <div id="print-content">
+  <div v-if="!state.loader" data-testid="TaskByUser-Loader">
+    <div id="print-content" data-testid="TaskByUser-PrintContent">
       <Executive :task="state.task" />
     </div>
 

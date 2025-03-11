@@ -1,5 +1,5 @@
 <template>
-  <div data-testid="PaginationTable-Root-Container">
+  <div :data-testid="props.dataTestid">
     <div
       @scroll="callPagination"
       :class="`cont scroll-table scrolls-type-490 ${props.type}`"
@@ -48,13 +48,13 @@
             v-else
             v-for="item in props.items"
             :class="getClassForItem(item, state.activeId)"
-            :key="item"
+            :key="item.id"
             @click="
               e => {
                 clickItem(item);
               }
             "
-            data-testid="PaginationTable-TableBody-ItemRow"
+            :data-testid="`PaginationTable-TableBody-ItemRow${item.id}`"
           >
             <td data-testid="PaginationTable-TableBody-ItemCell">
               {{ item.name

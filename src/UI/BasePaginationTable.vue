@@ -3,7 +3,7 @@
     :style="{ width: props.width }"
     :class="`scroll-table ${props.type}`"
     ref="scrollRef"
-    data-testid="BasePaginationTable-ScrollTable-Container"
+    :data-testid="props.dataTestid"
   >
     <QuickFilter
       @attention="
@@ -26,27 +26,33 @@
     />
     <MiniLoader
       v-if="state.loader"
-      data-testid="BasePaginationTable-MiniLoader-Component"
+      :data-testid="`BasePaginationTable-MiniLoader-${toPascalCase(props.type)}`"
     />
-    <table data-testid="BasePaginationTable-Table-Component">
-      <thead>
-        <tr data-testid="BasePaginationTable-TableHeader-Row">
+    <table
+      :data-testid="`BasePaginationTable-Table-${toPascalCase(props.type)}`"
+    >
+      <thead
+        :data-testid="`BasePaginationTable-TableThead-${toPascalCase(props.type)}`"
+      >
+        <tr
+          :data-testid="`BasePaginationTable-TableHeader-Row${toPascalCase(props.type)}`"
+        >
           <th
             style="font-size: 12px"
-            data-testid="BasePaginationTable-TableHeader-TotalItemsCount"
+            :data-testid="`BasePaginationTable-TableHeader-TotalItemsCount${toPascalCase(props.type)}`"
           >
             Кол-во: {{ props.totalItemsCount }}
           </th>
           <th
             style="font-size: 12px"
-            data-testid="BasePaginationTable-TableHeader-WithOperationsItemsCount"
+            :data-testid="`BasePaginationTable-TableHeader-WithOperationsItemsCount${toPascalCase(props.type)}`"
           >
             Без операций:
             {{ props.withOperationsItemsCount }}
           </th>
           <th
             style="font-size: 12px"
-            data-testid="BasePaginationTable-TableHeader-SortOperations"
+            :data-testid="`BasePaginationTable-TableHeader-SortOperations${toPascalCase(props.type)}`"
           >
             <span
               class="hover tooltip"
@@ -58,7 +64,7 @@
               >Сортировать
               <span
                 class="tooltiptext"
-                data-testid="BasePaginationTable-span-span"
+                :data-testid="`BasePaginationTable-Span-${toPascalCase(props.type)}`"
                 >Показать
                 {{ state.isSortedByOperations ? 'все' : 'без операций' }}</span
               ></span
@@ -68,22 +74,31 @@
       </thead>
       <tbody
         class="fixed_table_10"
-        data-testid="BasePaginationTable-TableBody-Fixed"
+        :data-testid="`BasePaginationTable-TableBody-Fixed${toPascalCase(props.type)}`"
       >
-        <slot name="header" data-testid="BasePaginationTable-slot-slot"></slot>
-        <tr data-testid="BasePaginationTable-TableBody-SearchRow">
-          <td colspan="3" data-testid="BasePaginationTable-td-td">
+        <slot name="header"></slot>
+        <tr
+          :data-testid="`BasePaginationTable-TableBody-SearchRow${toPascalCase(props.type)}`"
+        >
+          <td
+            colspan="3"
+            :data-testid="`BasePaginationTable-TableData-${toPascalCase(props.type)}`"
+          >
             <Search
               :placeholder="'Поиск по Артиклу Артиклу и Наименованию'"
               @unmount="keySearch"
-              data-testid="BasePaginationTable-Search-Component"
+              :data-testid="`BasePaginationTable-Search-${toPascalCase(props.type)}`"
             />
           </td>
         </tr>
       </tbody>
-      <tbody data-testid="BasePaginationTable-TableBody-Dynamic">
+      <tbody
+        :data-testid="`BasePaginationTable-TableBody-Dynamic${toPascalCase(props.type)}`"
+      >
         <slot name="table-body"></slot>
-        <tr data-testid="BasePaginationTable-TableBody-EmptyRowTr">
+        <tr
+          :data-testid="`BasePaginationTable-TableBody-EmptyRowTr${toPascalCase(props.type)}`"
+        >
           <td data-testid="BasePaginationTable-TableBody-EmptyRow"></td>
           <td data-testid="BasePaginationTable-TableBody-EmptyRow"></td>
           <td data-testid="BasePaginationTable-TableBody-EmptyRow"></td>
@@ -96,6 +111,7 @@
 import { onMounted, reactive, watch, ref, onUnmounted, nextTick } from 'vue';
 import { handleScroll } from '@/utils/pagination';
 import { IBasePaginationTableProps } from '@/UI/interfaces/interfaces';
+import { toPascalCase } from '@/utils';
 
 const emit = defineEmits(['paginationFetch', 'clearAllItemsMutation']);
 const props = withDefaults(defineProps<IBasePaginationTableProps>(), {

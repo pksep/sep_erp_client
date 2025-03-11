@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalOperationPath-rightMenuModal">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount', state.fetchedAssemble)"
@@ -9,8 +9,14 @@
       :class="destroyModalRight"
       data-testid="ModalOperationPath-destroyModalRight"
     >
-      <div :style="hiddens" data-testid="ModalOperationPath-hiddens">
-        <h3 data-testid="ModalOperationPath-h3-path">Путь сборочной единицы</h3>
+      <div
+        id="spec_table"
+        :style="hiddens"
+        data-testid="ModalOperationPath-hiddens"
+      >
+        <h3 data-testid="ModalOperationPath-h3-path">
+          Производственный путь сборки
+        </h3>
         <div v-if="!state.loader">
           <div class="block">
             <table data-testid="ModalOperationPath-table">
@@ -92,6 +98,7 @@
           </div>
           <div
             class="container__out-btn-control"
+            id="button_control"
             data-testid="ModalOperationPath-ContainerOutBtnControl"
           >
             <div
@@ -109,6 +116,7 @@
               <button
                 class="btn-status btn-black"
                 style="height: 0px"
+                @click="printPage"
                 data-testid="ModalOperationPath-btn-StatusPrint"
               >
                 Печать
@@ -159,6 +167,7 @@ import { useModal } from '@/extensions/use-modal';
 import { onMounted, reactive, ref } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 import { showMessage } from '@/utils';
+import print from 'print-js';
 import { useAssembleStore } from '@/stores/assemble';
 import { IModalOperationPathProps } from '@/components/Assembly/interfaces/interfaces';
 import { dateToFormat } from '@sep-erp-server/zod-shared';
@@ -222,6 +231,18 @@ const deleteMarkChild = () => {
 const addMarkChild = () => {
   if (!state.selectedOperation?.id) return;
   refsOperationTable.value.addMark(state.selectedOperation);
+};
+
+const printPage = (): void => {
+  print({
+    printable: 'spec_table',
+    type: 'html',
+    targetStyles: ['*'],
+    ignoreElements: ['button_control'],
+    documentTitle: 'Производственный путь сборки',
+    font_size: '10pt',
+    maxWidth: '100%'
+  } as any);
 };
 
 const initialize = async () => {

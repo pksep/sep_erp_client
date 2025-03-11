@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalAddIssue-Container">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -57,7 +57,7 @@
               v-for="user in state.executorList"
               :key="user"
               class="select_span_href"
-              data-testid="ModalAddIssue-ExecutorName"
+              :data-testid="`ModalAddIssue-ExecutorName${user.id}`"
               >{{ user.login }}</span
             >
             <button
@@ -73,9 +73,9 @@
             <span>Контролер: </span>
             <span
               v-for="user in state.controllerList"
-              :key="user"
+              :key="user.id"
               class="select_span_href"
-              data-testid="ModalAddIssue-ControllerName"
+              :data-testid="`ModalAddIssue-ControllerName${user.id}`"
               >{{ user.login }}</span
             >
             <button
@@ -108,7 +108,7 @@
                 v-for="(srok, inx) in state.srokList"
                 :key="srok"
                 :value="inx"
-                data-testid="ModalAddIssue-UrgencyOption"
+                :data-testid="`ModalAddIssue-UrgencyOption-${inx}`"
               >
                 {{ srok }}
               </option>
@@ -122,10 +122,10 @@
               data-testid="ModalAddIssue-StatusSelect"
             >
               <option
-                v-for="srok in state.statusList"
-                :key="srok"
+                v-for="(srok, inx) in state.statusList"
+                :key="inx"
                 :value="srok"
-                data-testid="ModalAddIssue-StatusOption"
+                :data-testid="`ModalAddIssue-StatusOption-${inx}`"
               >
                 {{ srok }}
               </option>
@@ -140,14 +140,14 @@
           >
             <div
               v-for="scren in state.docFilesPreload"
-              :key="scren"
-              data-testid="ModalAddIssue-ScreenshotImage"
+              :key="scren.id"
+              :data-testid="`ModalAddIssue-ScreenshotImage${scren.id}`"
             >
               <img
                 class="screen_size"
                 :src="scren.url"
                 alt="Изображение"
-                data-testid="ModalAddIssue-ScreenshotImg"
+                :data-testid="`ModalAddIssue-ScreenshotImg${scren.id}`"
               />
             </div>
             <div
@@ -177,27 +177,27 @@
             <span>Изделия, СБ, детали:</span>
             <div
               v-for="izd in state.izdList"
-              :key="izd"
+              :key="izd.id"
               class="izd_block_two"
-              data-testid="ModalAddIssue-Product"
+              :data-testid="`ModalAddIssue-Product${izd.id}`"
             >
               <span
                 class="select_span_href"
                 npo-copy
-                data-testid="ModalAddIssue-ProductName"
+                :data-testid="`ModalAddIssue-ProductName${izd.id}`"
                 >{{ izd.name }}</span
               >
               <span
                 class="delete_span"
                 @click="deleteIzd(izd)"
-                data-testid="ModalAddIssue-DeleteProduct"
+                :data-testid="`ModalAddIssue-DeleteProduct${izd.id}`"
               >
                 <unicon
                   name="minus-square-full"
                   fill="red"
                   height="16"
                   width="16"
-                  data-testid="ModalAddIssue-DeleteProductIcon"
+                  :data-testid="`ModalAddIssue-DeleteProductIcon${izd.id}`"
                 />
               </span>
             </div>
@@ -215,13 +215,13 @@
               v-for="file in state.fileArrModal"
               class="izd_block_two"
               @click="setDocs(file)"
-              :key="file"
-              data-testid="ModalAddIssue-File"
+              :key="file.id"
+              :data-testid="`ModalAddIssue-File${file.id}`"
             >
               <span
                 class="select_span_href"
                 npo-copy
-                data-testid="ModalAddIssue-FileName"
+                :data-testid="`ModalAddIssue-FileName${file.id}`"
                 >{{ file.name }}</span
               >
             </div>
@@ -235,13 +235,13 @@
                 v-for="file in state.secondDocuments"
                 class="izd_block_two"
                 @click="setDocs(file)"
-                :key="file"
-                data-testid="ModalAddIssue-TemporaryFile"
+                :key="file.id"
+                :data-testid="`ModalAddIssue-TemporaryFile${file.id}`"
               >
                 <span
                   class="select_span_href"
                   npo-copy
-                  data-testid="ModalAddIssue-TemporaryFileName"
+                  :data-testid="`ModalAddIssue-TemporaryFileName${file.id}`"
                   >{{ file.name }}</span
                 >
               </div>
@@ -302,7 +302,7 @@
           :key="state.keyModalUser"
           :usersList="state.usersList"
           @unmount="responseUserList"
-          data-testid="ModalAddIssue-UsersList"
+          :data-testid="`ModalAddIssue-UsersList${state.keyModalUser}`"
         />
       </div>
     </div>
@@ -310,13 +310,13 @@
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.fileArrModal"
-      data-testid="ModalAddIssue-BaseFiles"
+      :data-testid="`ModalAddIssue-BaseFiles${state.fileModalKey}`"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.showFile"
       :key="state.keyWhenModalGenerateFileOpen"
-      data-testid="ModalAddIssue-OpenFile"
+      :data-testid="`ModalAddIssue-OpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
   </div>
 </template>

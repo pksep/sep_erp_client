@@ -1,6 +1,6 @@
 <template>
   <div
-    data-testid="DragDropFile-DragDropFile-root"
+    :data-testid="props.dataTestid"
     class="pointer-files-to-add"
     @dragover="dragover"
     @dragleave="dragleave"

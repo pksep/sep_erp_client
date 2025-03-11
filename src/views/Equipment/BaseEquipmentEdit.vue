@@ -36,10 +36,10 @@
             v-model="state.obj.responsible"
           >
             <option
-              data-testid="BaseEquipmentEdit-ResponsibleOption"
               v-for="user in state.getUsers"
               :key="user"
               :value="user.id"
+              :data-testid="`BaseEquipmentEdit-ResponsibleOption${user.id}`"
             >
               {{ user.login }}
             </option>
@@ -134,9 +134,9 @@
             </thead>
             <tbody data-testid="BaseEquipmentEdit-SuppliersTableBody">
               <tr
-                data-testid="BaseEquipmentEdit-SuppliersTableRow"
                 v-for="prov in state.providers"
                 :key="prov"
+                :data-testid="`BaseEquipmentEdit-SuppliersTableRow${prov.inn}`"
               >
                 <td data-testid="BaseEquipmentEdit-SuppliersTableInn">
                   {{ prov.inn }}
@@ -217,11 +217,11 @@
             </thead>
             <tbody data-testid="BaseEquipmentEdit-DocumentsTableBody">
               <tr
-                data-testid="BaseEquipmentEdit-DocumentsTableRow"
                 class="td-row"
                 v-for="doc in state.documents"
-                :key="doc"
+                :key="doc.id"
                 @click="setDocs(doc)"
+                :data-testid="`BaseEquipmentEdit-DocumentsTableRow${doc.id}`"
               >
                 <td data-testid="BaseEquipmentEdit-DocumentsTableFileName">
                   {{ doc.name }}
@@ -257,19 +257,45 @@
           @unmount="file_unmount"
           :key="state.keyWhenModalGenerate"
         />
-        <div class="btn-control" style="margin-top: 50px">
-          <button class="btn-small" @click="addFileModal">
+        <div
+          class="btn-control"
+          style="margin-top: 50px"
+          data-testid="BaseEquipmentEdit-Button-Control"
+        >
+          <button
+            class="btn-small"
+            @click="addFileModal"
+            data-testid="BaseEquipmentEdit-AddForBase"
+          >
             Добавить из базы
           </button>
         </div>
-        <h3 @click="addInstrument" class="link_h3">
+        <h3
+          @click="addInstrument"
+          class="link_h3"
+          data-testid="BaseEquipmentEdit-AddInstrument"
+        >
           Привязанный инструмент или оснастка
         </h3>
       </div>
     </div>
-    <div class="edit-save-block block" v-if="state.hasAcess">
-      <button class="btn-status" @click="exit">Отменить</button>
-      <button class="btn-status btn-black" @click="saveEquipment">
+    <div
+      class="edit-save-block block"
+      v-if="state.hasAcess"
+      data-testid="BaseEquipmentEdit-Block"
+    >
+      <button
+        class="btn-status"
+        @click="exit"
+        data-testid="BaseEquipmentEdit-Block-Cancel"
+      >
+        Отменить
+      </button>
+      <button
+        class="btn-status btn-black"
+        @click="saveEquipment"
+        data-testid="BaseEquipmentEdit-Block-Save"
+      >
         Сохранить
       </button>
     </div>
@@ -277,20 +303,23 @@
       :parametrs="state.itemFiles"
       v-if="state.showFile"
       :key="state.keyWhenModalGenerateFileOpen"
+      :data-testid="`BaseEquipmentEdit-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <BaseTools
       :listInstrument="state.listInstrument"
       :key="state.instrumentKey"
       v-if="state.instrumentIsShow"
       @unmount_instrument="unmount_instrument"
+      :data-testid="`BaseEquipmentEdit-BaseTools${state.instrumentKey}`"
     />
     <ModalBaseFiles
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.documents"
       @unmount="unmount_filemodal"
+      :data-testid="`BaseEquipmentEdit-ModalBaseFiles${state.fileModalKey}`"
     />
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="BaseEquipmentEdit-Loader" />
   </div>
 </template>
 <script setup lang="ts">

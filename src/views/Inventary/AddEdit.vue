@@ -1,15 +1,15 @@
 <template>
-  <div>
+  <div data-testid="AddEdit-Root">
     <div data-testid="AddEdit-Title-EditOrAdd">
-      <h3>
+      <h3 data-testid="AddEdit-Title">
         {{
           route.params.edit === 'edit'
             ? 'Редактировать технику/инвентарь'
             : 'Добавить технику/инвентарь'
         }}
       </h3>
-      <div class="block block_name">
-        <p class="name_p">
+      <div class="block block_name" data-testid="AddEdit-Block-Name">
+        <p class="name_p" data-testid="AddEdit-Paragraph">
           <span data-testid="AddEdit-Label-Name"> Наименование: </span>
           <input
             data-testid="AddEdit-Input-Name"
@@ -34,8 +34,8 @@
         </p>
       </div>
     </div>
-    <div class="main_contents">
-      <div class="left_content">
+    <div class="main_contents" data-testid="AddEdit-MainContents">
+      <div class="left_content" data-testid="AddEdit-MainContents-LeftContent">
         <div>
           <h3 data-testid="AddEdit-Title-TypeAndSubtype">
             Выбор типа и подтипа
@@ -66,7 +66,7 @@
             />
           </div>
         </div>
-        <div>
+        <div data-testid="AddEdit-MainContents-Root">
           <h3 data-testid="AddEdit-Title-Description">Описание / примечание</h3>
           <textarea
             data-testid="AddEdit-Textarea-Description"
@@ -79,7 +79,10 @@
         <h3 data-testid="AddEdit-Title-History">История изменений</h3>
         <h3 data-testid="AddEdit-Title-Ownership">Принадлежность</h3>
       </div>
-      <div class="right_content">
+      <div
+        class="right_content"
+        data-testid="AddEdit-MainContents-RightContent"
+      >
         <div>
           <h3 data-testid="AddEdit-Title-Parameters">Параметры</h3>
           <div class="block inputs_block">
@@ -93,7 +96,7 @@
                 v-model.trim="state.obj.deliveryTime"
               />
             </p>
-            <p>
+            <p data-testid="AddEdit-AverageConsumption-Paragraph">
               <span data-testid="AddEdit-Label-MonthlyUsage"
                 >Среднестатистическое мес. потребление:
               </span>
@@ -103,7 +106,7 @@
                 v-model.trim="state.obj.mountUsed"
               />
             </p>
-            <p>
+            <p data-testid="AddEdit-MinRevision-Paragraph">
               <span data-testid="AddEdit-Label-MinRemaining"
                 >Мин. остаток на складе:
               </span>
@@ -113,7 +116,7 @@
                 v-model.trim="state.obj.min_remaining"
               />
             </p>
-            <p>
+            <p data-testid="AddEdit-Responsible-Paragraph">
               <span data-testid="AddEdit-Label-Responsible"
                 >Ответственный:
               </span>
@@ -129,23 +132,29 @@
             </p>
           </div>
         </div>
-        <div>
+        <div data-testid="AddEdit-Block-Suppliers">
           <h3 data-testid="AddEdit-Title-Suppliers">Поставщики</h3>
           <table data-testid="AddEdit-Table-Suppliers" class="table_provider">
-            <thead>
-              <tr data-testid="AddEdit-TableHeader-Suppliers">
-                <th>ИНН</th>
-                <th>Наименование</th>
+            <thead data-testid="AddEdit-Table-Suppliers">
+              <tr data-testid="AddEdit-TableSuppliers-Header">
+                <th data-testid="AddEdit-TableSuppliersHeader-Inn">ИНН</th>
+                <th data-testid="AddEdit-TableSuppliersHeader-Name">
+                  Наименование
+                </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody data-testid="AddEdit-TableSuppliersHeader-Tbody">
               <tr
                 v-for="prov in state.providers"
                 :key="prov"
-                data-testid="AddEdit-TableRow-Supplier"
+                :data-testid="`AddEdit-TableRow-Tbody${prov.inn}`"
               >
-                <td>{{ prov.inn }}</td>
-                <td>{{ prov.name }}</td>
+                <td data-testid="AddEdit-TableSuppliersHeader-Inn">
+                  {{ prov.inn }}
+                </td>
+                <td data-testid="AddEdit-TableSuppliersHeader-Name">
+                  {{ prov.name }}
+                </td>
               </tr>
             </tbody>
           </table>
@@ -162,20 +171,22 @@
         <div v-if="state.docFiles.length">
           <h3 data-testid="AddEdit-Title-Files">Файлы</h3>
           <table data-testid="AddEdit-Table-Files" style="width: 100%">
-            <thead>
+            <thead data-testid="AddEdit-Files-TableHeader">
               <tr data-testid="AddEdit-TableHeader-Files">
-                <th>Наименование</th>
+                <th data-testid="AddEdit-FilesTableHeader-Name">
+                  Наименование
+                </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody data-testid="AddEdit-FilesTableHeader-Tbody">
               <tr
                 class="td-row"
                 v-for="doc of state.docFiles"
                 :key="doc"
                 @click="openDock(doc)"
-                data-testid="AddEdit-TableRow-File"
+                :data-testid="`AddEdit-FilesTableHeader-File${doc.id}`"
               >
-                <td>{{ doc.name }}</td>
+                <td data-testid="AddEdit-Data-DocName">{{ doc.name }}</td>
               </tr>
             </tbody>
           </table>
@@ -199,13 +210,21 @@
           :key="state.docFiles.length"
         />
         <div style="height: 50px" data-testid="AddEdit-Section-FileLoader">
-          <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
+          <FileLoader
+            :typeGetFile="'getfile'"
+            @unmount="file_unmount"
+            data-testid="AddEdit-Section-FileLoader"
+          />
           <div
             class="btn-control"
             style="margin-top: 50px"
             data-testid="AddEdit-Button-AddFile"
           >
-            <button class="btn-small" @click="addFileModal">
+            <button
+              class="btn-small"
+              @click="addFileModal"
+              data-testid="AddEdit-Button-AddFile"
+            >
               Добавить из базы
             </button>
           </div>
@@ -233,27 +252,27 @@
       </button>
     </div>
     <ModalListProvider
-      data-testid="AddEdit-ModalListProvider"
       @unmount="pushProvider"
       :key="state.keyWhenModalListProvider"
       v-if="state.showProvider"
+      :data-testid="`AddEdit-ModalListProvider${state.keyWhenModalListProvider}`"
     />
     <ModalOpenFile
-      data-testid="AddEdit-ModalOpenFile"
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
+      :data-testid="`AddEdit-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <BaseFileModal
-      data-testid="AddEdit-BaseFileModal"
       v-if="state.showModalFile"
       :key="state.fileModalKey"
       :fileArrModal="state.docFiles"
       @unmount="unmount_filemodal"
+      :data-testid="`AddEdit-BaseFileModal${state.fileModalKey}`"
     />
     <Loader data-testid="AddEdit-Loader" v-if="state.loader" />
     <ModalUsersList
-      data-testid="AddEdit-ModalUsersList"
+      :data-testid="`AddEdit-ModalUsersList${state.keyModalUser}`"
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
       :get_one="true"

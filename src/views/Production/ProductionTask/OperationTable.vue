@@ -1,5 +1,5 @@
 <template>
-  <div class="operations" data-testid="OperationTable-Operations">
+  <div class="operations" :data-testid="props.dataTestid">
     <h3 data-testid="OperationTable-Title">{{ props.title }}</h3>
     <div class="block" data-testid="OperationTable-Block">
       <div
@@ -7,7 +7,7 @@
         :key="item.tOperationId"
         @click="openModalOperation(item)"
         :class="{ 'type-operation': true, del: isNotSelectedUsers(item) }"
-        data-testid="OperationTable-OperationItem"
+        :data-testid="`OperationTable-OperationItem${item.tOperationId}`"
       >
         <p data-testid="OperationTable-OperationName">
           {{ item.full_name }} ({{ item.counts }})
@@ -30,7 +30,7 @@
     :operation="state.selectOperation"
     :work-type="props.workType"
     :key="state.keyModalOperation"
-    data-testid="OperationTable-ModalOperation"
+    :data-testid="`OperationTable-ModalOperation${state.keyModalOperation}`"
   />
 </template>
 

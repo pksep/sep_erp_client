@@ -1,7 +1,7 @@
 <template>
   <div
     :class="`cont scroll-table scrolls-type-490 ${props.type} DynamicComponentTable-DynamicComponentTable-root`"
-    data-testid="DynamicComponentTable-root"
+    :data-testid="props.dataTestid"
   >
     <QuickFilter
       v-if="props.attention"

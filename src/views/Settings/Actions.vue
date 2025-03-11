@@ -1,9 +1,9 @@
 <template>
-  <div>
+  <div data-testid="Actions">
     <h3 data-testid="Actions-Title-UserActions">Действия пользователей</h3>
-    <div class="main-block">
-      <div class="filters">
-        <div class="filter-resp">
+    <div class="main-block" data-testid="Actions-BlockMain">
+      <div class="filters" data-testid="Actions-Filters">
+        <div class="filter-resp" data-testid="Actions-Button-FilterResponse">
           <button
             data-testid="Actions-Button-ClearFilters"
             class="btn-small btn-del"
@@ -12,8 +12,14 @@
             Сбросить фильтры
           </button>
         </div>
-        <div class="filter-resp-body">
-          <div class="filter-resp">
+        <div
+          class="filter-resp-body"
+          data-testid="Actions-Button-FilterResponse-Body"
+        >
+          <div
+            class="filter-resp"
+            data-testid="Actions-Button-FilterResponse-User"
+          >
             <strong
               data-testid="Actions-Label-ResponsibleUser"
               style="margin-left: 20px"
@@ -46,11 +52,11 @@
       />
     </div>
     <ModalUsersList
-      data-testid="Actions-Component-ModalUsersList"
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
       :get_one="true"
       @unmount="unmountUser"
+      :data-testid="`Actions-Component-ModalUsersList${state.keyModalUser}`"
     />
     <Loader data-testid="Actions-Component-Loader" v-if="state.loader" />
   </div>

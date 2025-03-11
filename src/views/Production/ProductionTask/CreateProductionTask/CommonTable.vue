@@ -76,7 +76,7 @@
           :draggable="props.changePrioryIdx ? true : false"
           @dragstart="e => dragstartPriory(e)"
           @dragleave="e => dragleavePriory(e, inx)"
-          data-testid="CommonTable-Row"
+          :data-testid="`CommonTable-Row${item.id}`"
         >
           <td class="center" data-testid="CommonTable-Row-Number">
             {{ inx + 1 }}
@@ -238,36 +238,36 @@
     :metaloworking-id="state.metalloworkingId"
     v-if="state.metalloworkingId"
     :key="state.operationMetalloworkingKey"
-    data-testid="CommonTable-ModalOperationPathMetaloworking"
+    :data-testid="`CommonTable-ModalOperationPathMetaloworking${state.metalloworkingId}`"
   />
   <ModalOperationPath
     :assemble-id="state.assemblyId"
     v-if="state.operationAssemblyKey"
     :key="state.operationAssemblyKey"
-    data-testid="CommonTable-ModalOperationPath"
+    :data-testid="`CommonTable-ModalOperationPath${state.assemblyId}`"
   />
 
   <ModalCbed
     :id="state.selectEntityId"
     :key="state.randomKeyCbedModal"
-    data-testid="CommonTable-ModalCbed"
+    :data-testid="`CommonTable-ModalCbed${state.selectEntityId}`"
   />
   <ModalProduct
     :id="state.selectEntityId"
     :key="state.randomKeyProductModal"
-    data-testid="CommonTable-ModalProduct"
+    :data-testid="`CommonTable-ModalProduct${state.selectEntityId}`"
   />
   <ModalDetal
     :id="state.selectEntityId"
     :key="state.randomKeyDetalModal"
-    data-testid="CommonTable-ModalDetal"
+    :data-testid="`CommonTable-ModalDetal${state.selectEntityId}`"
   />
   <ModalShipmentsToIzed
     v-if="state.shipmentKey"
     :key="state.shipmentKey"
     :id="state.idForSchipment"
     :type="state.typeForShipment"
-    data-testid="CommonTable-ModalShipmentsToIzed"
+    :data-testid="`CommonTable-ModalShipmentsToIzed${state.idForSchipment}`"
   />
 </template>
 

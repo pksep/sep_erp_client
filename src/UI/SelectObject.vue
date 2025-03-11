@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="block select_object"
-    data-testid="SelectObject-Cover-ShowHistoryParagraph"
-  >
+  <div class="block select_object" :data-testid="props.dataTestid">
     <div v-if="!state.showManyObjInformations">
       <span class="placeholder" data-testid="SelectObject-Cover-Placeholder"
         >Выбрать Объект (СБ, Изд, Д):
@@ -104,7 +101,7 @@
                   <tr
                     v-for="item of state.manyObjects.products"
                     :key="item.id"
-                    data-testid="SelectObject-Table-ProductsObject"
+                    :data-testid="`SelectObject-Table-ProductsObject${item.id}`"
                   >
                     <td
                       data-testid="SelectObject-ManyObject-Designation"
@@ -123,7 +120,7 @@
                   <tr
                     v-for="item of state.manyObjects.cbeds"
                     :key="item.id"
-                    data-testid="SelectObject-ManyObject-Cbeds"
+                    :data-testid="`SelectObject-ManyObject-Cbeds${item.id}`"
                   >
                     <td
                       data-testid="SelectObject-Cbeds-Designation"
@@ -142,7 +139,7 @@
                   <tr
                     v-for="item of state.manyObjects.detals"
                     :key="item.id"
-                    data-testid="SelectObject-Detals-Items"
+                    :data-testid="`SelectObject-Detals-Items${item.id}`"
                   >
                     <td
                       data-testid="SelectObject-Detals-Designation"

@@ -1,7 +1,7 @@
 <template>
   <div class="main_product_block" data-testid="Product-mainProductBlock">
     <div class="block_product" data-testid="Product-blockProduct">
-      <h3 data-testid="Product-h3-Products">Изделия</h3>
+      <h3 data-testid="Product-Title-Products">Изделия</h3>
       <TableProduct
         @unmount_set_product="setProduct"
         data-testid="Product-TableProduct"
@@ -15,21 +15,21 @@
           <button
             class="btn-small btn-add"
             @click="createProduct"
-            data-testid="Product-button-CreateProduct"
+            data-testid="Product-Button-CreateProduct"
           >
             Создать
           </button>
           <button
             class="btn-small btn-add"
             @click="createCopy"
-            data-testid="Product-button-CreateCopy"
+            data-testid="Product-Button-CreateCopy"
           >
             Создать копированием
           </button>
           <button
             class="btn-small"
             @click="editProduct"
-            data-testid="Product-button-EditProduct"
+            data-testid="Product-Button-EditProduct"
           >
             Редактировать
           </button>
@@ -38,7 +38,7 @@
           <button
             class="btn-small"
             @click="deleteProduct"
-            data-testid="Product-button-Archive"
+            data-testid="Product-Button-Archive"
           >
             В архив
           </button>
@@ -50,37 +50,37 @@
       v-if="state.selecteProduct"
       data-testid="Product-rightInfoBlock"
     >
-      <h3 data-testid="Product-h3-BriefInformation">
+      <h3 data-testid="Product-Title-BriefInformation">
         Краткая Информация о изделии
       </h3>
-      <div class="block">
-        <p>
-          <span class="title_span" data-testid="Product-span-Name"
+      <div class="block" data-testid="Product-Block">
+        <p data-testid="Product-Paragraph-Name">
+          <span class="title_span" data-testid="Product-Text-Name"
             >Наименование:
           </span>
           <span
             style="font-weight: bold"
             npo-copy
-            data-testid="Product-span-name"
+            data-testid="Product-Text-name"
             >{{ state.selecteProduct.name }}</span
           >
         </p>
         <p>
-          <span class="title_span" data-testid="Product-span-Article"
+          <span class="title_span" data-testid="Product-Text-Article"
             >Артикул:
           </span>
           <span
             style="font-weight: bold"
             npo-copy
-            data-testid="Product-span-article"
+            data-testid="Product-Text-article"
             >{{ state.selecteProduct.articl }}</span
           >
         </p>
         <p>
-          <span class="title_span" data-testid="Product-span-Responsible"
+          <span class="title_span" data-testid="Product-Text-Responsible"
             >Ответственный:
           </span>
-          <span style="font-weight: bold" data-testid="Product-span-user">{{
+          <span style="font-weight: bold" data-testid="Product-Text-user">{{
             state.selecteProduct.user ? state.selecteProduct.user.login : ''
           }}</span>
         </p>
@@ -94,12 +94,14 @@
           style="width: 98%"
           class="btn"
           @click="editProduct"
-          data-testid="Product-button-FullInformation"
+          data-testid="Product-Button-FullInformation"
         >
           Полная информация
         </button>
         <div>
-          <h3 data-testid="Product-h3-Specification">Спецификация Изделия</h3>
+          <h3 data-testid="Product-Title-Specification">
+            Спецификация Изделия
+          </h3>
           <TableSpetification
             :listCbed="state.listCbed"
             :listDetal="state.listDetal"
@@ -112,13 +114,13 @@
         </div>
         <div
           v-if="state.selecteProduct.characteristic"
-          data-testid="Product-div-Characteristics"
+          data-testid="Product-Block-Characteristics"
         >
           <h3>Характеристики</h3>
           <p
             v-for="har in state.selecteProduct.characteristic"
             :key="har"
-            data-testid="Product-p-Characteristic"
+            :data-testid="`Product-Paragraph-Characteristic${har.name}`"
           >
             <span>{{ har?.name }}({{ har?.ez }}): </span>
             <span style="font-weight: bold">{{ har?.znach }} </span>
@@ -126,13 +128,13 @@
         </div>
         <div
           v-if="state.selecteProduct.parametrs"
-          data-testid="Product-div-Parameters"
+          data-testid="Product-Block-Parameters"
         >
           <h3>Параметры</h3>
           <p
             v-for="par in state.selecteProduct.parametrs"
             :key="par"
-            data-testid="Product-p-Parameter"
+            :data-testid="`Product-Paragraph-Parameter${par.name}`"
           >
             <span>{{ par?.name }}({{ par?.ez }}): </span>
             <span style="font-weight: bold">{{ par?.znach }} </span>
@@ -142,10 +144,10 @@
           class="link_h3"
           @click="showTechProcess"
           v-if="state.selecteProduct?.techProcesses"
-          data-testid="Product-h3-TechnologyProcess"
+          data-testid="Product-Title-TechnologyProcess"
         >
           Технологический процес
-          <span style="font-size: 12px" data-testid="Product-span-Operations">
+          <span style="font-size: 12px" data-testid="Product-Text-Operations">
             ({{
               state.selecteProduct?.techProcesses?.operations?.length || 0
             }}
@@ -156,19 +158,19 @@
           v-else
           class="link_h3"
           @click="createTechProcess"
-          data-testid="Product-h3-AddTechnologyProcess"
+          data-testid="Product-Title-AddTechnologyProcess"
         >
           Добавить технологический процесс
         </h3>
-        <div data-testid="Product-div-Description">
-          <span>Description / Note</span>
+        <div data-testid="Product-Block-Description">
+          <span data-testid="Product-Description">Description / Note</span>
           <textarea
             maxlength="250"
             style="width: 90%; height: 120px"
             cols="30"
             rows="10"
             :value="state.selecteProduct.description"
-            data-testid="Product-textarea-Description"
+            data-testid="Product-Textarea-Description"
           >
           </textarea>
         </div>
@@ -182,7 +184,7 @@
         <h3
           class="link_h3"
           @click="showModalNode"
-          data-testid="Product-h3-Belonging"
+          data-testid="Product-Title-Belonging"
         >
           Принадлежность
         </h3>
@@ -207,7 +209,7 @@
       :documents="state.selecteProduct.documents"
       @unmount="unmount_tech_process"
       :techProcessID="state.selecteProduct?.techProcesses?.id"
-      data-testid="Product-ModalTechProcess"
+      :data-testid="`Product-ModalTechProcess${state.selecteProduct?.techProcesses?.id}`"
     />
   </div>
 </template>

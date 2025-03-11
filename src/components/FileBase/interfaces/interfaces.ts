@@ -1,31 +1,34 @@
-export interface IAssignProps {
+import type { IDataTestidProp } from '@/utils/types/types';
+
+export interface IAssignProps extends IDataTestidProp {
   itemFiles: {
     id: number;
   };
 }
 
-export interface IMediaSliderProps {
+export interface IMediaSliderProps extends IDataTestidProp {
   data: any[];
   width?: string;
   static?: boolean;
   width_main?: string;
 }
 
-export interface IMiniTableProps {
+export interface IMiniTableProps extends IDataTestidProp {
   arrFileGet?: any[];
 }
 
-export interface IModalAddFileProps {
+export interface IModalAddFileProps extends IDataTestidProp {
   typeGetFile: string;
   parametrs: any;
 }
 
-export interface IModalBaseFilesProps {
+export interface IModalBaseFilesProps extends IDataTestidProp {
   fileArrModal: any[];
 }
 
-export interface IModalOpenFileProps {
+export interface IModalOpenFileProps extends IDataTestidProp {
   parametrs: any;
+  dataTestid?: string;
 }
 
 export interface INodeTableProps {

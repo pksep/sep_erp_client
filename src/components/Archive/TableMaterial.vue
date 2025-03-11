@@ -1,60 +1,68 @@
 <template>
   <table class="table-base-detal" data-testid="TableMaterial-Table">
-    <thead>
-      <tr>
+    <thead data-testid="TableMaterial-Thead">
+      <tr data-testid="TableMaterial-Thead-TableRow">
         <th
           colspan="2"
           style="font-size: 12px"
-          data-testid="TableMaterial-Header-Count"
+          data-testid="TableMaterial-Thead-Count"
         >
           Кол-во: {{ state.getAllMaterials.length }}
         </th>
       </tr>
     </thead>
-    <tbody class="fixed_table_10">
-      <tr>
-        <th colspan="2" scope="col" data-testid="TableMaterial-Header-Material">
+    <thead class="fixed_table_10" data-testid="TableMaterial-Thead2">
+      <tr data-testid="TableMaterial-Thead2-TableRow">
+        <th
+          colspan="2"
+          scope="col"
+          data-testid="TableMaterial-Thead2-DetalTitle"
+        >
           Деталь (Тип Д)
         </th>
       </tr>
-      <tr>
-        <th data-testid="TableMaterial-Header-Type">Тип</th>
-        <th data-testid="TableMaterial-Header-Name">Наименование</th>
+      <tr data-testid="TableMaterial-Thead2-TableRow">
+        <th data-testid="TableMaterial-Thead2-Type">Тип</th>
+        <th data-testid="TableMaterial-Thead2-Name">Наименование</th>
       </tr>
       <tr>
         <td colspan="2" data-testid="TableMaterial-Search">
-          <Search :placeholder="'Поиск по Наименованию'" @unmount="keySearch" />
+          <Search
+            :placeholder="'Поиск по Наименованию'"
+            @unmount="keySearch"
+            data-testid="TableMaterial-SearchInput"
+          />
         </td>
       </tr>
-    </tbody>
-    <tbody>
+    </thead>
+    <tbody data-testid="TableMaterial-Tbody">
       <tr
         v-for="mat in state.getAllMaterials"
         :key="mat"
         class="td-row"
         @click="e => setObject(mat, (e.target as HTMLElement).parentElement)"
-        data-testid="TableMaterial-Row"
+        :data-testid="`TableMaterial-Row${mat.id}`"
       >
         <td
           v-if="mat?.subtypeMaterial?.instance_type == 1"
-          data-testid="TableMaterial-Row-Type"
+          :data-testid="`TableMaterial-Row-Detail${mat.id}`"
         >
           Мат. для деталей
         </td>
         <td
           v-else-if="mat?.subtypeMaterial?.instance_type == 2"
-          data-testid="TableMaterial-Row-Type"
+          :data-testid="`TableMaterial-Row-BuyerDetails${mat.id}`"
         >
           Покупные детали
         </td>
         <td
           v-else-if="mat?.subtypeMaterial?.instance_type == 3"
-          data-testid="TableMaterial-Row-Type"
+          :data-testid="`TableMaterial-Row-Consumables${mat.id}`"
         >
           Расходные материалы
         </td>
-        <td v-else data-testid="TableMaterial-Row-Type">-</td>
-        <td data-testid="TableMaterial-Row-Name">{{ mat.name }}</td>
+        <td v-else :data-testid="`TableMaterial-Row-Empty${mat.id}`">-</td>
+        <td :data-testid="`TableMaterial-Row-Name${mat.id}`">{{ mat.name }}</td>
       </tr>
     </tbody>
   </table>

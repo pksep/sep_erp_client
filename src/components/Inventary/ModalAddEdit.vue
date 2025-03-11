@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalAddEdit-Container">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -15,8 +15,10 @@
             {{ state.titleapp }} типа непроизв. техники и инвентаря
           </h3>
           <div class="block" data-testid="ModalAddEdit-Input-Block">
-            <p class="p_modal_name">
-              <span>Наименование: </span>
+            <p class="p_modal_name" data-testid="ModalAddEdit-Input-ModalName">
+              <span data-testid="ModalAddEdit-Input-NameText"
+                >Наименование:
+              </span>
               <input
                 type="text"
                 v-model.trim="state.inputs"
@@ -25,21 +27,48 @@
             </p>
           </div>
         </div>
-        <p v-if="parametrs.parent">
-          <span style="font-weight: bold">Тип: </span>
-          <span npo-copy>{{ parametrs.parent.name }}</span>
+        <p v-if="parametrs.parent" data-testid="ModalAddEdit-Parametrs">
+          <span
+            data-testid="ModalAddEdit-Parametrs-Type"
+            style="font-weight: bold"
+            >Тип:
+          </span>
+          <span data-testid="ModalAddEdit-Parametrs-Name" npo-copy>{{
+            parametrs.parent.name
+          }}</span>
         </p>
-        <div v-if="parametrs.inventary == 'PODTYPE'">
-          <h3>{{ state.titleapp }} подтипа непроизв. техники и инвентаря</h3>
-          <div class="block">
-            <p class="p_modal_name">
-              <span>Наименование: </span>
-              <input type="text" v-model.trim="state.inputs" />
+        <div
+          data-testid="ModalAddEdit-InventaryTypes"
+          v-if="parametrs.inventary == 'PODTYPE'"
+        >
+          <h3 data-testid="ModalAddEdit-InventaryTypes-Title">
+            {{ state.titleapp }} подтипа непроизв. техники и инвентаря
+          </h3>
+          <div class="block" data-testid="ModalAddEdit-Block">
+            <p
+              class="p_modal_name"
+              data-testid="ModalAddEdit-ParagraphModalName"
+            >
+              <span data-testid="ModalAddEdit-ModalName-Text"
+                >Наименование:
+              </span>
+              <input
+                data-testid="ModalAddEdit-ModalName-Inputs"
+                type="text"
+                v-model.trim="state.inputs"
+              />
             </p>
           </div>
         </div>
-        <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_25p" v-if="state.hasAcess">
+        <div
+          class="container__out-btn-control"
+          data-testid="ModalAddEdit-ModalName-ButtonControl"
+        >
+          <div
+            class="btn-control out-btn-control wh_25p"
+            v-if="state.hasAcess"
+            data-testid="ModalAddEdit-ModalName-ButtonControlOut"
+          >
             <button
               class="btn-status btn-black"
               v-if="parametrs.type == 'create'"

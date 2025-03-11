@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ModalBaseEquipment-right-menu-modal"
-  >
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -43,7 +40,7 @@
             class="btn-small btn-add"
             v-if="!props.get_one"
             @click="addEquipmentToList"
-            data-testid="ModalBaseEquipment-button-select"
+            data-testid="ModalBaseEquipment-Button-Select"
           >
             Выбрать
           </button>
@@ -51,32 +48,36 @@
             class="btn-small btn-add"
             v-if="props.get_one"
             @click="returnOneEquipment"
-            data-testid="ModalBaseEquipment-button-select-one"
+            data-testid="ModalBaseEquipment-Button-SelectOne"
           >
             Выбрать
           </button>
         </div>
         <div v-if="state.equipmentList?.length">
-          <table data-testid="ModalBaseEquipment-table">
-            <thead>
-              <tr>
-                <th data-testid="ModalBaseEquipment-table-header-selected">
+          <table data-testid="ModalBaseEquipment-Table">
+            <thead data-testid="ModalBaseEquipment-TableHead">
+              <tr data-testid="ModalBaseEquipment-TableHead-TableRow">
+                <th data-testid="ModalBaseEquipment-TableHeader-Selected">
                   Выбранное
                 </th>
-                <th data-testid="ModalBaseEquipment-table-header-action">
+                <th data-testid="ModalBaseEquipment-TableHeader-Action">
                   Действие
                 </th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="eq of state.equipmentList" :key="eq">
-                <td data-testid="ModalBaseEquipment-table-cell-name">
+              <tr
+                v-for="eq of state.equipmentList"
+                :key="eq"
+                :data-testid="`ModalBaseEquipment-TableRow${eq.id}`"
+              >
+                <td :data-testid="`ModalBaseEquipment-TableCell-Name${eq.id}`">
                   {{ eq.name }}
                 </td>
                 <td
                   class="delete_span"
                   @click="delEQ(eq.id)"
-                  data-testid="ModalBaseEquipment-table-cell-delete"
+                  :data-testid="`ModalBaseEquipment-TableCell-Delete${eq.id}`"
                 >
                   удалить
                 </td>
@@ -84,8 +85,16 @@
             </tbody>
           </table>
         </div>
-        <div class="container__out-btn-control" v-if="state.hasAcess">
-          <div class="btn-control out-btn-control" v-if="!props.get_one">
+        <div
+          class="container__out-btn-control"
+          v-if="state.hasAcess"
+          data-testid="ModalBaseEquipment-Buttons-Control"
+        >
+          <div
+            class="btn-control out-btn-control"
+            v-if="!props.get_one"
+            data-testid="ModalBaseEquipment-Buttons"
+          >
             <button
               class="btn-status"
               @click="
@@ -93,7 +102,7 @@
                   destroyModalF();
                 }
               "
-              data-testid="ModalBaseEquipment-button-cancel"
+              data-testid="ModalBaseEquipment-Button-Cancel"
             >
               Отменить
             </button>
@@ -101,7 +110,7 @@
               class="btn-status btn-black"
               style="height: 0px"
               @click="addEquipment"
-              data-testid="ModalBaseEquipment-button-add-selected"
+              data-testid="ModalBaseEquipment-Button-AddSelected"
             >
               Добавить выбранное
             </button>
@@ -113,7 +122,7 @@
       v-if="state.eq_modal_id"
       :id="state.eq_modal_id"
       :key="state.keyModalInformation"
-      data-testid="ModalBaseEquipment-modalInformation"
+      :data-testid="`ModalBaseEquipment-modalInformation${state.eq_modal_id}`"
     />
     <Loader v-if="state.loader" data-testid="ModalBaseEquipment-loader" />
   </div>
