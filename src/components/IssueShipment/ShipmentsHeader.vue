@@ -57,7 +57,15 @@
           <span class="shipments_header_component__content__additional__title"
             >Дата фактической отгрузки:</span
           >
-          <span>{{ dateToFormat(state.getOneShipments?.date_shipments) }}</span>
+          <span style="width: 100px; display: inline-block">
+            {{
+              state.getOneShipments.sh_complits?.[0]?.date_shipments_fakt
+                ? dateToFormat(
+                    state.getOneShipments.sh_complits[0].date_shipments_fakt
+                  )
+                : '-'
+            }}</span
+          >
         </div>
       </div>
     </div>

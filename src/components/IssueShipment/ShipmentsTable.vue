@@ -180,7 +180,11 @@
               {{ dateToFormat(shipments.date_order) }}
             </td>
             <td class="table-yui-kit__td left" width="119">
-              {{ dateToFormat(shipments.date_shipments) }}
+              {{
+                shipments.sh_complits?.[0]?.date_shipments_fakt
+                  ? dateToFormat(shipments.sh_complits[0].date_shipments_fakt)
+                  : '-'
+              }}
             </td>
             <td v-if="props.inModal" width="120" class="table-yui-kit__td">
               -
