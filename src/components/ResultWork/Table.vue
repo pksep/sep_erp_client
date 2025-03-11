@@ -8,6 +8,7 @@
       >
         <table
           class="table-yui-kit"
+          id="result-work__table"
           data-testid="ResultWork-TableSection-ScrollTable"
         >
           <thead
@@ -19,11 +20,13 @@
                 class="table-yui-kit__th__icon table-yui-kit__th colored"
                 data-testid="ResultWork-TheadRow1-More"
                 rowspan="2"
+                width="5%"
               ></th>
               <th
                 class="table-yui-kit__th colored"
                 rowspan="2"
                 data-testid="ResultWork-TheadRow1-Number"
+                width="5%"
               >
                 №
               </th>
@@ -31,6 +34,7 @@
                 class="table-yui-kit__th colored"
                 rowspan="2"
                 data-testid="ResultWork-TheadRow1-TabelNumber"
+                width="8%"
               >
                 Табельный номер
               </th>
@@ -38,6 +42,7 @@
                 class="table-yui-kit__th colored"
                 rowspan="2"
                 data-testid="ResultWork-TheadRow1-Employee"
+                width="10%"
               >
                 Сотрудник
               </th>
@@ -45,6 +50,7 @@
                 class="table-yui-kit__th colored"
                 data-testid="ResultWork-TheadRow1-Date"
                 rowspan="2"
+                width="10%"
               >
                 Дата
               </th>
@@ -52,6 +58,7 @@
                 class="table-yui-kit__th colored"
                 data-testid="ResultWork-TheadRow1-Operation"
                 rowspan="2"
+                width="15%"
               >
                 Операция
               </th>
@@ -59,6 +66,7 @@
                 class="table-yui-kit__th colored"
                 data-testid="ResultWork-TheadRow1-Essence"
                 colspan="4"
+                width="30%"
               >
                 Сущность
               </th>
@@ -66,6 +74,7 @@
                 data-testid="ResultWork-TheadRow1-1Item"
                 class="table-yui-kit__th colored"
                 colspan="3"
+                width="30%"
               >
                 За 1 шт.
               </th>
@@ -73,6 +82,7 @@
                 data-testid="ResultWork-TheadRow1-1Item"
                 class="table-yui-kit__th colored"
                 colspan="3"
+                width="20%"
               >
                 За партию
               </th>
@@ -80,6 +90,7 @@
                 class="table-yui-kit__th colored"
                 data-testid="ResultWork-TheadRow2-AllTime"
                 rowspan="2"
+                width="5%"
               >
                 Всего, н.ч.
               </th>
@@ -93,6 +104,7 @@
                 class="table-yui-kit__th table-yui-kit__th_no-rounded colored"
                 data-testid="ResultWork-TheadRow2-Type"
                 scope="col"
+                width="5%"
               >
                 Тип
               </th>
@@ -100,6 +112,7 @@
                 class="table-yui-kit__th colored"
                 data-testid="ResultWork-TheadRow2-Designation"
                 scope="col"
+                width="10%"
               >
                 Обозначения
               </th>
@@ -107,6 +120,7 @@
                 class="table-yui-kit__th colored"
                 data-testid="ResultWork-TheadRow2-Quantity"
                 scope="col"
+                width="10%"
               >
                 Кол-во
               </th>
@@ -114,6 +128,7 @@
                 class="table-yui-kit__th colored"
                 scope="col"
                 data-testid="ResultWork-TheadRow2-Name"
+                width="30%"
               >
                 Наименование
               </th>
@@ -294,6 +309,7 @@
       class="result-work__print-button"
       size="small"
       data-testid="ResultWork-Button-Print"
+      @click="printPage"
       >Печать</YButton
     >
     <ModalDescription
@@ -308,7 +324,7 @@
 </template>
 
 <script setup lang="ts">
-// import { random } from 'lodash';
+import { random } from 'lodash';
 import { computed, onDeactivated, onMounted, reactive, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { useMarkStore } from '@/stores/marks';
@@ -316,6 +332,7 @@ import ModalDescription from '@/UI/ModalDescription';
 import { handleScroll } from '@/utils/pagination';
 import { unwrapTitle } from '@/utils';
 import { OperationTime } from '@sep-erp-server/zod-shared';
+import print from 'print-js';
 import type { IRangeForDatePicker } from 'sep-yui';
 import type { IResultWorkTableProps } from './interfaces/interfaces';
 
@@ -384,12 +401,13 @@ watch(
 
 const updateData = async (dateRange: IRangeForDatePicker): Promise<void> => {
   const date = {
-    start: dateRange?.start.toLocaleString('ru-RU') || new Date(1985, 1, 1),
-    end: dateRange?.end.toLocaleString('ru-RU') || new Date()
+    start: dateRange?.start.toString() || new Date(1985, 1, 1),
+    end: dateRange?.end.toString() || new Date()
   };
   await marksStore.fetchResultWorkMarks({
     page: state.page,
     responsibleUserId: obj.value?.userId,
+    selectTypeOperation: props.selectTypeOperation,
     dateRange: date
   });
 };
@@ -419,6 +437,16 @@ const unwrapMarks = (marksObject: any[]): unknown[] => [
     )
   )
 ];
+
+const printPage = (): void => {
+  print({
+    printable: 'result-work__table',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Результаты работы',
+    font_size: '10pt'
+  });
+};
 
 onMounted(async () => {
   state.loader = true;
@@ -450,6 +478,10 @@ table.table-yui-kit {
   td.table-yui-kit__td {
     font-size: 14px;
   }
+}
+
+table.table-yui-kit thead.table-yui-kit__thead {
+  z-index: 1;
 }
 
 table.table-yui-kit th.table-yui-kit__th.table-yui-kit__th_no-rounded {

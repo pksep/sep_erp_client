@@ -79,7 +79,7 @@
               <YCheckbox
                 v-model="state.checked[user.id]"
                 size="small"
-                @change="getCheckUser(user)"
+                @change="val => getCheckUser(val, user)"
                 data-testid="UserTableList-Tbody-CheckboxInput"
               />
             </td>
@@ -175,8 +175,13 @@ watch(
   }
 );
 
-const getCheckUser = (user): void => {
-  emits('unmountUserToShow', user);
+const getCheckUser = (val: boolean, user): void => {
+  state.checked[user.id] = val;
+  if (state.checked[user.id]) {
+    emits('unmountUserToShow', user);
+    return;
+  }
+  emits('unmountUserToShow', {}, true);
 };
 
 const fetchUsersWithPagination = async (): Promise<any> => {
@@ -235,7 +240,9 @@ onMounted(async () => {
       state.ids = props.ids;
       state.ids.map(id => (state.checked[id] = true));
     }
-    emits('unmountUserToShow', user);
+    if (state.checked[user.id]) {
+      emits('unmountUserToShow', user);
+    }
   }
   state.loader = false;
 });

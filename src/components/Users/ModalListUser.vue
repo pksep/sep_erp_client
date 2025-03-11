@@ -158,9 +158,8 @@
  * Кликнул на "иконку плюсик рядом с Сотрудник" => "Выбрать сотрудника"
  */
 
-// import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import UserTableList from '@/components/Users/UserTableList';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, watchEffect } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import type { IModalListUserProps } from '@/components/Users/interfaces/interfaces';
@@ -175,10 +174,10 @@ const props = withDefaults(defineProps<IModalListUserProps>(), {
 
 const state = reactive({
   loader: false,
-  selectUser: null,
   isSelectUser: true,
-  openModal: false,
+  selectUserArray: [],
   userListArr: [],
+  openModal: true,
   getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
@@ -186,43 +185,43 @@ const state = reactive({
 });
 
 const getAddButton = (array: Array<any>): boolean =>
-  state.isSelectUser || array.some(item => item.id === state.selectUser?.id);
-
-const setUser = (user): void => {
-  state.selectUser = user;
-  state.isSelectUser = false;
-};
+  state.isSelectUser ||
+  array.some(item => item.id === state.selectUserArray[0]?.id);
 
 const response = () => {
   emits('unmount', state.userListArr);
   state.openModal = false;
 };
 
-const addUserToList = (): void => {
-  if (!state.selectUser) return;
-
-  let check = true;
-  for (const user of state.userListArr) {
-    if (user.id == state.selectUser.id) check = false;
-  }
-
-  if (check) {
-    state.userListArr.push({
-      id: state.selectUser.id,
-      login: state.selectUser.login,
-      tabel: state.selectUser.tabel
-    });
-  }
-};
+const useRemover = (arr: Array<any>, userId: number): Array<any> =>
+  arr.filter(userObj => userObj?.id != userId);
 
 const removeUser = (userId: number): void => {
-  state.userListArr = state.userListArr.filter(userObj => userObj.id != userId);
+  state.userListArr = useRemover(state.userListArr, userId);
+  state.selectUserArray = useRemover(state.selectUserArray, userId);
+};
+
+const setUser = (user, remove): void => {
+  if (remove) {
+    removeUser(user.id);
+  }
+
+  if (!state.selectUserArray.some(userItem => userItem.id === user.id)) {
+    state.selectUserArray.push({
+      id: user.id,
+      tabel: user.tabel,
+      login: user.login
+    });
+  }
+  state.isSelectUser = false;
+};
+
+const addUserToList = (): void => {
+  state.userListArr = state.selectUserArray;
 };
 
 const returnOneUser = (): void => {
-  if (!state.selectUser) return;
-
-  emits('unmount', state.selectUser);
+  emits('unmount', state.userListArr[0]);
   state.openModal = false;
 };
 
@@ -237,11 +236,11 @@ const returnUsers = (): void => {
 
 const closeModal = (): void => {
   state.openModal = false;
-
-  setTimeout(() => {
-    emits('close');
-  }, 100);
+  state.selectUserArray = [];
+  emits('close');
 };
+
+watchEffect(() => (state.openModal = props.openModal));
 
 onMounted(async () => {
   state.loader = true;
@@ -262,8 +261,6 @@ onMounted(async () => {
 
 <style scoped>
 .modal-yui-kit {
-  min-height: 100vh;
-  display: grid;
   width: 40%;
   padding: 30px;
   overflow-x: hidden;

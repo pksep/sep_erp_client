@@ -1347,3 +1347,13 @@ input.input-yui-kit {
 .date-picker-yui-kit .vc-day-content {
   --vc-highlight-solid-content-color: var(--text-blue) !important;
 }
+
+.vc-nav-container .vc-nav-item:not(.is-active, :hover) {
+  background: transparent;
+}
+
+.vc-nav-container .vc-focus:is(:focus, :focus-within) {
+  box-shadow: none;
+  background: var(--blue10);
+  color: var(--blue1);
+}

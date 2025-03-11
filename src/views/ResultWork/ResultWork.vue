@@ -54,9 +54,9 @@
       :date-range="state.dateRange"
     />
     <ModalUsersList
-      v-if="state.openModal"
-      :user-initial="state.userInitial"
+      v-show="state.openModal"
       :open-modal="state.openModal"
+      :user-initial="state.userInitial"
       @close="state.openModal = false"
       @unmount="unmountUser"
     />
@@ -66,10 +66,13 @@
 
 <script setup lang="ts">
 // import { random } from 'lodash';
-import { reactive } from 'vue';
+import { computed, onBeforeMount, reactive } from 'vue';
 
 import TableResultWorkers from '@/components/ResultWork/Table';
 import ModalUsersList from '@/components/Users/ModalListUser';
+import { useOperationStore } from '@/stores/operation';
+
+const operationStore = useOperationStore();
 
 import type { IRangeForDatePicker } from 'sep-yui';
 
@@ -83,11 +86,12 @@ const state = reactive({
   countUsers: 0,
   loader: false,
   dateRange: {
-    start: new Date(1985, 1, 1),
+    start: new Date(2020, 0, 1),
     end: new Date()
   },
   isClearDisabled: true,
-  openModal: false
+  openModal: false,
+  getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
 
 const selectUser = (): void => {
@@ -107,8 +111,13 @@ const unmountUser = (user: any): void => {
 };
 
 const changeDatePicker = async (val: IRangeForDatePicker): Promise<void> => {
+  if (val.start === null || val.end === null) return;
   state.dateRange = val;
 };
+
+onBeforeMount(async () => {
+  await operationStore.getAllTypeOperations(true);
+});
 </script>
 
 <style scoped>
