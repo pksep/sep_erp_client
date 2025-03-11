@@ -176,8 +176,7 @@
                 v-model="state.brak"
                 data-testid="ModalMark-FlawInput"
                 :disabled="
-                  state.objKolvoCreateInOperation + state.actualKol >
-                    state.objMaxDet && state?.currentMark?.brak
+                  state.actualKol > state.objMaxDet && state?.currentMark?.brak
                 "
               />
             </span>
@@ -587,7 +586,7 @@ onBeforeMount(async () => {
           state.izd.current.marks
             .filter(mark => mark.id !== Number(props.markId))
             .reduce((sum, mark) => {
-              if (!mark.brak || !mark.ban)
+              if (!mark.brak && !mark.ban)
                 sum += moreMinusNum(mark.kol - mark.quantity_shipped);
               return sum;
             }, 0)
