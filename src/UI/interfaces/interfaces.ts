@@ -10,6 +10,12 @@ type listItem = {
   units: number;
 };
 
+export interface IYModal {
+  open?: boolean;
+  width?: string;
+  height?: string;
+}
+
 export interface IBasePaginationTableProps {
   type: string;
   width?: string;

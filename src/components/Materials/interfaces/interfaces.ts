@@ -1,3 +1,4 @@
+import { MaterialCharacterTypeEnum } from '@/components/Materials/enums/enums';
 import { InstansMaterial } from '@sep-erp-server/zod-shared';
 
 export interface IMaterialTableListProps {
@@ -5,8 +6,44 @@ export interface IMaterialTableListProps {
   noFilter?: boolean;
 }
 
+export type TTypeMaterial = 'TYPE' | 'SUBTYPE';
+export type TCharacter =
+  | 'areaCrossSectional'
+  | 'height'
+  | 'length'
+  | 'outsideDiameter'
+  | 'thickness'
+  | 'wallThickness'
+  | 'width';
+
+export interface ICharacteristics {
+  edizmId: number;
+  znach: null | MaterialCharacterTypeEnum;
+  shortName: 'string';
+}
+
+export type TItemCharacteristics = Record<TCharacter, ICharacteristics>;
+
+export interface ITypeMaterial {
+  name: string;
+  id: number;
+  ban: boolean;
+  characteristics: TItemCharacteristics | null;
+}
+export interface IModalTypeProps {
+  typeMaterial: ITypeMaterial | null;
+}
+
+export interface IMaterialCharacter {
+  id: number;
+  isActive: boolean;
+  name: string;
+  measure: string;
+  type: MaterialCharacterTypeEnum;
+}
+
 export interface IModalAddEditMatProps {
-  typeObject?: 'TYPE' | 'SUBTYPE';
+  typeObject?: TTypeMaterial;
   typeMaterial: any;
   instance?: number;
 }
