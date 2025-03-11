@@ -837,6 +837,10 @@ const updateForEdit = async () => {
   state.listPokDet = state.getOneSelectCbEd.listPokDet;
   state.listDetal = state.getOneSelectCbEd.listDetal;
   state.listCbed = state.getOneSelectCbEd.listCbed;
+  state.listDetalInitial = [].concat(state.getOneSelectCbEd.listDetal);
+  state.listCbedInitial = [].concat(state.getOneSelectCbEd.listCbed);
+  state.listMaterialInitial = [].concat(state.getOneSelectCbEd.materialList);
+  state.listPokDetInitial = [].concat(state.getOneSelectCbEd.listPokDet);
 
   if (route.params.copy == 'false') {
     state.documentsData = state.getOneSelectCbEd.documents;

@@ -912,8 +912,8 @@ const updateForEdit = async () => {
 
   state.listDetalInitial = [].concat(state.getOneSelectProduct.listDetal);
   state.listCbedInitial = [].concat(state.getOneSelectProduct.listCbed);
-  state.listMaterialInitial = [].concat(state.getOneSelectProduct.listCbed);
-  state.listPokDetInitial = [].concat(state.getOneSelectProduct.listCbed);
+  state.listMaterialInitial = [].concat(state.getOneSelectProduct.materialList);
+  state.listPokDetInitial = [].concat(state.getOneSelectProduct.listPokDet);
 
   state.obj.designation = state.getOneSelectProduct.designation;
 
