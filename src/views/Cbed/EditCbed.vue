@@ -220,7 +220,7 @@
             @click="presaveCbed"
             data-testid="EditCbed-Save-Button"
           >
-            {{ route.params.copy == 'false' ? 'Обновить ' : 'Добавить' }}
+            {{ route.params.copy == 'false' ? 'Сохранить ' : 'Добавить' }}
           </button>
         </div>
       </div>
@@ -753,15 +753,13 @@ const saveCbed = async () => {
 };
 
 const reloadPage = async (cbedId?: number): Promise<void> => {
-  setTimeout(async () => {
-    state.formData = new FormData();
-    state.loader = false;
+  state.formData = new FormData();
+  state.loader = false;
 
-    await router.push({
-      path: `/cbed/edit/false/${cbedId}`
-    });
-    location.reload();
-  }, 1000);
+  await router.push({
+    path: `/cbed/edit/false/${cbedId}`
+  });
+  location.reload();
 };
 
 const changeSelected = () => {

@@ -539,13 +539,11 @@ const saveCbed = async () => {
 
   const res = await cbedStore.createNewCbEd(state.formData);
 
-  setTimeout(() => {
-    state.formData = new FormData();
-    state.loader = false;
-    router.push({
-      path: `/cbed/edit/false/${res.id}`
-    });
-  }, 3000);
+  state.formData = new FormData();
+  state.loader = false;
+  router.push({
+    path: `/cbed/edit/false/${res.id}`
+  });
 };
 
 const changeSelected = () => {

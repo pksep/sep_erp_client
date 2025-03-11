@@ -792,20 +792,17 @@ const saveProduct = async () => {
   if (route.params.copy == 'false') {
     state.formData.append('id', state.id);
     await productStore.updateProduct(state.formData);
-    setTimeout(() => {
-      state.loader = false;
-      state.formData = new FormData();
-      window.location.reload();
-    }, 1000);
+
+    state.loader = false;
+    state.formData = new FormData();
+    window.location.reload();
   } else {
     const newProduct = await productStore.createNewProduct(state.formData);
-    setTimeout(async () => {
-      state.loader = false;
 
-      await router.push(`/product/edit/false/${newProduct.id}`);
-      window.location.reload();
-      state.formData = new FormData();
-    }, 1000);
+    state.loader = false;
+    state.formData = new FormData();
+    await router.push(`/product/edit/false/${newProduct.id}`);
+    window.location.reload();
   }
 };
 

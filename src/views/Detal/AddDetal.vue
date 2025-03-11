@@ -442,12 +442,10 @@ const unmount_material = mat => {
 const routeToBaseDetal = res => {
   if (res.id) showMessage('', 'Деталь усешно создана.', 's');
 
-  setTimeout(() => {
-    state.loader = false;
-    router.push({
-      path: `/detal/edit/false/${res.id}`
-    });
-  }, 1);
+  state.loader = false;
+  router.push({
+    path: `/detal/edit/false/${res.id}`
+  });
 };
 
 const checkDesignationUniq = async () => {

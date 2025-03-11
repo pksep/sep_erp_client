@@ -572,13 +572,11 @@ const saveProduct = async () => {
 
   const res = await productStore.createNewProduct(state.formData);
 
-  setTimeout(() => {
-    state.loader = false;
-    state.formData = new FormData();
-    router.push({
-      path: `/product/edit/false/${res.id}`
-    });
-  }, 3000);
+  state.loader = false;
+  state.formData = new FormData();
+  router.push({
+    path: `/product/edit/false/${res.id}`
+  });
 };
 
 const changeSelected = () => {
