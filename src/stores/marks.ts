@@ -108,6 +108,7 @@ export const useMarkStore = defineStore('mark', {
       this._marks = [];
       this._marksCount = 0;
     },
+
     addMarksPagination(result) {
       this._marks = this._marks.concat(result.rows);
       this._marksCount = result.rows.length ? result.count : 0;
