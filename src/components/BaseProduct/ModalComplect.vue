@@ -75,6 +75,9 @@
                   <th data-testid="ModalComplect-CbedsTableHead-Count">
                     Кол-во
                   </th>
+                  <th data-testid="ModalComplect-CbedsTableHead-Needs">
+                    Потребность
+                  </th>
                 </tr>
               </thead>
               <tbody data-testid="ModalComplect-CbedsTableBody">
