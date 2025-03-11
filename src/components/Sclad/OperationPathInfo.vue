@@ -289,7 +289,6 @@ const unmount_marks_create = result => {
 
 const addMark = operation => {
   const createdKol = returnKolvoCreateWorking(operation.marks, false);
-  console.log(operation, state.complectOperation);
   if (
     createdKol >=
     state.complectOperation?.marks?.reduce((prev, current) => {
