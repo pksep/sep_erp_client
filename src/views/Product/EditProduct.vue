@@ -490,7 +490,7 @@
     <ModalHistoryAction
       v-if="state.action_modal_key"
       :key="state.action_modal_key"
-      :name="`Артикул: ${state.obj.articl}, Наименование: ${state.obj.name}`"
+      :name="`Артикул: ${state.obj.articl},\n Наименование: ${state.obj.name}`"
       :type="IzdType.product"
       :object_id="state.getOneSelectProduct.id"
       :data-testid="`EditProduct-ModalHistoryAction${state.getOneSelectProduct.id}`"

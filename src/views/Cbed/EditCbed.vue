@@ -414,7 +414,7 @@
       :key="state.action_modal_key"
       :type="'cbed'"
       :object_id="state.getOneSelectCbEd.id"
-      :name="`Обозначение: ${state.obj.designation}, Наименование: ${state.obj.name}`"
+      :name="`Обозначение: ${state.obj.designation}\n Наименование: ${state.obj.name}`"
       :data-testid="`EditCbed-ModalHistoryAction${state.getOneSelectCbEd.id}`"
     />
     <ModalBaseFiles
