@@ -33,6 +33,7 @@
               <button
                 class="btn-small btn-add"
                 @click="createCopy"
+                v-if="state.material?.id"
                 data-testid="BaseMaterial-CreateButton-Copy"
               >
                 Создать копированием
@@ -40,6 +41,7 @@
               <button
                 class="btn-small"
                 @click="editMaterial"
+                v-if="state.material?.id"
                 data-testid="BaseMaterial-EditButton-Edit"
               >
                 Редактировать
@@ -52,6 +54,7 @@
             >
               <button
                 class="btn-small"
+                v-if="state.material?.id"
                 @click="banMaterial"
                 data-testid="BaseMaterial-ArchiveButton-Archive"
               >
@@ -96,21 +99,21 @@ const unmount_set_material = material => {
 };
 
 const editMaterial = () => {
-  if (!state.material) return 0;
+  if (!state.material?.id) return 0;
   router.push({
     path: `/material/add/edit/${state.material.id}`
   });
 };
 
 const createCopy = () => {
-  if (!state.material) return 0;
+  if (!state.material?.id) return 0;
   router.push({
     path: `/material/add/copy/${state.material.id}`
   });
 };
 
 const banMaterial = async () => {
-  if (!state.material.id) return 0;
+  if (!state.material?.id) return 0;
 
   state.loader = true;
   const res = await materialStore.bannedMaterial(state.material.id);

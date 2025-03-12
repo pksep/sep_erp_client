@@ -374,7 +374,6 @@
         v-if="state.selectShipment?.id"
         :key="state.komplectGenerateKey"
         :shipment-id="state.selectShipment?.id"
-        :change_complect="props.change_complect"
         :data-testid="`ModalShComlit-ModalKomplect${state.selectShipment?.id}`"
       />
       <ModalAddFile

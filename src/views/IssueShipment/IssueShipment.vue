@@ -25,12 +25,14 @@
           <button
             data-testid="IssueShipment-Button-Archive"
             class="btn-small btn-del"
+            v-if="state.selectShipments?.id"
             @click="openDeleteShipmentPrompt"
           >
             В Архив</button
           ><button
             data-testid="IssueShipment-Button-Edit"
             class="btn-small"
+            v-if="state.selectShipments?.id"
             @click="edit"
           >
             Изменить

@@ -77,8 +77,8 @@ const inputRef = ref(null);
 
 const key = val => {
   inputRef.value.blur();
-  emits('unmount', val);
-  globalStore.addHistorySearch(val);
+  emits('unmount', val.trim());
+  globalStore.addHistorySearch(val.trim());
 };
 
 const showhistory = () => {

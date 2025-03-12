@@ -32,7 +32,7 @@ app.config.globalProperties.$tt = (mainKey, subKey = '') => {
   return translite;
 };
 
-document.documentElement.setAttribute('lang', i18n.global.locale);
+document.documentElement.setAttribute('lang', i18n.global.locale.value);
 
 app.config.warnHandler = (msg, instance, trace) => {
   if (msg.includes('Extraneous non-props attributes')) {
