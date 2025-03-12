@@ -86,6 +86,10 @@ const state = reactive<{
     {
       title: 'Экономические единицы',
       values: []
+    },
+    {
+      title: 'Технические единицы',
+      values: []
     }
   ]
 });

@@ -11,6 +11,7 @@
           v-for="(header, idh) in headers"
           :key="idh"
           :data-testid="`EdizmTable-HeadRow-th-${idh}`"
+          class="edizm-table__th"
         >
           {{ header }}
         </YTableTh>
@@ -56,10 +57,15 @@ defineProps<IEdizmTable>();
 
 <style scoped>
 .edizm-table {
+  padding: 15px;
   border-radius: 15px;
 }
 .edizm-table__column:first-child {
-  width: 61.538461538%;
+  width: 319px;
+}
+
+.edizm-table__column:last-child {
+  width: 199px;
 }
 .edizm-table__td:nth-child(2) {
   text-align: center;
