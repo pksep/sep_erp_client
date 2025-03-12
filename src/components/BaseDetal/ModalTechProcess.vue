@@ -7,7 +7,7 @@
     <h3 class="modal-tech-process__title">Технологический процесс</h3>
     <section class="modal-tech-process__table">
       <div class="table-yui-kit__border">
-        <table class="table-yui-kit">
+        <table class="table-yui-kit" id="operation-table">
           <thead>
             <tr class="table-yui-kit__tr">
               <th class="table-yui-kit__th colored" width="5%"></th>
@@ -36,57 +36,72 @@
               </th>
             </tr>
           </thead>
-          <tbody>
-            <tr
-              v-for="(operation, inx) in state.allOperationNewList"
-              :key="operation"
-              class="table-yui-kit__tr"
-              draggable="true"
-              @dragstart="e => dragstartOperation(e, operation.idx)"
-              @dragleave="e => dragleaveOperation(e, operation.idx, inx)"
-              @click="e => selectTr(e.target, operation)"
-            >
-              <td class="table-yui-kit__td table-yui-kit__td-center">
-                <YIcon name="move" color="var(--grey4)" />
-              </td>
-              <td class="table-yui-kit__td table-yui-kit__td-center">
-                {{ inx + 1 }}
-              </td>
-              <td class="table-yui-kit__td">
-                {{ getName(state.getTypeOperations, operation.name) }}
-              </td>
-              <td class="table-yui-kit__td">{{ operation.preTime }}</td>
-              <td class="table-yui-kit__td">{{ operation.helperTime }}</td>
-              <td class="table-yui-kit__td">{{ operation.mainTime }}</td>
-              <td class="table-yui-kit__td">
-                {{ getName(JSON.parse(operation.eqList), operation.eqID) }}
-              </td>
-              <td class="table-yui-kit__td">
-                {{
-                  getName(
-                    JSON.parse(operation.instrumentList),
-                    operation.instrumentID
-                  )
-                }}
-              </td>
-              <td class="table-yui-kit__td">
-                {{
-                  getName(
-                    JSON.parse(operation.instrumentOsnList),
-                    operation.instrumentOsnID
-                  )
-                }}
-              </td>
-              <td class="table-yui-kit__td">
-                {{
-                  getName(
-                    JSON.parse(operation.instrumentMerList),
-                    operation.instrumentMerID
-                  )
-                }}
-              </td>
-            </tr>
-          </tbody>
+          <Draggable
+            :list="state.allOperationNewList"
+            group="operations"
+            item-key="id"
+            tag="tbody"
+            handle=".drag-handle"
+            class="table-yui-kit__body"
+          >
+            <template #item="{ element: operation, index: inx }">
+              <tr
+                @click="() => handleSelect(operation)"
+                :class="[
+                  'table-yui-kit__tr',
+                  { active: state.operationSelect?.id === operation.id }
+                ]"
+              >
+                <td
+                  class="table-yui-kit__td table-yui-kit__td-center drag-handle"
+                >
+                  <YIcon name="move" color="var(--grey4)" />
+                </td>
+                <td class="table-yui-kit__td table-yui-kit__td-center">
+                  {{ inx + 1 }}
+                </td>
+                <td class="table-yui-kit__td">
+                  {{ getName(state.getTypeOperations, operation.name) }}
+                </td>
+                <td class="table-yui-kit__td">
+                  {{ operation.preTime }}
+                </td>
+                <td class="table-yui-kit__td">
+                  {{ operation.helperTime }}
+                </td>
+                <td class="table-yui-kit__td">
+                  {{ operation.mainTime }}
+                </td>
+                <td class="table-yui-kit__td">
+                  {{ getName(JSON.parse(operation.eqList), operation.eqID) }}
+                </td>
+                <td class="table-yui-kit__td">
+                  {{
+                    getName(
+                      JSON.parse(operation.instrumentList),
+                      operation.instrumentID
+                    )
+                  }}
+                </td>
+                <td class="table-yui-kit__td">
+                  {{
+                    getName(
+                      JSON.parse(operation.instrumentOsnList),
+                      operation.instrumentOsnID
+                    )
+                  }}
+                </td>
+                <td class="table-yui-kit__td">
+                  {{
+                    getName(
+                      JSON.parse(operation.instrumentMerList),
+                      operation.instrumentMerID
+                    )
+                  }}
+                </td>
+              </tr>
+            </template>
+          </Draggable>
         </table>
       </div>
       <div class="modal-tech-process__table-btns">
@@ -96,13 +111,21 @@
           </template>
           Добавить операцию
         </YButton>
-        <YButton disabled size="small">
+        <YButton
+          @click="openUpdateInformation"
+          :disabled="!state.operationSelect?.id"
+          size="small"
+        >
           <template #left-icon>
             <YIcon width="16" height="16" name="editing" />
           </template>
           Редактировать
         </YButton>
-        <YButton disabled size="small">
+        <YButton
+          :disabled="!state.operationSelect?.id"
+          size="small"
+          @click="state.banDialogOpen = true"
+        >
           <template #left-icon>
             <YIcon width="16" height="16" name="archive" />
           </template>
@@ -114,7 +137,7 @@
     <section class="modal-tech-process__documents">
       <div class="modal-tech-process__documents-media">
         <h4 class="modal-tech-process__heading">Медиа файлы</h4>
-        <AttachFileComponent v-model="state.documentsData" editable />
+        <AttachFileComponent v-model="props.documents" />
       </div>
       <div class="modal-tech-process__textarea">
         <h4 class="modal-tech-process__heading">Описание / примечание</h4>
@@ -122,7 +145,6 @@
           class="initial"
           maxlength="250"
           v-model="state.description"
-          disabled
           placeholder="Введите примечание"
         />
         <YButton @click="openHistory" type="outline" size="small"
@@ -132,12 +154,12 @@
     </section>
 
     <div class="modal-tech-process__section-btns">
-      <YButton @click="deleteStorage(true)" type="outline">Отменить</YButton>
-      <YButton @click="deleteStorage(true)">
-        <template #left-icon>
+      <YButton @click="closeModal" type="outline">Отменить</YButton>
+      <YButton @click="printPage">
+        <template v-slot:left-icon>
           <YIcon width="16" height="16" name="printer" />
         </template>
-        <span> Печать </span>
+        Печать
       </YButton>
       <YButton v-if="state.hasAcess" @click="saveTechProcess">
         Сохранить
@@ -148,15 +170,19 @@
       :key="state.parametrs.operationKey"
       :operation="state.operationSelect"
     />
-    <ModalOpenFile
-      :parametrs="state.itemFiles"
-      v-if="state.showFile"
-      :key="state.keyWhenModalGenerateFileOpen"
-    />
     <ModalHistoryAction
       v-if="state.parametrs.historyShow"
-      :key="state.parametrs.historyKey"
       :open="state.parametrs.historyShow"
+      :object-id="props.techProcessId"
+      @close="state.parametrs.historyShow = false"
+      :type="ActionEntityTypes.tech_process"
+      :name="[]"
+    />
+
+    <BanDialog
+      :dialogOpen="state.banDialogOpen"
+      :name="state.operationSelect?.full_name"
+      @ban="banned"
     />
   </YModal>
 </template>
@@ -165,26 +191,23 @@
  * [TemplateDiscovery]:
  * /detal/add База деталей - Добавить деталь
  * [DiscoveryConditions]:
- * Кликнул на заголовок Технологический процесс
+ * Кликнул на кнопок Технологический процесс
  */
 
 import { showMessage } from '@/utils/';
 import { random, isEmpty } from 'lodash';
-import {
-  eSelectSpan,
-  IzdType,
-  photoPreloadUrl
-} from '@sep-erp-server/zod-shared';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { ActionEntityTypes, ModelOperation } from '@sep-erp-server/zod-shared';
+import Draggable from 'vuedraggable';
 import { computed, onMounted, reactive, onUnmounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import { useTechProcess } from '@/stores/techprocess';
 import { IModalTechProcessProps } from '@/components/BaseDetal/interfaces/interfaces';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ModalAddOperation from '@/components/BaseDetal/ModalAddOperation.vue';
+import BanDialog from '@/UI/BanDialog.vue';
+import print from 'print-js';
 
 const techProcessStore = useTechProcess();
 const authStore = useAuthStore();
@@ -197,28 +220,17 @@ const props = withDefaults(defineProps<IModalTechProcessProps>(), {});
 const state = reactive({
   docFiles: [],
   parametrs: {
-    fileModal: false,
-    fileKey: random(10, 999),
     operationShow: false,
     operationKey: random(10, 999),
-    historyShow: false,
-    historyKey: random(10, 999)
+    historyShow: false
   },
+  banDialogOpen: false,
   openModal: false,
-  keyWhenModalGenerate: random(10, 999),
-  isChangeFolderFile: false,
   formData: null,
-  dataMedia: [],
-  randomDataMedia: random(10, 999),
-  tr: null,
   operationSelect: null,
   description: '',
-  documentsData: [],
+  documents: [],
 
-  itemFiles: null,
-  showFile: false,
-  keyWhenModalGenerateFileOpen: random(10, 999),
-  screenY: 0,
   allOperationNewList: computed(() => operationStore.allOperationNewList),
   getTypeOperations: computed(() => operationStore.getTypeOperations),
   hasAcess: computed(() =>
@@ -226,36 +238,28 @@ const state = reactive({
   )
 });
 
-const selectTr = (e, operation) => {
-  state.tr = eSelectSpan(state.tr, e.parentElement);
-  state.operationSelect = operation;
+const handleSelect = (operation: ModelOperation) => {
+  state.operationSelect =
+    operation.id === state.operationSelect?.id ? null : operation;
 };
 
-const getName = (arr: Array, id: number): string => {
-  let str = '-';
-  if (arr) {
-    arr.map(item => {
-      if (item.id == id) str = item.name;
-    });
-  }
-  return str;
+const getName = (arr: any, id: number): string => {
+  return arr?.find(item => item.id === id)?.name || '-';
 };
 
 const openCreateInformation = (): void => {
+  state.operationSelect = null;
+  state.parametrs.operationShow = true;
+  state.parametrs.operationKey = random(10, 999);
+};
+
+const openUpdateInformation = (): void => {
   state.parametrs.operationShow = true;
   state.parametrs.operationKey = random(10, 999);
 };
 
 const openHistory = (): void => {
   state.parametrs.historyShow = true;
-  state.parametrs.historyKey = random(10, 999);
-};
-
-const deleteStorage = (close = false) => {
-  localStorage.removeItem('tpID');
-  operationStore.removeOperationStorage();
-  emits('unmount');
-  if (close) return (state.openModal = false);
 };
 
 onUnmounted(() => {
@@ -279,16 +283,14 @@ const saveTechProcess = async () => {
       'w'
     );
 
-  const operListBeforeDestroy = state.allOperationNewList;
+  state.formData.append(
+    'operationList',
+    JSON.stringify(state.allOperationNewList)
+  );
 
-  const operationList = [];
-  for (let tp = 0; tp < state.allOperationNewList.length; tp++) {
-    operationList.push({ id: state.allOperationNewList[tp].id });
-  }
-  state.formData.append('operationList', JSON.stringify(operationList));
   state.formData.append('description', state.description);
 
-  if (props.techProcessID) state.formData.append('id', props.techProcessID);
+  if (props.techProcessId) state.formData.append('id', props.techProcessId);
 
   if (props.entityId && props.entityType) {
     state.formData.append('izd_type', props.entityType);
@@ -300,33 +302,32 @@ const saveTechProcess = async () => {
   if (res) {
     emits('unmount', {
       id: res.id,
-      opers: operListBeforeDestroy,
-      operations: operListBeforeDestroy
+      opers: state.allOperationNewList,
+      operations: state.allOperationNewList
     });
 
     showMessage('', 'Удалось обновить Технологический процесс', 's');
+
+    closeModal();
   } else showMessage('', 'Не удалось обновить Технологический процесс', 'e');
 
-  deleteStorage();
-  return (state.openModal = false);
+  closeModal();
 };
 
-const dragstartOperation = (position: any, idx: number): void => {
-  if (idx === 1 || props.entityType !== IzdType.detal) return;
-  if (position.screenY) state.screenY = position.screenY;
+const banned = async (): Promise<void> => {
+  if (!state.operationSelect) return;
+  await operationStore.banOperation(state.operationSelect.id);
+  state.banDialogOpen = false;
 };
 
-const dragleaveOperation = (position: any, idx: number, inx: number): void => {
-  if (idx === 1 || props.entityType !== IzdType.detal) return;
-  if (state.screenY && position.screenY) {
-    if (state.screenY > position.screenY) {
-      operationStore.movingOperation({ inx, positionTo: 'top' });
-    }
-
-    if (state.screenY < position.screenY)
-      operationStore.movingOperation({ inx, positionTo: 'bottom' });
-  }
-  state.screenY = 0;
+const printPage = () => {
+  print({
+    printable: 'operation-table',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Технологический процесс',
+    font_size: '10pt'
+  });
 };
 
 const updateVarilables = async () => {
@@ -335,29 +336,8 @@ const updateVarilables = async () => {
 
     if (!res) return 0;
     if (res.operations) operationStore.allOperationMutations(res.operations);
+
     state.description = res.description;
-
-    let document_izd = [];
-    if (res.detal && res.detal.documents) document_izd = res.detal.documents;
-    if (res.product && res.product.documents)
-      document_izd = res.product.documents;
-    if (res.cbed && res.cbed.documents) document_izd = res.cbed.documents;
-    state.documentsData = res.documents;
-
-    for (const doc of document_izd) {
-      photoPreloadUrl(
-        { name: doc.path },
-        respons => {
-          if (respons.type == 'img') state.documentsData.push(doc);
-        },
-        true
-      );
-    }
-
-    state.documentsData.forEach(d => {
-      state.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path });
-    });
-    state.randomDataMedia = random(10, 999);
   } catch (err) {
     console.error(err);
     operationStore.removeOperationStorage();
@@ -366,21 +346,6 @@ const updateVarilables = async () => {
 
 onMounted(async () => {
   await operationStore.getAllTypeOperations();
-  // Добавляем документы
-  if (props?.documents?.length) {
-    for (const doc of props.documents) {
-      photoPreloadUrl(
-        { name: doc.path },
-        respons => {
-          if (respons.type == 'img') state.documentsData.push(doc);
-        },
-        true
-      );
-    }
-    state.documentsData.forEach(d => {
-      state.dataMedia.push({ ...d, path: PATH_TO_FILE_CDN + d.path });
-    });
-  }
 
   // если технологический процесс уже создан - получаем его
   if (props.techProcessId) await updateVarilables();
@@ -395,6 +360,10 @@ table.table-yui-kit {
 }
 td.table-yui-kit__td:not(.table-yui-kit__td-center) {
   text-align: left;
+}
+
+tr.table-yui-kit__tr {
+  display: table-row !important;
 }
 
 th.table-yui-kit__th {
@@ -417,8 +386,13 @@ th.table-yui-kit__th {
   display: grid;
   align-content: start;
   gap: 10px;
+  width: 480px;
   & .button-yui-kit {
     justify-self: start;
+  }
+
+  & fieldset.input-yui-kit {
+    --background: var(--blue15);
   }
 }
 
@@ -436,9 +410,8 @@ th.table-yui-kit__th {
 }
 
 .modal-tech-process__documents {
-  display: grid;
+  display: flex;
   justify-content: start;
-  grid-template-columns: 0.3fr 0.3fr;
   column-gap: 20px;
   margin-top: 20px;
 }
@@ -457,8 +430,7 @@ th.table-yui-kit__th {
   box-shadow: var(--shadow2);
   padding: 15px;
   margin-top: 10px;
-  margin-left: 30px;
-  margin-right: 30px;
+  top: calc(100vh - 112px);
   gap: 20px;
 }
 
@@ -467,18 +439,8 @@ th.table-yui-kit__th {
   border-radius: 0;
 }
 
-.modal-tech-process__documents-dnd {
-  height: 64px;
-  margin-top: 5px;
-}
-
 .modal-tech-process__documents-media {
-  display: grid;
-  gap: 10px;
-}
-
-.modal-tech-process__documents-media__btn {
-  justify-self: end;
+  width: 480px;
 }
 
 .modal-tech-process__table {
@@ -492,5 +454,11 @@ th.table-yui-kit__th {
   grid-auto-flow: column;
   font-size: 14px;
   gap: 10px;
+}
+
+.drag-handle {
+  cursor: move;
+  touch-action: none;
+  user-select: none;
 }
 </style>

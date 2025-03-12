@@ -11,9 +11,7 @@ import { defineStore } from 'pinia';
 export const useOperationStore = defineStore('operation', {
   state: () => ({
     _typeOperations: [],
-    _operationNewList: localStorage.getItem('newOperationItem')
-      ? JSON.parse(localStorage.getItem('newOperationItem'))
-      : []
+    _operationNewList: []
   }),
   getters: {
     getTypeOperations: state => state._typeOperations,
@@ -136,54 +134,21 @@ export const useOperationStore = defineStore('operation', {
     },
     addNewOperationToList(operation) {
       this._operationNewList.push(operation);
-      localStorage.setItem(
-        'newOperationItem',
-        JSON.stringify(this._operationNewList)
-      );
     },
     banOperationMuttation(id) {
       this._operationNewList = this._operationNewList.filter(op => op.id != id);
-      localStorage.setItem(
-        'newOperationItem',
-        JSON.stringify(this._operationNewList)
-      );
     },
     allOperationMutations(data) {
       this._operationNewList = data;
-      localStorage.setItem(
-        'newOperationItem',
-        JSON.stringify(this._operationNewList)
-      );
-    },
-    /**
-     * parametrs.inx: number;
-     * parametrs.positionTo: "top" | "bottom"
-     */
-    movingOperation(parametrs) {
-      this._operationNewList = movingPositionsInArray({
-        items: this._operationNewList,
-        inx: parametrs.inx,
-        positionTo: parametrs.positionTo
-      });
-
-      localStorage.setItem(
-        'newOperationItem',
-        JSON.stringify(this._operationNewList)
-      );
     },
     updateOperationToList(operation) {
       for (let inx = 0; inx < this._operationNewList.length; inx++) {
         if (this._operationNewList[inx].id == operation.id)
           this._operationNewList[inx] = operation;
       }
-      localStorage.setItem(
-        'newOperationItem',
-        JSON.stringify(this._operationNewList)
-      );
     },
     removeOperationStorage() {
       this._operationNewList = [];
-      localStorage.setItem('newOperationItem', this._operationNewList);
     }
   }
 });
