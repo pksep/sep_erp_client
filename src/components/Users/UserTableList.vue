@@ -133,7 +133,6 @@
  * Кликнул на "Активные пользователи" => "список пользователей"
  */
 
-// import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
@@ -199,15 +198,18 @@ const getCheckUser = (val: boolean, user): void => {
   );
   if (itemParent) {
     if (state.checked[user.id]) {
-      state.selectUsers.push({
-        id: user.id,
-        tabel: user.tabel,
-        login: user.login
-      });
+      state.selectUsers = [
+        ...state.selectUsers,
+        {
+          id: user.id,
+          tabel: user.tabel,
+          login: user.login
+        }
+      ];
     } else {
-      state.selectUsers = state.selectUsers.filter(
-        userItem => userItem.id === user.id
-      );
+      // state.selectUsers = [
+      //   ...state.selectUsers.filter(userItem => userItem.id === user.id)
+      // ];
     }
   }
 };
@@ -249,6 +251,9 @@ watch(
       if (new Set(newValue).has(id)) {
         state.checked[id] = true;
       } else {
+        state.selectUsers = [
+          ...state.selectUsers.filter(userItem => userItem.id === id)
+        ];
         state.checked[id] = false;
       }
     });
@@ -270,9 +275,9 @@ onMounted(async () => {
     if (props.ids) {
       state.ids = props.ids;
       state.ids.map(id => (state.checked[id] = true));
-      state.selectUsers = state.selectUsers.filter(
-        item => item.id === state.ids.find(id => id)
-      );
+      // state.selectUsers = state.selectUsers.filter(
+      //   item => item.id === state.ids.find(id => id)
+      // );
     }
   }
   state.loader = false;

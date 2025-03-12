@@ -26,9 +26,19 @@
       >
         Сотрудник:
         <YBadges
-          :text="state.userInitial || 'Все'"
-          :disabled="state.userInitial === 'Все'"
+          class="result-work__responsible-select-employee__badge"
+          disabled
+          :type="state.userInitial != 'Все' ? 'blue' : 'default'"
+          :text="state.userInitial"
         />
+        <YButton
+          v-if="state.userInitial != 'Все'"
+          size="small"
+          type="ghost"
+          @click="state.userInitial = 'Все'"
+        >
+          <YIcon name="cross-small" width="20" height="20" />
+        </YButton>
         <span v-if="state.countUsers > 0"> + {{ state.countUsers }}</span>
       </YButton>
       <YSelectFilter
@@ -36,7 +46,8 @@
         data-testid="ResultWork-ResponsibleBlock-SelectOperation"
         class="result-work__responsible-select-list"
         no-option-text="Все"
-        :options="state.obj.marks"
+        :options="state.allTypeOperations"
+        @change="selectOperation"
       />
       <YButton
         type="primary"
@@ -79,7 +90,7 @@ import type { IRangeForDatePicker } from 'sep-yui';
 const state = reactive({
   obj: {
     users: [],
-    marks: [],
+    typeOperation: null,
     userId: null
   },
   userInitial: 'Все',
@@ -91,7 +102,8 @@ const state = reactive({
   },
   isClearDisabled: true,
   openModal: false,
-  getTypeOperations: computed(() => operationStore.getTypeOperations)
+  getTypeOperations: computed(() => operationStore.getTypeOperations),
+  allTypeOperations: []
 });
 
 const selectUser = (): void => {
@@ -99,12 +111,18 @@ const selectUser = (): void => {
 };
 
 const clearResponsibleUser = (): void => {
-  state.userInitial = null;
+  state.userInitial = 'Все';
   state.isClearDisabled = true;
 };
 
+const selectOperation = (val: string): void => {
+  state.obj.typeOperation = state.getTypeOperations.find(
+    operation => operation.name === val
+  )?.id;
+};
+
 const unmountUser = (user: any): void => {
-  state.userInitial = user.map(item => item.login)[0];
+  state.userInitial = user.map(item => item.login)[0] || 'Все';
   state.obj.userId = user.map(item => item.id)[0];
   state.countUsers = Math.max(0, user.length - 1);
   state.openModal = false;
@@ -117,6 +135,9 @@ const changeDatePicker = async (val: IRangeForDatePicker): Promise<void> => {
 
 onBeforeMount(async () => {
   await operationStore.getAllTypeOperations(true);
+  state.allTypeOperations = state.getTypeOperations.map(
+    operation => operation.name
+  );
 });
 </script>
 
@@ -173,7 +194,8 @@ button.button-yui-kit.result-work__responsible-select-employee {
   }
 }
 
-:deep(button.date-picker-yui-kit__header-btn) {
+:deep(button.date-picker-yui-kit__header-btn),
+button.result-work__responsible-select-employee {
   & button.ghost-yui-kit {
     padding: 0;
     margin: 0;

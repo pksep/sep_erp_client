@@ -179,6 +179,7 @@
                 colspan="17"
               >
                 <YSearch
+                  class="table-yui-kit__td-search__input"
                   placeholder="Поиск по детали, сборке и изделию"
                   v-model="state.searchData"
                   show-history
@@ -363,6 +364,10 @@ const state = reactive({
   isScrolling: false,
   description: '',
   searchData: '',
+  dateRange: {
+    start: '',
+    end: ''
+  },
   openModal: false,
   getMarksCount: computed(() => marksStore.getMarksCount),
   getMarks: computed(() => marksStore.getMarks),
@@ -394,48 +399,59 @@ const clearPaginationData = () => {
   marksStore.clearMarksData();
 };
 
-watch(
-  () => obj.value,
-  async newValue => {
-    state.loader = true;
-    if (newValue?.userId) {
-      clearPaginationData();
-      await updateData(props.dateRange);
-    }
-    state.loader = false;
-  }
-);
+watch([() => obj.value.typeOperation, () => obj.value.userId], async () => {
+  state.loader = true;
+  clearPaginationData();
+  await updateData(obj.value);
+  state.loader = false;
+});
+
+const wrapDate = (
+  dateRange: IRangeForDatePicker
+): { start: string; end: string } => ({
+  start: dateRange?.start.toString() || new Date(1985, 1, 1).toString(),
+  end: dateRange?.end.toString() || new Date().toString()
+});
 
 watch(
   () => props.dateRange,
   async newValue => {
+    state.dateRange = wrapDate(newValue);
     state.loader = true;
     clearPaginationData();
-    await updateData(newValue);
+    await updateData(obj.value);
     state.loader = false;
   }
 );
 
-const updateData = async (dateRange: IRangeForDatePicker): Promise<void> => {
-  const date = {
-    start: dateRange?.start.toString() || new Date(1985, 1, 1),
-    end: dateRange?.end.toString() || new Date()
-  };
+watch(
+  () => state.searchData,
+  async newValue => {
+    state.searchData = newValue;
+    state.loader = true;
+    clearPaginationData();
+    await updateData(obj.value);
+    state.loader = false;
+  }
+);
+
+const updateData = async (dataObject?: any): Promise<void> => {
   await marksStore.fetchResultWorkMarks({
     page: state.page,
-    responsibleUserId: obj.value?.userId,
-    selectTypeOperation: props.selectTypeOperation,
-    dateRange: date
+    searchStr: dataObject?.searchData,
+    responsibleUserId: dataObject?.userId,
+    selectTypeOperation: dataObject?.typeOperation,
+    dateRange: state.dateRange
   });
 };
 const paginationFetch = async () => {
   state.loader = true;
   state.page += 1;
-  await updateData(props.dateRange);
+  await updateData(obj.value);
   state.loader = false;
 };
 
-const callPagination = event => {
+const callPagination = (event: Event) => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
@@ -446,14 +462,6 @@ const callPagination = event => {
     el: document
   });
 };
-
-const unwrapMarks = (marksObject: any[]): unknown[] => [
-  ...new Set(
-    marksObject.flatMap(item =>
-      item.operation?.full_name ? [item.operation.full_name] : []
-    )
-  )
-];
 
 const printPage = (): void => {
   print({
@@ -471,12 +479,11 @@ onMounted(async () => {
 
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
 
-  await updateData(props.dateRange);
+  state.dateRange = wrapDate(props.dateRange);
+  await updateData();
 
   obj.value = {
-    users: unwrapTitle(state.getUsers),
-    marks: unwrapMarks(state.getMarks),
-    userId: null
+    users: unwrapTitle(state.getUsers)
   };
 
   state.loader = false;
@@ -502,15 +509,6 @@ table.table-yui-kit
   & td.table-yui-kit__td {
     background: var(--blue15);
   }
-  & td.table-yui-kit__td.result-work__table-tbody__td-popover {
-    background: var(--white);
-  }
-}
-
-table.table-yui-kit
-  tr.table-yui-kit__tr.result-work__table-tbody__tr:nth-child(4n)
-  td.table-yui-kit__td.result-work__table-tbody__td-popover {
-  background: var(--blue15);
 }
 
 table.table-yui-kit thead.table-yui-kit__thead {
@@ -552,5 +550,11 @@ table.table-yui-kit tbody.table-yui-kit__tbody {
 tr.table-yui-kit__tr.result-work__table-tr2,
 tr.table-yui-kit__tr.result-work__table-tr2:hover {
   color: var(--text-blue);
+}
+
+table.table-yui-kit__td
+  td.table-yui-kit__td-search
+  div.table-yui-kit__td-search__input {
+  width: 50%;
 }
 </style>
