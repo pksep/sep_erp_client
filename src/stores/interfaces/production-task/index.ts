@@ -76,6 +76,7 @@ export interface IPlanProductionTaskData {
   searchStr?: string;
   byParents?: IFiltersByParents;
   byOrder?: IFiltersByByOrder;
+  range: { start: string; end: string } | null;
 }
 
 export interface IUpdateMarks {

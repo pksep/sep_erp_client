@@ -47,10 +47,10 @@
       :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.selectShipments.id}`"
     />
     <ModalShComplitList
-      v-if="state.showShComplitModal"
+      v-if="state.showShComplitModal && state.selectShipments?.id"
       :key="state.shipmentComplitKey"
       :shipment-id="state.selectShipments?.id"
-      :data-testid="`IssueToPull-ShipmentDetails-ModalShComlitList${state.selectShipments.id}`"
+      :data-testid="`IssueToPull-ShipmentDetails-ModalShComlitList${state.selectShipments?.id}`"
     />
   </div>
 </template>

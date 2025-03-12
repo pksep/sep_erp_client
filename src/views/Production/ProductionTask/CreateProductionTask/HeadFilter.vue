@@ -17,16 +17,27 @@
           :key="randomUUID"
           data-testid="HeadFilter-Filter-MiniNavigation"
         />
+        <div class="filter-search-date">
+          <DatePicterRange
+            @unmount_handler="unmountDatepicterRange"
+            v-if="state.keyDataPickter"
+            :set_ranges="state.filterObject.range"
+            data-testid="ShipmentsTableBlock-DatePickerRange"
+          />
+        </div>
 
-        <h4 data-testid="HeadFilter-Filter-Title-SortByParents">
-          Сортировка по родителям:
-        </h4>
-        <SelectObject
-          :is-show-detal="false"
-          :select-is-many="true"
-          @unmount="unmountSelectObjects"
-          data-testid="HeadFilter-Filter-SelectObject"
-        />
+        <div>
+          <h4 data-testid="HeadFilter-Filter-Title-SortByParents">
+            Сортировка по родителям:
+          </h4>
+          <SelectObject
+            :is-show-detal="false"
+            :select-is-many="true"
+            @unmount="unmountSelectObjects"
+            data-testid="HeadFilter-Filter-SelectObject"
+          />
+        </div>
+
         <Search
           :placeholder="'Поиск по Артиклу и Наименованию'"
           @unmount="str => unmountSearch(str)"
@@ -58,6 +69,8 @@ import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
 import { OrderTypeEnum } from '../enums/enum';
 import { IProdTaskState } from './interfaces/interface';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
+import DatePicterRange from '@/UI/DatePicterRange';
+import random from 'lodash';
 
 const emit = defineEmits(['unmount']);
 const state = reactive<IProdTaskState>({
@@ -73,10 +86,12 @@ const state = reactive<IProdTaskState>({
     },
     onlyDeficit: false,
     productionOperationType: StockOrderType.metall,
-    searchStr: ''
+    searchStr: '',
+    range: null
   },
 
-  shipmentsModalKey: null
+  shipmentsModalKey: null,
+  keyDataPickter: 1
 });
 
 const randomUUID = () => uuidv4();
@@ -123,6 +138,13 @@ const unmountSelectObjects = result => {
   emit('unmount', state.filterObject);
 };
 
+const unmountDatepicterRange = async range => {
+  state.keyDataPickter = random(1, 999);
+  state.filterObject.range = range;
+
+  emit('unmount', state.filterObject);
+};
+
 emit('unmount', state.filterObject);
 </script>
 
@@ -131,5 +153,11 @@ emit('unmount', state.filterObject);
   display: flex;
   width: 100%;
   justify-content: space-between;
+}
+.filter-search-date {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin-top: 10px;
 }
 </style>

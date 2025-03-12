@@ -38,6 +38,7 @@
           @unmount-click="selectRows"
           @unmount-dbclick="dbClickRows"
           @change-status="changeStatus"
+          :show-status="true"
           data-testid="ProductionTask-TaskTable"
         />
       </div>
@@ -171,10 +172,13 @@ const selectRows = async (item: ModelProductionTask): Promise<void> => {
   }
 
   state.loader = true;
-  await fetchTOpeartionList({
-    productionOperationType: item.working_type,
-    productionTaskIds: [item.id]
-  });
+  await fetchTOpeartionList(
+    {
+      productionOperationType: item.working_type,
+      productionTaskIds: [item.id]
+    },
+    true
+  );
   state.loader = false;
 
   state.userPositionTableKey = random(1, 999);
@@ -197,11 +201,14 @@ const dbClickRows = (item: any): void => {
 };
 
 const fetchTOpeartionList = async (
-  data: GetTOperationsListDto
+  data: GetTOperationsListDto,
+  isClear = false
 ): Promise<void> => {
   try {
-    state.tOpeartionAssemblyList = [];
-    state.tOperationMetallList = [];
+    if (isClear) {
+      state.tOpeartionAssemblyList = [];
+      state.tOperationMetallList = [];
+    }
 
     if (data.productionOperationType === StockOrderType.ass) {
       state.tOpeartionAssemblyList =

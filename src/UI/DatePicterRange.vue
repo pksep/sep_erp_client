@@ -14,7 +14,7 @@
           data-testid="DatePicterRange-BlockPicter-root"
         >
           <span data-testid="DatePicterRange-BlockPicter-Period"
-            >Выбрать период, с:</span
+            >Период, с:</span
           >
           <input
             :value="inputValue.start"
@@ -32,7 +32,7 @@
             @click="clearDate"
             data-testid="DatePicterRange-BlockPicter-PeriodButton"
           >
-            Сбросить период или дату
+            Сбросить
           </button>
         </div>
       </template>
@@ -105,7 +105,7 @@ onMounted(() => emits('unmount', state.range));
 
 <style scoped>
 input {
-  width: 110px;
+  width: 75px;
 }
 .picter {
   widows: fit-content;

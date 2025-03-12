@@ -41,6 +41,7 @@
         <button
           class="btn-small btn-add"
           @click="selectProduct"
+          v-if="!state.getOneShipments?.sh_complits?.length"
           data-testid="AddAddOrder-SelectProductButton"
         >
           Выбрать
@@ -52,6 +53,7 @@
           <button
             class="btn-small"
             @click="switchCustomProduct"
+            v-if="!state.getOneShipments?.sh_complits?.length"
             data-testid="AddAddOrder-CreateCustomProductButton"
           >
             Создать КИ копированием

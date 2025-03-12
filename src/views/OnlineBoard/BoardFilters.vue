@@ -74,7 +74,7 @@
 
     <ModalWorkingsOperations
       @unmount="unmountWorkingOperation"
-      :onlySelected="true"
+      :only-selected="true"
       :key="state.operationModalKey"
       v-if="state.operationModalKey"
       :is_type="state.filterObject.productionWorkType"

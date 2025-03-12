@@ -63,8 +63,9 @@
             style="cursor: pointer"
             v-else
             data-testid="CommonTable-Header-Select"
+            @click="selectAllItem"
           >
-            Выбрать
+            <unicon name="check" fill="royalblue" />
           </th>
         </tr>
       </thead>
@@ -195,8 +196,7 @@
             >
               <p
                 :class="{
-                  checkbox_block: true,
-                  checkbox_block_select: findIsSelected(item.id)
+                  checkbox_block: true
                 }"
                 @click="e => toggleEntity(item)"
                 data-testid="CommonTable-Row-Select-Checkbox"
@@ -206,33 +206,6 @@
         </tr>
       </tbody>
     </table>
-    <div
-      class="footer"
-      v-if="!props.changePrioryIdx"
-      data-testid="CommonTable-Footer"
-    >
-      <button
-        class="btn-small"
-        @click="showAllItems"
-        data-testid="CommonTable-Footer-ShowAll"
-      >
-        СМ Все
-      </button>
-      <button
-        class="btn-small"
-        @click="showOnlySelected"
-        data-testid="CommonTable-Footer-ShowSelected"
-      >
-        СМ. Только Отмеченные
-      </button>
-      <button
-        class="btn-small btn-add btn"
-        @click="emitSelectedList"
-        data-testid="CommonTable-Footer-FormOperations"
-      >
-        Сформировать операции
-      </button>
-    </div>
   </div>
   <ModalOperationPathMetaloworking
     :metaloworking-id="state.metalloworkingId"
@@ -300,11 +273,10 @@ const usersStore = useUsersStore();
 
 const props = defineProps<ICommonTableProps>();
 
-const emits = defineEmits(['unmountSavePosition', 'unmountChangePosition']);
+const emits = defineEmits(['unmountAddPosition', 'unmountChangePosition']);
 
 const state = reactive({
   items: props.items,
-  selectedEntityes: [],
 
   metalloworkingId: null,
   operationMetalloworkingKey: null,
@@ -319,6 +291,7 @@ const state = reactive({
       };
     })
   ),
+
   selectEntityId: null,
   randomKeyDetalModal: null,
   randomKeyCbedModal: null,
@@ -361,46 +334,41 @@ const changeMyQuntity = (item, element): void => {
   item.myQuantity = keyQuntity;
 };
 
-const toggleEntity = (item: any): void => {
-  const findItem = state.selectedEntityes.find(el => el.id === item.id);
-  if (findItem) {
-    state.selectedEntityes = state.selectedEntityes.filter(
-      el => el.id != item.id
+const toggleEntity = (item: any, multiselect?: boolean): void => {
+  if (item.myQuantity < 1 && !multiselect) {
+    if (!props.delitePosition)
+      return showMessage(
+        '',
+        'Вы не можете ставить значение меньше единицы',
+        'w'
+      );
+  }
+
+  const findIndex = state.items.findIndex(el => el.id === item.id);
+  if (findIndex) {
+    state.items.splice(findIndex, 1);
+  }
+
+  emitSelectPosition(item);
+};
+
+const selectAllItem = (): void => {
+  if (state.items.length > 100)
+    return showMessage(
+      '',
+      'Позиций слишком много, нельзя выбрать более 100 позиций сразу',
+      'w'
     );
 
-    return changePositionEvent();
-  }
-
-  if (item.myQuantity < 1) {
-    return showMessage('', 'Вы не можете ставить значение меньше единицы', 'w');
-  }
-
-  state.selectedEntityes.push(item);
-  changePositionEvent();
+  state.items.forEach(el => toggleEntity(el, true));
 };
 
-const findIsSelected = (_id: number) =>
-  state.selectedEntityes.find(el => el.id === _id);
-
-const changePositionEvent = (): void => {
-  emits('unmountChangePosition', {
-    items: state.selectedEntityes,
-    typeWorking: props.typeWorking
-  });
-
-  if (props.delitePosition) state.selectedEntityes = [];
-};
-
-const emitSelectedList = () => {
-  emits('unmountSavePosition', {
-    items: state.selectedEntityes,
+const emitSelectPosition = (item): void => {
+  emits('unmountAddPosition', {
+    item: item,
     typeWorking: props.typeWorking
   });
 };
-
-const showOnlySelected = () => (state.items = state.selectedEntityes);
-
-const showAllItems = () => (state.items = props.items);
 
 const openInformationModal = (item): void => {
   const { entity } = item;
@@ -473,7 +441,7 @@ const openShipments = (productionOperation): void => {
 
 .table-container {
   position: relative;
-  max-height: 500px;
+  max-height: 700px;
   overflow-y: auto;
 }
 

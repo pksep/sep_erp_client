@@ -286,7 +286,6 @@ const addMaterialToList = () => {
 };
 
 const showUnitByInx = (item, _inx) => {
-  console.log('showUnitByInx: ', item, _inx);
   const units_measurement = item?.units_measurement;
   if (!units_measurement || !units_measurement[_inx]) return false;
 

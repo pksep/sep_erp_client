@@ -2,25 +2,22 @@
   <div class="table-container" data-testid="TaskTable-Container">
     <table data-testid="TaskTable-Table">
       <thead class="fixed_table" data-testid="TaskTable-Header">
-        <tr data-testid="TaskTable-Table-TableRow">
-          <th data-testid="TaskTable-Table-TableHead-Number">№</th>
-          <th data-testid="TaskTable-Table-TableHead-DateCreate">
-            Дата Создания
-          </th>
-          <th data-testid="TaskTable-Table-TableHead-Metalloworking">
+        <tr data-testid="TaskTable-Tr">
+          <th data-testid="TaskTable-Th-Number">№</th>
+          <th data-testid="TaskTable-Th-NumberPZ">Номер ПЗ</th>
+          <th data-testid="TaskTable-Th-DateCreate">Дата создания</th>
+          <th data-testid="TaskTable-Th-TypePZ">
             ПЗ на сборку/металлообработку
           </th>
-          <th data-testid="TaskTable-Table-TableHead-GeneralTime">
+          <th data-testid="TaskTable-Th-TimeExecution">
             Общее время выполнения ПЗ, мин./часы
           </th>
-          <th data-testid="TaskTable-Table-TableHead-MainPercent">
+          <th data-testid="TaskTable-Th-PrecentExecution">
             Общий % выполнения ПЗ
           </th>
-          <th data-testid="TaskTable-Table-TableHead-DateExucution">
-            Дата выполнения
-          </th>
+          <th data-testid="TaskTable-Th-DateDone">Дата выполнения</th>
           <!-- Действующее не действующее  -->
-          <th v-if="props.showStatus" data-testid="TaskTable-StatusHeader">
+          <th v-if="props.showStatus" data-testid="TaskTable-Th-Status">
             Статус
           </th>
         </tr>
@@ -31,51 +28,56 @@
           :key="inx"
           :class="{
             'td-row': true,
-            'td-row-all': item.id === state.selectItem?.id
+            'td-row-all': item.id === state.selectItem?.id,
+            tooltip: true
           }"
           @dblclick="dbClick(item)"
           @click="click(item)"
-          :data-testid="`TaskTable-TBody-Row${item.id}`"
+          data-testid="TaskTable-Tbody-Tr"
         >
-          <td class="center" data-testid="TaskTable-TBody-Number">
+          <td class="center" data-testid="TaskTable-Td-Number">
             {{ inx + 1 }}
           </td>
-          <td class="center" data-testid="TaskTable-TBody-CreationDate">
+          <td class="center" data-testid="TaskTable-Td-NumberPZ">
+            {{ item.id }}
+          </td>
+          <td class="center" data-testid="TaskTable-Td-DateCreate">
             {{ new Date(item.createdAt).toLocaleDateString('ru-RU') }}
           </td>
-          <td class="center" data-testid="TaskTable-TBody-TaskType">
+          <td class="center" data-testid="TaskTable-Td-TaskType">
             {{ item.working_type === StockOrderType.metall ? 'М' : 'Сб' }}
           </td>
-          <td class="center" data-testid="TaskTable-TBody-ExecutionTime">
+          <td class="center" data-testid="TaskTable-Td-ExecutionTime">
             {{ item.commonTimeExecution }}
           </td>
           <td
             class="center"
-            data-testid="TaskTable-TBody-CompletionPercentage"
+            data-testid="TaskTable-Td-CompletionPercentage"
           ></td>
-          <td class="center" data-testid="TaskTable-TBody-DueDate">
+          <td class="center" data-testid="TaskTable-Td-DueDate">
             {{ new Date(item.due_data).toLocaleDateString('ru-RU') }}
           </td>
           <td
-            class="center"
+            class="center tooltip"
             v-if="props.showStatus"
-            data-testid="TaskTable-TBody-Status"
+            data-testid="TaskTable-Td-Status"
           >
             <select
               class="select"
               v-model="item.status"
               @change="changeStatus(item)"
-              data-testid="TaskTable-TBody-StatusSelect"
+              data-testid="TaskTable-Td-StatusSelect"
             >
               <option
                 v-for="status in Object.values(StatusProductionTask)"
                 :key="status"
                 :value="status"
-                :data-testid="`TaskTable-TBody-StatusOption${status}`"
+                data-testid="TaskTable-Td-StatusOption"
               >
                 {{ status }}
               </option>
             </select>
+            <span class="tooltiptext">Примечание: {{ item.description }}</span>
           </td>
         </tr>
       </tbody>

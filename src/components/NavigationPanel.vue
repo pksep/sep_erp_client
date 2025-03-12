@@ -2,8 +2,8 @@
   <div class="rout-nav" data-testid="NavigationPanel-RoutNav">
     <span
       class="home-link tooltip"
-      @dblclick="clearAllNav"
-      @click="router.push('/')"
+      @dblclick.stop="clearAllNav"
+      @click.stop="router.push('/')"
       data-testid="NavigationPanel-homeLink-navigateHome"
     >
       <span class="tooltiptext" data-testid="NavigationPanel-homeLink-Tooltip"
