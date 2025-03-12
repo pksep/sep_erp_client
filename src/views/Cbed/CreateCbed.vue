@@ -546,6 +546,7 @@ const saveCbed = async () => {
       path: `/cbed/edit/false/${res.id}`
     });
   } finally {
+    state.formData = new FormData();
     state.loader = false;
   }
 };

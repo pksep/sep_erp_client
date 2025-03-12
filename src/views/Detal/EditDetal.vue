@@ -694,6 +694,7 @@ const saveDetal = async (): Promise<void> => {
       }
     }
   } finally {
+    state.formData = new FormData();
     state.loader = false;
   }
 };

@@ -532,6 +532,7 @@ const saveDetal = async (): Promise<void> => {
     state.formData = new FormData();
     return routeToBaseDetal(res);
   } finally {
+    state.formData = new FormData();
     state.loader = false;
   }
 };

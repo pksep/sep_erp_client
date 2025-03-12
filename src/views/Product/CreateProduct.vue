@@ -579,6 +579,7 @@ const saveProduct = async () => {
       path: `/product/edit/false/${res.id}`
     });
   } finally {
+    state.formData = new FormData();
     state.loader = false;
   }
 };

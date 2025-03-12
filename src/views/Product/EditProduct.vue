@@ -808,6 +808,7 @@ const saveProduct = async () => {
       window.location.reload();
     }
   } finally {
+    state.formData = new FormData();
     state.loader = false;
   }
 };

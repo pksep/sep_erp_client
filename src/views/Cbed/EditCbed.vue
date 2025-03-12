@@ -755,6 +755,7 @@ const saveCbed = async () => {
       cbed && reloadPage(cbed.id);
     }
   } finally {
+    state.formData = new FormData();
     state.loader = false;
   }
 };
