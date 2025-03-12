@@ -1,15 +1,20 @@
 <template>
-  <ModalRight class="modal-type" @unmount-close="handleCancel">
+  <ModalRight
+    class="modal-type"
+    data-testid="ModalType"
+    @unmount-close="handleCancel"
+  >
     <template #title> <slot name="title" /> </template>
 
     <template #default>
-      <div class="modal-type__content">
-        <div v-if="typeString" class="modal-type__type">
-          <span class="modal-type__span">Тип:</span>
-          {{ typeString }}
-        </div>
-        <div class="modal-type__label">
-          <div class="modal-type__label-text">Наименование:</div>
+      <div class="modal-type__content" data-testid="ModalType-Content">
+        <div class="modal-type__label" data-testid="ModalType-Content-Label">
+          <div
+            class="modal-type__label-text"
+            data-testid="ModalType-Content-LabelText"
+          >
+            Наименование:
+          </div>
           <YInput
             placeholder="Введите наименование"
             class="minor"
@@ -17,24 +22,53 @@
           />
         </div>
 
-        <div class="modal-type__characters">
-          <YTable>
+        <div
+          v-if="instance === 1"
+          class="modal-type__characters"
+          data-testid="ModalType-Content-Characters"
+        >
+          <YTable data-testid="ModalType-Content-Characters-Table">
             <template #colgroup>
-              <col class="modal-type__col" />
-              <col class="modal-type__col" />
-              <col class="modal-type__col" />
-              <col class="modal-type__col" />
+              <col
+                class="modal-type__col"
+                data-testid="ModalType-Content-Characters-col-1"
+              />
+              <col
+                class="modal-type__col"
+                data-testid="ModalType-Content-Characters-col-2"
+              />
+              <col
+                class="modal-type__col"
+                data-testid="ModalType-Content-Characters-col-3"
+              />
+              <col
+                class="modal-type__col"
+                data-testid="ModalType-Content-Characters-col-4"
+              />
             </template>
 
             <template #head>
-              <YHeadTableRow>
-                <YTableTh />
+              <YHeadTableRow
+                data-testid="ModalType-Content-Characters-Table-HeadRow"
+              >
+                <YTableTh
+                  data-testid="ModalType-Content-Characters-Table-HeadRow-th-1"
+                />
 
-                <YTableTh>Наимнование</YTableTh>
+                <YTableTh
+                  data-testid="ModalType-Content-Characters-Table-HeadRow-th-2"
+                  >Наимнование</YTableTh
+                >
 
-                <YTableTh>ЕИ</YTableTh>
+                <YTableTh
+                  data-testid="ModalType-Content-Characters-Table-HeadRow-th-3"
+                  >ЕИ</YTableTh
+                >
 
-                <YTableTh>Значение</YTableTh>
+                <YTableTh
+                  data-testid="ModalType-Content-Characters-Table-HeadRow-th-4"
+                  >Значение</YTableTh
+                >
               </YHeadTableRow>
             </template>
 
@@ -43,41 +77,84 @@
                 v-for="(row, idx) in characters"
                 :key="idx"
                 class="modal-type__row"
+                :data-testid="`ModalType-Content-Characters-Table-Row-${idx}`"
                 :class="{
                   'modal-type__row_disabled': !row.isActive
                 }"
               >
-                <YTableTd>
-                  <div class="modal-type__wrapper-checkbox">
-                    <YCheckbox v-model="row.isActive" />
+                <YTableTd
+                  :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-1`"
+                >
+                  <div
+                    class="modal-type__wrapper-checkbox"
+                    :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-1-WrapperCheckbox`"
+                  >
+                    <YCheckbox
+                      v-model="row.isActive"
+                      :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-1-WrapperCheckbox-Checkbox`"
+                    />
                   </div>
                 </YTableTd>
 
-                <YTableTd class="modal-type__td"> {{ row.name }} </YTableTd>
+                <YTableTd
+                  class="modal-type__td"
+                  :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-2`"
+                >
+                  {{ row.name }}
+                </YTableTd>
 
-                <YTableTd class="modal-type__td"> {{ row.measure }} </YTableTd>
+                <YTableTd
+                  class="modal-type__td"
+                  :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-3`"
+                >
+                  {{ row.measure }}
+                </YTableTd>
 
-                <YTableTd class="modal-type__td">
-                  <div class="modal-type__radios">
-                    <label class="modal-type__radio-label">
-                      <div class="modal-type__radio-text">Постоянное</div>
+                <YTableTd
+                  class="modal-type__td"
+                  :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-4`"
+                >
+                  <div
+                    class="modal-type__radios"
+                    :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-4-Radios`"
+                  >
+                    <label
+                      class="modal-type__radio-label"
+                      :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-4-Radios-RadioLabel-1`"
+                    >
+                      <div
+                        class="modal-type__radio-text"
+                        :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-4-Radios-RadioLabel-1-RadioText`"
+                      >
+                        Постоянное
+                      </div>
                       <YRadio
                         v-model="row.type"
                         class="modal-type__radio"
                         :disabled="!row.isActive"
                         :name="row.name"
                         :value="MaterialCharacterTypeEnum.permanent"
+                        :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-4-Radios-RadioLabel-1-Radio`"
                       />
                     </label>
 
-                    <label class="modal-type__radio-label">
-                      <div class="modal-type__radio-text">Переменное</div>
+                    <label
+                      class="modal-type__radio-label"
+                      :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-4-Radios-RadioLabel-2`"
+                    >
+                      <div
+                        class="modal-type__radio-text"
+                        :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-4-Radios-RadioLabel-2-RadioText`"
+                      >
+                        Переменное
+                      </div>
                       <YRadio
                         v-model="row.type"
                         :disabled="!row.isActive"
                         class="modal-type__radio"
                         :name="row.name"
                         :value="MaterialCharacterTypeEnum.variable"
+                        :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-4-Radios-RadioLabel-2-Radio`"
                       />
                     </label>
                   </div>
@@ -90,9 +167,22 @@
     </template>
 
     <template #bottom>
-      <div v-if="hasAcess" class="modal-type__buttons">
-        <YButton type="outline" @click="handleCancel">Отменить</YButton>
-        <YButton @click="create">Сохранить</YButton>
+      <div
+        v-if="hasAcess"
+        class="modal-type__buttons"
+        data-testid="ModalType-Content-Buttons"
+      >
+        <YButton
+          type="outline"
+          @click="handleCancel"
+          data-testid="ModalType-Content-Buttons-Button-1"
+          >Отменить</YButton
+        >
+        <YButton
+          @click="create"
+          data-testid="ModalType-Content-Buttons-Button-2"
+          >Сохранить</YButton
+        >
       </div>
     </template>
   </ModalRight>
@@ -197,8 +287,6 @@ const density = ref<any>(null);
 const hasAcess = computed(() =>
   authStore.hasRoleAccess('baseMaterial', 'changeEverything')
 );
-const typesName = ref<string[]>([]);
-const typeString = computed(() => typesName.value.join(','));
 
 const handleCancel = () => {
   emit('unmount-close');
@@ -208,16 +296,18 @@ const setCharacters = () => {
   if (props.typeMaterial) {
     nameType.value = props.typeMaterial.name;
 
-    for (const [key, value] of Object.entries(
-      props.typeMaterial.characteristics
-    )) {
-      characters.value[key] = {
-        id: value.edizmId,
-        isActive: value.znach !== null,
-        name: characters.value[key].name,
-        measure: value.shortName,
-        type: value.znach ? value.znach : MaterialCharacterTypeEnum.permanent
-      };
+    if (props.instance === 1) {
+      for (const [key, value] of Object.entries(
+        props.typeMaterial.characteristics
+      )) {
+        characters.value[key] = {
+          id: value.edizmId,
+          isActive: value.znach !== null,
+          name: characters.value[key].name,
+          measure: value.shortName,
+          type: value.znach ? value.znach : MaterialCharacterTypeEnum.permanent
+        };
+      }
     }
   }
 };
@@ -229,11 +319,7 @@ const getCharacteries = (): Partial<TItemCharacteristics> => {
     result[key] = {
       edizmId: value.id,
       shortName: value.measure,
-      znach: value.type
-        ? value.type
-        : value.isActive
-          ? MaterialCharacterTypeEnum.permanent
-          : null
+      znach: value.isActive ? value.type : null
     };
   }
 
@@ -359,7 +445,7 @@ onMounted(() => {
   gap: 20px;
 }
 
-:deep(.modal-type__wrapper-checkbox .checkbox-yui-kit) {
+/* :deep(.modal-type__wrapper-checkbox .checkbox-yui-kit) {
   padding: 2px;
-}
+} */
 </style>

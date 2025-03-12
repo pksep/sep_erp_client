@@ -30,8 +30,24 @@ export interface ITypeMaterial {
   ban: boolean;
   characteristics: TItemCharacteristics | null;
 }
+
+export interface ISubtypeMaterial {
+  name: string;
+  id: number;
+  ban: boolean;
+  instance_type: number;
+  density: number;
+  typeMaterials: ITypeMaterial[];
+}
 export interface IModalTypeProps {
   typeMaterial: ITypeMaterial | null;
+  instance: number;
+}
+
+export interface IModalSubtypeProps {
+  subtypeMaterial: ISubtypeMaterial | null;
+  typeMaterial: ITypeMaterial | null;
+  instance: number;
 }
 
 export interface IMaterialCharacter {
