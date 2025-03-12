@@ -17,26 +17,8 @@
       </h3>
       <UserTableList
         @unmount-user-to-show="setUser"
-        is-light
         :ids="state.userListArr.map(user => user.id)"
       />
-      <YButton
-        :disabled="getAddButton(state.userListArr)"
-        size="small"
-        class="modal-list-user__section-button-add"
-        @click="returnUsers"
-        data-testid="ModalListUser-Section-AddButton"
-      >
-        <template #left-icon>
-          <YIcon
-            name="plus"
-            width="16"
-            height="16"
-            data-testid="ModalListUser-AddButton-Icon"
-          />
-        </template>
-        Добавить
-      </YButton>
       <div
         v-if="state.userListArr.length"
         class="table-yui-kit__border"
@@ -174,8 +156,6 @@ const props = withDefaults(defineProps<IModalListUserProps>(), {
 
 const state = reactive({
   loader: false,
-  isSelectUser: true,
-  selectUserArray: [],
   userListArr: [],
   openModal: true,
   getUsers: computed(() => usersStore.getUsers),
@@ -184,59 +164,27 @@ const state = reactive({
   )
 });
 
-const getAddButton = (array: Array<any>): boolean =>
-  state.isSelectUser ||
-  array.some(item => item.id === state.selectUserArray[0]?.id);
-
-const response = () => {
-  emits('unmount', state.userListArr);
+const response = (): void => {
+  if (props.getOne) {
+    emits('unmount', state.userListArr[0]);
+  } else {
+    emits('unmount', state.userListArr);
+  }
   state.openModal = false;
 };
-
-const useRemover = (arr: Array<any>, userId: number): Array<any> =>
-  arr.filter(userObj => userObj?.id != userId);
 
 const removeUser = (userId: number): void => {
-  state.userListArr = useRemover(state.userListArr, userId);
-  state.selectUserArray = useRemover(state.selectUserArray, userId);
+  state.userListArr = state.userListArr.filter(
+    userObj => userObj?.id != userId
+  );
 };
 
-const setUser = (user, remove): void => {
-  if (remove) {
-    removeUser(user.id);
-  }
-
-  if (!state.selectUserArray.some(userItem => userItem.id === user.id)) {
-    state.selectUserArray.push({
-      id: user.id,
-      tabel: user.tabel,
-      login: user.login
-    });
-  }
-  state.isSelectUser = false;
-};
-
-const addUserToList = (): void => {
-  state.userListArr = state.selectUserArray;
-};
-
-const returnOneUser = (): void => {
-  emits('unmount', state.userListArr[0]);
-  state.openModal = false;
-};
-
-const returnUsers = (): void => {
-  state.isSelectUser = true;
-  if (props.getOne) {
-    returnOneUser();
-    return;
-  }
-  addUserToList();
+const setUser = (userList): void => {
+  state.userListArr = userList;
 };
 
 const closeModal = (): void => {
   state.openModal = false;
-  state.selectUserArray = [];
   emits('close');
 };
 
@@ -277,10 +225,6 @@ onMounted(async () => {
   margin: 0;
   font-size: 20px;
   font-weight: bold;
-}
-
-.modal-list-user__section-button-add {
-  justify-self: end;
 }
 
 .modal-list-user__action-btns {

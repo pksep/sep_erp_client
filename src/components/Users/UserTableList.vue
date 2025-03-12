@@ -105,7 +105,23 @@
         </tbody>
       </table>
     </div>
-
+    <YButton
+      size="small"
+      class="modal-list-user__section-button-add"
+      @click="returnUsers"
+      :disabled="!Object.values(state.checked).includes(true)"
+      data-testid="ModalListUser-Section-AddButton"
+    >
+      <template #left-icon>
+        <YIcon
+          name="plus"
+          width="16"
+          height="16"
+          data-testid="ModalListUser-AddButton-Icon"
+        />
+      </template>
+      Добавить
+    </YButton>
     <Loader v-if="state.loader" data-testid="UserTableList-Loader" />
   </div>
 </template>
@@ -143,7 +159,8 @@ const state = reactive({
   getUsersPaginate: computed(() => usersStore.getUsersPaginate),
   getUserBan: computed(() => usersStore.getUserBan),
   getUsersCount: computed(() => usersStore.getUsersCount),
-  checked: {}
+  checked: {},
+  selectUsers: []
 });
 
 // const switchIsArchiveUsersHandle = async () => {
@@ -177,11 +194,22 @@ watch(
 
 const getCheckUser = (val: boolean, user): void => {
   state.checked[user.id] = val;
-  if (state.checked[user.id]) {
-    emits('unmountUserToShow', user);
-    return;
+  const itemParent = !state.selectUsers.some(
+    userItem => userItem.id === user.id
+  );
+  if (itemParent) {
+    if (state.checked[user.id]) {
+      state.selectUsers.push({
+        id: user.id,
+        tabel: user.tabel,
+        login: user.login
+      });
+    } else {
+      state.selectUsers = state.selectUsers.filter(
+        userItem => userItem.id === user.id
+      );
+    }
   }
-  emits('unmountUserToShow', {}, true);
 };
 
 const fetchUsersWithPagination = async (): Promise<any> => {
@@ -227,21 +255,24 @@ watch(
   }
 );
 
+const returnUsers = (): void => {
+  emits('unmountUserToShow', state.selectUsers);
+};
+
 onMounted(async () => {
   state.loader = true;
   const res = await fetchUsersWithPagination();
 
   if (res?.rows?.length) {
-    const user = await usersStore.getUserById(res.rows[0].id);
     for (const userRes of res?.rows) {
       state.checked[userRes.id] = false;
     }
     if (props.ids) {
       state.ids = props.ids;
       state.ids.map(id => (state.checked[id] = true));
-    }
-    if (state.checked[user.id]) {
-      emits('unmountUserToShow', user);
+      state.selectUsers = state.selectUsers.filter(
+        item => item.id === state.ids.find(id => id)
+      );
     }
   }
   state.loader = false;
@@ -251,6 +282,8 @@ onMounted(async () => {
 .user-table-list {
   background: var(--blue15);
   padding: 15px;
+  display: grid;
+  gap: 10px;
   border-radius: 5px;
 }
 
@@ -273,5 +306,9 @@ table.table-yui-kit {
 
 input {
   padding: 0;
+}
+
+.modal-list-user__section-button-add {
+  justify-self: end;
 }
 </style>
