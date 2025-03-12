@@ -25,12 +25,14 @@
           <button
             data-testid="IssueShipment-Button-Archive"
             class="btn-small btn-del"
+            v-if="state.selectShipments?.id"
             @click="() => (state.promtKeys = random(1, 999))"
           >
             В Архив</button
           ><button
             data-testid="IssueShipment-Button-Edit"
             class="btn-small"
+            v-if="state.selectShipments?.id"
             @click="edit"
           >
             Изменить
