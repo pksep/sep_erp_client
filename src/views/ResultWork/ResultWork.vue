@@ -35,7 +35,7 @@
           v-if="state.userInitial != 'Все'"
           size="small"
           type="ghost"
-          @click="state.userInitial = 'Все'"
+          @click="clearUsers"
         >
           <YIcon name="cross-small" width="20" height="20" />
         </YButton>
@@ -46,6 +46,7 @@
         data-testid="ResultWork-ResponsibleBlock-SelectOperation"
         class="result-work__responsible-select-list"
         no-option-text="Все"
+        :default-option="state.selectTypeOperation"
         :options="state.allTypeOperations"
         @change="selectOperation"
       />
@@ -68,6 +69,7 @@
       v-show="state.openModal"
       :open-modal="state.openModal"
       :user-initial="state.userInitial"
+      :data-testid="`ResultWork-ModalUsersList${state.obj?.userId}`"
       @close="state.openModal = false"
       @unmount="unmountUser"
     />
@@ -76,16 +78,16 @@
 </template>
 
 <script setup lang="ts">
-// import { random } from 'lodash';
-import { computed, onBeforeMount, reactive } from 'vue';
+import { computed, onBeforeMount, reactive, watch } from 'vue';
 
 import TableResultWorkers from '@/components/ResultWork/Table';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { useOperationStore } from '@/stores/operation';
-
-const operationStore = useOperationStore();
+import { getDefaultDate, areDatesEqual } from '@/utils';
 
 import type { IRangeForDatePicker } from 'sep-yui';
+
+const operationStore = useOperationStore();
 
 const state = reactive({
   obj: {
@@ -94,12 +96,11 @@ const state = reactive({
     userId: null
   },
   userInitial: 'Все',
+  selectTypeOperation: 'Все',
+  noOpenModal: false,
   countUsers: 0,
   loader: false,
-  dateRange: {
-    start: new Date(2020, 0, 1),
-    end: new Date()
-  },
+  dateRange: getDefaultDate(),
   isClearDisabled: true,
   openModal: false,
   getTypeOperations: computed(() => operationStore.getTypeOperations),
@@ -107,11 +108,40 @@ const state = reactive({
 });
 
 const selectUser = (): void => {
-  state.openModal = true;
+  setTimeout(() => (state.noOpenModal = false), 100);
+  if (!state.noOpenModal) state.openModal = true;
+};
+
+watch(
+  () => [state.selectTypeOperation, state.userInitial, state.dateRange],
+  () => {
+    const date = getDefaultDate();
+    if (
+      state.selectTypeOperation == 'Все' &&
+      state.userInitial == 'Все' &&
+      areDatesEqual(state.dateRange.start, date.start) &&
+      areDatesEqual(state.dateRange.end, date.end)
+    ) {
+      state.isClearDisabled = true;
+    } else {
+      state.isClearDisabled = false;
+    }
+  }
+);
+
+const clearUsers = (): void => {
+  state.userInitial = 'Все';
+  state.obj.userId = null;
+  state.countUsers = 0;
+  state.noOpenModal = true;
 };
 
 const clearResponsibleUser = (): void => {
   state.userInitial = 'Все';
+  state.selectTypeOperation = 'Все';
+  state.obj.userId = null;
+  state.obj.typeOperation = null;
+  state.dateRange = getDefaultDate();
   state.isClearDisabled = true;
 };
 
@@ -119,6 +149,7 @@ const selectOperation = (val: string): void => {
   state.obj.typeOperation = state.getTypeOperations.find(
     operation => operation.name === val
   )?.id;
+  state.selectTypeOperation = val;
 };
 
 const unmountUser = (user: any): void => {

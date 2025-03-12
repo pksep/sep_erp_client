@@ -1,60 +1,76 @@
 import { v4 } from 'uuid';
 import { useNotificationsStore } from '@/stores/notifications';
-import { ModelUser } from '@sep-erp-server/zod-shared';
-import { OptionsObject } from '@/utils/types/types';
+import type { ModelUser } from '@sep-erp-server/zod-shared';
+import type { OptionsObject, IRangeForDatePicker } from 'sep-yui';
 
 const showMessage = (
-  title: string,
-  message: string,
-  type = 'i',
-  id = v4()
+    title: string,
+    message: string,
+    type = 'i',
+    id = v4()
 ): void => {
-  const notificationStore = useNotificationsStore();
+    const notificationStore = useNotificationsStore();
 
-  if (message) {
-    let messageType: string;
-    switch (type) {
-      case 'w':
-        messageType = 'Предупреждение';
-        break;
-      case 'e':
-        messageType = 'Ошибка';
-        break;
-      case 's':
-        messageType = 'Успешно';
-        break;
-      case 'i':
-      default:
-        messageType = 'Уведомление';
-        break;
+    if (message) {
+        let messageType: string;
+        switch (type) {
+            case 'w':
+                messageType = 'Предупреждение';
+                break;
+            case 'e':
+                messageType = 'Ошибка';
+                break;
+            case 's':
+                messageType = 'Успешно';
+                break;
+            case 'i':
+            default:
+                messageType = 'Уведомление';
+                break;
+        }
+
+        notificationStore.addUserActionNotified({
+            title: title || messageType,
+            message,
+            type,
+            id
+        });
     }
-
-    notificationStore.addUserActionNotified({
-      title: title || messageType,
-      message,
-      type,
-      id
-    });
-  }
 };
 
 const checkIsArrayExist = (arr: any[]): boolean =>
-  arr.map(el => el?.length).reduce((acc, a) => acc + a, 0) > 0;
+    arr.map(el => el?.length).reduce((acc, a) => acc + a, 0) > 0;
 
 const getImageString = async (cdnURL: string, img: string): Promise<string> => {
-  const baseUrl = '/img';
-  if (!(!img && img === 'ava_defolt.png')) {
+    const baseUrl = '/img';
+    if (!(!img && img === 'ava_defolt.png')) {
+        return `${baseUrl}/avatar.png`;
+    }
+    const serverPath = `${cdnURL}${img}`;
+    const getImageFromCDN = await fetch(serverPath, { method: 'HEAD' });
+    if (img && img != 'ava_defolt.png' && getImageFromCDN.ok) {
+        return serverPath;
+    }
     return `${baseUrl}/avatar.png`;
-  }
-  const serverPath = `${cdnURL}${img}`;
-  const getImageFromCDN = await fetch(serverPath, { method: 'HEAD' });
-  if (img && img != 'ava_defolt.png' && getImageFromCDN.ok) {
-    return serverPath;
-  }
-  return `${baseUrl}/avatar.png`;
 };
 
 const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
-  objectItems.map(item => ({ key: item.login, value: item.initial }));
+    objectItems.map(item => ({ key: item.login, value: item.initial }));
 
-export { showMessage, checkIsArrayExist, getImageString, unwrapTitle };
+const getDefaultDate = (year: number = 2020): IRangeForDatePicker => ({
+    start: new Date(year, 0, 1),
+    end: new Date(new Date().setHours(0, 0, 0, 0))
+});
+
+const areDatesEqual = (date1: Date, date2: Date): boolean => {
+    return date1.getTime() === date2.getTime();
+};
+
+export {
+    showMessage,
+    checkIsArrayExist,
+    getImageString,
+    unwrapTitle,
+    getDefaultDate,
+    areDatesEqual
+};
