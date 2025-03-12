@@ -147,6 +147,7 @@ button.button-yui-kit.result-work__responsible-select-employee {
   border-color: var(--border-grey);
   color: var(--text-grey);
   background: var(--white);
+  font-size: 14px;
   &:hover {
     border-color: var(--border-blue);
   }
@@ -159,6 +160,7 @@ button.button-yui-kit.result-work__responsible-select-employee {
 
 .result-work__responsible-select-list {
   & :deep(.filter__header) {
+    padding-block: 11px;
     & span.filter__header-title {
       overflow: visible !important;
     }
@@ -172,6 +174,10 @@ button.button-yui-kit.result-work__responsible-select-employee {
 }
 
 :deep(button.date-picker-yui-kit__header-btn) {
-  height: 34px;
+  & button.ghost-yui-kit {
+    padding: 0;
+    margin: 0;
+    min-height: 24px;
+  }
 }
 </style>
