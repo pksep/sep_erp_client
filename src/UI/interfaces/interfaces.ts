@@ -147,3 +147,7 @@ export interface IFilterTypeProps {
   placeholder?: string;
   is: string;
 }
+
+export interface IAccordionButton {
+  isOpen: boolean;
+}

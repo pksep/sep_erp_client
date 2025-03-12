@@ -1,112 +1,132 @@
 <template>
-  <div>
-    <h3>12. Роли пользователей</h3>
-    <div class="header_block">
-      <div>
-        <span class="span-role">Роль: </span>
+  <BasePage class="roli-user-page">
+    <template #title>12. Роли пользователей</template>
 
-        <select
-          name="sel"
-          v-model="state.selectModel"
-          @change="e => changeRole((e.target as HTMLInputElement).value)"
-          class="role-select"
-        >
-          <option v-for="role in state.allRoles" :key="role" :value="role.id">
-            {{ role.name }}
-          </option>
-        </select>
+    <template #default>
+      <div class="roli-user-page__content">
+        <div class="roli-user-page__header">input</div>
+        <YButton :disabled="true">Обновить</YButton>
       </div>
 
-      <div>
-        <button
-          class="btn-add btn"
-          @click="update"
-          v-if="state.hasAcess && state.selectRole"
-        >
-          Обновить
-          <unicon name="history" fill="black" width="22" />
-        </button>
+      <div class="roli-user-page__accordions">
+        <AbilityAccordion
+          v-for="(accesses, idx) in currentAccesses"
+          :key="idx"
+          v-model="currentAccesses[idx]"
+        />
       </div>
-    </div>
-    <div class="cont-role-user" v-if="state.selectRole">
-      <div
-        class="cont-role-user__item"
-        v-for="(item, inx) of state.selectRole.accesses"
-        :key="inx"
-      >
-        <h3 class="cont-role-user__item-title">
-          {{ item?.title }}
-        </h3>
-        <div class="cont-role-user__item-block">
-          <div class="cont-role-user__item-subblock">
-            <p>Читать</p>
-            <Checkbox
-              @click="setAccessField('read')"
-              :defaultValue="item.read"
-              @unmount="unmountUpdateAccess"
-              :item="item"
-              :key="item.read"
-            />
-          </div>
-          <div class="cont-role-user__item-subblock">
-            <p>Изменять все</p>
+      <div class="header_block">
+        <div>
+          <span class="span-role">Роль: </span>
 
-            <Checkbox
-              @click="setAccessField('changeEverything')"
-              :defaultValue="item.changeEverything"
-              @unmount="unmountUpdateAccess"
-              :item="item"
-              :key="item.changeEverything"
-            />
-          </div>
+          <select
+            name="sel"
+            v-model="state.selectModel"
+            @change="e => changeRole((e.target as HTMLInputElement).value)"
+            class="role-select"
+          >
+            <option v-for="role in state.allRoles" :key="role" :value="role.id">
+              {{ role.name }}
+            </option>
+          </select>
         </div>
 
-        <div class="cont-role-user cont-role-user-child" v-if="item?.childrens">
-          <div
-            class="cont-role-user__item-children"
-            v-for="(childrenItem, inx) of item.childrens"
-            :key="inx"
+        <div>
+          <button
+            class="btn-add btn"
+            @click="update"
+            v-if="state.hasAcess && state.selectRole"
           >
-            <h3 class="cont-role-user__item-title">
-              {{ childrenItem.title }}
-            </h3>
-            <div class="cont-role-user__item-block">
-              <div class="cont-role-user__item-subblock">
-                <p>Читать</p>
-                <Checkbox
-                  @click="setAccessField('read')"
-                  :defaultValue="childrenItem.read"
-                  @unmount="unmountUpdateAccess"
-                  :item="item"
-                  :key="childrenItem.read"
-                />
-              </div>
-              <div class="cont-role-user__item-subblock">
-                <p>Изменять все</p>
-                <Checkbox
-                  @click="setAccessField('changeEverything')"
-                  :defaultValue="childrenItem.changeEverything"
-                  @unmount="unmountUpdateAccess"
-                  :item="item"
-                  :key="childrenItem.changeEverything"
-                />
+            Обновить
+            <unicon name="history" fill="black" width="22" />
+          </button>
+        </div>
+      </div>
+      <div class="cont-role-user" v-if="state.selectRole">
+        <div
+          class="cont-role-user__item"
+          v-for="(item, inx) of state.selectRole.accesses"
+          :key="inx"
+        >
+          <h3 class="cont-role-user__item-title">
+            {{ item?.title }}
+          </h3>
+          <div class="cont-role-user__item-block">
+            <div class="cont-role-user__item-subblock">
+              <p>Читать</p>
+              <Checkbox
+                @click="setAccessField('read')"
+                :defaultValue="item.read"
+                @unmount="unmountUpdateAccess"
+                :item="item"
+                :key="item.read"
+              />
+            </div>
+            <div class="cont-role-user__item-subblock">
+              <p>Изменять все</p>
+
+              <Checkbox
+                @click="setAccessField('changeEverything')"
+                :defaultValue="item.changeEverything"
+                @unmount="unmountUpdateAccess"
+                :item="item"
+                :key="item.changeEverything"
+              />
+            </div>
+          </div>
+
+          <div
+            class="cont-role-user cont-role-user-child"
+            v-if="item?.childrens"
+          >
+            <div
+              class="cont-role-user__item-children"
+              v-for="(childrenItem, inx) of item.childrens"
+              :key="inx"
+            >
+              <h3 class="cont-role-user__item-title">
+                {{ childrenItem.title }}
+              </h3>
+              <div class="cont-role-user__item-block">
+                <div class="cont-role-user__item-subblock">
+                  <p>Читать</p>
+                  <Checkbox
+                    @click="setAccessField('read')"
+                    :defaultValue="childrenItem.read"
+                    @unmount="unmountUpdateAccess"
+                    :item="item"
+                    :key="childrenItem.read"
+                  />
+                </div>
+                <div class="cont-role-user__item-subblock">
+                  <p>Изменять все</p>
+                  <Checkbox
+                    @click="setAccessField('changeEverything')"
+                    :defaultValue="childrenItem.changeEverything"
+                    @unmount="unmountUpdateAccess"
+                    :item="item"
+                    :key="childrenItem.changeEverything"
+                  />
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <Loader v-if="state.loader" />
-  </div>
+      <Loader v-if="state.loader" />
+    </template>
+  </BasePage>
 </template>
 
 <script setup lang="ts">
 import { showMessage } from '@/utils';
-import Checkbox from '@/UI/Checkbox';
-import { computed, watchEffect, reactive } from 'vue';
+import { computed, watchEffect, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRolesStore } from '@/stores/roles';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import AbilityAccordion from '@/components/RoliUser/AbilityAccordion.vue';
+import { IGroupAccess } from '@/stores/interfaces/roles/interface';
 
 const authStore = useAuthStore();
 const rolesStore = useRolesStore();
@@ -121,6 +141,7 @@ const state = reactive({
     authStore.hasRoleAccess('settings', 'changeEverything', 'roles', true)
   )
 });
+const currentAccesses = ref<IGroupAccess[]>();
 
 const fetchRoles = async () => {
   state.loader = true;
@@ -152,6 +173,7 @@ const changeRole = roleId => {
       state.selectModel = role.id;
       const assets = role.accesses;
       state.selectRole = { ...role, assets };
+      currentAccesses.value = role.accesses;
       break;
     }
   }
@@ -182,6 +204,12 @@ watchEffect(async () => {
 </script>
 
 <style scoped>
+.roli-user-page__accordions {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+/* ////////////////////////////////// */
 .cont-role-user__item-title {
   width: 300px;
 }

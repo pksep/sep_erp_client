@@ -1,0 +1,147 @@
+<template>
+  <div class="ability-accordion">
+    <AccordionButton
+      :is-open
+      class="ability-accordion__button"
+      @click="toggle"
+    />
+
+    <div class="ability-accordion__content">
+      <div class="ability-accordion__cell">
+        <div class="ability-accordion__cell-title">{{ access.title }}</div>
+
+        <div v-if="isChangeAll" class="ability-accordion__cell-abilities">
+          <div class="ability-accordion__cell-ability">
+            <div class="ability-accordion__text">Читать</div>
+            <YToogle class="ability-accordion__toggle" />
+          </div>
+
+          <div class="ability-accordion__cell-ability">
+            <div class="ability-accordion__text">Изменять</div>
+            <YToogle class="ability-accordion__toggle" />
+          </div>
+        </div>
+      </div>
+
+      <div class="ability-accordion__toggles">
+        <div class="ability-accordion__accordion">
+          <div
+            class="ability-accordion__cell"
+            v-for="(ability, idx) in access.childrens"
+            :key="idx"
+          >
+            <div class="ability-accordion__cell-title">{{ ability.title }}</div>
+
+            <div class="ability-accordion__cell-abilities">
+              <div class="ability-accordion__cell-ability">
+                <div class="ability-accordion__text">Читать</div>
+                <YToogle class="ability-accordion__toggle" />
+              </div>
+
+              <div class="ability-accordion__cell-ability">
+                <div class="ability-accordion__text">Изменять</div>
+                <YToogle class="ability-accordion__toggle" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { IAbilityAccordionProps } from '@/components/RoliUser/interface/interface';
+import { IGroupAccess } from '@/stores/interfaces/roles/interface';
+import AccordionButton from '@/UI/AccordionButton.vue';
+import { ref } from 'vue';
+
+defineOptions({
+  name: 'AbilityAccordion'
+});
+
+const props = withDefaults(defineProps<IAbilityAccordionProps>(), {
+  firstOpen: false,
+  isChangeAll: true
+});
+const access = defineModel<IGroupAccess>();
+
+const isOpen = ref<boolean>(props.firstOpen);
+
+const toggle = () => {
+  isOpen.value = !isOpen.value;
+};
+</script>
+
+<style scoped>
+.ability-accordion {
+  padding: 45px;
+  background-color: var(--white);
+
+  border-radius: 5px;
+
+  display: flex;
+  gap: 50px;
+}
+
+.ability-accordion__cell,
+.ability-accordion__content,
+.ability-accordion__cell-ability {
+  display: flex;
+  flex-direction: column;
+}
+
+.ability-accordion__button {
+  flex: 0 0 auto;
+}
+
+.ability-accordion__content {
+}
+
+.ability-accordion__title {
+}
+
+.ability-accordion__main-toggle {
+}
+
+.ability-accordion__toggles {
+}
+
+.ability-accordion__accordion {
+  padding-right: 200px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px 55px;
+}
+
+.ability-accordion__accordion > .ability-accordion__cell {
+  max-width: calc(25% - 4 / 3 * 55px);
+  flex: 1 1 23%;
+}
+
+.ability-accordion__cell {
+  justify-content: center;
+  gap: 15px;
+}
+
+.ability-accordion__cell-abilities {
+  display: flex;
+  gap: 25px;
+}
+.ability-accordion__cell-title {
+  color: #181818;
+
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ability-accordion__cell-ability {
+  gap: 9px;
+}
+
+.ability-accordion__text {
+}
+
+.ability-accordion__toggle {
+}
+</style>
