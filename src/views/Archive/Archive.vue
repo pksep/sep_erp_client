@@ -117,34 +117,34 @@ const filterType = async number => {
   state.loader = true;
   switch (state.selectItem) {
     case 1:
-      await productStore.getAllProductArchive();
+      await productStore.getAllProductArchive({ searchString: '' });
       break;
     case 2:
-      await cbedStore.getAllCbedArchive();
+      await cbedStore.getAllCbedArchive({ searchString: '' });
       break;
     case 3:
-      await detalStore.getAllDetalsArchive();
+      await detalStore.getAllDetalsArchive({ searchString: '' });
       break;
     case 4:
-      await materialStore.fetchGetArchiveMaterials();
+      await materialStore.fetchGetArchiveMaterials({ searchString: '' });
       break;
     case 5:
-      await usersStore.getAllUsersArchive();
+      await usersStore.getAllUsersArchive({ searchString: '' });
       break;
     case 6:
-      await instrumentStore.getAllNameInstrumentArchive();
+      await instrumentStore.getAllNameInstrumentArchive({ searchString: '' });
       break;
     case 7:
-      await equipmentStore.fetchAllEquipmentArchive();
+      await equipmentStore.fetchAllEquipmentArchive({ searchString: '' });
       break;
     case 8:
-      await inventaryStore.fetchAllNameInventaryArchive();
+      await inventaryStore.fetchAllNameInventaryArchive({ searchString: '' });
       break;
     case 9:
-      await providerStore.fetchGetProvidersArchive();
+      await providerStore.fetchGetProvidersArchive({ searchString: '' });
       break;
     case 10:
-      await buyerStore.fetchAllBuyersArchive();
+      await buyerStore.fetchAllBuyersArchive({ searchString: '' });
       break;
   }
   state.loader = false;

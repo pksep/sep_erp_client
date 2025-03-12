@@ -14,7 +14,8 @@ import {
   IzdType,
   moreMinusNum,
   precentWorksAsOperation,
-  returnKolvoCreateWorking
+  returnKolvoCreateWorking,
+  SpetificationEntityKeys
 } from '@sep-erp-server/zod-shared';
 import { GetAssembleScladPaginationDto } from './dto/assembly/get-assemble-sclad-pagination.dto';
 import { showMessage } from '@/utils';
@@ -68,6 +69,15 @@ export const useAssembleStore = defineStore('assemble', {
         },
         method: 'post',
         body: JSON.stringify(data)
+      });
+      if (!res.ok) return;
+
+      const result = await res.json();
+      return result;
+    },
+    async fethcActualInKit(): Promise<boolean> {
+      const res = await Req(`api/assemble/actual/kit`, {
+        method: 'put'
       });
       if (!res.ok) return;
 
@@ -226,6 +236,7 @@ export const useAssembleStore = defineStore('assemble', {
      *  sort_kit_count: string,
      *  responsible_user: number,
      *  assembly_id: number
+     * isShowDeactivate:boolean
      * }
      * @returns
      */
@@ -242,6 +253,30 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
 
       this.allAssemble(result);
+    },
+    async fetchСountDisactiveKits(type: IzdType | 'all'): Promise<number> {
+      const res = await Req(`api/assemble/complectkit/disactive/count/${type}`);
+      if (!res.ok) return null;
+      const result = await res.json();
+      return result;
+    },
+    async fetchСountActiveKitsById(id: number, type: IzdType): Promise<number> {
+      const res = await Req(
+        `api/assemble/complectkit/active/count/${id}/${type}`
+      );
+      if (!res.ok) return null;
+      const result = await res.json();
+      return result;
+    },
+
+    async fetchFindRelativeInKitBychild(
+      id: number,
+      type: SpetificationEntityKeys
+    ): Promise<{ id: number; type: IzdType }[]> {
+      const res = await Req(`api/assemble/relative/kit/child/${id}/${type}`);
+      if (!res.ok) return null;
+      const result = await res.json();
+      return result;
     },
     /**
      *
@@ -330,7 +365,7 @@ export const useAssembleStore = defineStore('assemble', {
     async fetchAsseblyByIzdId({ id, type_izd }) {
       return await Reqi(`api/assemble/byizd/${id}/${type_izd}`);
     },
-    async fetchAssemblyKitBan({ kit_id, uncomplect_quntity }) {
+    async fetchAssemblyKitUncomplect({ kit_id, uncomplect_quntity }) {
       const res = await Req(
         `api/assemble/uncomplect/${kit_id}/${uncomplect_quntity}`,
         {
@@ -343,6 +378,14 @@ export const useAssembleStore = defineStore('assemble', {
       this.changeAssemblyKit(result);
       return true;
     },
+    async fetchAssemblyKitBan(kit_id: number): Promise<boolean> {
+      const res = await Req(`api/assemble/complect/ban/${kit_id}`, {
+        method: 'delete'
+      });
+
+      return Boolean(res?.ok);
+    },
+
     /**
      * Получаем excel таблицу Сборки в blob
      * @returns
@@ -383,9 +426,11 @@ export const useAssembleStore = defineStore('assemble', {
     updateProcessAssemble(newAssemble: any): void {
       const assembly = this._assembles.find(obj => obj.id === newAssemble.id);
       if (!assembly) return;
-
+      const kits = assembly?.assembly_kits?.slice(0);
       Object.assign(assembly, newAssemble);
       assembly.precentCreated = precentWorksAsOperation(newAssemble);
+
+      assembly.assembly_kits = kits;
 
       if (assembly?.current) {
         const updatedOperations = newAssemble.tech_process.operations.find(

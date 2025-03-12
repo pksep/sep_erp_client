@@ -1,4 +1,5 @@
 import Req, { Reqi } from '@/utils/req';
+import { IGetArchiveEntities } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useInstrumentStore = defineStore('instrument', {
@@ -234,8 +235,15 @@ export const useInstrumentStore = defineStore('instrument', {
       const result = await res.json();
       this.pushAllNameInstrument(result);
     },
-    async getAllNameInstrumentArchive() {
-      const res = await Req(`api/instrument/nameinstrument/archive/`);
+    async getAllNameInstrumentArchive(data: IGetArchiveEntities) {
+      const res = await Req(`api/instrument/nameinstrument/archive/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
 
       if (!res.ok) return false;
       const result = await res.json();

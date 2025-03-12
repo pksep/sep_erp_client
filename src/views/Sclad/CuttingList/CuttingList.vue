@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div data-testid="CuttingList">
     <h3 data-testid="CuttingList-Title-ProductionAssemblySheetCutting">
       Комплектация производства - Заготовительная операция - Листовая Резка
     </h3>

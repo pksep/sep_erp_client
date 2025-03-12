@@ -1,6 +1,6 @@
 <template>
-  <div>
-    <table>
+  <div data-testid="Employment-Table-Wrapper">
+    <table data-testid="Employment-Table">
       <thead class="fixed_table" data-testid="EmploymentTable-TableHead">
         <tr data-testid="EmploymentTable-TableHead-TitleRow">
           <th rowspan="2" data-testid="EmploymentTable-TableHead-TabNumber">
@@ -55,7 +55,7 @@
           :key="item.userId"
           class="td-row"
           @click="openOnlineTablo(item.userId)"
-          data-testid="EmploymentTable-TableRow"
+          :data-testid="`EmploymentTable-TableRow${item.userId}`"
         >
           <td class="center" data-testid="EmploymentTable-TableCell-TabNumber">
             {{ item.tabel }}

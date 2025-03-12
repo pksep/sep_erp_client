@@ -1,5 +1,5 @@
 <template>
-  <div class="picter" data-testid="DatePicterRange-DatePicter-root">
+  <div class="picter" :data-testid="props.dataTestid">
     <DatePicker
       :masks="state.masks"
       v-model="state.range"
@@ -19,18 +19,18 @@
           <input
             :value="inputValue.start"
             v-on="inputEvents.start"
-            data-testid="DatePicterRange-BlockPicter-Period"
+            data-testid="DatePicterRange-BlockPicter-InputValueStart"
           />
           <span data-testid="DatePicterRange-BlockPicter-From">по: </span>
           <input
             :value="inputValue.end"
             v-on="inputEvents.end"
-            data-testid="DatePicterRange-BlockPicter-InputValue"
+            data-testid="DatePicterRange-BlockPicter-InputValueEnd"
           />
           <button
             class="btn-small"
             @click="clearDate"
-            data-testid="DatePicterRange-BlockPicter-Period"
+            data-testid="DatePicterRange-BlockPicter-PeriodButton"
           >
             Сбросить период или дату
           </button>

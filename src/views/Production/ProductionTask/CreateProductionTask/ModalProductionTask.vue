@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalProductionTask-Container">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -49,14 +49,17 @@
  */
 import { reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 const emits = defineEmits(['unmount', 'responsCbed']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = defineProps({});
+const props = defineProps<IDataTestidProp>();
 
-const state = reactive({});
+const state = reactive({
+  cbedList: null
+});
 </script>
 
 <style scoped>

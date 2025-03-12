@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ChangeRolesModal-RightMenuModalContainer"
-  >
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
     <div :class="destroyModalRight">
       <div :style="hiddens">
@@ -25,10 +22,14 @@
               v-for="role in state.allRoles"
               :key="role.id"
               @click="e => clickRole(role, e.currentTarget)"
-              data-testid="ChangeRolesModal-TableRow-Role"
+              :data-testid="`ChangeRolesModal-TableRow-Role${role.id}`"
             >
-              <td>{{ role.id }}</td>
-              <td>{{ role.name }}</td>
+              <td :data-testid="`ChangeRolesModal-TableRow-Id${role.id}`">
+                {{ role.id }}
+              </td>
+              <td :data-testid="`ChangeRolesModal-TableRow-Name${role.id}`">
+                {{ role.name }}
+              </td>
             </tr>
           </tbody>
         </table>
@@ -83,6 +84,7 @@ import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { useRolesStore } from '@/stores/roles';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 const authStore = useAuthStore();
 const rolesStore = useRolesStore();
@@ -104,6 +106,8 @@ const state = reactive({
   ),
   allRoles: computed(() => rolesStore.allRoles)
 });
+
+const props = defineProps<IDataTestidProp>();
 
 const clickRole = (role, e) => {
   state.element = eSelectSpan(state.element, e);

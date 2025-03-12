@@ -3,14 +3,15 @@
     База инструмента и оснастки
   </h3>
 
-  <div class="main_content">
-    <div class="body_table">
-      <TableInstrumentList />
+  <div class="main_content" data-testid="BaseTools-MainContent">
+    <div class="body_table" data-testid="BaseTools-Body-Title">
+      <TableInstrumentList data-testid="BaseTools-TableInstrumentList" />
 
       <div
         class="btn-control btn-control-tools-w"
         style="margin-top: 10px"
         v-if="state.hasAcess"
+        data-testid="BaseTools-Button-Control"
       >
         <button
           class="btn-small btn-add"
@@ -34,7 +35,11 @@
           Редактировать
         </button>
       </div>
-      <div class="btn-control btn-control-tools-w" v-if="state.hasAcess">
+      <div
+        class="btn-control btn-control-tools-w"
+        data-testid="BaseTools-HasAcessBlock"
+        v-if="state.hasAcess"
+      >
         <button
           class="btn-small"
           @click="banned"
@@ -45,8 +50,12 @@
       </div>
     </div>
 
-    <div class="right_info_block" v-if="state.getOneNameInstrument?.name">
-      <div class="block">
+    <div
+      class="right_info_block"
+      data-testid="BaseTools-RightInfo"
+      v-if="state.getOneNameInstrument?.name"
+    >
+      <div class="block" data-testid="BaseTools-Block">
         <h3 data-testid="BaseTools-Title-ShortInfo">
           Краткая Информация о инструменте или оснастки
         </h3>
@@ -61,9 +70,10 @@
           v-if="state.getOneNameInstrument.documents.length"
           :data="state.getOneNameInstrument.documents"
           :key="state.getOneNameInstrument.documents"
+          data-testid="BaseTools-MediaSlider"
         />
-        <div>
-          <span>Описание / Примечание</span>
+        <div data-testid="BaseTools-Block">
+          <span data-testid="BaseTools-Title">Описание / Примечание</span>
           <textarea
             maxlength="250"
             style="width: 90%; height: 120px"
@@ -74,27 +84,30 @@
           >
           </textarea>
         </div>
-        <div v-if="state.getOneNameInstrument.documents.length">
+        <div
+          data-testid="BaseTools-Documents"
+          v-if="state.getOneNameInstrument.documents.length"
+        >
           <h3 data-testid="BaseTools-Title-Documents">Документы</h3>
-          <table style="width: 100%">
-            <thead>
-              <tr>
-                <th>Файл</th>
+          <table style="width: 100%" data-testid="BaseTools-Table">
+            <thead data-testid="BaseTools-Thead">
+              <tr data-testid="BaseTools-TableRow">
+                <th data-testid="BaseTools-TableHead">Файл</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody data-testid="BaseTools-Tbody">
               <tr
                 class="td-row"
                 v-for="doc in state.getOneNameInstrument.documents"
                 :key="doc"
                 @click="setDocs(doc)"
-                data-testid="BaseTools-TableRow-Document"
+                :data-testid="`BaseTools-TableRow-Document${doc.id}`"
               >
-                <td>{{ doc.name }}</td>
+                <td data-testid="BaseTools-TableRow-Name">{{ doc.name }}</td>
               </tr>
             </tbody>
           </table>
-          <div class="btn-control">
+          <div class="btn-control" data-testid="BaseTools-ButtonControl">
             <button
               class="btn-small"
               @click="openDock"
@@ -107,6 +120,7 @@
             :parametrs="state.itemFiles"
             v-if="state.showFile"
             :key="state.keyWhenModalGenerateFileOpen"
+            :data-testid="`BaseTools-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
           />
         </div>
         <h3
@@ -120,6 +134,7 @@
           :allProvider="state.getOneNameInstrument.providers"
           :key="state.keyProvidersModal"
           v-if="state.showProviders"
+          :data-testid="`BaseTools-ModalProvider${state.keyProvidersModal}`"
         />
       </div>
     </div>

@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalBaseMaterial-Container">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -9,7 +9,7 @@
       :class="destroyModalRight"
       data-testid="ModalBaseMaterial-RightContent"
     >
-      <div :style="hiddens">
+      <div :style="hiddens" data-testid="ModalBaseMaterial-Hiddens">
         <h3 data-testid="ModalBaseMaterial-Title">Добавление материала</h3>
 
         <div class="body_table_instr">
@@ -31,10 +31,13 @@
             Выбрать
           </button>
         </div>
-        <div v-if="state.materialList.length > 0 && !props.getOneMaterial">
+        <div
+          v-if="state.materialList.length > 0 && !props.getOneMaterial"
+          data-testid="ModalBaseMaterial-Table"
+        >
           <table data-testid="ModalBaseMaterial-MaterialTable">
-            <thead>
-              <tr>
+            <thead data-testid="ModalBaseMaterial-TableHead">
+              <tr data-testid="ModalBaseMaterial-TableRow">
                 <th
                   v-if="!props.matLightList"
                   data-testid="ModalBaseMaterial-ArticleHeader"
@@ -63,35 +66,39 @@
               <tr
                 v-for="item of state.materialList"
                 :key="item.id"
-                data-testid="ModalBaseMaterial-MaterialRow"
+                :data-testid="`ModalBaseMaterial-MaterialRow${item.id}`"
               >
                 <td
                   class="td_kolvo"
                   v-if="!props.matLightList"
-                  data-testid="ModalBaseMaterial-DesignationInput"
+                  :data-testid="`ModalBaseMaterial-DesignationInput${item.id}`"
                 >
                   <input
                     class="inputs-small"
                     @change="e => changeDesignation(e.target, item)"
                     type="text"
                     :value="item.designation"
-                    data-testid="ModalBaseMaterial-DesignationInputField"
+                    :data-testid="`ModalBaseMaterial-DesignationInputField${item.id}`"
                   />
                 </td>
-                <td data-testid="ModalBaseMaterial-MaterialName">
+                <td :data-testid="`ModalBaseMaterial-MaterialName${item.id}`">
                   {{ item.name }}
                 </td>
-                <td v-if="!props.matLightList" class="center">
+                <td
+                  v-if="!props.matLightList"
+                  class="center"
+                  :data-testid="`ModalBaseMaterial-MathLight${item.id}`"
+                >
                   <select
                     class="select-small"
                     @change="e => item.units"
-                    data-testid="ModalBaseMaterial-UnitSelect"
+                    :data-testid="`ModalBaseMaterial-UnitSelect${item.id}`"
                   >
                     <option
                       :value="1"
                       :selected="item.units == 1"
                       v-if="showUnitByInx(item, 0)"
-                      data-testid="ModalBaseMaterial-UnitOption1"
+                      :data-testid="`ModalBaseMaterial-Table${item.id}-UnitOption1`"
                     >
                       шт
                     </option>
@@ -99,7 +106,7 @@
                       :value="2"
                       :selected="item.units == 2"
                       v-if="showUnitByInx(item, 1)"
-                      data-testid="ModalBaseMaterial-UnitOption2"
+                      :data-testid="`ModalBaseMaterial-Table${item.id}-UnitOption2`"
                     >
                       л
                     </option>
@@ -107,7 +114,7 @@
                       :value="3"
                       :selected="item.units == 3"
                       v-if="showUnitByInx(item, 2)"
-                      data-testid="ModalBaseMaterial-UnitOption3"
+                      :data-testid="`ModalBaseMaterial-Table${item.id}-UnitOption3`"
                     >
                       кг
                     </option>
@@ -115,7 +122,7 @@
                       :value="4"
                       :selected="item.units == 4"
                       v-if="showUnitByInx(item, 3)"
-                      data-testid="ModalBaseMaterial-UnitOption4"
+                      :data-testid="`ModalBaseMaterial-Table${item.id}-UnitOption4`"
                     >
                       м
                     </option>
@@ -123,7 +130,7 @@
                       :value="5"
                       :selected="item.units == 5"
                       v-if="showUnitByInx(item, 4)"
-                      data-testid="ModalBaseMaterial-UnitOption5"
+                      :data-testid="`ModalBaseMaterial-Table${item.id}-UnitOption5`"
                     >
                       м.куб
                     </option>
@@ -132,20 +139,20 @@
                 <td
                   class="td_kolvo"
                   v-if="!props.matLightList"
-                  data-testid="ModalBaseMaterial-QuantityInput"
+                  :data-testid="`ModalBaseMaterial-QuantityInput${item.id}`"
                 >
                   <input
                     class="inputs-small"
                     @change="e => changeKolvo(e.target, item)"
                     type="number"
                     :value="item.quantity"
-                    data-testid="ModalBaseMaterial-QuantityInputField"
+                    :data-testid="`ModalBaseMaterial-QuantityInputField${item.id}`"
                   />
                 </td>
                 <td
                   class="delete_span"
                   @click="delMat(item.id)"
-                  data-testid="ModalBaseMaterial-DeleteButton"
+                  :data-testid="`ModalBaseMaterial-DeleteButton${item.id}`"
                 >
                   удалить
                 </td>
@@ -153,8 +160,15 @@
             </tbody>
           </table>
         </div>
-        <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_70p" v-if="state.hasAcess">
+        <div
+          class="container__out-btn-control"
+          data-testid="ModalBaseMaterial-ButtonControl-Wrapper"
+        >
+          <div
+            class="btn-control out-btn-control wh_70p"
+            v-if="state.hasAcess"
+            data-testid="ModalBaseMaterial-ButtonControl"
+          >
             <button
               class="btn-status"
               @click="
@@ -272,7 +286,6 @@ const addMaterialToList = () => {
 };
 
 const showUnitByInx = (item, _inx) => {
-  console.log('showUnitByInx: ', item, _inx);
   const units_measurement = item?.units_measurement;
   if (!units_measurement || !units_measurement[_inx]) return false;
 

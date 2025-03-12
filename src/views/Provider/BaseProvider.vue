@@ -1,8 +1,8 @@
 <template>
-  <div>
-    <div class="flex-box-main">
-      <div class="left-block-bprovider">
-        <div>
+  <div data-testid="BaseProvider">
+    <div class="flex-box-main" data-testid="BaseProvider-Main">
+      <div class="left-block-bprovider" data-testid="BaseProvider-LeftBlock">
+        <div data-testid="BaseProvider-LeftBlock-Root">
           <h3 data-testid="BaseProvider-Title-BaseProviders">
             База поставщиков
           </h3>
@@ -40,7 +40,7 @@
           </div>
         </div>
 
-        <div>
+        <div data-testid="BaseProvider-MaterialFilter">
           <h3 data-testid="BaseProvider-Title-MaterialFilter">
             Фильтр по материалу
           </h3>
@@ -52,7 +52,7 @@
               @unmount="unmount_table_material"
             />
           </div>
-          <div class="btn-control">
+          <div class="btn-control" data-testid="BaseProvider-ButtonControl">
             <button
               data-testid="BaseProvider-Button-ClearFilter"
               class="btn-small"
@@ -63,13 +63,20 @@
           </div>
         </div>
       </div>
-      <div class="right-block-bprovider" v-if="state.provider">
+      <div
+        data-testid="BaseProvider-RightBlock"
+        class="right-block-bprovider"
+        v-if="state.provider"
+      >
         <h3 data-testid="BaseProvider-Title-ProviderDetails">
           Подробная информация о поставщике
         </h3>
-        <div class="block">
-          <div class="first-block-description">
-            <p>
+        <div class="block" data-testid="BaseProvider-ProviderDetails">
+          <div
+            class="first-block-description"
+            data-testid="BaseProvider-FirstBlock-Description"
+          >
+            <p data-testid="BaseProvider-Paragraph-Name">
               <span>Наименование: </span
               ><input
                 data-testid="BaseProvider-Input-ProviderName"
@@ -77,16 +84,16 @@
                 :value="state.obj.name"
               />
             </p>
-            <p>
-              <span>ИНН: </span
+            <p data-testid="BaseProvider-Paragraph-ProviderINN">
+              <span data-testid="BaseProvider-Text-ProviderINN">ИНН: </span
               ><input
                 data-testid="BaseProvider-Input-ProviderINN"
                 type="text"
                 :value="state.obj.inn"
               />
             </p>
-            <p>
-              <span>КПП: </span
+            <p data-testid="BaseProvider-Paragraph-ProviderKPP">
+              <span data-testid="BaseProvider-Text-ProviderKPP">КПП: </span
               ><input
                 data-testid="BaseProvider-Input-ProviderKPP"
                 type="text"
@@ -94,44 +101,61 @@
               />
             </p>
           </div>
-          <div>
-            <div class="block-d-r">
-              <div>
-                <div>
+          <div data-testid="BaseProvider-BlockDr-Root">
+            <div class="block-d-r" data-testid="BaseProvider-Block-Dr">
+              <div data-testid="BaseProvider-BlockDr-Div1">
+                <div data-testid="BaseProvider-BlockDr-Div2">
                   <h3 data-testid="BaseProvider-Title-Requisites">Реквизиты</h3>
                   <table
                     data-testid="BaseProvider-Table-Requisites"
                     class="table_rek"
                   >
-                    <tbody>
+                    <tbody data-testid="BaseProvider-Table-RequisitesTbody">
                       <tr
                         class="td-row"
                         v-for="rek in state.obj.rekvisit"
-                        :key="rek"
+                        :key="rek.id"
+                        :data-testid="`BaseProvider-TableRequisitesTbody-TableRow${rek.id}`"
                       >
-                        <th npo-copy>{{ rek.name }}</th>
-                        <td>{{ rek.description }}</td>
+                        <th
+                          data-testid="BaseProvider-TableRequisitesTbody-Thead"
+                          npo-copy
+                        >
+                          {{ rek.name }}
+                        </th>
+                        <td
+                          data-testid="BaseProvider-TableRequisitesTbody-TData"
+                        >
+                          {{ rek.description }}
+                        </td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
-                <div>
+                <div data-testid="BaseProvider-Contacts">
                   <h3 data-testid="BaseProvider-Title-Contacts">Контакты</h3>
                   <table
                     data-testid="BaseProvider-Table-Contacts"
                     class="table_rek"
                   >
-                    <tr
-                      class="td-row"
-                      v-for="cont in state.obj.contact"
-                      :key="cont"
-                    >
-                      <th>{{ cont.initial }}</th>
-                      <th>{{ cont.description }}</th>
-                    </tr>
+                    <tbody data-testid="BaseProvider-TableBody">
+                      <tr
+                        class="td-row"
+                        v-for="cont in state.obj.contact"
+                        :key="cont.id"
+                        :data-testid="`BaseProvider-TableBody-TableRow${cont.id}`"
+                      >
+                        <th data-testid="BaseProvider-TableHead-Initital">
+                          {{ cont.initial }}
+                        </th>
+                        <th data-testid="BaseProvider-TableHead-Description">
+                          {{ cont.description }}
+                        </th>
+                      </tr>
+                    </tbody>
                   </table>
                 </div>
-                <div>
+                <div data-testid="BaseProvider-Description">
                   <h3 data-testid="BaseProvider-Title-Description">
                     Описание / примечание
                   </h3>
@@ -145,9 +169,9 @@
                   </h3>
                 </div>
               </div>
-              <div>
-                <div>
-                  <div>
+              <div data-testid="BaseProvider-Documents-Div1">
+                <div data-testid="BaseProvider-Documents-Div2">
+                  <div data-testid="BaseProvider-Documents-Div3">
                     <h3 data-testid="BaseProvider-Title-Documents">
                       Документы
                     </h3>
@@ -155,26 +179,35 @@
                       data-testid="BaseProvider-Table-Documents"
                       style="width: 100%"
                     >
-                      <thead>
-                        <tr>
-                          <th>Файл</th>
+                      <thead data-testid="BaseProvider-DocumentsTable-Thead">
+                        <tr
+                          data-testid="BaseProvider-DocumentsTableThead-TableRow"
+                        >
+                          <th
+                            data-testid="BaseProvider-DocumentsTableThead-File"
+                          >
+                            Файл
+                          </th>
                         </tr>
                       </thead>
-                      <tbody>
+                      <tbody data-testid="BaseProvider-DocumentsTable-TBody">
                         <tr
                           class="td-row"
                           v-for="doc in state.obj.documents"
-                          :key="doc"
+                          :key="doc.id"
                           @click="clickDoc(doc)"
+                          :data-testid="`BaseProvider-DocumentsTable-TableRow${doc.id}`"
                         >
-                          <td>{{ doc.name }}</td>
+                          <td data-testid="BaseProvider-DocumentsTBody-Name">
+                            {{ doc.name }}
+                          </td>
                         </tr>
                       </tbody>
                     </table>
                   </div>
                 </div>
 
-                <div>
+                <div data-testid="BaseProvider-SuppliedMaterials">
                   <h3 data-testid="BaseProvider-Title-SuppliedMaterials">
                     Поставляемый материал
                   </h3>
@@ -187,7 +220,7 @@
                 </div>
               </div>
             </div>
-            <div>
+            <div data-testid="BaseProvider-Deliveries">
               <h3 data-testid="BaseProvider-Title-Deliveries">
                 Поставки поставщиков
               </h3>
@@ -196,58 +229,154 @@
                 v-if="
                   state.provider.deliveries && state.provider.deliveries.length
                 "
+                data-testid="BaseProvider-Deliveries-Scroll"
               >
                 <table data-testid="BaseProvider-Table-Deliveries">
-                  <thead>
-                    <tr>
-                      <th>№ Заказа</th>
-                      <th>Дата создания</th>
-                      <th>№ счета и Дата</th>
-                      <th>Сумма, руб.</th>
-                      <th>Дата прихода</th>
-                      <th>Статус</th>
-                      <th>Подробнее</th>
+                  <thead data-testid="BaseProvider-Table-DeliveriesThead">
+                    <tr data-testid="BaseProvider-DeliveriesThead-TableRow">
+                      <th data-testid="BaseProvider-DeliveriesThead-Number">
+                        № Заказа
+                      </th>
+                      <th
+                        data-testid="BaseProvider-DeliveriesThead-DateCreation"
+                      >
+                        Дата создания
+                      </th>
+                      <th
+                        data-testid="BaseProvider-DeliveriesThead-AccountNumber"
+                      >
+                        № счета и Дата
+                      </th>
+                      <th data-testid="BaseProvider-DeliveriesThead-Sum">
+                        Сумма, руб.
+                      </th>
+                      <th data-testid="BaseProvider-DeliveriesThead-DateParish">
+                        Дата прихода
+                      </th>
+                      <th data-testid="BaseProvider-DeliveriesThead-Status">
+                        Статус
+                      </th>
+                      <th data-testid="BaseProvider-DeliveriesThead-LearnMore">
+                        Подробнее
+                      </th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody data-testid="BaseProvider-Deliveries-Tbody">
                     <tr
                       v-for="deliv in state.provider.deliveries"
-                      :key="deliv"
+                      :key="deliv.id"
                       @click="openDeliveries(deliv)"
                       class="td-row"
+                      :data-testid="`BaseProvider-DeliveriesTbody-TableRow${deliv.id}`"
                     >
-                      <td>{{ deliv.id }}</td>
-                      <td>{{ deliv.date_create }}</td>
-                      <td>{{ deliv.number_check }}</td>
-                      <td>{{ deliv.count }}</td>
-                      <td>{{ deliv.date_shipments }}</td>
-                      <td>{{ deliv.status }}</td>
-                      <td class="center tooltip" @mousemove="getDetals(deliv)">
-                        <div class="tooltiptext toltip_position">
-                          <table>
-                            <thead>
-                              <tr>
-                                <th>Обозначение</th>
-                                <th>Наименование</th>
-                                <th>ЕИ</th>
-                                <th>Кол-во</th>
-                                <th>Сумма, руб (за шт.)</th>
-                                <th>Примечание</th>
+                      <td data-testid="BaseProvider-DeliveriesTbody-Id">
+                        {{ deliv.id }}
+                      </td>
+                      <td data-testid="BaseProvider-DeliveriesTbody-DateCreate">
+                        {{ deliv.date_create }}
+                      </td>
+                      <td
+                        data-testid="BaseProvider-DeliveriesTbody-NumberCheck"
+                      >
+                        {{ deliv.number_check }}
+                      </td>
+                      <td data-testid="BaseProvider-DeliveriesTbody-Count">
+                        {{ deliv.count }}
+                      </td>
+                      <td
+                        data-testid="BaseProvider-DeliveriesTbody-DateShipments"
+                      >
+                        {{ deliv.date_shipments }}
+                      </td>
+                      <td data-testid="BaseProvider-DeliveriesTbody-Status">
+                        {{ deliv.status }}
+                      </td>
+                      <td
+                        class="center tooltip"
+                        @mousemove="getDetals(deliv)"
+                        data-testid="BaseProvider-DeliveriesTbody-TooltipTable"
+                      >
+                        <div
+                          class="tooltiptext toltip_position"
+                          data-testid="BaseProvider-DeliveriesTooltipTable-Wrapper"
+                        >
+                          <table
+                            data-testid="BaseProvider-DeliveriesTooltipTable"
+                          >
+                            <thead
+                              data-testid="BaseProvider-DeliveriesTooltipTable-Thead"
+                            >
+                              <tr
+                                data-testid="BaseProvider-DeliveriesTooltipTableThead-TableRow"
+                              >
+                                <th
+                                  data-testid="BaseProvider-DeliveriesTooltipTableThead-Designation"
+                                >
+                                  Обозначение
+                                </th>
+                                <th
+                                  data-testid="BaseProvider-DeliveriesTooltipTableThead-Name"
+                                >
+                                  Наименование
+                                </th>
+                                <th
+                                  data-testid="BaseProvider-DeliveriesTooltipTableThead-Ez"
+                                >
+                                  ЕИ
+                                </th>
+                                <th
+                                  data-testid="BaseProvider-DeliveriesTooltipTableThead-Count"
+                                >
+                                  Кол-во
+                                </th>
+                                <th
+                                  data-testid="BaseProvider-DeliveriesTooltipTableThead-Sum"
+                                >
+                                  Сумма, руб (за шт.)
+                                </th>
+                                <th
+                                  data-testid="BaseProvider-DeliveriesTooltipTableThead-Note"
+                                >
+                                  Примечание
+                                </th>
                               </tr>
                             </thead>
-                            <tbody>
+                            <tbody
+                              data-testid="BaseProvider-DeliveriesTooltipTable-TBody"
+                            >
                               <tr
                                 v-for="material of state.detals_order"
-                                :key="material"
+                                :key="material.id"
                                 class="td-row"
+                                :data-testid="`BaseProvider-DeliveriesTooltipTableTBody-TableRow${material.id}`"
                               >
-                                <td>{{ material.designation }}</td>
-                                <td>{{ material.name }}</td>
-                                <td v-html="material.ez"></td>
-                                <td>{{ material.kol }}</td>
-                                <td class="tooltip">
+                                <td
+                                  data-testid="BaseProvider-DeliveriesTooltipTableTBody-Designation"
+                                >
+                                  {{ material.designation }}
+                                </td>
+                                <td
+                                  data-testid="BaseProvider-DeliveriesTooltipTableTBody-Name"
+                                >
+                                  {{ material.name }}
+                                </td>
+                                <td
+                                  data-testid="BaseProvider-DeliveriesTooltipTableTBody-Ez"
+                                  v-html="material.ez"
+                                ></td>
+                                <td
+                                  data-testid="BaseProvider-DeliveriesTooltipTableTBody-Count"
+                                >
+                                  {{ material.kol }}
+                                </td>
+                                <td
+                                  class="tooltip"
+                                  data-testid="BaseProvider-DeliveriesTooltipTableTBody-Sum"
+                                >
                                   {{ material.sum }}
-                                  <span class="tooltiptext toltip_position_two"
+                                  <span
+                                    class="tooltiptext toltip_position_two"
+                                    data-testid="BaseProvider-DeliveriesTooltipTableTBody-TooltipPositionTwo"
                                     >Общая сумма:
                                     {{
                                       Number(material.kol) *
@@ -255,7 +384,11 @@
                                     }}</span
                                   >
                                 </td>
-                                <td>{{ material.description }}</td>
+                                <td
+                                  data-testid="BaseProvider-DeliveriesTooltipTableTBody-Description"
+                                >
+                                  {{ material.description }}
+                                </td>
                               </tr>
                             </tbody>
                           </table>
@@ -264,21 +397,27 @@
                           src="@/assets/img/link.jpg"
                           class="link_img"
                           atl="Показать"
+                          data-testid="BaseProvider-DeliveriesTooltipTableTBody-LinkImage"
                         />
                       </td>
                     </tr>
                   </tbody>
                 </table>
               </div>
-              <div v-else>Поставок нет</div>
+              <div data-testid="BaseProvider-NotSupply" v-else>
+                Поставок нет
+              </div>
             </div>
           </div>
         </div>
-        <div>
-          <div class="btn-control block endgroup">
+        <div data-testid="BaseProvider-ButtonControl">
+          <div
+            class="btn-control block endgroup"
+            data-testid="BaseProvider-ButtonControl-Endgroup"
+          >
             <button
-              data-testid="BaseProvider-Button-PrintProviderInfo"
               class="btn-black"
+              data-testid="BaseProvider-Button-PrintProviderInfo"
             >
               Печать подробной информации о поставщике
             </button>
@@ -288,17 +427,17 @@
     </div>
     <router-view />
     <ModalOpenFile
-      data-testid="BaseProvider-Modal-OpenFile"
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
+      :data-testid="`BaseProvider-Modal-OpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalAddOrder
-      data-testid="BaseProvider-Modal-AddOrder"
       :key="state.keyDelivModal"
       v-if="state.param_deliv"
       :only_view="true"
       :order_parametr="state.param_deliv"
+      :data-testid="`BaseProvider-Modal-AddOrder${state.keyDelivModal}`"
     />
     <Loader data-testid="BaseProvider-Loader" v-if="state.loader" />
   </div>

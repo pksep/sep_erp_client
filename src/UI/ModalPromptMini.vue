@@ -1,9 +1,6 @@
 <template>
-  <div
-    class="mini_modal_background"
-    data-testid="ModalPromptMini-Background-Container"
-  ></div>
-  <div class="mini-modal" data-testid="ModalPromptMini-Modal-Container">
+  <div class="mini_modal_background"></div>
+  <div class="mini-modal" :data-testid="props.dataTestid">
     <div
       class="cross"
       @click="emits('unmount', false)"

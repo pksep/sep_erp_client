@@ -1,35 +1,28 @@
 <template>
-  <div
-    class="tooltiptext"
-    data-testid="AssembleKitTooltip-TooltiptextContainer"
-  >
-    <table data-testid="AssembleKitTooltip-table">
-      <thead data-testid="AssembleKitTooltip-thead">
-        <tr data-testid="AssembleKitTooltip-thead-tr">
-          <th data-testid="AssembleKitTooltip-thead-tr-ThOrderNumber">
+  <div class="tooltiptext" :data-testid="props.dataTestid">
+    <table data-testid="AssembleKitTooltip-Table">
+      <thead data-testid="AssembleKitTooltip-Thead">
+        <tr data-testid="AssembleKitTooltip-Thead-Tr">
+          <th data-testid="AssembleKitTooltip-TheadTr-ThOrderNumber">
             Номер заказа
           </th>
-          <th data-testid="AssembleKitTooltip-thead-tr-ThStatus">Статус</th>
-          <th data-testid="AssembleKitTooltip-thead-tr-ThProductType">
+          <th data-testid="AssembleKitTooltip-TheadTr-ThStatus">Статус</th>
+          <th data-testid="AssembleKitTooltip-TheadTr-ThProductType">
             Тип изделия
           </th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity" data-testid="AssembleKitTooltip-tbody">
+      <tbody v-if="state.entity" data-testid="AssembleKitTooltip-Tbody">
         <tr class="td-row" data-testid="AssembleKitTooltip-TbodyTr">
-          <td data-testid="AssembleKitTooltip-tbody-tr-TdOrderNumber">
+          <td data-testid="AssembleKitTooltip-Tbody-TdOrderNumber">
             {{ state.entity.number_order }}
           </td>
           <td data-testid="AssembleKitTooltip-Tr-TdStatus">
             {{ state.entity?.status || '-' }}
           </td>
           <td data-testid="AssembleKitTooltip-Tr-TdProductType">
-            {{
-              state.entity?.type_izd === IzdType.cbed
-                ? ActionObjTypeRuLang.cbed
-                : ActionObjTypeRuLang.product
-            }}
+            {{ $tt(`entityNames.${state.entity.type_izd}`) }}
           </td>
         </tr>
       </tbody>
@@ -44,7 +37,6 @@
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
-import { ActionObjTypeRuLang, IzdType } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 

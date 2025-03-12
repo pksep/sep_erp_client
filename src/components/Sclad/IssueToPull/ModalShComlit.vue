@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalShComlit-RightMenuModal">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -165,8 +165,8 @@
               <tbody data-testid="ModalShComlit-TableBodyChildren">
                 <tr
                   v-for="(shipmentShildren, index) of state.childrens"
-                  :key="shipmentShildren"
-                  data-testid="ModalShComlit-TableBodyChildRow"
+                  :key="shipmentShildren.id"
+                  :data-testid="`ModalShComlit-TableBodyChildRow${shipmentShildren.id}`"
                 >
                   <td
                     class="center"
@@ -215,7 +215,7 @@
                   <!-- Отгруженное кол-во -->
                   <td
                     class="center"
-                    data-testid="ModalShComlit-TableBody-Need-By-Shipment"
+                    data-testid="ModalShComlit-TableBody-NeedByShipment"
                   >
                     <input
                       type="number"
@@ -224,7 +224,7 @@
                       :value="shipmentShildren.countToShipp"
                       :style="{ width: '50px' }"
                       :min="1"
-                      data-testid="ModalShComlit-TableBody-Need-By-Shipment-Input"
+                      data-testid="ModalShComlit-TableBody-NeedByShipmentInput"
                     />
                   </td>
                   <!-- Требуется по заказу -->
@@ -374,8 +374,7 @@
         v-if="state.selectShipment?.id"
         :key="state.komplectGenerateKey"
         :shipment-id="state.selectShipment?.id"
-        :change_complect="props.change_complect"
-        data-testid="ModalShComlit-ModalKomplect"
+        :data-testid="`ModalShComlit-ModalKomplect${state.selectShipment?.id}`"
       />
       <ModalAddFile
         :parametrs="state.docFiles"
@@ -383,20 +382,20 @@
         @unmount="unmount"
         :typeGetFile="'getfile'"
         :key="state.keyWhenModalGenerate"
-        data-testid="ModalShComlit-ModalAddFile"
+        :data-testid="`ModalShComlit-ModalAddFile${state.keyWhenModalGenerate}`"
       />
       <ModalOpenFile
         :parametrs="state.docFiles"
         v-if="state.showModalFiles"
         :key="state.keyWhenModalGenerateFileOpen"
-        data-testid="ModalShComlit-ModalOpenFile"
+        :data-testid="`ModalShComlit-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
       />
       <ModalUsersList
         v-if="state.showModalUser"
         :key="state.keyModalUser"
         :get_one="true"
         @unmount="unmountUserModal"
-        data-testid="ModalShComlit-ModalUsersList"
+        :data-testid="`ModalShComlit-ModalUsersList${state.keyModalUser}`"
       />
 
       <ModalUsersListToShComplit

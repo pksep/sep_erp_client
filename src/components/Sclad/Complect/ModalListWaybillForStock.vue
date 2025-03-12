@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ModalListWaybillForStock-RightMenuModal"
-  >
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -30,7 +27,7 @@
             <tr
               v-for="(wb, inx) of state.waybils"
               :key="inx"
-              data-testid="ModalListWaybillForStock-TableBodyRow"
+              :data-testid="`ModalListWaybillForStock-TableBodyRow${wb.id}`"
             >
               <td data-testid="ModalListWaybillForStock-TableBodyRowNumber">
                 {{ inx + 1 }}

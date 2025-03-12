@@ -1,9 +1,9 @@
 <template>
-  <div>
+  <div :data-testid="props.dataTestid">
     <div
       ref="tableContainerRef"
       :class="`cont scroll-table scrolls-type-490 ${type}`"
-      data-testid="TableMaterial-tableContainer"
+      data-testid="TableMaterial-TableContainer"
     >
       <QuickFilter
         v-if="attention"
@@ -14,27 +14,34 @@
         data-testid="TableMaterial-QuickFilter"
       />
 
-      <table class="type-table" data-testid="TableMaterial-typeTable">
-        <tbody class="fixed_table_10">
-          <tr>
-            <th :class="width ? width : 'width-350'">
+      <table class="type-table" data-testid="TableMaterial-TypeTable">
+        <thead
+          class="fixed_table_10"
+          data-testid="TableMaterial-TypeTable-Tbody"
+        >
+          <tr data-testid="TableMaterial-TypeTable-TableRow">
+            <th
+              :class="width ? width : 'width-350'"
+              data-testid="TableMaterial-TypeTable-Title"
+            >
               {{ title }}
             </th>
           </tr>
-          <tr>
-            <td>
+          <tr data-testid="TableMaterial-TableTypeRow-Search">
+            <td data-testid="TableMaterial-TableTypeRow-SearchCell">
               <Search
                 :placeholder="`Поиск по наименованиям`"
                 @unmount="keySearch"
+                data-testid="TableMaterial-TableTypeRow-SearchInput"
               />
             </td>
           </tr>
-        </tbody>
+        </thead>
         <MiniLoader
           v-if="state.loader"
           data-testid="TableMaterial-MiniLoader"
         />
-        <tbody v-else>
+        <tbody v-else data-testid="TableMaterial-TableBody">
           <tr
             v-for="mat in items"
             :class="`td-row ${mat?.ban ? 'del_background' : ''} ${state.activeTd === mat.id ? 'td-row-all' : ''}`"
@@ -45,20 +52,20 @@
                 active(mat.id);
               }
             "
-            data-testid="TableMaterial-tr-material"
+            :data-testid="`TableMaterial-TableRow-Material${mat.id}`"
           >
-            <td data-testid="TableMaterial-td-materialName">
+            <td :data-testid="`TableMaterial-TableCell-MaterialName${mat.id}`">
               {{ mat.name
               }}<span
                 class="exclamation_item"
                 v-if="mat.attention"
-                data-testid="TableMaterial-span-attention"
+                :data-testid="`TableMaterial-Span-Attention${mat.id}`"
                 >!</span
               >
             </td>
           </tr>
-          <tr>
-            <td>...</td>
+          <tr data-testid="TableMaterial-TableBody">
+            <td data-testid="TableMaterial-TableCell-Empty">...</td>
           </tr>
         </tbody>
       </table>

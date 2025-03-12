@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ModalListProvider-RightMenuModal-Container"
-  >
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -59,6 +56,7 @@ import TableProvider from '@/components/BaseProvider/TableProvider';
 import { computed, onMounted, reactive } from 'vue';
 import { useProvidersStore } from '@/stores/providers';
 import { useAuthStore } from '@/stores/auth';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 const emits = defineEmits(['unmount']);
 const authStore = useAuthStore();
@@ -73,6 +71,8 @@ const state = reactive({
     authStore.hasRoleAccess('baseProvider', 'changeEverything')
   )
 });
+
+const props = defineProps<IDataTestidProp>();
 
 const unmount_provider = prov => {
   state.provider = prov;

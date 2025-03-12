@@ -73,22 +73,21 @@
     </div>
 
     <ModalWorkingsOperations
-      data-testid="BoardFilters-modalWorkingsOperations"
       @unmount="unmountWorkingOperation"
-      :onlySelected="true"
+      :only-selected="true"
       :key="state.operationModalKey"
       v-if="state.operationModalKey"
       :is_type="state.filterObject.productionWorkType"
+      :data-testid="`BoardFilters-modalWorkingsOperations${state.operationModalKey}`"
     />
     <ModalUsersList
-      data-testid="BoardFilters-modalUsersList"
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
       :get_one="true"
       @unmount="unmountUserModal"
+      :data-testid="`BoardFilters-ModalUsersList${state.keyModalUser}`"
     />
     <ModalShipmentsList
-      data-testid="BoardFilters-modalShipmentsList"
       :key="state.shipmentsModalKey"
       v-if="state.shipmentsModalKey"
       :modelsInclude="state.shipmentsInclude"
@@ -97,6 +96,7 @@
       :byCustomer="state.shipmentsCustomer"
       @unmount_set="data => unmountShipments(OrderTypeEnum.buyer, data)"
       @unmount_set_work="data => unmountShipments(OrderTypeEnum.sclad, data)"
+      :data-testid="`BoardFilters-ModalShipmentsList${state.shipmentsModalKey}`"
     />
   </div>
 </template>

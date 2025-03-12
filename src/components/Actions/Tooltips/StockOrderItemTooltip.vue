@@ -1,40 +1,42 @@
 <template>
-  <div
-    class="tooltiptext"
-    data-testid="StockOrderItemTooltip-TooltiptextContainer"
-  >
-    <table data-testid="StockOrderItemTooltip-table">
-      <thead data-testid="StockOrderItemTooltip-thead">
-        <tr data-testid="StockOrderItemTooltip-thead-row">
-          <th data-testid="StockOrderItemTooltip-thead-row-type">Тип</th>
-          <th data-testid="StockOrderItemTooltip-thead-row-number-order">
+  <div class="tooltiptext" :data-testid="props.dataTestid">
+    <table data-testid="StockOrderItemTooltip-Table">
+      <thead data-testid="StockOrderItemTooltip-Thead">
+        <tr data-testid="StockOrderItemTooltip-Thead-TableRow">
+          <th data-testid="StockOrderItemTooltip-Thead-Type">Тип</th>
+          <th data-testid="StockOrderItemTooltip-Thead-NumberOrder">
             Номер заказа
           </th>
-          <th data-testid="StockOrderItemTooltip-thead-row-date-order">
+          <th data-testid="StockOrderItemTooltip-Thead-DateOrder">
             Дата заказа
           </th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity" data-testid="StockOrderItemTooltip-tbody">
-        <tr class="td-row" data-testid="StockOrderItemTooltip-tbody-row">
-          <td data-testid="StockOrderItemTooltip-tbody-row-type">
+      <tbody v-if="state.entity" data-testid="StockOrderItemTooltip-Tbody">
+        <tr class="td-row" data-testid="StockOrderItemTooltip-Tbody-TableRow">
+          <td data-testid="StockOrderItemTooltip-Tbody-Type">
             {{
-              state.entity.stock_order?.type === StockOrderType.metall
-                ? ActionObjTypeRuLang.metaloworking
-                : ActionObjTypeRuLang.ass
+              $tt(
+                `entityNames.${
+                  state.entity.stock_order?.type === StockOrderType.metall
+                    ? ActionEntityTypes.metaloworking
+                    : ActionEntityTypes.ass
+                }`
+              )
             }}
+            {{}}
           </td>
-          <td data-testid="StockOrderItemTooltip-tbody-row-number-order">
+          <td data-testid="StockOrderItemTooltip-Tbody-NumberOrder">
             {{ state.entity.stock_order?.number_order || '-' }}
           </td>
-          <td data-testid="StockOrderItemTooltip-tbody-row-date-order">
+          <td data-testid="StockOrderItemTooltip-Tbody-DateOrder">
             {{ dateToFormat(state.entity.stock_order?.date_order) }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" data-testid="StockOrderItemTooltip-loader" />
+    <Loader v-if="state.loader" data-testid="StockOrderItemTooltip-Loader" />
   </div>
 </template>
 <script setup lang="ts">
@@ -42,7 +44,7 @@ import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
 import { useStockOrderStore } from '@/stores/stock-order';
 import {
-  ActionObjTypeRuLang,
+  ActionEntityTypes,
   dateToFormat,
   StockOrderType
 } from '@sep-erp-server/zod-shared';

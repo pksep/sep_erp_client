@@ -1,8 +1,8 @@
 <template>
-  <div>
-    <div class="flex-box-main">
-      <div class="left-block-bprovider">
-        <div>
+  <div data-testid="BaseBuyer">
+    <div class="flex-box-main" data-testid="BaseBuyer-BlockProvier-Wrapper">
+      <div data-testid="BaseBuyer-BlockProvier" class="left-block-bprovider">
+        <div data-testid="BaseBuyer-Title-Wrapper">
           <h3 data-testid="BaseBuyer-Title-BuyerBase">База Покупателей</h3>
           <div>
             <TableBuyer
@@ -43,7 +43,11 @@
           </div>
         </div>
       </div>
-      <div class="right-block-bprovider" v-if="state.buyer">
+      <div
+        class="right-block-bprovider"
+        v-if="state.buyer"
+        data-testid="BaseBuyer-TitleBlockProvider-Wrapper"
+      >
         <h3 data-testid="BaseBuyer-Title-DetailedInfo">
           Подробная информация о покупателе
         </h3>
@@ -75,22 +79,32 @@
             </p>
           </div>
           <div>
-            <div class="block-d-r">
-              <div>
-                <div>
+            <div class="block-d-r" data-testid="BaseBuyer-Requistes-Block">
+              <div data-testid="BaseBuyer-Requistes-Wrapper1">
+                <div data-testid="BaseBuyer-Requistes-Wrapper2">
                   <h3 data-testid="BaseBuyer-Title-Requisites">Реквизиты</h3>
                   <table
                     data-testid="BaseBuyer-Table-Requisites"
                     class="table_rek"
                   >
-                    <tbody>
+                    <tbody data-testid="BaseBuyer-Requisites-TableBody">
                       <tr
                         class="td-row"
                         v-for="rek in state.obj.rekvisit"
+                        :data-testid="`BaseBuyer-Requisites-TableRow${rek.id}`"
                         :key="rek"
                       >
-                        <th npo-copy>{{ rek.name }}</th>
-                        <td>{{ rek.description }}</td>
+                        <th
+                          npo-copy
+                          :data-testid="`BaseBuyer-Requisites-RekName${rek.id}`"
+                        >
+                          {{ rek.name }}
+                        </th>
+                        <td
+                          :data-testid="`BaseBuyer-Requisites-RekDescription${rek.id}`"
+                        >
+                          {{ rek.description }}
+                        </td>
                       </tr>
                     </tbody>
                   </table>
@@ -101,14 +115,23 @@
                     data-testid="BaseBuyer-Table-Contacts"
                     class="table_rek"
                   >
-                    <tbody>
+                    <tbody data-testid="BaseBuyer-Table-Contacts">
                       <tr
                         class="td-row"
                         v-for="cont in state.obj.contact"
                         :key="cont"
+                        :data-testid="`BaseBuyer-Contacts-TableRow${cont.id}`"
                       >
-                        <th>{{ cont.initial }}</th>
-                        <th>{{ cont.description }}</th>
+                        <th
+                          :data-testid="`BaseBuyer-Contacts-Initial${cont.id}`"
+                        >
+                          {{ cont.initial }}
+                        </th>
+                        <th
+                          :data-testid="`BaseBuyer-Contacts-Description${cont.id}`"
+                        >
+                          {{ cont.description }}
+                        </th>
                       </tr>
                     </tbody>
                   </table>
@@ -132,17 +155,24 @@
                       data-testid="BaseBuyer-Table-Documents"
                       style="width: 100%"
                     >
-                      <tbody>
-                        <tr>
+                      <thead data-testid="BaseBuyer-Table-HeaderDocuments">
+                        <tr data-testid="BaseBuyer-TableHead-TableFiles">
                           <th>Файл</th>
                         </tr>
+                      </thead>
+                      <tbody>
                         <tr
                           class="td-row"
                           v-for="doc in state.obj.documents"
-                          :key="doc"
+                          :key="doc.id"
+                          :data-testid="`BaseBuyer-TableHead-TableFiles${doc.id}`"
                           @click="clickDoc(doc)"
                         >
-                          <td>{{ doc.name }}</td>
+                          <td
+                            :data-testid="`BaseBuyer-TableHead-TableFiles${doc.id}`"
+                          >
+                            {{ doc.name }}
+                          </td>
                         </tr>
                       </tbody>
                     </table>
@@ -160,52 +190,102 @@
               <h3 data-testid="BaseBuyer-Title-CustomerOrders">
                 Заказы покупателя
               </h3>
-              <div class="scroll-table" v-if="state?.buyer?.shipments?.length">
+              <div
+                data-testid="BaseBuyer-Table-CustomerOrders"
+                class="scroll-table"
+                v-if="state?.buyer?.shipments?.length"
+              >
                 <table data-testid="BaseBuyer-Table-CustomerOrders">
-                  <thead>
-                    <tr>
-                      <th>№ Заказа</th>
-                      <th>Дата заказа</th>
-                      <th>Наименование изделия</th>
-                      <th>Кол-во, шт.</th>
-                      <th>Основание</th>
-                      <th>Дата отгрузки</th>
-                      <th>Примечание</th>
-                      <th>Статус</th>
+                  <thead data-testid="BaseBuyer-Table-CustomerOrders">
+                    <tr data-tesid="BaseBuyer-TableRow">
+                      <th data-tesid="BaseBuyer-TableRow-NumberOrder">
+                        № Заказа
+                      </th>
+                      <th data-testid="BaseBuyer-TableRow-DateOrder">
+                        Дата заказа
+                      </th>
+                      <th data-testid="BaseBuyer-TableRow-Name">
+                        Наименование изделия
+                      </th>
+                      <th data-testid="BaseBuyer-TableRow-Count">
+                        Кол-во, шт.
+                      </th>
+                      <th data-testid="BaseBuyer-TableRow-Base">Основание</th>
+                      <th data-testid="BaseBuyer-TableRow-DateShipments">
+                        Дата отгрузки
+                      </th>
+                      <th data-testid="BaseBuyer-TableRow-About">Примечание</th>
+                      <th data-testid="BaseBuyer-TableRow-Status">Статус</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody data-testid="BaseBuyer-TableBody">
                     <tr
                       v-for="shipments in state.buyer.shipments"
                       :key="shipments"
                       class="td-row"
+                      :data-testid="`BaseBuyer-TableBody-TableRow${shipments.id}`"
                     >
-                      <td>{{ shipments.number_order }}</td>
-                      <td>{{ dateToFormat(shipments.date_order) }}</td>
-                      <td>{{ returnNameProduct(shipments.productId) }}</td>
-                      <td class="center">{{ shipments.kol }}</td>
-                      <td>{{ shipments.base }}</td>
-                      <td>{{ dateToFormat(shipments.date_shipments) }}</td>
-                      <td class="center">
+                      <td
+                        :data-testid="`BaseBuyer-TableBody-NumberOrder${shipments.id}`"
+                      >
+                        {{ shipments.number_order }}
+                      </td>
+                      <td
+                        :data-testid="`BaseBuyer-TableBody-DateOrder${shipments.id}`"
+                      >
+                        {{ dateToFormat(shipments.date_order) }}
+                      </td>
+                      <td
+                        :data-testid="`BaseBuyer-TableBody-NameProduct${shipments.id}`"
+                      >
+                        {{ returnNameProduct(shipments.id) }}
+                      </td>
+                      <td
+                        :data-testid="`BaseBuyer-TableBody-Kol${shipments.id}`"
+                        class="center"
+                      >
+                        {{ shipments.kol }}
+                      </td>
+                      <td
+                        :data-testid="`BaseBuyer-TableBody-Base${shipments.id}`"
+                      >
+                        {{ shipments.base }}
+                      </td>
+                      <td
+                        :data-testid="`BaseBuyer-TableBody-DateFormat${shipments.id}`"
+                      >
+                        {{ dateToFormat(shipments.date_shipments) }}
+                      </td>
+                      <td
+                        class="center"
+                        :data-testid="`BaseBuyer-TableBody-DescriptionImage${shipments.id}`"
+                      >
                         <img
-                          data-testid="BaseBuyer-Image-ShowDescription"
+                          :data-testid="`BaseBuyer-Image-DescriptionImage${shipments.id}`"
                           src="@/assets/img/link.jpg"
                           @click="openDescription(shipments.description)"
                           class="link_img"
                           atl="Показать"
                         />
                       </td>
-                      <td>{{ shipments.status }}</td>
+                      <td
+                        :data-testid="`BaseBuyer-TableBody-Status${shipments.id}`"
+                      >
+                        {{ shipments.status }}
+                      </td>
                     </tr>
                   </tbody>
                 </table>
               </div>
-              <div v-else>Нет заказов</div>
+              <div data-testid="BaseBuyer-NotOrders" v-else>Нет заказов</div>
             </div>
           </div>
         </div>
-        <div>
-          <div class="btn-control block endgroup">
+        <div data-testid="BaseBuyer-Buttons-Order">
+          <div
+            class="btn-control block endgroup"
+            data-testid="BaseBuyer-Buttons-BlockEngGroup"
+          >
             <button data-testid="BaseBuyer-Button-PrintInfo" class="btn-black">
               Печать подробной информации о покупателе
             </button>
@@ -215,16 +295,16 @@
     </div>
     <router-view />
     <ModalOpenFile
-      data-testid="BaseBuyer-Modal-OpenFile"
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
+      :data-testid="`BaseBuyer-Modal-OpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalDescription
-      data-testid="BaseBuyer-Modal-Description"
       v-if="state.descriptionKey"
       :key="state.descriptionKey"
       :parametrs="state.description"
+      :data-testid="`BaseBuyer-Modal-Description${state.descriptionKey}`"
     />
     <Loader data-testid="BaseBuyer-Loader" v-if="state.loader" />
   </div>
@@ -354,6 +434,7 @@ onMounted(async () => {
 .scroll-table {
   width: 100%;
 }
+
 .table_rek {
   width: 420px;
 }
@@ -417,14 +498,17 @@ textarea {
   flex-wrap: wrap;
   padding: 10px;
 }
+
 .block-d-r > div > div {
   margin: 5px;
   margin-top: 10px;
   margin-left: 5px;
 }
+
 .block-d-r > div {
   width: 50%;
 }
+
 .block-d-r th {
   text-align: start;
 }

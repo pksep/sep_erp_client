@@ -26,7 +26,7 @@
       :type="'subtype_material'"
       @paginationfunction="unmount_pagination_fetch_material_subtype"
       @unmount_clear_items="clearSubtypeMaterial"
-      @clickItem="ClickItem"
+      @clickItem="clickItem"
       data-testid="TableMaterila-SubtypeMaterialPaginationTable-Component"
     />
 

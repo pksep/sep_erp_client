@@ -1,15 +1,15 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalListUser-right-menu-modal">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
-      data-testid="ModalListUser-destroyModalLeft"
+      data-testid="ModalListUser-DestroyModalLeft"
     ></div>
     <div
       :class="destroyModalRight"
-      data-testid="ModalListUser-destroyModalRight"
+      data-testid="ModalListUser-DestroyModalRight"
     >
-      <div :style="hiddens" data-testid="ModalListUser-hiddens">
+      <div :style="hiddens" data-testid="ModalListUser-Hiddens">
         <h3 data-testid="ModalListUser-Choose-Employee">Выбрать сотрудника</h3>
         <UserTableList
           @unmount_user_to_show="setUser"
@@ -33,12 +33,23 @@
             Выбрать
           </button>
         </div>
-        <div v-if="state.userListArr.length">
-          <table>
-            <thead>
-              <tr v-for="(user, inx) in state.userListArr" :key="user">
-                <th>{{ inx + 1 }}</th>
-                <th>{{ user.login }}</th>
+        <div
+          v-if="state.userListArr.length"
+          data-testid="ModalListUser-Table-Wrapper"
+        >
+          <table data-testid="ModalListUser-Table">
+            <thead data-testid="ModalListUser-Table-Thead">
+              <tr
+                v-for="(user, inx) in state.userListArr"
+                :key="user"
+                :data-testid="`ModalListUser-Thead-TableRow${user.id}`"
+              >
+                <th data-testid="`ModalListUser-Thead-TableIndex${user.id}`">
+                  {{ inx + 1 }}
+                </th>
+                <th data-testid="`ModalListUser-Thead-TableLogin${user.id}`">
+                  {{ user.login }}
+                </th>
                 <th
                   class="delete_span"
                   v-if="state.hasAcess"
@@ -52,9 +63,13 @@
           </table>
         </div>
 
-        <div class="container__out-btn-control">
+        <div
+          class="container__out-btn-control"
+          data-testid="ModalListUser-Button-ControlWrapper"
+        >
           <div
             class="btn-control out-btn-control"
+            data-testid="ModalListUser-Button-Control"
             style="margin-top: 100px"
             v-if="!props.get_one"
           >

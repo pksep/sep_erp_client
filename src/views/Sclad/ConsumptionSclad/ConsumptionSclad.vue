@@ -1,6 +1,6 @@
 <template>
-  <div class="main">
-    <div class="left">
+  <div class="main" data-testid="ConsumptionSclad-Main">
+    <div class="left" data-testid="ConsumptionSclad-Left">
       <h3 data-testid="ConsumptionSclad-Title-WarehouseExpenditure">
         Расход со склада
       </h3>
@@ -57,7 +57,7 @@
             <tbody
               v-for="(item, idx) of expenditureStore.getExpenditures"
               :key="item.id"
-              data-testid="ConsumptionSclad-Tbody-DataRow"
+              :data-testid="`ConsumptionSclad-Tbody-DataRow${item.id}`"
             >
               <tr
                 class="td-row"
@@ -98,7 +98,7 @@
                 :key="position.id"
                 class="td-row"
                 @click="openPositioin(item, position)"
-                data-testid="ConsumptionSclad-Tr-Position"
+                :data-testid="`ConsumptionSclad-Tr-Position${position.id}`"
               >
                 <td
                   class="center"
@@ -148,27 +148,27 @@
     :parent-id="state.selectPosition?.id"
     :parent-type="state.selectPosition?.type"
     :parent-quantity="state.selectPosition?.kol"
-    data-testid="ConsumptionSclad-Modal-ExpendituresComplect"
+    :data-testid="`ConsumptionSclad-Modal-ExpendituresComplect${state.selectPosition?.id}`"
   />
   <ModalShComlitUpdate
     v-if="state.selectedShComplit"
     :key="state.shComplitKey"
     :complit="state.selectedShComplit"
     @unmount="unmountBasesModal"
-    data-testid="ConsumptionSclad-Modal-ShComlitUpdate"
+    :data-testid="`ConsumptionSclad-Modal-ShComlitUpdate${state.shComplitKey}`"
   />
   <ModalShipments
     v-if="state.keyModalShipments && state.selectSh.id"
     :key="state.keyModalShipments"
     :id_shipments="state.selectSh.id"
-    data-testid="ConsumptionSclad-Modal-Shipments"
+    :data-testid="`ConsumptionSclad-Modal-Shipments${state.selectSh.id}`"
   />
   <ModalUpComing
     :key="state.waybillKey"
     v-if="state.selectedWaybill"
     :waybill_id="state.selectedWaybill.id"
     @unmount="unmountBasesModal"
-    data-testid="ConsumptionSclad-Modal-Upcoming"
+    :data-testid="`ConsumptionSclad-Modal-Upcoming${state.selectedWaybill.id}`"
   />
   <Loader v-if="state.loader" data-testid="ConsumptionSclad-Loader-Main" />
 </template>

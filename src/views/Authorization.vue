@@ -33,8 +33,8 @@
           >
             <option
               v-for="user in state.getUsers"
-              :key="user"
-              data-testid="Authorization-Form-OptionTabel"
+              :key="user.id"
+              :data-testid="`Authorization-Form-OptionTabel${user.id}`"
             >
               {{ user.tabel }}
             </option>
@@ -52,8 +52,8 @@
           >
             <option
               v-for="user in state.getUsers"
-              :key="user"
-              data-testid="Authorization-Form-OptionInitial"
+              :key="user.id"
+              :data-testid="`Authorization-Form-OptionInitial${user.id}`"
             >
               {{ user.login }}
             </option>
@@ -119,7 +119,7 @@
             v-for="item in 2"
             :key="item * 20"
             @click="tabelStrSplit(item == 1 ? 'del' : 0)"
-            :data-testid="`Authorization-Form-ButtonNumber${item == 1 ? 'del' : 0}`"
+            :data-testid="`Authorization-Form-ButtonNumber${item}`"
           >
             {{ item == 1 ? '&#8592;' : 0 }}
           </span>

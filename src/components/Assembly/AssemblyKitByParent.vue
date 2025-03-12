@@ -23,18 +23,23 @@
           </h3>
           <table data-testid="AssemblyKitByParent-Table-ParentKits">
             <thead data-testid="AssemblyKitByParent-Thead-ParentKitsHeader">
-              <th
-                class="th_black"
-                data-testid="AssemblyKitByParent-Col-Designation"
-              >
-                Обозначение
-              </th>
-              <th class="th_black" data-testid="AssemblyKitByParent-Col-Name">
-                Наименование
-              </th>
-              <th class="th_black" data-testid="AssemblyKitByParent-Col-InKits">
-                В наборах
-              </th>
+              <tr data-testid="AssemblyKitByParent-Thead-TableRow">
+                <th
+                  class="th_black"
+                  data-testid="AssemblyKitByParent-Col-Designation"
+                >
+                  Обозначение
+                </th>
+                <th class="th_black" data-testid="AssemblyKitByParent-Col-Name">
+                  Наименование
+                </th>
+                <th
+                  class="th_black"
+                  data-testid="AssemblyKitByParent-Col-InKits"
+                >
+                  В наборах
+                </th>
+              </tr>
             </thead>
             <tbody data-testid="AssemblyKitByParent-Tbody-ParentKitsBody">
               <tr data-testid="AssemblyKitByParent-Row-ParentKitsRow">
@@ -56,39 +61,47 @@
           <h4 data-testid="AssemblyKitByParent-Header-Nabori">Наборы</h4>
           <table data-testid="AssemblyKitByParent-Table-Kits">
             <thead data-testid="AssemblyKitByParent-Thead-KitsHeader">
-              <th class="th_black" data-testid="AssemblyKitByParent-Col-Number">
-                №
-              </th>
-              <th
-                class="th_black"
-                data-testid="AssemblyKitByParent-Col-Designation2"
-              >
-                Обозначение
-              </th>
-              <th class="th_black" data-testid="AssemblyKitByParent-Col-Name2">
-                Наименование
-              </th>
-              <th class="th_black" data-testid="AssemblyKitByParent-Col-Type">
-                Тип
-              </th>
-              <th
-                class="th_black"
-                data-testid="AssemblyKitByParent-Col-KitNumber"
-              >
-                Номер набора
-              </th>
-              <th
-                class="th_black"
-                data-testid="AssemblyKitByParent-Col-Collected"
-              >
-                Собрано
-              </th>
-              <th
-                class="th_black"
-                data-testid="AssemblyKitByParent-Col-Received"
-              >
-                Оприходовано
-              </th>
+              <tr data-testid="AssemblyKitByParent-Kits-TableRow">
+                <th
+                  class="th_black"
+                  data-testid="AssemblyKitByParent-Col-Number"
+                >
+                  №
+                </th>
+                <th
+                  class="th_black"
+                  data-testid="AssemblyKitByParent-Col-Designation2"
+                >
+                  Обозначение
+                </th>
+                <th
+                  class="th_black"
+                  data-testid="AssemblyKitByParent-Col-Name2"
+                >
+                  Наименование
+                </th>
+                <th class="th_black" data-testid="AssemblyKitByParent-Col-Type">
+                  Тип
+                </th>
+                <th
+                  class="th_black"
+                  data-testid="AssemblyKitByParent-Col-KitNumber"
+                >
+                  Номер набора
+                </th>
+                <th
+                  class="th_black"
+                  data-testid="AssemblyKitByParent-Col-Collected"
+                >
+                  Собрано
+                </th>
+                <th
+                  class="th_black"
+                  data-testid="AssemblyKitByParent-Col-Received"
+                >
+                  Оприходовано
+                </th>
+              </tr>
             </thead>
             <tbody
               v-for="(item, inx) of state.parentKitList"
@@ -172,13 +185,13 @@
       :id="state.cbedIdModal"
       :key="state.cbedModalKey"
       v-if="state.cbedIdModal"
-      data-testid="AssemblyKitByParent-Component-ModalCbed"
+      :data-testid="`AssemblyKitByParent-Component-ModalCbed${state.cbedIdModal}`"
     />
     <ModalProduct
       :id="state.productIdModal"
       :key="state.productModalKey"
       v-if="state.productIdModal"
-      data-testid="AssemblyKitByParent-Component-ModalProduct"
+      :data-testid="`AssemblyKitByParent-Component-ModalProduct${state.productIdModal}`"
     />
   </div>
 </template>

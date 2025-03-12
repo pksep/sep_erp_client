@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="right-menu-modal informat"
-    data-testid="ModalDetal-right-menu-modal"
-  >
+  <div class="right-menu-modal informat" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -193,14 +190,14 @@
     :documents="state.getOneSelectDetal.documents"
     @unmount="unmount_tech_process"
     :techProcessID="state.techProcess?.id"
-    data-testid="ModalDetal-ModalTechProcess"
+    :data-testid="`ModalDetal-ModalTechProcess${state.techProcess?.id}`"
   />
   <D3Nodes
     :key="state.d3_key"
     :id_object="props.id"
     :type_object="IzdType.detal"
     v-if="state.d3_key"
-    data-testid="ModalDetal-D3Nodes"
+    :data-testid="`ModalDetal-D3Nodes${props.id}`"
   />
   <Loader v-if="state.loader" data-testid="ModalDetal-Loader" />
 </template>
@@ -219,7 +216,7 @@ import NodeParent from '@/components/Materials/TableNode';
 import TableZag from '@/components/Metalloworking/TableZag';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
-import { computed, onMounted, reactive } from 'vue';
+import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import {
   IzdType,
@@ -257,10 +254,8 @@ const state = reactive({
   listCbed: [],
 
   d3_key: null,
-  getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
-  getCharacteristics: computed(
-    () => detalStore.getOneSelectDetal.workpiece_characterization
-  )
+  getOneSelectDetal: null,
+  getCharacteristics: null
 });
 
 const unmount_tech_process = async tp => {
@@ -312,7 +307,8 @@ const setDetal = async _id => {
     ]
   });
   if (isEmpty(getDetal)) return destroyModalF();
-  detalStore.addOneSelectDetal(getDetal);
+  state.getOneSelectDetal = getDetal;
+  state.getCharacteristics = getDetal?.workpiece_characterization;
 
   state.loader = false;
 };

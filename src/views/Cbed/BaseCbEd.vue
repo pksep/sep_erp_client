@@ -150,7 +150,7 @@
           <p
             v-for="har in state.selectedCbEd.characteristic"
             :key="har"
-            data-testid="BaseCbEd-characteristics-item"
+            :data-testid="`BaseCbEd-characteristics-${toPascalCase(har.name)}`"
           >
             <span data-testid="BaseCbEd-characteristics-item-name"
               >{{ har.name }}({{ har.ez }}):
@@ -169,8 +169,8 @@
           <h3 data-testid="BaseCbEd-parameters-title">Параметры</h3>
           <p
             v-for="par in state.selectedCbEd.parametrs"
-            :key="par"
-            data-testid="BaseCbEd-parameters-item"
+            :key="par.name"
+            :data-testid="`BaseCbEd-parameters-${toPascalCase(par.name)}`"
           >
             <span data-testid="BaseCbEd-parameters-item-name"
               >{{ par.name }}({{ par.ez }}):
@@ -234,13 +234,13 @@
       :entity-type="IzdType.cbed"
       :entity-id="state.selectedCbEd.id"
       :techProcessID="state.techProcessID"
-      data-testid="BaseCbEd-modal-tech-process"
+      :data-testid="`BaseCbEd-Modal-TechProcess${state.techProcessID}`"
     />
     <ModalProduct
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
-      data-testid="BaseCbEd-modal-product"
+      :data-testid="`BaseCbEd-Modal-Product${state.parametrs_product}`"
     />
   </div>
 </template>
@@ -263,6 +263,8 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { IzdType } from '@sep-erp-server/zod-shared';
+
+import { toPascalCase } from '@/utils';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();

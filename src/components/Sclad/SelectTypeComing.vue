@@ -2,45 +2,45 @@
   <div
     class="select_type_coming"
     v-if="!state.tc"
-    data-testid="SelectTypeComing-main-div"
+    :data-testid="props.dataTestid"
   >
     <div
       class="type-operation"
       @click="state.tc = TypeComing.provider"
-      data-testid="SelectTypeComing-type-operation-provider"
+      :data-testid="SelectTypeComing - Type - OperationProvider"
     >
       <img
         src="@/assets/icons/SuppliersBase.png"
         alt=""
         class="icon-li"
-        data-testid="SelectTypeComing-type-operation-provider-img"
+        data-testid="SelectTypeComing-Type-OperationProviderImage"
       />
       Поставщик
     </div>
-    <div data-testid="SelectTypeComing-type-OperationContainer">
+    <div data-testid="SelectTypeComing-Type-OperationContainer">
       <div
         class="type-operation"
         @click="state.tc = TypeComing.metalloworking"
-        data-testid="SelectTypeComing-type-operation-metalloworking"
+        data-testid="SelectTypeComing-Type-OperationMetalloworking"
       >
         <img
           src="@/assets/icons/Production.png"
           alt=""
           class="icon-li"
-          data-testid="SelectTypeComing-type-operation-metalloworking-img"
+          data-testid="SelectTypeComing-Type-OperationMetalloworkingImage"
         />
         Металлообработка
       </div>
       <div
         class="type-operation"
         @click="state.tc = TypeComing.assembly"
-        data-testid="SelectTypeComing-type-operation-assembly"
+        data-testid="SelectTypeComing-TypeOperation-Assembly"
       >
         <img
           src="@/assets/icons/Аssembly.png"
           alt=""
           class="icon-li"
-          data-testid="SelectTypeComing-type-operation-assembly-img"
+          data-testid="SelectTypeComing-TypeOperationAssembly-Image"
         />
         Сборка
       </div>

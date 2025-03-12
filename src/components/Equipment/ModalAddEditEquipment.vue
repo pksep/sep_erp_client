@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="right-menu-modal"
-    data-testid="ModalAddEditEquipment-right-menu-modal"
-  >
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -35,12 +32,16 @@
               />
             </p>
           </div>
-          <div class="btn-control out-btn-control" v-if="state.hasAcess">
+          <div
+            class="btn-control out-btn-control"
+            v-if="state.hasAcess"
+            data-testid="ModalAddEditEquipment-buttonControl-Out"
+          >
             <button
               class="btn-status btn-black"
               v-if="props.parametrs.type == 'create'"
               @click="create"
-              data-testid="ModalAddEditEquipment-button-create"
+              data-testid="ModalAddEditEquipment-Button-Create"
             >
               Сохранить
             </button>
@@ -48,7 +49,7 @@
               class="btn-status btn-black"
               v-if="props.parametrs.type == 'edit'"
               @click="update"
-              data-testid="ModalAddEditEquipment-button-update"
+              data-testid="ModalAddEditEquipment-Button-Update"
             >
               Сохранить
             </button>
@@ -59,7 +60,7 @@
                   destroyModalF();
                 }
               "
-              data-testid="ModalAddEditEquipment-button-cancel"
+              data-testid="ModalAddEditEquipment-Button-Cancel"
             >
               Отменить
             </button>
@@ -67,13 +68,13 @@
         </div>
         <p
           v-if="props.parametrs.parent"
-          data-testid="ModalAddEditEquipment-type-info"
+          data-testid="ModalAddEditEquipment-TypeInfo"
         >
           <span style="font-weight: bold">Тип: </span
           ><span>{{ props.parametrs.parent.name }}</span>
         </p>
         <div v-if="props.parametrs.equipment == 'PODTYPE'">
-          <h3 data-testid="ModalAddEditEquipment-title-subtype">
+          <h3 data-testid="ModalAddEditEquipment-Title-Subtype">
             {{ state.titleapp }} подтипа оборудования
           </h3>
           <div class="block">
@@ -82,11 +83,15 @@
               <input
                 type="text"
                 v-model.trim="state.inputs"
-                data-testid="ModalAddEditEquipment-input-name-subtype"
+                data-testid="ModalAddEditEquipment-InputName-Subtype"
               />
             </p>
           </div>
-          <div class="btn-control out-btn-control" v-if="state.hasAcess">
+          <div
+            class="btn-control out-btn-control"
+            v-if="state.hasAcess"
+            data-testid="ModalAddEditEquipment-buttonControl"
+          >
             <button
               class="btn-status btn-black"
               v-if="props.parametrs.type == 'create'"

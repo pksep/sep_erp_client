@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal" data-testid="ModalBaseTool-Container">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -170,7 +170,7 @@
       v-if="state.showModalInformation"
       :key="state.keyModalInformation"
       :id="state.PPTInstrument.id"
-      data-testid="ModalBaseTool-ModalInstrumentInformation"
+      :data-testid="`ModalBaseTool-ModalInstrumentInformation${state.PPTInstrument.id}`"
     />
     <Loader v-if="state.loader" data-testid="ModalBaseTool-Loader" />
   </div>

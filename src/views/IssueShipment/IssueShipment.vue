@@ -25,12 +25,14 @@
           <button
             data-testid="IssueShipment-Button-Archive"
             class="btn-small btn-del"
-            @click="() => (state.promtKeys = random(1, 999))"
+            v-if="state.selectShipments?.id"
+            @click="openDeleteShipmentPrompt"
           >
             В Архив</button
           ><button
             data-testid="IssueShipment-Button-Edit"
             class="btn-small"
+            v-if="state.selectShipments?.id"
             @click="edit"
           >
             Изменить
@@ -104,6 +106,10 @@ const state = reactive({
 const unmount_table_shipments = select_shipemnts => {
   if (!select_shipemnts) return false;
   state.selectShipments = select_shipemnts;
+};
+
+const openDeleteShipmentPrompt = () => {
+  state.promtKeys = random(1, 999);
 };
 
 const archive = async () => {

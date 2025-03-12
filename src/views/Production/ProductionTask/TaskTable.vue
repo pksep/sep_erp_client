@@ -1,5 +1,5 @@
 <template>
-  <div class="table-container">
+  <div class="table-container" data-testid="TaskTable-Container">
     <table data-testid="TaskTable-Table">
       <thead class="fixed_table" data-testid="TaskTable-Header">
         <tr data-testid="TaskTable-Tr">
