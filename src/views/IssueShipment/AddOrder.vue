@@ -528,7 +528,7 @@ const routerBack = async () => {
   await router.back();
   setTimeout(() => {
     location.reload();
-  }, 1);
+  }, 100);
 };
 
 const setDocs = dc => {
