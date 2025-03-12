@@ -107,7 +107,6 @@ const unmount_table_shipments = select_shipemnts => {
 };
 
 const openDeleteShipmentPrompt = () => {
-  console.log('hello', state.selectShipments);
   state.promtKeys = random(1, 999);
 };
 
