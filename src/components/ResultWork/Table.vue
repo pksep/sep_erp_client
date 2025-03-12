@@ -506,8 +506,9 @@ table.table-yui-kit {
 
 table.table-yui-kit
   tr.table-yui-kit__tr.result-work__table-tbody__tr:nth-child(2n) {
-  & td.table-yui-kit__td {
-    background: var(--blue15);
+  --background: var(--blue15);
+  &:hover {
+    --background: var(--blue11);
   }
 }
 
