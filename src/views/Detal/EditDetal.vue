@@ -402,7 +402,7 @@
       :key="state.action_modal_key"
       :type="'detal'"
       :object_id="state.getOneSelectDetal.id"
-      :name="`Обозначение: ${state.obj.designation}, Наименование: ${state.obj.name}`"
+      :name="`Обозначение: ${state.obj.designation},\n Наименование: ${state.obj.name}`"
       :data-testid="`EditDetal-Modal-HistoryAction${state.action_modal_key}`"
     />
     <ModalBaseFiles

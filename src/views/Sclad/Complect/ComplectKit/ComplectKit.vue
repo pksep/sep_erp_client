@@ -81,7 +81,7 @@
         :disabled="!Boolean(state.disactiveCount)"
         data-testid="ComplectKit-SelectList-Disactive"
       >
-        Неактуальные наборы ({{ state.disactiveCount }})
+        Измененные наборы ({{ state.disactiveCount }})
       </button>
     </div>
     <div class="table_block" data-testid="ComplectKit-SelectList-TableBlock">

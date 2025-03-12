@@ -490,7 +490,7 @@
     <ModalHistoryAction
       v-if="state.action_modal_key"
       :key="state.action_modal_key"
-      :name="`Артикул: ${state.obj.articl}, Наименование: ${state.obj.name}`"
+      :name="`Артикул: ${state.obj.articl},\n Наименование: ${state.obj.name}`"
       :type="IzdType.product"
       :object_id="state.getOneSelectProduct.id"
       :data-testid="`EditProduct-ModalHistoryAction${state.getOneSelectProduct.id}`"
@@ -916,8 +916,8 @@ const updateForEdit = async () => {
 
   state.listDetalInitial = [].concat(state.getOneSelectProduct.listDetal);
   state.listCbedInitial = [].concat(state.getOneSelectProduct.listCbed);
-  state.listMaterialInitial = [].concat(state.getOneSelectProduct.listCbed);
-  state.listPokDetInitial = [].concat(state.getOneSelectProduct.listCbed);
+  state.listMaterialInitial = [].concat(state.getOneSelectProduct.materialList);
+  state.listPokDetInitial = [].concat(state.getOneSelectProduct.listPokDet);
 
   state.obj.designation = state.getOneSelectProduct.designation;
 

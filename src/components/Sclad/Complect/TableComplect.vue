@@ -24,7 +24,7 @@
         :disabled="!Boolean(state.disactiveCount)"
         data-testid="TableComplect-SelectList-Disactive"
       >
-        Неактуальные наборы ({{ state.disactiveCount }})
+        Измененные наборы ({{ state.disactiveCount }})
       </button>
     </div>
     <div

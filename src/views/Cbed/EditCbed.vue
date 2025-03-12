@@ -414,7 +414,7 @@
       :key="state.action_modal_key"
       :type="'cbed'"
       :object_id="state.getOneSelectCbEd.id"
-      :name="`Обозначение: ${state.obj.designation}, Наименование: ${state.obj.name}`"
+      :name="`Обозначение: ${state.obj.designation}\n Наименование: ${state.obj.name}`"
       :data-testid="`EditCbed-ModalHistoryAction${state.getOneSelectCbEd.id}`"
     />
     <ModalBaseFiles
@@ -843,6 +843,10 @@ const updateForEdit = async () => {
   state.listPokDet = state.getOneSelectCbEd.listPokDet;
   state.listDetal = state.getOneSelectCbEd.listDetal;
   state.listCbed = state.getOneSelectCbEd.listCbed;
+  state.listDetalInitial = [].concat(state.getOneSelectCbEd.listDetal);
+  state.listCbedInitial = [].concat(state.getOneSelectCbEd.listCbed);
+  state.listMaterialInitial = [].concat(state.getOneSelectCbEd.materialList);
+  state.listPokDetInitial = [].concat(state.getOneSelectCbEd.listPokDet);
 
   if (route.params.copy == 'false') {
     state.documentsData = state.getOneSelectCbEd.documents;
