@@ -41,7 +41,7 @@
               <div data-testid="ModalAddWaybill-WaybillDetails-TableContainer">
                 <table
                   class="fix_height"
-                  :data-testid="`${props.dataTestid}WaybillDetails-AssemblyTable`"
+                  :data-testid="`${props.dataTestid}-WaybillDetails-AssemblyTable`"
                 >
                   <thead
                     data-testid="ModalAddWaybill-WaybillDetails-AssemblyTableHead"
