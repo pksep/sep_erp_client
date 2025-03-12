@@ -137,7 +137,7 @@
     <section class="modal-tech-process__documents">
       <div class="modal-tech-process__documents-media">
         <h4 class="modal-tech-process__heading">Медиа файлы</h4>
-        <AttachFileComponent v-model="props.documents" />
+        <AttachFileComponent v-model="state.documents" />
       </div>
       <div class="modal-tech-process__textarea">
         <h4 class="modal-tech-process__heading">Описание / примечание</h4>
@@ -229,7 +229,7 @@ const state = reactive({
   formData: null,
   operationSelect: null,
   description: '',
-  documents: [],
+  documents: props.documents,
 
   allOperationNewList: computed(() => operationStore.allOperationNewList),
   getTypeOperations: computed(() => operationStore.getTypeOperations),

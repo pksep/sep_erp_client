@@ -1,7 +1,6 @@
 import Req, { Reqi } from '@/utils/req';
 import {
   CreateTypeOperationDto,
-  movingPositionsInArray,
   UpCreateOperationDto,
   UpdateTypeOperationDto,
   UpOperationTechDto

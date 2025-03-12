@@ -51,7 +51,7 @@
 
 <script setup lang="ts">
 import { IFilterOrders } from '@/UI/interfaces/interfaces';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared/dist/company/enums/enums';
+import { EnumCompanyType } from '@sep-erp-server/zod-shared';
 import FilterOrders from '@/components/Company/FilterOrders.vue';
 import FilterType from '@/UI/FilterType.vue';
 
