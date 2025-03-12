@@ -41,7 +41,7 @@
               <div data-testid="ModalAddWaybill-WaybillDetails-TableContainer">
                 <table
                   class="fix_height"
-                  data-testid="ModalAddWaybill-WaybillDetails-AssemblyTable"
+                  :data-testid="`${props.dataTestid}WaybillDetails-AssemblyTable`"
                 >
                   <thead
                     data-testid="ModalAddWaybill-WaybillDetails-AssemblyTableHead"
@@ -142,7 +142,7 @@
                 </table>
 
                 <table
-                  data-testid="ModalAddWaybill-WaybillDetails-OwnQuantityTable"
+                  :data-testid="`${props.dataTestid}-WaybillDetails-OwnQuantityTable`"
                 >
                   <thead
                     data-testid="ModalAddWaybill-WaybillDetails-OwnQuantityTableHead"
@@ -195,7 +195,9 @@
                 </h3>
               </div>
 
-              <table data-testid="ModalAddWaybill-ShipmentDetailsTable-Table">
+              <table
+                :data-testid="`${props.dataTestid}-ShipmentDetailsTable-Table`"
+              >
                 <thead
                   data-testid="ModalAddWaybill-ShipmentDetailsTable-TableHead"
                 >
@@ -435,7 +437,7 @@
             class="table-scroll"
             data-testid="ModalAddWaybill-CbedTable-Wrapper"
           >
-            <table data-testid="ModalAddWaybill-CbedTable-Table">
+            <table :data-testid="`${props.dataTestid}-CbedTable-Table`">
               <thead data-testid="ModalAddWaybill-CbedTable-TableHead">
                 <tr
                   class="th_black"
@@ -803,7 +805,8 @@
             </table>
 
             <h3 data-testid="ModalAddWaybill-DetailsTable-Heading">Детали</h3>
-            <table data-testid="ModalAddWaybill-DetailsTable-Table">
+
+            <table :data-testid="`${props.dataTestid}-DetailsTable-Table`">
               <thead data-testid="ModalAddWaybill-DetailsTable-TableHead">
                 <tr
                   class="th_black"
@@ -1206,7 +1209,9 @@
               Покупные детали
             </h3>
 
-            <table data-testid="ModalAddWaybill-PurchasedDetailsTable-Table">
+            <table
+              :data-testid="`${props.dataTestid}-PurchasedDetailsTable-Table`"
+            >
               <thead
                 data-testid="ModalAddWaybill-PurchasedDetailsTable-TableHead"
               >
@@ -1490,7 +1495,7 @@
               Материалы
             </h3>
 
-            <table data-testid="ModalAddWaybill-MaterialsTable-Table">
+            <table :data-testid="`${props.dataTestid}-MaterialsTable-Table`">
               <thead data-testid="ModalAddWaybill-MaterialsTable-TableHead">
                 <tr
                   class="th_black"
@@ -1513,7 +1518,7 @@
                     rowspan="2"
                     data-testid="ModalAddWaybill-MaterialsTable-QuantityPerUnitColumn"
                   >
-                    Кол-во на ед.
+                    ��ол-во на ед.
                   </th>
                   <th
                     rowspan="2"

@@ -72,6 +72,7 @@
           </th>
         </tr>
       </thead>
+
       <tbody
         class="fixed_table_10"
         :data-testid="`BasePaginationTable-TableBody-Fixed${toPascalCase(props.type)}`"
@@ -92,7 +93,7 @@
           </td>
         </tr>
       </tbody>
-      <tbody
+      <tfoot
         :data-testid="`BasePaginationTable-TableBody-Dynamic${toPascalCase(props.type)}`"
       >
         <slot name="table-body"></slot>
@@ -103,7 +104,7 @@
           <td data-testid="BasePaginationTable-TableBody-EmptyRow"></td>
           <td data-testid="BasePaginationTable-TableBody-EmptyRow"></td>
         </tr>
-      </tbody>
+      </tfoot>
     </table>
   </div>
 </template>
