@@ -278,7 +278,7 @@
         <button
           class="btn-status"
           style="height: 0px"
-          @click="router.back()"
+          @click="routerBack"
           data-testid="AddOrder-Button-Cancel"
         >
           Отменить
@@ -522,6 +522,13 @@ const unmount_product = async product => {
   state.selectProduct = product;
   state.changeKol = false;
   state.loader = false;
+};
+
+const routerBack = async () => {
+  await router.back();
+  setTimeout(() => {
+    location.reload();
+  }, 500);
 };
 
 const setDocs = dc => {
