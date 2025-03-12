@@ -173,6 +173,18 @@
                 Машинное время, н.ч.
               </th>
             </tr>
+            <tr class="table-yui-kit__tr table-yui-kit__tr-search">
+              <th
+                class="table-yui-kit__th table-yui-kit__td-search"
+                colspan="17"
+              >
+                <YSearch
+                  placeholder="Поиск по детали, сборке и изделию"
+                  v-model="state.searchData"
+                  show-history
+                />
+              </th>
+            </tr>
           </thead>
 
           <tbody
@@ -182,11 +194,11 @@
             <tr
               v-for="(mark, idx) of state.getMarks"
               :key="mark.id"
-              class="table-yui-kit__tr"
+              class="table-yui-kit__tr result-work__table-tbody__tr"
               data-testid="ResultWork-TbodyRow"
             >
               <td
-                class="table-yui-kit__td"
+                class="table-yui-kit__td result-work__table-tbody__td-popover"
                 data-testid="ResultWork-TbodyRow-More"
               >
                 <YPopover
@@ -310,10 +322,14 @@
       size="small"
       data-testid="ResultWork-Button-Print"
       @click="printPage"
-      >Печать</YButton
     >
+      <template #left-icon>
+        <YIcon width="16" height="16" name="printer" />
+      </template>
+      Печать
+    </YButton>
     <ModalDescription
-      data-testid="ResultWork-ModalDescription"
+      :data-testid="`ResultWork-ModalDescription${random(1, 999)}`"
       v-if="state.openModal"
       @close="state.openModal = false"
       :open-modal="state.openModal"
@@ -346,6 +362,7 @@ const state = reactive({
   page: 0,
   isScrolling: false,
   description: '',
+  searchData: '',
   openModal: false,
   getMarksCount: computed(() => marksStore.getMarksCount),
   getMarks: computed(() => marksStore.getMarks),
@@ -478,6 +495,22 @@ table.table-yui-kit {
   td.table-yui-kit__td {
     font-size: 14px;
   }
+}
+
+table.table-yui-kit
+  tr.table-yui-kit__tr.result-work__table-tbody__tr:nth-child(2n) {
+  & td.table-yui-kit__td {
+    background: var(--blue15);
+  }
+  & td.table-yui-kit__td.result-work__table-tbody__td-popover {
+    background: var(--white);
+  }
+}
+
+table.table-yui-kit
+  tr.table-yui-kit__tr.result-work__table-tbody__tr:nth-child(4n)
+  td.table-yui-kit__td.result-work__table-tbody__td-popover {
+  background: var(--blue15);
 }
 
 table.table-yui-kit thead.table-yui-kit__thead {
