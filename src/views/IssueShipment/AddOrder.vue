@@ -528,7 +528,7 @@ const routerBack = async () => {
   await router.back();
   setTimeout(() => {
     location.reload();
-  }, 500);
+  }, 1);
 };
 
 const setDocs = dc => {
@@ -681,10 +681,9 @@ const addNewPositionProduct = async () => {
     );
 
   const id = state.getOneShipments?.parent_id || route.params.id;
-  shipmentsStore.setOneShipment(null);
 
   shipmentsStore.filterToParentShipments(id);
-
+  shipmentsStore.setOneShipment(null);
   router.push(`/addorder/false/${id}/${0}`);
 };
 
