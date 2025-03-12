@@ -31,7 +31,7 @@ app.config.globalProperties.$tt = (mainKey, subKey = '') => {
 
   return translite;
 };
-console.log(i18n);
+
 document.documentElement.setAttribute('lang', i18n.global.locale.value);
 
 app.config.warnHandler = (msg, instance, trace) => {

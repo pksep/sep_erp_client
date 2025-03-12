@@ -162,7 +162,7 @@
     </div>
     <div class="btn-control" data-testid="TableNode-btnControl">
       <button class="btn-small" data-testid="TableNode-saveButton">
-        Сохранить в виде отчета EXEL
+        Сохранить в виде отчета EXCEL
       </button>
     </div>
     <ModalDetal

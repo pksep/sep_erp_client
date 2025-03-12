@@ -89,11 +89,11 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import EmploymentTable from '@/views/Production/EmploymentTable.vue';
 import TaskTable from '@/views/Production/ProductionTask/TaskTable.vue';
 import { computed, reactive, onMounted } from 'vue';
-import { useAuthStore } from '@/stores/auth.ts';
+import { useAuthStore } from '@/stores/auth';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { StatusProductionTask } from '@/stores/enums/production-task';
 
@@ -105,6 +105,14 @@ const state = reactive({
   hasRoleAcess: computed(() => authStore.hasRoleAccess),
   getAllTaskForAllUser: computed(() => productionTaskStore.getAllTaskForAllUser)
 });
+
+/**
+ * @TODO функция не реализована.
+ * @DATE 12.03.2025
+ */
+const selectRows = (data: any): void => {
+  console.log(data);
+};
 
 onMounted(async () => {
   productionTaskStore.cleanProductionTask();

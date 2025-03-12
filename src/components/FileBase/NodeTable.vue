@@ -681,7 +681,7 @@
       </div>
       <div class="btn-control" data-testid="ContentComponent-ButtonControl">
         <button class="btn-small" data-testid="ContentComponent-Save-Button">
-          Сохранить в виде отчета EXEL
+          Сохранить в виде отчета EXCEL
         </button>
       </div>
     </div>
