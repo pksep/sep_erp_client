@@ -16,8 +16,31 @@
           data-testid="ResultWork-Filter-RespImage"
         />
       </div>
+      <div class="filter-resp" data-testid="ResultWork-Filter-Resp">
+        <div data-testid="DeficitIzd-Deficits">
+          <strong
+            style="margin-left: 20px"
+            data-testid="ResultWork-Filter-RespLabel"
+            >Фильтрация по Операциям:</strong
+          >
+          <select
+            class="select-small"
+            v-model="state.selectTypeOperation"
+            data-testid="DeficitIzd-DeficitsList"
+          >
+            <option
+              v-for="(item, inx) of state.getTypeOperations"
+              :key="inx"
+              :value="item.id"
+              :data-testid="`DeficitIzd-Deficits-Option${inx}`"
+            >
+              {{ item.name }}
+            </option>
+          </select>
+        </div>
+      </div>
       <button
-        v-if="state.responsibleUserId"
+        v-if="state.responsibleUserId || state.selectTypeOperation"
         @click="clearResponsibleUser"
         data-testid="ResultWork-Filter-RespButton"
       >
@@ -27,6 +50,7 @@
 
     <TableResultWorkers
       v-if="!state.loader"
+      :select-type-operation="state.selectTypeOperation"
       :responsible-user-id="state.responsibleUserId"
       data-testid="ResultWork-TableResultWorkers"
     />
@@ -44,13 +68,17 @@
 <script setup lang="ts">
 import TableResultWorkers from '@/components/ResultWork/Table';
 import { random } from 'lodash';
-import { reactive } from 'vue';
+import { computed, onBeforeMount, reactive } from 'vue';
 import ModalUsersList from '@/components/Users/ModalListUser';
+import { useOperationStore } from '@/stores/operation';
 
+const operationStore = useOperationStore();
 const state = reactive({
   loader: false,
   responsibleUserId: null,
-  keyModalUser: 0
+  selectTypeOperation: null,
+  keyModalUser: 0,
+  getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
 
 const selectUser = () => {
@@ -59,11 +87,16 @@ const selectUser = () => {
 
 const clearResponsibleUser = () => {
   state.responsibleUserId = null;
+  state.selectTypeOperation = null;
 };
 
 const unmount_user = async user => {
   state.responsibleUserId = user?.id;
 };
+
+onBeforeMount(async () => {
+  await operationStore.getAllTypeOperations(true);
+});
 </script>
 <style scoped>
 .block {

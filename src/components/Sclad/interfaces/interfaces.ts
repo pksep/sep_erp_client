@@ -1,93 +1,92 @@
 import {
-    EntityTypes,
-    IzdType,
-    ProductionOperationType
+  EntityTypes,
+  IzdType,
+  ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 
 import type { IDataTestidProp } from '@/utils/types/types';
 
 export enum TypeComing {
-    metalloworking = 'Металлообработка',
-    provider = 'Поставщики',
-    assembly = 'Сборка'
+  metalloworking = 'Металлообработка',
+  provider = 'Поставщики',
+  assembly = 'Сборка'
 }
 
 export enum AssemblyTypeIzdEnum {
-    cbed = IzdType.cbed,
-    prod = IzdType.product
+  cbed = IzdType.cbed,
+  prod = IzdType.product
 }
 
 export interface IModalEditTreatmentProps extends IDataTestidProp {
-    treatment: any;
-    type_treatment: string;
+  treatment: any;
+  type_treatment: string;
 }
 
 export interface IModalMarkProps extends IDataTestidProp {
-    maxByComplect?: number;
-    isHideComplet?: boolean;
-    operationId?: number;
-    id?: number;
-    typeIzd?: ProductionOperationType;
-    tOperationId?: number;
-    markId?: number;
-    update?: boolean;
-    productionTaksId?: number;
+  maxByComplect?: number;
+  isHideComplet?: boolean;
+  operationId?: number;
+  id?: number;
+  typeIzd?: ProductionOperationType;
+  tOperationId?: number;
+  markId?: number;
+  update?: boolean;
+  productionTaksId?: number;
 }
 
 export interface IModalNeedShipmentsToScladProps extends IDataTestidProp {
-    type: string;
-    id: number;
-    acess: boolean;
+  type: string;
+  id: number;
+  acess: boolean;
 }
 
 export interface IModalNormTimeOperationProps extends IDataTestidProp {
-    type: IzdType.cbed | 'det' | IzdType.product;
-    izdelie: any;
+  type: IzdType.cbed | 'det' | IzdType.product;
+  izdelie: any;
 }
 
 export interface IModalShComplitList extends IDataTestidProp {
-    shipmentId: number;
-    dataTestid?: string;
+  shipmentId: number;
+  dataTestid?: string;
 }
 
 export interface IModalShipmentsToIzedProps extends IDataTestidProp {
-    id: number;
-    type: EntityTypes;
-    only_byer_order?: boolean;
-    acess?: boolean;
+  id: number;
+  type: EntityTypes;
+  only_byer_order?: boolean;
+  acess?: boolean;
 }
 
 export interface IModalStartProductionProps extends IDataTestidProp {
-    parametrs: {
-        izd: any;
-        type: IzdType;
-    };
+  parametrs: {
+    izd: any;
+    type: IzdType;
+  };
 }
 
 export interface IModalStockOrderProps extends IDataTestidProp {
-    selectStockOrderId: number;
-    typeOpen?: string;
+  selectStockOrderId: number;
+  typeOpen?: string;
 }
 
 export interface IModalWorkersForIzdProps extends IDataTestidProp {
-    metall?: any;
-    ass?: any;
-    izd?: any | null;
+  metall?: any;
+  ass?: any;
+  izd?: any | null;
 }
 
 export interface IModalWorkingsOperationsProps extends IDataTestidProp {
-    parametrs: any[];
-    is_type: 'metall' | 'ass';
-    working_arr: any[];
-    onlySelected: boolean;
+  is_type: 'metall' | 'ass';
+  working_arr?: any[];
+  onlySelected?: boolean;
 }
 
 export interface IOperationPathInfoProps extends IDataTestidProp {
-    isAssembly?: boolean;
-    tp: any;
-    izdeles: any;
+  isAssembly?: boolean;
+  tp: any;
+  izdeles: any;
 }
 
 export interface ISelectTypeComingProps extends IDataTestidProp {
-    typeComing: TypeComing;
+  typeComing: TypeComing;
 }

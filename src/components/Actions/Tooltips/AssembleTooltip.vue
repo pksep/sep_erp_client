@@ -22,7 +22,6 @@
                 : state.entity.cbed?.name || '-'
             }}
           </td>
-          <td data-testid="AssembleTooltip-Tbody-ProductType"></td>
           <td data-testid="AssembleTooltip-tbody-tr-td-product-type">
             {{ $tt(`entityNames.${state.entity.type_izd}`) }}
           </td>

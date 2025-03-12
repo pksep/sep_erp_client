@@ -1,5 +1,6 @@
 <template>
-  <div :data-testid="props.dataTestid">
+  <div class="mini_modal_background"></div>
+  <div class="mini-modal" :data-testid="props.dataTestid">
     <div
       class="cross"
       @click="emits('unmount', false)"
