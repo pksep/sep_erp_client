@@ -674,10 +674,7 @@ const addNewPositionProduct = async () => {
     );
 
   const id = state.getOneShipments?.parent_id || route.params.id;
-
-  state.loader = true;
-  await updateData(id);
-  state.loader = false;
+  shipmentsStore.setOneShipment(null);
 
   shipmentsStore.filterToParentShipments(id);
 
