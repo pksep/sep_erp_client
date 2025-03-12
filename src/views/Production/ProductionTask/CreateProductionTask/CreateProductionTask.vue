@@ -198,7 +198,8 @@ const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
     byOrder: filters?.byOrder,
     onlyDeficit: filters.onlyDeficit,
     workingType: filters.productionOperationType,
-    searchStr: filters.searchStr
+    searchStr: filters.searchStr,
+    range: filters.range
   };
 
   const detailSorting: IDescriptionFilters = {

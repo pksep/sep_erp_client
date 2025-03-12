@@ -5,6 +5,7 @@
         <tr data-testid="TaskTable-Tr">
           <th data-testid="TaskTable-Th-Number">№</th>
           <th data-testid="TaskTable-Th-NumberPZ">Номер ПЗ</th>
+          <th data-testid="TaskTable-Th-DateCreate">Дата создания</th>
           <th data-testid="TaskTable-Th-TypePZ">
             ПЗ на сборку/металлообработку
           </th>
@@ -38,7 +39,9 @@
             {{ inx + 1 }}
           </td>
           <td class="center" data-testid="TaskTable-Td-NumberPZ">
-            {{ item.id }} от
+            {{ item.id }}
+          </td>
+          <td class="center" data-testid="TaskTable-Td-DateCreate">
             {{ new Date(item.createdAt).toLocaleDateString('ru-RU') }}
           </td>
           <td class="center" data-testid="TaskTable-Td-TaskType">

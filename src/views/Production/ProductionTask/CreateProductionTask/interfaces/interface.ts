@@ -13,12 +13,14 @@ export interface IFilterObjectProdTask {
   };
   onlyDeficit: boolean;
   searchStr: string;
+  range: { start: string; end: string } | null;
   productionOperationType: StockOrderType;
 }
 
 export interface IProdTaskState {
   filterObject: IFilterObjectProdTask;
   shipmentsModalKey: string | null;
+  keyDataPickter: number;
 }
 
 export interface IDescriptionFilters {
