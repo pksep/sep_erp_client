@@ -112,7 +112,6 @@ export const useProductionTaskStore = defineStore('production_task', {
           'Content-Type': 'application/json'
         }
       });
-      if (result) this.refreshStatusProductionTask(data);
 
       return result;
     },
