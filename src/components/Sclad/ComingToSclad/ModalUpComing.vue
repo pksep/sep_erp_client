@@ -46,7 +46,7 @@
           <div class="table-scroll" data-testid="ModalUpComing-TableScroll">
             <table
               v-if="state.typeComing === 'Постащики'"
-              data-testid="ModalUpComing-SelectedProductsTable"
+              :data-testid="`${props.dataTestid}-SelectedProductsTable`"
             >
               <thead data-testid="ModalUpComing-SelectedProductsTableHeader">
                 <tr data-testid="ModalUpComing-SelectedProductsTableHeaderRow">
@@ -141,7 +141,10 @@
               </tbody>
             </table>
 
-            <table v-else data-testid="ModalUpComing-ScladArrSelectedTable">
+            <table
+              v-else
+              :data-testid="`${props.dataTestid}-ScladArrSelectedTable`"
+            >
               <thead data-testid="ModalUpComing-ScladArrSelectedTableHeader">
                 <tr data-testid="ModalUpComing-ScladArrSelectedTableHeaderRow">
                   <th
