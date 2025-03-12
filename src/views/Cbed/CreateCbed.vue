@@ -537,14 +537,17 @@ const saveCbed = async () => {
 
   const files = state.documentsData.map(file => file.id).filter(Boolean);
   state.formData.append('file_base', JSON.stringify(files));
+  try {
+    const res = await cbedStore.createNewCbEd(state.formData);
 
-  const res = await cbedStore.createNewCbEd(state.formData);
-
-  state.formData = new FormData();
-  state.loader = false;
-  router.push({
-    path: `/cbed/edit/false/${res.id}`
-  });
+    state.formData = new FormData();
+    state.loader = false;
+    router.push({
+      path: `/cbed/edit/false/${res.id}`
+    });
+  } finally {
+    state.loader = false;
+  }
 };
 
 const changeSelected = () => {

@@ -741,18 +741,21 @@ const preSaveProduct = async () => {
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
-
-  if (route.params.copy == 'true' || !state.isSpecificationChanged) {
-    await saveProduct();
-  } else {
-    state.loader = true;
-    const count = await assembleStore.fetchСountActiveKitsById(
-      state.id,
-      IzdType.product
-    );
+  try {
+    if (route.params.copy == 'true' || !state.isSpecificationChanged) {
+      await saveProduct();
+    } else {
+      state.loader = true;
+      const count = await assembleStore.fetchСountActiveKitsById(
+        state.id,
+        IzdType.product
+      );
+      state.loader = false;
+      if (Number(count)) state.keyPromptMini = random(1, 999);
+      else await saveProduct();
+    }
+  } finally {
     state.loader = false;
-    if (Number(count)) state.keyPromptMini = random(1, 999);
-    else await saveProduct();
   }
 };
 
@@ -788,21 +791,24 @@ const saveProduct = async () => {
 
   const files = state.documentsData.map(file => file.id).filter(Boolean);
   state.formData.append('file_base', JSON.stringify(files));
+  try {
+    if (route.params.copy == 'false') {
+      state.formData.append('id', state.id);
+      await productStore.updateProduct(state.formData);
 
-  if (route.params.copy == 'false') {
-    state.formData.append('id', state.id);
-    await productStore.updateProduct(state.formData);
+      state.loader = false;
+      state.formData = new FormData();
+      window.location.reload();
+    } else {
+      const newProduct = await productStore.createNewProduct(state.formData);
 
+      state.loader = false;
+      state.formData = new FormData();
+      await router.push(`/product/edit/false/${newProduct.id}`);
+      window.location.reload();
+    }
+  } finally {
     state.loader = false;
-    state.formData = new FormData();
-    window.location.reload();
-  } else {
-    const newProduct = await productStore.createNewProduct(state.formData);
-
-    state.loader = false;
-    state.formData = new FormData();
-    await router.push(`/product/edit/false/${newProduct.id}`);
-    window.location.reload();
   }
 };
 

@@ -570,14 +570,17 @@ const saveProduct = async () => {
 
   const files = state.documentsData.map(file => file.id).filter(Boolean);
   state.formData.append('file_base', JSON.stringify(files));
+  try {
+    const res = await productStore.createNewProduct(state.formData);
 
-  const res = await productStore.createNewProduct(state.formData);
-
-  state.loader = false;
-  state.formData = new FormData();
-  router.push({
-    path: `/product/edit/false/${res.id}`
-  });
+    state.loader = false;
+    state.formData = new FormData();
+    router.push({
+      path: `/product/edit/false/${res.id}`
+    });
+  } finally {
+    state.loader = false;
+  }
 };
 
 const changeSelected = () => {

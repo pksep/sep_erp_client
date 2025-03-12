@@ -663,33 +663,37 @@ const checkDesignationUniq = async () => {
 };
 
 const presaveCbed = async () => {
-  await checkDesignationUniq();
-  if (state.obj.name.length < 3) {
-    return showMessage(
-      '',
-      'Наименование должно быть длинее или равно 3-м символам',
-      'w'
-    );
-  }
-  if (
-    (state.idWithThisDesignation !== Number(route.params.id) ||
-      state.isEditAndCopt) &&
-    state.idWithThisDesignation
-  ) {
-    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
-  }
+  try {
+    await checkDesignationUniq();
+    if (state.obj.name.length < 3) {
+      return showMessage(
+        '',
+        'Наименование должно быть длинее или равно 3-м символам',
+        'w'
+      );
+    }
+    if (
+      (state.idWithThisDesignation !== Number(route.params.id) ||
+        state.isEditAndCopt) &&
+      state.idWithThisDesignation
+    ) {
+      return showMessage('', 'Объект с таким обозначением уже существует', 'w');
+    }
 
-  if (route.params.copy == 'true' || !state.isSpecificationChanged) {
-    await saveCbed();
-  } else {
-    state.loader = true;
-    const count = await assembleStore.fetchСountActiveKitsById(
-      state.id,
-      IzdType.cbed
-    );
+    if (route.params.copy == 'true' || !state.isSpecificationChanged) {
+      await saveCbed();
+    } else {
+      state.loader = true;
+      const count = await assembleStore.fetchСountActiveKitsById(
+        state.id,
+        IzdType.cbed
+      );
+      state.loader = false;
+      if (Number(count)) state.keyPromptMini = random(1, 999);
+      else await saveCbed();
+    }
+  } finally {
     state.loader = false;
-    if (Number(count)) state.keyPromptMini = random(1, 999);
-    else await saveCbed();
   }
 };
 
@@ -740,15 +744,18 @@ const saveCbed = async () => {
 
   const files = state.documentsData.map(file => file.id).filter(Boolean);
   state.formData.append('file_base', JSON.stringify(files));
+  try {
+    if (route.params.copy === 'false') {
+      state.formData.append('id', state.id);
+      await cbedStore.updateCbed(state.formData);
+      reloadPage(state.id);
+    } else {
+      const cbed = await cbedStore.createNewCbEd(state.formData);
 
-  if (route.params.copy === 'false') {
-    state.formData.append('id', state.id);
-    await cbedStore.updateCbed(state.formData);
-    reloadPage(state.id);
-  } else {
-    const cbed = await cbedStore.createNewCbEd(state.formData);
-
-    cbed && reloadPage(cbed.id);
+      cbed && reloadPage(cbed.id);
+    }
+  } finally {
+    state.loader = false;
   }
 };
 
