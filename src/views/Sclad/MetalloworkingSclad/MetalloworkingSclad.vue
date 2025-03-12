@@ -66,7 +66,7 @@
         @scroll="callPagination"
         data-testid="MetalloworkingSclad-ScrollTable"
       >
-        <table id="tablebody">
+        <table id="tablebody" data-testid="MetalloworkingSclad-DetailsTable">
           <thead
             class="fixed_table_85"
             data-testid="MetalloworkingSclad-DetailsTableHeader-TableBody"
