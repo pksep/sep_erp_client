@@ -21,8 +21,8 @@ importers:
         specifier: ^1.10.4
         version: 1.10.4
       '@sep-erp-server/zod-shared':
-        specifier: ^0.0.117
-        version: 0.0.117
+        specifier: link:local-packages/zod-shared
+        version: link:local-packages/zod-shared
       '@vue/eslint-config-airbnb':
         specifier: ^8.0.0
         version: 8.0.0(@typescript-eslint/parser@7.18.0(eslint@8.57.1)(typescript@5.6.2))(eslint-plugin-vue@9.28.0(eslint@8.57.1))(eslint@8.57.1)
@@ -35,12 +35,6 @@ importers:
       cross-env:
         specifier: ^7.0.3
         version: 7.0.3
-      cypress:
-        specifier: ^13.15.1
-        version: 13.15.1
-      darkreader:
-        specifier: ^4.9.94
-        version: 4.9.94
       js-sha256:
         specifier: ^0.11.0
         version: 0.11.0
@@ -114,6 +108,9 @@ importers:
       babel-eslint:
         specifier: ^10.1.0
         version: 10.1.0(eslint@8.57.1)
+      cypress:
+        specifier: ^13.15.1
+        version: 13.15.1
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
@@ -657,9 +654,6 @@ packages:
 
   '@rushstack/eslint-patch@1.10.4':
     resolution: {integrity: sha512-WJgX9nzTqknM393q1QJDJmoW28kUfEnybeTfVNcNAPnIx210RXm2DiXiHzfNPJNIUUb1tJnz/l4QGtJ30PgWmA==}
-
-  '@sep-erp-server/zod-shared@0.0.117':
-    resolution: {integrity: sha512-8H1BXNeUTCMAha6WAwODAsSfxFVnqs1mFXq0imqPB9hDFLp6CzlIyhxF+sAeioP8YFSzMVceWWdURTX3LB2+Lg==}
 
   '@socket.io/component-emitter@3.1.2':
     resolution: {integrity: sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA==}
@@ -1293,9 +1287,6 @@ packages:
 
   damerau-levenshtein@1.0.8:
     resolution: {integrity: sha512-sdQSFB7+llfUcQHUQO3+B8ERRj0Oa4w9POWMI/puGtuf7gFywGmkaLCElnudfTiKZV+NvHqL0ifzdrI8Ro7ESA==}
-
-  darkreader@4.9.94:
-    resolution: {integrity: sha512-VfQzJKfJks886n/xTgjv2aeVky7OasuTXjl9IRuXTQXiYNziP7JKh9aEF4PdvDQuvBrRnFv0xk88/guDpIJ6lg==}
 
   dashdash@1.14.1:
     resolution: {integrity: sha512-jRFi8UDGo6j+odZiEpjazZaWqEal3w/basFjQHQEwVtZJGDpxbH1MeYluwCS8Xq5wmLJooDlMgvVarmWfGM44g==}
@@ -2341,19 +2332,12 @@ packages:
     resolution: {integrity: sha512-jumlc0BIUrS3qJGgIkWZsyfAM7NCWiBcCDhnd+3NNM5KbBmLTgHVfWBcg6W+rLUsIpzpERPsvwUP7CckAQSOoA==}
     engines: {node: '>=12'}
 
-  lz-string@1.5.0:
-    resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
-    hasBin: true
-
   magic-string@0.30.11:
     resolution: {integrity: sha512-+Wri9p0QHMy+545hKww7YAu5NyzF8iomPL/RQazugQ9+Ez4Ic3mERMd8ZTX5rfK944j+560ZJi8iAwgak1Ac7A==}
 
   make-fetch-happen@10.2.1:
     resolution: {integrity: sha512-NgOPbRiaQM10DYXvN3/hhGVI2M5MtITFryzBGxHM5p4wnFxsVCbxkrBrDsk+EZ5OB4jEOT7AjDxtdF+KVEFT7w==}
     engines: {node: ^12.13.0 || ^14.15.0 || >=16.0.0}
-
-  malevic@0.20.2:
-    resolution: {integrity: sha512-s44yEUyfDaONt7nPT7NDQ+Z2oAswErG70ok2Q95bJFh1Bdcn4dZQVMrLE02ZIjTtYfQ/LFOVxF+yB3bdGw/GtQ==}
 
   mdn-data@1.1.4:
     resolution: {integrity: sha512-FSYbp3lyKjyj3E7fMl6rYvUdX0FBXaluGqlFoYESWQlyUTq8R+wp0rkFxoYFqZlHCvsUXGjyJmLQSnXToYhOSA==}
@@ -3393,9 +3377,6 @@ packages:
     resolution: {integrity: sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==}
     engines: {node: '>=10'}
 
-  zod@3.24.2:
-    resolution: {integrity: sha512-lY7CDW43ECgW9u1TcT3IoXHflywfVqDYze4waEz812jR/bZ8FHDsl7pFQoSZTz5N+2NqRXs8GBwnAwo3ZNxqhQ==}
-
 snapshots:
 
   '@ampproject/remapping@2.3.0':
@@ -3931,12 +3912,6 @@ snapshots:
   '@rtsao/scc@1.1.0': {}
 
   '@rushstack/eslint-patch@1.10.4': {}
-
-  '@sep-erp-server/zod-shared@0.0.117':
-    dependencies:
-      lodash: 4.17.21
-      lz-string: 1.5.0
-      zod: 3.24.2
 
   '@socket.io/component-emitter@3.1.2': {}
 
@@ -4719,10 +4694,6 @@ snapshots:
       yauzl: 2.10.0
 
   damerau-levenshtein@1.0.8: {}
-
-  darkreader@4.9.94:
-    dependencies:
-      malevic: 0.20.2
 
   dashdash@1.14.1:
     dependencies:
@@ -5958,8 +5929,6 @@ snapshots:
 
   lru-cache@7.18.3: {}
 
-  lz-string@1.5.0: {}
-
   magic-string@0.30.11:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.5.0
@@ -5985,8 +5954,6 @@ snapshots:
     transitivePeerDependencies:
       - bluebird
       - supports-color
-
-  malevic@0.20.2: {}
 
   mdn-data@1.1.4: {}
 
@@ -7088,5 +7055,3 @@ snapshots:
       fd-slicer: 1.1.0
 
   yocto-queue@0.1.0: {}
-
-  zod@3.24.2: {}

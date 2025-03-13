@@ -99,7 +99,7 @@
       v-show="state.openModal"
       :open-modal="state.openModal"
       :user-initial="state.userInitials[0]"
-      :data-testid="`ResultWork-ModalUsersList${state.obj?.userIds[0]}`"
+      :data-testid="`ResultWork-ModalUsersList${random(1, 999)}`"
       @close="state.openModal = false"
       @unmount="unmountUser"
     />
@@ -108,6 +108,7 @@
 </template>
 
 <script setup lang="ts">
+import { random } from 'lodash';
 import { computed, onBeforeMount, reactive, watch } from 'vue';
 
 import TableResultWorkers from '@/components/ResultWork/Table';

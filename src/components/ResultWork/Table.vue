@@ -436,8 +436,8 @@ watch(
 const updateData = async (dataObject?: any): Promise<void> => {
   await marksStore.fetchResultWorkMarks({
     page: state.page,
-    searchString: dataObject?.searchData,
-    responsibleUserIds: dataObject?.userIds,
+    searchString: state.searchData,
+    responsibleUserIds: dataObject?.userIds || [],
     selectTypeOperation: dataObject?.typeOperation,
     dateRange: state.dateRange
   });
