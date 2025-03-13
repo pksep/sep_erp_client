@@ -283,13 +283,12 @@ const unmount = async res => {
       data.id = res.typeMaterial?.id;
 
       await materialStore.updateTypeMaterial(data);
+      const newValue = state.allTypeMaterials.find(
+        type => type.name === res.name
+      );
+
+      state.type = newValue ? newValue : state.selectInstance;
     } else await materialStore.createMaterialType(data);
-
-    const newValue = state.allTypeMaterials.find(
-      type => type.name === res.name
-    );
-
-    state.type = newValue ? newValue : state.selectInstance;
   }
 
   // Сохраняем/Обновляем ПОДТИП
@@ -308,9 +307,8 @@ const unmount = async res => {
       data.id = res.typeMaterial?.id;
 
       await materialStore.updateSubtypeMaterial(data);
+      state.subtype = await materialStore.getOneSubType(state.subtypeId);
     } else await materialStore.createSubType(data);
-
-    state.subtype = await materialStore.getOneSubType(state.subtypeId);
   }
 
   state.loader = false;
@@ -484,7 +482,7 @@ onMounted(async () => {
   gap: 10px;
 }
 .materials-page__table {
-  --table-body-max-height: 580px;
+  --table-body-max-height: calc(58vh - 120px);
   height: 100%;
   width: 100%;
   padding: 15px 5px 15px 15px;

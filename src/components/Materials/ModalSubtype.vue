@@ -1,7 +1,7 @@
 <template>
   <ModalRight
     class="modal-subtype"
-    width="587px"
+    width="639px"
     data-testid="ModalSubtype"
     @unmount-close="handleCancel"
   >
@@ -47,6 +47,12 @@
           class="modal-subtype__characters"
           data-testid="ModalSubtype-Content-Characters"
         >
+          <div
+            class="modal-subtype__characters-title"
+            data-testid="ModalType-Content-Characters-Title"
+          >
+            Характеристики
+          </div>
           <YTable
             class="modal-subtype__table"
             data-testid="ModalSubtype-Content-Characters-Table"
@@ -96,17 +102,19 @@
             <template #body>
               <YTableRow data-testid="ModalSubtype-Content-Characters-Row">
                 <YTableTd
+                  class="modal-subtype__col"
                   data-testid="ModalSubtype-Content-Characters-Row-Td-1"
                 >
                   Плотность
                 </YTableTd>
                 <YTableTd
+                  class="modal-subtype__col"
                   data-testid="ModalSubtype-Content-Characters-Row-Td-2"
                 >
                   кг/м.Куб
                 </YTableTd>
                 <YTableTd
-                  class="modal-subtype__td modal-subtype__td_input"
+                  class="modal-subtype__td modal-subtype__td_input modal-subtype__col"
                   data-testid="ModalSubtype-Content-Characters-Row-Td-3"
                 >
                   <YInputNumber
@@ -129,6 +137,7 @@
         data-testid="ModalSubtype-Content-Buttons"
       >
         <YButton
+          autofocus
           type="outline"
           @click="handleCancel"
           data-testid="ModalSubtype-Content-Button-1"
@@ -180,15 +189,13 @@ const emit = defineEmits<{
   );
 }>();
 
-const density = ref<number | null>(null);
+const density = ref<number>(0);
 const nameType = ref<string>('');
 const hasAcess = computed(() =>
   authStore.hasRoleAccess('baseMaterial', 'changeEverything')
 );
 const typesName = ref<string[]>([]);
-const typeString = computed(() =>
-  typesName.value.map(value => value.toLowerCase()).join(', ')
-);
+const typeString = computed(() => typesName.value.join(', '));
 
 const handleCancel = () => {
   emit('unmount-close');
@@ -260,9 +267,10 @@ onMounted(() => {
 .modal-subtype__row_disabled .modal-subtype__td {
   background-color: var(--grey1);
 }
-.modal-subtype__th {
+.modal-subtype .modal-subtype__th {
   --th-horizontal-padding: 8px;
-  --th-vertical-padding: 11.5px;
+  --th-vertical-padding: 10.5px;
+  line-height: 17px;
 }
 
 .modal-subtype__td_input {
@@ -310,6 +318,15 @@ onMounted(() => {
 
 .modal-subtype__type {
   font-size: 18px;
+}
+.modal-subtype__characters {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.modal-subtype__characters-title {
+  font-size: 18px;
+  color: var(--black);
 }
 
 .modal-subtype__span {

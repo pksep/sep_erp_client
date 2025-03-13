@@ -2,6 +2,7 @@
   <ModalRight
     class="modal-type"
     data-testid="ModalType"
+    width="639px"
     @unmount-close="handleCancel"
   >
     <template #title> <slot name="title" /> </template>
@@ -27,6 +28,13 @@
           class="modal-type__characters"
           data-testid="ModalType-Content-Characters"
         >
+          <div
+            class="modal-type__characters-title"
+            data-testid="ModalType-Content-Characters-Title"
+          >
+            Характеристики
+          </div>
+
           <YTable data-testid="ModalType-Content-Characters-Table">
             <template #colgroup>
               <col
@@ -52,20 +60,24 @@
                 data-testid="ModalType-Content-Characters-Table-HeadRow"
               >
                 <YTableTh
+                  class="modal-type__th"
                   data-testid="ModalType-Content-Characters-Table-HeadRow-th-1"
                 />
 
                 <YTableTh
+                  class="modal-type__th"
                   data-testid="ModalType-Content-Characters-Table-HeadRow-th-2"
                   >Наимнование</YTableTh
                 >
 
                 <YTableTh
+                  class="modal-type__th"
                   data-testid="ModalType-Content-Characters-Table-HeadRow-th-3"
                   >ЕИ</YTableTh
                 >
 
                 <YTableTh
+                  class="modal-type__th"
                   data-testid="ModalType-Content-Characters-Table-HeadRow-th-4"
                   >Значение</YTableTh
                 >
@@ -83,6 +95,7 @@
                 }"
               >
                 <YTableTd
+                  class="modal-type__col"
                   :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-1`"
                 >
                   <div
@@ -97,21 +110,21 @@
                 </YTableTd>
 
                 <YTableTd
-                  class="modal-type__td"
+                  class="modal-type__td modal-type__col"
                   :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-2`"
                 >
                   {{ row.name }}
                 </YTableTd>
 
                 <YTableTd
-                  class="modal-type__td"
+                  class="modal-type__td modal-type__col"
                   :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-3`"
                 >
                   {{ row.measure }}
                 </YTableTd>
 
                 <YTableTd
-                  class="modal-type__td"
+                  class="modal-type__td modal-type__col"
                   :data-testid="`ModalType-Content-Characters-Table-Row-${idx}-Td-4`"
                 >
                   <div
@@ -173,6 +186,7 @@
         data-testid="ModalType-Content-Buttons"
       >
         <YButton
+          autofocus
           type="outline"
           @click="handleCancel"
           data-testid="ModalType-Content-Buttons-Button-1"
@@ -387,11 +401,21 @@ onMounted(() => {
 .modal-type__td {
   color: var(--text-color);
 }
-
+.modal-type__th {
+  --th-vertical-padding: 18px;
+}
 .modal-type__label-text {
 }
 
 .modal-type__characters {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.modal-type__characters-title {
+  font-size: 18px;
+  color: var(--black);
 }
 
 .modal-type__wrapper-checkbox {

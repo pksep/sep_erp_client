@@ -110,6 +110,7 @@ onMounted(() => {
 
 .modal-right__bottom {
   position: sticky;
+  z-index: 1;
   padding: 15px;
   width: 100%;
   bottom: var(--modal-right-vertical-padding);

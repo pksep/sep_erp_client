@@ -470,7 +470,26 @@ export const routes = [
   {
     path: '/materials/:instance',
     name: 'Материалы',
-    component: MaterialsPage
+    component: MaterialsPage,
+    beforeEnter: (to, from, next) => {
+      const instance = to.params.instance;
+      switch (instance) {
+        case '1':
+          to.meta.title = `Базы материалов; материалы для заготовок`;
+          break;
+        case '2':
+          to.meta.title = `Базы материалов; покупные детали`;
+          break;
+        case '3':
+          to.meta.title = `Базы материалов; расходные материалы`;
+          break;
+
+        default:
+          to.meta.title = `Базы материалов`;
+          break;
+      }
+      next();
+    }
   },
   {
     path: '/opertechproc',
