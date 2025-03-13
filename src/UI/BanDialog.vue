@@ -3,7 +3,7 @@
     :open="state.banDialogOpen"
     width="492px"
     class="dialog-ban"
-    @close="state.banDialogOpen = false"
+    @close="cancel"
   >
     <h3 class="dialog-ban__title">Архив</h3>
     <span class="dialog-ban__text">

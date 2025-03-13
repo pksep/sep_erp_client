@@ -36,4 +36,5 @@ export interface IFilterAttachmentList {
 export interface ISelectAttachmentModal {
   is: ActionEntityTypes;
   list: any[];
+  filterInstanceTypeIndex?: number;
 }

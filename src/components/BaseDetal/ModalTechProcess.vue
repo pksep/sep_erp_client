@@ -49,7 +49,7 @@
                 @click="() => handleSelect(operation)"
                 :class="[
                   'table-yui-kit__tr',
-                  { active: state.operationSelect?.id === operation.id }
+                  { active: state.selectedOperation?.id === operation.id }
                 ]"
               >
                 <td
@@ -61,7 +61,7 @@
                   {{ inx + 1 }}
                 </td>
                 <td class="table-yui-kit__td">
-                  {{ getName(state.getTypeOperations, operation.name) }}
+                  {{ operation.full_name }}
                 </td>
                 <td class="table-yui-kit__td">
                   {{ operation.preTime }}
@@ -113,7 +113,7 @@
         </YButton>
         <YButton
           @click="openUpdateInformation"
-          :disabled="!state.operationSelect?.id"
+          :disabled="!state.selectedOperation?.id"
           size="small"
         >
           <template #left-icon>
@@ -122,7 +122,7 @@
           Редактировать
         </YButton>
         <YButton
-          :disabled="!state.operationSelect?.id"
+          :disabled="!state.selectedOperation?.id"
           size="small"
           @click="state.banDialogOpen = true"
         >
@@ -166,23 +166,24 @@
       </YButton>
     </div>
     <ModalAddOperation
-      v-if="state.parametrs.operationShow"
-      :key="state.parametrs.operationKey"
-      :operation="state.operationSelect"
+      v-if="state.operationShow"
+      :operation="state.selectedOperation"
+      @close="state.operationShow = false"
     />
     <ModalHistoryAction
-      v-if="state.parametrs.historyShow"
-      :open="state.parametrs.historyShow"
+      v-if="state.historyShow"
+      :open="state.historyShow"
       :object-id="props.techProcessId"
-      @close="state.parametrs.historyShow = false"
+      @close="state.historyShow = false"
       :type="ActionEntityTypes.tech_process"
       :name="[]"
     />
 
     <BanDialog
       :dialogOpen="state.banDialogOpen"
-      :name="state.operationSelect?.full_name"
+      :name="state.selectedOperation?.full_name"
       @ban="banned"
+      @cancel="state.banDialogOpen = false"
     />
   </YModal>
 </template>
@@ -195,7 +196,7 @@
  */
 
 import { showMessage } from '@/utils/';
-import { random, isEmpty } from 'lodash';
+import { isEmpty } from 'lodash';
 import { ActionEntityTypes, ModelOperation } from '@sep-erp-server/zod-shared';
 import Draggable from 'vuedraggable';
 import { computed, onMounted, reactive, onUnmounted } from 'vue';
@@ -219,15 +220,12 @@ const props = withDefaults(defineProps<IModalTechProcessProps>(), {});
 
 const state = reactive({
   docFiles: [],
-  parametrs: {
-    operationShow: false,
-    operationKey: random(10, 999),
-    historyShow: false
-  },
+  operationShow: false,
+  historyShow: false,
   banDialogOpen: false,
   openModal: false,
   formData: null,
-  operationSelect: null,
+  selectedOperation: null,
   description: '',
   documents: props.documents,
 
@@ -239,27 +237,25 @@ const state = reactive({
 });
 
 const handleSelect = (operation: ModelOperation) => {
-  state.operationSelect =
-    operation.id === state.operationSelect?.id ? null : operation;
+  state.selectedOperation =
+    operation.id === state.selectedOperation?.id ? null : operation;
 };
 
-const getName = (arr: any, id: number): string => {
-  return arr?.find(item => item.id === id)?.name || '-';
+const getName = (arr: any): string => {
+  return arr?.map(item => item.name).join(',') || '-';
 };
 
 const openCreateInformation = (): void => {
-  state.operationSelect = null;
-  state.parametrs.operationShow = true;
-  state.parametrs.operationKey = random(10, 999);
+  state.selectedOperation = null;
+  state.operationShow = true;
 };
 
 const openUpdateInformation = (): void => {
-  state.parametrs.operationShow = true;
-  state.parametrs.operationKey = random(10, 999);
+  state.operationShow = true;
 };
 
 const openHistory = (): void => {
-  state.parametrs.historyShow = true;
+  state.historyShow = true;
 };
 
 onUnmounted(() => {
@@ -315,8 +311,9 @@ const saveTechProcess = async () => {
 };
 
 const banned = async (): Promise<void> => {
-  if (!state.operationSelect) return;
-  await operationStore.banOperation(state.operationSelect.id);
+  if (!state.selectedOperation) return;
+  await operationStore.banOperation(state.selectedOperation.id);
+  state.selectedOperation = null;
   state.banDialogOpen = false;
 };
 
@@ -348,7 +345,12 @@ onMounted(async () => {
   await operationStore.getAllTypeOperations();
 
   // если технологический процесс уже создан - получаем его
-  if (props.techProcessId) await updateVarilables();
+  if (props.techProcessId) {
+    await updateVarilables();
+  } else {
+    operationStore.allOperationMutations([]);
+    state.description = '';
+  }
   state.openModal = true;
 });
 </script>
@@ -437,6 +439,7 @@ th.table-yui-kit__th {
 :deep(textarea) {
   border: 0;
   border-radius: 0;
+  height: 118px !important;
 }
 
 .modal-tech-process__documents-media {
