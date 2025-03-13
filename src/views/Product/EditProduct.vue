@@ -490,7 +490,7 @@
     <ModalHistoryAction
       v-if="state.action_modal_key"
       :key="state.action_modal_key"
-      :name="`Артикул: ${state.obj.articl}, Наименование: ${state.obj.name}`"
+      :name="`Артикул: ${state.obj.articl},\n Наименование: ${state.obj.name}`"
       :type="IzdType.product"
       :object_id="state.getOneSelectProduct.id"
       :data-testid="`EditProduct-ModalHistoryAction${state.getOneSelectProduct.id}`"
@@ -741,18 +741,21 @@ const preSaveProduct = async () => {
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
-
-  if (route.params.copy == 'true' || !state.isSpecificationChanged) {
-    await saveProduct();
-  } else {
-    state.loader = true;
-    const count = await assembleStore.fetchСountActiveKitsById(
-      state.id,
-      IzdType.product
-    );
+  try {
+    if (route.params.copy == 'true' || !state.isSpecificationChanged) {
+      await saveProduct();
+    } else {
+      state.loader = true;
+      const count = await assembleStore.fetchСountActiveKitsById(
+        state.id,
+        IzdType.product
+      );
+      state.loader = false;
+      if (Number(count)) state.keyPromptMini = random(1, 999);
+      else await saveProduct();
+    }
+  } finally {
     state.loader = false;
-    if (Number(count)) state.keyPromptMini = random(1, 999);
-    else await saveProduct();
   }
 };
 
@@ -788,24 +791,25 @@ const saveProduct = async () => {
 
   const files = state.documentsData.map(file => file.id).filter(Boolean);
   state.formData.append('file_base', JSON.stringify(files));
+  try {
+    if (route.params.copy == 'false') {
+      state.formData.append('id', state.id);
+      await productStore.updateProduct(state.formData);
 
-  if (route.params.copy == 'false') {
-    state.formData.append('id', state.id);
-    await productStore.updateProduct(state.formData);
-    setTimeout(() => {
       state.loader = false;
       state.formData = new FormData();
       window.location.reload();
-    }, 1000);
-  } else {
-    const newProduct = await productStore.createNewProduct(state.formData);
-    setTimeout(async () => {
-      state.loader = false;
+    } else {
+      const newProduct = await productStore.createNewProduct(state.formData);
 
+      state.loader = false;
+      state.formData = new FormData();
       await router.push(`/product/edit/false/${newProduct.id}`);
       window.location.reload();
-      state.formData = new FormData();
-    }, 1000);
+    }
+  } finally {
+    state.formData = new FormData();
+    state.loader = false;
   }
 };
 
@@ -912,8 +916,8 @@ const updateForEdit = async () => {
 
   state.listDetalInitial = [].concat(state.getOneSelectProduct.listDetal);
   state.listCbedInitial = [].concat(state.getOneSelectProduct.listCbed);
-  state.listMaterialInitial = [].concat(state.getOneSelectProduct.listCbed);
-  state.listPokDetInitial = [].concat(state.getOneSelectProduct.listCbed);
+  state.listMaterialInitial = [].concat(state.getOneSelectProduct.materialList);
+  state.listPokDetInitial = [].concat(state.getOneSelectProduct.listPokDet);
 
   state.obj.designation = state.getOneSelectProduct.designation;
 

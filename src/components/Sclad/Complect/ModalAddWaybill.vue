@@ -1922,7 +1922,7 @@
       :key="state.actionModalKey"
       :type="ActionEntityTypes.ass"
       :object_id="state.ass.id"
-      :name="`Сборка ${state.ass?.cbed?.name}`"
+      :name="`Наименование: ${state.ass?.cbed?.name} \n Обозначение:  ${state.ass?.cbed?.designation}`"
       data-testid="ModalAddWaybill-modalHistoryAction"
     />
   </div>

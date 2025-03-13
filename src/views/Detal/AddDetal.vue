@@ -254,6 +254,7 @@
           <button
             class="btn-status btn-black"
             style="height: 0px"
+            :disabled="state.loader"
             @click="saveDetal"
             data-testid="AddDetal-Save-Button"
           >
@@ -442,12 +443,10 @@ const unmount_material = mat => {
 const routeToBaseDetal = res => {
   if (res.id) showMessage('', 'Деталь усешно создана.', 's');
 
-  setTimeout(() => {
-    state.loader = false;
-    router.push({
-      path: `/detal/edit/false/${res.id}`
-    });
-  }, 1);
+  state.loader = false;
+  router.push({
+    path: `/detal/edit/false/${res.id}`
+  });
 };
 
 const checkDesignationUniq = async () => {
@@ -490,47 +489,52 @@ const saveDetal = async (): Promise<void> => {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
   if (!state.formData) state.formData = new FormData();
-  state.loader = true;
-  state.formData.append('techProcessID', null);
-  state.formData.append('name', state.obj.name);
-  state.formData.append('designation', state.obj.designation);
-  state.formData.append('responsible', state.obj.responsible);
-  state.formData.append('description', state.obj.description);
-  state.formData.append('parametrs', JSON.stringify(state.obj.parametrs));
-  state.formData.append(
-    'characteristic',
-    JSON.stringify(state.obj.characteristic)
-  );
-  state.formData.append(
-    'workpiece_characterization',
-    JSON.stringify(state.obj.workpiece_characterization)
-  );
-  state.formData.append('attention', state.attention);
+  try {
+    state.loader = true;
+    state.formData.append('techProcessID', null);
+    state.formData.append('name', state.obj.name);
+    state.formData.append('designation', state.obj.designation);
+    state.formData.append('responsible', state.obj.responsible);
+    state.formData.append('description', state.obj.description);
+    state.formData.append('parametrs', JSON.stringify(state.obj.parametrs));
+    state.formData.append(
+      'characteristic',
+      JSON.stringify(state.obj.characteristic)
+    );
+    state.formData.append(
+      'workpiece_characterization',
+      JSON.stringify(state.obj.workpiece_characterization)
+    );
+    state.formData.append('attention', state.attention);
 
-  const files = state.documentsData.map(file => file.id).filter(Boolean);
-  state.formData.append('file_base', JSON.stringify(files));
+    const files = state.documentsData.map(file => file.id).filter(Boolean);
+    state.formData.append('file_base', JSON.stringify(files));
 
-  state.formData.append('mat_zag', state.mat_zag ? state.mat_zag.id : null);
-  state.formData.append(
-    'mat_zag_zam',
-    state.mat_zag_zam ? state.mat_zag_zam.id : null
-  );
+    state.formData.append('mat_zag', state.mat_zag ? state.mat_zag.id : null);
+    state.formData.append(
+      'mat_zag_zam',
+      state.mat_zag_zam ? state.mat_zag_zam.id : null
+    );
 
-  // Пробегаемся по материалам и добавляем нужные поля
-  const matListsPrepend = state.materialList.map(item => {
-    return {
-      quantity: item.quantity,
-      units: item.units,
-      designation: item.designation,
-      id: item.id,
-      name: item.name
-    };
-  });
-  state.formData.append('materialList', JSON.stringify(matListsPrepend));
+    // Пробегаемся по материалам и добавляем нужные поля
+    const matListsPrepend = state.materialList.map(item => {
+      return {
+        quantity: item.quantity,
+        units: item.units,
+        designation: item.designation,
+        id: item.id,
+        name: item.name
+      };
+    });
+    state.formData.append('materialList', JSON.stringify(matListsPrepend));
 
-  const res = await detalStore.createNewDetal(state.formData);
-  state.formData = new FormData();
-  return routeToBaseDetal(res);
+    const res = await detalStore.createNewDetal(state.formData);
+    state.formData = new FormData();
+    return routeToBaseDetal(res);
+  } finally {
+    state.formData = new FormData();
+    state.loader = false;
+  }
 };
 
 const addPokMat = () => {

@@ -191,6 +191,7 @@
         <button
           class="btn-status btn-black"
           style="height: 0px"
+          :disabled="state.loader"
           @click="saveCbed"
           data-testid="CreateCbed-Button-Save"
         >
@@ -536,16 +537,18 @@ const saveCbed = async () => {
 
   const files = state.documentsData.map(file => file.id).filter(Boolean);
   state.formData.append('file_base', JSON.stringify(files));
+  try {
+    const res = await cbedStore.createNewCbEd(state.formData);
 
-  const res = await cbedStore.createNewCbEd(state.formData);
-
-  setTimeout(() => {
     state.formData = new FormData();
     state.loader = false;
     router.push({
       path: `/cbed/edit/false/${res.id}`
     });
-  }, 3000);
+  } finally {
+    state.formData = new FormData();
+    state.loader = false;
+  }
 };
 
 const changeSelected = () => {

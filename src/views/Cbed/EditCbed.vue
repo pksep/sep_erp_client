@@ -220,7 +220,7 @@
             @click="presaveCbed"
             data-testid="EditCbed-Save-Button"
           >
-            {{ route.params.copy == 'false' ? 'Обновить ' : 'Добавить' }}
+            {{ route.params.copy == 'false' ? 'Сохранить ' : 'Добавить' }}
           </button>
         </div>
       </div>
@@ -414,7 +414,7 @@
       :key="state.action_modal_key"
       :type="'cbed'"
       :object_id="state.getOneSelectCbEd.id"
-      :name="`Обозначение: ${state.obj.designation}, Наименование: ${state.obj.name}`"
+      :name="`Обозначение: ${state.obj.designation}\n Наименование: ${state.obj.name}`"
       :data-testid="`EditCbed-ModalHistoryAction${state.getOneSelectCbEd.id}`"
     />
     <ModalBaseFiles
@@ -663,33 +663,37 @@ const checkDesignationUniq = async () => {
 };
 
 const presaveCbed = async () => {
-  await checkDesignationUniq();
-  if (state.obj.name.length < 3) {
-    return showMessage(
-      '',
-      'Наименование должно быть длинее или равно 3-м символам',
-      'w'
-    );
-  }
-  if (
-    (state.idWithThisDesignation !== Number(route.params.id) ||
-      state.isEditAndCopt) &&
-    state.idWithThisDesignation
-  ) {
-    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
-  }
+  try {
+    await checkDesignationUniq();
+    if (state.obj.name.length < 3) {
+      return showMessage(
+        '',
+        'Наименование должно быть длинее или равно 3-м символам',
+        'w'
+      );
+    }
+    if (
+      (state.idWithThisDesignation !== Number(route.params.id) ||
+        state.isEditAndCopt) &&
+      state.idWithThisDesignation
+    ) {
+      return showMessage('', 'Объект с таким обозначением уже существует', 'w');
+    }
 
-  if (route.params.copy == 'true' || !state.isSpecificationChanged) {
-    await saveCbed();
-  } else {
-    state.loader = true;
-    const count = await assembleStore.fetchСountActiveKitsById(
-      state.id,
-      IzdType.cbed
-    );
+    if (route.params.copy == 'true' || !state.isSpecificationChanged) {
+      await saveCbed();
+    } else {
+      state.loader = true;
+      const count = await assembleStore.fetchСountActiveKitsById(
+        state.id,
+        IzdType.cbed
+      );
+      state.loader = false;
+      if (Number(count)) state.keyPromptMini = random(1, 999);
+      else await saveCbed();
+    }
+  } finally {
     state.loader = false;
-    if (Number(count)) state.keyPromptMini = random(1, 999);
-    else await saveCbed();
   }
 };
 
@@ -740,28 +744,30 @@ const saveCbed = async () => {
 
   const files = state.documentsData.map(file => file.id).filter(Boolean);
   state.formData.append('file_base', JSON.stringify(files));
+  try {
+    if (route.params.copy === 'false') {
+      state.formData.append('id', state.id);
+      await cbedStore.updateCbed(state.formData);
+      reloadPage(state.id);
+    } else {
+      const cbed = await cbedStore.createNewCbEd(state.formData);
 
-  if (route.params.copy === 'false') {
-    state.formData.append('id', state.id);
-    await cbedStore.updateCbed(state.formData);
-    reloadPage(state.id);
-  } else {
-    const cbed = await cbedStore.createNewCbEd(state.formData);
-
-    cbed && reloadPage(cbed.id);
+      cbed && reloadPage(cbed.id);
+    }
+  } finally {
+    state.formData = new FormData();
+    state.loader = false;
   }
 };
 
 const reloadPage = async (cbedId?: number): Promise<void> => {
-  setTimeout(async () => {
-    state.formData = new FormData();
-    state.loader = false;
+  state.formData = new FormData();
+  state.loader = false;
 
-    await router.push({
-      path: `/cbed/edit/false/${cbedId}`
-    });
-    location.reload();
-  }, 1000);
+  await router.push({
+    path: `/cbed/edit/false/${cbedId}`
+  });
+  location.reload();
 };
 
 const changeSelected = () => {
@@ -837,6 +843,10 @@ const updateForEdit = async () => {
   state.listPokDet = state.getOneSelectCbEd.listPokDet;
   state.listDetal = state.getOneSelectCbEd.listDetal;
   state.listCbed = state.getOneSelectCbEd.listCbed;
+  state.listDetalInitial = [].concat(state.getOneSelectCbEd.listDetal);
+  state.listCbedInitial = [].concat(state.getOneSelectCbEd.listCbed);
+  state.listMaterialInitial = [].concat(state.getOneSelectCbEd.materialList);
+  state.listPokDetInitial = [].concat(state.getOneSelectCbEd.listPokDet);
 
   if (route.params.copy == 'false') {
     state.documentsData = state.getOneSelectCbEd.documents;

@@ -294,6 +294,7 @@
             <button
               class="btn-status btn-black"
               style="height: 0px"
+              :disabled="state.loader"
               @click="saveProduct"
               data-testid="CreateProduct-Button-Save"
             >
@@ -569,16 +570,18 @@ const saveProduct = async () => {
 
   const files = state.documentsData.map(file => file.id).filter(Boolean);
   state.formData.append('file_base', JSON.stringify(files));
+  try {
+    const res = await productStore.createNewProduct(state.formData);
 
-  const res = await productStore.createNewProduct(state.formData);
-
-  setTimeout(() => {
     state.loader = false;
     state.formData = new FormData();
     router.push({
       path: `/product/edit/false/${res.id}`
     });
-  }, 3000);
+  } finally {
+    state.formData = new FormData();
+    state.loader = false;
+  }
 };
 
 const changeSelected = () => {
