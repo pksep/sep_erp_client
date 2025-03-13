@@ -157,8 +157,6 @@ onMounted(async () => {
   height: 100%;
 
   & .modal-files-content {
-    padding: 30px;
-
     & > h3 {
       margin: 0 0 10px 0;
     }

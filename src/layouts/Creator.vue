@@ -212,14 +212,18 @@
     <ModalBaseFiles
       v-if="state.parametrs.fileModal"
       :key="state.parametrs.fileKey"
-      :fileArrModal="state.obj.documents"
+      :file-arr-modal="state.obj.documents"
       @unmount="unmountFileModal"
       :search="state.obj.designation"
     />
     <ModalTechProcess
       v-if="state.parametrs.techProcessesModal"
+      :entity-type="props.is"
+      @unmount="unmountTechProcess"
+      @close="state.parametrs.techProcessesModal = false"
+      :documents="state.obj.documents"
       :tech-process-id="state.obj.techProcesses?.id"
-      @unmount="state.parametrs.techProcessesModal = false"
+      :entity-id="state.obj.id"
     />
     <ModalHistoryAction
       v-if="state.parametrs.historyModal"
@@ -300,6 +304,7 @@ const state = reactive({
       cbed: props.is === ActionEntityTypes.detal ? null : []
     },
     documents: [],
+    techProcesses: {},
     accessory: {}
   },
   formData: null,
@@ -379,6 +384,11 @@ const fileUnmount = (res: ModelDocuments): Promise<void> =>
 const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
+const unmountTechProcess = (techProcesses): void => {
+  if (!techProcesses?.id) return;
+  state.obj.techProcesses = techProcesses;
+};
+
 const checkDesignationUniq = async () => {
   if (isThisExclusionDesignation(state.obj.designation)) {
     state.idWithThisDesignation = 0;
@@ -392,6 +402,7 @@ const checkDesignationUniq = async () => {
 
 const openTechnologyProcess = (): any => {
   state.parametrs.techProcessesModal = true;
+  state.parametrs.techProcessesKey = random(1, 100);
 };
 
 const responseList = (responseObj): void => {
@@ -465,7 +476,7 @@ const save = async (): Promise<void> => {
   }
 
   state.formData = new FormData();
-  state.formData.append('techProcessID', state.techProcesses?.id || null);
+  state.formData.append('techProcessID', state.obj.techProcesses?.id || null);
   state.formData.append('name', state.obj.name);
   state.formData.append('designation', state.obj.designation);
   if (props.is === ActionEntityTypes.product) {

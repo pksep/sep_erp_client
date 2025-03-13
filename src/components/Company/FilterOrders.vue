@@ -35,7 +35,7 @@
 <script setup lang="ts">
 import { reactive } from 'vue';
 import { IFilterOrders } from '@/UI/interfaces/interfaces';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared/dist/company/enums/enums';
+import { EnumCompanyType } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<IFilterOrders>(), {
   type: () => [EnumCompanyType.provider, EnumCompanyType.buyer]
