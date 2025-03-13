@@ -2,7 +2,9 @@
   <div :class="`base-pagination-table ${type}`">
     <MiniLoader v-if="state.loader" />
     <YTable
+      ref="table"
       class="base-pagination-table__table table-yui-kit"
+      is-show-vertical-scroll
       @unmount-scroll="callPagination"
     >
       <template #head>
@@ -16,6 +18,7 @@
           placeholder="Поиск по наименованию"
           v-model="state.searchString"
           :showHistory="true"
+          @input="scrollToTop"
         />
       </template>
 
@@ -44,7 +47,14 @@
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, reactive, ref, toRefs, watch, computed } from 'vue';
+import {
+  onMounted,
+  reactive,
+  toRefs,
+  watch,
+  computed,
+  useTemplateRef
+} from 'vue';
 import { handleScroll } from '@/utils/pagination';
 import { IPaginationTableProps } from '@/UI/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
@@ -76,8 +86,8 @@ const state = reactive({
   isTableScrolling: false
 });
 
-const scroll = ref<HTMLElement | null>(null);
-
+// const scroll = ref<HTMLElement | null>(null);
+const table = useTemplateRef('table');
 const { items, type, title, count, instans, subTypeId, typeId, itemId } =
   toRefs(props);
 
@@ -134,8 +144,9 @@ const clearSelectedTypes = (): void => {
 };
 
 const scrollToTop = (): void => {
-  if (!scroll.value) return;
-  scroll.value.scrollTop = 0;
+  if (table.value) {
+    (table.value as unknown as { scrollToTop: () => void })?.scrollToTop();
+  }
 };
 
 const clearFilters = async () => {
