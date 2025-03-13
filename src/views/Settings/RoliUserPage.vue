@@ -126,7 +126,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useRolesStore } from '@/stores/roles';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import AbilityAccordion from '@/components/RoliUser/AbilityAccordion.vue';
-import { IGroupAccess } from '@/stores/interfaces/roles/interface';
+import { IAccess, IGroupAccess } from '@/stores/interfaces/roles/interface';
 
 const authStore = useAuthStore();
 const rolesStore = useRolesStore();
@@ -141,7 +141,7 @@ const state = reactive({
     authStore.hasRoleAccess('settings', 'changeEverything', 'roles', true)
   )
 });
-const currentAccesses = ref<IGroupAccess[]>();
+const currentAccesses = ref<Record<string, IGroupAccess>>();
 
 const fetchRoles = async () => {
   state.loader = true;
@@ -173,10 +173,39 @@ const changeRole = roleId => {
       state.selectModel = role.id;
       const assets = role.accesses;
       state.selectRole = { ...role, assets };
-      currentAccesses.value = role.accesses;
+      currentAccesses.value = adaptAccessMassive(role.accesses);
+
+      console.log(adaptAccessMassive(role.accesses));
       break;
     }
   }
+};
+
+const adaptAccessMassive = (
+  accesses: Record<string, IGroupAccess>
+): Record<string, IGroupAccess> => {
+  const singles: Record<string, IAccess> = {};
+  const groups: Record<string, IGroupAccess> = {};
+
+  for (const [key, value] of Object.entries(accesses)) {
+    const isHaveChildren = Object.keys(value.childrens ?? {}).length;
+
+    if (!isHaveChildren) {
+      singles[key] = value;
+    } else {
+      groups[key] = value;
+    }
+  }
+
+  const others: IGroupAccess = {
+    read: true,
+    title: 'Остальное',
+    changeYour: true,
+    changeEverything: true,
+    childrens: singles
+  };
+
+  return { others, ...groups };
 };
 
 const update = async () => {

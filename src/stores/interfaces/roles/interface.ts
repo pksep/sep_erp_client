@@ -6,5 +6,5 @@ export interface IAccess {
 }
 
 export interface IGroupAccess extends IAccess {
-  childrens: IAccess[];
+  childrens: Record<string, IAccess>;
 }

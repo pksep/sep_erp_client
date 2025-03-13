@@ -13,35 +13,45 @@
         <div v-if="isChangeAll" class="ability-accordion__cell-abilities">
           <div class="ability-accordion__cell-ability">
             <div class="ability-accordion__text">Читать</div>
-            <YToogle class="ability-accordion__toggle" />
+            <YToggle class="ability-accordion__toggle" v-model="access.read" />
           </div>
 
           <div class="ability-accordion__cell-ability">
             <div class="ability-accordion__text">Изменять</div>
-            <YToogle class="ability-accordion__toggle" />
+            <YToggle
+              class="ability-accordion__toggle"
+              v-model="access.changeEverything"
+            />
           </div>
         </div>
       </div>
 
-      <div class="ability-accordion__toggles">
-        <div class="ability-accordion__accordion">
-          <div
-            class="ability-accordion__cell"
-            v-for="(ability, idx) in access.childrens"
-            :key="idx"
-          >
-            <div class="ability-accordion__cell-title">{{ ability.title }}</div>
+      <div
+        v-if="isOpen && isHaveChildrens"
+        class="ability-accordion__accordion"
+      >
+        <div
+          class="ability-accordion__cell"
+          v-for="(ability, idx) in access.childrens"
+          :key="idx"
+        >
+          <div class="ability-accordion__cell-title">{{ ability.title }}</div>
 
-            <div class="ability-accordion__cell-abilities">
-              <div class="ability-accordion__cell-ability">
-                <div class="ability-accordion__text">Читать</div>
-                <YToogle class="ability-accordion__toggle" />
-              </div>
+          <div class="ability-accordion__cell-abilities">
+            <div class="ability-accordion__cell-ability">
+              <div class="ability-accordion__text">Читать</div>
+              <YToggle
+                class="ability-accordion__toggle"
+                v-model="access.childrens[idx].read"
+              />
+            </div>
 
-              <div class="ability-accordion__cell-ability">
-                <div class="ability-accordion__text">Изменять</div>
-                <YToogle class="ability-accordion__toggle" />
-              </div>
+            <div class="ability-accordion__cell-ability">
+              <div class="ability-accordion__text">Изменять</div>
+              <YToggle
+                class="ability-accordion__toggle"
+                v-model="access.childrens[idx].changeEverything"
+              />
             </div>
           </div>
         </div>
@@ -54,6 +64,7 @@
 import { IAbilityAccordionProps } from '@/components/RoliUser/interface/interface';
 import { IGroupAccess } from '@/stores/interfaces/roles/interface';
 import AccordionButton from '@/UI/AccordionButton.vue';
+import { computed } from 'vue';
 import { ref } from 'vue';
 
 defineOptions({
@@ -67,7 +78,9 @@ const props = withDefaults(defineProps<IAbilityAccordionProps>(), {
 const access = defineModel<IGroupAccess>();
 
 const isOpen = ref<boolean>(props.firstOpen);
-
+const isHaveChildrens = computed<boolean>(() =>
+  Boolean(Object.keys(access.value.childrens ?? {}).length)
+);
 const toggle = () => {
   isOpen.value = !isOpen.value;
 };
@@ -96,6 +109,7 @@ const toggle = () => {
 }
 
 .ability-accordion__content {
+  gap: 30px;
 }
 
 .ability-accordion__title {
@@ -104,14 +118,13 @@ const toggle = () => {
 .ability-accordion__main-toggle {
 }
 
-.ability-accordion__toggles {
-}
-
 .ability-accordion__accordion {
+  padding-top: 30px;
   padding-right: 200px;
   display: flex;
   flex-wrap: wrap;
   gap: 40px 55px;
+  border-top: 1px solid var(--border-grey);
 }
 
 .ability-accordion__accordion > .ability-accordion__cell {
