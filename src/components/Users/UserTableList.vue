@@ -162,17 +162,6 @@ const state = reactive({
   selectUsers: []
 });
 
-// const switchIsArchiveUsersHandle = async () => {
-//   state.loader = true;
-//   state.searchStr = '';
-//   state.currentPage = 0;
-//   usersStore.clearUsersFromPagination();
-//   state.isArchiveUsers = !state.isArchiveUsers;
-//   emits('unmount_switch_archive', state.isArchiveUsers);
-//   await fetchUsersWithPagination();
-//   state.loader = false;
-// };
-
 const getCheckAll = (arr: boolean[]): boolean =>
   arr.length > 0 && arr.every(val => val);
 
@@ -196,21 +185,21 @@ const getCheckUser = (val: boolean, user): void => {
   const itemParent = !state.selectUsers.some(
     userItem => userItem.id === user.id
   );
-  if (itemParent) {
-    if (state.checked[user.id]) {
-      state.selectUsers = [
-        ...state.selectUsers,
-        {
-          id: user.id,
-          tabel: user.tabel,
-          login: user.login
-        }
-      ];
-    } else {
-      // state.selectUsers = [
-      //   ...state.selectUsers.filter(userItem => userItem.id === user.id)
-      // ];
-    }
+  if (state.checked[user.id] && itemParent) {
+    state.selectUsers = [
+      ...state.selectUsers,
+      {
+        id: user.id,
+        tabel: user.tabel,
+        login: user.login
+      }
+    ];
+    return;
+  }
+  if (!val) {
+    state.selectUsers = state.selectUsers.filter(
+      userItem => userItem.id === user.id
+    );
   }
 };
 
@@ -220,7 +209,7 @@ const fetchUsersWithPagination = async (): Promise<any> => {
     searchSring: state.searchStr,
     ban: state.isArchiveUsers,
     page: state.currentPage,
-    ids: []
+    ids: state.ids || []
   });
 
   return res;
@@ -245,18 +234,13 @@ const callPagination = (event: Event): void => {
 };
 
 watch(
-  () => props.ids,
-  newValue => {
-    state.ids.map(id => {
-      if (new Set(newValue).has(id)) {
-        state.checked[id] = true;
-      } else {
-        state.selectUsers = [
-          ...state.selectUsers.filter(userItem => userItem.id === id)
-        ];
-        state.checked[id] = false;
-      }
-    });
+  () => Object.values(state.checked),
+  async (value: boolean[]): Promise<void> => {
+    if (getCheckAll(value)) {
+      state.loader = true;
+      state.selectUsers = [...state.getUsersPaginate];
+      state.loader = false;
+    }
   }
 );
 
@@ -268,16 +252,14 @@ onMounted(async () => {
   state.loader = true;
   const res = await fetchUsersWithPagination();
 
-  if (res?.rows?.length) {
-    for (const userRes of res?.rows) {
-      state.checked[userRes.id] = false;
-    }
-    if (props.ids) {
+  if (res.rows?.length) {
+    res.rows?.map(userRes => (state.checked[userRes.id] = false));
+    if (props.ids.length > 0) {
       state.ids = props.ids;
       state.ids.map(id => (state.checked[id] = true));
-      // state.selectUsers = state.selectUsers.filter(
-      //   item => item.id === state.ids.find(id => id)
-      // );
+      state.selectUsers = res?.rows?.filter(item =>
+        state.ids.includes(item.id)
+      );
     }
   }
   state.loader = false;
@@ -306,6 +288,9 @@ table.table-yui-kit {
   & th.table-yui-kit__th,
   td.table-yui-kit__td {
     font-size: 14px;
+    &:first-child {
+      user-select: none;
+    }
   }
 }
 

@@ -170,7 +170,7 @@ const response = (): void => {
   } else {
     emits('unmount', state.userListArr);
   }
-  state.openModal = false;
+  closeModal();
 };
 
 const removeUser = (userId: number): void => {
