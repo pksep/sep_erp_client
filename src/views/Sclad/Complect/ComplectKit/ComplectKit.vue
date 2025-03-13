@@ -101,8 +101,8 @@
         data-testid="ComplectKit-TableScroll"
       >
         <table data-testid="ComplectKit-Table-Main">
-          <thead data-testid="ComplectKit-TableHead-Main">
-            <tr class="fixed_table_85">
+          <thead data-testid="ComplectKit-Table-Head">
+            <tr class="fixed_table_85" data-testid="ComplectKit-Table-HeadRow">
               <th data-testid="ComplectKit-TableHeader-Check" rowspan="3">
                 <unicon name="check" fill="royalblue" />
               </th>
