@@ -33,7 +33,7 @@
             <YTableTd
               v-for="(column, idy) in row"
               :key="idy"
-              class="edizm-table__td"
+              class="edizm-table__td edizm-table__column"
               :data-testid="`EdizmTable-BaseRow-BaseTd-${idx}-${idz}-${idy}`"
             >
               {{ column }}
