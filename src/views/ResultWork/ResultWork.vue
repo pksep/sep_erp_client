@@ -99,7 +99,7 @@
       v-show="state.openModal"
       :open-modal="state.openModal"
       :user-initial="state.userInitials[0]"
-      :data-testid="`ResultWork-ModalUsersList${state.obj?.userId}`"
+      :data-testid="`ResultWork-ModalUsersList${state.obj?.userIds[0]}`"
       @close="state.openModal = false"
       @unmount="unmountUser"
     />
@@ -123,7 +123,7 @@ const state = reactive({
   obj: {
     users: [],
     typeOperation: null,
-    userId: null
+    userIds: null
   },
   userInitials: 'Все' as Array<string> | string,
   selectTypeOperation: 'Все',
@@ -161,7 +161,7 @@ watch(
 
 const clearUsers = (): void => {
   state.userInitials = 'Все';
-  state.obj.userId = null;
+  state.obj.userIds = null;
   state.countUsers = 0;
   state.noOpenModal = true;
 };
@@ -172,7 +172,7 @@ const clearOneUser = (_: boolean, text: string): void => {
     state.userInitials.filter(initial => initial != text);
   state.countUsers--;
   if (state.countUsers < 0) {
-    state.obj.userId = null;
+    state.obj.userIds = null;
     state.userInitials = 'Все';
   }
   state.noOpenModal = true;
@@ -181,7 +181,7 @@ const clearOneUser = (_: boolean, text: string): void => {
 const clearResponsibleUser = (): void => {
   state.userInitials = 'Все';
   state.selectTypeOperation = 'Все';
-  state.obj.userId = null;
+  state.obj.userIds = null;
   state.obj.typeOperation = null;
   state.dateRange = getDefaultDate();
   state.isClearDisabled = true;
@@ -196,7 +196,7 @@ const selectOperation = (val: string): void => {
 
 const unmountUser = (user: any): void => {
   state.userInitials = user.map(item => item.login) || 'Все';
-  state.obj.userId = user.map(item => item.id)[0];
+  state.obj.userIds = user.map(item => item.id);
   state.countUsers = Math.max(0, user.length - 1);
   state.openModal = false;
 };

@@ -399,7 +399,7 @@ const clearPaginationData = () => {
   marksStore.clearMarksData();
 };
 
-watch([() => obj.value.typeOperation, () => obj.value.userId], async () => {
+watch([() => obj.value?.typeOperation, () => obj.value?.userIds], async () => {
   state.loader = true;
   clearPaginationData();
   await updateData(obj.value);
@@ -428,18 +428,16 @@ watch(
   () => state.searchData,
   async newValue => {
     state.searchData = newValue;
-    state.loader = true;
     clearPaginationData();
     await updateData(obj.value);
-    state.loader = false;
   }
 );
 
 const updateData = async (dataObject?: any): Promise<void> => {
   await marksStore.fetchResultWorkMarks({
     page: state.page,
-    searchStr: dataObject?.searchData,
-    responsibleUserId: dataObject?.userId,
+    searchString: dataObject?.searchData,
+    responsibleUserIds: dataObject?.userIds,
     selectTypeOperation: dataObject?.typeOperation,
     dateRange: state.dateRange
   });
