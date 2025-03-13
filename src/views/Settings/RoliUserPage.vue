@@ -105,7 +105,6 @@
             :key="inx"
             :data-testid="`RoliUserPage-UserTime-Children${childrenItem.id}`"
           >
-            >
             <h3
               class="cont-role-user__item-title"
               data-testid="RoliUserPage-ChildrenItem-Title"
