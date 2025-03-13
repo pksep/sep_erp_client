@@ -2274,7 +2274,8 @@ const openDetal = det => {
  *  typeOpen = 'information' | 'waybill'
  */
 const openCbed = (cbed, typeOpen = 'information') => {
-  if (!cbed?.id) return false;
+  if (!cbed?.id)
+    return showMessage('', 'Не удалось открыть модальное окно', 'w');
 
   if (typeOpen == 'information') {
     state.parametrsCbed = cbed.id;
@@ -2401,7 +2402,7 @@ const initFetch = async () => {
 
   state.myCount = moreMinusNum(state.actualScladShips - state.ass.collected);
 
-  if (state.myCount <= 0) return destroyModalF('unmount');
+  // if (state.myCount <= 0) return destroyModalF('unmount');
 
   watchCountsForComplit();
 };
