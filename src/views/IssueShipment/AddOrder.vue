@@ -278,7 +278,7 @@
         <button
           class="btn-status"
           style="height: 0px"
-          @click="router.back()"
+          @click="routerBack"
           data-testid="AddOrder-Button-Cancel"
         >
           Отменить
@@ -524,6 +524,13 @@ const unmount_product = async product => {
   state.loader = false;
 };
 
+const routerBack = async () => {
+  await router.back();
+  setTimeout(() => {
+    location.reload();
+  }, 100);
+};
+
 const setDocs = dc => {
   state.itemFiles = dc;
   state.keyWhenModalGenerateFileOpen = random(10, 999);
@@ -675,12 +682,8 @@ const addNewPositionProduct = async () => {
 
   const id = state.getOneShipments?.parent_id || route.params.id;
 
-  state.loader = true;
-  await updateData(id);
-  state.loader = false;
-
   shipmentsStore.filterToParentShipments(id);
-
+  shipmentsStore.setOneShipment(null);
   router.push(`/addorder/false/${id}/${0}`);
 };
 
