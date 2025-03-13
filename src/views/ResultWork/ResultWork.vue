@@ -25,21 +25,51 @@
         @click="selectUser"
       >
         Сотрудник:
-        <YBadges
-          class="result-work__responsible-select-employee__badge"
-          disabled
-          :type="state.userInitial != 'Все' ? 'blue' : 'default'"
-          :text="state.userInitial"
-        />
+        <div class="result-work__responsible-select-employee-popover">
+          <YBadges
+            class="result-work__responsible-select-employee__badge"
+            disabled
+            :type="state.userInitials != 'Все' ? 'blue' : 'default'"
+            :text="
+              state.userInitials != 'Все'
+                ? state.userInitials[0]
+                : state.userInitials
+            "
+          />
+          <YPopoverHover v-if="state.userInitials != 'Все'">
+            <YBadges
+              :text="state.userInitials[0]"
+              type="blue"
+              choosed
+              @choose="clearOneUser"
+            />
+          </YPopoverHover>
+        </div>
+        <div
+          class="result-work__responsible-select-employee-counter"
+          v-if="state.countUsers > 0"
+        >
+          <span> + {{ state.countUsers }}</span>
+          <YPopoverHover>
+            <template v-for="(item, inx) in state.userInitials" :key="inx">
+              <YBadges
+                v-if="inx > 0"
+                :text="item"
+                type="blue"
+                choosed
+                @choose="clearOneUser"
+              />
+            </template>
+          </YPopoverHover>
+        </div>
         <YButton
-          v-if="state.userInitial != 'Все'"
+          v-if="state.userInitials != 'Все'"
           size="small"
           type="ghost"
           @click="clearUsers"
         >
           <YIcon name="cross-small" width="20" height="20" />
         </YButton>
-        <span v-if="state.countUsers > 0"> + {{ state.countUsers }}</span>
       </YButton>
       <YSelectFilter
         title="Операция:"
@@ -68,7 +98,7 @@
     <ModalUsersList
       v-show="state.openModal"
       :open-modal="state.openModal"
-      :user-initial="state.userInitial"
+      :user-initial="state.userInitials[0]"
       :data-testid="`ResultWork-ModalUsersList${state.obj?.userId}`"
       @close="state.openModal = false"
       @unmount="unmountUser"
@@ -95,7 +125,7 @@ const state = reactive({
     typeOperation: null,
     userId: null
   },
-  userInitial: 'Все',
+  userInitials: 'Все' as Array<string> | string,
   selectTypeOperation: 'Все',
   noOpenModal: false,
   countUsers: 0,
@@ -113,12 +143,12 @@ const selectUser = (): void => {
 };
 
 watch(
-  () => [state.selectTypeOperation, state.userInitial, state.dateRange],
+  () => [state.selectTypeOperation, state.userInitials, state.dateRange],
   () => {
     const date = getDefaultDate();
     if (
       state.selectTypeOperation == 'Все' &&
-      state.userInitial == 'Все' &&
+      state.userInitials == 'Все' &&
       areDatesEqual(state.dateRange.start, date.start) &&
       areDatesEqual(state.dateRange.end, date.end)
     ) {
@@ -130,14 +160,26 @@ watch(
 );
 
 const clearUsers = (): void => {
-  state.userInitial = 'Все';
+  state.userInitials = 'Все';
   state.obj.userId = null;
   state.countUsers = 0;
   state.noOpenModal = true;
 };
 
+const clearOneUser = (_: boolean, text: string): void => {
+  state.userInitials =
+    Array.isArray(state.userInitials) &&
+    state.userInitials.filter(initial => initial != text);
+  state.countUsers--;
+  if (state.countUsers < 0) {
+    state.obj.userId = null;
+    state.userInitials = 'Все';
+  }
+  state.noOpenModal = true;
+};
+
 const clearResponsibleUser = (): void => {
-  state.userInitial = 'Все';
+  state.userInitials = 'Все';
   state.selectTypeOperation = 'Все';
   state.obj.userId = null;
   state.obj.typeOperation = null;
@@ -153,7 +195,7 @@ const selectOperation = (val: string): void => {
 };
 
 const unmountUser = (user: any): void => {
-  state.userInitial = user.map(item => item.login)[0] || 'Все';
+  state.userInitials = user.map(item => item.login) || 'Все';
   state.obj.userId = user.map(item => item.id)[0];
   state.countUsers = Math.max(0, user.length - 1);
   state.openModal = false;
@@ -223,6 +265,10 @@ button.button-yui-kit.result-work__responsible-select-employee {
       overflow: hidden;
     }
   }
+
+  & :deep(.filter__options) {
+    max-height: 425px;
+  }
 }
 
 :deep(button.date-picker-yui-kit__header-btn),
@@ -231,6 +277,28 @@ button.result-work__responsible-select-employee {
     padding: 0;
     margin: 0;
     min-height: 24px;
+  }
+}
+
+.result-work__responsible-select-employee-popover,
+.result-work__responsible-select-employee-counter {
+  position: relative;
+  &:hover,
+  &:focus {
+    & .popover-hover-yui-kit {
+      display: grid;
+    }
+  }
+  & .popover-hover-yui-kit {
+    display: none;
+  }
+}
+
+.result-work__responsible-select-employee-counter {
+  color: var(--grey6);
+  &:hover,
+  &:focus {
+    color: var(--border-blue);
   }
 }
 </style>
