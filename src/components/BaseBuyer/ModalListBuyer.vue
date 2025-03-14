@@ -140,7 +140,7 @@
  * Кликнул на 'Присвоить к...' -> Присвоить к Поставщику
  */
 
-import { computed, nextTick, onMounted, reactive } from 'vue';
+import { ref, computed, nextTick, onMounted, reactive } from 'vue';
 import {
   ModelCompany,
   DtoEnumCompanyType,
