@@ -103,30 +103,26 @@
           </YButton>
 
           <YTooltip
-            :is-show="isTypeMaterialId"
             data-testid="MaterialsPage-Content-Buttons-Tooltip-2"
+            hint="Сначала выберите Тип"
           >
-            <template #default>
-              <YButton
-                class="materials-page__button"
-                :disabled="isTypeMaterialId"
-                @click="createMat('SUBTYPE')"
-                data-testid="MaterialsPage-Content-Buttons-Button-2"
-              >
-                <template #left-icon>
-                  <YIcon
-                    :width="16"
-                    :height="16"
-                    name="plus"
-                    data-testid="MaterialsPage-Content-Buttons-Button-2-Icon"
-                  />
-                </template>
+            <YButton
+              class="materials-page__button"
+              :disabled="isTypeMaterialId"
+              @click="createMat('SUBTYPE')"
+              data-testid="MaterialsPage-Content-Buttons-Button-2"
+            >
+              <template #left-icon>
+                <YIcon
+                  :width="16"
+                  :height="16"
+                  name="plus"
+                  data-testid="MaterialsPage-Content-Buttons-Button-2-Icon"
+                />
+              </template>
 
-                <template #default> Создать подтип</template>
-              </YButton>
-            </template>
-
-            <template #tooltip> Сначала выберите Тип </template>
+              <template #default> Создать подтип</template>
+            </YButton>
           </YTooltip>
 
           <YButton
