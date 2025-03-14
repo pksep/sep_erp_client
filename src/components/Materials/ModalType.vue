@@ -67,7 +67,7 @@
                 <YTableTh
                   class="modal-type__th"
                   data-testid="ModalType-Content-Characters-Table-HeadRow-th-2"
-                  >Наимнование</YTableTh
+                  >Наименование</YTableTh
                 >
 
                 <YTableTh
@@ -249,49 +249,49 @@ const characters = ref<Record<TCharacter, IMaterialCharacter>>({
     id: 6,
     isActive: false,
     name: 'Длина (Д)',
-    measure: 'mm',
+    measure: 'мм',
     type: MaterialCharacterTypeEnum.permanent
   },
   width: {
     id: 6,
     isActive: false,
     name: 'Ширина (Ш)',
-    measure: 'mm',
+    measure: 'мм',
     type: MaterialCharacterTypeEnum.permanent
   },
   height: {
     id: 6,
     isActive: false,
     name: 'Высота (В)',
-    measure: 'mm',
+    measure: 'мм',
     type: MaterialCharacterTypeEnum.permanent
   },
   wallThickness: {
     id: 6,
     isActive: false,
     name: 'Толщина стенки (ТС)',
-    measure: 'mm',
+    measure: 'мм',
     type: MaterialCharacterTypeEnum.permanent
   },
   outsideDiameter: {
     id: 6,
     isActive: false,
     name: 'Наружный диаметр (НД)',
-    measure: 'mm',
+    measure: 'мм',
     type: MaterialCharacterTypeEnum.permanent
   },
   thickness: {
     id: 6,
     isActive: false,
     name: 'Толщина (Т)',
-    measure: 'mm',
+    measure: 'мм',
     type: MaterialCharacterTypeEnum.permanent
   },
   areaCrossSectional: {
     id: 8,
     isActive: true,
     name: 'Площадь сечения (ПС)',
-    measure: 'm2',
+    measure: 'м.кв',
     type: MaterialCharacterTypeEnum.variable
   }
 });

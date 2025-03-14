@@ -92,8 +92,8 @@
           >
             <template #left-icon>
               <YIcon
-                :width="16"
-                :height="16"
+                :width="13"
+                :height="13"
                 name="plus"
                 data-testid="MaterialsPage-Content-Buttons-Button-1-Icon"
               />
@@ -103,6 +103,7 @@
           </YButton>
 
           <YTooltip
+            :is-can-show="isTypeMaterialId"
             data-testid="MaterialsPage-Content-Buttons-Tooltip-2"
             hint="Сначала выберите Тип"
           >
@@ -114,8 +115,8 @@
             >
               <template #left-icon>
                 <YIcon
-                  :width="16"
-                  :height="16"
+                  :width="13"
+                  :height="13"
                   name="plus"
                   data-testid="MaterialsPage-Content-Buttons-Button-2-Icon"
                 />
@@ -133,8 +134,8 @@
           >
             <template #left-icon>
               <YIcon
-                :width="16"
-                :height="16"
+                :width="13"
+                :height="13"
                 name="editing"
                 data-testid="MaterialsPage-Content-Buttons-Button-2-Icon"
               />
@@ -275,6 +276,7 @@ const unmount = async res => {
   if (state.typeObject === 'TYPE') {
     data.characteristics = res?.characteristics;
 
+    data.instance_type = state.instance;
     if (res?.typeMaterial) {
       data.id = res.typeMaterial?.id;
 
@@ -352,12 +354,10 @@ const createMat = async (type: 'SUBTYPE' | 'TYPE' = 'TYPE') => {
   if (type === 'SUBTYPE') {
     if (!state.type) return showMessage('', 'Сначала выберите тип', 'i');
     state.keyModalSubtype = random(1, 999);
+    modalTitle.value = 'Создание подтипа материала';
     state.typeObject = 'SUBTYPE';
   } else if (type === 'TYPE') {
-    modalTitle.value =
-      type === 'TYPE'
-        ? 'Создание типа материала'
-        : 'Создание подтипа материала';
+    modalTitle.value = 'Создание типа материала';
     state.typeObject = 'TYPE';
     state.selectInstance = null;
     state.keyModals = random(1, 999);
@@ -446,11 +446,11 @@ const removeItem = () => {
 onMounted(async () => {
   const { instance } = route.params;
   if (Number(instance) == InstansMaterial.parts)
-    state.titlePage = '3. Материалы (типы и подтипы)';
+    state.titlePage = 'Базы материалов; материалы для заготовок';
   if (Number(instance) == InstansMaterial.purchased)
-    state.titlePage = '4. Покупные Детали (типы и подтипы)';
+    state.titlePage = 'Базы материалов; покупные детали';
   if (Number(instance) == InstansMaterial.consumable)
-    state.titlePage = '5. Расходные материалы (типы и подтипы)';
+    state.titlePage = 'Базы материалов; расходные материалы';
 
   state.instance = Number(instance);
 });
@@ -478,7 +478,7 @@ onMounted(async () => {
   gap: 10px;
 }
 .materials-page__table {
-  --table-body-max-height: calc(58vh - 120px);
+  --table-body-max-height: calc(68vh - 120px);
   height: 100%;
   width: 100%;
   padding: 15px 5px 15px 15px;
@@ -490,7 +490,8 @@ onMounted(async () => {
   gap: 10px;
 }
 
-.materials-page__button {
-  padding: 11.5px 13px;
+.materials-page .materials-page__button {
+  padding: 10.5px 13px;
+  gap: 10px;
 }
 </style>

@@ -80,7 +80,7 @@
                   class="modal-subtype__th"
                   data-testid="ModalSubtype-Content-Characters-HeadRow-Th-1"
                 >
-                  Наимнование
+                  Наименование
                 </YTableTh>
 
                 <YTableTh
@@ -333,9 +333,11 @@ onMounted(() => {
   color: var(--blue1);
 }
 
-.modal-subtype__input {
+.modal-subtype .modal-subtype__input {
   width: 100%;
   margin: 0;
+
+  background-color: #f2f7ff;
 }
 .modal-subtype__buttons {
   display: flex;
