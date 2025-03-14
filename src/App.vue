@@ -41,11 +41,17 @@ const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 
-const breadcrumbs = computed(() =>
-  route.path === '/' ? null : getBreadCrumbs(route)
-);
+const breadcrumbs = computed(() => getBreadCrumbs(route));
 
 const getBreadCrumbs = (route, answer = []) => {
+  if (route.path === '/') {
+    return [
+      {
+        title: 'Главная',
+        path: '/'
+      }
+    ];
+  }
   answer.unshift({
     title: route.name,
     path: route.path

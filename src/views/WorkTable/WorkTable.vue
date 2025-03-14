@@ -1,47 +1,41 @@
 <template>
-  <div>
-    <div>
-      <div>
-        <IssueForMe />
-      </div>
-    </div>
-    <div class="block-two">
-      <h3>План по операциям</h3>
-      <MiniNavigation
-        @unmount="filterTypeWorkers"
-        :default_item="false"
-        :arrData="['Металлообработка', 'Сборка']"
-      />
-      <div class="operation-block">
-        <div
-          class="type-operation"
-          v-for="(operation, inx) of state.getTypeOperations"
-          :key="operation"
-          @click="openWorkerByOperation(operation)"
-        >
-          <span>{{ inx + 1 }}.</span>
-          <span>
-            <span npo-copy>
-              {{ operation.name }}
-            </span>
+  <BasePage>
+    <template #title> План по операциям </template>
 
-            <span>({{ operation.couns_working }})</span></span
-          >
+    <template #default>
+      <div class="work-table-page">
+        <div>
+          <YSwitch
+            class="switch"
+            :items="['Металлообработка', 'Сборка']"
+            @change="filterTypeWorkers"
+          />
+          <div class="cards">
+            <Card
+              class="card"
+              v-for="operation of state.getTypeOperations"
+              :key="operation"
+              @click="openWorkerByOperation(operation)"
+            >
+              {{ operation.name }} ({{ operation.couns_working }})
+            </Card>
+          </div>
         </div>
-      </div>
-    </div>
 
-    <Loader v-if="state.loader" />
-  </div>
+        <Loader v-if="state.loader" />
+      </div>
+    </template>
+  </BasePage>
 </template>
 
 <script setup lang="ts">
-import IssueForMe from '@/components/Issue/IssueForMe';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useIssueStore } from '@/stores/issue';
 import { useOperationStore } from '@/stores/operation';
+import { Card } from 'sep-yui';
+import BasePage from '@/components/BasePage/BasePage.vue';
 
 const authStore = useAuthStore();
 const issueStore = useIssueStore();
@@ -64,8 +58,8 @@ const openWorkerByOperation = oper => {
   router.push({ path: `${str}${oper.id}/${oper.name}` });
 };
 
-const filterTypeWorkers = async selectInx => {
-  state.isWorker = selectInx;
+const filterTypeWorkers = async ({ index }) => {
+  state.isWorker = index;
 
   state.loader = true;
   await operationStore.getAllTypeOperationsStatic({
@@ -87,13 +81,22 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.wort-page-table {
-  font-size: 16px;
-}
-.block-one {
-  width: max-content;
-}
-.block-one > .scroll-table {
-  width: inherit;
+.work-table-page {
+  & .switch {
+    width: max-content;
+  }
+
+  & .cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 15px;
+
+    & .card {
+      width: 250px;
+      text-align: center;
+      margin: 0;
+    }
+  }
 }
 </style>
