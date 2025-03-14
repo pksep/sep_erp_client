@@ -63,41 +63,91 @@
                 <td class="table-yui-kit__td">
                   {{ operation.full_name }}
                 </td>
-                <td class="table-yui-kit__td">
+                <td class="table-yui-kit__td table-yui-kit__td-center">
                   {{ operation.preTime }}
                 </td>
-                <td class="table-yui-kit__td">
+                <td class="table-yui-kit__td table-yui-kit__td-center">
                   {{ operation.helperTime }}
                 </td>
-                <td class="table-yui-kit__td">
+                <td class="table-yui-kit__td table-yui-kit__td-center">
                   {{ operation.mainTime }}
                 </td>
-                <td class="table-yui-kit__td">
-                  {{ getName(JSON.parse(operation.eqList), operation.eqID) }}
+                <td class="table-yui-kit__td align-start">
+                  <div v-if="operation.eqList" class="attachment_links">
+                    <p
+                      class="attachment_link"
+                      v-for="attachment in JSON.parse(operation.eqList)"
+                      :key="attachment.id"
+                      @click.stop="
+                        openItemModal(
+                          attachment.id,
+                          ActionEntityTypes.equipment
+                        )
+                      "
+                    >
+                      {{ attachment.name }}
+                    </p>
+                  </div>
                 </td>
-                <td class="table-yui-kit__td">
-                  {{
-                    getName(
-                      JSON.parse(operation.instrumentList),
-                      operation.instrumentID
-                    )
-                  }}
+                <td class="table-yui-kit__td align-start">
+                  <div v-if="operation.instrumentList" class="attachment_links">
+                    <p
+                      class="attachment_link"
+                      v-for="attachment in JSON.parse(operation.instrumentList)"
+                      :key="attachment.id"
+                      @click.stop="
+                        openItemModal(
+                          attachment.id,
+                          ActionEntityTypes.instrument
+                        )
+                      "
+                    >
+                      {{ attachment.name }}
+                    </p>
+                  </div>
                 </td>
-                <td class="table-yui-kit__td">
-                  {{
-                    getName(
-                      JSON.parse(operation.instrumentOsnList),
-                      operation.instrumentOsnID
-                    )
-                  }}
+                <td class="table-yui-kit__td align-start">
+                  <div
+                    v-if="operation.instrumentOsnList"
+                    class="attachment_links"
+                  >
+                    <p
+                      class="attachment_link"
+                      v-for="attachment in JSON.parse(
+                        operation.instrumentOsnList
+                      )"
+                      :key="attachment.id"
+                      @click.stop="
+                        openItemModal(
+                          attachment.id,
+                          ActionEntityTypes.instrument
+                        )
+                      "
+                    >
+                      {{ attachment.name }}
+                    </p>
+                  </div>
                 </td>
-                <td class="table-yui-kit__td">
-                  {{
-                    getName(
-                      JSON.parse(operation.instrumentMerList),
-                      operation.instrumentMerID
-                    )
-                  }}
+                <td class="table-yui-kit__td align-start">
+                  <div
+                    v-if="operation.instrumentMerList"
+                    class="attachment_links"
+                  >
+                    <p
+                      v-for="attachment in JSON.parse(
+                        operation.instrumentMerList
+                      )"
+                      :key="attachment.id"
+                      @click.stop="
+                        openItemModal(
+                          attachment.id,
+                          ActionEntityTypes.instrument
+                        )
+                      "
+                    >
+                      {{ attachment.name }}
+                    </p>
+                  </div>
                 </td>
               </tr>
             </template>
@@ -168,6 +218,24 @@
         Сохранить
       </YButton>
     </div>
+
+    <ModalInstrumentInformation
+      v-if="
+        !!state.showItemId &&
+        state.showItemType === ActionEntityTypes.instrument
+      "
+      :id="state.showItemId"
+      @unmount="closeItemModal"
+    />
+
+    <ModalInformation
+      v-if="
+        !!state.showItemId && state.showItemType === ActionEntityTypes.equipment
+      "
+      :id="state.showItemId"
+      @unmount="closeItemModal"
+    />
+
     <ModalAddOperation
       v-if="state.operationShow"
       :operation="state.selectedOperation"
@@ -212,6 +280,10 @@ import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ModalAddOperation from '@/components/BaseDetal/ModalAddOperation.vue';
 import BanDialog from '@/UI/BanDialog.vue';
 import print from 'print-js';
+import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
+import ModalInformation from '@/components/Equipment/ModalInformation';
+
+type typeOfItem = ActionEntityTypes | null;
 
 const techProcessStore = useTechProcess();
 const authStore = useAuthStore();
@@ -227,6 +299,8 @@ const state = reactive({
   historyShow: false,
   banDialogOpen: false,
   openModal: false,
+  showItemId: null,
+  showItemType: null as typeOfItem,
   formData: null,
   selectedOperation: null,
   description: '',
@@ -239,13 +313,19 @@ const state = reactive({
   )
 });
 
+const openItemModal = (id: number, type: ActionEntityTypes) => {
+  state.showItemId = id;
+  state.showItemType = type;
+};
+
+const closeItemModal = () => {
+  state.showItemId = null;
+  state.showItemType = null;
+};
+
 const handleSelect = (operation: ModelOperation) => {
   state.selectedOperation =
     operation.id === state.selectedOperation?.id ? null : operation;
-};
-
-const getName = (arr: any): string => {
-  return arr?.map(item => item.name).join(',') || '-';
 };
 
 const openCreateInformation = (): void => {
@@ -378,11 +458,10 @@ th.table-yui-kit__th {
 
 .modal-tech-process {
   min-height: 100vh;
-  padding: 10px;
   display: grid;
   width: 80%;
   overflow-x: hidden;
-  & :deep(.modal-yui-kit__modal-content) {
+  & > :deep(.modal-yui-kit__modal-content) {
     padding: 30px;
   }
 }
@@ -410,8 +489,7 @@ th.table-yui-kit__th {
 .modal-tech-process__title {
   font-size: 20px;
   font-weight: bold;
-  margin: 0;
-  margin-bottom: 15px;
+  margin: 0 0 15px;
 }
 
 .modal-tech-process__documents {
@@ -466,5 +544,23 @@ th.table-yui-kit__th {
   cursor: move;
   touch-action: none;
   user-select: none;
+}
+
+.attachment_links {
+  padding: 0;
+
+  & > p {
+    margin: 0;
+    cursor: pointer;
+    color: var(--blue1);
+    text-decoration: underline;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+.align-start {
+  align-content: start;
 }
 </style>

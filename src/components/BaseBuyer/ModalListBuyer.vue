@@ -54,6 +54,7 @@
             <tbody
               class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
               @scroll="e => nextTick(() => callPagination(e))"
+              ref="tbodyRef"
             >
               <tr
                 v-for="buyer in state.allBuyers"
@@ -162,6 +163,8 @@ const emits = defineEmits(['unmount', 'change']);
 
 const companyStore = useCompanyStore();
 
+const tbodyRef = ref<HTMLTableSectionElement | null>(null);
+
 const state = reactive({
   openModal: false,
   selectedBuyer: null,
@@ -191,6 +194,7 @@ const closeModal = () => {
 };
 
 const unmountFilterTypes = async (types: string[]): Promise<void> => {
+  state.currentPage = 0;
   state.params = {
     ...state.params,
     filterByTypes: types
@@ -199,6 +203,7 @@ const unmountFilterTypes = async (types: string[]): Promise<void> => {
 };
 
 const unmountFilterParams = async (params): Promise<void> => {
+  state.currentPage = 0;
   state.params = { ...state.params, ...params };
   await updateData();
 };
@@ -215,6 +220,10 @@ const updateData = async () => {
     page: state.currentPage,
     searchString: state.searchString
   });
+
+  if (state.currentPage === 0) {
+    if (tbodyRef.value) tbodyRef.value.scrollTop = 1;
+  }
 };
 const paginationFetch = async () => {
   state.loader = true;
@@ -224,7 +233,6 @@ const paginationFetch = async () => {
   return res;
 };
 const callPagination = event => {
-  console.log('test');
   handleScroll({
     event,
     fetchFunction: paginationFetch,
