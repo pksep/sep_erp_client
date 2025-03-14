@@ -53,6 +53,7 @@ const cancel = (): void => {
 
 const ban = (): void => {
   emits('ban');
+  cancel();
 };
 </script>
 

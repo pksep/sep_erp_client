@@ -46,7 +46,6 @@ const breadcrumbs = computed(() =>
 );
 
 const getBreadCrumbs = (route, answer = []) => {
-  console.log(route);
   answer.unshift({
     title: route.name,
     path: route.path
@@ -179,6 +178,10 @@ input {
   border: 1px solid #d3d3d3;
   padding: 5px;
   width: max-content;
+}
+
+input[type='checkbox'] {
+  padding: 0;
 }
 
 .fullName-yui-kit {

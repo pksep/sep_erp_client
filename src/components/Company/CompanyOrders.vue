@@ -2,7 +2,7 @@
   <div class="company_orders">
     <h4>Поставки/покупки</h4>
     <FilterOrders :type="props.type" />
-    <FilterType label="" title="Статус:" is="statusType" />
+    <FilterType label="" title="Статус:" is="statusType" :max-show-count="1" />
     <div>
       <div class="table-yui-kit__border table-yui-kit-with-scroll">
         <table class="table-yui-kit">
