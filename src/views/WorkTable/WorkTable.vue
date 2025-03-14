@@ -45,14 +45,14 @@ const state = reactive({
   srokList: ['Срочно', 'Нормально', 'Отложено', 'На контроль'],
   loader: true,
 
-  isWorker: 1, // 1 - metall, 2 - ass
+  isWorker: 0, // 0 - metall, 1 - ass
   getAuth: computed(() => authStore.getAuth),
   getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
 
 const openWorkerByOperation = oper => {
   const str =
-    state.isWorker === 1
+    state.isWorker === 0
       ? '/metalloworking/operation-metall/'
       : '/assembly/operation-assemble/';
   router.push({ path: `${str}${oper.id}/${oper.name}` });
@@ -63,7 +63,7 @@ const filterTypeWorkers = async ({ index }) => {
 
   state.loader = true;
   await operationStore.getAllTypeOperationsStatic({
-    forWorking: state.isWorker === 1 ? 'metall' : 'ass'
+    forWorking: state.isWorker === 0 ? 'metall' : 'ass'
   });
 
   state.loader = false;
