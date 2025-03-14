@@ -5,6 +5,7 @@
       class="switch__block"
       :items="state.instruments"
       @change="({ index }) => instansTools(index)"
+      :default-value="state.instruments[state.instanceType]"
     />
   </div>
   <div class="tables">
@@ -71,13 +72,18 @@ import Filter from '@/UI/Filter';
 import PaginationTable from '@/UI/PaginationTable';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import { ParametrsType } from '@/UI/types/pagination-table';
+import { ITableInstrumentList } from '@/components/Instrument/interfaces/interfaces';
 
 const instrumentStore = useInstrumentStore();
+
+const props = withDefaults(defineProps<ITableInstrumentList>(), {
+  instanceTypeIndex: 0
+});
 
 const state = reactive({
   showInstrument: false,
   keyWhenModalGenerateFileOpen: random(1, 999),
-  instanceType: 0,
+  instanceType: props.instanceTypeIndex,
   filterParams: {
     isSortedByAttention: false,
     isSortedByDate: false,

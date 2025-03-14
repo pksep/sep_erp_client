@@ -291,7 +291,7 @@ watch(
         znach: 0
       }
     };
-    state.obj.workpieceCharacterization.map(item => {
+    state.obj.workpieceCharacterization?.map(item => {
       switch (item.key) {
         case 'length':
           characteristics.length.znach = item.znach;

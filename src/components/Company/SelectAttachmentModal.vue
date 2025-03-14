@@ -18,6 +18,7 @@
         <TableInstrumentList
           v-if="props.is === ActionEntityTypes.instrument"
           @set="unmountSetAttachment"
+          :instance-type-index="props.filterInstanceTypeIndex"
         />
         <TableInventaryList
           v-if="props.is === ActionEntityTypes.inventary"
@@ -82,7 +83,8 @@ import TableInventaryList from '@/components/Inventary/TableInventaryList.vue';
 const emits = defineEmits(['unmount', 'response']);
 
 const props = withDefaults(defineProps<ISelectAttachmentModal>(), {
-  list: () => []
+  list: () => [],
+  filterInstanceTypeIndex: 0
 });
 
 interface IStateType {
