@@ -258,11 +258,10 @@ import Specification from '@/components/Specification/Specification';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import type { ICreatorProps } from './interfaces/interfaces';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
 import NodeTable from '@/components/FileBase/NodeTable';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
-import { OptionsObject } from '@/utils/types/types';
+import { unwrapTitle } from '@/utils';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -380,9 +379,6 @@ const unmountFileModal = (res): void => {
 
 const fileUnmount = (res: ModelDocuments): Promise<void> =>
   res?.files.map(file => state.obj.documents.push(file));
-
-const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
-  objectItems.map(item => ({ key: item.login, value: item.initial }));
 
 const unmountTechProcess = (techProcesses): void => {
   if (!techProcesses?.id) return;

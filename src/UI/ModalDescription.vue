@@ -1,15 +1,12 @@
 <template>
-  <YModal
-    :open="state.openModal"
-    @close="closeModal"
-    class="description__modal right-menu-modal"
-  >
-    <div class="description__modal__content">
-      <div class="modal-content">
-        <h3>Примечание</h3>
-        <YTextarea readonly maxlength="250" v-model="state.description" />
-      </div>
-    </div>
+  <YModal :open="state.openModal" @close="closeModal" class="modal-description">
+    <h3 class="modal-description__title">Примечание</h3>
+    <YTextarea
+      disabled
+      class="initial modal-description__textarea"
+      maxlength="250"
+      v-model="state.description"
+    />
   </YModal>
 </template>
 <script setup lang="ts">
@@ -23,6 +20,8 @@
 import { reactive, onMounted } from 'vue';
 import { IModalDescriptionProps } from '@/UI/interfaces/interfaces';
 
+const emits = defineEmits(['close']);
+
 const props = withDefaults(defineProps<IModalDescriptionProps>(), {});
 const state = reactive({
   description: 'Нет Примечания',
@@ -31,33 +30,38 @@ const state = reactive({
 
 const closeModal = () => {
   state.openModal = false;
+  setTimeout(() => emits('close'), 100);
 };
+
 onMounted(() => {
   state.openModal = true;
   if (props.parametrs) state.description = props.parametrs;
+  state.openModal = props.openModal;
 });
 </script>
 
 <style scoped>
-.description__modal {
-  width: max-content;
+dialog.modal-yui-kit.modal-description {
+  display: grid;
+  min-height: 100vh;
+  width: 30%;
+  z-index: 10;
+  padding: 30px;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+}
 
-  & .description__modal__content {
-    padding: 30px;
-    height: 100vh;
-    width: 587px;
+.modal-description__title {
+  font-size: 20px;
+  margin-bottom: 15px;
+  margin-top: 0;
+  font-weight: bold;
+}
 
-    & h3 {
-      font-weight: 700;
-      font-size: 20px;
-      line-height: 24.2px;
-      letter-spacing: 0;
-      margin: 0 0 15px;
-    }
-  }
-
-  :deep(.input-yui-kit) {
-    --white: var(--blue15);
+.modal-description__textarea.input-yui-kit:disabled {
+  & :deep(.input-yui-kit__input) {
+    background-color: var(--blue15);
+    color: var(--text-black);
   }
 }
 </style>

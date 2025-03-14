@@ -40,8 +40,8 @@ export const useOperationStore = defineStore('operation', {
       });
       this.getAllTypeOperations();
     },
-    async getAllTypeOperations() {
-      const res = await Req(`api/operation/typeoperation`);
+    async getAllTypeOperations(light = false) {
+      const res = await Req(`api/operation/typeoperation/${light}`);
       if (!res.ok) return false;
 
       const result = await res.json();
