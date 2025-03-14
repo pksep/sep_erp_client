@@ -453,6 +453,11 @@ onMounted(() => {
 }
 
 .modal-type__radio-text {
+  /* height: 1em; */
+}
+
+.modal-type__radio {
+  margin: 0;
 }
 
 .modal-type__type {
