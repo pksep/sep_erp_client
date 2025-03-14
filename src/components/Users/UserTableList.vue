@@ -209,7 +209,7 @@ const fetchUsersWithPagination = async (): Promise<any> => {
     searchSring: state.searchStr,
     ban: state.isArchiveUsers,
     page: state.currentPage,
-    ids: state.ids || []
+    ids: []
   });
 
   return res;
@@ -250,6 +250,8 @@ const returnUsers = (): void => {
 
 onMounted(async () => {
   state.loader = true;
+  usersStore.clearUsersFromPagination();
+  state.currentPage = 1;
   const res = await fetchUsersWithPagination();
 
   if (res.rows?.length) {
