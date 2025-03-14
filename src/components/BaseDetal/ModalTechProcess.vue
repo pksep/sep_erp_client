@@ -135,7 +135,10 @@
     </section>
 
     <section class="modal-tech-process__documents">
-      <div class="modal-tech-process__documents-media">
+      <div
+        class="modal-tech-process__documents-media"
+        v-if="state.documents?.length"
+      >
         <h4 class="modal-tech-process__heading">Медиа файлы</h4>
         <AttachFileComponent v-model="state.documents" />
       </div>
