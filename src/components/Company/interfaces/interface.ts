@@ -9,6 +9,7 @@ import {
 
 export interface IModalCompany {
   id?: number;
+  viewOnly?: boolean;
 }
 
 export interface IAttachCompanyComponent {
@@ -36,4 +37,5 @@ export interface IFilterAttachmentList {
 export interface ISelectAttachmentModal {
   is: ActionEntityTypes;
   list: any[];
+  filterInstanceTypeIndex?: number;
 }

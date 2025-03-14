@@ -28,15 +28,13 @@ const state = reactive({
   openModal: false
 });
 
-const closeModal = (): void => {
+const closeModal = () => {
   state.openModal = false;
-
-  setTimeout(() => {
-    emits('close');
-  }, 100);
+  setTimeout(() => emits('close'), 100);
 };
 
 onMounted(() => {
+  state.openModal = true;
   if (props.parametrs) state.description = props.parametrs;
   state.openModal = props.openModal;
 });
