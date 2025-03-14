@@ -28,9 +28,10 @@
               }
             "
             @dblclickItem="infoModalProduct"
+            data-testid="OstatkPCBD-Product"
           />
         </div>
-        <div data-testid="OstatkPCBD-Div-CbedTable">
+        <div data-testid="OstatkPCBD-Div-Cbed">
           <OstatkiPCBDTable
             type="cbed"
             :items="state.allCbed"
@@ -51,9 +52,10 @@
               }
             "
             @dblclickItem="infoModalCbed"
+            data-testid="OstatkPCBD-Cbed"
           />
         </div>
-        <div data-testid="OstatkPCBD-Div-DetalTable">
+        <div data-testid="OstatkPCBD-Div-Detal">
           <OstatkiPCBDTable
             type="detal"
             :items="state.allDetal"
@@ -74,6 +76,7 @@
               }
             "
             @dblclickItem="infoDetal"
+            data-testid="OstatkPCBD-Detal"
           />
         </div>
       </div>
