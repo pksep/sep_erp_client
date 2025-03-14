@@ -12,7 +12,7 @@
       </thead>
       <tbody data-testid="TableAction-Tbody">
         <tr
-          data-testid="TableAction-Tbody-TableRow"
+          data-testid="TableAction-Tbody-SearchRow"
           v-if="props.type === ActionEntityTypes.mark"
         >
           <td colspan="3" data-testid="TableAction-Tbody-TableCellSearch">

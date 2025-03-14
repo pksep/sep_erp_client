@@ -31,7 +31,7 @@
         </tr>
       </thead>
       <tbody data-testid="TableBuyer-Tbody">
-        <tr data-testid="TableBuyer-Tbody-TrSearch">
+        <tr data-testid="TableBuyer-Tbody-SearchRow">
           <td colspan="2">
             <Search
               :placeholder="`Поиск по наименованиям и ИНН`"

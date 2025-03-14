@@ -40,7 +40,7 @@
                 Подробнее
               </th>
             </tr>
-            <tr>
+            <tr data-testid="ComingToSclad-TableHeader-SearchRow">
               <td colspan="1" data-testid="ComingToSclad-TableHeader-Search">
                 Поиск:
               </td>

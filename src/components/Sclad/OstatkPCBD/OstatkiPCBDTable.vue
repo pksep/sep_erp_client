@@ -61,7 +61,7 @@
             В наборах
           </th>
         </tr>
-        <tr>
+        <tr data-testid="OstatkiPCBDTable-SearchRow">
           <td colspan="5">
             <Search
               :placeholder="props.keySearchText"

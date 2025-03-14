@@ -288,12 +288,12 @@
               />
             </th>
           </tr>
-          <tr id="search_th">
-            <th colspan="7">
+          <tr id="search_th" data-testid="TableOperation-SearchRow">
+            <th colspan="7" data-testid="TableOperation-Thead-Search">
               <Search
                 :placeholder="'Поиск по Артиклу и Наименованию'"
                 @unmount="keySearch"
-                data-testid="TableOperation-Search"
+                data-testid="TableOperation-SearchInput"
               />
             </th>
             <th colspan="20" data-testid="TableOperation-Th-Empty"></th>

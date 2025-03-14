@@ -440,7 +440,7 @@
               />
             </th>
           </tr>
-          <tr id="search_th" data-testid="TableOperation-Header-TableRowSearch">
+          <tr id="search_th" data-testid="TableOperation-Header-SearchRow">
             <th colspan="7" data-testid="TableOperation-Header-Search">
               <Search
                 data-testid="TableOperation-Header-SearchInput"

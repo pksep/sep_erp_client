@@ -199,7 +199,7 @@
                 Информация
               </th>
             </tr>
-            <tr data-testid="ComplectKit-TableHeadRow-Search">
+            <tr data-testid="ComplectKit-TableHead-SearchRow">
               <th data-testid="ComplectKit-TableHeader-Search" colspan="7">
                 <Search
                   :placeholder="'Поиск по Артиклу и Наименованию'"

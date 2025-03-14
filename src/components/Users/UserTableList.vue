@@ -28,8 +28,8 @@
               Инициалы
             </th>
           </tr>
-          <tr data-testid="UserTableList-tr-2">
-            <td colspan="3" data-testid="UserTableList-td-Search">
+          <tr data-testid="UserTableList-TableRow2-SearchRow">
+            <td colspan="3" data-testid="UserTableList-TableData-Search">
               <Search
                 :placeholder="'Поиск по Инициалам и Табелю'"
                 @unmount="keySearch"

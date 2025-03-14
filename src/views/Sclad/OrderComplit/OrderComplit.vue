@@ -69,7 +69,7 @@
                 Комплектация
               </th>
             </tr>
-            <tr data-testid="OrderComplit-TableRow-Search">
+            <tr data-testid="OrderComplit-TableRow-SearchRow">
               <th colspan="9">
                 <Search
                   data-testid="OrderComplit-Search-SearchBox"
