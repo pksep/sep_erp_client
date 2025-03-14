@@ -347,7 +347,6 @@ import { useUsersStore } from '@/stores/users';
 import { useMarkStore } from '@/stores/marks';
 import ModalDescription from '@/UI/ModalDescription';
 import { handleScroll } from '@/utils/pagination';
-import { unwrapTitle } from '@/utils';
 import { OperationTime } from '@sep-erp-server/zod-shared';
 import print from 'print-js';
 import type { IRangeForDatePicker } from 'sep-yui';
