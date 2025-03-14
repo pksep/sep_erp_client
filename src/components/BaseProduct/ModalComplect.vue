@@ -596,11 +596,11 @@ onBeforeMount(async () => {
 
   const deepSpetification =
     type === IzdType.cbed
-      ? await cbedStore.getAllChildrensListCbed({
+      ? await cbedStore.getAllChildrensListCbedGraph({
           cbed_id: obj.id,
           ...incldes
         })
-      : await productStore.getAllChildrensListProduct({
+      : await productStore.getAllChildrensListProductGraph({
           product_id: obj.id,
           ...incldes
         });
@@ -611,9 +611,9 @@ onBeforeMount(async () => {
 
   state.entity = deepSpetification;
 
-  state.cbeds = deepSpetification.cbeds;
-  state.detals = deepSpetification.detals.map(detal => {
-    const findMaterial = deepSpetification.materials.find(
+  state.cbeds = deepSpetification.cbedGraph;
+  state.detals = deepSpetification.detalsGraph.map(detal => {
+    const findMaterial = deepSpetification.materialGraph.find(
       material => material.id === detal.mat_zag
     );
     if (findMaterial) {
@@ -629,7 +629,7 @@ onBeforeMount(async () => {
       findMaterial.len = _.round(findMaterial.len, 2);
     }
 
-    const findParent = deepSpetification.cbeds.find(
+    const findParent = deepSpetification.cbedGraph.find(
       cbed => cbed.id === detal.parent_id
     );
     if (findParent) detal.parent_ava = findParent.ava_path;
@@ -640,13 +640,13 @@ onBeforeMount(async () => {
   appendNeeds(deepSpetification.unicalDetalNeeds, state.detals);
   appendNeeds(deepSpetification.unicalCbedNeeds, state.cbeds);
 
-  state.materials.one = deepSpetification.materials.filter(
+  state.materials.one = deepSpetification.materialGraph.filter(
     material => material.instance_type == 1
   );
-  state.materials.two = deepSpetification.materials.filter(
+  state.materials.two = deepSpetification.materialGraph.filter(
     material => material.instance_type == 2
   );
-  state.materials.three = deepSpetification.materials.filter(
+  state.materials.three = deepSpetification.materialGraph.filter(
     material => material.instance_type == 3
   );
 });
