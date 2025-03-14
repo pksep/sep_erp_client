@@ -140,15 +140,15 @@
  */
 
 import { computed, nextTick, onMounted, reactive } from 'vue';
-import { ModelCompany } from '@sep-erp-server/zod-shared';
+import {
+  ModelCompany,
+  DtoEnumCompanyType,
+  EnumCompanyType
+} from '@sep-erp-server/zod-shared';
 import { useCompanyStore } from '@/stores/company';
 import { handleScroll } from '@/utils/pagination';
 import FilterType from '@/UI/FilterType.vue';
 import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
-import {
-  DtoEnumCompanyType,
-  EnumCompanyType
-} from '@sep-erp-server/zod-shared/dist/company/enums/enums';
 
 type ModalListBuyer = {
   defaultBuyer: ModelCompany;

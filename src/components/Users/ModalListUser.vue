@@ -17,7 +17,6 @@
           Сотрудники
         </h3>
         <UserTableList
-          class="modal-list-user__table-list"
           @unmount-user-to-show="setUser"
           :ids="state.userListArr.map(user => user.id) || []"
         />
