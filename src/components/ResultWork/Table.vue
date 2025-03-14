@@ -481,7 +481,7 @@ onMounted(async () => {
   await updateData();
 
   obj.value = {
-    users: unwrapTitle(state.getUsers)
+    users: state.getUsers
   };
 
   state.loader = false;
@@ -525,7 +525,8 @@ table.table-yui-kit tbody.table-yui-kit__tbody {
 
 .result-work__table {
   padding: 15px;
-  overflow: auto;
+  overflow-x: scroll;
+  table-layout: fixed;
   background: var(--white);
   border-radius: 10px;
 }

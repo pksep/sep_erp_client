@@ -17,7 +17,7 @@
       </h3>
       <UserTableList
         @unmount-user-to-show="setUser"
-        :ids="state.userListArr.map(user => user.id)"
+        :ids="state.userListArr.map(user => user.id) || []"
       />
       <div
         v-if="state.userListArr.length"
@@ -141,7 +141,7 @@
  */
 
 import UserTableList from '@/components/Users/UserTableList';
-import { computed, onMounted, reactive, watchEffect } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import type { IModalListUserProps } from '@/components/Users/interfaces/interfaces';
@@ -188,7 +188,16 @@ const closeModal = (): void => {
   emits('close');
 };
 
-watchEffect(() => (state.openModal = props.openModal));
+watch([() => props.usersList, () => props.openModal], () => {
+  state.openModal = props.openModal;
+  if (props.usersList) {
+    state.userListArr = state.getUsers.filter(item =>
+      props.usersList.includes(item.id)
+    );
+  } else {
+    state.userListArr = [];
+  }
+});
 
 onMounted(async () => {
   state.loader = true;
@@ -197,13 +206,11 @@ onMounted(async () => {
 
   state.openModal = props.openModal;
 
-  if (props.usersList && props.usersList?.length) {
-    state.userListArr = props.usersList;
-    return;
+  if (props.usersList) {
+    state.userListArr = state.getUsers.filter(id =>
+      props.usersList.includes(id)
+    );
   }
-  state.userListArr = state.getUsers.filter(
-    item => item.initial === props.userInitial
-  );
 });
 </script>
 

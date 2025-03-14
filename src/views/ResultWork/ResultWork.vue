@@ -98,7 +98,7 @@
     <ModalUsersList
       v-show="state.openModal"
       :open-modal="state.openModal"
-      :user-initial="state.userInitials[0]"
+      :users-list="state.obj.userIds"
       :data-testid="`ResultWork-ModalUsersList${random(1, 999)}`"
       @close="state.openModal = false"
       @unmount="unmountUser"
@@ -172,6 +172,10 @@ const clearOneUser = (_: boolean, text: string): void => {
     Array.isArray(state.userInitials) &&
     state.userInitials.filter(initial => initial != text);
   state.countUsers--;
+  const users = state.obj.users.find(
+    user => user.login != text && state.obj.userIds.includes(user.id)
+  ).id;
+  state.obj.userIds = state.obj.userIds.filter(item => item === users);
   if (state.countUsers < 0) {
     state.obj.userIds = null;
     state.userInitials = 'Все';
@@ -182,6 +186,7 @@ const clearOneUser = (_: boolean, text: string): void => {
 const clearResponsibleUser = (): void => {
   state.userInitials = 'Все';
   state.selectTypeOperation = 'Все';
+  state.countUsers = 0;
   state.obj.userIds = null;
   state.obj.typeOperation = null;
   state.dateRange = getDefaultDate();
@@ -278,6 +283,12 @@ button.result-work__responsible-select-employee {
     padding: 0;
     margin: 0;
     min-height: 24px;
+  }
+}
+
+button.result-work__responsible-select-employee {
+  & button.ghost-yui-kit {
+    min-height: 20px;
   }
 }
 
