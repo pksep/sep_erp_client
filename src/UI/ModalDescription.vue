@@ -1,6 +1,6 @@
 <template>
   <YModal :open="state.openModal" @close="closeModal" class="modal-description">
-    <h3>Примечание</h3>
+    <h3 class="modal-description__title">Примечание</h3>
     <YTextarea
       disabled
       class="initial modal-description__textarea"
@@ -55,6 +55,8 @@ dialog.modal-yui-kit.modal-description {
 
 .modal-description__title {
   font-size: 20px;
+  margin-bottom: 15px;
+  margin-top: 0;
   font-weight: bold;
 }
 

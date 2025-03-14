@@ -82,7 +82,7 @@
                 data-testid="ResultWork-TheadRow1-1Item"
                 class="table-yui-kit__th colored"
                 colspan="3"
-                width="20%"
+                width="30%"
               >
                 За партию
               </th>
@@ -114,7 +114,15 @@
                 scope="col"
                 width="10%"
               >
-                Обозначения
+                Обозначение
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                scope="col"
+                data-testid="ResultWork-TheadRow2-Name"
+                width="10%"
+              >
+                Наименование
               </th>
               <th
                 class="table-yui-kit__th colored"
@@ -127,15 +135,8 @@
               <th
                 class="table-yui-kit__th colored"
                 scope="col"
-                data-testid="ResultWork-TheadRow2-Name"
-                width="30%"
-              >
-                Наименование
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                scope="col"
                 data-testid="ResultWork-TheadRow2-PreTime"
+                width="10%"
               >
                 Подготовительное время, Н.Ч.
               </th>
@@ -143,6 +144,7 @@
                 class="table-yui-kit__th colored"
                 scope="col"
                 data-testid="ResultWork-TheadRow2-AuxTime"
+                width="10%"
               >
                 Вспомогательное время, Н.Ч.
               </th>
@@ -150,6 +152,7 @@
                 class="table-yui-kit__th table-yui-kit__th_no-rounded colored"
                 scope="col"
                 data-testid="ResultWork-TheadRow2-MachTime"
+                width="10%"
               >
                 Машинное время, Н.Ч.
               </th>
@@ -157,18 +160,23 @@
                 class="table-yui-kit__th colored"
                 scope="col"
                 data-testid="ResultWork-TheadRow2-PreparationTime"
+                width="20%"
               >
-                Подготовит-е время, н.ч.
+                Подготовительное время, н.ч.
               </th>
               <th
                 class="table-yui-kit__th colored"
                 data-testid="ResultWork-TheadRow2-HelperTime"
+                width="20%"
+                scope="col"
               >
-                Вспомогат-е время, н.ч.
+                Вспомогательное время, н.ч.
               </th>
               <th
                 class="table-yui-kit__th table-yui-kit__th_no-rounded colored"
                 data-testid="ResultWork-TheadRow2-MachineTime"
+                scope="col"
+                width="40%"
               >
                 Машинное время, н.ч.
               </th>
@@ -221,13 +229,13 @@
                 class="table-yui-kit__td"
                 data-testid="ResultWork-TbodyRow-Tabel"
               >
-                {{ userObject(mark?.user_id)?.tabel }}
+                {{ mark?.user?.tabel || '-' }}
               </td>
               <td
                 class="table-yui-kit__td"
                 data-testid="ResultWork-TbodyRow-Login"
               >
-                {{ userObject(mark.user_id)?.login }}
+                {{ mark?.user?.login || '-' }}
               </td>
               <td
                 class="table-yui-kit__td"
@@ -246,27 +254,26 @@
                 class="table-yui-kit__td"
                 data-testid="ResultWork-TbodyRow-Type"
               >
-                Д
+                {{ mark?.assemble ? 'Сборка' : 'Металлообработка' }}
               </td>
               <td
                 class="table-yui-kit__td"
                 data-testid="ResultWork-TbodyRow-Designation"
               >
-                {{ mark?.metalloworking?.detal?.designation }}
+                {{ mark?.entity?.designation }}
               </td>
               <td
                 class="table-yui-kit__td"
                 data-testid="ResultWork-TbodyRow-Name"
               >
-                {{ mark?.metalloworking?.detal?.name }}
+                {{ mark?.entity?.name }}
               </td>
               <td
                 class="table-yui-kit__td"
                 data-testid="ResultWork-TbodyRow-NumberOrder"
               >
-                {{ mark?.metalloworking?.number_order?.split('_')[0] }}
+                {{ mark.kol }}
               </td>
-
               <td
                 class="table-yui-kit__td"
                 data-testid="ResultWork-TbodyRow-PreTime"
@@ -374,13 +381,6 @@ const state = reactive({
 });
 
 const obj = defineModel();
-
-const userObject = id => {
-  for (const user of state.getUsers) {
-    if (user.id == id) return user;
-  }
-  return null;
-};
 
 const openDescription = description => {
   state.openModal = true;
@@ -492,12 +492,22 @@ onDeactivated(() => {
 </script>
 <style scoped>
 table.table-yui-kit {
-  width: 100%;
+  width: 120%;
   border: none;
   margin-top: 0;
   & th.table-yui-kit__th,
   td.table-yui-kit__td {
     font-size: 14px;
+  }
+  & tr.table-yui-kit__tr.table-yui-kit__tr-search:hover {
+    --background: var(--white);
+  }
+
+  & td.table-yui-kit__td:not(:nth-child(-n + 2)) {
+    text-align: left;
+  }
+  & td.table-yui-kit__td:nth-child(n + 10) {
+    text-align: center;
   }
 }
 
@@ -551,9 +561,9 @@ tr.table-yui-kit__tr.result-work__table-tr2:hover {
   color: var(--text-blue);
 }
 
-table.table-yui-kit__td
-  td.table-yui-kit__td-search
-  div.table-yui-kit__td-search__input {
-  width: 50%;
+table.table-yui-kit th.table-yui-kit__td-search {
+  div.search-yui-kit.table-yui-kit__td-search__input {
+    width: 55% !important;
+  }
 }
 </style>

@@ -49,12 +49,12 @@
             </th>
           </tr>
           <tr
-            class="table-yui-kit__tr"
+            class="table-yui-kit__tr table-yui-kit__tr-search"
             data-testid="UserTableList-Thead-SearchRow"
           >
-            <td
+            <th
               colspan="4"
-              class="table-yui-kit__td-search"
+              class="table-yui-kit__th table-yui-kit__td-search"
               data-testid="UserTableList-Thead-Search"
             >
               <YSearch
@@ -62,7 +62,7 @@
                 v-model="state.searchStr"
                 data-testid="UserTableList-Thead-SearchInput"
               />
-            </td>
+            </th>
           </tr>
         </thead>
         <tbody class="table-yui-kit__tbody" data-testid="UserTableList-Tbody">
@@ -105,25 +105,25 @@
         </tbody>
       </table>
     </div>
-    <YButton
-      size="small"
-      class="modal-list-user__section-button-add"
-      @click="returnUsers"
-      :disabled="!Object.values(state.checked).includes(true)"
-      data-testid="ModalListUser-Section-AddButton"
-    >
-      <template #left-icon>
-        <YIcon
-          name="plus"
-          width="16"
-          height="16"
-          data-testid="ModalListUser-AddButton-Icon"
-        />
-      </template>
-      Добавить
-    </YButton>
-    <Loader v-if="state.loader" data-testid="UserTableList-Loader" />
   </div>
+  <Loader v-if="state.loader" data-testid="UserTableList-Loader" />
+  <YButton
+    size="small"
+    class="modal-list-user__section-button-add"
+    @click="returnUsers"
+    :disabled="!Object.values(state.checked).includes(true)"
+    data-testid="ModalListUser-Section-AddButton"
+  >
+    <template #left-icon>
+      <YIcon
+        name="plus"
+        width="16"
+        height="16"
+        data-testid="ModalListUser-AddButton-Icon"
+      />
+    </template>
+    Добавить
+  </YButton>
 </template>
 <script setup lang="ts">
 /**
@@ -293,6 +293,9 @@ table.table-yui-kit {
     &:first-child {
       user-select: none;
     }
+    &:not(:first-child) {
+      text-align: left;
+    }
   }
 }
 
@@ -302,5 +305,13 @@ input {
 
 .modal-list-user__section-button-add {
   justify-self: end;
+}
+
+table.table-yui-kit tr.table-yui-kit__tr:hover {
+  --background: var(--white);
+}
+
+.modal-list-user__section-button-add {
+  margin-top: -5px;
 }
 </style>
