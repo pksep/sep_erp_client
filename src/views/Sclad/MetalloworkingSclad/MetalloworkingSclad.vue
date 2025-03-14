@@ -376,6 +376,7 @@
                   src="@/assets/img/link.jpg"
                   @click="returnShipmentsDateModal(metalowork?.detal)"
                   class="link_img"
+                  :data-testid="`MetalloworkingSclad-MetaloworkingTable-ShipmentsCell-Image${metalowork?.id}`"
                   atl="Показать"
                 />
               </td>
