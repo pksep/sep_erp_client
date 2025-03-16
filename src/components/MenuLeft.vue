@@ -81,7 +81,7 @@ ul.menu__list {
 .menu__list-icon {
   grid-area: a;
   font-size: 14px;
-  color: #121212;
+  color: var(--text-black);
 }
 
 .menu__list-item.active {
@@ -97,7 +97,7 @@ ul.menu__list {
   gap: 8px;
   cursor: pointer;
   border-radius: 3px;
-  padding: 8px 4px;
+  padding: 7px 4px;
   z-index: 20;
 }
 
@@ -116,7 +116,7 @@ ul.menu__list {
 
 .menu__list-item span.text-item {
   color: var(--text-black);
-  grid-area: b;
+  font-size: 14px;
 }
 
 .menu__list-item.active > :is(span.text-item, svg.icon-yui-kit),

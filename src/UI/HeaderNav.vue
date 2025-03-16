@@ -10,7 +10,7 @@
       <YSearch :show-history="true" placeholder="Поиск" />
     </div>
     <div class="header__user-menu">
-      <YButton class="header__btn-pro"> Улучшить до PRO </YButton>
+      <YButton v-if="false" class="header__btn-pro"> Улучшить до PRO </YButton>
       <div class="header__icon">
         <YIcon name="notification" />
       </div>
@@ -20,7 +20,7 @@
           user: {
             name: state.getAuth ? state.getAuth.login : '',
             role: state.getAuth?.role?.name || '',
-            avatar: state.getAuth?.role?.avatar || '/src/assets/img/avatar.png'
+            avatar: state.getAuth?.role?.avatar || '/img/avatar.png'
           },
           languages: {
             items: ['en', 'ru'],
@@ -85,14 +85,15 @@ onBeforeUnmount(() => clearInterval(idInterval()));
   width: 100vw;
   height: 68px;
   padding: 10px 25px;
-  display: flex;
+  display: grid;
+  grid-auto-flow: column;
   justify-content: space-between;
   align-items: center;
   position: fixed;
   top: 0;
   box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.05);
-  z-index: 8;
-  background-color: #fff;
+  z-index: 2;
+  background-color: var(--white);
 }
 
 .logo__text {
@@ -117,9 +118,10 @@ onBeforeUnmount(() => clearInterval(idInterval()));
 }
 
 .header__search {
-  max-width: 533px;
   width: 533px;
-  height: 40px;
+  & div.search-yui-kit {
+    height: 40px !important;
+  }
 }
 
 .header__user-menu {
@@ -128,13 +130,8 @@ onBeforeUnmount(() => clearInterval(idInterval()));
   gap: 30px;
 }
 
-.header__btn-pro {
-  background: radial-gradient(
-    1910.15% 119.88% at 3.33% 69.79%,
-    rgb(119, 166, 255) 0%,
-    rgb(10, 206, 210) 65.70950746536255%,
-    rgb(26, 228, 182) 100%
-  );
+button.button-yui-kit.header__btn-pro {
+  background: var(--gradient1);
   font-weight: 700;
   font-size: 12px;
   color: #fff;
@@ -142,7 +139,7 @@ onBeforeUnmount(() => clearInterval(idInterval()));
   display: flex;
   align-items: center;
   height: 40px;
-  border-radius: 10px !important;
+  border-radius: 10px;
 }
 
 .header__profile {
