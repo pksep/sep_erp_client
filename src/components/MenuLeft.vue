@@ -1,17 +1,27 @@
 <template>
   <nav class="menu">
     <ul class="menu__list">
-      <li
-        v-for="item in menuItems.filter(
+      <template
+        v-for="(item, inx) in menuItems.filter(
           obj => !obj.accessKey || state.hasAccess(obj.accessKey, 'read')
         )"
-        :key="item.path"
-        :class="['menu__list-item', { active: state.activePath === item.path }]"
-        @click="() => toRouter(item.path)"
+        :key="inx"
       >
-        <YIcon :class="['menu__list-icon']" :name="item.icon" />
-        <span class="text-item">{{ $tt(item.label) }}</span>
-      </li>
+        <li
+          :class="[
+            'menu__list-item',
+            { active: state.activePath === item.path }
+          ]"
+          @click="() => toRouter(item.path)"
+        >
+          <YIcon :class="['menu__list-icon']" :name="item.icon" />
+          <span class="text-item">{{ $tt(item.label) }}</span>
+        </li>
+        <span
+          v-if="inx !== menuItems.length - 1"
+          class="menu__list-border"
+        ></span>
+      </template>
     </ul>
   </nav>
 </template>
@@ -69,6 +79,7 @@ ul.menu__list {
 }
 
 .menu__list-icon {
+  grid-area: a;
   font-size: 14px;
   color: #121212;
 }
@@ -103,6 +114,11 @@ ul.menu__list {
   }
 }
 
+.menu__list-item span.text-item {
+  color: var(--text-black);
+  grid-area: b;
+}
+
 .menu__list-item.active > :is(span.text-item, svg.icon-yui-kit),
 .menu__list-item:hover span.text-item {
   color: var(--active);
@@ -115,7 +131,9 @@ ul.menu__list {
   }
 }
 
-.menu__list-item span {
-  color: var(--text-black);
+.menu__list-border {
+  width: 100%;
+  border-bottom: 0.5px solid var(--blue15);
+  margin-top: -1px;
 }
 </style>
