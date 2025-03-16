@@ -202,7 +202,7 @@
       <Loader v-if="state.loader" />
       <ModalDescription
         v-if="state.showDescriptionModal"
-        :key="state.descriptionKey"
+        :open-modal="state.showDescriptionModal"
         :parametrs="state.description"
       />
       <ModalOpenFile
@@ -284,6 +284,10 @@ const state = reactive({
   description: '',
 
   itemFiles: null,
+  range: {
+    start: null,
+    end: null
+  },
   keyWhenModalGenerateFileOpen: random(1, 999),
 
   loader: false,
@@ -304,17 +308,15 @@ const state = reactive({
   selectedProductId: null
 });
 
-watch(
-  () => props.range,
-  async () => {
-    state.loader = true;
-    shipmentsStore.clearShipments();
-    state.currentPage = 0;
-    state.searchString = '';
-    await updateData();
-    state.loader = false;
-  }
-);
+watch([() => props.range.start, () => props.range.end], async () => {
+  state.range = props.range;
+  state.loader = true;
+  shipmentsStore.clearShipments();
+  state.currentPage = 0;
+  state.searchString = '';
+  await updateData();
+  state.loader = false;
+});
 watch(
   () => props.is_print,
   val => {
@@ -442,6 +444,7 @@ const clearAllFilters = async () => {
   await updateData();
   state.loader = false;
 };
+
 const updateData = async () => {
   state.loader = true;
   if (state.currentPage === 0) {
@@ -451,12 +454,13 @@ const updateData = async () => {
   await shipmentsStore.fetchShipmentsPagination({
     offset: state.currentPage,
     status: props.shipmentStatus,
-    date_range: props.range,
+    date_range: state.range,
     buyer_id: state.buyerIdFromProps,
     search_str: state.searchString
   });
   state.loader = false;
 };
+
 const paginationFetch = async () => {
   if (state.getShipments.length) {
     state.loader = true;
