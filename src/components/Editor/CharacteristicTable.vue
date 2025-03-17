@@ -67,7 +67,7 @@
                   class="characteristic__dropdown"
                   :options="state.units"
                   @change="val => (har.ez = state.units.indexOf(val) + 1)"
-                  :default-option="har.ez"
+                  :default-option="state.units[har.ez]"
                 />
               </td>
               <td :class="['table-yui-kit__td', props.style?.tdStyle?.znach]">
