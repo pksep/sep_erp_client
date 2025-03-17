@@ -1,7 +1,7 @@
 <template>
   <template v-if="state.messages.length">
     <template v-for="(msg, inx) of state.messages" :key="inx">
-      <YNotification
+      <YPushNotification
         :type="getMessageType(msg.type)"
         :push-key="inx"
         :style="style(inx)"
