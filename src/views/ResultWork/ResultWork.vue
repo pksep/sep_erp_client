@@ -24,7 +24,7 @@
         data-testid="ResultWork-ResponsibleBlock-SelectEmployee"
         @click="selectUser"
       >
-        Сотрудник:
+        Сотрудники:
         <div class="result-work__responsible-select-employee-popover">
           <YBadges
             class="result-work__responsible-select-employee__badge"
@@ -72,7 +72,7 @@
         </YButton>
       </YButton>
       <YSelectFilter
-        title="Операция:"
+        title="Вид операции:"
         data-testid="ResultWork-ResponsibleBlock-SelectOperation"
         class="result-work__responsible-select-list"
         no-option-text="Все"
@@ -261,14 +261,13 @@ button.button-yui-kit.result-work__responsible-select-employee {
 .result-work__responsible-select-list {
   & :deep(.filter__header) {
     padding-block: 11px;
+    width: inherit;
+    overflow: hidden;
     & span.filter__header-title {
       overflow: visible !important;
     }
     & .filter__options-badge {
       max-width: 20ch;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      overflow: hidden;
     }
   }
 
