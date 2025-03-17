@@ -110,7 +110,7 @@ export default {
   typeUnits: {
     'technical units': 'Технические единицы',
     'economic units': 'Экономические единицы',
-    'volume units': 'Единицы объема',
+    'volume units': 'Единицы объёма',
     'area units': 'Единицы площади',
     'time units': 'Единицы времени',
     'length units (length l width a height b)':
