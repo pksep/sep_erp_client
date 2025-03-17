@@ -117,6 +117,10 @@ export default {
     'mass units': 'Units of mass',
     'quantitative units': 'Quantitative units'
   },
+  unitDefignationHeaders: {
+    'full record': 'Full record',
+    'short record': 'Short record'
+  },
   unitDefignation: {
     m2: 'm2',
     d: 'd',

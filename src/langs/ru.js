@@ -136,7 +136,9 @@ export default {
     'kg per cubic meter': 'килограмм на кубический метр',
     piece: 'штука',
     liter: 'литр',
-    'cubic meter': 'кубический метр'
+    'cubic meter': 'кубический метр',
+    'full record': 'Полная запись',
+    'short record': 'Краткая запись'
   },
   entityNames: {
     detal: 'Деталь',
