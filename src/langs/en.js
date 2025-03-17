@@ -117,10 +117,6 @@ export default {
     'mass units': 'Units of mass',
     'quantitative units': 'Quantitative units'
   },
-  unitDefignationHeaders: {
-    'full record': 'Full record',
-    'short record': 'Short record'
-  },
   unitDefignation: {
     m2: 'm2',
     d: 'd',
@@ -131,15 +127,17 @@ export default {
     pcs: 'pcs',
     l: 'l',
     m3: 'm3',
-    'square meter': 'square meter',
-    day: 'day',
-    meter: 'meter',
-    millimeter: 'millimeter',
-    kilogram: 'kilogram',
-    'kg per cubic meter': 'kg per cubic metre',
-    piece: 'piece',
-    liter: 'liter',
-    'cubic meter': 'cubic meter'
+    'square meter': 'Square meter',
+    day: 'Day',
+    meter: 'Meter',
+    millimeter: 'Millimeter',
+    kilogram: 'Kilogram',
+    'kg per cubic meter': 'Kg per cubic metre',
+    piece: 'Piece',
+    liter: 'Liter',
+    'cubic meter': 'Cubic meter',
+    'full record': 'Full record',
+    'short record': 'Short record'
   },
   entityNames: {
     detal: 'Part',
