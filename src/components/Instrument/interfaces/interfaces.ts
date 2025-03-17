@@ -16,3 +16,7 @@ export interface IModalBaseToolProps {
 export interface IModalInformationProps {
   id?: number;
 }
+
+export interface ITableInstrumentList {
+  instanceTypeIndex?: number;
+}

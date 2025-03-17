@@ -74,6 +74,7 @@ const props = withDefaults(defineProps<IModalHistoryActionProps>(), {});
 
 const state = reactive({
   loader: false,
+  openShow: false,
   responsible_id: null,
   offset: 0,
   isScrolling: false,

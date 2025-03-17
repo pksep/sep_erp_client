@@ -14,7 +14,8 @@ import {
   comparison,
   shipmentsNull,
   dateToFormat,
-  ShipmentsType
+  ShipmentsType,
+  ChangeDateUrgencyDto
 } from '@sep-erp-server/zod-shared';
 
 export const useShipmentStore = defineStore('shipments', {
@@ -211,21 +212,21 @@ export const useShipmentStore = defineStore('shipments', {
       const formattedData = {
         ...data
       };
-      if (data.date_range?.start && data.date_range?.end) {
-        const startDate = new Date(data.date_range.start);
-        const endDate = new Date(data.date_range.end);
 
-        const localStart = new Date(
-          startDate.getTime() - startDate.getTimezoneOffset() * 60000
-        );
-        const localEnd = new Date(
-          endDate.getTime() - endDate.getTimezoneOffset() * 60000
-        );
-        formattedData.date_range = {
-          start: localStart.toISOString().slice(0, -1),
-          end: localEnd.toISOString().slice(0, -1)
-        };
-      }
+      const startDate = new Date(data.date_range?.start || '1970-01-01');
+      const endDate = new Date(data.date_range?.end || '2100-12-31');
+
+      const localStart = new Date(
+        startDate.getTime() - startDate.getTimezoneOffset() * 60000
+      );
+      const localEnd = new Date(
+        endDate.getTime() - endDate.getTimezoneOffset() * 60000
+      );
+
+      formattedData.date_range = {
+        start: localStart.toISOString().slice(0, -1),
+        end: localEnd.toISOString().slice(0, -1)
+      };
 
       const res = await Req(`api/shipments/pagination`, {
         method: 'post',
@@ -383,6 +384,20 @@ export const useShipmentStore = defineStore('shipments', {
 
       const result = await res.json();
       this.allShipments(result);
+      return result;
+    },
+    async fetchUpdateDateUrgency(data: ChangeDateUrgencyDto) {
+      const res = await Req(`api/shipments/urgency`, {
+        method: 'put',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return false;
+
+      const result = await res.json();
       return result;
     },
     async fetchDocumentsShipments(id) {
