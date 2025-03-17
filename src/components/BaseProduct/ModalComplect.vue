@@ -291,6 +291,16 @@
                   <th data-testid="ModalComplect-BuyMaterialsTableHead-Number">
                     №
                   </th>
+                  <th
+                    data-testid="ModalComplect-BuyMaterialsTableHead-Relative-Designation"
+                  >
+                    Обозначение родителя
+                  </th>
+                  <th
+                    data-testid="ModalComplect-BuyMaterialsTableHead-Relative-Type"
+                  >
+                    Тип родителя
+                  </th>
                   <th data-testid="ModalComplect-BuyMaterialsTableHead-Name">
                     Наименование
                   </th>
@@ -312,6 +322,17 @@
                     :data-testid="`ModalComplect-BuyMaterialsTableBody-Number${material.id}`"
                   >
                     {{ inx + 1 }}
+                  </td>
+
+                  <td
+                    :data-testid="`ModalComplect-BuyMaterialsTableBody-Relative-Designation${material.id}`"
+                  >
+                    {{ material?.parent_designation }}
+                  </td>
+                  <td
+                    :data-testid="`ModalComplect-BuyMaterialsTableBody-Name-Relative-Type${material.id}`"
+                  >
+                    {{ $tt(`entityNames.${material.parent_type}`) }}
                   </td>
                   <td
                     :data-testid="`ModalComplect-BuyMaterialsTableBody-Name${material.id}`"
@@ -339,6 +360,16 @@
                   >
                     №
                   </th>
+                  <th
+                    data-testid="ModalComplect-DetailMaterialsTableHead-Relative-Designation"
+                  >
+                    Обозначение родителя
+                  </th>
+                  <th
+                    data-testid="ModalComplect-DetailMaterialsTableHead-Relative-Type"
+                  >
+                    Тип родителя
+                  </th>
                   <th data-testid="ModalComplect-DetailMaterialsTableHead-Name">
                     Наименование
                   </th>
@@ -365,6 +396,16 @@
                     :data-testid="`ModalComplect-DetailMaterialsTableBody-Number${material.id}`"
                   >
                     {{ inx + 1 }}
+                  </td>
+                  <td
+                    :data-testid="`ModalComplect-BuyMaterialsTableBody-Relative-Designation${material.id}`"
+                  >
+                    {{ material?.parent_designation }}
+                  </td>
+                  <td
+                    :data-testid="`ModalComplect-BuyMaterialsTableBody-Name-Relative-Type${material.id}`"
+                  >
+                    {{ $tt(`entityNames.${material.parent_type}`) }}
                   </td>
                   <td
                     :data-testid="`ModalComplect-DetailMaterialsTableBody-Name${material.id}`"
@@ -401,6 +442,16 @@
                     №
                   </th>
                   <th
+                    data-testid="ModalComplect-ConsumableMaterialsTableHead-Relative-Designation"
+                  >
+                    Обозначение родителя
+                  </th>
+                  <th
+                    data-testid="ModalComplect-ConsumableMaterialsTableHead-Relative-Type"
+                  >
+                    Тип родителя
+                  </th>
+                  <th
                     data-testid="ModalComplect-ConsumableMaterialsTableHead-Name"
                   >
                     Наименование
@@ -427,6 +478,16 @@
                     :data-testid="`ModalComplect-ConsumableMaterialsTableBody-Number${material.id}`"
                   >
                     {{ inx + 1 }}
+                  </td>
+                  <td
+                    :data-testid="`ModalComplect-ConsumableMaterialsTableBody-Relative-Designation${material.id}`"
+                  >
+                    {{ material?.parent_designation }}
+                  </td>
+                  <td
+                    :data-testid="`ModalComplect-ConsumableMaterialsTableBody-Name-Relative-Type${material.id}`"
+                  >
+                    {{ $tt(`entityNames.${material.parent_type}`) }}
                   </td>
                   <td
                     :data-testid="`ModalComplect-ConsumableMaterialsTableBody-Name${material.id}`"
@@ -565,7 +626,7 @@ const appendNeeds = (goalArray: any[], targetArray: any[]) => {
       (count, item) => (item.id === find.id ? count + 1 : count),
       0
     );
-    find.commonNeeds = item.count_to_needs;
+    find.commonNeeds = item.needs;
   }
 };
 
