@@ -17,6 +17,7 @@
               size="large"
               class="ability-accordion__toggle"
               v-model="access.read"
+              @change="changeAllRead"
             />
           </div>
 
@@ -26,6 +27,7 @@
               size="large"
               class="ability-accordion__toggle"
               v-model="access.changeEverything"
+              @change="changeAllChanges"
             />
           </div>
         </div>
@@ -96,6 +98,17 @@ const contentClass = computed(() => [
 ]);
 const toggle = () => {
   isOpen.value = !isOpen.value;
+};
+const changeAllRead = (value: boolean) => {
+  for (const ability of Object.keys(access.value.childrens)) {
+    access.value.childrens[ability].read = value;
+  }
+};
+
+const changeAllChanges = (value: boolean) => {
+  for (const ability of Object.keys(access.value.childrens)) {
+    access.value.childrens[ability].changeEverything = value;
+  }
 };
 </script>
 
