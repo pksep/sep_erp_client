@@ -1,6 +1,6 @@
 <template>
   <BasePage class="edizm-page" data-testid="EdizmPage">
-    <template #title>2. {{ $t('views.settings.unitsOfMeasurement') }}</template>
+    <template #title> {{ $t('views.settings.unitsOfMeasurement') }}</template>
 
     <template #default>
       <div class="edizm-page__row" data-testid="EdizmPage-Row">
