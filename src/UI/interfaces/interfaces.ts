@@ -1,6 +1,6 @@
 import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared/dist/company/enums/enums';
+import { EnumCompanyType } from '@sep-erp-server/zod-shared';
 
 type listItem = {
   id: number;
@@ -70,6 +70,7 @@ export interface IMiniNavigationProps {
 
 export interface IModalDescriptionProps {
   parametrs?: string;
+  openModal: boolean;
 }
 
 export interface IModalPromptMiniProps {
@@ -146,6 +147,14 @@ export interface IFilterTypeProps {
   title?: string;
   placeholder?: string;
   is: string;
+  selectedValues?: string[];
+  maxShowCount?: number;
+}
+
+export interface IFilterSelectProps {
+  title: string;
+  selectedLabel: string | null;
+  isOpenModal?: boolean;
 }
 
 export interface IAccordionButton {

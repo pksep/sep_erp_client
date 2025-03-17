@@ -169,7 +169,7 @@
           </template>
           Печать
         </YButton>
-        <YButton @click="state.isEdit = true">
+        <YButton v-if="!props.viewOnly" @click="state.isEdit = true">
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="editing" />
           </template>
@@ -223,7 +223,9 @@ import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import CompanyOrders from '@/components/Company/CompanyOrders.vue';
 
-const props = withDefaults(defineProps<IModalCompany>(), {});
+const props = withDefaults(defineProps<IModalCompany>(), {
+  viewOnly: false
+});
 
 const companyStore = useCompanyStore();
 

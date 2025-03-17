@@ -12,10 +12,12 @@
         alt="404 not found"
       />
       <div class="button-notfound">
-        <Button @click="goBack">
-          <Icon name="arrowLeft" />
-          <span>Вернуться</span>
-        </Button>
+        <YButton @click="goBack">
+          <template #left-icon>
+            <YIcon width="20" height="20" name="arrowLeft" />
+          </template>
+          Вернуться
+        </YButton>
       </div>
     </div>
   </div>
@@ -51,19 +53,7 @@ const goBack = () => {
 }
 
 .button-notfound {
-  min-width: 430px;
   justify-self: center;
-
-  button.button-ui-kit {
-    width: 100%;
-    min-height: 70px;
-    padding: 21px 21px;
-    justify-content: center;
-    color: white;
-    font-size: 24px;
-    font-family: Inter, sans-serif;
-    gap: 11px;
-  }
 }
 
 .text {

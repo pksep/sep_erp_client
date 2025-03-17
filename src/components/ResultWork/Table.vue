@@ -1,99 +1,318 @@
 <template>
-  <div>
-    <div class="block header_block">
-      <DatePicterRange
-        @unmount="changeDatePicterRange"
-        :set_ranges="state.dateRange"
-      />
-    </div>
-
-    <div>
+  <section class="result-work__table-section" data-testid="ResultWork-Table">
+    <div class="result-work__table" data-testid="ResultWork-Table-Section">
       <div
         @scroll="callPagination"
-        class="scroll-table"
-        style="margin-left: 5px"
+        class="result-work__table-scroll table-yui-kit__border"
+        data-testid="ResultWork-TableSection-Scroll"
       >
-        <table>
-          <tbody class="fixed_table_10">
-            <tr>
-              <th scope="col" colspan="11"></th>
-              <th scope="col" colspan="3">За 1 шт.</th>
-              <th scope="col" colspan="4">За партию</th>
-              <!-- <th scope="col" colspan="7"></th> -->
-            </tr>
-            <tr>
-              <th>№</th>
-              <th>Табельный номер</th>
-              <th>Сотрудник</th>
-              <th>Дата</th>
-              <th>
-                Наименование действий (выполнение задания, выполнение операции с
-                производства или сборки, действия в ПО Конструктор - создал,
-                изменил и т.д.)
+        <table
+          class="table-yui-kit"
+          id="result-work__table"
+          data-testid="ResultWork-TableSection-ScrollTable"
+        >
+          <thead
+            class="table-yui-kit__thead"
+            data-testid="ResultWork-TableThead"
+          >
+            <tr class="table-yui-kit__tr" data-testid="ResultWork-Thead-Row1">
+              <th
+                class="table-yui-kit__th__icon table-yui-kit__th colored"
+                data-testid="ResultWork-TheadRow1-More"
+                rowspan="2"
+                width="5%"
+              ></th>
+              <th
+                class="table-yui-kit__th colored"
+                rowspan="2"
+                data-testid="ResultWork-TheadRow1-Number"
+                width="5%"
+              >
+                №
               </th>
-              <th>Тип</th>
-              <th>Обозначение</th>
-              <th>Наименование</th>
-              <th>Заказ</th>
-
-              <th>Кол-во, шт.</th>
-              <th>Подготовит-е время, н.ч.</th>
-              <th>Вспомогат-е время, н.ч.</th>
-              <th>Машинное время, н.ч.</th>
-              <th>Подготовит-е время, н.ч.</th>
-              <th>Вспомогат-е время, н.ч.</th>
-              <th>Машинное время, н.ч.</th>
-              <th>Всего, н.ч.</th>
-              <th>Примечание</th>
-              <!-- "закомментировать и описать в комментариях, что нужно к ним вернуться позже"
-          Давид 22.08.2024
-          <th>Задания, н.ч.</th>
-          <th>План за день, н.ч.</th>
-          <th>Итого по сотруднику за день</th>
-          <th>План за период, н.ч.</th>
-          <th>Итого по сотруднику за период, н.ч.</th>
-          <th>Потери выработки за период, н.ч.</th> -->
+              <th
+                class="table-yui-kit__th colored"
+                rowspan="2"
+                data-testid="ResultWork-TheadRow1-TabelNumber"
+                width="8%"
+              >
+                Табельный номер
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                rowspan="2"
+                data-testid="ResultWork-TheadRow1-Employee"
+                width="10%"
+              >
+                Сотрудник
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                data-testid="ResultWork-TheadRow1-Date"
+                rowspan="2"
+                width="10%"
+              >
+                Дата
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                data-testid="ResultWork-TheadRow1-Operation"
+                rowspan="2"
+                width="15%"
+              >
+                Операция
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                data-testid="ResultWork-TheadRow1-Essence"
+                colspan="4"
+                width="30%"
+              >
+                Сущность
+              </th>
+              <th
+                data-testid="ResultWork-TheadRow1-1Item"
+                class="table-yui-kit__th colored"
+                colspan="3"
+                width="30%"
+              >
+                За 1 шт.
+              </th>
+              <th
+                data-testid="ResultWork-TheadRow1-1Item"
+                class="table-yui-kit__th colored"
+                colspan="3"
+                width="30%"
+              >
+                За партию
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                data-testid="ResultWork-TheadRow2-AllTime"
+                rowspan="2"
+                width="5%"
+              >
+                Всего, н.ч.
+              </th>
             </tr>
-          </tbody>
 
-          <tbody>
-            <tr v-for="(mark, idx) of state.getMarks" :key="mark.id">
-              <td class="center">
+            <tr
+              class="table-yui-kit__tr result-work__table-tr2"
+              data-testid="ResultWork-Thead-Row2"
+            >
+              <th
+                class="table-yui-kit__th table-yui-kit__th_no-rounded colored"
+                data-testid="ResultWork-TheadRow2-Type"
+                scope="col"
+                width="5%"
+              >
+                Тип
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                data-testid="ResultWork-TheadRow2-Designation"
+                scope="col"
+                width="10%"
+              >
+                Обозначение
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                scope="col"
+                data-testid="ResultWork-TheadRow2-Name"
+                width="10%"
+              >
+                Наименование
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                data-testid="ResultWork-TheadRow2-Quantity"
+                scope="col"
+                width="10%"
+              >
+                Кол-во
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                scope="col"
+                data-testid="ResultWork-TheadRow2-PreTime"
+                width="10%"
+              >
+                Подготовительное время, Н.Ч.
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                scope="col"
+                data-testid="ResultWork-TheadRow2-AuxTime"
+                width="10%"
+              >
+                Вспомогательное время, Н.Ч.
+              </th>
+              <th
+                class="table-yui-kit__th table-yui-kit__th_no-rounded colored"
+                scope="col"
+                data-testid="ResultWork-TheadRow2-MachTime"
+                width="10%"
+              >
+                Машинное время, Н.Ч.
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                scope="col"
+                data-testid="ResultWork-TheadRow2-PreparationTime"
+                width="20%"
+              >
+                Подготовительное время, н.ч.
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                data-testid="ResultWork-TheadRow2-HelperTime"
+                width="20%"
+                scope="col"
+              >
+                Вспомогательное время, н.ч.
+              </th>
+              <th
+                class="table-yui-kit__th table-yui-kit__th_no-rounded colored"
+                data-testid="ResultWork-TheadRow2-MachineTime"
+                scope="col"
+                width="40%"
+              >
+                Машинное время, н.ч.
+              </th>
+            </tr>
+            <tr class="table-yui-kit__tr table-yui-kit__tr-search">
+              <th
+                class="table-yui-kit__th table-yui-kit__td-search"
+                colspan="17"
+              >
+                <YSearch
+                  class="table-yui-kit__td-search__input"
+                  placeholder="Поиск по детали, сборке и изделию"
+                  v-model="state.searchData"
+                  show-history
+                />
+              </th>
+            </tr>
+          </thead>
+
+          <tbody
+            class="table-yui-kit__tbody"
+            data-testid="ResultWork-TableTbody"
+          >
+            <tr
+              v-for="(mark, idx) of state.getMarks"
+              :key="mark.id"
+              class="table-yui-kit__tr result-work__table-tbody__tr"
+              data-testid="ResultWork-TbodyRow"
+            >
+              <td
+                class="table-yui-kit__td result-work__table-tbody__td-popover"
+                data-testid="ResultWork-TbodyRow-More"
+              >
+                <YPopover
+                  :options="[
+                    {
+                      value: 'Примечание',
+                      function: () => openDescription(mark.description)
+                    }
+                  ]"
+                />
+              </td>
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-Number"
+              >
                 <span>{{ idx + 1 }}</span>
               </td>
-              <td class="center">{{ userObject(mark?.user_id)?.tabel }}</td>
-              <td>{{ userObject(mark.user_id)?.login }}</td>
-              <td>{{ mark.date_build }}</td>
-              <td>{{ mark.operation?.full_name }}</td>
-              <td class="center">Д</td>
-              <td>{{ mark?.metalloworking?.detal?.designation }}</td>
-              <td>{{ mark?.metalloworking?.detal?.name }}</td>
-              <td class="center">
-                {{ mark?.metalloworking?.number_order?.split('_')[0] }}
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-Tabel"
+              >
+                {{ mark?.user?.tabel || '-' }}
+              </td>
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-Login"
+              >
+                {{ mark?.user?.login || '-' }}
+              </td>
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-Date"
+              >
+                {{ mark.date_build }}
+              </td>
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-FullName"
+              >
+                {{ mark.operation?.full_name }}
               </td>
 
-              <td class="center">{{ mark.kol }}</td>
-              <td class="center">
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-Type"
+              >
+                {{ mark?.assemble ? 'Сборка' : 'Металлообработка' }}
+              </td>
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-Designation"
+              >
+                {{ mark?.entity?.designation }}
+              </td>
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-Name"
+              >
+                {{ mark?.entity?.name }}
+              </td>
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-NumberOrder"
+              >
+                {{ mark.kol }}
+              </td>
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-PreTime"
+              >
                 {{ getTime(mark.operation_execution_time).preTime }}
               </td>
-              <td class="center">
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-HelperTime"
+              >
                 {{ getTime(mark.operation_execution_time).helperTime }}
               </td>
-              <td class="center">
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-MainTime"
+              >
                 {{ getTime(mark.operation_execution_time).mainTime }}
               </td>
-              <td class="center">
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-preparationTime"
+              >
                 {{ getTime(mark.operation_execution_time).preTime * mark.kol }}
               </td>
-              <td class="center">
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-helperTime"
+              >
                 {{
                   getTime(mark.operation_execution_time).helperTime * mark.kol
                 }}
               </td>
-              <td class="center">
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-machineTime"
+              >
                 {{ getTime(mark.operation_execution_time).mainTime * mark.kol }}
               </td>
-              <td class="center">
+              <td class="table-yui-kit__td">
                 {{
                   getTime(mark.operation_execution_time).preTime +
                   (Number(getTime(mark.operation_execution_time).helperTime) +
@@ -101,94 +320,70 @@
                     mark.kol
                 }}
               </td>
-              <td class="center">
-                <img
-                  src="@/assets/img/link.jpg"
-                  @click="
-                    () => {
-                      openDescription(mark.description);
-                    }
-                  "
-                  class="link_img"
-                  atl="Показать"
-                />
-              </td>
-            </tr>
-
-            <tr>
-              <th scope="col" colspan="18"></th>
-              <th>Итого, н.ч.</th>
-              <th></th>
-              <th></th>
-              <th></th>
             </tr>
           </tbody>
         </table>
       </div>
-      <div class="btn-control">
-        <button class="btn-small">Печать</button>
-      </div>
-      <ModalDescription
-        v-if="state.descriptionKey"
-        :key="state.descriptionKey"
-        :parametrs="state.description"
-      />
-      <Loader v-if="state.loader" />
     </div>
-  </div>
+    <YButton
+      class="result-work__print-button"
+      size="small"
+      data-testid="ResultWork-Button-Print"
+      @click="printPage"
+    >
+      <template #left-icon>
+        <YIcon width="16" height="16" name="printer" />
+      </template>
+      Печать
+    </YButton>
+    <ModalDescription
+      :data-testid="`ResultWork-ModalDescription${random(1, 999)}`"
+      v-if="state.openModal"
+      @close="state.openModal = false"
+      :open-modal="state.openModal"
+      :parametrs="state.description"
+    />
+    <Loader v-if="state.loader" data-testid="ResultWork-Loader" />
+  </section>
 </template>
 
 <script setup lang="ts">
-import DatePicterRange from '@/UI/DatePicterRange';
+import { random } from 'lodash';
 import { computed, onDeactivated, onMounted, reactive, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
-import { ITableProps } from '@/components/ResultWork/interfaces/interfaces';
 import { useMarkStore } from '@/stores/marks';
-import { OperationTime } from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription';
-import { random } from 'lodash';
 import { handleScroll } from '@/utils/pagination';
+import { OperationTime } from '@sep-erp-server/zod-shared';
+import print from 'print-js';
+import type { IRangeForDatePicker } from 'sep-yui';
+import type { IResultWorkTableProps } from './interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const marksStore = useMarkStore();
 
-const props = withDefaults(defineProps<ITableProps>(), {
-  responsibleUserId: null
-});
+const props = defineProps<IResultWorkTableProps>();
 
 const state = reactive({
   loader: true,
   page: 0,
   isScrolling: false,
-  dateRange: {
-    start: `${new Date(new Date().setHours(12, 0, 0, 0))}`,
-    end: `${new Date(new Date().setHours(23, 59, 59, 999))}`
-  },
   description: '',
-  descriptionKey: 0,
+  searchData: '',
+  dateRange: {
+    start: '',
+    end: ''
+  },
+  openModal: false,
   getMarksCount: computed(() => marksStore.getMarksCount),
   getMarks: computed(() => marksStore.getMarks),
   getUsers: computed(() => usersStore.getUsers)
 });
 
-watch(
-  () => props.responsibleUserId,
-  async () => {
-    state.loader = true;
-    clearPaginationData();
-    await updateData();
-    state.loader = false;
-  }
-);
-const userObject = id => {
-  for (const user of state.getUsers) {
-    if (user.id == id) return user;
-  }
-  return null;
-};
+const obj = defineModel();
 
 const openDescription = description => {
-  state.descriptionKey = random(1, 999);
+  state.openModal = true;
   state.description = description;
 };
 
@@ -203,46 +398,90 @@ const clearPaginationData = () => {
   marksStore.clearMarksData();
 };
 
-const changeDatePicterRange = async val => {
-  if (
-    String(val.end) !== String(state.dateRange.end) ||
-    String(val.start) !== String(state.dateRange.start)
-  ) {
-    clearPaginationData();
-    state.dateRange = val;
-    await updateData();
-  }
-};
+watch([() => obj.value?.typeOperation, () => obj.value?.userIds], async () => {
+  state.loader = true;
+  clearPaginationData();
+  await updateData(obj.value);
+  state.loader = false;
+});
 
-const updateData = async () => {
+const wrapDate = (
+  dateRange: IRangeForDatePicker
+): { start: string; end: string } => ({
+  start: dateRange?.start.toString() || new Date(1985, 1, 1).toString(),
+  end: dateRange?.end.toString() || new Date().toString()
+});
+
+watch(
+  () => props.dateRange,
+  async newValue => {
+    state.dateRange = wrapDate(newValue);
+    state.loader = true;
+    clearPaginationData();
+    await updateData(obj.value);
+    state.loader = false;
+  }
+);
+
+watch(
+  () => state.searchData,
+  async newValue => {
+    state.searchData = newValue;
+    clearPaginationData();
+    await updateData(obj.value);
+  }
+);
+
+const updateData = async (dataObject?: any): Promise<void> => {
   await marksStore.fetchResultWorkMarks({
     page: state.page,
-    responsibleUserId: props.responsibleUserId,
+    searchString: state.searchData,
+    responsibleUserIds: dataObject?.userIds || [],
+    selectTypeOperation: dataObject?.typeOperation,
     dateRange: state.dateRange
   });
 };
 const paginationFetch = async () => {
   state.loader = true;
   state.page += 1;
-  await updateData();
+  await updateData(obj.value);
   state.loader = false;
 };
 
-const callPagination = event => {
+const callPagination = (event: Event) => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
     filesCount: state.getMarksCount,
     allFilesLength: state.getMarks.length,
     state: state,
-    scrollElement: '.scroll-table',
+    scrollElement: '.result-work__table-scroll',
     el: document
   });
 };
+
+const printPage = (): void => {
+  print({
+    printable: 'result-work__table',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Результаты работы',
+    font_size: '10pt'
+  });
+};
+
 onMounted(async () => {
   state.loader = true;
   marksStore.clearMarksData();
+
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+
+  state.dateRange = wrapDate(props.dateRange);
+  await updateData();
+
+  obj.value = {
+    users: state.getUsers
+  };
 
   state.loader = false;
 });
@@ -252,10 +491,79 @@ onDeactivated(() => {
 });
 </script>
 <style scoped>
-.scroll-table {
-  user-select: none;
-  width: 100%;
-  height: 70vh !important;
-  overflow-y: scroll;
+table.table-yui-kit {
+  width: 120%;
+  border: none;
+  margin-top: 0;
+  & th.table-yui-kit__th,
+  td.table-yui-kit__td {
+    font-size: 14px;
+  }
+  & tr.table-yui-kit__tr.table-yui-kit__tr-search:hover {
+    --background: var(--white);
+  }
+
+  & td.table-yui-kit__td:not(:nth-child(-n + 2)) {
+    text-align: left;
+  }
+  & td.table-yui-kit__td:nth-child(n + 10) {
+    text-align: center;
+  }
+}
+
+table.table-yui-kit
+  tr.table-yui-kit__tr.result-work__table-tbody__tr:nth-child(2n) {
+  --background: var(--blue15);
+  &:hover {
+    --background: var(--blue11);
+  }
+}
+
+table.table-yui-kit thead.table-yui-kit__thead {
+  z-index: 1;
+}
+
+table.table-yui-kit th.table-yui-kit__th.table-yui-kit__th_no-rounded {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+table.table-yui-kit tbody.table-yui-kit__tbody {
+  height: 100%;
+}
+
+.result-work__table {
+  padding: 15px;
+  overflow-x: scroll;
+  table-layout: fixed;
+  background: var(--white);
+  border-radius: 10px;
+}
+
+.result-work__table-section {
+  display: grid;
+  gap: 10px;
+}
+
+.result-work__print-button {
+  justify-self: end;
+}
+
+.result-work__table-scroll {
+  height: 58vh;
+  overflow: scroll;
+  padding: 0;
+  margin: 0;
+}
+
+tr.table-yui-kit__tr.result-work__table-tr2,
+tr.table-yui-kit__tr.result-work__table-tr2:hover {
+  color: var(--text-blue);
+}
+
+table.table-yui-kit th.table-yui-kit__td-search {
+  div.search-yui-kit.table-yui-kit__td-search__input {
+    width: 55% !important;
+  }
 }
 </style>

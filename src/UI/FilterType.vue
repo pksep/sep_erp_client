@@ -5,6 +5,9 @@
       :options="state.options"
       :title="props.title"
       @change="handleChange"
+      :selected-values="props.selectedValues"
+      :max-show-count="props.maxShowCount"
+      :show-clear-button="props.is === 'statusType'"
     />
   </div>
 </template>
@@ -17,7 +20,9 @@ import { DtoEnumCompanyType } from '@sep-erp-server/zod-shared';
 const props = withDefaults(defineProps<IFilterTypeProps>(), {
   options: () => [],
   title: 'Тип:',
-  is: ''
+  is: '',
+  selectedValues: () => [],
+  maxShowCount: 9
 });
 
 const state = reactive({
@@ -59,22 +64,22 @@ onMounted(() => {
   } else if (props.is === 'statusType') {
     state.options = [
       {
-        value: 'value1',
+        value: 'Удалено',
         label: 'Удалено',
         type: 'pink'
       },
       {
-        value: 'value2',
+        value: 'Отгружено',
         label: 'Отгружено',
         type: 'green'
       },
       {
-        value: 'value3',
+        value: 'Заказано',
         label: 'Заказано',
         type: 'orange'
       },
       {
-        value: 'value4',
+        value: 'Просрочено',
         label: 'Просрочено',
         type: 'red'
       }
