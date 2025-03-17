@@ -25,7 +25,7 @@
         <th data-testid="TableProvider-Thead2-INN">ИНН</th>
         <th data-testid="TableProvider-Thead2-Name">Наименование поставщика</th>
       </tr>
-      <tr>
+      <tr data-testid="TableProvider-SearchRow">
         <td colspan="2" data-testid="TableProvider-Search">
           <Search
             data-testid="TableProvider-Search"

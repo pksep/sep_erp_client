@@ -331,54 +331,54 @@
               <!-- Потребность по Заказам покупател  -->
               <td
                 class="center min_width-100"
-                :data-testid="`DeficitIzd-TableCell-Quantity${product.id}`"
+                :data-testid="`DeficitIzd-TableCell-Remainder${product.id}`"
               >
                 {{ product.quantity }}
               </td>
               <!-- Остаток -->
               <td
                 class="center min_width-100"
-                :data-testid="`DeficitIzd-TableCell-Remaining${product.id}`"
+                :data-testid="`DeficitIzd-TableCell-MinRemainder${product.id}`"
               >
                 {{ product?.min_remaining }}
               </td>
               <!-- Минимальный остаток -->
               <td
                 class="center min_width-100"
-                :data-testid="`DeficitIzd-TableCell-MinRemaining${product.id}`"
+                :data-testid="`DeficitIzd-TableCell-RecomendedReminder${product.id}`"
               >
                 {{ product?.min_remaining * 3 }}
               </td>
               <!-- Рекомендуемый остаток -->
               <td
                 class="center min_width-100"
-                :data-testid="`DeficitIzd-TableCell-RecomendedRemaining${product.id}`"
+                :data-testid="`DeficitIzd-TableCell-NormTime${product.id}`"
               ></td>
               <!-- Норма времени на одну -->
               <td
                 class="center min_width-100"
                 contenteditable="true"
                 @keyup="e => alt(e.target)"
-                :data-testid="`DeficitIzd-TableCell-RecomendedRemaining${product.id}`"
+                :data-testid="`DeficitIzd-TableCell-NormForOne${product.id}`"
               >
                 {{ product?.my_kolvo || product.min_remaining * 3 }}
               </td>
               <!-- свое кол-во -->
               <td
                 class="center min_width-100"
-                :data-testid="`DeficitIzd-TableCell-OwnRemaining${product.id}`"
+                :data-testid="`DeficitIzd-TableCell-MainTime${product.id}`"
               ></td>
               <!-- Общая норма времени -->
               <td
                 class="center min_width-100"
-                :data-testid="`DeficitIzd-TableCell-MainTime${product.id}`"
+                :data-testid="`DeficitIzd-TableCell-OrderedProduction${product.id}`"
               >
                 {{ product.production_ordered }}
               </td>
               <!-- Заказано на производстве -->
               <td
                 class="center min_width-100"
-                :data-testid="`DeficitIzd-TableCell-OrderedProduction${product.id}`"
+                :data-testid="`DeficitIzd-TableCell-RealBalance${product.id}`"
               >
                 {{
                   product.production_ordered +
@@ -389,7 +389,7 @@
               <!-- Реальный остаток с уч. отгрузок -->
               <td
                 class="center min_width-100"
-                :data-testid="`DeficitIzd-TableCell-RealBalance${product.id}`"
+                :data-testid="`DeficitIzd-TableCell-ComplectationLevel${product.id}`"
               >
                 {{}}
               </td>
@@ -403,7 +403,7 @@
                     product.min_remaining
                 "
                 class="center min_width-100 success_operation"
-                :data-testid="`DeficitIzd-TableCell-ProductionOrdered${product.id}`"
+                :data-testid="`DeficitIzd-TableCell-OrderedStatus${product.id}`"
               >
                 Заказано
               </td>

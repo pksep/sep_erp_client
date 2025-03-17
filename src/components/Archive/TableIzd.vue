@@ -22,7 +22,7 @@
         <th data-testid="TableIzd-Thead2-Articl">Артикул</th>
         <th data-testid="TableIzd-Thead2-Name">Наименование</th>
       </tr>
-      <tr>
+      <tr data-testid="TableIzd-SearchRow">
         <td colspan="3" data-testid="TableIzd-Search">
           <Search
             data-testid="TableIzd-SearchInput"

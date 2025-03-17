@@ -24,7 +24,7 @@
           <th data-testid="TableFile-Thead-Date">Дата</th>
           <th data-testid="TableFile-Thead-Description">Примечание</th>
         </tr>
-        <tr data-testid="TableFile-Thead-SearchTableRow">
+        <tr data-testid="TableFile-Thead-SearchRow">
           <td data-testid="TableFile-Thead-SearchTableCell" colspan="5">
             <Search
               data-testid="TableFile-Thead-SearchInput"

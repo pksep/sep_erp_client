@@ -21,7 +21,7 @@
             {{ props.title }}
           </th>
         </tr>
-        <tr data-testid="DynamicComponentTable-search-row">
+        <tr data-testid="DynamicComponentTable-SearchRow">
           <td data-testid="DynamicComponentTable-search-td">
             <Search
               :placeholder="`Поиск по ${props.items.length} наименованиям`"

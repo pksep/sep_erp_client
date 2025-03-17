@@ -5,12 +5,9 @@
     :data-testid="props.dataTestid"
   >
     <Loader v-if="state.loader" data-testid="OstatkiPCBDTable-Loader" />
-    <table
-      class="table-base-detal"
-      :data-testid="`OstatkiPCBDTable-Table-${props.dataTestid}`"
-    >
-      <thead class="fixed_table_10">
-        <tr>
+    <table class="table-base-detal" :data-testid="`${props.dataTestid}-Table`">
+      <thead class="fixed_table_10" data-testid="OstatkiPCBDTable-Header-Thead">
+        <tr data-testid="OstatkiPCBDTable-Header-Row">
           <th
             colspan="5"
             scope="col"
@@ -61,17 +58,17 @@
             В наборах
           </th>
         </tr>
-        <tr>
-          <td colspan="5">
+        <tr data-testid="OstatkiPCBDTable-SearchRow">
+          <td colspan="5" data-testid="OstatkiPCBDTable-Search-Data">
             <Search
               :placeholder="props.keySearchText"
               @unmount="keySearch"
-              data-testid="OstatkiPCBDTable-Search"
+              data-testid="OstatkiPCBDTable-SearchInput"
             />
           </td>
         </tr>
       </thead>
-      <tbody>
+      <tbody data-testid="OstatkiPCBDTable-TableBody">
         <tr
           v-for="item in props.items"
           :key="item.id"

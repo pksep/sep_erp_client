@@ -183,7 +183,6 @@
               class="tables_bf"
               data-testid="EditDetal-RightParametry-Table"
             >
-              >
               <thead data-testid="EditDetal-RightParametry-Thead">
                 <tr data-testid="EditDetal-RightParametry-TheadTableRow">
                   <th data-testid="EditDetal-RightParametry-Name">

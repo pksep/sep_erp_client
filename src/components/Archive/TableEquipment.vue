@@ -14,7 +14,7 @@
       <tr data-testid="TableEquipment-Thead2-TableColumns">
         <th data-testid="TableEquipment-Thead2-Name">Наименование</th>
       </tr>
-      <tr data-testid="TableEquipment-Thead2-SearchTableRow">
+      <tr data-testid="TableEquipment-Thead2-SearchRow">
         <td data-testid="TableEquipment-Thead2-SearchTableCell" colspan="1">
           <Search
             data-testid="TableEquipment-Thead2-SearchInput"

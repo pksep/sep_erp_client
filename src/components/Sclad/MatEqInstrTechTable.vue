@@ -160,7 +160,7 @@
           <tr data-testid="MatEqInstrTechTable-Thead-TableRow">
             <th data-testid="MatEqInstrTechTable-Name-Header">Наименование</th>
           </tr>
-          <tr data-testid="MatEqInstrTechTable-Thead-TableRowSearch">
+          <tr data-testid="MatEqInstrTechTable-Thead-SearchRow">
             <Search
               :placeholder="`Поиск по наименованиям`"
               @unmount="keySearch"

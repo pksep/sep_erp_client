@@ -66,7 +66,7 @@
         @scroll="callPagination"
         data-testid="MetalloworkingSclad-ScrollTable"
       >
-        <table id="tablebody">
+        <table id="tablebody" data-testid="MetalloworkingSclad-DetailsTable">
           <thead
             class="fixed_table_85"
             data-testid="MetalloworkingSclad-DetailsTableHeader-TableBody"
@@ -376,6 +376,7 @@
                   src="@/assets/img/link.jpg"
                   @click="returnShipmentsDateModal(metalowork?.detal)"
                   class="link_img"
+                  :data-testid="`MetalloworkingSclad-MetaloworkingTable-ShipmentsCell-Image${metalowork?.id}`"
                   atl="Показать"
                 />
               </td>
