@@ -119,6 +119,7 @@
                 >
                   <YInputNumber
                     v-model="density"
+                    min="0"
                     class="minor modal-subtype__input"
                     size="small"
                   />

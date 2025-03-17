@@ -104,9 +104,12 @@ dialog.modal-confirm {
   --ease: inherit;
   position: fixed;
 
-  border-radius: 15px;
   width: max-content;
   margin-right: auto;
+
+  display: flex;
+  align-items: center;
+  background-color: transparent;
 }
 
 .modal-confirm__content,
@@ -124,6 +127,10 @@ dialog.modal-confirm {
   width: 100%;
   height: 100%;
   gap: 25px;
+
+  background-color: var(--white, #fff);
+
+  border-radius: 15px;
 }
 
 .modal-confirm__main {
