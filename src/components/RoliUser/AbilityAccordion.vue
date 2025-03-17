@@ -6,19 +6,24 @@
       @click="toggle"
     />
 
-    <div class="ability-accordion__content">
+    <div class="ability-accordion__content" :class="contentClass">
       <div class="ability-accordion__cell">
         <div class="ability-accordion__cell-title">{{ access.title }}</div>
 
         <div v-if="isChangeAll" class="ability-accordion__cell-abilities">
           <div class="ability-accordion__cell-ability">
             <div class="ability-accordion__text">Читать</div>
-            <YToggle class="ability-accordion__toggle" v-model="access.read" />
+            <YToggle
+              size="large"
+              class="ability-accordion__toggle"
+              v-model="access.read"
+            />
           </div>
 
           <div class="ability-accordion__cell-ability">
             <div class="ability-accordion__text">Изменять</div>
             <YToggle
+              size="large"
               class="ability-accordion__toggle"
               v-model="access.changeEverything"
             />
@@ -41,6 +46,7 @@
             <div class="ability-accordion__cell-ability">
               <div class="ability-accordion__text">Читать</div>
               <YToggle
+                size="large"
                 class="ability-accordion__toggle"
                 v-model="access.childrens[idx].read"
               />
@@ -49,6 +55,7 @@
             <div class="ability-accordion__cell-ability">
               <div class="ability-accordion__text">Изменять</div>
               <YToggle
+                size="large"
                 class="ability-accordion__toggle"
                 v-model="access.childrens[idx].changeEverything"
               />
@@ -81,6 +88,12 @@ const isOpen = ref<boolean>(props.firstOpen);
 const isHaveChildrens = computed<boolean>(() =>
   Boolean(Object.keys(access.value.childrens ?? {}).length)
 );
+
+const contentClass = computed(() => [
+  {
+    'ability-accordion__content_less': !props.isChangeAll
+  }
+]);
 const toggle = () => {
   isOpen.value = !isOpen.value;
 };
@@ -110,6 +123,18 @@ const toggle = () => {
 
 .ability-accordion__content {
   gap: 30px;
+
+  justify-content: center;
+}
+
+.ability-accordion__content_less {
+  /* gap: 106px; */
+}
+
+.ability-accordion__content_less .ability-accordion__cell-title {
+  height: 60px;
+  display: flex;
+  align-items: center;
 }
 
 .ability-accordion__title {

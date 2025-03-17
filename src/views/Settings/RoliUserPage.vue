@@ -1,116 +1,34 @@
 <template>
   <BasePage class="roli-user-page">
-    <template #title>12. Роли пользователей</template>
+    <template #title>Роли пользователей</template>
 
     <template #default>
       <div class="roli-user-page__content">
-        <div class="roli-user-page__header">input</div>
-        <YButton :disabled="true">Обновить</YButton>
-      </div>
-
-      <div class="roli-user-page__accordions">
-        <AbilityAccordion
-          v-for="(accesses, idx) in currentAccesses"
-          :key="idx"
-          v-model="currentAccesses[idx]"
-        />
-      </div>
-      <div class="header_block">
-        <div>
-          <span class="span-role">Роль: </span>
-
-          <select
-            name="sel"
+        <div class="roli-user-page__header">
+          <YBaseFilter
+            class="roli-user-page__filter"
+            title="Роль:"
+            :options="roles"
             v-model="state.selectModel"
-            @change="e => changeRole((e.target as HTMLInputElement).value)"
-            class="role-select"
-          >
-            <option v-for="role in state.allRoles" :key="role" :value="role.id">
-              {{ role.name }}
-            </option>
-          </select>
-        </div>
-
-        <div>
-          <button
-            class="btn-add btn"
+            @change="changeRole"
+          />
+          <YButton
+            :disabled="!state.hasAcess"
+            class="roli-user-page__button small"
             @click="update"
-            v-if="state.hasAcess && state.selectRole"
           >
             Обновить
-            <unicon name="history" fill="black" width="22" />
-          </button>
+          </YButton>
         </div>
-      </div>
-      <div class="cont-role-user" v-if="state.selectRole">
-        <div
-          class="cont-role-user__item"
-          v-for="(item, inx) of state.selectRole.accesses"
-          :key="inx"
-        >
-          <h3 class="cont-role-user__item-title">
-            {{ item?.title }}
-          </h3>
-          <div class="cont-role-user__item-block">
-            <div class="cont-role-user__item-subblock">
-              <p>Читать</p>
-              <Checkbox
-                @click="setAccessField('read')"
-                :defaultValue="item.read"
-                @unmount="unmountUpdateAccess"
-                :item="item"
-                :key="item.read"
-              />
-            </div>
-            <div class="cont-role-user__item-subblock">
-              <p>Изменять все</p>
 
-              <Checkbox
-                @click="setAccessField('changeEverything')"
-                :defaultValue="item.changeEverything"
-                @unmount="unmountUpdateAccess"
-                :item="item"
-                :key="item.changeEverything"
-              />
-            </div>
-          </div>
-
-          <div
-            class="cont-role-user cont-role-user-child"
-            v-if="item?.childrens"
-          >
-            <div
-              class="cont-role-user__item-children"
-              v-for="(childrenItem, inx) of item.childrens"
-              :key="inx"
-            >
-              <h3 class="cont-role-user__item-title">
-                {{ childrenItem.title }}
-              </h3>
-              <div class="cont-role-user__item-block">
-                <div class="cont-role-user__item-subblock">
-                  <p>Читать</p>
-                  <Checkbox
-                    @click="setAccessField('read')"
-                    :defaultValue="childrenItem.read"
-                    @unmount="unmountUpdateAccess"
-                    :item="item"
-                    :key="childrenItem.read"
-                  />
-                </div>
-                <div class="cont-role-user__item-subblock">
-                  <p>Изменять все</p>
-                  <Checkbox
-                    @click="setAccessField('changeEverything')"
-                    :defaultValue="childrenItem.changeEverything"
-                    @unmount="unmountUpdateAccess"
-                    :item="item"
-                    :key="childrenItem.changeEverything"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
+        <div class="roli-user-page__accordions">
+          <template v-for="(accesses, idx) in currentAccesses" :key="idx">
+            <AbilityAccordion
+              :first-open="idx === 'others'"
+              :isChangeAll="idx !== 'others'"
+              v-model="currentAccesses[idx]"
+            />
+          </template>
         </div>
       </div>
 
@@ -142,43 +60,35 @@ const state = reactive({
   )
 });
 const currentAccesses = ref<Record<string, IGroupAccess>>();
+const roles = ref<{ key: string; value: string }[]>([]);
 
 const fetchRoles = async () => {
   state.loader = true;
   await rolesStore.fetchRoles();
-  changeRole(state.allRoles[0]?.id);
+  roles.value = state.allRoles.map(role => ({
+    key: String(role.id),
+    value: role.name
+  }));
   state.loader = false;
 };
+const changeRole = () => {
+  if (state.selectModel) {
+    const index = state.allRoles.findIndex(
+      roles => Number(state.selectModel) === roles.id
+    );
 
-const unmountUpdateAccess = ({ changes, item }) => {
-  if (!Object.hasOwn(item, state.selectFieldItem)) return;
-
-  item[state.selectFieldItem] = changes;
-
-  for (const inx in item.childrens || []) {
-    const child = item.childrens[inx];
-    if (Object.hasOwn(child, state.selectFieldItem)) {
-      child[state.selectFieldItem] = changes;
-    }
+    setAccess(index);
+  } else {
+    state.selectModel = state.allRoles[0].id;
+    setAccess(0);
   }
 };
 
-const setAccessField = field => {
-  state.selectFieldItem = field;
-};
+const setAccess = (idx: number = 0) => {
+  const assets = state.allRoles[idx].accesses;
 
-const changeRole = roleId => {
-  for (const role of state.allRoles) {
-    if (role.id == roleId) {
-      state.selectModel = role.id;
-      const assets = role.accesses;
-      state.selectRole = { ...role, assets };
-      currentAccesses.value = adaptAccessMassive(role.accesses);
-
-      console.log(adaptAccessMassive(role.accesses));
-      break;
-    }
-  }
+  state.selectRole = { ...state.allRoles[idx], assets };
+  currentAccesses.value = adaptAccessMassive(state.allRoles[idx].accesses);
 };
 
 const adaptAccessMassive = (
@@ -215,24 +125,44 @@ const update = async () => {
     id: state.selectRole.id,
     accesses: state.selectRole.accesses
   };
-  const result = await await rolesStore.fetchUpdateAccessesRole(payload);
+  const result = await rolesStore.fetchUpdateAccessesRole(payload);
 
   if (!result) {
     return showMessage('', 'Неудалось обновить доступы для роли.', 'e');
   }
 
   showMessage('', 'Роль успешно обновлена.', 's');
-  window.location.reload();
+  fetchRoles();
 };
 
 watchEffect(async () => {
   state.loader = true;
   await fetchRoles();
+  changeRole();
   state.loader = false;
 });
 </script>
 
 <style scoped>
+.roli-user-page__content {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.roli-user-page__header {
+  display: flex;
+  gap: 10px;
+}
+.roli-user-page__filter {
+  --filter-padding: 11px 10px;
+  --width: max-content;
+  max-width: 237px;
+}
+.roli-user-page__button.button-yui-kit {
+  padding: 12.5px 13px;
+  border-radius: 10px;
+}
+
 .roli-user-page__accordions {
   display: flex;
   flex-direction: column;
