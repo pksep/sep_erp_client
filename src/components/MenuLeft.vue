@@ -1,6 +1,6 @@
 <template>
-  <nav class="menu">
-    <ul class="menu__list">
+  <nav class="menu" data-testid="LeftMenu">
+    <ul class="menu__list" data-testid="LeftMenu-List">
       <template
         v-for="(item, inx) in menuItems.filter(
           obj => !obj.accessKey || state.hasAccess(obj.accessKey, 'read')
@@ -12,14 +12,22 @@
             'menu__list-item',
             { active: state.activePath === item.path }
           ]"
+          :data-testid="`LeftMenu-List-Item${inx}`"
           @click="() => toRouter(item.path)"
         >
-          <YIcon :class="['menu__list-icon']" :name="item.icon" />
-          <span class="text-item">{{ $tt(item.label) }}</span>
+          <YIcon
+            :class="['menu__list-icon']"
+            :name="item.icon"
+            data-testid="LeftMenu-List-ItemIcon"
+          />
+          <span class="text-item" data-testid="LeftMenu-List-ItemText">{{
+            $tt(item.label)
+          }}</span>
         </li>
         <span
           v-if="inx !== menuItems.length - 1"
           class="menu__list-border"
+          data-testid="LeftMenu-List-Border"
         ></span>
       </template>
     </ul>
