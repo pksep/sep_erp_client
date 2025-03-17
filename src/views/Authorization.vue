@@ -505,6 +505,7 @@ figure.authorization__block-session__figure {
 }
 
 .button-yui-kit.authorization__active-exit {
+  color: var(--black2);
   padding: 11.5px 13px;
   gap: 10px;
 }
