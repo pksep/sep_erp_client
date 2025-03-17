@@ -291,16 +291,7 @@
                   <th data-testid="ModalComplect-BuyMaterialsTableHead-Number">
                     №
                   </th>
-                  <th
-                    data-testid="ModalComplect-BuyMaterialsTableHead-Relative-Designation"
-                  >
-                    Обозначение родителя
-                  </th>
-                  <th
-                    data-testid="ModalComplect-BuyMaterialsTableHead-Relative-Type"
-                  >
-                    Тип родителя
-                  </th>
+
                   <th data-testid="ModalComplect-BuyMaterialsTableHead-Name">
                     Наименование
                   </th>
@@ -324,16 +315,6 @@
                     {{ inx + 1 }}
                   </td>
 
-                  <td
-                    :data-testid="`ModalComplect-BuyMaterialsTableBody-Relative-Designation${material.id}`"
-                  >
-                    {{ material?.parent_designation }}
-                  </td>
-                  <td
-                    :data-testid="`ModalComplect-BuyMaterialsTableBody-Name-Relative-Type${material.id}`"
-                  >
-                    {{ $tt(`entityNames.${material.parent_type}`) }}
-                  </td>
                   <td
                     :data-testid="`ModalComplect-BuyMaterialsTableBody-Name${material.id}`"
                   >
@@ -360,16 +341,7 @@
                   >
                     №
                   </th>
-                  <th
-                    data-testid="ModalComplect-DetailMaterialsTableHead-Relative-Designation"
-                  >
-                    Обозначение родителя
-                  </th>
-                  <th
-                    data-testid="ModalComplect-DetailMaterialsTableHead-Relative-Type"
-                  >
-                    Тип родителя
-                  </th>
+
                   <th data-testid="ModalComplect-DetailMaterialsTableHead-Name">
                     Наименование
                   </th>
@@ -397,16 +369,7 @@
                   >
                     {{ inx + 1 }}
                   </td>
-                  <td
-                    :data-testid="`ModalComplect-BuyMaterialsTableBody-Relative-Designation${material.id}`"
-                  >
-                    {{ material?.parent_designation }}
-                  </td>
-                  <td
-                    :data-testid="`ModalComplect-BuyMaterialsTableBody-Name-Relative-Type${material.id}`"
-                  >
-                    {{ $tt(`entityNames.${material.parent_type}`) }}
-                  </td>
+
                   <td
                     :data-testid="`ModalComplect-DetailMaterialsTableBody-Name${material.id}`"
                   >
@@ -441,16 +404,7 @@
                   >
                     №
                   </th>
-                  <th
-                    data-testid="ModalComplect-ConsumableMaterialsTableHead-Relative-Designation"
-                  >
-                    Обозначение родителя
-                  </th>
-                  <th
-                    data-testid="ModalComplect-ConsumableMaterialsTableHead-Relative-Type"
-                  >
-                    Тип родителя
-                  </th>
+
                   <th
                     data-testid="ModalComplect-ConsumableMaterialsTableHead-Name"
                   >
@@ -479,16 +433,7 @@
                   >
                     {{ inx + 1 }}
                   </td>
-                  <td
-                    :data-testid="`ModalComplect-ConsumableMaterialsTableBody-Relative-Designation${material.id}`"
-                  >
-                    {{ material?.parent_designation }}
-                  </td>
-                  <td
-                    :data-testid="`ModalComplect-ConsumableMaterialsTableBody-Name-Relative-Type${material.id}`"
-                  >
-                    {{ $tt(`entityNames.${material.parent_type}`) }}
-                  </td>
+
                   <td
                     :data-testid="`ModalComplect-ConsumableMaterialsTableBody-Name${material.id}`"
                   >
@@ -630,6 +575,29 @@ const appendNeeds = (goalArray: any[], targetArray: any[]) => {
   }
 };
 
+const filterMaterials = (
+  deepSpetification: any,
+  instanceType: number
+): any[] => {
+  const resultMaterials = [];
+  const filteredMaterial = deepSpetification.materialGraph.filter(
+    material => material.instance_type == instanceType
+  );
+
+  for (const material of filteredMaterial) {
+    const materialIndex = resultMaterials.findIndex(
+      item => item.id === material.id
+    );
+    if (materialIndex === -1) {
+      resultMaterials.push(material);
+    } else {
+      resultMaterials[materialIndex].needs += material.needs;
+    }
+  }
+
+  return resultMaterials;
+};
+
 onBeforeMount(async () => {
   if (isEmpty(props.parametrs)) return destroyModalF('unmount');
   const { obj, type } = props.parametrs;
@@ -701,15 +669,9 @@ onBeforeMount(async () => {
   appendNeeds(deepSpetification.unicalDetalNeeds, state.detals);
   appendNeeds(deepSpetification.unicalCbedNeeds, state.cbeds);
 
-  state.materials.one = deepSpetification.materialGraph.filter(
-    material => material.instance_type == 1
-  );
-  state.materials.two = deepSpetification.materialGraph.filter(
-    material => material.instance_type == 2
-  );
-  state.materials.three = deepSpetification.materialGraph.filter(
-    material => material.instance_type == 3
-  );
+  state.materials.one = filterMaterials(deepSpetification, 1);
+  state.materials.two = filterMaterials(deepSpetification, 2);
+  state.materials.three = filterMaterials(deepSpetification, 3);
 });
 </script>
 
