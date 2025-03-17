@@ -55,6 +55,7 @@
     </div>
     <ModalOpenFile
       :parametrs="state.itemFile"
+      editable
       v-if="state.showModalFiles"
       @unmount="state.showModalFiles = false"
     />

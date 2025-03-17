@@ -44,7 +44,7 @@
           user: {
             name: state.getAuth ? state.getAuth.login : '',
             role: state.getAuth?.role?.name || '',
-            avatar: state.getAuth?.role?.avatar || '/img/avatar.png'
+            avatar: state.getAuth?.role?.avatar || '/img/avatar.svg'
           },
           languages: {
             items: ['en', 'ru'],
