@@ -3,7 +3,7 @@
     <div class="shipments_filter">
       <YCalendar
         is-range
-        @change="unmount_datepicter_range"
+        @change="unmountDatepickerRange"
         :range="state.rangeToTable"
       />
       <FilterType
@@ -79,8 +79,7 @@ const unmount_table_shipments = sh => {
   emit('unmount_select_shipment', sh);
 };
 
-const unmount_datepicter_range = range => {
-  console.log(range);
+const unmountDatepickerRange = range => {
   state.rangeToTable = range;
 };
 

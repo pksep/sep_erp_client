@@ -24,7 +24,7 @@
             <th class="table-yui-kit__th colored" width="69">Кол-во, шт</th>
             <th class="table-yui-kit__th colored" width="69">Кол-во, дней</th>
             <th class="table-yui-kit__th colored" width="84">Осталось дней</th>
-            <th class="table-yui-kit__th colored" width="114">Основание</th>
+            <th class="table-yui-kit__th colored" width="179">Основание</th>
             <th class="table-yui-kit__th colored" width="179">Покупатель</th>
             <th class="table-yui-kit__th colored" width="122">
               Уровень комплектации
@@ -135,13 +135,23 @@
               {{ daysToGo(shipments.date_shipments) }}
             </td>
             <td
-              class="table-yui-kit__td left link"
-              width="114"
+              :class="{
+                'table-yui-kit__td left': true,
+                link: !!shipments.base
+              }"
+              width="179"
               @click="openDocuments(shipments)"
             >
-              {{ shipments.base }}
+              {{ shipments.base ? shortText(shipments.base) : '-' }}
             </td>
-            <td class="table-yui-kit__td left" width="179">
+            <td
+              :class="{
+                'table-yui-kit__td left': true,
+                link: !!shipments.buyer
+              }"
+              width="179"
+              @click="openBuyerModal(shipments.company_id)"
+            >
               {{ shipments.buyer ? shipments.buyer?.name : 'нет' }}
             </td>
             <td class="table-yui-kit__td" width="122">
@@ -201,7 +211,7 @@
 
       <Loader v-if="state.loader" />
       <ModalDescription
-        v-if="state.showDescriptionModal"
+        :open-modal="state.showDescriptionModal"
         :key="state.descriptionKey"
         :parametrs="state.description"
       />
@@ -233,11 +243,15 @@
           }
         "
       />
-
       <ModalProduct
         v-if="!!state.selectedProductId"
         :id="state.selectedProductId"
         @unmount="state.selectedProductId = null"
+      />
+      <ModalCompany
+        v-if="!!state.modalBuyerId"
+        :id="state.modalBuyerId"
+        @close="state.modalBuyerId = null"
       />
     </div>
   </div>
@@ -259,6 +273,7 @@ import { handleScroll } from '@/utils/pagination';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentComplect.vue';
 import UrgencyCalendar from '@/components/IssueShipment/UrgencyCalendar.vue';
+import ModalCompany from '@/components/Company/ModalCompany.vue';
 
 const shipmentsStore = useShipmentStore();
 
@@ -301,7 +316,8 @@ const state = reactive({
   selectedAss: null,
   getShipmentsCount: computed(() => shipmentsStore.getShipmentsCount),
   getShipments: computed(() => props.shipments || shipmentsStore.getShipments),
-  selectedProductId: null
+  selectedProductId: null,
+  modalBuyerId: null
 });
 
 watch(
@@ -431,6 +447,10 @@ const openDocuments = async (shipments: ModelShipments) => {
   } else showMessage('', 'Документов нет', 'w');
 };
 
+const openBuyerModal = async (buyerId: number) => {
+  state.modalBuyerId = buyerId;
+};
+
 const clearAllFilters = async () => {
   shipmentsStore.clearFilters();
   shipmentsStore.clearShipments();
@@ -477,6 +497,14 @@ const callPagination = event => {
     el: document
   });
 };
+
+const shortText = (str: string) => {
+  if (str?.length > 50) {
+    return str.slice(0, 47) + '...';
+  }
+
+  return str;
+};
 onMounted(async () => {
   if (!props.shipments) {
     shipmentsStore.clearShipments();
@@ -501,8 +529,8 @@ div.table-yui-kit__border {
   max-height: calc(100vh - 315px);
 
   &::-webkit-scrollbar {
-    height: 5px;
-    width: 0;
+    height: 10px;
+    width: 5px;
   }
 
   & table.table-yui-kit {
@@ -549,6 +577,7 @@ div.table-yui-kit__border {
         }
 
         & td.table-yui-kit__td {
+          word-break: break-word;
           &.left {
             text-align: left;
 
