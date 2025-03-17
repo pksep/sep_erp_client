@@ -84,7 +84,6 @@ div.filters {
   }
 
   & > p {
-    margin-right: 15px;
     font-weight: 400;
     font-size: 16px;
     line-height: 19.36px;

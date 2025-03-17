@@ -33,6 +33,7 @@ interface IModalHistoryActionName {
 
 export interface IModalHistoryActionProps {
   type: string;
+  open: boolean;
   objectId: number;
   name: string | Array<IModalHistoryActionName>;
 }

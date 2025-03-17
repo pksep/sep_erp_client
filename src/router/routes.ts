@@ -265,10 +265,15 @@ export const routes = [
     component: Assembly
   },
   {
-    path: '/addorder/:edit/:parent/:id',
-    name: 'Добавить Заказ',
+    path: '/addorder/:edit/:parent/:id/',
+    name: 'Редактирование заказа',
     component: AddOrder,
-    props: true
+    props: true,
+    meta: { parent: '/issueshipment' },
+    beforeEnter: (to, from, next) => {
+      to.name = `${to.params.edit === 'true' ? 'Редактирование' : 'Создание'} заказа`;
+      next();
+    }
   },
   {
     path: '/issueshipment',

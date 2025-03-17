@@ -12,3 +12,7 @@ export type OptionsObject = {
   key: string;
   value: string;
 };
+
+export interface IDataTestidProp {
+  dataTestid?: string;
+}

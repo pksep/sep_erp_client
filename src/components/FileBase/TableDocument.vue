@@ -206,6 +206,7 @@ const deleteDoc = (): void => {
 onMounted(async () => {
   if (!props.documents) return false;
 
+  state.whiteDocuments = props.documents;
   for (const doc of props.documents) {
     if (!checkExtenstion(doc.name) || props.enableChange) {
       state.checked[doc.id] = false;

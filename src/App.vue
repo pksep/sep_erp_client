@@ -41,12 +41,18 @@ const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 
-const breadcrumbs = computed(() =>
-  route.path === '/' ? null : getBreadCrumbs(route)
-);
+const breadcrumbs = computed(() => getBreadCrumbs(route));
 
 const getBreadCrumbs = (route, answer = []) => {
   console.log(route);
+  if (route.path === '/') {
+    return [
+      {
+        title: 'Главная',
+        path: '/'
+      }
+    ];
+  }
   const title = route.meta?.title ? route.meta.title : route.name;
   answer.unshift({
     title: title,
@@ -117,19 +123,6 @@ td {
   white-space: pre-wrap;
 }
 
-.result-work {
-  margin: 10px;
-  border: 1px solid #d3d3d3;
-  border-radius: 5px;
-  padding: 20px;
-  display: flex;
-  align-items: center;
-}
-
-.result-work * {
-  margin-left: 10px;
-}
-
 option {
   white-space: pre-wrap;
 }
@@ -180,6 +173,10 @@ input {
   border: 1px solid #d3d3d3;
   padding: 5px;
   width: max-content;
+}
+
+input[type='checkbox'] {
+  padding: 0;
 }
 
 .fullName-yui-kit {

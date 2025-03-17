@@ -1,56 +1,129 @@
 <template>
-  <div>
-    <div class="type-issue">
-      <span @click="switchIsArchiveUsersHandle">{{
-        state.isArchiveUsers
-          ? 'Архив: ' + state.getUsersCount
-          : 'Активные пользователи: ' + state.getUsersCount
-      }}</span>
-    </div>
-    <div class="scroll-table" style="height: 450px" ref="scrollTable">
-      <table>
-        <thead>
-          <tr>
-            <th>Табельный номер</th>
-            <th>Должность</th>
-            <th style="width: 300px">Инициалы</th>
-          </tr>
-          <tr>
-            <td colspan="3">
-              <Search
-                :placeholder="'Поиск по Инициалам и Табелю'"
-                @unmount="keySearch"
+  <div class="user-table-list" :data-testid="props.dataTestid">
+    <div
+      class="table-yui-kit__border user-table-list__scroll-table"
+      @scroll="callPagination"
+      data-testid="UserTableList-ScrollTable"
+    >
+      <table class="table-yui-kit" data-testid="UserTableList-Table">
+        <thead
+          class="table-yui-kit__thead"
+          data-testid="UserTableList-Table-Thead"
+        >
+          <tr
+            class="table-yui-kit__tr"
+            data-testid="UserTableList-Thead-TableRow"
+          >
+            <th
+              class="table-yui-kit__th colored"
+              data-testid="UserTableList-Thead-Checkbox"
+              width="10%"
+            >
+              <YCheckbox
+                size="small"
+                @change="checkAll"
+                data-testid="UserTableList-Thead-InputCheckbox"
+                :modelValue="getCheckAll(Object.values(state.checked))"
               />
-            </td>
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="20%"
+              data-testid="UserTableList-Thead-TabelNumber"
+            >
+              Табельный номер
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="35%"
+              data-testid="UserTableList-Thead-JobTitle"
+            >
+              Должность
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="35%"
+              data-testid="UserTableList-Thead-FullName"
+            >
+              ФИО
+            </th>
+          </tr>
+          <tr
+            class="table-yui-kit__tr table-yui-kit__tr-search"
+            data-testid="UserTableList-Thead-SearchRow"
+          >
+            <th
+              colspan="4"
+              class="table-yui-kit__th table-yui-kit__td-search"
+              data-testid="UserTableList-Thead-Search"
+            >
+              <YSearch
+                placeholder="Поиск по инициалам и Табелю"
+                v-model="state.searchStr"
+                data-testid="UserTableList-Thead-SearchInput"
+              />
+            </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody class="table-yui-kit__tbody" data-testid="UserTableList-Tbody">
           <tr
-            class="td-row"
+            class="table-yui-kit__tr"
             v-for="user in state.getUsersPaginate"
-            :key="user"
-            @click="
-              e =>
-                getUsersAllFolder(user, (e.target as HTMLElement).parentElement)
-            "
+            :key="user.id"
+            :data-testid="`UserTableList-Tbody-TableRow${user.id}`"
           >
-            <td class="tabel-td">{{ user.tabel }}</td>
-            <td>{{ user.role ? user.role.name : '' }}</td>
-            <td class="center_align">
+            <td
+              class="table-yui-kit__td"
+              data-testid="UserTableList-Tbody-Checkbox"
+            >
+              <YCheckbox
+                v-model="state.checked[user.id]"
+                size="small"
+                @change="val => getCheckUser(val, user)"
+                data-testid="UserTableList-Tbody-CheckboxInput"
+              />
+            </td>
+            <td
+              class="table-yui-kit__td"
+              data-testid="UserTableList-Tbody-TabelNumber"
+            >
+              {{ user.tabel }}
+            </td>
+            <td
+              class="table-yui-kit__td"
+              data-testid="UserTableList-Tbody-JobTitle"
+            >
+              {{ user.role ? user.role.name : '' }}
+            </td>
+            <td
+              class="table-yui-kit__td"
+              data-testid="UserTableList-Tbody-FullName"
+            >
               {{ user.initial }}
             </td>
-          </tr>
-          <tr class="td-row">
-            <td style="height: 10px"></td>
-            <td></td>
-            <td></td>
           </tr>
         </tbody>
       </table>
     </div>
-
-    <Loader v-if="state.loader" />
   </div>
+  <Loader v-if="state.loader" data-testid="UserTableList-Loader" />
+  <YButton
+    size="small"
+    class="modal-list-user__section-button-add"
+    @click="returnUsers"
+    :disabled="!Object.values(state.checked).includes(true)"
+    data-testid="ModalListUser-Section-AddButton"
+  >
+    <template #left-icon>
+      <YIcon
+        name="plus"
+        width="16"
+        height="16"
+        data-testid="ModalListUser-AddButton-Icon"
+      />
+    </template>
+    Добавить
+  </YButton>
 </template>
 <script setup lang="ts">
 /**
@@ -60,106 +133,185 @@
  * Кликнул на "Активные пользователи" => "список пользователей"
  */
 
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
-import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { IUserTableListProps } from '@/components/Users/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const props = withDefaults(defineProps<IUserTableListProps>(), {
   isLight: true,
-  ids: () => []
+  ids: () => [],
+  dataTestid: 'UserTableList'
 });
-const emits = defineEmits(['unmount_switch_archive', 'unmount_user_to_show']);
+const emits = defineEmits(['unmountSwitchArchive', 'unmountUserToShow']);
 
 const state = reactive({
   isArchiveUsers: false,
   loader: false,
+  ids: [],
   //для пагинации
+  isChecked: false,
   isScrolling: false,
-  currentPage: 0,
+  currentPage: 1,
   searchStr: '',
-  span: null,
   getUsersPaginate: computed(() => usersStore.getUsersPaginate),
   getUserBan: computed(() => usersStore.getUserBan),
-  getUsersCount: computed(() => usersStore.getUsersCount)
+  getUsersCount: computed(() => usersStore.getUsersCount),
+  checked: {},
+  selectUsers: []
 });
 
-const scrollTable = ref(null);
+const getCheckAll = (arr: boolean[]): boolean =>
+  arr.length > 0 && arr.every(val => val);
 
-const switchIsArchiveUsersHandle = async () => {
-  state.loader = true;
-  state.searchStr = '';
-  state.currentPage = 0;
-  usersStore.clearUsersFromPagination();
-  state.isArchiveUsers = !state.isArchiveUsers;
-  emits('unmount_switch_archive', state.isArchiveUsers);
-  await fetchUsersWithPagination();
-  state.loader = false;
-};
-const keySearch = async str => {
-  state.loader = true;
-  state.searchStr = str;
-  state.currentPage = 0;
-  usersStore.clearUsersFromPagination();
-  await fetchUsersWithPagination();
-  state.loader = false;
-};
-const getUsersAllFolder = async (user, e = null) => {
-  state.loader = true;
-  state.span = eSelectSpan(state.span, e);
-  const res = await usersStore.getUserById(user.id);
-  if (res) emits('unmount_user_to_show', user);
-  state.loader = false;
+const checkAll = (val: boolean | null): void => {
+  if (val === null) return;
+  Object.keys(state.checked).map(key => (state.checked[key] = val));
 };
 
-const fetchUsersWithPagination = async () => {
+watch(
+  () => state.searchStr,
+  async newSearchString => {
+    state.searchStr = newSearchString;
+    state.currentPage = 1;
+    usersStore.clearUsersFromPagination();
+    await fetchUsersWithPagination();
+  }
+);
+
+const getCheckUser = (val: boolean, user): void => {
+  state.checked[user.id] = val;
+  const itemParent = !state.selectUsers.some(
+    userItem => userItem.id === user.id
+  );
+  if (state.checked[user.id] && itemParent) {
+    state.selectUsers = [
+      ...state.selectUsers,
+      {
+        id: user.id,
+        tabel: user.tabel,
+        login: user.login
+      }
+    ];
+    return;
+  }
+  if (!val) {
+    state.selectUsers = state.selectUsers.filter(
+      userItem => userItem.id === user.id
+    );
+  }
+};
+
+const fetchUsersWithPagination = async (): Promise<any> => {
   const res = await usersStore.getAllUsersPagination({
     light: props.isLight,
     searchSring: state.searchStr,
     ban: state.isArchiveUsers,
     page: state.currentPage,
-    ids: props.ids
+    ids: []
   });
 
   return res;
 };
 
-const paginationFetch = async () => {
+const paginationFetch = async (): Promise<any> => {
   state.currentPage++;
   const res = await fetchUsersWithPagination();
   return res;
 };
 
-const callPagination = event => {
+const callPagination = (event: Event): void => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
     filesCount: state.getUsersCount,
     allFilesLength: state.getUsersPaginate.length,
     state: state,
-    scrollElement: '.scroll-table',
+    scrollElement: '.user-table-list__scroll-table',
     el: document
   });
 };
 
+watch(
+  () => Object.values(state.checked),
+  async (value: boolean[]): Promise<void> => {
+    if (getCheckAll(value)) {
+      state.loader = true;
+      state.selectUsers = [...state.getUsersPaginate];
+      state.loader = false;
+    }
+  }
+);
+
+const returnUsers = (): void => {
+  emits('unmountUserToShow', state.selectUsers);
+};
+
 onMounted(async () => {
   state.loader = true;
+  usersStore.clearUsersFromPagination();
+  state.currentPage = 1;
   const res = await fetchUsersWithPagination();
-  if (res?.rows?.length) {
-    const user = await usersStore.getUserById(res.rows[0].id);
-    emits('unmount_user_to_show', user);
-  }
-  if (scrollTable.value) {
-    scrollTable.value.addEventListener('scroll', callPagination);
+
+  if (res.rows?.length) {
+    res.rows?.map(userRes => (state.checked[userRes.id] = false));
+    if (props.ids.length > 0) {
+      state.ids = props.ids;
+      state.ids.map(id => (state.checked[id] = true));
+      state.selectUsers = res?.rows?.filter(item =>
+        state.ids.includes(item.id)
+      );
+    }
   }
   state.loader = false;
 });
-onUnmounted(() => {
-  if (scrollTable.value) {
-    scrollTable.value.removeEventListener('scroll', callPagination);
-  }
-});
 </script>
-<style scoped></style>
+<style scoped>
+.user-table-list {
+  background: var(--blue15);
+  padding: 15px;
+  display: grid;
+  gap: 10px;
+  border-radius: 5px;
+}
+
+.user-table-list__scroll-table {
+  height: 50vh;
+  overflow-y: auto;
+  background: var(--white);
+}
+
+table.table-yui-kit {
+  width: 100%;
+  border: none;
+  margin-top: 0;
+  table-layout: fixed;
+  & th.table-yui-kit__th,
+  td.table-yui-kit__td {
+    font-size: 14px;
+    &:first-child {
+      user-select: none;
+    }
+    &:not(:first-child) {
+      text-align: left;
+    }
+  }
+}
+
+input {
+  padding: 0;
+}
+
+.modal-list-user__section-button-add {
+  justify-self: end;
+}
+
+table.table-yui-kit tr.table-yui-kit__tr:hover {
+  --background: var(--white);
+}
+
+.modal-list-user__section-button-add {
+  margin-top: -5px;
+}
+</style>
