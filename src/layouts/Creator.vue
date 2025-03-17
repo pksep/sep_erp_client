@@ -126,6 +126,7 @@
                 ? 'Характеристики детали'
                 : 'Характеристики'
             "
+            :entity-type="props.is"
             v-model="state.obj.characteristic"
             :style="props.style?.characteristics"
           />
@@ -287,15 +288,35 @@ const state = reactive({
         notEditable: props.is === ActionEntityTypes.detal
       }
     ],
-    characteristic: [
-      {
-        name: 'Масса детали',
-        ez: 'кг',
-        znach: 0,
-        disabled: true,
-        notEditable: props.is === ActionEntityTypes.detal
-      }
-    ],
+    characteristic:
+      props.is === ActionEntityTypes.product
+        ? [
+            {
+              name: 'Рекомендуемый остаток',
+              ez: 'шт',
+              znach: 0,
+              disabled: true,
+              notEditable: true,
+              editableZnach: true
+            },
+            {
+              name: 'Минимальный остаток',
+              ez: 'шт',
+              znach: 0,
+              disabled: true,
+              notEditable: true,
+              editableZnach: true
+            }
+          ]
+        : [
+            {
+              name: 'Масса детали',
+              ez: 'кг',
+              znach: 0,
+              disabled: true,
+              notEditable: true
+            }
+          ],
     list: {
       material: [],
       detal: props.is === ActionEntityTypes.detal ? null : [],
