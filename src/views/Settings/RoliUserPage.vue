@@ -26,7 +26,8 @@
             <AbilityAccordion
               :first-open="idx === 'others'"
               :isChangeAll="idx !== 'others'"
-              v-model="currentAccesses[idx]"
+              :access="currentAccesses[idx]"
+              @unmount-change="value => handleChange(idx, value)"
             />
           </template>
         </div>
@@ -39,7 +40,7 @@
 
 <script setup lang="ts">
 import { showMessage } from '@/utils';
-import { computed, watchEffect, reactive, ref } from 'vue';
+import { computed, watchEffect, reactive, ref, toRaw } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRolesStore } from '@/stores/roles';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -97,7 +98,9 @@ const adaptAccessMassive = (
   const singles: Record<string, IAccess> = {};
   const groups: Record<string, IGroupAccess> = {};
 
-  for (const [key, value] of Object.entries(accesses)) {
+  const clonesAccess = structuredClone(toRaw(accesses));
+
+  for (const [key, value] of Object.entries(clonesAccess)) {
     const isHaveChildren = Object.keys(value.childrens ?? {}).length;
 
     if (!isHaveChildren) {
@@ -118,12 +121,16 @@ const adaptAccessMassive = (
   return { others, ...groups };
 };
 
+const handleChange = (key: string, value: IGroupAccess) => {
+  currentAccesses.value[key] = value;
+};
+
 const update = async () => {
   if (!state.selectRole) return 0;
 
   const payload = {
     id: state.selectRole.id,
-    accesses: state.selectRole.accesses
+    accesses: currentAccesses.value
   };
   const result = await rolesStore.fetchUpdateAccessesRole(payload);
 
@@ -132,7 +139,7 @@ const update = async () => {
   }
 
   showMessage('', 'Роль успешно обновлена.', 's');
-  fetchRoles();
+  await fetchRoles();
 };
 
 watchEffect(async () => {
@@ -144,6 +151,9 @@ watchEffect(async () => {
 </script>
 
 <style scoped>
+.roli-user-page {
+  --base-page-font-size: 16px;
+}
 .roli-user-page__content {
   display: flex;
   flex-direction: column;
@@ -167,73 +177,5 @@ watchEffect(async () => {
   display: flex;
   flex-direction: column;
   gap: 20px;
-}
-/* ////////////////////////////////// */
-.cont-role-user__item-title {
-  width: 300px;
-}
-
-.cont-role-user-child {
-  margin: 15px 10px;
-  border-radius: 4px;
-  border: 1px solid #4e4e4e;
-}
-
-.cont-role-user__item-block {
-  display: flex;
-  align-items: flex-end;
-  gap: 15px;
-}
-
-.cont-role-user__item-subblock {
-  position: relative;
-}
-
-.span-role {
-  font-size: 17px;
-  font-weight: bold;
-}
-
-.role-select {
-  text-align: center;
-  padding: 5px;
-  width: auto;
-  border-radius: 5px;
-  border: 1px solid #d3d3d3;
-}
-
-.cont-role-user__item {
-  margin: 10px;
-}
-
-.cont-role-user {
-  width: 90%;
-  display: flex;
-  flex-wrap: wrap;
-  padding: 20px;
-  justify-content: space-between;
-}
-
-.btn-add {
-  margin-left: 100px;
-  display: flex;
-  justify-content: center;
-  align-content: center;
-  align-items: center;
-  width: fit-content;
-  padding-left: 20px;
-  padding-right: 20px;
-  margin-top: 0px;
-}
-
-.btn-add * {
-  margin-left: 10px;
-}
-
-.header_block {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 700px;
 }
 </style>
