@@ -283,16 +283,17 @@ onMounted(async () => {
 <style scoped>
 main.authorization {
   padding: 55px;
-  height: 100vh;
+  display: grid;
+  grid-template-rows: 1fr;
   background-color: #d8e7fd;
 }
 
 section.authorization__block {
   border-radius: 25px;
   padding: 45px 10px;
+  padding-block: 44px;
+  min-height: calc(100vh - 2 * 55px);
   background: var(--white);
-  overflow: hidden;
-  height: 100%;
 }
 
 section.authorization__block:has(.authorization__active-toolbar) {
@@ -305,6 +306,7 @@ article.authorization__block-sessions {
   --background: rgba(255, 255, 255, 0.5);
   --radius: 20px;
   display: grid;
+  height: 100%;
   margin: 0 auto;
   justify-content: center;
   justify-items: center;
@@ -313,10 +315,7 @@ article.authorization__block-sessions {
   padding: 40px;
   background: var(--gradient4);
   width: 725px;
-  height: calc(100vh - 206px);
   border-radius: 25px;
-  overflow-x: hidden;
-  overflow-y: auto;
 }
 
 .authorization__block-sessions__account__scroll {
@@ -505,6 +504,7 @@ figure.authorization__block-session__figure {
 }
 
 .button-yui-kit.authorization__active-exit {
+  color: var(--black2);
   padding: 11.5px 13px;
   gap: 10px;
 }

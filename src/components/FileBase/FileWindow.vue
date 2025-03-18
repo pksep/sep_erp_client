@@ -269,8 +269,8 @@ onMounted(async (): Promise<void> => {
   font-size: 14px;
 }
 
-:global(.switch-yui-kit-item) {
-  width: initial !important;
+:deep(li.switch-yui-kit-item) {
+  width: initial;
 }
 
 .file-window__filters {
