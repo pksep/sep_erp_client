@@ -1,11 +1,53 @@
+export type TDefaultAccessKey =
+  | 'baseProduct'
+  | 'workResult'
+  | 'library'
+  | 'issue'
+  | 'baseCbed'
+  | 'baseDetal'
+  | 'baseMaterial'
+  | 'baseTools'
+  | 'baseEquipment'
+  | 'baseTech'
+  | 'baseProvider'
+  | 'baseBuyer'
+  | 'baseFile'
+  | 'issueShipments'
+  | 'sclad'
+  | 'metalloworking'
+  | 'assembly'
+  | 'brak'
+  | 'trash'
+  | 'writeOff'
+  | 'raport'
+  | 'complaint'
+  | 'archive'
+  | 'settings'
+  | 'techProcess'
+  | 'operations'
+  | 'marks'
+  | 'actions'
+  | 'production';
+
 export interface IAccess {
   changeEverything: boolean;
   changeYour: boolean;
   read: boolean;
   title: string;
+  childrens?: TAccess;
 }
-export interface IGroupAccess extends IAccess {
-  childrens: Record<string, IAccess>;
-}
-export type TGroupAccess = Record<string, IGroupAccess>;
+
 export type TAccess = Record<string, IAccess>;
+export type TAccesseWithOutChildrens = Record<
+  string,
+  Omit<IAccess, 'childrens'>
+>;
+export type TDefaultAccess = Record<TDefaultAccessKey, IAccess>;
+
+export interface IRole {
+  id: number;
+  name: string;
+  description: string;
+  ban: boolean;
+  accesses: TDefaultAccess;
+}

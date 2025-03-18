@@ -33,7 +33,7 @@ import {
   IAbilityAccordionEmit,
   IAbilityAccordionProps
 } from '@/components/RoliUser/interface/interface';
-import { IAccess, IGroupAccess } from '@/stores/interfaces/roles/interface';
+import { IAccess } from '@/stores/interfaces/roles/interface';
 import AccordionButton from '@/UI/AccordionButton.vue';
 import { computed, watchEffect } from 'vue';
 import { ref } from 'vue';
@@ -47,7 +47,7 @@ const props = withDefaults(defineProps<IAbilityAccordionProps>(), {
   isChangeAll: true
 });
 const emit = defineEmits<IAbilityAccordionEmit>();
-const access = ref<IGroupAccess>(props.access);
+const access = ref<IAccess>(props.access);
 
 const isOpen = ref<boolean>(props.firstOpen);
 const isHaveChildrens = computed<boolean>(() =>
@@ -67,19 +67,19 @@ watchEffect(() => {
 const toggle = () => {
   isOpen.value = !isOpen.value;
 };
-const changeAllRead = (value: boolean) => {
+const changeAllRead = (value: boolean): void => {
   for (const ability of Object.keys(access.value.childrens)) {
     access.value.childrens[ability].read = value;
   }
 };
 
-const changeAllChanges = (value: boolean) => {
+const changeAllChanges = (value: boolean): void => {
   for (const ability of Object.keys(access.value.childrens)) {
     access.value.childrens[ability].changeEverything = value;
   }
 };
 
-const handleChangeParent = (value: IAccess) => {
+const handleChangeParent = (value: IAccess): void => {
   if (access.value.read !== value.read) changeAllRead(value.read);
   if (access.value.changeEverything !== value.changeEverything)
     changeAllChanges(value.changeEverything);
@@ -90,9 +90,26 @@ const handleChangeParent = (value: IAccess) => {
   unmounteChange();
 };
 
-const handleChangeAccess = (value: IAccess, key: string) => {
+const handleChangeAccess = (value: IAccess, key: string): void => {
   access.value.childrens[key] = value;
+  changeGlobalAccess();
   unmounteChange();
+};
+
+const changeGlobalAccess = (): void => {
+  let read = false;
+  let changeEverything = false;
+  let changeYour = false;
+
+  for (const element of Object.values(access.value.childrens)) {
+    read = read || element.read;
+    changeEverything = changeEverything || element.changeEverything;
+    changeYour = changeYour || element.changeYour;
+  }
+
+  access.value.read = read;
+  access.value.changeYour = changeYour;
+  access.value.changeEverything = changeEverything;
 };
 
 const unmounteChange = () => {

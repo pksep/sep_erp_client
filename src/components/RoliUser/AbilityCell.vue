@@ -56,7 +56,7 @@ watchEffect(() => {
   changeEverything.value = props.ability.changeEverything;
 });
 
-const change = () => {
+const change = (): void => {
   emit('unmount-change', {
     changeYour: props.ability.changeYour,
     changeEverything: changeEverything.value,

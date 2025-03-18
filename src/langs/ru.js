@@ -4,6 +4,15 @@ export default {
       unitsOfMeasurement: 'Единицы измерения'
     }
   },
+  roles: {
+    title: {
+      base: 'Базы',
+      production: 'Произвоство',
+      storage: 'Склад',
+      others: 'Остальное',
+      settings: 'Настройки'
+    }
+  },
   sclad: {
     deficit: 'Дефицит Продукции',
     assemblies: 'Дефицит Сборочных Единиц',

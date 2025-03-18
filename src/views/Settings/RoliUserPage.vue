@@ -40,30 +40,125 @@
 
 <script setup lang="ts">
 import { showMessage } from '@/utils';
-import { computed, watchEffect, reactive, ref, toRaw } from 'vue';
+import {
+  computed,
+  watchEffect,
+  reactive,
+  ref,
+  toRaw,
+  ComputedRef,
+  getCurrentInstance
+} from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRolesStore } from '@/stores/roles';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import AbilityAccordion from '@/components/RoliUser/AbilityAccordion.vue';
-import { IAccess, IGroupAccess } from '@/stores/interfaces/roles/interface';
+import {
+  IAccess,
+  IRole,
+  TAccess,
+  TAccesseWithOutChildrens,
+  TDefaultAccess
+} from '@/stores/interfaces/roles/interface';
+import { TRoleCategory } from '@/views/Settings/interface';
 
 const authStore = useAuthStore();
 const rolesStore = useRolesStore();
-const state = reactive({
+const state = reactive<{
+  selectModel: number | null;
+  selectRole: IRole | null;
+  loader: boolean;
+  allRoles: ComputedRef<IRole[]>;
+  hasAcess: ComputedRef<boolean>;
+}>({
   selectModel: null,
   selectRole: null,
   loader: false,
-  selectFieldItem: null,
 
   allRoles: computed(() => rolesStore.allRoles),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'roles', true)
   )
 });
-const currentAccesses = ref<Record<string, IGroupAccess>>();
+const instance = getCurrentInstance();
+const $tt = instance.appContext.config.globalProperties.$tt;
+const currentAccesses = ref<TAccess>();
 const roles = ref<{ key: string; value: string }[]>([]);
+const categories: TRoleCategory = {
+  others: {
+    title: $tt('roles.title.others'),
+    values: [
+      'issue',
+      'issueShipments',
+      'raport',
+      'Рекламация',
+      'writeOff',
+      'brak',
+      'archive',
+      'trash'
+    ]
+  },
+  base: {
+    title: $tt('roles.title.base'),
+    values: [
+      'baseFile',
+      'toolsAndAccessories',
+      'baseDetal',
+      'baseMaterial',
+      'baseTech',
+      'baseEquipment'
+    ]
+  },
+  production: {
+    title: 'Производство',
+    values: ['assembly', 'metalloworking']
+  },
+  settings: {
+    title: $tt('roles.title.settings'),
+    values: [
+      'employees',
+      'operations',
+      'toolsAndAccessories',
+      'equipment',
+      'nonProductionEquipmentAndInventory',
+      'timeTracking',
+      'roles',
+      'positionEmployees',
+      'normHours'
+    ]
+  },
+  sclad: {
+    title: $tt('roles.title.storage'),
+    values: [
+      'deficitProduction',
+      'deficitDetal',
+      'revision',
+      'movement',
+      'deficitMaterial',
+      'orderingSuppliers',
+      'orderedWay',
+      'ordersShipped',
+      'stockOrderMetalworking',
+      'stockOrderAssembly',
+      'averageConsumption',
+      'receiptsWarehouseForSuppliersAndProduction',
+      'warehouseConsumption',
+      'relocation',
+      'wasteStorage',
+      'shippingTasks',
+      'materialDeficitOnPlanMO',
+      'materialDeficitOnPlanAssembly',
+      'circleProfileCutting',
+      'sheetCutting',
+      'metalworkingPackage',
+      'completionCbedPlan',
+      'completionProductPlan',
+      'completeSets'
+    ]
+  }
+};
 
-const fetchRoles = async () => {
+const fetchRoles = async (): Promise<void> => {
   state.loader = true;
   await rolesStore.fetchRoles();
   roles.value = state.allRoles.map(role => ({
@@ -72,7 +167,7 @@ const fetchRoles = async () => {
   }));
   state.loader = false;
 };
-const changeRole = () => {
+const changeRole = (): void => {
   if (state.selectModel) {
     const index = state.allRoles.findIndex(
       roles => Number(state.selectModel) === roles.id
@@ -85,52 +180,134 @@ const changeRole = () => {
   }
 };
 
-const setAccess = (idx: number = 0) => {
-  const assets = state.allRoles[idx].accesses;
+const setAccess = (idx: number = 0): void => {
+  state.selectRole = state.allRoles[idx];
 
-  state.selectRole = { ...state.allRoles[idx], assets };
-  currentAccesses.value = adaptAccessMassive(state.allRoles[idx].accesses);
+  const accesses = state.allRoles[idx].accesses;
+
+  currentAccesses.value = adaptAccessMassive(accesses);
 };
 
-const adaptAccessMassive = (
-  accesses: Record<string, IGroupAccess>
-): Record<string, IGroupAccess> => {
-  const singles: Record<string, IAccess> = {};
-  const groups: Record<string, IGroupAccess> = {};
+/**
+ * Устанавливаем отображение элемента согласно шаблону
+ * @param {TAccess} accesses Доступы для модифицирования по шаблону
+ */
+const adaptAccessMassive = (accesses: TAccess): TAccess => {
+  const groups: TAccess = {};
 
-  const clonesAccess = structuredClone(toRaw(accesses));
+  const cloned = structuredClone(toRaw(accesses));
+  const flatAccessess = getFlatAccess(cloned);
 
-  for (const [key, value] of Object.entries(clonesAccess)) {
-    const isHaveChildren = Object.keys(value.childrens ?? {}).length;
-
-    if (!isHaveChildren) {
-      singles[key] = value;
+  for (const [key, value] of Object.entries(categories)) {
+    if (flatAccessess[key]) {
+      groups[key] = {
+        read: flatAccessess[key].read,
+        title: value.title,
+        changeEverything: flatAccessess[key].changeEverything,
+        changeYour: flatAccessess[key].changeYour,
+        childrens: {}
+      };
     } else {
-      groups[key] = value;
+      groups[key] = {
+        title: value.title,
+        read: false,
+        changeYour: false,
+        changeEverything: false,
+        childrens: {}
+      };
+    }
+
+    for (const subKey of value.values) {
+      if (flatAccessess[subKey]) {
+        groups[key].childrens[subKey] = flatAccessess[subKey];
+        if (!groups[key].read) groups[key].read = flatAccessess[subKey].read;
+        if (!groups[key].changeEverything)
+          groups[key].changeEverything = flatAccessess[subKey].changeEverything;
+        if (!groups[key].changeYour)
+          groups[key].changeYour = flatAccessess[subKey].changeYour;
+      }
     }
   }
 
-  const others: IGroupAccess = {
-    read: true,
-    title: 'Остальное',
-    changeYour: true,
-    changeEverything: true,
-    childrens: singles
-  };
-
-  return { others, ...groups };
+  return groups;
 };
 
-const handleChange = (key: string, value: IGroupAccess) => {
+/**
+ * Получаем все доступы в виде плоского объекта (без вложенностей)
+ * @param {TAccess} accesses
+ * @returns {TAccesseWithOutChildrens}
+ */
+const getFlatAccess = (accesses: TAccess): TAccesseWithOutChildrens => {
+  let result: TAccesseWithOutChildrens = {};
+
+  for (const [key, value] of Object.entries(accesses)) {
+    result[key] = {
+      changeEverything: value.changeEverything,
+      changeYour: value.changeYour,
+      read: value.read,
+      title: value.title
+    };
+
+    if (value.childrens && Object.keys(value.childrens).length) {
+      result = { ...result, ...getFlatAccess(value.childrens) };
+    }
+  }
+
+  return result;
+};
+
+/**
+ * Получем все права для целевого объект из ресурсного объекта
+ * @param setAccessess
+ * @param valueAccessess
+ */
+const getAccessByAccessess = <T extends TAccess>(
+  setAccessess: T,
+  valueAccessess: TAccesseWithOutChildrens
+): T => {
+  const accessess: TAccess = {};
+
+  for (const [key, value] of Object.entries(setAccessess)) {
+    if (valueAccessess[key]) {
+      accessess[key] = valueAccessess[key];
+    } else {
+      accessess[key] = value;
+    }
+
+    if (value.childrens && Object.keys(value.childrens).length) {
+      accessess[key].childrens = getAccessByAccessess(
+        value.childrens,
+        valueAccessess
+      );
+    }
+  }
+
+  return accessess as T;
+};
+
+/**
+ * Получаем объект доступов согласно стандарту
+ */
+const getRequestAccessess = (): TDefaultAccess => {
+  const flatAccessess = getFlatAccess(currentAccesses.value);
+
+  const currentRoleAccessess = structuredClone(
+    toRaw(state.selectRole.accesses)
+  );
+
+  return getAccessByAccessess(currentRoleAccessess, flatAccessess);
+};
+
+const handleChange = (key: string, value: IAccess) => {
   currentAccesses.value[key] = value;
 };
 
-const update = async () => {
-  if (!state.selectRole) return 0;
+const update = async (): Promise<void> => {
+  if (!state.selectRole) return;
 
   const payload = {
     id: state.selectRole.id,
-    accesses: currentAccesses.value
+    accesses: getRequestAccessess()
   };
   const result = await rolesStore.fetchUpdateAccessesRole(payload);
 
