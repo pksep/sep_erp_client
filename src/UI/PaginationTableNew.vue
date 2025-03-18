@@ -53,7 +53,8 @@ import {
   toRefs,
   watch,
   computed,
-  useTemplateRef
+  useTemplateRef,
+  ComputedRef
 } from 'vue';
 import { handleScroll } from '@/utils/pagination';
 import { IPaginationTableProps } from '@/UI/interfaces/interfaces';
@@ -86,12 +87,11 @@ const state = reactive({
   isTableScrolling: false
 });
 
-// const scroll = ref<HTMLElement | null>(null);
 const table = useTemplateRef('table');
 const { items, type, title, count, instans, subTypeId, typeId, itemId } =
   toRefs(props);
 
-const isActiveRow = (mat: any) => {
+const isActiveRow = (mat: any): ComputedRef<boolean> => {
   return computed(() => {
     if (type.value === PaginationTableTypes.type && !subTypeId.value) {
       return mat.id === typeId.value;
@@ -109,7 +109,7 @@ const isActiveRow = (mat: any) => {
   });
 };
 
-const isPassiveRow = (mat: any) => {
+const isPassiveRow = (mat: any): ComputedRef<boolean> => {
   return computed(() => {
     if (type.value === PaginationTableTypes.type && subTypeId.value) {
       return mat.id === typeId.value;
@@ -123,7 +123,7 @@ const isPassiveRow = (mat: any) => {
   });
 };
 
-const handleClick = async (entity, type) => {
+const handleClick = async (entity, type): Promise<void> => {
   emit('change', {
     id: entity.id,
     type,
@@ -131,7 +131,7 @@ const handleClick = async (entity, type) => {
   });
 };
 
-const dbHandle = () => {
+const dbHandle = (): void => {
   emit('dbchange');
 };
 
@@ -149,7 +149,7 @@ const scrollToTop = (): void => {
   }
 };
 
-const clearFilters = async () => {
+const clearFilters = async (): Promise<void> => {
   scrollToTop();
   state.loader = true;
   clearPaginationData();
@@ -157,12 +157,12 @@ const clearFilters = async () => {
   state.loader = false;
 };
 
-const clearPaginationData = () => {
+const clearPaginationData = (): void => {
   emit('unmountClearItems');
   state.page = 0;
 };
 
-const updateData = async () => {
+const updateData = async (): Promise<void> => {
   state.loader = true;
   await emit('paginationFunction', {
     page: state.page,
@@ -174,7 +174,7 @@ const updateData = async () => {
   state.loader = false;
 };
 
-const paginationFetch = async () => {
+const paginationFetch = async (): Promise<void> => {
   state.loader = true;
   state.page += 1;
   await updateData();
@@ -282,50 +282,4 @@ defineExpose({
 .base-pagination-table__row.passive {
   background-color: var(--blue11);
 }
-/* 
-div.table-yui-kit__border {
-  width: 26.9vw;
-}
-
-table.table-yui-kit tr.table-yui-kit__tr {
-  & td.table-yui-kit__td-search {
-    border-bottom: 0.5px solid #e2e2e2;
-  }
-}
-
-.pagination-tables__table__wrapper {
-  padding: 12px;
-}
-
-.pagination-tables__table {
-  width: 28.3vw;
-  border-radius: 10px;
-  background: white;
-  overflow-y: auto;
-  height: 58vh;
-}
-
-table.table-yui-kit th.table-yui-kit__th {
-  height: 66px;
-  color: #1d2433;
-  font-size: 14px;
-}
-
-table.table-yui-kit > tbody {
-  margin-bottom: 10px;
-}
-
-table.table-yui-kit > tbody > tr.table-yui-kit__tr {
-  cursor: pointer;
-}
-
-div.table-yui-kit__border {
-  margin: 12px;
-  overflow: visible;
-  box-sizing: content-box;
-}
-
-th.table-yui-kit__th {
-  border-radius: 15px 15px 0 0 !important;
-} */
 </style>

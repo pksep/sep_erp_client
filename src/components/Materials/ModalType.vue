@@ -213,8 +213,8 @@
 import { MaterialCharacterTypeEnum } from '@/components/Materials/enums/enums';
 import {
   IMaterialCharacter,
+  IModalTypeEmit,
   IModalTypeProps,
-  ITypeMaterial,
   TCharacter,
   TItemCharacteristics
 } from '@/components/Materials/interfaces/interfaces';
@@ -231,18 +231,7 @@ defineOptions({
 const authStore = useAuthStore();
 
 const props = defineProps<IModalTypeProps>();
-const emit = defineEmits<{
-  (e: 'unmount-close'): void;
-  (
-    e: 'unmount',
-    data: {
-      name: string;
-      density: number;
-      characteristics: Partial<TItemCharacteristics>;
-      typeMaterial: ITypeMaterial;
-    }
-  );
-}>();
+const emit = defineEmits<IModalTypeEmit>();
 
 const characters = ref<Record<TCharacter, IMaterialCharacter>>({
   length: {
@@ -452,10 +441,6 @@ onMounted(() => {
   cursor: pointer;
 }
 
-.modal-type__radio-text {
-  /* height: 1em; */
-}
-
 .modal-type__radio {
   margin: 0;
 }
@@ -473,8 +458,4 @@ onMounted(() => {
   justify-content: center;
   gap: 20px;
 }
-
-/* :deep(.modal-type__wrapper-checkbox .checkbox-yui-kit) {
-  padding: 2px;
-} */
 </style>

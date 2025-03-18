@@ -162,8 +162,8 @@
  */
 
 import {
-  IModalSubtypeProps,
-  ISubtypeMaterial
+  IModalSubtypeEmit,
+  IModalSubtypeProps
 } from '@/components/Materials/interfaces/interfaces';
 import { useAuthStore } from '@/stores/auth';
 import ModalRight from '@/UI/ModalRight.vue';
@@ -178,17 +178,7 @@ defineOptions({
 const authStore = useAuthStore();
 
 const props = defineProps<IModalSubtypeProps>();
-const emit = defineEmits<{
-  (e: 'unmount-close'): void;
-  (
-    e: 'unmount',
-    data: {
-      name: string;
-      density: number;
-      typeMaterial: ISubtypeMaterial;
-    }
-  );
-}>();
+const emit = defineEmits<IModalSubtypeEmit>();
 
 const density = ref<number>(0);
 const nameType = ref<string>('');

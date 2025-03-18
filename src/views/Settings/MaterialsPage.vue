@@ -28,34 +28,6 @@
               @unmount-clear-items="clearTypeMaterial"
               @change="clickMat"
             />
-            <!-- <div class="materials-page__buttons" v-if="state.hasAcess">
-              <YButton
-                class="materials-page__button"
-                @click="createEditMat('TYPE')"
-              >
-                <template #left-icon>
-                  <YIcon :width="16" :height="16" name="plus" />
-                </template>
-
-                <template #default> Создать </template>
-              </YButton>
-
-              <YButton
-                class="materials-page__button"
-                :disabled="isTypeMaterialId"
-                @click="createEditMat('TYPE', 'edit')"
-              >
-                Редактировать
-              </YButton>
-
-              <YButton
-                class="materials-page__button"
-                :disabled="isTypeMaterialId"
-                @click="removeItem('TYPE')"
-              >
-                Удалить
-              </YButton>
-            </div> -->
           </div>
 
           <div
@@ -88,7 +60,7 @@
           <YButton
             class="materials-page__button"
             data-testid="MaterialsPage-Content-Buttons-Button-1"
-            @click="createMat('TYPE')"
+            @click="createMat(MaterialTypeEnity.TYPE)"
           >
             <template #left-icon>
               <YIcon
@@ -110,7 +82,7 @@
             <YButton
               class="materials-page__button"
               :disabled="isTypeMaterialId"
-              @click="createMat('SUBTYPE')"
+              @click="createMat(MaterialTypeEnity.SUBTYPE)"
               data-testid="MaterialsPage-Content-Buttons-Button-2"
             >
               <template #left-icon>
@@ -217,6 +189,7 @@ import PaginationTableNew from '@/UI/PaginationTableNew.vue';
 import ModalType from '@/components/Materials/ModalType.vue';
 import ModalSubtype from '@/components/Materials/ModalSubtype.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import { MaterialTypeEnity } from '../../components/Materials/enums/enums';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
@@ -237,7 +210,7 @@ const state = reactive({
     subType: null
   },
   nameDeleteElement: '',
-  typeObject: 'TYPE', // SUBTYPE
+  typeEntity: MaterialTypeEnity.TYPE, // SUBTYPE
   selectInstance: null,
   instance: null,
   typeMaterialId: null,
@@ -273,7 +246,7 @@ const unmount = async res => {
 
   state.loader = true;
   // Сохраняем/Обновляем ТИП
-  if (state.typeObject === 'TYPE') {
+  if (state.typeEntity === MaterialTypeEnity.TYPE) {
     data.characteristics = res?.characteristics;
 
     data.instance_type = state.instance;
@@ -290,7 +263,7 @@ const unmount = async res => {
   }
 
   // Сохраняем/Обновляем ПОДТИП
-  if (state.typeObject === 'SUBTYPE') {
+  if (state.typeEntity === MaterialTypeEnity.SUBTYPE) {
     if (!state.typeMaterialId) {
       state.loader = false;
       return showMessage('', 'Тип не выбран или произошла ошибка', 'w');
@@ -329,36 +302,17 @@ const clearTypeMaterial = () => {
   materialStore.clearTypeMaterial();
 };
 
-// const createEditMat = async (typeMat, typeOpen = 'create') => {
-//   state.typeObject = typeMat;
-//   if (typeOpen === 'create') {
-//     state.selectInstance = null;
-//     if (typeMat === 'SUBTYPE' && !state.type) {
-//       return showMessage('', 'Сначала выберите тип', 'i');
-//     }
-//   }
-
-//   if (typeOpen === 'edit') {
-//     if (typeMat === 'TYPE') state.selectInstance = state.type;
-//     else if (typeMat === 'SUBTYPE') {
-//       state.selectInstance = state.subtype;
-//     } else state.selectInstance = null;
-//   }
-//   state.typeOpenModal = typeOpen;
-//   state.keyModals = random(1, 999);
-// };
-
-const createMat = async (type: 'SUBTYPE' | 'TYPE' = 'TYPE') => {
+const createMat = async (type: MaterialTypeEnity = MaterialTypeEnity.TYPE) => {
   state.selectInstance = null;
 
-  if (type === 'SUBTYPE') {
+  if (type === MaterialTypeEnity.SUBTYPE) {
     if (!state.type) return showMessage('', 'Сначала выберите тип', 'i');
     state.keyModalSubtype = random(1, 999);
     modalTitle.value = 'Создание подтипа материала';
-    state.typeObject = 'SUBTYPE';
-  } else if (type === 'TYPE') {
+    state.typeEntity = MaterialTypeEnity.SUBTYPE;
+  } else if (type === MaterialTypeEnity.TYPE) {
     modalTitle.value = 'Создание типа материала';
-    state.typeObject = 'TYPE';
+    state.typeEntity = MaterialTypeEnity.TYPE;
     state.selectInstance = null;
     state.keyModals = random(1, 999);
   }
@@ -377,19 +331,21 @@ const showConfirmRemove = () => {
 };
 
 const editMat = async () => {
-  const typeMat = state.subtypeId ? 'SUBTYPE' : 'TYPE';
+  const typeMat = state.subtypeId
+    ? MaterialTypeEnity.SUBTYPE
+    : MaterialTypeEnity.TYPE;
 
-  state.typeObject = typeMat;
-  if (typeMat === 'TYPE') {
+  state.typeEntity = typeMat;
+  if (typeMat === MaterialTypeEnity.TYPE) {
     state.selectInstance = state.type;
     state.keyModals = random(1, 999);
-  } else if (typeMat === 'SUBTYPE') {
+  } else if (typeMat === MaterialTypeEnity.SUBTYPE) {
     state.selectInstance = state.subtype;
     state.keyModalSubtype = random(1, 999);
   } else state.selectInstance = null;
 
   modalTitle.value =
-    typeMat === 'TYPE'
+    typeMat === MaterialTypeEnity.TYPE
       ? 'Редактирование типа материала'
       : 'Редактирование подтипа материала';
   state.typeOpenModal = 'edit';
@@ -422,19 +378,16 @@ const clickMat = async (parametrs: { id: number; type: string }) => {
   }
 };
 
-// const removeSubtype = () => {
-//   if (!state.subtypeId) return null;
-//   materialStore.deleteSubtype(state.subtypeId);
-// };
-
 const removeItem = () => {
-  const type = state.subtypeId ? 'SUBTYPE' : 'TYPE';
+  const type = state.subtypeId
+    ? MaterialTypeEnity.SUBTYPE
+    : MaterialTypeEnity.TYPE;
 
-  if (type == 'TYPE') {
+  if (type == MaterialTypeEnity.TYPE) {
     if (!state.typeMaterialId) return 0;
     materialStore.removeMaterialType(state.typeMaterialId);
     state.typeMaterialId = null;
-  } else if (type === 'SUBTYPE') {
+  } else if (type === MaterialTypeEnity.SUBTYPE) {
     if (!state.subtypeId) return null;
     materialStore.deleteSubtype(state.subtypeId);
     state.subtypeId = null;

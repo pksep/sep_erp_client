@@ -44,12 +44,36 @@ export interface IModalTypeProps {
   instance: number;
 }
 
+export interface IModalTypeEmit {
+  (e: 'unmount-close'): void;
+  (
+    e: 'unmount',
+    data: {
+      name: string;
+      density: number;
+      characteristics: Partial<TItemCharacteristics>;
+      typeMaterial: ITypeMaterial;
+    }
+  );
+}
+
 export interface IModalSubtypeProps {
   subtypeMaterial: ISubtypeMaterial | null;
   typeMaterial: ITypeMaterial | null;
   instance: number;
 }
 
+export interface IModalSubtypeEmit {
+  (e: 'unmount-close'): void;
+  (
+    e: 'unmount',
+    data: {
+      name: string;
+      density: number;
+      typeMaterial: ISubtypeMaterial;
+    }
+  );
+}
 export interface IMaterialCharacter {
   id: number;
   isActive: boolean;

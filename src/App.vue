@@ -44,7 +44,6 @@ const router = useRouter();
 const breadcrumbs = computed(() => getBreadCrumbs(route));
 
 const getBreadCrumbs = (route, answer = []) => {
-  console.log(route);
   if (route.path === '/') {
     return [
       {
