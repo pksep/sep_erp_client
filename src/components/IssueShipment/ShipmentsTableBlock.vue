@@ -80,7 +80,7 @@ const unmount_table_shipments = sh => {
 };
 
 const unmountDatepickerRange = range => {
-  state.rangeToTable = range;
+  if (range) state.rangeToTable = range;
 };
 
 const unmountSortStatus = async val => {

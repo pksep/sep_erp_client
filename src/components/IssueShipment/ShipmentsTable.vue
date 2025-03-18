@@ -324,7 +324,7 @@ const state = reactive({
   modalBuyerId: null
 });
 
-watch([() => props.range.start, () => props.range.end], async () => {
+watch([() => props.range?.start, () => props.range?.end], async () => {
   state.range = props.range;
   state.loader = true;
   shipmentsStore.clearShipments();
