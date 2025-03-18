@@ -2,7 +2,7 @@
   <YModal
     :open="state.openModal"
     @close="handleClose"
-    class="modal-history-action right-menu-modal"
+    class="modal-history-action"
   >
     <h3 class="modal-history-action__title">История изменений</h3>
     <div
@@ -140,12 +140,10 @@ const formatForTableHandle = actions => {
 </script>
 
 <style scoped>
-.right-menu-modal {
-  width: max-content;
-  display: block;
-}
 .modal-history-action {
-  min-height: 100vh;
+  width: var(--history-action-width, max-content);
+  display: grid;
+  align-content: start;
   & :deep(.modal-yui-kit__modal-content) {
     width: 758px;
     display: grid;
