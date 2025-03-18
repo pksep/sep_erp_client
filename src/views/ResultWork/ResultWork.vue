@@ -241,14 +241,16 @@ onBeforeMount(async () => {
   gap: 10px;
 }
 
-button.button-yui-kit.result-work__responsible-select-employee {
+button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {
   border-radius: 10px;
   padding: 10px 13px;
   border-color: var(--border-grey);
   color: var(--text-grey);
   background: var(--white);
   font-size: 14px;
-  &:hover {
+  &:hover,
+  &:focus-visible,
+  &:focus {
     border-color: var(--border-blue);
   }
   &.active {

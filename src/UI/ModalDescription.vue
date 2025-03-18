@@ -44,7 +44,7 @@ onMounted(() => {
 dialog.modal-yui-kit.modal-description {
   display: grid;
   min-height: 100vh;
-  width: 30%;
+  width: 30.87%;
   z-index: 10;
   padding: 30px;
   border-top-left-radius: 10px;
@@ -63,5 +63,10 @@ dialog.modal-yui-kit.modal-description {
     background-color: var(--blue15);
     color: var(--text-black);
   }
+}
+
+fieldset.modal-description__textarea.input-yui-kit
+  :deep(textarea.input-yui-kit__input) {
+  height: 118px;
 }
 </style>
