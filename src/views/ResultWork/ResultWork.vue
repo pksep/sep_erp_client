@@ -49,7 +49,7 @@
           class="result-work__responsible-select-employee-counter"
           v-if="state.countUsers > 0"
         >
-          <span> + {{ state.countUsers }}</span>
+          <span> +{{ state.countUsers }}</span>
           <YPopoverHover>
             <template v-for="(item, inx) in state.userInitials" :key="inx">
               <YBadges
@@ -68,7 +68,7 @@
           type="ghost"
           @click="clearUsers"
         >
-          <YIcon name="cross-small" width="20" height="20" />
+          <YIcon name="cross-large" width="16" height="16" />
         </YButton>
       </YButton>
       <YSelectFilter
@@ -289,7 +289,11 @@ button.result-work__responsible-select-employee {
 
 button.result-work__responsible-select-employee {
   & button.ghost-yui-kit {
+    padding: 2px;
     min-height: 20px;
+    & :deep(svg.icon-yui-kit) > g > path {
+      stroke-width: 1.5;
+    }
   }
 }
 

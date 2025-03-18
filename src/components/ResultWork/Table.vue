@@ -1,6 +1,6 @@
 <template>
   <section class="result-work__table-section" data-testid="ResultWork-Table">
-    <div class="result-work__table" data-testid="ResultWork-Table-Section">
+    <div class="result-work__section" data-testid="ResultWork-Table-Section">
       <div
         @scroll="callPagination"
         class="result-work__table-scroll table-yui-kit__border"
@@ -20,13 +20,11 @@
                 class="table-yui-kit__th__icon table-yui-kit__th colored"
                 data-testid="ResultWork-TheadRow1-More"
                 rowspan="2"
-                width="5%"
               ></th>
               <th
                 class="table-yui-kit__th colored"
                 rowspan="2"
                 data-testid="ResultWork-TheadRow1-Number"
-                width="5%"
               >
                 №
               </th>
@@ -34,7 +32,6 @@
                 class="table-yui-kit__th colored"
                 rowspan="2"
                 data-testid="ResultWork-TheadRow1-TabelNumber"
-                width="8%"
               >
                 Табельный номер
               </th>
@@ -42,7 +39,6 @@
                 class="table-yui-kit__th colored"
                 rowspan="2"
                 data-testid="ResultWork-TheadRow1-Employee"
-                width="10%"
               >
                 Сотрудник
               </th>
@@ -50,7 +46,6 @@
                 class="table-yui-kit__th colored"
                 data-testid="ResultWork-TheadRow1-Date"
                 rowspan="2"
-                width="10%"
               >
                 Дата
               </th>
@@ -58,15 +53,13 @@
                 class="table-yui-kit__th colored"
                 data-testid="ResultWork-TheadRow1-Operation"
                 rowspan="2"
-                width="15%"
               >
                 Операция
               </th>
               <th
-                class="table-yui-kit__th colored"
+                class="table-yui-kit__th colored table-yui-kit__th_essense"
                 data-testid="ResultWork-TheadRow1-Essence"
                 colspan="4"
-                width="30%"
               >
                 Сущность
               </th>
@@ -74,7 +67,6 @@
                 data-testid="ResultWork-TheadRow1-1Item"
                 class="table-yui-kit__th colored"
                 colspan="3"
-                width="30%"
               >
                 За 1 шт.
               </th>
@@ -82,7 +74,6 @@
                 data-testid="ResultWork-TheadRow1-1Item"
                 class="table-yui-kit__th colored"
                 colspan="3"
-                width="30%"
               >
                 За партию
               </th>
@@ -90,7 +81,6 @@
                 class="table-yui-kit__th colored"
                 data-testid="ResultWork-TheadRow2-AllTime"
                 rowspan="2"
-                width="5%"
               >
                 Всего, н.ч.
               </th>
@@ -104,7 +94,6 @@
                 class="table-yui-kit__th table-yui-kit__th_no-rounded colored"
                 data-testid="ResultWork-TheadRow2-Type"
                 scope="col"
-                width="5%"
               >
                 Тип
               </th>
@@ -112,7 +101,6 @@
                 class="table-yui-kit__th colored"
                 data-testid="ResultWork-TheadRow2-Designation"
                 scope="col"
-                width="10%"
               >
                 Обозначение
               </th>
@@ -120,15 +108,13 @@
                 class="table-yui-kit__th colored"
                 scope="col"
                 data-testid="ResultWork-TheadRow2-Name"
-                width="10%"
               >
                 Наименование
               </th>
               <th
-                class="table-yui-kit__th colored"
+                class="table-yui-kit__th colored table-yui-kit__th_quantity"
                 data-testid="ResultWork-TheadRow2-Quantity"
                 scope="col"
-                width="10%"
               >
                 Кол-во
               </th>
@@ -136,7 +122,6 @@
                 class="table-yui-kit__th colored"
                 scope="col"
                 data-testid="ResultWork-TheadRow2-PreTime"
-                width="10%"
               >
                 Подготовительное время, Н.Ч.
               </th>
@@ -144,7 +129,6 @@
                 class="table-yui-kit__th colored"
                 scope="col"
                 data-testid="ResultWork-TheadRow2-AuxTime"
-                width="10%"
               >
                 Вспомогательное время, Н.Ч.
               </th>
@@ -152,7 +136,6 @@
                 class="table-yui-kit__th table-yui-kit__th_no-rounded colored"
                 scope="col"
                 data-testid="ResultWork-TheadRow2-MachTime"
-                width="10%"
               >
                 Машинное время, Н.Ч.
               </th>
@@ -160,14 +143,12 @@
                 class="table-yui-kit__th colored"
                 scope="col"
                 data-testid="ResultWork-TheadRow2-PreparationTime"
-                width="20%"
               >
                 Подготовительное время, н.ч.
               </th>
               <th
                 class="table-yui-kit__th colored"
                 data-testid="ResultWork-TheadRow2-HelperTime"
-                width="20%"
                 scope="col"
               >
                 Вспомогательное время, н.ч.
@@ -176,7 +157,6 @@
                 class="table-yui-kit__th table-yui-kit__th_no-rounded colored"
                 data-testid="ResultWork-TheadRow2-MachineTime"
                 scope="col"
-                width="40%"
               >
                 Машинное время, н.ч.
               </th>
@@ -253,6 +233,7 @@
               <td
                 class="table-yui-kit__td"
                 data-testid="ResultWork-TbodyRow-Type"
+                width="2%"
               >
                 {{ mark?.assemble ? 'Сборка' : 'Металлообработка' }}
               </td>
@@ -492,12 +473,15 @@ onDeactivated(() => {
 </script>
 <style scoped>
 table.table-yui-kit {
-  width: 120%;
   border: none;
   margin-top: 0;
+  table-layout: fixed;
   & th.table-yui-kit__th,
   td.table-yui-kit__td {
     font-size: 14px;
+  }
+  & th.table-yui-kit__th {
+    padding: 6px;
   }
   & tr.table-yui-kit__tr.table-yui-kit__tr-search:hover {
     --background: var(--white);
@@ -508,6 +492,30 @@ table.table-yui-kit {
   }
   & td.table-yui-kit__td:nth-child(n + 10) {
     text-align: center;
+  }
+}
+
+table.table-yui-kit {
+  & th.table-yui-kit__th:first-child {
+    width: 2%;
+  }
+  & th.table-yui-kit__th:nth-child(2) {
+    width: 3%;
+  }
+  & th.table-yui-kit__th:nth-child(3) {
+    width: 5%;
+  }
+  & th.table-yui-kit__th:nth-child(4) {
+    width: 5%;
+  }
+  & th.table-yui-kit__th:last-child {
+    width: 4%;
+  }
+  & th.table-yui-kit__th.table-yui-kit__th_essense {
+    width: 21%;
+  }
+  & th.table-yui-kit__th {
+    width: fit-content;
   }
 }
 
@@ -532,17 +540,17 @@ table.table-yui-kit tbody.table-yui-kit__tbody {
   height: 100%;
 }
 
-.result-work__table {
+.result-work__section {
   padding: 15px;
-  overflow-x: scroll;
-  table-layout: fixed;
   background: var(--white);
+  overflow-x: scroll;
   border-radius: 10px;
 }
 
 .result-work__table-section {
   display: grid;
   gap: 10px;
+  width: calc(100vw - 265px);
 }
 
 .result-work__print-button {
@@ -564,6 +572,12 @@ tr.table-yui-kit__tr.result-work__table-tr2:hover {
 table.table-yui-kit th.table-yui-kit__td-search {
   div.search-yui-kit.table-yui-kit__td-search__input {
     width: 55% !important;
+  }
+}
+
+@media (max-width: 1920px) {
+  table.table-yui-kit {
+    width: 140%;
   }
 }
 </style>
