@@ -119,7 +119,7 @@ export default {
   typeUnits: {
     'technical units': 'Технические единицы',
     'economic units': 'Экономические единицы',
-    'volume units': 'Единицы объема',
+    'volume units': 'Единицы объёма',
     'area units': 'Единицы площади',
     'time units': 'Единицы времени',
     'length units (length l width a height b)':
@@ -137,15 +137,17 @@ export default {
     pcs: 'шт',
     l: 'л',
     m3: 'м3',
-    'square meter': 'квадратный метр',
-    day: 'день',
-    meter: 'метр',
-    millimeter: 'миллиметр',
-    kilogram: 'килограмм',
-    'kg per cubic meter': 'килограмм на кубический метр',
-    piece: 'штука',
-    liter: 'литр',
-    'cubic meter': 'кубический метр'
+    'square meter': 'Квадратный метр',
+    day: 'День',
+    meter: 'Метр',
+    millimeter: 'Миллиметр',
+    kilogram: 'Килограмм',
+    'kg per cubic meter': 'Килограмм на кубический метр',
+    piece: 'Штука',
+    liter: 'Литр',
+    'cubic meter': 'Кубический метр',
+    'full record': 'Полная запись',
+    'short record': 'Краткая запись'
   },
   entityNames: {
     detal: 'Деталь',

@@ -29,7 +29,7 @@
     "qrcode.vue": "^3.5.0",
     "socket.io-client": "^4.8.0",
     "universal-cookie": "^7.2.2",
-    "sep-yui": "link:local-packages/sep-yui",
+    "sep-yui": "github:NPO-Automotive/sep_yui#rls",
     "uuid": "^9.0.1",
     "v-calendar": "3.1.2",
     "vue": "^3.5.10",
