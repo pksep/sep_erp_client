@@ -282,4 +282,8 @@ defineExpose({
 .base-pagination-table__row.passive {
   background-color: var(--blue11);
 }
+
+.base-pagination-table__row.passive {
+  background-color: var(--grey1);
+}
 </style>
