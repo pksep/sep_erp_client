@@ -143,6 +143,8 @@ const formatForTableHandle = actions => {
 .modal-history-action {
   width: var(--history-action-width, max-content);
   display: grid;
+  position: fixed;
+  z-index: 11;
   align-content: start;
   & :deep(.modal-yui-kit__modal-content) {
     width: 758px;
