@@ -68,7 +68,7 @@
             <th class="table-yui-kit__th" colspan="100">
               <div class="search">
                 <YSearch
-                  :placeholder="'Поиск по Номеру заказа, артиклу или наименованию'"
+                  :placeholder="'Поиск по номеру заказа, артиклу или наименованию'"
                   @input="keySearch"
                   v-model="state.searchString"
                 />
@@ -632,5 +632,11 @@ table.table-yui-kit th.table-yui-kit__th {
 
 :deep(.td-row-all) {
   background: transparent;
+}
+
+.popover-yui-kit {
+  & :deep(.icon-yui-kit) {
+    color: var(--grey4);
+  }
 }
 </style>
