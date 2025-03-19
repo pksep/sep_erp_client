@@ -1,5 +1,5 @@
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, ModelMaterial } from '@sep-erp-server/zod-shared';
 
 interface ITableStyles {
   name?: string;
@@ -17,6 +17,13 @@ export interface ICharacteristicTableProps {
     thWidth?: ITableStyles;
     tdStyle?: ITableStyles;
   };
+}
+
+export interface ICharacteristicBlanksTableProps {
+  title: string;
+  modelValue?: any[];
+  matZag: ModelMaterial | null;
+  matZagZam: ModelMaterial | null;
 }
 
 export interface IButtonSaveAndCancelProps {
