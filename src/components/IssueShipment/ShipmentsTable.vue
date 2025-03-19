@@ -29,7 +29,7 @@
             <th class="table-yui-kit__th colored" width="122">
               Уровень комплектации
             </th>
-            <th class="table-yui-kit__th colored" width="100">Статус</th>
+            <th class="table-yui-kit__th colored" width="101">Статус</th>
             <th
               class="table-yui-kit__th colored"
               :width="props.inModal ? '157' : '181'"

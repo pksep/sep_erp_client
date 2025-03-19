@@ -20,7 +20,9 @@
         @click="state.showBuyersModal = true"
         @clear="clearSelectedBuyer"
       />
-      <YButton @click="clearAllFilters" pill>Сбросить</YButton>
+      <YButton @click="clearAllFilters" pill :disabled="state.isClearDisabled"
+        >Сбросить</YButton
+      >
     </div>
     <div class="shipments_block">
       <ShipmentsTable
@@ -67,6 +69,7 @@ const state = reactive({
   showBuyersModal: false,
   selectedBuyer: null,
   selectShipments: null,
+  isClearDisabled: true,
   loader: false,
   status: [statusShipment.order, statusShipment.overbue],
   rangeToTable: null
@@ -81,9 +84,11 @@ const unmount_table_shipments = sh => {
 
 const unmountDatepickerRange = range => {
   if (range) state.rangeToTable = range;
+  state.isClearDisabled = false;
 };
 
 const unmountSortStatus = async val => {
+  state.isClearDisabled = false;
   if (val.length > 0) {
     state.status = val;
   } else {
@@ -98,6 +103,7 @@ const unmountSortStatus = async val => {
 
 const selectBuyer = (buyer: ModelCompany) => {
   state.selectedBuyer = buyer;
+  state.isClearDisabled = false;
 };
 
 const clearSelectedBuyer = () => {
@@ -107,6 +113,7 @@ const clearSelectedBuyer = () => {
 const shipmentComplit = async (result = false) => {
   if (!result) return false;
 
+  state.isClearDisabled = false;
   shipmentsTableRef.value.updateClearPagination();
   state.status = [statusShipment.done];
   state.loader = false;
@@ -116,6 +123,7 @@ const clearAllFilters = async () => {
   state.selectedBuyer = null;
   state.rangeToTable = null;
   state.status = [statusShipment.order, statusShipment.overbue];
+  state.isClearDisabled = true;
   shipmentsTableRef.value.clearAllFilters();
 };
 
