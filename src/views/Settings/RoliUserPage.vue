@@ -305,8 +305,6 @@ const getAccessByAccessess = <T extends TAccess>(
     }
   }
 
-  console.log('get', accessess);
-
   return accessess as T;
 };
 
@@ -329,7 +327,6 @@ const update = async (): Promise<void> => {
   if (!state.selectRole) return;
 
   const accesses = getRequestAccessess();
-  console.log(state.selectRole.accesses, accesses, currentAccesses.value);
 
   const payload = {
     id: state.selectRole.id,
