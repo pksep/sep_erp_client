@@ -110,19 +110,35 @@
 
             <YTableTd class="operation-teh-page__td">
               <div class="operation-teh-page__td-wrapper">
-                <YRadio v-model="operation.square" name="square" disabled />
+                <YRadio
+                  v-model="operation.square"
+                  :name="`patametr-${operation.name}`"
+                  disabled
+                />
               </div>
             </YTableTd>
 
             <YTableTd class="operation-teh-page__td">
               <div class="operation-teh-page__td-wrapper">
-                <YRadio v-model="operation.list" name="list" disabled />
+                <YRadio
+                  v-model="operation.list"
+                  :name="`patametr-${operation.name}`"
+                  disabled
+                />
               </div>
             </YTableTd>
 
             <YTableTd class="operation-teh-page__td">
-              {{ returnUsersLogin(operation.users) }}</YTableTd
-            >
+              <div class="operation-teh-page__badges">
+                <YBadges
+                  v-for="(login, idx) in returnUsersLogin(operation.users)"
+                  :key="idx"
+                  :text="login"
+                  type="blue"
+                  disabled
+                />
+              </div>
+            </YTableTd>
           </YTableRow>
         </template>
       </YTable>
@@ -259,7 +275,7 @@
 </template>
 <script setup lang="ts">
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, toRaw } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
@@ -323,14 +339,19 @@ const selectedF = (to, e) => {
 };
 
 const returnUsersLogin = users => {
-  let str = '\n';
-  if (!users?.length) return str;
-  users.forEach(el => {
-    for (const item of state.optionsUsers) {
-      if (el == item.value) str += `\n\t${item.label}, `;
-    }
-  });
-  return str;
+  // let str = '\n';
+  // if (!users?.length) return str;
+
+  const cloned = structuredClone(toRaw(state.getUsers));
+  const names = cloned
+    .filter(item => users.includes(item.id))
+    .map(item => item.login);
+  // users.forEach(el => {
+  //   for (const item of state.optionsUsers) {
+  //     if (el == item.value) str += `\n\t${item.label}, `;
+  //   }
+  // });
+  return names;
 };
 
 const deleteTO = () => {
@@ -499,18 +520,9 @@ onMounted(async () => {
   justify-content: center;
 }
 
-input {
-  width: 22px;
-  height: 22px;
-}
-.checkeds {
-  text-align: center;
-}
-.name_input {
-  width: 96%;
-}
-
-.tooltiptext {
-  top: 60px;
+.operation-teh-page__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 </style>
