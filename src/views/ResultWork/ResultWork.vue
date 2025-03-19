@@ -172,10 +172,9 @@ const clearOneUser = (_: boolean, text: string): void => {
     Array.isArray(state.userInitials) &&
     state.userInitials.filter(initial => initial != text);
   state.countUsers--;
-  const users = state.obj.users.find(
-    user => user.login != text && state.obj.userIds.includes(user.id)
-  ).id;
-  state.obj.userIds = state.obj.userIds.filter(item => item === users);
+  state.obj.userIds = state.obj.users
+    .filter(user => user.login !== text && state.obj.userIds.includes(user.id))
+    .map(user => user.id);
   if (state.countUsers < 0) {
     state.obj.userIds = null;
     state.userInitials = 'Все';

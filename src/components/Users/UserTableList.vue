@@ -335,6 +335,12 @@ table.table-yui-kit th.table-yui-kit__th {
   padding-block: 15.5px;
 }
 
+table.table-yui-kit
+  tbody.table-yui-kit__tbody:has(tr.table-yui-kit__tr:last-child)
+  td.table-yui-kit__td {
+  border-bottom: 0.5px solid #e0e0e0;
+}
+
 input {
   padding: 0;
 }
