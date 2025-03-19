@@ -181,6 +181,24 @@ watch(
   }
 );
 
+watch(
+  () => props.ids,
+  (newValue, oldValue) => {
+    if (newValue.length < oldValue.length) {
+      state.ids = newValue;
+
+      state.getUsers = state.getUsersPaginate.filter(
+        item => !state.ids.includes(item.id)
+      );
+      state.selectUsers = state.getUsers.filter(item =>
+        state.ids.includes(item.id)
+      );
+
+      checkAll(false);
+    }
+  }
+);
+
 const getCheckUser = (val: boolean, user): void => {
   state.checked[user.id] = val;
   const itemParent = !state.selectUsers.some(
