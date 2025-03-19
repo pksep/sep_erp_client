@@ -57,7 +57,6 @@ import {
   IAccess,
   IRole,
   TAccess,
-  TAccesseWithOutChildrens,
   TDefaultAccess
 } from '@/stores/interfaces/roles/interface';
 import { TRoleCategory } from '@/views/Settings/interface';
@@ -91,7 +90,7 @@ const categories: TRoleCategory = {
       'issue',
       'issueShipments',
       'raport',
-      'Рекламация',
+      'complaint',
       'writeOff',
       'brak',
       'archive',
@@ -196,64 +195,49 @@ const adaptAccessMassive = (accesses: TAccess): TAccess => {
   const groups: TAccess = {};
 
   const cloned = structuredClone(toRaw(accesses));
-  const flatAccessess = getFlatAccess(cloned);
+  // const flatAccessess = getFlatAccess(cloned);
 
   for (const [key, value] of Object.entries(categories)) {
-    if (flatAccessess[key]) {
+    if (cloned[key]) {
       groups[key] = {
-        read: flatAccessess[key].read,
-        title: value.title,
-        changeEverything: flatAccessess[key].changeEverything,
-        changeYour: flatAccessess[key].changeYour,
-        childrens: {}
+        changeEverything: cloned[key].changeEverything,
+        read: cloned[key].read,
+        changeYour: cloned[key].changeYour,
+        title: cloned[key].title,
+        childrens: cloned[key].childrens || {}
       };
+
+      if (cloned[key].childrens) {
+        for (const chilrenKey of Object.keys(value.values)) {
+          if (cloned[key].childrens[chilrenKey]) {
+            groups[key].childrens[chilrenKey] =
+              cloned[key].childrens[chilrenKey];
+          }
+        }
+      }
     } else {
       groups[key] = {
-        title: value.title,
-        read: false,
-        changeYour: false,
         changeEverything: false,
+        changeYour: false,
+        read: false,
+        title: value.title,
         childrens: {}
       };
-    }
 
-    for (const subKey of value.values) {
-      if (flatAccessess[subKey]) {
-        groups[key].childrens[subKey] = flatAccessess[subKey];
-        if (!groups[key].read) groups[key].read = flatAccessess[subKey].read;
-        if (!groups[key].changeEverything)
-          groups[key].changeEverything = flatAccessess[subKey].changeEverything;
-        if (!groups[key].changeYour)
-          groups[key].changeYour = flatAccessess[subKey].changeYour;
+      for (const subKey of Object.values(value.values)) {
+        if (cloned[subKey]) {
+          groups[key].childrens[subKey] = cloned[subKey];
+          if (!groups[key].changeEverything)
+            groups[key].changeEverything = cloned[subKey].changeEverything;
+          if (!groups[key].changeYour)
+            groups[key].changeYour = cloned[subKey].changeYour;
+          if (!groups[key].read) groups[key].read = cloned[subKey].read;
+        }
       }
     }
   }
 
   return groups;
-};
-
-/**
- * Получаем все доступы в виде плоского объекта (без вложенностей)
- * @param {TAccess} accesses
- * @returns {TAccesseWithOutChildrens}
- */
-const getFlatAccess = (accesses: TAccess): TAccesseWithOutChildrens => {
-  let result: TAccesseWithOutChildrens = {};
-
-  for (const [key, value] of Object.entries(accesses)) {
-    result[key] = {
-      changeEverything: value.changeEverything,
-      changeYour: value.changeYour,
-      read: value.read,
-      title: value.title
-    };
-
-    if (value.childrens && Object.keys(value.childrens).length) {
-      result = { ...result, ...getFlatAccess(value.childrens) };
-    }
-  }
-
-  return result;
 };
 
 /**
@@ -263,24 +247,65 @@ const getFlatAccess = (accesses: TAccess): TAccesseWithOutChildrens => {
  */
 const getAccessByAccessess = <T extends TAccess>(
   setAccessess: T,
-  valueAccessess: TAccesseWithOutChildrens
+  valueAccessess: TAccess
 ): T => {
   const accessess: TAccess = {};
 
+  const originGroupChilrensKey: string[] = [];
+
+  for (const key of Object.keys(setAccessess)) {
+    if (valueAccessess[key]) originGroupChilrensKey.push(key);
+  }
+
   for (const [key, value] of Object.entries(setAccessess)) {
     if (valueAccessess[key]) {
-      accessess[key] = valueAccessess[key];
-    } else {
-      accessess[key] = value;
-    }
+      accessess[key] = {
+        changeYour: valueAccessess[key].changeYour,
+        changeEverything: valueAccessess[key].changeEverything,
+        read: valueAccessess[key].read,
+        title: value.title,
+        childrens: setAccessess[key].childrens ? {} : undefined
+      };
 
-    if (value.childrens && Object.keys(value.childrens).length) {
-      accessess[key].childrens = getAccessByAccessess(
-        value.childrens,
+      if (setAccessess[key].childrens) {
+        for (const [childrenKey, chilrenValue] of Object.entries(
+          value.childrens
+        )) {
+          if (valueAccessess[key].childrens[childrenKey]) {
+            accessess[key].childrens[childrenKey] = {
+              changeEverything:
+                valueAccessess[key].childrens[childrenKey].changeEverything,
+              changeYour: valueAccessess[key].childrens[childrenKey].changeYour,
+              read: valueAccessess[key].childrens[childrenKey].read,
+              title: chilrenValue.title
+            };
+          } else {
+            accessess[key].childrens[childrenKey] = value;
+          }
+        }
+      }
+    } else {
+      for (const [resourceKey, resourceValue] of Object.entries(
         valueAccessess
-      );
+      )) {
+        if (
+          !originGroupChilrensKey.includes(resourceKey) &&
+          resourceValue.childrens[key]
+        ) {
+          accessess[key] = {
+            read: resourceValue.childrens[key].read,
+            changeEverything: resourceValue.childrens[key].changeEverything,
+            changeYour: resourceValue.childrens[key].changeYour,
+            title: setAccessess[key].title
+          };
+        } else {
+          if (!accessess[key]) accessess[key] = setAccessess[key];
+        }
+      }
     }
   }
+
+  console.log('get', accessess);
 
   return accessess as T;
 };
@@ -289,25 +314,26 @@ const getAccessByAccessess = <T extends TAccess>(
  * Получаем объект доступов согласно стандарту
  */
 const getRequestAccessess = (): TDefaultAccess => {
-  const flatAccessess = getFlatAccess(currentAccesses.value);
-
   const currentRoleAccessess = structuredClone(
     toRaw(state.selectRole.accesses)
   );
 
-  return getAccessByAccessess(currentRoleAccessess, flatAccessess);
+  return getAccessByAccessess(currentRoleAccessess, currentAccesses.value);
 };
 
-const handleChange = (key: string, value: IAccess) => {
+const handleChange = (key: string, value: IAccess): void => {
   currentAccesses.value[key] = value;
 };
 
 const update = async (): Promise<void> => {
   if (!state.selectRole) return;
 
+  const accesses = getRequestAccessess();
+  console.log(state.selectRole.accesses, accesses, currentAccesses.value);
+
   const payload = {
     id: state.selectRole.id,
-    accesses: getRequestAccessess()
+    accesses: accesses
   };
   const result = await rolesStore.fetchUpdateAccessesRole(payload);
 
