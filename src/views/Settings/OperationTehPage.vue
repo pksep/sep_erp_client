@@ -442,7 +442,7 @@ onMounted(async () => {
 
 @media (max-width: 1925px) {
   .operation-teh-page__td:nth-child(2) {
-    width: 42.718454936%;
+    width: 43.918454936%;
   }
 }
 
