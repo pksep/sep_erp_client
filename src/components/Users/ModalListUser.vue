@@ -37,14 +37,14 @@
                 <th
                   class="table-yui-kit__th colored"
                   data-testid="ModalListUser-Thead-Number"
-                  width="5%"
+                  width="10%"
                 >
                   №
                 </th>
                 <th
                   class="table-yui-kit__th colored"
                   data-testid="ModalListUser-Thead-Login"
-                  width="30%"
+                  width="25%"
                 >
                   Табельный номер
                 </th>
@@ -58,7 +58,7 @@
                 <th
                   class="table-yui-kit__th colored"
                   data-testid="ModalListUser-Thead-Remove"
-                  width="5%"
+                  width="10%"
                 ></th>
               </tr>
             </thead>
@@ -221,7 +221,7 @@ onMounted(async () => {
 
 <style scoped>
 .modal-yui-kit {
-  width: 40%;
+  width: 42.5%;
   padding: 30px;
   overflow-x: hidden;
 }
@@ -272,9 +272,12 @@ table.table-yui-kit {
   & th.table-yui-kit__th,
   td.table-yui-kit__td {
     font-size: 14px;
-    &:not(:first-child):not(:last-child) {
-      text-align: left;
-    }
+  }
+  & td.table-yui-kit__td:not(:first-child):not(:last-child) {
+    text-align: left;
+  }
+  & th.table-yui-kit__th {
+    padding-block: 11px;
   }
 }
 

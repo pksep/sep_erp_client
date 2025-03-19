@@ -17,7 +17,7 @@
             <th
               class="table-yui-kit__th colored"
               data-testid="UserTableList-Thead-Checkbox"
-              width="10%"
+              width="8%"
             >
               <YCheckbox
                 size="small"
@@ -28,7 +28,7 @@
             </th>
             <th
               class="table-yui-kit__th colored"
-              width="20%"
+              width="17%"
               data-testid="UserTableList-Thead-TabelNumber"
             >
               Табельный номер
@@ -42,7 +42,7 @@
             </th>
             <th
               class="table-yui-kit__th colored"
-              width="35%"
+              width="45%"
               data-testid="UserTableList-Thead-FullName"
             >
               ФИО
@@ -58,7 +58,7 @@
               data-testid="UserTableList-Thead-Search"
             >
               <YSearch
-                placeholder="Поиск по инициалам и Табелю"
+                placeholder="Поиск по инициалам и табелю"
                 v-model="state.searchStr"
                 data-testid="UserTableList-Thead-SearchInput"
               />
@@ -68,7 +68,7 @@
         <tbody class="table-yui-kit__tbody" data-testid="UserTableList-Tbody">
           <tr
             class="table-yui-kit__tr"
-            v-for="user in state.getUsersPaginate"
+            v-for="user in state.getUsers"
             :key="user.id"
             :data-testid="`UserTableList-Tbody-TableRow${user.id}`"
           >
@@ -155,6 +155,7 @@ const state = reactive({
   isScrolling: false,
   currentPage: 1,
   searchStr: '',
+  getUsers: [],
   getUsersPaginate: computed(() => usersStore.getUsersPaginate),
   getUserBan: computed(() => usersStore.getUserBan),
   getUsersCount: computed(() => usersStore.getUsersCount),
@@ -212,6 +213,8 @@ const fetchUsersWithPagination = async (): Promise<any> => {
     ids: []
   });
 
+  state.getUsers = [...state.getUsersPaginate];
+
   return res;
 };
 
@@ -244,7 +247,15 @@ watch(
   }
 );
 
+const filterUsers = (): void => {
+  const userIds = state.selectUsers.map(user => user.id);
+  state.getUsers = state.getUsersPaginate.filter(
+    userRef => !userIds.includes(userRef.id)
+  );
+};
+
 const returnUsers = (): void => {
+  filterUsers();
   emits('unmountUserToShow', state.selectUsers);
 };
 
@@ -262,6 +273,7 @@ onMounted(async () => {
       state.selectUsers = res?.rows?.filter(item =>
         state.ids.includes(item.id)
       );
+      filterUsers();
     }
   }
   state.loader = false;
@@ -290,6 +302,8 @@ table.table-yui-kit {
   & th.table-yui-kit__th,
   td.table-yui-kit__td {
     font-size: 14px;
+  }
+  & td.table-yui-kit__td {
     &:first-child {
       user-select: none;
     }
@@ -297,6 +311,10 @@ table.table-yui-kit {
       text-align: left;
     }
   }
+}
+
+table.table-yui-kit th.table-yui-kit__th {
+  padding-block: 15.5px;
 }
 
 input {
