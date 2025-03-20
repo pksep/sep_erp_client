@@ -21,7 +21,7 @@
         <th data-testid="TableInstrument-Thead-Type">Тип</th>
         <th data-testid="TableInstrument-Thead-Name">Наименование</th>
       </tr>
-      <tr data-testid="TableInstrument-Thead-SearchTableRow">
+      <tr data-testid="TableInstrument-Thead-SearchRow">
         <td data-testid="TableInstrument-Thead-SearchTableCell" colspan="2">
           <Search
             data-testid="TableInstrument-Thead-SearchInput"

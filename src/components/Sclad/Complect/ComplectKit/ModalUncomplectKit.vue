@@ -28,10 +28,10 @@
             class="block"
             :data-testid="`ModalUncomplectKit-AssemblyBlock${item.id}`"
           >
-            <h3 data-testid="`ModalUncomplectKit-AssemblyTitle${item.id}`">
+            <h3 :data-testid="`ModalUncomplectKit-AssemblyTitle${item.id}`">
               Набор для разкомплектовки № {{ inx + 1 }}
             </h3>
-            <table :data-testid="`ModalUncomplectKit-AssemblyTable${item.id}`">
+            <table :data-testid="`${props.dataTestid}-AssemblyTable${item.id}`">
               <thead
                 :data-testid="`ModalUncomplectKit-AssemblyTableHead${item.id}`"
               >

@@ -25,7 +25,7 @@
         <th data-testid="TableMaterial-Thead2-Type">Тип</th>
         <th data-testid="TableMaterial-Thead2-Name">Наименование</th>
       </tr>
-      <tr>
+      <tr data-testid="TableMaterial-SearchRow">
         <td colspan="2" data-testid="TableMaterial-Search">
           <Search
             :placeholder="'Поиск по Наименованию'"

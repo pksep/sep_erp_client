@@ -28,7 +28,7 @@
           Инициалы
         </th>
       </tr>
-      <tr data-testid="TableUser-Thead2-Search">
+      <tr data-testid="TableUser-Thead2-SearchRow">
         <td colspan="3" data-testid="TableUser-Thead2-TableDataSearch">
           <Search
             :placeholder="'Поиск по Инициалам'"

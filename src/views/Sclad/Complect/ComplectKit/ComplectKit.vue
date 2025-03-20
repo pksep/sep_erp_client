@@ -101,8 +101,8 @@
         data-testid="ComplectKit-TableScroll"
       >
         <table data-testid="ComplectKit-Table-Main">
-          <thead data-testid="ComplectKit-TableHead-Main">
-            <tr class="fixed_table_85">
+          <thead data-testid="ComplectKit-Table-Head">
+            <tr class="fixed_table_85" data-testid="ComplectKit-Table-HeadRow">
               <th data-testid="ComplectKit-TableHeader-Check" rowspan="3">
                 <unicon name="check" fill="royalblue" />
               </th>
@@ -199,7 +199,7 @@
                 Информация
               </th>
             </tr>
-            <tr data-testid="ComplectKit-TableHeadRow-Search">
+            <tr data-testid="ComplectKit-TableHead-SearchRow">
               <th data-testid="ComplectKit-TableHeader-Search" colspan="7">
                 <Search
                   :placeholder="'Поиск по Артиклу и Наименованию'"
@@ -209,203 +209,206 @@
               <th colspan="17"></th>
             </tr>
           </thead>
-          <tbody
-            v-for="(ass, inx) of state.getAssembles"
-            :key="ass.id"
-            :data-testid="`ComplectKit-TableBody-Main${ass.id}`"
-          >
-            <tr
-              data-testid="ComplectKit-TableRow-Main"
-              @click="selectObject(ass)"
-              class="td-row"
-            >
-              <td
-                data-testid="ComplectKit-TableCell-Checkbox"
-                :rowspan="kitsLength(ass) + 1"
+          <tbody :data-testid="`ComplectKit-TableBody-Main`">
+            <template v-for="(ass, inx) of state.getAssembles" :key="ass.id">
+              <tr
+                :data-testid="`ComplectKit-TableBody-Row${ass.id}`"
+                @click="selectObject(ass)"
+                class="td-row"
               >
-                <div
-                  class="center_block checkbox_parent"
-                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                <td
+                  data-testid="ComplectKit-TableCell-Checkbox"
+                  :rowspan="kitsLength(ass) + 1"
                 >
-                  <p
-                    class="checkbox_block"
-                    @click="e => toProduction(ass, e.target)"
-                  ></p>
-                </div>
-              </td>
-              <td
-                data-testid="ComplectKit-TableCell-Number"
-                :rowspan="kitsLength(ass) + 1"
-                class="center"
+                  <div
+                    class="center_block checkbox_parent"
+                    style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                  >
+                    <p
+                      class="checkbox_block"
+                      @click="e => toProduction(ass, e.target)"
+                    ></p>
+                  </div>
+                </td>
+                <td
+                  data-testid="ComplectKit-TableCell-Number"
+                  :rowspan="kitsLength(ass) + 1"
+                  class="center"
+                >
+                  {{ returnOffsetInx(inx) }}
+                </td>
+                <td
+                  data-testid="ComplectKit-TableCell-Image"
+                  :rowspan="kitsLength(ass) + 1"
+                  class="center"
+                >
+                  <img
+                    v-if="ass?.cbed?.ava_path"
+                    width="100"
+                    height="100"
+                    :src="state.pathCDN + ass?.cbed?.ava_path"
+                    alt=""
+                  />
+                  <img
+                    v-else
+                    width="100"
+                    height="100"
+                    src="@/assets/img/not_fount_img.jpg"
+                    alt=""
+                  />
+                </td>
+                <td
+                  data-testid="ComplectKit-TableCell-Type"
+                  :rowspan="kitsLength(ass) + 1"
+                  class="center"
+                >
+                  {{
+                    ass.type_izd === AssemblyTypeIzdEnum.cbed ? 'Сб.' : 'Изд.'
+                  }}
+                </td>
+                <td
+                  data-testid="ComplectKit-TableCell-Designation"
+                  :rowspan="kitsLength(ass) + 1"
+                  class="center"
+                >
+                  {{ ass.cbed?.designation }}
+                </td>
+                <!-- Designation -->
+                <td
+                  data-testid="ComplectKit-TableCell-Name"
+                  :rowspan="kitsLength(ass) + 1"
+                  class="center"
+                  @click="showInformIzdel(ass)"
+                >
+                  {{ ass.cbed?.name }}
+                </td>
+                <!-- Name -->
+                <td
+                  data-testid="ComplectKit-TableCell-Ordered"
+                  :rowspan="kitsLength(ass) + 1"
+                  class="center"
+                >
+                  {{ moreMinNull(ass.kolvo_shipments - ass.kolvo_create) }}
+                </td>
+                <!-- Ordered -->
+                <td
+                  data-testid="ComplectKit-TableCell-DueDate"
+                  :rowspan="kitsLength(ass) + 1"
+                  class="center"
+                >
+                  {{ returnFirstDate(ass, 'date_by_urgency') }}
+                </td>
+                <!-- Дата по срочности -->
+                <td
+                  data-testid="ComplectKit-TableCell-PlannedShipmentDate"
+                  :rowspan="kitsLength(ass) + 1"
+                  class="center"
+                >
+                  {{ returnFirstDate(ass, 'date_shipments') }}
+                </td>
+                <!-- Planned Shipment Date -->
+                <td
+                  data-testid="ComplectKit-TableCell-Assembled"
+                  :rowspan="kitsLength(ass) + 1"
+                  class="center"
+                >
+                  {{ ass?.collected }}
+                </td>
+                <!-- Assembled -->
+              </tr>
+              <tr
+                :class="{ red_back: !kit.actual_spetificatoin, 'td-row': true }"
+                v-for="(kit, inx) of ass.assembly_kits"
+                :key="kit.id"
+                :data-testid="`ComplectKit-TableRow-Kit${kit.id}`"
+                @click="() => selectAssemblyKit(kit)"
               >
-                {{ returnOffsetInx(inx) }}
-              </td>
-              <td
-                data-testid="ComplectKit-TableCell-Image"
-                :rowspan="kitsLength(ass) + 1"
-                class="center"
-              >
-                <img
-                  v-if="ass?.cbed?.ava_path"
-                  width="100"
-                  height="100"
-                  :src="state.pathCDN + ass?.cbed?.ava_path"
-                  alt=""
-                />
-                <img
-                  v-else
-                  width="100"
-                  height="100"
-                  src="@/assets/img/not_fount_img.jpg"
-                  alt=""
-                />
-              </td>
-              <td
-                data-testid="ComplectKit-TableCell-Type"
-                :rowspan="kitsLength(ass) + 1"
-                class="center"
-              >
-                {{ ass.type_izd === AssemblyTypeIzdEnum.cbed ? 'Сб.' : 'Изд.' }}
-              </td>
-              <td
-                data-testid="ComplectKit-TableCell-Designation"
-                :rowspan="kitsLength(ass) + 1"
-                class="center"
-              >
-                {{ ass.cbed?.designation }}
-              </td>
-              <!-- Designation -->
-              <td
-                data-testid="ComplectKit-TableCell-Name"
-                :rowspan="kitsLength(ass) + 1"
-                class="center"
-                @click="showInformIzdel(ass)"
-              >
-                {{ ass.cbed?.name }}
-              </td>
-              <!-- Name -->
-              <td
-                data-testid="ComplectKit-TableCell-Ordered"
-                :rowspan="kitsLength(ass) + 1"
-                class="center"
-              >
-                {{ moreMinNull(ass.kolvo_shipments - ass.kolvo_create) }}
-              </td>
-              <!-- Ordered -->
-              <td
-                data-testid="ComplectKit-TableCell-DueDate"
-                :rowspan="kitsLength(ass) + 1"
-                class="center"
-              >
-                {{ returnFirstDate(ass, 'date_by_urgency') }}
-              </td>
-              <!-- Дата по срочности -->
-              <td
-                data-testid="ComplectKit-TableCell-PlannedShipmentDate"
-                :rowspan="kitsLength(ass) + 1"
-                class="center"
-              >
-                {{ returnFirstDate(ass, 'date_shipments') }}
-              </td>
-              <!-- Planned Shipment Date -->
-              <td
-                data-testid="ComplectKit-TableCell-Assembled"
-                :rowspan="kitsLength(ass) + 1"
-                class="center"
-              >
-                {{ ass?.collected }}
-              </td>
-              <!-- Assembled -->
-            </tr>
-            <tr
-              :class="{ red_back: !kit.actual_spetificatoin, 'td-row': true }"
-              v-for="(kit, inx) of ass.assembly_kits"
-              :key="kit.id"
-              :data-testid="`ComplectKit-TableRow-Kit${kit.id}`"
-              @click="() => selectAssemblyKit(kit)"
-            >
-              <td data-testid="ComplectKit-TableCell-Quantity" class="center">
-                {{ kit?.kolvo_collected }}
-              </td>
-              <!-- Quantity -->
-              <td
-                data-testid="ComplectKit-TableCell-OrderNumber"
-                class="center"
-              >
-                {{ numShipmentsKit(kit) }}
-              </td>
-              <!-- Order Number -->
-              <td data-testid="ComplectKit-TableCell-KitNumber" class="center">
-                {{
-                  kit?.number_order ||
-                  new Date(kit?.createdAt).toLocaleDateString('ru-RU')
-                }}
-              </td>
-              <!-- Kit Number -->
-              <td data-testid="ComplectKit-TableCell-Employee" class="center">
-                {{ showUserInitial(kit?.responsible_id) }}
-              </td>
-              <!-- Employee -->
-              <td data-testid="ComplectKit-TableCell-Info" class="center">
-                <img
-                  src="@/assets/img/link.jpg"
-                  class="link_img"
-                  alt="Show"
-                  @click="openDescription(kit?.description)"
-                />
-              </td>
-              <!-- Info -->
-              <td
-                data-testid="ComplectKit-TableCell-RemainingToAssemble"
-                class="center"
-                v-if="inx === 0"
-                :rowspan="kitsLength(ass) + 1"
-              >
-                {{ needCollect(ass) }}
-              </td>
-              <!-- Remaining To Assemble -->
-              <td
-                data-testid="ComplectKit-TableCell-InStock"
-                class="center"
-                v-if="inx === 0"
-                :rowspan="kitsLength(ass) + 1"
-              >
-                {{ collectedInSclad(ass) }}
-              </td>
-              <!-- In Stock -->
-              <td
-                data-testid="ComplectKit-TableCell-TransferredToAssembly"
-                class="center"
-                v-if="inx === 0"
-                :rowspan="kitsLength(ass) + 1"
-              >
-                {{ ass.submitted }}
-              </td>
-              <!-- Transferred To Assembly -->
-              <td
-                data-testid="ComplectKit-TableCell-RemainingToTransfer"
-                class="center"
-                v-if="inx === 0"
-                :rowspan="kitsLength(ass) + 1"
-              >
-                {{ leftSubmitted(ass) }}
-              </td>
-              <!-- Remaining To Transfer -->
-              <td
-                data-testid="ComplectKit-TableCell-ShippingInfo"
-                v-if="inx === 0"
-                :rowspan="kitsLength(ass) + 1"
-                class="center"
-              >
-                <img
-                  src="@/assets/img/link.jpg"
-                  class="link_img"
-                  alt="Show"
-                  @click="openListWaybillForStock(ass)"
-                />
-              </td>
-              <!-- Shipping Info -->
-            </tr>
+                <td data-testid="ComplectKit-TableCell-Quantity" class="center">
+                  {{ kit?.kolvo_collected }}
+                </td>
+                <!-- Quantity -->
+                <td
+                  data-testid="ComplectKit-TableCell-OrderNumber"
+                  class="center"
+                >
+                  {{ numShipmentsKit(kit) }}
+                </td>
+                <!-- Order Number -->
+                <td
+                  data-testid="ComplectKit-TableCell-KitNumber"
+                  class="center"
+                >
+                  {{
+                    kit?.number_order ||
+                    new Date(kit?.createdAt).toLocaleDateString('ru-RU')
+                  }}
+                </td>
+                <!-- Kit Number -->
+                <td data-testid="ComplectKit-TableCell-Employee" class="center">
+                  {{ showUserInitial(kit?.responsible_id) }}
+                </td>
+                <!-- Employee -->
+                <td data-testid="ComplectKit-TableCell-Info" class="center">
+                  <img
+                    src="@/assets/img/link.jpg"
+                    class="link_img"
+                    alt="Show"
+                    @click="openDescription(kit?.description)"
+                  />
+                </td>
+                <!-- Info -->
+                <td
+                  data-testid="ComplectKit-TableCell-RemainingToAssemble"
+                  class="center"
+                  v-if="inx === 0"
+                  :rowspan="kitsLength(ass) + 1"
+                >
+                  {{ needCollect(ass) }}
+                </td>
+                <!-- Remaining To Assemble -->
+                <td
+                  data-testid="ComplectKit-TableCell-InStock"
+                  class="center"
+                  v-if="inx === 0"
+                  :rowspan="kitsLength(ass) + 1"
+                >
+                  {{ collectedInSclad(ass) }}
+                </td>
+                <!-- In Stock -->
+                <td
+                  data-testid="ComplectKit-TableCell-TransferredToAssembly"
+                  class="center"
+                  v-if="inx === 0"
+                  :rowspan="kitsLength(ass) + 1"
+                >
+                  {{ ass.submitted }}
+                </td>
+                <!-- Transferred To Assembly -->
+                <td
+                  data-testid="ComplectKit-TableCell-RemainingToTransfer"
+                  class="center"
+                  v-if="inx === 0"
+                  :rowspan="kitsLength(ass) + 1"
+                >
+                  {{ leftSubmitted(ass) }}
+                </td>
+                <!-- Remaining To Transfer -->
+                <td
+                  data-testid="ComplectKit-TableCell-ShippingInfo"
+                  v-if="inx === 0"
+                  :rowspan="kitsLength(ass) + 1"
+                  class="center"
+                >
+                  <img
+                    src="@/assets/img/link.jpg"
+                    class="link_img"
+                    alt="Show"
+                    @click="openListWaybillForStock(ass)"
+                  />
+                </td>
+                <!-- Shipping Info -->
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>

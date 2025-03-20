@@ -423,9 +423,13 @@
       <div
         class="btn-control"
         v-if="state.hasAcess"
-        data-testid="OrderSuppliers-Div-CreateOrderButton"
+        data-testid="OrderSuppliers-Div-CreateOrderBtnControl"
       >
-        <button class="btn-small btn-add" @click="addOrder">
+        <button
+          data-testid="OrderSuppliers-Div-CreateOrderButton"
+          class="btn-small btn-add"
+          @click="addOrder"
+        >
           Создать заказ
         </button>
       </div>

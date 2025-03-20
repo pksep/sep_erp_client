@@ -379,54 +379,69 @@
                 <!-- Минимальный остаток -->
                 <td
                   class="center"
-                  data-testid="DeficitDetal-TableData-MinRemainig3"
+                  data-testid="DeficitDetal-TableData-RecomendedRemainder"
                 >
                   {{ detal.min_remaining * 3 }}
                 </td>
                 <!-- Рекомендуемый остаток -->
-                <td
-                  class="center"
-                  data-testid="DeficitDetal-RecomendedRemainder"
-                >
+                <td class="center" data-testid="DeficitDetal-TableData-CNP">
                   {{ returnZnachCPU(detal) }}
                 </td>
                 <!-- ЧПУ --->
-                <td class="center" data-testid="DeficitDetal-CNP">
+                <td
+                  class="center"
+                  data-testid="DeficitDetal-TableData-NormPrepatoryTime"
+                >
                   {{ detal?.parametrs?.preTime.znach || 0 }}
                 </td>
                 <!-- Норма времени (подготовительное) -->
-                <td class="center" data-testid="DeficitDetal-NormPrepatoryTime">
+                <td
+                  class="center"
+                  data-testid="DeficitDetal-TableData-NormAuxTime"
+                >
                   {{ detal?.parametrs?.helperTime.znach || 0 }}
                 </td>
                 <!-- Норма времени (вспомогательное) -->
-                <td class="center" data-testid="DeficitDetal-NormAuxTime">
+                <td
+                  class="center"
+                  data-testid="DeficitDetal-TableData-NormMainTime"
+                >
                   {{ detal?.parametrs?.mainTime.znach || 0 }}
                 </td>
                 <!-- Норма времени (основное) -->
-                <td class="center" data-testid="DeficitDetal-NormMainTime">
+                <td
+                  class="center"
+                  data-testid="DeficitDetal-TableData-NormTime"
+                >
                   {{ getTimming(detal.parametrs, detal.shipments_kolvo) }}
                 </td>
                 <!-- Норма времени (общее на парт.) -->
                 <td
                   class="center"
                   contenteditable="true"
-                  data-testid="DeficitDetal-GeneralByPane"
+                  data-testid="DeficitDetal-TableData-GeneralByPane"
                   @keyup="e => alt(e.target)"
                 >
                   {{ detal?.my_kolvo || detal.min_remaining * 3 }}
                 </td>
                 <!-- СВОЕ кол-во -->
-                <td class="center" data-testid="DeficitDetal-OwnQuantity">
+                <td
+                  class="center"
+                  data-testid="DeficitDetal-TableData-OwnQuantity"
+                >
                   {{ detal.production_ordered }}
                 </td>
                 <!-- Заказано на производстве -->
-                <td class="center" data-testid="DeficitDetal-ProductionOrdered">
+                <td
+                  class="center"
+                  data-testid="DeficitDetal-TableData-ProductionOrdered"
+                >
                   {{ returnMinPlus(detal.deficit + detal.production_ordered) }}
                 </td>
                 <!-- Дефицит с учетом пр-ва -->
                 <td
                   class="center"
-                  data-testid="DeficitDetal-DeficitTakingIntoAccount"
+                  data-testid="DeficitDetal-TableData-DeficitTakingIntoAccount"
                 >
                   {{
                     detal.production_ordered +
@@ -442,7 +457,7 @@
                       detal.deficit_by_sclad >=
                     detal.min_remaining
                   "
-                  data-testid="DeficitDetal-RealResidueTakingInto-Account"
+                  data-testid="DeficitDetal-TableData-RealResidueTakingIntoAccount"
                   class="center min_width-100 success_operation"
                 >
                   Заказано
@@ -450,34 +465,34 @@
                 <td
                   v-else
                   class="center min_width-100 work_operation"
-                  data-testid="DeficitDetal-RealResidueTakingInto-AccountNoOrdered"
+                  data-testid="DeficitDetal-TableData-RealResidueTakingIntoAccountNoOrdered"
                 >
                   Не заказано
                 </td>
                 <!-- Статус -->
                 <td
                   class="center min_width-100 work_operation"
-                  data-testid="DeficitDetal-RealResidueTakingStatus-Completion"
+                  data-testid="DeficitDetal-TableData-RealResidueTakingStatusCompletion"
                 >
                   0 %
                 </td>
                 <!-- Готовность -->
                 <td
                   class="center"
-                  data-testid="DeficitDetal-RealResidueTakingStatus-TechProcess"
+                  data-testid="DeficitDetal-TableData-RealResidueTakingStatusTechProcess"
                 >
                   <img
                     src="@/assets/img/link.jpg"
                     @click="showTechProcess(detal)"
                     class="link_img"
                     atl="Показать"
-                    data-testid="DeficitDetal-RealResidueTakingStatus-TechProcessImage"
+                    data-testid="DeficitDetal-TableData-RealResidueTakingStatusTechProcessImage"
                   />
                 </td>
                 <!-- Техпроцесс -->
                 <td
                   class="center"
-                  data-testid="DeficitDetal-RealResidueTakingStatus-Description"
+                  data-testid="DeficitDetal-TableData-RealResidueTakingStatusDescription"
                 >
                   <img
                     src="@/assets/img/link.jpg"

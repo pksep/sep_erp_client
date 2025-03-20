@@ -14,7 +14,7 @@
       <tr data-testid="TableInventary-TableRow-Name">
         <th data-testid="TableInventary-Header-Name">Наименование</th>
       </tr>
-      <tr data-testid="TableInventary-TableRow-Search">
+      <tr data-testid="TableInventary-TableRow-SearchRow">
         <td colspan="1" data-testid="TableInventary-Search">
           <Search
             data-testid="TableInventary-SearchInput"

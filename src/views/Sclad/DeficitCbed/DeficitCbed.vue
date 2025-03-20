@@ -215,7 +215,7 @@
               </th>
               <th data-testid="DeficitCbed-TableHeader-Orders">Заказы</th>
             </tr>
-            <tr>
+            <tr data-testid="DeficitCbed-TableHeader-SearchRow">
               <td colspan="2" data-testid="DeficitCbed-TableHeader-SearchLabel">
                 Поиск:
               </td>

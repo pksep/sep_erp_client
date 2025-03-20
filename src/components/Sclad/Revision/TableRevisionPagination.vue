@@ -66,7 +66,7 @@
             Фактическое
           </th>
         </tr>
-        <tr data-testid="TableRevisionPagination-TableRow-Search">
+        <tr data-testid="TableRevisionPagination-SearchRow">
           <td
             :colspan="props.typeObject === EntityTypes.product ? '5' : '4'"
             data-testid="TableRevisionPagination-TableData-Search"
