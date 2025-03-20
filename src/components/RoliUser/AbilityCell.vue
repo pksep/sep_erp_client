@@ -6,7 +6,7 @@
       <div class="ability-cell__cell-ability">
         <div class="ability-cell__text">Читать</div>
         <YToggle
-          size="large"
+          type="large"
           class="ability-cell__toggle"
           v-model="read"
           @change="change()"
@@ -16,7 +16,7 @@
       <div class="ability-cell__cell-ability">
         <div class="ability-cell__text">Изменять</div>
         <YToggle
-          size="large"
+          type="large"
           class="ability-cell__toggle"
           v-model="changeEverything"
           @change="change()"
