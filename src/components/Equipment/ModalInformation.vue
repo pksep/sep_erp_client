@@ -17,7 +17,14 @@
         </span>
         <div class="short-information__information-text">
           <span>{{ state.equipment.name }}</span>
-          <YCopyIcon :content="state.equipment.name" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.equipment.name" />
+          </YTooltip>
         </div>
       </div>
       <div class="short-information__information">
@@ -26,7 +33,14 @@
           <span>
             {{ state.equipment.equipmentType.name }}
           </span>
-          <YCopyIcon :content="state.equipment.equipmentType.name" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.equipment.equipmentType.name" />
+          </YTooltip>
         </div>
       </div>
       <div class="short-information__information">
@@ -35,7 +49,14 @@
           <span>
             {{ state.equipment.equipmentPType.name }}
           </span>
-          <YCopyIcon :content="state.equipment.equipmentPType.name" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.equipment.equipmentPType.name" />
+          </YTooltip>
         </div>
       </div>
       <h4 class="short-information__category-title short-information__media">
@@ -75,7 +96,7 @@
       <div class="short-information__category">
         <h4 class="short-information__category-title">Описание / Примечание</h4>
         <YTextarea
-          class="initial short-information__textarea"
+          class="short-information__textarea"
           maxlength="250"
           readonly
           title="Описание"

@@ -13,14 +13,28 @@
         <span class="short-information__information-title">Наименование: </span>
         <div class="short-information__information-text">
           <span>{{ state.getOneSelectDetal.name }}</span>
-          <YCopyIcon :content="state.getOneSelectDetal.name" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.getOneSelectDetal.name" />
+          </YTooltip>
         </div>
       </div>
       <div class="short-information__information">
         <span class="short-information__information-title"> Обозначение: </span>
         <div class="short-information__information-text">
           <span> {{ state.getOneSelectDetal.designation }}</span>
-          <YCopyIcon :content="state.getOneSelectDetal.designation" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.getOneSelectDetal.designation" />
+          </YTooltip>
         </div>
       </div>
       <h4 class="short-information__category-title short-information__media">

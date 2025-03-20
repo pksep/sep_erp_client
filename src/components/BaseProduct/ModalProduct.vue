@@ -10,14 +10,28 @@
         <span class="short-information__information-title">Наименование: </span>
         <div class="short-information__information-text">
           <span>{{ state.selectedProduct.name }}</span>
-          <YCopyIcon :content="state.selectedProduct.name" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.selectedProduct.name" />
+          </YTooltip>
         </div>
       </div>
       <div class="short-information__information">
         <span class="short-information__information-title">Артикул: </span>
         <div class="short-information__information-text">
           <span>{{ state.selectedProduct.articl }}</span>
-          <YCopyIcon :content="state.selectedProduct.articl" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.selectedProduct.articl" />
+          </YTooltip>
         </div>
       </div>
       <h4 class="short-information__category-title short-information__media">

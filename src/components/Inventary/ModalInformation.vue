@@ -17,7 +17,14 @@
         </span>
         <div class="short-information__information-text">
           <span>{{ state.inventary.name }}</span>
-          <YCopyIcon :content="state.inventary.name" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.inventary.name" />
+          </YTooltip>
         </div>
       </div>
       <div class="short-information__information">
@@ -26,7 +33,14 @@
           <span>
             {{ state.inventary.parent_type.name }}
           </span>
-          <YCopyIcon :content="state.inventary.parent_type.name" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.inventary.parent_type.name" />
+          </YTooltip>
         </div>
       </div>
       <div class="short-information__information">
@@ -35,7 +49,14 @@
           <span>
             {{ state.inventary.parent_pt.name }}
           </span>
-          <YCopyIcon :content="state.inventary.parent_pt.name" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.inventary.parent_pt.name" />
+          </YTooltip>
         </div>
       </div>
 

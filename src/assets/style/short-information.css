@@ -9,6 +9,7 @@
   min-height: 100vh;
   overflow-y: scroll;
   overflow-x: hidden;
+  z-index: 10;
 }
 
 .short-information__headings {
@@ -90,8 +91,7 @@
 }
 
 .specification {
-  --padding-left: 0;
-  --padding-right: 0;
+  padding-inline: 0;
   --margin: 0;
 }
 
@@ -106,8 +106,10 @@
   grid-auto-flow: column;
   grid-auto-columns: auto auto min-content;
   gap: 10px;
-  .button-yui-kit {
+  button.button-yui-kit {
     justify-content: center;
+    padding-block: 7px;
+    font-size: 14px;
   }
 }
 

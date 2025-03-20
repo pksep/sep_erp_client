@@ -12,7 +12,14 @@
         <span class="short-information__information-title">Наименование: </span>
         <div class="short-information__information-text">
           <span>{{ state.selectedCbEd.name }}</span>
-          <YCopyIcon :content="state.selectedCbEd.name" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.selectedCbEd.name" />
+          </YTooltip>
         </div>
       </div>
 
@@ -20,7 +27,14 @@
         <span class="short-information__information-title"> Обозначение: </span>
         <div class="short-information__information-text">
           <span> {{ state.selectedCbEd.designation }}</span>
-          <YCopyIcon :content="state.selectedCbEd.designation" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.selectedCbEd.designation" />
+          </YTooltip>
         </div>
       </div>
       <h4 class="short-information__category-title short-information__media">
