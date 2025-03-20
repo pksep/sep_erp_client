@@ -179,136 +179,12 @@
           </YButton>
         </div>
       </div>
-      <!-- <div class="cont">
-        <div class="cont scroll-table scrolls-type-490">
-          <table class="type-table" v-if="!state.loader">
-            <thead>
-              <tr>
-                <th rowspan="2" scope="rowgroup">№</th>
-                <th rowspan="2" scope="rowgroup">Наименование операции</th>
-                <th colspan="3" scope="colgroup">
-                  Учет выработки сотрудником в нормо-часах
-                </th>
-                <th colspan="4" scope="colgroup">Прочие параметры</th>
-              </tr>
-              <tr>
-                <th>Подготовительное</th>
-                <th>Вспомогательное</th>
-                <th>Основное</th>
-                <th>С ЧПУ</th>
-                <th>Резка круга / профиля</th>
-                <th>Листовая резка</th>
-                <th width="400px">Ответственные лица</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr></tr>
-              <tr
-                class="td-row"
-                v-for="(operation, inx) in state.operations"
-                :key="operation"
-                @click="
-                  e =>
-                    selectedF(
-                      operation,
-                      (e.target as HTMLElement).parentElement
-                    )
-                "
-              >
-                <td>{{ inx + 1 }}</td>
-                <td>
-                  <input
-                    type="text"
-                    class="name_input"
-                    v-model="operation.name"
-                    style="font-size: 16px"
-                  />
-                </td>
-                <td class="checkeds">
-                  <input
-                    type="checkbox"
-                    :checked="operation.preTime"
-                    v-model="operation.preTime"
-                  />
-                </td>
-                <td class="checkeds">
-                  <input
-                    type="checkbox"
-                    :checked="operation.helperTime"
-                    v-model="operation.helperTime"
-                  />
-                </td>
-                <td class="checkeds">
-                  <input
-                    type="checkbox"
-                    :checked="operation.mainTime"
-                    v-model="operation.mainTime"
-                  />
-                </td>
-                <td class="checkeds">
-                  <input
-                    type="checkbox"
-                    :checked="operation.cpu"
-                    v-model="operation.cpu"
-                  />
-                </td>
-                <td class="checkeds">
-                  <input
-                    type="radio"
-                    name="square"
-                    :checked="operation.square"
-                    v-model="operation.square"
-                  />
-                </td>
-                <td class="checkeds">
-                  <input
-                    type="radio"
-                    name="list"
-                    :checked="operation.list"
-                    v-model="operation.list"
-                  />
-                </td>
-                <td class="tooltip">
-                  <multiselect
-                    :key="operation.id"
-                    v-model="operation.users"
-                    :options="state.optionsUsers"
-                    mode="multiple"
-                    :close-on-select="false"
-                    @change="console.log"
-                  />
-                  <p class="tooltiptext">
-                    {{ returnUsersLogin(operation.users) }}
-                  </p>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="btn-control" v-if="state.hasAcess">
-          <button
-            class="btn-small btn-add"
-            @click="addOperation"
-            v-if="!state.isCreate"
-          >
-            Добавить
-          </button>
-          <button
-            class="btn-small btn-add"
-            @click="saveOperation"
-            v-if="state.isCreate"
-          >
-            Создать
-          </button>
-          <button class="btn-small" ref="editButtonRef" @click="editTO">
-            Редактировать
-          </button>
-          <button class="btn-small" @click="deleteTO">Удалить</button>
-        </div>
-      </div> -->
+
       <Loader v-if="state.loader" />
     </template>
   </BasePage>
+
+  <ModalOperationTeh :open="true" />
 </template>
 <script setup lang="ts">
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
@@ -317,6 +193,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import ModalOperationTeh from '@/components/OperationTeh/ModalOperationTeh.vue';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -555,6 +432,7 @@ onMounted(async () => {
 .operation-teh-page__content {
   display: flex;
   flex-direction: column;
+  gap: 10px;
 }
 
 .operation-teh-page__td-wrapper {
@@ -570,6 +448,12 @@ onMounted(async () => {
 
 .operation-teh-page__buttons {
   display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.operation-teh-page .operation-teh-page__button {
+  padding: 10.5px 13px;
   gap: 10px;
 }
 </style>
