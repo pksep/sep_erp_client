@@ -112,9 +112,8 @@
       <div class="short-information__category">
         <h4 class="short-information__category-title">Описание / Примечание</h4>
         <YTextarea
-          class="initial"
           maxlength="250"
-          disabled
+          readonly
           title="Описание"
           placeholder="Отсутствует"
           v-model="state.selectedCbEd.description"

@@ -1,7 +1,7 @@
 <template>
   <YModal
     :open="state.openModal"
-    @close="emits('unmount')"
+    @close="closeModal"
     class="short-information__modal"
   >
     <section class="short-information" v-if="state.selectedProduct">
@@ -104,9 +104,8 @@
       <div class="short-information__category">
         <h4 class="short-information__category-title">Описание / Примечание</h4>
         <YTextarea
-          class="initial"
           maxlength="250"
-          disabled
+          readonly
           title="Описание"
           placeholder="Отсутствует"
           v-model="state.selectedProduct.description"
@@ -197,6 +196,11 @@ const createTechProcess = () => {
 
 const showTechProcess = () => {
   state.techProcessKey = random(1, 999);
+};
+
+const closeModal = (): void => {
+  state.openModal = false;
+  emits('unmount');
 };
 
 watchEffect(() => {

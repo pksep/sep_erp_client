@@ -65,6 +65,7 @@
       <Password
         v-model="state.data.password"
         data-testid="LoginForm-Password"
+        @keyup.enter="login"
       />
       <div
         class="authorization__save-account"

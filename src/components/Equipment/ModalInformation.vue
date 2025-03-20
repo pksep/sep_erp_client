@@ -77,7 +77,7 @@
         <YTextarea
           class="initial short-information__textarea"
           maxlength="250"
-          disabled
+          readonly
           title="Описание"
           placeholder="Отсутсвует"
           :value="state.equipment.description"

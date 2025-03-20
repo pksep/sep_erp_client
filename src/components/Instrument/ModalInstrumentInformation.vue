@@ -80,9 +80,9 @@
       <div class="short-information__category">
         <h4 class="short-information__category-title">Описание / Примечание</h4>
         <YTextarea
-          class="initial short-information__textarea"
+          class="short-information__textarea"
           maxlength="250"
-          disabled
+          readonly
           title="Описание"
           placeholder="Отсутствует"
           :value="state.getOneNameInstrument.description"

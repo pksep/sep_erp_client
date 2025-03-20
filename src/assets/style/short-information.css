@@ -5,10 +5,10 @@
 }
 
 .short-information__modal {
-    width: 35vw;
-    min-height: 100vh;
-    overflow-y: scroll;
-    overflow-x: hidden;
+  width: 35vw;
+  min-height: 100vh;
+  overflow-y: scroll;
+  overflow-x: hidden;
 }
 
 .short-information__headings {
@@ -27,13 +27,13 @@
   & .short-information__information-text {
     display: block;
     & svg {
-    vertical-align: middle;
-    margin-left: 10px;
- }
+      vertical-align: middle;
+      margin-left: 10px;
+    }
   }
   & span {
     font-size: 18px;
- }
+  }
 
   & .short-information__information-title {
     color: var(--text-blue);
@@ -52,7 +52,7 @@
 }
 
 .short-information__media {
-    margin-bottom: -5px;
+  margin-bottom: -5px;
 }
 
 .short-information__characteristic-border {
@@ -90,15 +90,15 @@
 }
 
 .specification {
-    --padding-left: 0;
-    --padding-right: 0;
-    --margin: 0;
+  --padding-left: 0;
+  --padding-right: 0;
+  --margin: 0;
 }
 
 .short-information__specification {
-    margin-top: -5px;
-    --width: 100%;
-    --justify: stretch;
+  margin-top: -5px;
+  --width: 100%;
+  --justify: stretch;
 }
 
 .short-information__btns {
@@ -117,14 +117,22 @@
 }
 
 .short-information__textarea {
-    margin-top: -5px;
+  margin-top: -5px;
 }
 
 .short-information__btns-icon {
-   padding: 8px 12px;
+  padding: 8px 12px;
 }
 
 .short-information__slider {
-    margin-top: -10px;
-    margin-bottom: -5px;
+  margin-top: -10px;
+  margin-bottom: -5px;
+}
+
+fieldset.input-yui-kit.readonly {
+  --background: var(--blue15);
+  & :deep(textarea.input-yui-kit__input) {
+    border: 0;
+    border-radius: 5px;
+  }
 }
