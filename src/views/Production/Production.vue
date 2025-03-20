@@ -90,8 +90,8 @@
 </template>
 
 <script setup lang="ts">
-import EmploymentTable from '@/views/Production/EmploymentTable.vue';
-import TaskTable from '@/views/Production/ProductionTask/TaskTable.vue';
+import EmploymentTable from '@/views/Production/EmploymentTable';
+import TaskTable from '@/views/Production/ProductionTask/TaskTable';
 import { computed, reactive, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductionTaskStore } from '@/stores/production-task';

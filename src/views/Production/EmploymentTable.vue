@@ -78,6 +78,19 @@
           >
             {{ commonExecutionTime(item) }}
           </td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td>
+            <img
+              src="@/assets/img/link.jpg"
+              @click="openShipments(metalowork?.detal)"
+              class="link_img"
+              atl="Показать"
+              data-testid="Metalloworking-TableData-OrderImage"
+            />
+          </td>
         </tr>
       </tbody>
       <tfoot data-testid="EmploymentTable-TableFooter">
