@@ -82,7 +82,7 @@
           <td></td>
           <td></td>
           <td></td>
-          <td>
+          <td data-testid="EmploymentTable-TableCell-ShowPZ" class="center">
             <img
               src="@/assets/img/link.jpg"
               @click="openShipments(metalowork?.detal)"
