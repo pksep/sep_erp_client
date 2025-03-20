@@ -5,144 +5,181 @@
     </template>
 
     <template #default>
-      <YTable class="operation-teh-page__table" :is-show-vertical-scroll="true">
-        <template #head>
-          <YHeadTableRow class="operation-teh-page__head-row">
-            <YTableTh class="operation-teh-page__th" rowspan="2">№</YTableTh>
+      <div class="operation-teh-page__content">
+        <YTable
+          class="operation-teh-page__table"
+          :is-show-vertical-scroll="true"
+        >
+          <template #head>
+            <YHeadTableRow class="operation-teh-page__head-row">
+              <YTableTh class="operation-teh-page__th" rowspan="2">№</YTableTh>
 
-            <YTableTh class="operation-teh-page__th" rowspan="2">
-              {{
-                $tt(
-                  'technologicalProcessOperations.table.headers.nameOperation'
-                )
-              }}
-            </YTableTh>
+              <YTableTh class="operation-teh-page__th" rowspan="2">
+                {{
+                  $tt(
+                    'technologicalProcessOperations.table.headers.nameOperation'
+                  )
+                }}
+              </YTableTh>
 
-            <YTableTh class="operation-teh-page__th" colspan="3">
-              {{
-                $tt('technologicalProcessOperations.table.headers.accounting')
-              }}
-            </YTableTh>
+              <YTableTh class="operation-teh-page__th" colspan="3">
+                {{
+                  $tt('technologicalProcessOperations.table.headers.accounting')
+                }}
+              </YTableTh>
 
-            <YTableTh class="operation-teh-page__th" colspan="4">
-              {{ $tt('technologicalProcessOperations.table.headers.others') }}
-            </YTableTh>
-          </YHeadTableRow>
+              <YTableTh class="operation-teh-page__th" colspan="4">
+                {{ $tt('technologicalProcessOperations.table.headers.others') }}
+              </YTableTh>
+            </YHeadTableRow>
 
-          <YHeadTableRow class="operation-teh-page__head-row">
-            <YTableTh class="operation-teh-page__th">
-              {{
-                $tt('technologicalProcessOperations.table.headers.preparatory')
-              }}</YTableTh
+            <YHeadTableRow class="operation-teh-page__head-row">
+              <YTableTh class="operation-teh-page__th">
+                {{
+                  $tt(
+                    'technologicalProcessOperations.table.headers.preparatory'
+                  )
+                }}</YTableTh
+              >
+
+              <YTableTh class="operation-teh-page__th">
+                {{
+                  $tt('technologicalProcessOperations.table.headers.auxiliary')
+                }}
+              </YTableTh>
+
+              <YTableTh class="operation-teh-page__th">
+                {{ $tt('technologicalProcessOperations.table.headers.main') }}
+              </YTableTh>
+
+              <YTableTh class="operation-teh-page__th">
+                {{ $tt('technologicalProcessOperations.table.headers.CHPU') }}
+              </YTableTh>
+
+              <YTableTh class="operation-teh-page__th">
+                {{
+                  $tt('technologicalProcessOperations.table.headers.cutCicrle')
+                }}
+              </YTableTh>
+
+              <YTableTh class="operation-teh-page__th">
+                {{
+                  $tt('technologicalProcessOperations.table.headers.cutList')
+                }}
+              </YTableTh>
+
+              <YTableTh class="operation-teh-page__th">
+                {{
+                  $tt(
+                    'technologicalProcessOperations.table.headers.responsible'
+                  )
+                }}
+              </YTableTh>
+            </YHeadTableRow>
+          </template>
+
+          <template #body>
+            <YTableRow
+              v-for="(operation, idx) in state.operations"
+              :key="idx"
+              class="operation-teh-page__row"
             >
+              <YTableTd class="operation-teh-page__td">
+                <div class="operation-teh-page__td-wrapper">
+                  {{ idx + 1 }}
+                </div>
+              </YTableTd>
 
-            <YTableTh class="operation-teh-page__th">
-              {{
-                $tt('technologicalProcessOperations.table.headers.auxiliary')
-              }}
-            </YTableTh>
+              <YTableTd class="operation-teh-page__td">
+                {{ operation.name }}
+              </YTableTd>
 
-            <YTableTh class="operation-teh-page__th">
-              {{ $tt('technologicalProcessOperations.table.headers.main') }}
-            </YTableTh>
+              <YTableTd class="operation-teh-page__td">
+                <div class="operation-teh-page__td-wrapper">
+                  <YCheckbox v-model="operation.preTime" disabled />
+                </div>
+              </YTableTd>
 
-            <YTableTh class="operation-teh-page__th">
-              {{ $tt('technologicalProcessOperations.table.headers.CHPU') }}
-            </YTableTh>
+              <YTableTd class="operation-teh-page__td">
+                <div class="operation-teh-page__td-wrapper">
+                  <YCheckbox v-model="operation.preTime" disabled />
+                </div>
+              </YTableTd>
 
-            <YTableTh class="operation-teh-page__th">
-              {{
-                $tt('technologicalProcessOperations.table.headers.cutCicrle')
-              }}
-            </YTableTh>
+              <YTableTd class="operation-teh-page__td">
+                <div class="operation-teh-page__td-wrapper">
+                  <YCheckbox v-model="operation.preTime" disabled />
+                </div>
+              </YTableTd>
 
-            <YTableTh class="operation-teh-page__th">
-              {{ $tt('technologicalProcessOperations.table.headers.cutList') }}
-            </YTableTh>
+              <YTableTd class="operation-teh-page__td">
+                <div class="operation-teh-page__td-wrapper">
+                  <YCheckbox v-model="operation.preTime" disabled />
+                </div>
+              </YTableTd>
 
-            <YTableTh class="operation-teh-page__th">
-              {{
-                $tt('technologicalProcessOperations.table.headers.responsible')
-              }}
-            </YTableTh>
-          </YHeadTableRow>
-        </template>
+              <YTableTd class="operation-teh-page__td">
+                <div class="operation-teh-page__td-wrapper">
+                  <YRadio
+                    v-model="operation.square"
+                    :name="`patametr-${operation.name}`"
+                    disabled
+                  />
+                </div>
+              </YTableTd>
 
-        <template #body>
-          <YTableRow
-            v-for="(operation, idx) in state.operations"
-            :key="idx"
-            class="operation-teh-page__row"
-          >
-            <YTableTd class="operation-teh-page__td">
-              <div class="operation-teh-page__td-wrapper">
-                {{ idx + 1 }}
-              </div>
-            </YTableTd>
+              <YTableTd class="operation-teh-page__td">
+                <div class="operation-teh-page__td-wrapper">
+                  <YRadio
+                    v-model="operation.list"
+                    :name="`patametr-${operation.name}`"
+                    disabled
+                  />
+                </div>
+              </YTableTd>
 
-            <YTableTd class="operation-teh-page__td">
-              {{ operation.name }}
-            </YTableTd>
+              <YTableTd class="operation-teh-page__td">
+                <div class="operation-teh-page__badges">
+                  <YBadges
+                    v-for="(login, idx) in returnUsersLogin(operation.users)"
+                    :key="idx"
+                    :text="login"
+                    type="blue"
+                    disabled
+                  />
+                </div>
+              </YTableTd>
+            </YTableRow>
+          </template>
+        </YTable>
 
-            <YTableTd class="operation-teh-page__td">
-              <div class="operation-teh-page__td-wrapper">
-                <YCheckbox v-model="operation.preTime" disabled />
-              </div>
-            </YTableTd>
+        <div class="operation-teh-page__buttons">
+          <YButton class="operation-teh-page__button">
+            <template #left-icon>
+              <YIcon name="plus" size="small" :width="16" :height="16" />
+            </template>
 
-            <YTableTd class="operation-teh-page__td">
-              <div class="operation-teh-page__td-wrapper">
-                <YCheckbox v-model="operation.preTime" disabled />
-              </div>
-            </YTableTd>
+            <template #default>Создать</template>
+          </YButton>
 
-            <YTableTd class="operation-teh-page__td">
-              <div class="operation-teh-page__td-wrapper">
-                <YCheckbox v-model="operation.preTime" disabled />
-              </div>
-            </YTableTd>
+          <YButton class="operation-teh-page__button">
+            <template #left-icon>
+              <YIcon name="editing" size="small" :width="16" :height="16" />
+            </template>
 
-            <YTableTd class="operation-teh-page__td">
-              <div class="operation-teh-page__td-wrapper">
-                <YCheckbox v-model="operation.preTime" disabled />
-              </div>
-            </YTableTd>
+            <template #default>Редактировать</template>
+          </YButton>
 
-            <YTableTd class="operation-teh-page__td">
-              <div class="operation-teh-page__td-wrapper">
-                <YRadio
-                  v-model="operation.square"
-                  :name="`patametr-${operation.name}`"
-                  disabled
-                />
-              </div>
-            </YTableTd>
+          <YButton class="operation-teh-page__button">
+            <template #left-icon>
+              <YIcon name="archive" size="small" :width="16" :height="16" />
+            </template>
 
-            <YTableTd class="operation-teh-page__td">
-              <div class="operation-teh-page__td-wrapper">
-                <YRadio
-                  v-model="operation.list"
-                  :name="`patametr-${operation.name}`"
-                  disabled
-                />
-              </div>
-            </YTableTd>
-
-            <YTableTd class="operation-teh-page__td">
-              <div class="operation-teh-page__badges">
-                <YBadges
-                  v-for="(login, idx) in returnUsersLogin(operation.users)"
-                  :key="idx"
-                  :text="login"
-                  type="blue"
-                  disabled
-                />
-              </div>
-            </YTableTd>
-          </YTableRow>
-        </template>
-      </YTable>
-      <div class="cont">
+            <template #default>Архив</template>
+          </YButton>
+        </div>
+      </div>
+      <!-- <div class="cont">
         <div class="cont scroll-table scrolls-type-490">
           <table class="type-table" v-if="!state.loader">
             <thead>
@@ -268,7 +305,7 @@
           </button>
           <button class="btn-small" @click="deleteTO">Удалить</button>
         </div>
-      </div>
+      </div> -->
       <Loader v-if="state.loader" />
     </template>
   </BasePage>
@@ -515,6 +552,11 @@ onMounted(async () => {
   --td-vertical-padding: 7.5px;
 }
 
+.operation-teh-page__content {
+  display: flex;
+  flex-direction: column;
+}
+
 .operation-teh-page__td-wrapper {
   display: flex;
   justify-content: center;
@@ -524,5 +566,10 @@ onMounted(async () => {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+}
+
+.operation-teh-page__buttons {
+  display: flex;
+  gap: 10px;
 }
 </style>
