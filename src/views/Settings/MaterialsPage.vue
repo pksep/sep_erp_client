@@ -237,8 +237,8 @@ const modalTitle = ref<
   | 'Редактирование подтипа материала'
 >('Создание типа материала');
 
-const unmount = async res => {
-  if (!res) return 0;
+const unmount = async (res): Promise<void> => {
+  if (!res) return;
 
   const data: any = {
     name: res.name
@@ -294,15 +294,17 @@ const paginationFunction = {
   }
 };
 
-const clearSubtypeMaterial = () => {
+const clearSubtypeMaterial = (): void => {
   materialStore.clearSubtypeMaterial();
 };
 
-const clearTypeMaterial = () => {
+const clearTypeMaterial = (): void => {
   materialStore.clearTypeMaterial();
 };
 
-const createMat = async (type: MaterialTypeEnity = MaterialTypeEnity.TYPE) => {
+const createMat = async (
+  type: MaterialTypeEnity = MaterialTypeEnity.TYPE
+): Promise<void> => {
   state.selectInstance = null;
 
   if (type === MaterialTypeEnity.SUBTYPE) {
@@ -318,7 +320,7 @@ const createMat = async (type: MaterialTypeEnity = MaterialTypeEnity.TYPE) => {
   }
 };
 
-const showConfirmRemove = () => {
+const showConfirmRemove = (): void => {
   const element = state.subtypeId
     ? state.subtype
     : state.typeMaterialId
@@ -330,7 +332,7 @@ const showConfirmRemove = () => {
   state.isShowConfirm = true;
 };
 
-const editMat = async () => {
+const editMat = async (): Promise<void> => {
   const typeMat = state.subtypeId
     ? MaterialTypeEnity.SUBTYPE
     : MaterialTypeEnity.TYPE;
@@ -351,13 +353,16 @@ const editMat = async () => {
   state.typeOpenModal = 'edit';
 };
 
-const closeModal = () => {
+const closeModal = (): void => {
   state.keyModals = null;
   state.keyModalSubtype = null;
   state.isShowConfirm = false;
 };
-const clickMat = async (parametrs: { id: number; type: string }) => {
-  if (parametrs.type == PaginationTableTypes.type) {
+const clickMat = async (parametrs: {
+  id: number;
+  type: string;
+}): Promise<void> => {
+  if (parametrs.type === PaginationTableTypes.type) {
     if (state.typeMaterialId === parametrs.id) {
       state.typeMaterialId = null;
     } else {
@@ -378,13 +383,13 @@ const clickMat = async (parametrs: { id: number; type: string }) => {
   }
 };
 
-const removeItem = () => {
+const removeItem = (): void => {
   const type = state.subtypeId
     ? MaterialTypeEnity.SUBTYPE
     : MaterialTypeEnity.TYPE;
 
   if (type == MaterialTypeEnity.TYPE) {
-    if (!state.typeMaterialId) return 0;
+    if (!state.typeMaterialId) return;
     materialStore.removeMaterialType(state.typeMaterialId);
     state.typeMaterialId = null;
   } else if (type === MaterialTypeEnity.SUBTYPE) {
@@ -398,11 +403,11 @@ const removeItem = () => {
 
 onMounted(async () => {
   const { instance } = route.params;
-  if (Number(instance) == InstansMaterial.parts)
+  if (Number(instance) === InstansMaterial.parts)
     state.titlePage = 'Базы материалов; материалы для заготовок';
-  if (Number(instance) == InstansMaterial.purchased)
+  if (Number(instance) === InstansMaterial.purchased)
     state.titlePage = 'Базы материалов; покупные детали';
-  if (Number(instance) == InstansMaterial.consumable)
+  if (Number(instance) === InstansMaterial.consumable)
     state.titlePage = 'Базы материалов; расходные материалы';
 
   state.instance = Number(instance);
