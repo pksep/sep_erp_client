@@ -181,6 +181,7 @@
           <YButton
             :disabled="!isChoosenOperation"
             class="operation-teh-page__button"
+            @click="showConfirm"
           >
             <template #left-icon>
               <YIcon name="archive" size="small" :width="16" :height="16" />
@@ -202,6 +203,20 @@
       >
         {{ titleModal }}
       </ModalOperationTeh>
+
+      <ModalConfirm
+        v-if="isShowConfirm"
+        @unmount-confirm="handleDelete"
+        @unmount-close="handleClose"
+      >
+        Вы уверены, что хотите перенести в архив “{{
+          currentOperation.name || ''
+        }}”?
+        <br />
+        <br />
+        (Все операции связанные с этим Типом отвяжутся от Технологических
+        процессов)
+      </ModalConfirm>
       <Loader v-if="state.loader" />
     </template>
   </BasePage>
@@ -221,6 +236,7 @@ import {
 } from '@/views/Settings/enum';
 import { IOperationTehOption } from '@/views/Settings/interface';
 import { IModalOperationTehForm } from '@/components/OperationTeh/interface';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -243,6 +259,7 @@ const state = reactive({
 });
 
 const isShowModal = ref<boolean>(false);
+const isShowConfirm = ref<boolean>(false);
 const currentOperation = ref<ITypeOperation | null>(null);
 const isChoosenOperation = computed(() => Boolean(currentOperation.value));
 const titleModal = ref<string>('');
@@ -268,6 +285,7 @@ const computedOptions = computed((): IOperationTehOption[] =>
 
 const closeModal = (): void => {
   isShowModal.value = false;
+  isShowConfirm.value = false;
 };
 
 const showModal = (): void => {
@@ -284,6 +302,10 @@ const showEdit = (): void => {
   titleModal.value = 'Редактирование типа операции';
   typeEntity.value = OperationTehTypeEntity.edit;
   showModal();
+};
+
+const showConfirm = (): void => {
+  isShowConfirm.value = true;
 };
 
 const returnUsersLogin = (users: number[]): string[] => {
@@ -313,21 +335,31 @@ const selectOperation = (id: number): void => {
 const handleClose = (): void => closeModal();
 
 const handleSave = async (form: IModalOperationTehForm): Promise<void> => {
-  try {
-    state.loader = true;
-    if (typeEntity.value === OperationTehTypeEntity.create) {
-      await createTypeOperation(form);
-    } else if (typeEntity.value === OperationTehTypeEntity.edit) {
-      await editTypeOperation(form);
-    }
-
-    await setTypeOperation();
-
-    state.loader = false;
-    closeModal();
-  } catch (error) {
-    console.error(error);
+  state.loader = true;
+  if (typeEntity.value === OperationTehTypeEntity.create) {
+    await createTypeOperation(form);
+  } else if (typeEntity.value === OperationTehTypeEntity.edit) {
+    await editTypeOperation(form);
   }
+
+  await setTypeOperation();
+
+  state.loader = false;
+  closeModal();
+};
+
+const handleDelete = async (): Promise<void> => {
+  state.loader = true;
+  if (currentOperation.value) {
+    await operationStore.deleteTypeOperation(currentOperation.value.id);
+
+    state.operations = state.operations.filter(
+      operation => operation.id !== currentOperation.value.id
+    );
+    currentOperation.value = null;
+  }
+  state.loader = false;
+  closeModal();
 };
 
 const createTypeOperation = async (
@@ -340,8 +372,8 @@ const createTypeOperation = async (
     preTime: form.preparatory,
     list: form.cut === operationTehCutType.list,
     square: form.cut === operationTehCutType.square,
-    name: form.name
-    // users: form.usersId.map(id => Number(id))
+    name: form.name,
+    users: form.usersId.map(id => Number(id))
   });
 };
 
@@ -366,68 +398,12 @@ const setTypeOperation = async (): Promise<void> => {
   if (state.getTypeOperations) state.operations = state.getTypeOperations;
 };
 
-// const editButtonRef = ref(null);
-
-// const addOperation = () => {
-//   state.operations.push({
-//     name: '',
-//     preTime: false,
-//     helperTime: false,
-//     mainTime: false,
-//     cpu: false,
-//     square: false,
-//     list: false,
-//     users: []
-//   });
-//   state.isCreate = true;
-// };
-
-// const saveOperation = () => {
-//   const lastOperation = state.operations.at(-1);
-
-//   if (lastOperation?.name?.length < 2) return 0;
-
-//   operationStore.createTypeOperation(lastOperation);
-//   state.operations.splice(lastOperation, 1);
-//   state.isCreate = false;
-// };
-
-// const selectedF = (to, e) => {
-//   state.selected = to;
-
-//   state.span = eSelectSpan(state.span, e);
-//   if (state.selected.id) {
-//     editButtonRef.value.classList.add('btn-add');
-//     editButtonRef.value.innerText =
-//       ' Редактировать операцию ' + state.selected.name;
-//   }
-// };
-
-// const deleteTO = () => {
-//   if (!state.selected?.id) return 0;
-
-//   operationStore.deleteTypeOperation(state.selected.id);
-//   state.operations = state.operations.filter(op => op.id != state.selected.id);
-// };
-
-// const editTO = () => {
-//   if (!state.selected?.id) return 0;
-
-//   operationStore.updateTypeOperation(state.selected);
-//   editButtonRef.value.classList.remove('btn-add');
-//   editButtonRef.value.innerText = ' Редактировать';
-// };
-
 onMounted(async () => {
   state.loader = true;
   await Promise.all([
     usersStore.getAllUsers({ light: true, checked_caсhе: false }),
     setTypeOperation()
   ]);
-
-  // for (const el of state.operations) {
-  //   el.users = el.users.map(user => user.id);
-  // }
 
   state.loader = false;
 });
