@@ -93,6 +93,7 @@
 
             <YBaseFilter
               v-model="form.usersId"
+              default-option="не выбран"
               title="Ответственный"
               :options="usersOptions"
               is-posible-to-clear
