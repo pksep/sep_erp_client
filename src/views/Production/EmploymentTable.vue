@@ -53,14 +53,29 @@
         <tr
           v-for="item of props.items"
           :key="item.userId"
-          class="td-row"
-          @click="openOnlineTablo(item.userId)"
+          :class="{
+            'td-row': true,
+            'td-row-all': item.userId === state.selectItemId
+          }"
+          @click="
+            () => {
+              state.selectItemId = item.userId;
+            }
+          "
           :data-testid="`EmploymentTable-TableRow${item.userId}`"
         >
-          <td class="center" data-testid="EmploymentTable-TableCell-TabNumber">
+          <td
+            class="center"
+            data-testid="EmploymentTable-TableCell-TabNumber"
+            @click="openOnlineTablo(item.userId)"
+          >
             {{ item.tabel }}
           </td>
-          <td class="center" data-testid="EmploymentTable-TableCell-FIO">
+          <td
+            class="center"
+            data-testid="EmploymentTable-TableCell-FIO"
+            @click="openOnlineTablo(item.userId)"
+          >
             {{ item.login }}
           </td>
           <td class="center" data-testid="EmploymentTable-TableCell-Operation">
@@ -85,7 +100,7 @@
           <td data-testid="EmploymentTable-TableCell-ShowPZ" class="center">
             <img
               src="@/assets/img/link.jpg"
-              @click="openShipments(metalowork?.detal)"
+              @click="showProductionTask(item.userId)"
               class="link_img"
               atl="Показать"
               data-testid="Metalloworking-TableData-OrderImage"
@@ -115,17 +130,22 @@
 </template>
 <script setup lang="ts">
 import { IEmploymentTableProps } from '@/views/Production/interface/employment';
-import { useRouter } from 'vue-router';
-
-const router = useRouter();
+import { reactive } from 'vue';
 
 const props = withDefaults(defineProps<IEmploymentTableProps>(), {});
+
+const enums = defineEmits(['unmount-online-tablo', 'unmount-production-task']);
+
+const state = reactive({
+  selectItemId: null
+});
 
 const commonExecutionTime = ({ positions }) =>
   positions.reduce((previous, current) => previous + current.executionTime, 0);
 
-const openOnlineTablo = (userId: number): void => {
-  const { href } = router.resolve({ path: `/online-board/${userId}` });
-  window.open(href, '_blank');
-};
+const openOnlineTablo = (userId: number): void =>
+  enums('unmount-online-tablo', userId);
+
+const showProductionTask = (userId: number): void =>
+  enums('unmount-production-task', userId);
 </script>

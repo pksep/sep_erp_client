@@ -36,6 +36,7 @@ export interface ICreateProductionTaskData {
 export interface IGetProductionTaskPafination {
   page: number;
   status?: StatusProductionTask;
+  responsibleUserIds?: number[];
 }
 
 export interface IGetTaskByUser {
