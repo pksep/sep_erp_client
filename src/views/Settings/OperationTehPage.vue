@@ -12,7 +12,7 @@
         >
           <template #head>
             <YHeadTableRow class="operation-teh-page__head-row">
-              <YTableTh class="operation-teh-page__th" rowspan="2">№</YTableTh>
+              <YTableTh class="operation-teh-page__th" rowspan="2"> №</YTableTh>
 
               <YTableTh class="operation-teh-page__th" rowspan="2">
                 {{
@@ -80,9 +80,11 @@
 
           <template #body>
             <YTableRow
-              v-for="(operation, idx) in state.operations"
+              v-for="(operation, idx) in computedOptions"
               :key="idx"
               class="operation-teh-page__row"
+              :class="getRowClass(operation.id)"
+              @click="selectOperation(operation.id)"
             >
               <YTableTd class="operation-teh-page__td">
                 <div class="operation-teh-page__td-wrapper">
@@ -96,34 +98,35 @@
 
               <YTableTd class="operation-teh-page__td">
                 <div class="operation-teh-page__td-wrapper">
-                  <YCheckbox v-model="operation.preTime" disabled />
+                  <YCheckbox v-model="operation.preparatory" disabled />
                 </div>
               </YTableTd>
 
               <YTableTd class="operation-teh-page__td">
                 <div class="operation-teh-page__td-wrapper">
-                  <YCheckbox v-model="operation.preTime" disabled />
+                  <YCheckbox v-model="operation.auxiliary" disabled />
                 </div>
               </YTableTd>
 
               <YTableTd class="operation-teh-page__td">
                 <div class="operation-teh-page__td-wrapper">
-                  <YCheckbox v-model="operation.preTime" disabled />
+                  <YCheckbox v-model="operation.main" disabled />
                 </div>
               </YTableTd>
 
               <YTableTd class="operation-teh-page__td">
                 <div class="operation-teh-page__td-wrapper">
-                  <YCheckbox v-model="operation.preTime" disabled />
+                  <YCheckbox v-model="operation.CNC" disabled />
                 </div>
               </YTableTd>
 
               <YTableTd class="operation-teh-page__td">
                 <div class="operation-teh-page__td-wrapper">
                   <YRadio
-                    v-model="operation.square"
+                    v-model="operation.cut"
                     :name="`patametr-${operation.name}`"
                     disabled
+                    :value="operationTehCutType.square"
                   />
                 </div>
               </YTableTd>
@@ -131,9 +134,10 @@
               <YTableTd class="operation-teh-page__td">
                 <div class="operation-teh-page__td-wrapper">
                   <YRadio
-                    v-model="operation.list"
+                    v-model="operation.cut"
                     :name="`patametr-${operation.name}`"
                     disabled
+                    :value="operationTehCutType.list"
                   />
                 </div>
               </YTableTd>
@@ -141,7 +145,7 @@
               <YTableTd class="operation-teh-page__td">
                 <div class="operation-teh-page__badges">
                   <YBadges
-                    v-for="(login, idx) in returnUsersLogin(operation.users)"
+                    v-for="(login, idx) in returnUsersLogin(operation.usersId)"
                     :key="idx"
                     :text="login"
                     type="blue"
@@ -154,7 +158,7 @@
         </YTable>
 
         <div class="operation-teh-page__buttons">
-          <YButton class="operation-teh-page__button">
+          <YButton class="operation-teh-page__button" @click="showCreate">
             <template #left-icon>
               <YIcon name="plus" size="small" :width="16" :height="16" />
             </template>
@@ -162,7 +166,11 @@
             <template #default>Создать</template>
           </YButton>
 
-          <YButton class="operation-teh-page__button">
+          <YButton
+            :disabled="!isChoosenOperation"
+            class="operation-teh-page__button"
+            @click="showEdit"
+          >
             <template #left-icon>
               <YIcon name="editing" size="small" :width="16" :height="16" />
             </template>
@@ -170,7 +178,10 @@
             <template #default>Редактировать</template>
           </YButton>
 
-          <YButton class="operation-teh-page__button">
+          <YButton
+            :disabled="!isChoosenOperation"
+            class="operation-teh-page__button"
+          >
             <template #left-icon>
               <YIcon name="archive" size="small" :width="16" :height="16" />
             </template>
@@ -180,33 +191,49 @@
         </div>
       </div>
 
+      <!-- <ModalRight v-if="true" /> -->
+      <ModalOperationTeh
+        :users="state.getUsers"
+        :type-entity
+        :type-operation="currentOperation"
+        v-if="isShowModal"
+        @unmount-close="handleClose"
+        @unmount-save="handleSave"
+      >
+        {{ titleModal }}
+      </ModalOperationTeh>
       <Loader v-if="state.loader" />
     </template>
   </BasePage>
-
-  <ModalOperationTeh :open="true" />
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, ref, toRaw } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalOperationTeh from '@/components/OperationTeh/ModalOperationTeh.vue';
+import { ITypeOperation } from '@/stores/interfaces/operation';
+import { IUser } from '@/stores/interfaces/users';
+import {
+  operationTehCutType,
+  OperationTehTypeEntity
+} from '@/views/Settings/enum';
+import { IOperationTehOption } from '@/views/Settings/interface';
+import { IModalOperationTehForm } from '@/components/OperationTeh/interface';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
 const authStore = useAuthStore();
 const state = reactive({
-  operations: [],
+  operations: [] as ITypeOperation[],
   isCreate: false,
 
   selected: null,
   span: null,
   loader: false,
 
-  optionsUsers: [],
+  optionsUsers: [] as IUser[],
 
   getUsers: computed(() => usersStore.getUsers),
   getTypeOperations: computed(() => operationStore.getTypeOperations),
@@ -215,90 +242,192 @@ const state = reactive({
   )
 });
 
-const editButtonRef = ref(null);
+const isShowModal = ref<boolean>(false);
+const currentOperation = ref<ITypeOperation | null>(null);
+const isChoosenOperation = computed(() => Boolean(currentOperation.value));
+const titleModal = ref<string>('');
+const typeEntity = ref<OperationTehTypeEntity>(OperationTehTypeEntity.create);
+const computedOptions = computed((): IOperationTehOption[] =>
+  state.operations.map(operation => {
+    const cut: operationTehCutType = operation.list
+      ? operationTehCutType.list
+      : operationTehCutType.square;
 
-const addOperation = () => {
-  state.operations.push({
-    name: '',
-    preTime: false,
-    helperTime: false,
-    mainTime: false,
-    cpu: false,
-    square: false,
-    list: false,
-    users: []
-  });
-  state.isCreate = true;
+    return {
+      id: operation.id,
+      auxiliary: operation.helperTime,
+      CNC: operation.cpu,
+      cut: cut,
+      main: operation.MainTime,
+      name: operation.name,
+      preparatory: operation.preTime,
+      usersId: operation.users.map(user => user.id)
+    };
+  })
+);
+
+const closeModal = (): void => {
+  isShowModal.value = false;
 };
 
-const saveOperation = () => {
-  const lastOperation = state.operations.at(-1);
-
-  if (lastOperation?.name?.length < 2) return 0;
-
-  operationStore.createTypeOperation(lastOperation);
-  state.operations.splice(lastOperation, 1);
-  state.isCreate = false;
+const showModal = (): void => {
+  isShowModal.value = true;
 };
 
-const selectedF = (to, e) => {
-  state.selected = to;
-
-  state.span = eSelectSpan(state.span, e);
-  if (state.selected.id) {
-    editButtonRef.value.classList.add('btn-add');
-    editButtonRef.value.innerText =
-      ' Редактировать операцию ' + state.selected.name;
-  }
+const showCreate = (): void => {
+  titleModal.value = 'Создание типа операции';
+  typeEntity.value = OperationTehTypeEntity.create;
+  showModal();
 };
 
-const returnUsersLogin = users => {
-  // let str = '\n';
-  // if (!users?.length) return str;
+const showEdit = (): void => {
+  titleModal.value = 'Редактирование типа операции';
+  typeEntity.value = OperationTehTypeEntity.edit;
+  showModal();
+};
 
+const returnUsersLogin = (users: number[]): string[] => {
   const cloned = structuredClone(toRaw(state.getUsers));
   const names = cloned
-    .filter(item => users.includes(item.id))
+    .filter(item => users.some(user => user === item.id))
     .map(item => item.login);
-  // users.forEach(el => {
-  //   for (const item of state.optionsUsers) {
-  //     if (el == item.value) str += `\n\t${item.label}, `;
-  //   }
-  // });
   return names;
 };
 
-const deleteTO = () => {
-  if (!state.selected?.id) return 0;
-
-  operationStore.deleteTypeOperation(state.selected.id);
-  state.operations = state.operations.filter(op => op.id != state.selected.id);
+const getRowClass = (id: number): string => {
+  if (id === currentOperation.value?.id)
+    return 'operation-teh-page__row_active';
+  return '';
 };
 
-const editTO = () => {
-  if (!state.selected?.id) return 0;
+const selectOperation = (id: number): void => {
+  if (currentOperation.value?.id === id) {
+    currentOperation.value = null;
+    return;
+  }
 
-  operationStore.updateTypeOperation(state.selected);
-  editButtonRef.value.classList.remove('btn-add');
-  editButtonRef.value.innerText = ' Редактировать';
+  const operation = state.operations.find(operation => operation.id === id);
+  currentOperation.value = operation || null;
 };
+
+const handleClose = (): void => closeModal();
+
+const handleSave = async (form: IModalOperationTehForm): Promise<void> => {
+  try {
+    state.loader = true;
+    if (typeEntity.value === OperationTehTypeEntity.create) {
+      await createTypeOperation(form);
+    } else if (typeEntity.value === OperationTehTypeEntity.edit) {
+      await editTypeOperation(form);
+    }
+
+    await setTypeOperation();
+
+    state.loader = false;
+    closeModal();
+  } catch (error) {
+    console.error(error);
+  }
+};
+
+const createTypeOperation = async (
+  form: IModalOperationTehForm
+): Promise<void> => {
+  await operationStore.createTypeOperation({
+    cpu: form.CNC,
+    helperTime: form.auxiliary,
+    mainTime: form.main,
+    preTime: form.preparatory,
+    list: form.cut === operationTehCutType.list,
+    square: form.cut === operationTehCutType.square,
+    name: form.name
+    // users: form.usersId.map(id => Number(id))
+  });
+};
+
+const editTypeOperation = async (
+  form: IModalOperationTehForm
+): Promise<void> => {
+  await operationStore.updateTypeOperation({
+    id: currentOperation.value.id,
+    cpu: form.CNC,
+    helperTime: form.auxiliary,
+    mainTime: form.main,
+    preTime: form.preparatory,
+    list: form.cut === operationTehCutType.list,
+    square: form.cut === operationTehCutType.square,
+    name: form.name,
+    users: form.usersId.map(id => Number(id))
+  });
+};
+
+const setTypeOperation = async (): Promise<void> => {
+  await operationStore.getAllTypeOperations();
+  if (state.getTypeOperations) state.operations = state.getTypeOperations;
+};
+
+// const editButtonRef = ref(null);
+
+// const addOperation = () => {
+//   state.operations.push({
+//     name: '',
+//     preTime: false,
+//     helperTime: false,
+//     mainTime: false,
+//     cpu: false,
+//     square: false,
+//     list: false,
+//     users: []
+//   });
+//   state.isCreate = true;
+// };
+
+// const saveOperation = () => {
+//   const lastOperation = state.operations.at(-1);
+
+//   if (lastOperation?.name?.length < 2) return 0;
+
+//   operationStore.createTypeOperation(lastOperation);
+//   state.operations.splice(lastOperation, 1);
+//   state.isCreate = false;
+// };
+
+// const selectedF = (to, e) => {
+//   state.selected = to;
+
+//   state.span = eSelectSpan(state.span, e);
+//   if (state.selected.id) {
+//     editButtonRef.value.classList.add('btn-add');
+//     editButtonRef.value.innerText =
+//       ' Редактировать операцию ' + state.selected.name;
+//   }
+// };
+
+// const deleteTO = () => {
+//   if (!state.selected?.id) return 0;
+
+//   operationStore.deleteTypeOperation(state.selected.id);
+//   state.operations = state.operations.filter(op => op.id != state.selected.id);
+// };
+
+// const editTO = () => {
+//   if (!state.selected?.id) return 0;
+
+//   operationStore.updateTypeOperation(state.selected);
+//   editButtonRef.value.classList.remove('btn-add');
+//   editButtonRef.value.innerText = ' Редактировать';
+// };
 
 onMounted(async () => {
   state.loader = true;
-  await operationStore.getAllTypeOperations();
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
-  if (state.getTypeOperations) state.operations = state.getTypeOperations;
+  await Promise.all([
+    usersStore.getAllUsers({ light: true, checked_caсhе: false }),
+    setTypeOperation()
+  ]);
 
-  for (const el of state.operations) {
-    el.users = el.users.map(user => user.id);
-  }
-
-  state.getUsers.forEach(element => {
-    state.optionsUsers.push({
-      value: element.id,
-      label: `${element.tabel + ' ' + element.login + ' ' + element.role?.name}`
-    });
-  });
+  // for (const el of state.operations) {
+  //   el.users = el.users.map(user => user.id);
+  // }
 
   state.loader = false;
 });
@@ -422,6 +551,12 @@ onMounted(async () => {
 }
 
 .operation-teh-page__row {
+  cursor: pointer;
+}
+
+.operation-teh-page__row:hover,
+.operation-teh-page__row_active {
+  background-color: var(--blue11);
 }
 
 .operation-teh-page__td {
