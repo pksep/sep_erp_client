@@ -1,69 +1,182 @@
 <template>
-  <div class="main-dive">
-    <h3>{{ state.titlePage }}</h3>
-    <div class="cont">
-      <PaginationTable
-        title="Тип (Тип профиля заготовки)"
-        :items="state.allTypeMaterials"
-        :type="PaginationTableTypes.type"
-        :sub-type-id="state.subtypeId"
-        :type-id="state.typeMaterialId"
-        :count="state.getMaterialTypesCount"
-        :instans="Number(route.params.instance)"
-        @pagination-function="paginationFunction.type"
-        @unmount-clear-items="clearTypeMaterial"
-        @change="clickMat"
-      />
-      <div class="btn-control" v-if="state.hasAcess">
-        <button class="btn-add btn-small" @click="createEditMat('TYPE')">
-          Создать
-        </button>
-        <button class="btn-small" @click="createEditMat('TYPE', 'edit')">
-          Редактировать
-        </button>
-        <button class="btn-small" @click="removeItem('TYPE')">Удалить</button>
+  <BasePage class="materials-page" data-testid="MaterialsPage">
+    <template #title>
+      {{ state.titlePage }}
+    </template>
+
+    <template #default>
+      <div class="materials-page__content" data-testid="MaterialsPage-Content">
+        <div
+          class="materials-page__row"
+          data-testid="MaterialsPage-Content-Row"
+        >
+          <div
+            class="materials-page__column"
+            data-testid="MaterialsPage-Content-Row-Column-1"
+          >
+            <PaginationTableNew
+              class="materials-page__table"
+              title="Тип (Тип профиля заготовки)"
+              :items="state.allTypeMaterials"
+              :type="PaginationTableTypes.type"
+              :sub-type-id="state.subtypeId"
+              :type-id="state.typeMaterialId"
+              :count="state.getMaterialTypesCount"
+              :instans="Number(route.params.instance)"
+              data-testid="MaterialsPage-Content-Row-Column-1-Table"
+              @pagination-function="paginationFunction.type"
+              @unmount-clear-items="clearTypeMaterial"
+              @change="clickMat"
+            />
+          </div>
+
+          <div
+            class="materials-page__column"
+            data-testid="MaterialsPage-Content-Row-Column-2"
+          >
+            <PaginationTableNew
+              class="materials-page__table"
+              ref="selectedObjectRef"
+              title="Подтип (Материал заготовки)"
+              :type="PaginationTableTypes.subtype"
+              :instans="Number(route.params.instance)"
+              :items="state.allSubTypeMaterial"
+              :sub-type-id="state.subtypeId"
+              :type-id="state.typeMaterialId"
+              :count="state.getSubtypeMaterialsCount"
+              data-testid="MaterialsPage-Content-Row-Column-2-Table"
+              @change="clickMat"
+              @pagination-function="paginationFunction.subType"
+              @unmount-clear-items="clearSubtypeMaterial"
+            />
+          </div>
+        </div>
+
+        <div
+          class="materials-page__buttons"
+          data-testid="MaterialsPage-Content-Buttons"
+          v-if="state.hasAcess"
+        >
+          <YButton
+            class="materials-page__button"
+            data-testid="MaterialsPage-Content-Buttons-Button-1"
+            @click="createMat(MaterialTypeEnity.TYPE)"
+          >
+            <template #left-icon>
+              <YIcon
+                :width="13"
+                :height="13"
+                name="plus"
+                data-testid="MaterialsPage-Content-Buttons-Button-1-Icon"
+              />
+            </template>
+
+            <template #default> Создать тип</template>
+          </YButton>
+
+          <YTooltip
+            :is-can-show="isTypeMaterialId"
+            data-testid="MaterialsPage-Content-Buttons-Tooltip-2"
+            hint="Сначала выберите Тип"
+          >
+            <YButton
+              class="materials-page__button"
+              :disabled="isTypeMaterialId"
+              @click="createMat(MaterialTypeEnity.SUBTYPE)"
+              data-testid="MaterialsPage-Content-Buttons-Button-2"
+            >
+              <template #left-icon>
+                <YIcon
+                  :width="13"
+                  :height="13"
+                  name="plus"
+                  data-testid="MaterialsPage-Content-Buttons-Button-2-Icon"
+                />
+              </template>
+
+              <template #default> Создать подтип</template>
+            </YButton>
+          </YTooltip>
+
+          <YButton
+            class="materials-page__button"
+            :disabled="isTypeMaterialId && isSubtypeId"
+            data-testid="MaterialsPage-Content-Buttons-Button-3"
+            @click="editMat()"
+          >
+            <template #left-icon>
+              <YIcon
+                :width="13"
+                :height="13"
+                name="editing"
+                data-testid="MaterialsPage-Content-Buttons-Button-2-Icon"
+              />
+            </template>
+
+            <template #default> Редактировать</template>
+          </YButton>
+
+          <YButton
+            class="materials-page__button"
+            :disabled="isTypeMaterialId && isSubtypeId"
+            data-testid="MaterialsPage-Content-Buttons-Button-4"
+            @click="showConfirmRemove"
+          >
+            <template #left-icon>
+              <YIcon
+                :width="16"
+                :height="16"
+                name="archive"
+                data-testid="MaterialsPage-Content-Buttons-Button-2-Icon"
+              />
+            </template>
+
+            <template #default> Архив</template>
+          </YButton>
+        </div>
       </div>
-    </div>
-    <div class="cont ml-10">
-      <PaginationTable
-        ref="selectedObjectRef"
-        title="Подтип (Материал заготовки)"
-        :type="PaginationTableTypes.subtype"
-        :instans="Number(route.params.instance)"
-        :items="state.allSubTypeMaterial"
-        :sub-type-id="state.subtypeId"
-        :type-id="state.typeMaterialId"
-        :count="state.getSubtypeMaterialsCount"
-        @change="clickMat"
-        @pagination-function="paginationFunction.subType"
-        @unmount-clear-items="clearSubtypeMaterial"
-      />
-      <div class="btn-control" v-if="state.hasAcess">
-        <button class="btn-add btn-small" @click="createEditMat('SUBTYPE')">
-          Создать
-        </button>
-        <button class="btn-small" @click="createEditMat('SUBTYPE', 'edit')">
-          Редактировать
-        </button>
-        <button class="btn-small" @click="removeSubtype">Удалить</button>
-      </div>
-    </div>
-    <ModalAddEditMat
-      @unmount="unmount"
-      :typeObject="state.typeObject"
-      :typeMaterial="state.selectInstance"
-      v-if="state.keyModals"
-      :key="state.keyModals"
-      :instance="Number(route.params.instance)"
-      :type_open="state.typeOpenModal"
-    />
-    <Loader v-if="state.loader" />
-  </div>
+
+      <ModalType
+        :type-material="state.selectInstance"
+        :instance="Number(route.params.instance)"
+        v-if="state.keyModals"
+        @unmount-close="closeModal"
+        @unmount="unmount"
+      >
+        <template #title> {{ modalTitle }} </template>
+      </ModalType>
+
+      <ModalSubtype
+        :subtype-material="state.selectInstance"
+        :type-material="state.type"
+        :instance="Number(route.params.instance)"
+        v-if="state.keyModalSubtype"
+        @unmount-close="closeModal"
+        @unmount="unmount"
+      >
+        <template #title> {{ modalTitle }}</template>
+      </ModalSubtype>
+
+      <ModalConfirm
+        v-if="state.isShowConfirm"
+        @unmount-confirm="removeItem"
+        @unmount-close="closeModal"
+      >
+        <template #title>Архив</template>
+
+        <template #default>
+          Вы уверены, что хотите перенести в архив “{{
+            state.nameDeleteElement
+          }}”?
+        </template>
+      </ModalConfirm>
+
+      <Loader v-if="state.loader" />
+    </template>
+  </BasePage>
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import ModalAddEditMat from '@/components/Materials/ModalAddEditMat';
-import PaginationTable from '@/UI/PaginationTable';
 import { showMessage } from '@/utils';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -71,6 +184,12 @@ import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { InstansMaterial } from '@sep-erp-server/zod-shared';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import PaginationTableNew from '@/UI/PaginationTableNew.vue';
+import ModalType from '@/components/Materials/ModalType.vue';
+import ModalSubtype from '@/components/Materials/ModalSubtype.vue';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
+import { MaterialTypeEnity } from '../../components/Materials/enums/enums';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
@@ -80,6 +199,8 @@ const state = reactive({
   titlePage: '',
   loader: false,
   keyModals: null,
+  keyModalSubtype: null,
+  isShowConfirm: false,
   typeOpenModal: null,
   subtypeId: null,
   type: null,
@@ -88,7 +209,8 @@ const state = reactive({
     type: null,
     subType: null
   },
-  typeObject: 'TYPE', // SUBTYPE
+  nameDeleteElement: '',
+  typeEntity: MaterialTypeEnity.TYPE, // SUBTYPE
   selectInstance: null,
   instance: null,
   typeMaterialId: null,
@@ -102,10 +224,21 @@ const state = reactive({
     authStore.hasRoleAccess('settings', 'changeEverything', 'material', true)
   )
 });
-const selectedObjectRef = ref(null);
 
-const unmount = async res => {
-  if (!res) return 0;
+const selectedObjectRef = ref(null);
+const isTypeMaterialId = computed<boolean>(() =>
+  Boolean(!state.typeMaterialId)
+);
+const isSubtypeId = computed<boolean>(() => Boolean(!state.subtypeId));
+const modalTitle = ref<
+  | 'Создание типа материала'
+  | 'Создание подтипа материала'
+  | 'Редактирование типа материала'
+  | 'Редактирование подтипа материала'
+>('Создание типа материала');
+
+const unmount = async (res): Promise<void> => {
+  if (!res) return;
 
   const data: any = {
     name: res.name
@@ -113,18 +246,24 @@ const unmount = async res => {
 
   state.loader = true;
   // Сохраняем/Обновляем ТИП
-  if (state.typeObject === 'TYPE') {
+  if (state.typeEntity === MaterialTypeEnity.TYPE) {
     data.characteristics = res?.characteristics;
 
+    data.instance_type = state.instance;
     if (res?.typeMaterial) {
       data.id = res.typeMaterial?.id;
 
       await materialStore.updateTypeMaterial(data);
+      const newValue = state.allTypeMaterials.find(
+        type => type.name === res.name
+      );
+
+      state.type = newValue ? newValue : state.selectInstance;
     } else await materialStore.createMaterialType(data);
   }
 
   // Сохраняем/Обновляем ПОДТИП
-  if (state.typeObject === 'SUBTYPE') {
+  if (state.typeEntity === MaterialTypeEnity.SUBTYPE) {
     if (!state.typeMaterialId) {
       state.loader = false;
       return showMessage('', 'Тип не выбран или произошла ошибка', 'w');
@@ -139,6 +278,7 @@ const unmount = async res => {
       data.id = res.typeMaterial?.id;
 
       await materialStore.updateSubtypeMaterial(data);
+      state.subtype = await materialStore.getOneSubType(state.subtypeId);
     } else await materialStore.createSubType(data);
   }
 
@@ -154,35 +294,75 @@ const paginationFunction = {
   }
 };
 
-const clearSubtypeMaterial = () => {
+const clearSubtypeMaterial = (): void => {
   materialStore.clearSubtypeMaterial();
 };
 
-const clearTypeMaterial = () => {
+const clearTypeMaterial = (): void => {
   materialStore.clearTypeMaterial();
 };
 
-const createEditMat = async (typeMat, typeOpen = 'create') => {
-  state.typeObject = typeMat;
-  if (typeOpen === 'create') {
-    state.selectInstance = null;
-    if (typeMat === 'SUBTYPE' && !state.type) {
-      return showMessage('', 'Сначала выберите тип', 'i');
-    }
-  }
+const createMat = async (
+  type: MaterialTypeEnity = MaterialTypeEnity.TYPE
+): Promise<void> => {
+  state.selectInstance = null;
 
-  if (typeOpen === 'edit') {
-    if (typeMat === 'TYPE') state.selectInstance = state.type;
-    else if (typeMat === 'SUBTYPE') {
-      state.selectInstance = state.subtype;
-    } else state.selectInstance = null;
+  if (type === MaterialTypeEnity.SUBTYPE) {
+    if (!state.type) return showMessage('', 'Сначала выберите тип', 'i');
+    state.keyModalSubtype = random(1, 999);
+    modalTitle.value = 'Создание подтипа материала';
+    state.typeEntity = MaterialTypeEnity.SUBTYPE;
+  } else if (type === MaterialTypeEnity.TYPE) {
+    modalTitle.value = 'Создание типа материала';
+    state.typeEntity = MaterialTypeEnity.TYPE;
+    state.selectInstance = null;
+    state.keyModals = random(1, 999);
   }
-  state.typeOpenModal = typeOpen;
-  state.keyModals = random(1, 999);
 };
 
-const clickMat = async (parametrs: { id: number; type: string }) => {
-  if (parametrs.type == PaginationTableTypes.type) {
+const showConfirmRemove = (): void => {
+  const element = state.subtypeId
+    ? state.subtype
+    : state.typeMaterialId
+      ? state.type
+      : null;
+  if (!element) return;
+
+  state.nameDeleteElement = element.name;
+  state.isShowConfirm = true;
+};
+
+const editMat = async (): Promise<void> => {
+  const typeMat = state.subtypeId
+    ? MaterialTypeEnity.SUBTYPE
+    : MaterialTypeEnity.TYPE;
+
+  state.typeEntity = typeMat;
+  if (typeMat === MaterialTypeEnity.TYPE) {
+    state.selectInstance = state.type;
+    state.keyModals = random(1, 999);
+  } else if (typeMat === MaterialTypeEnity.SUBTYPE) {
+    state.selectInstance = state.subtype;
+    state.keyModalSubtype = random(1, 999);
+  } else state.selectInstance = null;
+
+  modalTitle.value =
+    typeMat === MaterialTypeEnity.TYPE
+      ? 'Редактирование типа материала'
+      : 'Редактирование подтипа материала';
+  state.typeOpenModal = 'edit';
+};
+
+const closeModal = (): void => {
+  state.keyModals = null;
+  state.keyModalSubtype = null;
+  state.isShowConfirm = false;
+};
+const clickMat = async (parametrs: {
+  id: number;
+  type: string;
+}): Promise<void> => {
+  if (parametrs.type === PaginationTableTypes.type) {
     if (state.typeMaterialId === parametrs.id) {
       state.typeMaterialId = null;
     } else {
@@ -203,35 +383,73 @@ const clickMat = async (parametrs: { id: number; type: string }) => {
   }
 };
 
-const removeSubtype = () => {
-  if (!state.subtypeId) return null;
-  materialStore.deleteSubtype(state.subtypeId);
-};
+const removeItem = (): void => {
+  const type = state.subtypeId
+    ? MaterialTypeEnity.SUBTYPE
+    : MaterialTypeEnity.TYPE;
 
-const removeItem = (type = 'TYPE') => {
-  if (!state.typeMaterialId) return 0;
-
-  if (type == 'TYPE') {
+  if (type == MaterialTypeEnity.TYPE) {
+    if (!state.typeMaterialId) return;
     materialStore.removeMaterialType(state.typeMaterialId);
     state.typeMaterialId = null;
+  } else if (type === MaterialTypeEnity.SUBTYPE) {
+    if (!state.subtypeId) return null;
+    materialStore.deleteSubtype(state.subtypeId);
+    state.subtypeId = null;
   }
+
+  closeModal();
 };
 
 onMounted(async () => {
   const { instance } = route.params;
-  if (Number(instance) == InstansMaterial.parts)
-    state.titlePage = '3. Материалы (типы и подтипы)';
-  if (Number(instance) == InstansMaterial.purchased)
-    state.titlePage = '4. Покупные Детали (типы и подтипы)';
-  if (Number(instance) == InstansMaterial.consumable)
-    state.titlePage = '5. Расходные материалы (типы и подтипы)';
+  if (Number(instance) === InstansMaterial.parts)
+    state.titlePage = 'Базы материалов; материалы для заготовок';
+  if (Number(instance) === InstansMaterial.purchased)
+    state.titlePage = 'Базы материалов; покупные детали';
+  if (Number(instance) === InstansMaterial.consumable)
+    state.titlePage = 'Базы материалов; расходные материалы';
 
   state.instance = Number(instance);
 });
 </script>
 
 <style scoped>
-.ml-10 {
-  margin-left: 10px;
+.materials-page__content {
+  width: max-content;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.materials-page__row {
+  display: flex;
+  gap: 10px;
+}
+
+.materials-page__column {
+  flex: 1 1 0;
+  width: 28.385416667vw;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.materials-page__table {
+  --table-body-max-height: calc(68vh - 120px);
+  height: 100%;
+  width: 100%;
+  padding: 15px 5px 15px 15px;
+}
+
+.materials-page__buttons {
+  align-self: flex-end;
+  display: flex;
+  gap: 10px;
+}
+
+.materials-page .materials-page__button {
+  padding: 10.5px 13px;
+  gap: 10px;
 }
 </style>

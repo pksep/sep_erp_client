@@ -60,14 +60,17 @@
                 <tr class="table-yui-kit__tr">
                   <th class="table-yui-kit__th colored" width="66px">№</th>
                   <th class="table-yui-kit__th colored" width="325px">Фото</th>
-                  <th class="table-yui-kit__th colored" width="325px">
+                  <th class="table-yui-kit__th colored" width="240px">
                     Обозначение
                   </th>
                   <th class="table-yui-kit__th colored" width="475px">
                     Наименование СБ
                   </th>
-                  <th class="table-yui-kit__th colored" width="255px">
+                  <th class="table-yui-kit__th colored" width="150px">
                     Кол-во
+                  </th>
+                  <th class="table-yui-kit__th colored" width="190px">
+                    Потребность
                   </th>
                 </tr>
               </thead>
@@ -98,6 +101,7 @@
                     {{ cbed.name }}
                   </td>
                   <td class="table-yui-kit__td">{{ cbed.count_to_obj }}</td>
+                  <td class="table-yui-kit__td">{{ cbed.count_to_needs }}</td>
                 </tr>
               </tbody>
             </table>

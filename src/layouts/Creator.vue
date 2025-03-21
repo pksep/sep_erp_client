@@ -25,39 +25,13 @@
                 placeholder="Введите обозначение"
               />
             </div>
-            <div
-              :class="`editor__information-inputs ${
-                props.is === ActionEntityTypes.product ? 'w-full' : ''
-              }`"
-            >
+            <div class="editor__information-inputs w-full">
               <span>Наименование: </span>
               <YInput
-                :class="`initial editor__information-input  ${
-                  props.is === ActionEntityTypes.product ? 'w-full' : ''
-                }`"
+                class="initial editor__information-input w-full"
                 v-model="state.obj.name"
                 placeholder="Введите наименование"
               />
-            </div>
-            <div v-if="props.is !== ActionEntityTypes.product">
-              <YSelectFilter
-                class="editor__information-responsible"
-                :options="unwrapTitle(state.getUsers)"
-                :default-option="defaultOptionResponsible"
-                title="Ответственный:"
-                @change="filterUsers"
-              />
-            </div>
-            <div
-              v-if="props.is !== ActionEntityTypes.product"
-              class="editor__information-attention"
-            >
-              <label
-                class="editor__information-attention__label"
-                for="attention"
-                >Выделить в поиске
-              </label>
-              <YCheckbox size="big" v-model="state.obj.attention" />
             </div>
           </div>
           <!-- row 2 -->
@@ -74,11 +48,11 @@
             </template>
           </div>
           <!-- row 3 -->
-          <div
-            v-if="props.is === ActionEntityTypes.product"
-            class="editor__information-btns"
-          >
-            <div class="editor__information-attention">
+          <div class="editor__information-btns">
+            <div
+              v-if="props.is === ActionEntityTypes.product"
+              class="editor__information-attention"
+            >
               <label
                 class="editor__information-attention__label"
                 for="attention"
@@ -691,6 +665,10 @@ onMounted(async () => {
       display: grid;
       gap: 12px;
 
+      & .editor__information-input {
+        margin-left: 0;
+      }
+
       & span {
         height: 18px;
       }
@@ -752,10 +730,6 @@ onMounted(async () => {
     text-align: center;
     justify-content: center;
     letter-spacing: 0.08px;
-  }
-
-  & .editor__information-attention {
-    margin-left: 5px;
   }
 }
 
@@ -824,5 +798,6 @@ onMounted(async () => {
 
 .w-full {
   width: 100%;
+  max-width: 565px;
 }
 </style>
