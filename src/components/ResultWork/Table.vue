@@ -11,6 +11,15 @@
           id="result-work__table"
           data-testid="ResultWork-TableSection-ScrollTable"
         >
+          <colgroup>
+            <template v-for="i in 6" :key="i">
+              <col />
+            </template>
+            <col class="result-work__table-tr2__col-type" />
+            <col class="result-work__table-tr2__col-designation" />
+            <col class="result-work__table-tr2__col-name" />
+            <col class="result-work__table-tr2__col-count" />
+          </colgroup>
           <thead
             class="table-yui-kit__thead"
             data-testid="ResultWork-TableThead"
@@ -190,14 +199,16 @@
                 class="table-yui-kit__td result-work__table-tbody__td-popover"
                 data-testid="ResultWork-TbodyRow-More"
               >
-                <YPopover
-                  :options="[
-                    {
-                      value: 'Примечание',
-                      function: () => openDescription(mark.description)
-                    }
-                  ]"
-                />
+                <YTooltip hint="Примечание" position="top-left" size="small">
+                  <YPopover
+                    :options="[
+                      {
+                        value: 'Примечание',
+                        function: () => openDescription(mark.description)
+                      }
+                    ]"
+                  />
+                </YTooltip>
               </td>
               <td
                 class="table-yui-kit__td"
@@ -558,7 +569,7 @@ table.table-yui-kit tbody.table-yui-kit__tbody {
 }
 
 .result-work__table-scroll {
-  height: 58vh;
+  height: calc(100vh - 335px);
   overflow: scroll;
   padding: 0;
   margin: 0;
@@ -571,8 +582,28 @@ tr.table-yui-kit__tr.result-work__table-tr2:hover {
 
 table.table-yui-kit th.table-yui-kit__td-search {
   div.search-yui-kit.table-yui-kit__td-search__input {
-    width: 55% !important;
+    width: 566px !important;
   }
+}
+
+table.table-yui-kit td.table-yui-kit__td:first-child {
+  overflow: visible;
+}
+
+col.result-work__table-tr2__col-type {
+  width: 4%;
+}
+
+col.result-work__table-tr2__col-designation {
+  width: 5%;
+}
+
+col.result-work__table-tr2__col-name {
+  width: 7%;
+}
+
+col.result-work__table-tr2__col-count {
+  width: 4%;
 }
 
 @media (max-width: 1920px) {

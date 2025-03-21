@@ -2,7 +2,7 @@
   <YModal :open="state.openModal" @close="closeModal" class="modal-description">
     <h3 class="modal-description__title">Примечание</h3>
     <YTextarea
-      disabled
+      readonly
       class="initial modal-description__textarea"
       maxlength="250"
       v-model="state.description"
