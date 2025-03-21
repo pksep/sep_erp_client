@@ -335,31 +335,35 @@ const selectOperation = (id: number): void => {
 const handleClose = (): void => closeModal();
 
 const handleSave = async (form: IModalOperationTehForm): Promise<void> => {
-  state.loader = true;
-  if (typeEntity.value === OperationTehTypeEntity.create) {
-    await createTypeOperation(form);
-  } else if (typeEntity.value === OperationTehTypeEntity.edit) {
-    await editTypeOperation(form);
+  if (state.hasAcess) {
+    state.loader = true;
+    if (typeEntity.value === OperationTehTypeEntity.create) {
+      await createTypeOperation(form);
+    } else if (typeEntity.value === OperationTehTypeEntity.edit) {
+      await editTypeOperation(form);
+    }
+
+    await setTypeOperation();
+
+    state.loader = false;
+    closeModal();
   }
-
-  await setTypeOperation();
-
-  state.loader = false;
-  closeModal();
 };
 
 const handleDelete = async (): Promise<void> => {
-  state.loader = true;
-  if (currentOperation.value) {
-    await operationStore.deleteTypeOperation(currentOperation.value.id);
+  if (state.hasAcess) {
+    state.loader = true;
+    if (currentOperation.value) {
+      await operationStore.deleteTypeOperation(currentOperation.value.id);
 
-    state.operations = state.operations.filter(
-      operation => operation.id !== currentOperation.value.id
-    );
-    currentOperation.value = null;
+      state.operations = state.operations.filter(
+        operation => operation.id !== currentOperation.value.id
+      );
+      currentOperation.value = null;
+    }
+    state.loader = false;
+    closeModal();
   }
-  state.loader = false;
-  closeModal();
 };
 
 const createTypeOperation = async (
