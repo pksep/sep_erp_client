@@ -12,7 +12,6 @@ export interface IUserTableListProps extends IDataTestidProp {
 }
 
 export interface IUserTableListNewProps extends IDataTestidProp {
-  ids?: number[];
   isLight?: boolean;
 }
 

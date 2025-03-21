@@ -7,7 +7,8 @@
         <div class="users-page__column">
           <div class="users-page__list-wrapper">
             <div class="users-page__list-title"></div>
-            <YTable class="users-page__list">
+            <UserTableListNew />
+            <!-- <YTable class="users-page__list">
               <template #head>
                 <YHeadTableRow class="users-page__head-row">
                   <YTableTh class="users-page__th">
@@ -36,13 +37,7 @@
                   <YTableTd class="users-page__td"></YTableTd>
                 </YTableRow>
               </template>
-            </YTable>
-
-            <UserTableList
-              @unmount_user_to_show="userShow"
-              @unmount_switch_archive="switchArchive"
-              :isLight="true"
-            />
+            </YTable> -->
           </div>
         </div>
       </div>
@@ -216,6 +211,7 @@ import { useUsersStore } from '@/stores/users';
 import { useAuthStore } from '@/stores/auth';
 // import { dataFormat, timeFormat } from '@sep-erp-server/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import UserTableListNew from '@/components/Users/UserTableListNew.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();

@@ -6,6 +6,7 @@ import {
   ModelUser,
   UpCreateUserDto
 } from '@sep-erp-server/zod-shared';
+import { IFullUser, IPaginationUsers, IUser } from '@/stores/interfaces/users';
 
 export const useUsersStore = defineStore('users', {
   state: () => ({
@@ -102,7 +103,9 @@ export const useUsersStore = defineStore('users', {
      * }
      * @returns { count:number, rows:users[] }
      */
-    async getAllUsersPagination(data: GetUsersDto) {
+    async getAllUsersPagination(
+      data: GetUsersDto
+    ): Promise<IPaginationUsers | null> {
       const res = await Req(`api/users/pagination/all`, {
         method: 'post',
         headers: {
@@ -111,7 +114,7 @@ export const useUsersStore = defineStore('users', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.updateUsersPagination(result);
