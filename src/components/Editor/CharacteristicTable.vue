@@ -22,7 +22,7 @@
                 '20%'
               "
             >
-              Еи
+              ЕИ
             </th>
             <th
               class="table-yui-kit__th colored"
@@ -51,91 +51,99 @@
             v-for="(har, inx) in state.characteristic"
             :key="inx"
           >
-            <template v-if="har.show !== false">
-              <td :class="['table-yui-kit__td', props.style?.tdStyle?.name]">
-                <span v-if="har.disabled || har.permanentDisable">
-                  {{ har.name }}
+            <td :class="['table-yui-kit__td', props.style?.tdStyle?.name]">
+              <span v-if="har.disabled || har.permanentDisable">
+                {{ har.name }}
+              </span>
+              <YInput v-else class="initial table-input" v-model="har.name" />
+            </td>
+            <td
+              :class="[
+                'table-yui-kit__td mini-padding',
+                props.style?.tdStyle?.ez
+              ]"
+            >
+              <span v-if="har.disabled || har.permanentDisable">
+                {{ har.ez }}
+              </span>
+              <YDropdown
+                v-else
+                class="characteristic__dropdown"
+                :options="state.units"
+                @change="
+                  val => {
+                    har.ez = val;
+                    har.znach = 0;
+                  }
+                "
+                :default-option="har.ez"
+              />
+            </td>
+            <td :class="['table-yui-kit__td', props.style?.tdStyle?.znach]">
+              <template v-if="har.znach?.showModal">
+                <span
+                  v-if="har.znach.name"
+                  class="characteristic__table-span"
+                  @click="har.znach.openInformationModal"
+                >
+                  {{ har.znach.name }}
                 </span>
-                <YInput v-else class="initial table-input" v-model="har.name" />
-              </td>
-              <td :class="['table-yui-kit__td', props.style?.tdStyle?.ez]">
-                <span v-if="har.disabled || har.permanentDisable">
-                  {{ har.ez }}
-                </span>
-                <YDropdown
-                  v-else
-                  class="characteristic__dropdown"
-                  :options="state.units"
-                  @change="val => (har.ez = state.units.indexOf(val) + 1)"
-                  :default-option="har.ez"
-                />
-              </td>
-              <td :class="['table-yui-kit__td', props.style?.tdStyle?.znach]">
-                <template v-if="har.znach?.showModal">
-                  <span
-                    v-if="har.znach.name"
-                    class="characteristic__table-span"
-                    @click="har.znach.openInformationModal"
-                  >
-                    {{ har.znach.name }}
-                  </span>
-                  <YButton
-                    v-else
-                    type="secondary"
-                    size="small"
-                    class="characteristic__table-td__button"
-                    @click="har.znach.openChooseModal"
-                  >
-                    Задать
-                  </YButton>
-                </template>
-                <template v-else-if="har.disabled">
-                  {{ har.znach }}
-                </template>
-                <template v-else>
-                  <span v-if="har.notEditable">{{ har.znach }}</span>
-                  <YInputNumber
-                    v-else
-                    class="initial table-input"
-                    v-model="har.znach"
-                    :min="0"
-                    :disabled="har.disabled"
-                  />
-                </template>
-              </td>
-              <td
-                :class="[
-                  'table-yui-kit__td',
-                  'table-yui-kit__td_button',
-                  props.style?.tdStyle?.deleteBtn
-                ]"
-                v-if="!props.noDeletedBtn"
-              >
                 <YButton
-                  v-if="
-                    state.characteristic.some(
-                      item => item.isCharacteristic == true
-                    )
-                  "
-                  size="small"
-                  class="characteristic__button-choose-modal"
-                  :disabled="!har.znach?.name"
+                  v-else
                   type="secondary"
-                  @click="har.znach?.openChooseModal"
-                >
-                  <YIcon name="reset" />
-                </YButton>
-                <YButton
-                  v-else
-                  type="ghost"
-                  @click="removeCharacteristic(inx)"
                   size="small"
-                  :disabled="har.disabled"
+                  class="characteristic__table-td__button"
+                  @click="har.znach.openChooseModal"
                 >
-                  <YIcon name="delete-small" />
+                  Задать
                 </YButton>
-              </td>
-            </template>
+              </template>
+              <template v-else-if="har.disabled && !har.editableZnach">
+                {{ har.znach }}
+              </template>
+              <template v-else>
+                <YInputNumber
+                  size="small"
+                  class="initial table-input input-number"
+                  v-model="har.znach"
+                  @update:modelValue="() => (model = state.characteristic)"
+                  :min="0"
+                />
+              </template>
+            </td>
+            <td
+              :class="[
+                'table-yui-kit__td',
+                'table-yui-kit__td_button',
+                props.style?.tdStyle?.deleteBtn
+              ]"
+              v-if="!props.noDeletedBtn"
+            >
+              <YButton
+                v-if="
+                  state.characteristic.some(
+                    item => item.isCharacteristic == true
+                  )
+                "
+                size="small"
+                class="characteristic__button-choose-modal"
+                :disabled="!har.znach?.name"
+                type="secondary"
+                @click="har.znach?.openChooseModal"
+              >
+                <YIcon name="reset" />
+              </YButton>
+              <YButton
+                v-else
+                type="ghost"
+                @click="removeCharacteristic(inx)"
+                size="small"
+                :disabled="har.disabled"
+                class="delete-button"
+              >
+                <YIcon name="delete-small" />
+              </YButton>
+            </td>
           </tr>
           <tr class="table-yui-kit__tr" v-if="!props.noAddedBtn">
             <td class="table-yui-kit__td_buttons" colspan="4">
@@ -158,7 +166,7 @@
 <script setup lang="ts">
 import { reactive, watch } from 'vue';
 import type { ICharacteristicTableProps } from './interfaces/interfaces';
-import { UnitsEnum } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, UnitsEnum } from '@sep-erp-server/zod-shared';
 
 const props = defineProps<ICharacteristicTableProps>();
 
@@ -182,9 +190,16 @@ const removeCharacteristic = (inx): void => {
 watch(
   () => props.modelValue,
   () => {
+    const disableItemsCount =
+      props.entityType === ActionEntityTypes.product ? 2 : 1;
     state.characteristic = model.value.map((item, key) => {
-      return key == 0 && !item.znach?.showModal
-        ? { ...item, disabled: item.disabled || true, znach: item.znach || 0 }
+      return key < disableItemsCount && !item.znach?.showModal
+        ? {
+            ...item,
+            disabled: true,
+            znach: item.znach || 0,
+            editableZnach: props.entityType === ActionEntityTypes.product
+          }
         : item;
     });
   }
@@ -229,15 +244,24 @@ table.table-yui-kit td.table-yui-kit__td {
   }
 }
 
-table.table-yui-kit td.table-yui-kit__td:has(span) {
-  padding: 11.5px 8px;
-}
-
 .table-input {
   width: 100%;
   font-size: 14px;
+  height: 32px !important;
+  margin-left: 0;
+  --white: var(--blue15);
+
   & :deep(.input-yui-kit__input) {
     font-size: 14px !important;
+    padding: 6.5px 30px 6.5px 6.5px !important;
+  }
+
+  &.input-number {
+    --white: var(--blue9);
+
+    & :deep(.input-yui-kit__input) {
+      padding: 3px 6px !important;
+    }
   }
 }
 
@@ -245,6 +269,11 @@ table.table-yui-kit td.table-yui-kit__td:has(span) {
   border-radius: 0;
   padding: 0;
   border: none;
+}
+
+table.table-yui-kit tr.table-yui-kit__tr:hover {
+  --background: var(--white);
+  cursor: default;
 }
 
 tr.table-yui-kit__tr:hover:has(td.table-yui-kit__td_buttons) {
@@ -275,13 +304,24 @@ tr.table-yui-kit__tr:hover:has(td.table-yui-kit__td_buttons) {
 }
 
 .characteristic__dropdown {
-  --width: 75px;
+  --width: 56px;
+  --background: var(--blue15);
+
   & :deep(.select-list-yui-kit__list) {
     display: grid;
   }
 
   & :deep(.select-list-yui-kit__current) {
-    height: 44px;
+    height: 30px;
+    padding: 0 0 0 5px;
+
+    & > svg {
+      padding: 4px;
+    }
+
+    & :deep(.dropdown-yui-kit__text) {
+      width: max-content;
+    }
   }
 
   &:disabled {
@@ -310,5 +350,9 @@ span.characteristic__table-span {
       --color: var(--grey6) !important;
     }
   }
+}
+
+.delete-button {
+  min-height: 30px;
 }
 </style>

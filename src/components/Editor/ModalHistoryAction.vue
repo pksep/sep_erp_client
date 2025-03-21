@@ -2,7 +2,7 @@
   <YModal
     :open="state.openModal"
     @close="handleClose"
-    class="modal-history-action right-menu-modal"
+    class="modal-history-action"
   >
     <h3 class="modal-history-action__title">История изменений</h3>
     <div
@@ -56,16 +56,14 @@
  * Кликнул на "добавить заказ" => "поставщик"
  */
 
-import { computed, onMounted, onUnmounted, reactive } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { useActionsStore } from '@/stores/actions';
 import { formatForTable } from '@/components/Actions/js/methods';
 import { parseDate } from '@sep-erp-server/zod-shared';
 import type { IModalHistoryActionProps } from './interfaces/interfaces.ts';
 
 const handleClose = () => {
-  setTimeout(() => {
-    emits('close');
-  }, 0);
+  closeModal();
 };
 
 const actionsStore = useActionsStore();
@@ -101,15 +99,8 @@ const fetchActions = async () => {
 
 const closeModal = () => {
   state.openModal = false;
-
-  setTimeout(() => {
-    emits('close');
-  }, 100);
+  emits('close');
 };
-
-onUnmounted(() => {
-  closeModal();
-});
 
 /*
 const paginationFetch = async () => {
@@ -149,12 +140,12 @@ const formatForTableHandle = actions => {
 </script>
 
 <style scoped>
-.right-menu-modal {
-  width: max-content;
-  display: block;
-}
 .modal-history-action {
-  min-height: 100vh;
+  width: var(--history-action-width, max-content);
+  display: grid;
+  position: fixed;
+  z-index: 11;
+  align-content: start;
   & :deep(.modal-yui-kit__modal-content) {
     width: 758px;
     display: grid;

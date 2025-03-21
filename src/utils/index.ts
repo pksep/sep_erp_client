@@ -44,14 +44,14 @@ const checkIsArrayExist = (arr: any[]): boolean =>
 const getImageString = async (cdnURL: string, img: string): Promise<string> => {
   const baseUrl = '/img';
   if (!(!img && img === 'ava_defolt.png')) {
-    return `${baseUrl}/avatar.png`;
+    return `${baseUrl}/avatar.svg`;
   }
   const serverPath = `${cdnURL}${img}`;
   const getImageFromCDN = await fetch(serverPath, { method: 'HEAD' });
   if (img && img != 'ava_defolt.png' && getImageFromCDN.ok) {
     return serverPath;
   }
-  return `${baseUrl}/avatar.png`;
+  return `${baseUrl}/avatar.svg`;
 };
 
 const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>

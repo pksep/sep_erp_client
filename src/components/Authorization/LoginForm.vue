@@ -88,6 +88,7 @@
       <YButton
         class="authorization__login"
         type="submit"
+        :aria-hidden="state.isDisabledLogin"
         :disabled="state.isDisabledLogin"
         size="small"
         data-testid="LoginForm-Login-Button"
@@ -228,12 +229,14 @@ onMounted(async () => {
   align-items: center;
 }
 
-.authorization__login {
+button.button-yui-kit.authorization__login {
   background: #77a6ff;
   font-size: 20px;
   border-radius: 12px !important;
   padding: 16px 13px;
   justify-content: center;
+  &:focus,
+  &:focus-visible,
   &:hover {
     color: var(--white);
     background: #548cf6;
