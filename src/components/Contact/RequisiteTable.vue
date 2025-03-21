@@ -147,6 +147,7 @@ const selectTypeRequisite = (item: string, index: number): void => {
         }
 
         &.disabled-yui-kit {
+          background-color: transparent;
           &:hover .icon-yui-kit,
           & .icon-yui-kit {
             color: var(--grey2);
