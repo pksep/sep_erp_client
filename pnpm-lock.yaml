@@ -51,8 +51,8 @@ importers:
         specifier: ^3.6.0
         version: 3.6.0(vue@3.5.13(typescript@5.6.3))
       sep-yui:
-        specifier: git+https://github.com/NPO-Automotive/sep_yui.git
-        version: git+https://github.com/NPO-Automotive/sep_yui.git#bfd66738449bf599df298f22121953b700a38165(storybook@8.6.7(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3))
+        specifier: github:NPO-Automotive/sep_yui#rls
+        version: git+https://git@github.com:NPO-Automotive/sep_yui.git#b5ef350fe19937e90b46f81d6bde6ad9ed4cc6b9(storybook@8.6.4(prettier@3.2.4))(typescript@5.6.2)(vue@3.5.10(typescript@5.6.2))
       socket.io-client:
         specifier: ^4.8.1
         version: 4.8.1
