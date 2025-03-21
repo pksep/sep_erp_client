@@ -144,5 +144,16 @@ export default {
     material: 'Material',
     product: 'Product',
     cbed: 'Assembly unit'
+  },
+
+  staff: {
+    table: {
+      headers: {
+        tabel: 'Tabel number',
+        jobTitle: 'Job title',
+        remote: 'Remote connection',
+        fullName: 'Full name'
+      }
+    }
   }
 };

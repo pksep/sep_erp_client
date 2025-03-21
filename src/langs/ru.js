@@ -145,5 +145,15 @@ export default {
     material: 'Материал',
     product: 'Изделие',
     cbed: 'Сборочная единица'
+  },
+  staff: {
+    table: {
+      headers: {
+        tabel: 'Табельный номер',
+        jobTitle: 'Должность',
+        remote: 'Удаленное подключение',
+        fullName: 'ФИО'
+      }
+    }
   }
 };
