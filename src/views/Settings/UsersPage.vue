@@ -6,8 +6,16 @@
       <div class="users-page__content">
         <div class="users-page__column">
           <div class="users-page__list-wrapper">
-            <div class="users-page__list-title"></div>
-            <UserTableListNew />
+            <div class="users-page__list-title">{{ $t('settings.staff') }}</div>
+            <UserTableListNew
+              :users
+              :searchStr
+              class="users-page__table"
+              @unmount-scroll="handleScrollTable"
+              @unmount-search="handleSearchTable"
+              @unmount-intersaction="handleIntersection"
+              @unmount-choose="handleChoose"
+            />
             <!-- <YTable class="users-page__list">
               <template #head>
                 <YHeadTableRow class="users-page__head-row">
@@ -39,214 +47,150 @@
               </template>
             </YTable> -->
           </div>
-        </div>
-      </div>
-      <!-- <div class="table-content">
-        <h3 class="h3-title">1. Сотрудники</h3>
-       
 
-        <div class="btn-control">
-          <button @click="userBan" class="btn-small">
-            {{ state.knowGet ? 'В архив' : 'В Активные' }}
-          </button>
-          <button @click="editUser" class="btn-small">Редактировать</button>
-          <button @click="addUser" class="btn-small btn-add">Добавить</button>
-        </div>
-      </div>
-
-      <div class="inform-content">
-        <h3 class="initial-user">
-          {{ state.initial }}
-          <div>
-            <span class="last_online"
-              >Заходил в последний раз: {{ state.last_online }}</span
+          <div class="users-page__buttons">
+            <YButton
+              class="users-page__button"
+              data-testid="UsersPage-Content-Buttons-Button-1"
             >
-          </div>
-        </h3>
-        <div class="inform-block">
-          <div class="contact-inform">
-            <div class="data-user-form">
-              <div class="prim">
-                <div class="p-1">
-                  <p>
-                    <span>Должность: </span>
-                    <input type="text" :value="state.roles" disabled="true" />
-                  </p>
-                  <p>
-                    <span>Табельный номер: </span>
-                    <input type="text" :value="state.tabel" disabled="true" />
-                  </p>
-                </div>
-                <p class="p-2">
-                  <span>Дата приема на работу: </span>
-                  <input type="text" :value="state.dateWork" disabled="true" />
-                </p>
-                <div class="p-3">
-                  <p>
-                    <span>Логин: </span>
-                    <input type="text" :value="state.login" disabled="true" />
-                  </p>
-                  <p>
-                    <span>День рождения: </span>
-                    <input
-                      type="text"
-                      :value="state.birthday"
-                      disabled="true"
-                    />
-                  </p>
-                  <p>
-                    <label for="remote_work" disabled="true">
-                      Удаленное подключение
-                    </label>
-                    <input
-                      id="remote_work"
-                      type="checkbox"
-                      :checked="state.remote_work"
-                      disabled="true"
-                    />
-                  </p>
-                </div>
-                <h3>Контактные данные</h3>
-                <p class="p-4">
-                  <span>Моб. телефон: </span>
-                  <input type="text" :value="state.phone" disabled="true" />
-                </p>
-                <p class="p-5">
-                  <span>Постоянный адрес проживания: </span>
-                  <input type="text" :value="state.adress" disabled="true" />
-                </p>
-                <p class="p-6">
-                  <span>Адрес по прописке: </span>
-                  <input
-                    type="text"
-                    :value="state.adressProps"
-                    disabled="true"
-                  />
-                </p>
-                <p class="p-6">
-                  <span>Email: </span>
-                  <input type="text" :value="state.email" disabled="true" />
-                </p>
-              </div>
-              <h3>Примечание</h3>
-              <textarea
-                maxlength="250"
-                class="textarea-har"
-                cols="30"
-                rows="10"
-                v-text="state.primetch"
-                disabled="true"
-              ></textarea>
-            </div>
-          </div>
-          <div class="har-inform">
-            <div class="ava-block">
-              <img :src="state.image" alt="аватарка" />
-              <h3>Роль пользователя</h3>
-              <h3>Оборот ТМЦ</h3>
-            </div>
-            <div class="ava-right-block">
-              <h3 style="margin-top: 0px">Характеристика</h3>
-              <textarea
-                maxlength="250"
-                class="textarea-har"
-                cols="30"
-                rows="10"
-                v-text="state.haracteristic"
-                disabled="true"
-              ></textarea>
-            </div>
+              <template #left-icon>
+                <YIcon
+                  :width="13"
+                  :height="13"
+                  name="plus"
+                  data-testid="UsersPage-Content-Buttons-Button-1-Icon"
+                />
+              </template>
+
+              <template #default> Создать тип</template>
+            </YButton>
+
+            <YButton
+              :disabled="!isUserChoosen"
+              class="users-page__button"
+              data-testid="UsersPage-Content-Buttons-Button-3"
+            >
+              <template #left-icon>
+                <YIcon
+                  :width="13"
+                  :height="13"
+                  name="editing"
+                  data-testid="UsersPage-Content-Buttons-Button-2-Icon"
+                />
+              </template>
+
+              <template #default> Редактировать</template>
+            </YButton>
+
+            <YButton
+              :disabled="!isUserChoosen"
+              class="users-page__button"
+              data-testid="UsersPage-Content-Buttons-Button-4"
+            >
+              <template #left-icon>
+                <YIcon
+                  :width="16"
+                  :height="16"
+                  name="archive"
+                  data-testid="UsersPage-Content-Buttons-Button-2-Icon"
+                />
+              </template>
+
+              <template #default> Архив</template>
+            </YButton>
           </div>
         </div>
-        <div class="working-block">
-          <h3>Объем выполненных работ</h3>
-          <div class="result-work header_block">
-            <DatePicterRange />
-          </div>
-          <div class="scroll-table" style="height: 190px; margin-left: 10px">
-            <table>
-              <thead>
-                <tr>
-                  <th>Дата</th>
-                  <th>№ Заказа</th>
-                  <th>Изделие</th>
-                  <th>Операция</th>
-                  <th>Норма ч.</th>
-                  <th>Кол-во, ч.</th>
-                  <th>Итого, ч.</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="iten in 6" :key="iten" class="td-row">
-                  <td>13.05.2021</td>
-                  <td>18-225</td>
-                  <td>Выпрессовщик сайдендблоков ВСГ25</td>
-                  <td>Заготовительная</td>
-                  <td>5</td>
-                  <td>4</td>
-                  <td>8</td>
-                </tr>
-                <tr>
-                  <th colspan="5" scope="colgroup" style="border: none"></th>
-                  <th colspan="1" scope="colgroup">Итого, ч:</th>
-                  <th colspan="1" scope="colgroup">46</th>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div> -->
-      <Loader v-if="state.loader" />
+      </div>
+
+      <Loader v-if="loader" />
     </template>
   </BasePage>
 </template>
 <script setup lang="ts">
-// import { PATH_TO_FILE_CDN } from '@/utils/path';
-// import DatePicterRange from '@/UI/DatePicterRange';
-// import UserTableList from '@/components/Users/UserTableList';
-// import { showMessage } from '@/utils';
-import { reactive } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useUsersStore } from '@/stores/users';
 import { useAuthStore } from '@/stores/auth';
-// import { dataFormat, timeFormat } from '@sep-erp-server/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import UserTableListNew from '@/components/Users/UserTableListNew.vue';
+import useUsersTable from '@/extensions/use-users-table';
+import { IFullUser } from '@/stores/interfaces/users';
+const {
+  callPagination,
+  users,
+  searchStr,
+  totalCount,
+  paginationFetch,
+  fetchUsersWithPagination
+} = useUsersTable();
 
-const usersStore = useUsersStore();
-const authStore = useAuthStore();
-const router = useRouter();
+const loader = ref<boolean>(false);
+const selectUser = ref<IFullUser | null>(null);
+const isIntersection = ref<boolean>(false);
+const isUserChoosen = computed(() => Boolean(selectUser.value));
 
-const state = reactive({
-  knowGet: true,
-  initial: '',
-  tabel: '',
-  adress: '',
-  adressProps: '',
-  dateUnWork: '',
-  dateWork: '',
-  email: '',
-  haracteristic: '',
-  image: '',
-  login: '',
-  password: '',
-  phone: '',
-  primetch: '',
-  birthday: '',
-  roles: '',
-  id: '',
-  documents: [],
-  last_online: '',
-  remote_work: false,
+const handleScrollTable = (e: Event): void => callPagination(e);
 
-  span: null,
+const handleSearchTable = (value: string): void => {
+  searchStr.value = value;
+};
 
-  loader: false
+const handleIntersection = () => {
+  isIntersection.value = true;
+};
+
+const handleChoose = (id: number | null) => {
+  selectUser.value = users.value.find(user => user.id === id) || null;
+};
+
+const { pause, resume } = watch(isIntersection, () => {
+  if (isIntersection.value && totalCount.value > users.value.length)
+    paginationFetch();
 });
 
-const switchArchive = bools => {
-  state.knowGet = bools;
-};
+onMounted(async () => {
+  loader.value = true;
+  pause();
+  await fetchUsersWithPagination();
+  isIntersection.value = false;
+  resume();
+  loader.value = false;
+});
+
+// const usersStore = useUsersStore();
+// const authStore = useAuthStore();
+// const router = useRouter();
+
+// const state = reactive({
+//   knowGet: true,
+//   initial: '',
+//   tabel: '',
+//   adress: '',
+//   adressProps: '',
+//   dateUnWork: '',
+//   dateWork: '',
+//   email: '',
+//   haracteristic: '',
+//   image: '',
+//   login: '',
+//   password: '',
+//   phone: '',
+//   primetch: '',
+//   birthday: '',
+//   roles: '',
+//   id: '',
+//   documents: [],
+//   last_online: '',
+//   remote_work: false,
+
+//   span: null,
+
+//   loader: false
+// });
+
+// const switchArchive = bools => {
+//   state.knowGet = bools;
+// };
 
 // const getLastDate = date => {
 //   const nd = Number(date);
@@ -307,146 +251,43 @@ const switchArchive = bools => {
 </script>
 
 <style scoped>
-/* table td:first-child {
-  text-align: center;
+::v-deep(.users-page__table) {
+  --table-body-max-height: 56vh;
 }
-.table-content {
-  width: max-content;
+
+.users-page__content {
 }
-.container > div {
-  display: flex;
-  flex-direction: row;
-}
-.container > div > div:last-child {
-  margin-left: 20px;
+
+.users-page__column {
   display: flex;
   flex-direction: column;
+  gap: 10px;
 }
-.initial-user {
-  color: #057dff;
-}
-.initial-user > div {
+
+.users-page__list-wrapper {
+  padding: 15px 3px 12px 12px;
+
   display: flex;
+  flex-direction: column;
+  gap: 15px;
+
+  border-radius: 5px;
+  background-color: var(--white);
 }
-.p-1 input {
-  width: 70px;
+
+.users-page__list-title {
+  align-self: center;
+  color: var(--blue1);
+  font-weight: 700;
 }
-.p-1,
-.p-3 {
-  display: flex;
-  flex-wrap: wrap;
-}
-.p-1 p,
-.p-3 p {
-  margin-top: 0px;
-}
-.p-2 input {
-  width: 80px;
-}
-.p-3 input {
-  width: 85px;
-}
-.p-3 label {
-  margin: 0px;
-  margin-bottom: 0px;
-  font-size: 16px;
-  color: #000000;
-  font-weight: 400;
-}
-.p-3 input {
-  margin: 0px;
-  width: auto;
-}
-.p-4 input {
-  width: 140px;
-}
-.p-5 input {
-  width: 140px;
-}
-.p-5,
-.p-6,
-.p-4 {
-  display: flex;
-  justify-content: space-between;
-}
-.p-6 input {
-  width: 140px;
-}
-input {
-  margin-left: 4px;
-  margin-right: 4px;
-  border: 1px solid #d3d3d3;
-  border-radius: 4px;
-}
-textarea {
-  height: 90px;
-  width: 400px;
-  border: 1px solid #d3d3d3;
-  border-radius: 4px;
-}
-.inform-block {
-  display: flex;
-  flex-direction: row;
-}
-.prim {
-  border: 1px solid #d3d3d3;
-  border-radius: 4px;
-  padding: 8px;
-}
-.prim > p {
-  font-size: 14px;
-}
-.tabel-td {
-  width: 60px;
-}
-.har-inform {
-  padding: 2px;
-  display: flex;
-  flex-wrap: nowrap;
-}
-.textarea-har {
-  width: 300px;
-  height: 80px;
-}
-.ava-block {
-  width: 260px;
-}
-.ava-block > img {
-  max-width: 260px;
-}
-.har-inform > div {
-  margin-left: 10px;
-}
-.har-inform > div:last-child {
-  margin-left: 30px;
-  width: 300px;
-}
-.har-inform table {
-  width: 300px;
-}
-.har-inform button {
-  margin: 5px;
-  float: right;
-}
-.working-block {
-  width: max-content;
-}
-table {
-  margin-top: 0px;
-}
-.type-issue > span {
-  font-size: 15px;
-}
-.type-issue {
+
+.users-page__buttons {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
 }
-.h3-title {
-  float: left;
-  user-select: none;
+
+.users-page__button {
+  padding: 10.5px 13px;
 }
-.last_online {
-  color: #3e3e3e;
-  font-size: 11px;
-} */
 </style>

@@ -1,7 +1,9 @@
 <template>
   <YTable
     class="user-table-list-new"
-    @unmount-scroll="callPagination"
+    :class="$attrs.class"
+    @unmount-scroll="handleScroll"
+    @unmount-intersection="handleIntersection"
     is-show-vertical-scroll
   >
     <template #head>
@@ -33,6 +35,8 @@
         v-for="user in users"
         :key="user.id"
         class="user-table-list-new__row"
+        :class="{ 'user-table-list-new__row_active': user.id === selectId }"
+        @click="chooseUser(user.id)"
       >
         <YTableTd class="user-table-list-new__td" user-table-list-new__cell>
           {{ user.tabel }}
@@ -43,7 +47,7 @@
         </YTableTd>
 
         <YTableTd class="user-table-list-new__td user-table-list-new__cell">
-          todo: передать с сервера
+          {{ user.remote_work ? 'Да' : 'Нет' }}
         </YTableTd>
 
         <YTableTd class="user-table-list-new__td user-table-list-new__cell">
@@ -52,87 +56,49 @@
       </YTableRow>
     </template>
   </YTable>
-  <Loader v-if="loader" data-testid="UserTableList-Loader" />
 </template>
 
 <script setup lang="ts">
-import { IUserTableListNewProps } from '@/components/Users/interfaces/interfaces';
-import { IFullUser, IPaginationUsers, IUser } from '@/stores/interfaces/users';
-import { useUsersStore } from '@/stores/users';
-import { handleScroll } from '@/utils/pagination';
-import { storeToRefs } from 'pinia';
-import { onMounted, ref, watch } from 'vue';
+import {
+  IUserTableListEmit,
+  IUserTableListNewProps
+} from '@/components/Users/interfaces/interfaces';
+import { ref, watch } from 'vue';
 
 defineOptions({
   name: 'UserTableListNew'
 });
 
-const usersStore = useUsersStore();
 const props = withDefaults(defineProps<IUserTableListNewProps>(), {
-  isLight: true,
+  isLight: false,
   dataTestid: 'UserTableList'
 });
 
-const loader = ref<boolean>(false);
-const ids = ref<number[]>([]);
-const { getUsersPaginate, getUserBan, getUsersCount } = storeToRefs(usersStore);
-const currentPage = ref<number>(1);
-const users = ref<IUser[] | IFullUser[]>([]);
-const searchStr = ref<string>('');
-const selectUser = ref<IUser | null>(null);
-const state = ref<{
-  isScrolling: boolean;
-  isArchiveUsers: boolean;
-}>({
-  isScrolling: false,
-  isArchiveUsers: false
+const emit = defineEmits<IUserTableListEmit>();
+const searchStr = ref<string>(props.searchStr);
+const selectId = ref<number | null>(null);
+watch(searchStr, newValue => {
+  emit('unmount-search', newValue);
 });
 
-watch(
-  () => searchStr.value,
-  async newSearchString => {
-    searchStr.value = newSearchString;
-    currentPage.value = 1;
-    usersStore.clearUsersFromPagination();
-    await fetchUsersWithPagination();
+const handleScroll = (e: Event): void => {
+  emit('unmount-scroll', e);
+};
+
+const handleIntersection = (): void => {
+  emit('unmount-intersaction');
+};
+
+const chooseUser = (id: number): void => {
+  if (selectId.value === id) {
+    selectId.value = null;
+    emit('unmount-choose', null);
+    return;
   }
-);
 
-const fetchUsersWithPagination = async (): Promise<void> => {
-  const res = await usersStore.getAllUsersPagination({
-    light: props.isLight,
-    searchSring: searchStr.value,
-    ban: state.value.isArchiveUsers,
-    page: currentPage.value,
-    ids: []
-  });
-
-  users.value = res.rows;
+  selectId.value = id;
+  emit('unmount-choose', id);
 };
-
-const paginationFetch = async (): Promise<void> => {
-  currentPage.value++;
-  await fetchUsersWithPagination();
-};
-
-const callPagination = (event: Event): void => {
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    filesCount: getUsersCount.value,
-    allFilesLength: getUsersPaginate.value.length,
-    state: state,
-    scrollElement: '.user-table-list__scroll-table',
-    el: document
-  });
-};
-
-onMounted(async () => {
-  loader.value = true;
-  await fetchUsersWithPagination();
-
-  loader.value = false;
-});
 </script>
 
 <style scoped>
@@ -168,6 +134,12 @@ onMounted(async () => {
 }
 
 .user-table-list-new__row {
+  cursor: pointer;
+}
+
+.user-table-list-new__row:hover,
+.user-table-list-new__row_active {
+  background-color: var(--blue11);
 }
 
 .user-table-list-new__td {

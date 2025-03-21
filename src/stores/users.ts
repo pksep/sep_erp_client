@@ -10,8 +10,8 @@ import { IFullUser, IPaginationUsers, IUser } from '@/stores/interfaces/users';
 
 export const useUsersStore = defineStore('users', {
   state: () => ({
-    _users: [],
-    _usersFromPaginate: [],
+    _users: [] as IUser[] | IFullUser[],
+    _usersFromPaginate: [] as IUser[] | IFullUser[],
     _userBan: [],
     _usersCount: 0,
 
