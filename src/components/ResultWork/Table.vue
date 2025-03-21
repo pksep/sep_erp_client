@@ -305,6 +305,7 @@ const updateData = async () => {
     dateRange: state.dateRange
   });
 };
+
 const paginationFetch = async () => {
   state.loader = true;
   state.page += 1;
@@ -323,6 +324,7 @@ const callPagination = event => {
     el: document
   });
 };
+
 onMounted(async () => {
   state.loader = true;
   marksStore.clearMarksData();
