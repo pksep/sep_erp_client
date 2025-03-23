@@ -3,7 +3,7 @@
     <h3 class="modal-description__title">Примечание</h3>
     <YTextarea
       readonly
-      class="initial modal-description__textarea"
+      class="modal-description__textarea"
       maxlength="250"
       v-model="state.description"
     />
@@ -58,15 +58,10 @@ dialog.modal-yui-kit.modal-description {
   font-weight: bold;
 }
 
-.modal-description__textarea.input-yui-kit:disabled {
-  & :deep(.input-yui-kit__input) {
-    background-color: var(--blue15);
-    color: var(--text-black);
-  }
-}
-
 fieldset.modal-description__textarea.input-yui-kit
   :deep(textarea.input-yui-kit__input) {
   height: 118px;
+  color: var(--text-black);
+  font-size: 16px;
 }
 </style>

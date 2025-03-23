@@ -74,6 +74,7 @@
       <YSelectFilter
         title="Вид операции:"
         data-testid="ResultWork-ResponsibleBlock-SelectOperation"
+        enable-clear-all
         class="result-work__responsible-select-list"
         no-option-text="Все"
         :default-option="state.selectTypeOperation"
@@ -200,7 +201,7 @@ const selectOperation = (val: string): void => {
 };
 
 const unmountUser = (user: any): void => {
-  state.userInitials = user.map(item => item.login) || 'Все';
+  state.userInitials = user.length > 0 ? user.map(item => item.login) : 'Все';
   state.obj.userIds = user.map(item => item.id);
   state.countUsers = Math.max(0, user.length - 1);
   state.openModal = false;
@@ -247,10 +248,12 @@ button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {
   color: var(--text-grey);
   background: var(--white);
   font-size: 14px;
-  &:hover,
+  &:hover {
+    border-color: var(--border-blue);
+  }
   &:focus-visible,
   &:focus {
-    border-color: var(--border-blue);
+    border-color: var(--border-grey);
   }
   &.active {
     cursor: pointer;
@@ -263,10 +266,6 @@ button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {
   & :deep(.filter__header) {
     padding-block: 11px;
     width: inherit;
-    overflow: hidden;
-    & span.filter__header-title {
-      overflow: visible !important;
-    }
     & .filter__options-badge {
       max-width: 20ch;
     }
@@ -294,6 +293,9 @@ button.result-work__responsible-select-employee {
       stroke-width: 1.5;
     }
   }
+}
+.result-work__responsible-select-list :deep(button.ghost-yui-kit) {
+  min-height: auto;
 }
 
 .result-work__responsible-select-employee-popover,

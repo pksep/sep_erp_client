@@ -71,6 +71,7 @@
             v-for="user in state.getUsers"
             :key="user.id"
             :data-testid="`UserTableList-Tbody-TableRow${user.id}`"
+            @click="getCheckUser(true, user)"
           >
             <td
               class="table-yui-kit__td"
