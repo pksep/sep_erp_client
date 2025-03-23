@@ -1,6 +1,10 @@
 <template>
-  <div class="table-yui-kit__border table-yui-kit-with-scroll">
-    <table ref="tableRef" class="table-yui-kit">
+  <div
+    class="table-yui-kit__border table-yui-kit-with-scroll"
+    @scroll="e => nextTick(() => callPagination(e))"
+    ref="tableRef"
+  >
+    <table class="table-yui-kit">
       <thead class="table-yui-kit__thead table-file-head">
         <tr class="table-yui-kit__tr">
           <th class="table-yui-kit__th colored" width="10%">№</th>
@@ -23,7 +27,6 @@
       <tbody
         class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
         ref="tbodyRef"
-        @scroll="e => nextTick(() => callPagination(e))"
       >
         <tr
           v-for="(file, inx) in props.documents"
@@ -91,8 +94,8 @@ watch(
 );
 
 const getScrollValue = () => {
-  if (!tbodyRef.value) return;
-  return tbodyRef.value.scrollTop;
+  if (!tableRef.value) return;
+  return tableRef.value.scrollTop;
 };
 
 const callPagination = (event: Event): void => {
@@ -102,8 +105,8 @@ const callPagination = (event: Event): void => {
 };
 
 const scrollToTop = (): void => {
-  if (!tbodyRef.value) return;
-  tbodyRef.value.scrollTop = 1;
+  if (!tableRef.value) return;
+  tableRef.value.scrollTop = 1;
 };
 
 const windowWidth = ref(window.innerWidth);
@@ -129,8 +132,6 @@ const adjustWidths = () => {
 
   const tableWidth = tableRef.value.offsetWidth;
 
-  tbodyRef.value.style.width = `${tableWidth + 10}px`;
-
   tbodyRef.value.querySelectorAll('tr').forEach(tr => {
     (tr as HTMLElement).style.width = `${tableWidth}px`;
   });
@@ -153,8 +154,6 @@ defineExpose({
 </script>
 
 <style scoped>
-@import url('@/assets/style/base-pagination-table-globals.css');
-
 table.table-yui-kit {
   table-layout: fixed;
   border: none;
@@ -163,8 +162,8 @@ table.table-yui-kit {
 
 div.table-yui-kit__border {
   margin: 15px;
-  box-sizing: content-box;
-  overflow-x: unset;
+  overflow-y: scroll;
+  height: 58vh;
   margin-bottom: 15px;
 }
 

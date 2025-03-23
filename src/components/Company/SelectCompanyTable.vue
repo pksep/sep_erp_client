@@ -16,7 +16,11 @@
     </div>
 
     <div class="select_company_table">
-      <div class="table-yui-kit__border table-yui-kit-with-scroll">
+      <div
+        class="table-yui-kit__border table-yui-kit-with-scroll"
+        @scroll="e => nextTick(() => callPagination(e))"
+        ref="tbodyRef"
+      >
         <table class="table-yui-kit">
           <thead class="table-yui-kit__thead table-file-head">
             <tr class="table-yui-kit__tr">
@@ -51,8 +55,6 @@
 
           <tbody
             class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
-            @scroll="e => nextTick(() => callPagination(e))"
-            ref="tbodyRef"
           >
             <tr
               v-for="company in filteredCompanies"
@@ -243,7 +245,7 @@ const callPagination = event => {
     filesCount: state.allCompaniesCount,
     allFilesLength: state.allCompanies.length,
     state: state,
-    scrollElement: '.table-yui-kit__tbody-with-scroll',
+    scrollElement: '.table-yui-kit-with-scroll',
     el: document
   });
 };
@@ -263,8 +265,6 @@ watch(
 );
 </script>
 <style scoped>
-@import url('@/assets/style/base-pagination-table-globals.css');
-
 .select_company_filters {
   display: grid;
   gap: 15px;
@@ -278,11 +278,13 @@ watch(
 }
 
 .table-yui-kit__border {
-  overflow: visible;
+  overflow-y: scroll;
 }
 
 table.table-yui-kit {
   border-radius: 15px;
+  border: 0;
+  width: 100%;
   background-color: var(--white);
 }
 
@@ -292,8 +294,6 @@ table.table-yui-kit tr.table-yui-kit__tr {
 
 table.table-yui-kit thead.table-yui-kit__thead {
   border-radius: 15px;
-  overflow: hidden;
-  display: contents;
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
@@ -302,18 +302,6 @@ table.table-yui-kit tr.table-yui-kit__tr {
 
 table.table-yui-kit td.table-yui-kit__td {
   padding: 10px 8px;
-  height: 100%;
-}
-
-.center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-}
-
-:deep(.table-yui-kit tbody.table-yui-kit__tbody) {
-  --width: 1030px;
 }
 
 :deep(.checkbox-yui-kit_small) {

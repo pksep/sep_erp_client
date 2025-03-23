@@ -1,6 +1,10 @@
 <template>
   <div class="select_file_table">
-    <div class="table-yui-kit__border table-yui-kit-with-scroll">
+    <div
+      class="table-yui-kit__border table-yui-kit-with-scroll"
+      ref="tableRef"
+      @scroll="e => nextTick(() => callPagination(e))"
+    >
       <table ref="tableRef" class="table-yui-kit">
         <thead class="table-yui-kit__thead table-file-head">
           <tr class="table-yui-kit__tr">
@@ -32,8 +36,6 @@
 
         <tbody
           class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
-          ref="tbodyRef"
-          @scroll="e => nextTick(() => callPagination(e))"
         >
           <tr
             v-for="(file, inx) in state.documents"
@@ -88,7 +90,6 @@ const state = reactive({
 });
 
 const tableRef = ref<HTMLTableElement | null>(null);
-const tbodyRef = ref<HTMLTableSectionElement | null>(null);
 
 const getDateRevers = date => {
   return getReversDate(date).date;
@@ -99,8 +100,8 @@ const dbEvent = file => {
 };
 
 const getScrollValue = () => {
-  if (!tbodyRef.value) return;
-  return tbodyRef.value.scrollTop;
+  if (!tableRef.value) return;
+  return tableRef.value.scrollTop;
 };
 
 const callPagination = (event: Event): void => {
@@ -139,8 +140,8 @@ const checkFileAll = (checked: boolean) => {
 };
 
 const scrollToTop = (): void => {
-  if (!tbodyRef.value) return;
-  tbodyRef.value.scrollTop = 1;
+  if (!tableRef.value) return;
+  tableRef.value.scrollTop = 1;
 };
 
 watch(
@@ -168,8 +169,6 @@ defineExpose({
 </script>
 
 <style scoped>
-@import url('@/assets/style/base-pagination-table-globals.css');
-
 .select_file_table {
   background-color: #f8f9fd;
   border-radius: 5px;
@@ -183,8 +182,9 @@ table.table-yui-kit {
 
 div.table-yui-kit__border {
   margin: 15px;
-  box-sizing: content-box;
   overflow-x: unset;
+  overflow-y: scroll;
+  height: calc(100vh - 450px);
 }
 
 table.table-yui-kit td.table-yui-kit__td {
@@ -246,10 +246,6 @@ table.table-yui-kit {
     --background: var(--white);
     background: var(--background) !important;
   }
-}
-
-:deep(table.table-yui-kit tbody.table-yui-kit__tbody) {
-  --width: 930px;
 }
 
 :deep(.checkbox-yui-kit) {

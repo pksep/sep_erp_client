@@ -1,5 +1,9 @@
 <template>
-  <div class="table-yui-kit__border table-yui-kit-with-scroll">
+  <div
+    class="table-yui-kit__border table-yui-kit-with-scroll"
+    @scroll="e => nextTick(() => callPagination(e))"
+    ref="tableRef"
+  >
     <table class="table-yui-kit">
       <thead class="table-yui-kit__thead table-file-head">
         <tr class="table-yui-kit__tr">
@@ -27,8 +31,6 @@
       </thead>
       <tbody
         class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
-        @scroll="e => nextTick(() => callPagination(e))"
-        ref="tbodyRef"
       >
         <tr
           v-for="company in state.allCompanies"
@@ -128,7 +130,7 @@ const state = reactive({
   params: null
 });
 
-const tbodyRef = ref<HTMLTableSectionElement | null>(null);
+const tableRef = ref<HTMLTableSectionElement | null>(null);
 
 const isChecked = (id: number) => state.checkedIds.includes(id);
 
@@ -178,7 +180,7 @@ const updateData = async (): Promise<void> => {
   });
 
   if (state.currentPage === 0) {
-    tbodyRef.value.scrollTop = 1;
+    tableRef.value.scrollTop = 1;
   }
 };
 
@@ -224,16 +226,15 @@ watch(
 );
 </script>
 <style scoped>
-@import url('@/assets/style/base-pagination-table-globals.css');
+table.table-yui-kit {
+  border: 0;
+  font-size: 14px;
+  width: 100%;
+}
 
 div.table-yui-kit__border {
-  overflow: visible;
-
-  & tbody.table-yui-kit__tbody.table-file-body {
-    --width: calc(100vw - 780px);
-    height: calc(100vh - 400px);
-  }
-
+  overflow: scroll;
+  height: calc(100vh - 250px);
   & tr.table-yui-kit__tr {
     background-color: transparent;
   }
