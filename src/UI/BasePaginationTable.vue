@@ -19,7 +19,11 @@
     </div>
     <MiniLoader v-if="state.loader" />
     <div class="base-pagination-table__wrapper">
-      <div class="table-yui-kit__border">
+      <div
+        class="table-yui-kit__border"
+        @scroll="e => nextTick(() => callPagination(e))"
+        ref="scroll"
+      >
         <table class="table-yui-kit">
           <thead class="table-yui-kit__thead">
             <slot name="header"></slot>
@@ -33,11 +37,7 @@
               </td>
             </tr>
           </thead>
-          <tbody
-            class="table-yui-kit__tbody"
-            @scroll="e => nextTick(() => callPagination(e))"
-            ref="scroll"
-          >
+          <tbody class="table-yui-kit__tbody">
             <slot name="table-body"></slot>
           </tbody>
         </table>
@@ -217,8 +217,8 @@ defineExpose({
 div.table-yui-kit__border {
   width: var(--width, 26.9vw);
   margin: 12px;
+  height: calc(100vh - 400px);
+  overflow-y: scroll;
   margin-top: 0;
-  overflow: visible;
-  box-sizing: content-box;
 }
 </style>

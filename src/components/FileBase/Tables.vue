@@ -154,6 +154,8 @@ defineExpose({
 </script>
 
 <style scoped>
+@import url('@/assets/style/base-pagination-table-globals.css');
+
 table.table-yui-kit {
   table-layout: fixed;
   border: none;
@@ -163,7 +165,7 @@ table.table-yui-kit {
 div.table-yui-kit__border {
   margin: 15px;
   overflow-y: scroll;
-  height: 58vh;
+  height: calc(100vh - 400px);
   margin-bottom: 15px;
 }
 

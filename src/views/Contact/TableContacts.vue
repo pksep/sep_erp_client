@@ -159,7 +159,7 @@ const state = reactive({
   params: null
 });
 
-const tbodyRef = ref<HTMLTableSectionElement | null>(null);
+const tbodyRef = ref<HTMLDivElement | null>(null);
 
 const isChecked = (id: number) => state.checkedIds.includes(id);
 
@@ -237,7 +237,7 @@ const callPagination = event => {
     filesCount: state.allContactsCount,
     allFilesLength: state.allContacts.length,
     state: state,
-    scrollElement: '.table-yui-kit__tbody-with-scroll',
+    scrollElement: '.table-yui-kit-with-scroll',
     el: document
   });
 };
@@ -265,6 +265,8 @@ watch(
 );
 </script>
 <style scoped>
+@import url('@/assets/style/base-pagination-table-globals.css');
+
 table.table-yui-kit {
   border: 0;
   font-size: 14px;
@@ -283,7 +285,7 @@ div.table-yui-kit__border {
   }
 }
 
-table.table-yui-kit td.center {
+table.table-yui-kit td.table-yui-kit__td {
   text-align: center;
 }
 
