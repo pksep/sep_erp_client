@@ -257,7 +257,7 @@
                   Заказы
                 </th>
               </tr>
-              <tr data-testid="DeficitDetal-SearchRow-Search">
+              <tr data-testid="DeficitDetal-SearchRow">
                 <td
                   colspan="1"
                   data-testid="DeficitDetal-SearchData-SearchText"
