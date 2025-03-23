@@ -150,25 +150,7 @@ const selectRows = async (item: ModelProductionTask): Promise<void> => {
     const { operationPositions } = productionOperation;
     const unicalsUsers = new Set();
 
-    operationPositions.forEach(operation =>
-      operation.employeePositions.forEach(userPosition =>
-        unicalsUsers.add(userPosition.userId)
-      )
-    );
-
-    for (const userId of Array.from(unicalsUsers)) {
-      const findUser = state.userPositions.find(el => userId === el.id);
-
-      if (!findUser) {
-        const userFullInformation = state.getUsers.find(el => el.id === userId);
-        if (userFullInformation) {
-          state.userPositions.push({
-            positionLength: 1,
-            ...userFullInformation
-          });
-        }
-      } else findUser.positionLength++;
-    }
+    unicalUsersInPZ(operationPositions, unicalsUsers);
   }
 
   state.loader = true;
@@ -229,6 +211,17 @@ const filterByProductionTask = async (): Promise<void> => {
 
   await fetchTOpeartionList({ productionOperationType: StockOrderType.ass });
   await fetchTOpeartionList({ productionOperationType: StockOrderType.metall });
+
+  for (const item of state.getProductionTask) {
+    const { production_operation_pos } = item;
+
+    for (const productionOperation of production_operation_pos) {
+      const { operationPositions } = productionOperation;
+      const unicalsUsers = new Set();
+
+      unicalUsersInPZ(operationPositions, unicalsUsers);
+    }
+  }
   state.loader = false;
 };
 
@@ -248,17 +241,37 @@ const openTaskByTOperation = (
   });
 };
 
+const unicalUsersInPZ = (operationPositions, unicalsUsers): void => {
+  operationPositions.forEach(operation =>
+    operation.employeePositions.forEach(userPosition =>
+      unicalsUsers.add(userPosition.userId)
+    )
+  );
+
+  for (const userId of Array.from(unicalsUsers)) {
+    const findUser = state.userPositions.find(el => userId === el.id);
+
+    if (!findUser) {
+      const userFullInformation = state.getUsers.find(el => el.id === userId);
+      if (userFullInformation) {
+        state.userPositions.push({
+          positionLength: 1,
+          ...userFullInformation
+        });
+      }
+    } else findUser.positionLength++;
+  }
+};
+
 onMounted(async () => {
   productionTaskStore.cleanProductionTask();
 
-  state.loader = true;
   await productionTaskStore.fetchGetProductionTaskPagination({
     page: 1
   });
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
 
-  await fetchTOpeartionList({ productionOperationType: StockOrderType.ass });
-  await fetchTOpeartionList({ productionOperationType: StockOrderType.metall });
+  await filterByProductionTask();
 
   state.loader = false;
 });
