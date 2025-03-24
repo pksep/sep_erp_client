@@ -51,7 +51,7 @@
             v-for="(har, inx) in state.characteristic"
             :key="inx"
           >
-            <td :class="['table-yui-kit__td', props.style?.tdStyle?.name]">
+            <td :class="['table-yui-kit__td left', props.style?.tdStyle?.name]">
               <span v-if="har.disabled || har.permanentDisable">
                 {{ har.name }}
               </span>
@@ -354,5 +354,6 @@ span.characteristic__table-span {
 
 .delete-button {
   min-height: 30px;
+  margin: auto;
 }
 </style>

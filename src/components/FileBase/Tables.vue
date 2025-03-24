@@ -14,7 +14,7 @@
             <YSearch
               placeholder="Поиск по Наименованию"
               v-model="state.searchData"
-              :show-history="true"
+              show-history
             />
           </td>
         </tr>

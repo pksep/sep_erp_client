@@ -71,6 +71,7 @@
                   :placeholder="'Поиск по номеру заказа, артиклу или наименованию'"
                   @input="keySearch"
                   v-model="state.searchString"
+                  show-history
                 />
               </div>
             </th>

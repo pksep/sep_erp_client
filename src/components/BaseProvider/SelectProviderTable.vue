@@ -22,7 +22,7 @@
                 placeholder="Поиск по Наименованию"
                 v-model="state.searchData"
                 @input="keySearch"
-                :show-history="true"
+                show-history
               />
             </td>
           </tr>
