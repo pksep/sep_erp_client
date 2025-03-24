@@ -101,9 +101,11 @@
             </YButton>
           </div>
         </div>
-        <div class="users-page__column">
-          <UsersBlock :user="selectUser" />
-        </div>
+        <Transition name="profile">
+          <div v-if="selectUser" class="users-page__column">
+            <UsersBlock :user="selectUser" />
+          </div>
+        </Transition>
       </div>
 
       <ModalConfirm
@@ -308,6 +310,8 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  border-radius: 5px;
+  overflow: hidden;
 }
 
 .users-page__column:first-child {
@@ -339,5 +343,18 @@ onMounted(async () => {
 
 .users-page__button {
   padding: 10.5px 13px;
+}
+
+.profile-enter-active,
+.profile-leave-active {
+  transition: all 0.2s ease;
+}
+.profile-enter-from,
+.profile-leave-to {
+  opacity: 0;
+}
+.profile-enter-to,
+.profile-leave-from {
+  opacity: 1;
 }
 </style>

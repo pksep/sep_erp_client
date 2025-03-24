@@ -28,6 +28,7 @@ export interface IUserTableListEmit {
 
 export interface IUsersBlockProps {
   user?: IFullUser;
+  type?: 'show' | 'edit' | 'create';
 }
 
 export interface IUserForm
@@ -37,4 +38,14 @@ export interface IUserForm
   > {
   role: IRole | null;
   rolesId: number | null;
+}
+
+export interface IAvatarBlockProps {
+  url?: string;
+  alt?: string;
+  isEdit?: boolean;
+}
+
+export interface IAvatarBlockEmit {
+  (e: 'unmmount-edit'): void;
 }

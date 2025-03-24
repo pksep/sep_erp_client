@@ -102,11 +102,6 @@ const chooseUser = (id: number): void => {
 </script>
 
 <style scoped>
-.user-table-list-new {
-}
-.user-table-list-new__head-row {
-}
-
 .user-table-list-new .user-table-list-new__th {
   line-height: 100%;
 }

@@ -8,7 +8,7 @@ export interface IUser {
   role?: IRole;
   image?: string;
   ban: boolean;
-  session_id: number;
+  session_id?: number;
 }
 
 export interface IFullUser extends IUser {
@@ -23,7 +23,7 @@ export interface IFullUser extends IUser {
   primetch: string;
   email: string;
   banReason: string | null;
-  last_online: string;
+  last_online?: string;
   rolesId: number;
   createdAt: string;
   updatedAt: string;
