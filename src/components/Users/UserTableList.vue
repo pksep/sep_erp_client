@@ -71,17 +71,17 @@
             v-for="user in state.getUsers"
             :key="user.id"
             :data-testid="`UserTableList-Tbody-TableRow${user.id}`"
-            @click="getCheckUser(true, user)"
+            @click="getCheckUser(state.selectUserId !== user.id, user)"
           >
             <td
               class="table-yui-kit__td"
               data-testid="UserTableList-Tbody-Checkbox"
             >
               <YCheckbox
-                v-model="state.checked[user.id]"
                 size="small"
-                @change="val => getCheckUser(val, user)"
                 data-testid="UserTableList-Tbody-CheckboxInput"
+                :modelValue="state.checked[user.id]"
+                @update:modelValue="val => getCheckUser(val, user)"
               />
             </td>
             <td
@@ -155,6 +155,7 @@ const state = reactive({
   isChecked: false,
   isScrolling: false,
   currentPage: 1,
+  selectUserId: null,
   searchStr: '',
   getUsers: [],
   getUsersPaginate: computed(() => usersStore.getUsersPaginate),
@@ -201,10 +202,16 @@ watch(
 );
 
 const getCheckUser = (val: boolean, user): void => {
+  if (state.checked[user.id] === val) {
+    return;
+  }
   state.checked[user.id] = val;
+  state.selectUserId = user.id;
+
   const itemParent = !state.selectUsers.some(
     userItem => userItem.id === user.id
   );
+
   if (state.checked[user.id] && itemParent) {
     state.selectUsers = [
       ...state.selectUsers,
@@ -216,10 +223,12 @@ const getCheckUser = (val: boolean, user): void => {
     ];
     return;
   }
-  if (!val) {
+  if (!state.checked[user.id]) {
     state.selectUsers = state.selectUsers.filter(
       userItem => userItem.id === user.id
     );
+    state.selectUserId = null;
+    return;
   }
 };
 
@@ -271,6 +280,9 @@ const filterUsers = (): void => {
   state.getUsers = state.getUsersPaginate.filter(
     userRef => !userIds.includes(userRef.id)
   );
+  state.checked = Object.fromEntries(
+    Object.entries(state.checked).map(([key]) => [key, false])
+  );
 };
 
 const returnUsers = (): void => {
@@ -288,7 +300,7 @@ onMounted(async () => {
     res.rows?.map(userRes => (state.checked[userRes.id] = false));
     if (props.ids.length > 0) {
       state.ids = props.ids;
-      state.ids.map(id => (state.checked[id] = true));
+      // state.ids.map(id => (state.checked[id] = true));
       state.selectUsers = res?.rows?.filter(item =>
         state.ids.includes(item.id)
       );
