@@ -1,3 +1,4 @@
+import { IRole } from '@/stores/interfaces/roles/interface';
 import { IFullUser } from '@/stores/interfaces/users';
 import type { IDataTestidProp } from '@/utils/types/types';
 
@@ -23,4 +24,17 @@ export interface IUserTableListEmit {
   (e: 'unmount-scroll', event: Event): void;
   (e: 'unmount-search', value: string): void;
   (e: 'unmount-intersaction'): void;
+}
+
+export interface IUsersBlockProps {
+  user?: IFullUser;
+}
+
+export interface IUserForm
+  extends Omit<
+    IFullUser,
+    'id' | 'createdAt' | 'updatedAt' | 'session_id' | 'ban' | 'banReason'
+  > {
+  role: IRole | null;
+  rolesId: number | null;
 }

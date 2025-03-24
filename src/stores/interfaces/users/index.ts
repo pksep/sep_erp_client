@@ -1,13 +1,11 @@
-/**
- * @todo Нужно правильно типизировать role
- * @date 20.03.2025
- */
+import { IRole } from '@/stores/interfaces/roles/interface';
+
 export interface IUser {
   id: number;
   login: string;
   tabel: string;
   initial: string;
-  role?: any;
+  role?: IRole;
   image?: string;
   ban: boolean;
   session_id: number;
@@ -27,8 +25,8 @@ export interface IFullUser extends IUser {
   banReason: string | null;
   last_online: string;
   rolesId: number;
-  createdAt: Date;
-  UpdatedAt: Date;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface IPaginationUsers {

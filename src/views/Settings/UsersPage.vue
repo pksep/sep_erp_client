@@ -86,6 +86,7 @@
               :disabled="!isUserChoosen"
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-4"
+              @click="showConfirm"
             >
               <template #left-icon>
                 <YIcon
@@ -100,21 +101,36 @@
             </YButton>
           </div>
         </div>
+        <div class="users-page__column">
+          <UsersBlock :user="selectUser" />
+        </div>
       </div>
+
+      <ModalConfirm
+        v-if="isShowConfirm"
+        @unmount-close="hideConfirm"
+        @unmount-confirm="banUser"
+      >
+        Вы уверены, что хотите перенести сотрудника “{{ selectUser.initial }}”в
+        архив?
+      </ModalConfirm>
 
       <Loader v-if="loader" />
     </template>
   </BasePage>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { useAuthStore } from '@/stores/auth';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import UserTableListNew from '@/components/Users/UserTableListNew.vue';
 import useUsersTable from '@/extensions/use-users-table';
 import { IFullUser } from '@/stores/interfaces/users';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
+import { showMessage } from '@/utils';
+import UsersBlock from '@/components/Users/UsersBlock.vue';
+
 const {
   callPagination,
   users,
@@ -124,10 +140,19 @@ const {
   fetchUsersWithPagination
 } = useUsersTable();
 
+const usersStore = useUsersStore();
+const authStore = useAuthStore();
+
 const loader = ref<boolean>(false);
 const selectUser = ref<IFullUser | null>(null);
 const isIntersection = ref<boolean>(false);
 const isUserChoosen = computed(() => Boolean(selectUser.value));
+const isShowConfirm = ref<boolean>(false);
+
+const { pause, resume } = watch(isIntersection, () => {
+  if (isIntersection.value && totalCount.value > users.value.length)
+    paginationFetch();
+});
 
 const handleScrollTable = (e: Event): void => callPagination(e);
 
@@ -135,7 +160,7 @@ const handleSearchTable = (value: string): void => {
   searchStr.value = value;
 };
 
-const handleIntersection = () => {
+const handleIntersection = (): void => {
   isIntersection.value = true;
 };
 
@@ -143,10 +168,30 @@ const handleChoose = (id: number | null) => {
   selectUser.value = users.value.find(user => user.id === id) || null;
 };
 
-const { pause, resume } = watch(isIntersection, () => {
-  if (isIntersection.value && totalCount.value > users.value.length)
-    paginationFetch();
-});
+const hideConfirm = (): void => {
+  isShowConfirm.value = false;
+};
+
+const showConfirm = (): void => {
+  isShowConfirm.value = true;
+};
+
+const banUser = async (): Promise<void> => {
+  if (!selectUser.value) showMessage('', 'Пользователь не выбран', 'w');
+  loader.value = true;
+
+  const mes = await usersStore.banUserById(selectUser.value.id);
+  showMessage('', mes.message, mes.type);
+  authStore.removeSession(selectUser.value.id);
+
+  if (mes.type == 's') {
+    users.value = users.value.filter(user => user.id !== selectUser.value.id);
+  }
+
+  loader.value = false;
+
+  hideConfirm();
+};
 
 onMounted(async () => {
   loader.value = true;
@@ -157,8 +202,6 @@ onMounted(async () => {
   loader.value = false;
 });
 
-// const usersStore = useUsersStore();
-// const authStore = useAuthStore();
 // const router = useRouter();
 
 // const state = reactive({
@@ -256,12 +299,19 @@ onMounted(async () => {
 }
 
 .users-page__content {
+  display: flex;
+  gap: 20px;
 }
 
 .users-page__column {
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.users-page__column:first-child {
+  max-width: 47.144592953%;
 }
 
 .users-page__list-wrapper {

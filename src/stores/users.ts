@@ -1,12 +1,12 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import {
-  DeleteFileFromUserDto,
   GetUsersDto,
   ModelUser,
   UpCreateUserDto
 } from '@sep-erp-server/zod-shared';
 import { IFullUser, IPaginationUsers, IUser } from '@/stores/interfaces/users';
+import GetAllUsersDto from '@/stores/dto/users/get-all-users.dto';
 
 export const useUsersStore = defineStore('users', {
   state: () => ({
@@ -28,7 +28,11 @@ export const useUsersStore = defineStore('users', {
     async saveUser(data: UpCreateUserDto) {
       const res = await Req(`api/users`, {
         method: 'post',
-        body: data
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
       });
       const result = await res.json();
 
@@ -50,7 +54,11 @@ export const useUsersStore = defineStore('users', {
     async updateUser(data: UpCreateUserDto) {
       const res = await Req(`api/users/update`, {
         method: 'post',
-        body: data
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
       });
 
       if (!res.ok) return false;
@@ -73,19 +81,23 @@ export const useUsersStore = defineStore('users', {
     },
     /**
      * Получаем и возвращаем всех актуальных пользователей
-     * @param {*} data : {
-     *  light: boolean
-     *  checked_caсhе: boolean,
-     * }
-     * @returns users[]
+     * @param {GetAllUsersDto} data
+     * @returns {Promise<IUser[] | IFullUser[] | null>}
      */
-    async getAllUsers(data = { light: false, checked_caсhе: false }) {
+    async getAllUsers(
+      data: GetAllUsersDto
+    ): Promise<IUser[] | IFullUser[] | null> {
       // Если пользователи уже есть - возвращаем созраненный результат
-      const { light, checked_caсhе } = data;
+      const {
+        light = false,
+        checked_caсhе = false,
+        includeRole = false
+      } = data;
+
       if (checked_caсhе && this._users.length) return this._users;
 
-      const res = await Req(`api/users/data/${light}`);
-      if (!res.ok) return false;
+      const res = await Req(`api/users/${light}/${includeRole}`);
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.updateUsers(result);
@@ -130,7 +142,7 @@ export const useUsersStore = defineStore('users', {
     },
     async banUserById(id: number) {
       const res = await Req(`api/users/ban`, {
-        method: 'post',
+        method: 'delete',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
@@ -148,20 +160,7 @@ export const useUsersStore = defineStore('users', {
         };
       return { type: 's', message: 'Пользователь успешно изменен' };
     },
-    /**
-     * @todo удалить. нигде не используется.
-     * @date 20.05.2024
-     */
-    async deleteFIleForUser(data: DeleteFileFromUserDto) {
-      return await Req(`api/users/fileban`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ ...data })
-      });
-    },
+
     async getUserById(id: number): Promise<ModelUser | boolean> {
       const res = await Req(`api/users/${id}`);
       if (!res.ok) return false;

@@ -43,7 +43,7 @@
         </YTableTd>
 
         <YTableTd class="user-table-list-new__td user-table-list-new__cell">
-          role
+          {{ user.role.name }}
         </YTableTd>
 
         <YTableTd class="user-table-list-new__td user-table-list-new__cell">
@@ -107,7 +107,8 @@ const chooseUser = (id: number): void => {
 .user-table-list-new__head-row {
 }
 
-.user-table-list-new__th {
+.user-table-list-new .user-table-list-new__th {
+  line-height: 100%;
 }
 
 .user-table-list-new__cell:first-child {
