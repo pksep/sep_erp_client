@@ -234,6 +234,7 @@ const unmountZamMaterial = (materials: ModelMaterial[]): void => {
 };
 
 const updateCharacteristic = (): void => {
+  if (!state.workpieceCharacterization?.length) return;
   const densityZnach =
     state.workpieceCharacterization.find(ch => ch.key === 'density')?.znach ||
     1;

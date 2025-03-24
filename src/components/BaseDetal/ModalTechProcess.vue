@@ -2,7 +2,7 @@
   <YModal
     :open="state.openModal"
     @close="closeModal"
-    class="modal-tech-process"
+    class="modal-tech-process right-menu-modal"
   >
     <h3 class="modal-tech-process__title">Технологический процесс</h3>
     <section class="modal-tech-process__table">
@@ -386,10 +386,9 @@ const saveTechProcess = async () => {
     });
 
     showMessage('', 'Удалось обновить Технологический процесс', 's');
-
-    closeModal();
-  } else showMessage('', 'Не удалось обновить Технологический процесс', 'e');
-
+  } else {
+    showMessage('', 'Не удалось обновить Технологический процесс', 'e');
+  }
   closeModal();
 };
 
