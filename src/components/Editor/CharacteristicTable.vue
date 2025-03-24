@@ -51,18 +51,18 @@
             v-for="(har, inx) in state.characteristic"
             :key="inx"
           >
-            <td :class="['table-yui-kit__td', props.style?.tdStyle?.name]">
+            <td :class="['table-yui-kit__td left', props.style?.tdStyle?.name]">
               <span v-if="har.disabled || har.permanentDisable">
                 {{ har.name }}
               </span>
-              <YInput v-else class="initial table-input" v-model="har.name" />
+              <YInput
+                v-else
+                class="initial table-input"
+                v-model="har.name"
+                placeholder="Введите наименование"
+              />
             </td>
-            <td
-              :class="[
-                'table-yui-kit__td mini-padding',
-                props.style?.tdStyle?.ez
-              ]"
-            >
+            <td :class="['table-yui-kit__td', props.style?.tdStyle?.ez]">
               <span v-if="har.disabled || har.permanentDisable">
                 {{ har.ez }}
               </span>
@@ -80,25 +80,7 @@
               />
             </td>
             <td :class="['table-yui-kit__td', props.style?.tdStyle?.znach]">
-              <template v-if="har.znach?.showModal">
-                <span
-                  v-if="har.znach.name"
-                  class="characteristic__table-span"
-                  @click="har.znach.openInformationModal"
-                >
-                  {{ har.znach.name }}
-                </span>
-                <YButton
-                  v-else
-                  type="secondary"
-                  size="small"
-                  class="characteristic__table-td__button"
-                  @click="har.znach.openChooseModal"
-                >
-                  Задать
-                </YButton>
-              </template>
-              <template v-else-if="har.disabled && !har.editableZnach">
+              <template v-if="har.disabled && !har.editableZnach">
                 {{ har.znach }}
               </template>
               <template v-else>
@@ -223,6 +205,7 @@ table.table-yui-kit th.table-yui-kit__th {
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
+  padding: 0 8px;
 }
 
 table.table-yui-kit td.table-yui-kit__td {
@@ -276,6 +259,10 @@ table.table-yui-kit tr.table-yui-kit__tr:hover {
   cursor: default;
 }
 
+table.table-yui-kit thead tr.table-yui-kit__tr {
+  height: 40px;
+}
+
 tr.table-yui-kit__tr:hover:has(td.table-yui-kit__td_buttons) {
   --background: var(--white);
 }
@@ -304,16 +291,17 @@ tr.table-yui-kit__tr:hover:has(td.table-yui-kit__td_buttons) {
 }
 
 .characteristic__dropdown {
-  --width: 56px;
+  --width: 72px;
   --background: var(--blue15);
 
   & :deep(.select-list-yui-kit__list) {
     display: grid;
+    max-height: max-content;
   }
 
   & :deep(.select-list-yui-kit__current) {
     height: 30px;
-    padding: 0 0 0 5px;
+    padding: 3px 2px 3px 6.5px;
 
     & > svg {
       padding: 4px;
@@ -321,6 +309,7 @@ tr.table-yui-kit__tr:hover:has(td.table-yui-kit__td_buttons) {
 
     & :deep(.dropdown-yui-kit__text) {
       width: max-content;
+      text-overflow: unset;
     }
   }
 
@@ -330,8 +319,9 @@ tr.table-yui-kit__tr:hover:has(td.table-yui-kit__td_buttons) {
 }
 
 .characteristic__table-td__button {
-  width: 100%;
+  width: 75px;
   justify-content: center;
+  margin: 0 auto;
 }
 span.characteristic__table-span {
   color: var(--text-blue);
