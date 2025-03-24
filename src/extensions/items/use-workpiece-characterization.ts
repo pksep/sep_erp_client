@@ -86,15 +86,15 @@ export const useWorkpieceCharacterizationItems = (
     });
   }
 
-  // if (material.typeMaterial?.characteristics['density'].znach) {
-  //   result.push({
-  //     name: 'Плотность (П)',
-  //     key: 'density',
-  //     ez: 'кг/м.куб',
-  //     znach: material.characteristics['density'].znach,
-  //     editable: !material.characteristics['density'].used
-  //   });
-  // }
+  if (material.characteristics?.['density']?.znach) {
+    result.push({
+      name: 'Плотность (П)',
+      key: 'density',
+      ez: 'кг/м.куб',
+      znach: material.characteristics['density'].znach,
+      editable: false
+    });
+  }
 
   result.push({
     name: 'Расчетная масса заготовки',

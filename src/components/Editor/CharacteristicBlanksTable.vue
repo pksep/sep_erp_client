@@ -114,7 +114,7 @@
                   size="small"
                   class="initial table-input input-number"
                   v-model="har.znach"
-                  @update:modelValue="updateCharacteristic(har)"
+                  @update:modelValue="updateCharacteristic()"
                   :min="0"
                 />
               </template>
@@ -207,6 +207,13 @@ watch(
   }
 );
 
+watch(
+  () => props.massDetal,
+  () => {
+    updateCharacteristic();
+  }
+);
+
 const unmountMaterial = (materials: ModelMaterial[]): void => {
   state.showMaterialListModal = false;
   state.selectedMaterial = materials[0];
@@ -236,7 +243,7 @@ const updateCharacteristic = (): void => {
       ?.znach || 1;
 
   const lengthZnach =
-    state.workpieceCharacterization.find(ch => ch.key === 'length')?.znach || 1;
+    state.workpieceCharacterization.find(ch => ch.key === 'length')?.znach || 0;
   state.workpieceCharacterization.find(ch => ch.key === 'mass').znach =
     densityZnach * (areaCrossSectionalZnach * lengthZnach);
 
@@ -245,7 +252,7 @@ const updateCharacteristic = (): void => {
   ).znach;
 
   state.workpieceCharacterization.find(ch => ch.key === 'trash').znach =
-    moreMinusNum(massZnach - areaCrossSectionalZnach);
+    moreMinusNum(massZnach - props.massDetal);
 
   model.value = state.workpieceCharacterization;
 };

@@ -24,6 +24,7 @@ export interface ICharacteristicBlanksTableProps {
   modelValue?: any[];
   matZag: ModelMaterial | null;
   matZagZam: ModelMaterial | null;
+  massDetal: number;
 }
 
 export interface IButtonSaveAndCancelProps {

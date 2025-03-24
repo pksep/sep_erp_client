@@ -138,6 +138,7 @@
             :mat-zag-zam="state.obj.matZagZam"
             @change-mat-zag="val => (state.obj.matZag = val)"
             @change-mat-zag-zam="val => (state.obj.matZagZam = val)"
+            :mass-detal="+state.obj.characteristic?.[0]?.znach || 0"
           />
 
           <ParameterDetailsTable

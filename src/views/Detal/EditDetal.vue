@@ -34,7 +34,8 @@ const state = reactive({
     show: false,
     key: random(1, 100),
     showInformation: false,
-    keyInformation: random(1, 100)
+    keyInformation: random(1, 100),
+    techProcesses: {}
   }
 });
 
@@ -78,6 +79,11 @@ const updateForEditDetal = async () => {
   state.obj.matZagZam = state.getOneSelectDetal.materials?.find(
     item => item.id === state.getOneSelectDetal.mat_zag_zam
   );
+
+  const { techProcesses } = await detalStore.getOneDetalTechProcess(
+    state.getOneSelectDetal.id
+  );
+  if (techProcesses) state.obj.techProcesses = techProcesses;
 };
 
 const saveDetal = async (formData: FormData): Promise<void> => {
