@@ -5,7 +5,7 @@ export interface ITypeOperation {
   name: string;
   preTime: boolean;
   helperTime: boolean;
-  MainTime: boolean;
+  mainTime: boolean;
   cpu: boolean;
   square: boolean;
   list: boolean;

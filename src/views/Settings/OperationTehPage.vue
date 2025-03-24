@@ -165,6 +165,7 @@
                 >
                   <YCheckbox
                     v-model="operation.preparatory"
+                    class="operation-teh-page__checkbox"
                     disabled
                     :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-3-checkbox`"
                   />
@@ -182,6 +183,7 @@
                   <YCheckbox
                     v-model="operation.auxiliary"
                     disabled
+                    class="operation-teh-page__checkbox"
                     :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-4-checkbox`"
                   />
                 </div>
@@ -197,6 +199,7 @@
                 >
                   <YCheckbox
                     v-model="operation.main"
+                    class="operation-teh-page__checkbox"
                     disabled
                     :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-5-checkbox`"
                   />
@@ -214,6 +217,7 @@
                   <YCheckbox
                     v-model="operation.CNC"
                     disabled
+                    class="operation-teh-page__checkbox"
                     :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-6-checkbox`"
                   />
                 </div>
@@ -289,9 +293,9 @@
             <template #left-icon>
               <YIcon
                 name="plus"
-                size="small"
-                :width="16"
-                :height="16"
+                :width="14"
+                :height="14"
+                class="operation-teh-page__icon"
                 data-testId="OperationTeh-Content-Buttons-Button-1-Icon"
               />
             </template>
@@ -311,6 +315,7 @@
                 size="small"
                 :width="16"
                 :height="16"
+                class="operation-teh-page__icon"
                 data-testId="OperationTeh-Content-Buttons-Button-2-Icon"
               />
             </template>
@@ -330,6 +335,7 @@
                 size="small"
                 :width="16"
                 :height="16"
+                class="operation-teh-page__icon"
                 data-testId="OperationTeh-Content-Buttons-Button-3-Icon"
               />
             </template>
@@ -422,7 +428,7 @@ const computedOptions = computed((): IOperationTehOption[] =>
       auxiliary: operation.helperTime,
       CNC: operation.cpu,
       cut: cut,
-      main: operation.MainTime,
+      main: operation.mainTime,
       name: operation.name,
       preparatory: operation.preTime,
       usersId: operation.users.map(user => user.id)
@@ -470,11 +476,6 @@ const getRowClass = (id: number): string => {
 };
 
 const selectOperation = (id: number): void => {
-  if (currentOperation.value?.id === id) {
-    currentOperation.value = null;
-    return;
-  }
-
   const operation = state.operations.find(operation => operation.id === id);
   currentOperation.value = operation || null;
 };
@@ -491,6 +492,10 @@ const handleSave = async (form: IModalOperationTehForm): Promise<void> => {
     }
 
     await setTypeOperation();
+
+    if (currentOperation.value) {
+      selectOperation(currentOperation.value.id);
+    }
 
     state.loader = false;
     closeModal();
@@ -589,9 +594,14 @@ onMounted(async () => {
   border-top-right-radius: var(--border-radius);
 }
 
+.operation-teh-page__head-row:nth-child(1) .operation-teh-page__th {
+  --th-vertical-padding: 10.5px;
+}
+
 .operation-teh-page__head-row:nth-child(2) .operation-teh-page__th {
   color: var(--blue1);
   --th-horizontal-padding: 7px;
+  --th-vertical-padding: 10px;
   line-height: 100%;
 }
 .operation-teh-page__head-row:nth-child(2) .operation-teh-page__th:first-child {
@@ -670,10 +680,6 @@ onMounted(async () => {
   width: 13.488657265%;
 }
 
-:deep(.operation-teh-page__table .table__table) {
-  /* table-layout: auto; */
-}
-
 .operation-teh-page__th {
 }
 
@@ -688,7 +694,7 @@ onMounted(async () => {
 
 .operation-teh-page__td {
   line-height: 1em;
-  --td-vertical-padding: 7.5px;
+  --td-vertical-padding: 10px;
 }
 
 .operation-teh-page__content {
@@ -700,6 +706,11 @@ onMounted(async () => {
 .operation-teh-page__td-wrapper {
   display: flex;
   justify-content: center;
+}
+
+:deep(.operation-teh-page__td-wrapper input.checkbox-yui-kit),
+:deep(.operation-teh-page__td-wrapper input.radio) {
+  cursor: pointer;
 }
 
 .operation-teh-page__badges {
@@ -717,5 +728,9 @@ onMounted(async () => {
 .operation-teh-page .operation-teh-page__button {
   padding: 10.5px 13px;
   gap: 10px;
+}
+
+:deep(.operation-teh-page__checkbox.checkbox-yui-kit_medium) {
+  --size: 16px;
 }
 </style>

@@ -497,6 +497,10 @@ table th {
   z-index: 2;
 }
 
+input {
+  margin: 0;
+}
+
 .layer {
   width: 100%;
   background-color: #d6d6d6;

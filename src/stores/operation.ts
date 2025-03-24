@@ -39,6 +39,7 @@ export const useOperationStore = defineStore('operation', {
         method: 'post',
         body: JSON.stringify({ ...data })
       });
+
       await this.getAllTypeOperations();
     },
     async getAllTypeOperations(light = false) {
