@@ -195,7 +195,6 @@ const adaptAccessMassive = (accesses: TAccess): TAccess => {
   const groups: TAccess = {};
 
   const cloned = structuredClone(toRaw(accesses));
-  // const flatAccessess = getFlatAccess(cloned);
 
   for (const [key, value] of Object.entries(categories)) {
     if (cloned[key]) {

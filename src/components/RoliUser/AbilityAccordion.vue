@@ -64,7 +64,7 @@ watchEffect(() => {
   access.value = props.access;
 });
 
-const toggle = () => {
+const toggle = (): void => {
   isOpen.value = !isOpen.value;
 };
 const changeAllRead = (value: boolean): void => {
@@ -87,13 +87,13 @@ const handleChangeParent = (value: IAccess): void => {
   access.value.read = value.read;
   access.value.changeEverything = value.changeEverything;
 
-  unmounteChange();
+  unmountChange();
 };
 
 const handleChangeAccess = (value: IAccess, key: string): void => {
   access.value.childrens[key] = value;
   changeGlobalAccess();
-  unmounteChange();
+  unmountChange();
 };
 
 const changeGlobalAccess = (): void => {
@@ -112,7 +112,7 @@ const changeGlobalAccess = (): void => {
   access.value.changeEverything = changeEverything;
 };
 
-const unmounteChange = () => {
+const unmountChange = (): void => {
   emit('unmount-change', access.value);
 };
 </script>
