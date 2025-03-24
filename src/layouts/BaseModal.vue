@@ -129,10 +129,11 @@ const respons = (): void => {
 };
 
 const returnList = (): void => {
-  if (!selected.value) return;
-  const add = !state.list.some(item => item.id === selected.value.id);
+  if (selected.value) {
+    const add = !state.list.some(item => item.id === selected.value.id);
 
-  if (add && props.getOne) state.list = [selected.value];
+    if (add && props.getOne) state.list = [selected.value];
+  }
   emits('response', state.list);
   state.openModal = false;
 };

@@ -54,7 +54,7 @@
               :name="element.icon"
               color="#77A6FF"
             />
-            {{ element.text }}
+            <span>{{ element.text }}</span>
           </YCard>
         </template>
       </div>
@@ -158,7 +158,7 @@ const state = reactive({
   },
   specificationDialogElements: [
     {
-      text: 'Сборочную единицу',
+      text: 'Сборочную единицу',
       icon: 'baseOfAssemblyUnits',
       modal: refTableSpecification.value?.cbed(),
       clickFn: () => createCbed()
@@ -170,13 +170,13 @@ const state = reactive({
       clickFn: () => createDetal()
     },
     {
-      text: 'Cтандартную или покупную деталь',
+      text: 'Cтандартную или покупную деталь',
       icon: 'theDatabaseOfMaterials',
       modal: refTableSpecification.value?.material(),
       clickFn: () => createMaterial(2)
     },
     {
-      text: 'Расходный материал',
+      text: 'Расходный материал',
       icon: 'theDatabaseOfMaterials',
       modal: refTableSpecification.value?.material(),
       clickFn: () => createMaterial(3)
@@ -324,16 +324,15 @@ watch(
   width: 162px;
   height: 140px;
   margin-right: 20px;
+  gap: 5px !important;
+
+  & > span {
+    width: min-content;
+  }
 }
 
 .specification-dialog__icon {
-  width: 2.85rem;
-  height: 2.85rem;
-  margin-right: 5px;
-}
-
-.specification-dialog__icon-standart {
-  width: 4.5rem;
-  height: 4.5rem;
+  width: 40px;
+  height: 40px;
 }
 </style>
