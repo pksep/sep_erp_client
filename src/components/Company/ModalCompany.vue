@@ -238,9 +238,7 @@ const state = reactive({
   isEdit: false,
   action: ActionsEnum.update,
   historyModal: false,
-  historyActionName: computed(() => [
-    { key: 'Обозначение:', value: state.obj.designation }
-  ])
+  historyActionName: computed(() => [])
 });
 
 onMounted(async () => {

@@ -333,8 +333,7 @@ const state = reactive({
       {
         key: 'Тип обьекта:',
         value: getTypeObject(props.is)
-      },
-      { key: 'Обозначение:', value: state.obj.designation }
+      }
     ])
   },
   idWithThisDesignation: -1,
