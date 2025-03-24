@@ -13,12 +13,16 @@
       <YIcon
         name="eye"
         @click="changeType"
+        @keyup.enter="changeType"
+        tabindex="0"
         v-if="state.typePassword === 'text'"
         data-testid="Password-Inputs-OpenEye"
       />
       <YIcon
         name="eye-off"
         @click="changeType"
+        @keyup.enter="changeType"
+        tabindex="0"
         v-if="state.typePassword === 'password'"
         data-testid="Password-Inputs-CloseEye"
       />
