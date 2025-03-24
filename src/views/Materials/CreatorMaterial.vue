@@ -120,7 +120,7 @@
                   <th class="table-yui-kit__th colored" width="42%">
                     Наименование
                   </th>
-                  <th class="table-yui-kit__th colored" width="22%">Еи</th>
+                  <th class="table-yui-kit__th colored" width="22%">ЕИ</th>
                   <th class="table-yui-kit__th colored" width="34%">
                     Значение
                   </th>

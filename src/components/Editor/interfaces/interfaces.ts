@@ -13,6 +13,7 @@ export interface ICharacteristicTableProps {
   modelValue?: any[];
   noAddedBtn?: boolean;
   noDeletedBtn?: boolean;
+  entityType?: ActionEntityTypes;
   style?: {
     thWidth?: ITableStyles;
     tdStyle?: ITableStyles;

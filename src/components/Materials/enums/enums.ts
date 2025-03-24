@@ -3,3 +3,12 @@ export enum MaterialEntitiesTypes {
   materialSubType = 'materialSubType',
   material = 'material'
 }
+export enum MaterialCharacterTypeEnum {
+  variable = 'variable',
+  permanent = 'permanent'
+}
+
+export enum MaterialTypeEnity {
+  TYPE = 'TYPE',
+  SUBTYPE = 'SUBTYPE'
+}

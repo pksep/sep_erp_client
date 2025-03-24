@@ -52,8 +52,9 @@ const getBreadCrumbs = (route, answer = []) => {
       }
     ];
   }
+  const title = route.meta?.title || route.name;
   answer.unshift({
-    title: route.name,
+    title: title,
     path: route.path
   });
 
