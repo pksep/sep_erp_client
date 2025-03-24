@@ -1,5 +1,5 @@
 import { IRole } from '@/stores/interfaces/roles/interface';
-import { IFullUser } from '@/stores/interfaces/users';
+import { IFullUser, IUserData } from '@/stores/interfaces/users';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface IModalListUserProps extends IDataTestidProp {
@@ -27,7 +27,7 @@ export interface IUserTableListEmit {
 }
 
 export interface IUsersBlockProps {
-  user?: IFullUser;
+  user?: IUserData;
   type?: 'show' | 'edit' | 'create';
 }
 
@@ -48,4 +48,17 @@ export interface IAvatarBlockProps {
 
 export interface IAvatarBlockEmit {
   (e: 'unmmount-edit'): void;
+}
+
+export interface IUsersFile {
+  id: number;
+  name: string;
+}
+
+export interface IUsersFileWithChoose extends IUsersFile {
+  choose: boolean;
+}
+
+export interface IUsersFileTableProps {
+  files: IUsersFile[];
 }

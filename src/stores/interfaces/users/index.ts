@@ -1,3 +1,4 @@
+import { IFile } from '@/stores/interfaces/files';
 import { IRole } from '@/stores/interfaces/roles/interface';
 
 export interface IUser {
@@ -27,6 +28,9 @@ export interface IFullUser extends IUser {
   rolesId: number;
   createdAt: string;
   updatedAt: string;
+}
+export interface IUserData extends IFullUser {
+  documents: IFile[];
 }
 
 export interface IPaginationUsers {

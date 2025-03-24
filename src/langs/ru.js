@@ -151,7 +151,6 @@ export default {
       headers: {
         tabel: 'Табельный номер',
         jobTitle: 'Должность',
-        remote: 'Удаленное подключение',
         fullName: 'ФИО'
       }
     }

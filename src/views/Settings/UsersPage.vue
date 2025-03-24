@@ -103,7 +103,7 @@
         </div>
         <Transition name="profile">
           <div v-if="selectUser" class="users-page__column">
-            <UsersBlock :user="selectUser" />
+            <UsersBlock :user="userData" />
           </div>
         </Transition>
       </div>
@@ -128,7 +128,7 @@ import { useAuthStore } from '@/stores/auth';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import UserTableListNew from '@/components/Users/UserTableListNew.vue';
 import useUsersTable from '@/extensions/use-users-table';
-import { IFullUser } from '@/stores/interfaces/users';
+import { IUser, IUserData } from '@/stores/interfaces/users';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { showMessage } from '@/utils';
 import UsersBlock from '@/components/Users/UsersBlock.vue';
@@ -146,7 +146,8 @@ const usersStore = useUsersStore();
 const authStore = useAuthStore();
 
 const loader = ref<boolean>(false);
-const selectUser = ref<IFullUser | null>(null);
+const selectUser = ref<IUser | null>(null);
+const userData = ref<IUserData | null>(null);
 const isIntersection = ref<boolean>(false);
 const isUserChoosen = computed(() => Boolean(selectUser.value));
 const isShowConfirm = ref<boolean>(false);
@@ -166,8 +167,14 @@ const handleIntersection = (): void => {
   isIntersection.value = true;
 };
 
-const handleChoose = (id: number | null) => {
+const handleChoose = async (id: number | null): Promise<void> => {
+  loader.value = true;
   selectUser.value = users.value.find(user => user.id === id) || null;
+
+  if (id) {
+    userData.value = await getUserData(id);
+  }
+  loader.value = false;
 };
 
 const hideConfirm = (): void => {
@@ -176,6 +183,10 @@ const hideConfirm = (): void => {
 
 const showConfirm = (): void => {
   isShowConfirm.value = true;
+};
+
+const getUserData = async (id: number): Promise<IUserData> => {
+  return await usersStore.getUserById(id);
 };
 
 const banUser = async (): Promise<void> => {

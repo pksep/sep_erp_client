@@ -4,14 +4,16 @@
       <AvatarBlock
         :url="user.image"
         :alt="user.initial"
+        :is-edit="isCreated || isEdit"
         @unmmount-edit="handleEditAvatar"
       />
 
       <div class="users-block__header">
         <div class="users-block__head">
-          <div class="users-block__name">{{ user.initial }}</div>
+          <div v-if="isShow" class="users-block__name">{{ user.initial }}</div>
 
           <YInput
+            v-if="isCreated || isEdit"
             v-model="user.initial"
             class="users-block__input"
             placeholder="Введите ФИО"
@@ -67,7 +69,18 @@
       </div>
     </div>
 
-    <div class="users-block__block" data-testId="UsersBlock-Block-4"></div>
+    <div class="users-block__block" data-testId="UsersBlock-Block-4">
+      <div class="users-block__info-title">Медиа файлы</div>
+
+      <div class="users-block__flex">
+        <YSlide />
+
+        <div class="users-block__column">
+          <UsersFileTable :files="formatedFile" />
+          <FileUpload accept=".png" />
+        </div>
+      </div>
+    </div>
 
     <div class="users-block__block" data-testId="UsersBlock-Block-5"></div>
 
@@ -84,11 +97,15 @@
 </template>
 
 <script setup lang="ts">
+import FileUpload from '@/components/FileUpload/FileUpload.vue';
 import AvatarBlock from '@/components/Users/AvatarBlock.vue';
 import {
   IUserForm,
-  IUsersBlockProps
+  IUsersBlockProps,
+  IUsersFile
 } from '@/components/Users/interfaces/interfaces';
+import UsersFileTable from '@/components/Users/UsersFileTable.vue';
+import { IFile } from '@/stores/interfaces/files';
 import { computed, ref, watchEffect } from 'vue';
 
 defineOptions({
@@ -119,8 +136,11 @@ const getResetForm = (): IUserForm => ({
   image: ''
 });
 const user = ref<IUserForm>(getResetForm());
+const files = ref<IFile[] | null>(null);
 const inputMessage = ref<string>('Введите ФИО');
-
+const formatedFile = computed<IUsersFile[]>(() =>
+  files.value.map(file => ({ id: file.id, name: file.name }))
+);
 const isShow = computed(() => props.type === 'show');
 const isCreated = computed(() => props.type === 'create');
 const isEdit = computed(() => props.type === 'edit');
@@ -156,8 +176,11 @@ watchEffect(() => {
       tabel: props.user.tabel,
       image: props.user.image
     };
+
+    files.value = props.user.documents;
   } else {
     user.value = getResetForm();
+    files.value = [];
   }
 });
 
@@ -195,6 +218,11 @@ const handleEditAvatar = (): void => {
 .users-block__block {
   display: flex;
   gap: 20px;
+}
+
+.users-block__block:nth-child(4) {
+  flex-direction: column;
+  gap: 10px;
 }
 
 .users-block__block_textarea {

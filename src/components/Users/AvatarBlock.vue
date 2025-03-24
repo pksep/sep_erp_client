@@ -20,6 +20,7 @@
     </div>
 
     <div
+      v-if="isEdit"
       class="avatar-block__edit"
       data-testId="AvatarBlock-Edit"
       @click="handleEdit"

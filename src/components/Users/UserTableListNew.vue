@@ -17,10 +17,6 @@
         </YTableTh>
 
         <YTableTh class="user-table-list-new__th user-table-list-new__cell">
-          {{ $t('staff.table.headers.remote') }}
-        </YTableTh>
-
-        <YTableTh class="user-table-list-new__th user-table-list-new__cell">
           {{ $t('staff.table.headers.fullName') }}
         </YTableTh>
       </YHeadTableRow>
@@ -38,16 +34,12 @@
         :class="{ 'user-table-list-new__row_active': user.id === selectId }"
         @click="chooseUser(user.id)"
       >
-        <YTableTd class="user-table-list-new__td" user-table-list-new__cell>
+        <YTableTd class="user-table-list-new__td user-table-list-new__cell">
           {{ user.tabel }}
         </YTableTd>
 
         <YTableTd class="user-table-list-new__td user-table-list-new__cell">
           {{ user.role.name }}
-        </YTableTd>
-
-        <YTableTd class="user-table-list-new__td user-table-list-new__cell">
-          {{ user.remote_work ? 'Да' : 'Нет' }}
         </YTableTd>
 
         <YTableTd class="user-table-list-new__td user-table-list-new__cell">
@@ -108,22 +100,17 @@ const chooseUser = (id: number): void => {
 
 .user-table-list-new__cell:first-child {
   min-width: 112px;
-  width: 14.893617021%;
+  width: 19.858156028%;
 }
 
 .user-table-list-new__cell:nth-child(2) {
   min-width: 190px;
-  width: 25.265957447%;
-}
-
-.user-table-list-new__cell:nth-child(3) {
-  min-width: 190px;
-  width: 25.265957447%;
+  width: 33.687943262%;
 }
 
 .user-table-list-new__cell:nth-child(4) {
   min-width: 260px;
-  width: 34.574468085%;
+  width: 46.453900709%;
 }
 
 .user-table-list-new__search {

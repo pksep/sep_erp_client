@@ -151,7 +151,6 @@ export default {
       headers: {
         tabel: 'Tabel number',
         jobTitle: 'Job title',
-        remote: 'Remote connection',
         fullName: 'Full name'
       }
     }
