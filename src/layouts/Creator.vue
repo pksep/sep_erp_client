@@ -100,25 +100,32 @@
                 ? 'Характеристики детали'
                 : 'Характеристики'
             "
+            :entity-type="props.is"
             v-model="state.obj.characteristic"
             :style="props.style?.characteristics"
           />
-          <CharacteristicTable
+          <CharacteristicBlanksTable
             title="Характеристики заготовки"
             v-if="props.is === ActionEntityTypes.detal"
             v-model="state.obj.workpieceCharacterization"
-            no-added-btn
             :style="props.style?.characteristicsZag"
+            :mat-zag="state.obj.matZag"
+            :mat-zag-zam="state.obj.matZagZam"
+            @change-mat-zag="val => (state.obj.matZag = val)"
+            @change-mat-zag-zam="val => (state.obj.matZagZam = val)"
+            :mass-detal="+state.obj.characteristic?.[0]?.znach || 0"
           />
-          <CharacteristicTable
-            :title="
-              props.is === ActionEntityTypes.detal
-                ? 'Параметры детали'
-                : 'Параметры'
-            "
+
+          <ParameterDetailsTable
+            v-if="props.is === ActionEntityTypes.detal"
+            title="Параметры детали"
             v-model="state.obj.parametrs"
-            :no-added-btn="props.is === ActionEntityTypes.detal"
-            :no-deleted-btn="props.is === ActionEntityTypes.detal"
+          />
+
+          <CharacteristicTable
+            v-else
+            title="Параметры"
+            v-model="state.obj.parametrs"
             :style="props.style?.parametrs"
           />
         </section>
@@ -236,6 +243,8 @@ import NodeTable from '@/components/FileBase/NodeTable';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import { unwrapTitle } from '@/utils';
+import CharacteristicBlanksTable from '@/components/Editor/CharacteristicBlanksTable.vue';
+import ParameterDetailsTable from '@/components/Editor/ParameterDetailsTable.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -267,7 +276,8 @@ const state = reactive({
         ez: 'кг',
         znach: 0,
         disabled: true,
-        notEditable: props.is === ActionEntityTypes.detal
+        notEditable: props.is === ActionEntityTypes.detal,
+        editableZnach: true
       }
     ],
     list: {
@@ -278,7 +288,10 @@ const state = reactive({
     },
     documents: [],
     techProcesses: {},
-    accessory: {}
+    accessory: {},
+    workpieceCharacterization: [],
+    matZag: null,
+    matZagZam: null
   },
   formData: null,
   informationButtons: [
@@ -488,6 +501,12 @@ const save = async (): Promise<void> => {
     JSON.stringify(state.obj.list.material)
   );
 
+  if (props.is === ActionEntityTypes.detal) {
+    state.obj.matZag && state.formData.append('mat_zag', state.obj.matZag.id);
+    state.obj.matZagZam &&
+      state.formData.append('mat_zag_zam', state.obj.matZagZam.id);
+  }
+
   const files = state.obj.documents.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
 
@@ -539,7 +558,7 @@ const handleChangeIsCustom = (checked: boolean): void => {
 
 onMounted(async () => {
   if (props.action !== ActionsEnum.create) {
-    state.obj = obj.value;
+    state.obj = JSON.parse(JSON.stringify(obj.value));
   } else if (obj.value) {
     state.obj = { ...obj.value, ...state.obj };
   }

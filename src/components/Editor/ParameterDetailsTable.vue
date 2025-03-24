@@ -6,7 +6,7 @@
         <thead>
           <tr class="table-yui-kit__tr">
             <th class="table-yui-kit__th colored" width="67%">Наименование</th>
-            <th class="table-yui-kit__th colored" width="15%">Еи</th>
+            <th class="table-yui-kit__th colored" width="15%">ЕИ</th>
             <th class="table-yui-kit__th colored" width="18%">Значение</th>
           </tr>
         </thead>
