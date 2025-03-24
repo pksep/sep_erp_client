@@ -74,6 +74,19 @@ export const useMaterialStore = defineStore('material', {
       await this.getTypeMaterial(result);
       return result;
     },
+    async checkNameExisting(data): Promise<number> {
+      const res = await Req(`api/material/name/unique`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      const result = await res.json();
+
+      return result;
+    },
     /**
      * Функция получает с бекенда список типов материалов по фильтрам.
      * @param {*} data = {

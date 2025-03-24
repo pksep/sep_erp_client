@@ -24,6 +24,7 @@
               <input
                 type="text"
                 v-model.trim="state.objectName"
+                @blur="checkNameExistingHandle"
                 data-testid="ModalAddEditMat-ObjectName"
               />
             </p>
@@ -478,9 +479,12 @@ import { reactive, computed, onMounted } from 'vue';
 import { showMessage } from '@/utils';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
+import { useMaterialStore } from '@/stores/material';
 import { IModalAddEditMatProps } from '@/components/Materials/interfaces/interfaces';
+import { sha256 } from 'js-sha256';
 
 const authStore = useAuthStore();
+const materialStore = useMaterialStore();
 
 const props = withDefaults(defineProps<IModalAddEditMatProps>(), {});
 
@@ -490,6 +494,7 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 
 const state = reactive({
   objectName: '',
+  hashObjet: {},
   characteristics: {
     length: { edizmId: 6, znach: null, shortName: 'mm' },
     width: { edizmId: 6, znach: null, shortName: 'mm' },
@@ -505,20 +510,46 @@ const state = reactive({
   )
 });
 
-const update = () => {
+const checkNameExistingHandle = async () => {
+  const hash = sha256(state.objectName);
+  let materialThisSameNameId;
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    materialThisSameNameId = state.hashObjet[hash];
+  } else {
+    materialThisSameNameId = await materialStore.checkNameExisting({
+      name: state.objectName,
+      type: props.typeObject
+    });
+    state.hashObjet[hash] = materialThisSameNameId;
+  }
+
+  if (
+    props.typeMaterial?.id !== materialThisSameNameId ||
+    (!props.typeMaterial?.id && materialThisSameNameId)
+  ) {
+    showMessage('', 'Сущность с данным наименованием уже существует', 'w');
+    return false;
+  }
+  return true;
+};
+
+const update = async () => {
   if (state.objectName.length < 2) {
     showMessage('', 'Слишком короткое наименование', 'i');
     return destroyModalF();
   }
+  const result = await checkNameExistingHandle();
 
-  emits('unmount', {
-    name: state.objectName,
-    density: state.density,
-    characteristics: state.characteristics,
-    typeMaterial: props.typeMaterial
-  });
+  if (result) {
+    emits('unmount', {
+      name: state.objectName,
+      density: state.density,
+      characteristics: state.characteristics,
+      typeMaterial: props.typeMaterial
+    });
 
-  return destroyModalF();
+    return destroyModalF();
+  }
 };
 
 onMounted(() => {
