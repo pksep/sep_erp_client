@@ -195,6 +195,7 @@
   <ModalHistoryAction
     v-if="state.historyModal"
     :type="ActionEntityTypes.company"
+    :open="state.historyModal"
     :object-id="state.obj.id"
     :name="state.historyActionName"
     @close="state.historyModal = false"

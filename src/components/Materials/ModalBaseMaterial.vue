@@ -87,7 +87,7 @@ onMounted(async () => {
 
 <style scoped>
 .base-modal {
-  width: 95%;
+  width: min-content;
 }
 
 :deep(.switch) {
