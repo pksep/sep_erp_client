@@ -181,8 +181,8 @@
 
             <YBaseFilter
               v-model="form.usersId"
-              default-option="не выбран"
-              title="Ответственный:"
+              default-option="Не выбран"
+              title="Ответственные:"
               :options="usersOptions"
               is-search
               is-posible-to-clear

@@ -292,9 +292,9 @@
           >
             <template #left-icon>
               <YIcon
-                name="plus"
-                :width="14"
-                :height="14"
+                name="plus16"
+                :width="16"
+                :height="16"
                 class="operation-teh-page__icon"
                 data-testId="OperationTeh-Content-Buttons-Button-1-Icon"
               />
@@ -704,8 +704,19 @@ onMounted(async () => {
 }
 
 .operation-teh-page__td-wrapper {
+  position: relative;
   display: flex;
   justify-content: center;
+}
+
+.operation-teh-page__td-wrapper::after {
+  position: absolute;
+  content: '';
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
 }
 
 :deep(.operation-teh-page__td-wrapper input.checkbox-yui-kit),
@@ -732,5 +743,10 @@ onMounted(async () => {
 
 :deep(.operation-teh-page__checkbox.checkbox-yui-kit_medium) {
   --size: 16px;
+}
+
+.operation-teh-page__icon {
+  height: 19px;
+  display: flex;
 }
 </style>

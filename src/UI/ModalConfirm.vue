@@ -4,7 +4,7 @@
     v-bind="props"
     :open="state.openModal"
     data-testid="ModalConfirm"
-    @close="$emit('unmount-close')"
+    @close="closeModal"
   >
     <div class="modal-confirm__content" data-testid="ModalConfirm-Content">
       <div class="modal-confirm__main" data-testid="ModalConfirm-Content-Main">
@@ -78,9 +78,7 @@ const state = reactive<{
 const closeModal = () => {
   state.openModal = false;
 
-  setTimeout(() => {
-    emit('unmount-close');
-  }, 100);
+  emit('unmount-close');
 };
 
 const confirm = () => {
