@@ -1,11 +1,12 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
+import { GetUsersDto, UpCreateUserDto } from '@sep-erp-server/zod-shared';
 import {
-  GetUsersDto,
-  ModelUser,
-  UpCreateUserDto
-} from '@sep-erp-server/zod-shared';
-import { IFullUser, IPaginationUsers, IUser } from '@/stores/interfaces/users';
+  IFullUser,
+  IPaginationUsers,
+  IUser,
+  IUserData
+} from '@/stores/interfaces/users';
 import GetAllUsersDto from '@/stores/dto/users/get-all-users.dto';
 import AttachFileToUserDto from '@/stores/dto/users/attach-file-to-user.dto';
 
@@ -162,16 +163,26 @@ export const useUsersStore = defineStore('users', {
       return { type: 's', message: 'Пользователь успешно изменен' };
     },
 
-    async getUserById(id: number): Promise<ModelUser | boolean> {
+    async getUserById(id: number): Promise<IUserData> {
       const res = await Req(`api/users/${id}`);
-      if (!res.ok) return false;
+      if (!res.ok) return;
 
       const respons = await res.json();
       return respons;
     },
     async attachFileToUser(data: AttachFileToUserDto) {
       const res = await Req(`api/users/files/${data.user_id}/${data.file_id}`);
-      if (!res.ok) return false;
+      if (!res.ok) return;
+
+      const result = await res.json();
+      return result;
+    },
+
+    async removeFileToUser(userId: number, documentId: number): Promise<void> {
+      const res = await Req(`api/users/files/${userId}/${documentId}`, {
+        method: 'delete'
+      });
+      if (!res.ok) return;
 
       const result = await res.json();
       return result;

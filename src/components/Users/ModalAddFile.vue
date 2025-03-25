@@ -195,7 +195,15 @@ const addFiles = async (): Promise<void> => {
 
   for (const inx in state.arrItemsFile) {
     const currentFileItem = state.arrItemsFile[inx];
-    formData.append('document', currentFileItem);
+    let newName: string = currentFileItem.NameDocument;
+
+    if (newName.split('.').length) {
+      newName = currentFileItem.NameDocument + '.' + currentFileItem.extension;
+    }
+
+    const file = new File([currentFileItem], newName);
+
+    formData.append('document', file);
 
     if (currentFileItem.TypeDocument) {
       currentFileItem.TypeDocument = Object.keys(state.fileTypeMap).find(
@@ -215,8 +223,7 @@ const addFiles = async (): Promise<void> => {
 
   formData.append('docs', JSON.stringify(dataArr));
 
-  const res = await filesStore.pushDocuments(formData);
-  emit('unmount', res);
+  emit('unmount', formData);
   handleClode();
 };
 

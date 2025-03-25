@@ -1,3 +1,4 @@
+import { IFile } from '@/stores/interfaces/files';
 import { IRole } from '@/stores/interfaces/roles/interface';
 import { IFullUser, IUserData } from '@/stores/interfaces/users';
 import type { IDataTestidProp } from '@/utils/types/types';
@@ -26,9 +27,10 @@ export interface IUserTableListEmit {
   (e: 'unmount-intersaction'): void;
 }
 
+export type TUsersBlockType = 'show' | 'edit' | 'create';
 export interface IUsersBlockProps {
   user?: IUserData;
-  type?: 'show' | 'edit' | 'create';
+  type?: TUsersBlockType;
 }
 
 export interface IUserForm
@@ -65,4 +67,9 @@ export interface IUsersFileTableProps {
 
 export interface IUsersFileTableEmit {
   (e: 'unmount-change', ids: number[]): void;
+}
+
+export interface IModalBaseFilesEmit {
+  (e: 'unmount', files: IFile[]): void;
+  (e: 'unmount-close'): void;
 }

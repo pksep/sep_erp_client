@@ -23,12 +23,12 @@ export interface IModalAddFileProps {
 }
 
 export interface IModalAddFileEmit {
-  (e: 'unmount', params: IFile[]): void;
+  (e: 'unmount', params: FormData): void;
   (e: 'unmount-close'): void;
 }
 
 export interface IModalBaseFilesProps {
-  fileArrModal: any[];
+  fileArrModal: IFile[];
 }
 
 export interface IModalOpenFileProps {

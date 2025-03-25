@@ -69,7 +69,11 @@
       </div>
     </div>
 
-    <div class="users-block__block" data-testId="UsersBlock-Block-4">
+    <div
+      v-if="files.length || isEdit || isCreated"
+      class="users-block__block"
+      data-testId="UsersBlock-Block-4"
+    >
       <div class="users-block__info-title">Медиа файлы</div>
 
       <div class="users-block__flex">
@@ -77,23 +81,42 @@
 
         <div class="users-block__column">
           <UsersFileTable
+            class="users-block__file-table"
             v-if="files.length"
             :files="formatedFile"
             @unmount-change="handleChangeChooseFiles"
           />
 
           <div v-if="files.length" class="users-block__buttons">
-            <YButton class="users-block__button small">
+            <YButton
+              :disabled="!choosenFiles.length"
+              class="users-block__button small"
+            >
               <template #left-icon>
-                <YIcon :width="16" :height="16" name="printer" />
+                <YIcon
+                  class="users-block__icon"
+                  :width="16"
+                  :height="16"
+                  name="printer"
+                />
               </template>
 
               <template #default> Печать</template>
             </YButton>
 
-            <YButton v-if="isEdit || isCreated" class="users-block__button">
+            <YButton
+              :disabled="!choosenFiles.length"
+              v-if="isEdit || isCreated"
+              class="users-block__button"
+              @click="handleDeleteFiles"
+            >
               <template #left-icon>
-                <YIcon :width="16" :height="16" name="trash" />
+                <YIcon
+                  class="users-block__icon"
+                  :width="16"
+                  :height="16"
+                  name="trash"
+                />
               </template>
 
               <template #default> Удалить</template>
@@ -106,6 +129,23 @@
             multiple
             @unmount-change="handleChooseFile"
           />
+
+          <YButton
+            v-if="isCreated || isEdit"
+            class="users-block__button users-block__button_end"
+            @click="showFileBaseModal"
+          >
+            <template #left-icon>
+              <YIcon
+                class="users-block__icon"
+                :width="16"
+                :height="16"
+                name="plus16"
+              />
+            </template>
+
+            <template #default> Добавить из базы</template>
+          </YButton>
         </div>
       </div>
     </div>
@@ -119,7 +159,7 @@
     >
       <YButton type="outline">Отменить</YButton>
 
-      <YButton>Сохранить</YButton>
+      <YButton @click="saveData">Сохранить</YButton>
     </div>
 
     <ModalAddFile
@@ -128,6 +168,14 @@
       @unmount-close="hideModal"
       @unmount="handleAddedFile"
     />
+
+    <ModalBaseFiles
+      v-if="isShowFileBaseModal"
+      @unmount-close="hideModal"
+      @unmount="handleChangeBaseFile"
+    />
+
+    <Loader v-if="loader" />
   </div>
 </template>
 
@@ -140,10 +188,12 @@ import {
   IUsersFile
 } from '@/components/Users/interfaces/interfaces';
 import ModalAddFile from '@/components/Users/ModalAddFile.vue';
+import ModalBaseFiles from '@/components/Users/ModalBaseFiles.vue';
 import UsersFileTable from '@/components/Users/UsersFileTable.vue';
+import { useFilesStore } from '@/stores/files';
 import { IFile } from '@/stores/interfaces/files';
-import { IFullUser } from '@/stores/interfaces/users';
 import { useUsersStore } from '@/stores/users';
+import Loader from '@/UI/Loader.vue';
 import { isArray } from 'lodash';
 import { computed, ref, watchEffect } from 'vue';
 
@@ -151,6 +201,7 @@ defineOptions({
   name: 'UsersBlock'
 });
 const usersStore = useUsersStore();
+const filesStore = useFilesStore();
 const props = withDefaults(defineProps<IUsersBlockProps>(), {
   type: 'show'
 });
@@ -174,23 +225,54 @@ const getResetForm = (): IUserForm => ({
   tabel: '',
   image: ''
 });
+const loader = ref<boolean>(false);
 const user = ref<IUserForm>(getResetForm());
 const files = ref<IFile[] | null>(null);
 const loadedFiles = ref<File[]>();
+const unstageFiles = ref<{
+  default: File[];
+  existing: IFile[];
+  delete: IFile[];
+  formData?: FormData;
+}>({
+  default: [],
+  existing: [],
+  delete: []
+});
 const inputMessage = ref<string>('Введите ФИО');
 const formatedFile = computed<IUsersFile[]>(() =>
-  files.value.map(file => ({ id: file.id, name: file.name }))
+  files.value
+    .map(file => ({
+      id: file.id,
+      name: file.name
+    }))
+    .concat(
+      ...unstageFiles.value.default.map(file => ({
+        id: file.lastModified,
+        name: file.name
+      }))
+    )
+    .concat(
+      ...unstageFiles.value.existing.map(file => ({
+        id: file.id,
+        name: file.name
+      }))
+    )
+    .filter(
+      file =>
+        !unstageFiles.value.delete.map(value => value.id).includes(file.id)
+    )
 );
 const filesPath = computed(() => {
   if (files.value) {
     return files.value.map(file => ({
-      path: import.meta.env.VITE_PATH_TO_SERVER + '/' + file.path
+      path: import.meta.env.VITE_PATH_TO_FILE_CDN + '/' + file.path
     }));
   }
 
   return [];
 });
-const choosenFiles = ref<IFile[]>([]);
+const choosenFiles = ref<IUsersFile[]>([]);
 const isShow = computed(() => props.type === 'show');
 const isCreated = computed(() => props.type === 'create');
 const isEdit = computed(() => props.type === 'edit');
@@ -206,6 +288,7 @@ const onlineDate = computed(() => {
 });
 
 const isShowFileModal = ref<boolean>(false);
+const isShowFileBaseModal = ref<boolean>(false);
 
 watchEffect(() => {
   if (props.user) {
@@ -246,9 +329,14 @@ watchEffect(() => {
 
 const hideModal = (): void => {
   isShowFileModal.value = false;
+  isShowFileBaseModal.value = false;
 };
 const showFileModal = (): void => {
   isShowFileModal.value = true;
+};
+
+const showFileBaseModal = (): void => {
+  isShowFileBaseModal.value = true;
 };
 
 const handleEditAvatar = (): void => {
@@ -268,28 +356,74 @@ const handleChooseFile = (files: FileList | null): void => {
   }
 };
 
-const handleAddedFile = async (value: IFile[]): Promise<void> => {
-  if (value.length) {
-    const promiseArray = [];
-    value.forEach(async file => {
-      const req = usersStore.attachFileToUser({
-        user_id: props.user.id,
-        file_id: file.id
-      });
+const handleAddedFile = async (value: FormData): Promise<void> => {
+  unstageFiles.value.formData = value;
+  value.forEach(data => {
+    if (data instanceof File) {
+      unstageFiles.value.default.push(data);
+    }
+  });
 
-      promiseArray.push(req);
-    });
+  // if (value.length) {
+  //   const promiseArray = [];
+  //   value.forEach(async file => {
+  //     const req = usersStore.attachFileToUser({
+  //       user_id: props.user.id,
+  //       file_id: file.id
+  //     });
 
-    await Promise.all(promiseArray);
-    addFiles(value);
-  }
+  //     promiseArray.push(req);
+  //   });
+
+  //   await Promise.all(promiseArray);
+  //   addFiles(value);
+  // }
 };
 
 const handleChangeChooseFiles = (ids: number[]): void => {
-  choosenFiles.value = files.value.filter(file => ids.includes(file.id));
+  choosenFiles.value = files.value
+    .map(file => ({ id: file.id, name: file.name }))
+    .filter(file => ids.includes(file.id))
+    .concat(
+      ...unstageFiles.value.existing.filter(file => ids.includes(file.id))
+    )
+    .concat(
+      ...unstageFiles.value.default.map(file => {
+        const obj = structuredClone(file);
+        return {
+          id: obj.lastModified,
+          name: obj.name
+        };
+      })
+    );
 };
 
-const addFiles = (value: IFile[] | IFile): void => {
+const handleChangeBaseFile = (value: IFile[]): void => {
+  unstageFiles.value.existing.push(...value);
+};
+
+const saveFiles = async (): Promise<void> => {
+  if (unstageFiles.value.formData) {
+    const res = await filesStore.pushDocuments(unstageFiles.value.formData);
+
+    const requests = [];
+    res.forEach(file => {
+      requests.push(
+        usersStore.attachFileToUser({
+          user_id: props.user.id,
+          file_id: file.id
+        })
+      );
+    });
+
+    addFiles(res);
+  }
+
+  unstageFiles.value.default = [];
+  unstageFiles.value.existing = [];
+};
+
+const addFiles = (value: IFile[]): void => {
   if (files.value) {
     if (isArray(value)) {
       files.value.push(...value);
@@ -303,6 +437,48 @@ const addFiles = (value: IFile[] | IFile): void => {
       files.value = [value];
     }
   }
+};
+
+const deleteFiles = async (): Promise<void> => {
+  const choosenIds = choosenFiles.value.map(file => file.id);
+  const choosenDeleteFiles = files.value.filter(file =>
+    choosenIds.includes(file.id)
+  );
+  const requests = [];
+  choosenDeleteFiles.forEach(file => {
+    requests.push(usersStore.removeFileToUser(props.user.id, file.id));
+  });
+  await Promise.all(requests);
+  unstageFiles.value.default = [];
+};
+
+const handleDeleteFiles = async (): Promise<void> => {
+  if (choosenFiles.value) {
+    const choosenIds = choosenFiles.value.map(file => file.id);
+    unstageFiles.value.delete.push(
+      ...files.value.filter(file => choosenIds.includes(file.id))
+    );
+
+    unstageFiles.value.default = unstageFiles.value.default.filter(
+      file => !choosenIds.includes(file.lastModified)
+    );
+
+    unstageFiles.value.existing = unstageFiles.value.existing.filter(
+      file => !choosenIds.includes(file.id)
+    );
+  }
+};
+
+const saveData = async () => {
+  loader.value = true;
+
+  await deleteFiles();
+  console.log('Удалены');
+
+  await saveFiles();
+  console.log('Добавлены');
+
+  loader.value = false;
 };
 </script>
 
@@ -414,6 +590,9 @@ const addFiles = (value: IFile[] | IFile): void => {
   }
 }
 
+.users-block__file-table {
+  max-height: 260px;
+}
 .users-block__column {
   gap: 10px;
 }
@@ -445,5 +624,13 @@ const addFiles = (value: IFile[] | IFile): void => {
 
 .users-block__button {
   padding: 10.5px 13px;
+}
+
+.users-block__button_end {
+  align-self: flex-end;
+}
+
+.users-block__icon {
+  display: flex;
 }
 </style>

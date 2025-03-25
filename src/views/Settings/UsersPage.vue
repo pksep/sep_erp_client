@@ -16,36 +16,6 @@
               @unmount-intersaction="handleIntersection"
               @unmount-choose="handleChoose"
             />
-            <!-- <YTable class="users-page__list">
-              <template #head>
-                <YHeadTableRow class="users-page__head-row">
-                  <YTableTh class="users-page__th">
-                    {{ $t('staff.table.headers.tabel') }}
-                  </YTableTh>
-                  <YTableTh class="users-page__th">
-                    {{ $t('staff.table.headers.jobTitle') }}
-                  </YTableTh>
-                  <YTableTh class="users-page__th">
-                    {{ $t('staff.table.headers.remote') }}
-                  </YTableTh>
-                  <YTableTh class="users-page__th">
-                    {{ $t('staff.table.headers.fullName') }}
-                  </YTableTh>
-                </YHeadTableRow>
-              </template>
-
-              <template #search>
-                <YSearch />
-              </template>
-              <template #body>
-                <YTableRow class="users-page__row">
-                  <YTableTd class="users-page__td"></YTableTd>
-                  <YTableTd class="users-page__td"></YTableTd>
-                  <YTableTd class="users-page__td"></YTableTd>
-                  <YTableTd class="users-page__td"></YTableTd>
-                </YTableRow>
-              </template>
-            </YTable> -->
           </div>
 
           <div class="users-page__buttons">
@@ -69,6 +39,7 @@
               :disabled="!isUserChoosen"
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-3"
+              @click="handleChooseEdit"
             >
               <template #left-icon>
                 <YIcon
@@ -103,7 +74,11 @@
         </div>
         <div class="users-page__column">
           <Transition name="profile">
-            <UsersBlock v-if="selectUser" :user="userData" />
+            <UsersBlock
+              v-if="selectUser"
+              :type="selectStatus"
+              :user="userData"
+            />
           </Transition>
         </div>
       </div>
@@ -132,6 +107,7 @@ import { IUser, IUserData } from '@/stores/interfaces/users';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { showMessage } from '@/utils';
 import UsersBlock from '@/components/Users/UsersBlock.vue';
+import { TUsersBlockType } from '@/components/Users/interfaces/interfaces';
 
 const {
   callPagination,
@@ -151,6 +127,7 @@ const userData = ref<IUserData | null>(null);
 const isIntersection = ref<boolean>(false);
 const isUserChoosen = computed(() => Boolean(selectUser.value));
 const isShowConfirm = ref<boolean>(false);
+const selectStatus = ref<TUsersBlockType>('show');
 
 const { pause, resume } = watch(isIntersection, () => {
   if (isIntersection.value && totalCount.value > users.value.length)
@@ -169,12 +146,17 @@ const handleIntersection = (): void => {
 
 const handleChoose = async (id: number | null): Promise<void> => {
   loader.value = true;
+  selectStatus.value = 'show';
   selectUser.value = users.value.find(user => user.id === id) || null;
 
   if (id) {
     userData.value = await getUserData(id);
   }
   loader.value = false;
+};
+
+const handleChooseEdit = (): void => {
+  selectStatus.value = 'edit';
 };
 
 const hideConfirm = (): void => {
@@ -186,7 +168,9 @@ const showConfirm = (): void => {
 };
 
 const getUserData = async (id: number): Promise<IUserData> => {
-  return await usersStore.getUserById(id);
+  const res = await usersStore.getUserById(id);
+  res.documents = res.documents.filter(docs => !docs.ban);
+  return res;
 };
 
 const banUser = async (): Promise<void> => {
@@ -214,96 +198,6 @@ onMounted(async () => {
   resume();
   loader.value = false;
 });
-
-// const router = useRouter();
-
-// const state = reactive({
-//   knowGet: true,
-//   initial: '',
-//   tabel: '',
-//   adress: '',
-//   adressProps: '',
-//   dateUnWork: '',
-//   dateWork: '',
-//   email: '',
-//   haracteristic: '',
-//   image: '',
-//   login: '',
-//   password: '',
-//   phone: '',
-//   primetch: '',
-//   birthday: '',
-//   roles: '',
-//   id: '',
-//   documents: [],
-//   last_online: '',
-//   remote_work: false,
-
-//   span: null,
-
-//   loader: false
-// });
-
-// const switchArchive = bools => {
-//   state.knowGet = bools;
-// };
-
-// const getLastDate = date => {
-//   const nd = Number(date);
-//   if (!nd) return 'Очень давно';
-//   return `${timeFormat(new Date(nd)) + ' ' + dataFormat(new Date(nd))}`;
-// };
-
-// const userShow = async ({ id: _id }) => {
-//   if (!_id) return false;
-
-//   state.loader = true;
-//   const user = await usersStore.getUserById(_id);
-//   state.loader = false;
-
-//   state.roles = user.role ? user.role.name : '';
-//   state.initial = user.initial;
-//   state.tabel = user.tabel;
-//   state.adress = user.adress;
-//   state.adressProps = user.adressProps;
-//   state.dateUnWork = user.dateUnWork;
-//   state.dateWork = user.dateWork;
-//   state.email = user.email;
-//   state.haracteristic = user.haracteristic;
-//   state.image = PATH_TO_FILE_CDN + user.image;
-//   state.login = user.login;
-//   state.password = user.password;
-//   state.phone = user.phone;
-//   state.primetch = user.primetch;
-//   state.birthday = user.birthday;
-//   state.id = user.id;
-//   state.documents = user.documents;
-//   state.last_online = getLastDate(user.last_online);
-//   state.remote_work = user.remote_work;
-// };
-
-// const userBan = async () => {
-//   if (!state.id) return showMessage('Ошибка', 'Пользователь не выбран', 'w');
-
-//   const mes = await usersStore.banUserById(state.id);
-//   showMessage('', mes.message, mes.type);
-//   authStore.removeSession(state.id);
-
-//   if (mes.type == 's') {
-//     state.loader = true;
-//     await usersStore.getAllUsers({ light: true, checked_caсhе: false });
-//     state.loader = false;
-//   }
-// };
-
-// const editUser = () => {
-//   if (!state.id) return 0;
-//   router.push({ path: `/employee/edit/${state.id}` });
-// };
-
-// const addUser = () => {
-//   router.push({ path: `/employee/add/0` });
-// };
 </script>
 
 <style scoped>

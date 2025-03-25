@@ -95,10 +95,14 @@ const handleChange = (status: boolean, file: IUsersFileWithChoose): void => {
 
 const handleTotalChange = (status: boolean): void => {
   files.value.forEach(file => (file.choose = status));
+  emit('unmount-change', choosenFileIds.value);
 };
 </script>
 
 <style scoped>
+:deep(.table__body) {
+  max-height: 215px;
+}
 .users-file-table__head-row {
   display: table;
   width: 100%;

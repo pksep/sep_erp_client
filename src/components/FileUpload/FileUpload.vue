@@ -46,6 +46,7 @@ const handleChange = (event: Event): void => {
   if (fileList.length > 0) {
     emit('unmount-change', fileList);
   }
+  input.value = '';
 };
 </script>
 
