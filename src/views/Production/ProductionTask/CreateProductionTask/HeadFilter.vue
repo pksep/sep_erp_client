@@ -11,6 +11,7 @@
             'По плану МО',
             'По плану Сборка',
             'По заказу покупателя',
+            'По производственному заданию',
             'Только дефициты'
           ]"
           :default_item="false"
@@ -57,6 +58,11 @@
       @unmount-multiselect="data => unmountMultiselect(data)"
       :data-testid="`HeadFilter-ModalShipmentsList${state.shipmentsModalKey}`"
     />
+    <ModalProductionTask
+      :key="state.productionTaskModalKey"
+      v-if="state.productionTaskModalKey"
+      @select="selectProductionTask"
+    />
   </div>
 </template>
 
@@ -70,6 +76,7 @@ import { OrderTypeEnum } from '../enums/enum';
 import { IProdTaskState } from './interfaces/interface';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
 import DatePicterRange from '@/UI/DatePicterRange';
+import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask';
 import random from 'lodash';
 
 const emit = defineEmits(['unmount']);
@@ -86,11 +93,13 @@ const state = reactive<IProdTaskState>({
     },
     onlyDeficit: false,
     productionOperationType: StockOrderType.metall,
+    childrenByProductionTaskIds: null,
     searchStr: '',
     range: null
   },
 
   shipmentsModalKey: null,
+  productionTaskModalKey: null,
   keyDataPickter: 1
 });
 
@@ -111,19 +120,26 @@ const unmountSearch = str => {
   return emit('unmount', state.filterObject);
 };
 
-const unmountNavOrder = result => {
+const selectProductionTask = (productionTaskId: number): void => {
+  state.filterObject.childrenByProductionTaskIds = [productionTaskId];
+  return emit('unmount', state.filterObject);
+};
+
+const unmountNavOrder = (inx: number): void => {
   state.filterObject.byOrder = {
     customer: OrderTypeEnum.buyer,
     orderId: []
   };
-
   state.filterObject.onlyDeficit = false;
-  if (result < 3) {
+
+  if (inx < 3) {
     state.filterObject.productionOperationType =
-      result === 1 ? StockOrderType.metall : StockOrderType.ass;
-  } else if (result === 3) {
+      inx === 1 ? StockOrderType.metall : StockOrderType.ass;
+  } else if (inx === 3) {
     return (state.shipmentsModalKey = randomUUID());
-  } else if (result === 4) {
+  } else if (inx === 4) {
+    return (state.productionTaskModalKey = randomUUID());
+  } else if (inx === 5) {
     state.filterObject.onlyDeficit = true;
   }
 

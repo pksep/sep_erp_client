@@ -7,6 +7,7 @@
       <DatePicterRange
         @unmount="changeDatePicterRange"
         :set_ranges="state.dateRange"
+        :from-today-time="true"
         data-testid="ResultWork-DatePicterRange-dateRange"
       />
     </div>
