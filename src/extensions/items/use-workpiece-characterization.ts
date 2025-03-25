@@ -1,97 +1,116 @@
-export const useWorkpieceCharacterizationItems = entity => [
-  {
-    name: 'Материал заготовки',
-    ez: 'шт',
-    key: 'matZag',
-    znach: entity.znach[0],
-    disabled: true,
-    isCharacteristic: true
-  },
-  {
-    name: 'Материал заготовки(Заменитель)',
-    ez: 'шт',
-    key: 'matZagZam',
-    znach: entity.znach[1],
-    disabled: true
-  },
-  {
-    name: 'Длина (Д)',
-    key: 'length',
-    ez: 'мм',
-    znach: entity.state['length'],
-    show: false,
-    permanentDisable: true
-  },
-  {
-    name: 'Ширина (Ш)',
-    key: 'width',
-    ez: 'мм',
-    znach: entity.state.width,
-    show: false,
-    permanentDisable: true
-  },
-  {
-    name: 'Высота (В)',
-    key: 'height',
-    ez: 'мм',
-    znach: entity.state.height,
-    show: false,
-    permanentDisable: true
-  },
-  {
-    name: 'Толщина стенки (ТС)',
-    key: 'wallThickness',
-    ez: 'мм',
-    znach: entity.state.wallThickness,
-    show: false,
-    permanentDisable: true
-  },
-  {
-    name: 'Диаметр (НД)',
-    key: 'outsideDiameter',
-    ez: 'мм',
-    permanentDisable: true,
-    znach: entity.state.outsideDiameter,
-    show: false
-  },
-  {
-    name: 'Толщина (Т)',
-    key: 'thickness',
-    ez: 'мм',
-    znach: entity.state.thickness,
-    permanentDisable: true,
-    show: false
-  },
-  {
-    name: 'Площадь сечения (ПС)',
-    key: 'areaCrossSectional',
-    ez: 'м.кв',
-    znach: entity.state.areaCrossSectional,
-    permanentDisable: true,
-    show: false
-  },
-  {
-    name: 'Плотность (П)',
-    key: 'density',
-    ez: 'кг/м.куб',
-    znach: entity.state.density,
-    permanentDisable: true,
-    show: false
-  },
-  {
+import { ModelMaterial } from '@sep-erp-server/zod-shared';
+
+export const useWorkpieceCharacterizationItems = (
+  material: ModelMaterial,
+  defaultValue
+) => {
+  const result = [];
+
+  if (material.typeMaterial?.characteristics['length'].znach) {
+    result.push({
+      name: 'Длина (Д)',
+      key: 'length',
+      ez: 'мм',
+      znach:
+        defaultValue?.['length'] || material.characteristics['length'].znach,
+      editable: !material.characteristics['length'].used
+    });
+  }
+
+  if (material.typeMaterial?.characteristics['width'].znach) {
+    result.push({
+      name: 'Ширина (Ш)',
+      key: 'width',
+      ez: 'мм',
+      znach: defaultValue?.['width'] || material.characteristics['width'].znach,
+      editable: !material.characteristics['width'].used
+    });
+  }
+
+  if (material.typeMaterial?.characteristics['height'].znach) {
+    result.push({
+      name: 'Высота (В)',
+      key: 'height',
+      ez: 'мм',
+      znach:
+        defaultValue?.['height'] || material.characteristics['height'].znach,
+      editable: !material.characteristics['height'].used
+    });
+  }
+
+  if (material.typeMaterial?.characteristics['wallThickness'].znach) {
+    result.push({
+      name: 'Толщина стенки (ТС)',
+      key: 'wallThickness',
+      ez: 'мм',
+      znach:
+        defaultValue?.['wallThickness'] ||
+        material.characteristics['wallThickness'].znach,
+      editable: !material.characteristics['wallThickness'].used
+    });
+  }
+
+  if (material.typeMaterial?.characteristics['outsideDiameter'].znach) {
+    result.push({
+      name: 'Диаметр (НД)',
+      key: 'outsideDiameter',
+      ez: 'мм',
+      znach:
+        defaultValue?.['outsideDiameter'] ||
+        material.characteristics['outsideDiameter'].znach,
+      editable: !material.characteristics['outsideDiameter'].used
+    });
+  }
+
+  if (material.typeMaterial?.characteristics['thickness'].znach) {
+    result.push({
+      name: 'Толщина (Т)',
+      key: 'thickness',
+      ez: 'мм',
+      znach:
+        defaultValue?.['thickness'] ||
+        material.characteristics['thickness'].znach,
+      editable: !material.characteristics['thickness'].used
+    });
+  }
+
+  if (material.typeMaterial?.characteristics['areaCrossSectional'].znach) {
+    result.push({
+      name: 'Площадь сечения (ПС)',
+      key: 'areaCrossSectional',
+      ez: 'м.кв',
+      znach:
+        defaultValue?.['areaCrossSectional'] ||
+        material.characteristics['areaCrossSectional'].znach,
+      editable: !material.characteristics['areaCrossSectional'].used
+    });
+  }
+
+  if (material.characteristics?.['density']?.znach) {
+    result.push({
+      name: 'Плотность (П)',
+      key: 'density',
+      ez: 'кг/м.куб',
+      znach: material.characteristics['density'].znach,
+      editable: false
+    });
+  }
+
+  result.push({
     name: 'Расчетная масса заготовки',
     ez: 'кг',
     key: 'mass',
-    znach: entity.state.mass,
-    notEditable: true,
-    disabled: true
-  },
-  {
+    znach: defaultValue?.['mass'] || 0,
+    editable: false
+  });
+
+  result.push({
     name: 'Отходы',
     key: 'trash',
     ez: 'кг',
-    znach: entity.state.trash,
-    notEditable: true,
-    disabled: true
-  }
-];
+    znach: defaultValue?.['trash'] || 0,
+    editable: false
+  });
+
+  return result;
+};
