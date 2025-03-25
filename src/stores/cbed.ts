@@ -289,6 +289,34 @@ export const useCbedStore = defineStore('cbed', {
       });
       return res;
     },
+
+    /**
+     * 
+     * @param {*} data : {
+        cbed_id: number;
+        is_appended_materials?: boolean;
+
+        attributes?: string[];
+        attributes_detals?: string[];
+        attributes_materials?: string[];
+
+        includes?: any[];
+        includes_detals?: any[];
+        includes_materials?: any[];
+      }
+     * @returns
+     */
+    async getAllChildrensListCbedGraph(data) {
+      const res = await Reqi(`api/cbed/graph-childrens`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      return res;
+    },
     /**
      * Получаем все дефицитные позиции для Сборок
      * @returns
