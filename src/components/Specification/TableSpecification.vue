@@ -49,43 +49,45 @@
           </th>
         </tr>
       </thead>
-      <template
-        v-for="(columns, index) of state.tableSpecification"
-        :key="columns.title"
-      >
-        <thead v-if="columns.entities">
-          <tr class="table-yui-kit__tr">
-            <th
-              class="table-yui-kit__th table-specification__colored-th"
-              colspan="5"
+      <tbody>
+        <template
+          v-for="(columns, index) of state.tableSpecification"
+          :key="columns.title"
+        >
+          <template v-if="columns.entities">
+            <tr class="table-yui-kit__tr">
+              <td
+                class="table-yui-kit__td table-specification__colored-th"
+                colspan="5"
+              >
+                {{ columns.title }}
+              </td>
+            </tr>
+          </template>
+          <template v-if="columns.entities?.length">
+            <tr
+              v-for="(column, inx) in columns.entities"
+              class="table-yui-kit__tr"
+              :key="column.id"
+              @click="clickFn(index, column.id)"
             >
-              {{ columns.title }}
-            </th>
-          </tr>
-        </thead>
-        <tbody v-if="columns.entities?.length">
-          <tr
-            v-for="(column, inx) in columns.entities"
-            class="table-yui-kit__tr"
-            :key="column.id"
-            @click="clickFn(index, column.id)"
-          >
-            <td class="table-yui-kit__td">{{ inx + 1 }}</td>
-            <td class="table-yui-kit__td">{{ column.designation }}</td>
-            <td class="table-yui-kit__td table-yui-kit__td_text-start">
-              {{ column.name }}
-            </td>
-            <td class="table-yui-kit__td">
-              <template v-for="(unit, index) in units" :key="unit">
-                <span v-if="column.units - 1 === index"> {{ unit }} </span>
-              </template>
-            </td>
-            <td class="table-yui-kit__td table-yui-kit__td-center">
-              {{ column.quantity }}
-            </td>
-          </tr>
-        </tbody>
-      </template>
+              <td class="table-yui-kit__td">{{ inx + 1 }}</td>
+              <td class="table-yui-kit__td">{{ column.designation }}</td>
+              <td class="table-yui-kit__td table-yui-kit__td_text-start">
+                {{ column.name }}
+              </td>
+              <td class="table-yui-kit__td">
+                <template v-for="(unit, index) in units" :key="unit">
+                  <span v-if="column.units - 1 === index"> {{ unit }} </span>
+                </template>
+              </td>
+              <td class="table-yui-kit__td table-yui-kit__td-center">
+                {{ column.quantity }}
+              </td>
+            </tr>
+          </template>
+        </template>
+      </tbody>
     </table>
   </div>
 </template>
