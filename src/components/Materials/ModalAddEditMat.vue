@@ -10,7 +10,7 @@
       data-testid="ModalAddEditMat-DestroyModalRight"
     >
       <div :style="hiddens" data-testid="ModalAddEditMat-Hiddens">
-        <div v-if="typeObject === MaterialTypes.type">
+        <div v-if="typeObject === TypeSubTypeEntities.type">
           <h3 data-testid="ModalAddEditMat-typeObject-TYPE">
             {{ props.typeMaterial ? 'Редактирование' : 'Создание' }} типа
             материала (тип профиля заготовки)
@@ -369,7 +369,7 @@
         </div>
 
         <div
-          v-if="typeObject === MaterialTypes.subtype"
+          v-if="typeObject === TypeSubTypeEntities.subtype"
           data-testid="ModalAddEditMat-TypeObject-SubType"
         >
           <h3 data-testid="ModalAddEditMat-TypeObject-SubTypeTitle">
@@ -483,7 +483,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { IModalAddEditMatProps } from '@/components/Materials/interfaces/interfaces';
 import { sha256 } from 'js-sha256';
-import { MaterialTypes } from '@sep-erp-server/zod-shared';
+import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 
 const authStore = useAuthStore();
 const materialStore = useMaterialStore();
@@ -562,11 +562,11 @@ onMounted(() => {
 
   state.objectName = props.typeMaterial.name;
 
-  if (props.typeObject == MaterialTypes.type) {
+  if (props.typeObject == TypeSubTypeEntities.type) {
     state.characteristics = props.typeMaterial.characteristics;
   }
 
-  if (props.typeObject == MaterialTypes.subtype) {
+  if (props.typeObject == TypeSubTypeEntities.subtype) {
     state.density = props.typeMaterial.density;
   }
 });

@@ -156,7 +156,7 @@ export const useMaterialStore = defineStore('material', {
       await this.pushAllMaterialsSubtypePagination(result);
       return result;
     },
-    async createMaterialType(materialTypes) {
+    async createMaterialType(TypeSubTypeEntities) {
       const res = await Req(`api/material/type-material`, {
         method: 'post',
         headers: {
@@ -164,7 +164,7 @@ export const useMaterialStore = defineStore('material', {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          ...materialTypes
+          ...TypeSubTypeEntities
         })
       });
 
@@ -833,8 +833,8 @@ export const useMaterialStore = defineStore('material', {
         this._materials.sort((a, b) => b.shipments_kolvo - a.shipments_kolvo);
       }
     },
-    setOneTypeMaterialMytation(materialTypes) {
-      this._setOneTypeM = materialTypes;
+    setOneTypeMaterialMytation(TypeSubTypeEntities) {
+      this._setOneTypeM = TypeSubTypeEntities;
     },
     // Кладем
     setDeficitToPlan(mats) {

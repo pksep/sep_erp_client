@@ -11,7 +11,7 @@
     >
       <div :style="hiddens" data-testid="ModalAddEditInstrument-Hiddens">
         <div
-          v-if="props.parametrs.instrument === MaterialTypes.type"
+          v-if="props.parametrs.instrument === TypeSubTypeEntities.type"
           data-testid="ModalAddEditInstrument-TypeSection"
         >
           <h3 data-testid="ModalAddEditInstrument-TypeTitle">
@@ -128,7 +128,7 @@
         </div>
 
         <div
-          v-if="props.parametrs.instrument == MaterialTypes.subtype"
+          v-if="props.parametrs.instrument == TypeSubTypeEntities.subtype"
           data-testid="ModalAddEditInstrument-SubtypeSection"
         >
           <h3 data-testid="ModalAddEditInstrument-SubtypeTitle">
@@ -207,7 +207,7 @@ import { useAuthStore } from '@/stores/auth';
 import { IModalAddEditInstrumentProps } from '@/components/Instrument/interfaces/interfaces';
 import { sha256 } from 'js-sha256';
 import { useInstrumentStore } from '@/stores/instrument';
-import { MaterialTypes } from '@sep-erp-server/zod-shared';
+import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 
 const emits = defineEmits(['unmount']);

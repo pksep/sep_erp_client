@@ -27,21 +27,21 @@
         <button
           data-testid="BaseOborud-Button-CreateType"
           class="btn-add btn-small"
-          @click="create(MaterialTypes.type)"
+          @click="create(TypeSubTypeEntities.type)"
         >
           Создать
         </button>
         <button
           data-testid="BaseOborud-Button-EditType"
           class="btn-small"
-          @click="edit(MaterialTypes.type, 'edit')"
+          @click="edit(TypeSubTypeEntities.type, 'edit')"
         >
           Редактировать
         </button>
         <button
           data-testid="BaseOborud-Button-RemoveType"
           class="btn-small"
-          @click="remove(MaterialTypes.type)"
+          @click="remove(TypeSubTypeEntities.type)"
         >
           Удалить
         </button>
@@ -65,21 +65,21 @@
         <button
           data-testid="BaseOborud-Button-CreatePodType"
           class="btn-add btn-small"
-          @click="create(MaterialTypes.subtype)"
+          @click="create(TypeSubTypeEntities.subtype)"
         >
           Создать
         </button>
         <button
           data-testid="BaseOborud-Button-EditPodType"
           class="btn-small"
-          @click="edit(MaterialTypes.subtype, 'edit')"
+          @click="edit(TypeSubTypeEntities.subtype, 'edit')"
         >
           Редактировать
         </button>
         <button
           data-testid="BaseOborud-Button-RemovePodType"
           class="btn-small"
-          @click="remove(MaterialTypes.subtype)"
+          @click="remove(TypeSubTypeEntities.subtype)"
         >
           Удалить
         </button>
@@ -102,7 +102,7 @@ import ModalAddEditEquipment from '@/components/Equipment/ModalAddEditEquipment'
 import { useAuthStore } from '@/stores/auth';
 import { useEquipmentStore } from '@/stores/equipment';
 import PaginationTable from '@/UI/PaginationTable';
-import { MaterialTypes } from '@sep-erp-server/zod-shared';
+import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 
 const equipmentStore = useEquipmentStore();
 const authStore = useAuthStore();
@@ -130,7 +130,7 @@ const typeEquipmentRef = ref(null);
 const unmount = async res => {
   if (!res) return 0;
 
-  if (res.type == MaterialTypes.type) {
+  if (res.type == TypeSubTypeEntities.type) {
     if (res.action == 'edit')
       await equipmentStore.updateEquipmentType({
         id: state.equipmentType.id,
@@ -140,7 +140,7 @@ const unmount = async res => {
       await equipmentStore.addEquipmentType({ name: res.name });
   }
 
-  if (res.type == MaterialTypes.subtype) {
+  if (res.type == TypeSubTypeEntities.subtype) {
     if (res.action == 'create') {
       if (!state.equipmentType) return 0;
       await equipmentStore.createEquipmentPT({
@@ -193,19 +193,20 @@ const clearEquipmentSubtype = () => {
 };
 
 const create = (equipment, type = 'create') => {
-  if (equipment == MaterialTypes.subtype) {
+  if (equipment == TypeSubTypeEntities.subtype) {
     if (!state.equipmentType) return 0;
     state.parametrs = { equipment, type, parent: state.equipmentType };
   }
 
-  if (equipment == MaterialTypes.type) state.parametrs = { equipment, type };
+  if (equipment == TypeSubTypeEntities.type)
+    state.parametrs = { equipment, type };
 
   state.keyModals = random(1, 999);
   state.showIs = true;
 };
 
 const edit = (equipment, type = 'edit') => {
-  if (equipment == MaterialTypes.type) {
+  if (equipment == TypeSubTypeEntities.type) {
     if (!state.equipmentType) return 0;
     state.parametrs = {
       equipment,
@@ -214,7 +215,7 @@ const edit = (equipment, type = 'edit') => {
     };
   }
 
-  if (equipment == MaterialTypes.subtype) {
+  if (equipment == TypeSubTypeEntities.subtype) {
     if (!state.equipmentSubtype) return 0;
 
     state.parametrs = {
@@ -230,9 +231,9 @@ const edit = (equipment, type = 'edit') => {
 };
 
 const remove = async type => {
-  if (type == MaterialTypes.type && state.equipmentType)
+  if (type == TypeSubTypeEntities.type && state.equipmentType)
     await equipmentStore.removeEquipmentType(state.equipmentType.id);
-  if (type == MaterialTypes.subtype && state.equipmentSubtype)
+  if (type == TypeSubTypeEntities.subtype && state.equipmentSubtype)
     await equipmentStore.removeEquipmentPType(state.equipmentSubtype.id);
 };
 

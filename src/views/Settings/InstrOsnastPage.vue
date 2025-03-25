@@ -27,21 +27,21 @@
       >
         <button
           class="btn-add btn-small"
-          @click="create(MaterialTypes.type)"
+          @click="create(TypeSubTypeEntities.type)"
           data-testid="InstrOsnastPage-TypeInstrumentButton-Create"
         >
           Создать
         </button>
         <button
           class="btn-small"
-          @click="edit(MaterialTypes.type, 'edit')"
+          @click="edit(TypeSubTypeEntities.type, 'edit')"
           data-testid="InstrOsnastPage-TypeInstrumentButton-Edit"
         >
           Редактировать
         </button>
         <button
           class="btn-small"
-          @click="remove(MaterialTypes.type)"
+          @click="remove(TypeSubTypeEntities.type)"
           data-testid="InstrOsnastPage-TypeInstrumentButton-Delete"
         >
           Удалить
@@ -71,21 +71,21 @@
       >
         <button
           class="btn-add btn-small"
-          @click="create(MaterialTypes.subtype)"
+          @click="create(TypeSubTypeEntities.subtype)"
           data-testid="InstrOsnastPage-SubtypeInstrumentButton-Create"
         >
           Создать
         </button>
         <button
           class="btn-small"
-          @click="edit(MaterialTypes.subtype, 'edit')"
+          @click="edit(TypeSubTypeEntities.subtype, 'edit')"
           data-testid="InstrOsnastPage-SubtypeInstrumentButton-Edit"
         >
           Редактировать
         </button>
         <button
           class="btn-small"
-          @click="remove(MaterialTypes.subtype)"
+          @click="remove(TypeSubTypeEntities.subtype)"
           data-testid="InstrOsnastPage-SubtypeInstrumentButton-Delete"
         >
           Удалить
@@ -110,7 +110,7 @@ import ModalAddEditInstrument from '@/components/Instrument/ModalAddEditInstrume
 import { useAuthStore } from '@/stores/auth';
 import { useInstrumentStore } from '@/stores/instrument';
 import PaginationTable from '@/UI/PaginationTable';
-import { MaterialTypes } from '@sep-erp-server/zod-shared';
+import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 
 const instrumentStore = useInstrumentStore();
@@ -146,7 +146,7 @@ const typeInstrumentRef = ref(null);
 const unmount = async res => {
   if (!res) return 0;
 
-  if (res.type == MaterialTypes.type) {
+  if (res.type == TypeSubTypeEntities.type) {
     if (res.action == 'edit')
       await instrumentStore.updateTInstrument({
         id: state.instrumentType.id,
@@ -159,7 +159,7 @@ const unmount = async res => {
         instance_type: res.instance_type
       });
   }
-  if (res.type == MaterialTypes.subtype) {
+  if (res.type == TypeSubTypeEntities.subtype) {
     if (!state.instrumentType) return 0;
     if (res.action == 'create')
       await instrumentStore.addNewPTInstrument({
@@ -210,11 +210,12 @@ const clickItem = async (instrument, type) => {
 };
 
 const create = (instrument, type = 'create'): void => {
-  if (instrument == MaterialTypes.subtype) {
+  if (instrument == TypeSubTypeEntities.subtype) {
     if (!state.instrumentType) return showMessage('', 'Выберете тип.', 'w');
     state.parametrs = { instrument, type, parent: state.instrumentType };
   }
-  if (instrument == MaterialTypes.type) state.parametrs = { instrument, type };
+  if (instrument == TypeSubTypeEntities.type)
+    state.parametrs = { instrument, type };
 
   state.keyModals = random(2, 999);
   state.showIs = true;
@@ -223,7 +224,7 @@ const create = (instrument, type = 'create'): void => {
 const edit = (instrument, type = 'edit'): void => {
   if (!state.instrumentType) return showMessage('', 'Выберете тип.', 'w');
 
-  if (instrument == MaterialTypes.type) {
+  if (instrument == TypeSubTypeEntities.type) {
     state.parametrs = {
       instrument,
       type,
@@ -235,7 +236,7 @@ const edit = (instrument, type = 'edit'): void => {
     };
   }
 
-  if (instrument == MaterialTypes.subtype) {
+  if (instrument == TypeSubTypeEntities.subtype) {
     if (!state.instrumentSubtype)
       return showMessage('', 'Выберете подтип.', 'w');
     state.parametrs = {
@@ -254,9 +255,9 @@ const edit = (instrument, type = 'edit'): void => {
 };
 
 const remove = async type => {
-  if (type == MaterialTypes.type && state.instrumentType)
+  if (type == TypeSubTypeEntities.type && state.instrumentType)
     await instrumentStore.removeTInstrument(state.instrumentType.id);
-  if (type == MaterialTypes.subtype && state.instrumentSubtype)
+  if (type == TypeSubTypeEntities.subtype && state.instrumentSubtype)
     await instrumentStore.removePTInstrument(state.instrumentSubtype.id);
 };
 </script>

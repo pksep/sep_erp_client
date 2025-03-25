@@ -1,6 +1,6 @@
 import type {
   InstansMaterial,
-  MaterialTypes
+  TypeSubTypeEntities
 } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 
@@ -9,7 +9,7 @@ export interface IMaterialTableListProps {
 }
 
 export interface IModalAddEditMatProps extends IDataTestidProp {
-  typeObject?: MaterialTypes;
+  typeObject?: TypeSubTypeEntities;
   typeMaterial: any;
   instance?: number;
 }

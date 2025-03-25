@@ -11,7 +11,7 @@
     >
       <div :style="hiddens" data-testid="ModalAddEditEquipment-hiddens">
         <div
-          v-if="props.parametrs.equipment == MaterialTypes.type"
+          v-if="props.parametrs.equipment == TypeSubTypeEntities.type"
           data-testid="ModalAddEditEquipment-ParametersEquipment"
         >
           <h3 data-testid="ModalAddEditEquipment-title-type">
@@ -74,7 +74,7 @@
           <span style="font-weight: bold">Тип: </span
           ><span>{{ props.parametrs.parent.name }}</span>
         </p>
-        <div v-if="props.parametrs.equipment == MaterialTypes.subtype">
+        <div v-if="props.parametrs.equipment == TypeSubTypeEntities.subtype">
           <h3 data-testid="ModalAddEditEquipment-Title-Subtype">
             {{ state.titleapp }} подтипа оборудования
           </h3>
@@ -142,7 +142,7 @@ import { useAuthStore } from '@/stores/auth';
 import { IModalAddEditEquipmentProps } from '@/components/Equipment/interfaces/interfaces';
 import { useEquipmentStore } from '@/stores/equipment';
 import { sha256 } from 'js-sha256';
-import { MaterialTypes } from '@sep-erp-server/zod-shared';
+import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 
 const authStore = useAuthStore();
 const equipmentStore = useEquipmentStore();

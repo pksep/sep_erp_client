@@ -22,21 +22,21 @@
       >
         <button
           class="btn-add btn-small"
-          @click="createEditMat(MaterialTypes.type)"
+          @click="createEditMat(TypeSubTypeEntities.type)"
           data-testid="MaterialsPage-TypeMaterialButton-Create"
         >
           Создать
         </button>
         <button
           class="btn-small"
-          @click="createEditMat(MaterialTypes.type, 'edit')"
+          @click="createEditMat(TypeSubTypeEntities.type, 'edit')"
           data-testid="MaterialsPage-TypeMaterialButton-Edit"
         >
           Редактировать
         </button>
         <button
           class="btn-small"
-          @click="removeItem(MaterialTypes.type)"
+          @click="removeItem(TypeSubTypeEntities.type)"
           data-testid="MaterialsPage-TypeMaterialButton-Delete"
         >
           Удалить
@@ -65,14 +65,14 @@
       >
         <button
           class="btn-add btn-small"
-          @click="createEditMat(MaterialTypes.subtype)"
+          @click="createEditMat(TypeSubTypeEntities.subtype)"
           data-testid="MaterialsPage-SubtypeMaterialButton-Create"
         >
           Создать
         </button>
         <button
           class="btn-small"
-          @click="createEditMat(MaterialTypes.subtype, 'edit')"
+          @click="createEditMat(TypeSubTypeEntities.subtype, 'edit')"
           data-testid="MaterialsPage-SubtypeMaterialButton-Edit"
         >
           Редактировать
@@ -108,7 +108,10 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
-import { InstansMaterial, MaterialTypes } from '@sep-erp-server/zod-shared';
+import {
+  InstansMaterial,
+  TypeSubTypeEntities
+} from '@sep-erp-server/zod-shared';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
@@ -123,7 +126,7 @@ const state = reactive({
   material: null,
   subtype: null,
 
-  typeObject: MaterialTypes.type, //  MaterialTypes.subtype
+  typeObject: TypeSubTypeEntities.type, //  TypeSubTypeEntities.subtype
   selectInstance: null,
   instance: null,
   typeMaterialId: null,
@@ -148,7 +151,7 @@ const unmount = async res => {
 
   state.loader = true;
   // Сохраняем/Обновляем ТИП
-  if (state.typeObject === MaterialTypes.type) {
+  if (state.typeObject === TypeSubTypeEntities.type) {
     data.characteristics = res?.characteristics;
 
     if (res?.typeMaterial) {
@@ -159,7 +162,7 @@ const unmount = async res => {
   }
 
   // Сохраняем/Обновляем ПОДТИП
-  if (state.typeObject === MaterialTypes.subtype) {
+  if (state.typeObject === TypeSubTypeEntities.subtype) {
     if (!state.subtype?.id) {
       state.loader = false;
       return showMessage('', 'Тип не выбран или произошла ошибка', 'w');
@@ -191,14 +194,15 @@ const createEditMat = (typeMat, typeOpen = 'create') => {
   state.typeObject = typeMat;
   if (typeOpen === 'create') {
     state.selectInstance = null;
-    if (typeMat === MaterialTypes.subtype && !state.material) {
+    if (typeMat === TypeSubTypeEntities.subtype && !state.material) {
       return showMessage('', 'Сначала выберите тип', 'i');
     }
   }
 
   if (typeOpen === 'edit') {
-    if (typeMat === MaterialTypes.type) state.selectInstance = state.material;
-    else if (typeMat === MaterialTypes.subtype) {
+    if (typeMat === TypeSubTypeEntities.type)
+      state.selectInstance = state.material;
+    else if (typeMat === TypeSubTypeEntities.subtype) {
       state.selectInstance = state.subtype;
     } else state.selectInstance = null;
   }
@@ -227,10 +231,10 @@ const removeSubtype = () => {
   materialStore.deleteSubtype(state.subtype.id);
 };
 
-const removeItem = (type = MaterialTypes.type) => {
+const removeItem = (type = TypeSubTypeEntities.type) => {
   if (!state.material) return 0;
 
-  if (type == MaterialTypes.type) {
+  if (type == TypeSubTypeEntities.type) {
     materialStore.removeMaterialType(state.material.id);
     state.material = null;
   }

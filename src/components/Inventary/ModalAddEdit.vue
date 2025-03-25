@@ -8,7 +8,7 @@
     <div :class="destroyModalRight" data-testid="ModalAddEdit-Destroy-Right">
       <div :style="hiddens" data-testid="ModalAddEdit-Destroy-hiddens">
         <div
-          v-if="parametrs.inventary == MaterialTypes.type"
+          v-if="parametrs.inventary == TypeSubTypeEntities.type"
           data-testid="ModalAddEdit-Destroy-Inventary"
         >
           <h3 data-testid="ModalAddEdit-Input-Headings">
@@ -40,7 +40,7 @@
         </p>
         <div
           data-testid="ModalAddEdit-InventaryTypes"
-          v-if="parametrs.inventary == MaterialTypes.subtype"
+          v-if="parametrs.inventary == TypeSubTypeEntities.subtype"
         >
           <h3 data-testid="ModalAddEdit-InventaryTypes-Title">
             {{ state.titleapp }} подтипа непроизв. техники и инвентаря
@@ -119,7 +119,7 @@ import { useAuthStore } from '@/stores/auth';
 import { IModalAddEditProps } from '@/components/Inventary/interfaces/interfaces';
 import { sha256 } from 'js-sha256';
 import { useInventaryStore } from '@/stores/inventary';
-import { MaterialTypes } from '@sep-erp-server/zod-shared';
+import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =

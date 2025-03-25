@@ -26,21 +26,21 @@
         <button
           v-if="state.hasAcess"
           class="btn-add btn-small"
-          @click="create(MaterialTypes.type)"
+          @click="create(TypeSubTypeEntities.type)"
           data-testid="BaseTechInvPage-Button-CreateType"
         >
           Создать
         </button>
         <button
           class="btn-small"
-          @click="edit(MaterialTypes.type, 'edit')"
+          @click="edit(TypeSubTypeEntities.type, 'edit')"
           data-testid="BaseTechInvPage-Button-EditType"
         >
           Редактировать
         </button>
         <button
           class="btn-small"
-          @click="remove(MaterialTypes.type)"
+          @click="remove(TypeSubTypeEntities.type)"
           data-testid="BaseTechInvPage-Button-RemoveType"
         >
           Удалить
@@ -73,21 +73,21 @@
       >
         <button
           class="btn-add btn-small"
-          @click="create(MaterialTypes.subtype)"
+          @click="create(TypeSubTypeEntities.subtype)"
           data-testid="BaseTechInvPage-Button-CreatePodType"
         >
           Создать
         </button>
         <button
           class="btn-small"
-          @click="edit(MaterialTypes.subtype, 'edit')"
+          @click="edit(TypeSubTypeEntities.subtype, 'edit')"
           data-testid="BaseTechInvPage-Button-EditPodType"
         >
           Редактировать
         </button>
         <button
           class="btn-small"
-          @click="remove(MaterialTypes.subtype)"
+          @click="remove(TypeSubTypeEntities.subtype)"
           data-testid="BaseTechInvPage-Button-RemovePodType"
         >
           Удалить
@@ -111,7 +111,7 @@ import { computed, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useInventaryStore } from '@/stores/inventary';
 import PaginationTable from '@/UI/PaginationTable';
-import { MaterialTypes } from '@sep-erp-server/zod-shared';
+import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 
 const inventaryStore = useInventaryStore();
 const authStore = useAuthStore();
@@ -144,7 +144,7 @@ const typeInventarRef = ref(null);
 const unmount = res => {
   if (!res) return 0;
 
-  if (res.type == MaterialTypes.type) {
+  if (res.type == TypeSubTypeEntities.type) {
     if (res.action == 'edit')
       inventaryStore.updateNewTInventary({
         id: state.inventaryType.id,
@@ -155,7 +155,7 @@ const unmount = res => {
         name: res.name
       });
   }
-  if (res.type == MaterialTypes.subtype) {
+  if (res.type == TypeSubTypeEntities.subtype) {
     if (res.action == 'create') {
       if (!state.inventaryType)
         return showMessage('', 'Сначала выберите тип', 'w');
@@ -202,18 +202,19 @@ const clickItem = async (inventary, type) => {
 };
 
 const create = (inventary, type = 'create') => {
-  if (inventary == MaterialTypes.subtype) {
+  if (inventary == TypeSubTypeEntities.subtype) {
     if (!state.inventaryType) return 0;
     state.parametrs = { inventary, type, parent: state.inventaryType };
   }
-  if (inventary == MaterialTypes.type) state.parametrs = { inventary, type };
+  if (inventary == TypeSubTypeEntities.type)
+    state.parametrs = { inventary, type };
 
   state.keyModalInventary = random(2, 999);
   state.showModalInventary = true;
 };
 
 const edit = (inventary, type = 'edit') => {
-  if (inventary == MaterialTypes.type) {
+  if (inventary == TypeSubTypeEntities.type) {
     if (!state.inventaryType) return 0;
     state.parametrs = {
       inventary,
@@ -222,7 +223,7 @@ const edit = (inventary, type = 'edit') => {
     };
   }
 
-  if (inventary == MaterialTypes.subtype) {
+  if (inventary == TypeSubTypeEntities.subtype) {
     if (!state.inventarySubtype) return 0;
     state.parametrs = {
       inventary,
@@ -241,9 +242,9 @@ const clearInventarySubtype = () => {
   inventaryStore.clearInventarySubtype();
 };
 const remove = async type => {
-  if (type == MaterialTypes.type && state.inventaryType)
+  if (type == TypeSubTypeEntities.type && state.inventaryType)
     await inventaryStore.removeTInventary(state.inventaryType.id);
-  if (type == MaterialTypes.subtype && state.inventarySubtype)
+  if (type == TypeSubTypeEntities.subtype && state.inventarySubtype)
     await inventaryStore.removePTInventary(state.inventarySubtype.id);
 };
 </script>
