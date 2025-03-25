@@ -5,6 +5,7 @@
     :is-disabled="state.isDisabled"
     :list="getListMaterial()"
     v-model="state.material"
+    is-designation-possible-to-edit
     @response="response"
     :getOne="props.getOneMaterial"
   >
@@ -42,6 +43,7 @@ const state = reactive({
   isDisabled: true,
   materialList: [],
   pokDetList: [],
+  openModal: false,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseMaterial', 'changeEverything')
   )
@@ -102,5 +104,13 @@ onMounted(async () => {
 
 :deep(table.table-yui-kit tbody.table-yui-kit__tbody) {
   min-height: 62vh;
+}
+
+:deep(div.tables) {
+  gap: 15px;
+}
+
+:deep(div.switch) {
+  margin-top: 0;
 }
 </style>
