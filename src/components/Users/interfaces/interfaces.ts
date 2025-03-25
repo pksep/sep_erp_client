@@ -62,3 +62,7 @@ export interface IUsersFileWithChoose extends IUsersFile {
 export interface IUsersFileTableProps {
   files: IUsersFile[];
 }
+
+export interface IUsersFileTableEmit {
+  (e: 'unmount-change', ids: number[]): void;
+}

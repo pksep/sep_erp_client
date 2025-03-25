@@ -1,3 +1,4 @@
+import { IFile } from '@/stores/interfaces/files';
 import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 
@@ -67,12 +68,12 @@ export const useFilesStore = defineStore('files', {
       return await res.json();
     },
 
-    async pushDocuments(data) {
+    async pushDocuments(data): Promise<IFile[]> {
       const res = await Req(`api/documents/add`, {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
+      if (!res.ok) return;
       const respons = await res.json();
       return respons;
     },

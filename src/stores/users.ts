@@ -7,6 +7,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { IFullUser, IPaginationUsers, IUser } from '@/stores/interfaces/users';
 import GetAllUsersDto from '@/stores/dto/users/get-all-users.dto';
+import AttachFileToUserDto from '@/stores/dto/users/attach-file-to-user.dto';
 
 export const useUsersStore = defineStore('users', {
   state: () => ({
@@ -168,7 +169,7 @@ export const useUsersStore = defineStore('users', {
       const respons = await res.json();
       return respons;
     },
-    async attachFileToUser(data) {
+    async attachFileToUser(data: AttachFileToUserDto) {
       const res = await Req(`api/users/files/${data.user_id}/${data.file_id}`);
       if (!res.ok) return false;
 

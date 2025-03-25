@@ -55,8 +55,8 @@
             >
               <template #left-icon>
                 <YIcon
-                  :width="13"
-                  :height="13"
+                  :width="16"
+                  :height="16"
                   name="plus"
                   data-testid="UsersPage-Content-Buttons-Button-1-Icon"
                 />
@@ -72,8 +72,8 @@
             >
               <template #left-icon>
                 <YIcon
-                  :width="13"
-                  :height="13"
+                  :width="16"
+                  :height="16"
                   name="editing"
                   data-testid="UsersPage-Content-Buttons-Button-2-Icon"
                 />
@@ -101,11 +101,11 @@
             </YButton>
           </div>
         </div>
-        <Transition name="profile">
-          <div v-if="selectUser" class="users-page__column">
-            <UsersBlock :user="userData" />
-          </div>
-        </Transition>
+        <div class="users-page__column">
+          <Transition name="profile">
+            <UsersBlock v-if="selectUser" :user="userData" />
+          </Transition>
+        </div>
       </div>
 
       <ModalConfirm

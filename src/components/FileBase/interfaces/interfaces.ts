@@ -1,3 +1,4 @@
+import { IFile } from '@/stores/interfaces/files';
 import { ModelDocuments } from '@sep-erp-server/zod-shared';
 
 export interface IAssignProps {
@@ -19,6 +20,11 @@ export interface IMiniTableProps {
 
 export interface IModalAddFileProps {
   parametrs: any;
+}
+
+export interface IModalAddFileEmit {
+  (e: 'unmount', params: IFile[]): void;
+  (e: 'unmount-close'): void;
 }
 
 export interface IModalBaseFilesProps {

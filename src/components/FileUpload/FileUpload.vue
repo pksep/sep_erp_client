@@ -5,6 +5,7 @@
       class="file-upload__input"
       :data-testId="`$FileUpload-${id}-input`"
       :accept
+      :multiple
       @change="handleChange"
     />
 
@@ -31,7 +32,9 @@ defineOptions({
   name: 'FileUpload'
 });
 
-defineProps<IFileUploadProps>();
+withDefaults(defineProps<IFileUploadProps>(), {
+  multiple: false
+});
 const emit = defineEmits<IFileUploadEmit>();
 const id = useId();
 const label = ref<string>('Прикрепить документ');

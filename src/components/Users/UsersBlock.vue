@@ -73,11 +73,39 @@
       <div class="users-block__info-title">Медиа файлы</div>
 
       <div class="users-block__flex">
-        <YSlide />
+        <YSlider v-if="files.length" :items="filesPath" />
 
         <div class="users-block__column">
-          <UsersFileTable :files="formatedFile" />
-          <FileUpload accept=".png" />
+          <UsersFileTable
+            v-if="files.length"
+            :files="formatedFile"
+            @unmount-change="handleChangeChooseFiles"
+          />
+
+          <div v-if="files.length" class="users-block__buttons">
+            <YButton class="users-block__button small">
+              <template #left-icon>
+                <YIcon :width="16" :height="16" name="printer" />
+              </template>
+
+              <template #default> Печать</template>
+            </YButton>
+
+            <YButton v-if="isEdit || isCreated" class="users-block__button">
+              <template #left-icon>
+                <YIcon :width="16" :height="16" name="trash" />
+              </template>
+
+              <template #default> Удалить</template>
+            </YButton>
+          </div>
+
+          <FileUpload
+            v-if="isEdit || isCreated"
+            accept=".png"
+            multiple
+            @unmount-change="handleChooseFile"
+          />
         </div>
       </div>
     </div>
@@ -93,6 +121,13 @@
 
       <YButton>Сохранить</YButton>
     </div>
+
+    <ModalAddFile
+      v-if="isShowFileModal"
+      :parametrs="loadedFiles"
+      @unmount-close="hideModal"
+      @unmount="handleAddedFile"
+    />
   </div>
 </template>
 
@@ -104,14 +139,18 @@ import {
   IUsersBlockProps,
   IUsersFile
 } from '@/components/Users/interfaces/interfaces';
+import ModalAddFile from '@/components/Users/ModalAddFile.vue';
 import UsersFileTable from '@/components/Users/UsersFileTable.vue';
 import { IFile } from '@/stores/interfaces/files';
+import { IFullUser } from '@/stores/interfaces/users';
+import { useUsersStore } from '@/stores/users';
+import { isArray } from 'lodash';
 import { computed, ref, watchEffect } from 'vue';
 
 defineOptions({
   name: 'UsersBlock'
 });
-
+const usersStore = useUsersStore();
 const props = withDefaults(defineProps<IUsersBlockProps>(), {
   type: 'show'
 });
@@ -137,10 +176,21 @@ const getResetForm = (): IUserForm => ({
 });
 const user = ref<IUserForm>(getResetForm());
 const files = ref<IFile[] | null>(null);
+const loadedFiles = ref<File[]>();
 const inputMessage = ref<string>('Введите ФИО');
 const formatedFile = computed<IUsersFile[]>(() =>
   files.value.map(file => ({ id: file.id, name: file.name }))
 );
+const filesPath = computed(() => {
+  if (files.value) {
+    return files.value.map(file => ({
+      path: import.meta.env.VITE_PATH_TO_SERVER + '/' + file.path
+    }));
+  }
+
+  return [];
+});
+const choosenFiles = ref<IFile[]>([]);
 const isShow = computed(() => props.type === 'show');
 const isCreated = computed(() => props.type === 'create');
 const isEdit = computed(() => props.type === 'edit');
@@ -154,6 +204,8 @@ const onlineDate = computed(() => {
 
   return 'никогда';
 });
+
+const isShowFileModal = ref<boolean>(false);
 
 watchEffect(() => {
   if (props.user) {
@@ -192,8 +244,65 @@ watchEffect(() => {
   inputMessage.value = 'Введите Фио';
 });
 
+const hideModal = (): void => {
+  isShowFileModal.value = false;
+};
+const showFileModal = (): void => {
+  isShowFileModal.value = true;
+};
+
 const handleEditAvatar = (): void => {
   console.log('edit avata by user ');
+};
+
+const handleChooseFile = (files: FileList | null): void => {
+  if (files) {
+    const itemFiles: File[] = [];
+
+    for (const file of files) {
+      itemFiles.push(file);
+    }
+    loadedFiles.value = itemFiles;
+
+    showFileModal();
+  }
+};
+
+const handleAddedFile = async (value: IFile[]): Promise<void> => {
+  if (value.length) {
+    const promiseArray = [];
+    value.forEach(async file => {
+      const req = usersStore.attachFileToUser({
+        user_id: props.user.id,
+        file_id: file.id
+      });
+
+      promiseArray.push(req);
+    });
+
+    await Promise.all(promiseArray);
+    addFiles(value);
+  }
+};
+
+const handleChangeChooseFiles = (ids: number[]): void => {
+  choosenFiles.value = files.value.filter(file => ids.includes(file.id));
+};
+
+const addFiles = (value: IFile[] | IFile): void => {
+  if (files.value) {
+    if (isArray(value)) {
+      files.value.push(...value);
+    } else {
+      files.value.push(value);
+    }
+  } else {
+    if (isArray(value)) {
+      files.value = value;
+    } else {
+      files.value = [value];
+    }
+  }
 };
 </script>
 
@@ -201,7 +310,8 @@ const handleEditAvatar = (): void => {
 .users-block,
 .users-block__info,
 .users-block__header,
-.users-block__head {
+.users-block__head,
+.users-block__column {
   display: flex;
   flex-direction: column;
 }
@@ -282,7 +392,30 @@ const handleEditAvatar = (): void => {
   margin: 0;
 }
 
-.users-block__attr {
+.users-block__flex {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.users-block__flex > * {
+  max-width: 50%;
+  flex: 1 1 45%;
+}
+
+@media (max-width: 1700px) {
+  .users-block__flex {
+    flex-direction: column;
+  }
+
+  .users-block__flex > * {
+    max-width: none;
+    flex: auto;
+  }
+}
+
+.users-block__column {
+  gap: 10px;
 }
 
 .users-block__label {
@@ -302,5 +435,15 @@ const handleEditAvatar = (): void => {
 .users-block .users-block__checkbox {
   margin: 0;
   --size: 20px;
+}
+
+.users-block__buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.users-block__button {
+  padding: 10.5px 13px;
 }
 </style>
