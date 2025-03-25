@@ -198,6 +198,7 @@ const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
     byOrder: filters?.byOrder,
     onlyDeficit: filters.onlyDeficit,
     workingType: filters.productionOperationType,
+    childrenByProductionTaskIds: filters.childrenByProductionTaskIds,
     searchStr: filters.searchStr,
     range: filters.range
   };
@@ -205,6 +206,7 @@ const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
   const detailSorting: IDescriptionFilters = {
     byOrder: filters.byOrder,
     onlyDeficit: filters.onlyDeficit,
+    childrenByProductionTaskIds: filters.childrenByProductionTaskIds,
     byParents: {
       cbedIds: filters.byParents.cbedIds,
       productIds: filters.byParents.productIds
