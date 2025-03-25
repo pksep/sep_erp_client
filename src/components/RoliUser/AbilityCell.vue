@@ -74,7 +74,7 @@ const change = (): void => {
 }
 
 .ability-cell {
-  justify-content: center;
+  justify-content: space-between;
   gap: 15px;
 }
 
