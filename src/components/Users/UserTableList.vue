@@ -71,7 +71,7 @@
             v-for="user in state.getUsers"
             :key="user.id"
             :data-testid="`UserTableList-Tbody-TableRow${user.id}`"
-            @click="getCheckUser(state.selectUserId !== user.id, user)"
+            @click="getCheckUser(!state.checked[user.id], user)"
           >
             <td
               class="table-yui-kit__td"
@@ -82,6 +82,7 @@
                 data-testid="UserTableList-Tbody-CheckboxInput"
                 :modelValue="state.checked[user.id]"
                 @update:modelValue="val => getCheckUser(val, user)"
+                @click.stop
               />
             </td>
             <td
@@ -155,7 +156,6 @@ const state = reactive({
   isChecked: false,
   isScrolling: false,
   currentPage: 1,
-  selectUserId: null,
   searchStr: '',
   getUsers: [],
   getUsersPaginate: computed(() => usersStore.getUsersPaginate),
@@ -202,11 +202,7 @@ watch(
 );
 
 const getCheckUser = (val: boolean, user): void => {
-  if (state.checked[user.id] === val) {
-    return;
-  }
   state.checked[user.id] = val;
-  state.selectUserId = user.id;
 
   const itemParent = !state.selectUsers.some(
     userItem => userItem.id === user.id
@@ -227,7 +223,6 @@ const getCheckUser = (val: boolean, user): void => {
     state.selectUsers = state.selectUsers.filter(
       userItem => userItem.id === user.id
     );
-    state.selectUserId = null;
     return;
   }
 };
