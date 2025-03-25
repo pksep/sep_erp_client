@@ -48,7 +48,7 @@
                   v-if="props.isDesignationPossibleToEdit"
                   type="text"
                   v-model="item.designation"
-                  class="table-input"
+                  class="table-input initial"
                 />
               </td>
               <td class="table-yui-kit__td" width="30%">{{ item.name }}</td>
@@ -240,6 +240,7 @@ onBeforeMount(async () => {
 .table-input {
   width: 100%;
   font-size: 14px;
+  --background: var(--blue15);
   & :deep(.input-yui-kit__input) {
     font-size: 14px !important;
   }
