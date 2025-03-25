@@ -13,7 +13,13 @@
                 placeholder="Введите наименование"
               />
             </div>
-            <YButton disabled type="outline"> Принадлежность </YButton>
+            <YButton
+              :disabled="props.action !== ActionsEnum.update"
+              type="outline"
+              @click="state.modals.accessoryModal = true"
+            >
+              Принадлежность
+            </YButton>
             <YButton
               :disabled="props.action !== ActionsEnum.update"
               type="outline"
@@ -129,7 +135,7 @@
               <tbody class="table-yui-kit__tbody">
                 <tr class="table-yui-kit__tr">
                   <td class="table-yui-kit__td">Срок поставки</td>
-                  <td class="table-yui-kit__td">дн (дни)</td>
+                  <td class="table-yui-kit__td text-center">дн (дни)</td>
                   <td class="table-yui-kit__td">
                     <YInputNumber
                       class="editor__parameters__input initial"
@@ -261,6 +267,17 @@
       :object-id="state.obj.id"
       :name="state.historyActionName"
     />
+
+    <YDialog
+      v-if="state.modals.accessoryModal"
+      width="655px"
+      height="649px"
+      class="editor__information-accessory"
+      :open="state.modals.accessoryModal"
+      @close="state.modals.accessoryModal = false"
+    >
+      <NodeTable :file="state.obj.accessory" />
+    </YDialog>
   </main>
 </template>
 <script setup lang="ts">
@@ -288,6 +305,7 @@ import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import SelectMaterialTypeTable from '@/views/Materials/SelectMaterialTypeTable.vue';
 import CharacteristicsMaterial from '@/views/Materials/CharacteristicsMaterial.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
+import NodeTable from '@/components/FileBase/NodeTable.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -305,7 +323,8 @@ const state = reactive({
   modals: {
     fileModal: false,
     showProvider: false,
-    historyModal: false
+    historyModal: false,
+    accessoryModal: false
   },
   editedParent: false,
   getUsers: computed(() => usersStore.getUsers),
@@ -472,7 +491,7 @@ watch(
 );
 
 onMounted(async () => {
-  state.obj = obj.value;
+  state.obj = JSON.parse(JSON.stringify(obj.value));
 });
 </script>
 
@@ -581,6 +600,10 @@ onMounted(async () => {
         &.center {
           display: flex;
           justify-content: center;
+        }
+
+        &.text-center {
+          text-align: center;
         }
 
         & button.button-yui-kit {

@@ -49,7 +49,8 @@ const state = reactive({
     parentId: 0,
     providers: [],
     unitsMeasurement: [],
-    characteristics: null
+    characteristics: null,
+    accessory: {}
   },
   hasAccess: computed(() =>
     authStore.hasRoleAccess('baseMaterial', 'changeEverything')
@@ -93,7 +94,7 @@ const checkedUpdate = async () => {
   state.loader = true;
   const includes = await materialStore.getIncludeForMaterial({
     id: material.id,
-    includes: ['documents', 'companies']
+    includes: ['documents', 'companies', 'detals', 'cbeds', 'products']
   });
   state.loader = false;
 
@@ -109,6 +110,12 @@ const checkedUpdate = async () => {
 
   state.obj.documents = includes.documents;
   state.obj.providers = includes.companies;
+  state.obj.accessory = {
+    buyers: includes.companies,
+    detals: includes.detals,
+    cbeds: includes.cbeds,
+    products: includes.products
+  };
 };
 /**
  * Показываем характеристику по ключу
