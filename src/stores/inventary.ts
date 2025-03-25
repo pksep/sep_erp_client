@@ -1,3 +1,4 @@
+import { showMessage } from '@/utils';
 import Req from '@/utils/req';
 import { IGetArchiveEntities } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
@@ -46,6 +47,19 @@ export const useInventaryStore = defineStore('inventary', {
       if (!res.ok) return false;
       const result = await res.json();
       this.pushAllInventaryTypePagination(result);
+    },
+    async checkNameExisting(data): Promise<number> {
+      const res = await Req(`api/inventary/name/unique`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      const result = await res.json();
+
+      return result;
     },
     async checkNameUniq(name: string) {
       const res = await Req(`api/inventary/name/check`, {
@@ -109,9 +123,9 @@ export const useInventaryStore = defineStore('inventary', {
         })
       });
 
-      if (!res.ok) return false;
-
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
       this.addNewTInventaryMutation(result);
       return result;
     },
@@ -135,9 +149,9 @@ export const useInventaryStore = defineStore('inventary', {
           ...data
         })
       });
-      if (!res.ok) return false;
-
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
       this.updateTInventary(result);
       return result;
     },
@@ -161,9 +175,9 @@ export const useInventaryStore = defineStore('inventary', {
         })
       });
 
-      if (!res.ok) return false;
-
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
       this.addNewPTInventaryMutation(result);
       return result;
     },
@@ -191,10 +205,9 @@ export const useInventaryStore = defineStore('inventary', {
           ...data
         })
       });
-
-      if (!res.ok) return false;
-
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
       this.updatePTInventary(result);
       return result;
     },

@@ -8,7 +8,7 @@
     <div :class="destroyModalRight" data-testid="ModalAddEdit-Destroy-Right">
       <div :style="hiddens" data-testid="ModalAddEdit-Destroy-hiddens">
         <div
-          v-if="parametrs.inventary == 'TYPE'"
+          v-if="parametrs.inventary == MaterialTypes.type"
           data-testid="ModalAddEdit-Destroy-Inventary"
         >
           <h3 data-testid="ModalAddEdit-Input-Headings">
@@ -21,7 +21,8 @@
               </span>
               <input
                 type="text"
-                v-model.trim="state.inputs"
+                @blur="checkNameExistingHandle"
+                v-model.trim="state.objectName"
                 data-testid="ModalAddEdit-Input-Name"
               />
             </p>
@@ -39,7 +40,7 @@
         </p>
         <div
           data-testid="ModalAddEdit-InventaryTypes"
-          v-if="parametrs.inventary == 'PODTYPE'"
+          v-if="parametrs.inventary == MaterialTypes.subtype"
         >
           <h3 data-testid="ModalAddEdit-InventaryTypes-Title">
             {{ state.titleapp }} подтипа непроизв. техники и инвентаря
@@ -53,9 +54,10 @@
                 >Наименование:
               </span>
               <input
-                data-testid="ModalAddEdit-ModalName-Inputs"
+                @blur="checkNameExistingHandle"
+                data-testid="ModalAddEdit-ModalName-objectName"
                 type="text"
-                v-model.trim="state.inputs"
+                v-model.trim="state.objectName"
               />
             </p>
           </div>
@@ -115,16 +117,21 @@ import { showMessage } from '@/utils';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { IModalAddEditProps } from '@/components/Inventary/interfaces/interfaces';
+import { sha256 } from 'js-sha256';
+import { useInventaryStore } from '@/stores/inventary';
+import { MaterialTypes } from '@sep-erp-server/zod-shared';
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 const authStore = useAuthStore();
+const inventaryStore = useInventaryStore();
 
 const props = withDefaults(defineProps<IModalAddEditProps>(), {});
 const state = reactive({
   titleapp: 'Добавление',
-  inputs: '',
+  objectName: '',
+  hashObjet: {},
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'settings',
@@ -135,33 +142,67 @@ const state = reactive({
   )
 });
 
-const create = () => {
-  if (state.inputs.length < 3)
-    return showMessage('', 'Наименование должно быть более 3-х символов', 'w');
+const checkNameExistingHandle = async (): Promise<boolean> => {
+  const hash = sha256(state.objectName);
+  let instrumentThisSameNameId;
 
-  emits('unmount', {
-    type: props.parametrs.inventary,
-    action: 'create',
-    name: state.inputs
-  });
-  destroyModalF();
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    instrumentThisSameNameId = state.hashObjet[hash];
+  } else {
+    instrumentThisSameNameId = await inventaryStore.checkNameExisting({
+      name: state.objectName,
+      type: props.parametrs.inventary
+    });
+    state.hashObjet[hash] = instrumentThisSameNameId;
+  }
+
+  if (
+    (props.parametrs?.data?.id !== instrumentThisSameNameId ||
+      !props.parametrs?.data?.id) &&
+    instrumentThisSameNameId
+  ) {
+    showMessage('', 'Сущность с данным наименованием уже существует', 'w');
+    return false;
+  }
+
+  return true;
 };
 
-const update = () => {
-  if (state.inputs.length < 3)
+const create = async () => {
+  if (state.objectName.length < 3)
+    return showMessage('', 'Наименование должно быть более 3-х символов', 'w');
+  const result = await checkNameExistingHandle();
+
+  if (result) {
+    emits('unmount', {
+      type: props.parametrs.inventary,
+      action: 'create',
+      name: state.objectName
+    });
+    destroyModalF();
+  }
+};
+
+const update = async () => {
+  if (state.objectName.length < 3)
     return showMessage('', 'Наименование должно быть более 3-х символов', 'w');
 
-  emits('unmount', {
-    type: props.parametrs.inventary,
-    action: 'edit',
-    name: state.inputs
-  });
-  destroyModalF();
+  const result = await checkNameExistingHandle();
+
+  if (result) {
+    emits('unmount', {
+      type: props.parametrs.inventary,
+      action: 'edit',
+      name: state.objectName
+    });
+    destroyModalF();
+  }
 };
 
 onMounted(() => {
   if (props.parametrs.type != 'create') state.titleapp = 'Редактирование';
-  if (props.parametrs.type == 'edit') state.inputs = props.parametrs.data.name;
+  if (props.parametrs.type == 'edit')
+    state.objectName = props.parametrs.data.name;
 });
 </script>
 

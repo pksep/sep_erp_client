@@ -88,6 +88,7 @@
                   class="name_input"
                   v-model="operation.name"
                   style="font-size: 16px"
+                  @blur="checkNameExistingHandle"
                   data-testid="OperationTehPage-Input-OperationName"
                 />
               </td>
@@ -227,6 +228,8 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
+import { showMessage } from '@/utils';
+import { sha256 } from 'js-sha256';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -238,7 +241,7 @@ const state = reactive({
   selected: null,
   span: null,
   loader: false,
-
+  hashObjet: {},
   optionsUsers: [],
 
   getUsers: computed(() => usersStore.getUsers),
@@ -264,10 +267,45 @@ const addOperation = () => {
   state.isCreate = true;
 };
 
-const saveOperation = () => {
+const checkNameExistingHandle = async (): Promise<boolean> => {
+  if (!state.selected?.name) return;
+  state.loader = true;
+  const hash = sha256(state.selected?.name);
+  let operationWithSameName;
+
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    operationWithSameName = state.hashObjet[hash];
+  } else {
+    operationWithSameName = await operationStore.checkNameExisting({
+      name: state.selected?.name
+    });
+    state.hashObjet[hash] = operationWithSameName;
+  }
+
+  state.loader = false;
+
+  if (
+    (state.selected?.id !== operationWithSameName || !state.selected?.id) &&
+    operationWithSameName
+  ) {
+    showMessage('', 'Сущность с данным наименованием уже существует', 'w');
+    return false;
+  }
+
+  return true;
+};
+
+const saveOperation = async () => {
   const lastOperation = state.operations.at(-1);
 
-  if (lastOperation?.name?.length < 2) return 0;
+  if (lastOperation?.name?.length < 2) {
+    showMessage('', 'Наименование должно быть длинее двух символов.', 'w');
+    return;
+  }
+
+  const unique = await checkNameExistingHandle();
+
+  if (!unique) return;
 
   operationStore.createTypeOperation(lastOperation);
   state.operations.splice(lastOperation, 1);
@@ -303,10 +341,19 @@ const archive = () => {
   state.operations = state.operations.filter(op => op.id != state.selected.id);
 };
 
-const editTO = () => {
-  if (!state.selected?.id) return 0;
+const editTO = async () => {
+  if (!state.selected?.id) return showMessage('', 'Выберите операцию.', 'w');
+  if (state.selected?.name?.length < 2)
+    return showMessage(
+      '',
+      'Наименование должно быть длинее двух символов.',
+      'w'
+    );
 
-  operationStore.updateTypeOperation(state.selected);
+  state.loader = true;
+  await operationStore.updateTypeOperation(state.selected);
+  state.loader = false;
+
   editButtonRef.value.classList.remove('btn-add');
   editButtonRef.value.innerText = ' Редактировать';
 };

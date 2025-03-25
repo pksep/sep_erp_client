@@ -1,3 +1,4 @@
+import { showMessage } from '@/utils';
 import Req, { Reqi } from '@/utils/req';
 import { IGetArchiveEntities } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
@@ -37,7 +38,19 @@ export const useInstrumentStore = defineStore('instrument', {
       const result = await res.json();
       this.addAllTInstrument(result);
     },
+    async checkNameExisting(data): Promise<number> {
+      const res = await Req(`api/instrument/name/unique`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      const result = await res.json();
 
+      return result;
+    },
     async checkNameUniq(name: string) {
       const res = await Req(`api/instrument/name/check`, {
         method: 'post',
@@ -64,9 +77,9 @@ export const useInstrumentStore = defineStore('instrument', {
         })
       });
 
-      if (!res.ok) return false;
-
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
       this.fetchAllInstrumentsType();
       this.addOneTInstrument(result);
     },
@@ -94,7 +107,9 @@ export const useInstrumentStore = defineStore('instrument', {
         })
       });
 
-      if (!res.ok) return false;
+      const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
       this.fetchAllInstrumentsType();
     },
     async fetchAllTypeInstrumentPagination(data) {
@@ -144,8 +159,9 @@ export const useInstrumentStore = defineStore('instrument', {
         })
       });
 
-      if (!res.ok) return false;
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
       this.addOnePTInstrument(result);
     },
     /**
@@ -173,8 +189,10 @@ export const useInstrumentStore = defineStore('instrument', {
         })
       });
 
-      if (!res.ok) return false;
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
+
       this.updatePTInstrument(result);
       this.fetchAllInstrumentsType();
     },

@@ -27,21 +27,21 @@
         <button
           data-testid="BaseOborud-Button-CreateType"
           class="btn-add btn-small"
-          @click="create('TYPE')"
+          @click="create(MaterialTypes.type)"
         >
           Создать
         </button>
         <button
           data-testid="BaseOborud-Button-EditType"
           class="btn-small"
-          @click="edit('TYPE', 'edit')"
+          @click="edit(MaterialTypes.type, 'edit')"
         >
           Редактировать
         </button>
         <button
           data-testid="BaseOborud-Button-RemoveType"
           class="btn-small"
-          @click="remove('TYPE')"
+          @click="remove(MaterialTypes.type)"
         >
           Удалить
         </button>
@@ -65,21 +65,21 @@
         <button
           data-testid="BaseOborud-Button-CreatePodType"
           class="btn-add btn-small"
-          @click="create('PODTYPE')"
+          @click="create(MaterialTypes.subtype)"
         >
           Создать
         </button>
         <button
           data-testid="BaseOborud-Button-EditPodType"
           class="btn-small"
-          @click="edit('PODTYPE', 'edit')"
+          @click="edit(MaterialTypes.subtype, 'edit')"
         >
           Редактировать
         </button>
         <button
           data-testid="BaseOborud-Button-RemovePodType"
           class="btn-small"
-          @click="remove('PODTYPE')"
+          @click="remove(MaterialTypes.subtype)"
         >
           Удалить
         </button>
@@ -102,6 +102,7 @@ import ModalAddEditEquipment from '@/components/Equipment/ModalAddEditEquipment'
 import { useAuthStore } from '@/stores/auth';
 import { useEquipmentStore } from '@/stores/equipment';
 import PaginationTable from '@/UI/PaginationTable';
+import { MaterialTypes } from '@sep-erp-server/zod-shared';
 
 const equipmentStore = useEquipmentStore();
 const authStore = useAuthStore();
@@ -128,9 +129,8 @@ const subtypeEquipmentRef = ref(null);
 const typeEquipmentRef = ref(null);
 const unmount = async res => {
   if (!res) return 0;
-  console.log('res', res);
 
-  if (res.type == 'TYPE') {
+  if (res.type == MaterialTypes.type) {
     if (res.action == 'edit')
       await equipmentStore.updateEquipmentType({
         id: state.equipmentType.id,
@@ -140,7 +140,7 @@ const unmount = async res => {
       await equipmentStore.addEquipmentType({ name: res.name });
   }
 
-  if (res.type == 'PODTYPE') {
+  if (res.type == MaterialTypes.subtype) {
     if (res.action == 'create') {
       if (!state.equipmentType) return 0;
       await equipmentStore.createEquipmentPT({
@@ -193,19 +193,19 @@ const clearEquipmentSubtype = () => {
 };
 
 const create = (equipment, type = 'create') => {
-  if (equipment == 'PODTYPE') {
+  if (equipment == MaterialTypes.subtype) {
     if (!state.equipmentType) return 0;
     state.parametrs = { equipment, type, parent: state.equipmentType };
   }
 
-  if (equipment == 'TYPE') state.parametrs = { equipment, type };
+  if (equipment == MaterialTypes.type) state.parametrs = { equipment, type };
 
   state.keyModals = random(1, 999);
   state.showIs = true;
 };
 
 const edit = (equipment, type = 'edit') => {
-  if (equipment == 'TYPE') {
+  if (equipment == MaterialTypes.type) {
     if (!state.equipmentType) return 0;
     state.parametrs = {
       equipment,
@@ -214,7 +214,7 @@ const edit = (equipment, type = 'edit') => {
     };
   }
 
-  if (equipment == 'PODTYPE') {
+  if (equipment == MaterialTypes.subtype) {
     if (!state.equipmentSubtype) return 0;
 
     state.parametrs = {
@@ -230,9 +230,9 @@ const edit = (equipment, type = 'edit') => {
 };
 
 const remove = async type => {
-  if (type == 'TYPE' && state.equipmentType)
+  if (type == MaterialTypes.type && state.equipmentType)
     await equipmentStore.removeEquipmentType(state.equipmentType.id);
-  if (type == 'PODTYPE' && state.equipmentSubtype)
+  if (type == MaterialTypes.subtype && state.equipmentSubtype)
     await equipmentStore.removeEquipmentPType(state.equipmentSubtype.id);
 };
 

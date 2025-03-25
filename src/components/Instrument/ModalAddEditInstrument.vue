@@ -11,7 +11,7 @@
     >
       <div :style="hiddens" data-testid="ModalAddEditInstrument-Hiddens">
         <div
-          v-if="props.parametrs.instrument === 'TYPE'"
+          v-if="props.parametrs.instrument === MaterialTypes.type"
           data-testid="ModalAddEditInstrument-TypeSection"
         >
           <h3 data-testid="ModalAddEditInstrument-TypeTitle">
@@ -27,7 +27,8 @@
               </span>
               <input
                 type="text"
-                v-model.trim="state.inputs"
+                @blur="checkNameExistingHandle"
+                v-model.trim="state.objectName"
                 data-testid="ModalAddEditInstrument-TypeNameInput"
               />
             </p>
@@ -125,20 +126,9 @@
             </button>
           </div>
         </div>
-        <p
-          v-if="props.parametrs.parent"
-          data-testid="ModalAddEditInstrument-ParentType"
-        >
-          <span
-            style="font-weight: bold"
-            data-testid="ModalAddEditInstrument-ParentTypeLabel"
-            >Тип: </span
-          ><span npo-copy data-testid="ModalAddEditInstrument-ParentTypeName">{{
-            props.parametrs.parent_type
-          }}</span>
-        </p>
+
         <div
-          v-if="props.parametrs.instrument == 'PODTYPE'"
+          v-if="props.parametrs.instrument == MaterialTypes.subtype"
           data-testid="ModalAddEditInstrument-SubtypeSection"
         >
           <h3 data-testid="ModalAddEditInstrument-SubtypeTitle">
@@ -156,8 +146,9 @@
                 >Наименование:
               </span>
               <input
+                @blur="checkNameExistingHandle"
                 type="text"
-                v-model.trim="state.inputs"
+                v-model.trim="state.objectName"
                 data-testid="ModalAddEditInstrument-SubtypeNameInput"
               />
             </p>
@@ -214,6 +205,10 @@ import { useModal } from '@/extensions/use-modal';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { IModalAddEditInstrumentProps } from '@/components/Instrument/interfaces/interfaces';
+import { sha256 } from 'js-sha256';
+import { useInstrumentStore } from '@/stores/instrument';
+import { MaterialTypes } from '@sep-erp-server/zod-shared';
+import { showMessage } from '@/utils';
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -221,41 +216,78 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 
 const props = withDefaults(defineProps<IModalAddEditInstrumentProps>(), {});
 const authStore = useAuthStore();
+const instrumentStore = useInstrumentStore();
+
 const state = reactive({
+  hashObjet: {},
   titleapp: 'Добавление',
-  inputs: '',
+  objectName: '',
   instance_type: 1,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseTools', 'changeEverything')
   )
 });
 
-const create = () => {
-  if (state.inputs.length < 3) return 0;
-  emits('unmount', {
-    type: props.parametrs.instrument,
-    action: 'create',
-    name: state.inputs,
-    instance_type: state.instance_type
-  });
-  destroyModalF();
+const create = async () => {
+  if (state.objectName.length < 3) return 0;
+  const result = await checkNameExistingHandle();
+
+  if (result) {
+    emits('unmount', {
+      type: props.parametrs.instrument,
+      action: 'create',
+      name: state.objectName,
+      instance_type: state.instance_type
+    });
+    destroyModalF();
+  }
 };
 
-const update = () => {
-  if (state.inputs.length < 3) return 0;
-  emits('unmount', {
-    type: props.parametrs.instrument,
-    action: 'edit',
-    name: state.inputs,
-    instance_type: state.instance_type
-  });
-  destroyModalF();
+const update = async () => {
+  if (state.objectName.length < 3) return 0;
+  const result = await checkNameExistingHandle();
+
+  if (result) {
+    emits('unmount', {
+      type: props.parametrs.instrument,
+      action: 'edit',
+      name: state.objectName,
+      instance_type: state.instance_type
+    });
+    destroyModalF();
+  }
+};
+
+const checkNameExistingHandle = async (): Promise<boolean> => {
+  const hash = sha256(state.objectName);
+  let instrumentThisSameNameId;
+
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    instrumentThisSameNameId = state.hashObjet[hash];
+  } else {
+    instrumentThisSameNameId = await instrumentStore.checkNameExisting({
+      name: state.objectName,
+      type: props.parametrs.instrument
+    });
+    state.hashObjet[hash] = instrumentThisSameNameId;
+  }
+
+  if (
+    (props.parametrs?.data?.id !== instrumentThisSameNameId ||
+      !props.parametrs?.data?.id) &&
+    instrumentThisSameNameId
+  ) {
+    showMessage('', 'Сущность с данным наименованием уже существует', 'w');
+    return false;
+  }
+
+  return true;
 };
 
 onMounted(() => {
   if (props.parametrs.type != 'create') state.titleapp = 'Редактирование';
   if (props.parametrs.type == 'edit') {
-    state.inputs = props.parametrs.data.name;
+    state.objectName = props.parametrs.data.name;
     state.instance_type = props.parametrs.data.instance_type;
   }
 });

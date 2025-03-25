@@ -1,3 +1,4 @@
+import { showMessage } from '@/utils';
 import Req from '@/utils/req';
 import { IGetArchiveEntities, sortState } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
@@ -45,6 +46,19 @@ export const useEquipmentStore = defineStore('equipment', {
       if (!res.ok) return false;
       const result = await res.json();
       this.pushAllEquipmentTypePagination(result);
+    },
+    async checkNameExisting(data): Promise<number> {
+      const res = await Req(`api/equipment/name/unique`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      const result = await res.json();
+
+      return result;
     },
     async fetchEquipmentSubypePagination(data) {
       const res = await Req(`api/equipment/pagination/subtype`, {
@@ -108,8 +122,9 @@ export const useEquipmentStore = defineStore('equipment', {
         })
       });
 
-      if (!res.ok) return false;
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
       this.addOneEquipmentType(result);
     },
     async removeEquipmentType(id) {
@@ -130,7 +145,9 @@ export const useEquipmentStore = defineStore('equipment', {
           ...data
         })
       });
-      if (!res.ok) return false;
+      const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
       this.fetchAllEquipmentType();
     },
 
@@ -146,8 +163,9 @@ export const useEquipmentStore = defineStore('equipment', {
         })
       });
 
-      if (!res.ok) return false;
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
       this.fetchAllEquipmentType();
       this.mutationCreateEquipmentPT(result);
     },
@@ -170,11 +188,12 @@ export const useEquipmentStore = defineStore('equipment', {
           ...data
         })
       });
-      if (!res.ok) return false;
 
       const result = await res.json();
-      this.updateEquipmentPType(result);
-      this.fetchAllEquipmentType();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
+
+      await this.getAllEquipmentPType();
     },
     async getOneEquipmentPType(id) {
       const res = await Req(`api/equipment/pt/${id}`);

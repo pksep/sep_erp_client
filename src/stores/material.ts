@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import Req, { Reqi } from '@/utils/req';
 import { IGetArchiveEntities } from '@sep-erp-server/zod-shared';
+import { showMessage } from '@/utils';
 
 export const useMaterialStore = defineStore('material', {
   state: () => ({
@@ -168,6 +169,8 @@ export const useMaterialStore = defineStore('material', {
       });
 
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
       this.addTypeMaterial(result);
     },
     async createSubType(subtype) {
@@ -181,9 +184,9 @@ export const useMaterialStore = defineStore('material', {
           ...subtype
         })
       });
-      if (!res.ok) return false;
-
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
       this.pushNewSubtype(result);
     },
     async removeMaterialType(id) {
@@ -205,7 +208,11 @@ export const useMaterialStore = defineStore('material', {
           ...typeMaterial
         })
       });
+
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
+
       this.pushNewMaterialType(result);
     },
     async updateSubtypeMaterial(materialSubtype) {
@@ -221,6 +228,9 @@ export const useMaterialStore = defineStore('material', {
       });
 
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
+
       this.pushNewSubtypeMaterial({
         result,
         subtypeMatId: materialSubtype.parentId

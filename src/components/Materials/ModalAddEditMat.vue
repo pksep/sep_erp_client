@@ -10,7 +10,7 @@
       data-testid="ModalAddEditMat-DestroyModalRight"
     >
       <div :style="hiddens" data-testid="ModalAddEditMat-Hiddens">
-        <div v-if="typeObject === 'TYPE'">
+        <div v-if="typeObject === MaterialTypes.type">
           <h3 data-testid="ModalAddEditMat-typeObject-TYPE">
             {{ props.typeMaterial ? 'Редактирование' : 'Создание' }} типа
             материала (тип профиля заготовки)
@@ -369,7 +369,7 @@
         </div>
 
         <div
-          v-if="typeObject === 'SUBTYPE'"
+          v-if="typeObject === MaterialTypes.subtype"
           data-testid="ModalAddEditMat-TypeObject-SubType"
         >
           <h3 data-testid="ModalAddEditMat-TypeObject-SubTypeTitle">
@@ -386,6 +386,7 @@
               </span>
               <input
                 type="text"
+                @blur="checkNameExistingHandle"
                 v-model.trim="state.objectName"
                 data-testid="ModalAddEditMat-ObjectName-Input"
               />
@@ -482,6 +483,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { IModalAddEditMatProps } from '@/components/Materials/interfaces/interfaces';
 import { sha256 } from 'js-sha256';
+import { MaterialTypes } from '@sep-erp-server/zod-shared';
 
 const authStore = useAuthStore();
 const materialStore = useMaterialStore();
@@ -510,9 +512,10 @@ const state = reactive({
   )
 });
 
-const checkNameExistingHandle = async () => {
+const checkNameExistingHandle = async (): Promise<boolean> => {
   const hash = sha256(state.objectName);
   let materialThisSameNameId;
+
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
     materialThisSameNameId = state.hashObjet[hash];
   } else {
@@ -524,12 +527,14 @@ const checkNameExistingHandle = async () => {
   }
 
   if (
-    props.typeMaterial?.id !== materialThisSameNameId ||
-    (!props.typeMaterial?.id && materialThisSameNameId)
+    (props.typeMaterial?.id !== materialThisSameNameId ||
+      !props.typeMaterial?.id) &&
+    materialThisSameNameId
   ) {
     showMessage('', 'Сущность с данным наименованием уже существует', 'w');
     return false;
   }
+
   return true;
 };
 
@@ -557,11 +562,11 @@ onMounted(() => {
 
   state.objectName = props.typeMaterial.name;
 
-  if (props.typeObject == 'TYPE') {
+  if (props.typeObject == MaterialTypes.type) {
     state.characteristics = props.typeMaterial.characteristics;
   }
 
-  if (props.typeObject == 'SUBTYPE') {
+  if (props.typeObject == MaterialTypes.subtype) {
     state.density = props.typeMaterial.density;
   }
 });

@@ -27,21 +27,21 @@
       >
         <button
           class="btn-add btn-small"
-          @click="create('TYPE')"
+          @click="create(MaterialTypes.type)"
           data-testid="InstrOsnastPage-TypeInstrumentButton-Create"
         >
           Создать
         </button>
         <button
           class="btn-small"
-          @click="edit('TYPE', 'edit')"
+          @click="edit(MaterialTypes.type, 'edit')"
           data-testid="InstrOsnastPage-TypeInstrumentButton-Edit"
         >
           Редактировать
         </button>
         <button
           class="btn-small"
-          @click="remove('TYPE')"
+          @click="remove(MaterialTypes.type)"
           data-testid="InstrOsnastPage-TypeInstrumentButton-Delete"
         >
           Удалить
@@ -71,21 +71,21 @@
       >
         <button
           class="btn-add btn-small"
-          @click="create('PODTYPE')"
+          @click="create(MaterialTypes.subtype)"
           data-testid="InstrOsnastPage-SubtypeInstrumentButton-Create"
         >
           Создать
         </button>
         <button
           class="btn-small"
-          @click="edit('PODTYPE', 'edit')"
+          @click="edit(MaterialTypes.subtype, 'edit')"
           data-testid="InstrOsnastPage-SubtypeInstrumentButton-Edit"
         >
           Редактировать
         </button>
         <button
           class="btn-small"
-          @click="remove('PODTYPE')"
+          @click="remove(MaterialTypes.subtype)"
           data-testid="InstrOsnastPage-SubtypeInstrumentButton-Delete"
         >
           Удалить
@@ -110,6 +110,8 @@ import ModalAddEditInstrument from '@/components/Instrument/ModalAddEditInstrume
 import { useAuthStore } from '@/stores/auth';
 import { useInstrumentStore } from '@/stores/instrument';
 import PaginationTable from '@/UI/PaginationTable';
+import { MaterialTypes } from '@sep-erp-server/zod-shared';
+import { showMessage } from '@/utils';
 
 const instrumentStore = useInstrumentStore();
 const authStore = useAuthStore();
@@ -144,7 +146,7 @@ const typeInstrumentRef = ref(null);
 const unmount = async res => {
   if (!res) return 0;
 
-  if (res.type == 'TYPE') {
+  if (res.type == MaterialTypes.type) {
     if (res.action == 'edit')
       await instrumentStore.updateTInstrument({
         id: state.instrumentType.id,
@@ -157,7 +159,7 @@ const unmount = async res => {
         instance_type: res.instance_type
       });
   }
-  if (res.type == 'PODTYPE') {
+  if (res.type == MaterialTypes.subtype) {
     if (!state.instrumentType) return 0;
     if (res.action == 'create')
       await instrumentStore.addNewPTInstrument({
@@ -207,38 +209,43 @@ const clickItem = async (instrument, type) => {
   state.loader = false;
 };
 
-const create = (instrument, type = 'create') => {
-  if (instrument == 'PODTYPE') {
-    if (!state.instrumentType) return 0;
+const create = (instrument, type = 'create'): void => {
+  if (instrument == MaterialTypes.subtype) {
+    if (!state.instrumentType) return showMessage('', 'Выберете тип.', 'w');
     state.parametrs = { instrument, type, parent: state.instrumentType };
   }
-  if (instrument == 'TYPE') state.parametrs = { instrument, type };
+  if (instrument == MaterialTypes.type) state.parametrs = { instrument, type };
 
   state.keyModals = random(2, 999);
   state.showIs = true;
 };
 
-const edit = (instrument, type = 'edit') => {
-  if (!state.instrumentType) return 0;
+const edit = (instrument, type = 'edit'): void => {
+  if (!state.instrumentType) return showMessage('', 'Выберете тип.', 'w');
 
-  if (instrument == 'TYPE') {
+  if (instrument == MaterialTypes.type) {
     state.parametrs = {
       instrument,
       type,
       data: {
         name: state.instrumentType.name,
+        id: state.instrumentType.id,
         instance_type: state.instrumentType.instance_type
       }
     };
   }
 
-  if (instrument == 'PODTYPE') {
-    if (!state.instrumentSubtype) return 0;
+  if (instrument == MaterialTypes.subtype) {
+    if (!state.instrumentSubtype)
+      return showMessage('', 'Выберете подтип.', 'w');
     state.parametrs = {
       instrument,
       type,
       parent: state.instrumentType,
-      data: { name: state.instrumentSubtype.name }
+      data: {
+        name: state.instrumentSubtype.name,
+        id: state.instrumentSubtype.id
+      }
     };
   }
 
@@ -247,9 +254,9 @@ const edit = (instrument, type = 'edit') => {
 };
 
 const remove = async type => {
-  if (type == 'TYPE' && state.instrumentType)
+  if (type == MaterialTypes.type && state.instrumentType)
     await instrumentStore.removeTInstrument(state.instrumentType.id);
-  if (type == 'PODTYPE' && state.instrumentSubtype)
+  if (type == MaterialTypes.subtype && state.instrumentSubtype)
     await instrumentStore.removePTInstrument(state.instrumentSubtype.id);
 };
 </script>

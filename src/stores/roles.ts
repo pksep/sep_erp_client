@@ -1,3 +1,4 @@
+import { showMessage } from '@/utils';
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 
@@ -23,6 +24,19 @@ export const useRolesStore = defineStore('roles', {
       const result = await res.json();
       return result;
     },
+    async checkNameExisting(data): Promise<number> {
+      const res = await Req(`api/roles/name/unique`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      const result = await res.json();
+
+      return result;
+    },
     async removeRole(data) {
       const res = await Req(`api/roles/${data.id}`, {
         method: 'delete'
@@ -44,7 +58,13 @@ export const useRolesStore = defineStore('roles', {
         })
       });
 
-      if (res.status != 201) return 'error';
+      const result = await res.json();
+
+      if (!res.ok) {
+        showMessage('', result.message, 'e');
+        return 'error';
+      }
+
       this.fetchRoles();
     },
     async editRoleById(param) {
@@ -61,9 +81,14 @@ export const useRolesStore = defineStore('roles', {
         })
       });
 
-      if (res.status != 201) return false;
+      const result = await res.json();
 
-      this.changeRole(await res.json());
+      if (!res.ok) {
+        showMessage('', result.message, 'e');
+        return false;
+      }
+
+      this.changeRole(result);
     },
     async fetchUpdateAccessesRole(data) {
       const res = await Reqi(`api/roles/accesses`, {
