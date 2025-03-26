@@ -68,7 +68,7 @@ watch(
   () => {
     emits('unmount', {
       start: new Date(new Date(state.range.start).setHours(0, 0, 0, 0)),
-      end: new Date(new Date(state.range.end).setHours(23, 59, 59, 999))
+      end: new Date(new Date(state.range.end).setHours(21, 59, 59, 999))
     });
     emits('unmount_handler', {
       start: new Date(new Date(state.range.start).setHours(0, 0, 0, 0)),
