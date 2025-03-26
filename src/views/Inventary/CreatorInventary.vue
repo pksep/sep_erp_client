@@ -36,7 +36,7 @@
             <YButton
               size="small"
               type="ghost"
-              :disabled="props.action === ActionsEnum.create"
+              :disabled="state.isDisableEditedParent"
               @click="handleChangeParent"
             >
               {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
@@ -204,6 +204,7 @@ const state = reactive({
   },
   hashObjet: {},
   loader: false,
+  isDisableEditedParent: true,
   idWithThisName: -1,
   allTypeInventary: computed(() => inventaryStore.getTypeInventary),
   allSubtypeInventary: computed(() => inventaryStore.getSubtypeInventary),
