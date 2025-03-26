@@ -1,5 +1,5 @@
 <template>
-  <YModal :open="state.openModal" @close="emits('unmount')" class="base-modal">
+  <YModal :open="state.openModal" @close="closeModal" class="base-modal">
     <section class="base-modal__section">
       <h3 class="base-modal__section-heading">{{ props.title }}</h3>
       <div class="base-modal__section__tables">
@@ -151,12 +151,18 @@ const deleteItem = id => {
   state.isDelete = true;
 };
 
+const closeModal = (): void => {
+  state.openModal = false;
+  emits('unmount');
+};
+
 onBeforeMount(async () => {
   state.idsToIgnore = [Number(props?.relativeCbedId)]
     .concat(props.list.map(currentCbed => currentCbed.id))
     .filter(Boolean);
 
   if (props.list) state.list = props.list;
+  state.openModal = props.openModal;
 });
 </script>
 
