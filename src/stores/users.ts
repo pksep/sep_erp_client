@@ -56,11 +56,8 @@ export const useUsersStore = defineStore('users', {
     async updateUser(data: UpCreateUserDto) {
       const res = await Req(`api/users/update`, {
         method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
+
+        body: data
       });
 
       if (!res.ok) return false;

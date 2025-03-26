@@ -91,6 +91,7 @@
             <YButton
               :disabled="!choosenFiles.length"
               class="users-block__button small"
+              @click="printFiles"
             >
               <template #left-icon>
                 <YIcon
@@ -157,7 +158,7 @@
       class="users-block__bottom"
       data-testId="UsersBlock-Bottom"
     >
-      <YButton type="outline">Отменить</YButton>
+      <YButton type="outline" @click="rejectSave">Отменить</YButton>
 
       <YButton @click="saveData">Сохранить</YButton>
     </div>
@@ -184,6 +185,7 @@ import FileUpload from '@/components/FileUpload/FileUpload.vue';
 import AvatarBlock from '@/components/Users/AvatarBlock.vue';
 import {
   IUserForm,
+  IUsersBlockEmit,
   IUsersBlockProps,
   IUsersFile
 } from '@/components/Users/interfaces/interfaces';
@@ -194,7 +196,11 @@ import { useFilesStore } from '@/stores/files';
 import { IFile } from '@/stores/interfaces/files';
 import { useUsersStore } from '@/stores/users';
 import Loader from '@/UI/Loader.vue';
+import { showMessage } from '@/utils';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { isArray } from 'lodash';
+import printJS from 'print-js';
 import { computed, ref, watchEffect } from 'vue';
 
 defineOptions({
@@ -205,11 +211,12 @@ const filesStore = useFilesStore();
 const props = withDefaults(defineProps<IUsersBlockProps>(), {
   type: 'show'
 });
+const emit = defineEmits<IUsersBlockEmit>();
 
 const getResetForm = (): IUserForm => ({
   adress: '',
   adressProps: '',
-  birhday: '',
+  birthday: '',
   dateUnWork: '',
   dateWork: '',
   email: '',
@@ -266,7 +273,7 @@ const formatedFile = computed<IUsersFile[]>(() =>
 const filesPath = computed(() => {
   if (files.value) {
     return files.value.map(file => ({
-      path: import.meta.env.VITE_PATH_TO_FILE_CDN + '/' + file.path
+      path: import.meta.env.VITE_PATH_TO_SERVER + '/' + file.path
     }));
   }
 
@@ -291,12 +298,12 @@ const isShowFileModal = ref<boolean>(false);
 const isShowFileBaseModal = ref<boolean>(false);
 
 watchEffect(() => {
-  if (props.user) {
+  if (props.user && props.type !== 'create') {
     user.value = {
       role: props.user.role,
       adress: props.user.adress,
       adressProps: props.user.adressProps,
-      birhday: props.user.birhday,
+      birthday: props.user.birthday,
       dateUnWork: props.user.dateUnWork,
       dateWork: props.user.dateWork,
       email: props.user.email,
@@ -318,6 +325,37 @@ watchEffect(() => {
     files.value = [];
   }
 });
+
+const setStageData = (): void => {
+  if (props.user) {
+    user.value = {
+      role: props.user.role,
+      adress: props.user.adress,
+      adressProps: props.user.adressProps,
+      birthday: props.user.birthday,
+      dateUnWork: props.user.dateUnWork,
+      dateWork: props.user.dateWork,
+      email: props.user.email,
+      haracteristic: props.user.haracteristic,
+      initial: props.user.initial,
+      last_online: props.user.last_online,
+      login: props.user.login,
+      phone: props.user.phone,
+      primetch: props.user.primetch,
+      remote_work: props.user.remote_work,
+      rolesId: props.user.rolesId,
+      tabel: props.user.tabel,
+      image: props.user.image
+    };
+
+    files.value = props.user.documents;
+  }
+};
+
+const setResetData = (): void => {
+  user.value = getResetForm();
+  files.value = [];
+};
 
 watchEffect(() => {
   if (user.value && user.value.initial.length) {
@@ -363,21 +401,6 @@ const handleAddedFile = async (value: FormData): Promise<void> => {
       unstageFiles.value.default.push(data);
     }
   });
-
-  // if (value.length) {
-  //   const promiseArray = [];
-  //   value.forEach(async file => {
-  //     const req = usersStore.attachFileToUser({
-  //       user_id: props.user.id,
-  //       file_id: file.id
-  //     });
-
-  //     promiseArray.push(req);
-  //   });
-
-  //   await Promise.all(promiseArray);
-  //   addFiles(value);
-  // }
 };
 
 const handleChangeChooseFiles = (ids: number[]): void => {
@@ -406,21 +429,11 @@ const saveFiles = async (): Promise<void> => {
   if (unstageFiles.value.formData) {
     const res = await filesStore.pushDocuments(unstageFiles.value.formData);
 
-    const requests = [];
     res.forEach(file => {
-      requests.push(
-        usersStore.attachFileToUser({
-          user_id: props.user.id,
-          file_id: file.id
-        })
-      );
+      unstageFiles.value.existing.push(file);
     });
-
     addFiles(res);
   }
-
-  unstageFiles.value.default = [];
-  unstageFiles.value.existing = [];
 };
 
 const addFiles = (value: IFile[]): void => {
@@ -469,16 +482,117 @@ const handleDeleteFiles = async (): Promise<void> => {
   }
 };
 
+const printFiles = async (): Promise<void> => {
+  const choosenIds = choosenFiles.value.map(file => file.id);
+  const printendFiles = files.value.filter(file =>
+    choosenIds.includes(file.id)
+  );
+
+  if (!printendFiles.length) {
+    showMessage('', 'Нет объектов для печати', 'w');
+    return;
+  }
+
+  const imagesArray: string[] = [];
+  const docsArray: string[] = [];
+
+  const checkFileExists = async (url: string): Promise<boolean> => {
+    try {
+      const response = await fetch(url, { method: 'HEAD' });
+      return response.ok; // Если 200 OK, значит файл доступен
+    } catch {
+      return false;
+    }
+  };
+
+  const preloadPromises = printendFiles.map(async file => {
+    return new Promise<void>(resolve => {
+      photoPreloadUrl(
+        { name: file.path },
+        async res => {
+          if (!res) return resolve();
+
+          const fullPath = file.path.includes(PATH_TO_FILE_CDN)
+            ? file.path
+            : `${PATH_TO_FILE_CDN}${file.path}`;
+
+          // Проверяем доступность файла перед добавлением
+          if (!(await checkFileExists(fullPath))) {
+            console.warn(`Файл недоступен: ${fullPath}`);
+            return resolve();
+          }
+
+          if (res.type === 'img') {
+            imagesArray.push(fullPath);
+          } else if (res.typename === 'pdf') {
+            docsArray.push(fullPath);
+          }
+
+          resolve();
+        },
+        true
+      );
+    });
+  });
+
+  await Promise.all(preloadPromises.filter(Boolean)); // Дожидаемся завершения всех проверок
+
+  if (imagesArray.length) {
+    await new Promise<void>(resolve => {
+      printJS({
+        printable: imagesArray,
+        type: 'image',
+        imageStyle: 'max-height: 95vh; margin-bottom: 10px;',
+        onLoadingEnd: () => {
+          resolve();
+        }
+      });
+    });
+  }
+
+  if (docsArray.length) {
+    printJS({
+      printable: docsArray,
+      type: 'pdf',
+      imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
+    });
+  }
+};
+
 const saveData = async () => {
   loader.value = true;
 
   await deleteFiles();
-  console.log('Удалены');
 
   await saveFiles();
-  console.log('Добавлены');
 
+  const filebaseIds = unstageFiles.value.existing.map(file => file.id);
+  emit('unmount-save', user.value, filebaseIds);
+
+  unstageFiles.value = {
+    default: [],
+    delete: [],
+    existing: [],
+    formData: undefined
+  };
   loader.value = false;
+};
+
+const rejectSave = () => {
+  unstageFiles.value = {
+    default: [],
+    delete: [],
+    existing: [],
+    formData: undefined
+  };
+
+  if (props.user && props.type !== 'create') {
+    setStageData();
+  } else {
+    setResetData();
+  }
+
+  emit('unmount-cancel');
 };
 </script>
 

@@ -16,7 +16,7 @@ export interface IFullUser extends IUser {
   remote_work: boolean;
   dateWork: string;
   dateUnWork: string;
-  birhday: string;
+  birthday: string;
   adress: string;
   adressProps: string;
   phone: string;

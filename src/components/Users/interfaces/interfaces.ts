@@ -26,13 +26,6 @@ export interface IUserTableListEmit {
   (e: 'unmount-search', value: string): void;
   (e: 'unmount-intersaction'): void;
 }
-
-export type TUsersBlockType = 'show' | 'edit' | 'create';
-export interface IUsersBlockProps {
-  user?: IUserData;
-  type?: TUsersBlockType;
-}
-
 export interface IUserForm
   extends Omit<
     IFullUser,
@@ -40,6 +33,18 @@ export interface IUserForm
   > {
   role: IRole | null;
   rolesId: number | null;
+}
+
+export type TUsersBlockType = 'show' | 'edit' | 'create';
+
+export interface IUsersBlockProps {
+  user?: IUserData;
+  type?: TUsersBlockType;
+}
+
+export interface IUsersBlockEmit {
+  (e: 'unmount-cancel'): void;
+  (e: 'unmount-save', form: IUserForm, filesBase?: number[]);
 }
 
 export interface IAvatarBlockProps {

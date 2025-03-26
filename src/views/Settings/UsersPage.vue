@@ -78,6 +78,8 @@
               v-if="selectUser"
               :type="selectStatus"
               :user="userData"
+              @unmount-cancel="handleCancelUser"
+              @unmount-save="handleSaveUser"
             />
           </Transition>
         </div>
@@ -107,7 +109,11 @@ import { IUser, IUserData } from '@/stores/interfaces/users';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { showMessage } from '@/utils';
 import UsersBlock from '@/components/Users/UsersBlock.vue';
-import { TUsersBlockType } from '@/components/Users/interfaces/interfaces';
+import {
+  IUserForm,
+  TUsersBlockType
+} from '@/components/Users/interfaces/interfaces';
+import getFormData from '@/utils/formData/get-form-data';
 
 const {
   callPagination,
@@ -157,6 +163,44 @@ const handleChoose = async (id: number | null): Promise<void> => {
 
 const handleChooseEdit = (): void => {
   selectStatus.value = 'edit';
+};
+
+const handleCancelUser = (): void => {
+  selectStatus.value = 'show';
+};
+
+const handleSaveUser = async (
+  form: IUserForm,
+  fileBaseIds?: number[]
+): Promise<void> => {
+  // TODO перекидывать в formData
+
+  const formData = getFormData({
+    adress: form.adress,
+    adressProps: form.adressProps,
+    birthday: form.birthday,
+    dateWork: form.dateWork,
+    email: form.email,
+    haracteristic: form.haracteristic,
+    id: String(selectUser.value.id),
+    initial: form.initial,
+    login: form.login,
+    phone: form.phone,
+    primetch: form.primetch,
+    remote_work: String(form.remote_work),
+    roles: String(form.rolesId),
+    tabel: form.tabel,
+    dateUnWork: form.dateUnWork,
+    image: ''
+  });
+
+  if (fileBaseIds) {
+    formData.append('file_base', JSON.stringify(fileBaseIds));
+  }
+
+  await usersStore.updateUser(formData);
+
+  selectStatus.value = 'show';
 };
 
 const hideConfirm = (): void => {
