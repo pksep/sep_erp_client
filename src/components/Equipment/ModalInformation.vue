@@ -88,10 +88,10 @@
       />
       <div
         class="short-information__category"
-        v-if="state.equipment?.providers?.length"
+        v-if="state.equipment?.companies?.length"
       >
         <h4 class="short-information__category-title">Поставщики</h4>
-        <GeneralTableProvider :all-provider="state.equipment.providers" />
+        <GeneralTableProvider :all-provider="state.equipment.companies" />
       </div>
       <div class="short-information__category">
         <h4 class="short-information__category-title">Описание / Примечание</h4>
