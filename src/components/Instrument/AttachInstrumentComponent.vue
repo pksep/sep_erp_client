@@ -126,10 +126,6 @@ const deleteCompany = (index: number): void => {
         background-color: transparent;
 
         & .icon-yui-kit {
-          color: var(--grey4);
-        }
-
-        &:hover .icon-yui-kit {
           color: var(--red6);
         }
 

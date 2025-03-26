@@ -43,7 +43,7 @@
             <YButton
               size="small"
               type="ghost"
-              :disabled="props.action === ActionsEnum.create"
+              :disabled="state.isDisableEditedParent"
               @click="handleChangeParent"
             >
               {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
@@ -265,6 +265,7 @@ const state = reactive({
   hashObjet: {},
   loader: false,
   idWithThisName: -1,
+  isDisableEditedParent: true,
   allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
   allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
   getLinkIdInstrument: computed(() => instrumentStore.getLinkIdInstrument),
@@ -335,14 +336,21 @@ const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
 const clickTInstrument = (instrument: ModelInstrument) => {
   state.obj.parentId = 0;
   if (state.obj.rootParentId === instrument.id) {
+    state.isDisableEditedParent = true;
     state.obj.rootParentId = 0;
     instrumentStore.fetchAllInstrumentsSubtype();
   } else {
+    state.isDisableEditedParent = false;
     state.obj.rootParentId = instrument.id;
     instrumentStore.filterAllpInstrument(instrument);
   }
 };
 const clickPTInstrument = PTInstrument => {
+  if (state.obj.parentId !== PTInstrument.id) {
+    state.isDisableEditedParent = false;
+  } else {
+    state.isDisableEditedParent = true;
+  }
   state.obj.parentId = PTInstrument.id;
   if (PTInstrument.NodePtTInstrument) {
     state.obj.rootParentId = PTInstrument.NodePtTInstrument.instrumentId;
