@@ -1,7 +1,7 @@
 <template>
   <YModal
     :open="state.openModal"
-    @close="emits('unmount')"
+    @close="closeModal"
     class="short-information__modal"
   >
     <section
@@ -165,6 +165,11 @@ watchEffect(() => {
 
 const changeSlide = (id: number): void => {
   mediaSliderRef.value.changeSlide(id);
+};
+
+const closeModal = (): void => {
+  state.openModal = false;
+  emits('unmount');
 };
 
 onMounted(async () => {
