@@ -164,36 +164,7 @@
             v-model.trim="state.obj.description"
           />
         </section>
-        <section class="editor__media">
-          <h3 class="editor__description-headings">Медиа файлы</h3>
-          <template v-if="state.obj.documents?.length">
-            <MediaSlider :data="state.obj.documents" ref="mediaSliderRef" />
-            <div class="editor__table-document">
-              <TableDocument
-                :documents="state.obj.documents"
-                :key="state.obj.id"
-                :change-slide="changeSlide"
-                show-all
-                enable-change
-                @unmount="unmountFileModal"
-              />
-            </div>
-          </template>
-
-          <div class="editor__media__dnd">
-            <DragAndDrop title="Прикрепить документ" @unmount="fileUnmount" />
-          </div>
-          <YButton
-            @click="addFileModal"
-            class="editor__media__btn"
-            size="small"
-          >
-            <template v-slot:left-icon>
-              <YIcon width="16" height="16" name="plus" />
-            </template>
-            Добавить из базы
-          </YButton>
-        </section>
+        <AttachFileComponent v-model="state.obj.documents" editable />
       </div>
     </div>
     <ButtonSaveAndCancel
@@ -231,23 +202,23 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { ModelDocuments, ModelInstrument } from '@sep-erp-server/zod-shared';
+import { sha256 } from 'js-sha256';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
-import DragAndDrop from '@/UI/DragDropFile';
-import MediaSlider from '@/components/FileBase/MediaSlider.vue';
-import TableDocument from '@/components/FileBase/TableDocument';
-import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
-import { ActionsEnum } from '@/layouts/enums/enums';
-import { ICreatorProps } from '@/layouts/interfaces/interfaces';
 import { useInstrumentStore } from '@/stores/instrument';
-import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
-import { OptionsObject } from '@/utils/types/types';
-import { sha256 } from 'js-sha256';
+
+import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
 import DynamicComponentTableNew from '@/UI/DynamicComponentTableNew.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
+import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
+
+import { ActionsEnum } from '@/layouts/enums/enums';
+import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
+import type { ModelInstrument } from '@sep-erp-server/zod-shared';
+import type { ICreatorProps } from '@/layouts/interfaces/interfaces';
+import type { OptionsObject } from 'sep-yui';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -303,7 +274,6 @@ const emits = defineEmits(['save']);
 const defaultOptionResponsible = ref(null);
 
 const obj = defineModel();
-const mediaSliderRef = ref(null);
 
 const unmountFileModal = (res): void => {
   if (res)
@@ -328,9 +298,6 @@ const unselectProvider = (id: number) => {
 const unmountProviderModal = (res): void => {
   state.obj.providers = res;
 };
-
-const fileUnmount = (res: ModelDocuments): Promise<void> =>
-  res?.files.map(file => state.obj.documents.push(file));
 
 const serhType = inst => {
   instrumentStore.searchTypeInst(inst);
@@ -422,14 +389,6 @@ const save = async (): Promise<void> => {
   emits('save', state.formData);
 
   state.formData = null;
-};
-
-const addFileModal = (): void => {
-  state.modals.fileModal = true;
-};
-
-const changeSlide = (id: number): void => {
-  mediaSliderRef.value.changeSlide(id);
 };
 
 const addProvider = () => {

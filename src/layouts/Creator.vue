@@ -143,33 +143,7 @@
         </section>
         <section class="editor__specification-media">
           <h3 class="editor__specification-headings">Медиа файлы</h3>
-          <template v-if="state.obj.documents?.length">
-            <MediaSlider :data="state.obj.documents" ref="mediaSliderRef" />
-            <div class="editor__table-document">
-              <TableDocument
-                :documents="state.obj.documents"
-                :key="state.obj.id"
-                :change-slide="changeSlide"
-                show-all
-                enable-change
-                @unmount="unmountFileModal"
-              />
-            </div>
-          </template>
-
-          <div class="editor__specification-media__dnd">
-            <DragAndDrop title="Прикрепить документ" @unmount="fileUnmount" />
-          </div>
-          <YButton
-            @click="addFileModal"
-            class="editor__specification-media__btn"
-            size="small"
-          >
-            <template v-slot:left-icon>
-              <YIcon width="16" height="16" name="plus" />
-            </template>
-            Добавить из базы
-          </YButton>
+          <AttachFileComponent v-model="state.obj.documents" editable />
         </section>
       </div>
     </section>
@@ -230,21 +204,20 @@ import {
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
+import { unwrapTitle } from '@/utils';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
 import CharacteristicTable from '@/components/Editor/CharacteristicTable';
-import DragAndDrop from '@/UI/DragDropFile';
-import MediaSlider from '@/components/FileBase/MediaSlider.vue';
-import TableDocument from '@/components/FileBase/TableDocument';
 import Specification from '@/components/Specification/Specification';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
-import type { ICreatorProps } from './interfaces/interfaces';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import NodeTable from '@/components/FileBase/NodeTable';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
-import { unwrapTitle } from '@/utils';
 import CharacteristicBlanksTable from '@/components/Editor/CharacteristicBlanksTable.vue';
 import ParameterDetailsTable from '@/components/Editor/ParameterDetailsTable.vue';
+import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
+
+import type { ICreatorProps } from './interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -362,9 +335,6 @@ const unmountFileModal = (res): void => {
         : PATH_TO_FILE_CDN + file.path
     }));
 };
-
-const fileUnmount = (res: ModelDocuments): Promise<void> =>
-  res?.files.map(file => state.obj.documents.push(file));
 
 const unmountTechProcess = (techProcesses): void => {
   if (!techProcesses?.id) return;
@@ -517,15 +487,6 @@ const save = async (): Promise<void> => {
     showMessage('', `${getTypeObject(props.is)} успешно Создана.`, 's');
   }
   state.formData = null;
-};
-
-const addFileModal = (): void => {
-  state.parametrs.fileModal = true;
-  state.parametrs.fileKey = random(1, 999);
-};
-
-const changeSlide = (id: number): void => {
-  mediaSliderRef.value.changeSlide(id);
 };
 
 watch(

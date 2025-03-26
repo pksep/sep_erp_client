@@ -1,7 +1,7 @@
 <template>
   <YModal
     :open="state.openModal"
-    @close="emits('unmount')"
+    @close="closeModal"
     class="short-information__modal"
   >
     <section
@@ -69,11 +69,11 @@
       />
       <div
         class="short-information__category"
-        v-if="state.getOneNameInstrument?.providers?.length"
+        v-if="state.getOneNameInstrument?.companies?.length"
       >
         <h4 class="short-information__category-title">Поставщики</h4>
         <GeneralTableProvider
-          :all-provider="state.getOneNameInstrument.providers"
+          :all-provider="state.getOneNameInstrument.companies"
         />
       </div>
 
@@ -120,6 +120,11 @@ const mediaSliderRef = ref(null);
 
 const changeSlide = (id: number): void => {
   mediaSliderRef.value.changeSlide(id);
+};
+
+const closeModal = (): void => {
+  state.openModal = false;
+  emits('unmount');
 };
 
 onMounted(async () => {

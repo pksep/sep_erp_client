@@ -50,7 +50,8 @@
             items: ['en', 'ru'],
             defaultValue: i18n.global.locale.value
           },
-          avatar: ''
+          avatar: '',
+          closeAfterClick: true
         }"
         @click="(val: any) => transitions(val)"
         @languageSwitch="languageSwitch"

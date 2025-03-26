@@ -67,10 +67,10 @@
       />
       <div
         class="short-information__category"
-        v-if="state.inventary?.providers?.length"
+        v-if="state.inventary?.companies?.length"
       >
         <h4 class="short-information__category-title">Поставщики</h4>
-        <GeneralTableProvider :all-provider="state.inventary.providers" />
+        <GeneralTableProvider :all-provider="state.inventary.companies" />
       </div>
 
       <div class="short-information__category">
