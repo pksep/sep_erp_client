@@ -197,8 +197,7 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useRoute } from 'vue-router';
 import {
   ActionEntityTypes,
-  isThisExclusionDesignation,
-  ModelDocuments
+  isThisExclusionDesignation
 } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
@@ -323,7 +322,6 @@ const emits = defineEmits(['save']);
 const defaultOptionResponsible = ref(null);
 
 const obj = defineModel();
-const mediaSliderRef = ref(null);
 
 const unmountFileModal = (res): void => {
   if (res)
