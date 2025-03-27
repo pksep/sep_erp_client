@@ -46,7 +46,7 @@
               <td class="table-yui-kit__td" colspan="2">
                 <YSearch
                   placeholder="Поиск"
-                  :show-history="true"
+                  show-history
                   v-model="state.searchData"
                 />
               </td>

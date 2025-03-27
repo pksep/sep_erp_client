@@ -17,7 +17,14 @@
         </span>
         <div class="short-information__information-text">
           <span>{{ state.getOneNameInstrument.name }}</span>
-          <YCopyIcon :content="state.getOneNameInstrument.name" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.getOneNameInstrument.name" />
+          </YTooltip>
         </div>
       </div>
       <div class="short-information__information">
@@ -26,9 +33,16 @@
           <span>
             {{ state.getOneNameInstrument.instrumentType?.name }}
           </span>
-          <YCopyIcon
-            :content="state.getOneNameInstrument.instrumentType?.name"
-          />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon
+              :content="state.getOneNameInstrument.instrumentType?.name"
+            />
+          </YTooltip>
         </div>
       </div>
       <div class="short-information__information">
@@ -37,7 +51,14 @@
           <span>
             {{ state.getOneNameInstrument.parent?.name }}
           </span>
-          <YCopyIcon :content="state.getOneNameInstrument.parent?.name" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.getOneNameInstrument.parent?.name" />
+          </YTooltip>
         </div>
       </div>
       <h4 class="short-information__category-title short-information__media">
@@ -80,9 +101,9 @@
       <div class="short-information__category">
         <h4 class="short-information__category-title">Описание / Примечание</h4>
         <YTextarea
-          class="initial short-information__textarea"
+          class="short-information__textarea"
           maxlength="250"
-          disabled
+          readonly
           title="Описание"
           placeholder="Отсутствует"
           :value="state.getOneNameInstrument.description"

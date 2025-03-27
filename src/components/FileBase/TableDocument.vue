@@ -7,7 +7,10 @@
           <tr class="table-yui-kit__tr">
             <th class="table-yui-kit__th colored" width="4%">№</th>
             <th class="table-yui-kit__th colored" width="27%">Файлы</th>
-            <th class="table-yui-kit__th colored" width="4%">
+            <th
+              class="table-yui-kit__th colored table-yui-kit__no-right-border"
+              width="4%"
+            >
               <YCheckbox
                 class="table-document__checkbox"
                 :disabled="!Object.values(state.checked).length"
@@ -40,7 +43,7 @@
               <td class="table-yui-kit__td">
                 {{ doc.name }}
               </td>
-              <td class="table-yui-kit__td">
+              <td class="table-yui-kit__td table-yui-kit__no-right-border">
                 <YCheckbox
                   size="small"
                   v-model="state.checked[doc.id]"
@@ -256,6 +259,13 @@ table.table-yui-kit td.table-yui-kit__td:nth-child(2) {
 
 table.table-yui-kit th.table-yui-kit__th:last-child {
   padding: 0;
+}
+
+table.table-yui-kit th.table-yui-kit__th,
+td.table-yui-kit__td {
+  &.table-yui-kit__no-right-border {
+    border-right: 0;
+  }
 }
 
 .table-document {

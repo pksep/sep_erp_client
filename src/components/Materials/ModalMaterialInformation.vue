@@ -19,7 +19,14 @@
           <span>
             {{ state.getOneMaterial.name }}
           </span>
-          <YCopyIcon :content="state.getOneMaterial.name" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.getOneMaterial.name" />
+          </YTooltip>
         </div>
       </div>
 
@@ -29,7 +36,14 @@
           <span>
             {{ state.getOneMaterial.typeMaterial.name }}
           </span>
-          <YCopyIcon :content="state.getOneMaterial.typeMaterial.name" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.getOneMaterial.typeMaterial.name" />
+          </YTooltip>
         </div>
       </div>
       <div class="short-information__information">
@@ -38,7 +52,14 @@
           <span>
             {{ state.getOneMaterial.subtypeMaterial.name }}
           </span>
-          <YCopyIcon :content="state.getOneMaterial.subtypeMaterial.name" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.getOneMaterial.subtypeMaterial.name" />
+          </YTooltip>
         </div>
       </div>
       <h4 class="short-information__category-title short-information__media">
@@ -77,10 +98,10 @@
       <div class="short-information__category">
         <h4 class="short-information__category-title">Описание / Примечание</h4>
         <YTextarea
-          class="initial short-information__textarea"
+          class="short-information__textarea"
           maxlength="250"
-          disabled
           title="Описание"
+          readonly
           placeholder="Отсутствует"
           v-model="state.getOneMaterial.description"
         />

@@ -12,6 +12,7 @@
             <td class="table-yui-kit__td table-yui-kit__td-search">
               <YSearch
                 :placeholder="`Поиск по наименованию`"
+                show-history
                 @input="keySearch"
               />
             </td>

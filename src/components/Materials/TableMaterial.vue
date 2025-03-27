@@ -18,7 +18,7 @@
                 <YSearch
                   placeholder="Поиск по наименованиям"
                   @input="keySearch"
-                  :showHistory="true"
+                  show-history
                 />
               </td>
             </tr>

@@ -22,6 +22,7 @@
               v-model="state.searchString"
               :placeholder="`Поиск по ИНН и наименованию`"
               @input="keySearch"
+              show-history
             />
           </td>
         </tr>

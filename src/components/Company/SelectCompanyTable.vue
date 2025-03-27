@@ -43,7 +43,7 @@
                   placeholder="Поиск по наименованию"
                   v-model="state.searchString"
                   @input="keySearch"
-                  :show-history="true"
+                  show-history
                 />
               </td>
             </tr>
