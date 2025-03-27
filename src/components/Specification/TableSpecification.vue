@@ -49,15 +49,19 @@
           </th>
         </tr>
       </thead>
-      <tbody>
+      <tbody data-testid="TableSpecification-Tbody">
         <template
           v-for="(columns, index) of state.tableSpecification"
           :key="columns.title"
         >
           <template v-if="columns.entities">
-            <tr class="table-yui-kit__tr">
+            <tr
+              class="table-yui-kit__tr"
+              :data-testid="`TableSpecification-Tbody-TableRowHead${index}`"
+            >
               <td
                 class="table-yui-kit__td table-specification__colored-th"
+                :data-testid="`TableSpecification-TableRowHead${index}-Title`"
                 colspan="5"
               >
                 {{ columns.title }}
@@ -70,18 +74,43 @@
               class="table-yui-kit__tr"
               :key="column.id"
               @click="clickFn(index, column.id)"
+              :data-testid="`TableSpecification-TableRowEntity${column.id}`"
             >
-              <td class="table-yui-kit__td">{{ inx + 1 }}</td>
-              <td class="table-yui-kit__td">{{ column.designation }}</td>
-              <td class="table-yui-kit__td table-yui-kit__td_text-start">
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`TableSpecification-TableEntity${column.id}-TableDataIndex`"
+              >
+                {{ inx + 1 }}
+              </td>
+              <td
+                :data-testid="`TableSpecification-TableEntity${column.id}-TableDataDesignation`"
+                class="table-yui-kit__td"
+              >
+                {{ column.designation }}
+              </td>
+              <td
+                class="table-yui-kit__td table-yui-kit__td_text-start"
+                :data-testid="`TableSpecification-TableEntity${column.id}-TableDataName`"
+              >
                 {{ column.name }}
               </td>
-              <td class="table-yui-kit__td">
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`TableSpecification-TableEntity${column.id}-TableDataUnit`"
+              >
                 <template v-for="(unit, index) in units" :key="unit">
-                  <span v-if="column.units - 1 === index"> {{ unit }} </span>
+                  <span
+                    v-if="column.units - 1 === index"
+                    :data-testid="`TableSpecification-TableEntity${column.id}-TableDataUnit`"
+                  >
+                    {{ unit }}
+                  </span>
                 </template>
               </td>
-              <td class="table-yui-kit__td table-yui-kit__td-center">
+              <td
+                class="table-yui-kit__td table-yui-kit__td-center"
+                :data-testid="`TableSpecification-TableEntity${column.id}-TableDataQuantity`"
+              >
                 {{ column.quantity }}
               </td>
             </tr>
