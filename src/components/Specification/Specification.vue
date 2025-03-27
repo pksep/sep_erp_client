@@ -1,13 +1,16 @@
 <template>
-  <div class="specification">
-    <h3 class="specification__heading">{{ props.title }}</h3>
-    <div class="specification__btns">
+  <div class="specification" data-testid="Spectification">
+    <h3 class="specification__heading" data-testid="Spectification-Heading">
+      {{ props.title }}
+    </h3>
+    <div class="specification__btns" data-testid="Spectification-Buttons">
       <YButton
         v-if="props.type !== IzdType.detal"
         class="specification__btns-full"
         :disabled="props.disabled"
         size="small"
         type="outline"
+        data-testid="Spectification-Buttons-openSpecification"
         @click="openModalComplect"
       >
         Полная спецификация
@@ -17,6 +20,7 @@
         v-if="!props.isShortInformation"
         size="small"
         @click="handleClickAddButton"
+        data-testid="Spectification-Buttons-addingSpecification"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
@@ -29,10 +33,12 @@
       :table-specification="state.tableSpecification"
       :type="props.type"
       @click-function="(inx, id) => openFns[inx](id)"
+      :data-testid="`Spectification-TableSpecification-${props.type}`"
     />
     <YDialog
       :open="state.specificationDialog"
       class="specification-dialog"
+      data-testid="Spectification-DialogSpecification"
       width="540px"
       height="419px"
       @close="state.specificationDialog = false"
@@ -61,44 +67,46 @@
     </YDialog>
     <ModalBaseCbed
       v-if="state.show.createCbed"
-      :key="state.parametrs.createCbedKey"
+      :data-testid="`Spectification-ModalBaseCbed${state.parametrs.createCbedKey}`"
       @respons-cbed="responsCbed"
       :get-list-cbed="true"
       :list-cbed="state.listCbed"
     />
     <ModalBaseDetal
       v-if="state.show.createDetal"
-      :key="state.parametrs.createDetalKey"
+      :data-testid="`Spectification-ModalBaseDetal${state.parametrs.createDetalKey}`"
       @respons-detal="responsDetal"
       :get-list-detal="true"
       :list-detal="state.listDetal"
     />
     <ModalBaseMaterial
       v-if="state.show.createMaterial"
-      :key="state.parametrs.createMaterialKey"
+      :data-testid="`Spectification-ModalBaseMaterial${state.parametrs.createMaterialKey}`"
       @respons-material="unmountMaterial"
       :instan-material="state.instanMaterial"
       :get-one-material="false"
       :list-material="state.listMaterial"
     />
     <ModalCbed
+      :data-testid="`Spectification-ModalCbed${state.parametrs.cbedId}`"
       v-if="state.parametrs.cbedId"
       :key="state.parametrs.cbedKey"
       :id="state.parametrs.cbedId"
     />
     <ModalComplect
       v-if="state.showComplectModal && props.izd"
+      :data-testid="`Spectification-ModalCbed${props.izd.id}`"
       :type="props.type"
       :id="props.izd.id"
       @unmount="state.showComplectModal = false"
     />
     <ModalDetal
-      :key="state.parametrs.detalKey"
+      :data-testid="`Spectification-ModalDetal${state.parametrs.detalId}`"
       v-if="state.parametrs.detalId"
       :id="state.parametrs.detalId"
     />
     <ModalMaterialInformation
-      :key="state.parametrs.materialKey"
+      :data-testid="`Spectification-ModalMaterialInformation${state.parametrs.materialId}`"
       v-if="state.parametrs.materialId"
       :id="state.parametrs.materialId"
     />
