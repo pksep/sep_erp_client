@@ -23,8 +23,8 @@
       v-if="isEdit"
       class="avatar-block__edit"
       data-testId="AvatarBlock-Edit"
-      @click="handleEdit"
     >
+      <input type="file" class="avatar-block__input" @change="handleEdit" />
       <YIcon
         name="paint"
         class="avatar-block__edit-icon"
@@ -49,10 +49,19 @@ defineOptions({
 const props = defineProps<IAvatarBlockProps>();
 const emit = defineEmits<IAvatarBlockEmit>();
 
-const formatedUrl = computed(() => `${PATH_TO_SERVER}/image/${props.url}`);
+const formatedUrl = computed(() => {
+  if (props.url.split(':')[0] === 'blob') return props.url;
+  return `${PATH_TO_SERVER}/image/${props.url}`;
+});
 
-const handleEdit = () => {
-  emit('unmmount-edit');
+const handleEdit = (event: Event) => {
+  const input = event.target as HTMLInputElement;
+  const fileList = input.files;
+
+  if (fileList.length > 0) {
+    emit('unmount-edit', fileList[0]);
+  }
+  input.value = '';
 };
 </script>
 
@@ -101,6 +110,7 @@ const handleEdit = () => {
   color: var(--grey6);
 
   cursor: pointer;
+  overflow: hidden;
 }
 
 .avatar-block__edit-icon {
@@ -109,5 +119,17 @@ const handleEdit = () => {
 
 .avatar-block__edit:hover {
   color: var(--blue1);
+}
+
+.avatar-block__input {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  appearance: none;
+  opacity: 0;
+  cursor: pointer;
 }
 </style>

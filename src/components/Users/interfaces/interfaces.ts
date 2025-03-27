@@ -1,6 +1,7 @@
 import { IFile } from '@/stores/interfaces/files';
 import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
 import { IFullUser, IUserData } from '@/stores/interfaces/users';
+import { IYModal } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface IModalListUserProps extends IDataTestidProp {
@@ -54,6 +55,7 @@ export interface IUsersBlockFiles {
   filebase?: number[];
   saveFiles?: FormData;
   deleteFiles?: IFile[] | null;
+  avatar?: File | null;
 }
 
 export interface IUsersBlockEmit {
@@ -68,7 +70,7 @@ export interface IAvatarBlockProps {
 }
 
 export interface IAvatarBlockEmit {
-  (e: 'unmmount-edit'): void;
+  (e: 'unmount-edit', file: File): void;
 }
 
 export interface IUsersFile {
@@ -117,4 +119,8 @@ export interface IUserContactInfoProps {
 
 export interface IUserContactInfoEmit {
   (e: 'unmount-create'): void;
+}
+
+export interface IModalCropperdAvatar extends IYModal {
+  image: File | null;
 }

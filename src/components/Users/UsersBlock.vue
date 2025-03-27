@@ -2,10 +2,10 @@
   <div class="users-block" data-testId="UsersBlock">
     <div class="users-block__block" data-testId="UsersBlock-Block-1">
       <AvatarBlock
-        :url="props.user?.image"
+        :url="imageSrc"
         :alt="user.initial"
         :is-edit="isCreated || isEdit"
-        @unmmount-edit="handleEditAvatar"
+        @unmount-edit="handleEditAvatar"
       />
 
       <div class="users-block__header">
@@ -439,6 +439,13 @@
       @unmount="handleChangeBaseFile"
     />
 
+    <ModalCroppedAvatar
+      v-if="isShowCroppedAvatarModal"
+      :image="imageFile"
+      @unmount-close="hideModal"
+      @unmount-save="handleCroppedImage"
+    />
+
     <Loader v-if="loader" />
   </div>
 </template>
@@ -453,6 +460,7 @@ import {
 } from '@/components/Users/interfaces/interfaces';
 import ModalAddFile from '@/components/Users/ModalAddFile.vue';
 import ModalBaseFiles from '@/components/Users/ModalBaseFiles.vue';
+import ModalCroppedAvatar from '@/components/Users/ModalCroppedAvatar.vue';
 import UserContactInfo from '@/components/Users/UserContactInfo.vue';
 import UserRowInfo from '@/components/Users/UserRowInfo.vue';
 import UsersFileTable from '@/components/Users/UsersFileTable.vue';
@@ -495,12 +503,16 @@ const loader = ref<boolean>(false);
 const files = ref<IFile[] | null>(null);
 const loadedFiles = ref<File[]>();
 const roles = ref<ModelRole[]>([]);
+const imageFile = ref<File | null>(null);
+const imageSrc = ref<string>(props.user?.image || '');
 const unstageFiles = ref<{
+  avatar: File | null;
   default: File[];
   existing: IFile[];
   delete: IFile[];
   formData?: FormData;
 }>({
+  avatar: null,
   default: [],
   existing: [],
   delete: []
@@ -575,7 +587,7 @@ const computedMarkResultFetch = computed<TMarkResultFetch>(() => ({
 
 const isShowFileModal = ref<boolean>(false);
 const isShowFileBaseModal = ref<boolean>(false);
-
+const isShowCroppedAvatarModal = ref<boolean>(false);
 watchEffect(async () => {
   if (props.user && props.type !== 'create') {
     user.value = {
@@ -603,9 +615,10 @@ watchEffect(async () => {
     };
 
     birthday.value = getDateFromNormal(props.user.birthday);
-    console.log(props.user.documents);
 
     files.value = props.user.documents;
+    imageSrc.value = props.user.image;
+    imageFile.value = null;
 
     markTable.clearMarkResults();
     await markTable.updateData(computedMarkResultFetch.value);
@@ -651,6 +664,8 @@ const setStageData = (): void => {
 
     birthday.value = getDateFromNormal(props.user.birthday);
     files.value = props.user.documents;
+    imageSrc.value = props.user.image;
+    imageFile.value = null;
   }
 };
 
@@ -670,11 +685,14 @@ watchEffect(() => {
 const setResetData = (): void => {
   user.value = getResetForm();
   files.value = [];
+  imageSrc.value = '';
+  imageFile.value = null;
 };
 
 const hideModal = (): void => {
   isShowFileModal.value = false;
   isShowFileBaseModal.value = false;
+  isShowCroppedAvatarModal.value = false;
 };
 const showFileModal = (): void => {
   isShowFileModal.value = true;
@@ -684,8 +702,9 @@ const showFileBaseModal = (): void => {
   isShowFileBaseModal.value = true;
 };
 
-const handleEditAvatar = (): void => {
-  console.log('edit avata by user ');
+const handleEditAvatar = (file: File): void => {
+  imageFile.value = file;
+  isShowCroppedAvatarModal.value = true;
 };
 
 const handleScrollWorks = async (e: Event): Promise<void> => {
@@ -772,45 +791,12 @@ const handleDeleteFiles = async (): Promise<void> => {
   choosenFiles.value.length = 0;
 };
 
-// const saveFiles = async (): Promise<void> => {
-//   if (unstageFiles.value.formData) {
-//     const res = await filesStore.pushDocuments(unstageFiles.value.formData);
+const handleCroppedImage = (file: File): void => {
+  unstageFiles.value.avatar = file;
 
-//     res.forEach(file => {
-//       unstageFiles.value.existing.push(file);
-//     });
-//     addFiles(res);
-//   }
-// };
-
-// const addFiles = (value: IFile[]): void => {
-//   if (files.value) {
-//     if (isArray(value)) {
-//       files.value.push(...value);
-//     } else {
-//       files.value.push(value);
-//     }
-//   } else {
-//     if (isArray(value)) {
-//       files.value = value;
-//     } else {
-//       files.value = [value];
-//     }
-//   }
-// };
-
-// const deleteFiles = async (): Promise<void> => {
-//   const choosenIds = choosenFiles.value.map(file => file.id);
-//   const choosenDeleteFiles = files.value.filter(file =>
-//     choosenIds.includes(file.id)
-//   );
-//   const requests = [];
-//   choosenDeleteFiles.forEach(file => {
-//     requests.push(usersStore.removeFileToUser(props.user.id, file.id));
-//   });
-//   await Promise.all(requests);
-//   unstageFiles.value.default = [];
-// };
+  const url = URL.createObjectURL(file);
+  imageSrc.value = url;
+};
 
 const printFiles = async (): Promise<void> => {
   const choosenIds = choosenFiles.value.map(file => file.id);
@@ -910,14 +896,16 @@ const saveData = async () => {
   emit('unmount-save', user.value, {
     filebase: filebaseIds,
     deleteFiles: choosenDeleteFiles,
-    saveFiles: unstageFiles.value.formData
+    saveFiles: unstageFiles.value.formData,
+    avatar: unstageFiles.value.avatar
   });
 
   unstageFiles.value = {
     default: [],
     delete: [],
     existing: [],
-    formData: undefined
+    formData: undefined,
+    avatar: null
   };
   loader.value = false;
 };
@@ -927,7 +915,8 @@ const rejectSave = () => {
     default: [],
     delete: [],
     existing: [],
-    formData: undefined
+    formData: undefined,
+    avatar: null
   };
 
   if (props.user && props.type !== 'create') {

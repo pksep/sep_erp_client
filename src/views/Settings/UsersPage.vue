@@ -202,8 +202,8 @@ const handleSaveUser = async (
     additionalInformation: JSON.stringify(form.additionalInformation)
   });
 
-  if (form.image) {
-    formData.append('image', form.image);
+  if (files.avatar) {
+    formData.append('image', files.avatar);
   }
 
   if (files.filebase) {
