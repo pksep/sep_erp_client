@@ -45,7 +45,12 @@
         <YButton disabled type="outline" size="small"
           >История изменений</YButton
         >
-        <YButton disabled type="outline" size="small">Принадлежность</YButton>
+        <YButton
+          type="outline"
+          size="small"
+          @click="state.accessoryModal = true"
+          >Принадлежность</YButton
+        >
         <YButton disabled type="outline" size="small"
           >Просмотреть другие версии документа
         </YButton>
@@ -177,6 +182,15 @@
         </div>
       </div>
     </section>
+    <YDialog
+      width="655px"
+      height="649px"
+      class="editor__information-accessory"
+      :open="state.accessoryModal"
+      @close="state.accessoryModal = false"
+    >
+      <NodeTable :file="state.accessory" />
+    </YDialog>
   </YModal>
 </template>
 <script setup lang="ts">
@@ -200,6 +214,7 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { OptionsObject } from '@/utils/types/types';
 import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
+import NodeTable from '@/components/FileBase/NodeTable.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -249,7 +264,9 @@ const state = reactive({
   openModal: false,
   type: '',
   ava: false,
-  noUnique: false
+  noUnique: false,
+  accessoryModal: false,
+  accessory: {}
 });
 
 const checkUniqueName = debounce(async (): Promise<void> => {
@@ -409,6 +426,8 @@ const setState = async () => {
       }
     }
   }
+
+  state.accessory = file;
 
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   defaultOptionResponsible.value = state.getUsers.find(
@@ -578,5 +597,14 @@ section.file-modal__content {
 
 :deep(.file-modal__info__block__parameters__responsible .filter__options) {
   max-height: 176px;
+}
+
+.editor__information-accessory {
+  --background: var(--white);
+
+  &:deep(.dialog-yui-kit__dialog-content) {
+    display: block !important;
+    padding: 0 !important;
+  }
 }
 </style>
