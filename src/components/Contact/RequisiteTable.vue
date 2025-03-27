@@ -1,5 +1,5 @@
 <template>
-  <div class="contact-modal-content__requisites">
+  <div class="contact-modal-content__requisites table-yui-kit__border">
     <table class="table-yui-kit">
       <tbody class="table-yui-kit__tbody">
         <template v-for="(requisite, i) in state.obj.requisites" :key="i">
@@ -122,8 +122,10 @@ const selectTypeRequisite = (item: string, index: number): void => {
   margin-top: 15px;
   width: 100%;
 
-  & table {
+  & table.table-yui-kit {
     overflow: hidden;
+    border: 0;
+    font-size: 14px;
 
     & tr {
       --cursor: default;
@@ -193,6 +195,14 @@ const selectTypeRequisite = (item: string, index: number): void => {
 
 table.table-yui-kit th.table-yui-kit__th:first-child {
   border-radius: 0;
+}
+
+table.table-yui-kit
+  tbody.table-yui-kit__tbody:has(tr.table-yui-kit__tr:last-child) {
+  & th.table-yui-kit__th,
+  td.table-yui-kit__td {
+    border-bottom: 0;
+  }
 }
 
 :deep(
