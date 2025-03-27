@@ -96,20 +96,22 @@ const chooseUser = (id: number): void => {
 <style scoped>
 .user-table-list-new .user-table-list-new__th {
   line-height: 100%;
+  word-wrap: break-word;
+  --th-horizontal-padding: 2px;
 }
 
 .user-table-list-new__cell:first-child {
-  min-width: 112px;
+  /* min-width: 112px; */
   width: 19.858156028%;
 }
 
 .user-table-list-new__cell:nth-child(2) {
-  min-width: 190px;
+  /* min-width: 190px; */
   width: 33.687943262%;
 }
 
-.user-table-list-new__cell:nth-child(4) {
-  min-width: 260px;
+.user-table-list-new__cell:nth-child(3) {
+  /* min-width: 260px; */
   width: 46.453900709%;
 }
 

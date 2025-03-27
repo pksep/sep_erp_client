@@ -22,6 +22,7 @@
             <YButton
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-1"
+              @click="handleChooseCreate"
             >
               <template #left-icon>
                 <YIcon
@@ -75,7 +76,7 @@
         <div class="users-page__column">
           <Transition name="profile">
             <UsersBlock
-              v-if="selectUser"
+              v-if="selectUser || selectStatus === 'create'"
               :type="selectStatus"
               :user="userData"
               @unmount-cancel="handleCancelUser"
@@ -104,16 +105,19 @@ import { useUsersStore } from '@/stores/users';
 import { useAuthStore } from '@/stores/auth';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import UserTableListNew from '@/components/Users/UserTableListNew.vue';
-import useUsersTable from '@/extensions/use-users-table';
+import useUsersTable from '@/extensions/users/use-users-table';
 import { IUser, IUserData } from '@/stores/interfaces/users';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { showMessage } from '@/utils';
 import UsersBlock from '@/components/Users/UsersBlock.vue';
 import {
   IUserForm,
+  IUsersBlockFiles,
   TUsersBlockType
 } from '@/components/Users/interfaces/interfaces';
 import getFormData from '@/utils/formData/get-form-data';
+import { useFilesStore } from '@/stores/files';
+import { IFile } from '@/stores/interfaces/files';
 
 const {
   callPagination,
@@ -126,6 +130,7 @@ const {
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
+const filesStore = useFilesStore();
 
 const loader = ref<boolean>(false);
 const selectUser = ref<IUser | null>(null);
@@ -165,16 +170,19 @@ const handleChooseEdit = (): void => {
   selectStatus.value = 'edit';
 };
 
+const handleChooseCreate = (): void => {
+  selectStatus.value = 'create';
+};
+
 const handleCancelUser = (): void => {
   selectStatus.value = 'show';
 };
 
 const handleSaveUser = async (
   form: IUserForm,
-  fileBaseIds?: number[]
+  files?: IUsersBlockFiles
 ): Promise<void> => {
-  // TODO перекидывать в formData
-
+  loader.value = true;
   const formData = getFormData({
     adress: form.adress,
     adressProps: form.adressProps,
@@ -182,25 +190,73 @@ const handleSaveUser = async (
     dateWork: form.dateWork,
     email: form.email,
     haracteristic: form.haracteristic,
-    id: String(selectUser.value.id),
     initial: form.initial,
     login: form.login,
     phone: form.phone,
     primetch: form.primetch,
-    remote_work: String(form.remote_work),
+    remote_work: JSON.stringify(form.remote_work),
     roles: String(form.rolesId),
     tabel: form.tabel,
     dateUnWork: form.dateUnWork,
-    image: ''
+    telegramLink: form.telegramLink,
+    additionalInformation: JSON.stringify(form.additionalInformation)
   });
 
-  if (fileBaseIds) {
-    formData.append('file_base', JSON.stringify(fileBaseIds));
+  if (form.image) {
+    formData.append('image', form.image);
   }
 
-  await usersStore.updateUser(formData);
+  if (files.filebase) {
+    formData.append('file_base', JSON.stringify(files.filebase));
+  }
+
+  if (selectStatus.value === 'edit') {
+    if (form.newPassword) {
+      formData.append('new_password', form.newPassword);
+    }
+
+    formData.append('id', String(selectUser.value.id));
+
+    if (files.saveFiles) {
+      const res = await saveFiles(files.saveFiles);
+      const newIds = res.map(file => file.id);
+      formData.delete('file_base');
+
+      if (files.filebase) {
+        formData.append(
+          'file_base',
+          JSON.stringify(files.filebase.concat(newIds))
+        );
+      }
+    }
+
+    const res = await usersStore.updateUser(formData);
+
+    if (res) {
+      const newUser = await usersStore.getUserById(res.id);
+      const user = users.value.find(user => user.id === selectUser?.value.id);
+      if (user) {
+        Object.assign(user, newUser);
+      }
+
+      userData.value = newUser;
+    }
+  } else if (selectStatus.value === 'create') {
+    if (form.newPassword) {
+      formData.append('password', form.newPassword);
+    }
+    const res = await usersStore.saveUser(formData);
+    if (res.result) {
+      if (files.saveFiles) await saveFiles(files.saveFiles);
+      const newUser = await usersStore.getUserById(res.result.id);
+      users.value.push(newUser);
+    }
+  }
+
+  if (files.deleteFiles) await deleteFiles(files.deleteFiles);
 
   selectStatus.value = 'show';
+  loader.value = false;
 };
 
 const hideConfirm = (): void => {
@@ -209,6 +265,19 @@ const hideConfirm = (): void => {
 
 const showConfirm = (): void => {
   isShowConfirm.value = true;
+};
+
+const saveFiles = async (formData: FormData): Promise<IFile[]> => {
+  const res = await filesStore.pushDocuments(formData);
+  return res;
+};
+
+const deleteFiles = async (files: IFile[]): Promise<void> => {
+  const requests = [];
+  files.forEach(file => {
+    requests.push(usersStore.removeFileToUser(selectUser.value.id, file.id));
+  });
+  await Promise.all(requests);
 };
 
 const getUserData = async (id: number): Promise<IUserData> => {
@@ -229,6 +298,7 @@ const banUser = async (): Promise<void> => {
     users.value = users.value.filter(user => user.id !== selectUser.value.id);
   }
 
+  selectUser.value = null;
   loader.value = false;
 
   hideConfirm();
@@ -264,7 +334,7 @@ onMounted(async () => {
 }
 
 .users-page__column:first-child {
-  max-width: 47.144592953%;
+  max-width: 35.528700906%;
 }
 
 .users-page__list-wrapper {

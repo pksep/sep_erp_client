@@ -39,6 +39,7 @@ import {
   IAvatarBlockEmit,
   IAvatarBlockProps
 } from '@/components/Users/interfaces/interfaces';
+import PATH_TO_SERVER from '@/utils/path';
 import { computed } from 'vue';
 
 defineOptions({
@@ -48,7 +49,7 @@ defineOptions({
 const props = defineProps<IAvatarBlockProps>();
 const emit = defineEmits<IAvatarBlockEmit>();
 
-const formatedUrl = computed(() => `/public/img/${props.url}`);
+const formatedUrl = computed(() => `${PATH_TO_SERVER}/image/${props.url}`);
 
 const handleEdit = () => {
   emit('unmmount-edit');

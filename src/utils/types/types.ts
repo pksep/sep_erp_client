@@ -16,3 +16,8 @@ export type OptionsObject = {
 export interface IDataTestidProp {
   dataTestid?: string;
 }
+
+export interface IDataBaseEntity {
+  createdAt: string;
+  updatedAt: string;
+}

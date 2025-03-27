@@ -1,6 +1,5 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import { IGetResultWorksPagination } from './interfaces/mark/result-work.interface';
 import {
   CreateMarkDto,
   GetMarkForModalDto,
@@ -8,6 +7,7 @@ import {
   GetResultWorkingPaginationDto,
   UpdateMarkDto
 } from '@sep-erp-server/zod-shared';
+import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
 
 export const useMarkStore = defineStore('mark', {
   state: () => ({
@@ -39,7 +39,7 @@ export const useMarkStore = defineStore('mark', {
     },
     async fetchResultWorkMarks(
       data: GetResultWorkingPaginationDto
-    ): Promise<IGetResultWorksPagination | null> {
+    ): Promise<IMarkResult[] | null> {
       const res = await Req(`api/marks/resultworks/`, {
         method: 'POST',
         headers: {

@@ -1347,3 +1347,7 @@ input.input-yui-kit {
   background: var(--blue10);
   color: var(--blue1);
 }
+
+fieldset {
+  margin: 0;
+}

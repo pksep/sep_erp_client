@@ -1,6 +1,6 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import { GetUsersDto, UpCreateUserDto } from '@sep-erp-server/zod-shared';
+import { GetUsersDto } from '@sep-erp-server/zod-shared';
 import {
   IFullUser,
   IPaginationUsers,
@@ -27,14 +27,15 @@ export const useUsersStore = defineStore('users', {
     getUserBan: state => state._userBan
   },
   actions: {
-    async saveUser(data: UpCreateUserDto) {
+    async saveUser(data: FormData): Promise<{
+      type: string;
+      message: string;
+      result?: IUserData;
+    }> {
       const res = await Req(`api/users`, {
         method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
+
+        body: data
       });
       const result = await res.json();
 
@@ -53,15 +54,15 @@ export const useUsersStore = defineStore('users', {
         result
       };
     },
-    async updateUser(data: UpCreateUserDto) {
+    async updateUser(data: FormData): Promise<IUserData> {
       const res = await Req(`api/users/update`, {
         method: 'post',
-
         body: data
       });
 
-      if (!res.ok) return false;
-      return res;
+      if (!res.ok) return;
+
+      return res.json();
     },
     async changeRoleById(id: number, oldId: number) {
       const res = await Req(`api/users/role/${id}/${oldId}`, {

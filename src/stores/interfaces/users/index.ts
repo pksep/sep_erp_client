@@ -1,6 +1,11 @@
 import { IFile } from '@/stores/interfaces/files';
 import { IRole } from '@/stores/interfaces/roles/interface';
 
+export interface IUserAdditionalInformation {
+  infoName: string;
+  text: string;
+}
+
 export interface IUser {
   id: number;
   login: string;
@@ -28,6 +33,8 @@ export interface IFullUser extends IUser {
   rolesId: number;
   createdAt: string;
   updatedAt: string;
+  telegramLink: string;
+  additionalInformation: IUserAdditionalInformation[];
 }
 export interface IUserData extends IFullUser {
   documents: IFile[];

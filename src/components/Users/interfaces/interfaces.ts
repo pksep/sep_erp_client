@@ -1,5 +1,5 @@
 import { IFile } from '@/stores/interfaces/files';
-import { IRole } from '@/stores/interfaces/roles/interface';
+import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
 import { IFullUser, IUserData } from '@/stores/interfaces/users';
 import type { IDataTestidProp } from '@/utils/types/types';
 
@@ -29,10 +29,18 @@ export interface IUserTableListEmit {
 export interface IUserForm
   extends Omit<
     IFullUser,
-    'id' | 'createdAt' | 'updatedAt' | 'session_id' | 'ban' | 'banReason'
+    | 'id'
+    | 'createdAt'
+    | 'updatedAt'
+    | 'session_id'
+    | 'ban'
+    | 'banReason'
+    | 'image'
+    | 'role'
   > {
-  role: IRole | null;
   rolesId: number | null;
+  image?: File | null;
+  newPassword?: string | null;
 }
 
 export type TUsersBlockType = 'show' | 'edit' | 'create';
@@ -42,9 +50,15 @@ export interface IUsersBlockProps {
   type?: TUsersBlockType;
 }
 
+export interface IUsersBlockFiles {
+  filebase?: number[];
+  saveFiles?: FormData;
+  deleteFiles?: IFile[] | null;
+}
+
 export interface IUsersBlockEmit {
   (e: 'unmount-cancel'): void;
-  (e: 'unmount-save', form: IUserForm, filesBase?: number[]);
+  (e: 'unmount-save', form: IUserForm, files?: IUsersBlockFiles);
 }
 
 export interface IAvatarBlockProps {
@@ -77,4 +91,30 @@ export interface IUsersFileTableEmit {
 export interface IModalBaseFilesEmit {
   (e: 'unmount', files: IFile[]): void;
   (e: 'unmount-close'): void;
+}
+
+export interface IUsersWorkTableProps {
+  results: IMarkResult[];
+}
+
+export interface IUsersWorkTableEmit {
+  (e: 'unmount-scroll', event: Event): void;
+}
+
+export interface IUserRowInfoProps {
+  canDelete?: boolean;
+  canEdit?: boolean;
+  type?: 'default' | 'additional';
+}
+
+export interface IUserRowInfoEmit {
+  (e: 'unmount-delete'): void;
+}
+
+export interface IUserContactInfoProps {
+  canCreate?: boolean;
+}
+
+export interface IUserContactInfoEmit {
+  (e: 'unmount-create'): void;
 }
