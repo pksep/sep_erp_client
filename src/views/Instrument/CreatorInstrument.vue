@@ -13,7 +13,13 @@
                 placeholder="Введите наименование"
               />
             </div>
-            <YButton disabled type="outline"> Принадлежность </YButton>
+            <YButton
+              type="outline"
+              :disabled="props.action !== ActionsEnum.update"
+              @click="state.modals.accessoryModal = true"
+            >
+              Принадлежность
+            </YButton>
             <YButton
               :disabled="props.action !== ActionsEnum.update"
               type="outline"
@@ -225,6 +231,15 @@
       :object-id="state.obj.id"
       :name="state.historyActionName"
     />
+    <YDialog
+      width="655px"
+      height="649px"
+      class="editor__information-accessory"
+      :open="state.modals.accessoryModal"
+      @close="state.modals.accessoryModal"
+    >
+      <NodeTable :file="state.obj" />
+    </YDialog>
   </main>
 </template>
 <script setup lang="ts">
@@ -248,6 +263,7 @@ import { sha256 } from 'js-sha256';
 import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
 import DynamicComponentTableNew from '@/UI/DynamicComponentTableNew.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
+import NodeTable from '@/components/FileBase/NodeTable.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -272,7 +288,8 @@ const state = reactive({
     responsible: 0,
     providers: [],
     parent: null,
-    rootParent: null
+    rootParent: null,
+    equipments: []
   },
   hashObjet: {},
   loader: false,
@@ -283,7 +300,8 @@ const state = reactive({
   modals: {
     fileModal: false,
     showProvider: false,
-    historyModal: false
+    historyModal: false,
+    accessoryModal: false
   },
   editedParent: false,
   getUsers: computed(() => usersStore.getUsers),
@@ -736,5 +754,14 @@ onMounted(async () => {
 
 :global(.dnd-yui-kit) {
   --background: #f8f9fd !important;
+}
+
+.editor__information-accessory {
+  --background: var(--white);
+
+  &:deep(.dialog-yui-kit__dialog-content) {
+    display: block !important;
+    padding: 0 !important;
+  }
 }
 </style>

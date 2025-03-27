@@ -42,7 +42,7 @@
       </div>
 
       <div class="file-modal__content__btns mini-gap">
-        <YButton disabled type="outline" size="small"
+        <YButton type="outline" size="small" @click="state.historyModal = true"
           >История изменений</YButton
         >
         <YButton
@@ -191,6 +191,13 @@
     >
       <NodeTable :file="state.accessory" />
     </YDialog>
+    <ModalHistoryAction
+      if="state.historyModal"
+      @close="state.historyModal = false"
+      :type="ActionEntityTypes.document"
+      :object-id="state.id"
+      :name="state.historyActionName"
+    />
   </YModal>
 </template>
 <script setup lang="ts">
@@ -206,7 +213,7 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { useFilesStore } from '@/stores/files';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import { FileType } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, FileType } from '@sep-erp-server/zod-shared';
 import { IModalOpenFileProps } from '@/components/FileBase/interfaces/interfaces';
 import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
 import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
@@ -215,6 +222,7 @@ import { OptionsObject } from '@/utils/types/types';
 import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
 import NodeTable from '@/components/FileBase/NodeTable.vue';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -266,7 +274,14 @@ const state = reactive({
   ava: false,
   noUnique: false,
   accessoryModal: false,
-  accessory: {}
+  accessory: {},
+  historyModal: false,
+  historyActionName: computed(() => [
+    {
+      key: 'Название файла:',
+      value: state.name
+    }
+  ])
 });
 
 const checkUniqueName = debounce(async (): Promise<void> => {
@@ -428,7 +443,6 @@ const setState = async () => {
   }
 
   state.accessory = file;
-
   await usersStore.getAllUsers({ light: true, checked_caсhе: false });
   defaultOptionResponsible.value = state.getUsers.find(
     val => val.id === state.responsibleUserId

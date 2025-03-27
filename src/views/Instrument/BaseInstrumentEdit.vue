@@ -43,7 +43,8 @@ const state = reactive({
     parentId: 0,
     providers: [],
     rootParent: null,
-    parent: null
+    parent: null,
+    equipments: []
   },
   loader: false,
   hashObjet: {},
@@ -99,6 +100,7 @@ const checkedUpdate = async () => {
   state.obj.rootParent = state.getOneNameInstrument.instrumentType;
   state.obj.parent = state.getOneNameInstrument.parent;
   state.obj.providers = state.getOneNameInstrument.companies;
+  state.obj.equipments = state.getOneNameInstrument.equipments;
 };
 
 onMounted(async () => {
