@@ -320,10 +320,10 @@ watch(
   gap: 20px;
 }
 
-.specification-dialog__icon-standart {
-  width: 60px;
-  margin-left: 14px;
-
+.specification-dialog__card {
+  width: 162px;
+  height: 140px;
+  margin-right: 20px;
   gap: 5px !important;
 
   & > span {
@@ -334,6 +334,9 @@ watch(
 .specification-dialog__icon {
   width: 40px;
   height: 40px;
+}
 
+:deep(.table-yui-kit) {
+  background-color: var(--white);
 }
 </style>
