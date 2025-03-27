@@ -1,6 +1,7 @@
 import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import {
+  GetResultWorksDto,
   GetTOperationsListDto,
   ICreateProductionTaskData,
   IGetOperarationListResponse,
@@ -170,6 +171,17 @@ export const useProductionTaskStore = defineStore('production_task', {
     async fetchGetTaskByTOperation(data: ProductionTaskByTypeOperatoinDto) {
       const result = await Reqi(`api/production-task/by-toperation`, {
         query: data
+      });
+      return result;
+    },
+    async fetchGetResultWorks(data: GetResultWorksDto) {
+      const result = await Reqi(`api/production-task/result-works`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
       });
       return result;
     },
