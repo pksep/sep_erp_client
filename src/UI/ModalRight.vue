@@ -53,9 +53,7 @@ const classMain = computed(() => [
 const closeModal = () => {
   state.openModal = false;
 
-  setTimeout(() => {
-    emit('unmount-close');
-  }, 100);
+  emit('unmount-close');
 };
 
 onUnmounted(() => {
