@@ -17,7 +17,7 @@
 
     <div class="header__search" data-testid="Header-Search">
       <YSearch
-        :show-history="true"
+        show-history
         placeholder="Поиск"
         data-testid="Header-Search-Input"
       />

@@ -324,16 +324,19 @@ watch(
   width: 162px;
   height: 140px;
   margin-right: 20px;
+  &.card-yui-kit {
+    padding: 0;
+  }
 }
 
 .specification-dialog__icon {
-  width: 2.85rem;
-  height: 2.85rem;
-  margin-right: 5px;
+  width: 40px;
+  height: 40px;
+  margin-right: 0;
 }
 
 .specification-dialog__icon-standart {
-  width: 4.5rem;
-  height: 4.5rem;
+  width: 60px;
+  margin-left: 14px;
 }
 </style>

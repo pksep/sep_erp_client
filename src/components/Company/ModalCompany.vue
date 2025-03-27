@@ -55,7 +55,6 @@
               <div>
                 <p>Поставщик</p>
                 <YCheckbox
-                  size="small"
                   :model-value="
                     state.obj.type.includes(EnumCompanyType.provider)
                   "
@@ -66,7 +65,6 @@
               <div>
                 <p>Покупатель</p>
                 <YCheckbox
-                  size="small"
                   :model-value="state.obj.type.includes(EnumCompanyType.buyer)"
                   @update:model-value="toggleType(EnumCompanyType.buyer)"
                   :disabled="!state.isEdit"
@@ -75,7 +73,6 @@
               <div>
                 <p>Дилер</p>
                 <YCheckbox
-                  size="small"
                   :model-value="state.obj.type.includes(EnumCompanyType.dealer)"
                   @update:model-value="toggleType(EnumCompanyType.dealer)"
                   :disabled="!state.isEdit"
@@ -169,7 +166,12 @@
           </template>
           Печать
         </YButton>
-        <YButton v-if="!props.viewOnly" @click="state.isEdit = true">
+        <YButton
+          class="position-right"
+          type="outline"
+          v-if="!props.viewOnly"
+          @click="state.isEdit = true"
+        >
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="editing" />
           </template>
@@ -495,7 +497,11 @@ h4 {
             & > div {
               display: flex;
               align-items: center;
-              gap: 10px;
+              gap: 5px;
+            }
+
+            & :deep(.checkbox-yui-kit) {
+              --size: 20px;
             }
           }
         }
@@ -515,6 +521,12 @@ h4 {
       justify-content: center;
       align-items: center;
       gap: 20px;
+      position: relative;
+
+      & .position-right {
+        position: absolute;
+        right: 15px;
+      }
     }
   }
 }
@@ -533,7 +545,11 @@ h4 {
   & > div {
     display: flex;
     gap: 15px;
-    align-items: start;
+    align-items: center;
+
+    &:has(.short-information__information-text) {
+      align-items: start;
+    }
   }
 }
 

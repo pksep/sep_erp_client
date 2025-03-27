@@ -59,7 +59,6 @@
                 >Кастомное изделие
               </label>
               <YCheckbox
-                size="big"
                 v-model="state.obj.is_custom"
                 @change="handleChangeIsCustom"
               />
@@ -70,7 +69,7 @@
                 for="attention"
                 >Выделить в поиске
               </label>
-              <YCheckbox size="big" v-model="state.obj.attention" />
+              <YCheckbox v-model="state.obj.attention" />
             </div>
             <div>
               <YSelectFilter
@@ -719,7 +718,7 @@ onMounted(async () => {
   gap: 15px;
 
   & .editor__information-responsible {
-    margin-left: 13px;
+    margin-left: 5px;
   }
 
   & button.button-yui-kit {
@@ -754,10 +753,6 @@ onMounted(async () => {
 .editor__information-responsible {
   & :deep(.filter__header) {
     max-height: 44px;
-  }
-
-  & :deep(.filter__options) {
-    max-height: 250px;
   }
 
   & :deep(.filter__options) {
@@ -797,5 +792,9 @@ onMounted(async () => {
 .w-full {
   width: 100%;
   max-width: 565px;
+}
+
+section {
+  border-radius: 5px;
 }
 </style>

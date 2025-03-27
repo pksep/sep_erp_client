@@ -23,4 +23,5 @@ export interface IBaseModalProps {
   getOne?: boolean;
   isDisabled?: boolean;
   title: string;
+  isDesignationPossibleToEdit?: boolean;
 }
