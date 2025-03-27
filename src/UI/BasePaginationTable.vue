@@ -64,7 +64,7 @@ const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
   withOperationsItemsCount: 0,
   listCbed: () => [],
   listDetal: () => [],
-  placeholder: 'Поиск по Обозначению и Наименованию'
+  placeholder: 'Поиск по обозначению и наименованию'
 });
 
 const state = reactive({

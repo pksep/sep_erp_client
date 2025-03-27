@@ -12,7 +12,7 @@
       <!-- Header -->
 
       <div class="header">
-        <Search :placeholder="'Поиск по Инициалам'" @unmount="keySearch" />
+        <Search :placeholder="'Поиск по инициалам'" @unmount="keySearch" />
         <div class="panels">
           <div class="interlocutor">
             <div class="image-block" v-if="state.select_user">

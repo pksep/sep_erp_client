@@ -96,7 +96,7 @@
                 <td colspan="1">Поиск:</td>
                 <td colspan="5">
                   <Search
-                    :placeholder="'Поиск по Артиклу и Наименованию'"
+                    :placeholder="'Поиск по артиклу и наименованию'"
                     @unmount="keySearch"
                   />
                 </td>
