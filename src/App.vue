@@ -42,8 +42,8 @@ const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 
-const breadcrumbs: BreadcrumbsType = computed(() => getBreadCrumbs(route));
-const activeMenu: string = computed(() =>
+const breadcrumbs = computed<BreadcrumbsType>(() => getBreadCrumbs(route));
+const activeMenu = computed<string>(() =>
   breadcrumbs.value.length > 0 ? breadcrumbs.value[1]?.path : '/'
 );
 

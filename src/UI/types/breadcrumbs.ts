@@ -1,5 +1,5 @@
 type BreadcrumbType = {
-  title: number;
+  title: string;
   path: string;
   isSub?: boolean;
 };
