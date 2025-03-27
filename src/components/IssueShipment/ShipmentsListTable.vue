@@ -41,7 +41,7 @@
               <tr>
                 <th colspan="3">
                   <Search
-                    :placeholder="'Поиск по Номеру заказа'"
+                    :placeholder="'Поиск по номеру заказа'"
                     @unmount="keySearch"
                   />
                 </th>

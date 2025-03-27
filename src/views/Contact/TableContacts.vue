@@ -20,8 +20,9 @@
           <td class="table-yui-kit__td table-yui-kit__td-search" colspan="6">
             <YSearch
               v-model="state.searchString"
-              :placeholder="`Поиск по ИНН и Наименованию`"
+              :placeholder="`Поиск по ИНН и наименованию`"
               @input="keySearch"
+              show-history
             />
           </td>
         </tr>

@@ -11,7 +11,7 @@
       <template v-for="(label, key) in characteristicLabels" :key="key">
         <tr class="table-yui-kit__tr" v-if="isShowCharacteristics(key)">
           <td class="table-yui-kit__td">{{ label.name }}</td>
-          <td class="table-yui-kit__td">{{ label.unit }}</td>
+          <td class="table-yui-kit__td center">{{ label.unit }}</td>
           <td class="table-yui-kit__td">
             <YInputNumber
               size="small"
@@ -58,7 +58,6 @@ onMounted(() => {});
 watch(
   () => props.typeCharacteristics,
   () => {
-    console.log(props.typeCharacteristics);
     state.typeCharacteristics = props.typeCharacteristics;
     obj.value = defaultCharacteristics;
   }
@@ -66,8 +65,6 @@ watch(
 
 onMounted(() => {
   state.typeCharacteristics = props.typeCharacteristics;
-
-  console.log(obj.value);
 
   if (!obj.value) {
     obj.value = defaultCharacteristics;
@@ -153,6 +150,10 @@ table.table-yui-kit {
     & td.table-yui-kit__td {
       padding: 3px 8px;
       text-align: left;
+
+      &.center {
+        text-align: center;
+      }
 
       & .input {
         --background: var(--blue9);

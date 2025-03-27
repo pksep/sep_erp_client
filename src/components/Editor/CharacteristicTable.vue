@@ -344,5 +344,6 @@ span.characteristic__table-span {
 
 .delete-button {
   min-height: 30px;
+  margin: auto;
 }
 </style>

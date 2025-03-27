@@ -49,7 +49,13 @@
           </div>
         </div>
 
-        <YAccordion open class="modal_complect_accordion">
+        <YAccordion
+          open
+          :class="{
+            modal_complect_accordion: true,
+            disabled: !state.cbeds.length
+          }"
+        >
           <template v-slot:summary>
             <h3>Сборочная единица ({{ state.cbeds.length }})</h3>
           </template>
@@ -108,7 +114,13 @@
           </div>
         </YAccordion>
 
-        <YAccordion open class="modal_complect_accordion">
+        <YAccordion
+          open
+          :class="{
+            modal_complect_accordion: true,
+            disabled: !state.detals.length
+          }"
+        >
           <template v-slot:summary>
             <h3>Детали ({{ state.detals.length }})</h3>
           </template>
@@ -202,7 +214,54 @@
           </div>
         </YAccordion>
 
-        <YAccordion open class="modal_complect_accordion">
+        <YAccordion
+          open
+          :class="{
+            modal_complect_accordion: true,
+            disabled: !state.materials.two.length
+          }"
+        >
+          <template v-slot:summary>
+            <h3>Покупные материалы ({{ state.materials.two.length }})</h3>
+          </template>
+
+          <div class="modal_complect_accordion__content">
+            <table class="table-yui-kit">
+              <thead class="table-yui-kit__thead">
+                <tr class="table-yui-kit__tr">
+                  <th class="table-yui-kit__th colored" width="66px">№</th>
+                  <th class="table-yui-kit__th colored" width="1118px">
+                    Наименование
+                  </th>
+                  <th class="table-yui-kit__th colored" width="260px">
+                    Кол-во
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody class="table-yui-kit__tbody">
+                <tr
+                  class="table-yui-kit__tr"
+                  v-for="(material, inx) of state.materials.two"
+                  :key="material.id"
+                  @click="openMaterial(material.id)"
+                >
+                  <td class="table-yui-kit__td">{{ inx + 1 }}</td>
+                  <td class="table-yui-kit__td left">{{ material?.name }}</td>
+                  <td class="table-yui-kit__td">{{ material.count_to_obj }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </YAccordion>
+
+        <YAccordion
+          open
+          :class="{
+            modal_complect_accordion: true,
+            disabled: !state.materials.one.length
+          }"
+        >
           <template v-slot:summary>
             <h3>Материалы для деталей ({{ state.materials.one.length }})</h3>
           </template>
@@ -242,42 +301,13 @@
           </div>
         </YAccordion>
 
-        <YAccordion open class="modal_complect_accordion">
-          <template v-slot:summary>
-            <h3>Покупные материалы ({{ state.materials.two.length }})</h3>
-          </template>
-
-          <div class="modal_complect_accordion__content">
-            <table class="table-yui-kit">
-              <thead class="table-yui-kit__thead">
-                <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th colored" width="66px">№</th>
-                  <th class="table-yui-kit__th colored" width="1118px">
-                    Наименование
-                  </th>
-                  <th class="table-yui-kit__th colored" width="260px">
-                    Кол-во
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody class="table-yui-kit__tbody">
-                <tr
-                  class="table-yui-kit__tr"
-                  v-for="(material, inx) of state.materials.two"
-                  :key="material.id"
-                  @click="openMaterial(material.id)"
-                >
-                  <td class="table-yui-kit__td">{{ inx + 1 }}</td>
-                  <td class="table-yui-kit__td left">{{ material?.name }}</td>
-                  <td class="table-yui-kit__td">{{ material.count_to_obj }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </YAccordion>
-
-        <YAccordion open class="modal_complect_accordion">
+        <YAccordion
+          open
+          :class="{
+            modal_complect_accordion: true,
+            disabled: !state.materials.three.length
+          }"
+        >
           <template v-slot:summary>
             <h3>Расходные материалы ({{ state.materials.three.length }})</h3>
           </template>
@@ -509,7 +539,7 @@ onBeforeMount(async () => {
   & > div {
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 10px;
     margin-bottom: 10px;
 
     & > span {
@@ -538,6 +568,21 @@ onBeforeMount(async () => {
 .modal_complect_accordion {
   background-color: #f8f9fd !important;
   margin-top: 20px;
+  &.disabled {
+    pointer-events: none;
+    padding-bottom: 0 !important;
+    & .modal_complect_accordion__content {
+      display: none;
+    }
+  }
+
+  & :deep(.accordion-yui-kit__summary) {
+    grid-template-columns: auto;
+
+    & svg {
+      position: absolute;
+    }
+  }
 
   & :deep(.accordion-yui-kit__summary, .modal_complect_accordion__content) {
     background-color: #f8f9fd;

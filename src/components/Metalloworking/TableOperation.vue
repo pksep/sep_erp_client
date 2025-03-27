@@ -298,7 +298,7 @@
           <tr id="search_th">
             <th colspan="7">
               <Search
-                :placeholder="'Поиск по Обозначению, Наименованию и Заготовки'"
+                :placeholder="'Поиск по обозначению, наименованию и заготовки'"
                 @unmount="keySearch"
               />
             </th>
