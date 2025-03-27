@@ -254,6 +254,7 @@ th.table-yui-kit__th {
 
 table.table-yui-kit tbody.table-yui-kit__tbody {
   width: calc(100% + 10px);
+  height: calc(100vh - 667px);
 
   & tr.table-yui-kit__tr {
     width: 100%;

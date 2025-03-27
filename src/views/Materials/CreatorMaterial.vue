@@ -511,7 +511,7 @@ onMounted(async () => {
 .editor__additional {
   background: var(--white);
   padding: 15px;
-  min-height: calc(60vh + 54px);
+  min-height: calc(100vh - 409px);
 
   & h3 {
     margin: 0;
@@ -644,7 +644,7 @@ onMounted(async () => {
 
   background: var(--white);
   padding: 15px;
-  min-height: calc(60vh + 54px);
+  min-height: calc(100vh - 460px);
 
   & > div {
     display: flex;
@@ -717,7 +717,7 @@ onMounted(async () => {
       padding: 15px;
       gap: 10px;
       background: var(--white);
-      min-height: 60vh;
+      min-height: calc(100vh - 460px);
     }
   }
 }
