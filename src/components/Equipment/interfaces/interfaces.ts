@@ -1,4 +1,6 @@
-export interface IModalAddEditEquipmentProps {
+import type { IDataTestidProp } from '@/utils/types/types';
+
+export interface IModalAddEditEquipmentProps extends IDataTestidProp {
   parametrs: {
     type: 'create' | 'edit';
     parent: any;
@@ -7,11 +9,11 @@ export interface IModalAddEditEquipmentProps {
   };
 }
 
-export interface IModalBaseEquipmentProps {
+export interface IModalBaseEquipmentProps extends IDataTestidProp {
   listEquipment?: any[];
   get_one: boolean;
 }
 
-export interface IModalInformationProps {
+export interface IModalInformationProps extends IDataTestidProp {
   id?: number;
 }

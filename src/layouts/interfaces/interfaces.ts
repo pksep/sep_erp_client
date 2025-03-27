@@ -1,5 +1,6 @@
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface ICreatorProps {
   title: string;
@@ -17,7 +18,7 @@ export interface IListType {
   quantity: number;
 }
 
-export interface IBaseModalProps {
+export interface IBaseModalProps extends IDataTestidProp {
   openModal?: boolean;
   list?: IListType[];
   getOne?: boolean;
