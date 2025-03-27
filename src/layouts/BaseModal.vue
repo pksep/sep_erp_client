@@ -198,6 +198,9 @@ onBeforeMount(async () => {
   & :deep(.data-items) {
     --primary: #f8f9fd;
   }
+  & :deep(div.tables) {
+    gap: 20px;
+  }
   & :deep(div.table-yui-kit__border) {
     --width: inherit;
   }
