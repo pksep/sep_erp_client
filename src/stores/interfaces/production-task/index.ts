@@ -103,3 +103,7 @@ export class ProductionTaskByTypeOperatoinDto {
   productionOperationType: StockOrderType;
   tOperationId: number;
 }
+
+export class GetResultWorksDto {
+  dateRange: { start: string; end: string } | null;
+}
