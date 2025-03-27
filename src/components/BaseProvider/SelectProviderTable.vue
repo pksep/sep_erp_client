@@ -19,7 +19,7 @@
           <tr class="table-yui-kit__tr">
             <td colspan="3" class="table-yui-kit__td table-yui-kit__td-search">
               <YSearch
-                placeholder="Поиск по Наименованию"
+                placeholder="Поиск по наименованию"
                 v-model="state.searchData"
                 @input="keySearch"
                 show-history

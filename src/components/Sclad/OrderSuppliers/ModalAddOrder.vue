@@ -232,7 +232,7 @@
                 <tr id="search">
                   <th colspan="10">
                     <Search
-                      :placeholder="'Поиск по Обозначению и Наименованию'"
+                      :placeholder="'Поиск по обозначению и наименованию'"
                       @unmount="keySearch"
                     />
                   </th>

@@ -10,11 +10,11 @@
               v-if="props.is === ActionEntityTypes.product"
               class="editor__information-inputs"
             >
-              <span>Заводской номер: </span>
+              <span>Артикул: </span>
               <YInput
                 class="initial editor__information-input"
                 v-model="state.obj.articl"
-                placeholder="Введите заводской номер"
+                placeholder="Введите артикул"
               />
             </div>
             <div class="editor__information-inputs">
@@ -332,8 +332,7 @@ const state = reactive({
       {
         key: 'Тип обьекта:',
         value: getTypeObject(props.is)
-      },
-      { key: 'Обозначение:', value: state.obj.designation }
+      }
     ])
   },
   idWithThisDesignation: -1,
@@ -384,7 +383,6 @@ const checkDesignationUniq = async () => {
 
 const openTechnologyProcess = (): any => {
   state.parametrs.techProcessesModal = true;
-  state.parametrs.techProcessesKey = random(1, 100);
 };
 
 const responseList = (responseObj): void => {

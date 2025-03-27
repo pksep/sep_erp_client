@@ -206,7 +206,7 @@
               <tr id="search_th">
                 <th colspan="4">
                   <Search
-                    :placeholder="'Поиск по Артиклу, Наименованию и Заготовки'"
+                    :placeholder="'Поиск по артиклу, наименованию и заготовки'"
                     @unmount="keySearch"
                   />
                 </th>

@@ -18,7 +18,7 @@
         <h4>Сортировка по родителям:</h4>
         <SelectObject :selectIsMany="true" @unmount="unmountSelectObjects" />
         <Search
-          :placeholder="'Поиск по Артиклу и Наименованию'"
+          :placeholder="'Поиск по артиклу и наименованию'"
           @unmount="str => unmountSearch(str)"
         />
       </div>

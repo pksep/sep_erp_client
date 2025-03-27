@@ -71,10 +71,12 @@ onMounted(async () => {
           }
         }
       } else {
-        await materialStore.fetchGetOneMaterial({
-          id: item?.id,
-          light: true
-        });
+        if (item?.id) {
+          await materialStore.fetchGetOneMaterial({
+            id: item.id,
+            light: true
+          });
+        }
         if (item.instance_type == 2) {
           state.pokDetList.push(item);
         } else if (item.instance_type == 3 || item.instance_type == 1) {
