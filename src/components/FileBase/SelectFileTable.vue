@@ -11,7 +11,10 @@
             </th>
             <th class="table-yui-kit__th colored" width="104px">Дата</th>
             <th class="table-yui-kit__th colored" width="206px">Примечание</th>
-            <th class="table-yui-kit__th colored" width="52px">
+            <th
+              class="table-yui-kit__th colored table-yui-kit__center"
+              width="52px"
+            >
               <YCheckbox
                 size="small"
                 @update:modelValue="checked => checkFileAll(checked)"
@@ -254,5 +257,12 @@ table.table-yui-kit {
 
 :deep(.checkbox-yui-kit) {
   cursor: pointer;
+}
+
+.table-yui-kit__center {
+  vertical-align: center;
+  & .checkbox-yui-kit {
+    margin-top: 7px;
+  }
 }
 </style>
