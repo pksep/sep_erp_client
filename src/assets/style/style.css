@@ -1293,6 +1293,7 @@ button.button-yui-kit.small {
 
 .table-yui-kit__td-search {
   padding: 5px !important;
+  overflow: visible !important;
 }
 
 .button-yui-kit.small {
