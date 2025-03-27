@@ -1,13 +1,52 @@
 <template>
-  <div class="table-yui-kit__border">
-    <table class="table-yui-kit">
-      <thead class="table-yui-kit__thead">
-        <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored" width="10%">№</th>
-          <th class="table-yui-kit__th colored" width="25%">Обозначение</th>
-          <th class="table-yui-kit__th colored" width="40%">Наименование</th>
-          <th class="table-yui-kit__th colored" width="10%">Ед.</th>
-          <th class="table-yui-kit__th colored" width="15%">Кол-во</th>
+  <div
+    class="table-yui-kit__border"
+    data-testid="Specification-TableSpecification"
+  >
+    <table class="table-yui-kit" :data-testid="props.dataTestid">
+      <thead
+        class="table-yui-kit__thead"
+        data-testid="Specification-TableSpecification-Thead"
+      >
+        <tr
+          class="table-yui-kit__tr"
+          data-testid="TableSpecification-Thead-TableRow"
+        >
+          <th
+            class="table-yui-kit__th colored"
+            width="10%"
+            data-testid="TableSpecification-Thead-TableRow"
+          >
+            №
+          </th>
+          <th
+            class="table-yui-kit__th colored"
+            width="25%"
+            data-testid="TableSpecification-Thead-Designation"
+          >
+            Обозначение
+          </th>
+          <th
+            class="table-yui-kit__th colored"
+            width="40%"
+            data-testid="TableSpecification-Thead-Name"
+          >
+            Наименование
+          </th>
+          <th
+            class="table-yui-kit__th colored"
+            width="10%"
+            data-testid="TableSpecification-Thead-Ez"
+          >
+            Ед.
+          </th>
+          <th
+            class="table-yui-kit__th colored"
+            width="15%"
+            data-testid="TableSpecification-Thead-Quantity"
+          >
+            Кол-во
+          </th>
         </tr>
       </thead>
       <template

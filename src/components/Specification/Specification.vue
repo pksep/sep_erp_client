@@ -1,5 +1,5 @@
 <template>
-  <div class="specification" data-testid="Spectification">
+  <div class="specification" :data-testid="props.dataTestid">
     <h3 class="specification__heading" data-testid="Spectification-Heading">
       {{ props.title }}
     </h3>
@@ -33,7 +33,7 @@
       :table-specification="state.tableSpecification"
       :type="props.type"
       @click-function="(inx, id) => openFns[inx](id)"
-      :data-testid="`Spectification-TableSpecification-${props.type}`"
+      :data-testid="`Spectification-TableSpecification-${toPascalCase(props.type)}`"
     />
     <YDialog
       :open="state.specificationDialog"
@@ -127,11 +127,13 @@ import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
 
 import type { ISpecificationProps } from '@/components/Specification/interfaces/interfaces';
 import { ActionEntityTypes, IzdType } from '@sep-erp-server/zod-shared';
+import { toPascalCase } from '@/utils';
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
   isShortInformation: false,
   title: 'Спецификация',
+  dataTestid: 'Specification',
   disabled: false
 });
 
