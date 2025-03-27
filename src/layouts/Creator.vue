@@ -90,6 +90,7 @@
             @unmount-response-list="responseList"
             :izd="state.obj"
             :key="state.obj.id"
+            data-testid="Editor-Specification"
           />
         </section>
         <section class="editor__characteristic">
