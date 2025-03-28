@@ -178,7 +178,6 @@ export default {
         cutCicrle: 'Резка круга/профиля',
         cutList: 'Листовая резка',
         responsible: 'Ответственные лица'
-
       }
     }
   }

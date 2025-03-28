@@ -162,7 +162,7 @@ export default {
         tabel: 'Tabel number',
         jobTitle: 'Job title',
         fullName: 'Full name'
-      } 
+      }
     }
   },
   technologicalProcessOperations: {
@@ -178,7 +178,6 @@ export default {
         cutCicrle: 'Circle/profile cutting',
         cutList: 'Sheet cutting',
         responsible: 'Responsible persons'
-
       }
     }
   }
