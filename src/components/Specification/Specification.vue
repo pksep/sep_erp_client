@@ -71,6 +71,7 @@
       @respons-cbed="responsCbed"
       :get-list-cbed="true"
       :list-cbed="state.listCbed"
+      @unmount="state.show.createCbed = false"
     />
     <ModalBaseDetal
       v-if="state.show.createDetal"
@@ -78,6 +79,7 @@
       @respons-detal="responsDetal"
       :get-list-detal="true"
       :list-detal="state.listDetal"
+      @unmount="state.show.createDetal = false"
     />
     <ModalBaseMaterial
       v-if="state.show.createMaterial"
@@ -86,6 +88,7 @@
       :instan-material="state.instanMaterial"
       :get-one-material="false"
       :list-material="state.listMaterial"
+      @unmount="state.show.createMaterial = false"
     />
     <ModalCbed
       :data-testid="`Spectification-ModalCbed${state.parametrs.cbedId}`"

@@ -8,6 +8,7 @@
     is-designation-possible-to-edit
     @response="response"
     :getOne="props.getOneMaterial"
+    @unmount="closeModal"
   >
     <MaterialTableList
       @set="unmountSetMaterial"
@@ -36,7 +37,7 @@ const props = withDefaults(defineProps<IModalBaseMaterialProps>(), {
   matLightList: false
 });
 
-const emits = defineEmits(['responsMaterial']);
+const emits = defineEmits(['responsMaterial', 'unmount']);
 
 const state = reactive({
   material: null,
@@ -87,6 +88,13 @@ onMounted(async () => {
   }
   state.openModal = true;
 });
+
+const closeModal = (): void => {
+  state.openModal = false;
+  setTimeout(() => {
+    emits('unmount');
+  }, 100);
+};
 </script>
 
 <style scoped>
