@@ -11,7 +11,6 @@ table.table-yui-kit td {
   text-align: left;
 }
 
-
 table.table-yui-kit {
   & th.table-yui-kit__th:last-child,
   td.table-yui-kit__td:last-child {
@@ -32,7 +31,6 @@ table.table-yui-kit tbody.table-yui-kit__tbody {
   width: calc(var(--width, 26.9vw) + 10px);
   height: calc(58vh - 120px);
   overflow-y: hidden;
-  clip-path: inset(0 round 0px 0px 30px 15px);
 
   &.table-file-body {
     height: calc(58vh - 160px);

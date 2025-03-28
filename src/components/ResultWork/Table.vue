@@ -606,13 +606,6 @@ col.result-work__table-tr2__col-count {
   width: 4%;
 }
 
-table.table-yui-kit tr.table-yui-kit__tr {
-  & th.table-yui-kit__th:last-child,
-  td.table-yui-kit__td:last-child {
-    border-right: 0.5px solid #e0e0e0;
-  }
-}
-
 @media (max-width: 1920px) {
   table.table-yui-kit {
     width: 140%;

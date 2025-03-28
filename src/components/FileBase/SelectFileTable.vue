@@ -169,8 +169,6 @@ defineExpose({
 </script>
 
 <style scoped>
-@import url('@/assets/style/base-pagination-table-globals.css');
-
 .select_file_table {
   background-color: #f8f9fd;
   border-radius: 5px;

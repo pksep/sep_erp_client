@@ -254,8 +254,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-@import url('@/assets/style/base-pagination-table-globals.css');
-
 .modal-buyers {
   width: 1124px;
   height: 100%;

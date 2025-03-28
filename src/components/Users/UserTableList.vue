@@ -365,11 +365,4 @@ table.table-yui-kit tr.table-yui-kit__tr:hover {
 .modal-list-user__section-button-add {
   margin-top: -5px;
 }
-
-table.table-yui-kit tr.table-yui-kit__tr {
-  & th.table-yui-kit__th:last-child,
-  td.table-yui-kit__td:last-child {
-    border-right: 0.5px solid #e0e0e0;
-  }
-}
 </style>

@@ -227,8 +227,6 @@ watch(
 );
 </script>
 <style scoped>
-@import url('@/assets/style/base-pagination-table-globals.css');
-
 table.table-yui-kit {
   border: 0;
   font-size: 14px;
@@ -236,7 +234,7 @@ table.table-yui-kit {
 }
 
 div.table-yui-kit__border {
-  overflow-y: scroll;
+  overflow: scroll;
   height: calc(100vh - 250px);
   & tr.table-yui-kit__tr {
     background-color: transparent;
@@ -255,7 +253,7 @@ table.table-yui-kit td.table-yui-kit__td {
   }
 }
 
-table.table-yui-kit td.table-yui-kit__td {
+table.table-yui-kit td.center {
   text-align: center;
 }
 
