@@ -449,10 +449,10 @@ const saveData = async () => {
     return showMessage('', 'Тебель должен быть числом', 'e');
   if (
     action === 'edit' &&
-    state.newPassword?.length < 5 &&
+    state.newPassword?.length <= 6 &&
     state.newPassword?.length > 0
   )
-    return showMessage('', 'Новый пароль не может быть меньше 5 символов', 'w');
+    return showMessage('', 'Новый пароль не может быть меньше 6 символов', 'w');
   if (!state.formData) state.formData = new FormData();
 
   for (const dat in obj) {
