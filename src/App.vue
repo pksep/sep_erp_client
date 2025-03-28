@@ -165,6 +165,10 @@ a {
   float: left;
 }
 
+.container {
+  margin-right: 15px;
+}
+
 .block {
   border: 1px solid #d3d3d3;
   border-radius: 4px;

@@ -1,7 +1,17 @@
 export default {
   views: {
     settings: {
-      unitsOfMeasurement: 'Единицы измерения'
+      unitsOfMeasurement: 'Единицы измерения',
+      technologicalProcessOperations: 'Операции технологического процесса'
+    }
+  },
+  roles: {
+    title: {
+      base: 'Базы',
+      production: 'Произвоство',
+      storage: 'Склад',
+      others: 'Остальное',
+      settings: 'Настройки'
     }
   },
   sclad: {
@@ -145,5 +155,21 @@ export default {
     material: 'Материал',
     product: 'Изделие',
     cbed: 'Сборочная единица'
+  },
+  technologicalProcessOperations: {
+    table: {
+      headers: {
+        nameOperation: 'Наименование операции',
+        accounting: 'Учёт выработки сотрудником в нормо-часах',
+        others: 'Прочие параметры',
+        preparatory: 'Подготовительное',
+        auxiliary: 'Вспомогательное',
+        main: 'Основное',
+        CHPU: 'С ЧПУ',
+        cutCicrle: 'Резка круга/профиля',
+        cutList: 'Листовая резка',
+        responsible: 'Ответственные лица'
+      }
+    }
   }
 };

@@ -6,10 +6,11 @@ import {
   ModelUser,
   UpCreateUserDto
 } from '@sep-erp-server/zod-shared';
+import { IFullUser, IUser } from '@/stores/interfaces/users';
 
 export const useUsersStore = defineStore('users', {
   state: () => ({
-    _users: [],
+    _users: [] as IUser[] | IFullUser[],
     _usersFromPaginate: [],
     _userBan: [],
     _usersCount: 0,
@@ -78,7 +79,9 @@ export const useUsersStore = defineStore('users', {
      * }
      * @returns users[]
      */
-    async getAllUsers(data = { light: false, checked_caсhе: false }) {
+    async getAllUsers(
+      data = { light: false, checked_caсhе: false }
+    ): Promise<IUser[] | IFullUser[]> {
       // Если пользователи уже есть - возвращаем созраненный результат
       const { light, checked_caсhе } = data;
       if (checked_caсhе && this._users.length) return this._users;

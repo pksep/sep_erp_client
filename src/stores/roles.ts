@@ -1,12 +1,14 @@
+import { FetchUpdateAccessesRoleDto } from '@/stores/dto/roles/fetch-update-accesses-role.dto';
+import { IRole } from '@/stores/interfaces/roles/interface';
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 
 export const useRolesStore = defineStore('roles', {
   state: () => ({
-    _roles: []
+    _roles: [] as IRole[]
   }),
   getters: {
-    allRoles: state => state._roles
+    allRoles: (state): IRole[] => state._roles
   },
   actions: {
     async fetchRoles() {
@@ -65,7 +67,7 @@ export const useRolesStore = defineStore('roles', {
 
       this.changeRole(await res.json());
     },
-    async fetchUpdateAccessesRole(data) {
+    async fetchUpdateAccessesRole(data: FetchUpdateAccessesRoleDto) {
       const res = await Reqi(`api/roles/accesses`, {
         method: 'post',
         headers: {
