@@ -1,5 +1,5 @@
 <template>
-  <YModal :open="state.openModal" class="modal" @close="emit('unmount')">
+  <YModal :open="state.openModal" class="modal" @close="closeModal">
     <div v-if="!state.loader && state.deepSpetification">
       <div id="modal_complect">
         <h3 class="modal-complect__title">Полная спецификация</h3>
@@ -18,11 +18,18 @@
               </span>
               <h3>
                 <span>{{ state.deepSpetification.name }}</span>
-                <YCopyIcon
-                  v-if="state.deepSpetification.name"
-                  :content="state.deepSpetification.name"
-                  class="no-print"
-                />
+                <YTooltip
+                  size="small"
+                  type="black"
+                  position="top-right"
+                  hint="Копировать"
+                >
+                  <YCopyIcon
+                    v-if="state.deepSpetification.name"
+                    :content="state.deepSpetification.name"
+                    class="no-print"
+                  />
+                </YTooltip>
               </h3>
             </div>
 
@@ -32,11 +39,18 @@
               </span>
               <h3>
                 <span> {{ state.deepSpetification.designation }}</span>
-                <YCopyIcon
-                  v-if="state.deepSpetification.designation"
-                  :content="state.deepSpetification.designation"
-                  class="no-print"
-                />
+                <YTooltip
+                  size="small"
+                  type="black"
+                  position="top-right"
+                  hint="Копировать"
+                >
+                  <YCopyIcon
+                    v-if="state.deepSpetification.designation"
+                    :content="state.deepSpetification.designation"
+                    class="no-print"
+                  />
+                </YTooltip>
               </h3>
             </div>
 
@@ -415,6 +429,11 @@ const state = reactive({
 
 const handlePrint = (): void => {
   printPage('#modal_complect');
+};
+
+const closeModal = (): void => {
+  state.openModal = false;
+  emit('unmount');
 };
 
 const showInformIzdel = (id: number, type: IzdType): void => {
