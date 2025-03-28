@@ -545,6 +545,9 @@ table.table-yui-kit thead.table-yui-kit__thead {
 table.table-yui-kit th.table-yui-kit__th.table-yui-kit__th_no-rounded {
   border-top-left-radius: 0;
   border-top-right-radius: 0;
+  &:last-child {
+    border-right: 0.5px solid var(--grey13);
+  }
 }
 
 table.table-yui-kit tbody.table-yui-kit__tbody {
