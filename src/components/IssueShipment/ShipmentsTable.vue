@@ -641,3 +641,17 @@ table.table-yui-kit th.table-yui-kit__th {
   }
 }
 </style>
+
+<style>
+div.date-picker-yui-kit {
+  & div.vc-header {
+    margin-top: 10px !important;
+  }
+  & .vc-popover-content {
+    margin-top: var(--popover-vertical-content-offset) !important;
+  }
+}
+span.vc-popover-caret {
+  display: none;
+}
+</style>

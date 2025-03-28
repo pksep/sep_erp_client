@@ -1,9 +1,5 @@
 <template>
-  <YModal
-    :open="state.openModal"
-    @close="state.openModal = false"
-    class="basefile__modal"
-  >
+  <YModal :open="state.openModal" @close="closeModal" class="basefile__modal">
     <h3 class="basefile__modal-title">Добавление документа</h3>
     <section class="basefile__modal-section">
       <template v-for="(file, index) of state.arrItemsFile" :key="file.id">
@@ -218,6 +214,10 @@ const addFiles = async (getFormData = 'pushfile') => {
     type: 'w',
     message: 'Файлы переданы на сервер для обработки'
   });
+  state.openModal = false;
+};
+
+const closeModal = (): void => {
   state.openModal = false;
 };
 

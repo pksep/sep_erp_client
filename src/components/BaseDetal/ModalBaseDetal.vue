@@ -6,6 +6,7 @@
     :list="props.listDetal"
     v-model="state.selected.detal"
     @response="response"
+    @unmount="closeModal"
   >
     <TableProduct
       @unmount_set_product="setProduct"
@@ -68,7 +69,7 @@ const detalStore = useDetalStore();
 const authStore = useAuthStore();
 
 const props = withDefaults(defineProps<IModalBaseDetalProps>(), {});
-const emits = defineEmits(['unmount-response-detal']);
+const emits = defineEmits(['unmount-response-detal', 'unmount']);
 
 const state = reactive({
   oneProductListCbed: [],
@@ -95,7 +96,8 @@ const state = reactive({
   detalList: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
-  )
+  ),
+  openModal: false
 });
 
 const infoDetal = detal => {
@@ -201,6 +203,13 @@ onMounted(async () => {
   if (props.listDetal) state.detalList = props.listDetal;
   state.openModal = true;
 });
+
+const closeModal = (): void => {
+  state.openModal = false;
+  setTimeout(() => {
+    emits('unmount');
+  }, 100);
+};
 </script>
 
 <style scoped>

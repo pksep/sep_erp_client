@@ -6,6 +6,7 @@
     :list="props.listCbed"
     v-model="state.selected.cbed"
     @response="response"
+    @unmount="closeModal"
   >
     <TableProduct
       @unmount_set_product="setProduct"
@@ -45,7 +46,7 @@ import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import BaseModal from '@/layouts/BaseModal';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { onBeforeMount, reactive } from 'vue';
+import { onBeforeMount, onMounted, reactive } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import TableProduct from '@/components/BaseProduct/TableProduct';
@@ -87,7 +88,8 @@ const state = reactive({
   },
 
   selecteProductId: null,
-  cbedList: []
+  cbedList: [],
+  openModal: false
 });
 
 const setCbed = async ({ cbed, e }) => {
@@ -170,9 +172,18 @@ onBeforeMount(async () => {
   state.idsToIgnore = [Number(props?.relativeCbedId)]
     .concat(props.listCbed.map(currentCbed => currentCbed.id))
     .filter(Boolean);
+});
 
+onMounted(() => {
   state.openModal = true;
 });
+
+const closeModal = (): void => {
+  state.openModal = false;
+  setTimeout(() => {
+    emits('unmount');
+  }, 100);
+};
 </script>
 
 <style scoped>

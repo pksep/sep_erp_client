@@ -185,19 +185,18 @@ table.table-yui-kit {
 }
 
 tr.table-yui-kit__tr {
-  height: 40px;
-
-  & td {
-    text-align: left;
+  & th.table-yui-kit__th {
+    padding-block: 10px;
   }
-
-  & > * {
-    font-size: 14px;
+  & td.table-yui-kit__td {
+    text-align: left;
   }
 }
 
-table.table-yui-kit th.table-yui-kit__th {
-  padding: 0;
+tbody tr.table-yui-kit__tr:first-child {
+  & td.table-yui-kit__td {
+    padding-block: 11px;
+  }
 }
 
 :deep(.table-yui-kit__td p) {
