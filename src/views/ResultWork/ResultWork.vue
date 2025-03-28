@@ -307,7 +307,7 @@ button.result-work__responsible-select-employee {
   & .popover-hover-yui-kit {
     display: none;
     max-height: 225px;
-    overflow: scroll;
+    overflow-y: auto;
   }
 }
 
