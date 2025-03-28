@@ -19,6 +19,8 @@
             <col class="result-work__table-tr2__col-designation" />
             <col class="result-work__table-tr2__col-name" />
             <col class="result-work__table-tr2__col-count" />
+            <col class="result-work__table-tr2__col-categories" />
+            <col class="result-work__table-tr2__col-time" />
           </colgroup>
           <thead
             class="table-yui-kit__thead"
@@ -59,7 +61,7 @@
                 Дата
               </th>
               <th
-                class="table-yui-kit__th colored"
+                class="table-yui-kit__th colored table-yui-kit__operation"
                 data-testid="ResultWork-TheadRow1-Operation"
                 rowspan="2"
               >
@@ -91,7 +93,7 @@
                 data-testid="ResultWork-TheadRow2-AllTime"
                 rowspan="2"
               >
-                Всего, н.ч.
+                Всего н.ч.
               </th>
             </tr>
 
@@ -132,42 +134,62 @@
                 scope="col"
                 data-testid="ResultWork-TheadRow2-PreTime"
               >
-                Подготовительное время, Н.Ч.
+                <AbbreviatedText
+                  short="Подг. вр., Н.Ч."
+                  full="Подготовительное время Н.Ч."
+                />
               </th>
               <th
                 class="table-yui-kit__th colored"
                 scope="col"
                 data-testid="ResultWork-TheadRow2-AuxTime"
               >
-                Вспомогательное время, Н.Ч.
+                <AbbreviatedText
+                  short="Всп. вр., Н.Ч."
+                  full="Вспомогательное время Н.Ч."
+                />
               </th>
               <th
                 class="table-yui-kit__th table-yui-kit__th_no-rounded colored"
                 scope="col"
                 data-testid="ResultWork-TheadRow2-MachTime"
               >
-                Машинное время, Н.Ч.
+                <AbbreviatedText
+                  short="Маш. вр., Н.Ч."
+                  full="Машинное время Н.Ч."
+                />
               </th>
               <th
                 class="table-yui-kit__th colored"
                 scope="col"
                 data-testid="ResultWork-TheadRow2-PreparationTime"
               >
-                Подготовительное время, н.ч.
+                <AbbreviatedText
+                  short="Подг. вр., Н.Ч."
+                  full="Подготовительное время Н.Ч."
+                />
               </th>
               <th
                 class="table-yui-kit__th colored"
                 data-testid="ResultWork-TheadRow2-HelperTime"
                 scope="col"
               >
-                Вспомогательное время, н.ч.
+                <AbbreviatedText
+                  short="Всп. вр., Н.Ч."
+                  full="Вспомогательное время Н.Ч."
+                  position="bottom-right"
+                />
               </th>
               <th
                 class="table-yui-kit__th table-yui-kit__th_no-rounded colored"
                 data-testid="ResultWork-TheadRow2-MachineTime"
                 scope="col"
               >
-                Машинное время, н.ч.
+                <AbbreviatedText
+                  short="Маш. вр., Н.Ч."
+                  full="Машинное время Н.Ч."
+                  position="bottom-right"
+                />
               </th>
             </tr>
             <tr class="table-yui-kit__tr table-yui-kit__tr-search">
@@ -347,7 +369,10 @@ import { useMarkStore } from '@/stores/marks';
 import ModalDescription from '@/UI/ModalDescription';
 import { handleScroll } from '@/utils/pagination';
 import { OperationTime } from '@sep-erp-server/zod-shared';
+import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
+
 import print from 'print-js';
+
 import type { IRangeForDatePicker } from 'sep-yui';
 import type { IResultWorkTableProps } from './interfaces/interfaces';
 
@@ -493,6 +518,8 @@ table.table-yui-kit {
   }
   & th.table-yui-kit__th {
     padding: 6px;
+    word-wrap: break-word;
+    overflow: visible;
   }
   & tr.table-yui-kit__tr.table-yui-kit__tr-search:hover {
     --background: var(--white);
@@ -507,26 +534,21 @@ table.table-yui-kit {
 }
 
 table.table-yui-kit {
+  width: 100%;
   & th.table-yui-kit__th:first-child {
-    width: 2%;
+    width: 3%;
   }
   & th.table-yui-kit__th:nth-child(2) {
     width: 3%;
   }
   & th.table-yui-kit__th:nth-child(3) {
-    width: 5%;
+    width: 8%;
   }
   & th.table-yui-kit__th:nth-child(4) {
-    width: 5%;
+    width: 8%;
   }
   & th.table-yui-kit__th:last-child {
     width: 4%;
-  }
-  & th.table-yui-kit__th.table-yui-kit__th_essense {
-    width: 21%;
-  }
-  & th.table-yui-kit__th {
-    width: fit-content;
   }
 }
 
@@ -557,7 +579,6 @@ table.table-yui-kit tbody.table-yui-kit__tbody {
 .result-work__section {
   padding: 15px;
   background: var(--white);
-  overflow-x: scroll;
   border-radius: 10px;
 }
 
@@ -573,7 +594,8 @@ table.table-yui-kit tbody.table-yui-kit__tbody {
 
 .result-work__table-scroll {
   height: calc(100vh - 335px);
-  overflow: scroll;
+  overflow-y: scroll;
+  display: grid;
   padding: 0;
   margin: 0;
 }
@@ -598,20 +620,26 @@ col.result-work__table-tr2__col-type {
 }
 
 col.result-work__table-tr2__col-designation {
-  width: 5%;
+  width: 8%;
 }
 
 col.result-work__table-tr2__col-name {
-  width: 7%;
+  width: 10%;
 }
 
 col.result-work__table-tr2__col-count {
-  width: 4%;
+  width: 7%;
 }
 
-@media (max-width: 1920px) {
-  table.table-yui-kit {
-    width: 140%;
-  }
+th.table-yui-kit__operation {
+  width: 7%;
+}
+
+.tooltip-yui-kit {
+  width: 100% !important;
+}
+
+.tooltip-yui-kit__hint {
+  z-index: 10 !important;
 }
 </style>

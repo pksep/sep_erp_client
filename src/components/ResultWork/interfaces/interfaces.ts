@@ -8,3 +8,9 @@ export interface IResultWorkTableProps {
   };
   dateRange: IRangeForDatePicker;
 }
+
+export interface IAbbrevitedTextProps {
+  short: string;
+  full: string;
+  position?: string;
+}
