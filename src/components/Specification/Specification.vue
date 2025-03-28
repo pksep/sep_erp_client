@@ -334,6 +334,5 @@ watch(
 .specification-dialog__icon {
   width: 40px;
   height: 40px;
-
 }
 </style>

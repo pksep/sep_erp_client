@@ -1,4 +1,3 @@
-
 import { operationTehCutType } from '@/views/Settings/enum';
 export type TRoleCategoryKey =
   | 'base'
@@ -24,4 +23,3 @@ export interface IOperationTehOption {
   cut: operationTehCutType;
   usersId: number[];
 }
-
