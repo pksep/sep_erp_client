@@ -31,6 +31,7 @@
             class="btn-small"
             @click="clearDate"
             data-testid="DatePicterRange-BlockPicter-PeriodButton"
+            id="btn-small"
           >
             Сбросить
           </button>
