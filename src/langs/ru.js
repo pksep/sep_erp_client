@@ -5,6 +5,15 @@ export default {
       technologicalProcessOperations: 'Операции технологического процесса'
     }
   },
+  roles: {
+    title: {
+      base: 'Базы',
+      production: 'Произвоство',
+      storage: 'Склад',
+      others: 'Остальное',
+      settings: 'Настройки'
+    }
+  },
   sclad: {
     deficit: 'Дефицит Продукции',
     assemblies: 'Дефицит Сборочных Единиц',

@@ -167,3 +167,7 @@ export interface IFilterSelectProps {
   selectedLabel: string | null;
   isOpenModal?: boolean;
 }
+
+export interface IAccordionButton {
+  isOpen: boolean;
+}

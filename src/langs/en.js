@@ -5,6 +5,15 @@ export default {
       technologicalProcessOperations: 'Technological process operations'
     }
   },
+  roles: {
+    title: {
+      base: 'Base',
+      production: 'Production',
+      storage: 'Storage',
+      others: 'Others',
+      settings: 'Settings'
+    }
+  },
   leftMenu: {
     generalPage: 'Main',
     products: 'NPO Avtomotiv products',
