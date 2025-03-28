@@ -184,7 +184,7 @@ td.table-yui-kit__td_text-start {
 
 table.table-yui-kit tbody {
   tr.table-yui-kit__tr:last-child td.table-yui-kit__td {
-    border-bottom: 0.5px solid #e0e0e0;
+    border-bottom: 0.5px solid #e2e2e2;
   }
 }
 </style>

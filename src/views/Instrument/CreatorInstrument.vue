@@ -170,7 +170,10 @@
             v-model.trim="state.obj.description"
           />
         </section>
-        <AttachFileComponent v-model="state.obj.documents" editable />
+        <section class="editor__media">
+          <h3 class="editor__description-headings">Медиа файлы</h3>
+          <AttachFileComponent v-model="state.obj.documents" editable />
+        </section>
       </div>
     </div>
     <ButtonSaveAndCancel
@@ -207,7 +210,7 @@
       height="649px"
       class="editor__information-accessory"
       :open="state.modals.accessoryModal"
-      @close="state.modals.accessoryModal"
+      @close="state.modals.accessoryModal = false"
     >
       <NodeTable :file="state.obj" />
     </YDialog>

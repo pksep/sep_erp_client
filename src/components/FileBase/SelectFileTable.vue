@@ -43,6 +43,13 @@
             :key="file.id"
             class="table-yui-kit__tr"
             @dblclick="dbEvent(file)"
+            @click="
+              () =>
+                checkFile(
+                  file,
+                  !state.checkedDocuments.some(p => p.id === file.id)
+                )
+            "
             :class="{
               ban: file.ban,
               ava: file.ava
@@ -59,7 +66,12 @@
             <td class="table-yui-kit__td table-yui-kit__td-left" width="206px">
               {{ file.description }}
             </td>
-            <td class="table-yui-kit__td center" width="52px" @dblclick.stop>
+            <td
+              class="table-yui-kit__td center"
+              width="52px"
+              @dblclick.stop
+              @click.stop
+            >
               <YCheckbox
                 size="small"
                 @update:modelValue="checked => checkFile(file, checked)"
