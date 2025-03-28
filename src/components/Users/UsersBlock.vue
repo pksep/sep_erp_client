@@ -486,7 +486,8 @@ defineOptions({
 });
 const markTable = useMarkTable();
 const useRoles = useRolesStore();
-const { user, errorClass, getResetForm, getIsCorrectForm } = useUsersForm();
+const { user, errorClass, getResetForm, userErrors, getIsCorrectForm } =
+  useUsersForm();
 const { range: rangeDateJobs, handleChange: handleChangeRange } = useCalendar({
   defaultRange: {
     start: new Date(2001, 1, 1),
@@ -632,6 +633,8 @@ watchEffect(async () => {
   } else {
     user.value = getResetForm();
     files.value = [];
+    imageSrc.value = '';
+    imageFile.value = null;
   }
 });
 
@@ -676,6 +679,13 @@ const setStageData = (): void => {
   }
 };
 
+const setResetData = (): void => {
+  user.value = getResetForm();
+  files.value = [];
+  imageSrc.value = '';
+  imageFile.value = null;
+};
+
 watch(rangeDateJobs, async () => {
   markTable.clearMarkResults();
   await markTable.updateData(computedMarkResultFetch.value);
@@ -688,13 +698,6 @@ watchEffect(() => {
   }
   inputMessage.value = 'Введите Фио';
 });
-
-const setResetData = (): void => {
-  user.value = getResetForm();
-  files.value = [];
-  imageSrc.value = '';
-  imageFile.value = null;
-};
 
 const hideModal = (): void => {
   isShowFileModal.value = false;
@@ -883,8 +886,13 @@ const printFiles = async (): Promise<void> => {
 };
 
 const saveData = async () => {
-  if (!getIsCorrectForm(props.type === 'create')) {
-    showMessage('', 'Данные заполнены не верно', 'w');
+  if (!(await getIsCorrectForm(props.type === 'create'))) {
+    let message = '';
+    for (const error of Object.values(userErrors.value)) {
+      if (message && error) message += ', \n';
+      if (error) message += `${error}`;
+    }
+    showMessage('Данные заполнены не верно', message, 'w');
     return;
   }
 

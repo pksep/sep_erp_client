@@ -1,6 +1,6 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import { GetUsersDto } from '@sep-erp-server/zod-shared';
+import { CheckTabelUniqueDto, GetUsersDto } from '@sep-erp-server/zod-shared';
 import {
   IFullUser,
   IPaginationUsers,
@@ -191,6 +191,30 @@ export const useUsersStore = defineStore('users', {
       );
       return result;
     },
+
+    /**
+     *  Функция проверки существует ли данный табель в системе.
+     *
+     * @param {CheckTabelUniqueDto} data
+     * @returns {number} возвращает 0, если нет, и возвращает id пользователя с данным табелем
+     */
+    async getUnicUserTabel(data: CheckTabelUniqueDto): Promise<number> {
+      try {
+        const res = await Req('api/users/tabel/unique', {
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
+          method: 'post',
+          body: JSON.stringify(data)
+        });
+
+        return res.json();
+      } catch {
+        return;
+      }
+    },
+
     clearUsersFromPagination() {
       this._usersFromPaginate = [];
       this._usersCount = 0;

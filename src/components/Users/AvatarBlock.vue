@@ -56,7 +56,7 @@ const emit = defineEmits<IAvatarBlockEmit>();
 
 const formatedUrl = computed(() => {
   if (props.url.split(':')[0] === 'blob') return props.url;
-  return `${PATH_TO_SERVER}/image/${props.url}`;
+  return `${PATH_TO_SERVER}${props.url}`;
 });
 
 const handleEdit = (event: Event) => {

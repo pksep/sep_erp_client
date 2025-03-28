@@ -203,7 +203,27 @@ const handleSaveUser = async (
   });
 
   if (files.avatar) {
-    formData.append('image', files.avatar);
+    const imageData = new FormData();
+    imageData.append('document', files.avatar);
+    imageData.append(
+      'docs',
+      JSON.stringify([
+        {
+          type: '',
+          version: 1,
+          description: '',
+          name: files.avatar.name,
+          newVersion: false,
+          ava: true
+        }
+      ])
+    );
+
+    const res = await saveFiles(imageData);
+    if (res[0]) {
+      const idImage = res[0].id;
+      formData.append('imageId', String(idImage));
+    }
   }
 
   if (files.filebase) {

@@ -1,8 +1,11 @@
 import { IUserForm } from '@/components/Users/interfaces/interfaces';
 import { TUserFormErrorClass } from '@/extensions/interface/interface';
+import { useUsersStore } from '@/stores/users';
+import hashedDecorator from '@/utils/hash/hashed-decorator';
 import { computed, ref, watch } from 'vue';
 
 const useUsersForm = () => {
+  const userStore = useUsersStore();
   const getResetForm = (): IUserForm => ({
     adress: '',
     adressProps: '',
@@ -45,6 +48,8 @@ const useUsersForm = () => {
     );
   }
 
+  const hashedGetUnicUserTabel = hashedDecorator(userStore.getUnicUserTabel);
+
   const checkName = (): boolean => {
     if (user.value.initial.length <= 2) {
       userErrors.value.initial = 'Имя не должно быть меньше 2 символов';
@@ -60,11 +65,23 @@ const useUsersForm = () => {
     return true;
   };
 
-  const checkTabel = (): boolean => {
+  const checkTabel = async (isCreate: boolean = false): Promise<boolean> => {
     if (user.value.tabel.length !== 3) {
       userErrors.value.tabel = 'Табель должен состоять из 3 символов';
       return false;
     }
+
+    if (isCreate) {
+      const isExist = await hashedGetUnicUserTabel({
+        tabel: user.value.tabel
+      });
+
+      if (isExist !== 0) {
+        userErrors.value.tabel = 'Табель уже существует';
+        return false;
+      }
+    }
+
     return true;
   };
 
@@ -108,7 +125,7 @@ const useUsersForm = () => {
 
   const checkHaracteristics = (): boolean => {
     if (user.value.haracteristic === undefined) {
-      userErrors.value.haracteristic = 'Не должно быть пустым';
+      userErrors.value.haracteristic = 'Характеристика не должно быть пустым';
       return false;
     }
     return true;
@@ -116,7 +133,7 @@ const useUsersForm = () => {
 
   const checkPrimetch = (): boolean => {
     if (user.value.primetch === undefined) {
-      userErrors.value.primetch = 'Не должно быть пустым';
+      userErrors.value.primetch = 'Примечание не должно быть пустым';
       return false;
     }
     return true;
@@ -127,23 +144,30 @@ const useUsersForm = () => {
     return true;
   };
 
-  const checkPassword = (): boolean => {
-    if (!user.value.newPassword) {
-      userErrors.value.newPassword = 'Обязательное поле';
+  const checkPassword = (isCreate: boolean = false): boolean => {
+    if (!user.value.newPassword && isCreate) {
+      userErrors.value.newPassword = 'Пароль не должен быть пустым';
       return false;
     }
 
-    if (user.value.newPassword.length < 3) {
-      userErrors.value.newPassword = 'Слишком короткий';
+    if (
+      user.value.newPassword !== null &&
+      user.value.newPassword !== '' &&
+      user.value.newPassword.length < 3
+    ) {
+      userErrors.value.newPassword =
+        'Пароль как минимум должен состоять и 6 символов';
       return false;
     }
     return true;
   };
 
-  const getIsCorrectForm = (isCreate: boolean = false): boolean => {
+  const getIsCorrectForm = async (
+    isCreate: boolean = false
+  ): Promise<boolean> => {
     let isCorrect = true;
 
-    const functions: (() => boolean)[] = [
+    const functions: (() => boolean | Promise<boolean>)[] = [
       checkName,
       checkAdress,
       checkAdressProps,
@@ -156,18 +180,17 @@ const useUsersForm = () => {
       checkPrimetch,
       checkRemote,
       checkRoles,
-      checkTabel
+      checkTabel.bind(null, isCreate),
+      checkPassword.bind(null, isCreate)
     ];
 
-    if (isCreate) functions.push(checkPassword);
-
-    functions.forEach(func => {
+    for await (const func of functions) {
       if (isCorrect) {
-        isCorrect = func();
+        isCorrect = await func();
       } else {
-        func();
+        await func();
       }
-    });
+    }
 
     return isCorrect;
   };

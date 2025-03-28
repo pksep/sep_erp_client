@@ -196,10 +196,13 @@ const addFiles = async (): Promise<void> => {
 
   for (const inx in state.arrItemsFile) {
     const currentFileItem = state.arrItemsFile[inx];
-    const newName: string = currentFileItem.NameDocument;
 
     if (currentFileItem.typefile === 'img') {
       const base64String = currentFileItem.url.split(',')[1];
+
+      const newName: string =
+        currentFileItem.NameDocument + '.' + currentFileItem.extension;
+
       const newFile = base64ToFile(base64String, newName);
       formData.append('document', newFile);
     } else {
@@ -216,7 +219,7 @@ const addFiles = async (): Promise<void> => {
       type: currentFileItem.TypeDocument,
       version: currentFileItem.VersionDocument,
       description: currentFileItem.DescriptionDocument,
-      name: newName,
+      name: currentFileItem.NameDocument,
       newVersion: currentFileItem.newVersion,
       ava: currentFileItem.ava
     });
