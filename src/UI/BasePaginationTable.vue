@@ -196,7 +196,6 @@ defineExpose({
   background: var(--background, var(--white));
   border-radius: 10px;
   align-content: start;
-  border-radius: 5px;
 }
 
 .base-pagination-table__heading {

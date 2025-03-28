@@ -22,11 +22,7 @@
       />
 
       <div class="table-content">
-        <div
-          class="table-yui-kit__border table-yui-kit-with-scroll"
-          @scroll="e => nextTick(() => callPagination(e))"
-          ref="tbodyRef"
-        >
+        <div class="table-yui-kit__border table-yui-kit-with-scroll">
           <table class="table-yui-kit">
             <thead class="table-yui-kit__thead table-file-head">
               <tr class="table-yui-kit__tr">
@@ -57,6 +53,8 @@
 
             <tbody
               class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
+              @scroll="e => nextTick(() => callPagination(e))"
+              ref="tbodyRef"
             >
               <tr
                 v-for="buyer in state.allBuyers"
@@ -165,7 +163,7 @@ const emits = defineEmits(['unmount', 'change']);
 
 const companyStore = useCompanyStore();
 
-const tbodyRef = ref<HTMLDivElement | null>(null);
+const tbodyRef = ref<HTMLTableSectionElement | null>(null);
 
 const state = reactive({
   openModal: false,
@@ -254,6 +252,8 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+@import url('@/assets/style/base-pagination-table-globals.css');
+
 .modal-buyers {
   width: 1124px;
   height: 100%;
@@ -286,9 +286,8 @@ onMounted(async () => {
 }
 
 table.table-yui-kit {
+  overflow: visible;
   background-color: var(--white);
-  border: 0;
-  width: 100%;
 
   & td.table-yui-kit__td {
     padding: 3px 8px;
@@ -326,9 +325,21 @@ table.table-yui-kit {
   width: 1058px;
 }
 
+.center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.table-yui-kit {
+  overflow: hidden;
+}
+
+@import url('@/assets/style/base-pagination-table-globals.css');
+
 .table-yui-kit__border {
-  overflow-y: scroll;
-  height: calc(100vh - 489px);
+  overflow: visible;
 }
 
 table.table-yui-kit {
@@ -341,6 +352,12 @@ table.table-yui-kit tr.table-yui-kit__tr {
 
 table.table-yui-kit thead.table-yui-kit__thead {
   border-radius: 15px;
+  overflow: hidden;
+  display: contents;
+}
+
+table.table-yui-kit tbody.table-yui-kit__tbody.table-file-body {
+  height: calc(100vh - 489px);
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
@@ -349,6 +366,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
 
 table.table-yui-kit td.table-yui-kit__td {
   padding: 10px 8px;
+  height: 100%;
 
   & .badges {
     display: flex;
@@ -360,6 +378,17 @@ table.table-yui-kit td.table-yui-kit__td {
       margin: 0;
     }
   }
+}
+
+.center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+:deep(.table-yui-kit tbody.table-yui-kit__tbody) {
+  --width: 1032px;
 }
 
 :deep(.checkbox-yui-kit_small) {

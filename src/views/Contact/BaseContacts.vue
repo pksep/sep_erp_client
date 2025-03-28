@@ -136,9 +136,8 @@ h3 {
   margin-bottom: 15px;
 }
 
-section.base_contact__content {
-  display: grid;
-  grid-template-columns: 0.5fr 1.5fr;
+.base_contact__content {
+  display: flex;
   gap: 13px;
 
   & .base_contact__content__filter {
@@ -172,7 +171,6 @@ section.base_contact__content {
 
   & .base_contact__content__table {
     border-radius: 5px;
-    display: grid;
     background-color: var(--white);
     padding: 12px;
   }

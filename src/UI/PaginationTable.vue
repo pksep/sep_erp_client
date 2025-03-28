@@ -2,11 +2,7 @@
   <div :class="`base-pagination-table ${type}`">
     <MiniLoader v-if="state.loader" />
     <div class="base-pagination-table__wrapper">
-      <div
-        class="table-yui-kit__border"
-        @scroll="e => nextTick(() => callPagination(e))"
-        ref="scroll"
-      >
+      <div class="table-yui-kit__border">
         <table class="table-yui-kit">
           <thead class="table-yui-kit__thead">
             <tr class="table-yui-kit__tr">
@@ -24,7 +20,11 @@
               </td>
             </tr>
           </thead>
-          <tbody class="table-yui-kit__tbody">
+          <tbody
+            class="table-yui-kit__tbody"
+            @scroll="e => nextTick(() => callPagination(e))"
+            ref="scroll"
+          >
             <tr
               v-for="mat in items"
               :key="mat.id"
@@ -317,11 +317,11 @@ table.table-yui-kit > tbody > tr.table-yui-kit__tr {
 
 div.table-yui-kit__border {
   margin: 12px;
-  overflow-y: auto;
-  height: 58vh;
+  overflow: visible;
+  box-sizing: content-box;
 }
 
 th.table-yui-kit__th {
-  border-radius: 15px 0 0 0 !important;
+  border-radius: 15px 15px 0 0 !important;
 }
 </style>
