@@ -1,5 +1,5 @@
 <template>
-  <YModal :open="state.openModal" @close="emit('unmount')" class="file-modal">
+  <YModal :open="state.openModal" @close="closeModal" class="file-modal">
     <section class="file-modal__content">
       <h3 class="file-modal__content__title">Карточка файла</h3>
       <div class="file-modal__content__btns">
@@ -192,7 +192,7 @@
       <NodeTable :file="state.accessory" />
     </YDialog>
     <ModalHistoryAction
-      if="state.historyModal"
+      v-if="state.historyModal"
       @close="state.historyModal = false"
       :type="ActionEntityTypes.document"
       :object-id="state.id"
@@ -357,6 +357,11 @@ const handleDownload = async (url: string): Promise<void> => {
 const handleCancelEdit = () => {
   setState();
   state.isEdit = false;
+};
+
+const closeModal = (): void => {
+  state.openModal = false;
+  emit('unmount');
 };
 
 const update = async (): Promise<void> => {
