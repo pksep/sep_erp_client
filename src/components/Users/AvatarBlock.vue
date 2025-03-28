@@ -24,7 +24,12 @@
       class="avatar-block__edit"
       data-testId="AvatarBlock-Edit"
     >
-      <input type="file" class="avatar-block__input" @change="handleEdit" />
+      <input
+        type="file"
+        class="avatar-block__input"
+        accept=".jpg, .png, .webp, .jpeg"
+        @change="handleEdit"
+      />
       <YIcon
         name="paint"
         class="avatar-block__edit-icon"

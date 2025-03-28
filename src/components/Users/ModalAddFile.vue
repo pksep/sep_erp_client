@@ -139,6 +139,7 @@ import { FileType, photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
 import { IModalAddFileEmit } from '../FileBase/interfaces/interfaces';
+import base64ToFile from '@/utils/file/base64-to-file';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
@@ -201,9 +202,13 @@ const addFiles = async (): Promise<void> => {
       newName = currentFileItem.NameDocument + '.' + currentFileItem.extension;
     }
 
-    const file = new File([currentFileItem], newName);
-
-    formData.append('document', file);
+    if (currentFileItem.typefile === 'img') {
+      const base64String = currentFileItem.url.split(',')[1];
+      const newFile = base64ToFile(base64String, newName);
+      formData.append('document', newFile);
+    } else {
+      formData.append('document', currentFileItem);
+    }
 
     if (currentFileItem.TypeDocument) {
       currentFileItem.TypeDocument = Object.keys(state.fileTypeMap).find(
@@ -215,7 +220,7 @@ const addFiles = async (): Promise<void> => {
       type: currentFileItem.TypeDocument,
       version: currentFileItem.VersionDocument,
       description: currentFileItem.DescriptionDocument,
-      name: currentFileItem.NameDocument,
+      name: newName,
       newVersion: currentFileItem.newVersion,
       ava: currentFileItem.ava
     });
@@ -243,6 +248,7 @@ onMounted(async () => {
   const arr = props.parametrs;
   for (const doc of arr) {
     const index = arr.indexOf(doc);
+
     arr[index].noUnique = (await filesStore.checkNameUniq(doc.name)) !== 0;
     photoPreloadUrl(doc, res => {
       arr[index].VersionDocument = 1;

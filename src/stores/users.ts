@@ -55,6 +55,8 @@ export const useUsersStore = defineStore('users', {
       };
     },
     async updateUser(data: FormData): Promise<IUserData> {
+      console.log(data);
+
       const res = await Req(`api/users/update`, {
         method: 'post',
         body: data

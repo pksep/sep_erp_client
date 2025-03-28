@@ -475,7 +475,7 @@ import { useRolesStore } from '@/stores/roles';
 import Loader from '@/UI/Loader.vue';
 import { showMessage } from '@/utils';
 import getDateFromNormal from '@/utils/date/get-date-from-normal';
-import PATH_TO_SERVER, { PATH_TO_FILE_CDN } from '@/utils/path';
+import PATH_TO_SERVER from '@/utils/path';
 import { ModelRole, photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { OptionsObject } from 'local-packages/sep-yui/dist';
 import printJS from 'print-js';
@@ -549,9 +549,16 @@ const formatedFile = computed<IUsersFile[]>(() =>
 );
 const filesPath = computed(() => {
   if (files.value) {
-    return files.value.map(file => ({
-      path: PATH_TO_SERVER + '/' + file.path
-    }));
+    const result = files.value
+      .map(file => ({
+        path: PATH_TO_SERVER + '/' + file.path
+      }))
+      .concat(
+        unstageFiles.value.default.map(file => ({
+          path: URL.createObjectURL(file)
+        }))
+      );
+    return result;
   }
 
   return [];
@@ -828,9 +835,9 @@ const printFiles = async (): Promise<void> => {
         async res => {
           if (!res) return resolve();
 
-          const fullPath = file.path.includes(PATH_TO_FILE_CDN)
+          const fullPath = file.path.includes(PATH_TO_SERVER)
             ? file.path
-            : `${PATH_TO_FILE_CDN}${file.path}`;
+            : `${PATH_TO_SERVER}${file.path}`;
 
           // Проверяем доступность файла перед добавлением
           if (!(await checkFileExists(fullPath))) {

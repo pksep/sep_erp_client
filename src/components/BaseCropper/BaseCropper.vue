@@ -52,11 +52,12 @@ const init = (): void => {
 };
 
 const resizeCanvas = (): void => {
-  const { width, height } = container.value.getBoundingClientRect();
-  canvas.value.width = width;
-  canvas.value.height = height;
-
-  if (image.value) drawImage();
+  if (container.value) {
+    const { width, height } = container.value.getBoundingClientRect();
+    canvas.value.width = width;
+    canvas.value.height = height;
+    if (image.value) drawImage();
+  }
 };
 
 const drawImage = (): void => {
