@@ -21,9 +21,13 @@
       <table class="table-yui-kit">
         <thead>
           <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="25%">Дата</th>
-            <th class="table-yui-kit__th colored" width="25%">Пользователь</th>
-            <th class="table-yui-kit__th colored" width="50%">Действие</th>
+            <th class="table-yui-kit__th colored" style="width: 185px">Дата</th>
+            <th class="table-yui-kit__th colored" style="width: 210px">
+              Пользователь
+            </th>
+            <th class="table-yui-kit__th colored" style="width: 303px">
+              Действие
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -147,7 +151,7 @@ const formatForTableHandle = actions => {
   z-index: 11;
   align-content: start;
   & :deep(.modal-yui-kit__modal-content) {
-    width: 758px;
+    width: 760px;
     display: grid;
     padding: 30px;
     gap: 15px;
@@ -167,7 +171,6 @@ table.table-yui-kit {
 
 .modal-history-action__information-title {
   color: var(--text-blue);
-  font-weight: 18px;
 }
 
 .modal-history-action__information {
@@ -175,6 +178,10 @@ table.table-yui-kit {
   grid-auto-flow: column;
   justify-content: start;
   gap: 15px;
+
+  & span {
+    font-size: 18px;
+  }
 }
 
 tr.table-yui-kit__tr {
@@ -183,6 +190,14 @@ tr.table-yui-kit__tr {
   & td {
     text-align: left;
   }
+
+  & > * {
+    font-size: 14px;
+  }
+}
+
+table.table-yui-kit th.table-yui-kit__th {
+  padding: 0;
 }
 
 :deep(.table-yui-kit__td p) {

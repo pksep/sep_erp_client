@@ -10,7 +10,7 @@
             :itemsCount="state.allProductsCount"
             :isShowInKit="false"
             title="Изделие"
-            keySearchText="Поиск по Артиклу, Наименованию и Номеру"
+            keySearchText="Поиск по артиклу, наименованию и номеру"
             @paginationFetch="
               async data => {
                 await productStore.getProductRemains(data);
@@ -33,7 +33,7 @@
             :itemsCount="state.totalCbedCount"
             title="Сборочная единица (Тип СБ)"
             :listCbedIdsProps="state.listCbedIds"
-            keySearchText="Поиск по Артиклу и Наименованию"
+            keySearchText="Поиск по артиклу и наименованию"
             @paginationFetch="
               async data => {
                 await cbedStore.getCbedRemains(data);
@@ -56,7 +56,7 @@
             :isShowInKit="true"
             title="Деталь (Тип Д)"
             :listDetalIdsProps="state.listDetalIds"
-            keySearchText="Поиск по Артиклу и Наименованию"
+            keySearchText="Поиск по артиклу и наименованию"
             @paginationFetch="
               async data => {
                 await detalStore.getDetalRemains(data);

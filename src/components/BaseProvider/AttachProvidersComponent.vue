@@ -3,8 +3,8 @@
     <table class="table-yui-kit" v-if="state.obj.providers.length > 0">
       <thead class="table-yui-kit__thead">
         <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored" width="193">ИНН</th>
-          <th class="table-yui-kit__th colored" width="275">Наименование</th>
+          <th class="table-yui-kit__th colored" width="192">ИНН</th>
+          <th class="table-yui-kit__th colored" width="272">Наименование</th>
           <th class="table-yui-kit__th colored" width="50"></th>
         </tr>
       </thead>

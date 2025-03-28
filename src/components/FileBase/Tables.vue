@@ -12,9 +12,9 @@
         <tr class="table-yui-kit__tr">
           <td colspan="5" class="table-yui-kit__td table-yui-kit__td-search">
             <YSearch
-              placeholder="Поиск по Наименованию"
+              placeholder="Поиск по наименованию"
               v-model="state.searchData"
-              :show-history="true"
+              show-history
             />
           </td>
         </tr>

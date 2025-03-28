@@ -44,13 +44,13 @@
         props.type !== ActionEntityTypes.shipment
       "
     >
-      <YButton @click="openBan" size="medium">
+      <YButton type="outline" @click="openBan" size="medium">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="archive" />
         </template>
         Архив
       </YButton>
-      <YButton @click="createCopy" size="medium">
+      <YButton type="outline" @click="createCopy" size="medium">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
         </template>
