@@ -4,7 +4,7 @@
       ref="basePaginationTable"
       title="Изделие"
       type="product"
-      placeholder="Поиск по Обозначению, Артикулу и Наименованию"
+      placeholder="Поиск по обозначению, артикулу и наименованию"
       :is-show-responsible-filter="false"
       :items-length="state.allProduct?.length || 0"
       :total-items-count="productStore.allProductsCount"

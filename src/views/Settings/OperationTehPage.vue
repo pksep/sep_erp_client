@@ -1,152 +1,408 @@
 <template>
-  <div class="main-dive">
-    <h3>6. Операции технологического процесса</h3>
-    <div class="cont">
-      <div class="cont scroll-table scrolls-type-490">
-        <table class="type-table" v-if="!state.loader">
-          <thead>
-            <tr>
-              <th rowspan="2" scope="rowgroup">№</th>
-              <th rowspan="2" scope="rowgroup">Наименование операции</th>
-              <th colspan="3" scope="colgroup">
-                Учет выработки сотрудником в нормо-часах
-              </th>
-              <th colspan="4" scope="colgroup">Прочие параметры</th>
-            </tr>
-            <tr>
-              <th>Подготовительное</th>
-              <th>Вспомогательное</th>
-              <th>Основное</th>
-              <th>С ЧПУ</th>
-              <th>Резка круга / профиля</th>
-              <th>Листовая резка</th>
-              <th width="400px">Ответственные лица</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr></tr>
-            <tr
-              class="td-row"
-              v-for="(operation, inx) in state.operations"
-              :key="operation"
-              @click="
-                e =>
-                  selectedF(operation, (e.target as HTMLElement).parentElement)
-              "
+  <BasePage class="main-dive operation-teh-page" data-testId="OperationTeh">
+    <template #title>
+      {{ $tt('views.settings.technologicalProcessOperations') }}
+    </template>
+
+    <template #default>
+      <div
+        class="operation-teh-page__content"
+        data-testId="OperationTeh-Content"
+      >
+        <YTable
+          class="operation-teh-page__table"
+          :is-show-vertical-scroll="true"
+          data-testId="OperationTeh-Content-Table"
+        >
+          <template #head>
+            <YHeadTableRow
+              class="operation-teh-page__head-row"
+              data-testId="OperationTeh-Content-Table-HeadRow-1"
             >
-              <td>{{ inx + 1 }}</td>
-              <td>
-                <input
-                  type="text"
-                  class="name_input"
-                  v-model="operation.name"
-                  style="font-size: 16px"
-                />
-              </td>
-              <td class="checkeds">
-                <input
-                  type="checkbox"
-                  :checked="operation.preTime"
-                  v-model="operation.preTime"
-                />
-              </td>
-              <td class="checkeds">
-                <input
-                  type="checkbox"
-                  :checked="operation.helperTime"
-                  v-model="operation.helperTime"
-                />
-              </td>
-              <td class="checkeds">
-                <input
-                  type="checkbox"
-                  :checked="operation.mainTime"
-                  v-model="operation.mainTime"
-                />
-              </td>
-              <td class="checkeds">
-                <input
-                  type="checkbox"
-                  :checked="operation.cpu"
-                  v-model="operation.cpu"
-                />
-              </td>
-              <td class="checkeds">
-                <input
-                  type="radio"
-                  name="square"
-                  :checked="operation.square"
-                  v-model="operation.square"
-                />
-              </td>
-              <td class="checkeds">
-                <input
-                  type="radio"
-                  name="list"
-                  :checked="operation.list"
-                  v-model="operation.list"
-                />
-              </td>
-              <td class="tooltip">
-                <multiselect
-                  :key="operation.id"
-                  v-model="operation.users"
-                  :options="state.optionsUsers"
-                  mode="multiple"
-                  :close-on-select="false"
-                  @change="console.log"
-                />
-                <p class="tooltiptext">
-                  {{ returnUsersLogin(operation.users) }}
-                </p>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="btn-control" v-if="state.hasAcess">
-        <button
-          class="btn-small btn-add"
-          @click="addOperation"
-          v-if="!state.isCreate"
+              <YTableTh
+                class="operation-teh-page__th"
+                rowspan="2"
+                data-testId="OperationTeh-Content-Table-HeadRow-1-th-1"
+              >
+                №</YTableTh
+              >
+
+              <YTableTh
+                class="operation-teh-page__th"
+                rowspan="2"
+                data-testId="OperationTeh-Content-Table-HeadRow-1-th-2"
+              >
+                {{
+                  $tt(
+                    'technologicalProcessOperations.table.headers.nameOperation'
+                  )
+                }}
+              </YTableTh>
+
+              <YTableTh
+                class="operation-teh-page__th"
+                colspan="3"
+                data-testId="OperationTeh-Content-Table-HeadRow-1-th-3"
+              >
+                {{
+                  $tt('technologicalProcessOperations.table.headers.accounting')
+                }}
+              </YTableTh>
+
+              <YTableTh
+                class="operation-teh-page__th"
+                colspan="4"
+                data-testId="OperationTeh-Content-Table-HeadRow-1-th-4"
+              >
+                {{ $tt('technologicalProcessOperations.table.headers.others') }}
+              </YTableTh>
+            </YHeadTableRow>
+
+            <YHeadTableRow
+              class="operation-teh-page__head-row"
+              data-testId="OperationTeh-Content-Table-HeadRow-2"
+            >
+              <YTableTh
+                class="operation-teh-page__th"
+                data-testId="OperationTeh-Content-Table-HeadRow-2-th-1"
+              >
+                {{
+                  $tt(
+                    'technologicalProcessOperations.table.headers.preparatory'
+                  )
+                }}</YTableTh
+              >
+
+              <YTableTh
+                class="operation-teh-page__th"
+                data-testId="OperationTeh-Content-Table-HeadRow-2-th-2"
+              >
+                {{
+                  $tt('technologicalProcessOperations.table.headers.auxiliary')
+                }}
+              </YTableTh>
+
+              <YTableTh
+                class="operation-teh-page__th"
+                data-testId="OperationTeh-Content-Table-HeadRow-2-th-3"
+              >
+                {{ $tt('technologicalProcessOperations.table.headers.main') }}
+              </YTableTh>
+
+              <YTableTh
+                class="operation-teh-page__th"
+                data-testId="OperationTeh-Content-Table-HeadRow-2-th-4"
+              >
+                {{ $tt('technologicalProcessOperations.table.headers.CHPU') }}
+              </YTableTh>
+
+              <YTableTh
+                class="operation-teh-page__th"
+                data-testId="OperationTeh-Content-Table-HeadRow-2-th-5"
+              >
+                {{
+                  $tt('technologicalProcessOperations.table.headers.cutCicrle')
+                }}
+              </YTableTh>
+
+              <YTableTh
+                class="operation-teh-page__th"
+                data-testId="OperationTeh-Content-Table-HeadRow-2-th-6"
+              >
+                {{
+                  $tt('technologicalProcessOperations.table.headers.cutList')
+                }}
+              </YTableTh>
+
+              <YTableTh
+                class="operation-teh-page__th"
+                data-testId="OperationTeh-Content-Table-HeadRow-2-th-7"
+              >
+                {{
+                  $tt(
+                    'technologicalProcessOperations.table.headers.responsible'
+                  )
+                }}
+              </YTableTh>
+            </YHeadTableRow>
+          </template>
+
+          <template #body>
+            <YTableRow
+              v-for="(operation, idx) in computedOptions"
+              :key="idx"
+              class="operation-teh-page__row"
+              :class="getRowClass(operation.id)"
+              :data-testId="`OperationTeh-Content-Table-Row-${idx}`"
+              @click="selectOperation(operation.id)"
+            >
+              <YTableTd
+                class="operation-teh-page__td"
+                :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-1`"
+              >
+                <div
+                  class="operation-teh-page__td-wrapper"
+                  :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-1-wrapper`"
+                >
+                  {{ idx + 1 }}
+                </div>
+              </YTableTd>
+
+              <YTableTd
+                class="operation-teh-page__td"
+                :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-2`"
+              >
+                {{ operation.name }}
+              </YTableTd>
+
+              <YTableTd
+                class="operation-teh-page__td"
+                :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-3`"
+              >
+                <div
+                  class="operation-teh-page__td-wrapper"
+                  :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-3-wrapper`"
+                >
+                  <YCheckbox
+                    v-model="operation.preparatory"
+                    class="operation-teh-page__checkbox"
+                    disabled
+                    :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-3-checkbox`"
+                  />
+                </div>
+              </YTableTd>
+
+              <YTableTd
+                class="operation-teh-page__td"
+                :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-4`"
+              >
+                <div
+                  class="operation-teh-page__td-wrapper"
+                  :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-4-wrapper`"
+                >
+                  <YCheckbox
+                    v-model="operation.auxiliary"
+                    disabled
+                    class="operation-teh-page__checkbox"
+                    :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-4-checkbox`"
+                  />
+                </div>
+              </YTableTd>
+
+              <YTableTd
+                class="operation-teh-page__td"
+                :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-5`"
+              >
+                <div
+                  class="operation-teh-page__td-wrapper"
+                  :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-5-wrapper`"
+                >
+                  <YCheckbox
+                    v-model="operation.main"
+                    class="operation-teh-page__checkbox"
+                    disabled
+                    :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-5-checkbox`"
+                  />
+                </div>
+              </YTableTd>
+
+              <YTableTd
+                class="operation-teh-page__td"
+                :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-6`"
+              >
+                <div
+                  class="operation-teh-page__td-wrapper"
+                  :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-6-wrapper`"
+                >
+                  <YCheckbox
+                    v-model="operation.CNC"
+                    disabled
+                    class="operation-teh-page__checkbox"
+                    :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-6-checkbox`"
+                  />
+                </div>
+              </YTableTd>
+
+              <YTableTd
+                class="operation-teh-page__td"
+                :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-7`"
+              >
+                <div
+                  class="operation-teh-page__td-wrapper"
+                  :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-7-wrapper`"
+                >
+                  <YRadio
+                    v-model="operation.cut"
+                    :name="`patametr-${operation.name}`"
+                    disabled
+                    :value="operationTehCutType.square"
+                    :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-7-radio`"
+                  />
+                </div>
+              </YTableTd>
+
+              <YTableTd
+                class="operation-teh-page__td"
+                :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-8`"
+              >
+                <div
+                  class="operation-teh-page__td-wrapper"
+                  :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-8-wrapper`"
+                >
+                  <YRadio
+                    v-model="operation.cut"
+                    :name="`patametr-${operation.name}`"
+                    disabled
+                    :value="operationTehCutType.list"
+                    :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-8-radio`"
+                  />
+                </div>
+              </YTableTd>
+
+              <YTableTd
+                class="operation-teh-page__td"
+                :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-9`"
+              >
+                <div
+                  class="operation-teh-page__badges"
+                  :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-9-badges`"
+                >
+                  <YBadges
+                    v-for="(login, idy) in returnUsersLogin(operation.usersId)"
+                    :key="idy"
+                    :text="login"
+                    type="blue"
+                    disabled
+                    :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-9-badges-${idy}`"
+                  />
+                </div>
+              </YTableTd>
+            </YTableRow>
+          </template>
+        </YTable>
+
+        <div
+          class="operation-teh-page__buttons"
+          data-testId="OperationTeh-Content-Buttons"
         >
-          Добавить
-        </button>
-        <button
-          class="btn-small btn-add"
-          @click="saveOperation"
-          v-if="state.isCreate"
-        >
-          Создать
-        </button>
-        <button class="btn-small" ref="editButtonRef" @click="editTO">
-          Редактировать
-        </button>
-        <button class="btn-small" @click="deleteTO">Удалить</button>
+          <YButton
+            class="operation-teh-page__button"
+            @click="showCreate"
+            data-testId="OperationTeh-Content-Buttons-Button-1"
+          >
+            <template #left-icon>
+              <YIcon
+                name="plus16"
+                :width="16"
+                :height="16"
+                class="operation-teh-page__icon"
+                data-testId="OperationTeh-Content-Buttons-Button-1-Icon"
+              />
+            </template>
+
+            <template #default>Создать</template>
+          </YButton>
+
+          <YButton
+            :disabled="!isChoosenOperation"
+            class="operation-teh-page__button"
+            data-testId="OperationTeh-Content-Buttons-Button-2"
+            @click="showEdit"
+          >
+            <template #left-icon>
+              <YIcon
+                name="editing"
+                size="small"
+                :width="16"
+                :height="16"
+                class="operation-teh-page__icon"
+                data-testId="OperationTeh-Content-Buttons-Button-2-Icon"
+              />
+            </template>
+
+            <template #default>Редактировать</template>
+          </YButton>
+
+          <YButton
+            :disabled="!isChoosenOperation"
+            class="operation-teh-page__button"
+            data-testId="OperationTeh-Content-Buttons-Button-3"
+            @click="showConfirm"
+          >
+            <template #left-icon>
+              <YIcon
+                name="archive"
+                size="small"
+                :width="16"
+                :height="16"
+                class="operation-teh-page__icon"
+                data-testId="OperationTeh-Content-Buttons-Button-3-Icon"
+              />
+            </template>
+
+            <template #default>Архив</template>
+          </YButton>
+        </div>
       </div>
-    </div>
-  </div>
-  <Loader v-if="state.loader" />
+
+      <!-- <ModalRight v-if="true" /> -->
+      <ModalOperationTeh
+        :users="state.getUsers"
+        :type-entity
+        :type-operation="currentOperation"
+        v-if="isShowModal"
+        @unmount-close="handleClose"
+        @unmount-save="handleSave"
+      >
+        {{ titleModal }}
+      </ModalOperationTeh>
+
+      <ModalConfirm
+        v-if="isShowConfirm"
+        @unmount-confirm="handleDelete"
+        @unmount-close="handleClose"
+      >
+        Вы уверены, что хотите перенести в архив “{{
+          currentOperation.name || ''
+        }}”?
+        <br />
+        <br />
+        (Все операции связанные с этим Типом отвяжутся от Технологических
+        процессов)
+      </ModalConfirm>
+      <Loader v-if="state.loader" />
+    </template>
+  </BasePage>
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, toRaw } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import ModalOperationTeh from '@/components/OperationTeh/ModalOperationTeh.vue';
+import { ITypeOperation } from '@/stores/interfaces/operation';
+import { IUser } from '@/stores/interfaces/users';
+import {
+  operationTehCutType,
+  OperationTehTypeEntity
+} from '@/views/Settings/enum';
+import { IOperationTehOption } from '@/views/Settings/interface';
+import { IModalOperationTehForm } from '@/components/OperationTeh/interface';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
 const authStore = useAuthStore();
 const state = reactive({
-  operations: [],
+  operations: [] as ITypeOperation[],
   isCreate: false,
 
   selected: null,
   span: null,
   loader: false,
 
-  optionsUsers: [],
+  optionsUsers: [] as IUser[],
 
   getUsers: computed(() => usersStore.getUsers),
   getTypeOperations: computed(() => operationStore.getTypeOperations),
@@ -155,103 +411,342 @@ const state = reactive({
   )
 });
 
-const editButtonRef = ref(null);
+const isShowModal = ref<boolean>(false);
+const isShowConfirm = ref<boolean>(false);
+const currentOperation = ref<ITypeOperation | null>(null);
+const isChoosenOperation = computed(() => Boolean(currentOperation.value));
+const titleModal = ref<string>('');
+const typeEntity = ref<OperationTehTypeEntity>(OperationTehTypeEntity.create);
+const computedOptions = computed((): IOperationTehOption[] =>
+  state.operations.map(operation => {
+    const cut: operationTehCutType = operation.list
+      ? operationTehCutType.list
+      : operationTehCutType.square;
 
-const addOperation = () => {
-  state.operations.push({
-    name: '',
-    preTime: false,
-    helperTime: false,
-    mainTime: false,
-    cpu: false,
-    square: false,
-    list: false,
-    users: []
-  });
-  state.isCreate = true;
+    return {
+      id: operation.id,
+      auxiliary: operation.helperTime,
+      CNC: operation.cpu,
+      cut: cut,
+      main: operation.mainTime,
+      name: operation.name,
+      preparatory: operation.preTime,
+      usersId: operation.users.map(user => user.id)
+    };
+  })
+);
+
+const closeModal = (): void => {
+  isShowModal.value = false;
+  isShowConfirm.value = false;
 };
 
-const saveOperation = () => {
-  const lastOperation = state.operations.at(-1);
-
-  if (lastOperation?.name?.length < 2) return 0;
-
-  operationStore.createTypeOperation(lastOperation);
-  state.operations.splice(lastOperation, 1);
-  state.isCreate = false;
+const showModal = (): void => {
+  isShowModal.value = true;
 };
 
-const selectedF = (to, e) => {
-  state.selected = to;
+const showCreate = (): void => {
+  titleModal.value = 'Создание типа операции';
+  typeEntity.value = OperationTehTypeEntity.create;
+  showModal();
+};
 
-  state.span = eSelectSpan(state.span, e);
-  if (state.selected.id) {
-    editButtonRef.value.classList.add('btn-add');
-    editButtonRef.value.innerText =
-      ' Редактировать операцию ' + state.selected.name;
+const showEdit = (): void => {
+  titleModal.value = 'Редактирование типа операции';
+  typeEntity.value = OperationTehTypeEntity.edit;
+  showModal();
+};
+
+const showConfirm = (): void => {
+  isShowConfirm.value = true;
+};
+
+const returnUsersLogin = (users: number[]): string[] => {
+  const cloned = structuredClone(toRaw(state.getUsers));
+  const names = cloned
+    .filter(item => users.some(user => user === item.id))
+    .map(item => item.login);
+  return names;
+};
+
+const getRowClass = (id: number): string => {
+  if (id === currentOperation.value?.id)
+    return 'operation-teh-page__row_active';
+  return '';
+};
+
+const selectOperation = (id: number): void => {
+  const operation = state.operations.find(operation => operation.id === id);
+  currentOperation.value = operation || null;
+};
+
+const handleClose = (): void => closeModal();
+
+const handleSave = async (form: IModalOperationTehForm): Promise<void> => {
+  if (state.hasAcess) {
+    state.loader = true;
+    if (typeEntity.value === OperationTehTypeEntity.create) {
+      await createTypeOperation(form);
+    } else if (typeEntity.value === OperationTehTypeEntity.edit) {
+      await editTypeOperation(form);
+    }
+
+    await setTypeOperation();
+
+    if (currentOperation.value) {
+      selectOperation(currentOperation.value.id);
+    }
+
+    state.loader = false;
+    closeModal();
   }
 };
 
-const returnUsersLogin = users => {
-  let str = '\n';
-  if (!users?.length) return str;
-  users.forEach(el => {
-    for (const item of state.optionsUsers) {
-      if (el == item.value) str += `\n\t${item.label}, `;
+const handleDelete = async (): Promise<void> => {
+  if (state.hasAcess) {
+    state.loader = true;
+    if (currentOperation.value) {
+      await operationStore.deleteTypeOperation(currentOperation.value.id);
+
+      state.operations = state.operations.filter(
+        operation => operation.id !== currentOperation.value.id
+      );
+      currentOperation.value = null;
     }
+    state.loader = false;
+    closeModal();
+  }
+};
+
+const createTypeOperation = async (
+  form: IModalOperationTehForm
+): Promise<void> => {
+  await operationStore.createTypeOperation({
+    cpu: form.CNC,
+    helperTime: form.auxiliary,
+    mainTime: form.main,
+    preTime: form.preparatory,
+    list: form.cut === operationTehCutType.list,
+    square: form.cut === operationTehCutType.square,
+    name: form.name,
+    users: form.usersId.map(id => Number(id))
   });
-  return str;
 };
 
-const deleteTO = () => {
-  if (!state.selected?.id) return 0;
-
-  operationStore.deleteTypeOperation(state.selected.id);
-  state.operations = state.operations.filter(op => op.id != state.selected.id);
+const editTypeOperation = async (
+  form: IModalOperationTehForm
+): Promise<void> => {
+  await operationStore.updateTypeOperation({
+    id: currentOperation.value.id,
+    cpu: form.CNC,
+    helperTime: form.auxiliary,
+    mainTime: form.main,
+    preTime: form.preparatory,
+    list: form.cut === operationTehCutType.list,
+    square: form.cut === operationTehCutType.square,
+    name: form.name,
+    users: form.usersId.map(id => Number(id))
+  });
 };
 
-const editTO = () => {
-  if (!state.selected?.id) return 0;
-
-  operationStore.updateTypeOperation(state.selected);
-  editButtonRef.value.classList.remove('btn-add');
-  editButtonRef.value.innerText = ' Редактировать';
+const setTypeOperation = async (): Promise<void> => {
+  await operationStore.getAllTypeOperations();
+  if (state.getTypeOperations) state.operations = state.getTypeOperations;
 };
 
 onMounted(async () => {
   state.loader = true;
-  await operationStore.getAllTypeOperations();
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
-  if (state.getTypeOperations) state.operations = state.getTypeOperations;
-
-  for (const el of state.operations) {
-    el.users = el.users.map(user => user.id);
-  }
-
-  state.getUsers.forEach(element => {
-    state.optionsUsers.push({
-      value: element.id,
-      label: `${element.tabel + ' ' + element.login + ' ' + element.role?.name}`
-    });
-  });
+  await Promise.all([
+    usersStore.getAllUsers({ light: true, checked_caсhе: false }),
+    setTypeOperation()
+  ]);
 
   state.loader = false;
 });
 </script>
 
 <style scoped>
-input {
-  width: 22px;
-  height: 22px;
-}
-.checkeds {
-  text-align: center;
-}
-.name_input {
-  width: 96%;
+.operation-teh-page {
+  --base-page-font-size: 16px;
+  --table-body-max-height: 50vh;
 }
 
-.tooltiptext {
-  top: 60px;
+.operation-teh-page__table {
+  padding: 12px;
+  padding-right: 3px;
+}
+
+.operation-teh-page__head-row {
+}
+
+.operation-teh-page__head-row:nth-child(1) .operation-teh-page__th:nth-child(1),
+.operation-teh-page__head-row:nth-child(1)
+  .operation-teh-page__th:nth-child(2) {
+  border-bottom: 1px solid var(--border-grey);
+}
+
+:deep(.operation-teh-page__table .table__header) {
+  display: block;
+  min-width: fit-content;
+  width: 100%;
+  border-radius: 0;
+  border-top-left-radius: var(--border-radius);
+  border-top-right-radius: var(--border-radius);
+}
+
+.operation-teh-page__head-row:nth-child(1) .operation-teh-page__th {
+  --th-vertical-padding: 10.5px;
+}
+
+.operation-teh-page__head-row:nth-child(2) .operation-teh-page__th {
+  color: var(--blue1);
+  --th-horizontal-padding: 7px;
+  --th-vertical-padding: 10px;
+  line-height: 100%;
+}
+.operation-teh-page__head-row:nth-child(2) .operation-teh-page__th:first-child {
+  border-left: 1px solid var(--border-grey);
+}
+
+.operation-teh-page__head-row:nth-child(1) .operation-teh-page__th:nth-child(1),
+.operation-teh-page__td:nth-child(1) {
+  min-width: 68px;
+  width: 4.169221337%;
+}
+
+.operation-teh-page__head-row:nth-child(1) .operation-teh-page__th:nth-child(2),
+.operation-teh-page__td:nth-child(2) {
+  min-width: 696px;
+  width: 42.918454936%;
+}
+
+@media (max-width: 1925px) {
+  .operation-teh-page__td:nth-child(2) {
+    width: 43.918454936%;
+  }
+}
+
+.operation-teh-page__head-row:nth-child(2) .operation-teh-page__th:nth-child(1),
+.operation-teh-page__td:nth-child(3) {
+  min-width: 153px;
+  width: 9.380748007%;
+}
+
+@media (max-width: 1925px) {
+  .operation-teh-page__td:nth-child(3) {
+    width: 9.680748007%;
+  }
+}
+
+.operation-teh-page__head-row:nth-child(2) .operation-teh-page__th:nth-child(2),
+.operation-teh-page__td:nth-child(4) {
+  min-width: 143px;
+  width: 8.767627223%;
+}
+
+.operation-teh-page__head-row:nth-child(2) .operation-teh-page__th:nth-child(3),
+.operation-teh-page__td:nth-child(5) {
+  min-width: 86px;
+  width: 5.272838749%;
+}
+
+@media (max-width: 1925px) {
+  .operation-teh-page__td:nth-child(5) {
+    width: 5.372838749%;
+  }
+}
+
+.operation-teh-page__head-row:nth-child(2) .operation-teh-page__th:nth-child(4),
+.operation-teh-page__td:nth-child(6) {
+  min-width: 70px;
+  width: 4.291845494%;
+}
+
+.operation-teh-page__head-row:nth-child(2) .operation-teh-page__th:nth-child(5),
+.operation-teh-page__td:nth-child(7) {
+  min-width: 106px;
+  width: 6.499080319%;
+}
+
+.operation-teh-page__head-row:nth-child(2) .operation-teh-page__th:nth-child(6),
+.operation-teh-page__td:nth-child(8) {
+  min-width: 85px;
+  width: 5.211526671%;
+}
+
+.operation-teh-page__head-row:nth-child(2) .operation-teh-page__th:nth-child(7),
+.operation-teh-page__td:nth-child(9) {
+  min-width: 220px;
+  width: 13.488657265%;
+}
+
+.operation-teh-page__th {
+}
+
+.operation-teh-page__row {
+  cursor: pointer;
+}
+
+.operation-teh-page__row:hover,
+.operation-teh-page__row_active {
+  background-color: var(--blue11);
+}
+
+.operation-teh-page__td {
+  line-height: 1em;
+  --td-vertical-padding: 10px;
+}
+
+.operation-teh-page__content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.operation-teh-page__td-wrapper {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.operation-teh-page__td-wrapper::after {
+  position: absolute;
+  content: '';
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+:deep(.operation-teh-page__td-wrapper input.checkbox-yui-kit),
+:deep(.operation-teh-page__td-wrapper input.radio) {
+  cursor: pointer;
+}
+
+.operation-teh-page__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.operation-teh-page__buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.operation-teh-page .operation-teh-page__button {
+  padding: 10.5px 13px;
+  gap: 10px;
+}
+
+:deep(.operation-teh-page__checkbox.checkbox-yui-kit_medium) {
+  --size: 16px;
+}
+
+.operation-teh-page__icon {
+  height: 19px;
+  display: flex;
 }
 </style>

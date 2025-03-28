@@ -48,7 +48,7 @@
     </div>
     <div class="search">
       <Search
-        :placeholder="'Поиск по Артиклу и Наименованию'"
+        :placeholder="'Поиск по артиклу и наименованию'"
         @unmount="unmountSearch"
       />
     </div>

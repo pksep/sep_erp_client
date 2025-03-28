@@ -17,7 +17,7 @@
         <YSearch
           placeholder="Поиск по наименованию"
           v-model="state.searchString"
-          :showHistory="true"
+          show-history
           @input="scrollToTop"
         />
       </template>

@@ -10,11 +10,11 @@
               v-if="props.is === ActionEntityTypes.product"
               class="editor__information-inputs"
             >
-              <span>Заводской номер: </span>
+              <span>Артикул: </span>
               <YInput
                 class="initial editor__information-input"
                 v-model="state.obj.articl"
-                placeholder="Введите заводской номер"
+                placeholder="Введите артикул"
               />
             </div>
             <div class="editor__information-inputs">
@@ -59,7 +59,6 @@
                 >Кастомное изделие
               </label>
               <YCheckbox
-                size="big"
                 v-model="state.obj.is_custom"
                 @change="handleChangeIsCustom"
               />
@@ -70,7 +69,7 @@
                 for="attention"
                 >Выделить в поиске
               </label>
-              <YCheckbox size="big" v-model="state.obj.attention" />
+              <YCheckbox v-model="state.obj.attention" />
             </div>
             <div>
               <YSelectFilter
@@ -333,8 +332,7 @@ const state = reactive({
       {
         key: 'Тип обьекта:',
         value: getTypeObject(props.is)
-      },
-      { key: 'Обозначение:', value: state.obj.designation }
+      }
     ])
   },
   idWithThisDesignation: -1,
@@ -385,7 +383,6 @@ const checkDesignationUniq = async () => {
 
 const openTechnologyProcess = (): any => {
   state.parametrs.techProcessesModal = true;
-  state.parametrs.techProcessesKey = random(1, 100);
 };
 
 const responseList = (responseObj): void => {
@@ -719,7 +716,7 @@ onMounted(async () => {
   gap: 15px;
 
   & .editor__information-responsible {
-    margin-left: 13px;
+    margin-left: 5px;
   }
 
   & button.button-yui-kit {
@@ -754,10 +751,6 @@ onMounted(async () => {
 .editor__information-responsible {
   & :deep(.filter__header) {
     max-height: 44px;
-  }
-
-  & :deep(.filter__options) {
-    max-height: 250px;
   }
 
   & :deep(.filter__options) {
@@ -797,5 +790,9 @@ onMounted(async () => {
 .w-full {
   width: 100%;
   max-width: 565px;
+}
+
+section {
+  border-radius: 5px;
 }
 </style>

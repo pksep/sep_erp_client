@@ -1,7 +1,7 @@
 <template>
   <YModal
     :open="state.openModal"
-    @close="emits('unmount')"
+    @close="closeModal"
     class="short-information__modal"
   >
     <section class="short-information" v-if="state.selectedProduct">
@@ -10,14 +10,28 @@
         <span class="short-information__information-title">Наименование: </span>
         <div class="short-information__information-text">
           <span>{{ state.selectedProduct.name }}</span>
-          <YCopyIcon :content="state.selectedProduct.name" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.selectedProduct.name" />
+          </YTooltip>
         </div>
       </div>
       <div class="short-information__information">
         <span class="short-information__information-title">Артикул: </span>
         <div class="short-information__information-text">
           <span>{{ state.selectedProduct.articl }}</span>
-          <YCopyIcon :content="state.selectedProduct.articl" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.selectedProduct.articl" />
+          </YTooltip>
         </div>
       </div>
       <h4 class="short-information__category-title short-information__media">
@@ -104,9 +118,8 @@
       <div class="short-information__category">
         <h4 class="short-information__category-title">Описание / Примечание</h4>
         <YTextarea
-          class="initial"
           maxlength="250"
-          disabled
+          readonly
           title="Описание"
           placeholder="Отсутствует"
           v-model="state.selectedProduct.description"
@@ -197,6 +210,11 @@ const createTechProcess = () => {
 
 const showTechProcess = () => {
   state.techProcessKey = random(1, 999);
+};
+
+const closeModal = (): void => {
+  state.openModal = false;
+  emits('unmount');
 };
 
 watchEffect(() => {

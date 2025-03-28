@@ -1,0 +1,68 @@
+<template>
+  <div class="accordion-button" :class="buttonClass">
+    <YIcon
+      name="chevron-right"
+      width="24px"
+      height="24px"
+      class="accordion-button__arrow"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { IAccordionButton } from '@/UI/interfaces/interfaces';
+import { computed } from 'vue';
+
+defineOptions({
+  name: 'AccordionButton'
+});
+
+const props = defineProps<IAccordionButton>();
+const buttonClass = computed(() => [
+  {
+    'accordion-button_open': props.isOpen
+  }
+]);
+</script>
+
+<style scoped>
+.accordion-button {
+  --accordion-button-background-color: var(--blue15);
+  --accordion-button-color: var(--black);
+  --accordion-button-hover-background-color: var(--blue10);
+  --accordion-button-active-background-color: var(--blue10);
+  --accordion-button-active-color: var(--blue1);
+  --size: 60px;
+
+  padding: 0px;
+
+  width: var(--size);
+  height: var(--size);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  border-radius: 50%;
+
+  color: var(--accordion-button-color);
+  background-color: var(--accordion-button-background-color);
+  cursor: pointer;
+
+  transition: all 0.2s ease;
+}
+
+.accordion-button:hover {
+  background-color: var(--accordion-button-hover-background-color);
+}
+.accordion-button:active {
+  color: var(--accordion-button-active-color);
+  background-color: var(--accordion-button-active-background-color);
+}
+.accordion-button__arrow {
+  transition: all 0.2s ease;
+}
+.accordion-button_open .accordion-button__arrow {
+  transform: rotate(90deg);
+}
+</style>

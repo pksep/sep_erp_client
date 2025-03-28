@@ -2,7 +2,7 @@
   <YModal
     :open="state.openModal"
     @close="closeModal"
-    class="modal-tech-process"
+    class="modal-tech-process right-menu-modal"
   >
     <h3 class="modal-tech-process__title">Технологический процесс</h3>
     <section class="modal-tech-process__table">
@@ -208,7 +208,7 @@
 
     <div class="modal-tech-process__section-btns">
       <YButton @click="closeModal" type="outline">Отменить</YButton>
-      <YButton @click="printPage">
+      <YButton type="outline" class="print-button" @click="printPage">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="printer" />
         </template>
@@ -386,10 +386,9 @@ const saveTechProcess = async () => {
     });
 
     showMessage('', 'Удалось обновить Технологический процесс', 's');
-
-    closeModal();
-  } else showMessage('', 'Не удалось обновить Технологический процесс', 'e');
-
+  } else {
+    showMessage('', 'Не удалось обновить Технологический процесс', 'e');
+  }
   closeModal();
 };
 
@@ -515,6 +514,12 @@ th.table-yui-kit__th {
   margin-top: 10px;
   top: calc(100vh - 112px);
   gap: 20px;
+
+  & .print-button {
+    position: absolute;
+    right: 15px;
+    top: 15px;
+  }
 }
 
 :deep(textarea) {

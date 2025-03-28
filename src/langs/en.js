@@ -1,7 +1,17 @@
 export default {
   views: {
     settings: {
-      unitsOfMeasurement: 'Units of measurement'
+      unitsOfMeasurement: 'Units of measurement',
+      technologicalProcessOperations: 'Technological process operations'
+    }
+  },
+  roles: {
+    title: {
+      base: 'Base',
+      production: 'Production',
+      storage: 'Storage',
+      others: 'Others',
+      settings: 'Settings'
     }
   },
   leftMenu: {
@@ -144,5 +154,21 @@ export default {
     material: 'Material',
     product: 'Product',
     cbed: 'Assembly unit'
+  },
+  technologicalProcessOperations: {
+    table: {
+      headers: {
+        nameOperation: 'Operation name',
+        accounting: 'Employee output accounting in standard hours',
+        others: 'Other parameters',
+        preparatory: 'Preparatory',
+        auxiliary: 'Auxiliary',
+        main: 'Main',
+        CHPU: 'CNC',
+        cutCicrle: 'Circle/profile cutting',
+        cutList: 'Sheet cutting',
+        responsible: 'Responsible persons'
+      }
+    }
   }
 };

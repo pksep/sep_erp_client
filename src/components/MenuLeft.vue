@@ -10,7 +10,7 @@
         <li
           :class="[
             'menu__list-item',
-            { active: state.activePath === item.path }
+            { active: props.activeMenu === item.path }
           ]"
           :data-testid="`LeftMenu-List-Item${inx}`"
           @click="() => toRouter(item.path)"
@@ -35,31 +35,29 @@
 </template>
 
 <script setup lang="ts">
+interface IMenuLeft {
+  activeMenu: string;
+}
+
 import { useAuthStore } from '@/stores/auth';
-import { computed, reactive, watch } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
+import { computed, reactive } from 'vue';
+import { useRouter } from 'vue-router';
 import { useMenuItems } from '@/extensions/items/use-menu-items';
 
 const storeAuth = useAuthStore();
 const router = useRouter();
-const route = useRoute();
 
-watch(
-  () => route.path,
-  (newPath: string) => {
-    state.activePath = newPath;
-  }
-);
+const props = withDefaults(defineProps<IMenuLeft>(), {
+  activeMenu: '/'
+});
 
 const state = reactive({
-  hasAccess: computed(() => storeAuth.hasRoleAccess),
-  activePath: route.path
+  hasAccess: computed(() => storeAuth.hasRoleAccess)
 });
 
 const menuItems = useMenuItems;
 
 const toRouter = path => {
-  state.activePath = path;
   router.push(path);
 };
 </script>
