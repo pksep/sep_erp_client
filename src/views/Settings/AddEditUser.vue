@@ -437,8 +437,8 @@ const saveData = async () => {
 
   if (obj.tabel && obj.tabel.length > 4)
     return showMessage('', 'Тебель не может быть больше 4-х символов', 'w');
-  if (!(action != 'edit') && obj.password?.length < 5)
-    return showMessage('', 'Пароль не может быть меньше 5 символов', 'w');
+  if (action != 'edit' && obj.password?.length < 6)
+    return showMessage('', 'Пароль не может быть меньше 6 символов', 'w');
   if (obj.login && obj.login.length < 3)
     return showMessage('', 'Логин не может быть менее 3-х символов', 'w');
   if (!obj.roles)
@@ -453,6 +453,7 @@ const saveData = async () => {
     state.newPassword?.length > 0
   )
     return showMessage('', 'Новый пароль не может быть меньше 6 символов', 'w');
+
   if (!state.formData) state.formData = new FormData();
 
   for (const dat in obj) {
