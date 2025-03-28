@@ -54,7 +54,7 @@
               </h3>
             </div>
 
-            <YButton @click="handlePrint" type="primary" class="no-print">
+            <YButton @click="handlePrint" type="primary" class="no-print print-button">
               <template #left-icon>
                 <YIcon width="16" height="16" name="printer" />
               </template>
@@ -552,6 +552,10 @@ onBeforeMount(async () => {
   margin-top: 20px;
   display: flex;
   gap: 30px;
+
+  & .print-button {
+    height: 40px;
+  }
 }
 
 .description_main_block {
