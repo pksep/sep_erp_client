@@ -1,32 +1,34 @@
 import { IUserForm } from '@/components/Users/interfaces/interfaces';
 import { TUserFormErrorClass } from '@/extensions/interface/interface';
 import { useUsersStore } from '@/stores/users';
-import hashedDecorator from '@/utils/hash/hashed-decorator';
+import cacheedDecorator from '@/utils/cache/cached-decorator';
 import { computed, ref, watch } from 'vue';
 
 const useUsersForm = () => {
   const userStore = useUsersStore();
-  const getResetForm = (): IUserForm => ({
-    adress: '',
-    adressProps: '',
-    birthday: '',
-    dateUnWork: '',
-    dateWork: '',
-    email: '',
-    haracteristic: '',
-    initial: '',
-    last_online: '',
-    login: '',
-    phone: '',
-    primetch: '',
-    remote_work: false,
-    rolesId: 16,
-    tabel: '',
-    image: null,
-    telegramLink: '',
-    additionalInformation: [],
-    newPassword: null
-  });
+  const getResetForm = (): IUserForm => {
+    return {
+      adress: '',
+      adressProps: '',
+      birthday: '',
+      dateUnWork: '',
+      dateWork: '',
+      email: '',
+      haracteristic: '',
+      initial: '',
+      last_online: '',
+      login: '',
+      phone: '',
+      primetch: '',
+      remote_work: false,
+      rolesId: 16,
+      tabel: '',
+      image: null,
+      telegramLink: '',
+      additionalInformation: [],
+      newPassword: null
+    };
+  };
 
   const user = ref<IUserForm>(getResetForm());
   const userErrors = ref<Partial<Record<keyof IUserForm, string>>>({});
@@ -48,7 +50,7 @@ const useUsersForm = () => {
     );
   }
 
-  const hashedGetUnicUserTabel = hashedDecorator(userStore.getUnicUserTabel);
+  const hashedGetUnicUserTabel = cacheedDecorator(userStore.getUnicUserTabel);
 
   const checkName = (): boolean => {
     if (user.value.initial.length <= 2) {
@@ -195,12 +197,19 @@ const useUsersForm = () => {
     return isCorrect;
   };
 
+  const resetErrors = () => {
+    for (const key of Object.keys(userErrors.value)) {
+      userErrors.value[key] = undefined;
+    }
+  };
+
   return {
     getResetForm,
     user,
     userErrors,
     errorClass,
-    getIsCorrectForm
+    getIsCorrectForm,
+    resetErrors
   };
 };
 

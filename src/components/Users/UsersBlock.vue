@@ -477,8 +477,8 @@ import { showMessage } from '@/utils';
 import getDateFromNormal from '@/utils/date/get-date-from-normal';
 import PATH_TO_SERVER from '@/utils/path';
 import { ModelRole, photoPreloadUrl } from '@sep-erp-server/zod-shared';
-import { OptionsObject } from 'local-packages/sep-yui/dist';
 import printJS from 'print-js';
+import { OptionsObject } from 'sep-yui';
 import { computed, onMounted, ref, toRaw, watch, watchEffect } from 'vue';
 
 defineOptions({
@@ -486,8 +486,14 @@ defineOptions({
 });
 const markTable = useMarkTable();
 const useRoles = useRolesStore();
-const { user, errorClass, getResetForm, userErrors, getIsCorrectForm } =
-  useUsersForm();
+const {
+  user,
+  errorClass,
+  getResetForm,
+  userErrors,
+  getIsCorrectForm,
+  resetErrors
+} = useUsersForm();
 const { range: rangeDateJobs, handleChange: handleChangeRange } = useCalendar({
   defaultRange: {
     start: new Date(2001, 1, 1),
@@ -887,11 +893,10 @@ const printFiles = async (): Promise<void> => {
 
 const saveData = async () => {
   if (!(await getIsCorrectForm(props.type === 'create'))) {
-    let message = '';
-    for (const error of Object.values(userErrors.value)) {
-      if (message && error) message += ', \n';
-      if (error) message += `${error}`;
-    }
+    const errors = Object.values(userErrors.value).filter(error => error);
+
+    const message = errors.join(',\n');
+
     showMessage('Данные заполнены не верно', message, 'w');
     return;
   }
@@ -933,6 +938,8 @@ const rejectSave = () => {
     formData: undefined,
     avatar: null
   };
+
+  resetErrors();
 
   if (props.user && props.type !== 'create') {
     setStageData();
@@ -1157,5 +1164,9 @@ onMounted(async () => {
 
 .users-block__row-dropdown {
   --width: 12.90750499vw;
+}
+
+.users-block__row-dropdown :deep(.dropdown-yui-kit__text) {
+  padding: 7px 0;
 }
 </style>

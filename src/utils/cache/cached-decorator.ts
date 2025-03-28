@@ -7,7 +7,7 @@ import { sha256 } from 'js-sha256';
  *
  * @example
  * ```ts
- *  const hashedGetUnicUserTabel = hashedDecorator(userStore.getUnicUserTabel);
+ *  const hashedGetUnicUserTabel = cacheedDecorator(userStore.getUnicUserTabel);
  *
  *  await hashedGetUnicUserTabel({
  *     tabel: user.value.tabel
@@ -19,7 +19,7 @@ import { sha256 } from 'js-sha256';
  *
  * ```
  */
-const hashedDecorator = <T extends (...args: any) => Promise<any>>(
+const cacheedDecorator = <T extends (...args: any) => Promise<any>>(
   calle: T
 ): ((...args: Parameters<T>) => Promise<Awaited<ReturnType<T>>>) => {
   const hashedValue: Map<string, Awaited<ReturnType<T>>> = new Map();
@@ -37,4 +37,4 @@ const hashedDecorator = <T extends (...args: any) => Promise<any>>(
   };
 };
 
-export default hashedDecorator;
+export default cacheedDecorator;
