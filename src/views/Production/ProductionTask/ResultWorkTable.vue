@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div id="print-content">
     <div>
       <span class="bold" data-testid="Production-ResultWork-Title"
         >Результаты работ</span
@@ -12,7 +12,11 @@
       />
     </div>
     <div
-      class="table-container scroll-table-rw"
+      :class="{
+        'table-container': true,
+        'scroll-table-rw': true,
+        'rw-min': !state.isPrint
+      }"
       data-testid="ResultWork-Container"
     >
       <table data-testid="ResultWork-Table" v-if="!state.loader">
@@ -42,7 +46,7 @@
             :key="inx"
             :class="{
               'td-row': true,
-              'td-row-all': item.user?.id === state.selectItem?.id,
+              'td-row-all': item.tag === state.selectItem?.tag,
               tooltip: true
             }"
             @click="click(item)"
@@ -67,7 +71,14 @@
               {{ item.executionTime }}
             </td>
 
-            <td class="center" data-testid="ResultWork-Td-Designation"></td>
+            <td class="center" data-testid="ResultWork-Td-Detals">
+              <img
+                src="@/assets/img/link.jpg"
+                class="link_img"
+                atl="Показать"
+                data-testid="ResultWork-Detals"
+              />
+            </td>
           </tr>
           <tr>
             <td
@@ -83,7 +94,7 @@
             :key="inx"
             :class="{
               'td-row': true,
-              'td-row-all': item.user?.id === state.selectItem?.id,
+              'td-row-all': item.tag === state.selectItem?.tag,
               tooltip: true
             }"
             @click="click(item)"
@@ -108,7 +119,14 @@
               {{ item.executionTime }}
             </td>
 
-            <td class="center" data-testid="ResultWork-Td-Designation"></td>
+            <td class="center" data-testid="ResultWork-Td-Detals">
+              <img
+                src="@/assets/img/link.jpg"
+                class="link_img"
+                atl="Показать"
+                data-testid="ResultWork-Detals"
+              />
+            </td>
           </tr>
           <tr>
             <td
@@ -124,7 +142,7 @@
             :key="inx"
             :class="{
               'td-row': true,
-              'td-row-all': item.user?.id === state.selectItem?.id,
+              'td-row-all': item.tag === state.selectItem?.tag,
               tooltip: true
             }"
             @click="click(item)"
@@ -149,17 +167,41 @@
               {{ item.executionTime }}
             </td>
 
-            <td class="center" data-testid="ResultWork-Td-Designation"></td>
+            <td class="center" data-testid="ResultWork-Td-Detals">
+              <img
+                src="@/assets/img/link.jpg"
+                class="link_img"
+                atl="Показать"
+                data-testid="ResultWork-Detals"
+              />
+            </td>
           </tr>
         </tbody>
       </table>
+    </div>
+
+    <div
+      class="btn-control"
+      id="button-control"
+      data-testid="ResultWork-ButtonControl"
+    >
+      <button
+        class="btn-add btn-small"
+        id="btn-small"
+        style="height: 0px"
+        @click="printPage"
+        data-testid="ResultWork-Button-Print"
+      >
+        Печать
+      </button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import print from 'print-js';
+import { nextTick, reactive } from 'vue';
 import DatePicterRange from '@/UI/DatePicterRange';
-import { reactive } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 
 const productionTaskStore = useProductionTaskStore();
@@ -171,7 +213,8 @@ const state = reactive({
     start: `${new Date(new Date().setHours(12, 0, 0, 0))}`,
     end: `${new Date(new Date().setHours(23, 59, 59, 999))}`
   },
-  loader: false
+  loader: false,
+  isPrint: false
 });
 
 const emits = defineEmits(['unmount-click']);
@@ -201,13 +244,37 @@ const updateData = async () => {
   });
   state.loader = false;
 };
+
+const printPage = (): void => {
+  state.isPrint = true;
+  nextTick(() => {
+    print({
+      printable: 'print-content',
+      type: 'html',
+      targetStyles: ['*'],
+      ignoreElements: ['btn-small'],
+      documentTitle: 'Результаты работ, за период',
+      font_size: '10pt',
+      maxWidth: '100%'
+    } as any);
+  });
+
+  setTimeout(() => (state.isPrint = false), 2000);
+};
 </script>
 
 <style scoped>
 .scroll-table-rw {
-  width: 100%;
+  width: fit-content;
+  direction: ltr;
+}
+
+.rw-min {
   height: 400px;
   overflow: auto;
-  direction: ltr;
+}
+
+#print-content {
+  width: fit-content;
 }
 </style>
