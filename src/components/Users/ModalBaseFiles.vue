@@ -145,7 +145,7 @@ onUnmounted(() => {
 });
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .modal-files {
   overflow-y: scroll;
   width: 1028px;

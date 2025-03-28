@@ -196,11 +196,7 @@ const addFiles = async (): Promise<void> => {
 
   for (const inx in state.arrItemsFile) {
     const currentFileItem = state.arrItemsFile[inx];
-    let newName: string = currentFileItem.NameDocument;
-
-    if (newName.split('.').length) {
-      newName = currentFileItem.NameDocument + '.' + currentFileItem.extension;
-    }
+    const newName: string = currentFileItem.NameDocument;
 
     if (currentFileItem.typefile === 'img') {
       const base64String = currentFileItem.url.split(',')[1];
@@ -268,7 +264,7 @@ onMounted(async () => {
 });
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 .basefile__modal {
   width: 953px;
   min-height: 100vh;

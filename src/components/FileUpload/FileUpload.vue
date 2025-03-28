@@ -50,7 +50,7 @@ const handleChange = (event: Event): void => {
 };
 </script>
 
-<style lang="scss" scoped>
+<stylescoped>
 .file-upload {
   position: relative;
 
@@ -87,4 +87,4 @@ const handleChange = (event: Event): void => {
   font-size: 18px;
   font-weight: 700;
 }
-</style>
+</stylescoped>
