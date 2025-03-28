@@ -12,7 +12,10 @@
         v-if="!props.getOne"
         @click="respons"
       >
-        Выбрать
+        <template #left-icon>
+          <YIcon name="plus" width="16" height="16" />
+        </template>
+        Добавить
       </YButton>
       <div
         class="table-yui-kit__border"
@@ -22,8 +25,10 @@
           <thead class="table-yui-kit__thead">
             <tr class="table-yui-kit__tr">
               <th class="table-yui-kit__th colored" width="30%">Обозначение</th>
-              <th class="table-yui-kit__th colored" width="30%">Выбранное</th>
-              <th class="table-yui-kit__th colored" width="15%">Еи</th>
+              <th class="table-yui-kit__th colored" width="30%">
+                Наименование
+              </th>
+              <th class="table-yui-kit__th colored" width="15%">ЕИ</th>
               <th class="table-yui-kit__th colored" width="15%">Количество</th>
               <th class="table-yui-kit__th colored" width="5%"></th>
             </tr>
@@ -35,25 +40,32 @@
               :key="item.id"
             >
               <td class="table-yui-kit__td" width="30%">
+                <template v-if="!props.isDesignationPossibleToEdit">
+                  {{ item.designation }}
+                </template>
+
                 <YInput
+                  v-if="props.isDesignationPossibleToEdit"
                   type="text"
                   v-model="item.designation"
-                  class="table-input"
+                  class="table-input initial"
                 />
               </td>
               <td class="table-yui-kit__td" width="30%">{{ item.name }}</td>
               <td class="table-yui-kit__td" width="10%">
                 <YDropdown
+                  v-if="false"
                   class="base-modal__dropdown"
                   :options="state.units"
                   @change="val => (item.units = state.units.indexOf(val) + 1)"
                   :defaultOption="state.units[item.units - 1]"
                 />
+                {{ state.units[item.units - 1] }}
               </td>
               <td class="table-yui-kit__td" width="10%">
                 <YInputNumber
                   v-model="item.quantity"
-                  class="table-input"
+                  class="table-input active"
                   :min="0"
                 />
               </td>
@@ -84,7 +96,8 @@ const emits = defineEmits(['unmount', 'response']);
 
 const props = withDefaults(defineProps<IBaseModalProps>(), {
   list: () => [],
-  openModal: false
+  openModal: false,
+  isDesignationPossibleToEdit: false
 });
 
 interface IStateType {
@@ -129,10 +142,11 @@ const respons = (): void => {
 };
 
 const returnList = (): void => {
-  if (!selected.value) return;
-  const add = !state.list.some(item => item.id === selected.value.id);
+  if (selected.value) {
+    const add = !state.list.some(item => item.id === selected.value.id);
 
-  if (add && props.getOne) state.list = [selected.value];
+    if (add && props.getOne) state.list = [selected.value];
+  }
   emits('response', state.list);
   state.openModal = false;
 };
@@ -168,7 +182,7 @@ onBeforeMount(async () => {
 
 .base-modal__section {
   display: grid;
-  padding: 15px;
+  padding: 30px;
   gap: 10px;
 }
 
@@ -184,6 +198,9 @@ onBeforeMount(async () => {
   column-gap: 20px;
   & :deep(.data-items) {
     --primary: #f8f9fd;
+  }
+  & :deep(div.tables) {
+    gap: 20px;
   }
   & :deep(div.table-yui-kit__border) {
     --width: inherit;
@@ -214,6 +231,8 @@ onBeforeMount(async () => {
   background: var(--white);
   box-shadow: 0px 0px 22px 0px #00000012;
   padding: 15px;
+  margin-inline: 30px;
+  margin-bottom: 30px;
   gap: 20px;
 }
 
@@ -225,6 +244,7 @@ onBeforeMount(async () => {
 .table-input {
   width: 100%;
   font-size: 14px;
+  --background: var(--blue15);
   & :deep(.input-yui-kit__input) {
     font-size: 14px !important;
   }

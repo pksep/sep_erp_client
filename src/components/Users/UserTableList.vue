@@ -58,9 +58,10 @@
               data-testid="UserTableList-Thead-Search"
             >
               <YSearch
-                placeholder="Поиск по инициалам и Табелю"
+                placeholder="Поиск по инициалам и табелю"
                 v-model="state.searchStr"
                 data-testid="UserTableList-Thead-SearchInput"
+                show-history
               />
             </th>
           </tr>

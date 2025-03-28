@@ -551,10 +551,6 @@ onMounted(async () => {
   }
 
   & :deep(.filter__options) {
-    max-height: 250px;
-  }
-
-  & :deep(.filter__options) {
     width: initial;
   }
 }

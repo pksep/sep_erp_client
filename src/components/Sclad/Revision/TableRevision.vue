@@ -17,7 +17,7 @@
         <tr>
           <td colspan="7">
             <Search
-              :placeholder="'Поиск по Наименованию'"
+              :placeholder="'Поиск по наименованию'"
               @unmount="keySearch"
             />
           </td>

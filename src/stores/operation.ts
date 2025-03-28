@@ -1,3 +1,4 @@
+import { ITypeOperation } from '@/stores/interfaces/operation';
 import Req, { Reqi } from '@/utils/req';
 import {
   CreateTypeOperationDto,
@@ -9,7 +10,7 @@ import { defineStore } from 'pinia';
 
 export const useOperationStore = defineStore('operation', {
   state: () => ({
-    _typeOperations: [],
+    _typeOperations: [] as ITypeOperation[],
     _operationNewList: []
   }),
   getters: {
@@ -38,7 +39,8 @@ export const useOperationStore = defineStore('operation', {
         method: 'post',
         body: JSON.stringify({ ...data })
       });
-      this.getAllTypeOperations();
+
+      await this.getAllTypeOperations();
     },
     async getAllTypeOperations(light = false) {
       const res = await Req(`api/operation/typeoperation/${light}`);

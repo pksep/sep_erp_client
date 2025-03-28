@@ -1,3 +1,4 @@
+
 import { IFile } from '@/stores/interfaces/files';
 import { IRole } from '@/stores/interfaces/roles/interface';
 
@@ -5,6 +6,7 @@ export interface IUserAdditionalInformation {
   infoName: string;
   text: string;
 }
+
 
 export interface IUser {
   id: number;

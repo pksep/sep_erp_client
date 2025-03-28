@@ -2,7 +2,7 @@
   <YModal
     :open="state.openModal"
     @close="handleClose"
-    class="modal-history-action right-menu-modal"
+    class="modal-history-action"
   >
     <h3 class="modal-history-action__title">История изменений</h3>
     <div
@@ -21,9 +21,13 @@
       <table class="table-yui-kit">
         <thead>
           <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="25%">Дата</th>
-            <th class="table-yui-kit__th colored" width="25%">Пользователь</th>
-            <th class="table-yui-kit__th colored" width="50%">Действие</th>
+            <th class="table-yui-kit__th colored" style="width: 185px">Дата</th>
+            <th class="table-yui-kit__th colored" style="width: 210px">
+              Пользователь
+            </th>
+            <th class="table-yui-kit__th colored" style="width: 303px">
+              Действие
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -56,16 +60,14 @@
  * Кликнул на "добавить заказ" => "поставщик"
  */
 
-import { computed, onMounted, onUnmounted, reactive } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { useActionsStore } from '@/stores/actions';
 import { formatForTable } from '@/components/Actions/js/methods';
 import { parseDate } from '@sep-erp-server/zod-shared';
 import type { IModalHistoryActionProps } from './interfaces/interfaces.ts';
 
 const handleClose = () => {
-  setTimeout(() => {
-    emits('close');
-  }, 0);
+  closeModal();
 };
 
 const actionsStore = useActionsStore();
@@ -101,15 +103,8 @@ const fetchActions = async () => {
 
 const closeModal = () => {
   state.openModal = false;
-
-  setTimeout(() => {
-    emits('close');
-  }, 100);
+  emits('close');
 };
-
-onUnmounted(() => {
-  closeModal();
-});
 
 /*
 const paginationFetch = async () => {
@@ -149,14 +144,14 @@ const formatForTableHandle = actions => {
 </script>
 
 <style scoped>
-.right-menu-modal {
-  width: max-content;
-  display: block;
-}
 .modal-history-action {
-  min-height: 100vh;
+  width: var(--history-action-width, max-content);
+  display: grid;
+  position: fixed;
+  z-index: 11;
+  align-content: start;
   & :deep(.modal-yui-kit__modal-content) {
-    width: 758px;
+    width: 760px;
     display: grid;
     padding: 30px;
     gap: 15px;
@@ -176,7 +171,6 @@ table.table-yui-kit {
 
 .modal-history-action__information-title {
   color: var(--text-blue);
-  font-weight: 18px;
 }
 
 .modal-history-action__information {
@@ -184,6 +178,10 @@ table.table-yui-kit {
   grid-auto-flow: column;
   justify-content: start;
   gap: 15px;
+
+  & span {
+    font-size: 18px;
+  }
 }
 
 tr.table-yui-kit__tr {
@@ -192,6 +190,14 @@ tr.table-yui-kit__tr {
   & td {
     text-align: left;
   }
+
+  & > * {
+    font-size: 14px;
+  }
+}
+
+table.table-yui-kit th.table-yui-kit__th {
+  padding: 0;
 }
 
 :deep(.table-yui-kit__td p) {
