@@ -1,3 +1,4 @@
+import { IFile } from '@/stores/interfaces/files';
 import { ModelDocuments } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 
@@ -22,8 +23,13 @@ export interface IModalAddFileProps extends IDataTestidProp {
   parametrs: any;
 }
 
-export interface IModalBaseFilesProps extends IDataTestidProp {
-  fileArrModal: any[];
+export interface IModalAddFileEmit {
+  (e: 'unmount', params: FormData): void;
+  (e: 'unmount-close'): void;
+}
+
+export interface IModalBaseFilesProps {
+  fileArrModal: IFile[];
 }
 
 export interface IModalOpenFileProps extends IDataTestidProp {

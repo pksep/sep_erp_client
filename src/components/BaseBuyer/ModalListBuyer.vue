@@ -336,8 +336,6 @@ table.table-yui-kit {
   overflow: hidden;
 }
 
-@import url('@/assets/style/base-pagination-table-globals.css');
-
 .table-yui-kit__border {
   overflow: visible;
 }

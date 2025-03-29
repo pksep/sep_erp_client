@@ -156,6 +156,15 @@ export default {
     product: 'Изделие',
     cbed: 'Сборочная единица'
   },
+  staff: {
+    table: {
+      headers: {
+        tabel: 'Табельный номер',
+        jobTitle: 'Должность',
+        fullName: 'ФИО'
+      }
+    }
+  },
   technologicalProcessOperations: {
     table: {
       headers: {

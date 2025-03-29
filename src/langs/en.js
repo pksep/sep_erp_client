@@ -155,6 +155,16 @@ export default {
     product: 'Product',
     cbed: 'Assembly unit'
   },
+
+  staff: {
+    table: {
+      headers: {
+        tabel: 'Tabel number',
+        jobTitle: 'Job title',
+        fullName: 'Full name'
+      }
+    }
+  },
   technologicalProcessOperations: {
     table: {
       headers: {

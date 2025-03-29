@@ -36,6 +36,10 @@ body {
   padding: 4px;
 }
 
+input {
+  margin: 0;
+}
+
 .min_width {
   width: 10px;
   word-break: break-all;
@@ -515,7 +519,6 @@ input {
 }
 
 textarea {
-  border: 1px solid #d3d3d3;
   border-radius: 4px;
   height: 130px;
   width: 99%;
@@ -1271,6 +1274,7 @@ textarea.input-yui-kit__input {
   margin: 40px;
   margin-left: 260px;
   padding-top: 40px;
+  padding-bottom: 30px;
 }
 
 table {
@@ -1293,7 +1297,6 @@ button.button-yui-kit {
 button.button-yui-kit.small {
   padding: 10.5px 13px;
 }
-
 
 .table-yui-kit__td-search {
   padding: 5px !important;
@@ -1360,6 +1363,10 @@ input.input-yui-kit {
   box-shadow: none;
   background: var(--blue10);
   color: var(--blue1);
+}
+
+fieldset {
+  margin: 0;
 }
 
 details.accordion-yui-kit summary.accordion-yui-kit__summary {
