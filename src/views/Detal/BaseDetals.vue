@@ -1,22 +1,34 @@
 <template>
-  <main class="detailsdb">
-    <div class="detailsdb__header">
-      <h3 class="detailsdb__title">База изделий, сборок и деталей</h3>
-      <Filter @unmount="unmountFilterParams" disable-sort-by-own />
+  <main class="detailsdb" data-testid="BaseDetals-Container-MainContainer">
+    <div class="detailsdb__header" data-testid="BaseDetals-Header-Container">
+      <h3 class="detailsdb__title" data-testid="BaseDetals-Header-Title">
+        База изделий, сборок и деталей
+      </h3>
+      <Filter
+        @unmount="unmountFilterParams"
+        disable-sort-by-own
+        data-testid="BaseDetals-Filter-Component"
+      />
     </div>
-    <section class="detailsdb__tables">
+    <section
+      class="detailsdb__tables"
+      data-testid="BaseDetals-Tables-Container"
+    >
       <TableProduct
+        data-testid="BaseDetals-Table-Product"
         @unmount_set_product="setProduct"
         @unmount_db_set_product="infoModalProduct"
         :filter-params="state.filterParams"
       />
       <TableCbed
+        data-testid="BaseDetals-Table-Cbed"
         @unmount_set_cbed="setCbed"
         @unmount_db_set_cbed="infoModalCbed"
         :filter-params="state.filterParams"
         :listCbed="state.oneProductListCbed"
       />
       <TableDetal
+        data-testid="BaseDetals-Table-Detal"
         @unmount_set_detal="setDetals"
         @unmount_db_set_detal="infoDetal"
         :filter-params="state.filterParams"
@@ -24,19 +36,34 @@
       />
     </section>
     <div class="detailsdb__editing" v-if="state.hasAcess">
-      <YButton size="small" @click="state.dialogOpen = true">
+      <YButton
+        size="small"
+        :disabled="state.isDisabled"
+        data-testid="BaseDetals-Button-Copy"
+        @click="createCopy"
+      >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
         </template>
         Создать
       </YButton>
-      <YButton size="small" :disabled="state.isDisabled" @click="createCopy">
+      <YButton
+        size="small"
+        :disabled="state.isDisabled"
+        data-testid="BaseDetals-Button-Edit"
+        @click="edit"
+      >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
         </template>
         Создать копированием
       </YButton>
-      <YButton size="small" :disabled="state.isDisabled" @click="edit">
+      <YButton
+        size="small"
+        :disabled="state.isDisabled"
+        data-testid="BaseDetals-Button-Archive"
+        @click="openBanDialog"
+      >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="editing" />
         </template>
@@ -50,21 +77,26 @@
       </YButton>
     </div>
   </main>
-
   <BanDialog
+    data-testid="BaseDetals-Dialog-Ban"
     :dialogOpen="state.banDialogOpen"
     :name="state.selectedItem.name"
     @ban="banned"
     @cancel="val => (state.banDialogOpen = val)"
   />
   <YDialog
+    data-testid="BaseDetals-Dialog-CreateOptions"
     class="detailsdb-dialog"
     :open="state.dialogOpen"
     height="260px"
     @close="state.dialogOpen = false"
   >
     <template v-for="element in createDialogElements" :key="element.text">
-      <RouterLink class="detailsdb-dialog__link" :to="element.href">
+      <RouterLink
+        class="detailsdb-dialog__link"
+        :to="element.href"
+        :data-testid="`BaseDetals-CreateLink-${element.icon}`"
+      >
         <YCard class="detailsdb-dialog__card">
           <YIcon
             class="detailsdb-dialog__icon"
@@ -77,16 +109,19 @@
     </template>
   </YDialog>
   <ModalDetal
+    data-testid="BaseDetals-Modal-Detal"
     :key="state.detalModalKey"
     v-if="state.parametrs_detal"
     :id="state.parametrs_detal"
   />
   <ModalCbed
+    data-testid="BaseDetals-Modal-Cbed"
     :id="state.parametrs_cbed"
     :key="state.cbedModalKey"
     v-if="state.parametrs_cbed"
   />
   <ModalProduct
+    data-testid="BaseDetals-Modal-Product"
     v-if="state.parametrs_product"
     :id="state.parametrs_product"
     :key="state.productModalKey"
