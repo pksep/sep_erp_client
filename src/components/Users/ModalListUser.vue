@@ -284,6 +284,7 @@ table.table-yui-kit {
 table.table-yui-kit td.modal-list-user__table__td {
   & button.button-yui-kit {
     padding: 2px;
+    min-height: 22px;
     & .icon-yui-kit {
       color: var(--color, var(--red5));
     }
@@ -294,5 +295,16 @@ table.table-yui-kit td.modal-list-user__table__td {
       --color: #d5d5d6;
     }
   }
+}
+
+table.table-yui-kit td.table-yui-kit__td {
+  padding-block: 5.5px;
+}
+
+table.table-yui-kit
+  tbody.table-yui-kit__tbody
+  tr.table-yui-kit__tr:last-child
+  > td.table-yui-kit__td {
+  border-bottom: 0;
 }
 </style>

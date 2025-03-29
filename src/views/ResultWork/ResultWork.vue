@@ -266,6 +266,7 @@ button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {
   & :deep(.filter__header) {
     padding-block: 11px;
     width: inherit;
+    max-width: calc(161px + 20ch);
   }
 
   & :deep(.filter__options) {

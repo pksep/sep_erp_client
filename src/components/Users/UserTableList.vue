@@ -15,7 +15,7 @@
             data-testid="UserTableList-Thead-TableRow"
           >
             <th
-              class="table-yui-kit__th colored"
+              class="table-yui-kit__th colored user-table-list__th"
               data-testid="UserTableList-Thead-Checkbox"
               width="8%"
             >
@@ -75,7 +75,7 @@
             @click="getCheckUser(!state.checked[user.id], user)"
           >
             <td
-              class="table-yui-kit__td"
+              class="table-yui-kit__td user-table-list__td"
               data-testid="UserTableList-Tbody-Checkbox"
             >
               <YCheckbox
@@ -340,6 +340,14 @@ table.table-yui-kit {
   }
 }
 
+input.checkbox-yui-kit {
+  margin-top: 4px;
+}
+
+table.table-yui-kit td.table-yui-kit__td.user-table-list__td {
+  padding: 0;
+}
+
 table.table-yui-kit th.table-yui-kit__th {
   padding-block: 15.5px;
 }
@@ -356,10 +364,6 @@ input {
 
 .modal-list-user__section-button-add {
   justify-self: end;
-}
-
-table.table-yui-kit tr.table-yui-kit__tr:hover {
-  --background: var(--white);
 }
 
 .modal-list-user__section-button-add {
