@@ -12,7 +12,7 @@ import { useRouter } from 'vue-router';
 import { useProductStore } from '@/stores/product';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import Creator from '@/layouts/Creator.vue';
+import Creator from '@/layouts/Creator';
 
 const productStore = useProductStore();
 const router = useRouter();
@@ -20,8 +20,7 @@ const router = useRouter();
 const saveProduct = async (formData: FormData): Promise<void> => {
   const res = await productStore.createNewProduct(formData);
 
-    state.loader = false;
-    state.formData = new FormData();
+  setTimeout(() => {
     router.push({
       path: `/product/edit/false/${res.id}`
     });

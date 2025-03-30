@@ -1,7 +1,7 @@
 {
   "name": "sep_erp_client",
   "version": "0.1.0",
-  "packageManager": "pnpm@10.0.0",
+  "packageManager": "pnpm@10.2.0+sha256.72f1630812107c8723eb5be4517725f3e13f09cfd8f71571cf29f23ce318bdb7",
   "private": true,
   "scripts": {
     "serve": "vite --mode development --open",
@@ -27,7 +27,7 @@
     "pinia": "^2.3.1",
     "print-js": "^1.6.0",
     "qrcode.vue": "^3.6.0",
-    "sep-yui": "github:NPO-Automotive/sep_yui#rls",
+    "sep-yui": "^0.0.68",
     "socket.io-client": "^4.8.1",
     "universal-cookie": "^7.2.2",
     "uuid": "^9.0.1",
@@ -69,6 +69,5 @@
     "> 1%",
     "last 2 versions",
     "not dead"
-  ],
-  "packageManager": "pnpm@10.2.0+sha256.72f1630812107c8723eb5be4517725f3e13f09cfd8f71571cf29f23ce318bdb7"
+  ]
 }

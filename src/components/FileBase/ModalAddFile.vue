@@ -80,26 +80,39 @@
             </span>
           </div>
         </div>
-      </template>
-    </section>
-    <div class="basefile__modal-btns" v-if="state.hasAcess">
-      <YButton
-        @click="state.openModal = false"
-        type="outline"
-        class="cancel-btn"
-      >
-        Отменить
-      </YButton>
-      <YButton
-        class="upload-btn"
-        @click="
-          async () => {
-            await addFiles();
-          }
-        "
-      >
-        Загрузить все файлы
-      </YButton>
+        <div class="container__out-btn-control" v-if="state.hasAcess">
+          <div class="btn-control out-btn-control">
+            <button
+              class="btn-status"
+              @click="
+                () => {
+                  destroyModalF();
+                }
+              "
+            >
+              Отменить
+            </button>
+            <button
+              class="btn-status btn-black"
+              @click="addFiles('getfile')"
+              v-if="props.typeGetFile == 'getfile'"
+            >
+              Загрузить файлы
+            </button>
+            <button
+              class="btn-status btn-black"
+              @click="
+                async () => {
+                  await addFiles();
+                }
+              "
+              v-if="props.typeGetFile !== 'getfile'"
+            >
+              Загрузить все файлы
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </YModal>
 </template>
@@ -115,9 +128,7 @@ import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useFilesStore } from '@/stores/files';
 import { IModalAddFileProps } from '@/components/FileBase/interfaces/interfaces';
-import { FileType, photoPreloadUrl } from '@sep-erp-server/zod-shared';
-import { debounce } from 'lodash';
-import { showMessage } from '@/utils';
+import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();

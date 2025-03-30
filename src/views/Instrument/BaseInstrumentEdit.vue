@@ -18,7 +18,7 @@ import { useInstrumentStore } from '@/stores/instrument';
 import { useAuthStore } from '@/stores/auth';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import CreatorInstrument from '@/views/Instrument/CreatorInstrument.vue';
+import CreatorInstrument from '@/views/Instrument/CreatorInstrument';
 import { showMessage } from '@/utils';
 
 const route = useRoute();
@@ -82,9 +82,6 @@ const checkedUpdate = async () => {
     state.obj.id = state.getOneNameInstrument.id;
   }
 
-  state.typeInstrument = [state.getOneNameInstrument.instrumentType];
-  state.subTypeInstrument = [state.getOneNameInstrument.parent];
-
   state.obj.name = state.getOneNameInstrument.name;
   state.obj.deliveryTime = state.getOneNameInstrument.deliveryTime;
   state.obj.mountUsed = state.getOneNameInstrument.mountUsed;
@@ -108,9 +105,5 @@ onMounted(async () => {
   await instrumentStore.fetchOneNameInstrument(+route.params.id);
   await checkedUpdate();
   state.loader = false;
-};
-
-onMounted(async () => {
-  await initFetch();
 });
 </script>

@@ -212,9 +212,9 @@ import { ActionsEnum } from '@/layouts/enums/enums';
 import NodeTable from '@/components/FileBase/NodeTable';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
-import CharacteristicBlanksTable from '@/components/Editor/CharacteristicBlanksTable.vue';
-import ParameterDetailsTable from '@/components/Editor/ParameterDetailsTable.vue';
-import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
+import CharacteristicBlanksTable from '@/components/Editor/CharacteristicBlanksTable';
+import ParameterDetailsTable from '@/components/Editor/ParameterDetailsTable';
+import AttachFileComponent from '@/components/FileBase/AttachFileComponent';
 
 import type { ICreatorProps } from './interfaces/interfaces';
 
