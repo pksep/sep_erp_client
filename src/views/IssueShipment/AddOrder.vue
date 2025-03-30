@@ -226,6 +226,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
+import TableSpetification from '@/components/CbEd/TableSptification';
 import { useShipmentStore } from '@/stores/shipments';
 import {
   ActionEntityTypes,
@@ -276,8 +277,6 @@ const state = reactive({
   selectedBuyer: null,
   description: '',
   nameCustomProduct: '',
-  list_cbed_detal: [],
-  list_hidden_cbed_detal: [],
   isCustomProduct: false,
   numberOrder: null,
   childrens: [],
@@ -363,30 +362,13 @@ const unmount_product = async product => {
   if (route.params.edit === 'true' && state.isCustomProduct) {
     state.isSwitchedProduct = true;
   }
-  for (const listCbedItem of product.listCbed) {
-    state.list_cbed_detal.push(
-      organiseListCbedDetal(listCbedItem, IzdType.cbed)
-    );
-  }
-  const cbedDetalCopy = state.list_cbed_detal.slice(0);
-  state.list_hidden_cbed_detal = await shipmentsStore.fetchOrganiseChildrenList(
-    {
-      entity: JSON.stringify(
-        cbedDetalCopy.map(cbedDetalEntity => {
-          return {
-            id: cbedDetalEntity.obj.id,
-            quantity: cbedDetalEntity.kol,
-            type: IzdType.cbed
-          };
-        })
-      )
-    }
-  );
-  for (const listDetalItem of product.listDetal) {
-    state.list_cbed_detal.push(
-      organiseListCbedDetal(listDetalItem, IzdType.detal)
-    );
-  }
+
+  state.isCustomProduct = product.is_custom;
+
+  state.listCbed = product.listCbed;
+  state.listDetal = product.listDetal;
+  state.listPokDet = product.listPokDet;
+  state.materialList = product.materialList;
 
   state.kol = 1;
   state.selectedProduct = product;
@@ -469,9 +451,12 @@ const editVariable = async () => {
     console.error(e);
   }
   state.description = state.getOneShipments.description;
+
+  await nextTick();
+  state.changeKol = false;
 };
 
-const updateData = async (id = route.params.id) => {
+const updateData = async (id = Number(route.params.id)) => {
   const shipments = await shipmentsStore.fetchAllShipmentsById({
     id: +id,
     light: true
@@ -483,10 +468,12 @@ const updateData = async (id = route.params.id) => {
   shipmentsStore.setOneShipment(shipments);
   await editVariable();
 
-  const ship_id_for_children = shipments.parent_id || shipments.id;
+  state.selectProductId = shipments.productId;
+
+  const shipIdForChildren = shipments.parent_id || shipments.id;
 
   const childrens = await shipmentsStore.fetchIncludesFolderSh({
-    id: ship_id_for_children,
+    id: shipIdForChildren,
     includes: ['childrens']
   });
   if (childrens)
@@ -558,8 +545,6 @@ const saveOrder = async () => {
     buyer: state.selectedBuyer.id,
     is_custom_product: state.isCustomProduct,
     description: state.description,
-    list_cbed_detal: JSON.stringify(state.list_cbed_detal),
-    list_hidden_cbed_detal: JSON.stringify(state.list_hidden_cbed_detal),
     name_custom_product: state.nameCustomProduct
   };
 
@@ -625,16 +610,16 @@ onMounted(async () => {
     filterByTypes: [EnumCompanyType.buyer]
   });
 
-  state.list_cbed_detal = [];
-  state.list_hidden_cbed_detal = [];
+  state.listCbed = [];
+  state.listDetal = [];
+  state.listPokDet = [];
+  state.materialList = [];
 
   if (edit === 'true') {
     await updateData();
   } else if (Number(parent_id)) {
     shipmentsStore.filterToParentShipments(Number(parent_id));
   }
-
-  state.loader = false;
 });
 </script>
 

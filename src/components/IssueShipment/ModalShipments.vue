@@ -135,7 +135,7 @@ const state = reactive({
   openModal: false,
   keyWhenModalGenerate: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
-
+  shComplits: [],
   select_tr_inx: null,
   tr: null,
   formData: new FormData(),
@@ -160,6 +160,12 @@ const state = reactive({
   shipmentKey: random(1, 999),
 
   selectedBaseProvesses: false,
+
+  listCbed: [],
+  listDetal: [],
+  materialList: [],
+  listPokDet: [],
+  selectProduct: null,
 
   loader: false,
   selected_sh: [],
@@ -202,9 +208,9 @@ const handleCloseModalDocument = () => {
 
 const childrenSord = async id => {
   try {
-    state.list_cbed_detal = [];
+    state.specificationList = [];
 
-    const result = await shipmentsStore.fetchAllShipmentsById({
+    const result: any = await shipmentsStore.fetchAllShipmentsById({
       id,
       light: true
     });
@@ -214,8 +220,30 @@ const childrenSord = async id => {
       return;
     }
     shipmentsStore.setOneShipment(result);
-    if (result.list_cbed_detal)
-      state.list_cbed_detal = JSON.parse(result.list_cbed_detal);
+
+    state.selectProduct = result.product;
+    state.listCbed = state.selectProduct.listCbed;
+    state.listDetal = state.selectProduct.listDetal;
+    state.listPokDet = state.selectProduct.listPokDet;
+    state.materialList = state.selectProduct.materialList;
+
+    state.specificationList = state.listCbed
+      .map(cbed => {
+        return {
+          ...cbed,
+          quantity: cbed.quantity * result.kol,
+          type: ActionEntityTypes.cbed
+        };
+      })
+      .concat(
+        state.listDetal.map(detal => {
+          return {
+            ...detal,
+            quantity: detal.quantity * result.kol,
+            type: ActionEntityTypes.detal
+          };
+        })
+      );
 
     const ship_id_for_children = result.parent_id || result.id;
 
@@ -223,11 +251,14 @@ const childrenSord = async id => {
       id: ship_id_for_children,
       includes: ['childrens']
     });
+
     if (childrens) {
+      state.shComplits = childrens?.sh_complits || [];
       const child = childrens.childrens.filter(el => el.id != result.id);
-      state.childrens = differencesShipments(child);
+      state.childrens = child;
     }
-    const res = differencesShipments([result]);
+
+    const res = [result];
     state.childrens.push(res[0]);
   } catch (err) {
     console.error(err, 'shipments modal beforeCreateF');

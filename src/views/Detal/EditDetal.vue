@@ -100,7 +100,7 @@ const saveDetal = async (formData: FormData): Promise<void> => {
   }
 };
 
-onMounted(async () => {
+onBeforeMount(async () => {
   if (!route.params?.id) return router.back();
   state.loader = true;
   const res = await detalStore.getOneDetal({

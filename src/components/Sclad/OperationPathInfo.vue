@@ -1,45 +1,72 @@
 <template>
-  <div v-if="state.operation_list.length">
-    <h3>Детали операций</h3>
+  <div v-if="state.operation_list.length" :data-testid="props.dataTestid">
+    <h3 data-testid="OperationPathInfo-Title">Детали операций</h3>
 
-    <MiniLoader v-if="state.loader" />
-    <table class="table-end" v-else>
-      <thead>
-        <tr class="fixed_table">
-          <th>№</th>
-          <th>Операции</th>
-          <th>Норма времени на 1 шт.,час</th>
-          <th>Норма времени, итого</th>
-          <th>Выполнено в н/ч</th>
-          <th>Статус</th>
-          <th>Сделано, шт.</th>
-          <th>Осталось сделать, шт.</th>
-          <th>Дата исполнения</th>
-          <th>Кол-во сделано, шт.</th>
-          <th>Исполнитель</th>
-          <th>Примечание</th>
-          <th>Обновить отметку</th>
+    <MiniLoader
+      v-if="state.loader"
+      data-testid="OperationPathInfo-MiniLoader"
+    />
+    <table class="table-end" v-else data-testid="OperationPathInfo-Table">
+      <thead data-testid="OperationPathInfo-Thead">
+        <tr class="fixed_table" data-testid="OperationPathInfo-TheadTableRow">
+          <th data-testid="OperationPathInfo-TheadTableRow-Number">№</th>
+          <th data-testid="OperationPathInfo-Thead-Operation">Операции</th>
+          <th data-testid="OperationPathInfo-Thead-TimeForm1">
+            Норма времени на 1 шт.,час
+          </th>
+          <th data-testid="OperationPathInfo-Thead-TimeNorm">
+            Норма времени, итого
+          </th>
+          <th data-testid="OperationPathInfo-Thead-Complete">
+            Выполнено в н/ч
+          </th>
+          <th data-testid="OperationPathInfo-Thead-Status">Статус</th>
+          <th data-testid="OperationPathInfo-Thead-Make">Сделано, шт.</th>
+          <th data-testid="OperationPathInfo-Thead-RemainsToDo">
+            Осталось сделать, шт.
+          </th>
+          <th data-testid="OperationPathInfo-Thead-DateExucator">
+            Дата исполнения
+          </th>
+          <th data-testid="OperationPathInfo-Thead-Make">
+            Кол-во сделано, шт.
+          </th>
+          <th data-testid="OperationPathInfo-Thead-Exucator">Исполнитель</th>
+          <th data-testid="OperationPathInfo-Thead-Description">Примечание</th>
+          <th data-testid="OperationPathInfo-Thead-Update">Обновить отметку</th>
         </tr>
       </thead>
+
       <tbody
         v-for="(operation, inx) of state.operation_list"
         :key="operation.id"
         @click="
           e => setOperation(operation, (e.target as HTMLElement).parentElement)
         "
+        :data-testid="`OperationPathInfo-Tbody-Operation${operation.id}`"
       >
-        <tr :class="operation?.ban ? 'del_background' : '' + 'td-row'">
-          <td :rowspan="operation.marks ? operation.marks.length + 1 : 1">
+        <tr
+          :class="operation?.ban ? 'del_background' : '' + 'td-row'"
+          data-testid="OperationPathInfo-Tbody-TableRowOperation"
+        >
+          <td
+            :rowspan="operation.marks ? operation.marks.length + 1 : 1"
+            data-testid="OperationPathInfo-Tbody-Number"
+          >
             {{ inx + 1 }}
           </td>
           <!-- № -->
-          <td :rowspan="operation.marks ? operation.marks.length + 1 : 1">
+          <td
+            :rowspan="operation.marks ? operation.marks.length + 1 : 1"
+            data-testid="OperationPathInfo-Tbody-FullName"
+          >
             {{ operation.full_name }}
           </td>
           <!-- Операции -->
           <td
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             class="center"
+            data-testid="OperationPathInfo-Tbody-worksHorsHandle"
           >
             {{ worksHorsHandle(operation) }}
           </td>
@@ -47,6 +74,7 @@
           <td
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             class="center"
+            data-testid="OperationPathInfo-Tbody-Izdeles"
           >
             {{ worksHorsHandle(operation, props.izdeles.shipments_kolvo) }}
           </td>
@@ -54,6 +82,7 @@
           <td
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             class="center"
+            data-testid="OperationPathInfo-Tbody-Marks"
           >
             {{ workingForMarksHandle(operation, operation.marks) }}
           </td>
@@ -62,6 +91,7 @@
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             v-if="returnStatus(operation)"
             class="success_operation"
+            data-testid="OperationPathInfo-Tbody-Complete"
           >
             Готово
           </td>
@@ -70,6 +100,7 @@
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             v-else
             class="work_operation"
+            data-testid="OperationPathInfo-Tbody-Status"
           >
             В процессе
           </td>
@@ -77,6 +108,7 @@
           <td
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             class="center"
+            data-testid="OperationPathInfo-tbodysdelano-sh"
           >
             {{ returnKolvoCreateMark(operation, false) }}
           </td>
@@ -84,6 +116,7 @@
           <td
             :rowspan="operation.marks ? operation.marks.length + 1 : 1"
             class="center"
+            data-testid="OperationPathInfo-Tbody-MakeSh"
           >
             {{ leftToDoByMarks(operation, props.izdeles) }}
           </td>
@@ -92,39 +125,56 @@
 
         <tr
           v-for="mark of operation.marks"
-          :key="mark"
+          :key="mark.id"
           @click.stop="
-            e => setMark(mark, (e.target as HTMLElement).parentElement)
+            e => {
+              if (!props.isAssembly || operation?.idx !== 1)
+                setMark(mark, (e.target as HTMLElement).parentElement);
+            }
           "
           :class="returnStatusMarks(mark) + ' td-row'"
+          :data-testid="`OperationPathInfo-tbody-tr-mark${mark.id}`"
         >
-          <td class="center">
+          <td class="center" data-testid="OperationPathInfo-TbodyData-Build">
             {{ mark.date_build }}
           </td>
           <!-- Дата исполнения -->
-          <td class="center">
+          <td
+            class="center"
+            data-testid="OperationPathInfo-TbodyKol-MakeShipped"
+          >
             {{ moreMinusNum(mark.kol - mark.quantity_shipped) }}
           </td>
           <!-- Кол-во сделано, шт. -->
-          <td class="center">
-            {{ returnUser(mark.user_id) }}
+          <td
+            class="center"
+            data-testid="OperationPathInfo-Tbody-TheNumberOfMade"
+          >
+            {{ mark?.user?.login || '-' }}
           </td>
           <!-- Исполнитель -->
-          <td class="center">
+          <td class="center" data-testid="OperationPathInfo-Tbody-Execution">
             <img
               src="@/assets/img/link.jpg"
               @click.stop="openDescription(mark.description)"
               class="link_img"
               atl="Показать"
+              data-testid="OperationPathInfo-TbodyPrimeChanie-Image"
             />
           </td>
           <!-- Примечание -->
-          <td class="center">
+          <td class="center" data-testid="OperationPathInfo-TbodyData-Mark">
             <img
               src="@/assets/img/link.jpg"
-              @click="openMark(mark.id)"
+              @click="
+                () => {
+                  if (!props.isAssembly || operation?.idx !== 1)
+                    openMark(mark.id);
+                }
+              "
               class="link_img"
               atl="Обновить"
+              data-testid="OperationPathInfo-Tbody-MarkImage"
             />
           </td>
           <!-- Обновить отметку -->
@@ -135,23 +185,28 @@
       v-if="state.show_des"
       :key="state.descriptionKey"
       :parametrs="state.description"
+      :data-testid="`OperationPathInfo-Modal-Description${state.description.id}`"
     />
 
     <ModalMark
       v-if="state.mark_key && state.markId && state.isUpdate"
       :key="state.mark_key"
       :update="true"
+      :max-by-complect="state.complectOperation ? state.maxByComplect : null"
       :markId="state.markId"
       @unmount="unmount_marks_update"
+      :data-testid="`OperationPathInfo-Modal-MarkUpdate${state.markId}`"
     />
     <ModalMark
       v-if="state.mark_key && state.mark_data && !state.isUpdate"
       :key="state.mark_key"
+      :max-by-complect="state.complectOperation ? state.maxByComplect : null"
       :operation-id="state.operationId"
       :id="state.objId"
       :tOperationId="state.objOperationId"
       :typeIzd="state.typeIzd"
       @unmount="unmount_marks_create"
+      :data-testid="`OperationPathInfo-ModalMark-Create${state.objId}`"
     />
   </div>
 </template>
@@ -177,7 +232,9 @@ import { IOperationPathInfoProps } from '@/components/Sclad/interfaces/interface
 const usersStore = useUsersStore();
 const markStore = useMarkStore();
 
-const props = withDefaults(defineProps<IOperationPathInfoProps>(), {});
+const props = withDefaults(defineProps<IOperationPathInfoProps>(), {
+  isAssembly: false
+});
 const emit = defineEmits(['unmount_operation', 'unmount_mark']);
 
 const state = reactive({
@@ -185,6 +242,7 @@ const state = reactive({
   descriptionKey: random(1, 999),
   show_des: false,
   operation_list: [],
+  complectOperation: null,
 
   mark_key: null,
   markId: null,
@@ -201,6 +259,12 @@ const state = reactive({
   tr_mark: null,
 
   loader: false,
+  maxByComplect: computed(() =>
+    state.complectOperation?.marks?.reduce((prev, current) => {
+      prev += moreMinusNum(current.kol - current.quantity_shipped);
+      return prev;
+    }, 0)
+  ),
   getUsers: computed(() => usersStore.getUsers)
 });
 
@@ -224,6 +288,20 @@ const unmount_marks_create = result => {
 };
 
 const addMark = operation => {
+  const createdKol = returnKolvoCreateWorking(operation.marks, false);
+  if (
+    createdKol >=
+    state.complectOperation?.marks?.reduce((prev, current) => {
+      prev += moreMinusNum(current.kol - current.quantity_shipped);
+      return prev;
+    }, 0)
+  )
+    return showMessage(
+      '',
+      'Вы не можете создать большее количество отметок, чем в комплектации',
+      'w'
+    );
+
   state.isUpdate = false;
   state.set_operation = operation;
   const obj = {
@@ -253,7 +331,7 @@ const deleteMarkChild = async markId => {
 };
 
 const returnKolvoCreateMark = (oper, brak = true) => {
-  return returnKolvoCreateWorking(oper, brak);
+  return returnKolvoCreateWorking(oper.marks, brak);
 };
 
 const returnStatus = oper => {
@@ -288,12 +366,6 @@ const workingForMarksHandle = (operation, marks) => {
   return workingForMarks(operation, marks);
 };
 
-const returnUser = user_id => {
-  for (const user of state.getUsers) {
-    if (user.id == user_id) return user.login;
-  }
-};
-
 const setOperation = (operation, e) => {
   emit('unmount_operation', operation);
   state.tr_operation = eSelectSpan(state.tr_operation, e);
@@ -311,7 +383,11 @@ onMounted(async () => {
   else state.typeIzd = ProductionOperationType.metalworking;
 
   state.operation_list = props.tp.operations;
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  state.complectOperation = props.isAssembly
+    ? state.operation_list.sort((a, b) => a?.idx - b?.idx)?.[0] || null
+    : null;
+
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
 });
 
 defineExpose({

@@ -1,27 +1,29 @@
 <template>
-  <div class="tooltiptext">
-    <table>
-      <thead>
-        <tr>
-          <th>Наименование</th>
-          <th>Норма времени</th>
-          <th>Статус</th>
+  <div class="tooltiptext" :data-testid="props.dataTestid">
+    <table data-testid="IssueTooltip-Table">
+      <thead data-testid="IssueTooltip-Thead">
+        <tr data-testid="IssueTooltip-Thead-TableRow">
+          <th data-testid="IssueTooltip-Thead-Name">Наименование</th>
+          <th data-testid="IssueTooltip-Thead-NormTime">Норма времени</th>
+          <th data-testid="IssueTooltip-Thead-Status">Статус</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity">
-        <tr class="td-row">
-          <td>{{ state.entity.name }}</td>
-          <td>
+      <tbody v-if="state.entity" data-testid="IssueTooltip-Tbody">
+        <tr class="td-row" data-testid="IssueTooltip-Tbody-TableRow">
+          <td data-testid="IssueTooltip-Tbody-Name">
+            {{ state.entity.name }}
+          </td>
+          <td data-testid="IssueTooltip-Tbody-NormTime">
             {{ state.entity?.normTime || '-' }}
           </td>
-          <td>
+          <td data-testid="IssueTooltip-Tbody-Status">
             {{ state.entity?.status || '-' }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="IssueTooltip-Loader" />
   </div>
 </template>
 <script setup lang="ts">

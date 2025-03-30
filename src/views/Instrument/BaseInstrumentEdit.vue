@@ -79,13 +79,11 @@ const saveInstrument = async (formData: FormData): Promise<void> => {
 
 const checkedUpdate = async () => {
   if (route.params.copy == 'false') {
-    instrumentStore.filterAllInstrumentNyId({
-      type: state.getOneNameInstrument.rootParentId,
-      pType: state.getOneNameInstrument.parent.id
-    });
-
     state.obj.id = state.getOneNameInstrument.id;
   }
+
+  state.typeInstrument = [state.getOneNameInstrument.instrumentType];
+  state.subTypeInstrument = [state.getOneNameInstrument.parent];
 
   state.obj.name = state.getOneNameInstrument.name;
   state.obj.deliveryTime = state.getOneNameInstrument.deliveryTime;
@@ -110,5 +108,9 @@ onMounted(async () => {
   await instrumentStore.fetchOneNameInstrument(+route.params.id);
   await checkedUpdate();
   state.loader = false;
+};
+
+onMounted(async () => {
+  await initFetch();
 });
 </script>

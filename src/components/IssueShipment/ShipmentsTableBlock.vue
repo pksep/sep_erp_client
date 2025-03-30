@@ -60,6 +60,7 @@ import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 
 const emit = defineEmits(['unmount_select_shipment']);
 const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
+  isSclad: false,
   is_print: false,
   isShowKitRemnants: false,
   isShowPlus: false
@@ -77,7 +78,7 @@ const state = reactive({
 
 const shipmentsTableRef = ref(null);
 
-const unmount_table_shipments = sh => {
+const unmountTableShipments = sh => {
   state.selectShipments = sh;
   emit('unmount_select_shipment', sh);
 };

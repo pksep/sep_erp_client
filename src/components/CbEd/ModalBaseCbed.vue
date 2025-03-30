@@ -169,7 +169,8 @@ const infoModalProduct = product => {
 };
 
 onBeforeMount(async () => {
-  state.idsToIgnore = [Number(props?.relativeCbedId)]
+  state.relativeId = Number(props?.relativeCbedId);
+  state.idsToIgnore = []
     .concat(props.listCbed.map(currentCbed => currentCbed.id))
     .filter(Boolean);
 });

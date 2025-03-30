@@ -1,32 +1,48 @@
 <template>
   <div
     :class="props.border_show ? '' + props.css : 'right-div-bfp ' + props.css"
+    :data-testid="props.dataTestid"
   >
-    <h3>{{ props.title ? props.title : 'Принадлежность' }}</h3>
+    <h3 data-testid="TableNode-title">
+      {{ props.title ? props.title : 'Принадлежность' }}
+    </h3>
     <div
       :class="
         props.border_show
           ? 'node_item' + props.css
           : 'block node_item' + props.css
       "
+      data-testid="TableNode-NodeItem"
     >
       <h3
         class="link_h3"
         @click="state.showIzd = !state.showIzd"
         v-if="props.izd.products && !props.no_show_izd"
+        data-testid="TableNode-ShowIzd"
       >
         Изделие: {{ props.izd.products.length }}
       </h3>
-      <div class="scroll-table table-fbp" v-if="state.showIzd">
-        <table>
-          <thead>
-            <tr>
-              <th>Артикул</th>
-              <th>Наименование</th>
-              <th v-if="props.type_izd">Кол-во на 1 x Мин. Потребность</th>
+      <div
+        class="scroll-table table-fbp"
+        v-if="state.showIzd"
+        data-testid="TableNode-IzdTableContainer"
+      >
+        <table data-testid="TableNode-izdTable">
+          <thead data-testid="TableNode-izdTableHead">
+            <tr data-testid="TableNode-izdTableHeadRow">
+              <th data-testid="TableNode-izdTableHeadDesignation">
+                Обозначение
+              </th>
+              <th data-testid="TableNode-izdTableHeadName">Наименование</th>
+              <th
+                v-if="props.type_izd"
+                data-testid="TableNode-izdTableHeadQuantity"
+              >
+                Кол-во на 1 x Мин. Потребность
+              </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody data-testid="TableNode-izdTableBody">
             <tr
               v-for="product in props.izd.products"
               :key="product"
@@ -35,10 +51,17 @@
                 e =>
                   setProduct(product, (e.target as HTMLElement).parentElement)
               "
+              data-testid="TableNode-izdTableRow"
             >
-              <td>{{ product.articl }}</td>
-              <td>{{ product.name }}</td>
-              <td class="center" v-if="props.type_izd">
+              <td data-testid="TableNode-izdTableDesignation">
+                {{ product?.designation || product?.articl }}
+              </td>
+              <td data-testid="TableNode-izdTableName">{{ product.name }}</td>
+              <td
+                class="center"
+                v-if="props.type_izd"
+                data-testid="TableNode-izdTableQuantity"
+              >
                 {{ kolvoForOne(product) }}
               </td>
             </tr>
@@ -49,22 +72,33 @@
         class="link_h3"
         @click="state.showSB = !state.showSB"
         v-if="(!props.no_show_cb && props.izd.cbeds) || props.izd.cbed"
+        data-testid="TableNode-showSB"
       >
         Сборочная единица:
         {{ props.izd.cbeds ? props.izd.cbeds.length : props.izd.cbed.length }}
       </h3>
-      <div class="scroll-table table-fbp" v-if="state.showSB">
-        <table>
-          <thead>
-            <tr class="td-row">
-              <th>Обозначение</th>
-              <th>Наименование</th>
-              <th class="center" v-if="props.type_izd">
+      <div
+        class="scroll-table table-fbp"
+        v-if="state.showSB"
+        data-testid="TableNode-sbTableContainer"
+      >
+        <table data-testid="TableNode-sbTable">
+          <thead data-testid="TableNode-sbTableHead">
+            <tr class="td-row" data-testid="TableNode-sbTableHeadRow">
+              <th data-testid="TableNode-sbTableHeadDesignation">
+                Обозначение
+              </th>
+              <th data-testid="TableNode-sbTableHeadName">Наименование</th>
+              <th
+                class="center"
+                v-if="props.type_izd"
+                data-testid="TableNode-sbTableHeadQuantity"
+              >
                 Кол-во на 1 x Мин. Потребность
               </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody data-testid="TableNode-sbTableBody">
             <tr
               v-for="cbed in props.izd.cbeds || props.izd.cbed"
               :key="cbed"
@@ -72,10 +106,15 @@
                 e => setCbed(cbed, (e.target as HTMLElement).parentElement)
               "
               :class="cbed.ban ? 'del_background td-row' : 'td-row'"
+              data-testid="TableNode-sbTableRow"
             >
-              <td>{{ cbed.articl || cbed.designation }}</td>
-              <td>{{ cbed.name }}</td>
-              <td v-if="props.type_izd">{{ kolvoForOne(cbed) }}</td>
+              <td data-testid="TableNode-sbTableDesignation">
+                {{ cbed.articl || cbed.designation }}
+              </td>
+              <td data-testid="TableNode-sbTableName">{{ cbed.name }}</td>
+              <td v-if="props.type_izd" data-testid="TableNode-sbTableQuantity">
+                {{ kolvoForOne(cbed) }}
+              </td>
             </tr>
           </tbody>
         </table>
@@ -84,18 +123,25 @@
         class="link_h3"
         @click="state.showDetal = !state.showDetal"
         v-if="izd.detals && !no_show_det"
+        data-testid="TableNode-showDetal"
       >
         Деталь: {{ props.izd.detals.length }}
       </h3>
-      <div class="scroll-table table-fbp" v-if="state.showDetal">
-        <table>
-          <thead>
-            <tr class="td-row">
-              <th>Обозначение</th>
-              <th>Наименование</th>
+      <div
+        class="scroll-table table-fbp"
+        v-if="state.showDetal"
+        data-testid="TableNode-detalTableContainer"
+      >
+        <table data-testid="TableNode-detalTable">
+          <thead data-testid="TableNode-detalTableHead">
+            <tr class="td-row" data-testid="TableNode-detalTableHeadRow">
+              <th data-testid="TableNode-detalTableHeadDesignation">
+                Обозначение
+              </th>
+              <th data-testid="TableNode-detalTableHeadName">Наименование</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody data-testid="TableNode-detalTableBody">
             <tr
               v-for="detal in props.izd.detals"
               :key="detal"
@@ -103,31 +149,39 @@
               @click="
                 e => setDetals(detal, (e.target as HTMLElement).parentElement)
               "
+              data-testid="TableNode-detalTableRow"
             >
-              <td>{{ detal.designation }}</td>
-              <td>{{ detal.name }}</td>
+              <td data-testid="TableNode-detalTableDesignation">
+                {{ detal.designation }}
+              </td>
+              <td data-testid="TableNode-detalTableName">{{ detal.name }}</td>
             </tr>
           </tbody>
         </table>
       </div>
     </div>
-    <div class="btn-control">
-      <button class="btn-small">Сохранить в виде отчета EXEL</button>
+    <div class="btn-control" data-testid="TableNode-btnControl">
+      <button class="btn-small" data-testid="TableNode-saveButton">
+        Сохранить в виде отчета EXCEL
+      </button>
     </div>
     <ModalDetal
       :key="state.detalModalKey"
       :id="state.parametrs_detal"
       v-if="state.parametrs_detal"
+      :data-testid="`TableNode-ModalDetal${state.parametrs_detal}`"
     />
     <ModalCbed
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
+      :data-testid="`TableNode-ModalCbed${state.parametrs_cbed}`"
     />
     <ModalProduct
       :id="state.parametrs_product"
       :key="state.product_modal_key"
       v-if="state.parametrs_product"
+      :data-testid="`TableNode-ModalProduct${state.parametrs_product}`"
     />
   </div>
 </template>

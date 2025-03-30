@@ -154,8 +154,9 @@
     :entity-type="IzdType.cbed"
     :documents="state.selectedCbEd.documents"
     @unmount="unmount_tech_process"
+    :data-testid="`ModalCbed-ModalTechProcess${state.selectedCbEd?.id}`"
   />
-  <Loader v-if="state.loader" />
+  <Loader v-if="state.loader" data-testid="ModalCbed-Loader" />
 </template>
 <script setup lang="ts">
 /**
@@ -178,6 +179,7 @@ import {
   ModuleInclude,
   openInNewTab
 } from '@sep-erp-server/zod-shared';
+import { toPascalCase } from '@/utils';
 
 import { IModalCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import Accessory from '@/components/Accessory/Accessory.vue';

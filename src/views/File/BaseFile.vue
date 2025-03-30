@@ -61,6 +61,7 @@
             v-if="state.showMiniModal && state.itemFiles"
             :item-files="state.itemFiles"
             @unmount="exitModalAttach"
+            data-testid="BaseFile-Assign"
           />
         </div>
       </div>
@@ -68,6 +69,7 @@
         :key="state.nodeTableKey"
         v-if="state.itemFiles"
         :file="state.itemFiles"
+        :data-testid="`BaseFile-NodeTable${state.nodeTableKey}`"
       />
     </div>
     <ModalOpenFile

@@ -393,6 +393,16 @@ const getTime = operation => {
   return ot;
 };
 
+const printPage = (): void => {
+  print({
+    printable: 'spec_table',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Результаты работы',
+    font_size: '10pt'
+  });
+};
+
 const clearPaginationData = () => {
   state.page = 0;
   marksStore.clearMarksData();
@@ -441,6 +451,7 @@ const updateData = async (dataObject?: any): Promise<void> => {
     dateRange: state.dateRange
   });
 };
+
 const paginationFetch = async () => {
   state.loader = true;
   state.page += 1;

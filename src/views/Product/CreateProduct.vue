@@ -20,7 +20,8 @@ const router = useRouter();
 const saveProduct = async (formData: FormData): Promise<void> => {
   const res = await productStore.createNewProduct(formData);
 
-  setTimeout(() => {
+    state.loader = false;
+    state.formData = new FormData();
     router.push({
       path: `/product/edit/false/${res.id}`
     });

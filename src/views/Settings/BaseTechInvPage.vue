@@ -1,8 +1,13 @@
 <template>
-  <div class="main-dive">
-    <h3>9. База непроизводственной техники и инвентаря (типы и подтипы)</h3>
-    <div class="cont">
-      <div class="cont scroll-table scrolls-type-490">
+  <div class="main-dive" data-testid="BaseTechInvPage">
+    <h3 data-testid="BaseTechInvPage-Title">
+      9. База непроизводственной техники и инвентаря (типы и подтипы)
+    </h3>
+    <div class="cont" data-testid="BaseTechInvPage-Cont-Wrapper">
+      <div
+        class="cont scroll-table scrolls-type-490"
+        data-testid="BaseTechInvPage-typeInventary-TableScrollCont"
+      >
         <PaginationTable
           ref="typeInventarRef"
           :items="state.getTypeInventary"
@@ -17,18 +22,29 @@
           @change="clickItem"
         />
       </div>
-      <div class="btn-control">
+      <div class="btn-control" data-testid="BaseTechInvPage-ButtonControl">
         <button
           v-if="state.hasAcess"
           class="btn-add btn-small"
           @click="create('TYPE')"
+          data-testid="BaseTechInvPage-Button-CreateType"
         >
           Создать
         </button>
-        <button class="btn-small" @click="edit('TYPE', 'edit')">
+        <button
+          class="btn-small"
+          @click="edit('TYPE', 'edit')"
+          data-testid="BaseTechInvPage-Button-EditType"
+        >
           Редактировать
         </button>
-        <button class="btn-small" @click="remove('TYPE')">Удалить</button>
+        <button
+          class="btn-small"
+          @click="remove('TYPE')"
+          data-testid="BaseTechInvPage-Button-RemoveType"
+        >
+          Удалить
+        </button>
       </div>
     </div>
     <div class="cont">
@@ -46,14 +62,32 @@
           @change="clickItem"
         />
       </div>
-      <div class="btn-control" v-if="state.hasAcess">
-        <button class="btn-add btn-small" @click="create('PODTYPE')">
+      <div
+        class="btn-control"
+        v-if="state.hasAcess"
+        data-testid="BaseTechInvPage-ButtonControl"
+      >
+        <button
+          class="btn-add btn-small"
+          @click="create('PODTYPE')"
+          data-testid="BaseTechInvPage-Button-CreatePodType"
+        >
           Создать
         </button>
-        <button class="btn-small" @click="edit('PODTYPE', 'edit')">
+        <button
+          class="btn-small"
+          @click="edit('PODTYPE', 'edit')"
+          data-testid="BaseTechInvPage-Button-EditPodType"
+        >
           Редактировать
         </button>
-        <button class="btn-small" @click="remove('PODTYPE')">Удалить</button>
+        <button
+          class="btn-small"
+          @click="remove('PODTYPE')"
+          data-testid="BaseTechInvPage-Button-RemovePodType"
+        >
+          Удалить
+        </button>
       </div>
     </div>
     <ModalAddEdit
@@ -61,6 +95,7 @@
       v-if="state.showModalInventary"
       :parametrs="state.parametrs"
       @unmount="unmount"
+      :data-testid="`BaseTechInvPage-ModalAddEdit${state.keyModalInventary}`"
     />
   </div>
 </template>

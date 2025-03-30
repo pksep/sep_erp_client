@@ -1,41 +1,76 @@
 <template>
-  <div class="main_container__table-content-history" @scroll="callPagination">
-    <h3>История изменений</h3>
-    <table>
+  <div
+    class="main_container__table-content-history"
+    @scroll="callPagination"
+    :data-testid="props.dataTestid"
+  >
+    <h3 data-testid="TableRevision-History-Title">История изменений</h3>
+    <table data-testid="TableRevision-Table">
       <thead>
         <tr>
-          <th>№</th>
-          <th v-if="props.typeObject !== EntityTypes.material">Обозначение</th>
-          <th>Название</th>
-          <th>Ответственный</th>
-          <th>Было</th>
-          <th>Стало</th>
-          <th>Дата и Время изменения</th>
-          <th>Тип сущности</th>
+          <th data-testid="TableRevision-TableHead-Number">№</th>
+          <th
+            v-if="props.typeObject !== EntityTypes.material"
+            data-testid="TableRevision-TableHead-Designation"
+          >
+            Обозначение
+          </th>
+          <th data-testid="TableRevision-TableHead-Name">Название</th>
+          <th data-testid="TableRevision-TableHead-Responsible">
+            Ответственный
+          </th>
+          <th data-testid="TableRevision-TableHead-Was">Было</th>
+          <th data-testid="TableRevision-TableHead-Became">Стало</th>
+          <th data-testid="TableRevision-TableHead-DateTime">
+            Дата и Время изменения
+          </th>
+          <th data-testid="TableRevision-TableHead-entity-type">
+            Тип сущности
+          </th>
         </tr>
 
         <tr>
-          <td colspan="7">
+          <td colspan="7" data-testid="TableRevision-SearchRow">
             <Search
               :placeholder="'Поиск по наименованию'"
               @unmount="keySearch"
+              data-testid="TableRevision-SearchInput"
             />
           </td>
         </tr>
       </thead>
 
-      <tbody>
-        <tr v-for="(item, key) of state.getRevisions" :key="key">
-          <td class="center">{{ key + 1 }}</td>
-          <td v-if="props.typeObject !== EntityTypes.material">
+      <tbody data-testid="TableRevision-TBody">
+        <tr
+          v-for="(item, key) of state.getRevisions"
+          :key="key"
+          :data-testid="`TableRevision-TableBody-Row${item.id}`"
+        >
+          <td class="center" data-testid="TableRevision-TableData-Number">
+            {{ key + 1 }}
+          </td>
+          <td
+            v-if="props.typeObject !== EntityTypes.material"
+            data-testid="TableRevision-TableData-Designation"
+          >
             {{ item.articl || item.designation || '-' }}
           </td>
-          <td>{{ item.name }}</td>
-          <td class="center">{{ getUserLogin(item.user_id) }}</td>
-          <td class="center">{{ item.last_count }}</td>
-          <td class="center">{{ item.new_count }}</td>
-          <td class="center" v-html="getTimer(item.createdAt)"></td>
-          <td class="center">
+          <td data-testid="TableRevision-TableData-Name">{{ item.name }}</td>
+          <td class="center" data-testid="TableRevision-TableData-Responsible">
+            {{ getUserLogin(item.user_id) }}
+          </td>
+          <td class="center" data-testid="TableRevision-TableData-Was">
+            {{ item.last_count }}
+          </td>
+          <td class="center" data-testid="TableRevision-TableData-Became">
+            {{ item.new_count }}
+          </td>
+          <td
+            class="center"
+            v-html="getTimer(item.createdAt)"
+            data-testid="TableRevision-TableData-DateTime"
+          ></td>
+          <td class="center" data-testid="TableRevision-TableData-EntityType">
             {{
               $tt(`entityNames.${state?.selectedObject || EntityTypes.product}`)
             }}
@@ -152,7 +187,7 @@ const getUserLogin = user_id => {
 
 onMounted(async () => {
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   state.loader = false;
 });
 

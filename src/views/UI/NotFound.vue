@@ -1,6 +1,6 @@
 <template>
-  <div class="wrapper">
-    <div class="inner">
+  <div class="wrapper" data-testid="NotFound-wrapper">
+    <div class="inner" data-testid="NotFound-inner">
       <img
         style="
           display: block;
@@ -10,6 +10,7 @@
         "
         src="@/assets/img/404-bg.svg"
         alt="404 not found"
+        data-testid="NotFound-image"
       />
       <div class="button-notfound">
         <YButton @click="goBack">

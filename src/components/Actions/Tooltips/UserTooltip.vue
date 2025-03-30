@@ -1,23 +1,29 @@
 <template>
-  <div class="tooltiptext">
-    <table>
-      <thead>
-        <tr>
-          <th>Табель</th>
-          <th>Логин</th>
-          <th>Роль</th>
+  <div class="tooltiptext" :data-testid="props.dataTestid">
+    <table data-testid="UserTooltip-Table">
+      <thead data-testid="UserTooltip-Table-Thead">
+        <tr data-testid="UserTooltip-Table-TrHead">
+          <th data-testid="UserTooltip-Table-TabNumber">Табель</th>
+          <th data-testid="UserTooltip-Table-Login">Логин</th>
+          <th data-testid="UserTooltip-Table-Role">Роль</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity">
-        <tr class="td-row">
-          <td>{{ state.entity.tabel }}</td>
-          <td>{{ state.entity.login }}</td>
-          <td>{{ state.entity?.role?.name }}</td>
+      <tbody v-if="state.entity" data-testid="UserTooltip-Table-Tbody">
+        <tr class="td-row" data-testid="UserTooltip-Table-TrRow">
+          <td data-testid="UserTooltip-Table-TabNumberValue">
+            {{ state.entity.tabel }}
+          </td>
+          <td data-testid="UserTooltip-Table-LoginValue">
+            {{ state.entity.login }}
+          </td>
+          <td data-testid="UserTooltip-Table-RoleValue">
+            {{ state.entity?.role?.name }}
+          </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="UserTooltip-Loader" />
   </div>
 </template>
 <script setup lang="ts">

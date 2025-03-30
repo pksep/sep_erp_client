@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import Req, { Reqi } from '@/utils/req';
+import { IGetArchiveEntities } from '@sep-erp-server/zod-shared';
 
 export const useMaterialStore = defineStore('material', {
   state: () => ({
@@ -389,8 +390,15 @@ export const useMaterialStore = defineStore('material', {
       }
     },
 
-    async fetchGetArchiveMaterials() {
-      const res = await Req(`api/material/material/archive/`);
+    async fetchGetArchiveMaterials(data: IGetArchiveEntities) {
+      const res = await Req(`api/material/material/archive/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res.ok) return false;
       const result = await res.json();
 

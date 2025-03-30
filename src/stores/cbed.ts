@@ -7,7 +7,11 @@ import {
   GetOneCbedDto,
   GetRemainsCbedDto
 } from '@/stores/dto/cbed.dto';
-import { IpaginationReturnData, IzdType } from '@sep-erp-server/zod-shared';
+import {
+  IGetArchiveEntities,
+  IPaginationReturnData,
+  IzdType
+} from '@sep-erp-server/zod-shared';
 import { myQuantityForDeficit } from '@/utils/deficits';
 
 const defaultState = {
@@ -42,9 +46,11 @@ export const useCbedStore = defineStore('cbed', {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
 
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
+
       return result;
     },
     async getAllCbedPagination(data, deleteOlds = false) {
@@ -120,8 +126,15 @@ export const useCbedStore = defineStore('cbed', {
       this.addAllCbed(result);
       return result;
     },
-    async getAllCbedArchive() {
-      const res = await Req(`api/cbed/archive/`);
+    async getAllCbedArchive(data: IGetArchiveEntities) {
+      const res = await Req(`api/cbed/archive/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -148,7 +161,7 @@ export const useCbedStore = defineStore('cbed', {
      * @returns { documents: [], id }
      */
     async fetchIncludesCbed(data: GetIncludeCbedDto) {
-      const res = await Req(`api/cbed/getinclude/${data.id}/`, {
+      const res = await Req(`api/cbed/getinclude/${data.id} `, {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
@@ -161,6 +174,20 @@ export const useCbedStore = defineStore('cbed', {
       if (!res.ok) return false;
 
       const result = await res.json();
+      return result;
+    },
+
+    /**
+     *
+     * @param {*} data
+     * @example {includes: ['documents'], id}
+     * @returns
+     */
+    async fetchGetShipmentsAndOrders(id: number) {
+      const res = await Req(`api/cbed/shipments/${id}`);
+      if (!res.ok) return false;
+
+      const result = res.json();
       return result;
     },
 
@@ -182,9 +209,11 @@ export const useCbedStore = defineStore('cbed', {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
 
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
+
       this.updateCbedMutation(result);
       return result;
     },
@@ -281,12 +310,25 @@ export const useCbedStore = defineStore('cbed', {
       });
       return res;
     },
+
     /**
-     * Получаем все дефицитные позиции для Сборок
+     * 
+     * @param {*} data : {
+        cbed_id: number;
+        is_appended_materials?: boolean;
+
+        attributes?: string[];
+        attributes_detals?: string[];
+        attributes_materials?: string[];
+
+        includes?: any[];
+        includes_detals?: any[];
+        includes_materials?: any[];
+      }
      * @returns
      */
-    async fetchDeficit(data) {
-      const result = await Reqi(`api/cbed/deficits`, {
+    async getAllChildrensListCbedGraph(data) {
+      const res = await Reqi(`api/cbed/graph-childrens`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -294,10 +336,33 @@ export const useCbedStore = defineStore('cbed', {
         },
         body: JSON.stringify(data)
       });
-      if (!result) return false;
+      return res;
+    },
+    /**
+     * Получаем все дефицитные позиции для Сборок
+     * @returns
+     */
+    async fetchDeficit(data) {
+      try {
+        const result = await Req(`api/cbed/deficits`, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
 
-      this.addDeficit(result);
-      return true;
+        if (!result.ok) return false;
+
+        const res = await result.json();
+
+        this.addDeficit(res);
+
+        return result;
+      } catch (error) {
+        console.error(error);
+      }
     },
     reverseMidlevareCbed() {
       if (!this._middleware_state.length) return false;
@@ -332,7 +397,7 @@ export const useCbedStore = defineStore('cbed', {
       this._cbedCount = 0;
       this._cbed = [];
     },
-    addAllCbedPagination(cbed: IpaginationReturnData) {
+    addAllCbedPagination(cbed: IPaginationReturnData) {
       this._cbed = this._cbed.concat(cbed.rows);
       this._cbedCount = cbed.count;
     },
@@ -437,14 +502,14 @@ export const useCbedStore = defineStore('cbed', {
       });
     },
     addDeficit(result) {
-      result.rows.map(cbed => {
+      const updatedRows = result.map(cbed => {
         return {
           ...cbed,
-          my_kolvo: myQuantityForDeficit(cbed, IzdType.product)
+          my_kolvo: myQuantityForDeficit(cbed, IzdType.cbed)
         };
       });
 
-      this.addAllCbed(result);
+      this.addAllCbed(updatedRows);
     },
     /**
      * Очищаем польностью стор

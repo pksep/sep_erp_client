@@ -1,29 +1,40 @@
 <template>
-  <div class="scroll-table" ref="scrollRef">
-    <table>
-      <thead class="fixed_table_10">
-        <tr>
-          <th>Дата и Время</th>
-          <th>Инициатор</th>
-          <th>Тип объекта</th>
-          <th>Действие</th>
-          <th>Подробно</th>
+  <div class="scroll-table" ref="scrollRef" :data-testid="props.dataTestid">
+    <table data-testid="TableAction-table">
+      <thead class="fixed_table_10" data-testid="TableAction-thead">
+        <tr data-testid="TableAction-Thead-TableRow">
+          <th data-testid="TableAction-Thead-dateTime">Дата и Время</th>
+          <th data-testid="TableAction-Thead-Initiator">Инициатор</th>
+          <th data-testid="TableAction-Thead-ObjectType">Тип объекта</th>
+          <th data-testid="TableAction-Thead-Action">Действие</th>
+          <th data-testid="TableAction-Thead-Details">Подробно</th>
         </tr>
       </thead>
-      <tbody>
-        <tr v-if="props.type === ActionEntityTypes.mark">
-          <td colspan="3">
+      <tbody data-testid="TableAction-Tbody">
+        <tr
+          data-testid="TableAction-Tbody-SearchRow"
+          v-if="props.type === ActionEntityTypes.mark"
+        >
+          <td colspan="3" data-testid="TableAction-Tbody-TableCellSearch">
             <Search
               :placeholder="'Поиск по наименованию и обозначению'"
               @unmount="keySearch"
+              data-testid="TableAction-TableCellSearch-SearchInput"
             />
           </td>
-          <td colspan="2">
-            <select v-model="state.selectedOperation">
+          <td
+            colspan="2"
+            data-testid="TableAction-Tbody-TableCellSelectOperation"
+          >
+            <select
+              v-model="state.selectedOperation"
+              data-testid="TableAction-TableCellSelect"
+            >
               <option
                 v-for="operation of state.getTypeOperations"
                 :value="operation"
-                :key="operation"
+                :key="operation.id"
+                :data-testid="`TableAction-TableCellSelectOperation-SelectOption${operation.id}`"
               >
                 {{ operation.name }}
               </option>
@@ -35,20 +46,36 @@
           v-for="(item, index) of state.getActions"
           :key="item.id"
           @click="showAction(item)"
+          data-testid="TableAction-Tbody-TableRowAction"
         >
-          <td class="center">
+          <td
+            class="center"
+            :data-testid="`TableAction-TableRowAction-TableCellDateTime${item.id}`"
+          >
             {{ new Date(item.createdAt).toLocaleString('ru-RU') }}
           </td>
-          <td class="center">{{ item?.user?.login }}</td>
-          <td class="center">{{ typeObjectsHandle(item) }}</td>
+          <td
+            class="center"
+            :data-testid="`TableAction-TableRowAction-TableCellInitiator${item.id}`"
+          >
+            {{ item?.user?.login }}
+          </td>
+          <td
+            class="center"
+            :data-testid="`TableAction-TableRowAction-TableCellObjectType${item.id}`"
+          >
+            {{ $tt(`entityNames.${typeObjectsHandle(item)}`) }}
+          </td>
           <td
             class="center action-description"
             v-html="formatForTables(item.action)"
+            :data-testid="`TableAction-TableRowAction-TableCellActionDescription${item.id}`"
           ></td>
           <td
             class="center tooltip"
             @mouseenter="getTooltipInfo(item, index)"
             @mouseleave="clearEntity"
+            :data-testid="`TableAction-TableRowAction-TableCellTooltip${item.id}`"
           >
             <img
               src="@/assets/img/link.jpg"
@@ -59,6 +86,7 @@
               "
               class="link_img"
               atl="Показать"
+              :data-testid="`TableAction-TableRowAction-TableCellTooltipImage${item.id}`"
             />
             <MarkTooltip
               :key="state.entityIdTooltip"
@@ -67,6 +95,7 @@
                 item.type_object === ActionEntityTypes.mark &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellMarkTooltip${item.id}`"
             />
 
             <ProductTooltip
@@ -76,6 +105,7 @@
                 item.type_object === ActionEntityTypes.product &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellProductTooltip${item.id}`"
             />
 
             <CbedTooltip
@@ -85,6 +115,7 @@
                 item.type_object === ActionEntityTypes.cbed &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellCbedTooltip${item.id}`"
             />
 
             <ShComplitTooltip
@@ -94,6 +125,7 @@
                 item.type_object === ActionEntityTypes.shcomplit &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellShComplitTooltip${item.id}`"
             />
 
             <DetalTooltip
@@ -103,6 +135,7 @@
                 item.type_object === ActionEntityTypes.detal &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellDetalTooltip${item.id}`"
             />
 
             <MaterialTooltip
@@ -112,6 +145,7 @@
                 item.type_object === ActionEntityTypes.material &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellMaterialTooltip${item.id}`"
             />
 
             <InstrumentTooltip
@@ -121,6 +155,7 @@
                 item.type_object === ActionEntityTypes.instrument &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellInstrumentTooltip${item.id}`"
             />
 
             <InventaryTooltip
@@ -130,6 +165,7 @@
                 item.type_object === ActionEntityTypes.inventary &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellInventaryTooltip${item.id}`"
             />
 
             <EquipmentTooltip
@@ -139,6 +175,7 @@
                 item.type_object === ActionEntityTypes.equipment &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellEquipmentTooltip${item.id}`"
             />
 
             <DocumentTooltip
@@ -148,6 +185,7 @@
                 item.type_object === ActionEntityTypes.document &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellDocumentTooltip${item.id}`"
             />
 
             <TechProcessTooltip
@@ -157,6 +195,7 @@
                 item.type_object === ActionEntityTypes.tech_process &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellTechProcessTooltip${item.id}`"
             />
 
             <OperationsTooltip
@@ -166,6 +205,7 @@
                 item.type_object === ActionEntityTypes.operation &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellOperationTooltip${item.id}`"
             />
 
             <ShipmentsTooltip
@@ -175,6 +215,7 @@
                 item.type_object === ActionEntityTypes.shipment &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellShipmentsTooltip${item.id}`"
             />
 
             <RackTooltip
@@ -184,6 +225,7 @@
                 item.type_object === ActionEntityTypes.rack &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellRackTooltip${item.id}`"
             />
 
             <MetaloworkingTooltip
@@ -193,6 +235,7 @@
                 item.type_object === ActionEntityTypes.metaloworking &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellMetalloworkingTooltip${item.id}`"
             />
 
             <AssembleTooltip
@@ -202,6 +245,7 @@
                 item.type_object === ActionEntityTypes.ass &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellAssembleTooltip${item.id}`"
             />
 
             <ProviderTooltip
@@ -211,6 +255,7 @@
                 item.type_object === ActionEntityTypes.provider &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellProviderTooltip${item.id}`"
             />
 
             <BuyerTooltip
@@ -220,6 +265,7 @@
                 item.type_object === ActionEntityTypes.buyer &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellBuyerTooltip${item.id}`"
             />
 
             <StockOrderItemTooltip
@@ -229,6 +275,7 @@
                 item.type_object === ActionEntityTypes.stock_order_item &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellStockOrderItemTooltip${item.id}`"
             />
 
             <StockOrderTooltip
@@ -238,6 +285,7 @@
                 item.type_object === ActionEntityTypes.stock_order &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellStockOrderTooltip${item.id}`"
             />
 
             <AssembleKitTooltip
@@ -247,6 +295,7 @@
                 item.type_object === ActionEntityTypes.assembly_kit &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellAssembleKitTooltip${item.id}`"
             />
 
             <WaylbillTooltip
@@ -256,6 +305,7 @@
                 item.type_object === ActionEntityTypes.waybill &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellWaybillTooltip${item.id}`"
             />
 
             <RoleTooltip
@@ -265,6 +315,7 @@
                 item.type_object === ActionEntityTypes.role &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellRoleTooltip${item.id}`"
             />
 
             <UserTooltip
@@ -274,6 +325,7 @@
                 item.type_object === ActionEntityTypes.user &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellUserTooltip${item.id}`"
             />
 
             <IssueTooltip
@@ -283,6 +335,7 @@
                 item.type_object === ActionEntityTypes.issue &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellIssueTooltip${item.id}`"
             />
 
             <MovementObjectTooltip
@@ -292,6 +345,7 @@
                 item.type_object === ActionEntityTypes.movement_object &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellMovementToObjectTooltip${item.id}`"
             />
 
             <DeliveryTooltip
@@ -301,6 +355,7 @@
                 item.type_object === ActionEntityTypes.deliveries &&
                 index === state.entityTooltipIndex
               "
+              :data-testid="`TableAction-TableRowAction-TableCellDeliveryTooltip${item.id}`"
             />
           </td>
         </tr>
@@ -311,53 +366,62 @@
       :key="state.modalCbedKey"
       v-if="state.modalCbedKey"
       :id="state.entityId"
+      :data-testid="`TableAction-Modal-Cbed${state.entityId}`"
     />
     <ModalDetal
       :key="state.modalDetalKey"
       v-if="state.modalDetalKey"
       :id="state.entityId"
+      :data-testid="`TableAction-Modal-Detal${state.entityId}`"
     />
 
     <ModalProduct
       :key="state.modalProductKey"
       v-if="state.modalProductKey"
       :id="state.entityId"
+      :data-testid="`TableAction-Modal-Product${state.entityId}`"
     />
 
     <ModalOpenFile
       :parametrs="{ id: state.entityId }"
       v-if="state.modalDocumentKey"
       :key="state.modalDocumentKey"
+      :data-testid="`TableAction-Modal-Document${state.entityId}`"
     />
 
     <ModalTechProcess
       v-if="state.modalTechProcessKey"
       :key="state.modalTechProcessKey"
       :techProcessID="state.entityId"
+      :data-testid="`TableAction-Modal-TechProcess${state.entityId}`"
     />
 
     <ModalShipments
       :key="state.modalShipmentKey"
       v-if="state.modalShipmentKey"
       :id_shipments="state.entityId"
+      :data-testid="`TableAction-Modal-Shipments${state.entityId}`"
     />
 
     <ModalUpComing
       :key="state.modalWaybillKey"
       v-if="state.modalWaybillKey"
       :waybill_id="state.entityId"
+      :data-testid="`TableAction-Modal-Upcoming${state.entityId}`"
     />
 
     <ModalShComlitUpdate
       v-if="state.modalShComplitKey"
       :key="state.modalShComplitKey"
       :complit="{ id: state.entityId }"
+      :data-testid="`TableAction-Modal-ShComplitUpdate${state.entityId}`"
     />
 
     <ModalAddOperation
       v-if="state.modalOperationKey"
       :key="state.modalOperationKey"
       :operation="{ id: state.entityId }"
+      :data-testid="`TableAction-Modal-AddOperation${state.entityId}`"
     />
 
     <ModalMark
@@ -365,7 +429,8 @@
       :key="state.modalMarkKey"
       :update="true"
       :is-hide-complet="true"
-      :markId="state.entityId"
+      :mark-id="state.entityId"
+      :data-testid="`TableAction-Modal-Mark${state.entityId}`"
     />
   </div>
 </template>
@@ -393,7 +458,7 @@ import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
-import ModalUpComing from '../Sclad/ComingToSclad/ModalUpComing.vue';
+import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
 import { showMessage } from '@/utils';
 import { handleScroll } from '@/utils/pagination';
 import { openInNewTab, ActionEntityTypes } from '@sep-erp-server/zod-shared';

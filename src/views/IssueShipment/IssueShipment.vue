@@ -1,8 +1,10 @@
 <template>
   <div>
-    <h3>Задачи на отгрузку</h3>
+    <h3 data-testid="IssueShipment-Title-ShippingTasks">Задачи на отгрузку</h3>
     <ShipmentsTableBlock
-      :isShowPlus="false"
+      data-testid="IssueShipment-ShipmentsTableBlock-Main"
+      :is-show-plus="false"
+      :is-sclad="false"
       :is_print="state.is_print"
       :isShowKitRemnants="true"
       @unmount_select_shipment="unmount_table_shipments"
@@ -53,6 +55,7 @@
       </YButton>
     </div>
     <ModalPromptMini
+      :data-testid="`IssueShipment-ModalPromptMini-Archive${state.selectShipments.id}`"
       v-if="state.promtKeys"
       :text="'Перенести в архив?'"
       :key="state.promtKeys"
@@ -111,6 +114,10 @@ const state = reactive({
 
 const unmount_table_shipments = select_shipemnts => {
   state.selectShipments = select_shipemnts;
+};
+
+const openDeleteShipmentPrompt = () => {
+  state.promtKeys = random(1, 999);
 };
 
 const archive = async () => {

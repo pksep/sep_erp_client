@@ -33,6 +33,7 @@ import Production from '@/views/Production/Production';
 import ProductionTask from '@/views/Production/ProductionTask/ProductionTask';
 import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask';
 import ProductionTaskByUser from '@/views/Production/ProductionTask/TaskByUser';
+import ProductionTaskByTOperation from '@/views/Production/ProductionTask/TaskByTOperation';
 import SuccessAuthorizationSolidWorks from '@/views/SolidWorks/SuccessAuthorization.vue';
 import BaseContacts from '@/views/Contact/BaseContacts.vue';
 import BaseCompany from '@/views/Company/BaseCompany.vue';
@@ -607,6 +608,11 @@ export const routes = [
     name: 'Производственное задание для пользователя',
     component: ProductionTaskByUser,
     props: true
+  },
+  {
+    path: '/task-by-toperation',
+    name: 'Производственные задания по операции',
+    component: ProductionTaskByTOperation
   },
   {
     path: '/solidworks-oidc',

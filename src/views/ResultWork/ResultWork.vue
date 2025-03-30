@@ -120,6 +120,7 @@ import type { IRangeForDatePicker } from 'sep-yui';
 
 const operationStore = useOperationStore();
 
+const operationStore = useOperationStore();
 const state = reactive({
   obj: {
     users: [],

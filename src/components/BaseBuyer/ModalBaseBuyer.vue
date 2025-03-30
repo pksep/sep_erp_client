@@ -1,20 +1,45 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Добавить покупателя</h3>
-        <h4>База покупателя</h4>
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalBaseBuyer-destroyModalLeft"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalBaseBuyer-destroyModalRight"
+    >
+      <div :style="hiddens" data-testid="ModalBaseBuyer-hiddens">
+        <h3 data-testid="ModalBaseBuyer-add-buyer-title">
+          Добавить покупателя
+        </h3>
+        <h4 data-testid="ModalBaseBuyer-base-buyer-title">База покупателя</h4>
         <TableBuyer
           @unmount="unmount_table_buyer"
           :hide_filter_responsibil="true"
+          data-testid="ModalBaseBuyer-TableBuyer"
         />
-        <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control" v-if="state.hasAcess">
-            <button class="btn-status" @click="destroyModalF('unmount')">
+        <div
+          class="container__out-btn-control"
+          data-testid="ModalBaseBuyer-container-out-btn-control"
+        >
+          <div
+            class="btn-control out-btn-control"
+            v-if="state.hasAcess"
+            data-testid="ModalBaseBuyer-btn-control-out-btn-control"
+          >
+            <button
+              class="btn-status"
+              @click="destroyModalF('unmount')"
+              data-testid="ModalBaseBuyer-cancel-button"
+            >
               Отменить
             </button>
-            <button class="btn-status btn-black" @click="responseBuyer">
+            <button
+              class="btn-status btn-black"
+              @click="responseBuyer"
+              data-testid="ModalBaseBuyer-add-button"
+            >
               Добавить
             </button>
           </div>
@@ -35,8 +60,11 @@ import TableBuyer from '@/components/BaseBuyer/TableBuyer';
 import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useModal } from '@/extensions/use-modal';
+import type { IModalBaseBuyerProps } from './interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
+
+const props = defineProps<IModalBaseBuyerProps>();
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);

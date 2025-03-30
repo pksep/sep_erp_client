@@ -157,7 +157,7 @@
     @unmount="unmount_tech_process"
     :tech-process-id="state.techProcess?.id"
   />
-  <Loader v-if="state.loader" />
+  <Loader v-if="state.loader" data-testid="ModalDetal-Loader" />
 </template>
 <script setup lang="ts">
 /**

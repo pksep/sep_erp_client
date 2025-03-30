@@ -1,35 +1,38 @@
 import { GetMetaloworkingComingDto } from '@/stores/dto/metalloworking/metaloworking-coming.dto';
-import { ParentType } from '@sep-erp-server/zod-shared';
+import type { ParentType } from '@sep-erp-server/zod-shared';
+import type { IDataTestidProp } from '@/utils/types/types';
 
-export interface IModalComingProps {
-  parametrs?: number;
-  kolNeed?: { id: number; kolForIzd: number }[];
-  serch_in_array_detals?: any[];
-  serch_in_array_cbeds?: any[];
-  serch_in_array_materials?: any[];
-  parentData?: {
-    parentType: ParentType;
-    parentId: number | null;
-  };
+export interface IModalComingProps extends IDataTestidProp {
+    parametrs?: number;
+    kolNeed?: { id: number; kolForIzd: number }[];
+    serch_in_array_detals?: any[];
+    serch_in_array_cbeds?: any[];
+    serch_in_array_materials?: any[];
+    parentData?: {
+        parentType: ParentType;
+        parentId: number | null;
+    };
 }
 
-export interface IModalKitsListProps {
-  assemblyId: number | null;
+export interface IModalKitsListProps extends IDataTestidProp {
+    assemblyId: number | null;
+    maxCreateQuantity?: number;
 }
 
-export interface IModalUpComingProps {
-  order?: any;
-  waybill_id?: number;
+export interface IModalUpComingProps extends IDataTestidProp {
+    order?: any;
+    waybill_id?: number;
+    dataTestid?: string;
 }
 
-export interface IModalComingTableProps {
-  fetchFunction: (data: GetMetaloworkingComingDto) => Promise<void>;
-  kolNeed?: { id: number; kolForIzd: number }[];
-  items: any[];
-  count: number;
-  typeComing: 'Поставщики' | 'Сборка' | 'Металлообработка';
-  parentData?: {
-    parentType: ParentType;
-    parentId: number | null;
-  };
+export interface IModalComingTableProps extends IDataTestidProp {
+    fetchFunction: (data: GetMetaloworkingComingDto) => Promise<void>;
+    kolNeed?: { id: number; kolForIzd: number }[];
+    items: any[];
+    count: number;
+    typeComing: 'Поставщики' | 'Сборка' | 'Металлообработка';
+    parentData?: {
+        parentType: ParentType;
+        parentId: number | null;
+    };
 }
