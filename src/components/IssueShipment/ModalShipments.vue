@@ -113,7 +113,6 @@
  */
 
 import { random } from 'lodash';
-import { differencesShipments } from '@sep-erp-server/zod-shared';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
@@ -121,11 +120,12 @@ import { computed, onBeforeMount, onMounted, onUnmounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import { IModalShipmentsProps } from '@/components/IssueShipment/interfaces/interfaces';
-import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import ModalCompany from '@/components/Company/ModalCompany.vue';
-import ShipmentComplect from '@/components/IssueShipment/ShipmentComplect.vue';
-import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
-import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import ModalCompany from '@/components/Company/ModalCompany';
+import ShipmentComplect from '@/components/IssueShipment/ShipmentComplect';
+import AttachFileComponent from '@/components/FileBase/AttachFileComponent';
+import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();

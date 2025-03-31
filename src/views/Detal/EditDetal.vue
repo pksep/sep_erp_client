@@ -16,7 +16,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onBeforeMount, reactive } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useDetalStore } from '@/stores/detal';
 import { ActionsEnum } from '@/layouts/enums/enums';

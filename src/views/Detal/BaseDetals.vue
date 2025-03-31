@@ -94,11 +94,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import {
-  eSelectSpan,
-  IzdType,
-  SpetificationEntityKeys
-} from '@sep-erp-server/zod-shared';
+import { eSelectSpan, IzdType } from '@sep-erp-server/zod-shared';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
@@ -120,7 +116,6 @@ const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
-const assembleStore = useAssembleStore();
 const router = useRouter();
 
 const createDialogElements = [

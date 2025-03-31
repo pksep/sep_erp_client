@@ -226,7 +226,6 @@ import { useRoute, useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
-import TableSpetification from '@/components/CbEd/TableSptification';
 import { useShipmentStore } from '@/stores/shipments';
 import {
   ActionEntityTypes,
@@ -234,16 +233,16 @@ import {
   IzdType
 } from '@sep-erp-server/zod-shared';
 import { useCompanyStore } from '@/stores/company';
-import ModalCompany from '@/components/Company/ModalCompany.vue';
-import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
-import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
-import ShipmentComplect from '@/components/IssueShipment/ShipmentComplect.vue';
-import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
+import ModalCompany from '@/components/Company/ModalCompany';
+import AttachFileComponent from '@/components/FileBase/AttachFileComponent';
+import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable';
+import ShipmentComplect from '@/components/IssueShipment/ShipmentComplect';
+import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import ModalListProduct from '@/components/BaseProduct/ModalListProduct.vue';
-import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
-import PrintComplect from '@/components/IssueShipment/PrintComplect.vue';
+import ModalListProduct from '@/components/BaseProduct/ModalListProduct';
+import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import PrintComplect from '@/components/IssueShipment/PrintComplect';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
