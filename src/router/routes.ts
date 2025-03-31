@@ -377,18 +377,18 @@ export const routes = [
   },
   {
     path: '/instrument/edit/:copy/:id',
-    name: 'Редактирование инструмента',
+    name: 'Редактирование инструмента или оснастки',
     component: EditBaseInstrument,
     props: true,
     meta: { parent: '/basetools' },
     beforeEnter: (to, from, next) => {
-      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} инструмента`;
+      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} инструмента или оснастки`;
       next();
     }
   },
   {
     path: '/instrument/add/:type',
-    name: 'Создание инструмента',
+    name: 'Создание инструмента или оснастки',
     component: AddBaseInstrument,
     props: true,
     meta: { parent: '/basetools' }
@@ -428,7 +428,7 @@ export const routes = [
   },
   {
     path: '/basetools',
-    name: 'База Инструмента',
+    name: 'База инструмента и оснастки',
     component: BaseTools
   },
   {
