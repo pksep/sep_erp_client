@@ -164,6 +164,9 @@ table.table-yui-kit tr.table-yui-kit__tr {
     line-height: 16.94px;
     color: #1d2433;
     text-align: center;
+    &:last-child {
+      border-right: 0;
+    }
   }
 
   & td.table-yui-kit__td {
