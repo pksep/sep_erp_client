@@ -38,10 +38,10 @@
                   class="table-yui-kit__td table-yui-kit__td-search"
                 >
                   <YSearch
-                    placeholder="Поиск по Наименованию"
+                    placeholder="Поиск по наименованию"
                     v-model="state.searchData"
                     @input="keySearch"
-                    :show-history="true"
+                    show-history
                   />
                 </td>
               </tr>
@@ -312,8 +312,6 @@ table.table-yui-kit {
 .table-yui-kit {
   overflow: hidden;
 }
-
-@import url('@/assets/style/base-pagination-table-globals.css');
 
 .table-yui-kit__border {
   overflow: visible;

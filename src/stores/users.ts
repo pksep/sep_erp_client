@@ -1,16 +1,23 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import {
-  DeleteFileFromUserDto,
   GetUsersDto,
-  ModelUser,
-  UpCreateUserDto
+  IGetArchiveEntities,
+  CheckTabelUniqueDto
 } from '@sep-erp-server/zod-shared';
+import {
+  IFullUser,
+  IPaginationUsers,
+  IUser,
+  IUserData
+} from '@/stores/interfaces/users';
+import GetAllUsersDto from '@/stores/dto/users/get-all-users.dto';
+import AttachFileToUserDto from '@/stores/dto/users/attach-file-to-user.dto';
 
 export const useUsersStore = defineStore('users', {
   state: () => ({
-    _users: [],
-    _usersFromPaginate: [],
+    _users: [] as IUser[] | IFullUser[],
+    _usersFromPaginate: [] as IUser[] | IFullUser[],
     _userBan: [],
     _usersCount: 0,
 
@@ -24,9 +31,14 @@ export const useUsersStore = defineStore('users', {
     getUserBan: state => state._userBan
   },
   actions: {
-    async saveUser(data: UpCreateUserDto) {
+    async saveUser(data: FormData): Promise<{
+      type: string;
+      message: string;
+      result?: IUserData;
+    }> {
       const res = await Req(`api/users`, {
         method: 'post',
+
         body: data
       });
       const result = await res.json();
@@ -46,14 +58,15 @@ export const useUsersStore = defineStore('users', {
         result
       };
     },
-    async updateUser(data: UpCreateUserDto) {
+    async updateUser(data: FormData): Promise<IUserData> {
       const res = await Req(`api/users/update`, {
         method: 'post',
         body: data
       });
 
-      if (!res.ok) return false;
-      return res;
+      if (!res.ok) return;
+
+      return res.json();
     },
     async changeRoleById(id: number, oldId: number) {
       const res = await Req(`api/users/role/${id}/${oldId}`, {
@@ -72,19 +85,19 @@ export const useUsersStore = defineStore('users', {
     },
     /**
      * Получаем и возвращаем всех актуальных пользователей
-     * @param {*} data : {
-     *  light: boolean
-     *  checked_caсhе: boolean,
-     * }
-     * @returns users[]
+     * @param {GetAllUsersDto} data
+     * @returns {Promise<IUser[] | IFullUser[] | null>}
      */
-    async getAllUsers(data = { light: false, checked_caсhе: false }) {
+    async getAllUsers(
+      data: GetAllUsersDto
+    ): Promise<IUser[] | IFullUser[] | null> {
       // Если пользователи уже есть - возвращаем созраненный результат
-      const { light, checked_caсhе } = data;
-      if (checked_caсhе && this._users.length) return this._users;
+      const { light = false, checkedCaсhе = false, includeRole = false } = data;
 
-      const res = await Req(`api/users/data/${light}`);
-      if (!res.ok) return false;
+      if (checkedCaсhе && this._users.length) return this._users;
+
+      const res = await Req(`api/users/${light}/${includeRole}`);
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.updateUsers(result);
@@ -95,15 +108,32 @@ export const useUsersStore = defineStore('users', {
  
      * @param {*} data : {
      *  light: boolean
-     *  checked_caсhе: boolean,
+     *  checkedCaсhе boolean,
      *  searchSring: string,
      *  page: number,
      *  ids: number[]
      * }
      * @returns { count:number, rows:users[] }
      */
-    async getAllUsersPagination(data: GetUsersDto) {
+    async getAllUsersPagination(
+      data: GetUsersDto
+    ): Promise<IPaginationUsers | null> {
       const res = await Req(`api/users/pagination/all`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) return null;
+
+      const result = await res.json();
+      this.updateUsersPagination(result);
+      return result;
+    },
+    async getAllUsersArchive(data: IGetArchiveEntities) {
+      const res = await Req(`api/users/archive/`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
@@ -114,20 +144,12 @@ export const useUsersStore = defineStore('users', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      this.updateUsersPagination(result);
-      return result;
-    },
-    async getAllUsersArchive() {
-      const res = await Req(`api/users/archive/`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
       this.updateUsersBan(result);
       return result;
     },
     async banUserById(id: number) {
       const res = await Req(`api/users/ban`, {
-        method: 'post',
+        method: 'delete',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
@@ -145,30 +167,27 @@ export const useUsersStore = defineStore('users', {
         };
       return { type: 's', message: 'Пользователь успешно изменен' };
     },
-    /**
-     * @todo удалить. нигде не используется.
-     * @date 20.05.2024
-     */
-    async deleteFIleForUser(data: DeleteFileFromUserDto) {
-      return await Req(`api/users/fileban`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ ...data })
-      });
-    },
-    async getUserById(id: number): Promise<ModelUser | boolean> {
+
+    async getUserById(id: number): Promise<IUserData> {
       const res = await Req(`api/users/${id}`);
-      if (!res.ok) return false;
+      if (!res.ok) return;
 
       const respons = await res.json();
       return respons;
     },
-    async attachFileToUser(data) {
+    async attachFileToUser(data: AttachFileToUserDto) {
       const res = await Req(`api/users/files/${data.user_id}/${data.file_id}`);
-      if (!res.ok) return false;
+      if (!res.ok) return;
+
+      const result = await res.json();
+      return result;
+    },
+
+    async removeFileToUser(userId: number, documentId: number): Promise<void> {
+      const res = await Req(`api/users/files/${userId}/${documentId}`, {
+        method: 'delete'
+      });
+      if (!res.ok) return;
 
       const result = await res.json();
       return result;
@@ -179,6 +198,30 @@ export const useUsersStore = defineStore('users', {
       );
       return result;
     },
+
+    /**
+     *  Функция проверки существует ли данный табель в системе.
+     *
+     * @param {CheckTabelUniqueDto} data
+     * @returns {number} возвращает 0, если нет, и возвращает id пользователя с данным табелем
+     */
+    async getUnicUserTabel(data: CheckTabelUniqueDto): Promise<number> {
+      try {
+        const res = await Req('api/users/tabel/unique', {
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
+          method: 'post',
+          body: JSON.stringify(data)
+        });
+
+        return res.json();
+      } catch {
+        return;
+      }
+    },
+
     clearUsersFromPagination() {
       this._usersFromPaginate = [];
       this._usersCount = 0;

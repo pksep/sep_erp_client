@@ -1,28 +1,29 @@
 import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
+import type { IDataTestidProp } from '@/utils/types/types';
 
-export interface IModalBaseProductAllProps {
+export interface IModalBaseProductAllProps extends IDataTestidProp {
   enum: string;
   selectIsMany?: boolean;
   isShowDetal?: boolean;
 }
 
-export interface IModalComplectProps {
+export interface IModalComplectProps extends IDataTestidProp {
   type: 'cbed' | 'izd';
   id: number;
 }
 
-export interface IModalProductProps {
+export interface IModalProductProps extends IDataTestidProp {
   id?: number;
 }
 
-export interface IModalProductListProps {
+export interface IModalProductListProps extends IDataTestidProp {
   cbeds?: any[];
   products?: any[];
   typeInSpetifications?: 'cb' | 'det';
   childId?: number;
 }
 
-export interface ITableProductProps {
+export interface ITableProductProps extends IDataTestidProp {
   width?: string;
   light?: boolean;
   filterParams?: IStateFilterProduct;

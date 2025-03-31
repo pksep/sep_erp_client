@@ -1,5 +1,5 @@
 <template>
-  <YModal :open="state.openModal" @close="emit('unmount')" class="file-modal">
+  <YModal :open="state.openModal" @close="closeModal" class="file-modal">
     <section class="file-modal__content">
       <h3 class="file-modal__content__title">Карточка файла</h3>
       <div class="file-modal__content__btns">
@@ -42,10 +42,15 @@
       </div>
 
       <div class="file-modal__content__btns mini-gap">
-        <YButton disabled type="outline" size="small"
+        <YButton type="outline" size="small" @click="state.historyModal = true"
           >История изменений</YButton
         >
-        <YButton disabled type="outline" size="small">Принадлежность</YButton>
+        <YButton
+          type="outline"
+          size="small"
+          @click="state.accessoryModal = true"
+          >Принадлежность</YButton
+        >
         <YButton disabled type="outline" size="small"
           >Просмотреть другие версии документа
         </YButton>
@@ -177,6 +182,22 @@
         </div>
       </div>
     </section>
+    <YDialog
+      width="655px"
+      height="649px"
+      class="editor__information-accessory"
+      :open="state.accessoryModal"
+      @close="state.accessoryModal = false"
+    >
+      <NodeTable :file="state.accessory" />
+    </YDialog>
+    <ModalHistoryAction
+      v-if="state.historyModal"
+      @close="state.historyModal = false"
+      :type="ActionEntityTypes.document"
+      :object-id="state.id"
+      :name="state.historyActionName"
+    />
   </YModal>
 </template>
 <script setup lang="ts">
@@ -192,7 +213,7 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { useFilesStore } from '@/stores/files';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import { FileType } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, FileType } from '@sep-erp-server/zod-shared';
 import { IModalOpenFileProps } from '@/components/FileBase/interfaces/interfaces';
 import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
 import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
@@ -200,6 +221,8 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { OptionsObject } from '@/utils/types/types';
 import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
+import NodeTable from '@/components/FileBase/NodeTable.vue';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -249,7 +272,16 @@ const state = reactive({
   openModal: false,
   type: '',
   ava: false,
-  noUnique: false
+  noUnique: false,
+  accessoryModal: false,
+  accessory: {},
+  historyModal: false,
+  historyActionName: computed(() => [
+    {
+      key: 'Название файла:',
+      value: state.name
+    }
+  ])
 });
 
 const checkUniqueName = debounce(async (): Promise<void> => {
@@ -325,6 +357,11 @@ const handleDownload = async (url: string): Promise<void> => {
 const handleCancelEdit = () => {
   setState();
   state.isEdit = false;
+};
+
+const closeModal = (): void => {
+  state.openModal = false;
+  emit('unmount');
 };
 
 const update = async (): Promise<void> => {
@@ -410,7 +447,8 @@ const setState = async () => {
     }
   }
 
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  state.accessory = file;
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   defaultOptionResponsible.value = state.getUsers.find(
     val => val.id === state.responsibleUserId
   )?.login;
@@ -578,5 +616,14 @@ section.file-modal__content {
 
 :deep(.file-modal__info__block__parameters__responsible .filter__options) {
   max-height: 176px;
+}
+
+.editor__information-accessory {
+  --background: var(--white);
+
+  &:deep(.dialog-yui-kit__dialog-content) {
+    display: block !important;
+    padding: 0 !important;
+  }
 }
 </style>

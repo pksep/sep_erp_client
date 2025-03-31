@@ -3,7 +3,7 @@
     <div class="shipments_filter">
       <YCalendar
         is-range
-        @change="unmount_datepicter_range"
+        @change="unmountDatepickerRange"
         :range="state.rangeToTable"
       />
       <FilterType
@@ -20,7 +20,9 @@
         @click="state.showBuyersModal = true"
         @clear="clearSelectedBuyer"
       />
-      <YButton @click="clearAllFilters" pill>Сбросить</YButton>
+      <YButton @click="clearAllFilters" pill :disabled="state.isClearDisabled"
+        >Сбросить</YButton
+      >
     </div>
     <div class="shipments_block">
       <ShipmentsTable
@@ -52,12 +54,12 @@ import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable';
 import { reactive, ref } from 'vue';
 import { IShipmentsTableBlockProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { ModelCompany, statusShipment } from '@sep-erp-server/zod-shared';
-import FilterType from '@/UI/FilterType.vue';
-import FilterSelect from '@/UI/FilterSelect.vue';
-import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
+import FilterType from '@/UI/FilterType';
+import FilterSelect from '@/UI/FilterSelect';
+import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer';
 
-const emit = defineEmits(['unmount_select_shipment']);
 const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
+  isSclad: false,
   is_print: false,
   isShowKitRemnants: false,
   isShowPlus: false
@@ -67,6 +69,7 @@ const state = reactive({
   showBuyersModal: false,
   selectedBuyer: null,
   selectShipments: null,
+  isClearDisabled: true,
   loader: false,
   status: [statusShipment.order, statusShipment.overbue],
   rangeToTable: null
@@ -74,17 +77,13 @@ const state = reactive({
 
 const shipmentsTableRef = ref(null);
 
-const unmount_table_shipments = sh => {
-  state.selectShipments = sh;
-  emit('unmount_select_shipment', sh);
-};
-
-const unmount_datepicter_range = range => {
-  console.log(range);
-  state.rangeToTable = range;
+const unmountDatepickerRange = range => {
+  if (range) state.rangeToTable = range;
+  state.isClearDisabled = false;
 };
 
 const unmountSortStatus = async val => {
+  state.isClearDisabled = false;
   if (val.length > 0) {
     state.status = val;
   } else {
@@ -99,6 +98,7 @@ const unmountSortStatus = async val => {
 
 const selectBuyer = (buyer: ModelCompany) => {
   state.selectedBuyer = buyer;
+  state.isClearDisabled = false;
 };
 
 const clearSelectedBuyer = () => {
@@ -108,6 +108,7 @@ const clearSelectedBuyer = () => {
 const shipmentComplit = async (result = false) => {
   if (!result) return false;
 
+  state.isClearDisabled = false;
   shipmentsTableRef.value.updateClearPagination();
   state.status = [statusShipment.done];
   state.loader = false;
@@ -117,6 +118,7 @@ const clearAllFilters = async () => {
   state.selectedBuyer = null;
   state.rangeToTable = null;
   state.status = [statusShipment.order, statusShipment.overbue];
+  state.isClearDisabled = true;
   shipmentsTableRef.value.clearAllFilters();
 };
 

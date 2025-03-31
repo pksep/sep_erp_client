@@ -31,10 +31,7 @@
                 colspan="9"
                 class="table-yui-kit__td table-yui-kit__td-search"
               >
-                <YSearch
-                  placeholder="Поиск по наименованию"
-                  :show-history="true"
-                />
+                <YSearch placeholder="Поиск по наименованию" show-history />
               </td>
             </tr>
           </thead>

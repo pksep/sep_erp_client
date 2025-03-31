@@ -1,24 +1,25 @@
 <template>
-  <div>
-    <h3>Ревизия на складе</h3>
+  <div data-testid="Revision-Div-Container">
+    <h3 data-testid="Revision-Heading-Title">Ревизия на складе</h3>
 
-    <p style="font-size: 14px">
+    <p style="font-size: 14px" data-testid="Revision-Paragraph-Instructions">
       <span style="color: red; font-size: 20px">*</span>
       Для того чтобы изменения применились, <br />
       введите требуемое кол-во в столбец "Фактическое" и нажмите "Enter"
     </p>
 
-    <div class="main">
-      <div class="mini_navigation">
+    <div class="main" data-testid="Revision-Div-Main">
+      <div class="mini_navigation" data-testid="Revision-Div-MiniNavigation">
         <MiniNavigation
           @unmount="unmountMiniNavigation"
           :arr-data="state.arrData"
           :pos="'x'"
           :default_item="false"
           :default-index="state.selectItem - 1"
+          data-testid="Revision-MiniNavigation"
         />
       </div>
-      <div class="main_container">
+      <div class="main_container" data-testid="Revision-Div-MainContainer">
         <TableRevisionPagination
           v-if="state.selectItem === 1"
           @unmount_clear_data="
@@ -30,11 +31,12 @@
           @unmount_dbl_click="unmountProductTable"
           @unmount_click="unmountClickTable"
           :is-type-changed="state.isTypeChanged"
-          :search-string-placeholder="'Поиск по Обозначению, Наименованию и Номеру'"
+          :search-string-placeholder="'Поиск по обозначению, наименованию и номеру'"
           :type-object="EntityTypes.product"
           :total-count="state.allProductsCount"
           :items="state.allProduct"
           :title="'Изделие'"
+          data-testid="Revision-TableRevisionPagination-Products"
         />
         <TableRevisionPagination
           v-if="state.selectItem === 2"
@@ -47,11 +49,12 @@
           @unmount_dbl_click="unmountCbedTable"
           @unmount_click="unmountClickTable"
           :is-type-changed="state.isTypeChanged"
-          :search-string-placeholder="'Поиск по Обозначению и Наименованию'"
+          :search-string-placeholder="'Поиск по обозначению и наименованию'"
           :type-object="EntityTypes.cbed"
           :total-count="state.totalCbedCount"
           :items="state.allCbed"
           :title="'Сборочная единица (Тип СБ)'"
+          data-testid="Revision-TableRevisionPagination-Cbeds"
         />
         <TableRevisionPagination
           v-if="state.selectItem === 3"
@@ -62,13 +65,14 @@
               detalStore.clearDetal();
             }
           "
-          :search-string-placeholder="'Поиск по Обозначению и Наименованию'"
+          :search-string-placeholder="'Поиск по обозначению и наименованию'"
           :is-type-changed="state.isTypeChanged"
           @unmount_dbl_click="unmountDetalTable"
           :type-object="EntityTypes.detal"
           :total-count="state.allDetalCount"
           :items="state.allDetal"
           :title="'Деталь (Тип Д)'"
+          data-testid="Revision-TableRevisionPagination-Detals"
         />
         <TableRevisionPagination
           v-if="state.selectItem === 4"
@@ -80,17 +84,19 @@
             }
           "
           :is-type-changed="state.isTypeChanged"
-          :search-string-placeholder="'Поиск по Наименованию'"
+          :search-string-placeholder="'Поиск по наименованию'"
           :type-object="EntityTypes.material"
           :total-count="state.getMaterialCount"
           :items="state.getAllMaterials"
           :title="'Материалы'"
+          data-testid="Revision-TableRevisionPagination-Materials"
         />
 
         <TableRevision
           ref="tableRevisionRef"
           :selected-item-name="state.selectedItemName"
           :type-object="state.typeObject"
+          data-testid="Revision-TableRevision"
         />
       </div>
     </div>
@@ -100,20 +106,23 @@
     :key="state.detalModalKey"
     v-if="state.parametrsDetal && state.typeObject === EntityTypes.detal"
     :id="state.parametrsDetal"
+    :data-testid="`Revision-ModalDetal${state.parametrsDetal}`"
   />
 
   <ModalCbed
     :id="state.openCbed"
     :key="state.cbedModalKey"
     v-if="state.openCbed"
+    :data-testid="`Revision-ModalCbed${state.cbedModalKey}`"
   />
 
   <ModalProduct
     :id="state.parametrsProduct"
     :key="state.productModalKey"
     v-if="state.parametrsProduct"
+    :data-testid="`Revision-ModalProduct${state.parametrsProduct}`"
   />
-  <Loader v-if="state.loader" />
+  <Loader v-if="state.loader" data-testid="Revision-Loader" />
 </template>
 <script setup lang="ts">
 import { showMessage } from '@/utils/';

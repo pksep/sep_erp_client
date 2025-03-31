@@ -13,7 +13,13 @@
                 placeholder="Введите наименование"
               />
             </div>
-            <YButton disabled type="outline"> Принадлежность </YButton>
+            <YButton
+              :disabled="props.action !== ActionsEnum.update"
+              type="outline"
+              @click="state.modals.accessoryModal = true"
+            >
+              Принадлежность
+            </YButton>
             <YButton
               :disabled="props.action !== ActionsEnum.update"
               type="outline"
@@ -120,7 +126,7 @@
                   <th class="table-yui-kit__th colored" width="42%">
                     Наименование
                   </th>
-                  <th class="table-yui-kit__th colored" width="22%">Еи</th>
+                  <th class="table-yui-kit__th colored" width="22%">ЕИ</th>
                   <th class="table-yui-kit__th colored" width="34%">
                     Значение
                   </th>
@@ -129,7 +135,7 @@
               <tbody class="table-yui-kit__tbody">
                 <tr class="table-yui-kit__tr">
                   <td class="table-yui-kit__td">Срок поставки</td>
-                  <td class="table-yui-kit__td">дн (дни)</td>
+                  <td class="table-yui-kit__td text-center">дн (дни)</td>
                   <td class="table-yui-kit__td">
                     <YInputNumber
                       class="editor__parameters__input initial"
@@ -200,35 +206,10 @@
             v-model.trim="state.obj.description"
           />
         </section>
+
         <section class="editor__media">
           <h3 class="editor__description-headings">Медиа файлы</h3>
-          <template v-if="state.obj.documents?.length">
-            <MediaSlider :data="state.obj.documents" ref="mediaSliderRef" />
-            <div class="editor__table-document">
-              <TableDocument
-                :documents="state.obj.documents"
-                :key="state.obj.id"
-                :change-slide="changeSlide"
-                show-all
-                enable-change
-                @unmount="unmountFileModal"
-              />
-            </div>
-          </template>
-
-          <div class="editor__media__dnd">
-            <DragAndDrop title="Прикрепить документ" @unmount="fileUnmount" />
-          </div>
-          <YButton
-            @click="addFileModal"
-            class="editor__media__btn"
-            size="small"
-          >
-            <template v-slot:left-icon>
-              <YIcon width="16" height="16" name="plus" />
-            </template>
-            Добавить из базы
-          </YButton>
+          <AttachFileComponent v-model="state.obj.documents" editable />
         </section>
       </div>
     </div>
@@ -261,33 +242,44 @@
       :object-id="state.obj.id"
       :name="state.historyActionName"
     />
+
+    <YDialog
+      v-if="state.modals.accessoryModal"
+      width="655px"
+      height="649px"
+      class="editor__information-accessory"
+      :open="state.modals.accessoryModal"
+      @close="state.modals.accessoryModal = false"
+    >
+      <NodeTable :file="state.obj.accessory" />
+    </YDialog>
   </main>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import {
-  ModelDocuments,
-  ModelSubtypeMaterial,
-  ModelTypeMaterial
-} from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
-import DragAndDrop from '@/UI/DragDropFile';
-import MediaSlider from '@/components/FileBase/MediaSlider.vue';
-import TableDocument from '@/components/FileBase/TableDocument';
-import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
-import { ActionsEnum } from '@/layouts/enums/enums';
-import { ICreatorProps } from '@/layouts/interfaces/interfaces';
 import { sha256 } from 'js-sha256';
-import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
 import { useMaterialStore } from '@/stores/material';
-import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+
+import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
+import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
 import SelectMaterialTypeTable from '@/views/Materials/SelectMaterialTypeTable.vue';
 import CharacteristicsMaterial from '@/views/Materials/CharacteristicsMaterial.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
+import NodeTable from '@/components/FileBase/NodeTable.vue';
+import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
+
+import { ActionsEnum } from '@/layouts/enums/enums';
+import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import type { ICreatorProps } from '@/layouts/interfaces/interfaces';
+import type {
+  ModelTypeMaterial,
+  ModelSubtypeMaterial
+} from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -305,7 +297,8 @@ const state = reactive({
   modals: {
     fileModal: false,
     showProvider: false,
-    historyModal: false
+    historyModal: false,
+    accessoryModal: false
   },
   editedParent: false,
   getUsers: computed(() => usersStore.getUsers),
@@ -324,7 +317,6 @@ const state = reactive({
 const emits = defineEmits(['save']);
 
 const obj = defineModel();
-const mediaSliderRef = ref(null);
 
 const unmountFileModal = (res): void => {
   if (res)
@@ -350,9 +342,6 @@ const unmountProviderModal = (res): void => {
   state.obj.providers = res;
 };
 
-const fileUnmount = (res: ModelDocuments): Promise<void> =>
-  res?.files.map(file => state.obj.documents.push(file));
-
 const clickMaterialType = (type: ModelTypeMaterial) => {
   if (!state.editedParent && props.action !== ActionsEnum.create) return;
 
@@ -361,6 +350,7 @@ const clickMaterialType = (type: ModelTypeMaterial) => {
 
   state.typeCharacteristics = type.characteristics;
 };
+
 const clickMaterialSubtype = (
   subtype: ModelSubtypeMaterial & { type: any }
 ) => {
@@ -440,14 +430,6 @@ const save = async (): Promise<void> => {
   state.formData = null;
 };
 
-const addFileModal = (): void => {
-  state.modals.fileModal = true;
-};
-
-const changeSlide = (id: number): void => {
-  mediaSliderRef.value.changeSlide(id);
-};
-
 const addProvider = () => {
   state.modals.showProvider = true;
 };
@@ -472,7 +454,7 @@ watch(
 );
 
 onMounted(async () => {
-  state.obj = obj.value;
+  state.obj = JSON.parse(JSON.stringify(obj.value));
 });
 </script>
 
@@ -492,7 +474,7 @@ onMounted(async () => {
 .editor__additional {
   background: var(--white);
   padding: 15px;
-  min-height: calc(60vh + 54px);
+  min-height: calc(100vh - 409px);
 
   & h3 {
     margin: 0;
@@ -583,6 +565,10 @@ onMounted(async () => {
           justify-content: center;
         }
 
+        &.text-center {
+          text-align: center;
+        }
+
         & button.button-yui-kit {
           padding: 2px;
           margin: 0;
@@ -621,7 +607,7 @@ onMounted(async () => {
 
   background: var(--white);
   padding: 15px;
-  min-height: calc(60vh + 54px);
+  min-height: calc(100vh - 460px);
 
   & > div {
     display: flex;
@@ -694,7 +680,7 @@ onMounted(async () => {
       padding: 15px;
       gap: 10px;
       background: var(--white);
-      min-height: 60vh;
+      min-height: calc(100vh - 460px);
     }
   }
 }

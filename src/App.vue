@@ -2,7 +2,7 @@
   <PushNotification :is-not-app="state.renderApplication" />
   <div id="nav" v-if="state.renderApplication">
     <HeadersNav @exit="unAuth" />
-    <MenuItem />
+    <MenuItem :active-menu="activeMenu" />
     <UserActionNotificationsVue />
     <div class="container">
       <YBreadCrumbs
@@ -36,14 +36,18 @@ import PushNotification from '@/UI/PushNotification';
 import { useAuthStore } from '@/stores/auth';
 import { useRoute, useRouter } from 'vue-router';
 import { routes } from '@/router/routes';
+import { BreadcrumbsType } from '@/UI/types/breadcrumbs';
 
 const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 
-const breadcrumbs = computed(() => getBreadCrumbs(route));
+const breadcrumbs = computed<BreadcrumbsType>(() => getBreadCrumbs(route));
+const activeMenu = computed<string>(() =>
+  breadcrumbs.value.length > 0 ? breadcrumbs.value[1]?.path : '/'
+);
 
-const getBreadCrumbs = (route, answer = []) => {
+const getBreadCrumbs = (route, answer = []): BreadcrumbsType => {
   if (route.path === '/') {
     return [
       {
@@ -52,8 +56,9 @@ const getBreadCrumbs = (route, answer = []) => {
       }
     ];
   }
+  const title = route.meta?.title || route.name;
   answer.unshift({
-    title: route.name,
+    title: title,
     path: route.path
   });
 
@@ -158,6 +163,10 @@ a {
 
 .cont {
   float: left;
+}
+
+.container {
+  margin-right: 15px;
 }
 
 .block {

@@ -1,21 +1,24 @@
 <template>
-  <div>
-    <table style="width: 100%">
-      <thead>
-        <tr>
-          <th>Файл</th>
+  <div :data-testid="props.dataTestid">
+    <table style="width: 100%" data-testid="MiniTable-Table">
+      <thead data-testid="MiniTable-Thead">
+        <tr data-testid="MiniTable-Thead-TableRow">
+          <th data-testid="MiniTable-Thead-TableRow">Файл</th>
         </tr>
       </thead>
       <tbody>
         <tr
           v-for="doc in props.arrFileGet"
-          :key="`${doc}`"
+          :key="doc.id"
           class="td-row"
           @click="element => select(doc, element.target)"
           @dblclick="openFiles(doc)"
           :style="doc.ava ? 'background: orange;' : ''"
+          :data-testid="`MiniTable-Tbody-TableRow${doc.id}`"
         >
-          <td>{{ doc.name }}</td>
+          <td :data-testid="`MiniTable-Tbody-TableCell${doc.id}`">
+            {{ doc.name }}
+          </td>
         </tr>
       </tbody>
     </table>
@@ -23,6 +26,7 @@
       :parametrs="state.itemFiles"
       v-if="state.showFile"
       :key="state.keyWhenModalGenerateFileOpen"
+      :data-testid="`MiniTable-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
   </div>
 </template>
@@ -35,7 +39,9 @@ import { reactive } from 'vue';
 import { IMiniTableProps } from '@/components/FileBase/interfaces/interfaces';
 
 const emit = defineEmits(['unmount']);
-const props = withDefaults(defineProps<IMiniTableProps>(), {});
+const props = withDefaults(defineProps<IMiniTableProps>(), {
+  dataTestid: 'MiniTable-MainContainer'
+});
 
 const state = reactive({
   tr: null,

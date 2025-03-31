@@ -1,7 +1,7 @@
 <template>
   <YModal
     :open="state.openModal"
-    @close="emits('unmount')"
+    @close="closeModal"
     class="short-information__modal"
   >
     <section
@@ -17,7 +17,14 @@
         </span>
         <div class="short-information__information-text">
           <span>{{ state.inventary.name }}</span>
-          <YCopyIcon :content="state.inventary.name" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.inventary.name" />
+          </YTooltip>
         </div>
       </div>
       <div class="short-information__information">
@@ -26,7 +33,14 @@
           <span>
             {{ state.inventary.parent_type.name }}
           </span>
-          <YCopyIcon :content="state.inventary.parent_type.name" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.inventary.parent_type.name" />
+          </YTooltip>
         </div>
       </div>
       <div class="short-information__information">
@@ -35,7 +49,14 @@
           <span>
             {{ state.inventary.parent_pt.name }}
           </span>
-          <YCopyIcon :content="state.inventary.parent_pt.name" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.inventary.parent_pt.name" />
+          </YTooltip>
         </div>
       </div>
 
@@ -67,19 +88,19 @@
       />
       <div
         class="short-information__category"
-        v-if="state.inventary?.providers?.length"
+        v-if="state.inventary?.companies?.length"
       >
         <h4 class="short-information__category-title">Поставщики</h4>
-        <GeneralTableProvider :all-provider="state.inventary.providers" />
+        <GeneralTableProvider :all-provider="state.inventary.companies" />
       </div>
 
       <div class="short-information__category">
         <h4 class="short-information__category-title">Описание / Примечание</h4>
         <YTextarea
-          class="initial short-information__textarea"
+          class="short-information__textarea"
           maxlength="250"
-          disabled
           title="Описание"
+          readonly
           placeholder="Отсутствует"
           :value="state.inventary.description"
         />
@@ -118,6 +139,11 @@ const mediaSliderRef = ref(null);
 
 const changeSlide = (id: number): void => {
   mediaSliderRef.value.changeSlide(id);
+};
+
+const closeModal = (): void => {
+  state.openModal = false;
+  emits('unmount');
 };
 
 onMounted(async () => {

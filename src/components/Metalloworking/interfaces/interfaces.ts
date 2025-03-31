@@ -1,10 +1,11 @@
 import { MetalloworkingStatus } from '@sep-erp-server/zod-shared';
+import type { IDataTestidProp } from '@/utils/types/types';
 
-export interface IModalOperationPathMetaloworkingProps {
+export interface IModalOperationPathMetaloworkingProps extends IDataTestidProp {
   metaloworkingId: number;
 }
 
-export interface ITableOperationProps {
+export interface ITableOperationProps extends IDataTestidProp {
   parentData?: {
     parentType: string | null;
     parentId: number | null;
@@ -16,11 +17,11 @@ export interface ITableOperationProps {
   filterByIds?: number[];
 }
 
-export interface ITableZagProps {
+export interface ITableZagProps extends IDataTestidProp {
   characteristics: any;
 }
 
-export interface ITableOperationBodyProps {
+export interface ITableOperationBodyProps extends IDataTestidProp {
   type_operation_id: string;
   name_operaiton?: string;
   filterByIds?: number[];

@@ -1,5 +1,5 @@
 import { ActionsEnum } from '@/layouts/enums/enums';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, ModelMaterial } from '@sep-erp-server/zod-shared';
 
 interface ITableStyles {
   name?: string;
@@ -13,10 +13,19 @@ export interface ICharacteristicTableProps {
   modelValue?: any[];
   noAddedBtn?: boolean;
   noDeletedBtn?: boolean;
+  entityType?: ActionEntityTypes;
   style?: {
     thWidth?: ITableStyles;
     tdStyle?: ITableStyles;
   };
+}
+
+export interface ICharacteristicBlanksTableProps {
+  title: string;
+  modelValue?: any[];
+  matZag: ModelMaterial | null;
+  matZagZam: ModelMaterial | null;
+  massDetal: number;
 }
 
 export interface IButtonSaveAndCancelProps {
@@ -35,5 +44,5 @@ export interface IModalHistoryActionProps {
   type: string;
   open: boolean;
   objectId: number;
-  name: string | Array<IModalHistoryActionName>;
+  name: Array<IModalHistoryActionName> | string;
 }

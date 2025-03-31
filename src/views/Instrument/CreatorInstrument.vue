@@ -13,7 +13,13 @@
                 placeholder="Введите наименование"
               />
             </div>
-            <YButton disabled type="outline"> Принадлежность </YButton>
+            <YButton
+              type="outline"
+              :disabled="props.action !== ActionsEnum.update"
+              @click="state.modals.accessoryModal = true"
+            >
+              Принадлежность
+            </YButton>
             <YButton
               :disabled="props.action !== ActionsEnum.update"
               type="outline"
@@ -37,7 +43,7 @@
             <YButton
               size="small"
               type="ghost"
-              :disabled="props.action === ActionsEnum.create"
+              :disabled="state.isDisableEditedParent"
               @click="handleChangeParent"
             >
               {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
@@ -166,33 +172,7 @@
         </section>
         <section class="editor__media">
           <h3 class="editor__description-headings">Медиа файлы</h3>
-          <template v-if="state.obj.documents?.length">
-            <MediaSlider :data="state.obj.documents" ref="mediaSliderRef" />
-            <div class="editor__table-document">
-              <TableDocument
-                :documents="state.obj.documents"
-                :key="state.obj.id"
-                :change-slide="changeSlide"
-                show-all
-                enable-change
-                @unmount="unmountFileModal"
-              />
-            </div>
-          </template>
-
-          <div class="editor__media__dnd">
-            <DragAndDrop title="Прикрепить документ" @unmount="fileUnmount" />
-          </div>
-          <YButton
-            @click="addFileModal"
-            class="editor__media__btn"
-            size="small"
-          >
-            <template v-slot:left-icon>
-              <YIcon width="16" height="16" name="plus" />
-            </template>
-            Добавить из базы
-          </YButton>
+          <AttachFileComponent v-model="state.obj.documents" editable />
         </section>
       </div>
     </div>
@@ -225,29 +205,39 @@
       :object-id="state.obj.id"
       :name="state.historyActionName"
     />
+    <YDialog
+      width="655px"
+      height="649px"
+      class="editor__information-accessory"
+      :open="state.modals.accessoryModal"
+      @close="state.modals.accessoryModal = false"
+    >
+      <NodeTable :file="state.obj" />
+    </YDialog>
   </main>
 </template>
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { ModelDocuments, ModelInstrument } from '@sep-erp-server/zod-shared';
+import { sha256 } from 'js-sha256';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
-import DragAndDrop from '@/UI/DragDropFile';
-import MediaSlider from '@/components/FileBase/MediaSlider.vue';
-import TableDocument from '@/components/FileBase/TableDocument';
-import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
-import { ActionsEnum } from '@/layouts/enums/enums';
-import { ICreatorProps } from '@/layouts/interfaces/interfaces';
 import { useInstrumentStore } from '@/stores/instrument';
-import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
-import { OptionsObject } from '@/utils/types/types';
-import { sha256 } from 'js-sha256';
+
+import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
 import DynamicComponentTableNew from '@/UI/DynamicComponentTableNew.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
+import NodeTable from '@/components/FileBase/NodeTable.vue';
+import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
+
+import { ActionsEnum } from '@/layouts/enums/enums';
+import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
+import type { ModelInstrument } from '@sep-erp-server/zod-shared';
+import type { ICreatorProps } from '@/layouts/interfaces/interfaces';
+import type { OptionsObject } from 'sep-yui';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -272,18 +262,21 @@ const state = reactive({
     responsible: 0,
     providers: [],
     parent: null,
-    rootParent: null
+    rootParent: null,
+    equipments: []
   },
   hashObjet: {},
   loader: false,
   idWithThisName: -1,
+  isDisableEditedParent: true,
   allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
   allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
   getLinkIdInstrument: computed(() => instrumentStore.getLinkIdInstrument),
   modals: {
     fileModal: false,
     showProvider: false,
-    historyModal: false
+    historyModal: false,
+    accessoryModal: false
   },
   editedParent: false,
   getUsers: computed(() => usersStore.getUsers),
@@ -303,7 +296,6 @@ const emits = defineEmits(['save']);
 const defaultOptionResponsible = ref(null);
 
 const obj = defineModel();
-const mediaSliderRef = ref(null);
 
 const unmountFileModal = (res): void => {
   if (res)
@@ -329,9 +321,6 @@ const unmountProviderModal = (res): void => {
   state.obj.providers = res;
 };
 
-const fileUnmount = (res: ModelDocuments): Promise<void> =>
-  res?.files.map(file => state.obj.documents.push(file));
-
 const serhType = inst => {
   instrumentStore.searchTypeInst(inst);
 };
@@ -350,14 +339,21 @@ const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
 const clickTInstrument = (instrument: ModelInstrument) => {
   state.obj.parentId = 0;
   if (state.obj.rootParentId === instrument.id) {
+    state.isDisableEditedParent = true;
     state.obj.rootParentId = 0;
     instrumentStore.fetchAllInstrumentsSubtype();
   } else {
+    state.isDisableEditedParent = false;
     state.obj.rootParentId = instrument.id;
     instrumentStore.filterAllpInstrument(instrument);
   }
 };
 const clickPTInstrument = PTInstrument => {
+  if (state.obj.parentId !== PTInstrument.id) {
+    state.isDisableEditedParent = false;
+  } else {
+    state.isDisableEditedParent = true;
+  }
   state.obj.parentId = PTInstrument.id;
   if (PTInstrument.NodePtTInstrument) {
     state.obj.rootParentId = PTInstrument.NodePtTInstrument.instrumentId;
@@ -424,14 +420,6 @@ const save = async (): Promise<void> => {
   state.formData = null;
 };
 
-const addFileModal = (): void => {
-  state.modals.fileModal = true;
-};
-
-const changeSlide = (id: number): void => {
-  mediaSliderRef.value.changeSlide(id);
-};
-
 const addProvider = () => {
   state.modals.showProvider = true;
 };
@@ -449,7 +437,7 @@ onMounted(async () => {
   }
 
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   defaultOptionResponsible.value = state.getUsers.find(
     val => val.id === state.obj.responsible
   )?.login;
@@ -701,10 +689,6 @@ onMounted(async () => {
   }
 
   & :deep(.filter__options) {
-    max-height: 250px;
-  }
-
-  & :deep(.filter__options) {
     width: initial;
   }
 }
@@ -740,5 +724,14 @@ onMounted(async () => {
 
 :global(.dnd-yui-kit) {
   --background: #f8f9fd !important;
+}
+
+.editor__information-accessory {
+  --background: var(--white);
+
+  &:deep(.dialog-yui-kit__dialog-content) {
+    display: block !important;
+    padding: 0 !important;
+  }
 }
 </style>

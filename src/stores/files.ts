@@ -1,3 +1,4 @@
+import { IFile } from '@/stores/interfaces/files';
 import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 
@@ -62,23 +63,24 @@ export const useFilesStore = defineStore('files', {
         },
         body: JSON.stringify({ name: name.trim() })
       });
-      if (!res.ok) return 0;
+      if (!res.ok) return false;
 
       return await res.json();
     },
 
-    async pushDocuments(data) {
+    async pushDocuments(data): Promise<IFile[]> {
       const res = await Req(`api/documents/add`, {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
+      if (!res.ok) return;
       const respons = await res.json();
       return respons;
     },
 
-    async bannedFiles({ id, unpin = false }) {
-      const res = await Req(`api/documents/${id}/${unpin}`, {
+    async bannedFiles(data: { id: number; unpin?: boolean }) {
+      const unpin = Boolean(data.unpin);
+      const res = await Req(`api/documents/${data.id}/${unpin}`, {
         method: 'delete'
       });
 

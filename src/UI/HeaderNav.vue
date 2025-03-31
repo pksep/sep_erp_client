@@ -17,7 +17,7 @@
 
     <div class="header__search" data-testid="Header-Search">
       <YSearch
-        :show-history="true"
+        show-history
         placeholder="Поиск"
         data-testid="Header-Search-Input"
       />
@@ -44,13 +44,14 @@
           user: {
             name: state.getAuth ? state.getAuth.login : '',
             role: state.getAuth?.role?.name || '',
-            avatar: state.getAuth?.role?.avatar || '/img/avatar.png'
+            avatar: state.getAuth?.role?.avatar || '/img/avatar.svg'
           },
           languages: {
             items: ['en', 'ru'],
             defaultValue: i18n.global.locale.value
           },
-          avatar: ''
+          avatar: '',
+          closeAfterClick: true
         }"
         @click="(val: any) => transitions(val)"
         @languageSwitch="languageSwitch"

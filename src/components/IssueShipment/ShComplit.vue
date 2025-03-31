@@ -1,95 +1,136 @@
+<!-- @TODO компонент нигде не юзается. удалить-->
 <template>
-  <div v-if="state.shipments">
-    <div class="block head_block">
-      <p>
-        <span
-          ><strong>№ Заказа: </strong>
-          <span npo-copy>
+  <div data-testid="ShComplit-MainContainer">
+    <div class="block head_block" data-testid="ShComplit-HeadBlock">
+      <p data-testid="ShComplit-OrderNumber-OrderParagraph">
+        <span data-testid="ShComplit-OrderNumber-Label">
+          <strong data-testid="ShComplit-OrderParagraph-Number"
+            >№ Заказа:
+          </strong>
+          <span npo-copy data-testid="ShComplit-OrderNumber-Value">
             {{ state.number_order || '-' }}
           </span>
         </span>
-        <span
-          ><strong>Обозначение: </strong>
-          <span npo-copy>
+        <span data-testid="ShComplit-Designation-Label">
+          <strong data-testid="ShComplit-OrderParagraph-DesignationTitle"
+            >Обозначение:
+          </strong>
+          <span
+            npo-copy
+            data-testid="ShComplit-OrderParagraph-DesignationValue"
+          >
             {{ state.designation || '-' }}
           </span>
         </span>
       </p>
-      <p>
-        <span
-          ><strong>Дата заказа: </strong>
-          <span npo-copy>
+      <p data-testid="ShComplit-OrderDate-Paragraph">
+        <span data-testid="ShComplit-OrderDate-Label">
+          <strong>Дата заказа: </strong>
+          <span npo-copy data-testid="ShComplit-OrderDate-Value">
             {{ state.date_order || '-' }}
           </span>
         </span>
-        <span
-          ><strong>Транспортная компания: </strong> {{ state.transport || '-' }}
+        <span data-testid="ShComplit-Transport-Label">
+          <strong>Транспортная компания: </strong>
+          <span data-testid="ShComplit-Transport-Value">
+            {{ state.transport || '-' }}
+          </span>
         </span>
       </p>
-      <p style="width: 100%">
-        <span
-          ><strong>Дата планируемой отгрузки: </strong>
-          {{ dateToFormat(state.date_shipments) || '-' }}
+      <p
+        style="width: 100%"
+        data-testid="ShComplit-PlanedShippingDate-Paragraph"
+      >
+        <span data-testid="ShComplit-PlannedShipping-DateLabel">
+          <strong data-testid="ShComplit-PlannedShipping-Title"
+            >Дата планируемой отгрузки:
+          </strong>
+          <span data-testid="ShComplit-PlannedShippingDate-Value">
+            {{ dateToFormat(state.date_shipments) || '-' }}
+          </span>
         </span>
-        <span
-          ><strong>Дата фактический отгрузки: </strong>
-          {{ state.date_shipments_fakt || '-' }}
+        <span data-testid="ShComplit-ActualShipping-DateLabel">
+          <strong data-testid="ShComplit-ActualShipping-Title"
+            >Дата фактический отгрузки:
+          </strong>
+          <span data-testid="ShComplit-ActualShipping-DateValue">
+            {{ state.date_shipments_fakt || '-' }}
+          </span>
         </span>
       </p>
-      <p style="width: 100%">
-        <span
-          ><strong>ФИО сборщика: </strong>
-          {{ state.creater_user ? state.creater_user?.initial : 'Не выбран' }}
+      <p style="width: 100%" data-testid="ShComplit-ActualShipping-Paragraph">
+        <span data-testid="ShComplit-AssemblerInitial-Label">
+          <strong data-testid="ShComplit-AssemblerInitial-Title"
+            >ФИО сборщика:
+          </strong>
+          <span data-testid="ShComplit-Assembler-InitialValue">
+            {{ state.creater_user ? state.creater_user?.initial : 'Не выбран' }}
+          </span>
         </span>
-        <span
-          ><strong>ФИО контроль: </strong>
-          {{
-            state.responsible_user
-              ? state.responsible_user?.initial
-              : 'Не выбран'
-          }}
+        <span data-testid="ShComplit-Controller-InitialLabel">
+          <strong>ФИО контроль: </strong>
+          <span data-testid="ShComplit-Controller-InitialValue">
+            {{
+              state.responsible_user
+                ? state.responsible_user?.initial
+                : 'Не выбран'
+            }}
+          </span>
         </span>
       </p>
     </div>
 
-    <div class="wh_50p">
-      <div>
-        <h3>Примечание</h3>
-        <textarea maxlength="250" v-model="state.description"></textarea>
+    <div class="wh_50p" data-testid="ShComplit-Note-Block">
+      <div data-testid="ShComplit-Note-Wrapper">
+        <h3 data-testid="ShComplit-Note-Heading">Примечание</h3>
+        <textarea
+          maxlength="250"
+          v-model="state.description"
+          data-testid="ShComplit-Note-Textarea"
+        ></textarea>
       </div>
       <TableDocument
         v-if="state.documentsData.length"
         :title="''"
         :key="state.table_document_key"
         :documents="state.documentsData"
+        data-testid="ShComplit-TableDocument"
       />
 
-      <div style="margin-bottom: 50px">
-        <h3>Добавить файлы</h3>
-        <div style="height: 50px">
-          <FileLoader :typeGetFile="'getfile'" @unmount="file_unmount" />
+      <div data-testid="ShComplit-AddFiles-Wrapper" style="margin-bottom: 50px">
+        <h3 data-testid="ShComplit-AddFiles-Heading">Добавить файлы</h3>
+        <div
+          data-testid="ShComplit-AddFiles-FileLoaderBlock"
+          style="height: 50px"
+        >
+          <FileLoader
+            :typeGetFile="'getfile'"
+            @unmount="file_unmount"
+            data-testid="ShComplit-AddFiles-FileLoader"
+          />
         </div>
       </div>
       <div
         class="btn-control"
         v-if="state.hasAcess && state.btn_update"
         style="margin-top: 50px"
+        data-testid="ShComplit-Update-ButtonContainer"
       >
-        <button class="btn-small" @click="updateShComplite">
+        <button
+          class="btn-small"
+          @click="updateShComplite"
+          data-testid="ShComplit-Update-Button"
+        >
           Внести изменения
         </button>
       </div>
     </div>
-    <ModalKomplect
-      v-if="state.parametrs_komplect"
-      :key="state.komplect_generate_key"
-      :parametrs="state.parametrs_komplect"
-      :change_complect="state.change_complect"
-    />
+
     <ModalOpenFile
       :parametrs="state.docFiles"
       v-if="state.showModalFiles"
       :key="state.keyWhenModalGenerateFileOpen"
+      :data-testid="`ShComplit-OpenFie${state.keyWhenModalGenerateFileOpen}`"
     />
   </div>
 </template>
@@ -99,7 +140,6 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import TableDocument from '@/components/FileBase/TableDocument';
-import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
@@ -118,7 +158,6 @@ const state = reactive({
   isChangeFolderFile: false,
   formData: new FormData(),
 
-  parametrs_komplect: null,
   komplect_generate_key: random(1, 999),
   showModalUser: false,
   keyModalUser: random(1, 999),

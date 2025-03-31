@@ -5,8 +5,10 @@
     :is-disabled="state.isDisabled"
     :list="getListMaterial()"
     v-model="state.material"
+    is-designation-possible-to-edit
     @response="response"
     :getOne="props.getOneMaterial"
+    @unmount="closeModal"
   >
     <MaterialTableList
       @set="unmountSetMaterial"
@@ -35,13 +37,14 @@ const props = withDefaults(defineProps<IModalBaseMaterialProps>(), {
   matLightList: false
 });
 
-const emits = defineEmits(['responsMaterial']);
+const emits = defineEmits(['responsMaterial', 'unmount']);
 
 const state = reactive({
   material: null,
   isDisabled: true,
   materialList: [],
   pokDetList: [],
+  openModal: false,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseMaterial', 'changeEverything')
   )
@@ -69,10 +72,12 @@ onMounted(async () => {
           }
         }
       } else {
-        await materialStore.fetchGetOneMaterial({
-          id: item?.id,
-          light: true
-        });
+        if (item?.id) {
+          await materialStore.fetchGetOneMaterial({
+            id: item.id,
+            light: true
+          });
+        }
         if (item.instance_type == 2) {
           state.pokDetList.push(item);
         } else if (item.instance_type == 3 || item.instance_type == 1) {
@@ -83,11 +88,18 @@ onMounted(async () => {
   }
   state.openModal = true;
 });
+
+const closeModal = (): void => {
+  state.openModal = false;
+  setTimeout(() => {
+    emits('unmount');
+  }, 100);
+};
 </script>
 
 <style scoped>
 .base-modal {
-  width: 95%;
+  width: min-content;
 }
 
 :deep(.switch) {
@@ -102,5 +114,13 @@ onMounted(async () => {
 
 :deep(table.table-yui-kit tbody.table-yui-kit__tbody) {
   min-height: 62vh;
+}
+
+:deep(div.tables) {
+  gap: 15px;
+}
+
+:deep(div.switch) {
+  margin-top: 0;
 }
 </style>

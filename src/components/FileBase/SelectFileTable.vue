@@ -11,7 +11,10 @@
             </th>
             <th class="table-yui-kit__th colored" width="104px">Дата</th>
             <th class="table-yui-kit__th colored" width="206px">Примечание</th>
-            <th class="table-yui-kit__th colored" width="52px">
+            <th
+              class="table-yui-kit__th colored table-yui-kit__center"
+              width="52px"
+            >
               <YCheckbox
                 size="small"
                 @update:modelValue="checked => checkFileAll(checked)"
@@ -22,9 +25,9 @@
           <tr class="table-yui-kit__tr">
             <td colspan="6" class="table-yui-kit__td table-yui-kit__td-search">
               <YSearch
-                placeholder="Поиск по Наименованию"
+                placeholder="Поиск по наименованию"
                 v-model="state.searchData"
-                :show-history="true"
+                show-history
               />
             </td>
           </tr>
@@ -40,6 +43,13 @@
             :key="file.id"
             class="table-yui-kit__tr"
             @dblclick="dbEvent(file)"
+            @click="
+              () =>
+                checkFile(
+                  file,
+                  !state.checkedDocuments.some(p => p.id === file.id)
+                )
+            "
             :class="{
               ban: file.ban,
               ava: file.ava
@@ -56,7 +66,12 @@
             <td class="table-yui-kit__td table-yui-kit__td-left" width="206px">
               {{ file.description }}
             </td>
-            <td class="table-yui-kit__td center" width="52px" @dblclick.stop>
+            <td
+              class="table-yui-kit__td center"
+              width="52px"
+              @dblclick.stop
+              @click.stop
+            >
               <YCheckbox
                 size="small"
                 @update:modelValue="checked => checkFile(file, checked)"
@@ -254,5 +269,12 @@ table.table-yui-kit {
 
 :deep(.checkbox-yui-kit) {
   cursor: pointer;
+}
+
+.table-yui-kit__center {
+  vertical-align: center;
+  & .checkbox-yui-kit {
+    margin-top: 7px;
+  }
 }
 </style>

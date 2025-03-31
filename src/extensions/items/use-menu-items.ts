@@ -82,12 +82,6 @@ export const useMenuItems = [
     accessKey: 'actions'
   },
   {
-    path: '/layot',
-    icon: 'theComplaint',
-    label: 'leftMenu.reclamation',
-    accessKey: 'complaint'
-  },
-  {
     path: '/archive',
     icon: 'archive',
     label: 'leftMenu.archive',

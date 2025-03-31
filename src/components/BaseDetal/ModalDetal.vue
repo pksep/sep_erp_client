@@ -13,14 +13,28 @@
         <span class="short-information__information-title">Наименование: </span>
         <div class="short-information__information-text">
           <span>{{ state.getOneSelectDetal.name }}</span>
-          <YCopyIcon :content="state.getOneSelectDetal.name" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.getOneSelectDetal.name" />
+          </YTooltip>
         </div>
       </div>
       <div class="short-information__information">
         <span class="short-information__information-title"> Обозначение: </span>
         <div class="short-information__information-text">
           <span> {{ state.getOneSelectDetal.designation }}</span>
-          <YCopyIcon :content="state.getOneSelectDetal.designation" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.getOneSelectDetal.designation" />
+          </YTooltip>
         </div>
       </div>
       <h4 class="short-information__category-title short-information__media">
@@ -114,9 +128,8 @@
       <div class="short-information__category">
         <h4 class="short-information__category-title">Описание / Примечание</h4>
         <YTextarea
-          class="initial"
           maxlength="250"
-          disabled
+          readonly
           title="Описание"
           placeholder="Отсутствует"
           v-model="state.getOneSelectDetal.description"
@@ -144,7 +157,7 @@
     @unmount="unmount_tech_process"
     :tech-process-id="state.techProcess?.id"
   />
-  <Loader v-if="state.loader" />
+  <Loader v-if="state.loader" data-testid="ModalDetal-Loader" />
 </template>
 <script setup lang="ts">
 /**

@@ -1,0 +1,121 @@
+<template>
+  <YModal
+    class="modal-right right-menu-modal"
+    v-bind="props"
+    :open="state.openModal"
+    @close="$emit('unmount-close')"
+  >
+    <div class="modal-right__content">
+      <div class="modal-right__main" :class="classMain">
+        <h4 v-if="$slots['title']" class="modal-right__title">
+          <slot name="title"></slot>
+        </h4>
+
+        <slot></slot>
+      </div>
+
+      <div v-if="$slots['bottom']" class="modal-right__bottom">
+        <slot name="bottom"></slot>
+      </div>
+    </div>
+  </YModal>
+</template>
+
+<script setup lang="ts">
+import { IYModal } from '@/UI/interfaces/interfaces';
+import { computed, onMounted, onUnmounted, reactive, useSlots } from 'vue';
+
+defineOptions({
+  name: 'ModalRight'
+});
+
+const slots = useSlots();
+const props = withDefaults(defineProps<IYModal>(), {
+  width: 'clamp(587px, 30vw, 900px)',
+  height: '100vh'
+});
+const emit = defineEmits<{
+  (e: 'unmount-close'): void;
+}>();
+
+const state = reactive<{
+  openModal: boolean;
+}>({
+  openModal: false
+});
+
+const classMain = computed(() => [
+  {
+    'modal-right__main_with-bottom': Boolean(slots.bottom)
+  }
+]);
+
+const closeModal = () => {
+  state.openModal = false;
+
+  emit('unmount-close');
+};
+
+onUnmounted(() => {
+  closeModal();
+});
+
+onMounted(() => {
+  state.openModal = true;
+});
+</script>
+
+<style scoped>
+.modal-right {
+  --modal-right-vertical-padding: 30px;
+  --modal-right-horizontal-padding: 30px;
+  position: fixed;
+
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+  width: max-content;
+}
+
+.modal-right__content,
+.modal-right__main {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-right__content {
+  padding: var(--modal-right-vertical-padding)
+    var(--modal-right-horizontal-padding);
+
+  justify-content: space-between;
+
+  width: 100%;
+  height: 100%;
+}
+
+.modal-right__main {
+  gap: 15px;
+}
+
+.modal-right__main_with-bottom {
+  padding-bottom: var(--modal-right-vertical-padding);
+}
+.modal-right__title {
+  margin: 0;
+  color: var(--black, #000);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.modal-right__bottom {
+  position: sticky;
+  z-index: 1;
+  padding: 15px;
+  width: 100%;
+  bottom: var(--modal-right-vertical-padding);
+
+  background-color: var(--white);
+
+  border-radius: 10px;
+  box-shadow: 0 0 22px 0 rgba(0, 0, 0, 0.07);
+}
+</style>

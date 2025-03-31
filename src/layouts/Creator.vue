@@ -10,11 +10,11 @@
               v-if="props.is === ActionEntityTypes.product"
               class="editor__information-inputs"
             >
-              <span>Заводской номер: </span>
+              <span>Артикул: </span>
               <YInput
                 class="initial editor__information-input"
                 v-model="state.obj.articl"
-                placeholder="Введите заводской номер"
+                placeholder="Введите артикул"
               />
             </div>
             <div class="editor__information-inputs">
@@ -25,39 +25,13 @@
                 placeholder="Введите обозначение"
               />
             </div>
-            <div
-              :class="`editor__information-inputs ${
-                props.is === ActionEntityTypes.product ? 'w-full' : ''
-              }`"
-            >
+            <div class="editor__information-inputs w-full">
               <span>Наименование: </span>
               <YInput
-                :class="`initial editor__information-input  ${
-                  props.is === ActionEntityTypes.product ? 'w-full' : ''
-                }`"
+                class="initial editor__information-input w-full"
                 v-model="state.obj.name"
                 placeholder="Введите наименование"
               />
-            </div>
-            <div v-if="props.is !== ActionEntityTypes.product">
-              <YSelectFilter
-                class="editor__information-responsible"
-                :options="unwrapTitle(state.getUsers)"
-                :default-option="defaultOptionResponsible"
-                title="Ответственный:"
-                @change="filterUsers"
-              />
-            </div>
-            <div
-              v-if="props.is !== ActionEntityTypes.product"
-              class="editor__information-attention"
-            >
-              <label
-                class="editor__information-attention__label"
-                for="attention"
-                >Выделить в поиске
-              </label>
-              <YCheckbox size="big" v-model="state.obj.attention" />
             </div>
           </div>
           <!-- row 2 -->
@@ -74,18 +48,17 @@
             </template>
           </div>
           <!-- row 3 -->
-          <div
-            v-if="props.is === ActionEntityTypes.product"
-            class="editor__information-btns"
-          >
-            <div class="editor__information-attention">
+          <div class="editor__information-btns">
+            <div
+              v-if="props.is === ActionEntityTypes.product"
+              class="editor__information-attention"
+            >
               <label
                 class="editor__information-attention__label"
                 for="attention"
                 >Кастомное изделие
               </label>
               <YCheckbox
-                size="big"
                 v-model="state.obj.is_custom"
                 @change="handleChangeIsCustom"
               />
@@ -96,7 +69,7 @@
                 for="attention"
                 >Выделить в поиске
               </label>
-              <YCheckbox size="big" v-model="state.obj.attention" />
+              <YCheckbox v-model="state.obj.attention" />
             </div>
             <div>
               <YSelectFilter
@@ -117,6 +90,7 @@
             @unmount-response-list="responseList"
             :izd="state.obj"
             :key="state.obj.id"
+            data-testid="Editor-Specification"
           />
         </section>
         <section class="editor__characteristic">
@@ -126,25 +100,32 @@
                 ? 'Характеристики детали'
                 : 'Характеристики'
             "
+            :entity-type="props.is"
             v-model="state.obj.characteristic"
             :style="props.style?.characteristics"
           />
-          <CharacteristicTable
+          <CharacteristicBlanksTable
             title="Характеристики заготовки"
             v-if="props.is === ActionEntityTypes.detal"
             v-model="state.obj.workpieceCharacterization"
-            no-added-btn
             :style="props.style?.characteristicsZag"
+            :mat-zag="state.obj.matZag"
+            :mat-zag-zam="state.obj.matZagZam"
+            @change-mat-zag="val => (state.obj.matZag = val)"
+            @change-mat-zag-zam="val => (state.obj.matZagZam = val)"
+            :mass-detal="+state.obj.characteristic?.[0]?.znach || 0"
           />
-          <CharacteristicTable
-            :title="
-              props.is === ActionEntityTypes.detal
-                ? 'Параметры детали'
-                : 'Параметры'
-            "
+
+          <ParameterDetailsTable
+            v-if="props.is === ActionEntityTypes.detal"
+            title="Параметры детали"
             v-model="state.obj.parametrs"
-            :no-added-btn="props.is === ActionEntityTypes.detal"
-            :no-deleted-btn="props.is === ActionEntityTypes.detal"
+          />
+
+          <CharacteristicTable
+            v-else
+            title="Параметры"
+            v-model="state.obj.parametrs"
             :style="props.style?.parametrs"
           />
         </section>
@@ -162,33 +143,7 @@
         </section>
         <section class="editor__specification-media">
           <h3 class="editor__specification-headings">Медиа файлы</h3>
-          <template v-if="state.obj.documents?.length">
-            <MediaSlider :data="state.obj.documents" ref="mediaSliderRef" />
-            <div class="editor__table-document">
-              <TableDocument
-                :documents="state.obj.documents"
-                :key="state.obj.id"
-                :change-slide="changeSlide"
-                show-all
-                enable-change
-                @unmount="unmountFileModal"
-              />
-            </div>
-          </template>
-
-          <div class="editor__specification-media__dnd">
-            <DragAndDrop title="Прикрепить документ" @unmount="fileUnmount" />
-          </div>
-          <YButton
-            @click="addFileModal"
-            class="editor__specification-media__btn"
-            size="small"
-          >
-            <template v-slot:left-icon>
-              <YIcon width="16" height="16" name="plus" />
-            </template>
-            Добавить из базы
-          </YButton>
+          <AttachFileComponent v-model="state.obj.documents" editable />
         </section>
       </div>
     </section>
@@ -243,25 +198,25 @@ import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useRoute } from 'vue-router';
 import {
   ActionEntityTypes,
-  isThisExclusionDesignation,
-  ModelDocuments
+  isThisExclusionDesignation
 } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
+import { unwrapTitle } from '@/utils';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
 import CharacteristicTable from '@/components/Editor/CharacteristicTable';
-import DragAndDrop from '@/UI/DragDropFile';
-import MediaSlider from '@/components/FileBase/MediaSlider.vue';
-import TableDocument from '@/components/FileBase/TableDocument';
 import Specification from '@/components/Specification/Specification';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
-import type { ICreatorProps } from './interfaces/interfaces';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import NodeTable from '@/components/FileBase/NodeTable';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
-import { unwrapTitle } from '@/utils';
+import CharacteristicBlanksTable from '@/components/Editor/CharacteristicBlanksTable';
+import ParameterDetailsTable from '@/components/Editor/ParameterDetailsTable';
+import AttachFileComponent from '@/components/FileBase/AttachFileComponent';
+
+import type { ICreatorProps } from './interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -293,7 +248,8 @@ const state = reactive({
         ez: 'кг',
         znach: 0,
         disabled: true,
-        notEditable: props.is === ActionEntityTypes.detal
+        notEditable: props.is === ActionEntityTypes.detal,
+        editableZnach: true
       }
     ],
     list: {
@@ -304,7 +260,10 @@ const state = reactive({
     },
     documents: [],
     techProcesses: {},
-    accessory: {}
+    accessory: {},
+    workpieceCharacterization: [],
+    matZag: null,
+    matZagZam: null
   },
   formData: null,
   informationButtons: [
@@ -346,8 +305,7 @@ const state = reactive({
       {
         key: 'Тип обьекта:',
         value: getTypeObject(props.is)
-      },
-      { key: 'Обозначение:', value: state.obj.designation }
+      }
     ])
   },
   idWithThisDesignation: -1,
@@ -365,7 +323,6 @@ const emits = defineEmits(['save']);
 const defaultOptionResponsible = ref(null);
 
 const obj = defineModel();
-const mediaSliderRef = ref(null);
 
 const unmountFileModal = (res): void => {
   if (res)
@@ -376,9 +333,6 @@ const unmountFileModal = (res): void => {
         : PATH_TO_FILE_CDN + file.path
     }));
 };
-
-const fileUnmount = (res: ModelDocuments): Promise<void> =>
-  res?.files.map(file => state.obj.documents.push(file));
 
 const unmountTechProcess = (techProcesses): void => {
   if (!techProcesses?.id) return;
@@ -398,7 +352,6 @@ const checkDesignationUniq = async () => {
 
 const openTechnologyProcess = (): any => {
   state.parametrs.techProcessesModal = true;
-  state.parametrs.techProcessesKey = random(1, 100);
 };
 
 const responseList = (responseObj): void => {
@@ -514,6 +467,12 @@ const save = async (): Promise<void> => {
     JSON.stringify(state.obj.list.material)
   );
 
+  if (props.is === ActionEntityTypes.detal) {
+    state.obj.matZag && state.formData.append('mat_zag', state.obj.matZag.id);
+    state.obj.matZagZam &&
+      state.formData.append('mat_zag_zam', state.obj.matZagZam.id);
+  }
+
   const files = state.obj.documents.map(file => file.id);
   state.formData.append('file_base', JSON.stringify(files));
 
@@ -526,15 +485,6 @@ const save = async (): Promise<void> => {
     showMessage('', `${getTypeObject(props.is)} успешно Создана.`, 's');
   }
   state.formData = null;
-};
-
-const addFileModal = (): void => {
-  state.parametrs.fileModal = true;
-  state.parametrs.fileKey = random(1, 999);
-};
-
-const changeSlide = (id: number): void => {
-  mediaSliderRef.value.changeSlide(id);
 };
 
 watch(
@@ -565,13 +515,13 @@ const handleChangeIsCustom = (checked: boolean): void => {
 
 onMounted(async () => {
   if (props.action !== ActionsEnum.create) {
-    state.obj = obj.value;
+    state.obj = JSON.parse(JSON.stringify(obj.value));
   } else if (obj.value) {
     state.obj = { ...obj.value, ...state.obj };
   }
 
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   defaultOptionResponsible.value = state.getUsers.find(
     val => val.id === state.obj.responsible
   )?.login;
@@ -670,6 +620,10 @@ onMounted(async () => {
       display: grid;
       gap: 12px;
 
+      & .editor__information-input {
+        margin-left: 0;
+      }
+
       & span {
         height: 18px;
       }
@@ -722,7 +676,7 @@ onMounted(async () => {
   gap: 15px;
 
   & .editor__information-responsible {
-    margin-left: 13px;
+    margin-left: 5px;
   }
 
   & button.button-yui-kit {
@@ -731,10 +685,6 @@ onMounted(async () => {
     text-align: center;
     justify-content: center;
     letter-spacing: 0.08px;
-  }
-
-  & .editor__information-attention {
-    margin-left: 5px;
   }
 }
 
@@ -761,10 +711,6 @@ onMounted(async () => {
 .editor__information-responsible {
   & :deep(.filter__header) {
     max-height: 44px;
-  }
-
-  & :deep(.filter__options) {
-    max-height: 250px;
   }
 
   & :deep(.filter__options) {
@@ -803,5 +749,10 @@ onMounted(async () => {
 
 .w-full {
   width: 100%;
+  max-width: 565px;
+}
+
+section {
+  border-radius: 5px;
 }
 </style>

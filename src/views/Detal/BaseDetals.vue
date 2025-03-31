@@ -94,7 +94,7 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import { eSelectSpan, IzdType } from '@sep-erp-server/zod-shared';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
@@ -138,6 +138,8 @@ const createDialogElements = [
 
 const state = reactive({
   tr_cb: null,
+  keyPromptMini: null,
+  selectEntityType: IzdType.product,
   tr_product: null,
   tr: null,
   detalModalKey: random(1, 999),

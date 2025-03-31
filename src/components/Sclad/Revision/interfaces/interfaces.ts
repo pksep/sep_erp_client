@@ -1,11 +1,12 @@
 import { EntityTypes } from '@sep-erp-server/zod-shared';
+import type { IDataTestidProp } from '@/utils/types/types';
 
-export interface ITableRevisionProps {
+export interface ITableRevisionProps extends IDataTestidProp {
   typeObject?: EntityTypes;
   selectedItemName: string;
 }
 
-export interface ITableRevisionPaginationProps {
+export interface ITableRevisionPaginationProps extends IDataTestidProp {
   isTypeChanged: boolean;
   typeObject: EntityTypes;
   totalCount: number;

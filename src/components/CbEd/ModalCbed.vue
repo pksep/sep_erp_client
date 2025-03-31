@@ -12,7 +12,14 @@
         <span class="short-information__information-title">Наименование: </span>
         <div class="short-information__information-text">
           <span>{{ state.selectedCbEd.name }}</span>
-          <YCopyIcon :content="state.selectedCbEd.name" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.selectedCbEd.name" />
+          </YTooltip>
         </div>
       </div>
 
@@ -20,7 +27,14 @@
         <span class="short-information__information-title"> Обозначение: </span>
         <div class="short-information__information-text">
           <span> {{ state.selectedCbEd.designation }}</span>
-          <YCopyIcon :content="state.selectedCbEd.designation" />
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.selectedCbEd.designation" />
+          </YTooltip>
         </div>
       </div>
       <h4 class="short-information__category-title short-information__media">
@@ -112,9 +126,8 @@
       <div class="short-information__category">
         <h4 class="short-information__category-title">Описание / Примечание</h4>
         <YTextarea
-          class="initial"
           maxlength="250"
-          disabled
+          readonly
           title="Описание"
           placeholder="Отсутствует"
           v-model="state.selectedCbEd.description"
@@ -141,8 +154,9 @@
     :entity-type="IzdType.cbed"
     :documents="state.selectedCbEd.documents"
     @unmount="unmount_tech_process"
+    :data-testid="`ModalCbed-ModalTechProcess${state.selectedCbEd?.id}`"
   />
-  <Loader v-if="state.loader" />
+  <Loader v-if="state.loader" data-testid="ModalCbed-Loader" />
 </template>
 <script setup lang="ts">
 /**
@@ -165,9 +179,8 @@ import {
   ModuleInclude,
   openInNewTab
 } from '@sep-erp-server/zod-shared';
-
 import { IModalCbedProps } from '@/components/CbEd/interfaces/interfaces';
-import Accessory from '@/components/Accessory/Accessory.vue';
+import Accessory from '@/components/Accessory/Accessory';
 import { checkIsArrayExist } from '@/utils';
 
 const cbedStore = useCbedStore();
@@ -192,7 +205,8 @@ const state = reactive({
   listCbed: [],
 
   techProcessIsShow: false,
-  techProcessKey: random(10, 999)
+  techProcessKey: random(10, 999),
+  tableSpecification: []
 });
 
 const mediaSliderRef = ref(null);

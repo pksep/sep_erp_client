@@ -61,6 +61,7 @@
             v-if="state.showMiniModal && state.itemFiles"
             :item-files="state.itemFiles"
             @unmount="exitModalAttach"
+            data-testid="BaseFile-Assign"
           />
         </div>
       </div>
@@ -68,6 +69,7 @@
         :key="state.nodeTableKey"
         v-if="state.itemFiles"
         :file="state.itemFiles"
+        :data-testid="`BaseFile-NodeTable${state.nodeTableKey}`"
       />
     </div>
     <ModalOpenFile
@@ -75,7 +77,6 @@
       :parametrs="state.itemFiles"
       editable
       @unmount="unmount"
-      :key="state.keyWhenModalGenerateFileOpen"
     />
     <BanDialog
       :dialogOpen="state.banDialogOpen"
@@ -161,13 +162,11 @@ const getFilesToClick = (file): void => {
 
 const dbPushFile = (file): void => {
   if (file) {
-    state.keyWhenModalGenerateFileOpen = random(5, 999);
     state.showModalOpenFile = true;
   } else {
     filesStore.fetchFileById(file.id).then(res => {
       if (!res) return false;
       state.itemFiles = { ...res, type_open_modal: 'edit' };
-      state.keyWhenModalGenerateFileOpen = random(5, 999);
       state.showModalOpenFile = true;
     });
   }

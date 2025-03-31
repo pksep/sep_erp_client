@@ -1,20 +1,36 @@
 <template>
-  <div class="main">
-    <h3>Онлайн табло</h3>
-    <BoardFilters @unmount="unmountRefreshFilter" />
+  <div data-testid="OnlineBoard-main" class="main">
+    <h3 data-testid="OnlineBoard-title">Онлайн табло</h3>
+    <BoardFilters
+      data-testid="OnlineBoard-boardFilters"
+      @unmount="unmountRefreshFilter"
+    />
     <OperationTable
+      data-testid="OnlineBoard-operationTable"
       :items="state.getOnlineBoardItems"
       :key="state.keyOperationTable"
-      :workingType="state.workingType"
+      :working-type="state.workingType"
     />
 
-    <div class="container__out-btn-control">
-      <div class="btn-control out-btn-control wh_70p">
-        <button class="btn-small btn-add" @click="printPage">Печать</button>
+    <div
+      data-testid="OnlineBoard-btnControlContainer"
+      class="container__out-btn-control"
+    >
+      <div
+        data-testid="OnlineBoard-btnControl"
+        class="btn-control out-btn-control wh_70p"
+      >
+        <button
+          data-testid="OnlineBoard-PrintButton"
+          class="btn-small btn-add"
+          @click="printPage"
+        >
+          Печать
+        </button>
       </div>
     </div>
 
-    <Loader v-if="state.loader" />
+    <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
   </div>
 </template>
 

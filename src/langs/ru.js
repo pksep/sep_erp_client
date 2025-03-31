@@ -1,7 +1,19 @@
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+
 export default {
   views: {
     settings: {
-      unitsOfMeasurement: 'Единицы измерения'
+      unitsOfMeasurement: 'Единицы измерения',
+      technologicalProcessOperations: 'Операции технологического процесса'
+    }
+  },
+  roles: {
+    title: {
+      base: 'Базы',
+      production: 'Произвоство',
+      storage: 'Склад',
+      others: 'Остальное',
+      settings: 'Настройки'
     }
   },
   sclad: {
@@ -110,7 +122,7 @@ export default {
   typeUnits: {
     'technical units': 'Технические единицы',
     'economic units': 'Экономические единицы',
-    'volume units': 'Единицы объема',
+    'volume units': 'Единицы объёма',
     'area units': 'Единицы площади',
     'time units': 'Единицы времени',
     'length units (length l width a height b)':
@@ -128,20 +140,73 @@ export default {
     pcs: 'шт',
     l: 'л',
     m3: 'м3',
-    'square meter': 'квадратный метр',
-    day: 'день',
-    meter: 'метр',
-    millimeter: 'миллиметр',
-    kilogram: 'килограмм',
-    'kg per cubic meter': 'килограмм на кубический метр',
-    piece: 'штука',
-    liter: 'литр',
-    'cubic meter': 'кубический метр'
+    'square meter': 'Квадратный метр',
+    day: 'День',
+    meter: 'Метр',
+    millimeter: 'Миллиметр',
+    kilogram: 'Килограмм',
+    'kg per cubic meter': 'Килограмм на кубический метр',
+    piece: 'Штука',
+    liter: 'Литр',
+    'cubic meter': 'Кубический метр',
+    'full record': 'Полная запись',
+    'short record': 'Краткая запись'
   },
   entityNames: {
-    detal: 'Деталь',
-    material: 'Материал',
-    product: 'Изделие',
-    cbed: 'Сборочная единица'
+    [ActionEntityTypes.product]: 'Продукт',
+    [ActionEntityTypes.cbed]: 'Сборочная единица',
+    [ActionEntityTypes.rack]: 'Стеллаж',
+    [ActionEntityTypes.tools]: 'Инструменты',
+    [ActionEntityTypes.shcomplit]: 'Отгруженные Заказы',
+    [ActionEntityTypes.detal]: 'Деталь',
+    [ActionEntityTypes.equipment]: 'Оборудование',
+    [ActionEntityTypes.provider]: 'Поставщик',
+    [ActionEntityTypes.document]: 'Документ',
+    [ActionEntityTypes.material]: 'Материал',
+    [ActionEntityTypes.instrument]: 'Инструмент',
+    [ActionEntityTypes.tech_process]: 'Технологический процесс',
+    [ActionEntityTypes.buyer]: 'Покупатель',
+    [ActionEntityTypes.inventary]: 'Инвентарь',
+    [ActionEntityTypes.shipment]: 'Отгрузка',
+    [ActionEntityTypes.metaloworking]: 'Металлообработка',
+    [ActionEntityTypes.ass]: 'Сборка',
+    [ActionEntityTypes.assembly_kit]: 'Комплект сборки',
+    [ActionEntityTypes.stock_order]: 'Заказ на склад',
+    [ActionEntityTypes.stock_order_item]: 'Элемент заказа на склад',
+    [ActionEntityTypes.operation]: 'Операция',
+    [ActionEntityTypes.mark]: 'Отметка о выполнении',
+    [ActionEntityTypes.user]: 'Пользователь',
+    [ActionEntityTypes.role]: 'Роль',
+    [ActionEntityTypes.issue]: 'Задача',
+    [ActionEntityTypes.movement_object]: 'Объект перемещения',
+    [ActionEntityTypes.waybill]: 'Приход на склад',
+    [ActionEntityTypes.deliveries]: 'Поставки',
+    [ActionEntityTypes.production_task]: 'Производственная задача',
+    [ActionEntityTypes.type_operation]: 'Тип операции'
+  },
+  staff: {
+    table: {
+      headers: {
+        tabel: 'Табельный номер',
+        jobTitle: 'Должность',
+        fullName: 'ФИО'
+      }
+    }
+  },
+  technologicalProcessOperations: {
+    table: {
+      headers: {
+        nameOperation: 'Наименование операции',
+        accounting: 'Учёт выработки сотрудником в нормо-часах',
+        others: 'Прочие параметры',
+        preparatory: 'Подготовительное',
+        auxiliary: 'Вспомогательное',
+        main: 'Основное',
+        CHPU: 'С ЧПУ',
+        cutCicrle: 'Резка круга/профиля',
+        cutList: 'Листовая резка',
+        responsible: 'Ответственные лица'
+      }
+    }
   }
 };

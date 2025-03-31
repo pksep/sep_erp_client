@@ -1,5 +1,6 @@
 import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import { IDataTestidProp } from '@/utils/types/types';
 import { EnumCompanyType } from '@sep-erp-server/zod-shared';
 
 type listItem = {
@@ -10,7 +11,18 @@ type listItem = {
   units: number;
 };
 
-export interface IBasePaginationTableProps {
+export interface IYModal {
+  open?: boolean;
+  width?: string;
+  height?: string;
+}
+
+export interface IModalConfirm extends IYModal {
+  confirmLabel?: string;
+  cancelLabel?: string;
+}
+
+export interface IBasePaginationTableProps extends IDataTestidProp {
   type: string;
   width?: string;
   itemsLength?: number;
@@ -21,19 +33,20 @@ export interface IBasePaginationTableProps {
   listDetal?: listItem[];
 }
 
-export interface ICheckboxProps {
+export interface ICheckboxProps extends IDataTestidProp {
   defaultValue?: boolean;
   item?: any;
 }
 
-export interface IDatePicterProps {
+export interface IDatePicterProps extends IDataTestidProp {
   // Задается только 1 раз,
   // Формат DD.MM.YYYY
   dateStart?: string;
   noFormat?: boolean;
+  isDisabled?: boolean;
 }
 
-export interface IDatePicterRangeProps {
+export interface IDatePicterRangeProps extends IDataTestidProp {
   set_ranges?: {
     end: Date;
     start: Date;
@@ -41,13 +54,13 @@ export interface IDatePicterRangeProps {
   fromTodayTime?: boolean;
 }
 
-export interface IDragDropFileProps {
+export interface IDragDropFileProps extends IDataTestidProp {
   typeGetFile?: string;
   singleFileMode?: boolean;
   title?: string;
 }
 
-export interface IDynamicComponentTableProps {
+export interface IDynamicComponentTableProps extends IDataTestidProp {
   items?: any[];
   type?: string;
   title: string;
@@ -57,31 +70,31 @@ export interface IDynamicComponentTableProps {
   selectedItemId?: number;
 }
 
-export interface ILoaderProps {
+export interface ILoaderProps extends IDataTestidProp {
   description?: string;
 }
 
-export interface IMiniNavigationProps {
+export interface IMiniNavigationProps extends IDataTestidProp {
   defaultIndex?: number;
   arrData?: any[];
   pos?: 'x' | 'y';
   default_item?: boolean;
 }
 
-export interface IModalDescriptionProps {
+export interface IModalDescriptionProps extends IDataTestidProp {
   parametrs?: string;
   openModal: boolean;
 }
 
-export interface IModalPromptMiniProps {
+export interface IModalPromptMiniProps extends IDataTestidProp {
   text: string;
 }
 
-export interface IPaginationProps {
+export interface IPaginationProps extends IDataTestidProp {
   len?: number;
 }
 
-export interface IPaginationTableProps {
+export interface IPaginationTableProps extends IDataTestidProp {
   showSearch?: boolean;
   items?: any[];
   type?: string;
@@ -100,16 +113,16 @@ export interface IPaginationTableProps {
   filterParams?: IFilterBaseDetal;
 }
 
-export interface IQuickFilterProps {
+export interface IQuickFilterProps extends IDataTestidProp {
   hide_filter_responsibil?: boolean;
 }
 
-export interface ISearchProps {
+export interface ISearchProps extends IDataTestidProp {
   placeholder?: string;
   search_data?: string;
 }
 
-export interface ISelectObjectProps {
+export interface ISelectObjectProps extends IDataTestidProp {
   selectIsMany?: boolean;
   isShowDetal?: boolean;
 }
@@ -155,4 +168,8 @@ export interface IFilterSelectProps {
   title: string;
   selectedLabel: string | null;
   isOpenModal?: boolean;
+}
+
+export interface IAccordionButton {
+  isOpen: boolean;
 }

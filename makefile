@@ -17,7 +17,7 @@ git:
 deploy-start:
 	rsync -a production-space/views/deploy/ dist/
 	make git
-	pnpm install --strict-peer-dependencies --ignore-scripts
+	pnpm install --ignore-scripts
 
 deploy-end:
 	rsync -a build/ dist

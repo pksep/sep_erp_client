@@ -36,6 +36,15 @@ app.config.globalProperties.$tt = (mainKey, subKey = '') => {
   return translite;
 };
 
+document.documentElement.setAttribute('lang', i18n.global.locale.value);
+
+app.config.warnHandler = (msg, instance, trace) => {
+  if (msg.includes('Extraneous non-props attributes')) {
+    return;
+  }
+  console.warn(msg, trace);
+};
+
 app
   .use(piniaStore)
   .use(i18n)
@@ -65,5 +74,4 @@ app
   .component('Multiselect', Multiselect)
   // @ts-ignore
   .component('Pagination', Pagination)
-  // .component('Unicon', Unicon)
   .mount('#app');

@@ -1,5 +1,5 @@
 <template>
-  <YModal :open="state.openModal" class="modal" @close="emit('unmount')">
+  <YModal :open="state.openModal" class="modal" @close="closeModal">
     <div v-if="!state.loader && state.deepSpetification">
       <div id="modal_complect">
         <h3 class="modal-complect__title">Полная спецификация</h3>
@@ -18,11 +18,18 @@
               </span>
               <h3>
                 <span>{{ state.deepSpetification.name }}</span>
-                <YCopyIcon
-                  v-if="state.deepSpetification.name"
-                  :content="state.deepSpetification.name"
-                  class="no-print"
-                />
+                <YTooltip
+                  size="small"
+                  type="black"
+                  position="top-right"
+                  hint="Копировать"
+                >
+                  <YCopyIcon
+                    v-if="state.deepSpetification.name"
+                    :content="state.deepSpetification.name"
+                    class="no-print"
+                  />
+                </YTooltip>
               </h3>
             </div>
 
@@ -32,15 +39,26 @@
               </span>
               <h3>
                 <span> {{ state.deepSpetification.designation }}</span>
-                <YCopyIcon
-                  v-if="state.deepSpetification.designation"
-                  :content="state.deepSpetification.designation"
-                  class="no-print"
-                />
+                <YTooltip
+                  size="small"
+                  type="black"
+                  position="top-right"
+                  hint="Копировать"
+                >
+                  <YCopyIcon
+                    v-if="state.deepSpetification.designation"
+                    :content="state.deepSpetification.designation"
+                    class="no-print"
+                  />
+                </YTooltip>
               </h3>
             </div>
 
-            <YButton @click="handlePrint" type="primary" class="no-print">
+            <YButton
+              @click="handlePrint"
+              type="primary"
+              class="no-print print-button"
+            >
               <template #left-icon>
                 <YIcon width="16" height="16" name="printer" />
               </template>
@@ -49,7 +67,13 @@
           </div>
         </div>
 
-        <YAccordion open class="modal_complect_accordion">
+        <YAccordion
+          open
+          :class="{
+            modal_complect_accordion: true,
+            disabled: !state.cbeds.length
+          }"
+        >
           <template v-slot:summary>
             <h3>Сборочная единица ({{ state.cbeds.length }})</h3>
           </template>
@@ -60,14 +84,17 @@
                 <tr class="table-yui-kit__tr">
                   <th class="table-yui-kit__th colored" width="66px">№</th>
                   <th class="table-yui-kit__th colored" width="325px">Фото</th>
-                  <th class="table-yui-kit__th colored" width="325px">
+                  <th class="table-yui-kit__th colored" width="240px">
                     Обозначение
                   </th>
                   <th class="table-yui-kit__th colored" width="475px">
                     Наименование СБ
                   </th>
-                  <th class="table-yui-kit__th colored" width="255px">
+                  <th class="table-yui-kit__th colored" width="150px">
                     Кол-во
+                  </th>
+                  <th class="table-yui-kit__th colored" width="190px">
+                    Потребность
                   </th>
                 </tr>
               </thead>
@@ -98,13 +125,20 @@
                     {{ cbed.name }}
                   </td>
                   <td class="table-yui-kit__td">{{ cbed.count_to_obj }}</td>
+                  <td class="table-yui-kit__td">{{ cbed.count_to_needs }}</td>
                 </tr>
               </tbody>
             </table>
           </div>
         </YAccordion>
 
-        <YAccordion open class="modal_complect_accordion">
+        <YAccordion
+          open
+          :class="{
+            modal_complect_accordion: true,
+            disabled: !state.detals.length
+          }"
+        >
           <template v-slot:summary>
             <h3>Детали ({{ state.detals.length }})</h3>
           </template>
@@ -145,6 +179,7 @@
                   :key="detal.id"
                   class="table-yui-kit__tr"
                   @click="showInformIzdel(detal.id, IzdType.detal)"
+                  :data-testid="`ModalComplect-DetalsTableRow${detal.id}`"
                 >
                   <td class="table-yui-kit__td">{{ inx + 1 }}</td>
                   <td class="table-yui-kit__td center extra-small-padding">
@@ -187,6 +222,7 @@
                     <TableZag
                       :characteristics="detal?.workpiece_characterization"
                       :key="detal.id"
+                      :data-testid="`ModalComplect-DetalsTableBody-WorkpieceCharacterizationTable${detal.id}`"
                     />
                   </td>
                   <td class="table-yui-kit__td center">
@@ -198,7 +234,54 @@
           </div>
         </YAccordion>
 
-        <YAccordion open class="modal_complect_accordion">
+        <YAccordion
+          open
+          :class="{
+            modal_complect_accordion: true,
+            disabled: !state.materials.two.length
+          }"
+        >
+          <template v-slot:summary>
+            <h3>Покупные материалы ({{ state.materials.two.length }})</h3>
+          </template>
+
+          <div class="modal_complect_accordion__content">
+            <table class="table-yui-kit">
+              <thead class="table-yui-kit__thead">
+                <tr class="table-yui-kit__tr">
+                  <th class="table-yui-kit__th colored" width="66px">№</th>
+                  <th class="table-yui-kit__th colored" width="1118px">
+                    Наименование
+                  </th>
+                  <th class="table-yui-kit__th colored" width="260px">
+                    Кол-во
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody class="table-yui-kit__tbody">
+                <tr
+                  class="table-yui-kit__tr"
+                  v-for="(material, inx) of state.materials.two"
+                  :key="material.id"
+                  @click="openMaterial(material.id)"
+                >
+                  <td class="table-yui-kit__td">{{ inx + 1 }}</td>
+                  <td class="table-yui-kit__td left">{{ material?.name }}</td>
+                  <td class="table-yui-kit__td">{{ material.count_to_obj }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </YAccordion>
+
+        <YAccordion
+          open
+          :class="{
+            modal_complect_accordion: true,
+            disabled: !state.materials.one.length
+          }"
+        >
           <template v-slot:summary>
             <h3>Материалы для деталей ({{ state.materials.one.length }})</h3>
           </template>
@@ -238,42 +321,13 @@
           </div>
         </YAccordion>
 
-        <YAccordion open class="modal_complect_accordion">
-          <template v-slot:summary>
-            <h3>Покупные материалы ({{ state.materials.two.length }})</h3>
-          </template>
-
-          <div class="modal_complect_accordion__content">
-            <table class="table-yui-kit">
-              <thead class="table-yui-kit__thead">
-                <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th colored" width="66px">№</th>
-                  <th class="table-yui-kit__th colored" width="1118px">
-                    Наименование
-                  </th>
-                  <th class="table-yui-kit__th colored" width="260px">
-                    Кол-во
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody class="table-yui-kit__tbody">
-                <tr
-                  class="table-yui-kit__tr"
-                  v-for="(material, inx) of state.materials.two"
-                  :key="material.id"
-                  @click="openMaterial(material.id)"
-                >
-                  <td class="table-yui-kit__td">{{ inx + 1 }}</td>
-                  <td class="table-yui-kit__td left">{{ material?.name }}</td>
-                  <td class="table-yui-kit__td">{{ material.count_to_obj }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </YAccordion>
-
-        <YAccordion open class="modal_complect_accordion">
+        <YAccordion
+          open
+          :class="{
+            modal_complect_accordion: true,
+            disabled: !state.materials.three.length
+          }"
+        >
           <template v-slot:summary>
             <h3>Расходные материалы ({{ state.materials.three.length }})</h3>
           </template>
@@ -314,17 +368,20 @@
       v-if="state.parametrsDetal"
       :id="state.parametrsDetal"
       :is="ModalDetal"
+      :data-testid="`ModalComplect-ModalDetal${state.parametrsDetal}`"
     />
     <ModalCbed
       :id="state.parametrsCbed"
       :key="state.cbedModalKey"
       v-if="state.parametrsCbed"
       :is="ModalCbed"
+      :data-testid="`ModalComplect-ModalCbed${state.parametrsCbed}`"
     />
     <ModalMaterialInformation
       :key="state.materialKey"
       v-if="state.materialId"
       :id="state.materialId"
+      :data-testid="`ModalComplect-ModalMaterialInformation${state.materialId}`"
     />
     <Loader v-if="state.loader" />
   </YModal>
@@ -383,6 +440,11 @@ const handlePrint = (): void => {
   printPage('#modal_complect');
 };
 
+const closeModal = (): void => {
+  state.openModal = false;
+  emit('unmount');
+};
+
 const showInformIzdel = (id: number, type: IzdType): void => {
   if (!id) return;
   if (type === IzdType.cbed) {
@@ -400,6 +462,43 @@ const openMaterial = (id: number): void => {
   state.materialKey = random(1, 999);
   state.materialId = id;
 };
+
+// Merge Problem
+// const appendNeeds = (goalArray: any[], targetArray: any[]) => {
+//   for (const item of goalArray) {
+//     const find = targetArray.find(entity => entity.id === item.id);
+//     if (!find) continue;
+
+//     find.rowColumn = targetArray.reduce(
+//       (count, item) => (item.id === find.id ? count + 1 : count),
+//       0
+//     );
+//     find.commonNeeds = item.needs;
+//   }
+// };
+
+// const filterMaterials = (
+//   deepSpetification: any,
+//   instanceType: number
+// ): any[] => {
+//   const resultMaterials = [];
+//   const filteredMaterial = deepSpetification.materialGraph.filter(
+//     material => material.instance_type == instanceType
+//   );
+
+//   for (const material of filteredMaterial) {
+//     const materialIndex = resultMaterials.findIndex(
+//       item => item.id === material.id
+//     );
+//     if (materialIndex === -1) {
+//       resultMaterials.push(material);
+//     } else {
+//       resultMaterials[materialIndex].needs += material.needs;
+//     }
+//   }
+
+//   return resultMaterials;
+// };
 
 onBeforeMount(async () => {
   if (!props.id || !props.type) {
@@ -423,6 +522,8 @@ onBeforeMount(async () => {
     is_appended_parent_attr: true
   };
 
+  state.loader = true;
+
   state.deepSpetification =
     props.type === IzdType.cbed
       ? await cbedStore.getAllChildrensListCbed({
@@ -445,11 +546,12 @@ onBeforeMount(async () => {
       detal.zag = findMaterial;
       const { workpiece_characterization } = detal;
       findMaterial.mass =
-        (findMaterial?.mass || 0) + workpiece_characterization.mass / 100;
-      findMaterial.mass = _.round(findMaterial.mass, 2);
+        (findMaterial?.mass || 0) + workpiece_characterization?.mass || 0 / 100;
+      findMaterial.mass = _.round(findMaterial?.mass || 0, 2);
 
       findMaterial.len = findMaterial.len =
-        (findMaterial?.len || 0) + workpiece_characterization.length / 100;
+        (findMaterial?.len || 0) + workpiece_characterization?.length ||
+        0 / 100;
 
       findMaterial.len = _.round(findMaterial.len, 2);
     }
@@ -499,13 +601,17 @@ onBeforeMount(async () => {
   margin-top: 20px;
   display: flex;
   gap: 30px;
+
+  & .print-button {
+    height: 40px;
+  }
 }
 
 .description_main_block {
   & > div {
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 10px;
     margin-bottom: 10px;
 
     & > span {
@@ -534,6 +640,21 @@ onBeforeMount(async () => {
 .modal_complect_accordion {
   background-color: #f8f9fd !important;
   margin-top: 20px;
+  &.disabled {
+    pointer-events: none;
+    padding-bottom: 0 !important;
+    & .modal_complect_accordion__content {
+      display: none;
+    }
+  }
+
+  & :deep(.accordion-yui-kit__summary) {
+    grid-template-columns: auto;
+
+    & svg {
+      position: absolute;
+    }
+  }
 
   & :deep(.accordion-yui-kit__summary, .modal_complect_accordion__content) {
     background-color: #f8f9fd;

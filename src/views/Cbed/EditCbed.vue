@@ -66,7 +66,7 @@ const updateForEdit = async () => {
     state.documentsData.forEach(file =>
       state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
     );
-    state.id = state.getOneSelectCbEd.id;
+    if (route.params.copy == 'false') state.id = state.getOneSelectCbEd.id;
 
     const { techProcesses } = await cbedStore.getOneCbedTechProcess(
       state.getOneSelectCbEd.id
