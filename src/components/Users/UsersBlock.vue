@@ -8,9 +8,18 @@
         @unmount-edit="handleEditAvatar"
       />
 
-      <div class="users-block__header">
-        <div class="users-block__head">
-          <div v-if="isShow" class="users-block__name">{{ user.initial }}</div>
+      <div class="users-block__header" data-testId="UsersBlock-Block-1-Header">
+        <div
+          class="users-block__head"
+          data-testId="UsersBlock-Block-1-Header-Head"
+        >
+          <div
+            v-if="isShow"
+            class="users-block__name"
+            data-testId="UsersBlock-Block-1-Header-Head-Name"
+          >
+            {{ user.initial }}
+          </div>
 
           <YInput
             v-if="isCreated || isEdit"
@@ -20,25 +29,46 @@
             placeholder="Введите ФИО"
             required
             :inputMessage="inputMessage"
+            data-testId="UsersBlock-Block-1-Header-Head-input"
           />
 
-          <div v-if="!isCreated" class="users-block__online">
+          <div
+            v-if="!isCreated"
+            class="users-block__online"
+            data-testId="UsersBlock-Block-1-Header-Head-online"
+          >
             Был в сети:
             {{ onlineDate }}
           </div>
         </div>
 
-        <div class="users-block__attr">
-          <YButton type="outline" class="users-block__button">
+        <div
+          class="users-block__attr"
+          data-testId="UsersBlock-Block-1-Header-Attr"
+        >
+          <YButton
+            type="outline"
+            class="users-block__button"
+            data-testId="UsersBlock-Block-1-Header-Attr-Button"
+          >
             История изменений
           </YButton>
 
-          <label class="users-block__label">
-            <span class="users-block__label-text">Удаленное подключение</span>
+          <label
+            class="users-block__label"
+            data-testId="UsersBlock-Block-1-Header-Attr-Label"
+          >
+            <span
+              class="users-block__label-text"
+              data-testId="UsersBlock-Block-1-Header-Attr-Label-Text"
+              >Удаленное подключение</span
+            >
+
             <YCheckbox
               :disabled="!isCanRemote"
               v-model="user.remote_work"
               class="users-block__checkbox"
+              data-testId="UsersBlock-Block-1-Header-Attr-Label-Checkbox"
             />
           </label>
         </div>
@@ -46,8 +76,8 @@
     </div>
 
     <div class="users-block__block" data-testId="UsersBlock-Block-2">
-      <UserContactInfo>
-        <UserRowInfo>
+      <UserContactInfo data-testId="UsersBlock-Block-2-ContactInfo">
+        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-RowInfo">
           <template #title>Должность</template>
 
           <template #default>
@@ -60,13 +90,14 @@
                 class="minor users-block__row-dropdown"
                 :options="optionsRole"
                 :default-option="currentRole?.name"
+                data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-dropdown"
                 @change="handleChangeRole"
               />
             </template>
           </template>
         </UserRowInfo>
 
-        <UserRowInfo>
+        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-2">
           <template #title>Табельный номер</template>
 
           <template #default>
@@ -79,12 +110,13 @@
                 class="users-block__row-input minor"
                 :class="errorClass.tabel"
                 v-model="user.tabel"
+                data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-2-Input"
               />
             </template>
           </template>
         </UserRowInfo>
 
-        <UserRowInfo>
+        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-3">
           <template #title>Логин</template>
 
           <template #default>
@@ -97,12 +129,13 @@
                 class="users-block__row-input minor"
                 :class="errorClass.login"
                 v-model="user.login"
+                data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-3-input"
               />
             </template>
           </template>
         </UserRowInfo>
 
-        <UserRowInfo>
+        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-4">
           <template #title>Дата приема на работу</template>
 
           <template #default>
@@ -115,12 +148,13 @@
                 class="users-block__row-input minor"
                 :class="errorClass.dateWork"
                 v-model="user.dateWork"
+                data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-4-Input"
               />
             </template>
           </template>
         </UserRowInfo>
 
-        <UserRowInfo>
+        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-5">
           <template #title>День рождения</template>
 
           <template #default>
@@ -132,13 +166,14 @@
               <YCalendar
                 :set-date="birthday"
                 class="users-block__calendar users-block__calendar_small"
+                data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-5-Calendar"
                 @change="handleChangeBirthday"
               />
             </template>
           </template>
         </UserRowInfo>
 
-        <UserRowInfo>
+        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-6">
           <template #title>Новый пароль</template>
 
           <template #default>
@@ -151,6 +186,7 @@
                 class="users-block__row-input minor"
                 :class="errorClass.newPassword"
                 v-model="user.newPassword"
+                data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-6-input"
               />
             </template>
           </template>
@@ -159,9 +195,10 @@
 
       <UserContactInfo
         :can-create="isEdit || isCreated"
+        data-testId="UsersBlock-Block-2-ContactInfo-2"
         @unmount-create="handleCreateAdditionalInfo"
       >
-        <UserRowInfo>
+        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-1">
           <template #title>Телефон</template>
 
           <template #default>
@@ -174,12 +211,13 @@
                 class="users-block__row-input minor"
                 :class="errorClass.phone"
                 v-model="user.phone"
+                data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-1-Input"
               />
             </template>
           </template>
         </UserRowInfo>
 
-        <UserRowInfo>
+        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-2">
           <template #title>Постоянный адрес</template>
 
           <template #default>
@@ -192,12 +230,13 @@
                 class="users-block__row-input minor"
                 :class="errorClass.adress"
                 v-model="user.adress"
+                data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-2-Input"
               />
             </template>
           </template>
         </UserRowInfo>
 
-        <UserRowInfo>
+        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-3">
           <template #title>Адрес по прописке</template>
 
           <template #default>
@@ -210,12 +249,13 @@
                 class="users-block__row-input minor"
                 :class="errorClass.adressProps"
                 v-model="user.adressProps"
+                data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-3-Input"
               />
             </template>
           </template>
         </UserRowInfo>
 
-        <UserRowInfo>
+        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-4">
           <template #title>Эл.почта</template>
 
           <template #default>
@@ -228,12 +268,13 @@
                 class="users-block__row-input minor"
                 :class="errorClass.email"
                 v-model="user.email"
+                data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-4-Input"
               />
             </template>
           </template>
         </UserRowInfo>
 
-        <UserRowInfo>
+        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-5">
           <template #title>Телеграмм</template>
 
           <template #default>
@@ -246,6 +287,7 @@
                 class="users-block__row-input minor"
                 :class="errorClass.telegramLink"
                 v-model="user.telegramLink"
+                data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-5-Input"
               />
             </template>
           </template>
@@ -257,6 +299,7 @@
           can-delete
           type="additional"
           :can-edit="!isShow"
+          :data-testId="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 6}`"
           @unmount-delete="handleDeleteAdditionalInfo(info)"
         >
           <template #title>
@@ -268,6 +311,7 @@
               <YInput
                 class="users-block__row-input minor"
                 v-model="info.infoName"
+                :data-testId="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 6}-Input`"
               />
             </template>
           </template>
@@ -281,6 +325,7 @@
               <YInput
                 class="users-block__row-input minor"
                 v-model="info.text"
+                :data-testId="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 6}-Input`"
               />
             </template>
           </template>
@@ -292,8 +337,13 @@
       class="users-block__block users-block__block_textarea"
       data-testId="UsersBlock-Block-3"
     >
-      <div class="users-block__info">
-        <div class="users-block__info-title">Примечание</div>
+      <div class="users-block__info" data-testId="UsersBlock-Block-3-Info">
+        <div
+          class="users-block__info-title"
+          data-testId="UsersBlock-Block-3-Info-Title"
+        >
+          Примечание
+        </div>
 
         <YTextarea
           :readonly="isShow"
@@ -301,11 +351,17 @@
           type="minor"
           class="users-block__textarea"
           :class="errorClass.primetch"
+          data-testId="UsersBlock-Block-3-Info-Textarea"
         />
       </div>
 
-      <div class="users-block__info">
-        <div class="users-block__info-title">Характеристики</div>
+      <div class="users-block__info" data-testId="UsersBlock-Block-3-Info-2">
+        <div
+          class="users-block__info-title"
+          data-testId="UsersBlock-Block-3-Info-2-title"
+        >
+          Характеристики
+        </div>
 
         <YTextarea
           :readonly="isShow"
@@ -313,6 +369,7 @@
           type="minor"
           class="users-block__textarea"
           :class="errorClass.haracteristic"
+          data-testId="UsersBlock-Block-3-Info-2-textarea"
         />
       </div>
     </div>
@@ -322,23 +379,41 @@
       class="users-block__block"
       data-testId="UsersBlock-Block-4"
     >
-      <div class="users-block__info-title">Медиа файлы</div>
+      <div
+        class="users-block__info-title"
+        data-testId="UsersBlock-Block-4-Title"
+      >
+        Медиа файлы
+      </div>
 
-      <div class="users-block__flex">
-        <YSlider v-if="formatedFile.length" :items="filesPath" />
+      <div class="users-block__flex" data-testId="UsersBlock-Block-4-Flex">
+        <YSlider
+          v-if="formatedFile.length"
+          :items="filesPath"
+          data-testId="UsersBlock-Block-4-Flex-Slide"
+        />
 
-        <div class="users-block__column">
+        <div
+          class="users-block__column"
+          data-testId="UsersBlock-Block-4-Flex-column"
+        >
           <UsersFileTable
             class="users-block__file-table"
             v-if="formatedFile.length"
             :files="formatedFile"
+            data-testId="UsersBlock-Block-4-Flex-column-FileTable"
             @unmount-change="handleChangeChooseFiles"
           />
 
-          <div v-if="files.length" class="users-block__buttons">
+          <div
+            v-if="files.length"
+            class="users-block__buttons"
+            data-testId="UsersBlock-Block-4-Flex-column-Buttons"
+          >
             <YButton
               :disabled="!choosenFiles.length"
               class="users-block__button small"
+              data-testId="UsersBlock-Block-4-Flex-column-Buttons-Print"
               @click="printFiles"
             >
               <template #left-icon>
@@ -347,6 +422,7 @@
                   :width="16"
                   :height="16"
                   name="printer"
+                  data-testId="UsersBlock-Block-4-Flex-column-Buttons-Print-Icon"
                 />
               </template>
 
@@ -357,6 +433,7 @@
               :disabled="!choosenFiles.length"
               v-if="isEdit || isCreated"
               class="users-block__button"
+              data-testId="UsersBlock-Block-4-Flex-column-Buttons-Delete"
               @click="handleDeleteFiles"
             >
               <template #left-icon>
@@ -365,6 +442,7 @@
                   :width="16"
                   :height="16"
                   name="trash"
+                  data-testId="UsersBlock-Block-4-Flex-column-Buttons-Delete-Icon"
                 />
               </template>
 
@@ -376,12 +454,14 @@
             v-if="isEdit || isCreated"
             accept=".png"
             multiple
+            data-testId="UsersBlock-Block-4-Flex-column-FileUpload"
             @unmount-change="handleChooseFile"
           />
 
           <YButton
             v-if="isCreated || isEdit"
             class="users-block__button users-block__button_end"
+            data-testId="UsersBlock-Block-4-Flex-column-AddFromBase"
             @click="showFileBaseModal"
           >
             <template #left-icon>
@@ -390,6 +470,7 @@
                 :width="16"
                 :height="16"
                 name="plus16"
+                data-testId="UsersBlock-Block-4-Flex-column-AddFromBase-Icon"
               />
             </template>
 
@@ -404,16 +485,26 @@
       class="users-block__block"
       data-testId="UsersBlock-Block-5"
     >
-      <div class="users-block__info-title">Объём выполненных работ</div>
+      <div
+        class="users-block__info-title"
+        data-testId="UsersBlock-Block-5-Title"
+      >
+        Объём выполненных работ
+      </div>
 
       <YCalendar
         is-range
         :range="rangeDateJobs"
         class="users-block__calendar users-block__calendar_results"
         @change="handleChangeRange"
+        data-testId="UsersBlock-Block-5-Calendar"
       />
 
-      <UsersWorkTable :results="getMarks" @unmount-scroll="handleScrollWorks" />
+      <UsersWorkTable
+        :results="getMarks"
+        @unmount-scroll="handleScrollWorks"
+        data-testId="UsersBlock-Block-5-WorkTable"
+      />
     </div>
 
     <div
@@ -421,9 +512,16 @@
       class="users-block__bottom"
       data-testId="UsersBlock-Bottom"
     >
-      <YButton type="outline" @click="rejectSave">Отменить</YButton>
+      <YButton
+        type="outline"
+        data-testId="UsersBlock-Bottom-Cancel"
+        @click="rejectSave"
+        >Отменить</YButton
+      >
 
-      <YButton @click="saveData">Сохранить</YButton>
+      <YButton data-testId="UsersBlock-Bottom-Save" @click="saveData"
+        >Сохранить</YButton
+      >
     </div>
 
     <ModalAddFile
@@ -451,20 +549,20 @@
 </template>
 
 <script setup lang="ts">
-import FileUpload from '@/components/FileUpload/FileUpload.vue';
-import AvatarBlock from '@/components/Users/AvatarBlock.vue';
+import FileUpload from '@/components/FileUpload/FileUpload';
+import AvatarBlock from '@/components/Users/AvatarBlock';
 import {
   IUsersBlockEmit,
   IUsersBlockProps,
   IUsersFile
 } from '@/components/Users/interfaces/interfaces';
-import ModalAddFile from '@/components/Users/ModalAddFile.vue';
-import ModalBaseFiles from '@/components/Users/ModalBaseFiles.vue';
-import ModalCroppedAvatar from '@/components/Users/ModalCroppedAvatar.vue';
-import UserContactInfo from '@/components/Users/UserContactInfo.vue';
-import UserRowInfo from '@/components/Users/UserRowInfo.vue';
-import UsersFileTable from '@/components/Users/UsersFileTable.vue';
-import UsersWorkTable from '@/components/Users/UsersWorkTable.vue';
+import ModalAddFile from '@/components/Users/ModalAddFile';
+import ModalBaseFiles from '@/components/Users/ModalBaseFiles';
+import ModalCroppedAvatar from '@/components/Users/ModalCroppedAvatar';
+import UserContactInfo from '@/components/Users/UserContactInfo';
+import UserRowInfo from '@/components/Users/UserRowInfo';
+import UsersFileTable from '@/components/Users/UsersFileTable';
+import UsersWorkTable from '@/components/Users/UsersWorkTable';
 import { TMarkResultFetch } from '@/extensions/interface/interface';
 import useCalendar from '@/extensions/use-calendar';
 import useMarkTable from '@/extensions/use-mark-table';
@@ -472,7 +570,7 @@ import useUsersForm from '@/extensions/users/use-users-form';
 import { IFile } from '@/stores/interfaces/files';
 import { IUserAdditionalInformation } from '@/stores/interfaces/users';
 import { useRolesStore } from '@/stores/roles';
-import Loader from '@/UI/Loader.vue';
+import Loader from '@/UI/Loader';
 import { showMessage } from '@/utils';
 import getDateFromNormal from '@/utils/date/get-date-from-normal';
 import PATH_TO_SERVER from '@/utils/path';
@@ -966,7 +1064,6 @@ onMounted(async () => {
 }
 
 .users-block {
-  position: relative;
   gap: 20px;
 
   padding: 30px;
@@ -1012,6 +1109,8 @@ onMounted(async () => {
 }
 
 .users-block__bottom {
+  position: sticky;
+  bottom: 30px;
   margin-top: 10px;
   padding: 15px;
   z-index: 1;

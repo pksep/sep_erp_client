@@ -23,3 +23,10 @@ export type TMarkResultFetch = Pick<
 export type TUserFormErrorClass = Partial<
   Record<keyof IUserForm, Record<string, boolean>[]>
 >;
+
+export interface IOptionsRange {
+  defaultValue?: number;
+  min?: number;
+  max?: number;
+  step?: number;
+}

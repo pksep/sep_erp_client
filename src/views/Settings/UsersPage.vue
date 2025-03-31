@@ -22,6 +22,7 @@
             <YButton
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-1"
+              :disabled="!hasAccess"
               @click="handleChooseCreate"
             >
               <template #left-icon>
@@ -33,11 +34,11 @@
                 />
               </template>
 
-              <template #default> Создать тип</template>
+              <template #default> Добавить </template>
             </YButton>
 
             <YButton
-              :disabled="!isUserChoosen"
+              :disabled="!isUserChoosen || !hasAccess"
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-3"
               @click="handleChooseEdit"
@@ -55,7 +56,7 @@
             </YButton>
 
             <YButton
-              :disabled="!isUserChoosen"
+              :disabled="!isUserChoosen || !hasAccess"
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-4"
               @click="showConfirm"
@@ -103,13 +104,13 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { useAuthStore } from '@/stores/auth';
-import BasePage from '@/components/BasePage/BasePage.vue';
-import UserTableListNew from '@/components/Users/UserTableListNew.vue';
+import BasePage from '@/components/BasePage/BasePage';
+import UserTableListNew from '@/components/Users/UserTableListNew';
 import useUsersTable from '@/extensions/users/use-users-table';
 import { IUser, IUserData } from '@/stores/interfaces/users';
-import ModalConfirm from '@/UI/ModalConfirm.vue';
+import ModalConfirm from '@/UI/ModalConfirm';
 import { showMessage } from '@/utils';
-import UsersBlock from '@/components/Users/UsersBlock.vue';
+import UsersBlock from '@/components/Users/UsersBlock';
 import {
   IUserForm,
   IUsersBlockFiles,
@@ -118,6 +119,7 @@ import {
 import getFormData from '@/utils/formData/get-form-data';
 import { useFilesStore } from '@/stores/files';
 import { IFile } from '@/stores/interfaces/files';
+import { ComputedRef } from 'vue';
 
 const {
   callPagination,
@@ -139,6 +141,10 @@ const isIntersection = ref<boolean>(false);
 const isUserChoosen = computed(() => Boolean(selectUser.value));
 const isShowConfirm = ref<boolean>(false);
 const selectStatus = ref<TUsersBlockType>('show');
+
+const hasAccess = computed<ComputedRef<boolean>>(() =>
+  authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
+);
 
 const { pause, resume } = watch(isIntersection, () => {
   if (isIntersection.value && totalCount.value > users.value.length)
@@ -182,6 +188,12 @@ const handleSaveUser = async (
   form: IUserForm,
   files?: IUsersBlockFiles
 ): Promise<void> => {
+  if (!hasAccess.value) {
+    showMessage('', 'У вас нет прав для данного действия', 'w');
+
+    return;
+  }
+
   loader.value = true;
   const formData = getFormData({
     adress: form.adress,
@@ -220,6 +232,8 @@ const handleSaveUser = async (
     );
 
     const res = await saveFiles(imageData);
+    console.log(res);
+
     if (res[0]) {
       const idImage = res[0].id;
       formData.append('imageId', String(idImage));

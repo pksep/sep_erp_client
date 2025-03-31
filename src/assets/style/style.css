@@ -40,6 +40,11 @@ input {
   margin: 0;
 }
 
+input[type='range'] {
+  padding: 0;
+  border: none;
+}
+
 .min_width {
   width: 10px;
   word-break: break-all;
