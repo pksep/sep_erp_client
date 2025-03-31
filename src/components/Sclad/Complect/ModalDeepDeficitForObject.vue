@@ -1402,6 +1402,7 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalDeepDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import AssemblyKitByParent from '@/components/Assembly/AssemblyKitByParent';
+import { useCompanyStore } from '@/stores/company';
 
 const stockOrderStore = useStockOrderStore();
 const productStore = useProductStore();
@@ -1697,6 +1698,7 @@ const initFetch = async () => {
     state.loader = true;
     await pushingComplect();
     await companyStore.fetchAllCompaniesPagination({
+      /* eslint-disable-next-line no-undef */
       filterByTypes: [EnumCompanyType.buyer]
     });
     await stockOrderStore.fetchAllStockOrders();

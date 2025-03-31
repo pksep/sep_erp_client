@@ -179,10 +179,8 @@ import {
   ModuleInclude,
   openInNewTab
 } from '@sep-erp-server/zod-shared';
-import { toPascalCase } from '@/utils';
-
 import { IModalCbedProps } from '@/components/CbEd/interfaces/interfaces';
-import Accessory from '@/components/Accessory/Accessory.vue';
+import Accessory from '@/components/Accessory/Accessory';
 import { checkIsArrayExist } from '@/utils';
 
 const cbedStore = useCbedStore();
@@ -207,7 +205,8 @@ const state = reactive({
   listCbed: [],
 
   techProcessIsShow: false,
-  techProcessKey: random(10, 999)
+  techProcessKey: random(10, 999),
+  tableSpecification: []
 });
 
 const mediaSliderRef = ref(null);

@@ -1085,12 +1085,6 @@ const keySearch = str => {
     detalStore.filterDetalToDesignation(String(str));
 };
 
-const getArraysObject = () => {
-  if (state.typeComing === 'Изделии') return state.allProduct;
-  if (state.typeComing === 'Сборки') return state.allCbed;
-  if (state.typeComing === 'Детали') return state.allDetal;
-};
-
 const showProd = izd => {
   if (state.typeComing === 'Изделии') {
     state.product_modal_key = random(1, 999);

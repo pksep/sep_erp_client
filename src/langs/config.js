@@ -6,7 +6,6 @@ const i18n = createI18n({
   legacy: false,
   globalInjection: true,
   locale: 'ru',
-  legacy: false,
   fallbackLocale: 'en',
   messages: {
     en,

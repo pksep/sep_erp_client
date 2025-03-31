@@ -73,7 +73,6 @@
   </div>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
 import { computed, reactive } from 'vue';
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock';
 import { useAuthStore } from '@/stores/auth';
@@ -81,7 +80,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
-import BanDialog from '@/UI/BanDialog.vue';
+import BanDialog from '@/UI/BanDialog';
 
 const router = useRouter();
 const shipmentsStore = useShipmentStore();
@@ -93,7 +92,6 @@ const state = reactive({
   is_print: false,
   status_sort_key: 0,
 
-  random: random,
   promtKeys: null,
   count_pagination: 0,
   new_request_for_table: 0,
@@ -114,10 +112,6 @@ const state = reactive({
 
 const unmount_table_shipments = select_shipemnts => {
   state.selectShipments = select_shipemnts;
-};
-
-const openDeleteShipmentPrompt = () => {
-  state.promtKeys = random(1, 999);
 };
 
 const archive = async () => {

@@ -574,7 +574,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { useAssembleStore } from '@/stores/assemble';
-import { onMounted, reactive, computed, watch, ref } from 'vue';
+import { onMounted, reactive, computed, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import {
@@ -655,6 +655,7 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
 ]);
 
 const shipmentListRef = ref(null);
+const selectObjectRef = ref(null);
 
 const unmountOperationPath = async (assemble: any): Promise<void> => {
   if (assemble?.id) {
@@ -840,16 +841,6 @@ const openIzd = (ass: any): boolean => {
     state.parametrsProduct = id;
     state.productModalKey = random(1, 999);
   }
-};
-
-const filterDataByParent = async (): Promise<void> => {
-  state.loader = true;
-  await assembleStore.fetchAssemblyByParent({
-    parentData: state.parentData,
-    cbedIds: state.cbedIds,
-    productIds: state.productIds
-  });
-  state.loader = false;
 };
 
 const returnShipmentsDateModal = (

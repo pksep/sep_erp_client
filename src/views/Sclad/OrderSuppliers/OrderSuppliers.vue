@@ -538,26 +538,10 @@ watch(
 const unmountOrder = async (): Promise<void> => {
   state.loader = true;
   clearPaginationData();
-  providerStore.clearDelivery();
   stockOrderStore.clearStockOrders();
   await updateData();
   state.orderParametr = null;
   state.loader = false;
-};
-
-const calculateItems = (): any[] => {
-  return [
-    ...stockOrderStore.getStockOrders.map(stockOrder => {
-      return { ...stockOrder, modelType: ActionEntityTypes.stock_order };
-    }),
-    ...providerStore.getAllDeliveries.map(delivery => {
-      return { ...delivery, modelType: ActionEntityTypes.deliveries };
-    })
-  ].sort((a, b) => {
-    const aDate = a?.date_order || a?.date_shipments;
-    const bDate = b?.date_order || b?.date_shipments;
-    return new Date(bDate).getTime() - new Date(aDate).getTime();
-  });
 };
 
 const addOrder = () => {

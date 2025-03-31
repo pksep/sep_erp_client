@@ -463,41 +463,42 @@ const openMaterial = (id: number): void => {
   state.materialId = id;
 };
 
-const appendNeeds = (goalArray: any[], targetArray: any[]) => {
-  for (const item of goalArray) {
-    const find = targetArray.find(entity => entity.id === item.id);
-    if (!find) continue;
+// Merge Problem
+// const appendNeeds = (goalArray: any[], targetArray: any[]) => {
+//   for (const item of goalArray) {
+//     const find = targetArray.find(entity => entity.id === item.id);
+//     if (!find) continue;
 
-    find.rowColumn = targetArray.reduce(
-      (count, item) => (item.id === find.id ? count + 1 : count),
-      0
-    );
-    find.commonNeeds = item.needs;
-  }
-};
+//     find.rowColumn = targetArray.reduce(
+//       (count, item) => (item.id === find.id ? count + 1 : count),
+//       0
+//     );
+//     find.commonNeeds = item.needs;
+//   }
+// };
 
-const filterMaterials = (
-  deepSpetification: any,
-  instanceType: number
-): any[] => {
-  const resultMaterials = [];
-  const filteredMaterial = deepSpetification.materialGraph.filter(
-    material => material.instance_type == instanceType
-  );
+// const filterMaterials = (
+//   deepSpetification: any,
+//   instanceType: number
+// ): any[] => {
+//   const resultMaterials = [];
+//   const filteredMaterial = deepSpetification.materialGraph.filter(
+//     material => material.instance_type == instanceType
+//   );
 
-  for (const material of filteredMaterial) {
-    const materialIndex = resultMaterials.findIndex(
-      item => item.id === material.id
-    );
-    if (materialIndex === -1) {
-      resultMaterials.push(material);
-    } else {
-      resultMaterials[materialIndex].needs += material.needs;
-    }
-  }
+//   for (const material of filteredMaterial) {
+//     const materialIndex = resultMaterials.findIndex(
+//       item => item.id === material.id
+//     );
+//     if (materialIndex === -1) {
+//       resultMaterials.push(material);
+//     } else {
+//       resultMaterials[materialIndex].needs += material.needs;
+//     }
+//   }
 
-  return resultMaterials;
-};
+//   return resultMaterials;
+// };
 
 onBeforeMount(async () => {
   if (!props.id || !props.type) {
