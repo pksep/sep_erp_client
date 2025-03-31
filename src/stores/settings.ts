@@ -29,8 +29,8 @@ export const useSettingsStore = defineStore('settings', {
       return res;
     },
 
-    async fetchLoadDb(name_dump: string) {
-      const res = await Req(`api/settings/db/load/${name_dump}`, {
+    async fetchLoadDb(name_dump: string, isUpdateDb = true) {
+      const res = await Req(`api/settings/db/load/${name_dump}/${isUpdateDb}`, {
         method: 'PUT'
       });
       if (!res.ok) return false;

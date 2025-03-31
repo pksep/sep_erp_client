@@ -36,7 +36,7 @@
             <YButton
               size="small"
               type="ghost"
-              :disabled="props.action === ActionsEnum.create"
+              :disabled="state.isDisableEditedParent"
               @click="handleChangeParent"
             >
               {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
@@ -205,6 +205,7 @@ const state = reactive({
   },
   hashObjet: {},
   loader: false,
+  isDisableEditedParent: true,
   idWithThisName: -1,
   allTypeEquipments: computed(() => equipmentStore.allEquipmentType),
   allSubtypeEquipments: computed(() => equipmentStore.allEquipmentSubtype),
@@ -270,14 +271,21 @@ const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
 const clickType = (equipment: ModelEquipment) => {
   state.obj.parentId = 0;
   if (state.obj.rootParentId === equipment.id) {
+    state.isDisableEditedParent = true;
     state.obj.rootParentId = 0;
     equipmentStore.getAllEquipmentPType();
   } else {
+    state.isDisableEditedParent = false;
     state.obj.rootParentId = equipment.id;
     equipmentStore.filterAllPTEquipment(equipment);
   }
 };
 const clickSubType = equipmentType => {
+  if (state.obj.parentId === equipmentType.id) {
+    state.isDisableEditedParent = true;
+  } else {
+    state.isDisableEditedParent = false;
+  }
   state.obj.parentId = equipmentType.id;
   if (equipmentType.NodePTPEquipment) {
     state.obj.rootParentId = equipmentType.NodePTPEquipment.equipmentTId;
@@ -363,7 +371,7 @@ onMounted(async () => {
   }
 
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   defaultOptionResponsible.value = state.getUsers.find(
     val => val.id === state.obj.responsible
   )?.login;

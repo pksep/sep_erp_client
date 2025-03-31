@@ -1,7 +1,9 @@
 <template>
-  <div class="main-dive">
-    <h3>8. База Оборудования (типы и подтипы)</h3>
-    <div class="cont">
+  <div class="main-dive" data-testid="BaseOborud">
+    <h3 data-testid="BaseOborud-Title-EquipmentBase">
+      8. База Оборудования (типы и подтипы)
+    </h3>
+    <div class="cont" data-testid="BaseOborud-EquipmentBase-WrapperTable">
       <PaginationTable
         ref="typeEquipmentRef"
         title="Тип"
@@ -16,17 +18,35 @@
         @change="clickItem"
       />
 
-      <div class="btn-control" v-if="state.hasAcess">
-        <button class="btn-add btn-small" @click="create('TYPE')">
+      <div
+        class="btn-control"
+        v-if="state.hasAcess"
+        data-testid="BaseOborud-EquipmentBase-Buttons"
+      >
+        <button
+          data-testid="BaseOborud-Button-CreateType"
+          class="btn-add btn-small"
+          @click="create('TYPE')"
+        >
           Создать
         </button>
-        <button class="btn-small" @click="edit('TYPE', 'edit')">
+        <button
+          data-testid="BaseOborud-Button-EditType"
+          class="btn-small"
+          @click="edit('TYPE', 'edit')"
+        >
           Редактировать
         </button>
-        <button class="btn-small" @click="remove('TYPE')">Удалить</button>
+        <button
+          data-testid="BaseOborud-Button-RemoveType"
+          class="btn-small"
+          @click="remove('TYPE')"
+        >
+          Удалить
+        </button>
       </div>
     </div>
-    <div class="cont">
+    <div class="cont" data-testid="BaseOborud-subEquipmentBase-Wrapper">
       <PaginationTable
         ref="subtypeEquipmentRef"
         title="Подтип"
@@ -40,13 +60,27 @@
         @change="clickItem"
       />
       <div class="btn-control" v-if="state.hasAcess">
-        <button class="btn-add btn-small" @click="create('PODTYPE')">
+        <button
+          data-testid="BaseOborud-Button-CreatePodType"
+          class="btn-add btn-small"
+          @click="create('PODTYPE')"
+        >
           Создать
         </button>
-        <button class="btn-small" @click="edit('PODTYPE', 'edit')">
+        <button
+          data-testid="BaseOborud-Button-EditPodType"
+          class="btn-small"
+          @click="edit('PODTYPE', 'edit')"
+        >
           Редактировать
         </button>
-        <button class="btn-small" @click="remove('PODTYPE')">Удалить</button>
+        <button
+          data-testid="BaseOborud-Button-RemovePodType"
+          class="btn-small"
+          @click="remove('PODTYPE')"
+        >
+          Удалить
+        </button>
       </div>
     </div>
     <ModalAddEditEquipment
@@ -54,8 +88,9 @@
       :parametrs="state.parametrs"
       v-if="state.showIs"
       :key="state.keyModals"
+      :data-testid="`BaseOborud-ModalAddEditEquipment${state.keyModals}`"
     />
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="BaseOborud-Loader" />
   </div>
 </template>
 <script setup lang="ts">

@@ -1,52 +1,122 @@
 <template>
-  <div class="table-yui-kit__border">
-    <table class="table-yui-kit">
-      <thead class="table-yui-kit__thead">
-        <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored" width="10%">№</th>
-          <th class="table-yui-kit__th colored" width="25%">Обозначение</th>
-          <th class="table-yui-kit__th colored" width="40%">Наименование</th>
-          <th class="table-yui-kit__th colored" width="10%">Ед.</th>
-          <th class="table-yui-kit__th colored" width="15%">Кол-во</th>
+  <div
+    class="table-yui-kit__border"
+    data-testid="Specification-TableSpecification"
+  >
+    <table class="table-yui-kit" :data-testid="props.dataTestid">
+      <thead
+        class="table-yui-kit__thead"
+        data-testid="Specification-TableSpecification-Thead"
+      >
+        <tr
+          class="table-yui-kit__tr"
+          data-testid="TableSpecification-Thead-TableRow"
+        >
+          <th
+            class="table-yui-kit__th colored"
+            width="10%"
+            data-testid="TableSpecification-Thead-TableRow"
+          >
+            №
+          </th>
+          <th
+            class="table-yui-kit__th colored"
+            width="25%"
+            data-testid="TableSpecification-Thead-Designation"
+          >
+            Обозначение
+          </th>
+          <th
+            class="table-yui-kit__th colored"
+            width="40%"
+            data-testid="TableSpecification-Thead-Name"
+          >
+            Наименование
+          </th>
+          <th
+            class="table-yui-kit__th colored"
+            width="10%"
+            data-testid="TableSpecification-Thead-Ez"
+          >
+            Ед.
+          </th>
+          <th
+            class="table-yui-kit__th colored"
+            width="15%"
+            data-testid="TableSpecification-Thead-Quantity"
+          >
+            Кол-во
+          </th>
         </tr>
       </thead>
-      <template
-        v-for="(columns, index) of state.tableSpecification"
-        :key="columns.title"
-      >
-        <thead v-if="columns.entities">
-          <tr class="table-yui-kit__tr">
-            <th
-              class="table-yui-kit__th table-specification__colored-th"
-              colspan="5"
+      <tbody data-testid="TableSpecification-Tbody">
+        <template
+          v-for="(columns, index) of state.tableSpecification"
+          :key="columns.title"
+        >
+          <template v-if="columns.entities">
+            <tr
+              class="table-yui-kit__tr"
+              :data-testid="`TableSpecification-Tbody-TableRowHead${index}`"
             >
-              {{ columns.title }}
-            </th>
-          </tr>
-        </thead>
-        <tbody v-if="columns.entities?.length">
-          <tr
-            v-for="(column, inx) in columns.entities"
-            class="table-yui-kit__tr"
-            :key="column.id"
-            @click="clickFn(index, column.id)"
-          >
-            <td class="table-yui-kit__td">{{ inx + 1 }}</td>
-            <td class="table-yui-kit__td">{{ column.designation }}</td>
-            <td class="table-yui-kit__td table-yui-kit__td_text-start">
-              {{ column.name }}
-            </td>
-            <td class="table-yui-kit__td">
-              <template v-for="(unit, index) in units" :key="unit">
-                <span v-if="column.units - 1 === index"> {{ unit }} </span>
-              </template>
-            </td>
-            <td class="table-yui-kit__td table-yui-kit__td-center">
-              {{ column.quantity }}
-            </td>
-          </tr>
-        </tbody>
-      </template>
+              <td
+                class="table-yui-kit__td table-specification__colored-th"
+                :data-testid="`TableSpecification-TableRowHead${index}-Title`"
+                colspan="5"
+              >
+                {{ columns.title }}
+              </td>
+            </tr>
+          </template>
+          <template v-if="columns.entities?.length">
+            <tr
+              v-for="(column, inx) in columns.entities"
+              class="table-yui-kit__tr"
+              :key="column.id"
+              @click="clickFn(index, column.id)"
+              :data-testid="`TableSpecification-TableRowEntity${column.id}`"
+            >
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`TableSpecification-TableEntity${column.id}-TableDataIndex`"
+              >
+                {{ inx + 1 }}
+              </td>
+              <td
+                :data-testid="`TableSpecification-TableEntity${column.id}-TableDataDesignation`"
+                class="table-yui-kit__td"
+              >
+                {{ column.designation }}
+              </td>
+              <td
+                class="table-yui-kit__td table-yui-kit__td_text-start"
+                :data-testid="`TableSpecification-TableEntity${column.id}-TableDataName`"
+              >
+                {{ column.name }}
+              </td>
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`TableSpecification-TableEntity${column.id}-TableDataUnit`"
+              >
+                <template v-for="(unit, index) in units" :key="unit">
+                  <span
+                    v-if="column.units - 1 === index"
+                    :data-testid="`TableSpecification-TableEntity${column.id}-TableDataUnit`"
+                  >
+                    {{ unit }}
+                  </span>
+                </template>
+              </td>
+              <td
+                class="table-yui-kit__td table-yui-kit__td-center"
+                :data-testid="`TableSpecification-TableEntity${column.id}-TableDataQuantity`"
+              >
+                {{ column.quantity }}
+              </td>
+            </tr>
+          </template>
+        </template>
+      </tbody>
     </table>
   </div>
 </template>
@@ -114,7 +184,7 @@ td.table-yui-kit__td_text-start {
 
 table.table-yui-kit tbody {
   tr.table-yui-kit__tr:last-child td.table-yui-kit__td {
-    border-bottom: 0.5px solid #e0e0e0;
+    border-bottom: 0.5px solid #e2e2e2;
   }
 }
 </style>

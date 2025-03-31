@@ -1,27 +1,51 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalAddEdit-destroyModalLeft"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalAddEdit-destroyModalRight"
+    >
       <div :style="hiddens">
-        <h3>
+        <h3 data-testid="ModalAddEdit-Title">
           {{ props.type == 'create' ? 'Создать' : 'Редактировать' }} раздел
         </h3>
-        <div class="block">
-          <p class="p_modal_name">
-            <span>Наименование: </span>
-            <input type="text" v-model.trim="state.name" />
+        <div class="block" data-testid="ModalAddEdit-Name-Block">
+          <p class="p_modal_name" data-testid="ModalAddEdit-Name-Paragraph">
+            <span data-testid="ModalAddEdit-Name">Наименование: </span>
+            <input
+              type="text"
+              v-model.trim="state.name"
+              data-testid="ModalAddEdit-Name-Input"
+            />
           </p>
         </div>
-        <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_25p" v-if="state.hasAcess">
+        <div
+          class="container__out-btn-control"
+          data-testid="ModalAddEdit-Button-ControlWrapper"
+        >
+          <div
+            class="btn-control out-btn-control wh_25p"
+            v-if="state.hasAcess"
+            data-testid="ModalAddEdit-Button-Control"
+          >
             <button
               class="btn-status btn-black"
               v-if="props.type == 'create'"
               @click="create"
+              data-testid="ModalAddEdit-Create-Button"
             >
               Создать
             </button>
-            <button class="btn-status btn-black" v-else @click="update">
+            <button
+              class="btn-status btn-black"
+              v-else
+              @click="update"
+              data-testid="ModalAddEdit-Update-Button"
+            >
               Обновить
             </button>
           </div>

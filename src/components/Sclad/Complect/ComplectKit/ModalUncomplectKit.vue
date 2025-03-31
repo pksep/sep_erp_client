@@ -1,53 +1,110 @@
 <template>
-  <div class="right-menu-modal informat">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <div>
-          <div v-for="(item, inx) of state.assembles" :key="inx" class="block">
-            <h3>Набор для разкомплектовки № {{ inx + 1 }}</h3>
-            <p>
-              <strong>Наименование: </strong>
-              <span npo-copy>{{ item?.cbed?.name }}</span>
-            </p>
-            <p>
-              <strong>Обозначение: </strong>
-              <span npo-copy>{{ item?.cbed?.designation }}</span>
-            </p>
-
-            <h3>Скомплектованные наборы</h3>
-
-            <table>
-              <thead>
-                <tr>
-                  <td>№</td>
-                  <td>№ Набора</td>
-                  <td>Кол-во в наборе</td>
-                  <td>Передано на сборку</td>
-                  <td>Разкомплектовать</td>
+  <div class="right-menu-modal informat" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalUncomplectKit-LeftClose"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalUncomplectKit-RightContent"
+    >
+      <div :style="hiddens" data-testid="ModalUncomplectKit-Hiddens">
+        <div data-testid="ModalUncomplectKit-ContentWrapper">
+          <p data-testid="ModalUncomplectKit-AssemblyName">
+            <strong>Наименование: </strong>
+            <span npo-copy>{{ state.assembly?.cbed?.name }}</span>
+          </p>
+          <p data-testid="ModalUncomplectKit-AssemblyDesignation">
+            <strong>Обозначение: </strong>
+            <span npo-copy>{{ state.assembly?.cbed?.designation }}</span>
+          </p>
+          <h3 data-testid="ModalUncomplectKit-AssembledKitsTitle">
+            Скомплектованные наборы
+          </h3>
+          <div
+            v-for="(item, inx) of state.assemblyKits"
+            :key="inx"
+            class="block"
+            :data-testid="`ModalUncomplectKit-AssemblyBlock${item.id}`"
+          >
+            <h3 :data-testid="`ModalUncomplectKit-AssemblyTitle${item.id}`">
+              Набор для разкомплектовки № {{ inx + 1 }}
+            </h3>
+            <table :data-testid="`${props.dataTestid}-AssemblyTable${item.id}`">
+              <thead
+                :data-testid="`ModalUncomplectKit-AssemblyTableHead${item.id}`"
+              >
+                <tr
+                  :data-testid="`ModalUncomplectKit-AssemblyTableHeader${item.id}`"
+                >
+                  <td
+                    class="center"
+                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitNumber${item.id}`"
+                  >
+                    № Набора
+                  </td>
+                  <td
+                    class="center"
+                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitQuantity${item.id}`"
+                  >
+                    Кол-во в наборе
+                  </td>
+                  <td
+                    class="center"
+                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderKitTransferred${item.id}`"
+                  >
+                    Передано на сборку
+                  </td>
+                  <td
+                    class="center"
+                    :data-testid="`ModalUncomplectKit-AssemblyTableHeaderUncomplect${item.id}`"
+                  >
+                    К разкомплектовке
+                  </td>
                 </tr>
               </thead>
-              <tbody>
-                <tr v-for="(kit, inxKit) of item.assembly_kits" :key="kit.id">
-                  <td class="center">{{ inxKit + 1 }}</td>
-                  <td class="cetner">
+              <tbody
+                :data-testid="`ModalUncomplectKit-AssemblyTableBody${item.id}`"
+              >
+                <tr
+                  :data-testid="`ModalUncomplectKit-AssemblyTableRow${item.id}`"
+                >
+                  <td
+                    class="cetner"
+                    :data-testid="`ModalUncomplectKit-AssemblyTableKitOrder${item.id}`"
+                  >
                     {{
-                      kit?.number_order ||
-                      new Date(kit?.createdAt).toLocaleDateString('ru-RU')
+                      item?.number_order ||
+                      new Date(item?.createdAt).toLocaleDateString('ru-RU')
                     }}
                   </td>
-                  <td class="center">{{ kit.kolvo_collected }}</td>
-                  <td class="center">{{ kit.kolvo_submitted }}</td>
-                  <td class="center">
+                  <td
+                    class="center"
+                    :data-testid="`ModalUncomplectKit-AssemblyTableKitCollected${item.id}`"
+                  >
+                    {{ item.kolvo_collected }}
+                  </td>
+                  <!-- Кол-во в наборе -->
+                  <td
+                    class="center"
+                    :data-testid="`ModalUncomplectKit-AssemblyTableKitSubmitted${item.id}`"
+                  >
+                    {{ item.kolvo_submitted }}
+                  </td>
+                  <td
+                    class="center"
+                    :data-testid="`ModalUncomplectKit-AssemblyTableKitInput${item.id}`"
+                  >
                     <input
                       type="number"
-                      :max="kit.kolvo_collected"
-                      min="0"
-                      :disabled="kit.kolvo_collected <= 0"
-                      :value="kit.uncomplectQuntity"
-                      @change="
+                      :max="item.kolvo_collected"
+                      min="1"
+                      :disabled="item.kolvo_collected < 1"
+                      :value="item.uncomplectQuntity"
+                      @input="
                         event => {
-                          checkMaxUncomplektQuantity(event, kit);
+                          checkMaxUncomplektQuantity(event, item);
                         }
                       "
                     />
@@ -56,24 +113,27 @@
               </tbody>
             </table>
 
-            <p>
-              Наборы не разкомплектуются если поле "Разкомплектовать" будут
-              равняться нулю
-            </p>
-
-            <div class="btn-control" v-if="state.hasAcess">
-              <button class="btn-small btn-add" @click="startToWokring(inx)">
+            <div
+              class="btn-control"
+              v-if="state.hasAcess"
+              :data-testid="`ModalUncomplectKit-UncomplectButtonContainer${item.id}`"
+            >
+              <button
+                class="btn-small btn-add"
+                @click="startToWokring(inx)"
+                :data-testid="`ModalUncomplectKit-UncomplectButton${item.id}`"
+              >
                 Разкомплектовать
               </button>
             </div>
-            <hr />
+            <hr :data-testid="`ModalUncomplectKit-HorizontalRule${item.id}`" />
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <Loader v-if="state.loader" />
+  <Loader v-if="state.loader" data-testid="ModalUncomplectKit-Loader" />
 </template>
 <script setup lang="ts">
 /**
@@ -93,71 +153,61 @@ import { IModalUncomplectKitProps } from '@/components/Sclad/Complect/interfaces
 const assembleStore = useAssembleStore();
 const authStore = useAuthStore();
 const emit = defineEmits(['unmount']);
-const props = withDefaults(defineProps<IModalUncomplectKitProps>(), {
-  arr: () => []
-});
+const props = withDefaults(defineProps<IModalUncomplectKitProps>(), {});
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emit);
 
 const state = reactive({
   loader: false,
-  assembles: [],
+  assembly: null,
+  assemblyKits: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   )
 });
 
-const checkMaxUncomplektQuantity = (event, kit) => {
+const checkMaxUncomplektQuantity = (event, kit): void => {
   const newNumber = Number(event.target.value);
-  if (kit.kolvo_collected >= newNumber && newNumber > -1) {
-    kit.uncomplectQuntity = newNumber;
-  } else {
-    event.target.value = kit.uncomplectQuntity;
+  if (newNumber > kit.kolvo_collected || newNumber < 1) {
     showMessage(
       '',
-      `Вы не можете разкомплектовать больше, чем ${kit.kolvo_collected}`,
+      `Вы не можете разкомплектовать больше, чем ${kit.kolvo_collected} И меньше 1`,
       'w'
     );
-  }
+
+    event.target.value = kit.uncomplectQuntity;
+  } else kit.uncomplectQuntity = newNumber;
 };
 
-const startToWokring = async inx => {
-  const { assembly_kits, id: assembly_id } = state.assembles[inx];
+const startToWokring = async (inx: number): Promise<void> => {
+  const assembly_kit = state.assemblyKits[inx];
 
-  for (const kit of assembly_kits) {
-    const { uncomplectQuntity, id } = kit;
+  const { uncomplectQuntity, id } = assembly_kit;
 
-    if (!uncomplectQuntity) continue;
+  state.loader = true;
+  const res = await assembleStore.fetchAssemblyKitUncomplect({
+    kit_id: id,
+    uncomplect_quntity: uncomplectQuntity
+  });
+  state.loader = false;
 
-    state.loader = true;
-    const res = await assembleStore.fetchAssemblyKitBan({
-      kit_id: id,
-      uncomplect_quntity: uncomplectQuntity
-    });
-    state.loader = false;
-
-    state.assembles = state.assembles.filter(a => assembly_id != a.id);
-
-    if (res) showMessage('', 'Сборочный набор изменен', 's');
-    else showMessage('', 'Произошла ошибка при обновлении', 'e');
-
-    if (state.assembles.length <= 0) return destroyModalF();
-  }
+  if (res) showMessage('', 'Сборочный набор изменен', 's');
+  else showMessage('', 'Произошла ошибка при обновлении', 'e');
+  return destroyModalF('unmount');
 };
 
 onMounted(async () => {
   state.loader = true;
 
-  state.assembles = props.arr.map(item => {
-    item.assembly_kits = item.assembly_kits.map(kit => {
+  state.assembly = {
+    ...props.selectKit,
+    assembly_kits: props.selectKit.assembly_kits.map(kit => {
       kit.uncomplectQuntity = kit.kolvo_collected;
       return kit;
-    });
-
-    return item;
-  });
-
+    })
+  };
+  state.assemblyKits = state.assembly.assembly_kits;
   state.loader = false;
 });
 </script>

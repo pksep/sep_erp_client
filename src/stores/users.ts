@@ -1,6 +1,10 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import { CheckTabelUniqueDto, GetUsersDto } from '@sep-erp-server/zod-shared';
+import {
+  GetUsersDto,
+  IGetArchiveEntities,
+  CheckTabelUniqueDto
+} from '@sep-erp-server/zod-shared';
 import {
   IFullUser,
   IPaginationUsers,
@@ -88,13 +92,9 @@ export const useUsersStore = defineStore('users', {
       data: GetAllUsersDto
     ): Promise<IUser[] | IFullUser[] | null> {
       // Если пользователи уже есть - возвращаем созраненный результат
-      const {
-        light = false,
-        checked_caсhе = false,
-        includeRole = false
-      } = data;
+      const { light = false, checkedCaсhе = false, includeRole = false } = data;
 
-      if (checked_caсhе && this._users.length) return this._users;
+      if (checkedCaсhе && this._users.length) return this._users;
 
       const res = await Req(`api/users/${light}/${includeRole}`);
       if (!res.ok) return null;
@@ -108,7 +108,7 @@ export const useUsersStore = defineStore('users', {
  
      * @param {*} data : {
      *  light: boolean
-     *  checked_caсhе: boolean,
+     *  checkedCaсhе boolean,
      *  searchSring: string,
      *  page: number,
      *  ids: number[]
@@ -132,8 +132,15 @@ export const useUsersStore = defineStore('users', {
       this.updateUsersPagination(result);
       return result;
     },
-    async getAllUsersArchive() {
-      const res = await Req(`api/users/archive/`);
+    async getAllUsersArchive(data: IGetArchiveEntities) {
+      const res = await Req(`api/users/archive/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res.ok) return false;
 
       const result = await res.json();

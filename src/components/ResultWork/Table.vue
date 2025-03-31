@@ -441,6 +441,7 @@ const updateData = async (dataObject?: any): Promise<void> => {
     dateRange: state.dateRange
   });
 };
+
 const paginationFetch = async () => {
   state.loader = true;
   state.page += 1;
@@ -474,7 +475,7 @@ onMounted(async () => {
   state.loader = true;
   marksStore.clearMarksData();
 
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
 
   state.dateRange = wrapDate(props.dateRange);
   await updateData();

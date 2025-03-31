@@ -262,7 +262,7 @@ const addAccount = (): void => {
 };
 
 onMounted(async () => {
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
 
   state.loginData = {
     tabels: state.getUsers.map(item => item.tabel),

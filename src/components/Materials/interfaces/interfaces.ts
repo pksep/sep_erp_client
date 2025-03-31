@@ -1,7 +1,8 @@
 import { MaterialCharacterTypeEnum } from '@/components/Materials/enums/enums';
 import { InstansMaterial } from '@sep-erp-server/zod-shared';
+import type { IDataTestidProp } from '@/utils/types/types';
 
-export interface IMaterialTableListProps {
+export interface IMaterialTableListProps extends IDataTestidProp {
   defaultInstans?: InstansMaterial;
   noFilter?: boolean;
 }
@@ -82,24 +83,24 @@ export interface IMaterialCharacter {
   type: MaterialCharacterTypeEnum;
 }
 
-export interface IModalAddEditMatProps {
+export interface IModalAddEditMatProps extends IDataTestidProp {
   typeObject?: TTypeMaterial;
   typeMaterial: any;
   instance?: number;
 }
 
-export interface IModalBaseMaterialProps {
+export interface IModalBaseMaterialProps extends IDataTestidProp {
   getOneMaterial?: boolean;
   matLightList?: boolean;
   instanMaterial?: InstansMaterial;
   listMaterial?: any[];
 }
 
-export interface IModalMaterialInformationProps {
+export interface IModalMaterialInformationProps extends IDataTestidProp {
   id: number;
 }
 
-export interface ITableMaterialProps {
+export interface ITableMaterialProps extends IDataTestidProp {
   items?: any[];
   type?: string;
   title?: string;
@@ -113,7 +114,7 @@ export interface ITableMaterialProps {
   materialId?: number | null;
 }
 
-export interface ITableNodeProps {
+export interface ITableNodeProps extends IDataTestidProp {
   izd?: any;
   border_show?: boolean;
   css?: string;

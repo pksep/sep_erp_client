@@ -1,15 +1,31 @@
 <template>
-  <div class="select_type_coming" v-if="!state.tc">
-    <div class="type-operation" @click="state.tc = 'Поставщики'">
+  <div
+    class="select_type_coming"
+    v-if="!state.tc"
+    :data-testid="props.dataTestid"
+  >
+    <div
+      class="type-operation"
+      @click="state.tc = 'Поставщики'"
+      data-testid="SelectTypeObject-Operation-Suppliers"
+    >
       <img src="@/assets/icons/SuppliersBase.png" alt="" class="icon-li" />
       Поставщик
     </div>
     <div>
-      <div class="type-operation" @click="state.tc = 'Детали'">
+      <div
+        class="type-operation"
+        @click="state.tc = 'Детали'"
+        data-testid="SelectTypeObject-Operation-Details"
+      >
         <img src="@/assets/icons/PartsBase.png" alt="" class="icon-li" />
         Детали
       </div>
-      <div class="type-operation" @click="state.tc = 'Сборки'">
+      <div
+        class="type-operation"
+        @click="state.tc = 'Сборки'"
+        data-testid="SelectTypeObject-Operation-Assemblies"
+      >
         <img
           src="@/assets/icons/AssemblyUnitsBase.png"
           alt=""
@@ -17,14 +33,17 @@
         />
         Сборка
       </div>
-      <div class="type-operation" @click="state.tc = 'Изделии'">
+      <div
+        class="type-operation"
+        @click="state.tc = 'Изделии'"
+        data-testid="SelectTypeObject-Operation-Products"
+      >
         <img src="@/assets/icons/Product.png" alt="" class="icon-li" />
         Изделии
       </div>
     </div>
   </div>
 </template>
-
 <script setup lang="ts">
 import { reactive, onMounted, watch } from 'vue';
 import { ISelectTypeObjectProps } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';

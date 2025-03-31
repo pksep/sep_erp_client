@@ -1,5 +1,5 @@
 <template>
-  <YModal :open="state.openModal" @close="closeModal" class="right-menu-modal">
+  <YModal :open="state.openModal" @close="closeModal">
     <div class="company-modal" v-if="state.obj">
       <div class="company-modal-content">
         <div class="company-modal-content__heading">

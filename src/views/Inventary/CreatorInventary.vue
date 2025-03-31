@@ -36,7 +36,7 @@
             <YButton
               size="small"
               type="ghost"
-              :disabled="props.action === ActionsEnum.create"
+              :disabled="state.isDisableEditedParent"
               @click="handleChangeParent"
             >
               {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
@@ -204,6 +204,7 @@ const state = reactive({
   },
   hashObjet: {},
   loader: false,
+  isDisableEditedParent: true,
   idWithThisName: -1,
   allTypeInventary: computed(() => inventaryStore.getTypeInventary),
   allSubtypeInventary: computed(() => inventaryStore.getSubtypeInventary),
@@ -356,7 +357,7 @@ onMounted(async () => {
   }
 
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   defaultOptionResponsible.value = state.getUsers.find(
     val => val.id === state.obj.responsible
   )?.login;

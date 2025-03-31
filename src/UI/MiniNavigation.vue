@@ -1,17 +1,22 @@
 <template>
-  <div ref="miniNavRefs">
-    <div :class="props.pos == 'x' ? 'pos_x menu_span' : 'pos_y menu_span'">
+  <div :data-testid="props.dataTestid" ref="miniNavRefs">
+    <div
+      data-testid="MiniNavigation-POS-Menu"
+      :class="props.pos == 'x' ? 'pos_x menu_span' : 'pos_y menu_span'"
+    >
       <span
         class="td-row"
         @click="e => clcikSpan(1, e.target)"
         v-if="props.default_item"
         ref="oneRefs"
+        data-testid="MiniNavigation-POS-All"
         >Все</span
       >
       <span
         class="td-row"
         v-for="(dat, inx) of props.arrData"
         :key="dat"
+        :data-testid="`MiniNavigation-POS-Data${inx}`"
         :class="
           !props.default_item && inx === (props?.defaultIndex || 0)
             ? 'td-row td-row-all'

@@ -1,19 +1,29 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalGraph-destroyModalLeft"
+    ></div>
+    <div :class="destroyModalRight" data-testid="ModalGraph-destroyModalRight">
+      <div :style="hiddens" data-testid="ModalGraph-hiddens">
         <h3>График потребления</h3>
 
-        <div class="head_block">
+        <div class="head_block" data-testid="ModalGraph-head_block">
           <span>Для: </span>
           <span style="font-weight: bold">Круг</span>
           <span style="font-weight: bold">Сталь</span>
           <span style="font-weight: bold">Круг</span>
         </div>
 
-        <div class="block header_block">
-          <DatePicterRange @unmount="changeDatePicterRange" />
+        <div
+          class="block header_block"
+          data-testid="ModalGraph-block-header_block"
+        >
+          <DatePicterRange
+            @unmount="changeDatePicterRange"
+            data-testid="ModalGraph-DatePicterRange"
+          />
         </div>
       </div>
     </div>
@@ -30,10 +40,13 @@
 
 import DatePicterRange from '@/UI/DatePicterRange';
 import { useModal } from '@/extensions/use-modal';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, hiddens, destroyModalRight, destroyModalF } =
   useModal(emit);
+
+const props = defineProps<IDataTestidProp>();
 
 /**
  * @TODO функция не реализована.
