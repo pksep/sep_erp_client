@@ -537,7 +537,7 @@ table.table-yui-kit {
 table.table-yui-kit {
   width: 100%;
   & th.table-yui-kit__th:first-child {
-    width: 3%;
+    width: 33px;
   }
   & th.table-yui-kit__th:nth-child(2) {
     width: 3%;
