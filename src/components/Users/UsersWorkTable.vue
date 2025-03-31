@@ -121,6 +121,10 @@ const handleScroll = (e: Event): void => {
   line-height: 14px;
 }
 
+.users-work-table__row:nth-child(2n) {
+  background-color: var(--blue15);
+}
+
 .users-work-table__th,
 .users-work-table__td {
   word-break: break-all;
