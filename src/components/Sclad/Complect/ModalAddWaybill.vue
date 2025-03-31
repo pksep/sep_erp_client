@@ -1975,7 +1975,7 @@ import {
   EnumCompanyType
 } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
-import ModalHistoryAction from '@/components/ModalHistoryAction.vue';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 
 const stockOrderStore = useStockOrderStore();
 const companyStore = useCompanyStore();

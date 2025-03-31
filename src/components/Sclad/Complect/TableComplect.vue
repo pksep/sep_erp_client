@@ -539,7 +539,7 @@ import {
   eSelectSpan
 } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
-import ModalHistoryAction from '@/components/ModalHistoryAction.vue';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();

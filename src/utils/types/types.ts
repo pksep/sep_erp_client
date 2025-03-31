@@ -21,6 +21,3 @@ export interface IDataBaseEntity {
   createdAt: string;
   updatedAt: string;
 }
-export interface IDataTestidProp {
-  dataTestid?: string;
-}

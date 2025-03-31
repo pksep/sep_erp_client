@@ -9,14 +9,12 @@ export interface IAssignProps extends IDataTestidProp {
 }
 
 export interface IMediaSliderProps extends IDataTestidProp {
-export interface IMediaSliderProps extends IDataTestidProp {
   data: any[];
   width?: string;
   static?: boolean;
   width_main?: string;
 }
 
-export interface IMiniTableProps extends IDataTestidProp {
 export interface IMiniTableProps extends IDataTestidProp {
   arrFileGet?: any[];
 }
@@ -34,7 +32,6 @@ export interface IModalBaseFilesProps {
   fileArrModal: IFile[];
 }
 
-export interface IModalOpenFileProps extends IDataTestidProp {
 export interface IModalOpenFileProps extends IDataTestidProp {
   parametrs: any;
   editable?: boolean;
