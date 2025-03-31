@@ -232,7 +232,6 @@ const handleSaveUser = async (
     );
 
     const res = await saveFiles(imageData);
-    console.log(res);
 
     if (res[0]) {
       const idImage = res[0].id;
