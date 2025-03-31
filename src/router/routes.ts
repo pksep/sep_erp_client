@@ -580,7 +580,10 @@ export const routes = [
   {
     path: '/actions',
     name: 'Действия пользователей',
-    component: Actions
+    component: Actions,
+    meta: {
+      title: 'Стоимость норма-часа'
+    }
   },
   {
     path: '/production',

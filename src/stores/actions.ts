@@ -1,3 +1,4 @@
+import ActionsByParamDto from '@/stores/dto/actions/actions-by-param.dto';
 import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 
@@ -21,7 +22,7 @@ export const useActionsStore = defineStore('actions', {
      * }
      * @returns
      */
-    async fetchActionsByObject(data) {
+    async fetchActionsByObject(data: ActionsByParamDto) {
       const res = await Reqi(`api/actions/get-by-params`, {
         method: 'POST',
         headers: {
