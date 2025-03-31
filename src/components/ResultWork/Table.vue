@@ -21,6 +21,7 @@
             <col class="result-work__table-tr2__col-count" />
             <col class="result-work__table-tr2__col-categories" />
             <col class="result-work__table-tr2__col-time" />
+            <col class="result-work__table-tr2__col-other" />
           </colgroup>
           <thead
             class="table-yui-kit__thead"
@@ -266,9 +267,8 @@
               <td
                 class="table-yui-kit__td"
                 data-testid="ResultWork-TbodyRow-Type"
-                width="2%"
               >
-                {{ mark?.assemble ? 'Сборка' : 'Металлообработка' }}
+                {{ mark?.assemble ? 'Сборка' : 'Деталь' }}
               </td>
               <td
                 class="table-yui-kit__td"
@@ -540,16 +540,22 @@ table.table-yui-kit {
     width: 33px;
   }
   & th.table-yui-kit__th:nth-child(2) {
-    width: 3%;
+    width: 68px;
   }
   & th.table-yui-kit__th:nth-child(3) {
-    width: 8%;
+    width: 110px;
   }
   & th.table-yui-kit__th:nth-child(4) {
-    width: 8%;
+    width: 170px;
+  }
+  & th.table-yui-kit__th:nth-child(5) {
+    width: 100px;
+  }
+  & th.table-yui-kit__th:nth-child(6) {
+    width: 190px;
   }
   & th.table-yui-kit__th:last-child {
-    width: 4%;
+    width: 60px;
   }
 }
 
@@ -623,23 +629,19 @@ table.table-yui-kit td.table-yui-kit__td:first-child {
 }
 
 col.result-work__table-tr2__col-type {
-  width: 4%;
+  width: 90px;
 }
 
 col.result-work__table-tr2__col-designation {
-  width: 8%;
+  width: 110px;
 }
 
 col.result-work__table-tr2__col-name {
-  width: 10%;
+  width: 150px;
 }
 
 col.result-work__table-tr2__col-count {
-  width: 7%;
-}
-
-th.table-yui-kit__operation {
-  width: 7%;
+  width: 70px;
 }
 
 .tooltip-yui-kit {
