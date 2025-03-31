@@ -117,14 +117,12 @@
     :disabled="!Object.values(state.checked).includes(true)"
     data-testid="ModalListUser-Section-AddButton"
   >
-    <template #left-icon>
-      <YIcon
-        name="plus"
-        width="16"
-        height="16"
-        data-testid="ModalListUser-AddButton-Icon"
-      />
-    </template>
+    <YIcon
+      name="plus16"
+      width="16"
+      height="16"
+      data-testid="ModalListUser-AddButton-Icon"
+    />
     Добавить
   </YButton>
 </template>
@@ -190,10 +188,11 @@ watch(
     if (newValue.length < oldValue.length) {
       state.ids = newValue;
 
-      state.getUsers = state.getUsersPaginate.filter(
-        item => !state.ids.includes(item.id)
+      const filterUsers = state.getUsersPaginate.filter(item =>
+        state.ids.includes(item.id)
       );
-      state.selectUsers = state.getUsers.filter(item =>
+
+      state.selectUsers = filterUsers.filter(item =>
         state.ids.includes(item.id)
       );
 

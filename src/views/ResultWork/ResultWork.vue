@@ -74,7 +74,7 @@
       <YSelectFilter
         title="Вид операции:"
         data-testid="ResultWork-ResponsibleBlock-SelectOperation"
-        enable-clear-all
+        :enable-clear-all="!state.isClearDisabled"
         class="result-work__responsible-select-list"
         no-option-text="Все"
         :default-option="state.selectTypeOperation"
@@ -204,7 +204,6 @@ const unmountUser = (user: any): void => {
   state.userInitials = user.length > 0 ? user.map(item => item.login) : 'Все';
   state.obj.userIds = user.map(item => item.id);
   state.countUsers = Math.max(0, user.length - 1);
-  state.openModal = false;
 };
 
 const changeDatePicker = async (val: IRangeForDatePicker): Promise<void> => {

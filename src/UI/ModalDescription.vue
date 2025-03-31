@@ -46,6 +46,7 @@ dialog.modal-yui-kit.modal-description {
   min-height: 100vh;
   width: 30.87%;
   z-index: 10;
+  position: fixed;
   padding: 30px;
   border-top-left-radius: 10px;
   border-bottom-left-radius: 10px;

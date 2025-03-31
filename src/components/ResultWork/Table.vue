@@ -364,14 +364,15 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { computed, onDeactivated, onMounted, reactive, watch } from 'vue';
-import { useUsersStore } from '@/stores/users';
-import { useMarkStore } from '@/stores/marks';
-import ModalDescription from '@/UI/ModalDescription';
+import print from 'print-js';
 import { handleScroll } from '@/utils/pagination';
 import { OperationTime } from '@sep-erp-server/zod-shared';
-import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 
-import print from 'print-js';
+import { useUsersStore } from '@/stores/users';
+import { useMarkStore } from '@/stores/marks';
+
+import ModalDescription from '@/UI/ModalDescription';
+import AbbreviatedText from '@/components/ResultWork/AbbreviatedText';
 
 import type { IRangeForDatePicker } from 'sep-yui';
 import type { IResultWorkTableProps } from './interfaces/interfaces';
@@ -572,10 +573,6 @@ table.table-yui-kit th.table-yui-kit__th.table-yui-kit__th_no-rounded {
   }
 }
 
-table.table-yui-kit tbody.table-yui-kit__tbody {
-  height: 100%;
-}
-
 .result-work__section {
   padding: 15px;
   background: var(--white);
@@ -596,8 +593,18 @@ table.table-yui-kit tbody.table-yui-kit__tbody {
   height: calc(100vh - 335px);
   overflow-y: scroll;
   display: grid;
+  align-content: start;
   padding: 0;
   margin: 0;
+}
+table.table-yui-kit td.result-work__table-tbody__td-popover {
+  & :deep(.popover-yui-kit__wrapper) {
+    color: var(--grey4);
+    &:hover,
+    &.active-yui-kit {
+      color: var(--border-blue);
+    }
+  }
 }
 
 tr.table-yui-kit__tr.result-work__table-tr2,

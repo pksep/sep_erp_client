@@ -154,7 +154,7 @@ import type { IModalListUserProps } from '@/components/Users/interfaces/interfac
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
 
-const emits = defineEmits(['unmount', 'close']);
+const emits = defineEmits(['unmount', 'close', 'remove']);
 const props = withDefaults(defineProps<IModalListUserProps>(), {
   dataTestid: 'ModalListUser'
 });
@@ -169,13 +169,25 @@ const state = reactive({
   )
 });
 
-const response = (): void => {
+const getUsersFromProps = (): void => {
+  if (props.usersList) {
+    state.userListArr = state.getUsers.filter(item =>
+      props.usersList.includes(item.id)
+    );
+  } else {
+    state.userListArr = [];
+  }
+};
+
+const response = (enableClose: boolean = true): void => {
   if (props.getOne) {
     emits('unmount', state.userListArr[0]);
   } else {
     emits('unmount', state.userListArr);
   }
-  closeModal();
+  if (enableClose) {
+    closeModal();
+  }
 };
 
 const removeUser = (userId: number): void => {
@@ -195,13 +207,7 @@ const closeModal = (): void => {
 
 watch([() => props.usersList, () => props.openModal], () => {
   state.openModal = props.openModal;
-  if (props.usersList) {
-    state.userListArr = state.getUsers.filter(item =>
-      props.usersList.includes(item.id)
-    );
-  } else {
-    state.userListArr = [];
-  }
+  getUsersFromProps();
 });
 
 onMounted(async () => {
@@ -211,11 +217,7 @@ onMounted(async () => {
 
   state.openModal = props.openModal;
 
-  if (props.usersList) {
-    state.userListArr = state.getUsers.filter(id =>
-      props.usersList.includes(id)
-    );
-  }
+  getUsersFromProps();
 });
 </script>
 
