@@ -79,10 +79,6 @@ const handleDelete = (): void => {
   font-weight: 700;
 }
 
-.user-row-info_additional .user-row-info__title {
-  background-color: transparent;
-}
-
 .user-row-info__main {
   width: 51.759834369%;
 }

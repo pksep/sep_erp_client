@@ -196,22 +196,17 @@ const handleSaveUser = async (
 
   loader.value = true;
   const formData = getFormData({
-    adress: form.adress,
-    adressProps: form.adressProps,
     birthday: form.birthday,
     dateWork: form.dateWork,
-    email: form.email,
     haracteristic: form.haracteristic,
     initial: form.initial,
     login: form.login,
-    phone: form.phone,
     primetch: form.primetch,
-    remote_work: JSON.stringify(form.remote_work),
+    remoteWork: JSON.stringify(form.remote_work),
     roles: String(form.rolesId),
     tabel: form.tabel,
     dateUnWork: form.dateUnWork,
-    telegramLink: form.telegramLink,
-    additionalInformation: JSON.stringify(form.additionalInformation)
+    requisites: JSON.stringify(form.requisites)
   });
 
   if (files.avatar) {
@@ -240,7 +235,7 @@ const handleSaveUser = async (
   }
 
   if (files.filebase) {
-    formData.append('file_base', JSON.stringify(files.filebase));
+    formData.append('documentIds', JSON.stringify(files.filebase));
   }
 
   if (selectStatus.value === 'edit') {
@@ -253,11 +248,11 @@ const handleSaveUser = async (
     if (files.saveFiles) {
       const res = await saveFiles(files.saveFiles);
       const newIds = res.map(file => file.id);
-      formData.delete('file_base');
+      formData.delete('documentIds');
 
       if (files.filebase) {
         formData.append(
-          'file_base',
+          'documentIds',
           JSON.stringify(files.filebase.concat(newIds))
         );
       }

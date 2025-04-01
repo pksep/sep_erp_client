@@ -8,24 +8,19 @@ const useUsersForm = () => {
   const userStore = useUsersStore();
   const getResetForm = (): IUserForm => {
     return {
-      adress: '',
-      adressProps: '',
       birthday: '',
       dateUnWork: '',
       dateWork: '',
-      email: '',
       haracteristic: '',
       initial: '',
       last_online: '',
       login: '',
-      phone: '',
       primetch: '',
       remote_work: false,
       rolesId: 16,
       tabel: '',
       image: null,
-      telegramLink: '',
-      additionalInformation: [],
+      requisites: [],
       newPassword: null
     };
   };
@@ -57,12 +52,6 @@ const useUsersForm = () => {
       userErrors.value.initial = 'Имя не должно быть меньше 2 символов';
       return false;
     }
-
-    return true;
-  };
-
-  const checkEmail = (): boolean => {
-    if (user.value.email.length === undefined) return false;
 
     return true;
   };
@@ -107,21 +96,6 @@ const useUsersForm = () => {
 
   const checkRoles = (): boolean => {
     if (user.value.rolesId === undefined) return false;
-    return true;
-  };
-
-  const checkAdress = (): boolean => {
-    if (user.value.adress === undefined) return false;
-    return true;
-  };
-
-  const checkAdressProps = (): boolean => {
-    if (user.value.adressProps === undefined) return false;
-    return true;
-  };
-
-  const checkPhone = (): boolean => {
-    if (user.value.phone === undefined) return false;
     return true;
   };
 
@@ -171,14 +145,10 @@ const useUsersForm = () => {
 
     const functions: (() => boolean | Promise<boolean>)[] = [
       checkName,
-      checkAdress,
-      checkAdressProps,
       checkBirthday,
       checkDateWork,
-      checkEmail,
       checkHaracteristics,
       checkLogin,
-      checkPhone,
       checkPrimetch,
       checkRemote,
       checkRoles,

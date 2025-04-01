@@ -199,75 +199,39 @@
         @unmount-create="handleCreateAdditionalInfo"
       >
         <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-1">
-          <template #title>Телефон</template>
+          <template #title>{{
+            $t(`staff.requisites.${user?.requisites?.[0]?.title.type}`)
+          }}</template>
 
           <template #default>
             <template v-if="isShow">
-              {{ user.phone }}
+              {{ user?.requisites?.[0]?.value }}
             </template>
 
             <template v-else>
               <YInput
                 class="users-block__row-input minor"
-                :class="errorClass.phone"
-                v-model="user.phone"
+                v-model="user.requisites[0].value"
                 data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-1-Input"
               />
             </template>
           </template>
         </UserRowInfo>
 
-        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-2">
-          <template #title>Постоянный адрес</template>
-
-          <template #default>
-            <template v-if="isShow">
-              {{ user.adress }}
-            </template>
-
-            <template v-else>
-              <YInput
-                class="users-block__row-input minor"
-                :class="errorClass.adress"
-                v-model="user.adress"
-                data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-2-Input"
-              />
-            </template>
-          </template>
-        </UserRowInfo>
-
-        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-3">
-          <template #title>Адрес по прописке</template>
-
-          <template #default>
-            <template v-if="isShow">
-              {{ user.adressProps }}
-            </template>
-
-            <template v-else>
-              <YInput
-                class="users-block__row-input minor"
-                :class="errorClass.adressProps"
-                v-model="user.adressProps"
-                data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-3-Input"
-              />
-            </template>
-          </template>
-        </UserRowInfo>
-
         <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-4">
-          <template #title>Эл.почта</template>
+          <template #title>{{
+            $t(`staff.requisites.${user?.requisites?.[3]?.title.type}`)
+          }}</template>
 
           <template #default>
             <template v-if="isShow">
-              {{ user.email }}
+              {{ user?.requisites?.[3]?.value }}
             </template>
 
             <template v-else>
               <YInput
                 class="users-block__row-input minor"
-                :class="errorClass.email"
-                v-model="user.email"
+                v-model="user.requisites[3].value"
                 data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-4-Input"
               />
             </template>
@@ -275,57 +239,100 @@
         </UserRowInfo>
 
         <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-5">
-          <template #title>Телеграмм</template>
+          <template #title>{{
+            $t(`staff.requisites.${user?.requisites?.[4]?.title.type}`)
+          }}</template>
 
           <template #default>
             <template v-if="isShow">
-              {{ user.telegramLink }}
+              {{ user?.requisites?.[4]?.value }}
             </template>
 
             <template v-else>
               <YInput
                 class="users-block__row-input minor"
-                :class="errorClass.telegramLink"
-                v-model="user.telegramLink"
+                v-model="user.requisites[4].value"
                 data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-5-Input"
               />
             </template>
           </template>
         </UserRowInfo>
 
-        <UserRowInfo
-          v-for="(info, idx) in user.additionalInformation"
-          :key="idx"
-          can-delete
-          type="additional"
-          :can-edit="!isShow"
-          :data-testId="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 6}`"
-          @unmount-delete="handleDeleteAdditionalInfo(info)"
-        >
-          <template #title>
+        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-2">
+          <template #title>{{
+            $t(`staff.requisites.${user?.requisites?.[1]?.title.type}`)
+          }}</template>
+
+          <template #default>
             <template v-if="isShow">
-              {{ info.infoName }}
+              {{ user?.requisites?.[1]?.value }}
             </template>
 
             <template v-else>
               <YInput
                 class="users-block__row-input minor"
-                v-model="info.infoName"
-                :data-testId="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 6}-Input`"
+                v-model="user.requisites[1].value"
+                data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-2-Input"
+              />
+            </template>
+          </template>
+        </UserRowInfo>
+
+        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-3">
+          <template #title>{{
+            $t(`staff.requisites.${user?.requisites?.[2]?.title.type}`)
+          }}</template>
+
+          <template #default>
+            <template v-if="isShow">
+              {{ user?.requisites?.[2]?.value }}
+            </template>
+
+            <template v-else>
+              <YInput
+                class="users-block__row-input minor"
+                v-model="user.requisites[2].value"
+                data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-3-Input"
+              />
+            </template>
+          </template>
+        </UserRowInfo>
+
+        <UserRowInfo
+          v-for="(info, idx) in optionalRequisited"
+          :key="idx"
+          can-delete
+          type="additional"
+          :can-edit="!isShow"
+          :data-testId="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 5}`"
+          @unmount-delete="handleDeleteAdditionalInfo(info)"
+        >
+          <template #title>
+            <template v-if="isShow">
+              {{ $tt('staff.requisites', info.title.type) }}
+            </template>
+
+            <template v-else>
+              <YDropdown
+                class="users-block__row-dropdown users-block__row-dropdown_small"
+                :options="optionsRequisits"
+                :default-option="$tt('staff.requisites', info.title.type)"
+                :data-testId="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 5}-dropdown`"
+                @change="type => handleChangeRequisitType(info, type)"
               />
             </template>
           </template>
 
           <template #default>
             <template v-if="isShow">
-              {{ info.text }}
+              {{ info.value }}
             </template>
 
             <template v-else>
               <YInput
                 class="users-block__row-input minor"
-                v-model="info.text"
-                :data-testId="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 6}-Input`"
+                v-model="info.value"
+                :data-testId="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 5}-Input`"
               />
             </template>
           </template>
@@ -568,22 +575,36 @@ import useCalendar from '@/extensions/use-calendar';
 import useMarkTable from '@/extensions/use-mark-table';
 import useUsersForm from '@/extensions/users/use-users-form';
 import { IFile } from '@/stores/interfaces/files';
-import { IUserAdditionalInformation } from '@/stores/interfaces/users';
 import { useRolesStore } from '@/stores/roles';
 import Loader from '@/UI/Loader';
 import { showMessage } from '@/utils';
 import getDateFromNormal from '@/utils/date/get-date-from-normal';
 import PATH_TO_SERVER from '@/utils/path';
-import { ModelRole, photoPreloadUrl } from '@sep-erp-server/zod-shared';
+import {
+  EnumRequisitesUserType,
+  ModelRole,
+  photoPreloadUrl,
+  RequisiteUserZodType
+} from '@sep-erp-server/zod-shared';
 import printJS from 'print-js';
 import { OptionsObject } from 'sep-yui';
-import { computed, onMounted, ref, toRaw, watch, watchEffect } from 'vue';
+import {
+  computed,
+  getCurrentInstance,
+  onMounted,
+  ref,
+  toRaw,
+  watch,
+  watchEffect
+} from 'vue';
 
 defineOptions({
   name: 'UsersBlock'
 });
 const markTable = useMarkTable();
 const useRoles = useRolesStore();
+const instance = getCurrentInstance();
+const $tt = instance.appContext.config.globalProperties.$tt;
 const {
   user,
   errorClass,
@@ -629,6 +650,26 @@ const optionsRole = computed<OptionsObject[]>(() =>
     value: role.name
   }))
 );
+const optionalRequisited = computed<RequisiteUserZodType[]>(() => {
+  let result = [];
+  if (user.value.requisites && user.value.requisites[5]) {
+    result = user.value.requisites.slice(5);
+  }
+
+  return result;
+});
+
+const optionsRequisits = computed<OptionsObject[]>(() => {
+  const result: OptionsObject[] = [];
+  for (const [key, value] of Object.entries(EnumRequisitesUserType)) {
+    if (key === 'other') continue;
+    result.push({
+      key,
+      value: $tt('staff.requisites', value)
+    });
+  }
+  return result;
+});
 const formatedFile = computed<IUsersFile[]>(() =>
   files.value
     .map(file => ({
@@ -700,29 +741,23 @@ const computedMarkResultFetch = computed<TMarkResultFetch>(() => ({
 const isShowFileModal = ref<boolean>(false);
 const isShowFileBaseModal = ref<boolean>(false);
 const isShowCroppedAvatarModal = ref<boolean>(false);
+
 watchEffect(async () => {
   if (props.user && props.type !== 'create') {
     user.value = {
-      adress: props.user.adress,
-      adressProps: props.user.adressProps,
       birthday: props.user.birthday,
       dateUnWork: props.user.dateUnWork,
       dateWork: props.user.dateWork,
-      email: props.user.email,
       haracteristic: props.user.haracteristic,
       initial: props.user.initial,
       last_online: props.user.last_online,
       login: props.user.login,
-      phone: props.user.phone,
       primetch: props.user.primetch,
       remote_work: props.user.remote_work,
       rolesId: props.user.rolesId,
       tabel: props.user.tabel,
       image: null,
-      additionalInformation: structuredClone(
-        toRaw(props.user.additionalInformation)
-      ),
-      telegramLink: props.user.telegramLink,
+      requisites: structuredClone(toRaw(props.user.requisites)),
       newPassword: null
     };
 
@@ -753,26 +788,20 @@ watch(birthday, () => {
 const setStageData = (): void => {
   if (props.user) {
     user.value = {
-      adress: props.user.adress,
-      adressProps: props.user.adressProps,
       birthday: props.user.birthday,
       dateUnWork: props.user.dateUnWork,
       dateWork: props.user.dateWork,
-      email: props.user.email,
       haracteristic: props.user.haracteristic,
       initial: props.user.initial,
       last_online: props.user.last_online,
       login: props.user.login,
-      phone: props.user.phone,
       primetch: props.user.primetch,
       remote_work: props.user.remote_work,
       rolesId: props.user.rolesId,
       tabel: props.user.tabel,
       image: null,
-      additionalInformation: structuredClone(
-        toRaw(props.user.additionalInformation)
-      ),
-      telegramLink: props.user.telegramLink,
+      requisites: structuredClone(toRaw(props.user.requisites)),
+
       newPassword: null
     };
 
@@ -870,20 +899,27 @@ const handleChangeBaseFile = (value: IFile[]): void => {
 };
 
 const handleCreateAdditionalInfo = (): void => {
-  user.value.additionalInformation.push({
-    infoName: '',
-    text: ''
+  user.value.requisites.push({
+    title: {
+      type: EnumRequisitesUserType.phone
+    },
+    value: ''
   });
 };
 
-const handleDeleteAdditionalInfo = (info: IUserAdditionalInformation): void => {
-  user.value.additionalInformation = user.value.additionalInformation.filter(
-    value => value !== info
-  );
+const handleDeleteAdditionalInfo = (info: RequisiteUserZodType): void => {
+  user.value.requisites = user.value.requisites.filter(value => value !== info);
 };
 
-const handleChangeRole = (id: string) => {
+const handleChangeRole = (id: string): void => {
   user.value.rolesId = Number(id);
+};
+
+const handleChangeRequisitType = (
+  requisiteObj: RequisiteUserZodType,
+  type: EnumRequisitesUserType
+): void => {
+  requisiteObj.title.type = type;
 };
 
 const handleDeleteFiles = async (): Promise<void> => {
@@ -1188,9 +1224,6 @@ onMounted(async () => {
   cursor: default;
 }
 
-.users-block__label-text {
-}
-
 .users-block .users-block__checkbox {
   margin: 0;
   --size: 20px;
@@ -1262,9 +1295,16 @@ onMounted(async () => {
 }
 
 .users-block__row-dropdown {
+  position: relative;
   --width: 12.90750499vw;
 }
 
+.users-block__row-dropdown_small {
+  --width: 9.310416667vw;
+}
+.users-block__row-dropdown :deep(.select-list-yui-kit__list) {
+  max-height: 160px;
+}
 .users-block__row-dropdown :deep(.dropdown-yui-kit__text) {
   padding: 7px 0;
 }
