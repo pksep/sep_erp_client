@@ -50,7 +50,9 @@
           v-if="state.countUsers > 0"
         >
           <span> +{{ state.countUsers }}</span>
-          <YPopoverHover>
+          <YPopoverHover
+            class="result-work__responsible-select-employee__popover"
+          >
             <template v-for="(item, inx) in state.userInitials" :key="inx">
               <YBadges
                 v-if="inx > 0"
@@ -74,7 +76,7 @@
       <YSelectFilter
         title="Вид операции:"
         data-testid="ResultWork-ResponsibleBlock-SelectOperation"
-        :enable-clear-all="!state.isClearDisabled"
+        :enable-clear-all="state.isClearFilter"
         class="result-work__responsible-select-list"
         no-option-text="Все"
         :default-option="state.selectTypeOperation"
@@ -134,6 +136,7 @@ const state = reactive({
   loader: false,
   dateRange: getDefaultDate(),
   isClearDisabled: true,
+  isClearFilter: false,
   openModal: false,
   getTypeOperations: computed(() => operationStore.getTypeOperations),
   allTypeOperations: []
@@ -155,6 +158,7 @@ watch(
       areDatesEqual(state.dateRange.end, date.end)
     ) {
       state.isClearDisabled = true;
+      state.isClearFilter = false;
     } else {
       state.isClearDisabled = false;
     }
@@ -198,6 +202,7 @@ const selectOperation = (val: string): void => {
     operation => operation.name === val
   )?.id;
   state.selectTypeOperation = val;
+  state.isClearFilter = true;
 };
 
 const unmountUser = (user: any): void => {
@@ -302,6 +307,7 @@ button.result-work__responsible-select-employee {
   &:focus {
     & .popover-hover-yui-kit {
       display: grid;
+      gap: 5px;
     }
   }
   & .popover-hover-yui-kit {

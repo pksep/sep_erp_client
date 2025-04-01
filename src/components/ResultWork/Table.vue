@@ -656,4 +656,10 @@ col.result-work__table-tr2__col-count {
 .tooltip-yui-kit__hint {
   z-index: 10 !important;
 }
+
+:deep(.tooltip-yui-kit:has(.popover-yui-kit__wrapper.active-yui-kit)) {
+  & .tooltip-yui-kit__hint_show {
+    display: none;
+  }
+}
 </style>
