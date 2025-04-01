@@ -160,9 +160,6 @@ const checkUniqueName = debounce(async (index: number): Promise<void> => {
     ).length > 1;
 
   state.arrItemsFile[index].noUnique = id !== 0 || isDuplicate;
-  state.arrItemsFile[index] = JSON.parse(
-    JSON.stringify(state.arrItemsFile[index])
-  );
 }, 300);
 
 const addFiles = async (getFormData = 'pushfile') => {
