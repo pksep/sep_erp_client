@@ -143,11 +143,14 @@ const handleCloseChooseUserModal = (): void => {
 
 const formatedCallPagination = async (event: Event): Promise<void> => {
   const type = choosenCategory.value === 'all' ? null : choosenCategory.value;
+  const usersIds = choosenUser.value.length
+    ? choosenUser.value.map(id => Number(id))
+    : undefined;
 
   await callPagination(event, {
     type_object: type,
     offset: page.value,
-    responsible_id: choosenUser.value.map(id => Number(id)),
+    responsible_id: usersIds,
     rangeDate: range.value
   });
 };
