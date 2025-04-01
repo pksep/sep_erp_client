@@ -122,7 +122,6 @@ import { getDefaultDate, areDatesEqual } from '@/utils';
 import type { IRangeForDatePicker } from 'sep-yui';
 
 const operationStore = useOperationStore();
-
 const state = reactive({
   obj: {
     users: [],

@@ -1,8 +1,4 @@
-import {
-  moreMinusNum,
-  comparisonTimestamp,
-  ActionEntityTypes
-} from '@sep-erp-server/zod-shared';
+import { moreMinusNum, ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { ReturnCountIzdTypeType } from '@/extensions/interface/interface';
 
 const shipmentForIzd = state => {
@@ -16,14 +12,26 @@ const shipmentForIzd = state => {
 
     try {
       let count = 0;
-      const list = item.list_cbed_detal ? JSON.parse(item.list_cbed_detal) : [];
-      const listTwo = item.list_hidden_cbed_detal
-        ? JSON.parse(item.list_hidden_cbed_detal)
-        : [];
+      const list = item.product.listCbed.map(cbed => {
+        return {
+          ...cbed,
+          type: ActionEntityTypes.cbed,
+          quantity: cbed.quantity * item.kol
+        };
+      });
+
+      const listTwo = item.product.listDetal.map(detal => {
+        return {
+          ...detal,
+          type: ActionEntityTypes.detal,
+          quantity: detal.quantity * item.kol
+        };
+      });
+
       const arr = [].concat(list, listTwo);
 
       for (const obj of arr) {
-        if (obj.type == type && obj.obj.id == izd.id)
+        if (obj.type == type && obj.id == izd.id)
           count += Number(obj.kol || obj.quantity);
       }
       return count;
@@ -43,35 +51,15 @@ const shipmentForIzd = state => {
         izd.izd,
         izd.type
       );
-      if (state.shipmentsList[item].status !== 'Отгружено') {
-        state.allKolvo +=
-          state.shipmentsList[item].kolvoIzd || state.shipmentsList[item].kol;
-      }
     }
+    state.allKolvo = izd?.izd?.shipments_kolvo || 0;
   };
 
   const sortedShipmentsAndWorkings = (
     _,
     stockOrders: any[] = []
   ): null | void => {
-    // sorted by date
-
-    let variables;
     for (const ship1 in state.shipmentsList) {
-      for (const ship2 in state.shipmentsList) {
-        if (
-          comparisonTimestamp(
-            state.shipmentsList[ship1]?.date_shipments,
-            state.shipmentsList[ship2]?.date_shipments,
-            '<'
-          )
-        ) {
-          variables = state.shipmentsList[ship1];
-          state.shipmentsList[ship1] = state.shipmentsList[ship2];
-          state.shipmentsList[ship2] = variables;
-        }
-      }
-
       if (!state.shipmentsList[ship1]) continue;
       state.shipmentsList = state.shipmentsList.filter(
         el => el?.status && el.status !== 'Отгружено'
@@ -82,6 +70,10 @@ const shipmentForIzd = state => {
   };
 
   const recalculateScladOrders = (stockOrders: any[] = []): void => {
+    state.allKolvoSclad = 0;
+    state.allKolvoLeftToDo = 0;
+    state.stockOrders = [];
+
     for (const stockOrder of stockOrders) {
       if (stockOrder?.stock_order?.ban || stockOrder.ban) continue;
 

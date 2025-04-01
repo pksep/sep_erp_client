@@ -25,7 +25,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { reactive, watch } from 'vue';
 import { useFeatureFlags } from '@/extensions/use-feature-flags';
 import Accessory from '@/components/Accessory/Accessory';
 import { useAccessories } from '@/extensions/items/use-info-accessories';
@@ -41,6 +41,17 @@ const state = reactive({
     functions: null
   })
 });
+
+watch(
+  () => props.file,
+  () => {
+    state.infoAccessories = useAccessories({
+      entries: props.file,
+      functions: null
+    });
+  },
+  { deep: true }
+);
 </script>
 
 <style scoped>

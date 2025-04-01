@@ -1,47 +1,95 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Список заказов1</h3>
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalShipmentsToMaterial-DestroyModalLeft"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalShipmentsToMaterial-DestroyModalRight"
+    >
+      <div :style="hiddens" data-testid="ModalShipmentsToMaterial-Hiddens">
+        <h3 data-testid="ModalShipmentsToMaterial-Title">Список заказов</h3>
         <p v-if="props.izd">
           Для
           <strong>Материала:</strong>
-          <span npo-copy>
+          <span npo-copy data-testid="ModalShipmentsToMaterial-Material-Name">
             {{ izd?.name }}
           </span>
         </p>
-        <br /><span class="title_block">Заказы покупателей:</span>
+        <br /><span
+          class="title_block"
+          data-testid="ModalShipmentsToMaterial-Title-Block"
+          >Заказы покупателей:</span
+        >
         <div class="block">
-          <table v-if="shipments.length">
-            <thead>
-              <tr>
-                <th>№ Заказа</th>
-                <th>Дата Заказа</th>
-                <th>Планируемая дата отгрузки</th>
-                <th>Кол-во Изделий на Заказ</th>
+          <table
+            v-if="shipments.length"
+            data-testid="ModalShipmentsToMaterial-Table"
+          >
+            <thead data-testid="ModalShipmentsToMaterial-TableHead">
+              <tr data-testid="ModalShipmentsToMaterial-TableRow">
+                <th
+                  data-testid="ModalShipmentsToMaterial-TableHeadOrder-Number"
+                >
+                  № Заказа
+                </th>
+                <th data-testid="ModalShipmentsToMaterial-TableHeadOrder-Date">
+                  Дата Заказа
+                </th>
+                <th
+                  data-testid="ModalShipmentsToMaterial-TableHead-Shipment-DateShipments"
+                >
+                  Дата план. отгрузки
+                </th>
+                <th data-testid="ModalShipmentsToMaterial-TableHead-Quantity">
+                  Кол-во Изделий на Заказ
+                </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody data-testid="ModalShipmentsToMaterial-Tbody">
               <tr
                 v-for="shipment of state.shipmentsList"
-                :key="shipment"
+                :key="shipment.id"
                 class="td-row"
                 @click="openShipments(shipment.id)"
+                :data-testid="`ModalShipmentsToMaterial-TableRowShipment${shipment.id}`"
               >
-                <td>{{ shipment.number_order }}</td>
-                <td class="center">{{ shipment.date_order }}</td>
-                <td class="center">
+                <td
+                  data-testid="ModalShipmentsToMaterial-TableDataOrder-Number"
+                >
+                  {{ shipment.number_order }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalShipmentsToMaterial-TableDataOrder-Date"
+                >
+                  {{ shipment.date_order }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalShipmentsToMaterial-TableDataShipment-DateShipments"
+                >
                   {{ dateToFormat(shipment?.date_shipments) }}
                 </td>
-                <td class="center">{{ shipment.quantity }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalShipmentsToMaterial-TableDataQuantity"
+                >
+                  {{ shipment.quantity }}
+                </td>
               </tr>
             </tbody>
           </table>
-          <span v-else>Заказов нет </span>
+          <span v-else data-testid="ModalShipmentsToMaterial-NoOrders"
+            >Заказов нет
+          </span>
         </div>
-        <div style="margin: 10px">
-          <strong>Итого: {{ state.allKolvo }}</strong>
+        <div style="margin: 10px" data-testid="ModalShipmentsToMaterial-Total">
+          <strong data-testid="ModalShipmentsToMaterial-TotalValue"
+            >Итого: {{ state.allKolvo }}</strong
+          >
         </div>
       </div>
     </div>
@@ -50,12 +98,14 @@
     :key="state.key_modal_shipments"
     v-if="state.shipments_id"
     :id_shipments="state.shipments_id"
+    :data-testid="`ModalShipmentsToMaterial-ModalShipments${state.shipments_id}`"
   />
   <ModalWorker
     :select-stock-order-id="state.select_worker_id"
     v-if="state.select_worker_id"
     :key="state.key_worker"
     :acess="state.hasAcess"
+    :data-testid="`ModalShipmentsToMaterial-ModalWorker${state.select_worker_id}`"
   />
 </template>
 <script setup lang="ts">

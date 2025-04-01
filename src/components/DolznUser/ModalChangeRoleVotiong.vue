@@ -1,8 +1,12 @@
 <template>
-  <div class="center-menu-modal">
+  <div class="center-menu-modal" :data-testid="props.dataTestid">
     <div class="center-menu-modal-block">
-      <h3>Выбор способа смены роли у пользователей</h3>
-      <p>У выбранной вами роли ещё есть пользователи</p>
+      <h3 data-testid="ModalChangeRoleVotiong-Heading">
+        Выбор способа смены роли у пользователей
+      </h3>
+      <p data-testid="ModalChangeRoleVotiong-Paragraph">
+        У выбранной вами роли ещё есть пользователи
+      </p>
       <div class="btn-control">
         <button
           @click="
@@ -10,6 +14,7 @@
               emit('unmount', false);
             }
           "
+          data-testid="ModalChangeRoleVotiong-ManualButton"
         >
           Вручную
         </button>
@@ -19,6 +24,7 @@
               emit('unmount', true);
             }
           "
+          data-testid="ModalChangeRoleVotiong-AutoButton"
         >
           Автоматически
         </button>
@@ -27,12 +33,16 @@
   </div>
 </template>
 <script setup lang="ts">
+import { IDataTestidProp } from '@/utils/types/types';
+
 /**
  * [TemplateDiscovery]:
  * /dolznuser
  * [DiscoveryConditions]:
  * Кликнул на 'Создать"
  */
+
+const props = defineProps<IDataTestidProp>();
 
 const emit = defineEmits(['unmount']);
 </script>

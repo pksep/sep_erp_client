@@ -1,14 +1,41 @@
 <template>
-  <div class="main" v-if="state.messages.length">
-    <div v-for="(msg, inx) of state.messages" :key="inx">
-      <div class="message-folder-block" :class="getMessageType(msg.type)">
-        <div>
-          <span class="message-block-title">{{ msg.title }}</span>
-          <div @click="destroyInformFolder(msg.id)">
-            <unicon name="times" fill="black" width="25px" />
+  <div
+    class="main"
+    v-if="state.messages.length"
+    :data-testid="props.dataTestid"
+  >
+    <div
+      v-for="(msg, inx) of state.messages"
+      :key="inx"
+      :data-testid="`InformFolder-InformFolder-Messages${msg.id}`"
+    >
+      <div
+        class="message-folder-block"
+        :class="getMessageType(msg.type)"
+        data-testid="InformFolder-InformFolder-MessageType"
+      >
+        <div data-testid="InformFolder-MessageType-Root">
+          <span
+            data-testid="InformFolder-MessageType-Title"
+            class="message-block-title"
+            >{{ msg.title }}</span
+          >
+          <div
+            @click="destroyInformFolder(msg.id)"
+            data-testid="InformFolder-MessageType-DestroyDiv"
+          >
+            <unicon
+              name="times"
+              fill="black"
+              width="25px"
+              data-testid="InformFolder-MessageType-Icon"
+            />
           </div>
         </div>
-        <p v-html="msg.message"></p>
+        <p
+          v-html="msg.message"
+          data-testid="InformFolder-MessageType-Paragraph"
+        ></p>
       </div>
     </div>
   </div>
@@ -17,8 +44,12 @@
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
 import { useNotificationsStore } from '@/stores/notifications';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 const notificationsStore = useNotificationsStore();
+
+const props = defineProps<IDataTestidProp>();
+
 const state = reactive({
   messages: [],
   userActionNotified: computed(() => notificationsStore.getUserActionNotified)

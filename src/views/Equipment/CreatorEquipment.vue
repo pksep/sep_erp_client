@@ -36,7 +36,7 @@
             <YButton
               size="small"
               type="ghost"
-              :disabled="props.action === ActionsEnum.create"
+              :disabled="!state.obj.parentId && !state.editedParent"
               @click="handleChangeParent"
             >
               {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
@@ -45,22 +45,14 @@
           <div>
             <DynamicComponentTableNew
               :title="'Тип (инструмента или оснастки)'"
-              :items="
-                !state.editedParent && props.action !== ActionsEnum.create
-                  ? [state.obj.rootParent]
-                  : state.allTypeEquipments
-              "
+              :items="getRootParentItems"
               @search="serhType"
               @clickMat="clickType"
               :selected-item-id="state.obj.rootParentId"
             />
             <DynamicComponentTableNew
               :title="'Подтип'"
-              :items="
-                !state.editedParent && props.action !== ActionsEnum.create
-                  ? [state.obj.parent]
-                  : state.allSubtypeEquipments
-              "
+              :items="getParentItems"
               @search="serhPType"
               @clickMat="clickSubType"
               :selected-item-id="state.obj.parentId"
@@ -286,14 +278,37 @@ const clickSubType = equipmentType => {
       equipmentType.equipmentTypes[0].NodePTPEquipment.equipmentTId;
   }
 };
+
+const getParentItems = computed(() => {
+  if (state.obj.parentId) {
+    return state.allSubtypeEquipments.filter(s => s.id === state.obj.parentId);
+  }
+
+  return !state.editedParent && props.action !== ActionsEnum.create
+    ? [state.obj.parent]
+    : state.allSubtypeEquipments;
+});
+
+const getRootParentItems = computed(() => {
+  if (state.obj.parentId) {
+    return state.allTypeEquipments.filter(s => s.id === state.obj.rootParentId);
+  }
+
+  return !state.editedParent && props.action !== ActionsEnum.create
+    ? [state.obj.rootParent]
+    : state.allTypeEquipments;
+});
+
 const handleChangeParent = () => {
   state.obj.parentId = !state.editedParent ? 0 : state.obj.parent.id;
 
   state.obj.rootParentId = !state.editedParent ? 0 : state.obj.rootParent.id;
 
-  state.editedParent = !state.editedParent;
+  if (props.action !== ActionsEnum.create) {
+    state.editedParent = !state.editedParent;
+  }
   if (!state.editedParent) {
-    equipmentStore.fetchEquipmentSubtypePagination({ page: 1 });
+    equipmentStore.getAllEquipmentPType();
   }
 };
 const checkNameUniq = async () => {
@@ -363,12 +378,13 @@ onMounted(async () => {
   }
 
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   defaultOptionResponsible.value = state.getUsers.find(
     val => val.id === state.obj.responsible
   )?.login;
 
   await equipmentStore.fetchAllEquipmentType();
+  await equipmentStore.getAllEquipmentPType();
 
   state.loader = false;
 });

@@ -11,9 +11,9 @@ table.table-yui-kit td {
   text-align: left;
 }
 
-
 table.table-yui-kit {
-  & th.table-yui-kit__th:last-child, td.table-yui-kit__td:last-child {
+  & th.table-yui-kit__th:last-child,
+  td.table-yui-kit__td:last-child {
     border-right: none;
   }
 }
@@ -28,9 +28,11 @@ table.table-yui-kit th.table-yui-kit__th:last-child {
 
 table.table-yui-kit tbody.table-yui-kit__tbody {
   display: block;
-  width: calc(var(--width,26.9vw) + 10px);
+  width: calc(var(--width, 26.9vw) + 10px);
   height: calc(58vh - 120px);
   overflow-y: hidden;
+  /*clip-path: inset(0 round 0px 0px 30px 15px);*/
+  margin-bottom: 15px;
 
   &.table-file-body {
     height: calc(58vh - 160px);
@@ -43,7 +45,7 @@ table.table-yui-kit tbody.table-yui-kit__tbody {
 
   & tr.table-yui-kit__tr {
     display: table;
-    width: var(--width,26.9vw);
+    width: var(--width, 26.9vw);
     table-layout: fixed;
 
     &:last-child {
@@ -78,12 +80,11 @@ table.table-yui-kit tr.table-yui-kit__tr {
   }
 }
 
-
-table.table-yui-kit tr.table-yui-kit__tr:has(td.table-yui-kit__td-search):hover {
+table.table-yui-kit
+  tr.table-yui-kit__tr:has(td.table-yui-kit__td-search):hover {
   --background: var(--white);
   background: var(--background) !important;
 }
-
 
 table.table-yui-kit th.table-yui-kit__th {
   height: 66px;

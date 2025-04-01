@@ -1,4 +1,5 @@
 import type { IRangeForDatePicker } from 'sep-yui';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface IResultWorkTableProps {
   modelValue: {
@@ -9,8 +10,13 @@ export interface IResultWorkTableProps {
   dateRange: IRangeForDatePicker;
 }
 
-export interface IAbbrevitedTextProps {
+export interface IAbbrevitedTextProps extends IDataTestidProp {
   short: string;
   full: string;
   position?: string;
+}
+
+export interface ITableProps extends IDataTestidProp {
+  responsibleUserId: number | null;
+  selectTypeOperation: number | null;
 }

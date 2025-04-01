@@ -4,10 +4,6 @@
       <table class="table-yui-kit">
         <thead class="table-yui-kit__thead table-file-head">
           <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="181">ИНН</th>
-            <th class="table-yui-kit__th colored" width="465">
-              Наименование поставщика
-            </th>
             <th class="table-yui-kit__th colored center">
               <YCheckbox
                 size="small"
@@ -15,11 +11,15 @@
                 :modelValue="isCheckedAll()"
               />
             </th>
+            <th class="table-yui-kit__th colored" width="181">ИНН</th>
+            <th class="table-yui-kit__th colored" width="465">
+              Наименование поставщика
+            </th>
           </tr>
           <tr class="table-yui-kit__tr">
             <td colspan="3" class="table-yui-kit__td table-yui-kit__td-search">
               <YSearch
-                placeholder="Поиск по наименованию"
+                placeholder="Поиск по ИНН и наименованию"
                 v-model="state.searchData"
                 @input="keySearch"
                 show-history
@@ -35,20 +35,20 @@
           <tr
             v-for="provider in filteredProviders"
             :key="provider.id"
-            class="table-yui-kit__tr"
+            :class="['table-yui-kit__tr', { active: isChecked(provider.id) }]"
           >
-            <td class="table-yui-kit__td" width="181">
-              {{ provider.inn }}
-            </td>
-            <td class="table-yui-kit__td" width="465">
-              {{ provider.name }}
-            </td>
             <td class="table-yui-kit__td center" width="52">
               <YCheckbox
                 size="small"
                 @update:modelValue="checked => checkProvider(provider, checked)"
                 :modelValue="isChecked(provider.id)"
               />
+            </td>
+            <td class="table-yui-kit__td" width="181">
+              {{ provider.inn }}
+            </td>
+            <td class="table-yui-kit__td" width="465">
+              {{ provider.name }}
             </td>
           </tr>
           <tr class="table-yui-kit__empty"></tr>
@@ -242,6 +242,9 @@ table.table-yui-kit thead.table-yui-kit__thead {
 
 table.table-yui-kit tr.table-yui-kit__tr {
   height: 40px;
+  &.active td.table-yui-kit__td {
+    background-color: var(--blue11);
+  }
 }
 
 table.table-yui-kit td.table-yui-kit__td {

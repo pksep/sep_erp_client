@@ -1,29 +1,40 @@
 <template>
-  <div class="scroll-table" style="height: 600px" ref="scrollRef">
-    <table>
-      <tbody class="fixed_table_10">
-        <tr>
-          <td colspan="5" style="font-size: 12px" class="center">
+  <div
+    class="scroll-table"
+    style="height: 600px"
+    ref="scrollRef"
+    data-testid="TableFile-ScrollTable"
+  >
+    <table data-testid="TableFile-Table">
+      <thead class="fixed_table_10" data-testid="TableFile-Thead">
+        <tr data-testid="TableFile-Thead-TableRowCount">
+          <td
+            data-testid="TableFile-Thead-Count"
+            colspan="5"
+            style="font-size: 12px"
+            class="center"
+          >
             Всего: {{ filesStore.filesByParamsCount }}
           </td>
         </tr>
-        <tr>
-          <th>№</th>
-          <th>Тип</th>
-          <th>Наименование</th>
-          <th>Дата</th>
-          <th>Примечание</th>
+        <tr data-testid="TableFile-Thead-TableRowHeader">
+          <th data-testid="TableFile-Thead-Number">№</th>
+          <th data-testid="TableFile-Thead-Type">Тип</th>
+          <th data-testid="TableFile-Thead-Name">Наименование</th>
+          <th data-testid="TableFile-Thead-Date">Дата</th>
+          <th data-testid="TableFile-Thead-Description">Примечание</th>
         </tr>
-        <tr>
-          <td colspan="5">
+        <tr data-testid="TableFile-Thead-SearchRow">
+          <td data-testid="TableFile-Thead-SearchTableCell" colspan="5">
             <Search
-              :placeholder="'Поиск по наименованию'"
+              data-testid="TableFile-Thead-SearchInput"
+              :placeholder="'Поиск по Наименованию'"
               @unmount="keySearch"
             />
           </td>
         </tr>
-      </tbody>
-      <tbody>
+      </thead>
+      <tbody data-testid="TableFile-Tbody">
         <tr
           v-for="(file, inx) in filesStore.filesByParams"
           :key="file"
@@ -31,19 +42,41 @@
           @click="e => setObject(file, (e.target as HTMLElement).parentElement)"
           :class="file.ban ? 'del_background' : ''"
           :style="file.ava ? 'background: orange;' : ''"
+          :data-testid="`TableFile-Tbody-TableRow${file.id}`"
         >
-          <td class="center" style="width: 10px">{{ inx + 1 }}</td>
-          <td style="width: 10px">{{ file.type }}</td>
-          <td width="400px">{{ file.name }}</td>
-          <td width="100px">
+          <td
+            :data-testid="`TableFile-Tbody-DataNumber${file.id}`"
+            class="center"
+            style="width: 10px"
+          >
+            {{ inx + 1 }}
+          </td>
+          <td
+            :data-testid="`TableFile-Tbody-Type${file.id}`"
+            style="width: 10px"
+          >
+            {{ file.type }}
+          </td>
+          <td :data-testid="`TableFile-Tbody-Name${file.id}`" width="400px">
+            {{ file.name }}
+          </td>
+          <td
+            :data-testid="`TableFile-Tbody-updateDate${file.id}`"
+            width="100px"
+          >
             {{ file.updatedAt ? getDateRevers(file.updatedAt) : '...' }}
           </td>
-          <td class="width-350">{{ file.description }}</td>
+          <td
+            :data-testid="`TableFile-Tbody-Description${file.id}`"
+            class="width-350"
+          >
+            {{ file.description }}
+          </td>
         </tr>
       </tbody>
     </table>
   </div>
-  <Loader v-if="state.loader" />
+  <Loader data-testid="TableFile-Loader" v-if="state.loader" />
 </template>
 <script setup lang="ts">
 import { eSelectSpan, getReversDate } from '@sep-erp-server/zod-shared';

@@ -1,0 +1,99 @@
+<template>
+  <tr
+    class="user-row-info"
+    :class="classRow"
+    :data-testId="`UserInfoRow-${id}`"
+  >
+    <td class="user-row-info__title" :data-testId="`UserInfoRow-${id}-title`">
+      <slot name="title" />
+    </td>
+
+    <td class="user-row-info__main" :data-testId="`UserInfoRow-${id}-main`">
+      <slot></slot>
+    </td>
+
+    <td
+      class="user-row-info__del"
+      :class="classDelete"
+      :data-testId="`UserInfoRow-${id}-del`"
+    >
+      <div class="user-row-info__wrapper">
+        <YIcon name="trash" :width="24" :height="24" @click="handleDelete" />
+      </div>
+    </td>
+  </tr>
+</template>
+
+<script setup lang="ts">
+import {
+  IUserRowInfoEmit,
+  IUserRowInfoProps
+} from '@/components/Users/interfaces/interfaces';
+import { computed, useId } from 'vue';
+
+defineOptions({
+  name: 'UserRowInfo'
+});
+
+const props = withDefaults(defineProps<IUserRowInfoProps>(), {
+  canDelete: false,
+  canEdit: false,
+  type: 'default'
+});
+const emit = defineEmits<IUserRowInfoEmit>();
+const id = useId();
+const classDelete = computed(() => [
+  {
+    'user-row-info__del_can': props.canDelete && props.canEdit
+  }
+]);
+const classRow = computed(() => [
+  {
+    'user-row-info_additional': props.type === 'additional' && props.canEdit
+  }
+]);
+
+const handleDelete = (): void => {
+  if (props.canDelete) emit('unmount-delete');
+};
+</script>
+
+<style scoped>
+.user-row-info {
+  height: 40px;
+  background-color: var(--white);
+}
+
+.user-row-info td {
+  padding: 3.5px 10.5px;
+}
+
+.user-row-info__wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.user-row-info__title {
+  background-color: var(--blue9);
+  width: 37.888198758%;
+  font-weight: 700;
+}
+
+.user-row-info_additional .user-row-info__title {
+  background-color: transparent;
+}
+
+.user-row-info__main {
+  width: 51.759834369%;
+}
+
+.user-row-info__del {
+  color: var(--grey2);
+  width: 10.351966874%;
+  cursor: pointer;
+}
+
+.user-row-info__del_can {
+  color: var(--red5);
+}
+</style>

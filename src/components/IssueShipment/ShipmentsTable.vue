@@ -292,7 +292,6 @@ const state = reactive({
 
   arrShipmentsState: [],
 
-  parametrs_komplect: null,
   komplect_generate_key: random(1, 999),
 
   showDescriptionModal: false,
@@ -639,5 +638,19 @@ table.table-yui-kit th.table-yui-kit__th {
   & :deep(.icon-yui-kit) {
     color: var(--grey4);
   }
+}
+</style>
+
+<style>
+div.date-picker-yui-kit {
+  & div.vc-header {
+    margin-top: 10px !important;
+  }
+  & .vc-popover-content {
+    margin-top: var(--popover-vertical-content-offset) !important;
+  }
+}
+span.vc-popover-caret {
+  display: none;
 }
 </style>

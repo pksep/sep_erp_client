@@ -1,21 +1,21 @@
 <template>
-  <div class="tooltiptext">
-    <table>
-      <thead>
-        <tr>
-          <th>Наименование</th>
+  <div class="tooltiptext" :data-testid="props.dataTestid">
+    <table data-testid="MaterialTooltip-Table">
+      <thead data-testid="MaterialTooltip-Thead">
+        <tr data-testid="MaterialTooltip-Thead-TableRow">
+          <th data-testid="MaterialTooltip-Thead-Name">Наименование</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity">
-        <tr class="td-row">
-          <td>
+      <tbody v-if="state.entity" data-testid="MaterialTooltip-Tbody">
+        <tr class="td-row" data-testid="MaterialTooltip-Tbody-TableRow">
+          <td data-testid="MaterialTooltip-Tbody-Name">
             {{ state.entity.name }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="MaterialTooltip-Loader" />
   </div>
 </template>
 <script setup lang="ts">

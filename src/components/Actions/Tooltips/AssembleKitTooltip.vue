@@ -1,38 +1,42 @@
 <template>
-  <div class="tooltiptext">
-    <table>
-      <thead>
-        <tr>
-          <th>Номер заказа</th>
-          <th>Статус</th>
-          <th>Тип изделия</th>
+  <div class="tooltiptext" :data-testid="props.dataTestid">
+    <table data-testid="AssembleKitTooltip-Table">
+      <thead data-testid="AssembleKitTooltip-Thead">
+        <tr data-testid="AssembleKitTooltip-Thead-Tr">
+          <th data-testid="AssembleKitTooltip-TheadTr-ThOrderNumber">
+            Номер заказа
+          </th>
+          <th data-testid="AssembleKitTooltip-TheadTr-ThStatus">Статус</th>
+          <th data-testid="AssembleKitTooltip-TheadTr-ThProductType">
+            Тип изделия
+          </th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity">
-        <tr class="td-row">
-          <td>{{ state.entity.number_order }}</td>
-          <td>
+      <tbody v-if="state.entity" data-testid="AssembleKitTooltip-Tbody">
+        <tr class="td-row" data-testid="AssembleKitTooltip-TbodyTr">
+          <td data-testid="AssembleKitTooltip-Tbody-TdOrderNumber">
+            {{ state.entity.number_order }}
+          </td>
+          <td data-testid="AssembleKitTooltip-Tr-TdStatus">
             {{ state.entity?.status || '-' }}
           </td>
-          <td>
-            {{
-              state.entity?.type_izd === IzdType.cbed
-                ? ActionObjTypeRuLang.cbed
-                : ActionObjTypeRuLang.product
-            }}
+          <td data-testid="AssembleKitTooltip-Tr-TdProductType">
+            {{ $tt(`entityNames.${state.entity.type_izd}`) }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" />
+    <Loader
+      v-if="state.loader"
+      data-testid="AssembleKitTooltip-Loader-Component"
+    />
   </div>
 </template>
 <script setup lang="ts">
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
-import { ActionObjTypeRuLang, IzdType } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 

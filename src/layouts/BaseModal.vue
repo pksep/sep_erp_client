@@ -1,5 +1,5 @@
 <template>
-  <YModal :open="state.openModal" @close="emits('unmount')" class="base-modal">
+  <YModal :open="state.openModal" @close="closeModal" class="base-modal">
     <section class="base-modal__section">
       <h3 class="base-modal__section-heading">{{ props.title }}</h3>
       <div class="base-modal__section__tables">
@@ -24,13 +24,13 @@
         <table class="table-yui-kit">
           <thead class="table-yui-kit__thead">
             <tr class="table-yui-kit__tr">
-              <th class="table-yui-kit__th colored" width="30%">Обозначение</th>
-              <th class="table-yui-kit__th colored" width="30%">
+              <th class="table-yui-kit__th colored" width="32%">Обозначение</th>
+              <th class="table-yui-kit__th colored" width="35%">
                 Наименование
               </th>
-              <th class="table-yui-kit__th colored" width="15%">ЕИ</th>
-              <th class="table-yui-kit__th colored" width="15%">Количество</th>
-              <th class="table-yui-kit__th colored" width="5%"></th>
+              <th class="table-yui-kit__th colored" width="8%">ЕИ</th>
+              <th class="table-yui-kit__th colored" width="20%">Количество</th>
+              <th class="table-yui-kit__th colored" width="7%"></th>
             </tr>
           </thead>
           <tbody class="table-yui-kit__tbody">
@@ -39,7 +39,7 @@
               v-for="item of state.list"
               :key="item.id"
             >
-              <td class="table-yui-kit__td" width="30%">
+              <td class="table-yui-kit__td">
                 <template v-if="!props.isDesignationPossibleToEdit">
                   {{ item.designation }}
                 </template>
@@ -51,8 +51,8 @@
                   class="table-input initial"
                 />
               </td>
-              <td class="table-yui-kit__td" width="30%">{{ item.name }}</td>
-              <td class="table-yui-kit__td" width="10%">
+              <td class="table-yui-kit__td">{{ item.name }}</td>
+              <td class="table-yui-kit__td">
                 <YDropdown
                   v-if="false"
                   class="base-modal__dropdown"
@@ -62,14 +62,14 @@
                 />
                 {{ state.units[item.units - 1] }}
               </td>
-              <td class="table-yui-kit__td" width="10%">
+              <td class="table-yui-kit__td">
                 <YInputNumber
                   v-model="item.quantity"
                   class="table-input active"
                   :min="0"
                 />
               </td>
-              <td class="table-yui-kit__td" width="5%">
+              <td class="table-yui-kit__td">
                 <YButton type="ghost" @click="deleteItem(item.id)" size="small">
                   <YIcon name="delete-small" />
                 </YButton>
@@ -164,12 +164,18 @@ const deleteItem = id => {
   state.isDelete = true;
 };
 
+const closeModal = (): void => {
+  state.openModal = false;
+  emits('unmount');
+};
+
 onBeforeMount(async () => {
   state.idsToIgnore = [Number(props?.relativeCbedId)]
     .concat(props.list.map(currentCbed => currentCbed.id))
     .filter(Boolean);
 
   if (props.list) state.list = props.list;
+  state.openModal = props.openModal;
 });
 </script>
 
@@ -261,6 +267,16 @@ table.table-yui-kit {
   font-size: 14px;
   border: none;
   width: 100%;
+}
+
+table.table-yui-kit th.table-yui-kit__th {
+  padding-block: 10px;
+}
+
+table.table-yui-kit
+  tbody.table-yui-kit__tbody:has(tr.table-yui-kit__tr:last-child)
+  td.table-yui-kit__td {
+  border-bottom: 0;
 }
 
 table.table-yui-kit td.table-yui-kit__td {

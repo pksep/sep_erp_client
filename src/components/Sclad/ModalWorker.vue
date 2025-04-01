@@ -1,89 +1,148 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF()"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Заказ</h3>
-        <div class="block">
-          <p class="tooltip">
-            <span
-              >Дата заказа:
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF()"
+      data-testid="ModalWorker-StockOrderModal-CloseOverlay"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalWorker-StockOrderModal-Content"
+    >
+      <div :style="hiddens" data-testid="ModalWorker-StockOrderModal-Hiddens">
+        <h3 data-testid="ModalWorker-StockOrderModal-Heading">Заказ</h3>
+        <div class="block" data-testid="ModalWorker-StockOrderModal-Block">
+          <p
+            class="tooltip"
+            data-testid="ModalWorker-StockOrderModal-TooltipOrderDate"
+          >
+            <span data-testid="ModalWorker-StockOrderModal-OrderDate">
+              Дата заказа:
               <span style="font-weight: bold">{{ state.dateOrder }}</span>
             </span>
           </p>
-          <p class="tooltip">
-            <span
-              >№ Заказа:
+          <p
+            class="tooltip"
+            data-testid="ModalWorker-StockOrderModal-TooltipOrderNumber"
+          >
+            <span data-testid="ModalWorker-StockOrderModal-OrderNumber">
+              № Заказа:
               <span style="font-weight: bold">{{ state.numberOrder }}</span>
             </span>
           </p>
         </div>
-        <div>
+        <div data-testid="ModalWorker-StockOrderModal-Note">
           <h3>Примечание</h3>
-          <textarea maxlength="250" v-model="state.description"></textarea>
+          <textarea
+            maxlength="250"
+            v-model="state.description"
+            data-testid="ModalWorker-StockOrderModal-NoteTextarea"
+          ></textarea>
         </div>
-        <div>
-          <h3>
+        <div data-testid="ModalWorker-StockOrderModal-Complectation">
+          <h3 data-testid="ModalWorker-StockOrderModal-ComplectationHeading">
             Комплектация ({{
               state.stockOrder?.type === 'metall'
                 ? 'Металлообработки'
                 : 'Сборки'
             }})
           </h3>
-          <table>
-            <tbody class="fixed_table_85">
-              <tr>
-                <th>№ Заказа</th>
-                <th>Обозначение</th>
-                <th>Наименование</th>
-                <th>Кол-во в задании</th>
-                <th>Кол-во сделанных</th>
-                <th>В архив</th>
+          <table data-testid="ModalWorker-StockOrderModal-Table">
+            <tbody
+              class="fixed_table_85"
+              data-testid="ModalWorker-StockOrderModal-TableBody"
+            >
+              <tr data-testid="ModalWorker-StockOrderModal-TableHeaderRow">
+                <th data-testid="ModalWorker-StockOrderModal-OrderNumberColumn">
+                  № Заказа
+                </th>
+                <th data-testid="ModalWorker-StockOrderModal-DesignationColumn">
+                  Обозначение
+                </th>
+                <th data-testid="ModalWorker-StockOrderModal-NameColumn">
+                  Наименование
+                </th>
+                <th
+                  data-testid="ModalWorker-StockOrderModal-TaskQuantityColumn"
+                >
+                  Кол-во в задании
+                </th>
+                <th
+                  data-testid="ModalWorker-StockOrderModal-CompletedQuantityColumn"
+                >
+                  Кол-во сделанных
+                </th>
+                <th data-testid="ModalWorker-StockOrderModal-ArchiveColumn">
+                  В архив
+                </th>
               </tr>
             </tbody>
-            <thead>
-              <tr>
+            <thead data-testid="ModalWorker-StockOrderModal-SearchRow">
+              <tr data-testid="ModalWorker-StockOrderModal-SearchCell">
                 <th colspan="6">
                   <Search
                     :placeholder="'Поиск по артиклу и наименованию'"
                     @unmount="keySearch"
+                    data-testid="ModalWorker-StockOrderModal-SearchInput"
                   />
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody data-testid="ModalWorker-StockOrderModal-TableBodyRows">
               <tr
                 v-for="item of state.komplect"
                 :key="item.id"
                 class="td-row"
                 @dblclick="editWorksType(item)"
+                data-testid="ModalWorker-StockOrderModal-TableRow-{item.id}"
               >
-                <td class="center">{{ state.numberOrder + '_' + item.id }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalWorker-StockOrderModal-TableRowOrderNumberCell"
+                >
+                  {{ state.numberOrder + '_' + item.id }}
+                </td>
                 <td v-if="item.detal">{{ item.detal?.designation }}</td>
                 <td v-if="item.cbed">{{ item.cbed?.designation }}</td>
                 <td v-if="item.product">{{ item.product?.designation }}</td>
                 <td v-if="item.detal">{{ item.detal?.name }}</td>
                 <td v-if="item.cbed">{{ item.cbed?.name }}</td>
                 <td v-if="item.product">{{ item.product?.name }}</td>
-                <td class="center">{{ item.count_shipments }}</td>
-                <td class="center">{{ item.count_create }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalWorker-StockOrderModal-TableRowTaskQuantityCell"
+                >
+                  {{ item.count_shipments }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalWorker-StockOrderModal-TableRowCompletedQuantityCell"
+                >
+                  {{ item.count_create }}
+                </td>
                 <td
                   class="checkbox_parent"
                   style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                  data-testid="ModalWorker-StockOrderModal-TableRowArchiveCell"
                 >
                   <p
                     class="checkbox_block_del"
                     @click="archiveStockOrderItem(item)"
+                    data-testid="ModalWorker-StockOrderModal-TableRowArchiveCheckbox"
                   ></p>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
-        <div class="container__out-btn-control">
+        <div
+          class="container__out-btn-control"
+          data-testid="ModalWorker-StockOrderModal-ButtonControl"
+        >
           <div
             class="btn-control out-btn-control wh_20p"
             v-if="props.typeOpen != 'read'"
+            data-testid="ModalWorker-StockOrderModal-ButtonContainer"
           >
             <button
               class="btn-status"
@@ -92,11 +151,17 @@
                   destroyModalF();
                 }
               "
+              data-testid="ModalWorker-StockOrderModal-CancelButton"
             >
               Отмена
             </button>
-            <button class="btn-status btn-black" @click="archeves">
-              {{ state.stockOrder?.ban ? 'Вернуть из Архива' : 'В Архив' }}
+            <button
+              v-if="!state.stockOrder?.ban"
+              class="btn-status btn-black"
+              @click="archeves"
+              data-testid="ModalWorker-StockOrderModal-ArchiveButton"
+            >
+              В Архив
             </button>
           </div>
         </div>
@@ -108,8 +173,12 @@
       :treatment="state.treatment"
       :key="state.treatmentKey"
       @unmount_treatment="unmountTreatment"
+      :data-testid="`ModalWorker-StockOrderModal-ModalEditTreatment${state.treatment}`"
     />
-    <Loader v-if="state.loader" />
+    <Loader
+      v-if="state.loader"
+      data-testid="ModalWorker-StockOrderModal-Loader"
+    />
   </div>
 </template>
 <script setup lang="ts">
@@ -197,11 +266,12 @@ const archeves = async (): Promise<void> => {
 
   state.loader = true;
   const res = await stockOrderStore.fetchBannedStockOrder(state.stockOrder.id);
+  state.loader = false;
+
   if (!res) showMessage('', 'Произошла ошибка...', 'e');
   if (!state.stockOrder.ban) {
     stockOrderStore.deleteOneStockOrder(state.stockOrder.id);
   }
-  state.loader = false;
 
   showMessage('', 'Заказ склада перенесен в архив', 's');
 

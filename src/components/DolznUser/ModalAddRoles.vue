@@ -1,24 +1,53 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>{{ state.titleapp }} должности</h3>
-        <p class="right-menu-p">
-          <span>Наименование: </span
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalAddRoles-RightMenuModal-Destroy"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalAddRoles-RightMenuModal-DestroyRight"
+    >
+      <div :style="hiddens" data-testid="ModalAddRoles-RightMenuModal-Hiddens">
+        <h3 data-testid="ModalAddRoles-RightMenuModal-Headings">
+          {{ state.titleapp }} должности
+        </h3>
+        <p class="right-menu-p" data-testid="ModalAddRoles-RightMenuModal-Name">
+          <span data-testid="ModalAddRoles-RightMenuModal-NameSpan"
+            >Наименование: </span
           ><input
             type="text"
             v-model.trim="state.inputs"
             placeholder="Пример: Слесарь"
+            data-testid="ModalAddRoles-RoleNameInput"
           />
         </p>
-        <p class="right-menu-p right-menu-p__description">
-          <span>Описание роли: </span
-          ><textarea v-model.trim="state.description"></textarea>
+        <p
+          class="right-menu-p right-menu-p__description"
+          data-testid="ModalAddRoles-RightMenuModal-Description"
+        >
+          <span data-testid="ModalAddRoles-RightMenuModal-DescriptionRole"
+            >Описание роли: </span
+          ><textarea
+            v-model.trim="state.description"
+            data-testid="ModalAddRoles-RoleDescriptionTextarea"
+          ></textarea>
         </p>
-        <div class="container__out-btn-control" v-if="state.hasAcess">
-          <div class="btn-control out-btn-control">
-            <button class="btn-status btn-black" @click="addEditRole">
+        <div
+          class="container__out-btn-control"
+          v-if="state.hasAcess"
+          data-testid="ModalAddRoles-RightMenuModal-BtnControl"
+        >
+          <div
+            class="btn-control out-btn-control"
+            data-testid="ModalAddRoles-RightMenuModal-BtnControlOut"
+          >
+            <button
+              class="btn-status btn-black"
+              @click="addEditRole"
+              data-testid="ModalAddRoles-SaveButton"
+            >
               Сохранить
             </button>
             <button
@@ -28,6 +57,7 @@
                   destroyModalF();
                 }
               "
+              data-testid="ModalAddRoles-CancelButton"
             >
               Отменить
             </button>

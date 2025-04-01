@@ -1,27 +1,49 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <div>
-          <h3>Произодственная операция</h3>
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalProductionTask-LeftOverlay"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalProductionTask-RightContent"
+    >
+      <div :style="hiddens" data-testid="ModalProductionTask-HiddenContent">
+        <div data-testid="ModalProductionTask-ContentWrapper">
+          <h3 data-testid="ModalProductionTask-Title">
+            Действующие производственные задания
+          </h3>
 
-          <div class="container__out-btn-control">
-            <div
-              class="btn-control out-btn-control wh_60p"
-              v-if="!props.get_one"
+          <MiniNavigation
+            @unmount="unmountNavOrder"
+            :arr-data="['Сборки', 'МО']"
+            data-testid="ModalProductionTask-MiniNavigation"
+          />
+
+          <TaskTable
+            :items="state.getProductionTask"
+            @unmount-click="selectRows"
+            :show-status="false"
+            data-testid="ModalProductionTask-TaskTable"
+          />
+
+          <div
+            class="btn-control out-btn-control wh_40p"
+            v-if="state.selectProductionTask"
+            data-testid="ModalProductionTask-ButtonControl"
+          >
+            <button
+              class="btn-status btn-black"
+              style="height: 0px"
+              @click="selectProductionTask"
+              data-testid="ModalProductionTask-SaveButton"
             >
-              <button
-                class="btn-status btn-black"
-                style="height: 0px"
-                @click="returnCbedList"
-                v-if="state.cbedList"
-              >
-                Созранить
-              </button>
-            </div>
+              Выбрать
+            </button>
           </div>
         </div>
+        <Loader v-if="state.loader" data-testid="ModalProductionTask-Loader" />
       </div>
     </div>
   </div>
@@ -31,34 +53,86 @@
  * [TemplateDiscovery]:
  * /create-production-task
  * [DiscoveryConditions]:
- * Кликнуть на кнопку "Сформировать список операций"
+ * Кликнуть на фильтр Формируем список сборок/Деталей
  */
-import { reactive } from 'vue';
+import MiniNavigation from '@/UI/MiniNavigation';
 import { useModal } from '@/extensions/use-modal';
+import { computed, onMounted, reactive } from 'vue';
+import { useProductionTaskStore } from '@/stores/production-task';
+import TaskTable from '@/views/Production/ProductionTask/TaskTable';
+import { StatusProductionTask } from '@/stores/enums/production-task';
+import { IGetProductionTaskPafination } from '@/stores/interfaces/production-task';
+import { StockOrderType } from '@sep-erp-server/zod-shared';
 
-const emits = defineEmits(['unmount', 'responsCbed']);
+interface IModalProductionTaskProps {
+  productionOperationType?: StockOrderType.ass | StockOrderType.metall;
+}
+
+const productionTaskStore = useProductionTaskStore();
+
+const props = defineProps<IModalProductionTaskProps>();
+const emits = defineEmits(['select']);
+
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = defineProps({});
+const state = reactive({
+  getProductionTask: computed(() => productionTaskStore.getProductionTask),
+  selectProductionTask: null,
+  loader: true,
+  typeMenuInx: 1
+});
 
-const state = reactive({});
+const selectRows = (item): void => {
+  state.selectProductionTask = item;
+};
+
+const selectProductionTask = (): void => {
+  if (!state.selectProductionTask) return;
+  emits('select', state.selectProductionTask.id);
+  destroyModalF();
+};
+
+const unmountNavOrder = async (inx: number): Promise<void> => {
+  if (state.typeMenuInx === inx) return;
+  state.typeMenuInx = inx;
+
+  state.loader = true;
+  await getProducitonTask();
+  state.loader = false;
+};
+
+const getProducitonTask = async (): Promise<void> => {
+  productionTaskStore.cleanProductionTask();
+
+  const params: IGetProductionTaskPafination = {
+    page: 1,
+    status: StatusProductionTask.active
+  };
+
+  if (state.typeMenuInx === 2)
+    params.productionOperationType = StockOrderType.ass;
+  if (state.typeMenuInx === 3)
+    params.productionOperationType = StockOrderType.metall;
+
+  await productionTaskStore.fetchGetProductionTaskPagination(params);
+};
+
+onMounted(async () => {
+  await getProducitonTask();
+
+  state.loader = false;
+});
 </script>
 
 <style scoped>
-.content-modal-right-menu-hidden {
-  animation: width-replace 1s 1 ease;
-}
-.content-modal-right-menu-hidden > div {
-  animation: hidden-content-replace 1s 1 ease;
-}
 .content-modal-right-menu {
   animation: width 1s 1 ease;
   height: 100vh;
-  width: 70%;
+  width: 50%;
 }
 .left-block-modal {
-  width: 30%;
+  width: 50%;
   height: 10000px;
   animation: width-right 1s 1 ease;
 }
@@ -73,7 +147,7 @@ const state = reactive({});
     width: 1%;
   }
   to {
-    width: 70%;
+    width: 50%;
   }
 }
 @keyframes width-right {
@@ -81,26 +155,12 @@ const state = reactive({});
     width: 0%;
   }
   to {
-    width: 30%;
-  }
-}
-@keyframes hidden-content {
-  from {
-    opacity: 0;
-  }
-  80% {
-    opacity: 0;
-  }
-  90% {
-    opacity: 0.5;
-  }
-  to {
-    opacity: 1;
+    width: 50%;
   }
 }
 @keyframes width-replace {
   from {
-    width: 30vw;
+    width: 50vw;
   }
   to {
     width: 00vw;
@@ -108,21 +168,10 @@ const state = reactive({});
 }
 @keyframes width-right-replace {
   from {
-    width: 70vw;
+    width: 50vw;
   }
   to {
     width: 0vw;
-  }
-}
-@keyframes hidden-content-replace {
-  from {
-    opacity: 1;
-  }
-  20% {
-    opacity: 0;
-  }
-  to {
-    opacity: 0;
   }
 }
 </style>

@@ -1,37 +1,68 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalAddEditMat-DestroyModalLeft"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalAddEditMat-DestroyModalRight"
+    >
+      <div :style="hiddens" data-testid="ModalAddEditMat-Hiddens">
         <div v-if="typeObject === 'TYPE'">
-          <h3>
+          <h3 data-testid="ModalAddEditMat-typeObject-TYPE">
             {{ props.typeMaterial ? 'Редактирование' : 'Создание' }} типа
             материала (тип профиля заготовки)
           </h3>
           <div class="block">
-            <p class="p_modal_name">
+            <p
+              class="p_modal_name"
+              data-testid="ModalAddEditMat-Paragraph-ModalName"
+            >
               <span>Наименование: </span>
-              <input type="text" v-model.trim="state.objectName" />
+              <input
+                type="text"
+                v-model.trim="state.objectName"
+                data-testid="ModalAddEditMat-ObjectName"
+              />
             </p>
           </div>
 
           <div v-if="props.instance == 1">
-            <h4>Характеристики</h4>
-            <table style="width: 100%">
+            <h4 data-testid="ModalAddEditMat-Characteristics-Header">
+              Характеристики
+            </h4>
+            <table
+              style="width: 100%"
+              data-testid="ModalAddEditMat-Characteristics-Table"
+            >
               <thead>
                 <tr>
-                  <th>Наименование</th>
-                  <th>ЕИ</th>
-                  <th>Значение</th>
+                  <th data-testid="ModalAddEditMat-Characteristics-HeaderName">
+                    Наименование
+                  </th>
+                  <th data-testid="ModalAddEditMat-Characteristics-HeaderEI">
+                    ЕИ
+                  </th>
+                  <th data-testid="ModalAddEditMat-Characteristics-HeaderValue">
+                    Значение
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td @click="state.characteristics['length'].znach = ''">
+                <tr data-testid="ModalAddEditMat-Characteristics-RowLength">
+                  <td
+                    @click="state.characteristics['length'].znach = ''"
+                    data-testid="ModalAddEditMat-Table-Length"
+                  >
                     Длина (Д)
                   </td>
-                  <td>мм</td>
-                  <td class="input_znach">
+                  <td data-testid="ModalAddEditMat-Length-Unit">мм</td>
+                  <td
+                    class="input_znach"
+                    data-testid="ModalAddEditMat-Length-InputZnach"
+                  >
                     <p>
                       <span> Постоянное </span>
                       <input
@@ -50,209 +81,385 @@
                     </p>
                   </td>
                 </tr>
-                <tr>
-                  <td @click="state.characteristics.width.znach = ''">
+                <tr data-testid="ModalAddEditMat-CharacteristicsRow-Width">
+                  <td
+                    data-testid="ModalAddEditMat-Characteristics-Width"
+                    @click="state.characteristics.width.znach = ''"
+                  >
                     Ширина (Ш)
                   </td>
-                  <td>мм</td>
-                  <td class="input_znach">
-                    <p>
-                      <span> Постоянное </span>
+                  <td data-testid="ModalAddEditMat-Characteristics-WidthUnit">
+                    мм
+                  </td>
+                  <td
+                    class="input_znach"
+                    data-testid="ModalAddEditMat-Znach-Width"
+                  >
+                    <p
+                      data-testid="ModalAddEditMat-WidthZnach-ConstantParagraph"
+                    >
+                      <span
+                        data-testid="ModalAddEditMat-WidthZnach-ConstantTitle"
+                      >
+                        Постоянное
+                      </span>
                       <input
                         type="radio"
                         value="permanent"
                         v-model="state.characteristics.width.znach"
+                        data-testid="ModalAddEditMat-WidthZnach-ConstantInput"
                       />
                     </p>
-                    <p>
-                      <span> Переменное </span>
+                    <p
+                      data-testid="ModalAddEditMat-WidthZnach-VariableParagraph"
+                    >
+                      <span
+                        data-testid="ModalAddEditMat-WidthZnach-VariableTitle"
+                      >
+                        Переменное
+                      </span>
                       <input
                         type="radio"
                         value="variable"
                         v-model="state.characteristics.width.znach"
+                        data-testid="ModalAddEditMat-WidthZnach-VariableInput"
                       />
                     </p>
                   </td>
                 </tr>
-                <tr>
-                  <td @click="state.characteristics.height.znach = ''">
+                <tr data-testid="ModalAddEditMat-CharacteristicsRow-Height">
+                  <td
+                    data-testid="ModalAddEditMat-Cell-Height"
+                    @click="state.characteristics.height.znach = ''"
+                  >
                     Высота (В)
                   </td>
-                  <td>мм</td>
-                  <td class="input_znach">
-                    <p>
-                      <span> Постоянное </span>
+                  <td data-testid="ModalAddEditMat-Cell-HeightUnit">мм</td>
+                  <td
+                    class="input_znach"
+                    data-testid="ModalAddEditMat-InputZnach-Height"
+                  >
+                    <p data-testid="ModalAddEditMat-InputZnach-HeightParagraph">
+                      <span data-testid="ModalAddEditMat-Constant-HeightTitle">
+                        Постоянное
+                      </span>
                       <input
                         type="radio"
                         value="permanent"
                         v-model="state.characteristics.height.znach"
+                        data-testid="ModalAddEditMat-Constant-HeightInput"
                       />
                     </p>
-                    <p>
-                      <span> Переменное </span>
+                    <p data-testid="ModalAddEditMat-Variable-HeightParagraph">
+                      <span
+                        data-testid="ModalAddEditMat-Variable-HeightParagraph"
+                      >
+                        Переменное
+                      </span>
                       <input
                         type="radio"
                         value="variable"
                         v-model="state.characteristics.height.znach"
+                        data-testid="ModalAddEditMat-Variable-HeightInput"
                       />
                     </p>
                   </td>
                 </tr>
-                <tr>
-                  <td @click="state.characteristics.wallThickness.znach = ''">
+                <tr
+                  data-testid="ModalAddEditMat-CharacteristicsRow-WallThickness"
+                >
+                  <td
+                    @click="state.characteristics.wallThickness.znach = ''"
+                    data-testid="ModalAddEditMat-CharacteristicsCell-WallThickness"
+                  >
                     Толщина стенки (ТС)
                   </td>
-                  <td>мм</td>
-                  <td class="input_znach">
-                    <p>
-                      <span> Постоянное </span>
+                  <td
+                    data-testid="ModalAddEditMat-CharacteristicsCell-WallThicknessUnit"
+                  >
+                    мм
+                  </td>
+                  <td
+                    class="input_znach"
+                    data-testid="ModalAddEditMat-InputZnach-WallThickness"
+                  >
+                    <p
+                      data-testid="ModalAddEditMat-ConstantParagraph-WallThickness"
+                    >
+                      <span
+                        data-testid="ModalAddEditMat-ConstantTitle-WallThickness"
+                      >
+                        Постоянное
+                      </span>
                       <input
                         type="radio"
                         value="permanent"
                         v-model="state.characteristics.wallThickness.znach"
+                        data-testid="ModalAddEditMat-ConstantInput-WallThickness"
                       />
                     </p>
-                    <p>
+                    <p
+                      data-testid="ModalAddEditMat-VariableInput-WallThickness"
+                    >
                       <span> Переменное </span>
                       <input
                         type="radio"
                         value="variable"
                         v-model="state.characteristics.wallThickness.znach"
+                        data-testid="ModalAddEditMat-VariableInput-WallThickness"
                       />
                     </p>
                   </td>
                 </tr>
-                <tr>
-                  <td @click="state.characteristics.outsideDiameter.znach = ''">
+                <tr
+                  data-testid="ModalAddEditMat-CharacteristicsRow-OutsideDiameter"
+                >
+                  <td
+                    @click="state.characteristics.outsideDiameter.znach = ''"
+                    data-testid="ModalAddEditMat-CharacteristicsCell-OutsideDiameter"
+                  >
                     Наружный Диаметр (НД)
                   </td>
-                  <td>мм</td>
-                  <td class="input_znach">
-                    <p>
-                      <span> Постоянное </span>
+                  <td
+                    data-testid="ModalAddEditMat-CharacteristicsCell-OutsideDiameterUnit"
+                  >
+                    мм
+                  </td>
+                  <td
+                    class="input_znach"
+                    data-testid="ModalAddEditMat-Cell-OutsideDiameter"
+                  >
+                    <p
+                      data-testid="ModalAddEditMat-ConstantParagraph-OutsideDiameter"
+                    >
+                      <span
+                        data-testid="ModalAddEditMat-ConstantText-OutsideDiameter"
+                      >
+                        Постоянное
+                      </span>
                       <input
                         type="radio"
                         value="permanent"
                         v-model="state.characteristics.outsideDiameter.znach"
+                        data-testid="ModalAddEditMat-ConstantInput-OutsideDiameter"
                       />
                     </p>
-                    <p>
-                      <span> Переменное </span>
+                    <p
+                      data-testid="ModalAddEditMat-VariableText-OutsideDiameter"
+                    >
+                      <span
+                        data-testid="ModalAddEditMat-VariableTitle-OutsideDiameter"
+                      >
+                        Переменное
+                      </span>
                       <input
                         type="radio"
                         value="variable"
                         v-model="state.characteristics.outsideDiameter.znach"
+                        data-testid="ModalAddEditMat-VariableInput-OutsideDiameter"
                       />
                     </p>
                   </td>
                 </tr>
-                <tr>
+                <tr data-testid="ModalAddEditMat-CharacteristicsRow-Thickness">
                   <td @click="state.characteristics.thickness.znach = ''">
                     Толщина (Т)
                   </td>
-                  <td>мм</td>
-                  <td class="input_znach">
-                    <p>
-                      <span> Постоянное </span>
+                  <td
+                    data-testid="ModalAddEditMat-CharacteristicsRow-ThicknessUnit"
+                  >
+                    мм
+                  </td>
+                  <td
+                    class="input_znach"
+                    data-testid="ModalAddEditMat-InputZnach-Thickness"
+                  >
+                    <p
+                      data-testid="ModalAddEditMat-ConstantParagraph-Thickness"
+                    >
+                      <span
+                        data-testid="ModalAddEditMat-ConstantTitle-Thickness"
+                      >
+                        Постоянное
+                      </span>
                       <input
                         type="radio"
                         value="permanent"
                         v-model="state.characteristics.thickness.znach"
+                        data-testid="ModalAddEditMat-ConstantInput-Thickness"
                       />
                     </p>
-                    <p>
-                      <span> Переменное </span>
+                    <p
+                      data-testid="ModalAddEditMat-VariableParagraph-Thickness"
+                    >
+                      <span
+                        data-testid="ModalAddEditMat-VariableTitle-Thickness"
+                      >
+                        Переменное
+                      </span>
                       <input
                         type="radio"
                         value="variable"
                         v-model="state.characteristics.thickness.znach"
+                        data-testid="ModalAddEditMat-VariableInput-Thickness"
                       />
                     </p>
                   </td>
                 </tr>
-                <tr>
+                <tr
+                  data-testid="ModalAddEditMat-CharacteristicsRow-AreaCrossSectional"
+                >
                   <td
                     @click="state.characteristics.areaCrossSectional.znach = ''"
+                    data-testid="ModalAddEditMat-CharacteristicsCell-AreaCrossSectional"
                   >
                     Площадь сечения (ПС)
                   </td>
-                  <td>м.кв</td>
-                  <td class="input_znach">
-                    <p>
-                      <span> Постоянное </span>
+                  <td
+                    data-testid="ModalAddEditMat-CharacteristicsCell-AreaCrossSectionalUnit"
+                  >
+                    м.кв
+                  </td>
+                  <td
+                    class="input_znach"
+                    data-testid="ModalAddEditMat-InputZnach-AreaCrossSectional"
+                  >
+                    <p
+                      data-testid="ModalAddEditMat-ConstantParagraph-AreaCrossSectional"
+                    >
+                      <span
+                        data-testid="ModalAddEditMat-ConstantTitle-AreaCrossSectional"
+                      >
+                        Постоянное
+                      </span>
                       <input
                         type="radio"
                         value="permanent"
                         v-model="state.characteristics.areaCrossSectional.znach"
+                        data-testid="ModalAddEditMat-ConstantInput-AreaCrossSectional"
                       />
                     </p>
-                    <p>
-                      <span> Переменное </span>
+                    <p
+                      data-testid="ModalAddEditMat-VariableParagraph-AreaCrossSectional"
+                    >
+                      <span
+                        data-testid="ModalAddEditMat-VariableTitle-AreaCrossSectional"
+                      >
+                        Переменное
+                      </span>
                       <input
                         type="radio"
                         value="variable"
                         v-model="state.characteristics.areaCrossSectional.znach"
+                        data-testid="ModalAddEditMat-VariableInput-AreaCrossSectional"
                       />
                     </p>
                   </td>
                 </tr>
               </tbody>
             </table>
-            <span class="snoska"
-              >* Для сброса выбранного кликните на наименование
-              характеристики</span
+            <span
+              class="snoska"
+              data-testid="ModalAddEditMat-AreaCrossSectional-Snoska"
             >
+              * Для сброса выбранного кликните на наименование характеристики
+            </span>
           </div>
         </div>
 
-        <div v-if="typeObject === 'SUBTYPE'">
-          <h3>
+        <div
+          v-if="typeObject === 'SUBTYPE'"
+          data-testid="ModalAddEditMat-TypeObject-SubType"
+        >
+          <h3 data-testid="ModalAddEditMat-TypeObject-SubTypeTitle">
             {{ props.typeMaterial ? 'Редактирование' : 'Создание' }} подтипа
             (Материал заготовки)
           </h3>
-          <div class="block">
-            <p class="p_modal_name">
-              <span>Наименование: </span>
-              <input type="text" v-model.trim="state.objectName" />
+          <div class="block" data-testid="ModalAddEditMat-ModalName-Block">
+            <p
+              class="p_modal_name"
+              data-testid="ModalAddEditMat-ModalName-Paragraph"
+            >
+              <span data-testid="ModalAddEditMat-ModalName-ParagraphTitle"
+                >Наименование:
+              </span>
+              <input
+                type="text"
+                v-model.trim="state.objectName"
+                data-testid="ModalAddEditMat-ObjectName-Input"
+              />
             </p>
           </div>
-          <div v-if="props.instance == 1">
-            <h4>Характеристики</h4>
-            <table style="width: 100%">
+          <div
+            v-if="props.instance == 1"
+            data-testid="ModalAddEditMat-Characteristics"
+          >
+            <h4 data-testid="ModalAddEditMat-Characteristics-Header">
+              Характеристики
+            </h4>
+            <table
+              style="width: 100%"
+              data-testid="ModalAddEditMat-Characteristics-Table"
+            >
               <thead>
                 <tr>
-                  <th>Наименование</th>
-                  <th>ЕИ</th>
-                  <th>Значение</th>
+                  <th data-testid="ModalAddEditMat-Characteristics-HeaderName">
+                    Наименование
+                  </th>
+                  <th data-testid="ModalAddEditMat-Characteristics-HeaderEI">
+                    ЕИ
+                  </th>
+                  <th data-testid="ModalAddEditMat-characteristics-HeaderValue">
+                    Значение
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>Плотность</td>
-                  <td>кг/м.куб</td>
-                  <td class="input_znach">
+                <tr data-testid="ModalAddEditMat-CharacteristicsRow-Density">
+                  <td data-testid="ModalAddEditMat-Cell-Density">Плотность</td>
+                  <td data-testid="ModalAddEditMat-Cell-DensityUnits">
+                    кг/м.куб
+                  </td>
+                  <td
+                    class="input_znach"
+                    data-testid="ModalAddEditMat-InputZnach-Density"
+                  >
                     <input
                       style="border: none; width: 97%; height: 100%"
                       type="number"
                       :min="0"
                       v-model="state.density"
+                      data-testid="ModalAddEditMat-DensityInput"
                     />
                   </td>
                 </tr>
               </tbody>
             </table>
-            <span class="snoska"
-              >* Для сброса выбранного кликните на наименование
-              характеристики</span
-            >
+            <span class="snoska" data-testid="ModalAddEditMat-Snoska">
+              * Для сброса выбранного кликните на наименование характеристики
+            </span>
           </div>
         </div>
 
-        <div class="btn-control out-btn-control" v-if="state.hasAcess">
-          <button class="btn-status btn-black" @click="update">
+        <div
+          class="btn-control out-btn-control"
+          v-if="state.hasAcess"
+          data-testid="ModalAddEditMat-Button-Control"
+        >
+          <button
+            class="btn-status btn-black"
+            @click="update"
+            data-testid="ModalAddEditMat-Update-Button"
+          >
             Сохранить
           </button>
-          <button class="btn-status" @click="destroyModalF()">Отменить</button>
+          <button
+            class="btn-status"
+            @click="destroyModalF()"
+            data-testid="ModalAddEditMat-Cancel-Button"
+          >
+            Отменить
+          </button>
         </div>
       </div>
     </div>

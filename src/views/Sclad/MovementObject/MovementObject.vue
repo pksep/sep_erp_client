@@ -1,62 +1,118 @@
 <template>
-  <div>
-    <h3>Движение Изделий, Сборок, Деталей</h3>
-
-    <SelectObject @unmount="unmount_select_object" />
-
-    <div class="range_block">
-      <DatePicterRange @unmount="changeDatePicterRange" />
+  <div data-testid="MovementObject-MovementObject-Container">
+    <h3 data-testid="MovementObject-MovementObject-Heading">
+      Движение Изделий, Сборок, Деталей
+    </h3>
+    <SelectObject
+      @unmount="unmount_select_object"
+      data-testid="MovementObject-MovementObject-SelectObject"
+    />
+    <div
+      class="range_block"
+      data-testid="MovementObject-MovementObject-RangeBlock"
+    >
+      <DatePicterRange
+        @unmount="changeDatePicterRange"
+        data-testid="MovementObject-MovementObject-DatePicterRange"
+      />
     </div>
-
-    <table id="defizd_table" v-if="state.movementObjectsHistory.length">
-      <tbody class="fixed_table_85">
-        <tr>
-          <th>№</th>
-          <th>Дата и время создания</th>
-          <th>Приход</th>
-          <th>Расход</th>
-          <th>Остаток</th>
-          <th>Основание</th>
+    <table
+      id="defizd_table"
+      v-if="state.movementObjectsHistory.length"
+      data-testid="MovementObject-MovementObject-Table"
+    >
+      <tbody
+        class="fixed_table_85"
+        data-testid="MovementObject-MovementObject-FixedTableBody"
+      >
+        <tr data-testid="MovementObject-MovementObject-TableHeaderRow">
+          <th data-testid="MovementObject-MovementObject-TableHeaderNumber">
+            №
+          </th>
+          <th data-testid="MovementObject-MovementObject-TableHeaderDateTime">
+            Дата и время создания
+          </th>
+          <th data-testid="MovementObject-MovementObject-TableHeaderIncoming">
+            Приход
+          </th>
+          <th data-testid="MovementObject-MovementObject-TableHeaderOutgoing">
+            Расход
+          </th>
+          <th data-testid="MovementObject-MovementObject-TableHeaderBalance">
+            Остаток
+          </th>
+          <th data-testid="MovementObject-MovementObject-TableHeaderBase">
+            Основание
+          </th>
         </tr>
       </tbody>
-      <tbody>
+      <tbody data-testid="MovementObject-MovementObject-TableBody">
         <tr
           v-for="(hist, inx) of state.movementObjectsHistory"
           :key="hist.id"
           class="td-row"
+          :data-testid="`MovementObject-MovementObject-TableRow-${hist.id}`"
         >
-          <td class="center">{{ inx + 1 }}</td>
-          <td class="center">
+          <td
+            class="center"
+            :data-testid="`MovementObject-MovementObject-TableCell-Number${hist.id}`"
+          >
+            {{ inx + 1 }}
+          </td>
+          <td
+            class="center"
+            :data-testid="`MovementObject-MovementObject-TableCell-CreationDate${hist.id}`"
+          >
             {{ new Date(hist.createdAt).toLocaleString('ru-RU') }}
           </td>
-          <!--Дата и время создания-->
+          <!-- Дата и время создания -->
           <td
             :class="'center ' + (hist.coming ? 'href' : '')"
             @click="openComing(hist)"
+            :data-testid="`MovementObject-MovementObject-TableCell-Incoming${hist.id}`"
           >
             {{ hist.coming || 0 }}
           </td>
-          <!--Приход-->
-          <td class="center">{{ hist.consumption || 0 }}</td>
-          <!-- Расход-->
-          <td class="center">{{ hist.remainder || 0 }}</td>
-          <!--Остаток-->
-          <td class="center">{{ hist.base }}</td>
-          <!--Основание-->
+          <!-- Приход -->
+          <td
+            class="center"
+            :data-testid="`MovementObject-MovementObject-TableCell-Outgoing${hist.id}`"
+          >
+            {{ hist.consumption || 0 }}
+          </td>
+          <!-- Расход -->
+          <td
+            class="center"
+            :data-testid="`MovementObject-MovementObject-TableCell-Balance${hist.id}`"
+          >
+            {{ hist.remainder || 0 }}
+          </td>
+          <!-- Остаток -->
+          <td
+            class="center"
+            :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+          >
+            {{ hist.base }}
+          </td>
+          <!-- Основание -->
         </tr>
       </tbody>
     </table>
-    <h3 v-else>Истории движений не найдены</h3>
-
+    <h3 data-testid="MovementObject-MovementObject-NoMovementHistory" v-else>
+      Истории движений не найдены
+    </h3>
     <ModalUpComing
       :key="state.key_up_coming"
       v-if="state.key_up_coming"
       :waybill_id="state.waybill_id"
+      :data-testid="`MovementObject-MovementObject-ModalUpComing-UpComingModal${state.waybill_id}`"
     />
-    <Loader v-if="state.loader" />
+    <Loader
+      data-testid="MovementObject-MovementObject-Loader-Loading"
+      v-if="state.loader"
+    />
   </div>
 </template>
-
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils';

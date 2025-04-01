@@ -1,22 +1,29 @@
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, EmitFn, Ref } from 'vue';
+
+interface IModalReturned {
+  destroyModalLeft: Ref;
+  destroyModalRight: Ref;
+  hiddens: Ref;
+  destroyModalF(methodName?: string, rest?: any): void;
+}
 
 /**
  * Функция расширения модальных окон.
  * @returns
  */
-export function useModal(emits) {
+export function useModal(emits: EmitFn): IModalReturned {
   const destroyModalLeft = ref('left-block-modal');
   const destroyModalRight = ref('content-modal-right-menu');
   const hiddens = ref('display: none;');
 
-  const destroyModalF = (methodsName = '', ...params) => {
+  const destroyModalF = (methodsName = '', ...rest) => {
     destroyModalLeft.value = 'left-block-modal-hidden';
     destroyModalRight.value = 'content-modal-right-menu-hidden';
     hiddens.value = 'display: none;';
 
     try {
       if (methodsName) {
-        emits(methodsName, ...params);
+        emits(methodsName, ...rest);
       }
     } catch (err) {
       console.error(err, 'useModal');

@@ -3,6 +3,12 @@ import { checlMinusTd } from '@/workers';
 import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetOneDetalDto, GetRemainsDetalDto } from '@/stores/dto/detal.dto';
+import {
+  IGetArchiveEntities,
+  IzdType,
+  sortState
+} from '@sep-erp-server/zod-shared';
+import { myQuantityForDeficit } from '@/utils/deficits';
 import { showMessage } from '@/utils';
 
 let abortController: AbortController | null = null;
@@ -16,9 +22,6 @@ export interface IGetAllDetalPagination {
   page: number;
   searchString: string;
 }
-
-import { IzdType, sortState } from '@sep-erp-server/zod-shared';
-import { myQuantityForDeficit } from '@/utils/deficits';
 
 const defaultState = {
   _detal: [],
@@ -131,7 +134,7 @@ export const useDetalStore = defineStore('detal', {
      * @returns
      */
     async fetchIncludesDetal(data) {
-      const res = await Req(`api/detal/getinclude/${data.id}/`, {
+      const res = await Req(`api/detal/getinclude/${data.id}`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
@@ -144,14 +147,29 @@ export const useDetalStore = defineStore('detal', {
       const result = res.json();
       return result;
     },
+
+    /**
+     *
+     * @param {*} data
+     * @example {includes: ['documents'], id}
+     * @returns
+     */
+    async fetchGetShipmentsAndOrders(id) {
+      const res = await Req(`api/detal/shipments/${id}`);
+      if (!res.ok) return false;
+
+      const result = res.json();
+      return result;
+    },
     async createNewDetal(data) {
       const res = await Req(`api/detal`, {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
-
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
+
       return result;
     },
     async deleteDetelyId(id) {
@@ -176,9 +194,11 @@ export const useDetalStore = defineStore('detal', {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
 
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
+
       this.fetchUpdateDetalMutation(result);
       return result;
     },
@@ -188,8 +208,15 @@ export const useDetalStore = defineStore('detal', {
       const result = await res.json();
       return result;
     },
-    async getAllDetalsArchive() {
-      const res = await Req(`api/detal/archive/`);
+    async getAllDetalsArchive(data: IGetArchiveEntities) {
+      const res = await Req(`api/detal/archive/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -272,14 +299,30 @@ export const useDetalStore = defineStore('detal', {
      * Получаем все дефицитные позиции для Сборок
      * @returns
      */
-    async fetchDeficit() {
-      const result = await Reqi(`api/detal/deficits`);
-      if (!result) return false;
+    async fetchDeficit(data) {
+      try {
+        const result = await Req(`api/detal/deficits`, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
 
-      this.addDeficit(result);
-      return true;
+        if (!result.ok) return false;
+
+        const res = await result.json();
+
+        this.addDeficit(res);
+
+        return result;
+      } catch (error) {
+        console.error(error);
+      }
     },
     clearDetal() {
+      this._detalCount = 0;
       this._detal = [];
     },
     reverseMidlevareDetal() {
@@ -460,11 +503,14 @@ export const useDetalStore = defineStore('detal', {
       });
     },
     addDeficit(result) {
-      result.map(
-        detal => (detal.my_kolvo = myQuantityForDeficit(detal, IzdType.detal))
-      );
+      const updatedRows = result.map(detal => {
+        return {
+          ...detal,
+          my_kolvo: myQuantityForDeficit(detal, IzdType.cbed)
+        };
+      });
 
-      this.setDetalMutation(result);
+      this.setDetalMutation(updatedRows);
     },
     /**
      * Очищаем польностью стор

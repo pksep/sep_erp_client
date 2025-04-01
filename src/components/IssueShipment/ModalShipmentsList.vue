@@ -1,21 +1,32 @@
 <template>
-  <div class="right-menu-modal informat">
-    <div :class="destroyModalLeft" @click="closeModal()"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens"></div>
-
+  <div class="right-menu-modal informat" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="closeModal()"
+      data-testid="MyComponent-ShipmentModal-CloseOverlay"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="MyComponent-ShipmentModal-Content"
+    >
+      <div
+        :style="hiddens"
+        data-testid="MyComponent-ShipmentModal-HiddenDiv"
+      ></div>
       <ShipmentList
         v-if="!state.isCloseModal"
-        :modelsInclude="props.modelsInclude"
-        :byCustomer="props.byCustomer"
-        :showProductName="props.showProductName"
-        :showBuyerName="props.showBuyerName"
+        :models-include="props.modelsInclude"
+        :by-customer="props.byCustomer"
+        :show-product-name="props.showProductName"
+        :show-buyer-name="props.showBuyerName"
         :width="'100%'"
+        :show-tooltip="props.showTooltip"
         :musiltiselect="props.musiltiselect"
         @unmount_set="data => unmount('unmount_set', data)"
         @update_data="data => unmount('update_data', data)"
         @unmount_set_work="data => unmount('unmount_set_work', data)"
         @unmountMultiselect="data => unmount('unmountMultiselect', data)"
+        data-testid="MyComponent-ShipmentModal-ShipmentList"
       />
     </div>
   </div>
@@ -42,6 +53,7 @@ const props = withDefaults(defineProps<IModalShipmentsListProps>(), {
   byCustomer: () => [],
   showBuyerName: false,
   showProductName: false,
+  showTooltip: true,
   musiltiselect: false
 });
 
@@ -70,7 +82,7 @@ const closeModal = () => {
 .content-modal-right-menu {
   animation: width 1s 1 ease;
   height: 100vh;
-  width: 40%;
+  width: 70%;
 }
 .left-block-modal {
   width: 60%;
@@ -88,7 +100,7 @@ const closeModal = () => {
     width: 1%;
   }
   to {
-    width: 40%;
+    width: 45%;
   }
 }
 @keyframes width-right {
