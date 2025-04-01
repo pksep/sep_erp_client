@@ -315,7 +315,7 @@ onMounted(async () => {
 }
 
 .user-table-list__scroll-table {
-  height: calc(100vh - 495px);
+  height: calc(100vh - 445px);
   overflow-y: auto;
   background: var(--white);
 }
