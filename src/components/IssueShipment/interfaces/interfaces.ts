@@ -5,25 +5,12 @@ import {
   statusShipment
 } from '@sep-erp-server/zod-shared';
 
-type SHIPMENTS_LIST_SPETIFICATION_CBED = {
-  type: IzdType.cbed | IzdType.detal;
-  obj: {
-    id: number;
-    name: string;
-    designation: string;
-  };
-  kol: number;
-};
+import type { IDataTestidProp } from '@/utils/types/types';
 
 export type modelsInclude = IzdType.cbed | IzdType.product | IzdType.detal;
 
-export interface IComplectIzdProps {
-  show?: boolean;
-  list_cbed_detal?: SHIPMENTS_LIST_SPETIFICATION_CBED[];
-}
-
-export interface IModalKomplectProps {
-  parametrs: any;
+export interface IModalKomplectProps extends IDataTestidProp {
+  shipmentId: number;
   change_complect?: any;
   is_change_komplit?: boolean;
   shipments?: any;
@@ -34,37 +21,35 @@ export interface IModalComplectProps {
   inEditor?: boolean;
 }
 
-export interface IModalShipmentsProps {
+export interface IModalShipmentsProps extends IDataTestidProp {
   id_shipments: number;
   shipment_sclad?: boolean;
 }
 
-export interface IModalShipmentsListProps {
-  modelsInclude?: modelsInclude[];
-  byCustomer?: OrderTypeEnum[];
-  showProductName?: boolean;
-  showBuyerName?: boolean;
-  musiltiselect?: boolean;
-}
+export interface IModalShipmentsListProps
+  extends IShipmentsListTableProps,
+    IDataTestidProp {}
 
-export interface IPrintComplectProps {
+export interface IPrintComplectProps extends IDataTestidProp {
   shipments?: any;
 }
 
-export interface IShComplitProps {
+export interface IShComplitProps extends IDataTestidProp {
   sh_complit_id: number;
 }
 
-export interface IShipmentsListTableProps {
+export interface IShipmentsListTableProps extends IDataTestidProp {
   modelsInclude?: modelsInclude[];
   byCustomer?: OrderTypeEnum[];
   showProductName?: boolean;
+  showTooltip?: boolean;
   showBuyerName?: boolean;
   width?: string;
   musiltiselect?: boolean;
 }
 
-export interface IShipmentsTableProps {
+export interface IShipmentsTableProps extends IDataTestidProp {
+  isSclad?: boolean;
   range?: {
     start: string;
     end: string;
@@ -78,23 +63,24 @@ export interface IShipmentsTableProps {
   inModal?: boolean;
 }
 
-export interface IShipmentsTableBlockProps {
+export interface IShipmentsTableBlockProps extends IDataTestidProp {
+  isSclad?: boolean;
   is_print?: boolean;
   isShowKitRemnants?: boolean;
   isShowPlus?: boolean;
 }
 
-export interface ISortStatusProps {
+export interface ISortStatusProps extends IDataTestidProp {
   status_on?: statusShipment[];
 }
 
-export interface ITableComplectScladProps {
+export interface ITableComplectScladProps extends IDataTestidProp {
   shipmentsArr?: any[];
   shipment_sclad?: boolean;
   is_print?: boolean;
 }
 
-export interface ITableKomplectProps {
+export interface ITableKomplectProps extends IDataTestidProp {
   shipmentsArr?: any[];
   no_set: boolean;
   fixed_table?: string;

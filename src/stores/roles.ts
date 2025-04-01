@@ -1,6 +1,7 @@
 import { FetchUpdateAccessesRoleDto } from '@/stores/dto/roles/fetch-update-accesses-role.dto';
 import { IRole } from '@/stores/interfaces/roles/interface';
 import Req, { Reqi } from '@/utils/req';
+import { ModelRole } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useRolesStore = defineStore('roles', {
@@ -11,13 +12,13 @@ export const useRolesStore = defineStore('roles', {
     allRoles: (state): IRole[] => state._roles
   },
   actions: {
-    async fetchRoles() {
+    async fetchRoles(): Promise<ModelRole[]> {
       const res = await Req(`api/roles/`);
-      if (!res.ok) return false;
+      if (!res.ok) return;
 
       const result = await res.json();
       this.updateRoles(result);
-      return true;
+      return result;
     },
     async getRoleByPk(id: number) {
       const res = await Req(`api/roles/one/${id}`);

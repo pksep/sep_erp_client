@@ -1,11 +1,12 @@
 <template>
-  <div class="rout-nav">
+  <div class="rout-nav" data-testid="NavigationPanel-RoutNav">
     <span
       class="home-link tooltip"
-      @dblclick="clearAllNav"
-      @click="router.push('/')"
+      @dblclick.stop="clearAllNav"
+      @click.stop="router.push('/')"
+      data-testid="NavigationPanel-homeLink-navigateHome"
     >
-      <span class="tooltiptext"
+      <span class="tooltiptext" data-testid="NavigationPanel-homeLink-Tooltip"
         >Кликните 2 раза чтобы очистить все вкладки</span
       >
       <unicon name="house-user" fill="black" icon-style="monochrome" />
@@ -13,14 +14,16 @@
 
     <div
       v-for="(nav, inx) in state.getNav"
-      :key="nav"
+      :key="nav.id"
       :class="inx == 0 ? 'links link_gradient' : 'links'"
+      :data-testid="`NavigationPanel-navLink${nav.id}`"
     >
       <span
         class="span_name active-span first_span"
         v-if="inx == 0"
         ref="firstSpan"
         @click="e => pushNavigate(nav.path, inx)"
+        data-testid="NavigationPanel-navLink-navigateToPath"
       >
         {{ nav.name }}
       </span>
@@ -28,9 +31,14 @@
         class="span_name"
         v-if="inx != 0"
         @click="e => pushNavigate(nav.path, inx)"
+        data-testid="NavigationPanel-navLink-navigateToPath"
         >{{ nav.name }}</span
       >
-      <span class="delit" @click="delPuth(nav)">
+      <span
+        class="delit"
+        @click="delPuth(nav)"
+        data-testid="NavigationPanel-navLink-deletePath"
+      >
         <unicon name="minus-square-full" fill="red" width="16" />
       </span>
     </div>

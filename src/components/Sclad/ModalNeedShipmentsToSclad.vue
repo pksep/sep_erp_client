@@ -1,96 +1,197 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalNeedShipmentsToSclad-destroyModalLeft"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalNeedShipmentsToSclad-destroyModalRight"
+    >
+      <div :style="hiddens" data-testid="ModalNeedShipmentsToSclad-Hiddens">
         <div>
-          <h3>Принадлежность</h3>
+          <h3 data-testid="ModalNeedShipmentsToSclad-Title">Принадлежность</h3>
 
-          <p>
-            <strong
-              >{{ props.type === 'detal' ? 'Деталь' : 'Сборка' }}:
+          <p data-testid="ModalNeedShipmentsToSclad-Type-Paragraph">
+            <strong data-testid="ModalNeedShipmentsToSclad-Type"
+              >{{ props.type === 'detal' ? 'Деталь' : 'Сборка' }}
             </strong>
-            <span npo-copy>
+            <span npo-copy data-testid="ModalNeedShipmentsToSclad-Name">
               {{ state.izd?.name }}
             </span>
           </p>
-          <p>
-            <strong>Обозначение: </strong>
-            <span npo-copy>
+          <p data-testid="ModalNeedShipmentsToSclad-Designation-Paragraph">
+            <strong data-testid="ModalNeedShipmentsToSclad-Designation-Label"
+              >Обозначение:
+            </strong>
+            <span npo-copy data-testid="ModalNeedShipmentsToSclad-Designation">
               {{ state.izd?.designation }}
             </span>
           </p>
         </div>
 
-        <div>
-          <table>
-            <thead>
-              <tr>
-                <th rowspan="2">№</th>
-                <th rowspan="2">Тип</th>
-                <th rowspan="2">Обозначение</th>
-                <th rowspan="2">Наименование</th>
-                <th rowspan="2">Заказы</th>
-                <th colspan="2">Кол-во</th>
-                <th>Потребность</th>
-                <th rowspan="2">Итого по заказам склада</th>
+        <div data-testid="ModalNeedShipmentsToSclad-TableWrapper">
+          <table data-testid="ModalNeedShipmentsToSclad-Table">
+            <thead data-testid="ModalNeedShipmentsToSclad-Thead">
+              <tr data-testid="ModalNeedShipmentsToSclad-Thead-Row1">
+                <th
+                  rowspan="2"
+                  data-testid="ModalNeedShipmentsToSclad-Thead-Th1"
+                >
+                  №
+                </th>
+                <th
+                  rowspan="2"
+                  data-testid="ModalNeedShipmentsToSclad-Thead-Th2"
+                >
+                  Тип
+                </th>
+                <th
+                  rowspan="2"
+                  data-testid="ModalNeedShipmentsToSclad-Thead-Th3"
+                >
+                  Обозначение
+                </th>
+                <th
+                  rowspan="2"
+                  data-testid="ModalNeedShipmentsToSclad-Thead-Th4"
+                >
+                  Наименование
+                </th>
+                <th
+                  rowspan="2"
+                  data-testid="ModalNeedShipmentsToSclad-Thead-Th5"
+                >
+                  Заказы
+                </th>
+                <th
+                  colspan="2"
+                  data-testid="ModalNeedShipmentsToSclad-Thead-Th6"
+                >
+                  Кол-во
+                </th>
+                <th data-testid="ModalNeedShipmentsToSclad-Thead-Th7">
+                  Потребность
+                </th>
+                <th
+                  rowspan="2"
+                  data-testid="ModalNeedShipmentsToSclad-Thead-Th8"
+                >
+                  Итого по заказам склада
+                </th>
               </tr>
-              <tr>
-                <th>ЗП</th>
-                <th>ЗС</th>
-                <th>На 1 шт</th>
+              <tr data-testid="ModalNeedShipmentsToSclad-Thead-Row2">
+                <th data-testid="ModalNeedShipmentsToSclad-Thead-Th9">ЗП</th>
+                <th data-testid="ModalNeedShipmentsToSclad-Thead-Th10">ЗС</th>
+                <th data-testid="ModalNeedShipmentsToSclad-Thead-Th11">
+                  На 1 шт
+                </th>
               </tr>
             </thead>
-            <tbody v-for="(item, inx) of state.parents" :key="item.id">
+            <tbody
+              v-for="(item, inx) of state.parents"
+              :key="item.id"
+              :data-testid="`ModalNeedShipmentsToSclad-Tbody${item.id}`"
+            >
               <tr
                 class="td-row"
                 @dblclick="openModalInformation(item.type, item.id)"
+                data-testid="ModalNeedShipmentsToSclad-Tbody-TableRow"
               >
-                <td class="center">{{ inx + 1 }}</td>
-                <td class="center">
-                  <strong>
+                <td
+                  class="center"
+                  data-testid="ModalNeedShipmentsToSclad-Tbody-Td1"
+                >
+                  {{ inx + 1 }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalNeedShipmentsToSclad-Tbody-Td2"
+                >
+                  <strong
+                    data-testid="ModalNeedShipmentsToSclad-Tbody-Td2Strong"
+                  >
                     {{ item.type == 'cbed' ? 'СБ' : 'Изд.' }}
                   </strong>
                 </td>
-                <td>{{ item?.designation }}</td>
-                <td>{{ item.name }}</td>
-                <td class="center">
+                <td data-testid="ModalNeedShipmentsToSclad-Tbody-Td3">
+                  {{ item?.designation }}
+                </td>
+                <td data-testid="ModalNeedShipmentsToSclad-Tbody-Td4">
+                  {{ item.name }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalNeedShipmentsToSclad-Tbody-Td5"
+                >
                   <img
                     src="@/assets/img/link.jpg"
                     @click="showShipments(item, item.type)"
                     class="link_img"
                     atl="Показать"
+                    data-testid="ModalNeedShipmentsToSclad-Tbody-Td5Img"
                   />
                 </td>
-                <td class="center">{{ item.shipments_kolvo }}</td>
-                <td class="center">{{ item.production_ordered }}</td>
-                <td class="center">{{ item.needs_for_izd }}</td>
-                <td class="center">{{ item.needs_for_izd_sclad }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalNeedShipmentsToSclad-Tbody-Td6"
+                >
+                  {{ item.shipments_kolvo }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalNeedShipmentsToSclad-Tbody-Td7"
+                >
+                  {{ item.production_ordered }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalNeedShipmentsToSclad-Tbody-Td8"
+                >
+                  {{ item.needs_for_izd }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalNeedShipmentsToSclad-Tbody-Td9"
+                >
+                  {{ item.needs_for_izd_sclad }}
+                </td>
               </tr>
-              <tr></tr>
+              <tr data-testid="ModalNeedShipmentsToSclad-Tbody-Empty"></tr>
             </tbody>
           </table>
         </div>
 
-        <p><strong>Итого: </strong>{{ state.all_needs_count }}</p>
+        <p data-testid="ModalNeedShipmentsToSclad-Total">
+          <strong data-testid="ModalNeedShipmentsToSclad-Total-Label"
+            >Итого: </strong
+          >{{ state.all_needs_count }}
+        </p>
 
-        <MiniLoader v-if="state.loader" />
+        <MiniLoader
+          v-if="state.loader"
+          data-testid="ModalNeedShipmentsToSclad-Loader"
+        />
         <ModalShipmentsToIzed
           v-if="state.shipments_key"
           :key="state.shipments_key"
           :id="state.idForSchipment"
           :type="state.typeForShipment"
           :acess="props.acess"
+          :data-testid="`ModalNeedShipmentsToSclad-ModalShipmentsToIzed${state.idForSchipment}`"
         />
         <ModalCbed
           v-if="state.modal_info_props_id && state.cbed_info_key"
           :id="state.modal_info_props_id"
           :key="state.cbed_info_key"
+          :data-testid="`ModalNeedShipmentsToSclad-ModalCbed${state.modal_info_props_id}`"
         />
         <ModalProduct
           v-if="state.modal_info_props_id && state.product_info_key"
           :id="state.modal_info_props_id"
           :key="state.product_info_key"
+          :data-testid="`ModalNeedShipmentsToSclad-ModalProduct${state.modal_info_props_id}`"
         />
       </div>
     </div>

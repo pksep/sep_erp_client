@@ -28,7 +28,6 @@
       @unmount-clear-items="clearEquipmentSubtype"
       @change="clickItem"
     />
-
     <PaginationTable
       :type="PaginationTableTypes.item"
       :items="state.allEquipment"

@@ -1,65 +1,175 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Расход со склада, Заказ</h3>
-
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalExpendituresComplect-DestroyModalLeft"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalExpendituresComplect-DestroyModalRight"
+    >
+      <div
+        :style="hiddens"
+        data-testid="ModalExpendituresComplect-HiddenContent"
+      >
+        <h3
+          data-testid="ModalExpendituresComplect-Title-WarehouseAndOrderExpenses"
+        >
+          Расход со склада, Заказ
+        </h3>
         <div v-if="state.entity">
-          <h3>Сборки</h3>
-          <table>
+          <h3 data-testid="ModalExpendituresComplect-Title-Assemblies">
+            Сборки
+          </h3>
+          <table data-testid="ModalExpendituresComplect-Table-Assemblies">
             <thead>
               <tr>
-                <th>№</th>
-                <th>Обозначение</th>
-                <th>Наименование</th>
-                <th>Кол-во</th>
-                <th>Стоимость</th>
+                <th
+                  data-testid="ModalExpendituresComplect-TableHeader-Assemblies-Number"
+                >
+                  №
+                </th>
+                <th
+                  data-testid="ModalExpendituresComplect-TableHeader-Assemblies-Designation"
+                >
+                  Обозначение
+                </th>
+                <th
+                  data-testid="ModalExpendituresComplect-TableHeader-Assemblies-Name"
+                >
+                  Наименование
+                </th>
+                <th
+                  data-testid="ModalExpendituresComplect-TableHeader-Assemblies-Quantity"
+                >
+                  Кол-во
+                </th>
+                <th
+                  data-testid="ModalExpendituresComplect-TableHeader-Assemblies-Cost"
+                >
+                  Стоимость
+                </th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(cb, inx) of state.entity.listCbed" :key="cb">
-                <td class="center">{{ inx + 1 }}</td>
-                <td class="center">{{ cb.designation }}</td>
-                <td class="center">{{ cb.name }}</td>
-                <td class="center">
+              <tr
+                v-for="(cb, inx) of state.entity.listCbed"
+                :key="cb"
+                :data-testid="`ModalExpendituresComplect-TableRow-Assembly${cb.id}`"
+              >
+                <td
+                  data-testid="ModalExpendituresComplect-TableHeader-AssembliesIndex"
+                  class="center"
+                >
+                  {{ inx + 1 }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalExpendituresComplect-TableHeader-AssembliesDesignation"
+                >
+                  {{ cb.designation }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalExpendituresComplect-TableHeader-AssembliesName"
+                >
+                  {{ cb.name }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalExpendituresComplect-TableHeader-Quantity"
+                >
                   {{ Number(cb.quantity) * Number(props.parentQuantity) }}
                 </td>
-                <td class="center">{{ 0 }}</td>
+                <td
+                  data-testid="ModalExpendituresComplect-TableHeader-Zero"
+                  class="center"
+                >
+                  {{ 0 }}
+                </td>
               </tr>
             </tbody>
           </table>
-
-          <h3>Детали</h3>
-          <table>
+          <h3 data-testid="ModalExpendituresComplect-Title-Details">Детали</h3>
+          <table data-testid="ModalExpendituresComplect-Table-Details">
             <thead>
               <tr>
-                <th>№</th>
-                <th>Обозначение</th>
-                <th>Наименование</th>
-                <th>Кол-во</th>
-                <th>Стоимость</th>
+                <th
+                  data-testid="ModalExpendituresComplect-TableHeader-DetailsNumber"
+                >
+                  №
+                </th>
+                <th
+                  data-testid="ModalExpendituresComplect-TableHeader-DetailsDesignation"
+                >
+                  Обозначение
+                </th>
+                <th
+                  data-testid="ModalExpendituresComplect-TableHeader-DetailsName"
+                >
+                  Наименование
+                </th>
+                <th
+                  data-testid="ModalExpendituresComplect-TableHeader-DetailsQuantity"
+                >
+                  Кол-во
+                </th>
+                <th
+                  data-testid="ModalExpendituresComplect-TableHeader-DetailsCost"
+                >
+                  Стоимость
+                </th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(det, inx) of state.entity.listDetal" :key="det">
-                <td class="center">{{ inx + 1 }}</td>
-                <td class="center">{{ det.designation }}</td>
-                <td class="center">{{ det.name }}</td>
-                <td class="center">
+              <tr
+                v-for="(det, inx) of state.entity.listDetal"
+                :key="det"
+                :data-testid="`ModalExpendituresComplect-TableRow-Detail${det.id}`"
+              >
+                <td
+                  data-testid="ModalExpendituresComplect-TableHeader-DetailsNumber"
+                  class="center"
+                >
+                  {{ inx + 1 }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalExpendituresComplect-TableHeader-DetailsDesignation"
+                >
+                  {{ det.designation }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalExpendituresComplect-TableHeader-DetailsName"
+                >
+                  {{ det.name }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalExpendituresComplect-TableHeader-DetailsQuantity"
+                >
                   {{ Number(det.quantity) * Number(props.parentQuantity) }}
                 </td>
-                <td class="center">{{ 0 }}</td>
+                <td
+                  class="center"
+                  data-testid="ModalExpendituresComplect-TableHeader-DetailsZero"
+                >
+                  {{ 0 }}
+                </td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
     </div>
-    <Loader v-if="state.loader" />
+    <Loader
+      v-if="state.loader"
+      data-testid="ModalExpendituresComplect-Loader"
+    />
   </div>
 </template>
-
 <script setup lang="ts">
 /**
  * [TemplateDiscovery]:

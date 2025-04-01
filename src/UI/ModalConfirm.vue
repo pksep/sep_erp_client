@@ -16,12 +16,12 @@
           <slot name="title"></slot>
         </h4>
 
-        <p
+        <div
           class="modal-confirm__text"
           data-testid="ModalConfirm-Content-Main-Text"
         >
           <slot></slot>
-        </p>
+        </div>
       </div>
 
       <div

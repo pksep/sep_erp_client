@@ -292,7 +292,6 @@ const state = reactive({
 
   arrShipmentsState: [],
 
-  parametrs_komplect: null,
   komplect_generate_key: random(1, 999),
 
   showDescriptionModal: false,

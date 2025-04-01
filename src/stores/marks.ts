@@ -1,13 +1,15 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import { IGetResultWorksPagination } from './interfaces/mark/result-work.interface';
 import {
   CreateMarkDto,
   GetMarkForModalDto,
   GetMarkForOperationType,
   GetResultWorkingPaginationDto,
+  IPaginationReturnData,
+  ModelMarks,
   UpdateMarkDto
 } from '@sep-erp-server/zod-shared';
+import { IGetResultWorksPagination } from './interfaces/mark/result-work.interface';
 
 export const useMarkStore = defineStore('mark', {
   state: () => ({
@@ -39,7 +41,7 @@ export const useMarkStore = defineStore('mark', {
     },
     async fetchResultWorkMarks(
       data: GetResultWorkingPaginationDto
-    ): Promise<IGetResultWorksPagination | null> {
+    ): Promise<IPaginationReturnData<IGetResultWorksPagination> | null> {
       const res = await Req(`api/marks/resultworks/`, {
         method: 'POST',
         headers: {
@@ -49,8 +51,10 @@ export const useMarkStore = defineStore('mark', {
         body: JSON.stringify(data)
       });
       if (!res.ok) return null;
+
       const result = await res.json();
       this.addMarksPagination(result);
+
       return result;
     },
     /**
@@ -108,7 +112,8 @@ export const useMarkStore = defineStore('mark', {
       this._marks = [];
       this._marksCount = 0;
     },
-    addMarksPagination(result) {
+
+    addMarksPagination(result: IPaginationReturnData<ModelMarks>): void {
       this._marks = this._marks.concat(result.rows);
       this._marksCount = result.rows.length ? result.count : 0;
     }

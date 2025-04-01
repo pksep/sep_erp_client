@@ -1,27 +1,29 @@
 <template>
-  <div class="tooltiptext">
-    <table>
-      <thead>
-        <tr>
-          <th>Тип</th>
-          <th>Наименование</th>
-          <th>Пришло</th>
+  <div class="tooltiptext" :data-testid="props.dataTestid">
+    <table data-testid="MovementObjectTooltip-Table">
+      <thead data-testid="MovementObjectTooltip-Thead">
+        <tr data-testid="MovementObjectTooltip-Thead-TableRow">
+          <th data-testid="MovementObjectTooltip-Thead-Type">Тип</th>
+          <th data-testid="MovementObjectTooltip-Thead-Base">Наименование</th>
+          <th data-testid="MovementObjectTooltip-Thead-Remainder">Пришло</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity">
-        <tr class="td-row">
-          <td>{{ state.entity.base }}</td>
-          <td>
+      <tbody v-if="state.entity" data-testid="MovementObjectTooltip-Tbody">
+        <tr class="td-row" data-testid="MovementObjectTooltip-Tbody-TableRow">
+          <td data-testid="MovementObjectTooltip-Tbody-Base">
+            {{ state.entity.base }}
+          </td>
+          <td data-testid="MovementObjectTooltip-Tbody-Type">
             {{ state.entity?.type || '-' }}
           </td>
-          <td>
+          <td data-testid="MovementObjectTooltip-Tbody-Remainder">
             {{ state.entity?.remainder || '-' }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="MovementObjectTooltip-Loader" />
   </div>
 </template>
 <script setup lang="ts">

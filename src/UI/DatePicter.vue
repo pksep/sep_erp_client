@@ -1,13 +1,19 @@
 <template>
-  <div class="picter">
+  <div class="picter" :data-testid="props.dataTestid">
     <DatePicker
       v-model="state.date"
       locale="ru"
       color="gray"
       :masks="state.masks"
+      data-testid="DatePicter-DatePicker-Component"
     >
       <template #default="{ inputValue, inputEvents }">
-        <input :value="inputValue" v-on="inputEvents" />
+        <input
+          :disabled="props.isDisabled"
+          :value="inputValue"
+          v-on="inputEvents"
+          data-testid="DatePicter-DatePicker-Input"
+        />
       </template>
     </DatePicker>
   </div>
@@ -17,9 +23,11 @@ import { onMounted, reactive, watch } from 'vue';
 import { IDatePicterProps } from '@/UI/interfaces/interfaces';
 import { toFormatString } from '@sep-erp-server/zod-shared';
 
-const props = withDefaults(defineProps<IDatePicterProps>(), {});
+const props = withDefaults(defineProps<IDatePicterProps>(), {
+  isDisabled: false
+});
 
-const emits = defineEmits(['unmount']);
+const emit = defineEmits(['unmount']);
 
 const state = reactive({
   date: new Date().toLocaleDateString('ru-RU') as Date | string,
@@ -36,31 +44,23 @@ const state = reactive({
 watch(
   () => state.date,
   (newVal, oldVal) => {
+    if (newVal === null) return;
     const compar = new Date(oldVal).getTime() == new Date(newVal).getTime();
     if (compar) return false;
-
     const dFormat = new Date(newVal).toLocaleDateString('ru-RU');
-
     if (!state.notWatch) {
       const date = props.noFormat ? newVal : dFormat;
-      emits('unmount', date);
+
+      emit('unmount', date);
     } else state.notWatch = false;
   }
 );
 
-watch(
-  () => props.dateStart,
-  () => {
-    const dateFormat = new Date(toFormatString(props.dateStart));
-    state.date = dateFormat;
-  }
-);
-
 onMounted(() => {
-  if (props.dateStart) {
-    state.notWatch = true;
+  if (props.dateStart || props.dateStart === null) {
+    state.notWatch = props.dateStart !== null;
     const dateFormat = new Date(toFormatString(props.dateStart));
-    state.date = dateFormat;
+    state.date = props.dateStart !== null ? dateFormat : null;
   }
 });
 </script>

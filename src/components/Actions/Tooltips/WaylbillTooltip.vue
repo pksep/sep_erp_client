@@ -1,25 +1,25 @@
 <template>
-  <div class="tooltiptext">
-    <table>
-      <thead>
+  <div class="tooltiptext" :data-testid="props.dataTestid">
+    <table data-testid="WaylbillTooltip-Table">
+      <thead data-testid="WaylbillTooltip-Table-Thead">
         <tr>
-          <th>Наименование прихода</th>
-          <th>Тип прихода</th>
+          <th data-testid="WaylbillTooltip-Table-Name">Наименование прихода</th>
+          <th data-testid="WaylbillTooltip-Table-Type">Тип прихода</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity">
+      <tbody v-if="state.entity" data-testid="WaylbillTooltip-Table-Tbody">
         <tr class="td-row">
-          <td>
+          <td data-testid="WaylbillTooltip-Table-NameValue">
             {{ state.entity?.name }}
           </td>
-          <td>
+          <td data-testid="WaylbillTooltip-Table-TypeValue">
             {{ state.entity?.type_сoming }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="WaylbillTooltip-Loader" />
   </div>
 </template>
 <script setup lang="ts">

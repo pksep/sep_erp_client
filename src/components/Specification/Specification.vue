@@ -348,8 +348,4 @@ watch(
   width: 40px;
   height: 40px;
 }
-
-:deep(.table-yui-kit) {
-  background-color: var(--white);
-}
 </style>
