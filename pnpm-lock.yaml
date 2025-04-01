@@ -51,8 +51,8 @@ importers:
         specifier: ^3.6.0
         version: 3.6.0(vue@3.5.13(typescript@5.6.3))
       sep-yui:
-        specifier: ^0.0.69
-        version: 0.0.69(storybook@8.6.11(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3))
+        specifier: github:NPO-Automotive/sep_yui#rls
+        version: git+https://git@github.com:NPO-Automotive/sep_yui.git#318ad128f3985a4b5b52078e43f9465a1146a62e(storybook@8.6.11(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3))
       socket.io-client:
         specifier: ^4.8.1
         version: 4.8.1
@@ -3004,8 +3004,9 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
-  sep-yui@0.0.69:
-    resolution: {integrity: sha512-3KORWNd/7jehHd2xiswZW1v4EHDmfZjw4wkxPjtgi+iZ/pheaUEH5U86ojbhA7rjfWxLnmNJdJt8gG6kwINCTg==}
+  sep-yui@git+https://git@github.com:NPO-Automotive/sep_yui.git#318ad128f3985a4b5b52078e43f9465a1146a62e:
+    resolution: {commit: 318ad128f3985a4b5b52078e43f9465a1146a62e, repo: git@github.com:NPO-Automotive/sep_yui.git, type: git}
+    version: 0.0.68
     peerDependencies:
       vue: '>=3'
 
@@ -6912,7 +6913,7 @@ snapshots:
 
   semver@7.6.3: {}
 
-  sep-yui@0.0.69(storybook@8.6.11(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3)):
+  sep-yui@git+https://git@github.com:NPO-Automotive/sep_yui.git#318ad128f3985a4b5b52078e43f9465a1146a62e(storybook@8.6.11(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3)):
     dependencies:
       '@angelblanco/v-calendar': 3.1.3(@popperjs/core@2.11.8)(vue@3.5.13(typescript@5.6.3))
       '@fontsource-variable/inter': 5.2.5
