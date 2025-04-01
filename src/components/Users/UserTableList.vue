@@ -255,7 +255,7 @@ onMounted(async () => {
   state.currentPage = 1;
   const res = await fetchUsersWithPagination();
 
-  if (res.rows?.length) {
+  if (res?.rows?.length) {
     res.rows?.map(userRes => (state.checked[userRes.id] = false));
     if (props.ids.length > 0) {
       state.ids = props.ids;
@@ -288,16 +288,19 @@ table.table-yui-kit {
   border: none;
   margin-top: 0;
   table-layout: fixed;
-  & th.table-yui-kit__th,
-  td.table-yui-kit__td {
-    font-size: 14px;
-    &:first-child {
-      user-select: none;
-    }
-    &:not(:first-child) {
-      text-align: left;
-    }
-  }
+}
+th.table-yui-kit__th,
+td.table-yui-kit__td {
+  font-size: 14px;
+}
+
+th.table-yui-kit__th:first-child,
+td.table-yui-kit__td:first-child {
+  user-select: none;
+}
+
+td.table-yui-kit__td:not(:first-child) {
+  text-align: left;
 }
 
 input {

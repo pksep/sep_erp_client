@@ -1,5 +1,6 @@
-import { IOption } from '@/components/interface';
-import type { IDataTestidProp } from '@/utils/types/types';
+import { IUser } from '@/stores/interfaces/users';
+import type { IDataBaseEntity, IDataTestidProp } from '@/utils/types/types';
+import { ActionEntityTypes, ModelActions } from '@sep-erp-server/zod-shared';
 export interface ITableActionProps extends IDataTestidProp {
   typeObjects: any;
   type: string | null;
@@ -11,10 +12,19 @@ export interface ITooltipProps extends IDataTestidProp {
   dataTestid?: string;
 }
 
-export interface ICategoriesFiltersProps<T> {
-  options: IOption<T>[];
+export type TChooseActionEntityTypes = ActionEntityTypes | 'all';
+
+export interface ICategoriesFiltersEmit {
+  (e: 'unmount-choose', value: TChooseActionEntityTypes): void;
 }
 
-export interface ICategoriesFiltersEmit<T> {
-  (e: 'unmount-choose', value: T): void;
+export interface ITableActionNewProps {
+  actions: IAction[];
+}
+
+export interface IAction
+  extends Omit<ModelActions, 'action'>,
+    Omit<IDataBaseEntity, 'updatedAt'> {
+  action?: string[];
+  user?: Pick<IUser, 'id' | 'login'>;
 }

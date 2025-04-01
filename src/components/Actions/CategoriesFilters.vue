@@ -4,39 +4,64 @@
       v-for="(option, idx) in options"
       :key="idx"
       class="categories-filters__category"
-      :class="getActiveClass(idx)"
-      @click="handleChoose(option.key, idx)"
+      :class="getActiveClass(option.key)"
+      @click="handleChoose(option.key)"
     >
       {{ option.value }}
     </div>
   </div>
 </template>
 
-<script setup lang="ts" generic="T">
+<script setup lang="ts">
 import {
   ICategoriesFiltersEmit,
-  ICategoriesFiltersProps
+  TChooseActionEntityTypes
 } from '@/components/Actions/interfaces/interfaces';
-import { ref } from 'vue';
+import { IOption } from '@/components/interface';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { computed, getCurrentInstance } from 'vue';
 
 defineOptions({
   name: 'CategoriesFilters'
 });
 
-defineProps<ICategoriesFiltersProps<T>>();
+const emit = defineEmits<ICategoriesFiltersEmit>();
 
-const emit = defineEmits<ICategoriesFiltersEmit<T>>();
+const instance = getCurrentInstance();
+const $tt = instance.appContext.config.globalProperties.$tt;
+const model = defineModel<TChooseActionEntityTypes>({ default: 'all' });
 
-const activeId = ref<number | null>(null);
+const options = computed(() => {
+  const result: IOption<TChooseActionEntityTypes>[] = [];
+  const hiden: string[] = ['tools', 'contact', 'company'];
 
-const handleChoose = (value: T, idx: number): void => {
-  activeId.value = idx;
+  result.push({
+    key: 'all',
+    value: $tt('entityNames.all')
+  });
+  for (const key of Object.keys(ActionEntityTypes)) {
+    const i18nValue = $tt('entityNames', key);
+
+    if (i18nValue === key || hiden.includes(key)) continue;
+
+    result.push({
+      key: ActionEntityTypes[key],
+      value: $tt('entityNames', key)
+    });
+  }
+
+  return result;
+});
+const handleChoose = (value: TChooseActionEntityTypes): void => {
+  model.value = value;
   emit('unmount-choose', value);
 };
 
-const getActiveClass = (idx: number): Record<string, boolean> => {
+const getActiveClass = (
+  idx: TChooseActionEntityTypes
+): Record<string, boolean> => {
   return {
-    'categories-filters__category_active': idx === activeId.value
+    'categories-filters__category_active': idx === model.value
   };
 };
 </script>
@@ -51,6 +76,7 @@ const getActiveClass = (idx: number): Record<string, boolean> => {
   border-radius: 5px;
 
   background-color: var(--white);
+  overflow: auto;
 }
 .categories-filters__category {
   padding: 8px 10px;
@@ -60,6 +86,8 @@ const getActiveClass = (idx: number): Record<string, boolean> => {
 
   transition: all 0.2s ease;
   cursor: pointer;
+
+  font-size: 14px;
 }
 
 .categories-filters__category:hover {

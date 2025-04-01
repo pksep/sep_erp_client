@@ -153,11 +153,12 @@ export default {
     'short record': 'Краткая запись'
   },
   entityNames: {
+    all: 'Все',
     [ActionEntityTypes.product]: 'Продукт',
     [ActionEntityTypes.cbed]: 'Сборочная единица',
     [ActionEntityTypes.rack]: 'Стеллаж',
     [ActionEntityTypes.tools]: 'Инструменты',
-    [ActionEntityTypes.shcomplit]: 'Отгруженные Заказы',
+    [ActionEntityTypes.shcomplit]: 'Отгрузка покупателю',
     [ActionEntityTypes.detal]: 'Деталь',
     [ActionEntityTypes.equipment]: 'Оборудование',
     [ActionEntityTypes.provider]: 'Поставщик',

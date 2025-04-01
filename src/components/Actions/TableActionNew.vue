@@ -3,15 +3,19 @@
     <template #head>
       <YHeadTableRow class="table-action__head-row">
         <YTableTh class="table-action__th table-action__cell" />
+
         <YTableTh class="table-action__th table-action__cell">
           Дата и время
         </YTableTh>
+
         <YTableTh class="table-action__th table-action__cell">
           Инициатор
         </YTableTh>
+
         <YTableTh class="table-action__th table-action__cell">
           Тип объекта
         </YTableTh>
+
         <YTableTh class="table-action__th table-action__cell">
           Действия
         </YTableTh>
@@ -19,31 +23,49 @@
     </template>
 
     <template #body>
-      <YTableRow class="table-action__row">
+      <YTableRow
+        v-for="action in actions"
+        :key="action.id"
+        class="table-action__row"
+      >
         <YTableTd class="table-action__td table-action__cell">
           <YTooltip
             class="table-action__tooltip"
             hint="Документы"
             position="left-center"
           >
-            <YPopover :options="popoverOptions"></YPopover>
+            <YPopover :options="popoverOptions" />
           </YTooltip>
         </YTableTd>
-        <YTableTd class="table-action__td table-action__cell"></YTableTd>
-        <YTableTd class="table-action__td table-action__cell"></YTableTd>
-        <YTableTd class="table-action__td table-action__cell"></YTableTd>
-        <YTableTd class="table-action__td table-action__cell"></YTableTd>
+
+        <YTableTd class="table-action__td table-action__cell">
+          {{ new Date(action.createdAt).toLocaleString() }}
+        </YTableTd>
+
+        <YTableTd class="table-action__td table-action__cell">{{
+          action?.user?.login
+        }}</YTableTd>
+
+        <YTableTd class="table-action__td table-action__cell">
+          {{ $tt('entityNames', action?.type_object) }}
+        </YTableTd>
+
+        <YTableTd class="table-action__td table-action__cell">
+          {{ action?.action?.join(', \n') }}
+        </YTableTd>
       </YTableRow>
     </template>
   </YTable>
 </template>
 
 <script setup lang="ts">
+import { ITableActionNewProps } from '@/components/Actions/interfaces/interfaces';
 import { IPopoverOption } from 'sep-yui/dist/components/Popover/interface/interface';
 
 defineOptions({
   name: 'TableActionNew'
 });
+defineProps<ITableActionNewProps>();
 
 const popoverOptions: IPopoverOption[] = [
   {

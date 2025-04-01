@@ -150,6 +150,7 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import type { IModalListUserProps } from '@/components/Users/interfaces/interfaces';
+import { toRaw } from 'vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -162,7 +163,7 @@ const props = withDefaults(defineProps<IModalListUserProps>(), {
 const state = reactive({
   loader: false,
   userListArr: [],
-  openModal: true,
+  openModal: false,
   getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
@@ -173,7 +174,7 @@ const response = (): void => {
   if (props.getOne) {
     emits('unmount', state.userListArr[0]);
   } else {
-    emits('unmount', state.userListArr);
+    emits('unmount', toRaw(state.userListArr));
   }
   closeModal();
 };
