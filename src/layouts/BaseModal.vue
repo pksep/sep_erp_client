@@ -1,8 +1,24 @@
 <template>
-  <YModal :open="state.openModal" @close="closeModal" class="base-modal">
-    <section class="base-modal__section">
-      <h3 class="base-modal__section-heading">{{ props.title }}</h3>
-      <div class="base-modal__section__tables">
+  <YModal
+    :open="state.openModal"
+    @close="closeModal"
+    class="base-modal"
+    :data-testid="props.dataTestid"
+  >
+    <section
+      class="base-modal__section"
+      :data-testid="`${props.dataTestid}-Section`"
+    >
+      <h3
+        class="base-modal__section-heading"
+        :data-testid="`${props.dataTestid}-Title`"
+      >
+        {{ props.title }}
+      </h3>
+      <div
+        class="base-modal__section__tables"
+        :data-testid="`${props.dataTestid}-Tables`"
+      >
         <slot />
       </div>
       <YButton
@@ -11,6 +27,7 @@
         :disabled="state.isDisabled"
         v-if="!props.getOne"
         @click="respons"
+        :data-testid="`${props.dataTestid}-Select-Button`"
       >
         <template #left-icon>
           <YIcon name="plus" width="16" height="16" />
@@ -20,17 +37,50 @@
       <div
         class="table-yui-kit__border"
         v-if="state.list.length > 0 && !props.getOne"
+        :data-testid="`${props.dataTestid}-Table-Box`"
       >
-        <table class="table-yui-kit">
-          <thead class="table-yui-kit__thead">
-            <tr class="table-yui-kit__tr">
-              <th class="table-yui-kit__th colored" width="32%">Обозначение</th>
-              <th class="table-yui-kit__th colored" width="35%">
+        <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
+          <thead
+            class="table-yui-kit__thead"
+            :data-testid="`${props.dataTestid}-Thead`"
+          >
+            <tr
+              class="table-yui-kit__tr"
+              :data-testid="`${props.dataTestid}-Thead-TableRow`"
+            >
+              <th
+                class="table-yui-kit__th colored"
+                width="32%"
+                :data-testid="`${props.dataTestid}-Thead-Designation`"
+              >
+                Обозначение
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                width="35%"
+                :data-testid="`${props.dataTestid}-Thead-Name`"
+              >
                 Наименование
               </th>
-              <th class="table-yui-kit__th colored" width="8%">ЕИ</th>
-              <th class="table-yui-kit__th colored" width="20%">Количество</th>
-              <th class="table-yui-kit__th colored" width="7%"></th>
+              <th
+                class="table-yui-kit__th colored"
+                width="8%"
+                :data-testid="`${props.dataTestid}-Thead-Ez`"
+              >
+                ЕИ
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                width="20%"
+                :data-testid="`${props.dataTestid}-Thead-Count`"
+              >
+                Количество
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                width="7%"
+                :data-testid="`${props.dataTestid}-Thead-Remove`"
+              ></th>
             </tr>
           </thead>
           <tbody class="table-yui-kit__tbody">
@@ -38,8 +88,12 @@
               class="table-yui-kit__tr"
               v-for="item of state.list"
               :key="item.id"
+              :data-testid="`${props.dataTestid}-TableRow-${item.id}`"
             >
-              <td class="table-yui-kit__td">
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`${props.dataTestid}-Tbody-Designation`"
+              >
                 <template v-if="!props.isDesignationPossibleToEdit">
                   {{ item.designation }}
                 </template>
@@ -49,28 +103,50 @@
                   type="text"
                   v-model="item.designation"
                   class="table-input initial"
+                  :data-testid="`${props.dataTestid}-Designation-Input`"
                 />
               </td>
-              <td class="table-yui-kit__td">{{ item.name }}</td>
-              <td class="table-yui-kit__td">
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`${props.dataTestid}-Tbody-Name`"
+              >
+                {{ item.name }}
+              </td>
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`${props.dataTestid}-Tbody-Unit`"
+              >
                 <YDropdown
                   v-if="false"
                   class="base-modal__dropdown"
                   :options="state.units"
                   @change="val => (item.units = state.units.indexOf(val) + 1)"
                   :defaultOption="state.units[item.units - 1]"
+                  :data-testid="`${props.dataTestid}-Unit-Dropdown`"
                 />
                 {{ state.units[item.units - 1] }}
               </td>
-              <td class="table-yui-kit__td">
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`${props.dataTestid}-Tbody-Number`"
+              >
                 <YInputNumber
                   v-model="item.quantity"
                   class="table-input active"
                   :min="0"
+                  :data-testid="`${props.dataTestid}-Quantity-Input`"
                 />
               </td>
-              <td class="table-yui-kit__td">
-                <YButton type="ghost" @click="deleteItem(item.id)" size="small">
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`${props.dataTestid}-Tbody-Remove`"
+              >
+                <YButton
+                  type="ghost"
+                  @click="deleteItem(item.id)"
+                  size="small"
+                  :data-testid="`${props.dataTestid}-Remove-Button`"
+                >
                   <YIcon name="delete-small" />
                 </YButton>
               </td>
@@ -79,11 +155,24 @@
         </table>
       </div>
     </section>
-    <div class="base-modal__section-button-return">
-      <YButton @click="state.openModal = false" type="outline">
+    <div
+      class="base-modal__section-button-return"
+      :data-testid="`${props.dataTestid}-Buttons-Return`"
+    >
+      <YButton
+        @click="state.openModal = false"
+        type="outline"
+        :data-testid="`${props.dataTestid}-Cancel-Button`"
+      >
         Отменить
       </YButton>
-      <YButton @click="returnList"> Добавить </YButton>
+
+      <YButton
+        @click="returnList"
+        :data-testid="`${props.dataTestid}-Add-Button`"
+      >
+        Добавить
+      </YButton>
     </div>
   </YModal>
 </template>
