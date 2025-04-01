@@ -554,6 +554,10 @@ table.table-yui-kit {
   & th.table-yui-kit__th:nth-child(6) {
     width: 190px;
   }
+  & th.table-yui-kit__th:nth-child(8),
+  th.table-yui-kit__th:nth-child(9) {
+    width: 240px;
+  }
   & th.table-yui-kit__th:last-child {
     width: 60px;
   }
@@ -583,12 +587,13 @@ table.table-yui-kit th.table-yui-kit__th.table-yui-kit__th_no-rounded {
   padding: 15px;
   background: var(--white);
   border-radius: 10px;
+  overflow-x: hidden;
+  min-width: calc(100vw - 265px);
 }
 
 .result-work__table-section {
   display: grid;
   gap: 10px;
-  width: calc(100vw - 265px);
 }
 
 .result-work__print-button {
@@ -597,7 +602,7 @@ table.table-yui-kit th.table-yui-kit__th.table-yui-kit__th_no-rounded {
 
 .result-work__table-scroll {
   height: calc(100vh - 335px);
-  overflow-y: scroll;
+  overflow: scroll;
   display: grid;
   align-content: start;
   padding: 0;
