@@ -221,7 +221,7 @@ const getCheckUser = (val: boolean, user): void => {
   }
   if (!state.checked[user.id]) {
     state.selectUsers = state.selectUsers.filter(
-      userItem => userItem.id === user.id
+      userItem => userItem.id !== user.id
     );
     return;
   }

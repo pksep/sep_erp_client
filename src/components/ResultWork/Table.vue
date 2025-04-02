@@ -419,6 +419,9 @@ const clearPaginationData = () => {
 watch([() => obj.value?.typeOperation, () => obj.value?.userIds], async () => {
   state.loader = true;
   clearPaginationData();
+  if (obj.value?.typeOperation === null && obj.value?.userIds === null) {
+    state.searchData = '';
+  }
   await updateData(obj.value);
   state.loader = false;
 });
@@ -492,6 +495,7 @@ const printPage = (): void => {
 onMounted(async () => {
   state.loader = true;
   marksStore.clearMarksData();
+  clearPaginationData();
 
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
 
@@ -507,6 +511,7 @@ onMounted(async () => {
 
 onDeactivated(() => {
   marksStore.clearMarksData();
+  clearPaginationData();
 });
 </script>
 <style scoped>
