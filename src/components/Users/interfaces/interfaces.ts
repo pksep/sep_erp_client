@@ -1,3 +1,4 @@
+import { IModalHistoryActionName } from '@/components/Editor/interfaces/interfaces';
 import { IFile } from '@/stores/interfaces/files';
 import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
 import { IFullUser, IUserData } from '@/stores/interfaces/users';
@@ -124,4 +125,10 @@ export interface IUserContactInfoEmit {
 
 export interface IModalCropperdAvatar extends IYModal {
   image: File | null;
+}
+
+export interface IModalHistoryActionProps {
+  type: string;
+  open: boolean;
+  name: Array<IModalHistoryActionName>;
 }

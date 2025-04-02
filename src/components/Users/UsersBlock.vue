@@ -51,6 +51,7 @@
             type="outline"
             class="users-block__button"
             data-testId="UsersBlock-Block-1-Header-Attr-Button"
+            @click="showHistoryModal"
           >
             История изменений
           </YButton>
@@ -599,6 +600,15 @@
       @unmount-save="handleCroppedImage"
     />
 
+    <ModalHistoryAction
+      v-if="!isCreated && isShowHistoryModal"
+      :open="isShowHistoryModal"
+      :name="[{ key: 'Сотрудник:', value: user.initial }]"
+      :type="ActionEntityTypes.user"
+      :object-id="props?.user?.id || 0"
+      @close="hideModal"
+    />
+
     <Loader v-if="loader" />
   </div>
 </template>
@@ -614,6 +624,7 @@ import {
 import ModalAddFile from '@/components/Users/ModalAddFile';
 import ModalBaseFiles from '@/components/Users/ModalBaseFiles';
 import ModalCroppedAvatar from '@/components/Users/ModalCroppedAvatar';
+import ModalHistoryAction from '@/components/Users/ModalHistoryAction.vue';
 import UserContactInfo from '@/components/Users/UserContactInfo';
 import UserRowInfo from '@/components/Users/UserRowInfo';
 import UsersFileTable from '@/components/Users/UsersFileTable';
@@ -630,6 +641,7 @@ import getDateFromNormal from '@/utils/date/get-date-from-normal';
 import getUTCDate from '@/utils/date/get-utc-date';
 import PATH_TO_SERVER from '@/utils/path';
 import {
+  ActionEntityTypes,
   EnumRequisitesUserType,
   ModelRole,
   photoPreloadUrl,
@@ -831,6 +843,7 @@ const passwordName = computed(() => {
 const isShowFileModal = ref<boolean>(false);
 const isShowFileBaseModal = ref<boolean>(false);
 const isShowCroppedAvatarModal = ref<boolean>(false);
+const isShowHistoryModal = ref<boolean>(false);
 
 watchEffect(async () => {
   if (props.user && props.type !== 'create') {
@@ -934,6 +947,7 @@ const hideModal = (): void => {
   isShowFileModal.value = false;
   isShowFileBaseModal.value = false;
   isShowCroppedAvatarModal.value = false;
+  isShowHistoryModal.value = false;
 };
 const showFileModal = (): void => {
   isShowFileModal.value = true;
@@ -941,6 +955,10 @@ const showFileModal = (): void => {
 
 const showFileBaseModal = (): void => {
   isShowFileBaseModal.value = true;
+};
+
+const showHistoryModal = (): void => {
+  isShowHistoryModal.value = true;
 };
 
 const handleEditAvatar = (file: File): void => {
