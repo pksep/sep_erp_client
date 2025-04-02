@@ -14,6 +14,7 @@
           <div class="users-file-table__cell-wrapper">
             <YCheckbox
               v-model="totalChoose"
+              size="small"
               class="users-file-table__checkbox"
               @change="handleTotalChange"
             />
@@ -27,6 +28,7 @@
         v-for="(file, idx) in files"
         :key="file.id"
         class="users-file-table__row"
+        @click="handleClickFileName(idx)"
       >
         <YTableTd class="users-file-table__td users-file-table__cell">
           <div class="users-file-table__cell-wrapper">
@@ -34,16 +36,20 @@
           </div>
         </YTableTd>
 
-        <YTableTd class="users-file-table__td users-file-table__cell">{{
-          file.name
-        }}</YTableTd>
+        <YTableTd
+          class="users-file-table__td users-file-table__td_name users-file-table__cell"
+        >
+          {{ file.name }}
+        </YTableTd>
 
         <YTableTd class="users-file-table__td users-file-table__cell">
           <div class="users-file-table__cell-wrapper">
             <YCheckbox
               v-model="file.choose"
+              size="small"
               class="users-file-table__checkbox"
               @change="status => handleChange(status, file)"
+              @click.stop
             />
           </div>
         </YTableTd>
@@ -97,6 +103,10 @@ const handleTotalChange = (status: boolean): void => {
   files.value.forEach(file => (file.choose = status));
   emit('unmount-change', choosenFileIds.value);
 };
+
+const handleClickFileName = (id: number): void => {
+  emit('unmount-click-name', id);
+};
 </script>
 
 <style scoped>
@@ -106,8 +116,8 @@ const handleTotalChange = (status: boolean): void => {
 .users-file-table__head-row {
   display: table;
   width: 100%;
-  --th-vertical-padding: 7px;
-  --th-horizontal-padding: 3px;
+  --th-vertical-padding: 5px;
+  --th-horizontal-padding: 0px;
 
   background-color: var(--blue9);
 }
@@ -137,8 +147,23 @@ const handleTotalChange = (status: boolean): void => {
 }
 
 .users-file-table__th:last-child {
-  min-width: 51px;
-  width: 10.421649485%;
+  min-width: 50px;
+  width: 10.221649485%;
+}
+
+@media (min-width: 1921px) {
+  .users-file-table__th:last-child {
+    min-width: 50px;
+    width: 10.621649485%;
+  }
+}
+
+.users-file-table__row {
+  transition: all 0.2s ease;
+}
+.users-file-table__row:hover {
+  background-color: var(--blue11);
+  cursor: pointer;
 }
 
 .users-file-table__cell-wrapper {

@@ -88,6 +88,7 @@ export interface IUsersFileTableProps {
 
 export interface IUsersFileTableEmit {
   (e: 'unmount-change', ids: number[]): void;
+  (e: 'unmount-click-name', id: number): void;
 }
 
 export interface IModalBaseFilesEmit {

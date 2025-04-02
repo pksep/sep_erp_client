@@ -1,5 +1,5 @@
 <template>
-  <div class="users-block" data-testId="UsersBlock">
+  <div class="users-block" :class="blockClass" data-testId="UsersBlock">
     <div class="users-block__block" data-testId="UsersBlock-Block-1">
       <AvatarBlock
         :url="imageSrc"
@@ -26,10 +26,11 @@
             v-model="user.initial"
             class="users-block__input minor"
             :class="errorClass.initial"
-            placeholder="Введите ФИО"
+            placeholder="ФИО"
             required
             :inputMessage="inputMessage"
             data-testId="UsersBlock-Block-1-Header-Head-input"
+            @update:modelValue="handleInputName"
           />
 
           <div
@@ -77,7 +78,10 @@
 
     <div class="users-block__block" data-testId="UsersBlock-Block-2">
       <UserContactInfo data-testId="UsersBlock-Block-2-ContactInfo">
-        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-RowInfo">
+        <UserRowInfo
+          data-testId="UsersBlock-Block-2-ContactInfo-RowInfo"
+          :can-edit="!isShow"
+        >
           <template #title>Должность</template>
 
           <template #default>
@@ -97,7 +101,10 @@
           </template>
         </UserRowInfo>
 
-        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-2">
+        <UserRowInfo
+          data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-2"
+          :can-edit="!isShow"
+        >
           <template #title>Табельный номер</template>
 
           <template #default>
@@ -110,13 +117,17 @@
                 class="users-block__row-input minor"
                 :class="errorClass.tabel"
                 v-model="user.tabel"
+                placeholder="Введите ТН"
                 data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-2-Input"
               />
             </template>
           </template>
         </UserRowInfo>
 
-        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-3">
+        <UserRowInfo
+          data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-3"
+          :can-edit="!isShow"
+        >
           <template #title>Логин</template>
 
           <template #default>
@@ -129,13 +140,17 @@
                 class="users-block__row-input minor"
                 :class="errorClass.login"
                 v-model="user.login"
+                placeholder="Введите логин"
                 data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-3-input"
               />
             </template>
           </template>
         </UserRowInfo>
 
-        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-4">
+        <UserRowInfo
+          data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-4"
+          :can-edit="!isShow"
+        >
           <template #title>Дата приема на работу</template>
 
           <template #default>
@@ -147,6 +162,7 @@
               <YInput
                 class="users-block__row-input minor"
                 :class="errorClass.dateWork"
+                placeholder="Введите дату"
                 v-model="user.dateWork"
                 data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-4-Input"
               />
@@ -154,7 +170,10 @@
           </template>
         </UserRowInfo>
 
-        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-5">
+        <UserRowInfo
+          data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-5"
+          :can-edit="!isShow"
+        >
           <template #title>День рождения</template>
 
           <template #default>
@@ -165,6 +184,8 @@
             <template v-else>
               <YCalendar
                 :set-date="birthday"
+                :start-date="defaultDate.start"
+                :end-date="defaultDate.end"
                 class="users-block__calendar users-block__calendar_small"
                 data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-5-Calendar"
                 @change="handleChangeBirthday"
@@ -173,8 +194,12 @@
           </template>
         </UserRowInfo>
 
-        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-6">
-          <template #title>Новый пароль</template>
+        <UserRowInfo
+          data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-6"
+          :can-edit="!isShow"
+          v-if="!isShow"
+        >
+          <template #title>{{ passwordName }}</template>
 
           <template #default>
             <template v-if="isShow">
@@ -185,6 +210,7 @@
               <YInput
                 class="users-block__row-input minor"
                 :class="errorClass.newPassword"
+                placeholder="Введите пароль"
                 v-model="user.newPassword"
                 data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-6-input"
               />
@@ -198,9 +224,12 @@
         data-testId="UsersBlock-Block-2-ContactInfo-2"
         @unmount-create="handleCreateAdditionalInfo"
       >
-        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-1">
+        <UserRowInfo
+          data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-1"
+          :can-edit="!isShow"
+        >
           <template #title>{{
-            $t(`staff.requisites.${user?.requisites?.[0]?.title.type}`)
+            $tt(`staff.requisites`, user?.requisites?.[0]?.title.type)
           }}</template>
 
           <template #default>
@@ -211,6 +240,7 @@
             <template v-else>
               <YInput
                 class="users-block__row-input minor"
+                placeholder="Введите номер"
                 v-model="user.requisites[0].value"
                 data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-1-Input"
               />
@@ -218,9 +248,12 @@
           </template>
         </UserRowInfo>
 
-        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-4">
+        <UserRowInfo
+          data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-4"
+          :can-edit="!isShow"
+        >
           <template #title>{{
-            $t(`staff.requisites.${user?.requisites?.[3]?.title.type}`)
+            $tt(`staff.requisites`, user?.requisites?.[3]?.title.type)
           }}</template>
 
           <template #default>
@@ -231,6 +264,7 @@
             <template v-else>
               <YInput
                 class="users-block__row-input minor"
+                placeholder="Введите адрес"
                 v-model="user.requisites[3].value"
                 data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-4-Input"
               />
@@ -238,9 +272,12 @@
           </template>
         </UserRowInfo>
 
-        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-5">
+        <UserRowInfo
+          data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-5"
+          :can-edit="!isShow"
+        >
           <template #title>{{
-            $t(`staff.requisites.${user?.requisites?.[4]?.title.type}`)
+            $tt(`staff.requisites`, user?.requisites?.[4]?.title.type)
           }}</template>
 
           <template #default>
@@ -251,6 +288,7 @@
             <template v-else>
               <YInput
                 class="users-block__row-input minor"
+                placeholder="Введите адрес"
                 v-model="user.requisites[4].value"
                 data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-5-Input"
               />
@@ -258,9 +296,12 @@
           </template>
         </UserRowInfo>
 
-        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-2">
+        <UserRowInfo
+          data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-2"
+          :can-edit="!isShow"
+        >
           <template #title>{{
-            $t(`staff.requisites.${user?.requisites?.[1]?.title.type}`)
+            $tt(`staff.requisites`, user?.requisites?.[1]?.title.type)
           }}</template>
 
           <template #default>
@@ -271,6 +312,7 @@
             <template v-else>
               <YInput
                 class="users-block__row-input minor"
+                placeholder="Введите почту"
                 v-model="user.requisites[1].value"
                 data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-2-Input"
               />
@@ -278,9 +320,12 @@
           </template>
         </UserRowInfo>
 
-        <UserRowInfo data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-3">
+        <UserRowInfo
+          data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-3"
+          :can-edit="!isShow"
+        >
           <template #title>{{
-            $t(`staff.requisites.${user?.requisites?.[2]?.title.type}`)
+            $tt(`staff.requisites`, user?.requisites?.[2]?.title.type)
           }}</template>
 
           <template #default>
@@ -291,6 +336,7 @@
             <template v-else>
               <YInput
                 class="users-block__row-input minor"
+                placeholder="Введите ник"
                 v-model="user.requisites[2].value"
                 data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-3-Input"
               />
@@ -314,7 +360,7 @@
 
             <template v-else>
               <YDropdown
-                class="users-block__row-dropdown users-block__row-dropdown_small"
+                class="users-block__row-dropdown users-block__row-dropdown_default users-block__row-dropdown_small"
                 :options="optionsRequisits"
                 :default-option="$tt('staff.requisites', info.title.type)"
                 :data-testId="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 5}-dropdown`"
@@ -331,6 +377,7 @@
             <template v-else>
               <YInput
                 class="users-block__row-input minor"
+                :placeholder="getPlaceholderType(info.title.type)"
                 v-model="info.value"
                 :data-testId="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 5}-Input`"
               />
@@ -395,6 +442,7 @@
 
       <div class="users-block__flex" data-testId="UsersBlock-Block-4-Flex">
         <YSlider
+          ref="slider"
           v-if="formatedFile.length"
           :items="filesPath"
           data-testId="UsersBlock-Block-4-Flex-Slide"
@@ -410,6 +458,7 @@
             :files="formatedFile"
             data-testId="UsersBlock-Block-4-Flex-column-FileTable"
             @unmount-change="handleChangeChooseFiles"
+            @unmount-click-name="handleClickFileRow"
           />
 
           <div
@@ -459,7 +508,6 @@
 
           <FileUpload
             v-if="isEdit || isCreated"
-            accept=".png"
             multiple
             data-testId="UsersBlock-Block-4-Flex-column-FileUpload"
             @unmount-change="handleChooseFile"
@@ -579,6 +627,7 @@ import { useRolesStore } from '@/stores/roles';
 import Loader from '@/UI/Loader';
 import { showMessage } from '@/utils';
 import getDateFromNormal from '@/utils/date/get-date-from-normal';
+import getUTCDate from '@/utils/date/get-utc-date';
 import PATH_TO_SERVER from '@/utils/path';
 import {
   EnumRequisitesUserType,
@@ -587,13 +636,14 @@ import {
   RequisiteUserZodType
 } from '@sep-erp-server/zod-shared';
 import printJS from 'print-js';
-import { OptionsObject } from 'sep-yui';
+import { IRangeForDatePicker, OptionsObject, Slider } from 'sep-yui';
 import {
   computed,
   getCurrentInstance,
   onMounted,
   ref,
   toRaw,
+  useTemplateRef,
   watch,
   watchEffect
 } from 'vue';
@@ -611,13 +661,15 @@ const {
   getResetForm,
   userErrors,
   getIsCorrectForm,
-  resetErrors
+  resetErrors,
+  checkName
 } = useUsersForm();
+const defaultDate: IRangeForDatePicker = {
+  start: new Date(2021, 1, 1),
+  end: new Date()
+};
 const { range: rangeDateJobs, handleChange: handleChangeRange } = useCalendar({
-  defaultRange: {
-    start: new Date(2001, 1, 1),
-    end: new Date()
-  }
+  defaultRange: defaultDate
 });
 const { date: birthday, handleChange: handleChangeBirthday } = useCalendar();
 const props = withDefaults(defineProps<IUsersBlockProps>(), {
@@ -631,6 +683,7 @@ const loadedFiles = ref<File[]>();
 const roles = ref<ModelRole[]>([]);
 const imageFile = ref<File | null>(null);
 const imageSrc = ref<string>(props.user?.image || '');
+const sliderRef = useTemplateRef<InstanceType<typeof Slider>>('slider');
 const unstageFiles = ref<{
   avatar: File | null;
   default: File[];
@@ -663,11 +716,27 @@ const optionsRequisits = computed<OptionsObject[]>(() => {
   const result: OptionsObject[] = [];
   for (const [key, value] of Object.entries(EnumRequisitesUserType)) {
     if (key === 'other') continue;
+
     result.push({
       key,
       value: $tt('staff.requisites', value)
     });
   }
+
+  const sortOrder: string[] = [
+    EnumRequisitesUserType.phone,
+    EnumRequisitesUserType.email,
+    EnumRequisitesUserType.addres,
+    EnumRequisitesUserType.adressProps,
+    EnumRequisitesUserType.telegram,
+    EnumRequisitesUserType.other
+  ];
+
+  result.sort(
+    (a, b) =>
+      sortOrder.indexOf(EnumRequisitesUserType[a.key]) -
+      sortOrder.indexOf(EnumRequisitesUserType[b.key])
+  );
   return result;
 });
 const formatedFile = computed<IUsersFile[]>(() =>
@@ -730,13 +799,34 @@ const onlineDate = computed(() => {
 
   return 'никогда';
 });
-const computedMarkResultFetch = computed<TMarkResultFetch>(() => ({
-  dateRange: {
-    start: rangeDateJobs.value.start.toString(),
-    end: rangeDateJobs.value.end.toString()
-  },
-  responsibleUserIds: [props.user.id]
-}));
+const blockClass = computed(() => [
+  {
+    'users-block_show': isShow.value,
+    'users-block_create': isCreated.value,
+    'users-block_edit': isEdit.value
+  }
+]);
+const computedMarkResultFetch = computed<TMarkResultFetch>(() => {
+  const result: TMarkResultFetch = {
+    dateRange: {
+      start: new Date(2000, 0, 0).toString(),
+      end: new Date().toString()
+    },
+    responsibleUserIds: [props.user.id]
+  };
+
+  if (rangeDateJobs.value.start)
+    result.dateRange.start = getUTCDate(rangeDateJobs.value.start).toString();
+
+  if (rangeDateJobs.value.end)
+    result.dateRange.end = getUTCDate(rangeDateJobs.value.end).toString();
+
+  return result;
+});
+const passwordName = computed(() => {
+  if (isEdit.value) return 'Новый пароль';
+  return 'Пароль';
+});
 
 const isShowFileModal = ref<boolean>(false);
 const isShowFileBaseModal = ref<boolean>(false);
@@ -766,6 +856,7 @@ watchEffect(async () => {
     files.value = props.user.documents;
     imageSrc.value = props.user.image;
     imageFile.value = null;
+    rangeDateJobs.value = defaultDate;
 
     markTable.clearMarkResults();
     await markTable.updateData(computedMarkResultFetch.value);
@@ -775,7 +866,18 @@ watchEffect(async () => {
     imageSrc.value = '';
     imageFile.value = null;
   }
+
+  choosenFiles.value.length = 0;
 });
+
+watch(
+  () => user.value.rolesId,
+  () => {
+    if (user.value.rolesId !== 1) {
+      user.value.remote_work = false;
+    }
+  }
+);
 
 watch(birthday, () => {
   if (!isNaN(birthday.value.getTime())) {
@@ -810,6 +912,8 @@ const setStageData = (): void => {
     imageSrc.value = props.user.image;
     imageFile.value = null;
   }
+  rangeDateJobs.value = defaultDate;
+  choosenFiles.value.length = 0;
 };
 
 const setResetData = (): void => {
@@ -817,19 +921,13 @@ const setResetData = (): void => {
   files.value = [];
   imageSrc.value = '';
   imageFile.value = null;
+  choosenFiles.value.length = 0;
+  rangeDateJobs.value = defaultDate;
 };
 
 watch(rangeDateJobs, async () => {
   markTable.clearMarkResults();
   await markTable.updateData(computedMarkResultFetch.value);
-});
-
-watchEffect(() => {
-  if (user.value && user.value.initial.length) {
-    inputMessage.value = 'ФИО';
-    return;
-  }
-  inputMessage.value = 'Введите Фио';
 });
 
 const hideModal = (): void => {
@@ -854,6 +952,22 @@ const handleScrollWorks = async (e: Event): Promise<void> => {
   await markTable.callPagination(e, computedMarkResultFetch.value);
 };
 
+const handleInputName = (value: string): void => {
+  checkName();
+
+  if (value.length) {
+    inputMessage.value = 'ФИО';
+    return;
+  }
+
+  if (userErrors.value.initial) {
+    inputMessage.value = 'Обязательное поле';
+    return;
+  }
+
+  inputMessage.value = 'Введите Фио';
+};
+
 const handleChooseFile = (files: FileList | null): void => {
   if (files) {
     const itemFiles: File[] = [];
@@ -868,7 +982,25 @@ const handleChooseFile = (files: FileList | null): void => {
 };
 
 const handleAddedFile = async (value: FormData): Promise<void> => {
-  unstageFiles.value.formData = value;
+  if (unstageFiles.value.formData) {
+    value.forEach((value, key) => {
+      if (key === 'document') {
+        unstageFiles.value.formData.append(key, value);
+      }
+    });
+
+    const oldDocs = unstageFiles.value.formData.get('docs');
+    const newDocs = value.get('docs');
+    if (typeof oldDocs === 'string' && typeof newDocs === 'string') {
+      const mergedDocs = JSON.stringify(
+        JSON.parse(oldDocs).concat(JSON.parse(newDocs))
+      );
+
+      unstageFiles.value.formData.set('docs', mergedDocs);
+    }
+  } else {
+    unstageFiles.value.formData = value;
+  }
   value.forEach(data => {
     if (data instanceof File) {
       unstageFiles.value.default.push(data);
@@ -907,6 +1039,10 @@ const handleCreateAdditionalInfo = (): void => {
   });
 };
 
+const handleClickFileRow = (id: number): void => {
+  if (sliderRef.value) sliderRef.value.setSlide(id);
+};
+
 const handleDeleteAdditionalInfo = (info: RequisiteUserZodType): void => {
   user.value.requisites = user.value.requisites.filter(value => value !== info);
 };
@@ -919,7 +1055,7 @@ const handleChangeRequisitType = (
   requisiteObj: RequisiteUserZodType,
   type: EnumRequisitesUserType
 ): void => {
-  requisiteObj.title.type = type;
+  requisiteObj.title.type = EnumRequisitesUserType[type];
 };
 
 const handleDeleteFiles = async (): Promise<void> => {
@@ -948,6 +1084,28 @@ const handleCroppedImage = (file: File): void => {
   imageSrc.value = url;
 };
 
+const getPlaceholderType = (type: EnumRequisitesUserType): string => {
+  switch (type) {
+    case EnumRequisitesUserType.phone:
+      return 'Введите телефон';
+
+    case EnumRequisitesUserType.addres:
+      return 'Введите адрес';
+
+    case EnumRequisitesUserType.adressProps:
+      return 'Введите адрес';
+
+    case EnumRequisitesUserType.email:
+      return 'Введите почту';
+
+    case EnumRequisitesUserType.telegram:
+      return 'Введите ник';
+
+    default:
+      return 'Введите наименование';
+  }
+};
+
 const printFiles = async (): Promise<void> => {
   const choosenIds = choosenFiles.value.map(file => file.id);
   const printendFiles = files.value.filter(file =>
@@ -961,6 +1119,7 @@ const printFiles = async (): Promise<void> => {
 
   const imagesArray: string[] = [];
   const docsArray: string[] = [];
+  const anotherFile: string[] = [];
 
   const checkFileExists = async (url: string): Promise<boolean> => {
     try {
@@ -984,7 +1143,7 @@ const printFiles = async (): Promise<void> => {
 
           // Проверяем доступность файла перед добавлением
           if (!(await checkFileExists(fullPath))) {
-            console.warn(`Файл недоступен: ${fullPath}`);
+            showMessage('', `Файл недоступен: ${fullPath}`, 'w');
             return resolve();
           }
 
@@ -992,6 +1151,8 @@ const printFiles = async (): Promise<void> => {
             imagesArray.push(fullPath);
           } else if (res.typename === 'pdf') {
             docsArray.push(fullPath);
+          } else {
+            anotherFile.push(fullPath);
           }
 
           resolve();
@@ -1002,6 +1163,7 @@ const printFiles = async (): Promise<void> => {
   });
 
   await Promise.all(preloadPromises.filter(Boolean)); // Дожидаемся завершения всех проверок
+  showMessage('Файл не может быть распечатан', anotherFile.join(','), 'w');
 
   if (imagesArray.length) {
     await new Promise<void>(resolve => {
@@ -1164,7 +1326,9 @@ onMounted(async () => {
 .users-block__header {
   gap: 30px;
 }
-
+.users-block_create .users-block__header {
+  gap: 20px;
+}
 .users-block__head {
   gap: 10px;
 }
@@ -1283,7 +1447,9 @@ onMounted(async () => {
   color: var(--black);
 }
 :deep(.users-block__calendar_results .button-yui-kit) {
-  display: none;
+  order: 2;
+  padding: 0;
+  min-height: auto;
 }
 
 :deep(fieldset.input-yui-kit.users-block__row-input) {
@@ -1300,8 +1466,18 @@ onMounted(async () => {
 }
 
 .users-block__row-dropdown_small {
-  --width: 9.310416667vw;
+  --width: 8.990416667vw;
 }
+
+@media (min-width: 1921px) {
+  .users-block__row-dropdown_small {
+    --width: 9.690416667vw;
+  }
+}
+.users-block__row-dropdown_default {
+  font-weight: 400;
+}
+
 .users-block__row-dropdown :deep(.select-list-yui-kit__list) {
   max-height: 160px;
 }

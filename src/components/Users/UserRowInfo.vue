@@ -13,12 +13,19 @@
     </td>
 
     <td
+      v-if="canEdit"
       class="user-row-info__del"
       :class="classDelete"
       :data-testId="`UserInfoRow-${id}-del`"
     >
       <div class="user-row-info__wrapper">
-        <YIcon name="trash" :width="24" :height="24" @click="handleDelete" />
+        <YIcon
+          name="trashSmall"
+          class="user-row-info__icon"
+          :width="24"
+          :height="24"
+          @click="handleDelete"
+        />
       </div>
     </td>
   </tr>
@@ -86,10 +93,16 @@ const handleDelete = (): void => {
 .user-row-info__del {
   color: var(--grey2);
   width: 10.351966874%;
-  cursor: pointer;
 }
 
 .user-row-info__del_can {
   color: var(--red5);
+}
+.user-row-info__icon {
+  fill: none;
+  cursor: pointer;
+}
+.user-row-info_additional .user-row-info__title {
+  padding: 3.5px 5px;
 }
 </style>

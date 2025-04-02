@@ -2,6 +2,7 @@ import { IUserForm } from '@/components/Users/interfaces/interfaces';
 import { TUserFormErrorClass } from '@/extensions/interface/interface';
 import { useUsersStore } from '@/stores/users';
 import cacheedDecorator from '@/utils/cache/cached-decorator';
+import { EnumRequisitesUserType } from '@sep-erp-server/zod-shared';
 import { computed, ref, watch } from 'vue';
 
 const useUsersForm = () => {
@@ -20,7 +21,38 @@ const useUsersForm = () => {
       rolesId: 16,
       tabel: '',
       image: null,
-      requisites: [],
+      requisites: [
+        {
+          title: {
+            type: EnumRequisitesUserType.phone
+          },
+          value: ''
+        },
+        {
+          title: {
+            type: EnumRequisitesUserType.email
+          },
+          value: ''
+        },
+        {
+          title: {
+            type: EnumRequisitesUserType.telegram
+          },
+          value: ''
+        },
+        {
+          title: {
+            type: EnumRequisitesUserType.adressProps
+          },
+          value: ''
+        },
+        {
+          title: {
+            type: EnumRequisitesUserType.addres
+          },
+          value: ''
+        }
+      ],
       newPassword: null
     };
   };
@@ -41,7 +73,8 @@ const useUsersForm = () => {
   for (const key of Object.keys(user.value)) {
     watch(
       () => user.value[key],
-      () => (userErrors.value[key] = undefined)
+      () => (userErrors.value[key] = null),
+      { flush: 'sync' }
     );
   }
 
@@ -179,7 +212,8 @@ const useUsersForm = () => {
     userErrors,
     errorClass,
     getIsCorrectForm,
-    resetErrors
+    resetErrors,
+    checkName
   };
 };
 

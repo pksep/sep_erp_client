@@ -29,7 +29,8 @@
                 <YIcon
                   :width="16"
                   :height="16"
-                  name="plus"
+                  name="plus16"
+                  class="users-page__button-icon"
                   data-testid="UsersPage-Content-Buttons-Button-1-Icon"
                 />
               </template>
@@ -232,6 +233,10 @@ const handleSaveUser = async (
       const idImage = res[0].id;
       formData.append('imageId', String(idImage));
     }
+  } else {
+    if (selectStatus.value === 'create') {
+      formData.append('imageId', '0');
+    }
   }
 
   if (files.filebase) {
@@ -343,6 +348,9 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+:global(body) {
+  overflow-y: scroll;
+}
 ::v-deep(.users-page__table) {
   --table-body-max-height: 56vh;
 }
@@ -390,6 +398,10 @@ onMounted(async () => {
 
 .users-page__button {
   padding: 10.5px 13px;
+}
+
+.users-page__button-icon {
+  display: flex;
 }
 
 .profile-enter-active,

@@ -33,33 +33,33 @@
             class="modal-cropped-avatar__cropper"
             @unmount-scale="handleScaleCropped"
           />
-        </div>
 
-        <div
-          class="modal-cropped-avatar__tools"
-          :data-testId="`ModalCroppedAvatar-${id}-content-tools`"
-        >
-          <YIcon
-            name="minus"
-            class="modal-cropped-avatar__icon"
-            :data-testId="`ModalCroppedAvatar-${id}-content-iconMinus`"
-            @click="handleMinusScale"
-          />
+          <div
+            class="modal-cropped-avatar__tools"
+            :data-testId="`ModalCroppedAvatar-${id}-content-tools`"
+          >
+            <YIcon
+              name="minus"
+              class="modal-cropped-avatar__icon"
+              :data-testId="`ModalCroppedAvatar-${id}-content-iconMinus`"
+              @click="handleMinusScale"
+            />
 
-          <YRange
-            :max="maxScale"
-            :min="minScale"
-            :step="stepScale"
-            v-model="scale"
-            :data-testId="`ModalCroppedAvatar-${id}-content-Range`"
-          />
+            <YRange
+              :max="maxScale"
+              :min="minScale"
+              :step="stepScale"
+              v-model="scale"
+              :data-testId="`ModalCroppedAvatar-${id}-content-Range`"
+            />
 
-          <YIcon
-            name="plus"
-            class="modal-cropped-avatar__icon"
-            :data-testId="`ModalCroppedAvatar-${id}-content-IconPlus`"
-            @click="handlePlusScale"
-          />
+            <YIcon
+              name="plus"
+              class="modal-cropped-avatar__icon"
+              :data-testId="`ModalCroppedAvatar-${id}-content-IconPlus`"
+              @click="handlePlusScale"
+            />
+          </div>
         </div>
 
         <div
@@ -210,7 +210,7 @@ dialog.modal-cropped-avatar {
 .modal-cropped-avatar__buttons {
   display: flex;
   justify-content: center;
-  gap: 20px;
+  gap: 10px;
 }
 
 .modal-cropped-avatar__button {

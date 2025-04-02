@@ -7,7 +7,7 @@
     <h3 class="basefile__modal-title">Добавление документа</h3>
 
     <section class="basefile__modal-section">
-      <template v-for="(file, index) of state.arrItemsFile" :key="file.id">
+      <template v-for="(file, index) of state.arrItemsData" :key="file.id">
         <div class="basefile__modal-file">
           <div class="basefile__modal-file__header">
             <h4>Файл <span>№</span>{{ index + 1 }}</h4>
@@ -34,7 +34,7 @@
             <YTextarea
               placeholder="Введите примечание"
               class="initial"
-              v-model="state.arrItemsFile[index].DescriptionDocument"
+              v-model="state.arrItemsData[index].DescriptionDocument"
             />
 
             <span class="basefile__modal-inputs__span">
@@ -44,7 +44,7 @@
 
               <YCheckbox
                 id="base"
-                v-model="state.arrItemsFile[index].ava"
+                v-model="state.arrItemsData[index].ava"
                 size="big"
               />
             </span>
@@ -58,7 +58,7 @@
                 id="type"
                 :options="Object.values(state.fileTypeMap)"
                 @change="
-                  item => (state.arrItemsFile[index].TypeDocument = item)
+                  item => (state.arrItemsData[index].TypeDocument = item)
                 "
               />
             </span>
@@ -74,16 +74,16 @@
                 placeholder="Введите наименование"
                 hide-clear-button
                 :class="
-                  state.arrItemsFile[index].noUnique
+                  state.arrItemsData[index].noUnique
                     ? 'warning pressed'
                     : 'initial'
                 "
                 :input-message="
-                  state.arrItemsFile[index].noUnique
+                  state.arrItemsData[index].noUnique
                     ? 'Такое наименование уже существует'
                     : 'Введите наименование'
                 "
-                v-model="state.arrItemsFile[index].NameDocument"
+                v-model="state.arrItemsData[index].NameDocument"
                 @update:modelValue="checkUniqueName(index)"
                 required
               />
@@ -97,7 +97,7 @@
               <YInputNumber
                 id="version"
                 class="initial basefile__modal-inputs__number"
-                v-model="state.arrItemsFile[index].VersionDocument"
+                v-model="state.arrItemsData[index].VersionDocument"
                 min="1"
               />
             </span>
@@ -140,6 +140,8 @@ import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
 import { IModalAddFileEmit } from '../FileBase/interfaces/interfaces';
 import base64ToFile from '@/utils/file/base64-to-file';
+import { toRaw } from 'vue';
+import getChangedNameFile from '@/utils/file/get-changed-name-file';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
@@ -158,6 +160,7 @@ const state = reactive({
   },
   openModal: false,
   arrItemsFile: [],
+  arrItemsData: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
@@ -165,48 +168,50 @@ const state = reactive({
 
 const checkUniqueName = debounce(async (index: number): Promise<void> => {
   const currentFile =
-    state.arrItemsFile[index].NameDocument +
+    state.arrItemsData[index].NameDocument +
     '.' +
-    state.arrItemsFile[index].extension;
+    state.arrItemsData[index].extension;
 
   const id = await filesStore.checkNameUniq(currentFile);
 
   const isDuplicate =
-    state.arrItemsFile.filter(
+    state.arrItemsData.filter(
       file => file.NameDocument + '.' + file.extension === currentFile
     ).length > 1;
 
-  state.arrItemsFile[index].noUnique = id !== 0 || isDuplicate;
-  state.arrItemsFile[index] = JSON.parse(
-    JSON.stringify(state.arrItemsFile[index])
+  state.arrItemsData[index].noUnique = id !== 0 || isDuplicate;
+  state.arrItemsData[index] = JSON.parse(
+    JSON.stringify(state.arrItemsData[index])
   );
 }, 300);
 
 const addFiles = async (): Promise<void> => {
-  if (state.arrItemsFile.some(f => f.noUnique)) {
+  if (state.arrItemsData.some(f => f.noUnique)) {
     showMessage('', 'Файл с таким именем уже существует', 'w');
     return;
   }
-  if (state.arrItemsFile.some(f => f.NameDocument.length < 3)) {
+  if (state.arrItemsData.some(f => f.NameDocument.length < 3)) {
     showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
     return;
   }
   const formData = new FormData();
   const dataArr = [];
 
-  for (const inx in state.arrItemsFile) {
-    const currentFileItem = state.arrItemsFile[inx];
+  for (const inx in state.arrItemsData) {
+    const currentFileItem = state.arrItemsData[inx];
+    console.log(currentFileItem.typefile, currentFileItem);
+
+    const newName: string =
+      currentFileItem.NameDocument + '.' + currentFileItem.extension;
 
     if (currentFileItem.typefile === 'img') {
       const base64String = currentFileItem.url.split(',')[1];
 
-      const newName: string =
-        currentFileItem.NameDocument + '.' + currentFileItem.extension;
-
       const newFile = base64ToFile(base64String, newName);
       formData.append('document', newFile);
     } else {
-      formData.append('document', currentFileItem);
+      const file = getChangedNameFile(currentFileItem.file, newName);
+      formData.append('document', file);
     }
 
     if (currentFileItem.TypeDocument) {
@@ -232,8 +237,8 @@ const addFiles = async (): Promise<void> => {
 };
 
 const removeFile = (index: number): void => {
-  state.arrItemsFile.splice(index, 1);
-  if (!state.arrItemsFile.length) handleClode();
+  state.arrItemsData.splice(index, 1);
+  if (!state.arrItemsData.length) handleClode();
 };
 
 const handleClode = (): void => {
@@ -245,6 +250,7 @@ onMounted(async () => {
   state.openModal = true;
 
   const arr = props.parametrs;
+  const files = structuredClone(toRaw(props.parametrs));
   for (const doc of arr) {
     const index = arr.indexOf(doc);
 
@@ -253,15 +259,17 @@ onMounted(async () => {
       arr[index].VersionDocument = 1;
       arr[index].DescriptionDocument = '';
       arr[index].typefile = res.type;
-      arr[index].NameDocument = doc.name.split('.')[0];
-      arr[index].extension = doc.name.split('.')[1];
+      arr[index].NameDocument = files[index].name.split('.')[0];
+      arr[index].extension = files[index].name.split('.')[1];
+      arr[index].file = files[index];
 
       if (res.type == 'img') {
         arr[index].url = res.url;
       } else {
         arr[index].typename = res.typename;
       }
-      state.arrItemsFile.push(...[arr[index]]);
+      state.arrItemsData.push(...[arr[index]]);
+      state.arrItemsFile.push(...[files[index]]);
     });
   }
 });
