@@ -131,9 +131,7 @@
             <td class="table-yui-kit__td_buttons" colspan="4">
               <div class="characteristic__buttons">
                 <YButton type="ghost" @click="addHaracteristic" size="small">
-                  <template v-slot:left-icon>
-                    <YIcon width="16" height="16" name="plus" />
-                  </template>
+                  <YIcon width="16" height="16" name="plus16" />
                   Добавить
                 </YButton>
               </div>
