@@ -12,9 +12,7 @@
         v-if="!props.getOne"
         @click="respons"
       >
-        <template #left-icon>
-          <YIcon name="plus" width="16" height="16" />
-        </template>
+        <YIcon name="plus16" width="16" height="16" />
         Добавить
       </YButton>
       <div

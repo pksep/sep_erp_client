@@ -209,7 +209,7 @@ table.table-yui-kit th.table-yui-kit__th {
 }
 
 table.table-yui-kit td.table-yui-kit__td {
-  padding: 3px 8px;
+  padding: 4.5px 8px;
   &.left {
     text-align: left;
   }
@@ -338,6 +338,16 @@ span.characteristic__table-span {
     background-color: #f5f5f5 !important;
     & .icon-yui-kit {
       --color: var(--grey6) !important;
+    }
+  }
+}
+
+:deep(ul.select-list-yui-kit__list) {
+  padding-inline: 5px;
+  & li.select-list-yui-kit__item {
+    width: calc(var(--width) - 10px);
+    &:hover {
+      background: var(--blue12);
     }
   }
 }
