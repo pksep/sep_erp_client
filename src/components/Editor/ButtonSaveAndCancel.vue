@@ -121,7 +121,6 @@ const save = () => emits('save');
 .editor-buttons {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  padding-right: 25px;
   align-content: center;
   height: 80px;
   background: var(--white);
@@ -130,6 +129,7 @@ const save = () => emits('save');
   bottom: 20px;
   left: 250px;
   right: 24px;
+  width: calc(100vw - 274px);
   z-index: 2;
   border-radius: 10px;
 

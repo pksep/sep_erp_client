@@ -1,12 +1,15 @@
 <template>
-  <YModal
-    :open="state.openModal"
-    @close="closeModal"
-    class="base-modal right-menu-modal"
-  >
+  <YModal :open="state.openModal" @close="closeModal" class="base-modal">
     <section class="base-modal__section">
       <h3 class="base-modal__section-heading">{{ titles[props.is] }}</h3>
-      <div class="base-modal__section__tables">
+      <div
+        :class="[
+          'base-modal__section__tables',
+          {
+            instrument: props.is === ActionEntityTypes.instrument
+          }
+        ]"
+      >
         <MaterialTableList
           v-if="props.is === ActionEntityTypes.material"
           @set="unmountSetAttachment"
@@ -19,6 +22,7 @@
           v-if="props.is === ActionEntityTypes.instrument"
           @set="unmountSetAttachment"
           :instance-type-index="props.filterInstanceTypeIndex"
+          no-filter
         />
         <TableInventaryList
           v-if="props.is === ActionEntityTypes.inventary"
@@ -106,7 +110,7 @@ const state = reactive<IStateType>({
 const titles = ref({
   [ActionEntityTypes.material]: 'Фильтр по материалу',
   [ActionEntityTypes.equipment]: 'Фильтр по оборудованию',
-  [ActionEntityTypes.instrument]: 'Фильтр по инструменту и оснастке',
+  [ActionEntityTypes.instrument]: 'Добавление инструмента',
   [ActionEntityTypes.inventary]: 'Фильтр по технике и инвентарю'
 });
 
@@ -252,6 +256,10 @@ table.table-yui-kit td.table-yui-kit__td {
       color: var(--color, var(--red5));
     }
   }
+}
+
+.base-modal__section__tables.instrument :deep(.switch) {
+  margin-top: 0;
 }
 
 :deep(ul.switch-yui-kit-list.switch__block) {

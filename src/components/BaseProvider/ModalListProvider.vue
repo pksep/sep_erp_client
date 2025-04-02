@@ -151,20 +151,31 @@ onMounted(async () => {
 
 table.table-yui-kit {
   margin-top: 20px;
+  overflow: hidden;
+}
 
-  & td.table-yui-kit__td {
-    padding: 3px 8px;
+table.table-yui-kit th.table-yui-kit__th {
+  padding-block: 10px;
+}
 
-    &.table-yui-kit__td-left {
-      text-align: left;
-    }
+table.table-yui-kit td.table-yui-kit__td {
+  padding: 0px 13px;
 
-    & button.button-yui-kit {
-      padding: 2px;
+  &.table-yui-kit__td-left {
+    text-align: left;
+  }
+}
 
-      & .icon-yui-kit {
-        color: var(--color, var(--red5));
-      }
+table.table-yui-kit tr.table-yui-kit__tr:last-child td.table-yui-kit__td {
+  border-bottom: 0 !important;
+}
+
+table.table-yui-kit td.table-yui-kit__td {
+  & button.button-yui-kit {
+    padding: 2px;
+
+    & .icon-yui-kit {
+      color: var(--color, var(--red5));
     }
   }
 }
@@ -174,6 +185,9 @@ table.table-yui-kit {
   bottom: 0;
   background-color: var(--white);
   padding-bottom: 30px;
+  & button.button-yui-kit {
+    padding-block: 15.5px;
+  }
 }
 
 .base-modal__section-button-return {
@@ -192,9 +206,5 @@ table.table-yui-kit {
   align-items: center;
   justify-content: center;
   padding: 0;
-}
-
-.table-yui-kit {
-  overflow: hidden;
 }
 </style>
