@@ -1,7 +1,11 @@
 <template>
   <div class="shipments-content">
     <div
-      class="table-yui-kit__border table-yui-kit-with-scroll"
+      :class="{
+        'table-yui-kit__border': true,
+        'table-yui-kit-with-scroll': true,
+        'in-modal': props.inModal
+      }"
       @scroll="e => nextTick(() => !props.inModal && callPagination(e))"
     >
       <table class="table-yui-kit" id="tableshipments">
@@ -91,21 +95,28 @@
             ]"
           >
             <td class="table-yui-kit__td" width="26">
-              <YPopover
-                :options="[
-                  {
-                    value: 'Комплектация',
-                    function: () => {
-                      state.selectedShipment = shipments;
-                      state.showShipmentComplectModal = true;
+              <YTooltip
+                hint="Комплектация, примечание и др."
+                size="small"
+                type="black"
+                position="top-left"
+              >
+                <YPopover
+                  :options="[
+                    {
+                      value: 'Комплектация',
+                      function: () => {
+                        state.selectedShipment = shipments;
+                        state.showShipmentComplectModal = true;
+                      }
+                    },
+                    {
+                      value: 'Примечание',
+                      function: () => openDescription(shipments.description)
                     }
-                  },
-                  {
-                    value: 'Примечание',
-                    function: () => openDescription(shipments.description)
-                  }
-                ]"
-              />
+                  ]"
+                />
+              </YTooltip>
             </td>
             <td class="table-yui-kit__td" width="64">{{ index + 1 }}</td>
             <td class="table-yui-kit__td left" width="116">
@@ -215,6 +226,7 @@
         v-if="state.showDescriptionModal"
         :open-modal="state.showDescriptionModal"
         :parametrs="state.description"
+        @close="state.showDescriptionModal = false"
       />
       <ModalOpenFile
         :parametrs="state.itemFiles"
@@ -275,6 +287,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentComplect.vue';
 import UrgencyCalendar from '@/components/IssueShipment/UrgencyCalendar.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
+import Loader from '@/UI/Loader.vue';
 
 const shipmentsStore = useShipmentStore();
 
@@ -295,7 +308,6 @@ const state = reactive({
   komplect_generate_key: random(1, 999),
 
   showDescriptionModal: false,
-  descriptionKey: random(1, 999),
   description: '',
 
   itemFiles: null,
@@ -414,7 +426,6 @@ const openShipmentModal = (shipment: ModelShipments) => {
 
 const openDescription = description => {
   state.showDescriptionModal = true;
-  state.descriptionKey = random(1, 999);
   state.description = description;
 };
 
@@ -530,7 +541,12 @@ div.shipments-content {
 
 div.table-yui-kit__border {
   overflow: scroll;
+  height: calc(100vh - 315px);
   max-height: calc(100vh - 315px);
+
+  &.in-modal {
+    height: inherit;
+  }
 
   &::-webkit-scrollbar {
     height: 10px;
@@ -551,7 +567,7 @@ div.table-yui-kit__border {
 
       & tr.table-yui-kit__tr {
         & th.table-yui-kit__th {
-          padding: 7px 4px;
+          padding: 5px;
 
           & .search {
             width: 566px;
@@ -582,6 +598,7 @@ div.table-yui-kit__border {
 
         & td.table-yui-kit__td {
           word-break: break-word;
+          overflow: visible;
           &.left {
             text-align: left;
 

@@ -8,7 +8,7 @@
   >
     <div>
       <div>
-        <h3>Комплектация заказа {{ props.shipment.product.articl }}</h3>
+        <h3>Комплектация заказа {{ props.shipment.number_order }}</h3>
 
         <YButton
           class="specification__btns-full"
@@ -35,7 +35,7 @@
     </div>
     <ModalComplect
       v-if="state.showComplectModal"
-      :type="IzdType.cbed"
+      :type="IzdType.product"
       :id="props.shipment.productId"
       @unmount="state.showComplectModal = false"
     />
@@ -159,7 +159,7 @@ const closeModal = () => {
 
   .specification__btns-full {
     width: 100%;
-    margin-block: 10px;
+    margin-block: 15px;
     justify-content: center;
   }
 

@@ -281,7 +281,7 @@ onMounted(async () => {
 }
 .table-content {
   padding: 12px;
-  background-color: var(--blue9);
+  background-color: var(--blue15);
   border-radius: 5px;
 }
 
@@ -307,7 +307,6 @@ table.table-yui-kit {
 }
 
 .base-modal__footer {
-  right: 36px;
   position: fixed;
   bottom: 0;
   background-color: var(--white);
@@ -323,6 +322,7 @@ table.table-yui-kit {
   padding: 15px;
   gap: 20px;
   width: 1058px;
+  transform: translateX(-10px);
 }
 
 .center {

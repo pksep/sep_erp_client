@@ -33,7 +33,7 @@
               </h3>
             </div>
 
-            <div>
+            <div v-if="!!state.deepSpetification.designation">
               <span class="short-information__information-title">
                 Обозначение:
               </span>
