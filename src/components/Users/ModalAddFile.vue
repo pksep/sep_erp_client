@@ -142,6 +142,7 @@ import { IModalAddFileEmit } from '../FileBase/interfaces/interfaces';
 import base64ToFile from '@/utils/file/base64-to-file';
 import { toRaw } from 'vue';
 import getChangedNameFile from '@/utils/file/get-changed-name-file';
+import cacheedDecorator from '@/utils/cache/cached-decorator';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
@@ -165,6 +166,7 @@ const state = reactive({
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
+const cachedCheckNameUniq = cacheedDecorator(filesStore.checkNameUniq);
 
 const checkUniqueName = debounce(async (index: number): Promise<void> => {
   const currentFile =
@@ -172,7 +174,7 @@ const checkUniqueName = debounce(async (index: number): Promise<void> => {
     '.' +
     state.arrItemsData[index].extension;
 
-  const id = await filesStore.checkNameUniq(currentFile);
+  const id = await cachedCheckNameUniq(currentFile);
 
   const isDuplicate =
     state.arrItemsData.filter(
@@ -199,7 +201,6 @@ const addFiles = async (): Promise<void> => {
 
   for (const inx in state.arrItemsData) {
     const currentFileItem = state.arrItemsData[inx];
-    console.log(currentFileItem.typefile, currentFileItem);
 
     const newName: string =
       currentFileItem.NameDocument + '.' + currentFileItem.extension;
@@ -254,7 +255,7 @@ onMounted(async () => {
   for (const doc of arr) {
     const index = arr.indexOf(doc);
 
-    arr[index].noUnique = (await filesStore.checkNameUniq(doc.name)) !== 0;
+    arr[index].noUnique = (await cachedCheckNameUniq(doc.name)) !== 0;
     photoPreloadUrl(doc, res => {
       arr[index].VersionDocument = 1;
       arr[index].DescriptionDocument = '';
