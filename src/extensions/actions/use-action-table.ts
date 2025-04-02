@@ -1,9 +1,11 @@
 import { IOptionsUseActionTable } from '@/extensions/actions/interface';
 import { useActionsStore } from '@/stores/actions';
 import ActionsByParamDto from '@/stores/dto/actions/actions-by-param.dto';
+import getUTCDate from '@/utils/date/get-utc-date';
 import { handleScroll } from '@/utils/pagination';
 import { storeToRefs } from 'pinia';
-import { reactive, ref } from 'vue';
+import { IRangeForDatePicker } from 'sep-yui';
+import { reactive, ref, toRaw } from 'vue';
 
 const useActionTable = (options?: IOptionsUseActionTable) => {
   const actionStore = useActionsStore();
@@ -12,17 +14,30 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
   const state = reactive<{ isScrolling: boolean }>({
     isScrolling: false
   });
-  const rangeDate = ref<{
-    start: Date;
-    end: Date;
-  }>({
-    start: options.dateRange.start || new Date(),
+  const rangeDate = ref<IRangeForDatePicker>({
+    start: options.dateRange.start || new Date(2001, 0, 0),
     end: options.dateRange.end || new Date()
   });
 
   const page = ref<number>(0);
 
   const fetchActions = async (data: ActionsByParamDto): Promise<void> => {
+    const date: IRangeForDatePicker = structuredClone(toRaw(rangeDate.value));
+
+    for (const key of Object.keys(date)) {
+      if (data.rangeDate?.[key]) {
+        date[key] = getUTCDate(data.rangeDate[key]);
+      } else if (rangeDate.value[key]) {
+        date[key] = getUTCDate(rangeDate.value[key]);
+      } else {
+        if (key === 'start') {
+          date[key] = new Date(2001, 0, 0);
+        } else {
+          date.end = new Date();
+        }
+      }
+    }
+
     await actionStore.fetchActionsByObject({
       type_object: data.type_object,
       offset: data.offset || page.value,
@@ -30,7 +45,7 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
       operationId: data.operationId,
       responsible_id: data.responsible_id,
       searchString: data.searchString || searchString.value,
-      rangeDate: data.rangeDate || rangeDate.value
+      rangeDate: date
     });
   };
 

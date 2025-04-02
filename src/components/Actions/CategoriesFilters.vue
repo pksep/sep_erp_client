@@ -77,6 +77,11 @@ const getActiveClass = (
 
   background-color: var(--white);
   overflow: auto;
+  --scrollbar-thumb-color-base: rgba(0, 0, 0, 0);
+}
+
+.categories-filters:hover {
+  --scrollbar-thumb-color-base: inherit;
 }
 .categories-filters__category {
   padding: 8px 10px;

@@ -582,7 +582,7 @@ export const routes = [
     name: 'Действия пользователей',
     component: Actions,
     meta: {
-      title: 'Стоимость норма-часа'
+      title: 'История действий'
     }
   },
   {

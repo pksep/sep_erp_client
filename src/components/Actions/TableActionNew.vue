@@ -17,14 +17,14 @@
         </YTableTh>
 
         <YTableTh class="table-action__th table-action__cell">
-          Действия
+          Действие
         </YTableTh>
       </YHeadTableRow>
     </template>
 
     <template #body>
       <YTableRow
-        v-for="action in actions"
+        v-for="(action, idx) in actions"
         :key="action.id"
         class="table-action__row"
       >
@@ -32,9 +32,9 @@
           <YTooltip
             class="table-action__tooltip"
             hint="Документы"
-            position="left-center"
+            :position="idx ? 'top-left' : 'left-center'"
           >
-            <YPopover :options="popoverOptions" />
+            <YPopover :options="popoverOptions" class="table-action__popover" />
           </YTooltip>
         </YTableTd>
 
@@ -83,11 +83,8 @@ const popoverOptions: IPopoverOption[] = [
   border-radius: 5px;
 }
 
-.table-action__head-row {
-}
-
 .table-action__th {
-  --th-vertical-padding: 18px;
+  --th-vertical-padding: 25px;
 }
 :deep(.table-action__th.table-th) {
   line-height: 100%;

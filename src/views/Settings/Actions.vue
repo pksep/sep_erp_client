@@ -1,6 +1,6 @@
 <template>
   <BasePage class="actions">
-    <template #title>Действия пользователя</template>
+    <template #title>Действия пользователей</template>
 
     <template #default>
       <div class="actions__content">
@@ -13,7 +13,7 @@
           />
 
           <YBaseFilter
-            title="Сотрудник"
+            title="Сотрудник:"
             default-option="Не выбран"
             :options="optionsUser"
             is-posible-to-clear
@@ -173,6 +173,9 @@ onMounted(async () => {
 });
 </script>
 <style scoped>
+.actions {
+  --base-page-font-size: 16px;
+}
 .actions__content {
   display: flex;
   flex-direction: column;
@@ -185,7 +188,7 @@ onMounted(async () => {
 }
 
 .actions__table {
-  --table-body-max-height: 75vh;
+  --table-body-max-height: 58vh;
 }
 
 .actions__row {
@@ -195,9 +198,19 @@ onMounted(async () => {
 }
 
 .actions__categories {
-  height: 80vh;
+  height: 73vh;
   width: 236px;
   flex-shrink: 0;
+}
+
+@media (min-width: 1921px) {
+  .actions__categories {
+    height: 80vh;
+  }
+
+  .actions__table {
+    --table-body-max-height: 75vh;
+  }
 }
 
 @media (min-height: 881px) {
@@ -207,12 +220,10 @@ onMounted(async () => {
 }
 
 .actions__calendar :deep(.button-yui-kit) {
-  display: none;
+  padding: 0;
+  min-height: auto;
 }
 
-.actions__calendar :deep(.icon-yui-kit) {
-  order: 1;
-}
 .actions .actions__select {
   --filter-padding: 11px 10px;
   width: auto;
