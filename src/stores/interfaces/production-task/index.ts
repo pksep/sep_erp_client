@@ -41,7 +41,7 @@ export interface IGetProductionTaskPafination {
 }
 
 export interface IGetTaskByUser {
-  taskId: number;
+  taskId?: number;
   userId: number;
 }
 

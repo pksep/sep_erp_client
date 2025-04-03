@@ -102,20 +102,24 @@ const state = reactive({
   selectItem: null
 });
 
-const emits = defineEmits(['unmountClick', 'changeStatus', 'unmountDbclick']);
+const emits = defineEmits([
+  'unmount-click',
+  'change-status',
+  'unmount-dbclick'
+]);
 
-const changeStatus = item => emits('changeStatus', item);
+const changeStatus = item => emits('change-status', item);
 
 const dbClick = (item: any): void => {
   state.selectItem = item;
 
-  emits('unmountDbclick', item);
+  emits('unmount-dbclick', item);
 };
 
 const click = (item: any): void => {
   state.selectItem = item;
 
-  emits('unmountClick', item);
+  emits('unmount-click', item);
 };
 </script>
 
