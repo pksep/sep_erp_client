@@ -32,7 +32,7 @@
         <tr>
           <td colspan="7" data-testid="TableRevision-SearchRow">
             <Search
-              :placeholder="'Поиск по Наименованию'"
+              :placeholder="'Поиск по наименованию'"
               @unmount="keySearch"
               data-testid="TableRevision-SearchInput"
             />

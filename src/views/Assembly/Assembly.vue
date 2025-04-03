@@ -263,7 +263,7 @@
             <tr id="search_th" data-testid="AssemblyTableHead-SearchRow">
               <th colspan="5" data-testid="Assembly-TableHead-SearchTh">
                 <Search
-                  :placeholder="'Поиск по Артиклу и Наименованию'"
+                  :placeholder="'Поиск по артиклу и наименованию'"
                   @unmount="keySearch"
                   data-testid="Assembly-TableHead-Search"
                 />

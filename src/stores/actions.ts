@@ -34,7 +34,7 @@ export const useActionsStore = defineStore('actions', {
       return res;
     },
     addActionsPagination(result) {
-      this._actions = this._actions.concat(result.rows);
+      this._actions = result.rows;
       this._actionsCount = result.rows.length ? result.count : 0;
     },
     clearAllActions() {

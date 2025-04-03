@@ -1,5 +1,9 @@
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
-import { IzdType, statusShipment } from '@sep-erp-server/zod-shared';
+import {
+  IzdType,
+  ModelShipments,
+  statusShipment
+} from '@sep-erp-server/zod-shared';
 
 import type { IDataTestidProp } from '@/utils/types/types';
 
@@ -10,6 +14,11 @@ export interface IModalKomplectProps extends IDataTestidProp {
   change_complect?: any;
   is_change_komplit?: boolean;
   shipments?: any;
+}
+
+export interface IModalComplectProps {
+  shipment: ModelShipments | number;
+  inEditor?: boolean;
 }
 
 export interface IModalShipmentsProps extends IDataTestidProp {
@@ -50,7 +59,8 @@ export interface IShipmentsTableProps extends IDataTestidProp {
   isShowKitRemnants?: boolean;
   shipmentStatus?: statusShipment[];
   buyer_id?: number | null;
-  isShowPlus?: boolean;
+  shipments?: ModelShipments[];
+  inModal?: boolean;
 }
 
 export interface IShipmentsTableBlockProps extends IDataTestidProp {
@@ -81,4 +91,9 @@ export interface ITableKomplectProps extends IDataTestidProp {
   is_print?: boolean;
   is_search?: boolean;
   pagination_offset?: number;
+}
+
+export interface IUrgencyCalendar {
+  date: string | null;
+  shipmentId: number;
 }

@@ -12,11 +12,13 @@
         alt="404 not found"
         data-testid="NotFound-image"
       />
-      <div class="button-notfound" data-testid="NotFound-button-notfound">
-        <Button @click="goBack" data-testid="NotFound-button">
-          <Icon name="arrowLeft" data-testid="NotFound-icon" />
-          <span data-testid="NotFound-span">Вернуться</span>
-        </Button>
+      <div class="button-notfound">
+        <YButton @click="goBack">
+          <template #left-icon>
+            <YIcon width="20" height="20" name="arrowLeft" />
+          </template>
+          Вернуться
+        </YButton>
       </div>
     </div>
   </div>
@@ -52,19 +54,7 @@ const goBack = () => {
 }
 
 .button-notfound {
-  min-width: 430px;
   justify-self: center;
-
-  button.button-ui-kit {
-    width: 100%;
-    min-height: 70px;
-    padding: 21px 21px;
-    justify-content: center;
-    color: white;
-    font-size: 24px;
-    font-family: Inter, sans-serif;
-    gap: 11px;
-  }
 }
 
 .text {

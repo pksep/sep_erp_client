@@ -608,7 +608,6 @@ const unmount_start_production = data => {
 };
 
 const keySearch = async (str: string) => {
-  clearPaginationData();
   productStore.clearProduct();
   state.toProductionArr = [];
   state.searchString = str;
@@ -631,7 +630,6 @@ const toSetOrders = async shipment => {
 };
 
 const toSetOrdersAss = async work => {
-  clearPaginationData();
   productStore.clearProduct();
   state.shipmentId = null;
   state.productIds = work.product_ids;

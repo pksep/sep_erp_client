@@ -356,7 +356,7 @@
       v-if="state.fileModalKey"
       :key="state.fileModalKey"
       :fileArrModal="state.file_base"
-      @unmount="unmount_filemodal"
+      @unmount="unmountFileModal"
       :data-testid="`AddEditUser-Component-ModalBaseFiles${state.fileModalKey}`"
     />
     <Loader data-testid="AddEditUser-Component-Loader" v-if="state.loader" />
@@ -532,7 +532,7 @@ const addInBaseFile = () => {
   state.fileModalKey = random(10, 999);
 };
 
-const unmount_filemodal = file_base => {
+const unmountFileModal = file_base => {
   state.file_base = file_base;
 };
 
@@ -569,12 +569,12 @@ onMounted(async () => {
   // Получаем роли
   await rolesStore.fetchRoles();
 
-  const { action, id: user_id } = route.params;
+  const { action, id: userId } = route.params;
   if (action === 'edit') {
-    if (!Number(user_id)) router.push('/employee/');
+    if (!Number(userId)) router.push('/employee/');
 
     state.loader = true;
-    const user = await usersStore.getUserById(user_id.toString());
+    const user = await usersStore.getUserById(Number(userId));
     state.loader = false;
 
     updateVariables(user);

@@ -1,6 +1,5 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import { IGetResultWorksPagination } from './interfaces/mark/result-work.interface';
 import {
   CreateMarkDto,
   GetMarkForModalDto,
@@ -10,6 +9,7 @@ import {
   ModelMarks,
   UpdateMarkDto
 } from '@sep-erp-server/zod-shared';
+import { IGetResultWorksPagination } from './interfaces/mark/result-work.interface';
 
 export const useMarkStore = defineStore('mark', {
   state: () => ({

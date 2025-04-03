@@ -1,5 +1,8 @@
+import { IFile } from '@/stores/interfaces/files';
 import Req from '@/utils/req';
 import { defineStore } from 'pinia';
+
+let abortController: AbortController | null = null;
 
 export const useFilesStore = defineStore('files', {
   state: () => ({
@@ -13,17 +16,36 @@ export const useFilesStore = defineStore('files', {
   },
   actions: {
     async fetchFilesByParams(data) {
-      const res = await Req(`api/documents/param`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
+      if (abortController) {
+        abortController.abort();
+      }
 
-      const result = await res.json();
-      this.updateFilesByParam(result);
+      abortController = new AbortController();
+      const signal = abortController.signal;
+
+      try {
+        const res = await Req(`api/documents/param`, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data),
+          signal
+        });
+
+        if (!res.ok) {
+          return false;
+        }
+
+        const result = await res.json();
+        this.updateFilesByParam(result);
+        abortController = null;
+
+        return true;
+      } finally {
+        abortController = null;
+      }
     },
 
     async fetchAvaChange(id) {
@@ -32,30 +54,45 @@ export const useFilesStore = defineStore('files', {
       return true;
     },
 
-    async fetchFilesNames() {
-      const res = await Req(`api/documents/names`);
+    async checkNameUniq(name: string) {
+      const res = await Req(`api/documents/name/check`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ name: name.trim() })
+      });
+      if (!res.ok) return false;
+
       return await res.json();
     },
 
-    async pushDocuments(data) {
+    async pushDocuments(data): Promise<IFile[]> {
       const res = await Req(`api/documents/add`, {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
+      if (!res.ok) return;
       const respons = await res.json();
       return respons;
     },
 
-    async bannedFiles({ id, unpin = false }) {
-      const res = await Req(`api/documents/${id}/${unpin}`, {
+    async bannedFiles(data: { id: number; unpin?: boolean }) {
+      const unpin = Boolean(data.unpin);
+      const res = await Req(`api/documents/${data.id}/${unpin}`, {
         method: 'delete'
       });
 
-      if (!res.ok)
-        return { type: 'e', message: 'Произошла ошибка при изменении' };
+      const content = await res.json();
 
-      return { type: 's', message: 'Файл отправлен в архи' };
+      if (!res.ok) {
+        return { type: 'e', message: 'Произошла ошибка при изменении' };
+      }
+      if (content.ban) {
+        return { type: 's', message: 'Файл отправлен в архив' };
+      }
+      return { type: 's', message: 'Файл возвращен из архива' };
     },
 
     async fetchFileById(id: number, light = false) {
@@ -99,6 +136,14 @@ export const useFilesStore = defineStore('files', {
       });
 
       if (!res.ok) return false;
+      const updatedFile = await res.json();
+
+      const index = this._filesByParams.findIndex(
+        file => file.id === updatedFile.id
+      );
+      if (index !== -1) {
+        this._filesByParams[index] = updatedFile;
+      }
       return true;
     },
 
@@ -111,17 +156,13 @@ export const useFilesStore = defineStore('files', {
         body: JSON.stringify(data)
       });
     },
-    cleaerAllFiles() {
+    clearAllFiles() {
       this._filesByParams = [];
     },
 
     updateFilesByParam(files) {
       this._filesByParams = this._filesByParams.concat(files.rows);
       this._filesByParamCount = files.count;
-    },
-
-    pushFilesMutation(file) {
-      this._filesByParams.unshift(file);
     }
   }
 });

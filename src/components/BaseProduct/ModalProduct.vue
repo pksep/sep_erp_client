@@ -1,190 +1,139 @@
 <template>
-  <div class="right-menu-modal informat" :data-testid="props.dataTestid">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalProduct-LeftOverlay"
-    ></div>
-    <div :class="destroyModalRight" data-testid="ModalProduct-RightContent">
-      <div :style="hiddens" data-testid="ModalProduct-Hiddens">
-        <div
-          class="right_info_block"
-          v-if="state.selectedProduct"
-          data-testid="ModalProduct-RightInfoBlock"
-        >
-          <h3 data-testid="ModalProduct-ShortInfoTitle">
-            Краткая Информация о Изделии
-          </h3>
-          <div
-            class="block"
-            v-if="state.selectedProduct"
-            data-testid="ModalProduct-InfoBlock"
+  <YModal
+    :open="state.openModal"
+    @close="closeModal"
+    class="short-information__modal"
+  >
+    <section class="short-information" v-if="state.selectedProduct">
+      <h3 class="short-information__headings">Краткая информация о изделии</h3>
+      <div class="short-information__information">
+        <span class="short-information__information-title">Наименование: </span>
+        <div class="short-information__information-text">
+          <span>{{ state.selectedProduct.name }}</span>
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
           >
-            <p data-testid="ModalProduct-ProductName">
-              <strong
-                data-testid="ModalProduct-ProductName-Title"
-                class="title_span"
-                >Наименование: </strong
-              ><span
-                npo-copy
-                npo-copy-content
-                data-testid="ModalProduct-ProductNameSpan"
-                >{{ state.selectedProduct.name }}</span
-              >
-            </p>
-            <p data-testid="ModalProduct-Article">
-              <strong
-                data-testid="ModalProduct-ProductName-Title"
-                class="title_span"
-                >Артикул: </strong
-              ><span
-                npo-copy
-                npo-copy-content
-                data-testid="ModalProduct-ArticleSpan"
-                >{{ state.selectedProduct.articl }}</span
-              >
-            </p>
-            <MediaSlider
-              :width="'width: 93%;'"
-              v-if="state.selectedProduct.documents.length"
-              :data="state.selectedProduct.documents"
-              :key="state.selectedProduct.documents"
-              data-testid="ModalProduct-MediaSlider"
-            />
-            <button
-              style="width: 98%"
-              v-if="state.selectedProduct"
-              @click="openInNewTabHandle"
-              class="btn"
-              data-testid="ModalProduct-FullInfoButton"
-            >
-              Полная информация
-            </button>
-            <div data-testid="ModalProduct-SpecificationBlock">
-              <h3 data-testid="ModalProduct-SpecificationTitle">
-                Спецификация Изделия
-              </h3>
-              <TableSpetification
-                :key="state.selectedProduct.id"
-                :listCbed="state.listCbed"
-                :listDetal="state.listDetal"
-                :listPokDet="state.listPokDet"
-                :materialList="state.materialList"
-                :izd="state.selectedProduct"
-                :type_izd="'izd'"
-                data-testid="ModalProduct-TableSpetification"
-              />
-            </div>
-            <div data-testid="ModalProduct-CharacteristicsBlock">
-              <h3 data-testid="ModalProduct-CharacteristicsTitle">
-                Характеристики
-              </h3>
-              <div data-testid="ModalProduct-CharacteristicsList">
-                <p
-                  v-for="har in state.selectedProduct.characteristic"
-                  :key="har"
-                  data-testid="ModalProduct-CharacteristicItem"
-                >
-                  <span npo-copy data-testid="ModalProduct-CharacteristicName"
-                    >{{ har?.name }}({{ har?.ez }}):
-                  </span>
-                  <span
-                    style="font-weight: bold"
-                    data-testid="ModalProduct-CharacteristicValue"
-                    >{{ har?.znach }}
-                  </span>
-                </p>
-              </div>
-            </div>
-            <div
-              v-if="state.selectedProduct.parametrs"
-              data-testid="ModalProduct-ParametersBlock"
-            >
-              <h3 data-testid="ModalProduct-ParametersTitle">Параметры</h3>
-              <p
-                v-for="par in state.selectedProduct.parametrs"
-                :key="par"
-                data-testid="ModalProduct-ParameterItem"
-              >
-                <span npo-copy data-testid="ModalProduct-ParameterName"
-                  >{{ par?.name }}({{ par?.ez }}):
-                </span>
-                <span
-                  style="font-weight: bold"
-                  data-testid="ModalProduct-ParameterValue"
-                  >{{ par?.znach }}
-                </span>
-              </p>
-            </div>
-            <div data-testid="ModalProduct-DescriptionBlock">
-              <h3 data-testid="ModalProduct-DescriptionTitle">
-                Описание / Примечание
-              </h3>
-              <textarea
-                maxlength="250"
-                style="width: 90%; height: 120px"
-                :value="state.selectedProduct.description"
-                data-testid="ModalProduct-DescriptionTextarea"
-              >
-              </textarea>
-            </div>
-
-            <TableDocument
-              :title="'Документы'"
-              :documents="state.selectedProduct.documents"
-              :key="state.selectedProduct.id"
-              data-testid="ModalProduct-TableDocument"
-            />
-
-            <h3
-              class="link_h3"
-              @click="showTechProcess"
-              v-if="state.selectedProduct?.techProcesses"
-              data-testid="ModalProduct-TechProcessLink"
-            >
-              Технологический процес
-              <span
-                style="font-size: 12px"
-                data-testid="ModalProduct-TechProcessOperationsCount"
-              >
-                ({{
-                  state.selectedProduct?.techProcesses?.operations?.length
-                    ? state.selectedProduct.techProcesses.operations.length
-                    : 0
-                }}
-                операции)</span
-              >
-            </h3>
-            <h3
-              v-else
-              class="link_h3"
-              @click="createTechProcess"
-              data-testid="ModalProduct-AddTechProcessLink"
-            >
-              Добавить технологический процесс
-            </h3>
-            <h3
-              class="link_h3"
-              @click="showModalNode"
-              data-testid="ModalProduct-BelongingLink"
-            >
-              Принадлежность
-            </h3>
-            <NodeParent
-              v-if="state.selectedProduct && state.show_node_modal"
-              :izd="state.selectedProduct"
-              :key="state.key_node_modal"
-              :no_show_det="'true'"
-              :no_show_cb="'true'"
-              :css="'full'"
-              :title="' '"
-              data-testid="ModalProduct-NodeParent"
-            />
+            <YCopyIcon :content="state.selectedProduct.name" />
+          </YTooltip>
+        </div>
+      </div>
+      <div class="short-information__information">
+        <span class="short-information__information-title">Артикул: </span>
+        <div class="short-information__information-text">
+          <span>{{ state.selectedProduct.articl }}</span>
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.selectedProduct.articl" />
+          </YTooltip>
+        </div>
+      </div>
+      <h4 class="short-information__category-title short-information__media">
+        Медиа файлы
+      </h4>
+      <div class="short-information__btns">
+        <YButton
+          v-if="state.selectedProduct"
+          type="outline"
+          @click="openInNewTabHandle"
+        >
+          Полная информация
+        </YButton>
+        <YButton
+          @click="showTechProcess"
+          type="outline"
+          v-if="state.selectedProduct?.techProcesses"
+        >
+          Технологический процесс
+        </YButton>
+        <YButton v-else type="outline" @click="createTechProcess">
+          Добавить технологический процесс
+        </YButton>
+        <YButton type="outline" class="short-information__btns-icon">
+          <YIcon name="external-link" />
+        </YButton>
+      </div>
+      <MediaSlider
+        :data="state.selectedProduct.documents || []"
+        class="short-information__slider"
+        ref="mediaSliderRef"
+      />
+      <TableDocument
+        :documents="state.selectedProduct.documents"
+        class="short-information__document"
+        :change-slide="changeSlide"
+      />
+      <Specification
+        title="Спецификация"
+        class="short-information__specification"
+        :is-short-information="true"
+        :key="state.selectedProduct.id"
+        :table-specification="state.tableSpecification"
+        :izd="state.selectedProduct"
+        :type="IzdType.product"
+      />
+      <div class="short-information__category">
+        <h4 class="short-information__category-title">Характеристики</h4>
+        <div class="short-information__characteristic-border">
+          <div
+            class="short-information__characteristic short-information__characteristic_har"
+            v-for="har in state.selectedProduct.characteristic"
+            :key="har"
+          >
+            <span class="short-information__characteristic-title">
+              {{ har?.name }}
+            </span>
+            <span class="short-information__characteristic-items"
+              >{{ har?.znach }}
+            </span>
           </div>
         </div>
       </div>
-    </div>
-  </div>
+      <div
+        v-if="state.selectedProduct.parametrs"
+        class="short-information__category"
+      >
+        <h4 class="short-information__category-title">Параметры</h4>
+        <div class="short-information__characteristic-border">
+          <div
+            class="short-information__characteristic"
+            v-for="par in state.selectedProduct.parametrs"
+            :key="par"
+          >
+            <span class="short-information__characteristic-title"
+              >{{ par?.name }}
+            </span>
+            <span class="short-information__characteristic-items"
+              >{{ par?.znach }}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="short-information__category">
+        <h4 class="short-information__category-title">Описание / Примечание</h4>
+        <YTextarea
+          maxlength="250"
+          readonly
+          title="Описание"
+          placeholder="Отсутствует"
+          v-model="state.selectedProduct.description"
+        />
+      </div>
+      <YButton
+        class="short-information__btn-last"
+        size="small"
+        type="outline"
+        disabled
+        >Себестоимость</YButton
+      >
+    </section>
+  </YModal>
   <ModalTechProcess
     v-if="state.techProcessKey"
     :key="state.techProcessKey"
@@ -192,8 +141,7 @@
     :entity-type="IzdType.product"
     :documents="state.selectedProduct.documents"
     @unmount="unmount_tech_process"
-    :techProcessID="state.selectedProduct?.techProcesses?.id"
-    :data-testid="`ModalProduct-ModalTechProcess-${state.selectedProduct?.techProcesses?.id}`"
+    :tech-process-id="state.selectedProduct?.techProcesses?.id"
   />
 </template>
 <script setup lang="ts">
@@ -205,13 +153,12 @@
  */
 
 import { random, isEmpty } from 'lodash';
-import NodeParent from '@/components/Materials/TableNode';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
-import TableSpetification from '@/components/CbEd/TableSptification';
-import { onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/use-modal';
+import Specification from '@/components/Specification/Specification';
+import { useSpecificationItems } from '@/extensions/items/table-specification-items';
+import { onMounted, reactive, ref, watchEffect } from 'vue';
 import { useProductStore } from '@/stores/product';
 import {
   IzdType,
@@ -225,25 +172,27 @@ const productStore = useProductStore();
 
 const emits = defineEmits(['unmount']);
 const props = withDefaults(defineProps<IModalProductProps>(), {});
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emits);
 
 const state = reactive({
   inputs: '',
   showProviders: false,
   keyProvidersModal: random(1, 999),
   selectedProduct: null,
-  show_node_modal: false,
-  key_node_modal: random(1, 999),
+  nodeModalActive: false,
+  keyNodeModal: random(1, 999),
+  openModal: false,
 
   materialList: [],
   listPokDet: [],
   listDetal: [],
   listCbed: [],
+  tableSpecification: [],
 
   techProcessKey: null,
   techProcessID: null
 });
+
+const mediaSliderRef = ref(null);
 
 const unmount_tech_process = tp => {
   if (!tp?.id) return false;
@@ -254,28 +203,42 @@ const unmount_tech_process = tp => {
 const openInNewTabHandle = () => {
   openInNewTab(`/product/edit/false/${state.selectedProduct.id}`);
 };
+
 const createTechProcess = () => {
   state.techProcessKey = random(1, 999);
-};
-
-const showModalNode = () => {
-  state.show_node_modal = !state.show_node_modal;
-  state.key_node_modal = random(1, 999);
 };
 
 const showTechProcess = () => {
   state.techProcessKey = random(1, 999);
 };
 
+const closeModal = (): void => {
+  state.openModal = false;
+  emits('unmount');
+};
+
+watchEffect(() => {
+  state.tableSpecification = useSpecificationItems({
+    entity: {
+      cbed: state.listCbed,
+      detal: state.listDetal,
+      pokDet: state.listPokDet,
+      material: state.materialList
+    }
+  });
+});
+
 onMounted(async () => {
   if (!props.id) {
-    return destroyModalF();
+    return (state.openModal = false);
   }
 
+  state.openModal = true;
   state.selectedProduct = await productStore.getAllProductById({
     id: props.id,
     modelsInclude: [ModuleInclude.document]
   });
+
   const { techProcesses } = await productStore.getOneProductTechProcess(
     props.id
   );
@@ -283,7 +246,7 @@ onMounted(async () => {
     state.selectedProduct.techProcesses = techProcesses;
   }
 
-  if (isEmpty(state.selectedProduct)) return destroyModalF();
+  if (isEmpty(state.selectedProduct)) return (state.openModal = false);
 
   if (state.selectedProduct.materialList)
     state.materialList = state.selectedProduct.materialList;
@@ -294,56 +257,12 @@ onMounted(async () => {
   if (state.selectedProduct.listCbed)
     state.listCbed = state.selectedProduct.listCbed;
 });
+
+const changeSlide = (id: number): void => {
+  mediaSliderRef.value.changeSlide(id);
+};
 </script>
 
 <style scoped>
-.informat {
-  z-index: 10;
-}
-.right-menu-p > input {
-  width: 70%;
-}
-.input_znach {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  flex-direction: column;
-}
-.input_znach p {
-  display: flex;
-  justify-content: space-between;
-  margin-right: 5px;
-  margin-left: 5px;
-  margin: 0;
-  width: 100%;
-}
-.select-small {
-  font-size: 14px;
-  padding: 5px;
-  font-weight: bolder;
-}
-.block p * {
-  margin-left: 10px;
-}
-.block p {
-  display: flex;
-  justify-content: flex-start;
-}
-.block p input {
-  width: 76%;
-}
-.select-small {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  border: none;
-}
-.p-types {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-}
-.p-types span:first-child {
-  font-weight: bold;
-}
+@import url('@/assets/style/short-information.css');
 </style>

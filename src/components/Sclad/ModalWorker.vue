@@ -81,7 +81,7 @@
               <tr data-testid="ModalWorker-StockOrderModal-SearchCell">
                 <th colspan="6">
                   <Search
-                    :placeholder="'Поиск по Артиклу и Наименованию'"
+                    :placeholder="'Поиск по артиклу и наименованию'"
                     @unmount="keySearch"
                     data-testid="ModalWorker-StockOrderModal-SearchInput"
                   />

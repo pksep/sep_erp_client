@@ -221,7 +221,7 @@
               </td>
               <td colspan="6" data-testid="DeficitCbed-TableHeader-SearchInput">
                 <Search
-                  :placeholder="'Поиск СБ по Артиклу и Наименованию'"
+                  :placeholder="'Поиск СБ по артиклу и наименованию'"
                   @unmount="keySearch"
                   data-testid="DeficitCbed-SearchInput"
                 />

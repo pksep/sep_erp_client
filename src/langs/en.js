@@ -3,10 +3,21 @@ import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 export default {
   views: {
     settings: {
-      unitsOfMeasurement: 'Units of measurement'
+      unitsOfMeasurement: 'Units of measurement',
+      technologicalProcessOperations: 'Technological process operations'
+    }
+  },
+  roles: {
+    title: {
+      base: 'Base',
+      production: 'Production',
+      storage: 'Storage',
+      others: 'Others',
+      settings: 'Settings'
     }
   },
   leftMenu: {
+    generalPage: 'Main',
     products: 'NPO Avtomotiv products',
     results: 'Performance results',
     library: 'Library',
@@ -29,7 +40,9 @@ export default {
     reclamation: 'Reclamation',
     archive: 'Archive',
     production: 'Production',
-    actions: 'Actions'
+    action: 'Actions',
+    contacts: 'Contacts',
+    companies: 'Companies'
   },
   production: {
     metalworking: 'Metalworking',
@@ -127,15 +140,17 @@ export default {
     pcs: 'pcs',
     l: 'l',
     m3: 'm3',
-    'square meter': 'square meter',
-    day: 'day',
-    meter: 'meter',
-    millimeter: 'millimeter',
-    kilogram: 'kilogram',
-    'kg per cubic meter': 'kg per cubic metre',
-    piece: 'piece',
-    liter: 'liter',
-    'cubic meter': 'cubic meter'
+    'square meter': 'Square meter',
+    day: 'Day',
+    meter: 'Meter',
+    millimeter: 'Millimeter',
+    kilogram: 'Kilogram',
+    'kg per cubic meter': 'Kg per cubic metre',
+    piece: 'Piece',
+    liter: 'Liter',
+    'cubic meter': 'Cubic meter',
+    'full record': 'Full record',
+    'short record': 'Short record'
   },
   entityNames: {
     [ActionEntityTypes.product]: 'Product',
@@ -168,5 +183,30 @@ export default {
     [ActionEntityTypes.deliveries]: 'Deliveries',
     [ActionEntityTypes.production_task]: 'Production Task',
     [ActionEntityTypes.type_operation]: 'Type Operation'
+  },
+  staff: {
+    table: {
+      headers: {
+        tabel: 'Tabel number',
+        jobTitle: 'Job title',
+        fullName: 'Full name'
+      }
+    }
+  },
+  technologicalProcessOperations: {
+    table: {
+      headers: {
+        nameOperation: 'Operation name',
+        accounting: 'Employee output accounting in standard hours',
+        others: 'Other parameters',
+        preparatory: 'Preparatory',
+        auxiliary: 'Auxiliary',
+        main: 'Main',
+        CHPU: 'CNC',
+        cutCicrle: 'Circle/profile cutting',
+        cutList: 'Sheet cutting',
+        responsible: 'Responsible persons'
+      }
+    }
   }
 };

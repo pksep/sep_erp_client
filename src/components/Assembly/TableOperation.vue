@@ -291,7 +291,7 @@
           <tr id="search_th" data-testid="TableOperation-SearchRow">
             <th colspan="7" data-testid="TableOperation-Thead-Search">
               <Search
-                :placeholder="'Поиск по Артиклу и Наименованию'"
+                :placeholder="'Поиск по артиклу и наименованию'"
                 @unmount="keySearch"
                 data-testid="TableOperation-SearchInput"
               />

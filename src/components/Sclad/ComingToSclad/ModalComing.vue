@@ -636,7 +636,6 @@ import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import SelectTypeComing from '@/components/Sclad/SelectTypeComing';
 import ModalProvider from '@/components/BaseProvider/ModalProvider';
 import { useAssembleStore } from '@/stores/assemble';
-import { useProvidersStore } from '@/stores/providers';
 import { onMounted, reactive, computed, watch } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
@@ -658,11 +657,14 @@ import {
   returnTypePosition,
   ActionEntityTypes
 } from '@sep-erp-server/zod-shared';
+import { useWaybillsStore } from '@/stores/waybills';
+import { useDeliveriesStore } from '@/stores/deliveries';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
-const providerStore = useProvidersStore();
+const waybillsStore = useWaybillsStore();
+const deliveriesStore = useDeliveriesStore();
 const metalWorkingStore = useMetalworkingStore();
 
 const emits = defineEmits(['unmount']);
@@ -702,7 +704,7 @@ const state = reactive({
   typeComing: '',
   kitsListKey: null,
   selectAssembly: null,
-  getAllDeliveries: computed(() => providerStore.getAllDeliveries),
+  getAllDeliveries: computed(() => deliveriesStore.getAllDeliveries),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   getMetaloworkingsCount: computed(
     () => metalWorkingStore.getMetaloworkingsCount
@@ -933,7 +935,7 @@ const pushToServer = async () => {
   state.formData.append('typeComing', state.typeComing);
 
   state.loader = true;
-  await providerStore.fetchPushWaybillCreate(state.formData);
+  await waybillsStore.fetchPushWaybillCreate(state.formData);
   state.loader = false;
 
   destroyModalF();
@@ -1078,7 +1080,7 @@ const editSum = (inx, val) => {
 
 onMounted(async () => {
   state.loader = true;
-  await providerStore.fetchGetDeliveriesComing();
+  await deliveriesStore.fetchGetDeliveriesComing();
   editVariable();
   state.loader = false;
 });

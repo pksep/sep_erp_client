@@ -1,0 +1,106 @@
+<template>
+  <div class="filter_select_component" @click="emits('click')">
+    <div class="filter_select_component__wrapper">
+      <span :class="{ active: props.isOpenModal }">{{ props.title }}</span>
+      <YTooltip
+        class="filter__header-tooltip"
+        type="blue"
+        :hint="props.selectedLabel"
+        :hint-gap="28"
+        position="top-center"
+        :is-can-show="!!props.selectedLabel"
+      >
+        <YBadges
+          :type="props.selectedLabel ? 'blue' : 'default'"
+          disabled
+          :text="props.selectedLabel || 'Все'"
+          class="filter_select_component__wrapper__badge"
+        />
+      </YTooltip>
+      <YButton
+        v-if="!!props.selectedLabel"
+        size="small"
+        type="ghost"
+        @click.stop="emits('clear')"
+        class="filter_select_component__wrapper__button"
+      >
+        <YIcon name="cross-large" />
+      </YButton>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { IFilterSelectProps } from '@/UI/interfaces/interfaces';
+
+const props = withDefaults(defineProps<IFilterSelectProps>(), {
+  title: 'title:',
+  selectedLabel: null
+});
+
+const emits = defineEmits<{
+  (e: 'click'): void;
+  (e: 'clear'): void;
+}>();
+</script>
+
+<style scoped>
+.filter_select_component {
+  display: grid;
+  width: fit-content;
+  position: relative;
+
+  & .filter_select_component__wrapper {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    border: 1px solid var(--border-grey);
+    color: #757d8a;
+    background-color: var(--white);
+    transition: 0.3s ease-in-out;
+    padding: 0 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    user-select: none;
+
+    &:hover {
+      border: 1px solid var(--border-blue);
+    }
+
+    & span {
+      font-size: 14px;
+    }
+
+    &:active span,
+    & span.active {
+      color: var(--border-blue);
+      transition: all 0.3s;
+    }
+  }
+
+  & .filter_select_component__wrapper__badge {
+    margin: 0 5px;
+    & :deep(.badges-text) {
+      display: block;
+      max-width: 161px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  & .filter_select_component__wrapper__button {
+    color: #757d8a;
+    cursor: pointer;
+    background-color: transparent;
+    border: 1px solid transparent;
+    outline: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    min-height: 20px;
+    padding: 0;
+  }
+}
+</style>

@@ -47,7 +47,7 @@
                 </td>
                 <td colspan="8" data-testid="ConsumptionSclad-Td-SearchField">
                   <Search
-                    :placeholder="'Поиск по Обозначению и Наименованию'"
+                    :placeholder="'Поиск по обозначению и наименованию'"
                     @unmount="keySearch"
                     data-testid="ConsumptionSclad-Search-Main"
                   />

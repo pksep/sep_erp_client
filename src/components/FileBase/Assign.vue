@@ -152,6 +152,63 @@
       :data-testid="`Assign-ModalUsersList${state.generateKeyBFUser}`"
     />
   </div>
+  <ModalBaseDetal
+    v-if="state.showBFM"
+    :key="state.generateKeyBFM"
+    :get_one="true"
+    @responsDetal="responsDetal"
+  />
+  <ModalBaseCbed
+    v-if="state.showBFCbed"
+    :key="state.generateKeyBFCbed"
+    :get_one="true"
+    @responsCbed="responsCbed"
+  />
+  <ModalAllProduct
+    v-if="state.showBFProduct"
+    :key="state.generateKeyBFProduct"
+    @unmount="responsProduct"
+  />
+  <ModalBaseEquipment
+    :key="state.generateKeyBFEquipment"
+    v-if="state.showBFEquipment"
+    @unmount_eq="responsEquipment"
+    :get_one="true"
+  />
+  <BaseTools
+    :key="state.generateKeyBFTools"
+    v-if="state.showBFTools"
+    @unmount_instrument="responsTools"
+    :get_one="true"
+  />
+  <ModalBaseMaterial
+    :key="state.generateKeyBFMaterial"
+    v-if="state.showBFMaterial"
+    @unmount-material="responsMaterials"
+    :getOneMaterial="true"
+  />
+  <ModalListProvider
+    @unmount="responsProvider"
+    :key="state.generateKeyBFProvider"
+    v-if="state.showBFProvider"
+  />
+  <ModalBaseBuyer
+    @unmount="responsBuyer"
+    :key="state.generateKeyBFBuyer"
+    v-if="state.showBFBuyer"
+  />
+  <ModalBaseInventary
+    :key="state.generateKeyBFInventary"
+    v-if="state.showBFInventary"
+    @unmount="responsInventary"
+    :get_one="true"
+  />
+  <ModalUsersList
+    v-if="state.showBFUser"
+    :key="state.generateKeyBFUser"
+    :get_one="true"
+    @unmount="responsUser"
+  />
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
@@ -162,7 +219,6 @@ import BaseTools from '@/components/Instrument/ModalBaseTool';
 import ModalBaseBuyer from '@/components/BaseBuyer/ModalBaseBuyer';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
-import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
 import ModalBaseInventary from '@/components/Inventary/ModalBaseInventary';
 import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
@@ -176,11 +232,21 @@ import { useFilesStore } from '@/stores/files';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useInventaryStore } from '@/stores/inventary';
 import { useUsersStore } from '@/stores/users';
-import { useProvidersStore } from '@/stores/providers';
-import { useBuyerStore } from '@/stores/buyer';
 import { IAssignProps } from '@/components/FileBase/interfaces/interfaces';
+import {
+  ModelBuyer,
+  ModelCbed,
+  ModelDetal,
+  ModelEquipment,
+  ModelInstrument,
+  ModelInventary,
+  ModelProduct,
+  ModelProviders,
+  ModelUser
+} from '@sep-erp-server/zod-shared';
+import { useCompanyStore } from '@/stores/company';
+import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
 
-const providerStore = useProvidersStore();
 const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();
 const instrumentStore = useInstrumentStore();
@@ -189,8 +255,8 @@ const equipmentStore = useEquipmentStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const materialStore = useMaterialStore();
-const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
+const companyStore = useCompanyStore();
 
 const props = withDefaults(defineProps<IAssignProps>(), {});
 const emit = defineEmits(['unmount']);
@@ -270,13 +336,13 @@ const addingFileToInventary = () => {
   state.generateKeyBFInventary = random(1, 999);
   state.showBFInventary = true;
 };
-const addingFileToUser = () => {
+const addingFileToUser = (): void => {
   state.generateKeyBFUser = random(1, 999);
   state.showBFUser = true;
 };
 
-const responsDetal = detal => {
-  if (!detal || !props.itemFiles.id) return 0;
+const responsDetal = (detal: ModelDetal): void => {
+  if (!detal || !props.itemFiles.id) return;
   filesStore
     .setDetalForFile({
       id_detal: detal.id,
@@ -285,8 +351,8 @@ const responsDetal = detal => {
     .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
 };
 
-const responsCbed = cbed => {
-  if (!cbed || !props.itemFiles.id) return 0;
+const responsCbed = (cbed: ModelCbed): void => {
+  if (!cbed || !props.itemFiles.id) return;
   cbedStore
     .attachFileToCbed({
       cbed_id: cbed.id,
@@ -295,8 +361,8 @@ const responsCbed = cbed => {
     .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
 };
 
-const responsProduct = product => {
-  if (!product || !props.itemFiles.id) return 0;
+const responsProduct = (product: ModelProduct): void => {
+  if (!product || !props.itemFiles.id) return;
   productStore
     .attachFileToProduct({
       product_id: product.id,
@@ -305,8 +371,8 @@ const responsProduct = product => {
     .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
 };
 
-const responsEquipment = eq => {
-  if (!eq || !props.itemFiles.id) return 0;
+const responsEquipment = (eq: ModelEquipment): void => {
+  if (!eq || !props.itemFiles.id) return;
   equipmentStore
     .attachFileToEquipment({
       eq_id: eq.id,
@@ -315,8 +381,8 @@ const responsEquipment = eq => {
     .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
 };
 
-const responsTools = tools => {
-  if (!tools || !props.itemFiles.id) return 0;
+const responsTools = (tools: ModelInstrument): void => {
+  if (!tools || !props.itemFiles.id) return;
   instrumentStore
     .attachFileToInstrument({
       instr_id: tools.id,
@@ -325,8 +391,8 @@ const responsTools = tools => {
     .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
 };
 
-const responsMaterials = mat => {
-  if (!mat.material || !props.itemFiles.id) return 0;
+const responsMaterials = (mat): void => {
+  if (!mat.material || !props.itemFiles.id) return;
   materialStore
     .attachFileToMaterial({
       mat_id: mat.material.id,
@@ -335,28 +401,22 @@ const responsMaterials = mat => {
     .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
 };
 
-const responsProvider = provider => {
-  if (!provider || !props.itemFiles.id) return 0;
-  providerStore
-    .attachFileToProvider({
-      provider_id: provider.id,
-      file_id: props.itemFiles.id
-    })
+const responsProvider = (provider: ModelProviders): void => {
+  if (!provider || !props.itemFiles.id) return;
+  companyStore
+    .attachFileToCompany(provider.id, props.itemFiles.id)
     .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
 };
 
-const responsBuyer = buyer => {
-  if (!buyer || !props.itemFiles.id) return 0;
-  buyerStore
-    .attachFileToBuyer({
-      buyer_id: buyer.id,
-      file_id: props.itemFiles.id
-    })
+const responsBuyer = (buyer: ModelBuyer): void => {
+  if (!buyer || !props.itemFiles.id) return;
+  companyStore
+    .attachFileToCompany(buyer.id, props.itemFiles.id)
     .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
 };
 
-const responsInventary = inventary => {
-  if (!inventary || !props.itemFiles.id) return 0;
+const responsInventary = (inventary: ModelInventary): void => {
+  if (!inventary || !props.itemFiles.id) return;
   inventaryStore
     .attachFileToInventary({
       inventary_id: inventary.id,
@@ -365,8 +425,8 @@ const responsInventary = inventary => {
     .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
 };
 
-const responsUser = user => {
-  if (!user || !props.itemFiles.id) return 0;
+const responsUser = (user: ModelUser): void => {
+  if (!user || !props.itemFiles.id) return;
   usersStore
     .attachFileToUser({
       user_id: user.id,

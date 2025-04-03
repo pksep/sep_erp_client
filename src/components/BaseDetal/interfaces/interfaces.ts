@@ -1,13 +1,8 @@
-import type { IzdType } from '@sep-erp-server/zod-shared';
+import { IzdType } from '@sep-erp-server/zod-shared';
+import { IListType } from '@/layouts/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 
-type listDetalType = {
-  id: number;
-  name: string;
-  units: number;
-  designation: string;
-  quantity: number;
-};
+export interface IListDetalType extends IListType {}
 
 export interface IHaracteristicZagProps {
   parent: any;
@@ -26,7 +21,7 @@ export interface IModalDetalProps extends IDataTestidProp {
 }
 
 export interface IModalTechProcessProps extends IDataTestidProp {
-  techProcessID?: number;
+  techProcessId?: number;
   entityId?: number;
   entityType?: IzdType;
   documents?: any[];
@@ -34,11 +29,19 @@ export interface IModalTechProcessProps extends IDataTestidProp {
 
 export interface IModalBaseDetalProps extends IDataTestidProp {
   getListDetal?: boolean;
-  listDetal?: listDetalType[];
+  listDetal?: IListDetalType[];
   get_one?: boolean;
 }
 
 export interface ITableDetalProps {
-  width?: string;
-  listDetal?: listDetalType[];
+  listDetal?: IListDetalType[];
+  filterParams?: IFilterBaseDetal;
 }
+
+export interface IFilterBaseDetal {
+  isSortedByAttention: boolean;
+  isSortedByDate: boolean;
+  isSortedByOwn: boolean;
+}
+
+export interface IStateFilterDetal extends IFilterBaseDetal {}

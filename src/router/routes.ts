@@ -18,14 +18,10 @@ import SaveBaseData from '@/views/Settings/SaveBaseData';
 import AddEditUser from '@/views/Settings/AddEditUser';
 import BaseFile from '@/views/File/BaseFile';
 import BaseMaterial from '@/views/Materials/BaseMaterial';
-import BaseBuyer from '@/views/Buyer/BaseBuyer';
-import BaseProvider from '@/views/Provider/BaseProvider';
 import BaseTools from '@/views/Instrument/BaseTools';
 import BaseEquipment from '@/views/Equipment/BaseEquipment';
 import BaseDetals from '@/views/Detal/BaseDetals';
 import Sclad from '@/views/Sclad/Sclad';
-import BaseCbEd from '@/views/Cbed/BaseCbEd';
-import Product from '@/views/Product/Product';
 import IssueShipment from '@/views/IssueShipment/IssueShipment';
 import Assembly from '@/views/Assembly/Assembly';
 import Metalloworking from '@/views/Metalloworking/Metalloworking';
@@ -38,13 +34,15 @@ import ProductionTask from '@/views/Production/ProductionTask/ProductionTask';
 import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask';
 import ProductionTaskByUser from '@/views/Production/ProductionTask/TaskByUser';
 import ProductionTaskByTOperation from '@/views/Production/ProductionTask/TaskByTOperation';
-import SuccessAuthorizationSolidWorks from '@/views/SolidWorks/SuccessAuthorization.vue';
+import SuccessAuthorizationSolidWorks from '@/views/SolidWorks/SuccessAuthorization';
+import BaseContacts from '@/views/Contact/BaseContacts';
+import BaseCompany from '@/views/Company/BaseCompany';
 
 // Sclad
-import DefcitDetal from '@/views/Sclad/DeficitDetal/DeficitDetal.vue';
-import DeficitMaterial from '@/views/Sclad/DeficitMaterial/DeficitMaterial.vue';
-import DeficitCbed from '@/views/Sclad/DeficitCbed/DeficitCbed.vue';
-import DeficitIzd from '@/views/Sclad/DeficitIzd/DeficitIzd.vue';
+import DefcitDetal from '@/views/Sclad/DeficitDetal/DeficitDetal';
+import DeficitMaterial from '@/views/Sclad/DeficitMaterial/DeficitMaterial';
+import DeficitCbed from '@/views/Sclad/DeficitCbed/DeficitCbed';
+import DeficitIzd from '@/views/Sclad/DeficitIzd/DeficitIzd';
 import OrderSuppliers from '@/views/Sclad/OrderSuppliers/OrderSuppliers';
 import CompletCbed from '@/views/Sclad/Complect/CompletCbed/CompletCbed';
 import CompletIzd from '@/views/Sclad/Complect/ComplectIzd/ComplectIzd';
@@ -68,31 +66,29 @@ import ComplectMetall from '@/views/Sclad/ComplectMetall/ComplectMetall';
 import Complectkit from '@/views/Sclad/Complect/ComplectKit/ComplectKit';
 import Revision from '@/views/Sclad/Revision/Revision';
 import MovementObject from '@/views/Sclad/MovementObject/MovementObject';
-import Rack from '@/views/Sclad/Racks/Rack.vue';
+import Rack from '@/views/Sclad/Racks/Rack';
 import EditRack from '@/views/Sclad/Racks/EditRack';
 import CreateRack from '@/views/Sclad/Racks/CreateRack';
-
 import BaseInventary from '@/views/Inventary/BaseInventary';
-import BaseInventaryEdit from '@/views/Inventary/AddEdit';
-import Archive from '@/views/Archive/Archive.vue';
-import OparationDetalMetalloworking from '@/views/Metalloworking/OperationMetall.vue';
-import AddMaterialBase from '@/views/Materials/BaseMaterialAdd.vue';
-import AddEditBaseProvider from '@/views/Provider/AddEdit.vue';
-import AddBaseInstrument from '@/views/Instrument/BaseInstrumentAdd.vue';
-import EditBaseInstrument from '@/views/Instrument/BaseInstrumentEdit.vue';
-import AddBaseEquipment from '@/views/Equipment/BaseEquipmentAdd.vue';
-import EditBaseEquipment from '@/views/Equipment/BaseEquipmentEdit.vue';
-import AddDetal from '@/views/Detal/AddDetal.vue';
-import EditDetal from '@/views/Detal/EditDetal.vue';
-import CreateCbEd from '@/views/Cbed/CreateCbed.vue';
-import EditCbEd from '@/views/Cbed/EditCbed.vue';
-import CreateProduct from '@/views/Product/CreateProduct.vue';
-import EditProduct from '@/views/Product/EditProduct.vue';
-import CreateBuyer from '@/views/Buyer/AddBuyer.vue';
-import EditBuyer from '@/views/Buyer/EditBuyer.vue';
-import OparationDetalAssembly from '@/views/Assembly/OperationAssemble.vue';
-import NotFound from '@/views/UI/NotFound.vue';
-import AddOrder from '@/views/IssueShipment/AddOrder.vue';
+import BaseInventaryAdd from '@/views/Inventary/BaseInventaryAdd';
+import BaseInventaryEdit from '@/views/Inventary/BaseInventaryEdit';
+import Archive from '@/views/Archive/Archive';
+import OparationDetalMetalloworking from '@/views/Metalloworking/OperationMetall';
+import AddMaterialBase from '@/views/Materials/BaseMaterialAdd';
+import EditMaterialBase from '@/views/Materials/BaseMaterialEdit';
+import AddBaseInstrument from '@/views/Instrument/BaseInstrumentAdd';
+import EditBaseInstrument from '@/views/Instrument/BaseInstrumentEdit';
+import AddBaseEquipment from '@/views/Equipment/BaseEquipmentAdd';
+import EditBaseEquipment from '@/views/Equipment/BaseEquipmentEdit';
+import AddDetal from '@/views/Detal/AddDetal';
+import EditDetal from '@/views/Detal/EditDetal';
+import CreateCbEd from '@/views/Cbed/CreateCbed';
+import EditCbEd from '@/views/Cbed/EditCbed';
+import CreateProduct from '@/views/Product/CreateProduct';
+import EditProduct from '@/views/Product/EditProduct';
+import OparationDetalAssembly from '@/views/Assembly/OperationAssemble';
+import NotFound from '@/views/UI/NotFound';
+import AddOrder from '@/views/IssueShipment/AddOrder';
 
 /**
  * Объект со всеми роутами
@@ -100,15 +96,21 @@ import AddOrder from '@/views/IssueShipment/AddOrder.vue';
  */
 export const routes = [
   {
-    path: '/inventary/:edit/:id',
-    name: 'Редактировать Технику|Инвентарь',
+    path: '/inventary/edit/:copy/:id',
+    name: 'Редактирование техники и инвентаря',
     component: BaseInventaryEdit,
-    props: true
+    props: true,
+    meta: { parent: '/inventary' },
+    beforeEnter: (to, from, next) => {
+      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} техники и инвентаря`;
+      next();
+    }
   },
   {
     path: '/inventary/create/',
-    name: 'Создать Технику|Инвентарь',
-    component: BaseInventaryEdit
+    name: 'Создание техники и инвентаря',
+    component: BaseInventaryAdd,
+    meta: { parent: '/inventary' }
   },
   {
     path: '/inventary',
@@ -264,10 +266,15 @@ export const routes = [
     component: Assembly
   },
   {
-    path: '/addorder/:edit/:parent/:id',
-    name: 'Добавить Заказ',
+    path: '/addorder/:edit/:parent/:id/',
+    name: 'Редактирование заказа',
     component: AddOrder,
-    props: true
+    props: true,
+    meta: { parent: '/issueshipment' },
+    beforeEnter: (to, from, next) => {
+      to.name = `${to.params.edit === 'true' ? 'Редактирование' : 'Создание'} заказа`;
+      next();
+    }
   },
   {
     path: '/issueshipment',
@@ -295,44 +302,40 @@ export const routes = [
     component: DefcitDetal
   },
   {
-    path: '/buyer/edit/:id',
-    name: 'Редактировать покупателя',
-    component: EditBuyer
-  },
-  {
-    path: '/buyer/create',
-    name: 'Создать покупателя',
-    component: CreateBuyer
-  },
-  {
     path: '/product/edit/:copy/:id',
-    name: 'Обновление Изделия',
-    component: EditProduct
+    name: 'Редактирование изделия',
+    component: EditProduct,
+    meta: { parent: '/basedetals' },
+    beforeEnter: (to, from, next) => {
+      if (to.params.copy === 'false') {
+        to.name = 'Редактирование изделия';
+      } else {
+        to.name = 'Создание изделия';
+      }
+      next();
+    }
   },
   {
     path: '/cbed/edit/:copy/:id',
-    name: 'Обновление',
-    component: EditCbEd
+    name: 'Редактирование сборочной единицы',
+    component: EditCbEd,
+    meta: { parent: '/basedetals' },
+    beforeEnter: (to, from, next) => {
+      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} сборочной единицы`;
+      next();
+    }
   },
   {
     path: '/createproduct',
-    name: 'Создать изделие',
-    component: CreateProduct
+    name: 'Создание изделия',
+    component: CreateProduct,
+    meta: { parent: '/basedetals' }
   },
   {
     path: '/cbed/create',
-    name: 'Создать Сборочную Ед.',
-    component: CreateCbEd
-  },
-  {
-    path: '/product',
-    name: 'Продукция НПО Автомотив',
-    component: Product
-  },
-  {
-    path: '/cbed',
-    name: 'Сборочная Еденица',
-    component: BaseCbEd
+    name: 'Создание сборочной единицы',
+    component: CreateCbEd,
+    meta: { parent: '/basedetals' }
   },
   {
     path: '/sclad',
@@ -340,50 +343,56 @@ export const routes = [
     component: Sclad
   },
   {
-    path: '/detal/edit/:editAndCopt/:id',
-    name: 'Редактировать Деталь',
+    path: '/detal/edit/:copy/:id',
+    name: 'Редактирование детали',
     component: EditDetal,
-    props: true
+    props: true,
+    meta: { parent: '/basedetals' },
+    beforeEnter: (to, from, next) => {
+      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} детали`;
+      next();
+    }
   },
   {
     path: '/detal/add',
-    name: 'Добавить деталь',
-    component: AddDetal
+    name: 'Создание детали',
+    component: AddDetal,
+    meta: { parent: '/basedetals' }
   },
   {
     path: '/equipment/edit/:copy/:id',
-    name: 'Редактировать/Копировать Оборудование',
+    name: 'Редактирование оборудования',
     component: EditBaseEquipment,
-    props: true
+    props: true,
+    meta: { parent: '/baseequipment' },
+    beforeEnter: (to, from, next) => {
+      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} оборудования`;
+      next();
+    }
   },
   {
     path: '/equipment/add',
-    name: 'Добавить Оборудование',
-    component: AddBaseEquipment
+    name: 'Создание оборудования',
+    component: AddBaseEquipment,
+    meta: { parent: '/baseequipment' }
   },
   {
     path: '/instrument/edit/:copy/:id',
-    name: 'Редактировать инструмент',
+    name: 'Редактирование инструмента или оснастки',
     component: EditBaseInstrument,
-    props: true
+    props: true,
+    meta: { parent: '/basetools' },
+    beforeEnter: (to, from, next) => {
+      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} инструмента или оснастки`;
+      next();
+    }
   },
   {
     path: '/instrument/add/:type',
-    name: 'Добавить инструмент',
+    name: 'Создание инструмента или оснастки',
     component: AddBaseInstrument,
-    props: true
-  },
-  {
-    path: '/provider/edit/:id',
-    name: 'Редактировать Поставщика',
-    component: AddEditBaseProvider,
-    props: true
-  },
-  {
-    path: '/baseprovider/addedit/:type',
-    name: 'Добавить/Редактировать Поставщика',
-    component: AddEditBaseProvider,
-    props: true
+    props: true,
+    meta: { parent: '/basetools' }
   },
   {
     path: '/',
@@ -391,10 +400,22 @@ export const routes = [
     component: WorkTable
   },
   {
-    path: '/material/add/:type/:id',
-    name: 'Создать/Редактировать',
+    path: '/material/add',
+    name: 'Создание материала',
     component: AddMaterialBase,
-    props: true
+    props: true,
+    meta: { parent: '/basematerial' }
+  },
+  {
+    path: '/material/edit/:copy/:id',
+    name: 'Редактирование материала',
+    component: EditMaterialBase,
+    props: true,
+    meta: { parent: '/basematerial' },
+    beforeEnter: (to, from, next) => {
+      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} материала`;
+      next();
+    }
   },
   {
     path: '/basedetals',
@@ -408,18 +429,8 @@ export const routes = [
   },
   {
     path: '/basetools',
-    name: 'База Инструмента',
+    name: 'База инструмента и оснастки',
     component: BaseTools
-  },
-  {
-    path: '/baseprovider',
-    name: 'База Поставщиков',
-    component: BaseProvider
-  },
-  {
-    path: '/basebuyer',
-    name: 'База Покупателей',
-    component: BaseBuyer
   },
   {
     path: '/basematerial',
@@ -430,6 +441,16 @@ export const routes = [
     path: '/filebase',
     name: 'База Файлов',
     component: BaseFile
+  },
+  {
+    path: '/contactbase',
+    name: 'База контактов',
+    component: BaseContacts
+  },
+  {
+    path: '/companybase',
+    name: 'Компании',
+    component: BaseCompany
   },
   {
     path: '/settings',
@@ -455,7 +476,26 @@ export const routes = [
   {
     path: '/materials/:instance',
     name: 'Материалы',
-    component: MaterialsPage
+    component: MaterialsPage,
+    beforeEnter: (to, from, next) => {
+      const instance = to.params.instance;
+      switch (instance) {
+        case '1':
+          to.meta.title = `Базы материалов; материалы для заготовок`;
+          break;
+        case '2':
+          to.meta.title = `Базы материалов; покупные детали`;
+          break;
+        case '3':
+          to.meta.title = `Базы материалов; расходные материалы`;
+          break;
+
+        default:
+          to.meta.title = `Базы материалов`;
+          break;
+      }
+      next();
+    }
   },
   {
     path: '/opertechproc',

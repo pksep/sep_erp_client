@@ -1,5 +1,6 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
+import { showMessage } from '@/utils';
 import {
   GetIncludeProductDto,
   GetOneProductDto,
@@ -7,7 +8,6 @@ import {
 } from '@/stores/dto/product.dto';
 import { myQuantityForDeficit } from '@/utils/deficits';
 import { IzdType, IGetArchiveEntities } from '@sep-erp-server/zod-shared';
-import { showMessage } from '@/utils';
 
 const defaultState = {
   _product: [],
@@ -20,6 +20,7 @@ const defaultState = {
   _tmpOperation: [],
   _tmpResponsible: []
 };
+let abortController: AbortController | null = null;
 
 export const useProductStore = defineStore('product', {
   state: () => ({
@@ -201,8 +202,15 @@ export const useProductStore = defineStore('product', {
       const res = await Req(`api/product/${id}`, {
         method: 'DELETE'
       });
-      if (!res.ok) return false;
-
+      if (!res.ok) {
+        showMessage(
+          'Ошибка',
+          'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
+          'e'
+        );
+        return false;
+      }
+      showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
       const result = await res.json();
       this.deleteProductById(id);
       return result;
@@ -224,7 +232,7 @@ export const useProductStore = defineStore('product', {
       return result;
     },
     /**
-     * 
+     *
      * @param {*} data = {
      * 	product_id: number;
         is_appended_materials?: boolean;
@@ -260,7 +268,7 @@ export const useProductStore = defineStore('product', {
         attributes?: string[];
         attributes_cbeds?: string[];
         attributes_detals?: string[];
-        attributes_materials?: string[];
+        attributes_materials?: string[]; 
 
         includes?: any[];
         includes_cbeds?: any[];
@@ -279,17 +287,30 @@ export const useProductStore = defineStore('product', {
       });
       return res;
     },
-    async getAllProductPagination(data) {
+    async getAllProductPagination(data, deleteOlds = false) {
+      if (abortController && data.page === 0) {
+        abortController.abort();
+      }
+
+      abortController = new AbortController();
+      const signal = abortController.signal;
+
       const res = await Reqi(`api/product/pagination`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify(data),
+        signal
       });
 
-      this.addProductsPagination(res);
+      if (deleteOlds || data.page === 0) {
+        this.setProductsPagination(res);
+      } else {
+        this.addProductsPagination(res);
+      }
+      abortController = null;
       return res;
     },
     /**
@@ -321,7 +342,11 @@ export const useProductStore = defineStore('product', {
     },
     addProductsPagination(res) {
       this._product = this._product.concat(res.rows);
-      this._productCount = res.rows.length ? res.count : 0;
+      this._productCount = res.count;
+    },
+    setProductsPagination(res) {
+      this._product = res.rows;
+      this._productCount = res.count;
     },
     addAllProduct(products) {
       this._product = products;

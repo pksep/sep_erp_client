@@ -58,7 +58,7 @@
         <tr data-testid="TableComplectSclad-Header-SearchRow">
           <th colspan="4" data-testid="TableComplectSclad-Header-TableHeader">
             <Search
-              :placeholder="'Поиск по Номеру заказа, артиклу или наименованию'"
+              :placeholder="'Поиск по номеру заказа, артиклу или наименованию'"
               @unmount="keySearch"
               data-testid="TableComplectSclad-Header-Search"
             />

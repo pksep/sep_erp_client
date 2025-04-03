@@ -1,6 +1,7 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetAllCbedData } from '@/stores/interfaces/cbed/interfaces';
+import { showMessage } from '@/utils';
 import {
   GetIncludeCbedDto,
   GetOneCbedDto,
@@ -12,7 +13,6 @@ import {
   IzdType
 } from '@sep-erp-server/zod-shared';
 import { myQuantityForDeficit } from '@/utils/deficits';
-import { showMessage } from '@/utils';
 
 const defaultState = {
   _cbed: [],
@@ -25,6 +25,7 @@ const defaultState = {
   _tmp_operation: [],
   _tmp_responsible: []
 };
+let abortController: AbortController | null = null;
 
 export const useCbedStore = defineStore('cbed', {
   state: () => ({
@@ -52,19 +53,31 @@ export const useCbedStore = defineStore('cbed', {
 
       return result;
     },
-    async getAllCbedPagination(data) {
+    async getAllCbedPagination(data, deleteOlds = false) {
+      if (abortController && data.page === 0) {
+        abortController.abort();
+      }
+
+      abortController = new AbortController();
+      const signal = abortController.signal;
       const res = await Req(`api/cbed/pagination`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify(data),
+        signal
       });
       if (!res.ok) return false;
 
       const result = await res.json();
-      this.addAllCbedPagination(result);
+      if (deleteOlds || data.page === 0) {
+        this.setCbedPagination(result);
+      } else {
+        this.addAllCbedPagination(result);
+      }
+      abortController = null;
       return result;
     },
     async getCbedRemains(data: GetRemainsCbedDto) {
@@ -208,8 +221,16 @@ export const useCbedStore = defineStore('cbed', {
       const res = await Req(`api/cbed/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return false;
+      if (!res.ok) {
+        showMessage(
+          'Ошибка',
+          'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
+          'e'
+        );
+        return false;
+      }
       this.deleteCbedByIdMutation(id);
+      showMessage('', 'Файл успешно перенесён в архив', 's');
     },
     /**
      *  Получаем тех процесс и отсортированные операции
@@ -263,7 +284,7 @@ export const useCbedStore = defineStore('cbed', {
       return await res.json();
     },
     /**
-     * 
+     *
      * @param {*} data : {
         cbed_id: number;
         is_appended_materials?: boolean;
@@ -378,7 +399,11 @@ export const useCbedStore = defineStore('cbed', {
     },
     addAllCbedPagination(cbed: IPaginationReturnData) {
       this._cbed = this._cbed.concat(cbed.rows);
-      this._cbedCount = cbed.rows.length ? cbed.count : 0;
+      this._cbedCount = cbed.count;
+    },
+    setCbedPagination(res: IpaginationReturnData) {
+      this._cbed = res.rows;
+      this._cbedCount = res.count;
     },
     updateCbedMutation(cbed) {
       this._cbed = this._cbed.map(el => {

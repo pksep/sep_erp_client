@@ -1,0 +1,161 @@
+<template>
+  <div class="filters_by_company">
+    <div>
+      <p v-if="props.label">{{ props.label }}</p>
+      <YButton
+        type="outline"
+        @click="() => (state.showSelectCompanyModal = true)"
+        size="small"
+        pill
+        class="filters_by_company__button"
+      >
+        Выбрать
+      </YButton>
+    </div>
+    <YAccordion
+      class="filters_by_company__accordion"
+      v-if="state.obj.companies.length"
+      open
+    >
+      <template v-slot:summary>
+        <p>Компании:</p>
+      </template>
+      <div class="filters_by_company__accordion__content">
+        <div v-for="(item, i) in state.obj.companies" :key="item.id">
+          <YIcon name="exit-small" @click="deleteCompany(i)" />
+          <p>{{ item.name }}</p>
+        </div>
+      </div>
+    </YAccordion>
+  </div>
+  <ModalCompany
+    v-if="state.showModal"
+    :id="state.selectedCompanyId"
+    @close="closeModal"
+  />
+
+  <ModalListCompany
+    v-if="state.showSelectCompanyModal"
+    @unmount="handleUnmount"
+    @change="unmountCompaniesModal"
+    :default-companies="state.obj.companies"
+  />
+</template>
+
+<script setup lang="ts">
+import { reactive } from 'vue';
+import { IFilterProps } from '@/UI/interfaces/interfaces';
+import ModalListCompany from '@/components/Company/ModalListCompany.vue';
+import ModalCompany from '@/components/Company/ModalCompany.vue';
+
+const emits = defineEmits(['unmount']);
+
+const state = reactive({
+  selectedCompanyId: null,
+  showModal: false,
+  showSelectCompanyModal: false,
+  obj: {
+    companies: []
+  }
+});
+
+const unmountCompaniesModal = (res): void => {
+  state.obj.companies = res;
+};
+
+const deleteCompany = (index: number): void => {
+  state.obj.companies = state.obj.companies.filter((_, i) => i !== index);
+  emits('unmount', state.obj.companies);
+};
+
+const closeModal = () => {
+  state.selectedCompanyId = null;
+  state.showModal = false;
+};
+
+const handleUnmount = () => {
+  emits('unmount', state.obj.companies);
+  state.showSelectCompanyModal = false;
+};
+
+const props = withDefaults(defineProps<IFilterProps>(), {});
+</script>
+
+<style scoped>
+p {
+  margin: 0;
+}
+
+.filters_by_company {
+  & > div {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  & .filters_by_company__button {
+    height: 40px;
+  }
+
+  & .filters_by_company__accordion {
+    --background: transparent;
+    --padding: 0;
+    margin-top: 10px;
+
+    &:deep(summary.accordion-yui-kit__summary) {
+      display: flex;
+      align-items: center;
+      justify-content: start;
+      flex-direction: row-reverse;
+      gap: 4px;
+
+      &:hover {
+        background-color: transparent;
+
+        > svg {
+          padding: 4px;
+          color: inherit;
+        }
+      }
+
+      & p {
+        font-weight: 700;
+      }
+
+      & > svg {
+        padding: 4px;
+        color: black;
+      }
+    }
+
+    & .filters_by_company__accordion__content {
+      margin-top: 7px;
+      display: grid;
+      gap: 5px;
+
+      & > div {
+        height: 28px;
+        border-radius: 3px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px;
+
+        &:hover {
+          background-color: var(--blue18);
+        }
+
+        & svg {
+          color: var(--grey4);
+          flex-shrink: 0;
+
+          &:hover {
+            cursor: pointer;
+            color: var(--blue1);
+          }
+        }
+      }
+    }
+  }
+}
+</style>

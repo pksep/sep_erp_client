@@ -10,7 +10,8 @@ function getAuthHeader() {
   let auth = null;
   if (localStorage.getItem('auth'))
     auth = JSON.parse(localStorage.getItem('auth'));
-  if (!auth || !auth?.token) console.log('User not Authorized: ', auth);
+  if (import.meta.env.DEV && (!auth || !auth?.token))
+    console.log('User not Authorized: ', auth);
 
   const authHeader = {
     Authorization: `Bearer ${auth?.token}`,
@@ -38,9 +39,10 @@ export default async function Req(path: string, options: IReqOptions = {}) {
 
   const newRequest = fetch(`${PATH_TO_SERVER}${path}`, options);
 
-  newRequest.catch(err => {
-    showMessage('', 'Произошла ошибка при получении данных', 'e');
-    console.log('fetch Error: ', err);
+  newRequest.catch((err: Error) => {
+    if (err.name !== 'AbortError') {
+      showMessage('', 'Произошла ошибка при получении данных', 'e');
+    }
   });
 
   window.REQUEST_STATE.push(newRequest);

@@ -282,7 +282,7 @@
                 data-testid="MetalloworkingSclad-DetailsTableHeader-SearchLabelCell"
               >
                 <Search
-                  :placeholder="'Поиск по Артиклу, Наименованию и Заготовки'"
+                  :placeholder="'Поиск по артиклу, наименованию и заготовки'"
                   @unmount="keySearch"
                   data-testid="MetalloworkingSclad-DetailsTableHeader-SearchInput"
                 />

@@ -93,7 +93,7 @@
         <tr v-if="props.is_search" data-testid="TableKomplect-Header-SearchRow">
           <th colspan="4" data-testid="TableKomplect-TableRow-SearchHeader">
             <Search
-              :placeholder="'Поиск по Номеру заказа, артиклу или наименованию'"
+              :placeholder="'Поиск по номеру заказа, артиклу или наименованию'"
               @unmount="keySearch"
               data-testid="TableKomplect-TableRow-SearchInput"
             />

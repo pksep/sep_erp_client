@@ -65,9 +65,10 @@
               <span data-testid="ModalShComlit-Label-ActualShipmentDate"
                 >Дата фактический отгрузки:
               </span>
-              <DatePicterCustom
-                :key="state.dateShipmentsFakt"
-                :date-start="dateToFormat(state.dateShipmentsFakt)"
+              <YCalendar
+                is-small
+                @change="val => (state.dateShipmentsFakt = val)"
+                :set-date="state.dateShipmentsFakt"
                 data-testid="ModalShComlit-DatePicter-ActualShipmentDate"
               />
             </span>

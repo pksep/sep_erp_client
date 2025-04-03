@@ -313,7 +313,7 @@
               <tr id="search_th" data-testid="Metalloworking-SearchRow">
                 <th colspan="4" data-testid="Metalloworking-SearchInput">
                   <Search
-                    :placeholder="'Поиск по Артиклу, Наименованию и Заготовки'"
+                    :placeholder="'Поиск по артиклу, наименованию и заготовки'"
                     @unmount="keySearch"
                   />
                 </th>

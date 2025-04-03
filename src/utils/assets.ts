@@ -17,11 +17,13 @@ export const accessesFunction = (path: string, accesses: any) => {
     // BASEMATERIAL
     case '/basematerial':
       return accesses.baseMaterial.read;
-    case '/material/add/copy':
-      return accesses.baseMaterial.read;
+    case '/material/edit/false':
+      return accesses.baseMaterial.changeEverything;
+    case '/material/edit/true':
+      return accesses.baseMaterial.changeEverything;
     case '/material/add/edit':
       return accesses.baseMaterial.changeEverything;
-    case '/material/add/create':
+    case '/material/add':
       return accesses.baseMaterial.changeEverything;
     // BASE BUYER
     case '/basebuyer':
@@ -126,6 +128,12 @@ export const accessesFunction = (path: string, accesses: any) => {
       return accesses.sclad.childrens.completionCbedPlan.read;
     case '/complectizd':
       return accesses.sclad.childrens.completionProductPlan.read;
+    // PRODUCTION
+    case '/production':
+      return accesses.production.read;
+    // ACTIONS
+    case '/actions':
+      return accesses.actions.read;
     // BASE CBED
     case '/cbed':
       return accesses.baseCbed.read;

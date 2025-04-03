@@ -109,7 +109,7 @@ const setObject = (file, e) => {
 const keySearch = async str => {
   if (str === state.searchData) return;
   state.loader = true;
-  filesStore.cleaerAllFiles();
+  filesStore.clearAllFiles();
   state.searchData = str;
   await fetchFiles();
   state.loader = false;

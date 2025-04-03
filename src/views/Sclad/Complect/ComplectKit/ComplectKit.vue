@@ -202,7 +202,7 @@
             <tr data-testid="ComplectKit-TableHead-SearchRow">
               <th data-testid="ComplectKit-TableHeader-Search" colspan="7">
                 <Search
-                  :placeholder="'Поиск по Артиклу и Наименованию'"
+                  :placeholder="'Поиск по артиклу и наименованию'"
                   @unmount="keySearch"
                 />
               </th>
@@ -556,7 +556,7 @@ const route = useRoute();
 const scrollRef = ref(null);
 
 const state = reactive({
-  currentPage: 1,
+  currentPage: 0,
   isAssembleScroll: false,
   cbedsIds: [],
   shipmentId: null,
@@ -619,7 +619,7 @@ watch(
       state.loader = true;
       assembleStore.clearAssemble();
       state.val_search_str = '';
-      state.currentPage = 1;
+      state.currentPage = 0;
       state.cbedsIds = [];
       state.shipmentId = null;
       state.productIds = [];
@@ -637,7 +637,7 @@ watch(
     state.responsible_user = null;
     state.sort_kit_count = 'all';
     state.val_search_str = '';
-    state.currentPage = 1;
+    state.currentPage = 0;
     state.cbedsIds = [];
     state.shipmentId = null;
     state.productIds = [];
@@ -672,7 +672,7 @@ const toSetOrdersAss = async work => {
   state.productIds = work.product_ids;
   state.cbedsIds = work.cbed_ids;
   assembleStore.clearAssemble();
-  state.currentPage = 1;
+  state.currentPage = 0;
   await updateData();
   state.loader = false;
 };
@@ -687,7 +687,7 @@ const toSetOrders = async shipment => {
   state.productIds = [shipment.product_id];
 
   assembleStore.clearAssemble();
-  state.currentPage = 1;
+  state.currentPage = 0;
   await updateData();
   state.loader = false;
 };
@@ -732,7 +732,7 @@ const unmount_user = async user => {
   if (state.type_open_user === 'filter_responsible') {
     state.loader = true;
     assembleStore.clearAssemble();
-    state.currentPage = 1;
+    state.currentPage = 0;
     state.sort_kit_count = 'all';
     state.val_search_str = '';
     state.cbedsIds = [];
@@ -824,14 +824,14 @@ const showInformIzdel = ass => {
 const keySearch = async str => {
   state.loader = true;
   state.val_search_str = str;
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.sort_kit_count = 'all';
   state.shipmentId = null;
   state.cbedsIds = [];
   state.productIds = [];
   state.responsible_user = null;
   assembleStore.clearAssemble();
-  state.currentPage = 1;
+  state.currentPage = 0;
   await updateData();
   state.loader = false;
 };
@@ -961,7 +961,7 @@ onMounted(async () => {
   state.disactiveCount = await assembleStore.fetchСountDisactiveKits('all');
 
   assembleStore.clearAssemble();
-  state.currentPage = 1;
+  state.currentPage = 0;
   await updateData();
 
   await usersStore.getAllUsers({

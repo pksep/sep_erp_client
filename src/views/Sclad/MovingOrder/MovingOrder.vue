@@ -181,9 +181,9 @@ import ModalAddMoving from '@/components/Sclad/MovingOrder/ModalAddMoving';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useProvidersStore } from '@/stores/providers';
+import { useDeliveriesStore } from '@/stores/deliveries';
 
-const providerStore = useProvidersStore();
+const deliveriesStore = useDeliveriesStore();
 const authStore = useAuthStore();
 const state = reactive({
   detals_order: [],
@@ -193,7 +193,7 @@ const state = reactive({
 
   showAddMoving: false,
   keyAddMovind: random(1, 999),
-  getAllDeliveries: computed(() => providerStore.getAllDeliveries),
+  getAllDeliveries: computed(() => deliveriesStore.getAllDeliveries),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'relocation', true)
   )

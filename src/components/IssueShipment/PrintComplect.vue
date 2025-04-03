@@ -100,7 +100,7 @@
           >
             <option
               v-for="buyer in state.allBuyer"
-              :key="buyer"
+              :key="buyer.id"
               :value="buyer.id"
               :data-testid="`PrintComplect-Buyer-Option${buyer.id}`"
             >
@@ -218,7 +218,6 @@ import TableShipments from '@/components/IssueShipment/TableKomplect';
 import { computed, onMounted, reactive } from 'vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { useModal } from '@/extensions/use-modal';
-import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
 import { IPrintComplectProps } from '@/components/IssueShipment/interfaces/interfaces';
@@ -228,10 +227,11 @@ import {
   dateToFormat,
   ActionEntityTypes
 } from '@sep-erp-server/zod-shared';
+import { useCompanyStore } from '@/stores/company';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
-const buyerStore = useBuyerStore();
+const companyStore = useCompanyStore();
 
 const props = withDefaults(defineProps<IPrintComplectProps>(), {});
 const emit = defineEmits(['unmount_print']);
@@ -247,7 +247,7 @@ const state = reactive({
   childrens: [],
   buyer: null,
   getOneShipments: computed(() => shipmentsStore.getOneShipments),
-  allBuyer: computed(() => buyerStore.allBuyer)
+  allBuyer: computed(() => companyStore.allCompanies)
 });
 
 const shipmentsNullOneHandle = str => {

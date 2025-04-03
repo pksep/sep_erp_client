@@ -26,11 +26,11 @@
 <script setup lang="ts">
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
-import { useProvidersStore } from '@/stores/providers';
+import { useCompanyStore } from '@/stores/company';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 
-const deliveryTooltip = useProvidersStore();
+const companyStore = useCompanyStore();
 
 const state = reactive({
   loader: false,
@@ -41,7 +41,7 @@ const getDeliveryInfo = async (deliveryId: number): Promise<void | boolean> => {
   if (!deliveryId) return false;
   try {
     state.loader = true;
-    state.entity = await deliveryTooltip.getOneDelivery(deliveryId);
+    state.entity = await companyStore.fetchOneCompany(deliveryId);
 
     state.loader = false;
   } catch (e) {

@@ -1,57 +1,41 @@
 <template>
-  <div data-testid="WorkTable-IssueForMe-Container">
-    <div>
-      <div>
-        <IssueForMe />
-      </div>
-    </div>
-  </div>
-  <div class="block-two" data-testid="WorkTable-BlockTwo-Container">
-    <h3 data-testid="WorkTable-PlanOperations-Title">План по операциям</h3>
-    <MiniNavigation
-      @unmount="filterTypeWorkers"
-      :default_item="false"
-      :arrData="['Металлообработка', 'Сборка']"
-      data-testid="WorkTable-MiniNavigation-Component"
-    />
-    <div
-      class="operation-block"
-      data-testid="WorkTable-OperationBlock-Container"
-    >
-      <div
-        class="type-operation"
-        v-for="(operation, inx) of state.getTypeOperations"
-        :key="operation"
-        @click="openWorkerByOperation(operation)"
-        :data-testid="`WorkTable-TypeOperation-Item${operation.id}`"
-      >
-        <span data-testid="WorkTable-TypeOperation-Index">{{ inx + 1 }}.</span>
-        <span>
-          <span
-            npo-copy
-            :data-testid="`WorkTable-TypeOperation-Name${operation.id}`"
-          >
-            {{ operation.name }}
-          </span>
+  <BasePage>
+    <template #title> План по операциям </template>
 
-          <span :data-testid="`WorkTable-TypeOperation-Count${operation.id}`"
-            >({{ operation.couns_working }})</span
-          ></span
-        >
-      </div>
-    </div>
-  </div>
+    <template #default>
+      <div class="work-table-page">
+        <div>
+          <YSwitch
+            class="switch"
+            :items="['Металлообработка', 'Сборка']"
+            @change="filterTypeWorkers"
+          />
+          <div class="cards">
+            <Card
+              class="card"
+              v-for="operation of state.getTypeOperations"
+              :key="operation"
+              @click="openWorkerByOperation(operation)"
+            >
+              {{ operation.name }} ({{ operation.couns_working }})
+            </Card>
+          </div>
+        </div>
 
-  <Loader v-if="state.loader" data-testid="WorkTable-Loader-Component" />
+        <Loader v-if="state.loader" />
+      </div>
+    </template>
+  </BasePage>
 </template>
 
 <script setup lang="ts">
-import IssueForMe from '@/components/Issue/IssueForMe';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useIssueStore } from '@/stores/issue';
 import { useOperationStore } from '@/stores/operation';
+import { Card } from 'sep-yui';
+import BasePage from '@/components/BasePage/BasePage.vue';
 
 const authStore = useAuthStore();
 const issueStore = useIssueStore();
@@ -61,25 +45,25 @@ const state = reactive({
   srokList: ['Срочно', 'Нормально', 'Отложено', 'На контроль'],
   loader: true,
 
-  isWorker: 1, // 1 - metall, 2 - ass
+  isWorker: 0, // 0 - metall, 1 - ass
   getAuth: computed(() => authStore.getAuth),
   getTypeOperations: computed(() => operationStore.getTypeOperations)
 });
 
 const openWorkerByOperation = oper => {
   const str =
-    state.isWorker === 1
+    state.isWorker === 0
       ? '/metalloworking/operation-metall/'
       : '/assembly/operation-assemble/';
   router.push({ path: `${str}${oper.id}/${oper.name}` });
 };
 
-const filterTypeWorkers = async selectInx => {
-  state.isWorker = selectInx;
+const filterTypeWorkers = async ({ index }) => {
+  state.isWorker = index;
 
   state.loader = true;
   await operationStore.getAllTypeOperationsStatic({
-    forWorking: state.isWorker === 1 ? 'metall' : 'ass'
+    forWorking: state.isWorker === 0 ? 'metall' : 'ass'
   });
 
   state.loader = false;
@@ -96,36 +80,23 @@ onMounted(async () => {
 });
 </script>
 
-<style>
-.select-small {
-  width: 98%;
-}
-.container {
-  flex-direction: column;
-  padding: 10px;
-  margin: 40px;
-  margin-left: 210px;
-  padding-top: 40px;
-}
-table {
-  border: 1px solid #d3d3d3;
-  border-collapse: collapse;
-  margin-top: 10px;
-  font-size: 16px;
-}
-.wort-page-table {
-  font-size: 16px;
-}
-th {
-  border: 1px solid #d3d3d3;
-}
-td {
-  border: 1px solid #d3d3d3;
-}
-.block-one {
-  width: max-content;
-}
-.block-one > .scroll-table {
-  width: inherit;
+<style scoped>
+.work-table-page {
+  & .switch {
+    width: max-content;
+  }
+
+  & .cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 15px;
+
+    & .card {
+      width: 250px;
+      text-align: center;
+      margin: 0;
+    }
+  }
 }
 </style>

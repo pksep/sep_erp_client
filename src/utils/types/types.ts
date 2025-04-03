@@ -8,6 +8,16 @@ export type IHandleScroll = {
   el: any;
 };
 
+export type OptionsObject = {
+  key: string;
+  value: string;
+};
+
 export interface IDataTestidProp {
   dataTestid?: string;
+}
+
+export interface IDataBaseEntity {
+  createdAt: string;
+  updatedAt: string;
 }

@@ -1,188 +1,298 @@
 <template>
-  <div
-    v-if="props.documents && props.documents.length"
-    data-testid="TableDocument-Container"
-  >
-    <div class="scroll-table">
-      <h3 data-testid="TableDocument-Title">{{ props.title }}</h3>
-      <table data-testid="TableDocument-Table">
+  <div class="table-document" v-if="props.documents && props.documents.length">
+    <h4 class="table-document__title" v-if="props.title">{{ props.title }}</h4>
+    <div class="table-yui-kit__border">
+      <table class="table-yui-kit">
         <thead>
-          <tr data-testid="TableDocument-TableHeader">
-            <th data-testid="TableDocument-TableHeader-Number">№</th>
-            <th data-testid="TableDocument-TableHeader-FileName">Файл</th>
+          <tr class="table-yui-kit__tr">
+            <th class="table-yui-kit__th colored" width="4%">№</th>
+            <th class="table-yui-kit__th colored" width="27%">Файлы</th>
+            <th
+              class="table-yui-kit__th colored table-yui-kit__no-right-border"
+              width="4%"
+            >
+              <YCheckbox
+                class="table-document__checkbox"
+                :disabled="!Object.values(state.checked).length"
+                @change="checkAll"
+                :modelValue="getCheckAll(Object.values(state.checked))"
+                size="small"
+              />
+            </th>
           </tr>
         </thead>
         <tbody>
-          <tr
-            class="td-row"
-            v-for="(doc, inx) in state.sort_documents"
-            :key="doc"
-            @click="e => setDocs(doc, (e.target as HTMLElement).parentElement)"
-            @dblclick="openDocs()"
-            :data-testid="`TableDocument-TableRow-${doc.id}`"
-          >
-            <td
-              class="center"
-              :style="doc.ava ? 'background: orange;' : ''"
-              :data-testid="`TableDocument-TableData-Number${doc.id}`"
+          <template v-for="(doc, inx) in props.documents" :key="doc.id">
+            <tr
+              :class="[
+                `table-yui-kit__tr`,
+                {
+                  ava: doc.ava
+                }
+              ]"
+              @dblclick="openDocs(doc)"
+              @click="
+                () => {
+                  props.changeSlide?.(doc.id);
+                }
+              "
             >
-              {{ inx + 1 }}
-            </td>
-            <td
-              :style="doc.ava ? 'background: orange;' : ''"
-              :data-testid="`TableDocument-TableData-FileName-${doc.id}`"
-            >
-              {{ doc.name }}
-            </td>
-          </tr>
+              <td class="table-yui-kit__td">
+                {{ inx + 1 }}
+              </td>
+              <td class="table-yui-kit__td">
+                {{ doc.name }}
+              </td>
+              <td class="table-yui-kit__td table-yui-kit__no-right-border">
+                <YCheckbox
+                  size="small"
+                  v-model="state.checked[doc.id]"
+                  :disabled="!props.enableChange && checkExtenstion(doc.name)"
+                  class="table-document__checkbox"
+                />
+              </td>
+            </tr>
+          </template>
         </tbody>
       </table>
-      <ModalOpenFile
-        :parametrs="state.itemFiles"
-        v-if="state.showModalFiles"
-        :key="state.keyWhenModalGenerateFileOpen"
-        :data-testid="`TableDocument-ModalFiles${state.keyWhenModalGenerateFileOpen}`"
-        @unmount_ava="unmount_ava"
-      />
     </div>
-    <div class="btn-control" data-testid="TableDocument-Button-Control">
-      <button
-        class="btn technology roles"
-        v-if="state.arhive_documents.length"
-        @click="state.is_archive_show = !state.is_archive_show"
-        data-testid="TableDocument-Button-Archive"
+    <ModalOpenFile
+      :parametrs="state.itemFile"
+      editable
+      v-if="state.showModalFiles"
+      @unmount="state.showModalFiles = false"
+    />
+    <div class="table-document__btns">
+      <YButton
+        size="small"
+        @click="printDocuments"
+        :disabled="!Object.values(state.checked).includes(true)"
       >
-        {{ state.is_archive_show ? 'Все файлы' : 'Файлы в архиве' }}
-      </button>
-      <button
-        class="btn-small"
-        @click="printOneDoc"
-        data-testid="TableDocument-Button-PrintSelected"
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="printer" />
+        </template>
+        Печать
+      </YButton>
+      <YButton
+        v-if="props.enableChange"
+        size="small"
+        @click="deleteDoc"
+        :disabled="!Object.values(state.checked).includes(true)"
       >
-        Печать Выборочно
-      </button>
-      <button
-        class="btn-small"
-        @click="printAllDoc"
-        data-testid="TableDocument-Button-PrintAll"
-      >
-        Печать Всего
-      </button>
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="delete-small" />
+        </template>
+        Удалить
+      </YButton>
     </div>
   </div>
 </template>
 <script setup lang="ts">
 import print from 'print-js';
-import { random } from 'lodash';
-import { eSelectSpan, photoPreloadUrl } from '@sep-erp-server/zod-shared';
+import { ModelDocuments, photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { showMessage } from '@/utils';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 
 import { onMounted, reactive, watch } from 'vue';
-import { ITableDocumentProps } from '@/components/FileBase/interfaces/interfaces';
+import type { ITableDocumentProps } from '@/components/FileBase/interfaces/interfaces';
+import { ImageExtenstionsEnum } from '@/components/FileBase/enums/enums';
 
 const props = withDefaults(defineProps<ITableDocumentProps>(), {});
 
 const state = reactive({
-  itemFiles: null,
+  itemFile: null,
   showModalFiles: false,
-  keyWhenModalGenerateFileOpen: random(1, 999),
-
-  white_documents: [],
-  arhive_documents: [],
-  sort_documents: [],
-  is_archive_show: false,
-
-  span_select: null
+  allChecked: false,
+  checked: {}
 });
 
-watch(
-  () => state.is_archive_show,
-  val => {
-    val
-      ? (state.sort_documents = state.arhive_documents)
-      : (state.sort_documents = state.white_documents);
-  }
-);
+const emit = defineEmits(['unmount']);
 
-const unmount_ava = doc => {
-  state.sort_documents = state.sort_documents.map(el => {
-    if (el.id == doc.id) el.ava = doc.ava;
-    return el;
-  });
+const checkAll = (val: boolean | null): void => {
+  if (val === null) return;
+  Object.keys(state.checked).map(key => (state.checked[key] = val));
 };
 
-const setDocs = (dc, e) => {
-  state.span_select = eSelectSpan(state.span_select, e);
-  state.itemFiles = dc;
-};
+const getCheckAll = (arr: boolean[]): boolean =>
+  arr.length > 0 && arr.every(val => val);
 
-const openDocs = () => {
+const checkExtenstion = (name: string): boolean =>
+  !(name.split('.').pop().toLowerCase() in ImageExtenstionsEnum);
+
+const openDocs = (doc: ModelDocuments) => {
+  state.itemFile = doc;
   state.showModalFiles = true;
-  state.keyWhenModalGenerateFileOpen = random(10, 999);
 };
 
-const printOneDoc = () => {
-  if (!state.itemFiles) return showMessage('', 'Выберите документ', 'w');
-  photoPreloadUrl(
-    { name: state.itemFiles.path },
-    res => {
-      if (!res) return false;
-      let type = 'image';
-      if (res.type != 'img' && res.typename != 'pdf') return false;
-      if (res.typename == 'pdf') type = 'pdf';
-      print({
-        printable: `${PATH_TO_FILE_CDN}${state.itemFiles.path}`,
-        type: type,
-        imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
-      });
-    },
-    true
-  );
+const checkFileExists = async (url: string): Promise<boolean> => {
+  try {
+    const response = await fetch(url, { method: 'HEAD' });
+    return response.ok; // Если 200 OK, значит файл доступен
+  } catch {
+    return false;
+  }
 };
 
-const printAllDoc = () => {
-  if (!state.white_documents.length)
-    return showMessage('', 'Нет документов', 'w');
-  const array_img = [];
-  for (const doc of state.white_documents) {
-    photoPreloadUrl(
-      { name: doc.path },
-      res => {
-        if (res.type == 'img') array_img.push(`${PATH_TO_FILE_CDN}${doc.path}`);
-      },
-      true
-    );
+const printDocuments = async (): Promise<void> => {
+  if (!props.documents?.length) {
+    return showMessage('', 'Выберите документ', 'w');
   }
 
-  if (!array_img.length) return showMessage('', 'Нет объектов для печати', 'w');
-  print({
-    printable: array_img,
-    type: 'image',
-    imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
+  const imagesArray: string[] = [];
+  const docsArray: string[] = [];
+
+  const preloadPromises = props.documents.map(async file => {
+    if (!state.checked?.[file.id]) return;
+
+    return new Promise<void>(resolve => {
+      photoPreloadUrl(
+        { name: file.path },
+        async res => {
+          if (!res) return resolve();
+
+          const fullPath = file.path.includes(PATH_TO_FILE_CDN)
+            ? file.path
+            : `${PATH_TO_FILE_CDN}${file.path}`;
+
+          // Проверяем доступность файла перед добавлением
+          if (!(await checkFileExists(fullPath))) {
+            console.warn(`Файл недоступен: ${fullPath}`);
+            return resolve();
+          }
+
+          if (res.type === 'img') {
+            imagesArray.push(fullPath);
+          } else if (res.typename === 'pdf') {
+            docsArray.push(fullPath);
+          }
+
+          resolve();
+        },
+        true
+      );
+    });
   });
+
+  await Promise.all(preloadPromises.filter(Boolean)); // Дожидаемся завершения всех проверок
+
+  if (!imagesArray.length && !docsArray.length) {
+    return showMessage('', 'Нет объектов для печати', 'w');
+  }
+
+  if (imagesArray.length) {
+    await new Promise<void>(resolve => {
+      print({
+        printable: imagesArray,
+        type: 'image',
+        imageStyle: 'max-height: 95vh; margin-bottom: 10px;',
+        onLoadingEnd: () => {
+          resolve();
+        }
+      });
+    });
+  }
+
+  if (docsArray.length) {
+    print({
+      printable: docsArray,
+      type: 'pdf',
+      imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
+    });
+  }
+};
+
+const deleteDoc = (): void => {
+  const filteredFiles = props.documents.filter(doc => !state.checked[doc.id]);
+  emit('unmount', [...filteredFiles]);
 };
 
 onMounted(async () => {
   if (!props.documents) return false;
 
+  state.whiteDocuments = props.documents;
   for (const doc of props.documents) {
-    if (doc.name.indexOf('_archive_v', 1) !== -1)
-      state.arhive_documents.push(doc);
-    else state.white_documents.push(doc);
+    if (!checkExtenstion(doc.name) || props.enableChange) {
+      state.checked[doc.id] = false;
+    }
   }
-  state.sort_documents = state.white_documents;
 });
+
+watch(
+  () => props.documents,
+  () => {
+    state.checked = {};
+    for (const doc of props.documents) {
+      if (!checkExtenstion(doc.name) || props.enableChange) {
+        state.checked[doc.id] = false;
+      }
+    }
+  }
+);
 </script>
 
 <style scoped>
-.scroll-table {
-  width: 100%;
-  height: fit-content;
+div.table-yui-kit__border {
+  margin-bottom: 0px;
+  overflow-x: hidden;
 }
-.scroll-table > table {
+
+table.table-yui-kit {
+  border: none;
+  margin-top: 0;
+  font-size: 14px;
+  table-layout: fixed;
   width: 100%;
-  height: fit-content;
+}
+
+table.table-yui-kit th.table-yui-kit__th {
+  --font-color: #1d2433;
+  padding: 11px 8px;
+  font-size: 14px;
+  text-align: center;
+  color: var(--font-color);
+}
+
+table.table-yui-kit td.table-yui-kit__td:nth-child(2) {
+  text-align: start;
+}
+
+table.table-yui-kit th.table-yui-kit__th:last-child {
+  padding: 0;
+}
+
+table.table-yui-kit th.table-yui-kit__th,
+td.table-yui-kit__td {
+  &.table-yui-kit__no-right-border {
+    border-right: 0;
+  }
+}
+
+.table-document {
+  display: grid;
+  gap: 10px;
+}
+
+.table-document__title {
+  font-size: 18px;
+  margin: 0;
+  font-weight: 400;
+  margin-bottom: 5px;
+}
+
+.table-document__checkbox {
+  margin: 0;
+  padding: 0;
+
+  &:hover {
+    cursor: pointer;
+  }
+}
+
+.table-document__btns {
+  display: grid;
+  grid-auto-flow: column;
+  justify-self: end;
+  gap: 10px;
 }
 </style>

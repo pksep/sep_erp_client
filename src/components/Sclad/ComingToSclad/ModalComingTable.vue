@@ -48,7 +48,7 @@
             <tr id="search" data-testid="ModalComingTable-SearchRow">
               <th colspan="10" data-testid="ModalComingTable-SearchInput">
                 <Search
-                  :placeholder="'Поиск по Артиклу и Наименованию'"
+                  :placeholder="'Поиск по артиклу и наименованию'"
                   @unmount="keySearch"
                 />
               </th>
