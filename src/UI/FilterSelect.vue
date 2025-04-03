@@ -8,6 +8,7 @@
         :hint="props.selectedLabel"
         :hint-gap="28"
         position="top-center"
+        :is-can-show="!!props.selectedLabel"
       >
         <YBadges
           :type="props.selectedLabel ? 'blue' : 'default'"

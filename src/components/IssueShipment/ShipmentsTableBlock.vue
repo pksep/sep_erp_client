@@ -120,7 +120,6 @@ const clearAllFilters = async () => {
   state.rangeToTable = null;
   state.status = [statusShipment.order, statusShipment.overbue];
   state.isClearDisabled = true;
-  shipmentsTableRef.value.clearAllFilters();
 };
 
 const unmountTableShipments = sh => {

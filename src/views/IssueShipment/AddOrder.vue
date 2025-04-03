@@ -1,7 +1,11 @@
 <template>
   <div class="add-order-component">
     <h3 v-if="!Number(route.params.parent)">
-      {{ route.params?.edit === 'true' ? 'Изменить' : 'Создать' }} заказ
+      {{
+        route.params?.edit === 'true'
+          ? 'Редактирование заказа '
+          : 'Создать заказ'
+      }}
       {{ state.numberOrder }}
     </h3>
     <h3 v-else>
@@ -80,7 +84,7 @@
                     :disabled="!state.selectedProduct"
                   >
                     <template #left-icon>
-                      <YIcon width="13" height="13" name="plus" />
+                      <YIcon width="24" height="24" name="plus-small" />
                     </template>
                     Создать копированием</YButton
                   >

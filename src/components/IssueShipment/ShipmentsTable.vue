@@ -95,28 +95,22 @@
             ]"
           >
             <td class="table-yui-kit__td" width="26">
-              <YTooltip
-                hint="Комплектация, примечание и др."
-                size="small"
-                type="black"
-                position="top-left"
-              >
-                <YPopover
-                  :options="[
-                    {
-                      value: 'Комплектация',
-                      function: () => {
-                        state.selectedShipment = shipments;
-                        state.showShipmentComplectModal = true;
-                      }
-                    },
-                    {
-                      value: 'Примечание',
-                      function: () => openDescription(shipments.description)
+              <YPopover
+                :options="[
+                  {
+                    value: 'Комплектация',
+                    function: () => {
+                      state.selectedShipment = shipments;
+                      state.showShipmentComplectModal = true;
                     }
-                  ]"
-                />
-              </YTooltip>
+                  },
+                  {
+                    value: 'Примечание',
+                    function: () => openDescription(shipments.description)
+                  }
+                ]"
+                tooltip="Комплектация, примечание и др."
+              />
             </td>
             <td class="table-yui-kit__td" width="64">{{ index + 1 }}</td>
             <td class="table-yui-kit__td left" width="116">
@@ -131,6 +125,9 @@
               @click="state.selectedProductId = shipments.product?.id"
             >
               {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
+              <span class="warning-block" v-if="shipments.bron">
+                <YIcon name="alert-triangle" width="20" height="20" />
+              </span>
             </td>
             <td class="table-yui-kit__td" width="69">
               {{ shipments.kol }}
@@ -164,7 +161,7 @@
               width="179"
               @click="openBuyerModal(shipments.company_id)"
             >
-              {{ shipments.buyer ? shipments.buyer?.name : 'нет' }}
+              {{ shipments.buyer ? shipments.company?.name : 'нет' }}
             </td>
             <td class="table-yui-kit__td" width="122">
               <div class="td-flex">
@@ -199,7 +196,7 @@
               />
             </td>
             <td class="table-yui-kit__td left" width="119">
-              {{ dateToFormat(shipments.date_order) }}
+              {{ dateToFormat(shipments.date_shipments) }}
             </td>
             <td class="table-yui-kit__td left" width="119">
               {{
@@ -611,6 +608,14 @@ div.table-yui-kit__border {
               cursor: pointer;
               color: var(--blue1);
               text-decoration: underline;
+              position: relative;
+
+              & .warning-block {
+                position: absolute;
+                right: 5px;
+                top: 50%;
+                transform: translateY(-50%);
+              }
             }
           }
 

@@ -12,6 +12,7 @@
         @change="unmountFilterTypes"
         :selected-values="[DtoEnumCompanyType.buyer]"
         label="По типу:"
+        show-clear-button
       />
 
       <FilterByFeatures
@@ -363,7 +364,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
 }
 
 table.table-yui-kit td.table-yui-kit__td {
-  padding: 10px 8px;
+  padding: 10px 5px 10px 8px;
   height: 100%;
 
   & .badges {
