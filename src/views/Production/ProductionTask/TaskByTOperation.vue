@@ -2,7 +2,12 @@
   <div v-if="!state.loader">
     <div id="print-content">
       <div v-if="state.tasks.length">
-        <Executive v-for="task of state.tasks" :key="task.id" :task="task" />
+        <Executive
+          v-for="task of state.tasks"
+          :key="task.id"
+          :task="task"
+          :show-user="true"
+        />
       </div>
     </div>
 

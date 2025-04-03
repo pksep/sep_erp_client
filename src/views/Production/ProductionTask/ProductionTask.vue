@@ -4,20 +4,19 @@
     <div data-testid="ProductionTask-ButtonContainer">
       <div class="btn-control" data-testid="ProductionTask-ButtonControl-Left">
         <button
-          @click="$router.push('create-production-task')"
+          @click="toGoCreateProductionPage"
           class="btn btn-add"
           data-testid="ProductionTask-CreateButton"
         >
           Создание производственного задания
         </button>
         <div data-testid="ProductionTask-ButtonControl-Right">
-          <button
-            class="btn-small"
+          <MiniNavigation
+            @unmount="switchProductionOperationType"
+            :arrData="['Все', 'МО', 'Сборка']"
+            :default_item="false"
             data-testid="ProductionTask-FilterByProductTask"
-            @click="filterByProductionTask"
-          >
-            Фильтр по действующим ПЗ
-          </button>
+          />
         </div>
       </div>
     </div>
@@ -55,10 +54,8 @@
           </h3>
           <TOperationList
             :operations="state.tOperationMetallList"
-            @click="
-              tOperationId =>
-                openTaskByTOperation(tOperationId, StockOrderType.metall)
-            "
+            :production-type="StockOrderType.metall"
+            :select-production-task-id="state.selectProductionTaskId"
             data-testid="ProductionTask-Metalloworking-TOperationList"
           />
         </div>
@@ -72,10 +69,8 @@
           </h3>
           <TOperationList
             :operations="state.tOpeartionAssemblyList"
-            @click="
-              tOperationId =>
-                openTaskByTOperation(tOperationId, StockOrderType.ass)
-            "
+            :production-type="StockOrderType.ass"
+            :select-production-task-id="state.selectProductionTaskId"
             data-testid="ProductionTask-Assembly-TOperationList"
           />
         </div>
@@ -94,6 +89,12 @@
         v-if="state.selectProductionTaskId && state.modalProductionTaskKey"
         :key="state.modalProductionTaskKey"
         :data-testid="`ProductionTask-ModalOneProductionTask${state.selectProductionTaskId}`"
+      />
+      <ModalSelectProductionType
+        :key="state.keyModalProductionType"
+        v-if="state.keyModalProductionType"
+        @click="selectedProductionType"
+        :dataTestid="`ProductionTask-ModalSelectProductionType`"
       />
     </div>
   </div>
@@ -117,6 +118,8 @@ import {
 import { GetTOperationsListDto } from '@/stores/interfaces/production-task';
 import TOperationList from '@/views/Production/ProductionTask/TOpearationList';
 import { useRouter } from 'vue-router';
+import MiniNavigation from '@/UI/MiniNavigation';
+import ModalSelectProductionType from '@/views/Production/ProductionTask/ModalSelectProductionType';
 
 const router = useRouter();
 const usersStore = useUsersStore();
@@ -137,7 +140,9 @@ const state = reactive({
   modalProductionTaskKey: null,
 
   tOperationMetallList: [],
-  tOpeartionAssemblyList: []
+  tOpeartionAssemblyList: [],
+
+  keyModalProductionType: null
 });
 
 const selectRows = async (item: ModelProductionTask): Promise<void> => {
@@ -148,7 +153,7 @@ const selectRows = async (item: ModelProductionTask): Promise<void> => {
   // В одной позиции может быть 1 и тот же пользователь, поэтому в 1 позиции он должен быть уникальным
   for (const productionOperation of production_operation_pos) {
     const { operationPositions } = productionOperation;
-    const unicalsUsers = new Set();
+    const unicalsUsers = new Set<number>();
 
     unicalUsersInPZ(operationPositions, unicalsUsers);
   }
@@ -204,20 +209,42 @@ const fetchTOpeartionList = async (
   }
 };
 
-const filterByProductionTask = async (): Promise<void> => {
+const switchProductionOperationType = async (inx: number): Promise<void> => {
+  if (inx === 1) {
+    await filterByProductionTask();
+  } else if (inx === 2) {
+    await filterByProductionTask(StockOrderType.metall);
+  } else if (inx === 3) {
+    await filterByProductionTask(StockOrderType.ass);
+  }
+};
+
+const filterByProductionTask = async (
+  onlyType?: StockOrderType
+): Promise<void> => {
   state.loader = true;
   state.userPositions = [];
   state.selectProductionTaskId = null;
 
-  await fetchTOpeartionList({ productionOperationType: StockOrderType.ass });
-  await fetchTOpeartionList({ productionOperationType: StockOrderType.metall });
+  if (!onlyType) {
+    await fetchTOpeartionList({ productionOperationType: StockOrderType.ass });
+    await fetchTOpeartionList({
+      productionOperationType: StockOrderType.metall
+    });
+  } else if (onlyType === StockOrderType.ass) {
+    await fetchTOpeartionList({ productionOperationType: StockOrderType.ass });
+  } else if (onlyType === StockOrderType.metall) {
+    await fetchTOpeartionList({
+      productionOperationType: StockOrderType.metall
+    });
+  }
 
   for (const item of state.getProductionTask) {
     const { production_operation_pos } = item;
 
     for (const productionOperation of production_operation_pos) {
       const { operationPositions } = productionOperation;
-      const unicalsUsers = new Set();
+      const unicalsUsers = new Set<number>();
 
       unicalUsersInPZ(operationPositions, unicalsUsers);
     }
@@ -225,23 +252,10 @@ const filterByProductionTask = async (): Promise<void> => {
   state.loader = false;
 };
 
-const openTaskByTOperation = (
-  tOperationId: number,
-  type: StockOrderType
+const unicalUsersInPZ = (
+  operationPositions: any[],
+  unicalsUsers: Set<number>
 ): void => {
-  router.push({
-    path: 'task-by-toperation',
-    query: {
-      ...(state.selectProductionTaskId && {
-        productionTaskIds: state.selectProductionTaskId
-      }),
-      productionOperationType: type,
-      tOperationId
-    }
-  });
-};
-
-const unicalUsersInPZ = (operationPositions, unicalsUsers): void => {
   operationPositions.forEach(operation =>
     operation.employeePositions.forEach(userPosition =>
       unicalsUsers.add(userPosition.userId)
@@ -261,6 +275,16 @@ const unicalUsersInPZ = (operationPositions, unicalsUsers): void => {
       }
     } else findUser.positionLength++;
   }
+};
+
+const toGoCreateProductionPage = () => {
+  state.keyModalProductionType = random(1, 999);
+};
+
+const selectedProductionType = (type: StockOrderType) => {
+  router.push({
+    path: `/create-production-task/${type}`
+  });
 };
 
 onMounted(async () => {
