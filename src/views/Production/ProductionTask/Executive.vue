@@ -5,32 +5,9 @@
         Производственное задание № {{ props.task?.id }} от
         {{ getDateProuctionTask() }}
       </h3>
-      <p data-testid="TaskByUser-User-Login">
+      <p data-testid="TaskByUser-User-Login" v-if="props.showUser">
         Сотрудник: <span class="bold">{{ props.task?.user?.login }}</span>
       </p>
-      <p>Операции:</p>
-      <table class="operation-table" data-testid="TaskByUser-OperationTable">
-        <thead class="th_black" data-testid="TaskByUser-OperationTable-Header">
-          <tr>
-            <th>№</th>
-            <th>Наименование</th>
-          </tr>
-        </thead>
-        <tbody data-testid="TaskByUser-OperationTable-Body">
-          <tr
-            data-testid="TaskByUser-OperationTable-Row"
-            v-for="(operation, inx) of state.operations"
-            :key="inx"
-          >
-            <td data-testid="TaskByUser-OperationTable-Number" class="center">
-              {{ inx + 1 }}
-            </td>
-            <td class="center" data-testid="TaskByUser-OperationTable-Name">
-              {{ operation.full_name }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
 
       <table data-testid="TaskByUser-PlanTable">
         <thead data-testid="TaskByUser-PlanTable-Header">
@@ -223,7 +200,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, computed, onMounted } from 'vue';
+import { reactive, computed } from 'vue';
 import ModalMark from '@/components/Sclad/ModalMark';
 import { uniqueId } from 'lodash';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
@@ -234,15 +211,14 @@ import {
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 
-const props = withDefaults(
-  defineProps<{
-    task;
-  }>(),
-  {}
-);
+interface IExecutiveProps {
+  task;
+  showUser: boolean;
+}
+
+const props = withDefaults(defineProps<IExecutiveProps>(), {});
 
 const state = reactive({
-  operations: [],
   getPlanSelected: computed(() => props.task.workingPosition),
 
   markModalKey: null,
@@ -296,12 +272,6 @@ const leftToDo = (item: any): number => {
 
   return moreMinusNum(item.myQuantity - createByMarks);
 };
-
-onMounted(() => {
-  state.getPlanSelected.forEach(position =>
-    state.operations.push(position.userOperations.current)
-  );
-});
 </script>
 
 <style scoped>

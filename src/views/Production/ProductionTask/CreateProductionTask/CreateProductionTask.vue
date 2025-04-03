@@ -193,6 +193,7 @@ const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
   clearAllState();
 
   state.loader = true;
+
   const parametrs = {
     byParents: filters?.byParents,
     byOrder: filters?.byOrder,
@@ -214,10 +215,10 @@ const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
   };
 
   state.historySearch = detailSorting;
-
   state.productionOperationType = filters.productionOperationType;
 
   await productionTaskStore.fetchPlanForProductionTask(parametrs);
+
   state.loader = false;
 };
 
