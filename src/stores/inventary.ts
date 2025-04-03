@@ -2,6 +2,7 @@ import Req from '@/utils/req';
 import { IGetArchiveEntities } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
+import { IInventorySubType } from '@/stores/interfaces/inventory';
 
 export const useInventaryStore = defineStore('inventary', {
   state: () => ({
@@ -129,14 +130,13 @@ export const useInventaryStore = defineStore('inventary', {
       this.addNewTInventaryMutation(result);
       return result;
     },
-    async removeTInventary(id) {
+    async removeTInventary(id: number): Promise<void> {
       const res = await Req(`api/inventary/${id}`, {
         method: 'delete'
       });
 
-      if (!res.ok) {
-        return false;
-      }
+      if (!res.ok) return;
+
       this.removeTInventaryMutation(id);
     },
     async updateNewTInventary(data) {
@@ -191,11 +191,10 @@ export const useInventaryStore = defineStore('inventary', {
 
       this.removePTInventaryMutation(id);
     },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 18.05.2024
-     */
-    async fetchUpdatePTInventary(data) {
+    async fetchUpdatePTInventary(data: {
+      id: number;
+      name: string;
+    }): Promise<IInventorySubType> {
       const res = await Req(`api/inventary/pt/`, {
         method: 'put',
         headers: {
@@ -207,7 +206,7 @@ export const useInventaryStore = defineStore('inventary', {
         })
       });
 
-      if (!res.ok) return false;
+      if (!res.ok) return;
 
       const result = await res.json();
       this.updatePTInventary(result);
@@ -312,8 +311,11 @@ export const useInventaryStore = defineStore('inventary', {
           this._inventaryType[inx] = inventary;
       }
     },
-    removeTInventaryMutation(id) {
+    removeTInventaryMutation(id: number): void {
       this._inventaryType = this._inventaryType.filter(e => e.id != id);
+      this._inventarySubtype = this._inventarySubtype.filter(
+        inventory => inventory.inventary_type_id !== id
+      );
     },
     pushAllPTInventary(inventary) {
       this._inventarySubtype = inventary;

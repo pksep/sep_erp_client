@@ -186,6 +186,7 @@ onMounted(() => {
 
 <style scoped>
 .operation-block {
+  --base-page-font-size: 18px;
   gap: 15px 20px;
   padding-right: 70px;
 }

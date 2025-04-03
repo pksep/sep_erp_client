@@ -3,3 +3,8 @@ export enum InventaryEntitiesTypes {
   inventarySubType = 'inventarySubType',
   inventary = 'inventary'
 }
+
+export enum InventoryTypeEnity {
+  TYPE = 'TYPE',
+  PODTYPE = 'PODTYPE'
+}

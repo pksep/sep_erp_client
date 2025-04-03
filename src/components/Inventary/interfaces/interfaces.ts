@@ -1,14 +1,30 @@
+import { InventoryTypeEnity } from '@/components/Inventary/enums/enums';
+import { IInvertoryType } from '@/stores/interfaces/inventory';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface IModalAddEditProps extends IDataTestidProp {
   parametrs: {
     type: 'create' | 'edit';
-    inventary: 'PODTYPE' | 'TYPE';
-    parent: any;
-    data: any;
+    inventary: InventoryTypeEnity;
+    parent: IInvertoryType;
+    data?: {
+      name?: string;
+      instance_type?: number;
+    };
   };
 }
 
 export interface IModalBaseInventaryProps extends IDataTestidProp {
   get_one?: boolean;
+}
+
+export interface IModalInventoryActionDto {
+  action: 'create' | 'edit';
+  name: string;
+  type: InventoryTypeEnity;
+}
+
+export interface IModalInventoryEmit {
+  (e: 'unmount-close'): void;
+  (e: 'unmount-action', data: IModalInventoryActionDto): void;
 }

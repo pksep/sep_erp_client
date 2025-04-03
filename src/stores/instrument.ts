@@ -2,6 +2,7 @@ import Req, { Reqi } from '@/utils/req';
 import { IGetArchiveEntities } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
+import { ITypeInstrument } from '@/stores/interfaces/instrument';
 
 export const useInstrumentStore = defineStore('instrument', {
   state: () => ({
@@ -70,18 +71,6 @@ export const useInstrumentStore = defineStore('instrument', {
       const result = await res.json();
       this.fetchAllInstrumentsType();
       this.addOneTInstrument(result);
-    },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 18.05.2024
-     */
-    async fetchRemoveTInstrument(id) {
-      const res = await Req(`api/instrument/${id}`, {
-        method: 'delete'
-      });
-
-      if (!res.ok) return false;
-      this.removeTInstrument(id);
     },
     async updateTInstrument(data) {
       const res = await Req(`api/instrument/update`, {
@@ -287,18 +276,29 @@ export const useInstrumentStore = defineStore('instrument', {
       const result = await res.json();
       return result;
     },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 18.05.2024
-     */
-    async fetchGetAllDeficitInsrument() {
-      const res = await Req(`api/instrument/instrumentdeficit`);
 
-      if (!res.ok) return false;
-      const result = await res.json();
-      this.sortInstrumentToParent(result);
-      return result;
+    async banTInstrumen(id: number): Promise<ITypeInstrument> {
+      const res = await Req(`api/instrument/${id}`, {
+        method: 'delete'
+      });
+      if (!res.ok) return;
+
+      this.removeTInstrument(id);
+
+      return res.json();
     },
+
+    async banPTInstrumen(id: number): Promise<ITypeInstrument> {
+      const res = await Req(`api/instrument/pt/${id}`, {
+        method: 'delete'
+      });
+      if (!res.ok) return;
+
+      this.removePTInstrument(id);
+
+      return res.json();
+    },
+
     sortInstrumentToParent(result) {
       console.log(result);
     },

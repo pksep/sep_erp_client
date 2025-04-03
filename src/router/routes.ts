@@ -505,16 +505,22 @@ export const routes = [
   {
     path: '/instrosn',
     name: 'Инструмент и Оснастка',
-    component: InstrOsnastPage
+    component: InstrOsnastPage,
+    meta: {
+      title: 'База инструмента и оснатски'
+    }
   },
   {
     path: '/baseoborud',
     name: 'Оборудование',
-    component: BaseOborud
+    component: BaseOborud,
+    meta: {
+      title: 'База оборудования'
+    }
   },
   {
     path: '/basetech',
-    name: 'Техника и Инвентарь',
+    name: 'База непроизводственной техники и инвентаря',
     component: BaseTechInvPage
   },
   {

@@ -1,113 +1,168 @@
 <template>
-  <div class="main-dive" data-testid="BaseTechInvPage">
-    <h3 data-testid="BaseTechInvPage-Title">
-      9. База непроизводственной техники и инвентаря (типы и подтипы)
-    </h3>
-    <div class="cont" data-testid="BaseTechInvPage-Cont-Wrapper">
-      <div
-        class="cont scroll-table scrolls-type-490"
-        data-testid="BaseTechInvPage-typeInventary-TableScrollCont"
-      >
-        <PaginationTable
-          ref="typeInventarRef"
-          :items="state.getTypeInventary"
-          :count="state.getTypeInventaryCount"
-          :subTypeId="state.subTypeId"
-          :typeId="state.typeId"
-          title="Тип"
-          isTypeTable
-          :type="PaginationTableTypes.type"
-          @pagination-function="inventaryStore.fetchInventaryTypePagination"
-          @unmount-clear-items="clearInventaryType"
-          @change="clickItem"
-        />
-      </div>
-      <div class="btn-control" data-testid="BaseTechInvPage-ButtonControl">
-        <button
+  <BasePage class="base-tech-inv-page">
+    <template #title>База непроизводственной техники и инвентаря</template>
+    <template #default>
+      <div class="base-tech-inv-page__content">
+        <div class="base-tech-inv-page__row">
+          <div class="base-tech-inv-page__column">
+            <PaginationTableNew
+              ref="typeInventarRef"
+              :items="state.getTypeInventary"
+              :count="state.getTypeInventaryCount"
+              :subTypeId="state.subTypeId"
+              :typeId="state.typeId"
+              title="Тип"
+              isTypeTable
+              class="base-tech-inv-page__table"
+              :type="PaginationTableTypes.type"
+              @pagination-function="inventaryStore.fetchInventaryTypePagination"
+              @unmount-clear-items="clearInventaryType"
+              @change="clickItem"
+            />
+          </div>
+
+          <div class="base-tech-inv-page__column">
+            <PaginationTableNew
+              ref="subtypeInventaryRef"
+              title="Подтип"
+              :items="state.getSubtypeInventary"
+              :count="state.getSubtypeInventaryCount"
+              :subTypeId="state.subTypeId"
+              :typeId="state.typeId"
+              :type="PaginationTableTypes.subtype"
+              class="base-tech-inv-page__table"
+              @pagination-function="
+                inventaryStore.fetchInventarySubypePagination
+              "
+              @unmount-clear-items="clearInventarySubtype"
+              @change="clickItem"
+            />
+          </div>
+        </div>
+
+        <div
+          class="base-tech-inv-page__buttons"
+          data-testid="MaterialsPage-Content-Buttons"
           v-if="state.hasAcess"
-          class="btn-add btn-small"
-          @click="create('TYPE')"
-          data-testid="BaseTechInvPage-Button-CreateType"
         >
-          Создать
-        </button>
-        <button
-          class="btn-small"
-          @click="edit('TYPE', 'edit')"
-          data-testid="BaseTechInvPage-Button-EditType"
-        >
-          Редактировать
-        </button>
-        <button
-          class="btn-small"
-          @click="remove('TYPE')"
-          data-testid="BaseTechInvPage-Button-RemoveType"
-        >
-          Удалить
-        </button>
+          <YButton
+            class="base-tech-inv-page__button"
+            data-testid="MaterialsPage-Content-Buttons-Button-1"
+            @click="create(InventoryTypeEnity.TYPE)"
+          >
+            <template #left-icon>
+              <YIcon
+                :width="16"
+                :height="16"
+                name="plus16"
+                data-testid="MaterialsPage-Content-Buttons-Button-1-Icon"
+              />
+            </template>
+
+            <template #default> Создать тип</template>
+          </YButton>
+
+          <YTooltip
+            :is-can-show="!state.typeId"
+            data-testid="MaterialsPage-Content-Buttons-Tooltip-2"
+            hint="Сначала выберите Тип"
+          >
+            <YButton
+              class="base-tech-inv-page__button"
+              :disabled="!state.typeId"
+              @click="create(InventoryTypeEnity.PODTYPE)"
+              data-testid="MaterialsPage-Content-Buttons-Button-2"
+            >
+              <template #left-icon>
+                <YIcon
+                  :width="16"
+                  :height="16"
+                  name="plus16"
+                  data-testid="MaterialsPage-Content-Buttons-Button-2-Icon"
+                />
+              </template>
+
+              <template #default> Создать подтип</template>
+            </YButton>
+          </YTooltip>
+
+          <YButton
+            class="base-tech-inv-page__button"
+            :disabled="!state.typeId && !state.subTypeId"
+            data-testid="MaterialsPage-Content-Buttons-Button-3"
+            @click="edit()"
+          >
+            <template #left-icon>
+              <YIcon
+                :width="16"
+                :height="16"
+                name="editing"
+                data-testid="MaterialsPage-Content-Buttons-Button-2-Icon"
+              />
+            </template>
+
+            <template #default> Редактировать</template>
+          </YButton>
+
+          <YButton
+            class="base-tech-inv-page__button"
+            :disabled="!state.typeId && !state.subTypeId"
+            data-testid="MaterialsPage-Content-Buttons-Button-4"
+            @click="showConfirmRemove"
+          >
+            <template #left-icon>
+              <YIcon
+                :width="16"
+                :height="16"
+                name="archive"
+                data-testid="MaterialsPage-Content-Buttons-Button-2-Icon"
+              />
+            </template>
+
+            <template #default> Архив</template>
+          </YButton>
+        </div>
       </div>
-    </div>
-    <div class="cont">
-      <div class="cont scroll-table scrolls-type-490 ml-10">
-        <PaginationTable
-          ref="subtypeInventaryRef"
-          title="Подтип"
-          :items="state.getSubtypeInventary"
-          :count="state.getSubtypeInventaryCount"
-          :subTypeId="state.subTypeId"
-          :typeId="state.typeId"
-          :type="PaginationTableTypes.subtype"
-          @pagination-function="inventaryStore.fetchInventarySubypePagination"
-          @unmount-clear-items="clearInventarySubtype"
-          @change="clickItem"
-        />
-      </div>
-      <div
-        class="btn-control"
-        v-if="state.hasAcess"
-        data-testid="BaseTechInvPage-ButtonControl"
+
+      <ModalAddEdit
+        :key="state.keyModalInventary"
+        v-if="state.showModalInventary"
+        :parametrs="state.parametrs"
+        @unmount-action="unmount"
+        @unmount-close="hideModal"
+        :data-testid="`BaseTechInvPage-ModalAddEdit${state.keyModalInventary}`"
+      />
+
+      <ModalConfirm
+        v-if="state.isShowConfirm"
+        @unmount-confirm="remove"
+        @unmount-close="hideModal"
       >
-        <button
-          class="btn-add btn-small"
-          @click="create('PODTYPE')"
-          data-testid="BaseTechInvPage-Button-CreatePodType"
-        >
-          Создать
-        </button>
-        <button
-          class="btn-small"
-          @click="edit('PODTYPE', 'edit')"
-          data-testid="BaseTechInvPage-Button-EditPodType"
-        >
-          Редактировать
-        </button>
-        <button
-          class="btn-small"
-          @click="remove('PODTYPE')"
-          data-testid="BaseTechInvPage-Button-RemovePodType"
-        >
-          Удалить
-        </button>
-      </div>
-    </div>
-    <ModalAddEdit
-      :key="state.keyModalInventary"
-      v-if="state.showModalInventary"
-      :parametrs="state.parametrs"
-      @unmount="unmount"
-      :data-testid="`BaseTechInvPage-ModalAddEdit${state.keyModalInventary}`"
-    />
-  </div>
+        <template #title>Архив</template>
+
+        <template #default>
+          Вы уверены, что хотите перенести в архив “{{
+            state.choosenItemLabel
+          }}”?
+        </template>
+      </ModalConfirm>
+
+      <Loader v-if="state.loader" data-testid="BaseOborud-Loader" />
+    </template>
+  </BasePage>
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
 import ModalAddEdit from '@/components/Inventary/ModalAddEdit';
-import { showMessage } from '@/utils';
 import { computed, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useInventaryStore } from '@/stores/inventary';
-import PaginationTable from '@/UI/PaginationTable';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import PaginationTableNew from '@/UI/PaginationTableNew.vue';
+import { InventoryTypeEnity } from '@/components/Inventary/enums/enums';
+import { IModalInventoryActionDto } from '@/components/Inventary/interfaces/interfaces';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 const inventaryStore = useInventaryStore();
 const authStore = useAuthStore();
@@ -120,6 +175,7 @@ const state = reactive({
   loader: false,
   typeId: null,
   subTypeId: null,
+  isShowConfirm: false,
   getTypeInventaryCount: computed(() => inventaryStore.getTypeInventaryCount),
   getSubtypeInventaryCount: computed(
     () => inventaryStore.getSubtypeInventaryCount
@@ -133,41 +189,49 @@ const state = reactive({
       'nonProductionEquipmentAndInventory',
       true
     )
+  ),
+  choosenItemLabel: computed(
+    () => state.inventarySubtype?.name || state.inventaryType?.name || ''
   )
 });
 const subtypeInventaryRef = ref(null);
 const typeInventarRef = ref(null);
-const unmount = res => {
-  if (!res) return 0;
-
-  if (res.type == 'TYPE') {
+const unmount = async (res: IModalInventoryActionDto): Promise<void> => {
+  if (res.type === InventoryTypeEnity.TYPE) {
     if (res.action == 'edit')
-      inventaryStore.updateNewTInventary({
+      await inventaryStore.updateNewTInventary({
         id: state.typeId,
         name: res.name
       });
     if (res.action == 'create')
-      inventaryStore.addNewTInventary({
+      await inventaryStore.addNewTInventary({
         name: res.name
       });
   }
-  if (res.type == 'PODTYPE') {
+  if (res.type === InventoryTypeEnity.PODTYPE) {
     if (res.action == 'create') {
-      if (!state.inventaryType)
-        return showMessage('', 'Сначала выберите тип', 'w');
-
-      inventaryStore.addNewPTInventary({
+      await inventaryStore.addNewPTInventary({
         name: res.name,
         inventary_type_id: state.typeId
       });
     }
     if (res.action == 'edit')
-      inventaryStore.updatePTInventary({
+      await inventaryStore.fetchUpdatePTInventary({
         id: state.subTypeId,
         name: res.name
       });
   }
 };
+
+const hideModal = (): void => {
+  state.showModalInventary = false;
+  state.isShowConfirm = false;
+};
+
+const showConfirmRemove = (): void => {
+  state.isShowConfirm = true;
+};
+
 const clickItem = async (parametrs: { id: number; type: string }) => {
   state.loader = true;
 
@@ -199,20 +263,26 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
   state.loader = false;
 };
 
-const create = (inventary, type = 'create') => {
-  if (inventary == 'PODTYPE') {
-    if (!state.inventaryType) return 0;
+const create = (inventary: InventoryTypeEnity): void => {
+  const type = 'create';
+  if (inventary === InventoryTypeEnity.PODTYPE) {
+    if (!state.inventaryType) return;
     state.parametrs = { inventary, type, parent: state.inventaryType };
   }
-  if (inventary == 'TYPE') state.parametrs = { inventary, type };
+  if (inventary === InventoryTypeEnity.TYPE)
+    state.parametrs = { inventary, type };
 
   state.keyModalInventary = random(2, 999);
   state.showModalInventary = true;
 };
 
-const edit = async (inventary, type = 'edit') => {
-  if (inventary == 'TYPE') {
-    if (!state.inventaryType) return 0;
+const edit = (): void => {
+  let inventary: InventoryTypeEnity = InventoryTypeEnity.TYPE;
+  if (state.subTypeId) inventary = InventoryTypeEnity.PODTYPE;
+  const type = 'edit';
+
+  if (inventary === InventoryTypeEnity.TYPE) {
+    if (!state.inventaryType) return;
     state.parametrs = {
       inventary,
       type,
@@ -220,8 +290,8 @@ const edit = async (inventary, type = 'edit') => {
     };
   }
 
-  if (inventary == 'PODTYPE') {
-    if (!state.inventarySubtype) return 0;
+  if (inventary === InventoryTypeEnity.PODTYPE) {
+    if (!state.inventarySubtype) return;
     state.parametrs = {
       inventary,
       type,
@@ -238,16 +308,62 @@ const clearInventaryType = () => {
 const clearInventarySubtype = () => {
   inventaryStore.clearInventarySubtype();
 };
-const remove = async type => {
-  if (type == 'TYPE' && state.typeId)
+const remove = async (): Promise<void> => {
+  state.loader = true;
+
+  const type = state.subTypeId
+    ? InventoryTypeEnity.PODTYPE
+    : InventoryTypeEnity.TYPE;
+
+  if (type === InventoryTypeEnity.TYPE && state.typeId)
     await inventaryStore.removeTInventary(state.typeId);
-  if (type == 'PODTYPE' && state.subTypeId)
+  if (type === InventoryTypeEnity.PODTYPE && state.subTypeId)
     await inventaryStore.removePTInventary(state.subTypeId);
+  state.loader = false;
 };
 </script>
 
 <style scoped>
-.ml-10 {
-  margin-left: 10px;
+.base-tech-inv-page__content {
+  width: max-content;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.base-tech-inv-page__row {
+  display: flex;
+  gap: 10px;
+}
+
+.base-tech-inv-page__column {
+  flex: 1 1 0;
+  width: 28.385416667vw;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.base-tech-inv-page__table {
+  --table-body-max-height: calc(68vh - 120px);
+  height: 100%;
+  width: 100%;
+  padding: 15px 5px 15px 15px;
+}
+
+.base-tech-inv-page__buttons {
+  align-self: flex-end;
+  display: flex;
+  gap: 10px;
+}
+
+.base-tech-inv-page .base-tech-inv-page__button {
+  padding: 10.5px 13px;
+  gap: 10px;
+}
+
+.base-tech-inv-page .base-tech-inv-page__button:first-child .icon-yui-kit {
+  display: flex;
 }
 </style>
