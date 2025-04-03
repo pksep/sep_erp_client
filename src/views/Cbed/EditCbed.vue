@@ -76,6 +76,7 @@ const updateForEdit = async () => {
 };
 
 const saveCbed = async (formData: FormData): Promise<void> => {
+  state.loader = true;
   if (route.params.copy === 'false') {
     await cbedStore.updateCbed(formData);
   } else {
@@ -86,6 +87,7 @@ const saveCbed = async (formData: FormData): Promise<void> => {
         path: `/cbed/edit/false/${res.id}`
       });
     }, 1000);
+    state.loader = false;
   }
 };
 onMounted(async () => {

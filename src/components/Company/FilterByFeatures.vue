@@ -75,12 +75,12 @@ watch(
 div.filters {
   display: flex;
   flex-direction: row;
-  column-gap: 10px;
+  column-gap: 5px;
   flex-wrap: wrap;
   align-items: center;
 
   p {
-    margin: 0;
+    margin: 0 10px 0 0;
   }
 
   & > p {
