@@ -436,10 +436,22 @@ const wrapDate = (
 watch(
   () => props.dateRange,
   async newValue => {
-    state.dateRange = wrapDate(newValue);
     state.loader = true;
+    state.dateRange = wrapDate(newValue);
     clearPaginationData();
     await updateData(obj.value);
+    state.loader = false;
+  }
+);
+
+watch(
+  () => obj.value.updateData,
+  async () => {
+    state.loader = true;
+    state.dateRange = wrapDate(null);
+    clearPaginationData();
+    await updateData(obj.value);
+    obj.value.updateData = false;
     state.loader = false;
   }
 );

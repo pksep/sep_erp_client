@@ -126,7 +126,8 @@ const state = reactive({
   obj: {
     users: [],
     typeOperation: null,
-    userIds: null
+    userIds: null,
+    updateData: false
   },
   userInitials: 'Все' as Array<string> | string,
   selectTypeOperation: 'Все',
@@ -211,7 +212,11 @@ const unmountUser = (user: any): void => {
 };
 
 const changeDatePicker = async (val: IRangeForDatePicker): Promise<void> => {
-  if (val.start === null || val.end === null) return;
+  if (val.start === null || val.end === null) {
+    state.isClearDisabled = false;
+    state.obj.updateData = true;
+    return;
+  }
   state.dateRange = val;
 };
 
