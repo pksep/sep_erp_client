@@ -233,25 +233,8 @@ const state = reactive({
     name: '',
     responsible: 0,
     description: '',
-    parametrs: [
-      {
-        name: 'Норма времени на сборку',
-        ez: 'ч',
-        znach: 0,
-        disabled: true,
-        notEditable: props.is === ActionEntityTypes.detal
-      }
-    ],
-    characteristic: [
-      {
-        name: 'Масса детали',
-        ez: 'кг',
-        znach: 0,
-        disabled: true,
-        notEditable: props.is === ActionEntityTypes.detal,
-        editableZnach: true
-      }
-    ],
+    characteristic: [],
+    parameters: [],
     list: {
       material: [],
       detal: props.is === ActionEntityTypes.detal ? null : [],
@@ -490,6 +473,7 @@ const save = async (): Promise<void> => {
 watch(
   () => obj.value,
   () => {
+    fillCharacterestic();
     if (props.action !== ActionsEnum.create) {
       state.obj = obj.value;
     } else {
@@ -513,7 +497,49 @@ const handleChangeIsCustom = (checked: boolean): void => {
     : state.obj.name.replace(/^КИ/, '').trim();
 };
 
+const fillCharacterestic = (): void => {
+  state.obj.parametrs = [
+    {
+      name: 'Рекомендуемый остаток',
+      ez: 'шт',
+      znach: 0,
+      disabled: 0
+    }
+  ];
+  if (props.is === ActionEntityTypes.product) {
+    state.obj.characteristic = [
+      {
+        name: 'Рекомендуемый остаток',
+        ez: 'шт',
+        znach: 0,
+        disabled: true,
+        editableZnach: true
+      },
+      {
+        name: 'Минимальный остаток',
+        ez: 'шт',
+        znach: 0,
+        disabled: true,
+        editableZnach: true
+      }
+    ];
+  } else {
+    state.obj.characteristic = [
+      {
+        name: 'Масса детали',
+        ez: 'кг',
+        znach: 0,
+        disabled: true,
+        editableZnach: props.is !== ActionEntityTypes.detal
+      }
+    ];
+  }
+};
+
 onMounted(async () => {
+  if (props.action == ActionsEnum.create) {
+    fillCharacterestic();
+  }
   if (props.action !== ActionsEnum.create) {
     state.obj = JSON.parse(JSON.stringify(obj.value));
   } else if (obj.value) {

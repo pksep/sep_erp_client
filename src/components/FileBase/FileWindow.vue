@@ -52,9 +52,7 @@
       v-if="props.inModal"
       :disabled="!state.checkedDocuments.length"
     >
-      <template v-slot:left-icon>
-        <YIcon width="16" height="16" name="plus" />
-      </template>
+      <YIcon width="16" height="16" name="plus16" />
       Добавить
     </YButton>
 
