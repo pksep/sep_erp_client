@@ -91,9 +91,7 @@ onMounted(async () => {
 
 const closeModal = (): void => {
   state.openModal = false;
-  setTimeout(() => {
-    emits('unmount');
-  }, 100);
+  emits('unmount');
 };
 </script>
 

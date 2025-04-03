@@ -1,3 +1,4 @@
+import { MaterialCharacterTypeEnum } from '@/components/Materials/enums/enums';
 import { ModelMaterial } from '@sep-erp-server/zod-shared';
 
 export const useWorkpieceCharacterizationItems = (
@@ -13,7 +14,9 @@ export const useWorkpieceCharacterizationItems = (
       ez: 'мм',
       znach:
         defaultValue?.['length'] || material.characteristics['length'].znach,
-      editable: !material.characteristics['length'].used
+      editable:
+        material.typeMaterial?.characteristics['length'].znach !==
+        MaterialCharacterTypeEnum.permanent
     });
   }
 
@@ -23,7 +26,9 @@ export const useWorkpieceCharacterizationItems = (
       key: 'width',
       ez: 'мм',
       znach: defaultValue?.['width'] || material.characteristics['width'].znach,
-      editable: !material.characteristics['width'].used
+      editable:
+        material.typeMaterial?.characteristics['width'].znach !==
+        MaterialCharacterTypeEnum.permanent
     });
   }
 
@@ -34,7 +39,9 @@ export const useWorkpieceCharacterizationItems = (
       ez: 'мм',
       znach:
         defaultValue?.['height'] || material.characteristics['height'].znach,
-      editable: !material.characteristics['height'].used
+      editable:
+        material.typeMaterial?.characteristics['height'].znach !==
+        MaterialCharacterTypeEnum.permanent
     });
   }
 
@@ -46,7 +53,9 @@ export const useWorkpieceCharacterizationItems = (
       znach:
         defaultValue?.['wallThickness'] ||
         material.characteristics['wallThickness'].znach,
-      editable: !material.characteristics['wallThickness'].used
+      editable:
+        material.typeMaterial?.characteristics['wallThickness'].znach !==
+        MaterialCharacterTypeEnum.permanent
     });
   }
 
@@ -58,7 +67,9 @@ export const useWorkpieceCharacterizationItems = (
       znach:
         defaultValue?.['outsideDiameter'] ||
         material.characteristics['outsideDiameter'].znach,
-      editable: !material.characteristics['outsideDiameter'].used
+      editable:
+        material.typeMaterial?.characteristics['outsideDiameter'].znach !==
+        MaterialCharacterTypeEnum.permanent
     });
   }
 
@@ -70,7 +81,9 @@ export const useWorkpieceCharacterizationItems = (
       znach:
         defaultValue?.['thickness'] ||
         material.characteristics['thickness'].znach,
-      editable: !material.characteristics['thickness'].used
+      editable:
+        material.typeMaterial?.characteristics['thickness'].znach !==
+        MaterialCharacterTypeEnum.permanent
     });
   }
 
@@ -82,7 +95,9 @@ export const useWorkpieceCharacterizationItems = (
       znach:
         defaultValue?.['areaCrossSectional'] ||
         material.characteristics['areaCrossSectional'].znach,
-      editable: !material.characteristics['areaCrossSectional'].used
+      editable:
+        material.typeMaterial?.characteristics['areaCrossSectional'].znach !==
+        MaterialCharacterTypeEnum.permanent
     });
   }
 
