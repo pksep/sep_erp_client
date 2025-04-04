@@ -67,7 +67,7 @@
             <multiselect
               v-model="item.selectedUsers"
               :options="state.getUsersForMultiselect"
-              mode="multiple"
+              mode="single"
               :close-on-select="false"
               placeholder="Выбрать исполнителей"
               :searchable="true"
