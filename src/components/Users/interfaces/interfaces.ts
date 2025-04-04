@@ -131,5 +131,6 @@ export interface IModalCropperdAvatar extends IYModal {
 export interface IModalHistoryActionProps {
   type: string;
   open: boolean;
+  objectId?: number;
   name: Array<IModalHistoryActionName>;
 }
