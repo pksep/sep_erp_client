@@ -45,9 +45,7 @@
               data-testId="BaseTechInvPage-Content-Row-Column-2-Table"
               :type="PaginationTableTypes.subtype"
               class="base-tech-inv-page__table"
-              @pagination-function="
-                inventaryStore.fetchInventarySubypePagination
-              "
+              @pagination-function="debounceSubtypeFetch"
               @unmount-clear-items="clearInventarySubtype"
               @change="clickItem"
             />
@@ -166,7 +164,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
+import { debounce, random } from 'lodash';
 import ModalAddEdit from '@/components/Inventary/ModalAddEdit';
 import { computed, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
@@ -210,6 +208,14 @@ const state = reactive({
 });
 const subtypeInventaryRef = ref(null);
 const typeInventarRef = ref(null);
+
+//Нужна задержка из-за дублирования запроса при обновление typeId
+// дублирование происходит при срабатывание watch внутри PaginationTableNew
+const debounceSubtypeFetch = debounce(
+  inventaryStore.fetchInventarySubypePagination,
+  200
+);
+
 const unmount = async (res: IModalInventoryActionDto): Promise<void> => {
   if (res.type === InventoryTypeEnity.TYPE) {
     if (res.action == 'edit')
@@ -247,8 +253,6 @@ const showConfirmRemove = (): void => {
 };
 
 const clickItem = async (parametrs: { id: number; type: string }) => {
-  state.loader = true;
-
   if (parametrs.type === PaginationTableTypes.type) {
     if (state.typeId === parametrs.id) {
       state.typeId = null;
@@ -273,8 +277,6 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
       );
     }
   }
-
-  state.loader = false;
 };
 
 const create = (inventary: InventoryTypeEnity): void => {

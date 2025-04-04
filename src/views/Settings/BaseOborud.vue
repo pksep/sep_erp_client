@@ -40,9 +40,7 @@
               data-testId="BaseOborud-Content-Column-2-Table"
               :type-id="state.typeId"
               :type="PaginationTableTypes.subtype"
-              @pagination-function="
-                equipmentStore.fetchEquipmentSubtypePagination
-              "
+              @pagination-function="debounceSubtypeFetch"
               @unmount-clear-items="clearEquipmentSubtype"
               @change="clickItem"
             />
@@ -161,7 +159,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
+import { debounce, random } from 'lodash';
 import { computed, onMounted, reactive, ref } from 'vue';
 import ModalAddEditEquipment from '@/components/Equipment/ModalAddEditEquipment';
 import { useAuthStore } from '@/stores/auth';
@@ -200,6 +198,14 @@ const state = reactive({
 });
 const subtypeEquipmentRef = ref(null);
 const typeEquipmentRef = ref(null);
+
+//Нужна задержка из-за дублирования запроса при обновление typeId
+// дублирование происходит при срабатывание watch внутри PaginationTableNew
+const debounceSubtypeFetch = debounce(
+  equipmentStore.fetchEquipmentSubtypePagination,
+  200
+);
+
 const unmount = async (res: IModalEquipmentActionDto): Promise<void> => {
   state.loader = true;
 
@@ -249,8 +255,6 @@ const showConfirmRemove = (): void => {
 };
 
 const clickItem = async (parametrs: { id: number; type: string }) => {
-  state.loader = true;
-
   if (parametrs.type === PaginationTableTypes.type) {
     if (state.typeId === parametrs.id) {
       state.typeId = null;
@@ -276,8 +280,6 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
       );
     }
   }
-
-  state.loader = false;
 };
 const clearEquipmentType = () => {
   equipmentStore.clearEquipmentType();

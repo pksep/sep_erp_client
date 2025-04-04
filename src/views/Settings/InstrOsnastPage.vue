@@ -8,11 +8,10 @@
           <div class="instr-osnast-page__column">
             <PaginationTableNew
               ref="typeInstrumentRef"
-              title="Тип (инструмента или оснастки)"
+              title="Тип (Инструмента или оснастки)"
               is-type-table
               :items="state.allTypeInstrument"
               :count="state.allTypeInstrumentCount"
-              :sub-type-id="state.subTypeId"
               :type-id="state.typeId"
               :type="PaginationTableTypes.type"
               class="instr-osnast-page__table"
@@ -34,9 +33,7 @@
               title="Подтип"
               :type="PaginationTableTypes.subtype"
               class="instr-osnast-page__table"
-              @pagination-function="
-                instrumentStore.fetchAllSubtypeInstrumentPagination
-              "
+              @pagination-function="debounceSubtypeFetch"
               @unmount-clear-items="clearSubtypeInstrument"
               @change="clickItem"
             />
@@ -154,17 +151,17 @@
 </template>
 
 <script setup lang="ts">
-import { random } from 'lodash';
+import { debounce, random } from 'lodash';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useInstrumentStore } from '@/stores/instrument';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
-import BasePage from '@/components/BasePage/BasePage.vue';
-import PaginationTableNew from '@/UI/PaginationTableNew.vue';
-import ModalConfirm from '@/UI/ModalConfirm.vue';
+import BasePage from '@/components/BasePage/BasePage';
+import PaginationTableNew from '@/UI/PaginationTableNew';
+import ModalConfirm from '@/UI/ModalConfirm';
 import { InstrumentTypeEnity } from '@/components/Instrument/enum';
 import { IModalInstrumentActionDto } from '@/components/Instrument/interfaces/interfaces';
-import ModalAddEditInstrument from '@/components/Instrument/ModalAddEditInstrument.vue';
+import ModalAddEditInstrument from '@/components/Instrument/ModalAddEditInstrument';
 
 const instrumentStore = useInstrumentStore();
 const authStore = useAuthStore();
@@ -201,6 +198,13 @@ const state = reactive({
 
 const subtypeInstrumentRef = ref(null);
 const typeInstrumentRef = ref(null);
+
+//Нужна задержка из-за дублирования запроса при обновление typeId
+// дублирование происходит при срабатывание watch внутри PaginationTableNew
+const debounceSubtypeFetch = debounce(
+  instrumentStore.fetchAllSubtypeInstrumentPagination,
+  200
+);
 
 const unmount = async (res: IModalInstrumentActionDto): Promise<void> => {
   if (res.type === InstrumentTypeEnity.TYPE) {
@@ -258,9 +262,10 @@ const clearTypeInstrument = (): void => {
   instrumentStore.clearTypeInstrument();
 };
 
-const clickItem = async (parametrs: { id: number; type: string }) => {
-  state.loader = true;
-
+const clickItem = async (parametrs: {
+  id: number;
+  type: string;
+}): Promise<void> => {
   if (parametrs.type === PaginationTableTypes.type) {
     if (state.typeId === parametrs.id) {
       state.typeId = null;
@@ -268,11 +273,11 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
     } else {
       state.typeId = parametrs.id;
       state.instrumentType = await instrumentStore.getOneInstrumentType(
-        state.typeId
+        parametrs.id
       );
     }
-    subtypeInstrumentRef.value.clearFilters();
     state.subTypeId = null;
+    subtypeInstrumentRef.value.clearFilters();
   }
 
   if (parametrs.type === PaginationTableTypes.subtype) {
@@ -286,8 +291,6 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
       );
     }
   }
-
-  state.loader = false;
 };
 
 const create = (instrument): void => {
