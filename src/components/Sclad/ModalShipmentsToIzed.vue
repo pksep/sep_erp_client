@@ -1,12 +1,11 @@
 <template>
-  <section :data-testid="props.dataTestid">
-    <Loader v-if="state.loader" data-testid="ModalShipmentsToIzed-Loader" />
-    <YModal
-      v-else
-      :open="state.openModal"
-      @close="destroyModalF"
-      data-testid="ModalShipmentsToIzed-RightMenu-Modal"
-    >
+  <YModal
+    :open="state.openModal"
+    @close="destroyModalF"
+    data-testid="ModalShipmentsToIzed-RightMenu-Modal"
+  >
+    <section :data-testid="props.dataTestid">
+      <Loader v-if="state.loader" data-testid="ModalShipmentsToIzed-Loader" />
       <h3 data-testid="ModalShipmentsToIzed-Title">Список заказов</h3>
       <p v-if="state.izdels" data-testid="ModalShipmentsToIzed-Type-Name">
         Для
@@ -219,7 +218,7 @@
           </p>
         </div>
       </div>
-    </YModal>
+    </section>
     <ModalShipments
       :key="state.keyModalShipments"
       v-if="state.shipmentsId"
@@ -243,7 +242,7 @@
       :data-testid="`ModalShipmentsToIzed-ModalNeedShipmentsToSclad${state.shipmentsId}`"
       v-if="state.modalNeedShipKey && props.id"
     />
-  </section>
+  </YModal>
 </template>
 <script setup lang="ts">
 /**

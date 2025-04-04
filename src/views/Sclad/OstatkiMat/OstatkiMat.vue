@@ -325,7 +325,7 @@ const clearAllState = () => {
   materialStore.clearCascheMaterial();
   instrumentStore.clearCascheInstrument();
   equipmentStore.clearCascheEquipment();
-  inventaryStore.clearCascheInventary();
+  inventaryStore.clearCacheInventary();
 
   state.selectItems = [];
 };

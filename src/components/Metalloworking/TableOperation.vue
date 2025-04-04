@@ -775,8 +775,8 @@
       </table>
     </div>
     <ModalOpenFile
-      :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
+      :parametrs="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
       :data-testid="`TableOperation-OpenFile${state.keyWhenModalGenerateFileOpen}`"
     />

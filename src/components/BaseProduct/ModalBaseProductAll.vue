@@ -11,11 +11,9 @@
     >
       <div data-testid="ModalBaseProductAll-product-TableContainer">
         <TableProduct
-          :width="'auto'"
           @unmount_set_product="setProduct"
           @unmount_db_set_product="infoModalProduct"
           data-testid="ModalBaseProductAll-TableProduct"
-          light
         />
         <p
           class="btn_align_p"
@@ -32,12 +30,10 @@
       </div>
       <div data-testid="ModalBaseProductAll-Cbed-TableContainer">
         <TableCbed
-          :width="'auto'"
           @unmount_set_cbed="setCbed"
           @unmount_db_set_cbed="infoModalCbed"
           :listCbed="state.oneProductListCbed"
           data-testid="ModalBaseProductAll-TableCbed"
-          light
         />
         <p
           class="btn_align_p"
@@ -54,12 +50,10 @@
       </div>
       <div data-testid="ModalBaseProductAll-Detal-TableContainer">
         <TableDetal
-          :width="'auto'"
           @unmount_set_detal="setDetals"
           @unmount_db_set_detal="infoDetal"
           :listDetal="state.oneProductListDetal"
           data-testid="ModalBaseProductAll-TableDetal"
-          light
         />
         <p
           v-if="props.isShowDetal"
@@ -478,15 +472,17 @@ h3 {
   padding: 30px;
 }
 
-:deep(.table-yui-kit__border:first-child) {
-  margin-left: 0;
-  & .table-yui-kit__tbody {
-    height: calc(100vh - 370px);
-  }
+:deep(table.table-yui-kit tbody.table-yui-kit__tbody) {
+  height: calc(100vh - 440px);
 }
 
 .main_table_control {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.header_block input[type='text'] {
+  width: 100%;
 }
 </style>
