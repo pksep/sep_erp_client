@@ -146,7 +146,7 @@
 <script setup lang="ts">
 import { reactive, watch } from 'vue';
 import type { ICharacteristicTableProps } from './interfaces/interfaces';
-import { ActionEntityTypes, UnitsEnum } from '@sep-erp-server/zod-shared';
+import { UnitsEnum } from '@sep-erp-server/zod-shared';
 
 const props = defineProps<ICharacteristicTableProps>();
 
@@ -169,19 +169,8 @@ const removeCharacteristic = (inx): void => {
 
 watch(
   () => props.modelValue,
-  () => {
-    const disableItemsCount =
-      props.entityType === ActionEntityTypes.product ? 2 : 1;
-    state.characteristic = model.value.map((item, key) => {
-      return key < disableItemsCount && !item.znach?.showModal
-        ? {
-            ...item,
-            disabled: true,
-            znach: item.znach || 0,
-            editableZnach: props.entityType === ActionEntityTypes.product
-          }
-        : item;
-    });
+  value => {
+    state.characteristic = value;
   }
 );
 </script>

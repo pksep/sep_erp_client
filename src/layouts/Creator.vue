@@ -234,7 +234,7 @@ const state = reactive({
     responsible: 0,
     description: '',
     characteristic: [],
-    parameters: [],
+    parametrs: [],
     list: {
       material: [],
       detal: props.is === ActionEntityTypes.detal ? null : [],
@@ -320,6 +320,7 @@ const unmountFileModal = (res): void => {
 const unmountTechProcess = (techProcesses): void => {
   if (!techProcesses?.id) return;
   state.obj.techProcesses = techProcesses;
+  console.log(state.obj.techProcesses);
 };
 
 const checkDesignationUniq = async () => {
@@ -470,6 +471,23 @@ const save = async (): Promise<void> => {
   state.formData = null;
 };
 
+const updateArrayObjects = (targetObj, editable) => {
+  if (targetObj) {
+    const disableItemsCount = ActionEntityTypes.product ? 2 : 1;
+    targetObj = targetObj.map((item, index) => {
+      if (index < disableItemsCount) {
+        return {
+          ...item,
+          disabled: true,
+          editableZnach: props.is !== ActionEntityTypes.detal && editable
+        };
+      }
+      return item;
+    });
+  }
+  return targetObj;
+};
+
 watch(
   () => obj.value,
   () => {
@@ -478,6 +496,11 @@ watch(
       state.obj = obj.value;
     } else {
       state.obj = { ...state.obj, ...obj.value };
+      state.obj.parametrs = updateArrayObjects(state.obj.parametrs, false);
+      state.obj.characteristic = updateArrayObjects(
+        state.obj.characteristic,
+        true
+      );
     }
     state.tableSpecification = useSpecificationItems({
       entity: {
@@ -503,7 +526,7 @@ const fillCharacterestic = (): void => {
       name: 'Рекомендуемый остаток',
       ez: 'шт',
       znach: 0,
-      disabled: 0
+      disabled: true
     }
   ];
   if (props.is === ActionEntityTypes.product) {
@@ -542,6 +565,11 @@ onMounted(async () => {
   }
   if (props.action !== ActionsEnum.create) {
     state.obj = JSON.parse(JSON.stringify(obj.value));
+    state.obj.parametrs = updateArrayObjects(state.obj.parametrs, false);
+    state.obj.characteristic = updateArrayObjects(
+      state.obj.characteristic,
+      true
+    );
   } else if (obj.value) {
     state.obj = { ...obj.value, ...state.obj };
   }
