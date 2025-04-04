@@ -33,9 +33,9 @@
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue';
-import type { ICharacteristicTableProps } from './interfaces/interfaces';
+import { reactive, watchEffect } from 'vue';
 import { UnitsEnum } from '@sep-erp-server/zod-shared';
+import type { ICharacteristicTableProps } from './interfaces/interfaces';
 
 const props = defineProps<ICharacteristicTableProps>();
 
@@ -54,6 +54,10 @@ const defaultParametrs = [
 const state = reactive({
   characteristic: model.value || defaultParametrs,
   units: Object.values(UnitsEnum)
+});
+
+watchEffect(() => {
+  state.characteristic = model.value;
 });
 </script>
 

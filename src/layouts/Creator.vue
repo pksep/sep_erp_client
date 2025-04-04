@@ -191,7 +191,7 @@
   </main>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
@@ -479,7 +479,7 @@ const updateArrayObjects = (targetObj, editable) => {
         return {
           ...item,
           disabled: true,
-          editableZnach: props.is !== ActionEntityTypes.detal && editable
+          editableZnach: editable
         };
       }
       return item;
@@ -488,31 +488,41 @@ const updateArrayObjects = (targetObj, editable) => {
   return targetObj;
 };
 
-watch(
-  () => obj.value,
-  () => {
+const fillCharacteriticWithUpdate = (): void => {
+  if (props.action == ActionsEnum.create) {
     fillCharacterestic();
-    if (props.action !== ActionsEnum.create) {
-      state.obj = obj.value;
-    } else {
-      state.obj = { ...state.obj, ...obj.value };
+  }
+  if (props.action !== ActionsEnum.create) {
+    state.obj = obj.value;
+    if (props.is !== ActionEntityTypes.detal) {
       state.obj.parametrs = updateArrayObjects(state.obj.parametrs, false);
       state.obj.characteristic = updateArrayObjects(
         state.obj.characteristic,
         true
       );
+    } else {
+      state.obj.characteristic = updateArrayObjects(
+        state.obj.characteristic,
+        false
+      );
+      state.obj.parametrs = state.obj.parametrs.map(item => ({
+        ...item,
+        znach: item.znach || 0
+      }));
     }
-    state.tableSpecification = useSpecificationItems({
-      entity: {
-        cbed: state.obj.list?.cbed,
-        detal: state.obj.list?.detal,
-        pokDet: state.obj.list?.pokDet,
-        material: state.obj.list?.material
-      }
-    });
-  },
-  { deep: true }
-);
+  } else {
+    state.obj = { ...state.obj, ...obj.value };
+  }
+
+  state.tableSpecification = useSpecificationItems({
+    entity: {
+      cbed: state.obj.list?.cbed,
+      detal: state.obj.list?.detal,
+      pokDet: state.obj.list?.pokDet,
+      material: state.obj.list?.material
+    }
+  });
+};
 
 const handleChangeIsCustom = (checked: boolean): void => {
   state.obj.name = checked
@@ -560,35 +570,13 @@ const fillCharacterestic = (): void => {
 };
 
 onMounted(async () => {
-  if (props.action == ActionsEnum.create) {
-    fillCharacterestic();
-  }
-  if (props.action !== ActionsEnum.create) {
-    state.obj = JSON.parse(JSON.stringify(obj.value));
-    state.obj.parametrs = updateArrayObjects(state.obj.parametrs, false);
-    state.obj.characteristic = updateArrayObjects(
-      state.obj.characteristic,
-      true
-    );
-  } else if (obj.value) {
-    state.obj = { ...obj.value, ...state.obj };
-  }
-
+  fillCharacteriticWithUpdate();
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   defaultOptionResponsible.value = state.getUsers.find(
     val => val.id === state.obj.responsible
   )?.login;
   state.loader = false;
-
-  state.tableSpecification = useSpecificationItems({
-    entity: {
-      cbed: state.obj.list?.cbed,
-      detal: state.obj.list?.detal,
-      pokDet: state.obj.list?.pokDet,
-      material: state.obj.list?.material
-    }
-  });
 });
 </script>
 
