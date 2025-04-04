@@ -1,129 +1,118 @@
 <template>
-  <div class="right-menu-modal" :data-testid="props.dataTestid">
+  <YModal
+    :open="state.openModal"
+    @close="destroyModalF"
+    :data-testid="props.dataTestid"
+  >
     <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalAddEditEquipment-destroyModalLeft"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalAddEditEquipment-destroyModalRight"
+      v-if="props.parametrs.equipment == 'TYPE'"
+      data-testid="ModalAddEditEquipment-ParametersEquipment"
     >
-      <div :style="hiddens" data-testid="ModalAddEditEquipment-hiddens">
-        <div
-          v-if="props.parametrs.equipment == 'TYPE'"
-          data-testid="ModalAddEditEquipment-ParametersEquipment"
-        >
-          <h3 data-testid="ModalAddEditEquipment-title-type">
-            {{ state.titleapp }} типа оборудования
-          </h3>
-          <div class="block" data-testid="ModalAddEditEquipment-Block">
-            <p
-              class="p_modal_name"
-              data-testid="ModalAddEditEquipment-ModalName"
-            >
-              <span data-testid="ModalAddEditEquipment-ModalName-Span"
-                >Наименование:
-              </span>
-              <input
-                type="text"
-                v-model.trim="state.inputs"
-                data-testid="ModalAddEditEquipment-ModalName-Input"
-              />
-            </p>
-          </div>
-          <div
-            class="btn-control out-btn-control"
-            v-if="state.hasAcess"
-            data-testid="ModalAddEditEquipment-buttonControl-Out"
-          >
-            <button
-              class="btn-status btn-black"
-              v-if="props.parametrs.type == 'create'"
-              @click="create"
-              data-testid="ModalAddEditEquipment-Button-Create"
-            >
-              Сохранить
-            </button>
-            <button
-              class="btn-status btn-black"
-              v-if="props.parametrs.type == 'edit'"
-              @click="update"
-              data-testid="ModalAddEditEquipment-Button-Update"
-            >
-              Сохранить
-            </button>
-            <button
-              class="btn-status"
-              @click="
-                () => {
-                  destroyModalF();
-                }
-              "
-              data-testid="ModalAddEditEquipment-Button-Cancel"
-            >
-              Отменить
-            </button>
-          </div>
-        </div>
-        <p
-          v-if="props.parametrs.parent"
-          data-testid="ModalAddEditEquipment-TypeInfo"
-        >
-          <span style="font-weight: bold">Тип: </span
-          ><span>{{ props.parametrs.parent.name }}</span>
+      <h3 data-testid="ModalAddEditEquipment-title-type">
+        {{ state.titleapp }} типа оборудования
+      </h3>
+      <div class="block" data-testid="ModalAddEditEquipment-Block">
+        <p class="p_modal_name" data-testid="ModalAddEditEquipment-ModalName">
+          <span data-testid="ModalAddEditEquipment-ModalName-Span"
+            >Наименование:
+          </span>
+          <input
+            type="text"
+            v-model.trim="state.inputs"
+            data-testid="ModalAddEditEquipment-ModalName-Input"
+          />
         </p>
-        <div v-if="props.parametrs.equipment == 'PODTYPE'">
-          <h3 data-testid="ModalAddEditEquipment-Title-Subtype">
-            {{ state.titleapp }} подтипа оборудования
-          </h3>
-          <div class="block">
-            <p style="align-items: center">
-              <span>Наименование: </span>
-              <input
-                type="text"
-                v-model.trim="state.inputs"
-                data-testid="ModalAddEditEquipment-InputName-Subtype"
-              />
-            </p>
-          </div>
-          <div
-            class="btn-control out-btn-control"
-            v-if="state.hasAcess"
-            data-testid="ModalAddEditEquipment-buttonControl"
-          >
-            <button
-              class="btn-status btn-black"
-              v-if="props.parametrs.type == 'create'"
-              @click="create"
-              data-testid="ModalAddEditEquipment-button-createSubtype"
-            >
-              Сохранить
-            </button>
-            <button
-              class="btn-status btn-black"
-              v-if="props.parametrs.type == 'edit'"
-              @click="update"
-              data-testid="ModalAddEditEquipment-button-UpdateSubtype"
-            >
-              Сохранить
-            </button>
-            <button
-              class="btn-status"
-              @click="
-                () => {
-                  destroyModalF();
-                }
-              "
-              data-testid="ModalAddEditEquipment-button-CancelSubtype"
-            >
-              Отменить
-            </button>
-          </div>
-        </div>
+      </div>
+      <div
+        class="btn-control out-btn-control"
+        v-if="state.hasAcess"
+        data-testid="ModalAddEditEquipment-buttonControl-Out"
+      >
+        <button
+          class="btn-status btn-black"
+          v-if="props.parametrs.type == 'create'"
+          @click="create"
+          data-testid="ModalAddEditEquipment-Button-Create"
+        >
+          Сохранить
+        </button>
+        <button
+          class="btn-status btn-black"
+          v-if="props.parametrs.type == 'edit'"
+          @click="update"
+          data-testid="ModalAddEditEquipment-Button-Update"
+        >
+          Сохранить
+        </button>
+        <button
+          class="btn-status"
+          @click="
+            () => {
+              destroyModalF();
+            }
+          "
+          data-testid="ModalAddEditEquipment-Button-Cancel"
+        >
+          Отменить
+        </button>
       </div>
     </div>
-  </div>
+    <p
+      v-if="props.parametrs.parent"
+      data-testid="ModalAddEditEquipment-TypeInfo"
+    >
+      <span style="font-weight: bold">Тип: </span
+      ><span>{{ props.parametrs.parent.name }}</span>
+    </p>
+    <div v-if="props.parametrs.equipment == 'PODTYPE'">
+      <h3 data-testid="ModalAddEditEquipment-Title-Subtype">
+        {{ state.titleapp }} подтипа оборудования
+      </h3>
+      <div class="block">
+        <p style="align-items: center">
+          <span>Наименование: </span>
+          <input
+            type="text"
+            v-model.trim="state.inputs"
+            data-testid="ModalAddEditEquipment-InputName-Subtype"
+          />
+        </p>
+      </div>
+      <div
+        class="btn-control out-btn-control"
+        v-if="state.hasAcess"
+        data-testid="ModalAddEditEquipment-buttonControl"
+      >
+        <button
+          class="btn-status btn-black"
+          v-if="props.parametrs.type == 'create'"
+          @click="create"
+          data-testid="ModalAddEditEquipment-button-createSubtype"
+        >
+          Сохранить
+        </button>
+        <button
+          class="btn-status btn-black"
+          v-if="props.parametrs.type == 'edit'"
+          @click="update"
+          data-testid="ModalAddEditEquipment-button-UpdateSubtype"
+        >
+          Сохранить
+        </button>
+        <button
+          class="btn-status"
+          @click="
+            () => {
+              destroyModalF();
+            }
+          "
+          data-testid="ModalAddEditEquipment-button-CancelSubtype"
+        >
+          Отменить
+        </button>
+      </div>
+    </div>
+  </YModal>
 </template>
 <script setup lang="ts">
 /**
@@ -135,7 +124,6 @@
 
 import { computed, onMounted, reactive } from 'vue';
 import { showMessage } from '@/utils';
-import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { IModalAddEditEquipmentProps } from '@/components/Equipment/interfaces/interfaces';
 
@@ -143,16 +131,19 @@ const authStore = useAuthStore();
 
 const emits = defineEmits(['unmount']);
 const props = withDefaults(defineProps<IModalAddEditEquipmentProps>(), {});
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emits);
 
 const state = reactive({
   titleapp: 'Добавление',
   inputs: '',
+  openModal: false,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseEquipment', 'changeEverything')
   )
 });
+
+const destroyModalF = (): void => {
+  state.openModal = false;
+};
 
 const create = () => {
   if (state.inputs.length < 3)
@@ -176,6 +167,7 @@ const update = () => {
 };
 
 onMounted(() => {
+  state.openModal = true;
   if (props.parametrs.type != 'create') state.titleapp = 'Редактирование';
   if (props.parametrs.type == 'edit') state.inputs = props.parametrs.data.name;
 });

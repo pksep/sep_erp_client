@@ -457,7 +457,8 @@
     </div>
     <ModalDescription
       v-if="state.showDescriptionModal"
-      :key="state.descriptionKey"
+      @close="state.showDescriptionModal = false"
+      :open-modal="state.showDescriptionModal"
       :parametrs="state.description"
       :data-testid="`DeficitIzd-ModalDescription${state.descriptionKey}`"
     />

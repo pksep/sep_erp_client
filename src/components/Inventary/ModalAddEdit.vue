@@ -1,106 +1,92 @@
 <template>
-  <div class="right-menu-modal" :data-testid="props.dataTestid">
+  <YModal
+    :open="state.openModal"
+    @close="destroyModalF"
+    :data-testid="props.dataTestid"
+  >
     <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalAddEdit-Destroy"
-    ></div>
-    <div :class="destroyModalRight" data-testid="ModalAddEdit-Destroy-Right">
-      <div :style="hiddens" data-testid="ModalAddEdit-Destroy-hiddens">
-        <div
-          v-if="parametrs.inventary == 'TYPE'"
-          data-testid="ModalAddEdit-Destroy-Inventary"
-        >
-          <h3 data-testid="ModalAddEdit-Input-Headings">
-            {{ state.titleapp }} типа непроизв. техники и инвентаря
-          </h3>
-          <div class="block" data-testid="ModalAddEdit-Input-Block">
-            <p class="p_modal_name" data-testid="ModalAddEdit-Input-ModalName">
-              <span data-testid="ModalAddEdit-Input-NameText"
-                >Наименование:
-              </span>
-              <input
-                type="text"
-                v-model.trim="state.inputs"
-                data-testid="ModalAddEdit-Input-Name"
-              />
-            </p>
-          </div>
-        </div>
-        <p v-if="parametrs.parent" data-testid="ModalAddEdit-Parametrs">
-          <span
-            data-testid="ModalAddEdit-Parametrs-Type"
-            style="font-weight: bold"
-            >Тип:
-          </span>
-          <span data-testid="ModalAddEdit-Parametrs-Name" npo-copy>{{
-            parametrs.parent.name
-          }}</span>
+      v-if="parametrs.inventary == 'TYPE'"
+      data-testid="ModalAddEdit-Destroy-Inventary"
+    >
+      <h3 data-testid="ModalAddEdit-Input-Headings">
+        {{ state.titleapp }} типа непроизв. техники и инвентаря
+      </h3>
+      <div class="block" data-testid="ModalAddEdit-Input-Block">
+        <p class="p_modal_name" data-testid="ModalAddEdit-Input-ModalName">
+          <span data-testid="ModalAddEdit-Input-NameText">Наименование: </span>
+          <input
+            type="text"
+            v-model.trim="state.inputs"
+            data-testid="ModalAddEdit-Input-Name"
+          />
         </p>
-        <div
-          data-testid="ModalAddEdit-InventaryTypes"
-          v-if="parametrs.inventary == 'PODTYPE'"
-        >
-          <h3 data-testid="ModalAddEdit-InventaryTypes-Title">
-            {{ state.titleapp }} подтипа непроизв. техники и инвентаря
-          </h3>
-          <div class="block" data-testid="ModalAddEdit-Block">
-            <p
-              class="p_modal_name"
-              data-testid="ModalAddEdit-ParagraphModalName"
-            >
-              <span data-testid="ModalAddEdit-ModalName-Text"
-                >Наименование:
-              </span>
-              <input
-                data-testid="ModalAddEdit-ModalName-Inputs"
-                type="text"
-                v-model.trim="state.inputs"
-              />
-            </p>
-          </div>
-        </div>
-        <div
-          class="container__out-btn-control"
-          data-testid="ModalAddEdit-ModalName-ButtonControl"
-        >
-          <div
-            class="btn-control out-btn-control wh_25p"
-            v-if="state.hasAcess"
-            data-testid="ModalAddEdit-ModalName-ButtonControlOut"
-          >
-            <button
-              class="btn-status btn-black"
-              v-if="parametrs.type == 'create'"
-              @click="create"
-              data-testid="ModalAddEdit-Button-Save"
-            >
-              Сохранить
-            </button>
-            <button
-              class="btn-status btn-black"
-              v-if="parametrs.type == 'edit'"
-              @click="update"
-              data-testid="ModalAddEdit-Button-Save"
-            >
-              Сохранить
-            </button>
-            <button
-              class="btn-status"
-              @click="
-                () => {
-                  destroyModalF();
-                }
-              "
-              data-testid="ModalAddEdit-Button-Cancel"
-            >
-              Отменить
-            </button>
-          </div>
-        </div>
       </div>
     </div>
-  </div>
+    <p v-if="parametrs.parent" data-testid="ModalAddEdit-Parametrs">
+      <span data-testid="ModalAddEdit-Parametrs-Type" style="font-weight: bold"
+        >Тип:
+      </span>
+      <span data-testid="ModalAddEdit-Parametrs-Name" npo-copy>{{
+        parametrs.parent.name
+      }}</span>
+    </p>
+    <div
+      data-testid="ModalAddEdit-InventaryTypes"
+      v-if="parametrs.inventary == 'PODTYPE'"
+    >
+      <h3 data-testid="ModalAddEdit-InventaryTypes-Title">
+        {{ state.titleapp }} подтипа непроизв. техники и инвентаря
+      </h3>
+      <div class="block" data-testid="ModalAddEdit-Block">
+        <p class="p_modal_name" data-testid="ModalAddEdit-ParagraphModalName">
+          <span data-testid="ModalAddEdit-ModalName-Text">Наименование: </span>
+          <input
+            data-testid="ModalAddEdit-ModalName-Inputs"
+            type="text"
+            v-model.trim="state.inputs"
+          />
+        </p>
+      </div>
+    </div>
+    <div
+      class="container__out-btn-control"
+      data-testid="ModalAddEdit-ModalName-ButtonControl"
+    >
+      <div
+        class="btn-control out-btn-control wh_25p"
+        v-if="state.hasAcess"
+        data-testid="ModalAddEdit-ModalName-ButtonControlOut"
+      >
+        <button
+          class="btn-status btn-black"
+          v-if="parametrs.type == 'create'"
+          @click="create"
+          data-testid="ModalAddEdit-Button-Save"
+        >
+          Сохранить
+        </button>
+        <button
+          class="btn-status btn-black"
+          v-if="parametrs.type == 'edit'"
+          @click="update"
+          data-testid="ModalAddEdit-Button-Save"
+        >
+          Сохранить
+        </button>
+        <button
+          class="btn-status"
+          @click="
+            () => {
+              destroyModalF();
+            }
+          "
+          data-testid="ModalAddEdit-Button-Cancel"
+        >
+          Отменить
+        </button>
+      </div>
+    </div>
+  </YModal>
 </template>
 <script setup lang="ts">
 /**
@@ -112,18 +98,16 @@
 
 import { computed, onMounted, reactive } from 'vue';
 import { showMessage } from '@/utils';
-import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { IModalAddEditProps } from '@/components/Inventary/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emits);
 const authStore = useAuthStore();
 
 const props = withDefaults(defineProps<IModalAddEditProps>(), {});
 const state = reactive({
   titleapp: 'Добавление',
+  openModal: false,
   inputs: '',
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
@@ -134,6 +118,10 @@ const state = reactive({
     )
   )
 });
+
+const destroyModalF = (): void => {
+  state.openModal = false;
+};
 
 const create = () => {
   if (state.inputs.length < 3)
@@ -162,6 +150,7 @@ const update = () => {
 onMounted(() => {
   if (props.parametrs.type != 'create') state.titleapp = 'Редактирование';
   if (props.parametrs.type == 'edit') state.inputs = props.parametrs.data.name;
+  state.openModal = true;
 });
 </script>
 
