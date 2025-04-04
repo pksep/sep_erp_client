@@ -15,6 +15,7 @@
           @unmount_set_product="setProduct"
           @unmount_db_set_product="infoModalProduct"
           data-testid="ModalBaseProductAll-TableProduct"
+          light
         />
         <p
           class="btn_align_p"
@@ -36,6 +37,7 @@
           @unmount_db_set_cbed="infoModalCbed"
           :listCbed="state.oneProductListCbed"
           data-testid="ModalBaseProductAll-TableCbed"
+          light
         />
         <p
           class="btn_align_p"
@@ -57,6 +59,7 @@
           @unmount_db_set_detal="infoDetal"
           :listDetal="state.oneProductListDetal"
           data-testid="ModalBaseProductAll-TableDetal"
+          light
         />
         <p
           v-if="props.isShowDetal"
@@ -475,17 +478,13 @@ h3 {
   padding: 30px;
 }
 
-.scroll-table {
-  height: 600px;
-  width: 100%;
+:deep(.table-yui-kit__border:first-child) {
+  margin-left: 0;
+  & .table-yui-kit__tbody {
+    height: calc(100vh - 370px);
+  }
 }
-.tb-title {
-  height: 50px;
-  text-align: center;
-}
-.btn-control button {
-  margin: 2px;
-}
+
 .main_table_control {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
