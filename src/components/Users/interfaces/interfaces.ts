@@ -108,6 +108,7 @@ export interface IUsersWorkTableEmit {
 export interface IUserRowInfoProps {
   canDelete?: boolean;
   canEdit?: boolean;
+  isShowDelete?: boolean;
   type?: 'default' | 'additional';
 }
 

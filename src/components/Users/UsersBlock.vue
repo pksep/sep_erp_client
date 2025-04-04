@@ -82,6 +82,7 @@
         <UserRowInfo
           data-testId="UsersBlock-Block-2-ContactInfo-RowInfo"
           :can-edit="!isShow"
+          :is-show-delete="false"
         >
           <template #title>Должность</template>
 
@@ -105,6 +106,7 @@
         <UserRowInfo
           data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-2"
           :can-edit="!isShow"
+          :is-show-delete="false"
         >
           <template #title>Табельный номер</template>
 
@@ -128,6 +130,7 @@
         <UserRowInfo
           data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-3"
           :can-edit="!isShow"
+          :is-show-delete="false"
         >
           <template #title>Логин</template>
 
@@ -151,6 +154,7 @@
         <UserRowInfo
           data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-4"
           :can-edit="!isShow"
+          :is-show-delete="false"
         >
           <template #title>Дата приема на работу</template>
 
@@ -174,6 +178,7 @@
         <UserRowInfo
           data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-5"
           :can-edit="!isShow"
+          :is-show-delete="false"
         >
           <template #title>День рождения</template>
 
@@ -198,6 +203,7 @@
         <UserRowInfo
           data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-6"
           :can-edit="!isShow"
+          :is-show-delete="false"
           v-if="!isShow"
         >
           <template #title>{{ passwordName }}</template>
@@ -430,7 +436,7 @@
     </div>
 
     <div
-      v-if="files.length || isEdit || isCreated"
+      v-if="files?.length || isEdit || isCreated"
       class="users-block__block"
       data-testId="UsersBlock-Block-4"
     >
@@ -656,8 +662,7 @@ import {
   ref,
   toRaw,
   useTemplateRef,
-  watch,
-  watchEffect
+  watch
 } from 'vue';
 
 defineOptions({
@@ -677,7 +682,7 @@ const {
   checkName
 } = useUsersForm();
 const defaultDate: IRangeForDatePicker = {
-  start: new Date(2021, 1, 1),
+  start: new Date(2021, 0, 1),
   end: new Date()
 };
 const { range: rangeDateJobs, handleChange: handleChangeRange } = useCalendar({
@@ -690,7 +695,7 @@ const props = withDefaults(defineProps<IUsersBlockProps>(), {
 const emit = defineEmits<IUsersBlockEmit>();
 
 const loader = ref<boolean>(false);
-const files = ref<IFile[] | null>(null);
+const files = ref<IFile[]>([]);
 const loadedFiles = ref<File[]>();
 const roles = ref<ModelRole[]>([]);
 const imageFile = ref<File | null>(null);
@@ -827,11 +832,13 @@ const computedMarkResultFetch = computed<TMarkResultFetch>(() => {
     responsibleUserIds: [props.user.id]
   };
 
-  if (rangeDateJobs.value.start)
-    result.dateRange.start = getUTCDate(rangeDateJobs.value.start).toString();
+  const clonedRange = structuredClone(toRaw(rangeDateJobs.value));
 
-  if (rangeDateJobs.value.end)
-    result.dateRange.end = getUTCDate(rangeDateJobs.value.end).toString();
+  if (clonedRange.start)
+    result.dateRange.start = getUTCDate(clonedRange.start).toString();
+
+  if (clonedRange.end)
+    result.dateRange.end = getUTCDate(clonedRange.end).toString();
 
   return result;
 });
@@ -845,43 +852,54 @@ const isShowFileBaseModal = ref<boolean>(false);
 const isShowCroppedAvatarModal = ref<boolean>(false);
 const isShowHistoryModal = ref<boolean>(false);
 
-watchEffect(async () => {
-  if (props.user && props.type !== 'create') {
-    user.value = {
-      birthday: props.user.birthday,
-      dateUnWork: props.user.dateUnWork,
-      dateWork: props.user.dateWork,
-      haracteristic: props.user.haracteristic,
-      initial: props.user.initial,
-      last_online: props.user.last_online,
-      login: props.user.login,
-      primetch: props.user.primetch,
-      remote_work: props.user.remote_work,
-      rolesId: props.user.rolesId,
-      tabel: props.user.tabel,
-      image: null,
-      requisites: structuredClone(toRaw(props.user.requisites)),
-      newPassword: null
-    };
+watch(
+  () => props.user,
+  async () => {
+    const request: Promise<any>[] = [];
+    if (props.user) {
+      if (props.type !== 'create') {
+        user.value = {
+          birthday: props.user.birthday,
+          dateUnWork: props.user.dateUnWork,
+          dateWork: props.user.dateWork,
+          haracteristic: props.user.haracteristic,
+          initial: props.user.initial,
+          last_online: props.user.last_online,
+          login: props.user.login,
+          primetch: props.user.primetch,
+          remote_work: props.user.remote_work,
+          rolesId: props.user.rolesId,
+          tabel: props.user.tabel,
+          image: null,
+          requisites: structuredClone(toRaw(props.user.requisites)),
+          newPassword: null
+        };
+      }
 
-    birthday.value = getDateFromNormal(props.user.birthday);
+      rangeDateJobs.value = defaultDate;
 
-    files.value = props.user.documents;
-    imageSrc.value = props.user.image;
-    imageFile.value = null;
-    rangeDateJobs.value = defaultDate;
+      birthday.value = getDateFromNormal(props.user.birthday);
 
-    markTable.clearMarkResults();
-    await markTable.updateData(computedMarkResultFetch.value);
-  } else {
-    user.value = getResetForm();
-    files.value = [];
-    imageSrc.value = '';
-    imageFile.value = null;
+      files.value = props.user?.documents || [];
+
+      imageSrc.value = props.user.image;
+      imageFile.value = null;
+
+      markTable.clearMarkResults();
+      // Помещаем в массив, чтобы не задерживать обновление статичных данных
+      request.push(markTable.updateData(computedMarkResultFetch.value));
+    } else {
+      user.value = getResetForm();
+      files.value = [];
+      imageSrc.value = '';
+      imageFile.value = null;
+    }
+    choosenFiles.value.length = 0;
+    resetUnstageFile();
+
+    await Promise.all(request);
   }
-
-  choosenFiles.value.length = 0;
-});
+);
 
 watch(
   () => user.value.rolesId,
@@ -936,6 +954,16 @@ const setResetData = (): void => {
   imageFile.value = null;
   choosenFiles.value.length = 0;
   rangeDateJobs.value = defaultDate;
+};
+
+const resetUnstageFile = (): void => {
+  unstageFiles.value = {
+    avatar: null,
+    default: [],
+    existing: [],
+    delete: [],
+    formData: undefined
+  };
 };
 
 watch(rangeDateJobs, async () => {
@@ -1161,7 +1189,7 @@ const printFiles = async (): Promise<void> => {
 
           // Проверяем доступность файла перед добавлением
           if (!(await checkFileExists(fullPath))) {
-            showMessage('', `Файл недоступен: ${fullPath}`, 'w');
+            showMessage('', `Файл недоступен: ${fullPath.split('__')[0]}`, 'w');
             return resolve();
           }
 
@@ -1437,9 +1465,6 @@ onMounted(async () => {
 .users-block__icon {
   display: flex;
 }
-:deep(.users-block__calendar_results .date-picker-yui-kit__header-btn > svg) {
-  order: 1;
-}
 
 :deep(.users-block__calendar_small .date-picker-yui-kit__header-btn) {
   padding: 3px 10px;
@@ -1465,7 +1490,6 @@ onMounted(async () => {
   color: var(--black);
 }
 :deep(.users-block__calendar_results .button-yui-kit) {
-  order: 2;
   padding: 0;
   min-height: auto;
 }
@@ -1480,16 +1504,20 @@ onMounted(async () => {
 
 .users-block__row-dropdown {
   position: relative;
-  --width: 12.90750499vw;
+  --width: 13.90750499vw;
 }
 
-.users-block__row-dropdown_small {
+.users-block__row-dropdown.users-block__row-dropdown_small {
   --width: 8.990416667vw;
 }
 
 @media (min-width: 1921px) {
-  .users-block__row-dropdown_small {
+  .users-block__row-dropdown.users-block__row-dropdown_small {
     --width: 9.690416667vw;
+  }
+
+  .users-block__row-dropdown {
+    --width: 15.75750499vw;
   }
 }
 .users-block__row-dropdown_default {

@@ -2,7 +2,7 @@
   <div class="avatar-block" data-testId="AvatarBlock">
     <div class="avatar-block__content" data-testId="AvatarBlock-Content">
       <img
-        v-if="url"
+        v-if="url && isAvalibleImg"
         class="avatar-block__picture"
         :src="formatedUrl"
         :alt
@@ -45,7 +45,7 @@ import {
   IAvatarBlockProps
 } from '@/components/Users/interfaces/interfaces';
 import PATH_TO_SERVER from '@/utils/path';
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 defineOptions({
   name: 'AvatarBlock'
@@ -56,8 +56,31 @@ const emit = defineEmits<IAvatarBlockEmit>();
 
 const formatedUrl = computed(() => {
   if (props.url.split(':')[0] === 'blob') return props.url;
-  return `${PATH_TO_SERVER}${props.url}`;
+  const fullPath = props.url.includes(PATH_TO_SERVER)
+    ? props.url
+    : `${PATH_TO_SERVER}${props.url}`;
+  return fullPath;
 });
+
+const isAvalibleImg = ref<boolean>(false);
+
+const getAvailableImg = (): void => {
+  const img = new Image();
+  img.src = formatedUrl.value;
+
+  img.onload = () => (isAvalibleImg.value = true);
+  img.onerror = () => (isAvalibleImg.value = false);
+};
+
+watch(
+  () => props.url,
+  newUrl => {
+    if (newUrl) {
+      getAvailableImg();
+    }
+  },
+  { immediate: true }
+);
 
 const handleEdit = (event: Event) => {
   const input = event.target as HTMLInputElement;

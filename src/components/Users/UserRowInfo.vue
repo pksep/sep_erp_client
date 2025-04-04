@@ -13,7 +13,7 @@
     </td>
 
     <td
-      v-if="canEdit"
+      v-if="canEdit && isShowDelete"
       class="user-row-info__del"
       :class="classDelete"
       :data-testId="`UserInfoRow-${id}-del`"
@@ -45,6 +45,7 @@ defineOptions({
 const props = withDefaults(defineProps<IUserRowInfoProps>(), {
   canDelete: false,
   canEdit: false,
+  isShowDelete: true,
   type: 'default'
 });
 const emit = defineEmits<IUserRowInfoEmit>();
@@ -82,6 +83,7 @@ const handleDelete = (): void => {
 
 .user-row-info__title {
   background-color: var(--blue9);
+  min-width: 190px;
   width: 37.888198758%;
   font-weight: 700;
 }
@@ -93,6 +95,10 @@ const handleDelete = (): void => {
 .user-row-info__del {
   color: var(--grey2);
   width: 10.351966874%;
+}
+
+.user-row-info::not(:has(.user-row-info__del)) .user-row-info__title {
+  width: 48.240165632%;
 }
 
 .user-row-info__del_can {
