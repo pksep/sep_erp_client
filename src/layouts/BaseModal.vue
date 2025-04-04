@@ -80,9 +80,7 @@
       </div>
     </section>
     <div class="base-modal__section-button-return">
-      <YButton @click="state.openModal = false" type="outline">
-        Отменить
-      </YButton>
+      <YButton @click="closeModal" type="outline"> Отменить </YButton>
       <YButton @click="returnList"> Добавить </YButton>
     </div>
   </YModal>
@@ -131,14 +129,12 @@ const respons = (): void => {
     characteristics: selected.value.characteristics || null
   };
   if (add && !props.getOne) {
-    state.list.push(defaultList);
+    state.list = [...state.list, defaultList];
     return;
   } else if (add && props.getOne) {
     state.list = [defaultList];
     return;
   }
-  emits('response', state.list);
-  state.openModal = false;
 };
 
 const returnList = (): void => {
@@ -148,7 +144,7 @@ const returnList = (): void => {
     if (add && props.getOne) state.list = [selected.value];
   }
   emits('response', state.list);
-  state.openModal = false;
+  closeModal();
 };
 
 watchEffect(() => {
