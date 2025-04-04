@@ -2,13 +2,21 @@
   <div class="filter_select_component" @click="emits('click')">
     <div class="filter_select_component__wrapper">
       <span :class="{ active: props.isOpenModal }">{{ props.title }}</span>
-
-      <YBadges
-        :type="props.selectedLabel ? 'blue' : 'default'"
-        disabled
-        :text="props.selectedLabel || 'Все'"
-        class="filter_select_component__wrapper__badge"
-      />
+      <YTooltip
+        class="filter__header-tooltip"
+        type="blue"
+        :hint="props.selectedLabel"
+        :hint-gap="28"
+        position="top-center"
+        :is-can-show="!!props.selectedLabel"
+      >
+        <YBadges
+          :type="props.selectedLabel ? 'blue' : 'default'"
+          disabled
+          :text="props.selectedLabel || 'Все'"
+          class="filter_select_component__wrapper__badge"
+        />
+      </YTooltip>
       <YButton
         v-if="!!props.selectedLabel"
         size="small"

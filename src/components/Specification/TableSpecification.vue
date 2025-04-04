@@ -106,6 +106,12 @@
                     {{ unit }}
                   </span>
                 </template>
+                <span
+                  v-if="!column.units"
+                  :data-testid="`TableSpecification-TableEntity${column.id}-TableDataUnit`"
+                >
+                  {{ 'шт' }}
+                </span>
               </td>
               <td
                 class="table-yui-kit__td table-yui-kit__td-center"

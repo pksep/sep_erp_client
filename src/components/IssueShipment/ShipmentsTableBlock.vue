@@ -34,7 +34,7 @@
         :shipmentStatus="state.status"
         :shipment_sclad="true"
         :buyer_id="state.selectedBuyer?.id"
-        @unmount="unmount_table_shipments"
+        @unmount="unmountTableShipments"
       />
     </div>
 
@@ -58,6 +58,7 @@ import FilterType from '@/UI/FilterType';
 import FilterSelect from '@/UI/FilterSelect';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer';
 
+const emit = defineEmits(['unmount_select_shipment']);
 const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
   isSclad: false,
   is_print: false,
@@ -119,7 +120,11 @@ const clearAllFilters = async () => {
   state.rangeToTable = null;
   state.status = [statusShipment.order, statusShipment.overbue];
   state.isClearDisabled = true;
-  shipmentsTableRef.value.clearAllFilters();
+};
+
+const unmountTableShipments = sh => {
+  state.selectShipments = sh;
+  emit('unmount_select_shipment', sh);
 };
 
 defineExpose({

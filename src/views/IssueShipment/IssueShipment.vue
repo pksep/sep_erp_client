@@ -17,7 +17,7 @@
         @click="router.push(`/addorder/false/false/${0}`)"
       >
         <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="plus" />
+          <YIcon width="24" height="24" name="plus-small" />
         </template>
         Создать заказ
       </YButton>
@@ -152,5 +152,6 @@ h3 {
   display: flex;
   justify-content: end;
   gap: 10px;
+  height: 40px;
 }
 </style>
