@@ -156,12 +156,12 @@
             <td
               :class="{
                 'table-yui-kit__td left': true,
-                link: !!shipments.buyer
+                link: !!shipments.company
               }"
               width="179"
               @click="openBuyerModal(shipments.company_id)"
             >
-              {{ shipments.buyer ? shipments.company?.name : 'нет' }}
+              {{ shipments.company ? shipments.company?.name : 'нет' }}
             </td>
             <td class="table-yui-kit__td" width="122">
               <div class="td-flex">
