@@ -125,6 +125,9 @@ const handleClickFileName = (id: number): void => {
 .users-file-table__th {
   line-height: 100%;
 }
+.users-file-table__row {
+  min-height: 40px;
+}
 
 .users-file-table__cell:first-child {
   min-width: 68px;

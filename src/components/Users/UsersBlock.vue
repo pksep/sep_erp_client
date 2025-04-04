@@ -410,6 +410,7 @@
           :readonly="isShow"
           v-model="user.primetch"
           type="minor"
+          placeholder="Введите примечание"
           class="users-block__textarea"
           :class="errorClass.primetch"
           data-testId="UsersBlock-Block-3-Info-Textarea"
@@ -428,6 +429,7 @@
           :readonly="isShow"
           v-model="user.haracteristic"
           type="minor"
+          placeholder="Введите характеристики"
           class="users-block__textarea"
           :class="errorClass.haracteristic"
           data-testId="UsersBlock-Block-3-Info-2-textarea"
@@ -857,25 +859,6 @@ watch(
   async () => {
     const request: Promise<any>[] = [];
     if (props.user) {
-      if (props.type !== 'create') {
-        user.value = {
-          birthday: props.user.birthday,
-          dateUnWork: props.user.dateUnWork,
-          dateWork: props.user.dateWork,
-          haracteristic: props.user.haracteristic,
-          initial: props.user.initial,
-          last_online: props.user.last_online,
-          login: props.user.login,
-          primetch: props.user.primetch,
-          remote_work: props.user.remote_work,
-          rolesId: props.user.rolesId,
-          tabel: props.user.tabel,
-          image: null,
-          requisites: structuredClone(toRaw(props.user.requisites)),
-          newPassword: null
-        };
-      }
-
       rangeDateJobs.value = defaultDate;
 
       birthday.value = getDateFromNormal(props.user.birthday);
@@ -890,9 +873,6 @@ watch(
       request.push(markTable.updateData(computedMarkResultFetch.value));
     } else {
       user.value = getResetForm();
-      files.value = [];
-      imageSrc.value = '';
-      imageFile.value = null;
     }
     choosenFiles.value.length = 0;
     resetUnstageFile();
@@ -900,6 +880,31 @@ watch(
     await Promise.all(request);
   }
 );
+
+watch([() => props.type, () => props.user], () => {
+  if (props.user) {
+    if (props.type !== 'create') {
+      user.value = {
+        birthday: props.user.birthday,
+        dateUnWork: props.user.dateUnWork,
+        dateWork: props.user.dateWork,
+        haracteristic: props.user.haracteristic,
+        initial: props.user.initial,
+        last_online: props.user.last_online,
+        login: props.user.login,
+        primetch: props.user.primetch,
+        remote_work: props.user.remote_work,
+        rolesId: props.user.rolesId,
+        tabel: props.user.tabel,
+        image: null,
+        requisites: structuredClone(toRaw(props.user.requisites)),
+        newPassword: null
+      };
+    } else {
+      user.value = getResetForm();
+    }
+  }
+});
 
 watch(
   () => user.value.rolesId,
@@ -943,7 +948,6 @@ const setStageData = (): void => {
     imageSrc.value = props.user.image;
     imageFile.value = null;
   }
-  rangeDateJobs.value = defaultDate;
   choosenFiles.value.length = 0;
 };
 
@@ -1350,6 +1354,14 @@ onMounted(async () => {
 
 :deep(fieldset.users-block__textarea textarea.input-yui-kit__input) {
   height: 127px;
+  font-size: 16px;
+}
+
+:deep(
+    fieldset.users-block__textarea
+      textarea.input-yui-kit__input:read-only::placeholder
+  ) {
+  opacity: 0;
 }
 
 .users-block__bottom {

@@ -201,7 +201,7 @@ export default {
       [EnumRequisitesUserType.adressProps.toLowerCase()]: 'Адрес по прописке',
       [EnumRequisitesUserType.email]: 'Эл.почта',
       [EnumRequisitesUserType.phone]: 'Телефон',
-      [EnumRequisitesUserType.telegram]: 'Телеграмм',
+      [EnumRequisitesUserType.telegram]: 'Телеграм',
       [EnumRequisitesUserType.other]: 'Остальное'
     }
   },

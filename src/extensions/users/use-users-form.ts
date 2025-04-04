@@ -162,7 +162,7 @@ const useUsersForm = () => {
     if (
       user.value.newPassword !== null &&
       user.value.newPassword !== '' &&
-      user.value.newPassword.length < 3
+      user.value.newPassword.length < 6
     ) {
       userErrors.value.newPassword =
         'Пароль как минимум должен состоять и 6 символов';
