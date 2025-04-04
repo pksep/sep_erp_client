@@ -16,7 +16,7 @@
 
         <POTableByTypeOperation
           :items="props.operation.productionOperatioins"
-          :typeOperationId="props.operation.tOperationId"
+          :type-operation-id="props.operation.tOperationId"
           data-testid="ModalOperation-POTableByTypeOperation"
         />
       </div>
