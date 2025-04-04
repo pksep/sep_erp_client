@@ -57,10 +57,10 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import ModalUsersList from '@/components/Users/ModalListUser.vue';
-import BasePage from '@/components/BasePage/BasePage.vue';
-import TableActionNew from '@/components/Actions/TableActionNew.vue';
-import CategoriesFilters from '@/components/Actions/CategoriesFilters.vue';
+import ModalUsersList from '@/components/Users/ModalListUser';
+import BasePage from '@/components/BasePage/BasePage';
+import TableActionNew from '@/components/Actions/TableActionNew';
+import CategoriesFilters from '@/components/Actions/CategoriesFilters';
 import useCalendar from '@/extensions/use-calendar';
 import { TChooseActionEntityTypes } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, ref, watch } from 'vue';
