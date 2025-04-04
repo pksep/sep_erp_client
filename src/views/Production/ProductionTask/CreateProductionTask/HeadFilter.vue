@@ -93,7 +93,7 @@ const state = reactive<IProdTaskState>({
       orderId: []
     },
     onlyDeficit: false,
-    productionOperationType: StockOrderType.metall,
+    productionOperationType: route.params.productionType as StockOrderType,
     childrenByProductionTaskIds: null,
     searchStr: '',
     range: null
