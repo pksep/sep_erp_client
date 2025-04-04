@@ -63,7 +63,7 @@ import TableActionNew from '@/components/Actions/TableActionNew';
 import CategoriesFilters from '@/components/Actions/CategoriesFilters';
 import useCalendar from '@/extensions/use-calendar';
 import { TChooseActionEntityTypes } from '@/components/Actions/interfaces/interfaces';
-import { onMounted, ref, watch } from 'vue';
+import { onMounted, ref, toRaw, watch } from 'vue';
 import useActionTable from '@/extensions/actions/use-action-table';
 import { TCroppedUser } from '@/stores/interfaces/users';
 import { IRangeForDatePicker, OptionsObject } from 'sep-yui';
@@ -89,21 +89,18 @@ const isShowUserChose = ref<boolean>(false);
 const isDefaultValue = ref<boolean>(true);
 
 watch(choosenCategory, () => {
-  if (isDefaultValue.value)
-    isDefaultValue.value = choosenCategory.value === 'all';
+  isDefaultValue.value = choosenCategory.value === 'all';
   changeFilters();
 });
 
 watch(range, newValue => {
-  if (isDefaultValue.value)
-    isDefaultValue.value = isEqual(newValue, defaultDate);
+  isDefaultValue.value = isEqual(toRaw(newValue), defaultDate);
 
   changeFilters();
 });
 
 watch(choosenUser, () => {
-  if (isDefaultValue.value)
-    isDefaultValue.value = choosenUser.value.length === 0;
+  isDefaultValue.value = choosenUser.value.length === 0;
   changeFilters();
 });
 
