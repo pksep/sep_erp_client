@@ -10,15 +10,18 @@
     </template>
 
     <template #default>
-      <div class="modal-add-edit__content" data-testid="ModalType-Content">
+      <div
+        class="modal-add-edit__content"
+        data-testid="ModalAddEditInventary-Content"
+      >
         <div
           v-if="props.parametrs.parent"
           class="modal-add-edit__type"
-          data-testid="ModalSubtype-Content-Type"
+          data-testid="ModalAddEditInventary-Content-Type"
         >
           <span
             class="modal-add-edit__span"
-            data-testid="ModalSubtype-Content-Type-Span"
+            data-testid="ModalAddEditInventary-Content-Type-Span"
           >
             Тип:
           </span>
@@ -27,11 +30,11 @@
 
         <div
           class="modal-add-edit__label"
-          data-testid="ModalType-Content-Label"
+          data-testid="ModalAddEditInventary-Content-Label"
         >
           <div
             class="modal-add-edit__label-text"
-            data-testid="ModalType-Content-LabelText"
+            data-testid="ModalAddEditInventary-Content-LabelText"
           >
             Наименование:
           </div>
@@ -49,18 +52,18 @@
       <div
         v-if="hasAcess"
         class="modal-add-edit__buttons"
-        data-testid="ModalType-Content-Buttons"
+        data-testid="ModalAddEditInventary-Content-Buttons"
       >
         <YButton
           autofocus
           type="outline"
           @click="handleCancel"
-          data-testid="ModalType-Content-Buttons-Button-1"
+          data-testid="ModalAddEditInventary-Content-Buttons-Button-1"
           >Отменить</YButton
         >
         <YButton
           @click="handleSave"
-          data-testid="ModalType-Content-Buttons-Button-2"
+          data-testid="ModalAddEditInventary-Content-Buttons-Button-2"
         >
           Сохранить
         </YButton>

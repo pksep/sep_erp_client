@@ -10,15 +10,18 @@
     </template>
 
     <template #default>
-      <div class="modal-instrument__content" data-testid="ModalType-Content">
+      <div
+        class="modal-instrument__content"
+        data-testid="ModalAddEditInstrument-Content"
+      >
         <div
           v-if="props.parametrs.parent"
           class="modal-instrument__type"
-          data-testid="ModalSubtype-Content-Type"
+          data-testid="ModalAddEditInstrument-Content-Type"
         >
           <span
             class="modal-instrument__span"
-            data-testid="ModalSubtype-Content-Type-Span"
+            data-testid="ModalAddEditInstrument-Content-Type-Span"
           >
             Тип:
           </span>
@@ -27,11 +30,11 @@
 
         <div
           class="modal-instrument__label"
-          data-testid="ModalType-Content-Label"
+          data-testid="ModalAddEditInstrument-Content-Label"
         >
           <div
             class="modal-instrument__label-text"
-            data-testid="ModalType-Content-LabelText"
+            data-testid="ModalAddEditInstrument-Content-LabelText"
           >
             Наименование:
           </div>
@@ -84,18 +87,18 @@
       <div
         v-if="hasAcess"
         class="modal-instrument__buttons"
-        data-testid="ModalType-Content-Buttons"
+        data-testid="ModalAddEditInstrument-Content-Buttons"
       >
         <YButton
           autofocus
           type="outline"
           @click="handleCancel"
-          data-testid="ModalType-Content-Buttons-Button-1"
+          data-testid="ModalAddEditInstrument-Content-Buttons-Button-1"
           >Отменить</YButton
         >
         <YButton
           @click="handleSave"
-          data-testid="ModalType-Content-Buttons-Button-2"
+          data-testid="ModalAddEditInstrument-Content-Buttons-Button-2"
         >
           Сохранить
         </YButton>
@@ -116,7 +119,7 @@ import { InstansTypeInstrument } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 
 defineOptions({
-  name: 'ModalType'
+  name: 'ModalAddEditInstrument'
 });
 const authStore = useAuthStore();
 
