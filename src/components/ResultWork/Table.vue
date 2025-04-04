@@ -300,7 +300,7 @@ const changeDatePicterRange = async val => {
 const updateData = async () => {
   await marksStore.fetchResultWorkMarks({
     page: state.page,
-    responsibleUserId: props.responsibleUserId,
+    responsibleUserIds: [props.responsibleUserId].filter(Boolean),
     selectTypeOperation: props.selectTypeOperation,
     dateRange: state.dateRange
   });

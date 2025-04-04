@@ -291,6 +291,7 @@
                   <th data-testid="ModalComplect-BuyMaterialsTableHead-Number">
                     №
                   </th>
+
                   <th data-testid="ModalComplect-BuyMaterialsTableHead-Name">
                     Наименование
                   </th>
@@ -313,6 +314,7 @@
                   >
                     {{ inx + 1 }}
                   </td>
+
                   <td
                     :data-testid="`ModalComplect-BuyMaterialsTableBody-Name${material.id}`"
                   >
@@ -339,6 +341,7 @@
                   >
                     №
                   </th>
+
                   <th data-testid="ModalComplect-DetailMaterialsTableHead-Name">
                     Наименование
                   </th>
@@ -366,6 +369,7 @@
                   >
                     {{ inx + 1 }}
                   </td>
+
                   <td
                     :data-testid="`ModalComplect-DetailMaterialsTableBody-Name${material.id}`"
                   >
@@ -400,6 +404,7 @@
                   >
                     №
                   </th>
+
                   <th
                     data-testid="ModalComplect-ConsumableMaterialsTableHead-Name"
                   >
@@ -428,6 +433,7 @@
                   >
                     {{ inx + 1 }}
                   </td>
+
                   <td
                     :data-testid="`ModalComplect-ConsumableMaterialsTableBody-Name${material.id}`"
                   >
@@ -565,8 +571,31 @@ const appendNeeds = (goalArray: any[], targetArray: any[]) => {
       (count, item) => (item.id === find.id ? count + 1 : count),
       0
     );
-    find.commonNeeds = item.count_to_needs;
+    find.commonNeeds = item.needs;
   }
+};
+
+const filterMaterials = (
+  deepSpetification: any,
+  instanceType: number
+): any[] => {
+  const resultMaterials = [];
+  const filteredMaterial = deepSpetification.materialGraph.filter(
+    material => material.instance_type == instanceType
+  );
+
+  for (const material of filteredMaterial) {
+    const materialIndex = resultMaterials.findIndex(
+      item => item.id === material.id
+    );
+    if (materialIndex === -1) {
+      resultMaterials.push(material);
+    } else {
+      resultMaterials[materialIndex].needs += material.needs;
+    }
+  }
+
+  return resultMaterials;
 };
 
 onBeforeMount(async () => {
@@ -596,11 +625,11 @@ onBeforeMount(async () => {
 
   const deepSpetification =
     type === IzdType.cbed
-      ? await cbedStore.getAllChildrensListCbed({
+      ? await cbedStore.getAllChildrensListCbedGraph({
           cbed_id: obj.id,
           ...incldes
         })
-      : await productStore.getAllChildrensListProduct({
+      : await productStore.getAllChildrensListProductGraph({
           product_id: obj.id,
           ...incldes
         });
@@ -611,25 +640,26 @@ onBeforeMount(async () => {
 
   state.entity = deepSpetification;
 
-  state.cbeds = deepSpetification.cbeds;
-  state.detals = deepSpetification.detals.map(detal => {
-    const findMaterial = deepSpetification.materials.find(
+  state.cbeds = deepSpetification.cbedGraph;
+  state.detals = deepSpetification.detalsGraph.map(detal => {
+    const findMaterial = deepSpetification.materialGraph.find(
       material => material.id === detal.mat_zag
     );
     if (findMaterial) {
       detal.zag = findMaterial;
       const { workpiece_characterization } = detal;
       findMaterial.mass =
-        (findMaterial?.mass || 0) + workpiece_characterization.mass / 100;
-      findMaterial.mass = _.round(findMaterial.mass, 2);
+        (findMaterial?.mass || 0) + workpiece_characterization?.mass || 0 / 100;
+      findMaterial.mass = _.round(findMaterial?.mass || 0, 2);
 
       findMaterial.len = findMaterial.len =
-        (findMaterial?.len || 0) + workpiece_characterization.length / 100;
+        (findMaterial?.len || 0) + workpiece_characterization?.length ||
+        0 / 100;
 
       findMaterial.len = _.round(findMaterial.len, 2);
     }
 
-    const findParent = deepSpetification.cbeds.find(
+    const findParent = deepSpetification.cbedGraph.find(
       cbed => cbed.id === detal.parent_id
     );
     if (findParent) detal.parent_ava = findParent.ava_path;
@@ -640,15 +670,9 @@ onBeforeMount(async () => {
   appendNeeds(deepSpetification.unicalDetalNeeds, state.detals);
   appendNeeds(deepSpetification.unicalCbedNeeds, state.cbeds);
 
-  state.materials.one = deepSpetification.materials.filter(
-    material => material.instance_type == 1
-  );
-  state.materials.two = deepSpetification.materials.filter(
-    material => material.instance_type == 2
-  );
-  state.materials.three = deepSpetification.materials.filter(
-    material => material.instance_type == 3
-  );
+  state.materials.one = filterMaterials(deepSpetification, 1);
+  state.materials.two = filterMaterials(deepSpetification, 2);
+  state.materials.three = filterMaterials(deepSpetification, 3);
 });
 </script>
 
