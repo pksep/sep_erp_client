@@ -196,6 +196,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useRoute } from 'vue-router';
+import { useCalcParameters } from '@/extensions/use-calc-parameters';
 import {
   ActionEntityTypes,
   isThisExclusionDesignation
@@ -320,7 +321,10 @@ const unmountFileModal = (res): void => {
 const unmountTechProcess = (techProcesses): void => {
   if (!techProcesses?.id) return;
   state.obj.techProcesses = techProcesses;
-  console.log(state.obj.techProcesses);
+  state.obj.parametrs = useCalcParameters(
+    state.obj.parametrs,
+    state.obj.techProcesses?.opers
+  );
 };
 
 const checkDesignationUniq = async () => {
@@ -507,8 +511,16 @@ const fillCharacteriticWithUpdate = (): void => {
       );
       state.obj.parametrs = state.obj.parametrs.map(item => ({
         ...item,
+        ez: 'ч',
         znach: item.znach || 0
       }));
+      if (state.obj.techProcesses?.id) {
+        const techProccessNew = state.obj.techProcesses.operations;
+        state.obj.parametrs = useCalcParameters(
+          state.obj.parametrs,
+          techProccessNew
+        );
+      }
     }
   } else {
     state.obj = { ...state.obj, ...obj.value };
