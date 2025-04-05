@@ -1,9 +1,6 @@
 <template>
   <div class="block select_object" :data-testid="props.dataTestid">
     <div v-if="!state.showManyObjInformations">
-      <span class="placeholder" data-testid="SelectObject-Cover-Placeholder"
-        >Выбрать Объект (СБ, Изд, Д):
-      </span>
       <div
         class="set-object"
         v-if="state.setObject"
@@ -29,9 +26,6 @@
           class="block select_object"
           data-testid="SelectObject-Cover-ShowHistoryParagraph"
         >
-          <span class="placeholder" data-testid="SelectObject-Cover-Placeholder"
-            >Выбрать Объект (СБ, Изд, Д):
-          </span>
           <div
             v-if="state.setObject"
             data-testid="SelectObject-Cover-DescriptionDiv"
@@ -159,13 +153,15 @@
       </div>
     </div>
 
-    <button
-      class="btn btn-add"
-      @click="openBaseProduct"
-      data-testid="SelectObject-Button-Choose"
-    >
-      Выбрать Объект (СБ, Изд, Д):
-    </button>
+    <YTooltip hint="Выбрать Объект (СБ, Изд, Д)" position="top-center">
+      <button
+        class="btn btn-add"
+        @click="openBaseProduct"
+        data-testid="SelectObject-Button-Choose"
+      >
+        Выбрать Объект (СБ, Изд, Д):
+      </button>
+    </YTooltip>
     <button
       class="btn btn-del"
       @click="clear"
