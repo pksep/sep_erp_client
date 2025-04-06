@@ -325,7 +325,7 @@ const infoDetal = () => {
 const setCbed = async ({ cbed, e }) => {
   if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
     detalStore.clearFilterDetalByProduct();
-    e.classList.remove('td-row-all');
+    e.classList.remove('active');
     state.oneProductListDetal = [];
     return (state.selectedCbEd = null);
   }
@@ -337,7 +337,7 @@ const setCbed = async ({ cbed, e }) => {
   state.oneProductListDetal = res.listDetal;
   state.selectedCbEd = res;
 
-  state.tr_cb = eSelectSpan(state.tr_cb, e);
+  state.tr_cb = eSelectSpan(state.tr_cb, e, 'active');
 };
 
 const infoModalCbed = cb => {
@@ -352,7 +352,7 @@ const setProduct = async ({ product, e }) => {
     detalStore.clearFilterDetalByProduct();
     state.oneProductListCbed = [];
     state.oneProductListDetal = [];
-    e.classList.remove('td-row-all');
+    e.classList.remove('active');
     state.selecteProduct = null;
     return;
   }
@@ -366,7 +366,7 @@ const setProduct = async ({ product, e }) => {
   state.oneProductListCbed = res.listCbed;
   state.oneProductListDetal = res.listDetal;
 
-  state.tr_product = eSelectSpan(state.tr_product, e);
+  state.tr_product = eSelectSpan(state.tr_product, e, 'active');
 };
 
 const infoModalProduct = product => {
@@ -466,6 +466,17 @@ h3 {
   font-size: 24px;
   font-weight: bold;
   margin: 0;
+}
+
+:deep(.base-pagination-table),
+:deep(.data-items) {
+  --background: #f8f9fd;
+  --primary: var(--background);
+}
+
+:deep(table.table-yui-kit, tr.table-yui-kit__tr) {
+  --background: var(--white);
+  background: var(--background);
 }
 
 :deep(.modal-yui-kit__modal-content) {
