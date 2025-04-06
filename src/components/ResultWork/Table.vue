@@ -429,29 +429,17 @@ watch([() => obj.value?.typeOperation, () => obj.value?.userIds], async () => {
 const wrapDate = (
   dateRange: IRangeForDatePicker
 ): { start: string; end: string } => ({
-  start: dateRange?.start.toString() || new Date(1985, 1, 1).toString(),
-  end: dateRange?.end.toString() || new Date().toString()
+  start: dateRange?.start?.toString() || new Date(1985, 1, 1).toString(),
+  end: dateRange?.end?.toString() || new Date().toString()
 });
 
 watch(
-  () => props.dateRange,
+  [() => props.dateRange.start, () => props.dateRange.end],
   async newValue => {
     state.loader = true;
-    state.dateRange = wrapDate(newValue);
+    state.dateRange = wrapDate({ start: newValue[0], end: newValue[1] });
     clearPaginationData();
     await updateData(obj.value);
-    state.loader = false;
-  }
-);
-
-watch(
-  () => obj.value.updateData,
-  async () => {
-    state.loader = true;
-    state.dateRange = wrapDate(null);
-    clearPaginationData();
-    await updateData(obj.value);
-    obj.value.updateData = false;
     state.loader = false;
   }
 );

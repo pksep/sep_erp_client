@@ -212,9 +212,16 @@ const unmountUser = (user: any): void => {
 };
 
 const changeDatePicker = async (val: IRangeForDatePicker): Promise<void> => {
-  if (val.start === null || val.end === null) {
+  if (val.start === null) {
     state.isClearDisabled = false;
-    state.obj.updateData = true;
+    state.dateRange.end = val.end;
+    state.dateRange.start = null;
+    return;
+  }
+  if (val.end === null) {
+    state.isClearDisabled = false;
+    state.dateRange.start = val.start;
+    state.dateRange.end = null;
     return;
   }
   state.dateRange = val;
