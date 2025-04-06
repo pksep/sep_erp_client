@@ -67,7 +67,7 @@
       @change="change"
       @dbchange="dbChange"
       @pagination-function="paginationFunction.material"
-      :data-testid="`${props.dataTestid}-Table-SubType`"
+      :data-testid="`${props.dataTestid}-Table-Item`"
     />
     <ModalMaterialInformation
       v-if="state.showModal"
