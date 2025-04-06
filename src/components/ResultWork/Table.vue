@@ -416,15 +416,21 @@ const clearPaginationData = () => {
   marksStore.clearMarksData();
 };
 
-watch([() => obj.value?.typeOperation, () => obj.value?.userIds], async () => {
-  state.loader = true;
-  clearPaginationData();
-  if (obj.value?.typeOperation === null && obj.value?.userIds === null) {
-    state.searchData = '';
+watch(
+  [() => obj.value?.typeOperation, () => obj.value?.userIds],
+  async (newValue, OldValue) => {
+    clearPaginationData();
+    if (obj.value?.typeOperation === null || obj.value?.userIds === null) {
+      state.searchData = '';
+    }
+    if (newValue[0] !== OldValue[0]) {
+      state.searchData = '';
+    }
+    state.loader = true;
+    await updateData(obj.value);
+    state.loader = false;
   }
-  await updateData(obj.value);
-  state.loader = false;
-});
+);
 
 const wrapDate = (
   dateRange: IRangeForDatePicker
@@ -500,7 +506,7 @@ onMounted(async () => {
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
 
   state.dateRange = wrapDate(props.dateRange);
-  await updateData();
+  await updateData(obj.value);
 
   obj.value = {
     users: state.getUsers
