@@ -57,7 +57,11 @@ const state = reactive({
 });
 
 watchEffect(() => {
-  state.characteristic = model.value;
+  if (model.value?.length > 1) {
+    state.characteristic = model.value;
+  } else {
+    state.characteristic = defaultParametrs;
+  }
 });
 </script>
 
