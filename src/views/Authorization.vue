@@ -34,6 +34,8 @@
         <div
           class="authorization__block-sessions__account authorization__block-sessions__account_create"
           @click="addAccount"
+          @keyup.enter="addAccount"
+          tabindex="0"
           data-testid="Authorization-Sessions-AccountCreate"
         >
           <div
