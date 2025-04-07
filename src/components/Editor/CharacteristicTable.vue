@@ -131,9 +131,7 @@
             <td class="table-yui-kit__td_buttons" colspan="4">
               <div class="characteristic__buttons">
                 <YButton type="ghost" @click="addHaracteristic" size="small">
-                  <template v-slot:left-icon>
-                    <YIcon width="16" height="16" name="plus" />
-                  </template>
+                  <YIcon width="16" height="16" name="plus16" />
                   Добавить
                 </YButton>
               </div>
@@ -148,7 +146,7 @@
 <script setup lang="ts">
 import { reactive, watch } from 'vue';
 import type { ICharacteristicTableProps } from './interfaces/interfaces';
-import { ActionEntityTypes, UnitsEnum } from '@sep-erp-server/zod-shared';
+import { UnitsEnum } from '@sep-erp-server/zod-shared';
 
 const props = defineProps<ICharacteristicTableProps>();
 
@@ -171,19 +169,8 @@ const removeCharacteristic = (inx): void => {
 
 watch(
   () => props.modelValue,
-  () => {
-    const disableItemsCount =
-      props.entityType === ActionEntityTypes.product ? 2 : 1;
-    state.characteristic = model.value.map((item, key) => {
-      return key < disableItemsCount && !item.znach?.showModal
-        ? {
-            ...item,
-            disabled: true,
-            znach: item.znach || 0,
-            editableZnach: props.entityType === ActionEntityTypes.product
-          }
-        : item;
-    });
+  value => {
+    state.characteristic = value;
   }
 );
 </script>
@@ -209,7 +196,7 @@ table.table-yui-kit th.table-yui-kit__th {
 }
 
 table.table-yui-kit td.table-yui-kit__td {
-  padding: 3px 8px;
+  padding: 4.5px 8px;
   &.left {
     text-align: left;
   }
@@ -338,6 +325,16 @@ span.characteristic__table-span {
     background-color: #f5f5f5 !important;
     & .icon-yui-kit {
       --color: var(--grey6) !important;
+    }
+  }
+}
+
+:deep(ul.select-list-yui-kit__list) {
+  padding-inline: 5px;
+  & li.select-list-yui-kit__item {
+    width: calc(var(--width) - 10px);
+    &:hover {
+      background: var(--blue12);
     }
   }
 }

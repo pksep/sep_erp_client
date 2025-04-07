@@ -22,9 +22,7 @@
         @click="handleClickAddButton"
         data-testid="Spectification-Buttons-addingSpecification"
       >
-        <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="plus" />
-        </template>
+        <YIcon width="16" height="16" name="plus16" />
         Добавить
       </YButton>
     </div>

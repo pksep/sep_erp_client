@@ -191,11 +191,12 @@
   </main>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useRoute } from 'vue-router';
+import { useCalcParameters } from '@/extensions/use-calc-parameters';
 import {
   ActionEntityTypes,
   isThisExclusionDesignation
@@ -233,25 +234,8 @@ const state = reactive({
     name: '',
     responsible: 0,
     description: '',
-    parametrs: [
-      {
-        name: 'Норма времени на сборку',
-        ez: 'ч',
-        znach: 0,
-        disabled: true,
-        notEditable: props.is === ActionEntityTypes.detal
-      }
-    ],
-    characteristic: [
-      {
-        name: 'Масса детали',
-        ez: 'кг',
-        znach: 0,
-        disabled: true,
-        notEditable: props.is === ActionEntityTypes.detal,
-        editableZnach: true
-      }
-    ],
+    characteristic: [],
+    parametrs: [],
     list: {
       material: [],
       detal: props.is === ActionEntityTypes.detal ? null : [],
@@ -337,6 +321,10 @@ const unmountFileModal = (res): void => {
 const unmountTechProcess = (techProcesses): void => {
   if (!techProcesses?.id) return;
   state.obj.techProcesses = techProcesses;
+  state.obj.parametrs = useCalcParameters(
+    state.obj.parametrs,
+    state.obj.techProcesses?.opers
+  );
 };
 
 const checkDesignationUniq = async () => {
@@ -487,45 +475,56 @@ const save = async (): Promise<void> => {
   state.formData = null;
 };
 
-watch(
-  () => obj.value,
-  () => {
-    if (props.action !== ActionsEnum.create) {
-      state.obj = obj.value;
-    } else {
-      state.obj = { ...state.obj, ...obj.value };
-    }
-    state.tableSpecification = useSpecificationItems({
-      entity: {
-        cbed: state.obj.list?.cbed,
-        detal: state.obj.list?.detal,
-        pokDet: state.obj.list?.pokDet,
-        material: state.obj.list?.material
+const updateArrayObjects = (targetObj, editable) => {
+  if (targetObj) {
+    const disableItemsCount = ActionEntityTypes.product ? 2 : 1;
+    targetObj = targetObj.map((item, index) => {
+      if (index < disableItemsCount) {
+        return {
+          ...item,
+          disabled: true,
+          editableZnach: editable
+        };
       }
+      return item;
     });
-  },
-  { deep: true }
-);
-
-const handleChangeIsCustom = (checked: boolean): void => {
-  state.obj.name = checked
-    ? `КИ ${state.obj.name}`
-    : state.obj.name.replace(/^КИ/, '').trim();
+  }
+  return targetObj;
 };
 
-onMounted(async () => {
-  if (props.action !== ActionsEnum.create) {
-    state.obj = JSON.parse(JSON.stringify(obj.value));
-  } else if (obj.value) {
-    state.obj = { ...obj.value, ...state.obj };
+const fillCharacteriticWithUpdate = (): void => {
+  if (props.action == ActionsEnum.create) {
+    fillCharacterestic();
   }
-
-  state.loader = true;
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
-  defaultOptionResponsible.value = state.getUsers.find(
-    val => val.id === state.obj.responsible
-  )?.login;
-  state.loader = false;
+  if (props.action !== ActionsEnum.create) {
+    state.obj = obj.value;
+    if (props.is !== ActionEntityTypes.detal) {
+      state.obj.parametrs = updateArrayObjects(state.obj.parametrs, false);
+      state.obj.characteristic = updateArrayObjects(
+        state.obj.characteristic,
+        true
+      );
+    } else {
+      state.obj.characteristic = updateArrayObjects(
+        state.obj.characteristic,
+        false
+      );
+      state.obj.parametrs = state.obj.parametrs.map(item => ({
+        ...item,
+        ez: 'ч',
+        znach: item.znach || 0
+      }));
+      if (state.obj.techProcesses?.id) {
+        const techProccessNew = state.obj.techProcesses.operations;
+        state.obj.parametrs = useCalcParameters(
+          state.obj.parametrs,
+          techProccessNew
+        );
+      }
+    }
+  } else {
+    state.obj = { ...state.obj, ...obj.value };
+  }
 
   state.tableSpecification = useSpecificationItems({
     entity: {
@@ -535,6 +534,61 @@ onMounted(async () => {
       material: state.obj.list?.material
     }
   });
+};
+
+const handleChangeIsCustom = (checked: boolean): void => {
+  state.obj.name = checked
+    ? `КИ ${state.obj.name}`
+    : state.obj.name.replace(/^КИ/, '').trim();
+};
+
+const fillCharacterestic = (): void => {
+  state.obj.parametrs = [
+    {
+      name: 'Рекомендуемый остаток',
+      ez: 'шт',
+      znach: 0,
+      disabled: true
+    }
+  ];
+  if (props.is === ActionEntityTypes.product) {
+    state.obj.characteristic = [
+      {
+        name: 'Рекомендуемый остаток',
+        ez: 'шт',
+        znach: 0,
+        disabled: true,
+        editableZnach: true
+      },
+      {
+        name: 'Минимальный остаток',
+        ez: 'шт',
+        znach: 0,
+        disabled: true,
+        editableZnach: true
+      }
+    ];
+  } else {
+    state.obj.characteristic = [
+      {
+        name: 'Масса детали',
+        ez: 'кг',
+        znach: 0,
+        disabled: true,
+        editableZnach: props.is !== ActionEntityTypes.detal
+      }
+    ];
+  }
+};
+
+onMounted(async () => {
+  fillCharacteriticWithUpdate();
+  state.loader = true;
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  defaultOptionResponsible.value = state.getUsers.find(
+    val => val.id === state.obj.responsible
+  )?.login;
+  state.loader = false;
 });
 </script>
 

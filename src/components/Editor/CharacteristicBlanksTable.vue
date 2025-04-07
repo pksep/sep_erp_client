@@ -218,7 +218,6 @@ const unmountMaterial = (materials: ModelMaterial[]): void => {
   state.showMaterialListModal = false;
   state.selectedMaterial = materials[0];
   emits('change-mat-zag', state.selectedMaterial);
-
   if (state.selectedMaterial?.characteristics) {
     state.workpieceCharacterization = useWorkpieceCharacterizationItems(
       state.selectedMaterial
