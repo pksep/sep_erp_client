@@ -11,6 +11,7 @@
       @clear-all-items-mutation="detalStore.clearDetal()"
       :total-items-count="detalStore.allDetalCount"
       :with-operations-items-count="state.withOperationsDetalCount.length"
+      :light="props.light"
       :list-detal="props.listDetal"
     >
       <template v-slot:header>
@@ -58,7 +59,9 @@ import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 
 const detalStore = useDetalStore();
 
-const props = withDefaults(defineProps<ITableDetalProps>(), {});
+const props = withDefaults(defineProps<ITableDetalProps>(), {
+  light: false
+});
 
 const emit = defineEmits(['unmount_set_detal', 'unmount_db_set_detal']);
 

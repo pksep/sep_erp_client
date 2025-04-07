@@ -786,14 +786,15 @@
       </table>
     </div>
     <ModalOpenFile
-      :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
+      :parametrs="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
       :data-testid="`TableOperation-OpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalDescription
-      v-if="state.descriptionKey"
-      :key="state.descriptionKey"
+      v-if="state.openDescription"
+      :open-modal="state.openDescription"
+      @close="state.openDescription = false"
       :parametrs="state.description"
       :data-testid="`TableOperation-DescriptionKey${state.descriptionKey}`"
     />
@@ -824,8 +825,8 @@
       :data-testid="`TableOperation-Products${state.keyParentsModal}`"
     />
     <ModalDetal
-      :key="state.detalModalKey"
       v-if="state.parametrs_detal"
+      @unmount="state.parametrs_detal = null"
       :id="state.parametrs_detal"
       :data-testid="`TableOperation-Detal${state.parametrs_detal}`"
     />
@@ -912,6 +913,7 @@ const state = reactive({
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
   descriptionKey: null,
+  openDescription: false,
   description: '',
 
   markKey: random(1, 999),
@@ -1102,8 +1104,9 @@ const openDocuments = id => {
 };
 
 const openDescription = description => {
-  state.descriptionKey = random(1, 999);
+  state.openDescription = true;
   state.description = description;
+  state.descriptionKey = random(1, 999);
 };
 
 const manyIzdTime = (operation, kol_create_detal) => {
