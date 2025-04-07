@@ -344,14 +344,18 @@ const remove = async (): Promise<void> => {
 
   if (type === InstrumentTypeEnity.TYPE && state.typeId) {
     const res = await instrumentStore.banTInstrumen(state.typeId);
+
     if (res) {
       state.typeId = null;
+      state.instrumentType = null;
     }
   }
   if (type === InstrumentTypeEnity.PODTYPE && state.subTypeId) {
     const res = await instrumentStore.banPTInstrumen(state.subTypeId);
+
     if (res) {
       state.subTypeId = null;
+      state.instrumentSubtype = null;
     }
   }
 };

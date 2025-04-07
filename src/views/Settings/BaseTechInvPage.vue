@@ -331,10 +331,20 @@ const remove = async (): Promise<void> => {
     ? InventoryTypeEnity.PODTYPE
     : InventoryTypeEnity.TYPE;
 
-  if (type === InventoryTypeEnity.TYPE && state.typeId)
-    await inventaryStore.removeTInventary(state.typeId);
-  if (type === InventoryTypeEnity.PODTYPE && state.subTypeId)
-    await inventaryStore.removePTInventary(state.subTypeId);
+  if (type === InventoryTypeEnity.TYPE && state.typeId) {
+    const res = await inventaryStore.removeTInventary(state.typeId);
+    if (res) {
+      state.typeId = null;
+      state.inventaryType = null;
+    }
+  }
+  if (type === InventoryTypeEnity.PODTYPE && state.subTypeId) {
+    const res = await inventaryStore.removePTInventary(state.subTypeId);
+    if (res) {
+      state.subTypeId = null;
+      state.inventarySubtype = null;
+    }
+  }
   state.loader = false;
 };
 </script>

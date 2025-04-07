@@ -337,13 +337,19 @@ const remove = async (): Promise<void> => {
     : EquipmentTypeEnity.TYPE;
 
   if (type === EquipmentTypeEnity.TYPE && state.typeId) {
-    await equipmentStore.banEquipmentType(state.typeId);
-    state.typeId = null;
+    const res = await equipmentStore.banEquipmentType(state.typeId);
+    if (res) {
+      state.typeId = null;
+      state.equipmentType = null;
+    }
   }
 
   if (type === EquipmentTypeEnity.PODTYPE && state.subTypeId) {
-    await equipmentStore.banEquipmentPType(state.subTypeId);
-    state.subTypeId = null;
+    const res = await equipmentStore.banEquipmentPType(state.subTypeId);
+    if (res) {
+      state.subTypeId = null;
+      state.equipmentSubtype = null;
+    }
   }
   state.loader = false;
 };

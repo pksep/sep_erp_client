@@ -126,12 +126,13 @@ export const useEquipmentStore = defineStore('equipment', {
       this.addOneEquipmentType(result);
       return result;
     },
-    async banEquipmentType(id: number): Promise<void> {
+    async banEquipmentType(id: number): Promise<boolean> {
       const res = await Req(`api/equipment/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return;
+      if (!res.ok) return false;
       this.removeEquipmentTyp(id);
+      return res.ok;
     },
     async updateEquipmentType(data) {
       const res = await Req(`api/equipment/update`, {
@@ -165,13 +166,14 @@ export const useEquipmentStore = defineStore('equipment', {
       this.fetchAllEquipmentType();
       this.mutationCreateEquipmentPT(result);
     },
-    async banEquipmentPType(id: number): Promise<void> {
+    async banEquipmentPType(id: number): Promise<boolean> {
       const res = await Req(`api/equipment/pt/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return;
+      if (!res.ok) return false;
 
       this.removeEquipmentPType(id);
+      return res.ok;
     },
     async updateEquipmentPType(data): Promise<void> {
       const res = await Req(`api/equipment/pt/update`, {

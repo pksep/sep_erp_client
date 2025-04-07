@@ -5,9 +5,7 @@
     width="589px"
     @unmount-close="handleCancel"
   >
-    <template #title>
-      {{ labelAction }} {{ labelType }} инструмента или оснастки
-    </template>
+    <template #title> {{ labelAction }} {{ labelType }} оборудования </template>
 
     <template #default>
       <div

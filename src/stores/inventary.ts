@@ -130,14 +130,15 @@ export const useInventaryStore = defineStore('inventary', {
       this.addNewTInventaryMutation(result);
       return result;
     },
-    async removeTInventary(id: number): Promise<void> {
+    async removeTInventary(id: number): Promise<boolean> {
       const res = await Req(`api/inventary/${id}`, {
         method: 'delete'
       });
 
-      if (!res.ok) return;
+      if (!res.ok) return false;
 
       this.removeTInventaryMutation(id);
+      return res.ok;
     },
     async updateNewTInventary(data) {
       const res = await Req(`api/inventary`, {
@@ -182,7 +183,7 @@ export const useInventaryStore = defineStore('inventary', {
       this.addNewPTInventaryMutation(result);
       return result;
     },
-    async removePTInventary(id) {
+    async removePTInventary(id: number): Promise<boolean> {
       const res = await Req(`api/inventary/pt/${id}`, {
         method: 'delete'
       });
@@ -190,6 +191,8 @@ export const useInventaryStore = defineStore('inventary', {
       if (!res.ok) return false;
 
       this.removePTInventaryMutation(id);
+
+      return res.ok;
     },
     async fetchUpdatePTInventary(data: {
       id: number;
