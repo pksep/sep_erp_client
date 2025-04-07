@@ -49,6 +49,7 @@
                   type="text"
                   v-model="item.designation"
                   class="table-input initial"
+                  placeholder="Введите обозначение"
                 />
               </td>
               <td class="table-yui-kit__td">{{ item.name }}</td>
