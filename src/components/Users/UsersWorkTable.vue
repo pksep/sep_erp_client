@@ -90,7 +90,7 @@ const handleScroll = (e: Event): void => {
 .users-work-table__td:first-child,
 .users-work-table__th:nth-child(2),
 .users-work-table__td:nth-child(2) {
-  width: 12.182741117%;
+  width: 12.192741117%;
 }
 
 .users-work-table__th:nth-child(3),
@@ -100,7 +100,7 @@ const handleScroll = (e: Event): void => {
 
 .users-work-table__th:nth-child(4),
 .users-work-table__td:nth-child(4) {
-  width: 19.289340102%;
+  width: 19.259340102%;
 }
 
 .users-work-table__th:nth-child(5),
@@ -109,12 +109,32 @@ const handleScroll = (e: Event): void => {
 .users-work-table__td:nth-child(6),
 .users-work-table__th:nth-child(7),
 .users-work-table__td:nth-child(7) {
-  width: 9.137055838%;
+  width: 9.157055838%;
 }
 
 .users-work-table__th {
   --th-horizontal-padding: 2px;
   --th-vertical-padding: 26px;
+}
+
+@media (max-width: 2280px) {
+  .users-work-table__th:nth-child(5),
+  .users-work-table__td:nth-child(5),
+  .users-work-table__th:nth-child(6),
+  .users-work-table__td:nth-child(6),
+  .users-work-table__th:nth-child(7),
+  .users-work-table__td:nth-child(7) {
+    width: 9.117055838%;
+  }
+}
+
+@media (max-width: 1670px) {
+  .users-work-table__th:first-child,
+  .users-work-table__td:first-child,
+  .users-work-table__th:nth-child(2),
+  .users-work-table__td:nth-child(2) {
+    width: 12.252741117%;
+  }
 }
 
 :deep(.users-work-table__th.table-th) {

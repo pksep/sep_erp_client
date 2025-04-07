@@ -26,7 +26,7 @@
             v-model="user.initial"
             class="users-block__input minor"
             :class="errorClass.initial"
-            placeholder="ФИО"
+            placeholder="Введите ФИО"
             required
             :inputMessage="inputMessage"
             data-testId="UsersBlock-Block-1-Header-Head-input"
@@ -834,7 +834,7 @@ const computedMarkResultFetch = computed<TMarkResultFetch>(() => {
     responsibleUserIds: [props.user.id]
   };
 
-  const clonedRange = structuredClone(toRaw(rangeDateJobs.value));
+  const clonedRange = rangeDateJobs.value;
 
   if (clonedRange.start)
     result.dateRange.start = getUTCDate(clonedRange.start).toString();
@@ -970,10 +970,16 @@ const resetUnstageFile = (): void => {
   };
 };
 
-watch(rangeDateJobs, async () => {
-  markTable.clearMarkResults();
-  await markTable.updateData(computedMarkResultFetch.value);
-});
+watch(
+  rangeDateJobs,
+  async () => {
+    markTable.clearMarkResults();
+    await markTable.updateData(computedMarkResultFetch.value);
+  },
+  {
+    deep: true
+  }
+);
 
 const hideModal = (): void => {
   isShowFileModal.value = false;
@@ -1509,7 +1515,10 @@ onMounted(async () => {
 :deep(fieldset.input-yui-kit.users-block__row-input) {
   height: auto;
 }
-.users-block__block :deep(fieldset.input-yui-kit input.input-yui-kit__input) {
+
+.users-block__block
+  .user-contact-info
+  :deep(fieldset.input-yui-kit input.input-yui-kit__input) {
   font-size: 16px;
   padding: 4.5px 30px 4.5px 14px;
 }
@@ -1520,7 +1529,7 @@ onMounted(async () => {
 }
 
 .users-block__row-dropdown.users-block__row-dropdown_small {
-  --width: 8.990416667vw;
+  --width: 9.390416667vw;
 }
 
 @media (min-width: 1921px) {

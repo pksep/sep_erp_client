@@ -23,7 +23,11 @@
     </template>
 
     <template #search>
-      <YSearch v-model="searchStr" class="user-table-list-new__search" />
+      <YSearch
+        v-model="searchStr"
+        class="user-table-list-new__search"
+        placeholder="Поиск по табельному номеру или ФИО"
+      />
     </template>
 
     <template #body>

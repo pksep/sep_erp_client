@@ -227,15 +227,16 @@ export const useUsersStore = defineStore('users', {
       this._usersCount = 0;
     },
     updateUsersPagination(users): void {
-      this._usersFromPaginate = this._usersFromPaginate.concat(
-        users.rows.filter(user => {
-          if (this._usersFromPaginate.length === 0) return true;
+      const filterUsers = users.rows.filter(user => {
+        if (this._usersFromPaginate.length === 0) return true;
 
-          return this._usersFromPaginate.some(
-            existing => existing.id !== user.id
-          );
-        })
-      );
+        const isExist = this._usersFromPaginate.some(
+          existing => existing.id === user.id
+        );
+        return !isExist;
+      });
+
+      this._usersFromPaginate = this._usersFromPaginate.concat(filterUsers);
       this._usersCount = users.count;
     },
     updateUsers(users) {

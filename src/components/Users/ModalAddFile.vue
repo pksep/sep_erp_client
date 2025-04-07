@@ -42,11 +42,7 @@
                 >Главный:
               </label>
 
-              <YCheckbox
-                id="base"
-                v-model="state.arrItemsData[index].ava"
-                size="big"
-              />
+              <YCheckbox id="base" v-model="state.arrItemsData[index].ava" />
             </span>
 
             <span class="basefile__modal-inputs__span">
@@ -306,38 +302,38 @@ onMounted(async () => {
   grid-template-columns: repeat(2, 1fr);
   align-items: center;
   grid-area: a;
-  h4 {
-    color: var(--text-blue);
-    font-size: 20px;
-    margin: 0;
-
-    & span {
-      font-family: sans-serif;
-    }
-  }
-
-  & .basefile__tooltip {
-    justify-self: end;
-  }
-
-  & .button-yui-kit {
-    justify-self: end;
-    padding: 0;
-    transform: translateY(-5px);
-    min-height: 24px;
-    transition: all 0.2 ease;
-    & .icon-yui-kit {
-      color: var(--grey4);
-    }
-    &:hover {
-      background-color: transparent;
-      & .icon-yui-kit {
-        color: var(--red5);
-      }
-    }
-  }
+}
+.basefile__modal-file__header h4 {
+  color: var(--text-blue);
+  font-size: 20px;
+  margin: 0;
+}
+.basefile__modal-file__header h4 span {
+  font-family: sans-serif;
 }
 
+.basefile__modal-file__header .basefile__tooltip {
+  justify-self: end;
+}
+
+.basefile__modal-file__header .button-yui-kit {
+  justify-self: end;
+  padding: 0;
+  transform: translateY(-5px);
+  min-height: 24px;
+  transition: all 0.2 ease;
+}
+
+.basefile__modal-file__header .button-yui-kit .icon-yui-kit {
+  color: var(--grey4);
+}
+.basefile__modal-file__header .button-yui-kit .icon-yui-kit:hover {
+  background-color: transparent;
+}
+
+.basefile__modal-file__header .button-yui-kit .icon-yui-kit:hover {
+  color: var(--red5);
+}
 :deep(.dropdown-yui-kit__text) {
   padding: 11.5px 0;
 }
@@ -363,25 +359,26 @@ onMounted(async () => {
   background-image: url('@/assets/img/transparent.png');
   place-items: center;
   height: 389px;
-  & img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    display: flex;
-    justify-content: center;
-    align-content: center;
-  }
+}
 
-  & div {
-    width: 100%;
-    height: 100%;
-    color: #77a6ff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: 53.96px;
-  }
+.basefile__modal-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: flex;
+  justify-content: center;
+  align-content: center;
+}
+
+.basefile__modal-image div {
+  width: 100%;
+  height: 100%;
+  color: #77a6ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 53.96px;
 }
 
 .basefile__modal-inputs {
@@ -389,18 +386,20 @@ onMounted(async () => {
   grid-area: c;
   margin-bottom: 59px;
   gap: 15px;
-  & .basefile__modal-inputs__span {
-    display: grid;
-    grid-template-columns: 0.5fr 1fr;
-    align-items: center;
-    justify-items: start;
-  }
-  & .basefile__modal-inputs__label {
-    margin: 0;
-    font-size: 16px;
-    font-weight: normal;
-    color: var(--text-grey);
-  }
+}
+
+.basefile__modal-inputs .basefile__modal-inputs__span {
+  display: grid;
+  grid-template-columns: 0.5fr 1fr;
+  align-items: center;
+  justify-items: start;
+}
+
+.basefile__modal-inputs .basefile__modal-inputs__label {
+  margin: 0;
+  font-size: 16px;
+  font-weight: normal;
+  color: var(--text-grey);
 }
 
 .basefile__modal-btns {
@@ -411,26 +410,25 @@ onMounted(async () => {
   background: var(--white);
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
-  gap: 15px;
-
-  & .cancel-btn {
-    width: 150px;
-    height: 50px;
-    justify-content: center;
-  }
-
-  & .upload-btn {
-    width: 200px;
-    height: 50px;
-    justify-content: center;
-  }
+  gap: 20px;
 }
 
+.basefile__modal-btns .cancel-btn {
+  width: 150px;
+  height: 50px;
+  justify-content: center;
+}
+.basefile__modal-btns .upload-btn {
+  width: 200px;
+  height: 50px;
+  justify-content: center;
+}
 .select-list-yui-kit {
   --width: 100%;
-  & :deep(.select-list-yui-kit__list) {
-    width: 354px;
-  }
+}
+
+.select-list-yui-kit :deep(.select-list-yui-kit__list) {
+  width: 354px;
 }
 
 :deep(.select-list-yui-kit__current) {
