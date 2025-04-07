@@ -143,7 +143,7 @@
                 >
                   <input
                     class="inputs-small"
-                    @change="e => changeKolvo(e.target, item)"
+                    @input="e => changeKolvo(e, item)"
                     type="number"
                     :value="item.quantity"
                     :data-testid="`ModalBaseMaterial-QuantityInputField${item.id}`"
@@ -332,8 +332,18 @@ const exit = () => {
   destroyModalF();
 };
 
-const changeKolvo = (val, mat) => {
-  mat.quantity = val.value;
+const changeKolvo = (event, material): void => {
+  const newValue = Number(event.target.value);
+  if (!newValue || newValue < 1 || !Number.isInteger(newValue)) {
+    showMessage(
+      '',
+      'Запрещено вводить числа меньше единицы или не целые.',
+      'w'
+    );
+    event.target.value = material.quantity;
+  } else {
+    material.quantity = newValue;
+  }
 };
 
 const changeDesignation = (val, mat) => {

@@ -135,7 +135,7 @@
                       class="inputs-small"
                       type="number"
                       :value="det.quantity"
-                      @change="e => changeKolvo(e.target, det)"
+                      @input="event => changeKolvo(event, det)"
                       :data-testid="`ModalBaseDetails-input-quantity${det.id}`"
                     />
                   </td>
@@ -217,6 +217,7 @@ import TableProduct from '@/components/BaseProduct/TableProduct';
 import TableCbed from '@/components/CbEd/TableCbed';
 import TableDetal from '@/components/BaseDetal/TableDetal';
 import { IModalBaseDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
+import { showMessage } from '@/utils';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -350,8 +351,18 @@ const returnDetalList = () => {
   destroyModalF();
 };
 
-const changeKolvo = (val, det) => {
-  det.quantity = Number(val.value);
+const changeKolvo = (event, detal): void => {
+  const newValue = Number(event.target.value);
+  if (!newValue || newValue < 1 || !Number.isInteger(newValue)) {
+    showMessage(
+      '',
+      'Запрещено вводить числа меньше единицы или не целые.',
+      'w'
+    );
+    event.target.value = detal.quantity;
+  } else {
+    detal.quantity = newValue;
+  }
 };
 
 const changeDesignation = (val, det) => {
