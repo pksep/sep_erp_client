@@ -50,35 +50,35 @@
             >
               <th
                 class="table-yui-kit__th colored"
-                width="32%"
+                width="260px"
                 :data-testid="`${props.dataTestid}-Thead-Designation`"
               >
                 Обозначение
               </th>
               <th
                 class="table-yui-kit__th colored"
-                width="35%"
+                width="280px"
                 :data-testid="`${props.dataTestid}-Thead-Name`"
               >
                 Наименование
               </th>
               <th
                 class="table-yui-kit__th colored"
-                width="8%"
+                width="65px"
                 :data-testid="`${props.dataTestid}-Thead-Ez`"
               >
                 ЕИ
               </th>
               <th
                 class="table-yui-kit__th colored"
-                width="20%"
+                width="160px"
                 :data-testid="`${props.dataTestid}-Thead-Count`"
               >
                 Количество
               </th>
               <th
                 class="table-yui-kit__th colored"
-                width="7%"
+                width="50px"
                 :data-testid="`${props.dataTestid}-Thead-Remove`"
               ></th>
             </tr>
@@ -131,6 +131,7 @@
                 :data-testid="`${props.dataTestid}-Tbody-Number`"
               >
                 <YInputNumber
+                  size="small"
                   v-model="item.quantity"
                   class="table-input active"
                   :min="0"
@@ -306,6 +307,9 @@ onBeforeMount(async () => {
   & :deep(.table-yui-kit__tr) {
     --background: var(--white);
   }
+  & :deep(table.table-yui-kit) {
+    background: var(--white);
+  }
 }
 
 .base-modal__section-select__button {
@@ -339,10 +343,15 @@ onBeforeMount(async () => {
 .table-input {
   width: 100%;
   font-size: 14px;
+  max-height: 30px;
   --background: var(--blue15);
   & :deep(.input-yui-kit__input) {
     font-size: 14px !important;
   }
+}
+
+table.table-yui-kit td.table-yui-kit__td {
+  padding: 3px 8px;
 }
 
 :global(input) {
@@ -362,15 +371,18 @@ table.table-yui-kit th.table-yui-kit__th {
   padding-block: 10px;
 }
 
-table.table-yui-kit
-  tbody.table-yui-kit__tbody:has(tr.table-yui-kit__tr:last-child)
-  td.table-yui-kit__td {
-  border-bottom: 0;
+table.table-yui-kit tbody.table-yui-kit__tbody {
+  & tr.table-yui-kit__tr:last-child td.table-yui-kit__td {
+    border-bottom: 0;
+  }
 }
 
 table.table-yui-kit td.table-yui-kit__td {
+  vertical-align: middle;
   & button.button-yui-kit {
     padding: 2px;
+    margin-left: 6px;
+    min-height: 34px;
     & .icon-yui-kit {
       color: var(--color, var(--red5));
     }
