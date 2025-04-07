@@ -439,7 +439,7 @@ const save = async (): Promise<void> => {
   if (state.obj.workpieceCharacterization) {
     const workpieceCharacterizationValues = state.obj.workpieceCharacterization
       .map(item => item.key && { [item.key]: item.znach })
-      .reduce((acc, obj) => ({ ...acc, ...obj }));
+      .reduce((acc, obj) => ({ ...acc, ...obj }), {});
 
     state.formData.append(
       'workpiece_characterization',
