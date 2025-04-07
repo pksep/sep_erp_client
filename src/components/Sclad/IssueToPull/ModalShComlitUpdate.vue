@@ -312,12 +312,17 @@ import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import { IModalShComlitUpdateProps } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
-import { DateMethods, dateToFormat } from '@sep-erp-server/zod-shared';
+import {
+  DateMethods,
+  dateToFormat,
+  EnumCompanyType
+} from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
+import { useCompanyStore } from '@/stores/company';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
-const buyerStore = shipmentsStore();
+const companyStore = useCompanyStore();
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -467,7 +472,9 @@ const fetchUpdate = async () => {
 onMounted(async () => {
   state.loader = true;
   if (!props.complit) return destroyModalF();
-  await buyerStore.fetchAllBuyers(true);
+  await companyStore.fetchAllCompaniesPagination({
+    filterByTypes: [EnumCompanyType.buyer]
+  });
 
   await update();
 
