@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div id="print-content">
     <div>
       <span class="bold" data-testid="Production-ResultWork-Title"
         >Результаты работ</span
@@ -7,135 +7,217 @@
       <DatePicterRange
         @unmount="changeDatePicterRange"
         :set_ranges="state.dateRange"
+        :from-today-time="true"
         data-testid="ResultWork-DatePicterRange-dateRange"
       />
     </div>
     <div
-      class="table-container scroll-table-rw"
+      :class="{
+        'table-container': true,
+        'scroll-table-rw': true,
+        'rw-min': !state.isPrint
+      }"
       data-testid="ResultWork-Container"
-      @scroll="callPagination"
     >
-      <table data-testid="ResultWork-Table">
+      <table data-testid="ResultWork-Table" v-if="!state.loader">
         <thead class="fixed_table" data-testid="ResultWork-Header">
           <tr data-testid="ResultWork-Tr">
             <th data-testid="ResultWork-Th-Number">№</th>
             <th data-testid="ResultWork-Th-Tabel">Табель</th>
-            <th data-testid="ResultWork-Th-User">Сотрудник</th>
-            <th data-testid="ResultWork-Th-Date">Дата</th>
-            <th data-testid="ResultWork-Th-Operation">Операция</th>
-            <th data-testid="ResultWork-Th-Type">Тип</th>
-            <th data-testid="ResultWork-Th-Designation">Обозначение</th>
-            <th data-testid="ResultWork-Th-Name">Наименование</th>
-            <th data-testid="ResultWork-Th-Quantity">Кол-во</th>
+            <th data-testid="ResultWork-Th-User">ФИО</th>
+            <th data-testid="ResultWork-Th-Date">Кол-во позиций</th>
+            <th data-testid="ResultWork-Th-Operation">Кол-во сущностей</th>
+            <th data-testid="ResultWork-Th-Type">Затраченное время</th>
+            <th data-testid="ResultWork-Th-Designation">Подробнее</th>
           </tr>
         </thead>
         <tbody data-testid="ResultWork-Body">
+          <tr>
+            <td
+              colspan="7"
+              class="center"
+              data-testid="ResultWork-Td-Metaloworking"
+            >
+              Металлообработка
+            </td>
+          </tr>
           <tr
-            v-for="(item, inx) of state.getMarks"
+            v-for="(item, inx) of state.items?.metaloworking"
             :key="inx"
             :class="{
               'td-row': true,
-              'td-row-all': item.id === state.selectItem?.id,
+              'td-row-all': item.tag === state.selectItem?.tag,
               tooltip: true
             }"
-            @dblclick="dbClick(item)"
             @click="click(item)"
             data-testid="ResultWork-Tbody-Tr"
           >
             <td class="center" data-testid="ResultWork-Td-Number">
               {{ inx + 1 }}
             </td>
-            <td data-testid="ResultWork-Td-Tabel">
+            <td data-testid="ResultWork-Td-Tabel" class="center">
               {{ item.user?.tabel || '-' }}
             </td>
             <td class="center" data-testid="ResultWork-Td-User">
               {{ item.user?.login || '-' }}
             </td>
             <td class="center" data-testid="ResultWork-Td-Date">
-              {{ new Date(item.createdAt).toLocaleDateString('ru-RU') }}
+              {{ item.entitiesCount }}
             </td>
             <td class="center" data-testid="ResultWork-Td-Operation">
-              {{ item.operation?.full_name }}
+              {{ item.positionCount }}
             </td>
             <td class="center" data-testid="ResultWork-Td-Type">
-              {{ item.assemble ? 'Сб' : 'М' }}
+              {{ item.executionTime }}
             </td>
 
-            <td class="center" data-testid="ResultWork-Td-Designation">
-              {{ item.entity?.designation }}
+            <td class="center" data-testid="ResultWork-Td-Detals">
+              <img
+                src="@/assets/img/link.jpg"
+                class="link_img"
+                atl="Показать"
+                data-testid="ResultWork-Detals"
+              />
+            </td>
+          </tr>
+          <tr>
+            <td
+              colspan="7"
+              class="center"
+              data-testid="ResultWork-Td-Metaloworking"
+            >
+              Сборка
+            </td>
+          </tr>
+          <tr
+            v-for="(item, inx) of state.items?.assemblies"
+            :key="inx"
+            :class="{
+              'td-row': true,
+              'td-row-all': item.tag === state.selectItem?.tag,
+              tooltip: true
+            }"
+            @click="click(item)"
+            data-testid="ResultWork-Tbody-Tr"
+          >
+            <td class="center" data-testid="ResultWork-Td-Number">
+              {{ inx + 1 }}
+            </td>
+            <td data-testid="ResultWork-Td-Tabel" class="center">
+              {{ item.user?.tabel || '-' }}
+            </td>
+            <td class="center" data-testid="ResultWork-Td-User">
+              {{ item.user?.login || '-' }}
+            </td>
+            <td class="center" data-testid="ResultWork-Td-Date">
+              {{ item.entitiesCount }}
+            </td>
+            <td class="center" data-testid="ResultWork-Td-Operation">
+              {{ item.positionCount }}
+            </td>
+            <td class="center" data-testid="ResultWork-Td-Type">
+              {{ item.executionTime }}
             </td>
 
-            <td class="center" data-testid="ResultWork-Td-Name">
-              {{ item.entity?.name }}
+            <td class="center" data-testid="ResultWork-Td-Detals">
+              <img
+                src="@/assets/img/link.jpg"
+                class="link_img"
+                atl="Показать"
+                data-testid="ResultWork-Detals"
+              />
+            </td>
+          </tr>
+          <tr>
+            <td
+              colspan="7"
+              class="center"
+              data-testid="ResultWork-Td-Metaloworking"
+            >
+              Склад
+            </td>
+          </tr>
+          <tr
+            v-for="(item, inx) of state.items?.sclad"
+            :key="inx"
+            :class="{
+              'td-row': true,
+              'td-row-all': item.tag === state.selectItem?.tag,
+              tooltip: true
+            }"
+            @click="click(item)"
+            data-testid="ResultWork-Tbody-Tr"
+          >
+            <td class="center" data-testid="ResultWork-Td-Number">
+              {{ inx + 1 }}
+            </td>
+            <td data-testid="ResultWork-Td-Tabel" class="center">
+              {{ item.user?.tabel || '-' }}
+            </td>
+            <td class="center" data-testid="ResultWork-Td-User">
+              {{ item.user?.login || '-' }}
+            </td>
+            <td class="center" data-testid="ResultWork-Td-Date">
+              {{ item.entitiesCount }}
+            </td>
+            <td class="center" data-testid="ResultWork-Td-Operation">
+              {{ item.positionCount }}
+            </td>
+            <td class="center" data-testid="ResultWork-Td-Type">
+              {{ item.executionTime }}
             </td>
 
-            <td class="center" data-testid="ResultWork-Td-Quantity">
-              {{ item.kol }}
+            <td class="center" data-testid="ResultWork-Td-Detals">
+              <img
+                src="@/assets/img/link.jpg"
+                class="link_img"
+                atl="Показать"
+                data-testid="ResultWork-Detals"
+              />
             </td>
           </tr>
         </tbody>
       </table>
     </div>
+
+    <div
+      class="btn-control"
+      id="button-control"
+      data-testid="ResultWork-ButtonControl"
+    >
+      <button
+        class="btn-add btn-small"
+        id="btn-small"
+        style="height: 0px"
+        @click="printPage"
+        data-testid="ResultWork-Button-Print"
+      >
+        Печать
+      </button>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useMarkStore } from '@/stores/marks';
-import { useUsersStore } from '@/stores/users';
-import { handleScroll } from '@/utils/pagination';
+import print from 'print-js';
+import { nextTick, reactive } from 'vue';
 import DatePicterRange from '@/UI/DatePicterRange';
-import { computed, onMounted, reactive, watch } from 'vue';
+import { useProductionTaskStore } from '@/stores/production-task';
 
-const marksStore = useMarkStore();
-const usersStore = useUsersStore();
-
-interface IResultWorksTableProps {
-  responsibleUserIds: number[];
-  selectTypeOperation: number;
-}
-
-const props = withDefaults(defineProps<IResultWorksTableProps>(), {
-  responsibleUserId: null,
-  selectTypeOperation: null
-});
+const productionTaskStore = useProductionTaskStore();
 
 const state = reactive({
   selectItem: null,
-  page: 0,
-  isScrolling: false,
-  getMarksCount: null,
-  getMarks: null,
-  getUsers: computed(() => usersStore.getUsers),
+  items: null,
   dateRange: {
     start: `${new Date(new Date().setHours(12, 0, 0, 0))}`,
     end: `${new Date(new Date().setHours(23, 59, 59, 999))}`
   },
-
-  loader: false
+  loader: false,
+  isPrint: false
 });
 
-watch(
-  () => props.responsibleUserIds,
-  async () => {
-    state.loader = true;
-    clearPaginationData();
-    await updateData();
-    state.loader = false;
-  }
-);
-
-watch(
-  () => props.selectTypeOperation,
-  async () => {
-    state.loader = true;
-
-    clearPaginationData();
-    await updateData();
-    state.loader = false;
-  }
-);
-
-const emits = defineEmits(['unmount-click', 'unmount-db-click']);
+const emits = defineEmits(['unmount-click']);
 
 const changeDatePicterRange = async (val: {
   start: string;
@@ -145,70 +227,54 @@ const changeDatePicterRange = async (val: {
     String(val.end) !== String(state.dateRange.end) ||
     String(val.start) !== String(state.dateRange.start)
   ) {
-    clearPaginationData();
     state.dateRange = val;
     await updateData();
   }
 };
 
-const dbClick = (item: any): void => {
+const click = (item: any): void => {
   state.selectItem = item;
   emits('unmount-click', item);
 };
 
-const click = (item: any): void => {
-  state.selectItem = item;
-  emits('unmount-db-click', item);
-};
-
-const clearPaginationData = () => {
-  state.page = 0;
-  state.getMarks = null;
-  state.getMarksCount = null;
-};
-
 const updateData = async () => {
-  const paginationData = await marksStore.fetchResultWorkMarks({
-    page: state.page,
-    responsibleUserIds: props.responsibleUserIds,
-    selectTypeOperation: props.selectTypeOperation,
+  state.loader = true;
+  state.items = await productionTaskStore.fetchGetResultWorks({
     dateRange: state.dateRange
   });
-
-  if (paginationData) {
-    state.getMarks = paginationData.rows;
-    state.getMarksCount = paginationData.count;
-  }
+  state.loader = false;
 };
 
-const paginationFetch = async () => {
-  state.page += 1;
-  await updateData();
-};
-
-const callPagination = event => {
-  if (state.loader) return;
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    filesCount: state.getMarksCount,
-    allFilesLength: state.getMarks.length,
-    state: state,
-    scrollElement: '.scroll-table-rw',
-    el: document
+const printPage = (): void => {
+  state.isPrint = true;
+  nextTick(() => {
+    print({
+      printable: 'print-content',
+      type: 'html',
+      targetStyles: ['*'],
+      ignoreElements: ['btn-small'],
+      documentTitle: 'Результаты работ, за период',
+      font_size: '10pt',
+      maxWidth: '100%'
+    } as any);
   });
-};
 
-onMounted(async () => {
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
-});
+  setTimeout(() => (state.isPrint = false), 2000);
+};
 </script>
 
 <style scoped>
 .scroll-table-rw {
-  width: 100%;
+  width: fit-content;
+  direction: ltr;
+}
+
+.rw-min {
   height: 400px;
   overflow: auto;
-  direction: ltr;
+}
+
+#print-content {
+  width: fit-content;
 }
 </style>

@@ -45,14 +45,16 @@
             кол-во Сущностей
           </th>
           <th data-testid="EmploymentTable-TableHead-CurrentTime">
-            воемя мин/часы
+            время мин/часы
           </th>
         </tr>
       </thead>
-      <tbody data-testid="EmploymentTable-TableBody">
+      <tbody
+        v-for="item of props.items"
+        :key="item.userId"
+        data-testid="EmploymentTable-TableBody"
+      >
         <tr
-          v-for="item of props.items"
-          :key="item.userId"
           :class="{
             'td-row': true,
             'td-row-all': item.userId === state.selectItemId
@@ -63,11 +65,13 @@
             }
           "
           :data-testid="`EmploymentTable-TableRow${item.userId}`"
+          :rowspan="item.operationList ? item.operationList.length + 1 : 1"
         >
           <td
             class="center"
             data-testid="EmploymentTable-TableCell-TabNumber"
             @click="openOnlineTablo(item.userId)"
+            :rowspan="item.operationList ? item.operationList.length + 1 : 1"
           >
             {{ item.tabel }}
           </td>
@@ -75,30 +79,41 @@
             class="center"
             data-testid="EmploymentTable-TableCell-FIO"
             @click="openOnlineTablo(item.userId)"
+            :rowspan="item.operationList ? item.operationList.length + 1 : 1"
           >
             {{ item.login }}
           </td>
-          <td class="center" data-testid="EmploymentTable-TableCell-Operation">
+          <td
+            class="center"
+            data-testid="EmploymentTable-TableCell-Operation"
+            :rowspan="item.operationList ? item.operationList.length + 1 : 1"
+          >
             {{ item.operation }}
           </td>
           <td
             class="center"
             data-testid="EmploymentTable-TableCell-PositionCount"
+            :rowspan="item.operationList ? item.operationList.length + 1 : 1"
           >
             {{ item.positions.length }}
           </td>
           <td
             class="center"
             data-testid="EmploymentTable-TableCell-ExecutionTime"
+            :rowspan="item.operationList ? item.operationList.length + 1 : 1"
           >
             {{ commonExecutionTime(item) }}
           </td>
-          <td></td>
-          <td></td>
-          <td></td>
-          <td></td>
+        </tr>
+
+        <tr v-for="ops of item.operationList" :key="ops.full_name">
+          <td class="center">{{ ops.positions }}</td>
+          <td class="center">{{ ops.entitiesCount }}</td>
+          <td class="center">{{ ops.executionTime }}</td>
+          <td>{{ ops.full_name }}</td>
           <td data-testid="EmploymentTable-TableCell-ShowPZ" class="center">
             <img
+              :rowspan="item.operationList ? item.operationList.length + 1 : 1"
               src="@/assets/img/link.jpg"
               @click="showProductionTask(item.userId)"
               class="link_img"

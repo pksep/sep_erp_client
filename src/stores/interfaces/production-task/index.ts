@@ -36,11 +36,12 @@ export interface ICreateProductionTaskData {
 export interface IGetProductionTaskPafination {
   page: number;
   status?: StatusProductionTask;
+  productionOperationType?: StockOrderType.ass | StockOrderType.metall;
   responsibleUserIds?: number[];
 }
 
 export interface IGetTaskByUser {
-  taskId: number;
+  taskId?: number;
   userId: number;
 }
 
@@ -76,6 +77,7 @@ export interface IPlanProductionTaskData {
   onlyDeficit?: boolean;
   searchStr?: string;
   byParents?: IFiltersByParents;
+  childrenByProductionTaskIds: number[] | null;
   byOrder?: IFiltersByByOrder;
   range: { start: string; end: string } | null;
 }
@@ -100,4 +102,8 @@ export class ProductionTaskByTypeOperatoinDto {
   productionTaskIds?: number[];
   productionOperationType: StockOrderType;
   tOperationId: number;
+}
+
+export class GetResultWorksDto {
+  dateRange: { start: string; end: string } | null;
 }

@@ -31,6 +31,7 @@
             class="btn-small"
             @click="clearDate"
             data-testid="DatePicterRange-BlockPicter-PeriodButton"
+            id="btn-small"
           >
             Сбросить
           </button>
@@ -66,14 +67,32 @@ const state = reactive({
 watch(
   () => state.range,
   () => {
-    emits('unmount', {
-      start: new Date(new Date(state.range.start).setHours(0, 0, 0, 0)),
-      end: new Date(new Date(state.range.end).setHours(23, 59, 59, 999))
-    });
-    emits('unmount_handler', {
-      start: new Date(new Date(state.range.start).setHours(0, 0, 0, 0)),
-      end: new Date(new Date(state.range.end).setHours(23, 59, 59, 999))
-    });
+    const data = {
+      start: new Date(
+        Date.UTC(
+          new Date(state.range.start).getUTCFullYear(),
+          new Date(state.range.start).getUTCMonth(),
+          new Date(state.range.start).getUTCDate(),
+          0,
+          0,
+          0,
+          0
+        )
+      ),
+      end: new Date(
+        Date.UTC(
+          new Date(state.range.end).getUTCFullYear(),
+          new Date(state.range.end).getUTCMonth(),
+          new Date(state.range.end).getUTCDate(),
+          23,
+          59,
+          59,
+          999
+        )
+      )
+    };
+    emits('unmount', data);
+    emits('unmount_handler', data);
   },
   { deep: true }
 );

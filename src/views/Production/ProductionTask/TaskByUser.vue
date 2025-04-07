@@ -1,7 +1,15 @@
 <template>
   <div v-if="!state.loader" data-testid="TaskByUser-Loader">
     <div id="print-content" data-testid="TaskByUser-PrintContent">
-      <Executive :task="state.task" />
+      <h3 data-testid="TaskByUser-User-Login">
+        Сотрудник: <span class="bold">{{ state.data.user?.login }}</span>
+      </h3>
+
+      <Executive
+        v-for="task of state.data.positions"
+        :task="task"
+        :key="task.id"
+      />
     </div>
 
     <div class="btn-control" data-testid="TaskByUser-ButtonControl">
@@ -38,7 +46,7 @@ const productionTaskStore = useProductionTaskStore();
 
 const state = reactive({
   loader: true,
-  task: null
+  data: []
 });
 
 const printPage = (): void => {
@@ -54,17 +62,16 @@ const printPage = (): void => {
 (async () => {
   const userId = Number(route.params.userId);
   const taskId = Number(route.params.taskId);
+
   if (!userId) {
     showMessage('', 'Не верно переданы параметры', 'w');
     return router.go(-1);
   }
 
-  if (taskId) {
-    state.task = await productionTaskStore.fetchGetTaskByUser({
-      userId,
-      taskId
-    });
-  }
+  state.data = await productionTaskStore.fetchGetTaskByUser({
+    userId,
+    taskId
+  });
 
   state.loader = false;
 })();

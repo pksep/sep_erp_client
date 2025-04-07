@@ -2,7 +2,12 @@
   <div v-if="!state.loader">
     <div id="print-content">
       <div v-if="state.tasks.length">
-        <Executive v-for="task of state.tasks" :key="task.id" :task="task" />
+        <Executive
+          v-for="task of state.tasks"
+          :key="task.id"
+          :task="task"
+          :show-user="true"
+        />
       </div>
     </div>
 
@@ -34,22 +39,37 @@ import { useRoute, useRouter } from 'vue-router';
 import print from 'print-js';
 import { showMessage } from '@/utils';
 import { ProductionTaskByTypeOperatoinDto } from '@/stores/interfaces/production-task';
+import { useOperationStore } from '@/stores/operation';
 
 const route = useRoute();
 const router = useRouter();
 const productionTaskStore = useProductionTaskStore();
+const operationStore = useOperationStore();
 
 const state = reactive({
   loader: true,
   tasks: []
 });
 
-const printPage = (): void => {
+const printPage = async (): Promise<void> => {
+  let title = 'Производственное задание';
+
+  if (route.query.tOperationId) {
+    // @TODO: Получать tOperation по id
+    const typeOperations = await operationStore.getAllTypeOperations(true);
+
+    const findOperation = typeOperations.find(
+      el => el.id === Number(route.query.tOperationId)
+    );
+
+    if (findOperation) title += ` (${findOperation.name})`;
+  }
+
   print({
     printable: 'print-content',
     type: 'html',
     targetStyles: ['*'],
-    documentTitle: 'Производственное задание',
+    documentTitle: title,
     font_size: '10pt'
   });
 };
