@@ -124,6 +124,7 @@ watch(instans, async (newValue, oldValue) => {
     await updateData();
   }
 });
+
 watch(typeMaterialId, async (newValue, oldValue) => {
   if (
     newValue !== oldValue &&
@@ -136,6 +137,7 @@ watch(typeMaterialId, async (newValue, oldValue) => {
     await updateData();
   }
 });
+
 watch(subtypeMaterialId, async (newValue, oldValue) => {
   if (newValue !== oldValue && type.value === 'material' && newValue !== null) {
     state.subtypeMaterialIdFromProps = newValue;
@@ -145,24 +147,25 @@ watch(subtypeMaterialId, async (newValue, oldValue) => {
   }
 });
 
-const unmount_filter_attention = async () => {
+const unmount_filter_attention = async (): Promise<void> => {
   state.filterByAttention = !state.filterByAttention;
   emit('unmount_clear_items');
   await updateData();
 };
 
-const unmount_filter_time = async () => {
+const unmount_filter_time = async (): Promise<void> => {
   state.filterByTime = !state.filterByTime;
   emit('unmount_clear_items');
   await updateData();
 };
 
-const active = id => {
+const active = (id: number): void => {
   state.activeTd = id;
 };
 
-const clearFilters = async () => {
+const clearFilters = async (): Promise<void> => {
   state.loader = true;
+  state.activeTd = null;
   state.subtypeMaterialIdFromProps = null;
   state.typeMaterialIdFromProps = null;
   clearPaginationData();
@@ -170,7 +173,7 @@ const clearFilters = async () => {
   state.loader = false;
 };
 
-const clearPaginationData = () => {
+const clearPaginationData = (): void => {
   state.seatchString = '';
   state.page = 1;
   state.filterByTime = false;
@@ -178,14 +181,14 @@ const clearPaginationData = () => {
   emit('unmount_clear_items');
 };
 
-const keySearch = async key => {
+const keySearch = async (key: string): Promise<void> => {
   clearPaginationData();
   state.activeTd = null;
   state.seatchString = String(key);
   await updateData();
 };
 
-const updateData = async () => {
+const updateData = async (): Promise<void> => {
   state.loader = true;
   await materialStore[pagination_req.value]({
     page: state.page,
@@ -199,13 +202,13 @@ const updateData = async () => {
   state.loader = false;
 };
 
-const paginationFetch = async () => {
+const paginationFetch = async (): Promise<void> => {
   state.loader = true;
   state.page += 1;
   await updateData();
   state.loader = false;
 };
-const callPagination = async event => {
+const callPagination = async (event): Promise<void> => {
   state.loader = true;
   await handleScroll({
     event,
@@ -219,6 +222,7 @@ const callPagination = async event => {
 
   state.loader = false;
 };
+
 onMounted(async () => {
   emit('unmount_clear_items');
   await updateData();

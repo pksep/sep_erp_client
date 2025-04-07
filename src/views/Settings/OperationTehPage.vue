@@ -350,6 +350,10 @@ const editTO = async () => {
       'w'
     );
 
+  const unique = await checkNameExistingHandle();
+
+  if (!unique) return;
+
   state.loader = true;
   await operationStore.updateTypeOperation(state.selected);
   state.loader = false;

@@ -204,6 +204,7 @@ const clearFilters = async () => {
 const clearPaginationData = () => {
   state.searchString = '';
   state.page = 0;
+  state.activeId = null;
   state.filterByTime = false;
   state.filterByAttention = false;
   state.filtereByOwn = false;

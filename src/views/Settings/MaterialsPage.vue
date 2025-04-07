@@ -6,6 +6,7 @@
         :title="'Тип (Тип профиля заготовки)'"
         :items="state.allTypeMaterials"
         :type="'typeMaterial'"
+        ref="typeMaterialTableRef"
         :subtypeMaterialId="null"
         :typeMaterialId="null"
         :count="state.getMaterialTypesCount"
@@ -28,6 +29,7 @@
           Создать
         </button>
         <button
+          v-if="state.material"
           class="btn-small"
           @click="createEditMat(TypeSubTypeEntities.type, 'edit')"
           data-testid="MaterialsPage-TypeMaterialButton-Edit"
@@ -35,6 +37,7 @@
           Редактировать
         </button>
         <button
+          v-if="state.material"
           class="btn-small"
           @click="removeItem(TypeSubTypeEntities.type)"
           data-testid="MaterialsPage-TypeMaterialButton-Delete"
@@ -45,7 +48,7 @@
     </div>
     <div class="cont">
       <TableMaterial
-        ref="selectedObjectRef"
+        ref="subTypeMaterialTableRef"
         :instans="Number(route.params.instance)"
         :title="'Подтип (Материал заготовки)'"
         :items="state.allSubTypeMaterial"
@@ -72,12 +75,14 @@
         </button>
         <button
           class="btn-small"
+          v-if="state.subtype"
           @click="createEditMat(TypeSubTypeEntities.subtype, 'edit')"
           data-testid="MaterialsPage-SubtypeMaterialButton-Edit"
         >
           Редактировать
         </button>
         <button
+          v-if="state.subtype"
           class="btn-small"
           @click="removeSubtype"
           data-testid="MaterialsPage-SubtypeMaterialButton-Delete"
@@ -140,7 +145,8 @@ const state = reactive({
     authStore.hasRoleAccess('settings', 'changeEverything', 'material', true)
   )
 });
-const selectedObjectRef = ref(null);
+const subTypeMaterialTableRef = ref(null);
+const typeMaterialTableRef = ref(null);
 
 const unmount = async res => {
   if (!res) return 0;
@@ -163,7 +169,7 @@ const unmount = async res => {
 
   // Сохраняем/Обновляем ПОДТИП
   if (state.typeObject === TypeSubTypeEntities.subtype) {
-    if (!state.subtype?.id) {
+    if (!state.material?.id) {
       state.loader = false;
       return showMessage('', 'Тип не выбран или произошла ошибка', 'w');
     }
@@ -180,42 +186,49 @@ const unmount = async res => {
     } else await materialStore.createSubType(data);
   }
 
+  await typeMaterialTableRef.value.clearFilters();
+  await subTypeMaterialTableRef.value.clearFilters();
+  state.subtype = null;
+  state.material = null;
+  state.typeMaterialId = null;
   state.loader = false;
 };
 
-const clearSubtypeMaterial = () => {
+const clearSubtypeMaterial = (): void => {
   materialStore.clearSubtypeMaterial();
 };
 
-const clearTypeMaterial = () => {
+const clearTypeMaterial = (): void => {
   materialStore.clearTypeMaterial();
 };
-const createEditMat = (typeMat, typeOpen = 'create') => {
+
+const createEditMat = (
+  typeMat: TypeSubTypeEntities,
+  typeOpen = 'create'
+): Promise<void> => {
   state.typeObject = typeMat;
   if (typeOpen === 'create') {
     state.selectInstance = null;
     if (typeMat === TypeSubTypeEntities.subtype && !state.material) {
-      return showMessage('', 'Сначала выберите тип', 'i');
+      showMessage('', 'Сначала выберите тип', 'i');
+      return;
     }
   }
 
   if (typeOpen === 'edit') {
-    if (typeMat === TypeSubTypeEntities.type)
-      state.selectInstance = state.material;
-    else if (typeMat === TypeSubTypeEntities.subtype) {
-      state.selectInstance = state.subtype;
-    } else state.selectInstance = null;
+    state.selectInstance =
+      typeMat === TypeSubTypeEntities.type ? state.material : state.subtype;
   }
   state.typeOpenModal = typeOpen;
   state.keyModals = random(1, 999);
 };
 
-const clickMat = (mat, type) => {
+const clickMat = (mat, type): Promise<void> => {
   if (type == 'typeMaterial') {
     if (state.material?.id === mat.id) {
       state.material = null;
       state.typeMaterialId = null;
-      selectedObjectRef.value.clearFilters();
+      typeMaterialTableRef.value.clearFilters();
       return;
     }
     state.material = mat;
@@ -226,13 +239,13 @@ const clickMat = (mat, type) => {
   }
 };
 
-const removeSubtype = () => {
+const removeSubtype = (): Promise<void> => {
   if (!state.subtype) return null;
   materialStore.deleteSubtype(state.subtype.id);
 };
 
-const removeItem = (type = TypeSubTypeEntities.type) => {
-  if (!state.material) return 0;
+const removeItem = (type = TypeSubTypeEntities.type): Promise<void> => {
+  if (!state.material) return null;
 
   if (type == TypeSubTypeEntities.type) {
     materialStore.removeMaterialType(state.material.id);

@@ -141,8 +141,13 @@ const state = reactive({
 });
 const subtypeInventaryRef = ref(null);
 const typeInventarRef = ref(null);
-const unmount = res => {
-  if (!res) return 0;
+
+const unmount = (res: {
+  type: TypeSubTypeEntities;
+  action: 'create' | 'edit';
+  name: string;
+}): Promise<void> => {
+  if (!res) return null;
 
   if (res.type == TypeSubTypeEntities.type) {
     if (res.action == 'edit')
@@ -157,8 +162,10 @@ const unmount = res => {
   }
   if (res.type == TypeSubTypeEntities.subtype) {
     if (res.action == 'create') {
-      if (!state.inventaryType)
-        return showMessage('', 'Сначала выберите тип', 'w');
+      if (!state.inventaryType) {
+        showMessage('', 'Сначала выберите тип', 'w');
+        return;
+      }
 
       inventaryStore.addNewPTInventary({
         name: res.name,
@@ -172,7 +179,8 @@ const unmount = res => {
       });
   }
 };
-const clickItem = async (inventary, type) => {
+
+const clickItem = async (inventary: any, type): Promise<void> => {
   state.loader = true;
 
   if (type === 'typeInventary') {
@@ -201,9 +209,12 @@ const clickItem = async (inventary, type) => {
   state.loader = false;
 };
 
-const create = (inventary, type = 'create') => {
+const create = (
+  inventary: TypeSubTypeEntities,
+  type = 'create'
+): Promise<void> => {
   if (inventary == TypeSubTypeEntities.subtype) {
-    if (!state.inventaryType) return 0;
+    if (!state.inventaryType) return null;
     state.parametrs = { inventary, type, parent: state.inventaryType };
   }
   if (inventary == TypeSubTypeEntities.type)
@@ -213,23 +224,23 @@ const create = (inventary, type = 'create') => {
   state.showModalInventary = true;
 };
 
-const edit = (inventary, type = 'edit') => {
+const edit = (inventary: TypeSubTypeEntities, type = 'edit'): Promise<void> => {
   if (inventary == TypeSubTypeEntities.type) {
-    if (!state.inventaryType) return 0;
+    if (!state.inventaryType) return null;
     state.parametrs = {
       inventary,
       type,
-      data: { name: state.inventaryType.name }
+      data: { name: state.inventaryType.name, id: state.inventaryType.id }
     };
   }
 
   if (inventary == TypeSubTypeEntities.subtype) {
-    if (!state.inventarySubtype) return 0;
+    if (!state.inventarySubtype) return null;
     state.parametrs = {
       inventary,
       type,
       parent: state.inventaryType,
-      data: { name: state.inventarySubtype.name }
+      data: { name: state.inventarySubtype.name, id: state.inventarySubtype.id }
     };
   }
   state.keyModalInventary = random(2, 999);

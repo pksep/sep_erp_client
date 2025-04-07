@@ -125,10 +125,16 @@ const state = reactive({
     authStore.hasRoleAccess('settings', 'changeEverything', 'equipment', true)
   )
 });
+
 const subtypeEquipmentRef = ref(null);
 const typeEquipmentRef = ref(null);
-const unmount = async res => {
-  if (!res) return 0;
+
+const unmount = async (res: {
+  type: TypeSubTypeEntities;
+  name: string;
+  action: 'edit' | 'create';
+}): Promise<void> => {
+  if (!res) return null;
 
   if (res.type == TypeSubTypeEntities.type) {
     if (res.action == 'edit')
@@ -142,7 +148,7 @@ const unmount = async res => {
 
   if (res.type == TypeSubTypeEntities.subtype) {
     if (res.action == 'create') {
-      if (!state.equipmentType) return 0;
+      if (!state.equipmentType) return null;
       await equipmentStore.createEquipmentPT({
         name: res.name,
         parentId: state.equipmentType.id
@@ -185,16 +191,18 @@ const clickItem = async (equipment, type) => {
 
   state.loader = false;
 };
-const clearEquipmentType = () => {
+
+const clearEquipmentType = (): void => {
   equipmentStore.clearEquipmentType();
 };
-const clearEquipmentSubtype = () => {
+
+const clearEquipmentSubtype = (): void => {
   equipmentStore.clearEquipmentSubtype();
 };
 
-const create = (equipment, type = 'create') => {
+const create = (equipment, type = 'create'): Promise<void> => {
   if (equipment == TypeSubTypeEntities.subtype) {
-    if (!state.equipmentType) return 0;
+    if (!state.equipmentType) return null;
     state.parametrs = { equipment, type, parent: state.equipmentType };
   }
 
@@ -211,18 +219,18 @@ const edit = (equipment, type = 'edit') => {
     state.parametrs = {
       equipment,
       type,
-      data: { name: state.equipmentType.name }
+      data: { name: state.equipmentType.name, id: state.equipmentType.id }
     };
   }
 
   if (equipment == TypeSubTypeEntities.subtype) {
-    if (!state.equipmentSubtype) return 0;
+    if (!state.equipmentSubtype) return null;
 
     state.parametrs = {
       equipment,
       type,
       parent: state.equipmentType,
-      data: { name: state.equipmentSubtype.name }
+      data: { name: state.equipmentSubtype.name, id: state.equipmentSubtype.id }
     };
   }
 
@@ -230,7 +238,7 @@ const edit = (equipment, type = 'edit') => {
   state.showIs = true;
 };
 
-const remove = async type => {
+const remove = async (type: TypeSubTypeEntities): Promise<void> => {
   if (type == TypeSubTypeEntities.type && state.equipmentType)
     await equipmentStore.removeEquipmentType(state.equipmentType.id);
   if (type == TypeSubTypeEntities.subtype && state.equipmentSubtype)
