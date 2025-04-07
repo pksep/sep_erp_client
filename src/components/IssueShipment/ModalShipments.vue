@@ -526,6 +526,7 @@ const childrenSord = async id => {
 
     const res = [result];
     state.childrens.push(res[0]);
+    state.childrens.sort((a, b) => a.id - b.id);
   } catch (err) {
     console.error(err, 'shipments modal beforeCreateF');
   }
