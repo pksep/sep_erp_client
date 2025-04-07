@@ -614,6 +614,7 @@
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
+      @unmount="state.parametrs_detal = null"
       :data-testid="`Metalloworking-ModalOperationPathMetaloworking${state.parametrs_detal}`"
     />
     <ModalUsersList
