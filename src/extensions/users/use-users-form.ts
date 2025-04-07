@@ -18,7 +18,7 @@ const useUsersForm = () => {
       login: '',
       primetch: '',
       remote_work: false,
-      rolesId: 16,
+      rolesId: null,
       tabel: '',
       image: null,
       requisites: [
@@ -128,7 +128,10 @@ const useUsersForm = () => {
   };
 
   const checkRoles = (): boolean => {
-    if (user.value.rolesId === undefined) return false;
+    if (user.value.rolesId === null) {
+      userErrors.value.rolesId = 'Необходимо выбрать роль';
+      return false;
+    }
     return true;
   };
 

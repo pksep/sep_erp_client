@@ -95,6 +95,7 @@
               <YDropdown
                 class="minor users-block__row-dropdown"
                 :options="optionsRole"
+                :class="errorClass.rolesId"
                 :default-option="currentRole?.name"
                 data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-dropdown"
                 @change="handleChangeRole"
@@ -716,12 +717,22 @@ const unstageFiles = ref<{
   delete: []
 });
 const inputMessage = ref<string>('Введите ФИО');
-const optionsRole = computed<OptionsObject[]>(() =>
-  roles.value.map(role => ({
-    key: role.id.toString(),
-    value: role.name
-  }))
-);
+const optionsRole = computed<OptionsObject[]>(() => {
+  let result: OptionsObject[] = [
+    {
+      key: 'null',
+      value: 'Не выбрано'
+    }
+  ];
+  result = result.concat(
+    roles.value.map(role => ({
+      key: role.id.toString(),
+      value: role.name
+    }))
+  );
+
+  return result;
+});
 const optionalRequisited = computed<RequisiteUserZodType[]>(() => {
   let result = [];
   if (user.value.requisites && user.value.requisites[5]) {
@@ -1104,7 +1115,11 @@ const handleDeleteAdditionalInfo = (info: RequisiteUserZodType): void => {
 };
 
 const handleChangeRole = (id: string): void => {
-  user.value.rolesId = Number(id);
+  if (id !== 'null') {
+    user.value.rolesId = Number(id);
+  } else {
+    user.value.rolesId = null;
+  }
 };
 
 const handleChangeRequisitType = (
@@ -1550,5 +1565,10 @@ onMounted(async () => {
 }
 .users-block__row-dropdown :deep(.dropdown-yui-kit__text) {
   padding: 7px 0;
+}
+
+.users-block__row-dropdown.select-list-yui-kit.error
+  :deep(.select-list-yui-kit__current) {
+  border: 1px solid var(--red6);
 }
 </style>
