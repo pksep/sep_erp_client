@@ -16,6 +16,7 @@
             title="Сотрудник:"
             default-option="Не выбран"
             :options="optionsUser"
+            is-show-mini-options
             is-posible-to-clear
             v-model="choosenUser"
             class="actions__select"
@@ -125,8 +126,6 @@ const changeFilters = async (): Promise<void> => {
       : new Date(2000, 0, 1),
     end: range.value.end ? getUTCDate(range.value.end) : new Date()
   };
-
-  console.log(requestRange);
 
   await fetchActions({
     type_object: type,

@@ -15,9 +15,9 @@
             data-testid="UserTableList-Thead-TableRow"
           >
             <th
-              class="table-yui-kit__th colored"
+              class="table-yui-kit__th colored user-table-list__th"
               data-testid="UserTableList-Thead-Checkbox"
-              width="10%"
+              width="8%"
             >
               <YCheckbox
                 size="small"
@@ -28,7 +28,7 @@
             </th>
             <th
               class="table-yui-kit__th colored"
-              width="20%"
+              width="17%"
               data-testid="UserTableList-Thead-TabelNumber"
             >
               Табельный номер
@@ -42,7 +42,7 @@
             </th>
             <th
               class="table-yui-kit__th colored"
-              width="35%"
+              width="45%"
               data-testid="UserTableList-Thead-FullName"
             >
               ФИО
@@ -69,19 +69,21 @@
         <tbody class="table-yui-kit__tbody" data-testid="UserTableList-Tbody">
           <tr
             class="table-yui-kit__tr"
-            v-for="user in state.getUsersPaginate"
+            v-for="user in state.getUsers"
             :key="user.id"
             :data-testid="`UserTableList-Tbody-TableRow${user.id}`"
+            @click="getCheckUser(!state.checked[user.id], user)"
           >
             <td
-              class="table-yui-kit__td"
+              class="table-yui-kit__td user-table-list__td"
               data-testid="UserTableList-Tbody-Checkbox"
             >
               <YCheckbox
-                v-model="state.checked[user.id]"
                 size="small"
-                @change="val => getCheckUser(val, user)"
                 data-testid="UserTableList-Tbody-CheckboxInput"
+                :modelValue="state.checked[user.id]"
+                @update:modelValue="val => getCheckUser(val, user)"
+                @click.stop
               />
             </td>
             <td
@@ -115,14 +117,12 @@
     :disabled="!Object.values(state.checked).includes(true)"
     data-testid="ModalListUser-Section-AddButton"
   >
-    <template #left-icon>
-      <YIcon
-        name="plus"
-        width="16"
-        height="16"
-        data-testid="ModalListUser-AddButton-Icon"
-      />
-    </template>
+    <YIcon
+      name="plus16"
+      width="16"
+      height="16"
+      data-testid="ModalListUser-AddButton-Icon"
+    />
     Добавить
   </YButton>
 </template>
@@ -156,6 +156,7 @@ const state = reactive({
   isScrolling: false,
   currentPage: 1,
   searchStr: '',
+  getUsers: [],
   getUsersPaginate: computed(() => usersStore.getUsersPaginate),
   getUserBan: computed(() => usersStore.getUserBan),
   getUsersCount: computed(() => usersStore.getUsersCount),
@@ -181,11 +182,32 @@ watch(
   }
 );
 
+watch(
+  () => props.ids,
+  (newValue, oldValue) => {
+    if (newValue.length < oldValue.length) {
+      state.ids = newValue;
+
+      const filterUsers = state.getUsersPaginate.filter(item =>
+        state.ids.includes(item.id)
+      );
+
+      state.selectUsers = filterUsers.filter(item =>
+        state.ids.includes(item.id)
+      );
+
+      checkAll(false);
+    }
+  }
+);
+
 const getCheckUser = (val: boolean, user): void => {
   state.checked[user.id] = val;
+
   const itemParent = !state.selectUsers.some(
     userItem => userItem.id === user.id
   );
+
   if (state.checked[user.id] && itemParent) {
     state.selectUsers = [
       ...state.selectUsers,
@@ -197,10 +219,11 @@ const getCheckUser = (val: boolean, user): void => {
     ];
     return;
   }
-  if (!val) {
+  if (!state.checked[user.id]) {
     state.selectUsers = state.selectUsers.filter(
-      userItem => userItem.id === user.id
+      userItem => userItem.id !== user.id
     );
+    return;
   }
 };
 
@@ -212,6 +235,8 @@ const fetchUsersWithPagination = async (): Promise<any> => {
     page: state.currentPage,
     ids: []
   });
+
+  state.getUsers = [...state.getUsersPaginate];
 
   return res;
 };
@@ -245,7 +270,18 @@ watch(
   }
 );
 
+const filterUsers = (): void => {
+  const userIds = state.selectUsers.map(user => user.id);
+  state.getUsers = state.getUsersPaginate.filter(
+    userRef => !userIds.includes(userRef.id)
+  );
+  state.checked = Object.fromEntries(
+    Object.entries(state.checked).map(([key]) => [key, false])
+  );
+};
+
 const returnUsers = (): void => {
+  filterUsers();
   emits('unmountUserToShow', state.selectUsers);
 };
 
@@ -255,14 +291,15 @@ onMounted(async () => {
   state.currentPage = 1;
   const res = await fetchUsersWithPagination();
 
-  if (res?.rows?.length) {
+  if (res.rows?.length) {
     res.rows?.map(userRes => (state.checked[userRes.id] = false));
     if (props.ids.length > 0) {
       state.ids = props.ids;
-      state.ids.map(id => (state.checked[id] = true));
+      // state.ids.map(id => (state.checked[id] = true));
       state.selectUsers = res?.rows?.filter(item =>
         state.ids.includes(item.id)
       );
+      filterUsers();
     }
   }
   state.loader = false;
@@ -278,7 +315,7 @@ onMounted(async () => {
 }
 
 .user-table-list__scroll-table {
-  height: 50vh;
+  height: calc(100vh - 445px);
   overflow-y: auto;
   background: var(--white);
 }
@@ -288,19 +325,36 @@ table.table-yui-kit {
   border: none;
   margin-top: 0;
   table-layout: fixed;
-}
-th.table-yui-kit__th,
-td.table-yui-kit__td {
-  font-size: 14px;
+  & th.table-yui-kit__th,
+  td.table-yui-kit__td {
+    font-size: 14px;
+  }
+  & td.table-yui-kit__td {
+    &:first-child {
+      user-select: none;
+    }
+    &:not(:first-child) {
+      text-align: left;
+    }
+  }
 }
 
-th.table-yui-kit__th:first-child,
-td.table-yui-kit__td:first-child {
-  user-select: none;
+input.checkbox-yui-kit {
+  margin-top: 4px;
 }
 
-td.table-yui-kit__td:not(:first-child) {
-  text-align: left;
+table.table-yui-kit td.table-yui-kit__td.user-table-list__td {
+  padding: 0;
+}
+
+table.table-yui-kit th.table-yui-kit__th {
+  padding-block: 15.5px;
+}
+
+table.table-yui-kit
+  tbody.table-yui-kit__tbody:has(tr.table-yui-kit__tr:last-child)
+  td.table-yui-kit__td {
+  border-bottom: 0.5px solid #e0e0e0;
 }
 
 input {
@@ -309,10 +363,6 @@ input {
 
 .modal-list-user__section-button-add {
   justify-self: end;
-}
-
-table.table-yui-kit tr.table-yui-kit__tr:hover {
-  --background: var(--white);
 }
 
 .modal-list-user__section-button-add {
