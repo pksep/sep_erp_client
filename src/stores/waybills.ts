@@ -33,7 +33,7 @@ export const useWaybillsStore = defineStore('waybills', {
         },
         method: 'POST',
         body: JSON.stringify({
-          page: data.currentPage,
+          page: data.currentPage + 1,
           start: data.start,
           end: data.end,
           searchString: data.searchString
