@@ -101,7 +101,9 @@
               <td data-testid="ResultWork-td-employee">
                 {{ mark?.user?.login || '-' }}
               </td>
-              <td data-testid="ResultWork-td-date">{{ mark.date_build }}</td>
+              <td data-testid="ResultWork-td-date">
+                {{ dateToFormat(mark.date_build) }}
+              </td>
               <td data-testid="ResultWork-td-actionDescription">
                 {{ mark.operation?.full_name }}
               </td>
@@ -211,7 +213,7 @@ import { computed, onDeactivated, onMounted, reactive, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { ITableProps } from '@/components/ResultWork/interfaces/interfaces';
 import { useMarkStore } from '@/stores/marks';
-import { OperationTime } from '@sep-erp-server/zod-shared';
+import { dateToFormat, OperationTime } from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription';
 import { random } from 'lodash';
 import print from 'print-js';

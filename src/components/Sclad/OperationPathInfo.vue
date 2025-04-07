@@ -136,7 +136,7 @@
           :data-testid="`OperationPathInfo-tbody-tr-mark${mark.id}`"
         >
           <td class="center" data-testid="OperationPathInfo-TbodyData-Build">
-            {{ mark.date_build }}
+            {{ dateToFormat(mark.date_build) }}
           </td>
           <!-- Дата исполнения -->
           <td
@@ -220,7 +220,8 @@ import {
   worksHors,
   workingForMarks,
   returnKolvoCreateWorking,
-  leftToDoByMarks
+  leftToDoByMarks,
+  dateToFormat
 } from '@sep-erp-server/zod-shared';
 import ModalDescription from '@/UI/ModalDescription';
 import { showMessage } from '@/utils';

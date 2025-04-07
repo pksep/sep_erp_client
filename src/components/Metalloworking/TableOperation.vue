@@ -1148,7 +1148,7 @@ const returnDateExist = metal => {
   const mark = findMarks(metal.operation_id, metal.marks);
   if (!mark) return '-';
 
-  return mark.date_build;
+  return dateToFormat(mark.date_build);
 };
 
 const responsible = metal => {
