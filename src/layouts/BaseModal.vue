@@ -161,7 +161,7 @@
       :data-testid="`${props.dataTestid}-Buttons-Return`"
     >
       <YButton
-        @click="state.openModal = false"
+        @click="closeModal"
         type="outline"
         :data-testid="`${props.dataTestid}-Cancel-Button`"
       >
@@ -238,7 +238,7 @@ const returnList = (): void => {
     if (add && props.getOne) state.list = [selected.value];
   }
   emits('response', state.list);
-  state.openModal = false;
+  closeModal();
 };
 
 watchEffect(() => {
@@ -347,6 +347,7 @@ onBeforeMount(async () => {
   --background: var(--blue15);
   & :deep(.input-yui-kit__input) {
     font-size: 14px !important;
+    padding-block: 5px;
   }
 }
 
@@ -381,7 +382,7 @@ table.table-yui-kit td.table-yui-kit__td {
   vertical-align: middle;
   & button.button-yui-kit {
     padding: 2px;
-    margin-left: 6px;
+    margin-left: 3.5px;
     min-height: 34px;
     & .icon-yui-kit {
       color: var(--color, var(--red5));
