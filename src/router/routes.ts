@@ -466,7 +466,10 @@ export const routes = [
   {
     path: '/employee',
     name: 'Пользователи',
-    component: UsersPage
+    component: UsersPage,
+    meta: {
+      title: 'Сотрудники'
+    }
   },
   {
     path: '/edizm',
