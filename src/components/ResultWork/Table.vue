@@ -374,6 +374,7 @@ import { useMarkStore } from '@/stores/marks';
 import ModalDescription from '@/UI/ModalDescription';
 import AbbreviatedText from '@/components/ResultWork/AbbreviatedText';
 
+import { ONE_DAY } from '@/utils';
 import type { IRangeForDatePicker } from 'sep-yui';
 import type { IResultWorkTableProps } from './interfaces/interfaces';
 
@@ -443,7 +444,10 @@ watch(
   [() => props.dateRange.start, () => props.dateRange.end],
   async newValue => {
     state.loader = true;
-    state.dateRange = wrapDate({ start: newValue[0], end: newValue[1] });
+    state.dateRange = wrapDate({
+      start: new Date(newValue[0].getTime() + ONE_DAY),
+      end: newValue[1]
+    });
     clearPaginationData();
     await updateData(obj.value);
     state.loader = false;
