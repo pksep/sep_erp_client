@@ -436,7 +436,9 @@ watch(
 const wrapDate = (
   dateRange: IRangeForDatePicker
 ): { start: string; end: string } => ({
-  start: dateRange?.start?.toString() || new Date(1985, 1, 1).toString(),
+  start: dateRange?.start
+    ? new Date(dateRange?.start?.getTime() + ONE_DAY).toString()
+    : new Date(1985, 1, 1).toString(),
   end: dateRange?.end?.toString() || new Date().toString()
 });
 
@@ -445,7 +447,7 @@ watch(
   async newValue => {
     state.loader = true;
     state.dateRange = wrapDate({
-      start: new Date(newValue[0].getTime() + ONE_DAY),
+      start: newValue[0],
       end: newValue[1]
     });
     clearPaginationData();
