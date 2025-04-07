@@ -36,7 +36,7 @@ const closeModal = () => {
 onMounted(() => {
   state.openModal = true;
   if (props.parametrs) state.description = props.parametrs;
-  state.openModal = props.openModal || true;
+  state.openModal = props.openModal ?? true;
 });
 </script>
 
