@@ -76,10 +76,10 @@ const updateForEdit = async () => {
 };
 
 const saveCbed = async (formData: FormData): Promise<void> => {
-  state.loader = true;
   if (route.params.copy === 'false') {
     await cbedStore.updateCbed(formData);
   } else {
+    state.loader = true;
     const res = await cbedStore.createNewCbEd(formData);
 
     setTimeout(() => {
