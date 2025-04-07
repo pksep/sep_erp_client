@@ -95,12 +95,12 @@ const getActiveClass = (
   font-size: 14px;
 }
 
-.categories-filters__category:hover {
+.categories-filters__category:hover,
+.categories-filters__category.categories-filters__category_active {
   background-color: var(--blue9);
 }
 
-.categories-filters__category:active,
-.categories-filters__category.categories-filters__category_active {
+.categories-filters__category:active {
   background-color: var(--blue10);
 }
 </style>

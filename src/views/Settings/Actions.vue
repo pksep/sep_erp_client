@@ -68,6 +68,7 @@ import useActionTable from '@/extensions/actions/use-action-table';
 import { TCroppedUser } from '@/stores/interfaces/users';
 import { IRangeForDatePicker, OptionsObject } from 'sep-yui';
 import { isEqual } from 'lodash';
+import getUTCDate from '@/utils/date/get-utc-date';
 
 const defaultDate: IRangeForDatePicker = {
   start: new Date(2021, 0, 1),
@@ -93,11 +94,17 @@ watch(choosenCategory, () => {
   changeFilters();
 });
 
-watch(range, newValue => {
-  isDefaultValue.value = isEqual(toRaw(newValue), defaultDate);
+watch(
+  range,
+  newValue => {
+    isDefaultValue.value = isEqual(toRaw(newValue), defaultDate);
 
-  changeFilters();
-});
+    changeFilters();
+  },
+  {
+    deep: true
+  }
+);
 
 watch(choosenUser, () => {
   isDefaultValue.value = choosenUser.value.length === 0;
@@ -112,10 +119,19 @@ const changeFilters = async (): Promise<void> => {
     ? choosenUser.value.map(id => Number(id))
     : undefined;
 
+  const requestRange: IRangeForDatePicker = {
+    start: range.value.start
+      ? getUTCDate(range.value.start)
+      : new Date(2000, 0, 1),
+    end: range.value.end ? getUTCDate(range.value.end) : new Date()
+  };
+
+  console.log(requestRange);
+
   await fetchActions({
     type_object: type,
     responsible_id: usersIds,
-    rangeDate: range.value
+    rangeDate: requestRange
   });
 
   loader.value = false;
