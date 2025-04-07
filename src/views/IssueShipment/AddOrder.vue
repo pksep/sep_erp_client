@@ -1,8 +1,15 @@
 <template>
   <div class="add-order-component">
-    <h3>
-      {{ route.params?.edit === 'true' ? 'Изменить' : 'Создать' }} заказ
+    <h3 v-if="!Number(route.params.parent)">
+      {{
+        route.params?.edit === 'true'
+          ? 'Редактирование заказа '
+          : 'Создать заказ'
+      }}
       {{ state.numberOrder }}
+    </h3>
+    <h3 v-else>
+      Добавить позицию к заказу {{ state.parentShipment?.number_order }}
     </h3>
     <div>
       <div class="add-order-component__info">
@@ -43,7 +50,6 @@
           <div class="add-order-component__info__left__content">
             <div class="complectaion_block">
               <ShipmentComplect
-                v-if="state.list_cbed_detal"
                 :shipment="state.selectedProduct?.id"
                 in-editor
               />
@@ -53,7 +59,6 @@
               <AttachFileComponent v-model="state.documentsData" editable />
             </div>
           </div>
-          <Loader v-if="state.loader" :description="'Загрузка Заказов'" />
         </div>
 
         <div class="add-order-component__info__right">
@@ -79,7 +84,7 @@
                     :disabled="!state.selectedProduct"
                   >
                     <template #left-icon>
-                      <YIcon width="16" height="16" name="plus" />
+                      <YIcon width="24" height="24" name="plus-small" />
                     </template>
                     Создать копированием</YButton
                   >
@@ -243,6 +248,7 @@ import ModalListProduct from '@/components/BaseProduct/ModalListProduct';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import PrintComplect from '@/components/IssueShipment/PrintComplect';
+import Loader from '@/UI/Loader.vue';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
@@ -290,7 +296,8 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
   ),
-  getOneShipments: computed(() => shipmentsStore.getOneShipments)
+  getOneShipments: computed(() => shipmentsStore.getOneShipments),
+  parentShipment: null
 });
 
 const printPage = () => {
@@ -618,7 +625,23 @@ onMounted(async () => {
     await updateData();
   } else if (Number(parent_id)) {
     shipmentsStore.filterToParentShipments(Number(parent_id));
+    const parentShipment = await shipmentsStore.fetchAllShipmentsById({
+      id: Number(parent_id),
+      light: true
+    });
+    const childrens = await shipmentsStore.fetchIncludesFolderSh({
+      id: Number(parent_id),
+      includes: ['childrens']
+    });
+    if (childrens) {
+      state.childrens = childrens.childrens.filter(
+        el => el.id !== Number(parent_id)
+      );
+    }
+    state.childrens.push(parentShipment);
+    state.parentShipment = parentShipment;
   }
+  state.loader = false;
 });
 </script>
 
@@ -655,7 +678,7 @@ onMounted(async () => {
 
         & .add-order-component__input {
           --background: var(--blue9);
-          width: 135px;
+          width: 97px;
           margin-right: 20px;
         }
 
@@ -687,7 +710,7 @@ onMounted(async () => {
           border-radius: 5px;
 
           & h3 {
-            margin: 0 0 15px;
+            margin: 0;
             font-weight: 400;
             font-size: 18px;
             line-height: 21.78px;

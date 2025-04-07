@@ -12,6 +12,7 @@
         @change="unmountFilterTypes"
         :selected-values="[DtoEnumCompanyType.buyer]"
         label="По типу:"
+        show-clear-button
       />
 
       <FilterByFeatures
@@ -281,7 +282,7 @@ onMounted(async () => {
 }
 .table-content {
   padding: 12px;
-  background-color: var(--blue9);
+  background-color: var(--blue15);
   border-radius: 5px;
 }
 
@@ -307,7 +308,6 @@ table.table-yui-kit {
 }
 
 .base-modal__footer {
-  right: 36px;
   position: fixed;
   bottom: 0;
   background-color: var(--white);
@@ -323,6 +323,7 @@ table.table-yui-kit {
   padding: 15px;
   gap: 20px;
   width: 1058px;
+  transform: translateX(-10px);
 }
 
 .center {
@@ -363,7 +364,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
 }
 
 table.table-yui-kit td.table-yui-kit__td {
-  padding: 10px 8px;
+  padding: 10px 5px 10px 8px;
   height: 100%;
 
   & .badges {

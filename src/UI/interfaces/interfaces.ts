@@ -162,6 +162,7 @@ export interface IFilterTypeProps {
   is: string;
   selectedValues?: string[];
   maxShowCount?: number;
+  showClearButton?: boolean;
 }
 
 export interface IFilterSelectProps {

@@ -1,7 +1,7 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 
-export const useWaybillsStore = defineStore('providers', {
+export const useWaybillsStore = defineStore('waybills', {
   state: () => ({
     _waybills: [],
     _waybillsCount: 0,
@@ -13,15 +13,6 @@ export const useWaybillsStore = defineStore('providers', {
     getAllWaybillsCount: state => state._waybillsCount
   },
   actions: {
-    async fetchGetDeliveriesComing() {
-      const res = await Req(`api/waybill/deliveriedcoming`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.setAllDeliveries(result);
-      return result;
-    },
-
     async fetchPushWaybillCreate(data) {
       const result = await Reqi(`api/waybill/create`, {
         method: 'POST',
@@ -42,7 +33,7 @@ export const useWaybillsStore = defineStore('providers', {
         },
         method: 'POST',
         body: JSON.stringify({
-          page: data.currentPage,
+          page: data.currentPage + 1,
           start: data.start,
           end: data.end,
           searchString: data.searchString

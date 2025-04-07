@@ -10,9 +10,9 @@
         :count="state.allRacksCount"
         :title="'Стеллажи'"
         :type="'rack'"
-        @paginationfunction="unmountPaginationFetch"
-        @unmount_clear_items="clearAllRacks"
-        @clickItem="clickItem"
+        @pagination-function="unmountPaginationFetch"
+        @unmount-clear-items="clearAllRacks"
+        @click="clickItem"
         data-testid="Rack-PaginationTable-AllRacks"
       />
       <div class="btn-control" data-testid="Rack-Div-BtnControl">
