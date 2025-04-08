@@ -99,6 +99,13 @@
                 />
                 <Password
                   v-model="state.loginData.password"
+                  @keyup.enter="
+                    login({
+                      login: session.login,
+                      password: state.loginData.password,
+                      saveSession: true
+                    })
+                  "
                   data-testid="Authorization-SelectList-Password"
                 />
                 <YButton
