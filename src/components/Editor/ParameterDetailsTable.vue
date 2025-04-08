@@ -40,8 +40,6 @@ import { defaultParametrs } from '@/extensions/items/default-values';
 
 const props = defineProps<ICharacteristicTableProps>();
 
-const model = defineModel();
-
 const state = reactive({
   characteristic: props.modelValue || defaultParametrs,
   units: Object.values(UnitsEnum)
