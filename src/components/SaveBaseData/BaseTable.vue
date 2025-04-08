@@ -70,6 +70,15 @@ const handleChoose = (attr: IAttrFiles): void => {
 .base-table {
   width: 701px;
 }
+
+.base-table :deep(.table__body) {
+  max-height: 58vh;
+}
+@media (min-height: 881px) {
+  .base-table :deep(.table__body) {
+    max-height: 65vh;
+  }
+}
 .base-table__head-row {
   --th-vertical-padding: 18px;
   --th-horizontal-padding: 0;
