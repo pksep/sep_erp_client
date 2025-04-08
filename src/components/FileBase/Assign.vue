@@ -1,8 +1,8 @@
 <template>
   <YDialog
-    class="assign"
-    open
     v-if="state.hasAcess"
+    class="assign"
+    :open="state.openDialog"
     :data-testid="props.dataTestid"
     @close="exitModal"
   >
@@ -120,7 +120,8 @@ import {
   ModelInventary,
   ModelProduct,
   ModelProviders,
-  ModelUser
+  ModelUser,
+  ModelDocuments
 } from '@sep-erp-server/zod-shared';
 import { useCompanyStore } from '@/stores/company';
 import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
@@ -138,9 +139,13 @@ const authStore = useAuthStore();
 const companyStore = useCompanyStore();
 
 const props = withDefaults(defineProps<IAssignProps>(), {});
-const emit = defineEmits(['unmount']);
+
+const emits = defineEmits(['close']);
+
+const files = defineModel<ModelDocuments>();
 
 const state = reactive({
+  openDialog: false,
   generateKeyBFM: random(1, 999),
   showBFM: false,
   //Cbed
@@ -236,131 +241,145 @@ const buttons = useAssignButtons({
   }
 });
 
-const responsDetal = (detal: ModelDetal[]): void => {
-  if (!detal || !props.itemFiles.id) return;
-  for (const detalItem of detal) {
+const messageTest = 'Файл успешно прикреплен';
+
+const isEqualItems = (arr1: any[], arr2: any[]): boolean => {
+  const set = new Set(arr1.map(item => item.id));
+  return arr2.some(item1 => set.has(item1.id));
+};
+
+const responsDetal = (detals: ModelDetal[]): void => {
+  if (!detals || !files.value?.id) return;
+  if (isEqualItems(detals, files.value.detals)) {
+    exitModal();
+    return;
+  }
+  for (const entity of detals) {
+    files.value.detals.push(entity);
     filesStore
       .setDetalForFile({
-        id_detal: detalItem.id,
-        id_document: props.itemFiles.id
+        id_detal: entity.id,
+        id_document: files.value?.id
       })
-      .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
+      .then(() => showMessage('', messageTest, 's'));
   }
   exitModal();
 };
 
 const responsCbed = (cbed: ModelCbed[]): void => {
-  if (!cbed || !props.itemFiles.id) return;
+  if (!cbed || !files.value?.id) return;
   for (const entity of cbed) {
     cbedStore
       .attachFileToCbed({
         cbed_id: entity.id,
-        file_id: props.itemFiles.id
+        file_id: files.value?.id
       })
-      .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
+      .then(() => showMessage('', messageTest, 's'));
   }
   exitModal();
 };
 
 const responsProduct = (product: ModelProduct): void => {
-  if (!product || !props.itemFiles.id) return;
+  if (!product || !files.value?.id) return;
   productStore
     .attachFileToProduct({
       product_id: product.id,
-      file_id: props.itemFiles.id
+      file_id: files.value?.id
     })
-    .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
+    .then(() => showMessage('', messageTest, 's'));
   exitModal();
 };
 
 const responsEquipment = (eq: ModelEquipment): void => {
-  if (!eq || !props.itemFiles.id) return;
+  if (!eq || !files.value?.id) return;
   equipmentStore
     .attachFileToEquipment({
       eq_id: eq.id,
-      file_id: props.itemFiles.id
+      file_id: files.value?.id
     })
-    .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
+    .then(() => showMessage('', messageTest, 's'));
   exitModal();
 };
 
 const responsTools = (tools: ModelInstrument): void => {
-  if (!tools || !props.itemFiles.id) return;
+  if (!tools || !files.value?.id) return;
   instrumentStore
     .attachFileToInstrument({
       instr_id: tools.id,
-      file_id: props.itemFiles.id
+      file_id: files.value?.id
     })
-    .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
+    .then(() => showMessage('', messageTest, 's'));
   exitModal();
 };
 
 const responsMaterials = (mat): void => {
-  if (!mat || !props.itemFiles.id) return;
+  if (!mat || !files.value?.id) return;
   for (const entity of mat) {
     materialStore
       .attachFileToMaterial({
         mat_id: entity.id,
-        file_id: props.itemFiles.id
+        file_id: files.value?.id
       })
-      .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
+      .then(() => showMessage('', messageTest, 's'));
   }
   exitModal();
 };
 
 const responsProvider = (providers: ModelProviders[]): void => {
-  if (!providers || !props.itemFiles.id) return;
+  if (!providers || !files.value?.id) return;
   state.providers = providers;
   for (const entity of providers) {
     companyStore
-      .attachFileToCompany(entity.id, props.itemFiles.id)
-      .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
+      .attachFileToCompany(entity.id, files.value?.id)
+      .then(() => showMessage('', messageTest, 's'));
   }
   exitModal();
 };
 
 const responsBuyer = (buyer: ModelBuyer): void => {
   state.showBFBuyer = false;
-  if (!buyer || !props.itemFiles.id) return;
+  if (!buyer || !files.value?.id) return;
   companyStore
-    .attachFileToCompany(buyer.id, props.itemFiles.id)
-    .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
+    .attachFileToCompany(buyer.id, files.value?.id)
+    .then(() => showMessage('', messageTest, 's'));
   exitModal();
 };
 
 const responsInventary = (inventary: ModelInventary): void => {
-  if (!inventary || !props.itemFiles.id) return;
+  if (!inventary || !files.value?.id) return;
   inventaryStore
     .attachFileToInventary({
       inventary_id: inventary.id,
-      file_id: props.itemFiles.id
+      file_id: files.value?.id
     })
-    .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
+    .then(() => showMessage('', messageTest, 's'));
   exitModal();
 };
 
 const responsUser = (users: ModelUser[]): void => {
-  if (!users || !props.itemFiles.id) return;
+  if (!users || !files.value?.id) return;
   for (const entity of users) {
     usersStore
       .attachFileToUser({
         user_id: entity.id,
-        file_id: props.itemFiles.id
+        file_id: files.value?.id
       })
-      .then(() => showMessage('', 'Файл успешно прекреплен', 's'));
+      .then(() => showMessage('', messageTest, 's'));
   }
   exitModal();
 };
 
 const exitModal = () => {
-  emit('unmount', false);
+  state.openDialog = false;
+  emits('close', false);
 };
 
 onMounted(async () => {
-  if (!props.itemFiles) {
+  if (!files.value) {
     exitModal();
     return false;
   }
+  state.openDialog = true;
 });
 </script>
 

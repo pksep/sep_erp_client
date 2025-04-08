@@ -60,34 +60,34 @@
     </template>
   </section>
   <ModalDetal
-    :key="state.modalKey.detal"
-    :id="state.parametrs.detal"
     v-if="state.parametrs.detal"
+    :id="state.parametrs.detal"
+    @unmount="state.parametrs.detal = null"
   />
   <ModalEquipment
-    :key="state.modalKey.eq"
     v-if="state.parametrs.eq"
+    @unmount="state.parametrs.eq = null"
     :id="state.parametrs.eq"
   />
   <ModalProvider
-    :allProvider="state.parametrs.provider"
-    :key="state.modalKey.provider"
+    :default-provider="state.parametrs.provider"
+    @unmount="state.parametrs.provider = null"
     v-if="state.parametrs.provider"
   />
   <ModalCbed
-    :key="state.modalKey.cbed"
     :id="state.parametrs.cbed"
+    @unmount="state.parametrs.cbed = null"
     v-if="state.parametrs.cbed"
   />
   <ModalProduct
-    :key="state.modalKey.product"
     :id="state.parametrs.product"
+    @unmount="state.parametrs.product = null"
     v-if="state.parametrs.product"
   />
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { reactive, watch } from 'vue';
 import { random } from 'lodash';
 import { dateToFormat, eSelectSpan } from '@sep-erp-server/zod-shared';
 import { useAccessories } from '@/extensions/items/use-info-accessories';
@@ -110,6 +110,7 @@ const state = reactive({
     provider: random(1, 999)
   },
   parametrs: {
+    detal: null,
     product: null,
     cbed: null,
     eq: null,
@@ -161,6 +162,24 @@ const setCbeds = (cbed, e) => {
   state.parametrs.cbed = cbed.id;
   state.modalKey.cbed = random(1, 999);
 };
+
+watch(
+  () => props.items,
+  value => {
+    console.log('get-value', value);
+    state.infoAccessories = useAccessories({
+      entries: value,
+      functions: {
+        products: (e, product) => setProducts(product, e),
+        cbeds: (e, cbed) => setCbeds(cbed, e),
+        equipments: (e, equipment) => setEq(equipment, e),
+        providers: (e, provider) => setProvider(provider, e),
+        detals: (e, detal) => setDetals(detal, e),
+        tr: e => setTr(e)
+      }
+    });
+  }
+);
 </script>
 
 <style scoped>
