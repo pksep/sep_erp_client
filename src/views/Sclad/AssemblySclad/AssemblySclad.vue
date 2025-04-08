@@ -548,7 +548,7 @@
     />
     <ModalOperationPath
       @unmount="unmountOperationPath"
-      :assembleId="state.assemble_props.id"
+      :assembleId="state.assembleProps.id"
       v-if="state.showOperationPathModal && state.hasAcess"
       :key="state.keyOperationPathModal"
       :data-testid="`AssemblySclad-PrintControls-ModalOperationPath${state.keyOperationPathModal}`"
@@ -574,7 +574,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { useAssembleStore } from '@/stores/assemble';
-import { onMounted, reactive, computed, ref } from 'vue';
+import { onMounted, reactive, computed, onBeforeUnmount, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import {
@@ -647,15 +647,15 @@ const state = reactive({
   isShowShipments: false
 });
 
+const shipmentListRef = ref(null);
+const selectObjectRef = ref(null);
+
 const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th8',
   'th9',
   'th12',
   'th14'
 ]);
-
-const shipmentListRef = ref(null);
-const selectObjectRef = ref(null);
 
 const unmountOperationPath = async (assemble: any): Promise<void> => {
   if (assemble?.id) {
@@ -683,13 +683,13 @@ const unmountSelectObject = async (data: any): Promise<void> => {
   }
 
   const { select_type, obj } = data;
-
   state.loader = true;
   shipmentListRef.value?.clearFilter();
   state.parentData = {
     parentType: select_type,
     parentId: obj.id
   };
+  await updateData();
   state.loader = false;
 };
 
@@ -937,6 +937,14 @@ const cleanSelectedShipments = async (): Promise<void> => {
 };
 
 onMounted(async () => {
+  state.loader = true;
+  assembleStore.clearAssemble();
+  clearPaginationData();
+  await updateData();
+  state.loader = false;
+});
+
+onBeforeUnmount(async () => {
   state.loader = true;
   assembleStore.clearAssemble();
   state.loader = false;

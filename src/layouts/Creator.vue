@@ -498,16 +498,20 @@ const fillCharacteriticWithUpdate = (): void => {
     fillCharacterestic();
   }
   if (props.action !== ActionsEnum.create) {
-    state.obj = obj.value as any;
+    state.obj = Object.assign(state.obj, obj.value || {});
+
     if (props.is !== ActionEntityTypes.detal) {
-      state.obj.parametrs = updateArrayObjects(state.obj.parametrs, false);
+      state.obj.parametrs = updateArrayObjects(
+        state.obj?.parametrs || [],
+        false
+      );
       state.obj.characteristic = updateArrayObjects(
-        state.obj.characteristic,
+        state.obj?.characteristic || [],
         true
       );
     } else {
       state.obj.characteristic = updateArrayObjects(
-        state.obj.characteristic,
+        state.obj?.characteristic || [],
         false
       );
       // state.obj.parametrs = state.obj.parametrs.map(item => ({
@@ -524,7 +528,7 @@ const fillCharacteriticWithUpdate = (): void => {
       }
     }
   } else {
-    state.obj = Object.assign(obj.value, state.obj);
+    state.obj = Object.assign(obj.value || {}, state.obj);
   }
 
   state.tableSpecification = useSpecificationItems({
