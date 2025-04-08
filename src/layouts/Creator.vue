@@ -418,7 +418,6 @@ const save = async (): Promise<void> => {
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
-  console.log(state.checkedDetal);
   if (props.is === ActionEntityTypes.detal && state.checkedDetal) {
     return showMessage(
       '',
@@ -511,11 +510,15 @@ const fillCharacteriticWithUpdate = (): void => {
     fillCharacterestic();
   }
   if (props.action !== ActionsEnum.create) {
-    state.obj = obj.value as any;
+    state.obj = Object.assign(state.obj, obj.value || {});
+
     if (props.is !== ActionEntityTypes.detal) {
-      state.obj.parametrs = updateArrayObjects(state.obj.parametrs, false);
+      state.obj.parametrs = updateArrayObjects(
+        state.obj?.parametrs || [],
+        false
+      );
       state.obj.characteristic = updateArrayObjects(
-        state.obj.characteristic,
+        state.obj?.characteristic || [],
         true
       );
     } else {
@@ -532,7 +535,7 @@ const fillCharacteriticWithUpdate = (): void => {
       }
     }
   } else {
-    state.obj = Object.assign(obj.value, state.obj);
+    state.obj = Object.assign(obj.value || {}, state.obj);
   }
 
   state.tableSpecification = useSpecificationItems({

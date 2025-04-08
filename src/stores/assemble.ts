@@ -220,6 +220,7 @@ export const useAssembleStore = defineStore('assemble', {
      * @returns
      */
     async fetchGetAssembleKit(data: GetAllAssembleKitDto) {
+      data.currentPage++;
       const res = await Req(`api/assemble/complectkit/getall/`, {
         method: 'post',
         headers: {

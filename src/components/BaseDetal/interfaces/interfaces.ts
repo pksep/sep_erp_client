@@ -13,6 +13,7 @@ export interface IHaracteristicZagProps {
 
 export interface IModalAddOperationProps extends IDataTestidProp {
   operation: any;
+  entityType: IzdType;
   dataTestid?: string;
 }
 
