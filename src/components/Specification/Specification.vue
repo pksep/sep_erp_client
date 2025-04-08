@@ -118,7 +118,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { reactive, ref, watch, watchEffect } from 'vue';
+import { reactive, ref, watchEffect } from 'vue';
 import TableSpecification from '@/components/Specification/TableSpecification';
 import ModalComplect from '@/components/BaseProduct/ModalComplect';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
