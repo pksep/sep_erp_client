@@ -227,6 +227,7 @@ const props = withDefaults(defineProps<ICreatorProps>(), {});
 
 const state = reactive({
   obj: {
+    id: null,
     attention: false,
     is_custom: false,
     designation: '',
@@ -243,7 +244,7 @@ const state = reactive({
       cbed: props.is === ActionEntityTypes.detal ? null : []
     },
     documents: [],
-    techProcesses: {},
+    techProcesses: null,
     accessory: {},
     workpieceCharacterization: [],
     matZag: null,
@@ -497,7 +498,7 @@ const fillCharacteriticWithUpdate = (): void => {
     fillCharacterestic();
   }
   if (props.action !== ActionsEnum.create) {
-    state.obj = obj.value;
+    state.obj = obj.value as any;
     if (props.is !== ActionEntityTypes.detal) {
       state.obj.parametrs = updateArrayObjects(state.obj.parametrs, false);
       state.obj.characteristic = updateArrayObjects(
@@ -523,7 +524,7 @@ const fillCharacteriticWithUpdate = (): void => {
       }
     }
   } else {
-    state.obj = { ...state.obj, ...obj.value };
+    state.obj = Object.assign(obj.value, state.obj);
   }
 
   state.tableSpecification = useSpecificationItems({

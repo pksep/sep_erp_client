@@ -118,7 +118,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { reactive, ref, watch } from 'vue';
+import { reactive, ref, watch, watchEffect } from 'vue';
 import TableSpecification from '@/components/Specification/TableSpecification';
 import ModalComplect from '@/components/BaseProduct/ModalComplect';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
@@ -277,9 +277,8 @@ const openFns = [
   (id: number): void => openMaterial(id)
 ];
 
-watch(
-  () => props.tableSpecification,
-  () => {
+watchEffect(() => {
+  if (props.tableSpecification?.length) {
     state.tableSpecification = props.tableSpecification;
     state.listCbed = state.tableSpecification[0]?.entities;
     state.listDetal = state.tableSpecification[1]?.entities;
@@ -288,7 +287,7 @@ watch(
       { entries: state.tableSpecification[3]?.entities, instan: 3 }
     ];
   }
-);
+});
 </script>
 
 <style scoped>
