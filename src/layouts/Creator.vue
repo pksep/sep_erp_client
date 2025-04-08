@@ -119,7 +119,7 @@
           <ParameterDetailsTable
             v-if="props.is === ActionEntityTypes.detal"
             title="Параметры детали"
-            v-model="state.obj.parametrs"
+            :model-value="state.obj.parametrs"
           />
 
           <CharacteristicTable
@@ -218,6 +218,7 @@ import ParameterDetailsTable from '@/components/Editor/ParameterDetailsTable';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent';
 
 import type { ICreatorProps } from './interfaces/interfaces';
+import { defaultParametrs } from '@/extensions/items/default-values';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -236,7 +237,7 @@ const state = reactive({
     responsible: 0,
     description: '',
     characteristic: [],
-    parametrs: [],
+    parametrs: {},
     list: {
       material: [],
       detal: props.is === ActionEntityTypes.detal ? null : [],
@@ -322,10 +323,13 @@ const unmountFileModal = (res): void => {
 const unmountTechProcess = (techProcesses): void => {
   if (!techProcesses?.id) return;
   state.obj.techProcesses = techProcesses;
-  state.obj.parametrs = useCalcParameters(
-    state.obj.parametrs,
-    state.obj.techProcesses?.opers
+
+  const result = useCalcParameters(
+    defaultParametrs,
+    state.obj.techProcesses?.operations
   );
+
+  state.obj.parametrs = result;
 };
 
 const checkDesignationUniq = async () => {
@@ -430,11 +434,22 @@ const save = async (): Promise<void> => {
   state.formData.append('description', state.obj.description);
   if (props.is !== ActionEntityTypes.detal) {
     state.formData.append('parametrs', JSON.stringify(state.obj.parametrs));
+  } else {
+    const correctedParamters = Object.keys(state.obj.parametrs).map(key => {
+      delete defaultParametrs[key].name;
+      return { [key]: state.obj.parametrs[key] };
+    });
+
+    state.formData.append(
+      'parametrs',
+      JSON.stringify({
+        ...correctedParamters[0],
+        ...correctedParamters[1],
+        ...correctedParamters[2]
+      })
+    );
   }
-  state.formData.append(
-    'characteristic',
-    JSON.stringify(state.obj.characteristic)
-  );
+
   state.formData.append('attention', state.obj.attention);
 
   if (state.obj.workpieceCharacterization) {
@@ -447,10 +462,11 @@ const save = async (): Promise<void> => {
       JSON.stringify(workpieceCharacterizationValues)
     );
   }
-
-  state.formData.append('listDetal', JSON.stringify(state.obj.list.detal));
-  state.formData.append('listCbed', JSON.stringify(state.obj.list.cbed));
-  state.formData.append('listPokDet', JSON.stringify(state.obj.list.pokDet));
+  if (props.is !== ActionEntityTypes.detal) {
+    state.formData.append('listDetal', JSON.stringify(state.obj.list.detal));
+    state.formData.append('listCbed', JSON.stringify(state.obj.list.cbed));
+    state.formData.append('listPokDet', JSON.stringify(state.obj.list.pokDet));
+  }
   state.formData.append(
     'materialList',
     JSON.stringify(state.obj.list.material)
@@ -497,6 +513,7 @@ const fillCharacteriticWithUpdate = (): void => {
   if (props.action == ActionsEnum.create) {
     fillCharacterestic();
   }
+
   if (props.action !== ActionsEnum.create) {
     state.obj = Object.assign(state.obj, obj.value || {});
 
@@ -514,16 +531,11 @@ const fillCharacteriticWithUpdate = (): void => {
         state.obj?.characteristic || [],
         false
       );
-      // state.obj.parametrs = state.obj.parametrs.map(item => ({
-      //   ...item,
-      //   ez: 'ч',
-      //   znach: item.znach || 0
-      // }));
+
       if (state.obj.techProcesses?.id) {
-        const techProccessNew = state.obj.techProcesses.operations;
         state.obj.parametrs = useCalcParameters(
-          state.obj.parametrs,
-          techProccessNew
+          props.store.getOneSelectDetal.parametrs,
+          []
         );
       }
     }
