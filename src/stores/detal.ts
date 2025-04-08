@@ -49,7 +49,7 @@ export const useDetalStore = defineStore('detal', {
       deleteOlds = false
     ): Promise<boolean> {
       if (abortController && data.page === 0) {
-        abortController.abort();
+        abortController.abort(false);
       }
 
       abortController = new AbortController();

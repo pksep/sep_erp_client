@@ -17,7 +17,7 @@ export const useFilesStore = defineStore('files', {
   actions: {
     async fetchFilesByParams(data) {
       if (abortController) {
-        abortController.abort();
+        abortController.abort(false);
       }
 
       abortController = new AbortController();

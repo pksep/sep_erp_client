@@ -55,7 +55,7 @@ export const useCbedStore = defineStore('cbed', {
     },
     async getAllCbedPagination(data, deleteOlds = false) {
       if (abortController && data.page === 0) {
-        abortController.abort();
+        abortController.abort(false);
       }
 
       abortController = new AbortController();
