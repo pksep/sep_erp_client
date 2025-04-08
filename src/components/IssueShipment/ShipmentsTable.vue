@@ -483,7 +483,7 @@ const updateData = async () => {
     offset: state.currentPage,
     status: props.shipmentStatus,
     date_range: state.range,
-    buyer_id: state.buyerIdFromProps,
+    company_id: state.buyerIdFromProps,
     search_str: state.searchString
   });
   state.loader = false;

@@ -439,8 +439,8 @@ const editVariable = async () => {
     }
   }
 
-  if (state.getOneShipments?.buyerId) {
-    await companyStore.fetchOneCompany(state.getOneShipments?.buyerId);
+  if (state.getOneShipments?.company_id) {
+    await companyStore.fetchOneCompany(state.getOneShipments.company_id);
     state.selectedBuyer = companyStore.getOneCompany;
   }
 
