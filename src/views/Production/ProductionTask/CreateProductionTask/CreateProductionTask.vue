@@ -28,15 +28,17 @@
       <CommonTable
         v-if="state.productionOperationType === StockOrderType.ass"
         :items="state.getProductionTaskAss"
+        :key="state.getProductionTaskAss.length"
         :type-working="StockOrderType.ass"
-        @unmount-add-position="unmountAddPosition"
+        @unmount-add-position="item => unmountPosition(item, true)"
         data-testid="CreateProductionTask-CommonTable-Ass"
       />
       <CommonTable
         v-if="state.productionOperationType === StockOrderType.metall"
         :items="state.getProductionTaskMo"
         :type-working="StockOrderType.metall"
-        @unmount-add-position="unmountAddPosition"
+        :key="state.getProductionTaskMo.length"
+        @unmount-add-position="item => unmountPosition(item, true)"
         data-testid="CreateProductionTask-CommonTable-Metall"
       />
 
@@ -177,7 +179,10 @@ const arrayByWorkType = (typeWork: StockOrderType) =>
     ? state.uniqueOperationsAss
     : state.uniqueOperationsMo;
 
-const unmountAddPosition = async ({ item, typeWorking: typeWork }) => {
+const unmountPosition = (
+  { item, typeWorking: typeWork },
+  isRemove: boolean = false
+): void => {
   state.selectedPositionPO.push(item);
   // Отображаем список операций
   if (typeWork === StockOrderType.ass) {
@@ -187,12 +192,15 @@ const unmountAddPosition = async ({ item, typeWorking: typeWork }) => {
     state.metaloworkingPositions.push(item);
     state.selectTypeForCreatePZ = StockOrderType.metall;
   }
+
+  if (isRemove) productionTaskStore.removeItemsForGoals(item, typeWork);
 };
 
 const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
   clearAllState();
 
   state.loader = true;
+
   const parametrs = {
     byParents: filters?.byParents,
     byOrder: filters?.byOrder,
@@ -214,10 +222,10 @@ const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
   };
 
   state.historySearch = detailSorting;
-
   state.productionOperationType = filters.productionOperationType;
 
   await productionTaskStore.fetchPlanForProductionTask(parametrs);
+
   state.loader = false;
 };
 
@@ -335,6 +343,7 @@ const updateOperationList = (): void => {
 };
 
 const unmountRemovePosition = ({ item }) => {
+  productionTaskStore.addItemsForGoals(item, state.productionOperationType);
   state.selectedPositionPO = state.selectedPositionPO.filter(
     el => el.id !== item.id
   );
