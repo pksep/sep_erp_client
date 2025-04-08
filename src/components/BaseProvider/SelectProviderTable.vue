@@ -218,10 +218,12 @@ onMounted(async () => {
 
 .table-yui-kit__border {
   overflow: visible;
+  border: none;
 }
 
 table.table-yui-kit {
   border-radius: 15px;
+  border: 1px solid #d3d3d3;
 }
 
 table.table-yui-kit thead.table-yui-kit__thead {
