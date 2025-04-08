@@ -133,6 +133,7 @@ onMounted(async () => {
   const result = await usersStore.getUsersByTypeOperation(
     props.typeOperationId
   );
+
   if (result && result.length) {
     state.getUsersForMultiselect = result.map(user => ({
       value: user.id,
@@ -152,7 +153,7 @@ onMounted(async () => {
   }
 
   for (const user of state.getUsers) {
-    if (state.getUsersForMultiselect.find(item => item.id === user.id))
+    if (state.getUsersForMultiselect.find(item => item.value === user.id))
       continue;
 
     state.getUsersForMultiselect.push({
