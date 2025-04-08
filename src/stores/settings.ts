@@ -1,15 +1,17 @@
+import { IAttrFiles, IInaction } from '@/stores/interfaces/settings';
+import loadFile from '@/utils/file/load-file';
 import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 
 export const useSettingsStore = defineStore('settings', {
   state: () => ({
-    _db: []
+    _db: [] as IAttrFiles[]
   }),
   getters: {
     getDB: state => state._db
   },
   actions: {
-    async fetchDB() {
+    async fetchDB(): Promise<IAttrFiles[]> {
       const res = await Req(`api/settings/db/`);
       if (res.ok == true) {
         const result = await res.json();
@@ -35,18 +37,28 @@ export const useSettingsStore = defineStore('settings', {
       });
       if (!res.ok) return false;
     },
-    async fetchInactionHors() {
+    async fetchInactionHors(): Promise<IInaction | null> {
       const res = await Req(`api/settings/inaction/`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       return result;
     },
-    async fetchChangeInaction(hors) {
+    async fetchChangeInaction(hors: number): Promise<boolean> {
       const res = await Req(`api/settings/inaction/${hors}`, {
         method: 'put'
       });
       if (!res.ok) return false;
+      return true;
+    },
+
+    async fetchDownloadDb(nameDb: string): Promise<boolean> {
+      const res = await Req(`api/settings/db/download/${nameDb}`);
+      if (!res.ok) return false;
+
+      const blob = await res.blob();
+      loadFile(blob, nameDb);
+
       return true;
     },
     setDB(result) {

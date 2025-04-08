@@ -1,0 +1,107 @@
+<template>
+  <YTable class="base-table">
+    <template #head>
+      <YHeadTableRow class="base-table__head-row">
+        <YTableTh class="base-table__cell">№</YTableTh>
+        <YTableTh class="base-table__cell">Дата и время</YTableTh>
+        <YTableTh class="base-table__cell">Полное название</YTableTh>
+        <YTableTh class="base-table__cell">Размер</YTableTh>
+      </YHeadTableRow>
+    </template>
+
+    <template #body>
+      <YTableRow
+        v-for="(attr, idx) in attrs"
+        :key="idx"
+        class="base-table__row"
+        :class="{ 'base-table__row_active': attr === choosedDb }"
+        @click="handleChoose(attr)"
+      >
+        <YTableTd class="base-table__cell base-table__td">
+          {{ idx + 1 }}
+        </YTableTd>
+
+        <YTableTd class="base-table__cell base-table__td">
+          {{ new Date(attr.date).toLocaleDateString() }}
+          {{ new Date(attr.date).toLocaleTimeString() }}
+        </YTableTd>
+
+        <YTableTd class="base-table__cell base-table__td">{{
+          attr.name
+        }}</YTableTd>
+
+        <YTableTd class="base-table__cell base-table__td">
+          {{ (attr.size / 1000000).toFixed(2) }}МБ
+        </YTableTd>
+      </YTableRow>
+    </template>
+  </YTable>
+</template>
+
+<script setup lang="ts">
+import {
+  IBaseTableEmit,
+  IBaseTableProps
+} from '@/components/SaveBaseData/interface';
+import { IAttrFiles } from '@/stores/interfaces/settings';
+import { ref } from 'vue';
+
+defineOptions({
+  name: 'BaseTable'
+});
+defineProps<IBaseTableProps>();
+const emit = defineEmits<IBaseTableEmit>();
+
+const choosedDb = ref<IAttrFiles | null>(null);
+
+const handleChoose = (attr: IAttrFiles): void => {
+  if (choosedDb.value === attr) {
+    choosedDb.value = null;
+    emit('unmount-choose', null);
+    return;
+  }
+
+  choosedDb.value = attr;
+  emit('unmount-choose', attr);
+};
+</script>
+
+<style scoped>
+.base-table {
+  width: 701px;
+}
+.base-table__head-row {
+  --th-vertical-padding: 18px;
+  --th-horizontal-padding: 0;
+}
+
+.base-table__row {
+  --td-vertical-padding: 11.5px;
+  transition: background-color 0.2s ease;
+  cursor: pointer;
+}
+
+.base-table__row:hover,
+.base-table__row_active {
+  background-color: var(--blue11);
+}
+
+.base-table__cell:nth-child(1) {
+  width: 68px;
+  max-width: 68px;
+
+  text-align: center;
+}
+
+.base-table__cell:nth-child(2) {
+  width: 156px;
+}
+
+.base-table__cell:nth-child(3) {
+  width: 327px;
+}
+
+.base-table__cell:nth-child(4) {
+  width: 148px;
+}
+</style>
