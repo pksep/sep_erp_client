@@ -33,7 +33,35 @@ const model = defineModel<TChooseActionEntityTypes>({ default: 'all' });
 
 const options = computed(() => {
   const result: IOption<TChooseActionEntityTypes>[] = [];
-  const hiden: string[] = ['tools', 'contact', 'company'];
+  const availeble: ActionEntityTypes[] = [
+    ActionEntityTypes.product,
+    ActionEntityTypes.cbed,
+    ActionEntityTypes.rack,
+    ActionEntityTypes.shcomplit,
+    ActionEntityTypes.detal,
+    ActionEntityTypes.equipment,
+    ActionEntityTypes.provider,
+    ActionEntityTypes.document,
+    ActionEntityTypes.material,
+    ActionEntityTypes.instrument,
+    ActionEntityTypes.tech_process,
+    ActionEntityTypes.buyer,
+    ActionEntityTypes.inventary,
+    ActionEntityTypes.metaloworking,
+    ActionEntityTypes.ass,
+    ActionEntityTypes.assembly_kit,
+    ActionEntityTypes.stock_order,
+    ActionEntityTypes.stock_order_item,
+    ActionEntityTypes.operation,
+    ActionEntityTypes.mark,
+    ActionEntityTypes.user,
+    ActionEntityTypes.role,
+    ActionEntityTypes.issue,
+    ActionEntityTypes.movement_object,
+    ActionEntityTypes.waybill,
+    ActionEntityTypes.production_task,
+    ActionEntityTypes.type_operation
+  ];
 
   result.push({
     key: 'all',
@@ -42,7 +70,8 @@ const options = computed(() => {
   for (const key of Object.keys(ActionEntityTypes)) {
     const i18nValue = $tt('entityNames', key);
 
-    if (i18nValue === key || hiden.includes(key)) continue;
+    if (i18nValue === key || !availeble.includes(ActionEntityTypes[key]))
+      continue;
 
     result.push({
       key: ActionEntityTypes[key],

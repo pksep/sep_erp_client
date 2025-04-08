@@ -162,7 +162,7 @@ const props = withDefaults(defineProps<IModalListUserProps>(), {
 const state = reactive({
   loader: false,
   userListArr: [],
-  openModal: true,
+  openModal: false,
   getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)

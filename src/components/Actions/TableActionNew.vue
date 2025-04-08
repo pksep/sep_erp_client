@@ -83,8 +83,19 @@ const popoverOptions: IPopoverOption[] = [
   border-radius: 5px;
 }
 
+.table-action :deep(.table__header) {
+  display: block;
+}
+
+.table-action__head-row {
+  display: table;
+  width: 100%;
+  border: none;
+}
+
 .table-action__th {
   --th-vertical-padding: 25px;
+  --th-horizontal-padding: 0px;
 }
 :deep(.table-action__th.table-th) {
   line-height: 100%;
@@ -105,19 +116,23 @@ const popoverOptions: IPopoverOption[] = [
 }
 
 .table-action__cell:nth-child(2) {
-  width: 14.503263234%;
+  min-width: 160px;
+  width: 14.5%;
 }
 
 .table-action__cell:nth-child(3) {
-  width: 18.854242204%;
+  min-width: 130px;
+  width: 18.8%;
 }
 
 .table-action__cell:nth-child(4) {
-  width: 24.655547498%;
+  min-width: 150px;
+  width: 24.6%;
 }
 
 .table-action__cell:nth-child(5) {
-  width: 39.883973894%;
+  min-width: 220px;
+  width: calc(42.1% - 28px);
 }
 
 .table-action__row {

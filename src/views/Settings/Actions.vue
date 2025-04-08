@@ -200,7 +200,7 @@ onMounted(async () => {
 }
 
 .actions__table {
-  --table-body-max-height: 58vh;
+  --table-body-max-height: 50vh;
 }
 
 .actions__row {
@@ -210,7 +210,7 @@ onMounted(async () => {
 }
 
 .actions__categories {
-  height: 73vh;
+  height: 70vh;
   width: 236px;
   flex-shrink: 0;
 }
