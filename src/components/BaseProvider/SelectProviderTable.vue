@@ -36,8 +36,9 @@
             v-for="provider in filteredProviders"
             :key="provider.id"
             :class="['table-yui-kit__tr', { active: isChecked(provider.id) }]"
+            @click="checkProvider(provider, !isChecked(provider.id))"
           >
-            <td class="table-yui-kit__td center" width="52">
+            <td class="table-yui-kit__td center" width="52" @click.stop>
               <YCheckbox
                 size="small"
                 @update:modelValue="checked => checkProvider(provider, checked)"
@@ -219,25 +220,18 @@ onMounted(async () => {
   overflow: visible;
 }
 
-.scroll-table {
-  height: 600px;
-  overflow: visible;
-  direction: ltr;
-  width: auto;
-}
-
 table.table-yui-kit {
   border-radius: 15px;
-}
-
-table.table-yui-kit tr.table-yui-kit__tr {
-  cursor: default;
 }
 
 table.table-yui-kit thead.table-yui-kit__thead {
   border-radius: 15px;
   overflow: hidden;
   display: contents;
+
+  & tr.table-yui-kit__tr {
+    cursor: default;
+  }
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
