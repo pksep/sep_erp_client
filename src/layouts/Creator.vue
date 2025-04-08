@@ -507,13 +507,8 @@ const fillCharacteriticWithUpdate = (): void => {
     } else {
       state.obj.characteristic = updateArrayObjects(
         state.obj.characteristic,
-        false
+        true
       );
-      // state.obj.parametrs = state.obj.parametrs.map(item => ({
-      //   ...item,
-      //   ez: 'ч',
-      //   znach: item.znach || 0
-      // }));
       if (state.obj.techProcesses?.id) {
         const techProccessNew = state.obj.techProcesses.operations;
         state.obj.parametrs = useCalcParameters(
@@ -575,7 +570,7 @@ const fillCharacterestic = (): void => {
         ez: 'кг',
         znach: 0,
         disabled: true,
-        editableZnach: props.is !== ActionEntityTypes.detal
+        editableZnach: true
       }
     ];
   }
