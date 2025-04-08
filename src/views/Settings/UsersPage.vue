@@ -366,7 +366,7 @@ onMounted(async () => {
   flex-direction: column;
   gap: 10px;
   border-radius: 5px;
-  overflow: hidden;
+  /* overflow: hidden; */
 }
 
 .users-page__column:first-child {

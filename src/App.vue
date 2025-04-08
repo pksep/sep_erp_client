@@ -34,7 +34,7 @@ import { computed, reactive } from 'vue';
 import UserActionNotificationsVue from '@/UI/UserActionNotifications';
 import PushNotification from '@/UI/PushNotification';
 import { useAuthStore } from '@/stores/auth';
-import { useRoute, useRouter } from 'vue-router';
+import { RouteLocation, useRoute, useRouter } from 'vue-router';
 import { routes } from '@/router/routes';
 import { BreadcrumbsType } from '@/UI/types/breadcrumbs';
 
@@ -47,15 +47,23 @@ const activeMenu = computed<string>(() =>
   breadcrumbs.value.length > 0 ? breadcrumbs.value[1]?.path : '/'
 );
 
-const getBreadCrumbs = (route, answer = []): BreadcrumbsType => {
+const getBreadCrumbs = (route: RouteLocation, answer = []): BreadcrumbsType => {
+  const firsItem = {
+    title: 'Главная',
+    path: '/'
+  };
   if (route.path === '/') {
-    return [
-      {
-        title: 'Главная',
-        path: '/'
-      }
-    ];
+    return [firsItem];
   }
+  const fullPath: string = route.fullPath;
+
+  if (fullPath.startsWith('/settings')) {
+    firsItem.title = 'Настройки';
+    firsItem.path = '/settings';
+  }
+
+  if (route.name === 'settings') return [firsItem];
+
   const title = route.meta?.title || route.name;
   answer.unshift({
     title: title,
@@ -68,17 +76,12 @@ const getBreadCrumbs = (route, answer = []): BreadcrumbsType => {
     const parentRoute = routes.find(r => r.path === routeItem.meta.parent);
 
     if (parentRoute) {
-      return getBreadCrumbs(parentRoute, answer);
+      const location = router.resolve(parentRoute);
+      return getBreadCrumbs(location, answer);
     }
   }
 
-  return [
-    {
-      title: 'Главная',
-      path: '/'
-    },
-    ...answer
-  ];
+  return [firsItem, ...answer];
 };
 
 const routesSelect = item => {

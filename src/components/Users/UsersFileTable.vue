@@ -116,6 +116,7 @@ const handleClickFileName = (id: number): void => {
 .users-file-table__head-row {
   display: table;
   width: 100%;
+  min-height: 40px;
   --th-vertical-padding: 5px;
   --th-horizontal-padding: 0px;
 
@@ -151,7 +152,6 @@ const handleClickFileName = (id: number): void => {
 
 .users-file-table__th:last-child {
   min-width: 50px;
-  width: 10.221649485%;
 }
 
 @media (min-width: 1921px) {

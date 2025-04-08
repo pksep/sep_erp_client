@@ -52,7 +52,9 @@
 
               <YDropdown
                 id="type"
+                class="basefile__dropdown"
                 :options="Object.values(state.fileTypeMap)"
+                :default-option="state.fileTypeMap['']"
                 @change="
                   item => (state.arrItemsData[index].TypeDocument = item)
                 "
@@ -448,5 +450,9 @@ onMounted(async () => {
 
 :deep(#file) {
   width: 100%;
+}
+
+.basefile__dropdown {
+  --select-list-gap: 5px;
 }
 </style>

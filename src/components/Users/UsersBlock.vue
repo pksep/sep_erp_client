@@ -257,30 +257,6 @@
         </UserRowInfo>
 
         <UserRowInfo
-          data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-4"
-          :can-edit="!isShow"
-        >
-          <template #title>{{
-            $tt(`staff.requisites`, user?.requisites?.[3]?.title.type)
-          }}</template>
-
-          <template #default>
-            <template v-if="isShow">
-              {{ user?.requisites?.[3]?.value }}
-            </template>
-
-            <template v-else>
-              <YInput
-                class="users-block__row-input minor"
-                placeholder="Введите адрес"
-                v-model="user.requisites[3].value"
-                data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-4-Input"
-              />
-            </template>
-          </template>
-        </UserRowInfo>
-
-        <UserRowInfo
           data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-5"
           :can-edit="!isShow"
         >
@@ -299,6 +275,30 @@
                 placeholder="Введите адрес"
                 v-model="user.requisites[4].value"
                 data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-5-Input"
+              />
+            </template>
+          </template>
+        </UserRowInfo>
+
+        <UserRowInfo
+          data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-4"
+          :can-edit="!isShow"
+        >
+          <template #title>{{
+            $tt(`staff.requisites`, user?.requisites?.[3]?.title.type)
+          }}</template>
+
+          <template #default>
+            <template v-if="isShow">
+              {{ user?.requisites?.[3]?.value }}
+            </template>
+
+            <template v-else>
+              <YInput
+                class="users-block__row-input minor"
+                placeholder="Введите адрес"
+                v-model="user.requisites[3].value"
+                data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-4-Input"
               />
             </template>
           </template>
@@ -566,7 +566,7 @@
       />
 
       <UsersWorkTable
-        :results="getMarks"
+        :results="sortedMarkByDate"
         @unmount-scroll="handleScrollWorks"
         data-testId="UsersBlock-Block-5-WorkTable"
       />
@@ -813,7 +813,7 @@ const currentRole = computed<ModelRole | null>(() => {
 
   return role || null;
 });
-const { getMarks } = markTable;
+const { sortedMarkByDate } = markTable;
 const choosenFiles = ref<IUsersFile[]>([]);
 const isShow = computed(() => props.type === 'show');
 const isCreated = computed(() => props.type === 'create');
@@ -1543,8 +1543,16 @@ onMounted(async () => {
   --width: 13.90750499vw;
 }
 
+.users-block__row-dropdown :deep(.icon-yui-kit) {
+  flex-shrink: 0;
+}
 .users-block__row-dropdown.users-block__row-dropdown_small {
   --width: 9.390416667vw;
+}
+
+.users-block__row-dropdown.users-block__row-dropdown_small
+  :deep(.select-list-yui-kit__current) {
+  padding: 0 5px;
 }
 
 @media (min-width: 1921px) {
@@ -1565,6 +1573,14 @@ onMounted(async () => {
 }
 .users-block__row-dropdown :deep(.dropdown-yui-kit__text) {
   padding: 7px 0;
+}
+
+.users-block__row-dropdown_small :deep(.select-list-yui-kit__current) {
+  min-height: 30px;
+}
+
+.users-block__row-dropdown_small :deep(.dropdown-yui-kit__text) {
+  padding: 5px 0;
 }
 
 .users-block__row-dropdown.select-list-yui-kit.error

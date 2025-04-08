@@ -19,13 +19,20 @@
       :data-testId="`UserInfoRow-${id}-del`"
     >
       <div class="user-row-info__wrapper">
-        <YIcon
-          name="trashSmall"
-          class="user-row-info__icon"
-          :width="24"
-          :height="24"
-          @click="handleDelete"
-        />
+        <YTooltip
+          :is-can-show="canEdit && !canDelete"
+          type="white"
+          position="top-right"
+          hint="Обязательное поле, удаление невозможно"
+        >
+          <YIcon
+            name="trashSmall"
+            class="user-row-info__icon"
+            :width="24"
+            :height="24"
+            @click="handleDelete"
+          />
+        </YTooltip>
       </div>
     </td>
   </tr>
@@ -106,9 +113,22 @@ const handleDelete = (): void => {
 }
 .user-row-info__icon {
   fill: none;
+  cursor: initial;
+}
+
+.user-row-info__del_can .user-row-info__icon {
   cursor: pointer;
 }
 .user-row-info_additional .user-row-info__title {
   padding: 3.5px 5px;
+}
+
+:deep(.tooltip-yui-kit__hint) {
+  width: 187px;
+  white-space: normal;
+}
+
+:deep(.tooltip-yui-kit__hint_top-right) {
+  transform: translate(9%);
 }
 </style>

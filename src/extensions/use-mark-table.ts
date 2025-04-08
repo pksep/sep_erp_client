@@ -1,8 +1,9 @@
 import { TMarkResultFetch } from '@/extensions/interface/interface';
 import { useMarkStore } from '@/stores/marks';
+import getDateFromNormal from '@/utils/date/get-date-from-normal';
 import { handleScroll } from '@/utils/pagination';
 import { storeToRefs } from 'pinia';
-import { reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 
 const useMarkTable = () => {
   const markStore = useMarkStore();
@@ -12,6 +13,15 @@ const useMarkTable = () => {
   });
   const page = ref<number>(0);
   const searchString = ref<string | undefined>();
+
+  const sortedMarkByDate = computed(() =>
+    getMarks.value.slice().sort((a, b) => {
+      return (
+        getDateFromNormal(b.date_build).getTime() -
+        getDateFromNormal(a.date_build).getTime()
+      );
+    })
+  );
 
   const updateData = async (data: TMarkResultFetch): Promise<void> => {
     await markStore.fetchResultWorkMarks({
@@ -43,6 +53,7 @@ const useMarkTable = () => {
   return {
     getMarks,
     getMarksCount,
+    sortedMarkByDate,
     state,
     page,
     searchString,
