@@ -44,6 +44,7 @@
             tag="tbody"
             handle=".drag-handle"
             class="table-yui-kit__body"
+            :move="checkMove"
           >
             <template #item="{ element: operation, index: inx }">
               <tr
@@ -244,6 +245,7 @@
     <ModalAddOperation
       v-if="state.operationShow"
       :operation="state.selectedOperation"
+      :entity-type="props.entityType"
       @close="state.operationShow = false"
     />
     <ModalHistoryAction
@@ -384,7 +386,7 @@ const saveTechProcess = async () => {
   }
 
   const res = await techProcessStore.createTechProcess(state.formData);
-
+  state.formData = null;
   if (res) {
     emits('unmount', {
       id: res.id,
@@ -396,6 +398,7 @@ const saveTechProcess = async () => {
   } else {
     showMessage('', 'Не удалось обновить Технологический процесс', 'e');
   }
+
   closeModal();
 };
 
@@ -414,6 +417,14 @@ const printPage = () => {
     documentTitle: 'Технологический процесс',
     font_size: '10pt'
   });
+};
+
+const checkMove = ({ draggedContext, relatedContext }) => {
+  if (props.entityType === IzdType.detal) return true;
+  const draggedIndex = draggedContext.index;
+  const targetIndex = relatedContext.index;
+
+  return draggedIndex !== 0 && targetIndex !== 0;
 };
 
 const updateVarilables = async () => {

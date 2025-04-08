@@ -498,7 +498,7 @@ const fillCharacteriticWithUpdate = (): void => {
     fillCharacterestic();
   }
   if (props.action !== ActionsEnum.create) {
-    state.obj = Object.assign(state.obj, obj.value);
+    state.obj = Object.assign(state.obj, obj.value || {});
 
     if (props.is !== ActionEntityTypes.detal) {
       state.obj.parametrs = updateArrayObjects(
@@ -528,7 +528,7 @@ const fillCharacteriticWithUpdate = (): void => {
       }
     }
   } else {
-    state.obj = Object.assign(obj.value, state.obj);
+    state.obj = Object.assign(obj.value || {}, state.obj);
   }
 
   state.tableSpecification = useSpecificationItems({
