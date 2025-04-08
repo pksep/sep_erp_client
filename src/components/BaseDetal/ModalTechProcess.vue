@@ -36,6 +36,7 @@
               </th>
             </tr>
           </thead>
+
           <Draggable
             :list="state.allOperationNewList"
             group="operations"
@@ -172,7 +173,11 @@
           Редактировать
         </YButton>
         <YButton
-          :disabled="!state.selectedOperation?.id"
+          :disabled="
+            !state.selectedOperation?.id ||
+            (state.selectedOperation?.idx === 1 &&
+              props.entityType !== IzdType.detal)
+          "
           size="small"
           @click="state.banDialogOpen = true"
         >
@@ -268,7 +273,11 @@
 
 import { showMessage } from '@/utils/';
 import { isEmpty } from 'lodash';
-import { ActionEntityTypes, ModelOperation } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  IzdType,
+  ModelOperation
+} from '@sep-erp-server/zod-shared';
 import Draggable from 'vuedraggable';
 import { computed, onMounted, reactive, onUnmounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
