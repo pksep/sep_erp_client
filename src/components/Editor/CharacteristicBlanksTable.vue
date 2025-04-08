@@ -6,15 +6,7 @@
         <thead>
           <tr class="table-yui-kit__tr">
             <th class="table-yui-kit__th colored" width="45%">Наименование</th>
-            <th
-              class="table-yui-kit__th colored"
-              :width="
-                (props.style?.thWidth?.ez && `${props.style?.thWidth?.ez}%`) ||
-                '20%'
-              "
-            >
-              ЕИ
-            </th>
+            <th class="table-yui-kit__th colored" width="20%">ЕИ</th>
             <th class="table-yui-kit__th colored" width="25%">Значение</th>
             <th class="table-yui-kit__th colored" width="10%"></th>
           </tr>
@@ -139,6 +131,7 @@
   <ModalBaseMaterial
     v-if="state.showMaterialListModal"
     @respons-material="unmountMaterial"
+    @unmount="state.showMaterialListModal = false"
     :instan-material="1"
     get-one-material
   />
@@ -146,6 +139,7 @@
   <ModalBaseMaterial
     v-if="state.showZamMaterialListModal"
     @respons-material="unmountZamMaterial"
+    @unmount="state.showZamMaterialListModal = false"
     :instan-material="1"
     get-one-material
   />
@@ -158,7 +152,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch } from 'vue';
+import { reactive, watch, computed } from 'vue';
 import type { ICharacteristicBlanksTableProps } from './interfaces/interfaces';
 import {
   ModelMaterial,
@@ -182,7 +176,8 @@ const state = reactive({
   showMaterialListModal: false,
   showZamMaterialListModal: false,
   selectedMaterialIdForInfo: false,
-  workpieceCharacterization: []
+  workpieceCharacterization: [],
+  getOneSelectalDetal: computed(() => detalStore.getOneDetal)
 });
 
 const emits = defineEmits([
@@ -200,7 +195,7 @@ watch(
 
     state.workpieceCharacterization = useWorkpieceCharacterizationItems(
       state.selectedMaterial,
-      detalStore.getOneSelectDetal?.workpiece_characterization
+      state.getOneSelectalDetal?.workpiece_characterization
     );
   }
 );
@@ -248,53 +243,6 @@ const isAllVariableRecord = (checkedValues): boolean => {
   return true;
 };
 
-/*
-const validateInputValue = (event: Event, key: string): void => {
-  const target = event.target as HTMLInputElement;
-  let inputValue = target.value;
-
-  inputValue = inputValue.replace(',', '.');
-
-  if (inputValue.startsWith('.')) {
-    inputValue = `0${inputValue}`;
-  }
-
-  if (inputValue.startsWith('0') && !inputValue.startsWith('0.')) {
-    inputValue = inputValue.replace(/^0+/, '');
-  }
-
-  if (inputValue.includes('..')) {
-    inputValue = inputValue.replace(/\.+/g, '.');
-  }
-
-  if (!inputValue) {
-    inputValue = '0';
-  }
-
-  const regex = /^\d+(\.\d*)?$/;
-  if (!regex.test(inputValue)) {
-    target.value = `${state.workpieceCharacterization[key]}`;
-    return;
-  }
-
-  // eslint-disable-next-line prefer-const
-  let [integerPart, fractionalPart = ''] = inputValue.split('.');
-
-  if (integerPart.length > 10) {
-    target.value = `${state.workpieceCharacterization[key]}`;
-    return showMessage('', 'Целая часть не может быть длиннее 10 цифр', 'w');
-  }
-
-  if (fractionalPart.length > 7) {
-    fractionalPart = fractionalPart.slice(0, 7);
-    inputValue = [integerPart, fractionalPart].join('.');
-  }
-
-  // state.workpiece_characterization[key] = inputValue;
-  // target.value = inputValue;
-};
-*/
-
 const checkedValuesEmit = (value): void => {
   emits('check-variables-records', !isAllVariableRecord(value));
 };
@@ -325,8 +273,13 @@ const updateCharacteristic = (): void => {
     ch => ch.key === 'mass'
   ).znach;
 
+  console.log(massZnach - props.massDetal);
   state.workpieceCharacterization.find(ch => ch.key === 'trash').znach =
     moreMinusNum(massZnach - props.massDetal);
+
+  console.log(
+    state.workpieceCharacterization.find(ch => ch.key === 'trash').znach
+  );
 
   model.value = state.workpieceCharacterization;
   checkedValuesEmit(state.workpieceCharacterization);
