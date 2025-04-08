@@ -158,7 +158,12 @@ const state = reactive({
 });
 
 const addHaracteristic = () => {
-  state.characteristic.push({ name: '', ez: '', znach: 0, disabled: false });
+  state.characteristic.push({
+    name: '',
+    ez: UnitsEnum.pc,
+    znach: 0,
+    disabled: false
+  });
   model.value = state.characteristic;
 };
 
@@ -333,6 +338,7 @@ span.characteristic__table-span {
   padding-inline: 5px;
   & li.select-list-yui-kit__item {
     width: calc(var(--width) - 10px);
+    text-align: left;
     &:hover {
       background: var(--blue12);
     }

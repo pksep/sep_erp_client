@@ -185,7 +185,11 @@ const state = reactive({
   workpieceCharacterization: []
 });
 
-const emits = defineEmits(['change-mat-zag', 'change-mat-zag-zam']);
+const emits = defineEmits([
+  'change-mat-zag',
+  'change-mat-zag-zam',
+  'check-variables-records'
+]);
 
 const detalStore = useDetalStore();
 
@@ -193,6 +197,7 @@ watch(
   () => props.matZag,
   () => {
     state.selectedMaterial = props.matZag;
+
     state.workpieceCharacterization = useWorkpieceCharacterizationItems(
       state.selectedMaterial,
       detalStore.getOneSelectDetal?.workpiece_characterization
@@ -220,9 +225,78 @@ const unmountMaterial = (materials: ModelMaterial[]): void => {
   emits('change-mat-zag', state.selectedMaterial);
   if (state.selectedMaterial?.characteristics) {
     state.workpieceCharacterization = useWorkpieceCharacterizationItems(
-      state.selectedMaterial
+      state.selectedMaterial,
+      null
     );
   }
+};
+
+const isAllVariableRecord = (checkedValues): boolean => {
+  if (!state.selectedMaterial?.characteristics) return true;
+  const keys = Object.keys(checkedValues);
+
+  for (const key of keys) {
+    const value = Number(checkedValues[key]?.znach);
+    if (
+      !state.selectedMaterial?.characteristics[key]?.used &&
+      (value === 0 || !checkedValues[key].znach)
+    ) {
+      return false;
+    }
+  }
+
+  return true;
+};
+
+/*
+const validateInputValue = (event: Event, key: string): void => {
+  const target = event.target as HTMLInputElement;
+  let inputValue = target.value;
+
+  inputValue = inputValue.replace(',', '.');
+
+  if (inputValue.startsWith('.')) {
+    inputValue = `0${inputValue}`;
+  }
+
+  if (inputValue.startsWith('0') && !inputValue.startsWith('0.')) {
+    inputValue = inputValue.replace(/^0+/, '');
+  }
+
+  if (inputValue.includes('..')) {
+    inputValue = inputValue.replace(/\.+/g, '.');
+  }
+
+  if (!inputValue) {
+    inputValue = '0';
+  }
+
+  const regex = /^\d+(\.\d*)?$/;
+  if (!regex.test(inputValue)) {
+    target.value = `${state.workpieceCharacterization[key]}`;
+    return;
+  }
+
+  // eslint-disable-next-line prefer-const
+  let [integerPart, fractionalPart = ''] = inputValue.split('.');
+
+  if (integerPart.length > 10) {
+    target.value = `${state.workpieceCharacterization[key]}`;
+    return showMessage('', 'Целая часть не может быть длиннее 10 цифр', 'w');
+  }
+
+  if (fractionalPart.length > 7) {
+    fractionalPart = fractionalPart.slice(0, 7);
+    inputValue = [integerPart, fractionalPart].join('.');
+  }
+
+  // state.workpiece_characterization[key] = inputValue;
+  // target.value = inputValue;
+};
+*/
+
+const checkedValuesEmit = (value): void => {
+  emits('check-variables-records', !isAllVariableRecord(value));
 };
 
 const unmountZamMaterial = (materials: ModelMaterial[]): void => {
@@ -255,6 +329,7 @@ const updateCharacteristic = (): void => {
     moreMinusNum(massZnach - props.massDetal);
 
   model.value = state.workpieceCharacterization;
+  checkedValuesEmit(state.workpieceCharacterization);
 };
 </script>
 

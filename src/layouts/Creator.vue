@@ -25,10 +25,10 @@
                 placeholder="Введите обозначение"
               />
             </div>
-            <div class="editor__information-inputs w-full">
+            <div class="editor__information-inputs">
               <span>Наименование: </span>
               <YInput
-                class="initial editor__information-input w-full"
+                class="initial editor__information-input"
                 v-model="state.obj.name"
                 placeholder="Введите наименование"
               />
@@ -113,6 +113,7 @@
             :mat-zag-zam="state.obj.matZagZam"
             @change-mat-zag="val => (state.obj.matZag = val)"
             @change-mat-zag-zam="val => (state.obj.matZagZam = val)"
+            @check-variables-records="val => checkedDetalValues(val)"
             :mass-detal="+state.obj.characteristic?.[0]?.znach || 0"
           />
 
@@ -249,6 +250,7 @@ const state = reactive({
     matZag: null,
     matZagZam: null
   },
+  checkedDetal: false,
   formData: null,
   informationButtons: [
     {
@@ -396,6 +398,10 @@ const openHistoryChanges = (): void => {
   state.parametrs.historyKey = random(1, 100);
 };
 
+const checkedDetalValues = (check: boolean): void => {
+  state.checkedDetal = check;
+};
+
 const save = async (): Promise<void> => {
   if (state.obj.name.length < 3)
     return showMessage(
@@ -411,7 +417,14 @@ const save = async (): Promise<void> => {
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
-
+  console.log(state.checkedDetal);
+  if (props.is === ActionEntityTypes.detal && state.checkedDetal) {
+    return showMessage(
+      '',
+      'Все характеристики детали должны быть заполнены',
+      'w'
+    );
+  }
   state.formData = new FormData();
   state.formData.append('techProcessID', state.obj.techProcesses?.id || null);
   state.formData.append('name', state.obj.name);
@@ -796,7 +809,8 @@ onMounted(async () => {
   --background: #f8f9fd !important;
 }
 
-.w-full {
+.editor__information-input,
+.editor__information-inputs {
   width: 100%;
   max-width: 565px;
 }
