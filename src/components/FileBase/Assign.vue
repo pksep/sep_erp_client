@@ -1,101 +1,35 @@
 <template>
-  <div :data-testid="props.dataTestid">
-    <div
-      class="mini_modal_background"
-      data-testid="Assign-MiniModalBackground"
-    ></div>
-    <div
-      class="mini-modal"
-      v-if="state.hasAcess"
-      data-testid="Assign-mini-modal"
-    >
-      <div data-testid="Assign-Cross" class="cross" @click="exitModal">
-        <span data-testid="Assign-Cross-Span">Присвоить</span>
-        <unicon name="times" fill="gray" data-testid="Assign-CrossUnicon" />
-      </div>
-      <button
-        class="btn-small"
-        @click="addingFileToDetal"
-        data-testid="Assign-ButtonSmall-addingFileToDetal"
-      >
-        Присвоить к детали
-      </button>
-      <button
-        class="btn-small"
-        @click="addingFileToCbed"
-        data-testid="Assign-ButtonSmall-addingFileToCbed"
-      >
-        Присвоить к Сборочной единице
-      </button>
-      <button
-        class="btn-small"
-        @click="addingFileToProduct"
-        data-testid="Assign-ButtonSmall-addingFileToProduct"
-      >
-        Присвоить к Изделию
-      </button>
-      <button
-        class="btn-small"
-        @click="addingFileToEquipment"
-        data-testid="Assign-ButtonSmall-addingFileToEquipment"
-      >
-        Присвоить к Оборудованию
-      </button>
-      <button
-        class="btn-small"
-        @click="addingFileToTools"
-        data-testid="Assign-ButtonSmall-addingFileToTools"
-      >
-        Присвоить к Инструменту или оснастки
-      </button>
-      <button
-        class="btn-small"
-        @click="addingFileToMaterial"
-        data-testid="Assign-ButtonSmall-addingFileToMaterial"
-      >
-        Присвоить к Материалу
-      </button>
-      <button
-        class="btn-small"
-        @click="addingFileToProvider"
-        data-testid="Assign-ButtonSmall-addingFileToProvider"
-      >
-        Присвоить к Поставщику
-      </button>
-      <button
-        class="btn-small"
-        @click="addingFileToBuyer"
-        data-testid="Assign-ButtonSmall-addingFileToBuyer"
-      >
-        Присвоить к Покупателю
-      </button>
-      <button
-        class="btn-small"
-        @click="addingFileToInventary"
-        data-testid="Assign-ButtonSmall-addingFileToInventary"
-      >
-        Присвоить к Техники или инвентарю
-      </button>
-      <button
-        class="btn-small"
-        @click="addingFileToUser"
-        data-testid="Assign-ButtonSmall-addingFileToUser"
-      >
-        Присвоить к Пользователю
-      </button>
-    </div>
+  <YDialog
+    class="assign"
+    open
+    v-if="state.hasAcess"
+    :data-testid="props.dataTestid"
+    @close="exitModal"
+  >
+    <h3 class="assign__heading" data-testid="Assign-Cross-Span">Присвоить</h3>
+    <section class="assign__section">
+      <template v-for="buttonItem of buttons" :key="buttonItem?.testid">
+        <button
+          :data-testid="`Assign-Button-${buttonItem?.testid}`"
+          class="assign__section-button"
+          @click="buttonItem.clickFn()"
+        >
+          {{ buttonItem.label }}
+        </button>
+      </template>
+    </section>
     <ModalBaseDetal
       v-if="state.showBFM"
-      :key="state.generateKeyBFM"
       :get_one="true"
-      @responsDetal="responsDetal"
+      @unmount-response-detal="responsDetal"
+      @unmount="state.showBFM = false"
       :data-testid="`Assign-ModalBaseDetal${state.generateKeyBFM}`"
     />
     <ModalBaseCbed
       v-if="state.showBFCbed"
-      :key="state.generateKeyBFCbed"
       :get_one="true"
-      @responsCbed="responsCbed"
+      @respons-cbed="responsCbed"
+      @unmount="state.showBFCbed = false"
       :data-testid="`Assign-ModalBaseCbed${state.generateKeyBFCbed}`"
     />
     <ModalAllProduct
@@ -119,21 +53,20 @@
       :data-testid="`Assign-BaseTools${state.generateKeyBFTools}`"
     />
     <ModalBaseMaterial
-      :key="state.generateKeyBFMaterial"
       v-if="state.showBFMaterial"
-      @unmount_material="responsMaterials"
-      :getOneMaterial="true"
+      @respons-material="responsMaterials"
+      @unmount="state.showBFMaterial = false"
+      :get-one-material="true"
       :data-testid="`Assign-ModalBaseMaterial${state.generateKeyBFMaterial}`"
     />
     <ModalListProvider
       @unmount="responsProvider"
-      :key="state.generateKeyBFProvider"
+      @close="state.showBFProvider = false"
       v-if="state.showBFProvider"
       :data-testid="`Assign-ModalListProvider${state.generateKeyBFProvider}`"
     />
     <ModalBaseBuyer
       @unmount="responsBuyer"
-      :key="state.generateKeyBFBuyer"
       v-if="state.showBFBuyer"
       :data-testid="`Assign-ModalBaseBuyer${state.generateKeyBFBuyer}`"
     />
@@ -146,69 +79,13 @@
     />
     <ModalUsersList
       v-if="state.showBFUser"
-      :key="state.generateKeyBFUser"
       :get_one="true"
+      :open-modal="state.showBFUser"
       @unmount="responsUser"
+      @close="state.showBFUser = false"
       :data-testid="`Assign-ModalUsersList${state.generateKeyBFUser}`"
     />
-  </div>
-  <ModalBaseDetal
-    v-if="state.showBFM"
-    :key="state.generateKeyBFM"
-    :get_one="true"
-    @responsDetal="responsDetal"
-  />
-  <ModalBaseCbed
-    v-if="state.showBFCbed"
-    :key="state.generateKeyBFCbed"
-    :get_one="true"
-    @responsCbed="responsCbed"
-  />
-  <ModalAllProduct
-    v-if="state.showBFProduct"
-    :key="state.generateKeyBFProduct"
-    @unmount="responsProduct"
-  />
-  <ModalBaseEquipment
-    :key="state.generateKeyBFEquipment"
-    v-if="state.showBFEquipment"
-    @unmount_eq="responsEquipment"
-    :get_one="true"
-  />
-  <BaseTools
-    :key="state.generateKeyBFTools"
-    v-if="state.showBFTools"
-    @unmount_instrument="responsTools"
-    :get_one="true"
-  />
-  <ModalBaseMaterial
-    :key="state.generateKeyBFMaterial"
-    v-if="state.showBFMaterial"
-    @unmount-material="responsMaterials"
-    :getOneMaterial="true"
-  />
-  <ModalListProvider
-    @unmount="responsProvider"
-    :key="state.generateKeyBFProvider"
-    v-if="state.showBFProvider"
-  />
-  <ModalBaseBuyer
-    @unmount="responsBuyer"
-    :key="state.generateKeyBFBuyer"
-    v-if="state.showBFBuyer"
-  />
-  <ModalBaseInventary
-    :key="state.generateKeyBFInventary"
-    v-if="state.showBFInventary"
-    @unmount="responsInventary"
-    :get_one="true"
-  />
-  <ModalUsersList
-    v-if="state.showBFUser"
-    :key="state.generateKeyBFUser"
-    :get_one="true"
-    @unmount="responsUser"
-  />
+  </YDialog>
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
@@ -246,6 +123,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { useCompanyStore } from '@/stores/company';
 import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
+import { useAssignButtons } from '@/extensions/items/use-assign';
 
 const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();
@@ -341,6 +219,21 @@ const addingFileToUser = (): void => {
   state.showBFUser = true;
 };
 
+const buttons = useAssignButtons({
+  functions: {
+    addingFileToDetal,
+    addingFileToCbed,
+    addingFileToProduct,
+    addingFileToEquipment,
+    addingFileToTools,
+    addingFileToMaterial,
+    addingFileToProvider,
+    addingFileToBuyer,
+    addingFileToInventary,
+    addingFileToUser
+  }
+});
+
 const responsDetal = (detal: ModelDetal): void => {
   if (!detal || !props.itemFiles.id) return;
   filesStore
@@ -409,6 +302,7 @@ const responsProvider = (provider: ModelProviders): void => {
 };
 
 const responsBuyer = (buyer: ModelBuyer): void => {
+  state.showBFBuyer = false;
   if (!buyer || !props.itemFiles.id) return;
   companyStore
     .attachFileToCompany(buyer.id, props.itemFiles.id)
@@ -443,3 +337,51 @@ onMounted(async () => {
   if (!props.itemFiles) return false;
 });
 </script>
+
+<style scoped>
+.assign__heading {
+  font-size: 20px;
+  text-align: center;
+  color: var(--text-black);
+  margin: 1em;
+}
+
+dialog.assign {
+  & :deep(.dialog-yui-kit__dialog-content) {
+    display: grid;
+    align-items: start;
+    align-content: start;
+    padding: 40px;
+    padding-top: 0;
+  }
+}
+
+.assign__section {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  justify-content: center;
+  align-items: center;
+  column-gap: 40px;
+  row-gap: 10px;
+}
+
+button.assign__section-button {
+  background: var(--white);
+  font-size: 16px;
+  padding: 1.3125em 1.875em;
+  border: 0.5px solid;
+  border-color: transparent;
+  text-align: left;
+  border-radius: 15px;
+  height: 3.75rem;
+  box-shadow: 0px 4px 9.8px 0px #0000000d;
+  &:hover,
+  &:focus-visible {
+    border-color: var(--border-blue);
+  }
+  &:focus-visible,
+  &.active {
+    border-width: 1px;
+  }
+}
+</style>
