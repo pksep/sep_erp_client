@@ -38,6 +38,7 @@
           :disable-open="state.data.tabels?.length == 0"
           :default-option="state.data.tabel"
           placeholder="Введите табельный номер"
+          @keyup.enter="login"
           @change="getTabel"
           @error="findData"
         />
@@ -58,6 +59,7 @@
           :default-option="state.data.login"
           :disable-open="state.data.logins?.length == 0"
           :options="state.data.logins"
+          @keyup.enter="login"
           @change="getLogin"
           @error="findData"
         />
@@ -94,6 +96,7 @@
         size="small"
         data-testid="LoginForm-Login-Button"
         @click="login"
+        @keyup.enter="login"
         >Войти</YButton
       >
     </div>
