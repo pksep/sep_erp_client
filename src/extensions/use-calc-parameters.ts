@@ -6,25 +6,33 @@ const defaultParametrsNames = {
 };
 
 export const useCalcParameters = (parametrs, operations): any => {
+  let newPreTime = 0;
+  let newHelperTime = 0;
+  let newMainTime = 0;
   if (operations.length)
     operations.forEach(op => {
-      parametrs.preTime.znach =
-        Number(parametrs.preTime.znach) + Number(op.preTime);
-      parametrs.helperTime.znach =
-        Number(parametrs.helperTime.znach) + Number(op.helperTime);
-      parametrs.mainTime.znach =
-        Number(parametrs.mainTime.znach) + Number(op.mainTime);
+      newPreTime += Number(op.preTime);
+      newHelperTime += Number(op.helperTime);
+      newMainTime += Number(op.mainTime);
     });
 
-  Object.keys(parametrs).forEach(key => {
-    parametrs[key] = {
-      znach: parametrs[key].znach
-        ? parseFloat((parametrs[key].znach / 60).toFixed(2))
-        : 0,
-      name: defaultParametrsNames[key],
-      ...parametrs[key]
-    };
-  });
+  parametrs.preTime.znach = newPreTime;
+  parametrs.helperTime.znach = newHelperTime;
+  parametrs.mainTime.znach = newMainTime;
 
-  return parametrs;
+  const newParametrs = {};
+  for (const key of Object.keys(parametrs)) {
+    const znach = parametrs[key].znach
+      ? parseFloat((parametrs[key].znach / 60).toFixed(2))
+      : 0;
+
+    newParametrs[key] = {
+      ...parametrs[key],
+      znach,
+      realZnach: parametrs[key].znach,
+      name: defaultParametrsNames[key]
+    };
+  }
+
+  return newParametrs;
 };

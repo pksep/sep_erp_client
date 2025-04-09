@@ -436,8 +436,12 @@ const save = async (): Promise<void> => {
     state.formData.append('parametrs', JSON.stringify(state.obj.parametrs));
   } else {
     const correctedParamters = Object.keys(state.obj.parametrs).map(key => {
-      delete defaultParametrs[key].name;
-      return { [key]: state.obj.parametrs[key] };
+      const copyObject = Object.assign({}, state.obj.parametrs[key]);
+
+      delete copyObject.name;
+      delete copyObject.realZnach;
+
+      return { [key]: copyObject };
     });
 
     state.formData.append(
@@ -532,15 +536,18 @@ const fillCharacteriticWithUpdate = (): void => {
         false
       );
 
-      if (state.obj.techProcesses?.id) {
-        state.obj.parametrs = useCalcParameters(
-          props.store.getOneSelectDetal.parametrs,
-          []
-        );
-      }
+      state.obj.parametrs = state.obj.techProcesses?.id
+        ? useCalcParameters(
+            props.store.getOneSelectDetal.parametrs,
+            state.obj?.techProcesses?.operations || []
+          )
+        : Object.assign({}, defaultParametrs);
     }
   } else {
     state.obj = Object.assign(obj.value || {}, state.obj);
+    if (props.is === ActionEntityTypes.detal) {
+      state.obj.parametrs = Object.assign({}, defaultParametrs);
+    }
   }
 
   state.tableSpecification = useSpecificationItems({
