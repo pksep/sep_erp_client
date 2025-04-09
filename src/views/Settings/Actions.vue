@@ -218,15 +218,15 @@ const setHeight = (): void => {
 };
 
 onMounted(async () => {
+  setHeight();
+
+  window.addEventListener('resize', setHeight);
   loader.value = true;
   clearActions();
   await fetchActions({
     type_object: null
   });
 
-  setHeight();
-
-  window.addEventListener('resize', setHeight);
   loader.value = false;
 });
 
