@@ -4,7 +4,11 @@
     :class="classRow"
     :data-testId="`UserInfoRow-${id}`"
   >
-    <td class="user-row-info__title" :data-testId="`UserInfoRow-${id}-title`">
+    <td
+      class="user-row-info__title"
+      ref="title"
+      :data-testId="`UserInfoRow-${id}-title`"
+    >
       <slot name="title" />
     </td>
 
@@ -23,6 +27,7 @@
           :is-can-show="canEdit && !canDelete"
           type="white"
           position="top-right"
+          class="user-row-info__tooltip"
           hint="Обязательное поле, удаление невозможно"
         >
           <YIcon
@@ -43,7 +48,7 @@ import {
   IUserRowInfoEmit,
   IUserRowInfoProps
 } from '@/components/Users/interfaces/interfaces';
-import { computed, useId } from 'vue';
+import { computed, useId, useTemplateRef } from 'vue';
 
 defineOptions({
   name: 'UserRowInfo'
@@ -68,9 +73,15 @@ const classRow = computed(() => [
   }
 ]);
 
+const titleRef = useTemplateRef('title');
+
 const handleDelete = (): void => {
   if (props.canDelete) emit('unmount-delete');
 };
+
+defineExpose({
+  titleRef
+});
 </script>
 
 <style scoped>
@@ -130,5 +141,8 @@ const handleDelete = (): void => {
 
 :deep(.tooltip-yui-kit__hint_top-right) {
   transform: translate(9%);
+}
+.user-row-info__tooltip {
+  display: inline-flex;
 }
 </style>

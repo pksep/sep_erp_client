@@ -70,8 +70,11 @@ defineProps<IUsersWorkTableProps>();
 const emit = defineEmits<IUsersWorkTableEmit>();
 
 const getNormalHourse = (result: IMarkResult): number => {
-  const { mainTime, helperTime, preTime } = result.operation_execution_time;
-  return preTime + (mainTime + helperTime);
+  if (result.operation_execution_time) {
+    const { mainTime, helperTime, preTime } = result.operation_execution_time;
+    return preTime + (mainTime + helperTime);
+  }
+  return 0;
 };
 
 const handleScroll = (e: Event): void => {

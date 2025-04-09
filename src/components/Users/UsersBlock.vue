@@ -331,6 +331,7 @@
         <UserRowInfo
           data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-3"
           :can-edit="!isShow"
+          ref="userRowInfoRef"
         >
           <template #title>{{
             $tt(`staff.requisites`, user?.requisites?.[2]?.title.type)
@@ -635,7 +636,7 @@ import ModalBaseFiles from '@/components/Users/ModalBaseFiles';
 import ModalCroppedAvatar from '@/components/Users/ModalCroppedAvatar';
 import ModalHistoryAction from '@/components/Users/ModalHistoryAction.vue';
 import UserContactInfo from '@/components/Users/UserContactInfo';
-import UserRowInfo from '@/components/Users/UserRowInfo';
+import UserRowInfo from '@/components/Users/UserRowInfo.vue';
 import UsersFileTable from '@/components/Users/UsersFileTable';
 import UsersWorkTable from '@/components/Users/UsersWorkTable';
 import { TMarkResultFetch } from '@/extensions/interface/interface';
@@ -646,6 +647,7 @@ import { IFile } from '@/stores/interfaces/files';
 import { useRolesStore } from '@/stores/roles';
 import Loader from '@/UI/Loader';
 import { showMessage } from '@/utils';
+import changeStyleProperties from '@/utils/changeStyleProperties';
 import getDateFromNormal from '@/utils/date/get-date-from-normal';
 import getUTCDate from '@/utils/date/get-utc-date';
 import PATH_TO_SERVER from '@/utils/path';
@@ -859,6 +861,9 @@ const passwordName = computed(() => {
   if (isEdit.value) return 'Новый пароль';
   return 'Пароль';
 });
+
+const userRowInfoRef =
+  useTemplateRef<InstanceType<typeof UserRowInfo>>('userRowInfoRef');
 
 const isShowFileModal = ref<boolean>(false);
 const isShowFileBaseModal = ref<boolean>(false);
@@ -1317,8 +1322,28 @@ const rejectSave = () => {
   emit('unmount-cancel');
 };
 
+const setDropDownWidth = (): void => {
+  if (userRowInfoRef.value && userRowInfoRef.value.titleRef) {
+    const widthTitle = userRowInfoRef.value.titleRef.clientWidth;
+
+    console.log(widthTitle);
+
+    changeStyleProperties({
+      '--dropdown-width': widthTitle - 10.5 + 'px'
+    });
+  }
+};
+
+const resize = new ResizeObserver(() => {
+  setDropDownWidth();
+});
+
 onMounted(async () => {
   roles.value = await useRoles.fetchRoles();
+  setDropDownWidth();
+  if (userRowInfoRef.value?.titleRef) {
+    resize.observe(userRowInfoRef.value.titleRef);
+  }
 });
 </script>
 
@@ -1547,7 +1572,13 @@ onMounted(async () => {
   flex-shrink: 0;
 }
 .users-block__row-dropdown.users-block__row-dropdown_small {
-  --width: 9.390416667vw;
+  --width: 100%;
+}
+
+.users-block__row-dropdown.users-block__row-dropdown_small
+  :deep(.select-list-yui-kit__list) {
+  width: 100%;
+  max-width: var(--dropdown-width, 100%);
 }
 
 .users-block__row-dropdown.users-block__row-dropdown_small
@@ -1556,10 +1587,6 @@ onMounted(async () => {
 }
 
 @media (min-width: 1921px) {
-  .users-block__row-dropdown.users-block__row-dropdown_small {
-    --width: 9.690416667vw;
-  }
-
   .users-block__row-dropdown {
     --width: 15.75750499vw;
   }
