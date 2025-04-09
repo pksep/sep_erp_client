@@ -579,7 +579,7 @@ const fillCharacteriticWithUpdate = (): void => {
     } else {
       state.obj.characteristic = updateArrayObjects(
         state.obj?.characteristic || [],
-        false,
+        true,
         true
       );
 
