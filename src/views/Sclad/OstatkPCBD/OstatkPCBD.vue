@@ -93,21 +93,21 @@
       </div>
     </div>
     <ModalDetal
-      :key="state.detalModalKey"
       v-if="state.parametrs_detal"
+      @unmount="state.parametrs_detal = null"
       :id="state.parametrs_detal"
       :data-testid="`OstatkPCBD-ModalDetal${state.parametrs_detal}`"
     />
     <ModalCbed
       :id="state.parametrs_cbed"
-      :key="state.cbedModalKey"
+      @unmount="state.parametrs_cbed = null"
       v-if="state.parametrs_cbed"
       :data-testid="`OstatkPCBD-ModalCbed${state.parametrs_cbed}`"
     />
     <ModalProduct
-      :id="state.parametrs_product"
-      :key="state.productModalKey"
       v-if="state.parametrs_product"
+      :id="state.parametrs_product"
+      @unmount="state.parametrs_product = null"
       :data-testid="`OstatkPCBD-ModalProduct${state.parametrs_product}`"
     />
     <ModalPromptMini

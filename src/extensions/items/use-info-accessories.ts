@@ -46,8 +46,8 @@ export const useAccessories = ({ entries, functions }): any => [
       functions.equipments(parentElement(e), equipments)
   },
   {
-    name: 'Поставщикик',
-    entries: entries.providers,
+    name: 'Поставщики',
+    entries: entries.companies,
     tableColumns: [{ title: 'Наименование', data: 'name' }],
     clickFn: (e: Event): HTMLElement => functions.providers(parentElement(e))
   },

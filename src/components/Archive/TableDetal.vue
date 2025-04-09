@@ -56,10 +56,10 @@
   </table>
   <Loader v-if="state.loader" data-testid="TableDetal-Loader" />
   <ModalDetal
-    :data-testid="`TableDetal-Modal${state.parametrs_detal}`"
-    :key="state.detalModalKey"
     v-if="state.parametrs_detal"
     :id="state.parametrs_detal"
+    @unmount="state.parametrs_detal = false"
+    :data-testid="`TableDetal-Modal${state.parametrs_detal}`"
   />
 </template>
 <script setup lang="ts">

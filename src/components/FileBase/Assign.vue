@@ -148,7 +148,7 @@ const props = withDefaults(defineProps<IAssignProps>(), {});
 
 const emits = defineEmits(['close']);
 
-const files = defineModel<ModelDocuments>();
+const files = defineModel<ModelDocuments & { companies: [] }>();
 
 const state = reactive({
   openDialog: false,
@@ -258,13 +258,7 @@ const responsTools = async (instruments: ModelInstrument): Promise<void> => {
   });
   if (documentInsturment?.id) {
     filesStore.setOneSelectedFile(documentInsturment);
-    console.log('file-instrument-before', files.value.instrument);
     files.value.instrument = documentInsturment.instrument;
-    console.log(
-      'file-instrument-after',
-      files.value.instrument,
-      documentInsturment.instrument
-    );
 
     showMessage('', messageTest, 's');
   }
@@ -289,16 +283,19 @@ const responsMaterials = (materials: ModelMaterial[]): void => {
   exitModal();
 };
 
-const responsProvider = (providers: ModelProviders[]): void => {
-  if (!providers || !files.value?.id) return;
-  if (isEqualItems(providers, files.value.providers)) {
+const responsProvider = async (companies: ModelProviders[]): void => {
+  if (!companies || !files.value?.id) return;
+  if (isEqualItems(companies, files.value.companies)) {
     exitModal();
     return;
   }
-  for (const entity of providers) {
-    companyStore
-      .attachFileToCompany(entity.id, files.value?.id)
-      .then(() => showMessage('', messageTest, 's'));
+  for (const entity of companies) {
+    files.value.companies.push(entity);
+    const fileFromCompany = await companyStore.attachFileToCompany(
+      entity.id,
+      files.value?.id
+    );
+    filesStore.setOneSelectedFile(fileFromCompany);
   }
   exitModal();
 };

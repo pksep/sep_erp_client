@@ -465,15 +465,15 @@
       :data-testid="`ComplectKit-Modal-ShipmentsToProduct${state.idForSchipment}`"
     />
     <ModalDescription
-      v-if="state.description"
-      :key="state.descriptionKey"
+      v-if="state.showDescription"
       :parametrs="state.description"
+      @close="state.showDescription = false"
       :data-testid="`ComplectKit-Modal-Description${state.descriptionKey}`"
     />
     <ModalCbed
       :id="state.parametrs_cbed"
-      :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
+      @unmount="state.parametrs_cbed = null"
       :data-testid="`ComplectKit-Modal-Cbed${state.parametrs_cbed}`"
     />
     <ModalProduct
@@ -578,6 +578,7 @@ const state = reactive({
   description: '',
   descriptionKey: random(1, 999),
 
+  showDescription: false,
   parametrs_cbed: null,
   cbedModalKey: null,
   parametrs_product: null,
@@ -804,6 +805,7 @@ const returnFirstDate = (ass, key: string): string => {
 };
 
 const openDescription = description => {
+  state.showDescription = true;
   state.description = description;
   state.descriptionKey = random(1, 999);
 };
