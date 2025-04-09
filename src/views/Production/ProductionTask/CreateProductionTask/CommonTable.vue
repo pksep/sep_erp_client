@@ -1,5 +1,9 @@
 <template>
-  <div class="table-container" data-testid="CommonTable-Container">
+  <div
+    class="table-container"
+    data-testid="CommonTable-Container"
+    ref="rootElement"
+  >
     <table data-testid="CommonTable-Table">
       <thead class="fixed_table">
         <tr data-testid="CommonTable-Header-TitleRow">
@@ -251,7 +255,7 @@
 
 <script setup lang="ts">
 import { v4 as uuidv4 } from 'uuid';
-import { reactive, computed } from 'vue';
+import { reactive, computed, ref } from 'vue';
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
@@ -308,6 +312,8 @@ const state = reactive({
   typeForShipment: null,
   idForSchipment: null
 });
+
+const rootElement = ref(null);
 
 const showOperationLength = (entity): void =>
   entity?.techProcesses?.operations?.length || 0;
@@ -459,6 +465,7 @@ const openShipments = (productionOperation): void => {
   position: relative;
   max-height: 700px;
   overflow-y: auto;
+  display: flex;
 }
 
 .table-container table {
