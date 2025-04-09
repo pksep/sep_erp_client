@@ -1,4 +1,9 @@
 <template>
+  <BasePage class="dolzn-user">
+    <template #title> Должности сотрудников </template>
+
+    <template #default> </template>
+  </BasePage>
   <div data-testid="DolznUser">
     <h3 data-testid="DolznUser-Title-EmployeePositions">
       13. Должности сотрудников
@@ -92,6 +97,7 @@ import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { useUsersStore } from '@/stores/users';
 import ChangeRolesModal from '@/components/DolznUser/ChangeRolesModal';
 import ModalChangeRoleVotiong from '@/components/DolznUser/ModalChangeRoleVotiong';
+import BasePage from '@/components/BasePage/BasePage.vue';
 
 const authStore = useAuthStore();
 const usersStore = useUsersStore();
