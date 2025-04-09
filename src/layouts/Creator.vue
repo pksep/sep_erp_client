@@ -595,7 +595,7 @@ const fillCharacterestic = (): void => {
   } else {
     state.obj.characteristic = [
       {
-        name: 'Масса детали',
+        name: `Масса ${props.is === ActionEntityTypes.detal ? 'детали' : 'сборки'}`,
         ez: 'кг',
         znach: 0,
         disabled: true,
