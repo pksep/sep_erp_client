@@ -1,7 +1,7 @@
 <template>
   <YModal
     :open="state.openModal"
-    @close="emits('unmount')"
+    @close="closeModal"
     class="short-information__modal"
   >
     <section class="short-information" v-if="state.selectedCbEd">
@@ -238,6 +238,11 @@ const openDrafts = async () => {
     window.open(`http://localhost:8082/draft/${result}`);
   }
   state.loader = false;
+};
+
+const closeModal = (): void => {
+  state.openModal = false;
+  emits('unmount');
 };
 
 watchEffect(() => {

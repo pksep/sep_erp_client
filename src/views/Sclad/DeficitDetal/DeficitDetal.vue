@@ -538,13 +538,14 @@
     />
     <ModalDescription
       v-if="state.showDescriptionModal"
-      :key="state.descriptionKey"
+      :open-modal="state.showDescriptionModal"
+      @close="state.showDescriptionModal = false"
       :parametrs="state.description"
       :data-testid="`DeficitDetal-ModalDescription${state.descriptionKey}`"
     />
     <ModalDetal
-      :key="state.detalModalKey"
       v-if="state.parametrs_detal"
+      @unmount="state.parametrs_detal = null"
       :id="state.parametrs_detal"
       :data-testid="`DeficitDetal-ModalDetal${state.parametrs_detal}`"
     />

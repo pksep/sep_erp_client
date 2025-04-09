@@ -1,17 +1,17 @@
 <template>
   <ModalCbed
     :id="state.parametrsCbed"
-    :key="state.cbedModalKey"
     v-if="state.parametrsCbed"
+    @unmount="state.parametrsCbed = null"
   />
   <ModalDetal
-    :key="state.detalModalKey"
     v-if="state.parametrsDetal"
     :id="state.parametrsDetal"
+    @unmount="state.parametrsDetal = null"
   />
   <ModalMaterialInformation
-    :key="state.materialKey"
     v-if="state.materialId"
+    @unmount="state.materialId = null"
     :id="state.materialId"
   />
   <ModalComplect
