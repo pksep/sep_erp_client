@@ -34,12 +34,14 @@
 
         <div class="actions__row">
           <CategoriesFilters
+            ref="categoriesRef"
             class="actions__categories"
             v-model="choosenCategory"
           />
 
           <TableActionNew
             :actions="getActions"
+            ref="tableRef"
             class="actions__table"
             @unmount-scroll="formatedCallPagination"
           />
@@ -51,6 +53,7 @@
       <ModalUsersList
         :open-modal="isShowUserChose"
         :get_one="false"
+        :users-list="choosenIdUser"
         @unmount="handleChooseUser"
         @close="handleCloseChooseUserModal"
       />
@@ -60,16 +63,25 @@
 <script setup lang="ts">
 import ModalUsersList from '@/components/Users/ModalListUser';
 import BasePage from '@/components/BasePage/BasePage';
-import TableActionNew from '@/components/Actions/TableActionNew';
-import CategoriesFilters from '@/components/Actions/CategoriesFilters';
 import useCalendar from '@/extensions/use-calendar';
 import { TChooseActionEntityTypes } from '@/components/Actions/interfaces/interfaces';
-import { onMounted, ref, toRaw, watch } from 'vue';
+import {
+  computed,
+  onMounted,
+  onUnmounted,
+  ref,
+  toRaw,
+  useTemplateRef,
+  watch
+} from 'vue';
 import useActionTable from '@/extensions/actions/use-action-table';
 import { TCroppedUser } from '@/stores/interfaces/users';
 import { IRangeForDatePicker, OptionsObject } from 'sep-yui';
 import { isEqual } from 'lodash';
 import getUTCDate from '@/utils/date/get-utc-date';
+import changeStyleProperties from '@/utils/changeStyleProperties';
+import CategoriesFilters from '@/components/Actions/CategoriesFilters.vue';
+import TableActionNew from '@/components/Actions/TableActionNew.vue';
 
 const defaultDate: IRangeForDatePicker = {
   start: new Date(2021, 0, 1),
@@ -89,6 +101,12 @@ const optionsUser = ref<OptionsObject[]>([]);
 const choosenUser = ref<string[]>([]);
 const isShowUserChose = ref<boolean>(false);
 const isDefaultValue = ref<boolean>(true);
+const choosenIdUser = computed(() => choosenUser.value.map(id => Number(id)));
+
+const categoriesRef =
+  useTemplateRef<InstanceType<typeof CategoriesFilters>>('categoriesRef');
+const tableRef =
+  useTemplateRef<InstanceType<typeof TableActionNew>>('tableRef');
 
 watch(choosenCategory, () => {
   isDefaultValue.value = choosenCategory.value === 'all';
@@ -175,13 +193,45 @@ const resetFilters = (): void => {
   isDefaultValue.value = true;
 };
 
+const setHeight = (): void => {
+  if (categoriesRef.value && tableRef.value) {
+    const height = window.innerHeight;
+
+    const heightCategories: number = height - 239;
+    let heightTable: number = height - 311 - 66;
+    heightTable = heightTable < 400 ? 400 : heightTable;
+
+    changeStyleProperties(
+      {
+        '--categories-height': `${heightCategories}px`
+      },
+      categoriesRef.value.$el
+    );
+
+    changeStyleProperties(
+      {
+        '--table-body-max-height': `${heightTable}px`
+      },
+      tableRef.value.$el
+    );
+  }
+};
+
 onMounted(async () => {
   loader.value = true;
   clearActions();
   await fetchActions({
     type_object: null
   });
+
+  setHeight();
+
+  window.addEventListener('resize', setHeight);
   loader.value = false;
+});
+
+onUnmounted(() => {
+  window.removeEventListener('resize', setHeight);
 });
 </script>
 <style scoped>
@@ -210,25 +260,10 @@ onMounted(async () => {
 }
 
 .actions__categories {
-  height: 70vh;
+  min-height: 496px;
+  max-height: var(--categories-height, 70vh);
   width: 236px;
   flex-shrink: 0;
-}
-
-@media (min-width: 1921px) {
-  .actions__categories {
-    height: 80vh;
-  }
-
-  .actions__table {
-    --table-body-max-height: 75vh;
-  }
-}
-
-@media (min-height: 881px) {
-  .actions__categories {
-    height: 82vh;
-  }
 }
 
 .actions__calendar :deep(.button-yui-kit) {

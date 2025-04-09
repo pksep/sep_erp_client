@@ -168,7 +168,7 @@ export default {
     [ActionEntityTypes.tech_process]: 'Технологический процесс',
     [ActionEntityTypes.buyer]: 'Покупатель',
     [ActionEntityTypes.inventary]: 'Инвентарь',
-    [ActionEntityTypes.shipment]: 'Отгрузка',
+    [ActionEntityTypes.shipment]: 'Задача на отгрузку',
     [ActionEntityTypes.metaloworking]: 'Металлообработка',
     [ActionEntityTypes.ass]: 'Сборка',
     [ActionEntityTypes.assembly_kit]: 'Комплект сборки',

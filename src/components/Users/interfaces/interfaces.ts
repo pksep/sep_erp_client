@@ -5,7 +5,7 @@ import { IYModal } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface IModalListUserProps extends IDataTestidProp {
-  usersList?: any[];
+  usersList?: number[];
   getOne?: boolean;
   openModal: boolean;
 }

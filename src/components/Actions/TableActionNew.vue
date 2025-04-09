@@ -1,22 +1,44 @@
 <template>
-  <YTable class="table-action" is-show-vertical-scroll>
+  <YTable
+    class="table-action"
+    is-show-vertical-scroll
+    :data-testId="`TableAction-${id}`"
+  >
     <template #head>
-      <YHeadTableRow class="table-action__head-row">
-        <YTableTh class="table-action__th table-action__cell" />
+      <YHeadTableRow
+        class="table-action__head-row"
+        :data-testId="`TableAction-${id}-head-row`"
+      >
+        <YTableTh
+          class="table-action__th table-action__cell"
+          :data-testId="`TableAction-${id}-th-1`"
+        />
 
-        <YTableTh class="table-action__th table-action__cell">
+        <YTableTh
+          class="table-action__th table-action__cell"
+          :data-testId="`TableAction-${id}-th-2`"
+        >
           Дата и время
         </YTableTh>
 
-        <YTableTh class="table-action__th table-action__cell">
+        <YTableTh
+          class="table-action__th table-action__cell"
+          :data-testId="`TableAction-${id}-th-1`"
+        >
           Инициатор
         </YTableTh>
 
-        <YTableTh class="table-action__th table-action__cell">
+        <YTableTh
+          class="table-action__th table-action__cell"
+          :data-testId="`TableAction-${id}-th-1`"
+        >
           Тип объекта
         </YTableTh>
 
-        <YTableTh class="table-action__th table-action__cell">
+        <YTableTh
+          class="table-action__th table-action__cell"
+          :data-testId="`TableAction-${id}-th-1`"
+        >
           Действие
         </YTableTh>
       </YHeadTableRow>
@@ -27,30 +49,50 @@
         v-for="(action, idx) in actions"
         :key="action.id"
         class="table-action__row"
+        :data-testId="`TableAction-${id}-row-${idx}`"
       >
-        <YTableTd class="table-action__td table-action__cell">
+        <YTableTd
+          class="table-action__td table-action__cell"
+          :data-testId="`TableAction-${id}-row-${idx}-cell-1`"
+        >
           <YTooltip
             class="table-action__tooltip"
             hint="Документы"
             :position="idx ? 'top-left' : 'left-center'"
+            :data-testId="`TableAction-${id}-row-${idx}-cell-1-tooltip`"
           >
-            <YPopover :options="popoverOptions" class="table-action__popover" />
+            <YPopover
+              :options="popoverOptions"
+              class="table-action__popover"
+              :data-testId="`TableAction-${id}-row-${idx}-cell-1-tooltip-popover`"
+            />
           </YTooltip>
         </YTableTd>
 
-        <YTableTd class="table-action__td table-action__cell">
+        <YTableTd
+          class="table-action__td table-action__cell"
+          :data-testId="`TableAction-${id}-row-${idx}-cell-2`"
+        >
           {{ new Date(action.createdAt).toLocaleString() }}
         </YTableTd>
 
-        <YTableTd class="table-action__td table-action__cell">{{
-          action?.user?.login
-        }}</YTableTd>
+        <YTableTd
+          class="table-action__td table-action__cell"
+          :data-testId="`TableAction-${id}-row-${idx}-cell-3`"
+          >{{ action?.user?.login }}</YTableTd
+        >
 
-        <YTableTd class="table-action__td table-action__cell">
+        <YTableTd
+          class="table-action__td table-action__cell"
+          :data-testId="`TableAction-${id}-row-${idx}-cell-4`"
+        >
           {{ $tt('entityNames', action?.type_object) }}
         </YTableTd>
 
-        <YTableTd class="table-action__td table-action__cell">
+        <YTableTd
+          class="table-action__td table-action__cell"
+          :data-testId="`TableAction-${id}-row-${idx}-cell-5`"
+        >
           {{ action?.action?.join(', \n') }}
         </YTableTd>
       </YTableRow>
@@ -61,6 +103,7 @@
 <script setup lang="ts">
 import { ITableActionNewProps } from '@/components/Actions/interfaces/interfaces';
 import { IPopoverOption } from 'sep-yui/dist/components/Popover/interface/interface';
+import { useId } from 'vue';
 
 defineOptions({
   name: 'TableActionNew'
@@ -75,6 +118,8 @@ const popoverOptions: IPopoverOption[] = [
     }
   }
 ];
+
+const id = useId();
 </script>
 
 <style scoped>
@@ -96,6 +141,7 @@ const popoverOptions: IPopoverOption[] = [
 .table-action__th {
   --th-vertical-padding: 25px;
   --th-horizontal-padding: 0px;
+  color: #181818;
 }
 :deep(.table-action__th.table-th) {
   line-height: 100%;

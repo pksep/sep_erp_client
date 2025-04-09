@@ -44,6 +44,7 @@ const options = computed(() => {
     ActionEntityTypes.document,
     ActionEntityTypes.material,
     ActionEntityTypes.instrument,
+    ActionEntityTypes.shipment,
     ActionEntityTypes.tech_process,
     ActionEntityTypes.buyer,
     ActionEntityTypes.inventary,
@@ -59,6 +60,7 @@ const options = computed(() => {
     ActionEntityTypes.issue,
     ActionEntityTypes.movement_object,
     ActionEntityTypes.waybill,
+    ActionEntityTypes.deliveries,
     ActionEntityTypes.production_task,
     ActionEntityTypes.type_operation
   ];
