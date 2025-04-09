@@ -181,6 +181,7 @@ const state = reactive({
 });
 
 const emits = defineEmits([
+  'change',
   'change-mat-zag',
   'change-mat-zag-zam',
   'check-variables-records'
@@ -197,7 +198,8 @@ watch(
       state.selectedMaterial,
       state.getOneSelectalDetal?.workpiece_characterization
     );
-  }
+  },
+  { immediate: true }
 );
 
 watch(
@@ -223,6 +225,7 @@ const unmountMaterial = (materials: ModelMaterial[]): void => {
       state.selectedMaterial,
       null
     );
+    emits('change', state.workpieceCharacterization);
   }
 };
 
@@ -277,6 +280,7 @@ const updateCharacteristic = (): void => {
     moreMinusNum(massZnach - props.massDetal);
 
   model.value = state.workpieceCharacterization;
+  emits('change', state.workpieceCharacterization);
   checkedValuesEmit(state.workpieceCharacterization);
 };
 </script>

@@ -108,6 +108,7 @@
             title="Характеристики заготовки"
             v-if="props.is === ActionEntityTypes.detal"
             :model-value="state.obj.workpieceCharacterization"
+            @change="val => (state.obj.workpieceCharacterization = val)"
             :style="props.style?.characteristicsZag"
             :mat-zag="state.obj.matZag"
             :mat-zag-zam="state.obj.matZagZam"
@@ -491,6 +492,8 @@ const save = async (): Promise<void> => {
   }
 
   state.formData.append('attention', state.obj.attention);
+
+  console.log(state.obj.workpieceCharacterization);
 
   if (state.obj.workpieceCharacterization) {
     const workpieceCharacterizationValues = state.obj.workpieceCharacterization
