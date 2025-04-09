@@ -311,7 +311,7 @@ const edit = (): void => {
     state.parametrs = {
       inventary,
       type,
-      parent: state.inventaryType,
+      parent: state.inventaryType || state.inventarySubtype.parent,
       data: { name: state.inventarySubtype.name }
     };
   }

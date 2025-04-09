@@ -1,100 +1,93 @@
 // Views
-import WorkTable from '@/views/WorkTable/WorkTable';
-import settings from '@/views/Settings';
-import UsersPage from '@/views/Settings/UsersPage';
-import EdizmPage from '@/views/Settings/EdizmPage';
-import MaterialsPage from '@/views/Settings/MaterialsPage';
-import OperationTehPage from '@/views/Settings/OperationTehPage';
-import InstrOsnastPage from '@/views/Settings/InstrOsnastPage';
-import BaseOborud from '@/views/Settings/BaseOborud';
-import BaseTechInvPage from '@/views/Settings/BaseTechInvPage';
-import DiffSklad from '@/views/Settings/DiffSklad';
-import UthetWorkTimePage from '@/views/Settings/UthetWorkTimePage';
-import RoliUserPage from '@/views/Settings/RoliUserPage';
-import DolznUser from '@/views/Settings/DolznUser';
-import LibbaryPage from '@/views/Settings/LibbaryPage';
-import PriceHorsPage from '@/views/Settings/PriceHorsPage';
-import SaveBaseData from '@/views/Settings/SaveBaseData';
-import AddEditUser from '@/views/Settings/AddEditUser';
-import BaseFile from '@/views/File/BaseFile';
-import BaseMaterial from '@/views/Materials/BaseMaterial';
-import BaseTools from '@/views/Instrument/BaseTools';
-import BaseEquipment from '@/views/Equipment/BaseEquipment';
-import BaseDetals from '@/views/Detal/BaseDetals';
-import Sclad from '@/views/Sclad/Sclad';
-import IssueShipment from '@/views/IssueShipment/IssueShipment';
-import Assembly from '@/views/Assembly/Assembly';
-import Metalloworking from '@/views/Metalloworking/Metalloworking';
-import Library from '@/views/Library/Library';
-import ResultWork from '@/views/ResultWork/ResultWork';
-import Issues from '@/views/Issues/Issues';
-import Actions from '@/views/Settings/Actions';
-import Production from '@/views/Production/Production';
-import ProductionTask from '@/views/Production/ProductionTask/ProductionTask';
-import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask';
-import ProductionTaskByUser from '@/views/Production/ProductionTask/TaskByUser';
-import ProductionTaskByTOperation from '@/views/Production/ProductionTask/TaskByTOperation';
-import SuccessAuthorizationSolidWorks from '@/views/SolidWorks/SuccessAuthorization';
-import BaseContacts from '@/views/Contact/BaseContacts';
-import BaseCompany from '@/views/Company/BaseCompany';
+import WorkTable from '@/views/WorkTable/WorkTable.vue';
+import MaterialsPage from '@/views/Settings/MaterialsPage.vue';
+import AddEditUser from '@/views/Settings/AddEditUser.vue';
+import BaseFile from '@/views/File/BaseFile.vue';
+import BaseMaterial from '@/views/Materials/BaseMaterial.vue';
+import BaseTools from '@/views/Instrument/BaseTools.vue';
+import BaseEquipment from '@/views/Equipment/BaseEquipment.vue';
+import BaseDetals from '@/views/Detal/BaseDetals.vue';
+import Sclad from '@/views/Sclad/Sclad.vue';
+import IssueShipment from '@/views/IssueShipment/IssueShipment.vue';
+import Assembly from '@/views/Assembly/Assembly.vue';
+import Metalloworking from '@/views/Metalloworking/Metalloworking.vue';
+import Library from '@/views/Library/Library.vue';
+import ResultWork from '@/views/ResultWork/ResultWork.vue';
+import Issues from '@/views/Issues/Issues.vue';
+import Production from '@/views/Production/Production.vue';
+import ProductionTask from '@/views/Production/ProductionTask/ProductionTask.vue';
+import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask.vue';
+import ProductionTaskByUser from '@/views/Production/ProductionTask/TaskByUser.vue';
+import ProductionTaskByTOperation from '@/views/Production/ProductionTask/TaskByTOperation.vue';
+import SuccessAuthorizationSolidWorks from '@/views/SolidWorks/SuccessAuthorization.vue';
+import BaseContacts from '@/views/Contact/BaseContacts.vue';
+import BaseCompany from '@/views/Company/BaseCompany.vue';
 
 // Sclad
-import DefcitDetal from '@/views/Sclad/DeficitDetal/DeficitDetal';
-import DeficitMaterial from '@/views/Sclad/DeficitMaterial/DeficitMaterial';
-import DeficitCbed from '@/views/Sclad/DeficitCbed/DeficitCbed';
-import DeficitIzd from '@/views/Sclad/DeficitIzd/DeficitIzd';
-import OrderSuppliers from '@/views/Sclad/OrderSuppliers/OrderSuppliers';
-import CompletCbed from '@/views/Sclad/Complect/CompletCbed/CompletCbed';
-import CompletIzd from '@/views/Sclad/Complect/ComplectIzd/ComplectIzd';
-import IssueToPull from '@/views/Sclad/IssueToPull/IssueToPull';
-import OrderToWay from '@/views/Sclad/OrderToWay/OrderToWay';
-import MovingOrder from '@/views/Sclad/MovingOrder/MovingOrder';
-import OstatolMat from '@/views/Sclad/OstatkiMat/OstatkiMat';
-import OstatolProdCbDet from '@/views/Sclad/OstatkPCBD/OstatkPCBD';
-import DefMatPlan from '@/views/Sclad/DefMatPlan/DefMatPlan';
-import DefMatPlanAssembly from '@/views/Sclad/DefMatPlanAss/DefMatPlanAss';
-import CuttingCircle from '@/views/Sclad/CuttingCircle/CuttingCircle';
-import CuttingList from '@/views/Sclad/CuttingList/CuttingList';
-import ConsumptionAll from '@/views/Sclad/ConsumptionAll/ConsumptionAll';
-import ConsumptionSclad from '@/views/Sclad/ConsumptionSclad/ConsumptionSclad';
-import ComingSclad from '@/views/Sclad/ComingToSclad/ComingToSclad';
-import ScladTrash from '@/views/Sclad/ScladTrash/ScladTrash';
-import OrderComplite from '@/views/Sclad/OrderComplit/OrderComplit';
-import MetalloworkingSclad from '@/views/Sclad/MetalloworkingSclad/MetalloworkingSclad';
-import AssemblySclad from '@/views/Sclad/AssemblySclad/AssemblySclad';
-import ComplectMetall from '@/views/Sclad/ComplectMetall/ComplectMetall';
-import Complectkit from '@/views/Sclad/Complect/ComplectKit/ComplectKit';
-import Revision from '@/views/Sclad/Revision/Revision';
-import MovementObject from '@/views/Sclad/MovementObject/MovementObject';
-import Rack from '@/views/Sclad/Racks/Rack';
-import EditRack from '@/views/Sclad/Racks/EditRack';
-import CreateRack from '@/views/Sclad/Racks/CreateRack';
-import BaseInventary from '@/views/Inventary/BaseInventary';
-import BaseInventaryAdd from '@/views/Inventary/BaseInventaryAdd';
-import BaseInventaryEdit from '@/views/Inventary/BaseInventaryEdit';
-import Archive from '@/views/Archive/Archive';
-import OparationDetalMetalloworking from '@/views/Metalloworking/OperationMetall';
-import AddMaterialBase from '@/views/Materials/BaseMaterialAdd';
-import EditMaterialBase from '@/views/Materials/BaseMaterialEdit';
-import AddBaseInstrument from '@/views/Instrument/BaseInstrumentAdd';
-import EditBaseInstrument from '@/views/Instrument/BaseInstrumentEdit';
-import AddBaseEquipment from '@/views/Equipment/BaseEquipmentAdd';
-import EditBaseEquipment from '@/views/Equipment/BaseEquipmentEdit';
-import AddDetal from '@/views/Detal/AddDetal';
-import EditDetal from '@/views/Detal/EditDetal';
-import CreateCbEd from '@/views/Cbed/CreateCbed';
-import EditCbEd from '@/views/Cbed/EditCbed';
-import CreateProduct from '@/views/Product/CreateProduct';
-import EditProduct from '@/views/Product/EditProduct';
-import OparationDetalAssembly from '@/views/Assembly/OperationAssemble';
-import NotFound from '@/views/UI/NotFound';
-import AddOrder from '@/views/IssueShipment/AddOrder';
+import DefcitDetal from '@/views/Sclad/DeficitDetal/DeficitDetal.vue';
+import DeficitMaterial from '@/views/Sclad/DeficitMaterial/DeficitMaterial.vue';
+import DeficitCbed from '@/views/Sclad/DeficitCbed/DeficitCbed.vue';
+import DeficitIzd from '@/views/Sclad/DeficitIzd/DeficitIzd.vue';
+import OrderSuppliers from '@/views/Sclad/OrderSuppliers/OrderSuppliers.vue';
+import CompletCbed from '@/views/Sclad/Complect/CompletCbed/CompletCbed.vue';
+import CompletIzd from '@/views/Sclad/Complect/ComplectIzd/ComplectIzd.vue';
+import IssueToPull from '@/views/Sclad/IssueToPull/IssueToPull.vue';
+import OrderToWay from '@/views/Sclad/OrderToWay/OrderToWay.vue';
+import MovingOrder from '@/views/Sclad/MovingOrder/MovingOrder.vue';
+import OstatolMat from '@/views/Sclad/OstatkiMat/OstatkiMat.vue';
+import OstatolProdCbDet from '@/views/Sclad/OstatkPCBD/OstatkPCBD.vue';
+import DefMatPlan from '@/views/Sclad/DefMatPlan/DefMatPlan.vue';
+import DefMatPlanAssembly from '@/views/Sclad/DefMatPlanAss/DefMatPlanAss.vue';
+import CuttingCircle from '@/views/Sclad/CuttingCircle/CuttingCircle.vue';
+import CuttingList from '@/views/Sclad/CuttingList/CuttingList.vue';
+import ConsumptionAll from '@/views/Sclad/ConsumptionAll/ConsumptionAll.vue';
+import ConsumptionSclad from '@/views/Sclad/ConsumptionSclad/ConsumptionSclad.vue';
+import ComingSclad from '@/views/Sclad/ComingToSclad/ComingToSclad.vue';
+import ScladTrash from '@/views/Sclad/ScladTrash/ScladTrash.vue';
+import OrderComplite from '@/views/Sclad/OrderComplit/OrderComplit.vue';
+import MetalloworkingSclad from '@/views/Sclad/MetalloworkingSclad/MetalloworkingSclad.vue';
+import AssemblySclad from '@/views/Sclad/AssemblySclad/AssemblySclad.vue';
+import ComplectMetall from '@/views/Sclad/ComplectMetall/ComplectMetall.vue';
+import Complectkit from '@/views/Sclad/Complect/ComplectKit/ComplectKit.vue';
+import Revision from '@/views/Sclad/Revision/Revision.vue';
+import MovementObject from '@/views/Sclad/MovementObject/MovementObject.vue';
+import Rack from '@/views/Sclad/Racks/Rack.vue';
+import EditRack from '@/views/Sclad/Racks/EditRack.vue';
+import CreateRack from '@/views/Sclad/Racks/CreateRack.vue';
+import BaseInventary from '@/views/Inventary/BaseInventary.vue';
+import BaseInventaryAdd from '@/views/Inventary/BaseInventaryAdd.vue';
+import BaseInventaryEdit from '@/views/Inventary/BaseInventaryEdit.vue';
+import Archive from '@/views/Archive/Archive.vue';
+import OparationDetalMetalloworking from '@/views/Metalloworking/OperationMetall.vue';
+import AddMaterialBase from '@/views/Materials/BaseMaterialAdd.vue';
+import EditMaterialBase from '@/views/Materials/BaseMaterialEdit.vue';
+import AddBaseInstrument from '@/views/Instrument/BaseInstrumentAdd.vue';
+import EditBaseInstrument from '@/views/Instrument/BaseInstrumentEdit.vue';
+import AddBaseEquipment from '@/views/Equipment/BaseEquipmentAdd.vue';
+import EditBaseEquipment from '@/views/Equipment/BaseEquipmentEdit.vue';
+import AddDetal from '@/views/Detal/AddDetal.vue';
+import EditDetal from '@/views/Detal/EditDetal.vue';
+import CreateCbEd from '@/views/Cbed/CreateCbed.vue';
+import EditCbEd from '@/views/Cbed/EditCbed.vue';
+import CreateProduct from '@/views/Product/CreateProduct.vue';
+import EditProduct from '@/views/Product/EditProduct.vue';
+import OparationDetalAssembly from '@/views/Assembly/OperationAssemble.vue';
+import NotFound from '@/views/UI/NotFound.vue';
+import AddOrder from '@/views/IssueShipment/AddOrder.vue';
+import settingsRoute from '@/router/routes/settings';
+import { RouteRecordRaw } from 'vue-router';
 
 /**
  * Объект со всеми роутами
  * значения name/path должны быть уникальны, иначе будет кидать на страницу "NotFound"
  */
-export const routes = [
+export const routes: RouteRecordRaw[] = [
+  {
+    path: '/',
+    name: 'Главная',
+    component: WorkTable
+  },
+
   {
     path: '/inventary/edit/:copy/:id',
     name: 'Редактирование техники и инвентаря',
@@ -394,11 +387,7 @@ export const routes = [
     props: true,
     meta: { parent: '/basetools' }
   },
-  {
-    path: '/',
-    name: 'Главная',
-    component: WorkTable
-  },
+
   {
     path: '/material/add',
     name: 'Создание материала',
@@ -452,27 +441,23 @@ export const routes = [
     name: 'Компании',
     component: BaseCompany
   },
-  {
-    path: '/settings',
-    name: 'Настройки',
-    component: settings
-  },
+  settingsRoute,
   {
     path: '/employee/:action/:id',
     name: 'Добавить Пользователя',
     component: AddEditUser,
     props: true
   },
-  {
-    path: '/employee',
-    name: 'Пользователи',
-    component: UsersPage
-  },
-  {
-    path: '/edizm',
-    name: 'Единицы измерений',
-    component: EdizmPage
-  },
+  // {
+  //   path: '/employee',
+  //   name: 'Пользователи',
+  //   component: UsersPage
+  // },
+  // {
+  //   path: '/edizm',
+  //   name: 'Единицы измерений',
+  //   component: EdizmPage
+  // },
   {
     path: '/materials/:instance',
     name: 'Материалы',
@@ -497,67 +482,7 @@ export const routes = [
       next();
     }
   },
-  {
-    path: '/opertechproc',
-    name: 'Типы Операций',
-    component: OperationTehPage
-  },
-  {
-    path: '/instrosn',
-    name: 'Инструмент и Оснастка',
-    component: InstrOsnastPage,
-    meta: {
-      title: 'База инструмента и оснатски'
-    }
-  },
-  {
-    path: '/baseoborud',
-    name: 'Оборудование',
-    component: BaseOborud,
-    meta: {
-      title: 'База оборудования'
-    }
-  },
-  {
-    path: '/basetech',
-    name: 'База непроизводственной техники и инвентаря',
-    component: BaseTechInvPage
-  },
-  {
-    path: '/diffsklad',
-    name: 'Дефицит',
-    component: DiffSklad
-  },
-  {
-    path: '/uthetwtime',
-    name: 'Учет Времени',
-    component: UthetWorkTimePage
-  },
-  {
-    path: '/rolesuser',
-    name: 'Роли',
-    component: RoliUserPage
-  },
-  {
-    path: '/dolznuser',
-    name: 'Должности',
-    component: DolznUser
-  },
-  {
-    path: '/libbarysetting',
-    name: 'Библиотека',
-    component: LibbaryPage
-  },
-  {
-    path: '/pricehors',
-    name: 'Стоимость норма-часа',
-    component: PriceHorsPage
-  },
-  {
-    path: '/savebasedata',
-    name: 'База Данных',
-    component: SaveBaseData
-  },
+
   {
     path: '/ordercomplit',
     name: 'Отгруженные заказы',
@@ -583,11 +508,7 @@ export const routes = [
     name: 'Движение Изд, СБ, Д',
     component: MovementObject
   },
-  {
-    path: '/actions',
-    name: 'Действия пользователей',
-    component: Actions
-  },
+
   {
     path: '/production',
     name: 'Производство',

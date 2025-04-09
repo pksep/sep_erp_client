@@ -5,7 +5,7 @@
     <template #default>
       <div class="operation-block" data-testid="SettingsPage">
         <router-link
-          to="/employee"
+          :to="{ name: 'employee' }"
           v-if="state.hasRoleAcess('settings', 'read', 'employees', true)"
           data-testid="SettingsPage-Link-Emploee"
         >
@@ -13,13 +13,18 @@
             <template #default>{{ $tt('settings.staff') }}</template>
           </Card>
         </router-link>
-        <router-link to="/edizm" data-testid="SettingsPage-Link-Edizm">
+
+        <router-link
+          :to="{ name: 'edizm' }"
+          data-testid="SettingsPage-Link-Edizm"
+        >
           <Card class="type-operation">
             <template #default>{{ $tt('settings.measurement') }}</template>
           </Card>
         </router-link>
+
         <router-link
-          to="/materials/1"
+          :to="{ name: 'materials', params: { instance: 1 } }"
           v-if="state.hasRoleAcess('settings', 'read', 'material', true)"
           data-testid="SettingsPage-Link-Materials1"
         >
@@ -29,15 +34,16 @@
         </router-link>
         <router-link
           v-if="state.hasRoleAcess('settings', 'read', 'material', true)"
-          to="/materials/2"
+          :to="{ name: 'materials', params: { instance: 2 } }"
           data-testid="SettingsPage-Link-Materials2"
         >
           <Card class="type-operation">
             <template #default>{{ $tt('settings.purchased') }}</template>
           </Card>
         </router-link>
+
         <router-link
-          to="/materials/3"
+          :to="{ name: 'materials', params: { instance: 3 } }"
           v-if="state.hasRoleAcess('settings', 'read', 'material', true)"
           data-testid="SettingsPage-Link-Materials3"
         >
@@ -45,8 +51,9 @@
             <template #default>{{ $tt('settings.consumables') }}</template>
           </Card>
         </router-link>
+
         <router-link
-          to="/opertechproc"
+          :to="{ name: 'opertechproc' }"
           v-if="state.hasRoleAcess('settings', 'read', 'operations', true)"
           data-testid="SettingsPage-Link-Opertechproc"
         >
@@ -56,28 +63,31 @@
             }}</template>
           </Card>
         </router-link>
+
         <router-link
           v-if="
             state.hasRoleAcess('settings', 'read', 'toolsAndAccessories', true)
           "
-          to="/instrosn"
+          :to="{ name: 'instrosn' }"
           data-testid="SettingsPage-Link-Instrosn"
         >
           <Card class="type-operation">
             <template #default>{{ $tt('settings.equipment') }}</template>
           </Card>
         </router-link>
+
         <router-link
           v-if="state.hasRoleAcess('settings', 'read', 'equipment', true)"
-          to="/baseoborud"
+          :to="{ name: 'baseoborud' }"
           data-testid="SettingsPage-Link-Baseoborud"
         >
           <Card class="type-operation">
             <template #default>{{ $tt('settings.equipmentBase') }}</template>
           </Card>
         </router-link>
+
         <router-link
-          to="/basetech"
+          :to="{ name: 'basetech' }"
           v-if="
             state.hasRoleAcess(
               'settings',
@@ -92,8 +102,9 @@
             <template #default>{{ $tt('settings.nonProduction') }}</template>
           </Card>
         </router-link>
+
         <router-link
-          to="/diffsklad"
+          :to="{ name: 'diffsklad' }"
           v-if="state.hasRoleAcess('settings', 'read', 'deficit', true)"
           data-testid="SettingsPage-Link-Diffsklad"
         >
@@ -101,8 +112,9 @@
             <template #default>{{ $tt('settings.shortage') }}</template>
           </Card>
         </router-link>
+
         <router-link
-          to="/uthetwtime"
+          :to="{ name: 'uthetwtime' }"
           v-if="state.hasRoleAcess('settings', 'read', 'timeTracking', true)"
           data-testid="SettingsPage-Link-Uthetwtime"
         >
@@ -110,8 +122,9 @@
             <template #default>{{ $tt('settings.workingTime') }}</template>
           </Card>
         </router-link>
+
         <router-link
-          to="/rolesuser"
+          :to="{ name: 'rolesuser' }"
           v-if="state.hasRoleAcess('settings', 'read', 'roles', true)"
           data-testid="SettingsPage-Link-Rolesuser"
         >
@@ -119,8 +132,9 @@
             <template #default>{{ $tt('settings.roles') }}</template>
           </Card>
         </router-link>
+
         <router-link
-          to="/dolznuser"
+          :to="{ name: 'dolznuser' }"
           v-if="
             state.hasRoleAcess('settings', 'read', 'positionEmployees', true)
           "
@@ -130,8 +144,9 @@
             <template #default>{{ $tt('settings.positions') }}</template>
           </Card>
         </router-link>
+
         <router-link
-          to="/libbarysetting"
+          :to="{ name: 'libbarysetting' }"
           v-if="state.hasRoleAcess('settings', 'read', 'libraryChapter', true)"
           data-testid="SettingsPage-Link-Libbarysetting"
         >
@@ -139,8 +154,9 @@
             <template #default>{{ $tt('settings.library') }}</template>
           </Card>
         </router-link>
+
         <router-link
-          to="/pricehors"
+          :to="{ name: 'pricehors' }"
           v-if="state.hasRoleAcess('settings', 'read', 'normHours', true)"
           data-testid="SettingsPage-Link-Pricehors"
         >
@@ -148,15 +164,20 @@
             <template #default>{{ $tt('settings.hourlyRate') }}</template>
           </Card>
         </router-link>
+
         <router-link
-          to="/savebasedata"
+          :to="{ name: 'savebasedata' }"
           data-testid="SettingsPage-Link-Savebasedata"
         >
           <Card class="type-operation">
             <template #default>{{ $tt('settings.settings') }}</template>
           </Card>
         </router-link>
-        <router-link to="/actions" data-testid="SettingsPage-Link-Actions">
+
+        <router-link
+          :to="{ name: 'actions' }"
+          data-testid="SettingsPage-Link-Actions"
+        >
           <Card class="type-operation">
             <template #default>{{ $tt('settings.action') }}</template>
           </Card>
@@ -186,7 +207,6 @@ onMounted(() => {
 
 <style scoped>
 .operation-block {
-  --base-page-font-size: 18px;
   gap: 15px 20px;
   padding-right: 70px;
 }

@@ -60,7 +60,8 @@ router.beforeEach(
 );
 
 router.afterEach(async (to: RouteLocationNormalized) => {
-  nextTick(() => (document.title = String(to?.name) || 'NPO Автоматив'));
+  const title = to.meta.title || to.name;
+  nextTick(() => (document.title = String(title) || 'NPO Автоматив'));
 
   routerSseEvents.updateListener();
 });

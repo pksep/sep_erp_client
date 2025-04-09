@@ -328,7 +328,7 @@ const edit = (): void => {
     state.parametrs = {
       instrument,
       type,
-      parent: state.instrumentType,
+      parent: state.instrumentType || state.instrumentSubtype.instruments[0],
       data: { name: state.instrumentSubtype.name }
     };
   }
