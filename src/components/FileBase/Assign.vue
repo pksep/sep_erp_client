@@ -154,6 +154,7 @@ const state = reactive({
   openDialog: false,
   show: {},
   key: {},
+  getOneSelectedFile: computed(() => filesStore.getOneSelectedFile),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
@@ -175,6 +176,7 @@ const isEqualItems = (arr1: any[], arr2: any[]): boolean => {
 
 const isEqualItem = (arr1: any[], findItem): boolean => {
   if (Array.isArray(arr1)) return arr1.some(item => (item.id = findItem.id));
+  return false;
 };
 
 const responsDetal = (detals: ModelDetal[]): void => {
@@ -247,21 +249,25 @@ const responsEquipment = (eq: ModelEquipment): void => {
   exitModal();
 };
 
-const responsTools = (instruments: ModelInstrument): void => {
+const responsTools = async (instruments: ModelInstrument): Promise<void> => {
   state.show['addingFileToTools'] = false;
   if (!instruments || !files.value?.id) return;
-  if (isEqualItem(files.value?.instrument, instruments)) {
-    exitModal();
-    return;
-  }
-  files.value.instrument?.push(instruments);
+  const documentInsturment = await instrumentStore.attachFileToInstrument({
+    instr_id: instruments.id,
+    file_id: files.value?.id
+  });
+  if (documentInsturment?.id) {
+    filesStore.setOneSelectedFile(documentInsturment);
+    console.log('file-instrument-before', files.value.instrument);
+    files.value.instrument = documentInsturment.instrument;
+    console.log(
+      'file-instrument-after',
+      files.value.instrument,
+      documentInsturment.instrument
+    );
 
-  instrumentStore
-    .attachFileToInstrument({
-      instr_id: instruments.id,
-      file_id: files.value?.id
-    })
-    .then(() => showMessage('', messageTest, 's'));
+    showMessage('', messageTest, 's');
+  }
   exitModal();
 };
 

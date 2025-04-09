@@ -166,6 +166,7 @@ const setCbeds = (cbed, e) => {
 watch(
   () => props.items,
   value => {
+    console.log('logs-file-items', props.items);
     state.infoAccessories = useAccessories({
       entries: value,
       functions: {
@@ -177,7 +178,8 @@ watch(
         tr: e => setTr(e)
       }
     });
-  }
+  },
+  { deep: true }
 );
 </script>
 

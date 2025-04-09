@@ -183,6 +183,7 @@ import { useModal } from '@/extensions/use-modal';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useAuthStore } from '@/stores/auth';
+import { useFilesStore } from '@/stores/files';
 import { IModalBaseToolProps } from '@/components/Instrument/interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
@@ -250,7 +251,7 @@ const addInstrumentToList = () => {
     state.instrumentList.push(state.PPTInstrument);
   }
 };
-const returnOneInstrument = () => {
+const returnOneInstrument = async () => {
   if (!state.PPTInstrument) return 0;
   emits('unmount', state.PPTInstrument);
   return destroyModalF();
