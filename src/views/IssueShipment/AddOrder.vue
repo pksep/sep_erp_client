@@ -50,7 +50,8 @@
           <div class="add-order-component__info__left__content">
             <div class="complectaion_block">
               <ShipmentComplect
-                :shipment="state.selectedProduct?.id"
+                :select-product="state.selectedProduct"
+                :kol="state.kol"
                 in-editor
               />
             </div>
@@ -426,11 +427,11 @@ const editVariable = async () => {
   state.numberOrder = state.getOneShipments?.number_order;
   state.isCustomProduct = state.getOneShipments?.is_custom_product;
 
-  if (state.getOneShipments?.productId) {
+  if (state.getOneShipments?.product?.id) {
     const res = await productStore.getAllProductByIdLight(
-      state.getOneShipments.productId
+      state.getOneShipments?.product?.id
     );
-    if (res) state.selectedProduct = res;
+    if (res?.id) state.selectedProduct = res;
 
     if (state.isCustomProduct && state.selectedProduct) {
       const { name } = state.selectedProduct;
@@ -439,9 +440,8 @@ const editVariable = async () => {
     }
   }
 
-  if (state.getOneShipments?.company_id) {
-    await companyStore.fetchOneCompany(state.getOneShipments.company_id);
-    state.selectedBuyer = companyStore.getOneCompany;
+  if (state.getOneShipments?.buyerId) {
+    state.selectedBuyer = state.getOneShipments.buyer;
   }
 
   if (state.getOneShipments?.documents)
@@ -564,6 +564,7 @@ const saveOrder = async () => {
   }
 
   try {
+    state.formData = new FormData();
     if (route.params.edit === 'true') {
       data['id'] = state.getOneShipments?.id;
       state.formData.append('data', JSON.stringify(data));
@@ -577,7 +578,7 @@ const saveOrder = async () => {
       } else {
         showMessage('', 'Произошла ошибка при создании заказа', 'e');
       }
-
+      setTimeout(() => window.location.reload(), 100);
       return;
     }
 
@@ -597,6 +598,7 @@ const saveOrder = async () => {
     } else {
       showMessage('', 'Произошла ошибка при создании заказа', 'e');
     }
+    setTimeout(() => window.location.reload(), 100);
   } catch (err) {
     showMessage('', 'Произошла ошибка', 'e');
     console.error(err);

@@ -1,10 +1,9 @@
-import { IListCbedType } from '@/components/CbEd/interfaces/interfaces';
 import { IzdType } from '@sep-erp-server/zod-shared/dist/utils/enums';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 interface ITableSpecification {
-  entity: IListCbedType[];
-  functions: ((id: number) => any)[];
+  entities: any[];
+  title: string;
 }
 
 export interface ISpecificationProps extends IDataTestidProp {
