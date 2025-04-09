@@ -196,6 +196,7 @@ onMounted(async () => {
 .save-base-data__title {
   font-size: 16px;
   font-weight: 700;
+  color: #181818;
 }
 
 .save-base-data__title_color {
@@ -238,7 +239,8 @@ onMounted(async () => {
   gap: 10px;
 }
 
-.save-base-data__input {
+fieldset.save-base-data__input.input-yui-kit.minor {
+  background-color: var(--blue9);
   width: 320px;
 }
 </style>
