@@ -185,7 +185,7 @@ import { useInstrumentStore } from '@/stores/instrument';
 import { useAuthStore } from '@/stores/auth';
 import { IModalBaseToolProps } from '@/components/Instrument/interfaces/interfaces';
 
-const emits = defineEmits(['unmount', 'unmount_instrument']);
+const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -252,7 +252,7 @@ const addInstrumentToList = () => {
 };
 const returnOneInstrument = () => {
   if (!state.PPTInstrument) return 0;
-  emits('unmount_instrument', state.PPTInstrument);
+  emits('unmount', state.PPTInstrument);
   return destroyModalF();
 };
 const delInstr = id => {
@@ -261,7 +261,7 @@ const delInstr = id => {
 };
 const addInstruement = () => {
   destroyModalF();
-  emits('unmount_instrument', {
+  emits('unmount', {
     instrumentListId: state.instrumentListId,
     instrumentList: state.instrumentList
   });

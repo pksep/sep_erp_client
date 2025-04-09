@@ -10,88 +10,92 @@
     <section class="assign__section">
       <template v-for="buttonItem of buttons" :key="buttonItem?.testid">
         <button
-          :data-testid="`Assign-Button-${buttonItem?.testid}`"
-          class="assign__section-button"
-          @click="buttonItem.clickFn()"
+          :data-testid="`Assign-Button-${buttonItem.testid}`"
+          :class="[
+            'assign__section-button',
+            {
+              active: state.show[buttonItem?.testid]
+            }
+          ]"
+          @click="addingFileTo(buttonItem?.testid)"
         >
           {{ buttonItem.label }}
         </button>
       </template>
     </section>
     <ModalBaseDetal
-      v-if="state.showBFM"
-      :get_one="true"
+      v-if="state.show['addingFileToDetal']"
       @unmount-response-detal="responsDetal"
-      @unmount="state.showBFM = false"
-      :data-testid="`Assign-ModalBaseDetal${state.generateKeyBFM}`"
+      @unmount="state.show['addingFileToDetal'] = false"
+      :data-testid="`Assign-ModalBaseDetal${state.key['addingFileToDetal']}`"
     />
     <ModalBaseCbed
-      v-if="state.showBFCbed"
+      v-if="state.show['addingFileToCbed']"
       :get_one="true"
       @respons-cbed="responsCbed"
-      @unmount="state.showBFCbed = false"
-      :data-testid="`Assign-ModalBaseCbed${state.generateKeyBFCbed}`"
+      @unmount="state.show['addingFileToCbed'] = false"
+      :data-testid="`Assign-ModalBaseCbed${state.key['addingFileToCbed']}`"
     />
     <ModalAllProduct
-      v-if="state.showBFProduct"
-      :key="state.generateKeyBFProduct"
+      v-if="state.show['addingFileToProduct']"
+      :key="state.key['addingFileToProduct']"
       @unmount="responsProduct"
-      :data-testid="`Assign-ModalAllProduct${state.generateKeyBFProduct}`"
+      :data-testid="`Assign-ModalAllProduct${state.key['addingFileToProduct']}`"
     />
     <ModalBaseEquipment
-      :key="state.generateKeyBFEquipment"
-      v-if="state.showBFEquipment"
-      @unmount_eq="responsEquipment"
+      :key="state.key['addingFileToEquipment']"
+      v-if="state.show['addingFileToEquipment']"
+      @unmount="responsEquipment"
       :get_one="true"
-      :data-testid="`Assign-ModalBaseEquipment${state.generateKeyBFEquipment}`"
+      :data-testid="`Assign-ModalBaseEquipment${state.key['addingFileToEquipment']}`"
     />
     <BaseTools
-      :key="state.generateKeyBFTools"
-      v-if="state.showBFTools"
-      @unmount_instrument="responsTools"
+      :key="state.key['addingFileToTools']"
+      v-if="state.show['addingFileToTools']"
+      @unmount="responsTools"
       :get_one="true"
-      :data-testid="`Assign-BaseTools${state.generateKeyBFTools}`"
+      :data-testid="`Assign-BaseTools${state.key['addingFileToTools']}`"
     />
     <ModalBaseMaterial
-      v-if="state.showBFMaterial"
+      v-if="state.show['addingFileToMaterial']"
       @respons-material="responsMaterials"
-      @unmount="state.showBFMaterial = false"
+      @unmount="state.show['addingFileToMaterial'] = false"
       :get-one-material="true"
-      :data-testid="`Assign-ModalBaseMaterial${state.generateKeyBFMaterial}`"
+      :data-testid="`Assign-ModalBaseMaterial${state.key['addingFileToMaterial']}`"
     />
     <ModalListProvider
       @change="responsProvider"
-      @unmount="state.showBFProvider = false"
-      v-if="state.showBFProvider"
-      :default-providers="state.providers"
-      :data-testid="`Assign-ModalListProvider${state.generateKeyBFProvider}`"
+      @unmount="state.show['addingFileToProvider'] = false"
+      v-if="state.show['addingFileToProvider']"
+      :default-providers="files.value?.providers"
+      :data-testid="`Assign-ModalListProvider${state.key['addingFileToProvider']}`"
     />
     <ModalBaseBuyer
       @unmount="responsBuyer"
-      v-if="state.showBFBuyer"
-      :data-testid="`Assign-ModalBaseBuyer${state.generateKeyBFBuyer}`"
+      v-if="state.show['addingFileToBuyer']"
+      :data-testid="`Assign-ModalBaseBuyer${state.key['addingFileToBuyer']}`"
     />
     <ModalBaseInventary
-      :key="state.generateKeyBFInventary"
-      v-if="state.showBFInventary"
+      :key="state.key['addingFileToInventary']"
+      v-if="state.show['addingFileToInventary']"
       @unmount="responsInventary"
       :get_one="true"
-      :data-testid="`Assign-ModalBaseInventary${state.generateKeyBFInventary}`"
+      :data-testid="`Assign-ModalBaseInventary${state.key['addingFileToInventary']}`"
     />
     <ModalUsersList
-      v-if="state.showBFUser"
+      v-if="state.show['addingFileToUser']"
       :get_one="true"
-      :open-modal="state.showBFUser"
+      :open-modal="state.show['addingFileToUser']"
       @unmount="responsUser"
-      @close="state.showBFUser = false"
-      :data-testid="`Assign-ModalUsersList${state.generateKeyBFUser}`"
+      @close="state.show['addingFileToUser'] = false"
+      :data-testid="`Assign-ModalUsersList${state.key['addingFileToUser']}`"
     />
   </YDialog>
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onBeforeMount, onMounted, reactive } from 'vue';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
 import BaseTools from '@/components/Instrument/ModalBaseTool';
 import ModalBaseBuyer from '@/components/BaseBuyer/ModalBaseBuyer';
@@ -111,7 +115,7 @@ import { useInstrumentStore } from '@/stores/instrument';
 import { useInventaryStore } from '@/stores/inventary';
 import { useUsersStore } from '@/stores/users';
 import { IAssignProps } from '@/components/FileBase/interfaces/interfaces';
-import {
+import type {
   ModelBuyer,
   ModelCbed,
   ModelDetal,
@@ -121,6 +125,7 @@ import {
   ModelProduct,
   ModelProviders,
   ModelUser,
+  ModelMaterial,
   ModelDocuments
 } from '@sep-erp-server/zod-shared';
 import { useCompanyStore } from '@/stores/company';
@@ -146,100 +151,19 @@ const files = defineModel<ModelDocuments>();
 
 const state = reactive({
   openDialog: false,
-  generateKeyBFM: random(1, 999),
-  showBFM: false,
-  //Cbed
-  generateKeyBFCbed: random(1, 999),
-  showBFCbed: false,
-  //Product
-  generateKeyBFProduct: random(1, 999),
-  showBFProduct: false,
-  //Equipment
-  generateKeyBFEquipment: random(1, 999),
-  showBFEquipment: false,
-  //Tools
-  generateKeyBFTools: random(1, 999),
-  showBFTools: false,
-  //Material
-  generateKeyBFMaterial: random(1, 999),
-  showBFMaterial: false,
-  //Provider
-  generateKeyBFProvider: random(1, 999),
-  showBFProvider: false,
-  providers: [],
-  //Buyer
-  generateKeyBFBuyer: random(1, 999),
-  showBFBuyer: false,
-  //Inventary
-  generateKeyBFInventary: random(1, 999),
-  showBFInventary: false,
-  //User
-  generateKeyBFUser: random(1, 999),
-  showBFUser: false,
-
+  show: {},
+  key: {},
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
 
-const addingFileToDetal = () => {
-  state.generateKeyBFM = random(5, 999);
-  state.showBFM = true;
+const addingFileTo = (key: string) => {
+  state.show[key] = true;
+  state.key[key] = random(1, 999);
 };
 
-const addingFileToCbed = () => {
-  state.generateKeyBFCbed = random(1, 999);
-  state.showBFCbed = true;
-};
-
-const addingFileToProduct = () => {
-  state.generateKeyBFProduct = random(1, 999);
-  state.showBFProduct = true;
-};
-
-const addingFileToEquipment = () => {
-  state.generateKeyBFEquipment = random(1, 999);
-  state.showBFEquipment = true;
-};
-const addingFileToTools = () => {
-  state.generateKeyBFTools = random(1, 999);
-  state.showBFTools = true;
-};
-const addingFileToMaterial = () => {
-  state.generateKeyBFMaterial = random(1, 999);
-  state.showBFMaterial = true;
-};
-const addingFileToProvider = () => {
-  state.generateKeyBFProvider = random(1, 999);
-  state.showBFProvider = true;
-};
-const addingFileToBuyer = () => {
-  state.generateKeyBFBuyer = random(1, 999);
-  state.showBFBuyer = true;
-};
-const addingFileToInventary = () => {
-  state.generateKeyBFInventary = random(1, 999);
-  state.showBFInventary = true;
-};
-const addingFileToUser = (): void => {
-  state.generateKeyBFUser = random(1, 999);
-  state.showBFUser = true;
-};
-
-const buttons = useAssignButtons({
-  functions: {
-    addingFileToDetal,
-    addingFileToCbed,
-    addingFileToProduct,
-    addingFileToEquipment,
-    addingFileToTools,
-    addingFileToMaterial,
-    addingFileToProvider,
-    addingFileToBuyer,
-    addingFileToInventary,
-    addingFileToUser
-  }
-});
+const buttons = useAssignButtons();
 
 const messageTest = 'Файл успешно прикреплен';
 
@@ -280,6 +204,7 @@ const responsCbed = (cbed: ModelCbed[]): void => {
 };
 
 const responsProduct = (product: ModelProduct): void => {
+  state.show['addingFileToProduct'] = false;
   if (!product || !files.value?.id) return;
   productStore
     .attachFileToProduct({
@@ -291,6 +216,7 @@ const responsProduct = (product: ModelProduct): void => {
 };
 
 const responsEquipment = (eq: ModelEquipment): void => {
+  state.show['addingFileToEquipment'] = false;
   if (!eq || !files.value?.id) return;
   equipmentStore
     .attachFileToEquipment({
@@ -302,6 +228,7 @@ const responsEquipment = (eq: ModelEquipment): void => {
 };
 
 const responsTools = (tools: ModelInstrument): void => {
+  state.show['addingFileToTools'] = false;
   if (!tools || !files.value?.id) return;
   instrumentStore
     .attachFileToInstrument({
@@ -312,7 +239,7 @@ const responsTools = (tools: ModelInstrument): void => {
   exitModal();
 };
 
-const responsMaterials = (mat): void => {
+const responsMaterials = (mat: ModelMaterial[]): void => {
   if (!mat || !files.value?.id) return;
   for (const entity of mat) {
     materialStore
@@ -327,7 +254,6 @@ const responsMaterials = (mat): void => {
 
 const responsProvider = (providers: ModelProviders[]): void => {
   if (!providers || !files.value?.id) return;
-  state.providers = providers;
   for (const entity of providers) {
     companyStore
       .attachFileToCompany(entity.id, files.value?.id)
@@ -337,7 +263,7 @@ const responsProvider = (providers: ModelProviders[]): void => {
 };
 
 const responsBuyer = (buyer: ModelBuyer): void => {
-  state.showBFBuyer = false;
+  state.show['addingFileToBuyer'] = false;
   if (!buyer || !files.value?.id) return;
   companyStore
     .attachFileToCompany(buyer.id, files.value?.id)
@@ -346,6 +272,7 @@ const responsBuyer = (buyer: ModelBuyer): void => {
 };
 
 const responsInventary = (inventary: ModelInventary): void => {
+  state.show['addingFileToInventary'] = false;
   if (!inventary || !files.value?.id) return;
   inventaryStore
     .attachFileToInventary({
@@ -373,6 +300,13 @@ const exitModal = () => {
   state.openDialog = false;
   emits('close', false);
 };
+
+onBeforeMount(() => {
+  buttons.map(button => {
+    state.show[button.testid] = false;
+    state.key[button.testid] = false;
+  });
+});
 
 onMounted(async () => {
   if (!files.value) {
@@ -421,6 +355,7 @@ button.assign__section-button {
   height: 3.75rem;
   box-shadow: 0px 4px 9.8px 0px #0000000d;
   &:hover,
+  &.active,
   &:focus-visible {
     border-color: var(--border-blue);
   }
