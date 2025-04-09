@@ -54,6 +54,7 @@
       v-if="state.show['addingFileToTools']"
       @unmount="responsTools"
       :get_one="true"
+      :type-instrument="1"
       :data-testid="`Assign-BaseTools${state.key['addingFileToTools']}`"
     />
     <ModalBaseMaterial
@@ -173,7 +174,7 @@ const isEqualItems = (arr1: any[], arr2: any[]): boolean => {
 };
 
 const isEqualItem = (arr1: any[], findItem): boolean => {
-  return arr1.some(item => (item.id = findItem.id));
+  if (Array.isArray(arr1)) return arr1.some(item => (item.id = findItem.id));
 };
 
 const responsDetal = (detals: ModelDetal[]): void => {
@@ -246,17 +247,18 @@ const responsEquipment = (eq: ModelEquipment): void => {
   exitModal();
 };
 
-const responsTools = (tools: ModelInstrument): void => {
+const responsTools = (instruments: ModelInstrument): void => {
   state.show['addingFileToTools'] = false;
-  if (!tools || !files.value?.id) return;
-  if (isEqualItem(files.value.instrument, tools)) {
+  if (!instruments || !files.value?.id) return;
+  if (isEqualItem(files.value?.instrument, instruments)) {
     exitModal();
     return;
   }
-  files.value.instrument = tools;
+  files.value.instrument?.push(instruments);
+
   instrumentStore
     .attachFileToInstrument({
-      instr_id: tools.id,
+      instr_id: instruments.id,
       file_id: files.value?.id
     })
     .then(() => showMessage('', messageTest, 's'));

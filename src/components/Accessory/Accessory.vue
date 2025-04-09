@@ -166,7 +166,6 @@ const setCbeds = (cbed, e) => {
 watch(
   () => props.items,
   value => {
-    console.log('get-value', value);
     state.infoAccessories = useAccessories({
       entries: value,
       functions: {
