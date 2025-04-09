@@ -57,9 +57,9 @@
   <Loader v-if="state.loader" data-testid="TableIzd-Loader" />
 
   <ModalProduct
-    :id="state.parametrs_product"
-    :key="state.productModalKey"
     v-if="state.parametrs_product"
+    :id="state.parametrs_product"
+    @unmount="state.parametrs_product = null"
     :data-testid="`TableIzd-ModalProduct${state.parametrs_product}`"
   />
 </template>
