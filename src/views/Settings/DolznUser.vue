@@ -2,213 +2,223 @@
   <BasePage class="dolzn-user">
     <template #title> Должности сотрудников </template>
 
-    <template #default> </template>
-  </BasePage>
-  <div data-testid="DolznUser">
-    <h3 data-testid="DolznUser-Title-EmployeePositions">
-      13. Должности сотрудников
-    </h3>
-    <div class="cont" data-testid="DolznUser-Cont">
-      <table data-testid="DolznUser-Table">
-        <thead data-testid="DolznUser-Table-Thead">
-          <tr data-testid="DolznUser-TableHead-TableRow">
-            <th data-testid="DolznUser-TableHead-TableRowNumber">№</th>
-            <th data-testid="DolznUser-TableHead-Name" class="width-350">
-              Название должности
-            </th>
-          </tr>
-        </thead>
-        <tbody data-testid="DolznUser-Tbody">
-          <tr
-            class="td-row"
-            v-for="role in state.allRoles"
-            :key="role.id"
-            @click="e => clickRole(role, e.currentTarget)"
-            :data-testid="`DolznUser-Tbody-TableRow${role.id}`"
+    <template #default>
+      <div class="dolzn-user__column">
+        <TableDolzn
+          ref="tableRef"
+          :choosed-role
+          class="dolzn-user__table"
+          :roles="allRoles"
+          @unmount-choose="handleChoose"
+        />
+
+        <div class="dolzn-user__buttons">
+          <YButton
+            :disabled="!hasAcess"
+            class="dolzn-user__button"
+            @click="handleCreate"
           >
-            <td :data-testid="`DolznUser-TableData-Number${role.id}`">
-              {{ role.id }}
-            </td>
-            <td :data-testid="`DolznUser-TableData-Name${role.id}`">
-              {{ role.name }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <div
-        class="btn-control"
-        v-if="state.hasAcess"
-        data-testid="DolznUser-ButtonControl"
-      >
-        <button
-          class="btn-small btn-add"
-          @click="addRole"
-          data-testid="DolznUser-Button-CreateRole"
-        >
-          Создать
-        </button>
-        <span v-if="state.role" data-testid="DolznUser-ButtonControl-Role">
-          <button
-            class="btn-small"
-            @click="editRole"
-            data-testid="DolznUser-Button-EditRole"
+            <template #left-icon>
+              <YIcon name="plus16" :width="16" :height="16" />
+            </template>
+
+            <template #default>Добавить</template>
+          </YButton>
+
+          <YButton
+            :disabled="!isCanChange"
+            class="dolzn-user__button"
+            @click="handleEdit"
           >
-            Редактировать
-          </button>
-          <button
-            class="btn-small"
-            @click="deleteRoleReq"
-            data-testid="DolznUser-Button-ArchiveRole"
+            <template #left-icon>
+              <YIcon name="editing" :width="16" :height="16" />
+            </template>
+
+            <template #default>Редактировать</template>
+          </YButton>
+
+          <YButton
+            :disabled="!isCanChange"
+            class="dolzn-user__button"
+            @click="handleDelete"
           >
-            В архив
-          </button>
-        </span>
+            <template #left-icon>
+              <YIcon name="archive" :width="16" :height="16" />
+            </template>
+
+            <template #default>Архив</template>
+          </YButton>
+        </div>
       </div>
-    </div>
-    <ModalAddRoles
-      v-if="state.addPanel"
-      :parametrs="state.parametrs"
-      @unmount="unmountModalData"
-      data-testid="DolznUser-Modal-AddRoles"
-    />
-    <ChangeRolesModal
-      v-if="state.showChangeRoleModal"
-      :parametrs="state.parametrs"
-      @unmount="unmountChangeRoleData"
-      data-testid="DolznUser-Modal-ChangeRoles"
-    />
-    <ModalChangeRoleVotiong
-      v-if="state.showChangeModal"
-      @unmount="unmountModalVotingData"
-      data-testid="DolznUser-Modal-ChangeRoleVoting"
-    />
-    <Loader v-if="state.loader" data-testid="DolznUser-Loader" />
-  </div>
+
+      <ModalRoles
+        v-if="isShowModal"
+        :parametrs
+        @unmount-cancel="hideModal"
+        @unmount-action="handleAction"
+      />
+
+      <ModalConfirm
+        v-if="isShowConfirm"
+        @unmount-close="hideModal"
+        @unmount-confirm="deleteRole"
+      >
+        <template #title>Архив</template>
+
+        Вы уверены, что хотите перенести в архив “{{ choosedRole?.name }}”?
+      </ModalConfirm>
+
+      <Loader v-if="loader" data-testid="DolznUser-Loader" />
+    </template>
+  </BasePage>
 </template>
 
 <script setup lang="ts">
-import { isEmpty } from 'lodash';
-import { showMessage } from '@/utils';
-import ModalAddRoles from '@/components/DolznUser/ModalAddRoles';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, onUnmounted, ref, useTemplateRef } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useRolesStore } from '@/stores/roles';
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
-import { useUsersStore } from '@/stores/users';
-import ChangeRolesModal from '@/components/DolznUser/ChangeRolesModal';
-import ModalChangeRoleVotiong from '@/components/DolznUser/ModalChangeRoleVotiong';
-import BasePage from '@/components/BasePage/BasePage.vue';
+import BasePage from '@/components/BasePage/BasePage';
+import TableDolzn from '@/components/DolznUser/TableDolzn.vue';
+import useDolznUser from '@/extensions/dolzn-user/use-dolzn-user';
+import ModalRoles from '@/components/DolznUser/ModalRoles';
+import { IRole } from '@/stores/interfaces/roles/interface';
+import { IModalRoleActionDto } from '@/components/DolznUser/interfaces/interfaces';
+import changeStyleProperties from '@/utils/changeStyleProperties';
+import ModalConfirm from '@/UI/ModalConfirm';
 
 const authStore = useAuthStore();
-const usersStore = useUsersStore();
-const rolesStore = useRolesStore();
-const state = reactive({
-  role: null,
-  element: null,
-  addPanel: false,
-  parametrs: null,
-  loader: false,
-  usersWithRole: [],
-  showChangeModal: false,
-  showChangeRoleModal: false,
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess(
-      'settings',
-      'changeEverything',
-      'positionEmployees',
-      true
-    )
-  ),
-  allRoles: computed(() => rolesStore.allRoles)
-});
+const {
+  allRoles,
+  choosedRole,
+  createRole,
+  updateRole,
+  fetchRoles,
+  deleteRole,
+  handleChoose: composableHandleChoose
+} = useDolznUser();
 
-const addRole = () => {
-  state.parametrs = { type: 'create' };
-  state.addPanel = true;
+const isShowModal = ref<boolean>(false);
+const isShowConfirm = ref<boolean>(false);
+const loader = ref<boolean>(false);
+const type = ref<'create' | 'edit'>('create');
+
+const tableRef = useTemplateRef<InstanceType<typeof TableDolzn>>('tableRef');
+tableRef.value;
+const parametrs = computed<{
+  type: 'create' | 'edit';
+  role: IRole | null;
+}>(() => ({
+  type: type.value,
+  role: choosedRole.value
+}));
+
+const hasAcess = computed(() =>
+  authStore.hasRoleAccess(
+    'settings',
+    'changeEverything',
+    'positionEmployees',
+    true
+  )
+);
+const isCanChange = computed(() => hasAcess.value && choosedRole.value);
+
+const hideModal = (): void => {
+  isShowModal.value = false;
+  isShowConfirm.value = false;
 };
 
-const unmountModalVotingData = data => {
-  state.showChangeModal = false;
-  state.showChangeRoleModal = data;
-};
-const unmountChangeRoleData = async role => {
-  state.loader = true;
-  state.showChangeRoleModal = false;
-  if (state.role.id !== role.id) {
-    const responce = await usersStore.changeRoleById(role.id, state.role.id);
-    if (responce) {
-      await deleteRole();
-    }
-  }
-  state.loader = false;
-};
-const editRole = () => {
-  if (isEmpty(state.role)) {
-    return showMessage('Ошибка', 'Выберите объект для редактирования', 'e');
-  }
-  state.parametrs = {
-    type: 'edit',
-    id: state.role.id,
-    description: state.role.description,
-    name: state.role.name
-  };
-  state.addPanel = true;
+const showModalRoles = (): void => {
+  isShowModal.value = true;
 };
 
-const unmountModalData = async param => {
-  state.addPanel = false;
-  if (isEmpty(param)) return 0;
-
-  state.loader = true;
-
-  if (param.type == 'create') {
-    const message = await rolesStore.createRole(param);
-
-    message === 'error'
-      ? showMessage('', 'Не удалось добавить роль', 'e')
-      : showMessage('', 'Новая роль добавлена', 's');
-  } else if (param.type == 'edit') {
-    const message: any = await rolesStore.editRoleById(param);
-    message?.length
-      ? showMessage('', 'Не удалось обновить роль', 'e')
-      : showMessage('', 'Роль успешно обновлена', 's');
-  } else if (param.type == 'error') showMessage('', param.message, 'e');
-  state.role = null;
-  state.element.classList.remove('td-row-all');
-  state.loader = false;
+const showConfirm = (): void => {
+  isShowConfirm.value = true;
 };
 
-const clickRole = (role, e) => {
-  state.element = eSelectSpan(state.element, e);
-  state.role = role;
-};
-const deleteRole = async () => {
-  state.loader = true;
-  const result = await rolesStore.removeRole({ id: state.role.id });
-  if (result == 'error')
-    return showMessage('', 'Не получилось перенести роль в архив', 'e');
-  showMessage('', 'Роль успешно удалена', 's');
-  state.loader = false;
+const handleChoose = (role: IRole | null): void => {
+  composableHandleChoose(role);
 };
 
-const deleteRoleReq = async () => {
-  if (isEmpty(state.role)) return 0;
-  state.loader = true;
+const handleCreate = (): void => {
+  (type.value = 'create'), showModalRoles();
+};
 
-  state.usersWithRole = await usersStore.getUserWithRole(state.role.id);
-  if (!state.usersWithRole.length) {
-    await deleteRole();
-  } else {
-    state.showChangeModal = true;
+const handleDelete = (): void => {
+  showConfirm();
+};
+
+const handleEdit = (): void => {
+  type.value = 'edit';
+  showModalRoles();
+};
+
+const handleAction = async (data: IModalRoleActionDto): Promise<void> => {
+  loader.value = true;
+
+  if (type.value === 'create') {
+    await createRole({
+      description: data.description,
+      name: data.name
+    });
+  } else if (type.value === 'edit') {
+    await updateRole(data.name, data.description);
   }
 
-  state.loader = false;
+  loader.value = false;
+};
+
+const setHeight = (): void => {
+  if (tableRef.value) {
+    const height = document.documentElement.clientHeight;
+
+    const tableHeight = height - 209 - 66;
+
+    changeStyleProperties(
+      {
+        '--table-body-max-height': tableHeight + 'px'
+      },
+      tableRef.value.$el
+    );
+  }
 };
 
 onMounted(async () => {
-  state.loader = true;
+  setHeight();
+  window.addEventListener('resize', setHeight);
+  loader.value = true;
+  await fetchRoles();
+  loader.value = false;
+});
 
-  await rolesStore.fetchRoles();
-  state.loader = false;
+onUnmounted(() => {
+  window.removeEventListener('resize', setHeight);
 });
 </script>
+
+<style scoped>
+.dolzn-user {
+  --base-page-font-size: 16px;
+}
+.dolzn-user__column {
+  display: flex;
+  flex-direction: column;
+  max-width: 770px;
+  gap: 10px;
+}
+.dolzn-user__buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.dolzn-user__button {
+  padding: 10.5px 13px;
+}
+
+.dolzn-user__table :deep(.table__table) {
+  height: auto;
+}
+.dolzn-user__table :deep(.table__body) {
+  height: auto;
+  max-height: var(--table-body-max-height);
+}
+</style>
