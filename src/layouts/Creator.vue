@@ -493,8 +493,6 @@ const save = async (): Promise<void> => {
 
   state.formData.append('attention', state.obj.attention);
 
-  console.log(state.obj.workpieceCharacterization);
-
   if (state.obj.workpieceCharacterization) {
     const workpieceCharacterizationValues = state.obj.workpieceCharacterization
       .map(item => item.key && { [item.key]: item.znach })
