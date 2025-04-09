@@ -559,6 +559,7 @@
     <ModalUsersList
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
+      :open-modal="!!state.keyModalUser"
       :get_one="true"
       @unmount="unmountUser"
       :data-testid="`Assembly-Modal-UsersList${state.keyModalUser}`"
@@ -711,6 +712,7 @@ const unmountUser = async (user: any): Promise<void> => {
   clearPaginationData();
   state.responsibleUserId = user.id;
   await updateData();
+  state.keyModalUser = null;
   state.loader = false;
 };
 

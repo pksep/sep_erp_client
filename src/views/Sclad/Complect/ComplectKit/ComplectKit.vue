@@ -492,6 +492,7 @@
     <ModalUsersList
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
+      :open-modal="!!state.keyModalUser"
       :get_one="true"
       @unmount="unmount_user"
       data-testid="ComplectKit-Modal-UsersList"
@@ -742,6 +743,7 @@ const unmount_user = async user => {
     await updateData();
     state.loader = false;
   }
+  state.keyModalUser = null;
 };
 
 const toProduction = (ass, e = null) => {

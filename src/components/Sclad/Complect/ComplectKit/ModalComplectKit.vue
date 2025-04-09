@@ -150,6 +150,7 @@
     v-if="state.keyModalUser"
     :key="state.keyModalUser"
     :get_one="true"
+    :open-modal="!!state.keyModalUser"
     @unmount="unmountUser"
     :data-testid="`ModalComplectKit-ModalUsersList${state.keyModalUser}`"
   />
@@ -203,6 +204,8 @@ const state = reactive({
 const unmountUser = (user: ModelUser): void => {
   if (user) state.selectKit.receiving_user_id = user.id;
   else state.selectKit.receiving_user_id = null;
+
+  state.keyModalUser = null;
 };
 
 const selectUser = (kit: ModelAssembleKit): void => {

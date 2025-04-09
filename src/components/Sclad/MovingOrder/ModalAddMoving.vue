@@ -331,6 +331,7 @@ const save = () => {
 const response_user_list = user => {
   if (state.from_is_to == 'to') state.to_user = user;
   if (state.from_is_to == 'from') state.from_user = user;
+  state.keyModalUser = null;
 };
 
 const unmount = e => {

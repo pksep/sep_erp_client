@@ -285,6 +285,7 @@
         v-if="state.showModalUser"
         :key="state.keyModalUser"
         :get_one="true"
+        :open-modal="state.showModalUser"
         @unmount="unmount_user_modal"
         :data-testid="`ModalShComlitUpdate-ModalUsersList${state.keyModalUser}`"
       />
@@ -382,6 +383,7 @@ const unmount_user_modal = data => {
 
   state.selectShippedId = null;
   state.typeOpen = '';
+  state.keyModalUser = null;
 };
 
 const changeDatePicter = val => {
