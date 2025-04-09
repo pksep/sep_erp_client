@@ -175,9 +175,9 @@ const state = reactive({
   selectedZamMaterial: props.matZagZam,
   showMaterialListModal: false,
   showZamMaterialListModal: false,
-  selectedMaterialIdForInfo: false,
+  selectedMaterialIdForInfo: null,
   workpieceCharacterization: [],
-  getOneSelectalDetal: computed(() => detalStore.getOneDetal)
+  getOneSelectalDetal: computed(() => detalStore.getOneSelectDetal)
 });
 
 const emits = defineEmits([
@@ -223,6 +223,7 @@ const unmountMaterial = (materials: ModelMaterial[]): void => {
       state.selectedMaterial,
       null
     );
+    console.error(state.selectedMaterial);
   }
 };
 
@@ -273,13 +274,8 @@ const updateCharacteristic = (): void => {
     ch => ch.key === 'mass'
   ).znach;
 
-  console.log(massZnach - props.massDetal);
   state.workpieceCharacterization.find(ch => ch.key === 'trash').znach =
     moreMinusNum(massZnach - props.massDetal);
-
-  console.log(
-    state.workpieceCharacterization.find(ch => ch.key === 'trash').znach
-  );
 
   model.value = state.workpieceCharacterization;
   checkedValuesEmit(state.workpieceCharacterization);

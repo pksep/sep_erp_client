@@ -107,7 +107,7 @@
           <CharacteristicBlanksTable
             title="Характеристики заготовки"
             v-if="props.is === ActionEntityTypes.detal"
-            v-model="state.obj.workpieceCharacterization"
+            :model-value="state.obj.workpieceCharacterization"
             :style="props.style?.characteristicsZag"
             :mat-zag="state.obj.matZag"
             :mat-zag-zam="state.obj.matZagZam"
