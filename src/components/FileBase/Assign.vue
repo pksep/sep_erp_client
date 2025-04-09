@@ -172,6 +172,10 @@ const isEqualItems = (arr1: any[], arr2: any[]): boolean => {
   return arr2.some(item1 => set.has(item1.id));
 };
 
+const isEqualItem = (arr1: any[], findItem): boolean => {
+  return arr1.some(item => (item.id = findItem.id));
+};
+
 const responsDetal = (detals: ModelDetal[]): void => {
   if (!detals || !files.value?.id) return;
   if (isEqualItems(detals, files.value.detals)) {
@@ -190,9 +194,14 @@ const responsDetal = (detals: ModelDetal[]): void => {
   exitModal();
 };
 
-const responsCbed = (cbed: ModelCbed[]): void => {
-  if (!cbed || !files.value?.id) return;
-  for (const entity of cbed) {
+const responsCbed = (cbeds: ModelCbed[]): void => {
+  if (!cbeds || !files.value?.id) return;
+  if (isEqualItems(cbeds, files.value.cbeds)) {
+    exitModal();
+    return;
+  }
+  for (const entity of cbeds) {
+    files.value.cbeds.push(entity);
     cbedStore
       .attachFileToCbed({
         cbed_id: entity.id,
@@ -206,6 +215,11 @@ const responsCbed = (cbed: ModelCbed[]): void => {
 const responsProduct = (product: ModelProduct): void => {
   state.show['addingFileToProduct'] = false;
   if (!product || !files.value?.id) return;
+  if (isEqualItem(files.value.products, product)) {
+    exitModal();
+    return;
+  }
+  files.value.products.push(product);
   productStore
     .attachFileToProduct({
       product_id: product.id,
@@ -218,6 +232,11 @@ const responsProduct = (product: ModelProduct): void => {
 const responsEquipment = (eq: ModelEquipment): void => {
   state.show['addingFileToEquipment'] = false;
   if (!eq || !files.value?.id) return;
+  if (isEqualItem(files.value.equipments, eq)) {
+    exitModal();
+    return;
+  }
+  files.value.equipments.push(eq);
   equipmentStore
     .attachFileToEquipment({
       eq_id: eq.id,
@@ -230,6 +249,11 @@ const responsEquipment = (eq: ModelEquipment): void => {
 const responsTools = (tools: ModelInstrument): void => {
   state.show['addingFileToTools'] = false;
   if (!tools || !files.value?.id) return;
+  if (isEqualItem(files.value.instrument, tools)) {
+    exitModal();
+    return;
+  }
+  files.value.instrument = tools;
   instrumentStore
     .attachFileToInstrument({
       instr_id: tools.id,
@@ -239,9 +263,14 @@ const responsTools = (tools: ModelInstrument): void => {
   exitModal();
 };
 
-const responsMaterials = (mat: ModelMaterial[]): void => {
-  if (!mat || !files.value?.id) return;
-  for (const entity of mat) {
+const responsMaterials = (materials: ModelMaterial[]): void => {
+  if (!materials || !files.value?.id) return;
+  if (isEqualItems(materials, files.value.materials)) {
+    exitModal();
+    return;
+  }
+  for (const entity of materials) {
+    files.value.materials.push(entity);
     materialStore
       .attachFileToMaterial({
         mat_id: entity.id,
@@ -254,6 +283,10 @@ const responsMaterials = (mat: ModelMaterial[]): void => {
 
 const responsProvider = (providers: ModelProviders[]): void => {
   if (!providers || !files.value?.id) return;
+  if (isEqualItems(providers, files.value.providers)) {
+    exitModal();
+    return;
+  }
   for (const entity of providers) {
     companyStore
       .attachFileToCompany(entity.id, files.value?.id)
@@ -264,7 +297,12 @@ const responsProvider = (providers: ModelProviders[]): void => {
 
 const responsBuyer = (buyer: ModelBuyer): void => {
   state.show['addingFileToBuyer'] = false;
+  if (isEqualItem(files.value.buyers, buyer)) {
+    exitModal();
+    return;
+  }
   if (!buyer || !files.value?.id) return;
+  files.value.buyers.push(buyer);
   companyStore
     .attachFileToCompany(buyer.id, files.value?.id)
     .then(() => showMessage('', messageTest, 's'));
@@ -274,6 +312,11 @@ const responsBuyer = (buyer: ModelBuyer): void => {
 const responsInventary = (inventary: ModelInventary): void => {
   state.show['addingFileToInventary'] = false;
   if (!inventary || !files.value?.id) return;
+  if (isEqualItem(files.value.inventary, inventary)) {
+    exitModal();
+    return;
+  }
+  files.value.inventary.push(inventary);
   inventaryStore
     .attachFileToInventary({
       inventary_id: inventary.id,
@@ -285,7 +328,12 @@ const responsInventary = (inventary: ModelInventary): void => {
 
 const responsUser = (users: ModelUser[]): void => {
   if (!users || !files.value?.id) return;
+  if (isEqualItems(users, files.value.users)) {
+    exitModal();
+    return;
+  }
   for (const entity of users) {
+    files.value.users.push(entity);
     usersStore
       .attachFileToUser({
         user_id: entity.id,
