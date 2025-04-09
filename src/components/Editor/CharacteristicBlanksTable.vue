@@ -223,7 +223,6 @@ const unmountMaterial = (materials: ModelMaterial[]): void => {
       state.selectedMaterial,
       null
     );
-    console.error(state.selectedMaterial);
   }
 };
 
