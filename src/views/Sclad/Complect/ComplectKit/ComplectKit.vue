@@ -658,7 +658,7 @@ const clearAssembleFilters = async () => {
   state.sort_kit_count = 'all';
   state.val_search_str = '';
   state.shipmentId = null;
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.isShowDeactivate = false;
   state.cbedsIds = [];
   state.productIds = [];
@@ -916,9 +916,11 @@ const openListWaybillForStock = assembly => {
 };
 
 const paginationAssembleFetch = async () => {
-  state.currentPage++;
-  const res = await updateData();
-  return res;
+  if (state.getAssembles?.length) {
+    state.currentPage++;
+    const res = await updateData();
+    return res;
+  }
 };
 
 const callPaginationAssmeble = event => {
@@ -937,7 +939,7 @@ const clearAllKomplect = async () => {
   state.loader = true;
   state.val_search_str = '';
   assembleStore.clearAssemble();
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.isShowDeactivate = false;
   await updateData();
 
@@ -954,7 +956,7 @@ const showDesactiveKits = async (): Promise<void> => {
   state.loader = true;
   state.val_search_str = '';
   assembleStore.clearAssemble();
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.isShowDeactivate = true;
   await updateData();
   state.loader = false;
