@@ -199,10 +199,15 @@ const id = useId();
 }
 
 .table-action__td .table-action__tooltip {
+  --tooltip-hint-gap: 20px;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+:deep(.tooltip-yui-kit__hint_top-left) {
+  transform: translate(-7.5%);
 }
 
 :deep(.table-action__tooltip:has(.active-yui-kit) .tooltip-yui-kit__hint) {
