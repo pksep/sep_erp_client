@@ -433,6 +433,11 @@ const save = async (): Promise<void> => {
 
   state.formData = new FormData();
   state.formData.append('techProcessID', state.obj.techProcesses?.id || null);
+  state.formData.append(
+    'characteristic',
+    JSON.stringify(state.obj.characteristic)
+  );
+
   state.formData.append('name', state.obj.name);
   state.formData.append('designation', state.obj.designation);
   if (props.is === ActionEntityTypes.product) {
