@@ -4,10 +4,12 @@ type specificationItemsType = {
 };
 
 const multiplyEntity = (entities: any[], kol: number): any[] => {
-  return entities.map(entity => ({
-    ...entity,
-    quantity: entity.quantity * kol
-  }));
+  return (
+    entities?.map(entity => ({
+      ...entity,
+      quantity: entity.quantity * kol
+    })) || []
+  );
 };
 
 export const useSpecificationItems = ({
