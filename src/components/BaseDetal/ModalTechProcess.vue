@@ -359,7 +359,11 @@ onUnmounted(() => {
 const closeModal = () => {
   state.openModal = false;
 
-  emits('close');
+  emits('unmount', {
+    id: props.techProcessId,
+    opers: state.allOperationNewList,
+    operations: state.allOperationNewList
+  });
 };
 
 const saveTechProcess = async () => {

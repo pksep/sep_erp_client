@@ -56,9 +56,9 @@
   </table>
   <Loader v-if="state.loader" data-testid="TableCbed-Loader" />
   <ModalCbed
-    :id="state.open_cbed"
-    :key="state.cbedModalKey"
     v-if="state.open_cbed"
+    :id="state.open_cbed"
+    @unmount="state.open_cbed = false"
     :data-testid="`TableCbed-Modal${state.open_cbed}`"
   />
 </template>

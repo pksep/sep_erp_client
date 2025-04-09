@@ -160,10 +160,12 @@
     <ModalCbed
       :id="state.cbedIdModal"
       v-if="state.cbedIdModal"
+      @unmount="state.cbedIdModal = null"
       :data-testid="`AssemblyKitByParent-Component-ModalCbed${state.cbedIdModal}`" />
     <ModalProduct
       :id="state.productIdModal"
       v-if="state.productIdModal"
+      @unmount="state.productIdModal = null"
       :data-testid="`AssemblyKitByParent-Component-ModalProduct${state.productIdModal}`"
   /></YModal>
 </template>
