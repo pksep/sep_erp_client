@@ -191,12 +191,15 @@
   </main>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onBeforeMount, reactive, ref } from 'vue';
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useRoute } from 'vue-router';
-import { useCalcParameters } from '@/extensions/use-calc-parameters';
+import {
+  useCalcParametersCbedProduct,
+  useCalcParametersDetals
+} from '@/extensions/use-calc-parameters';
 import {
   ActionEntityTypes,
   isThisExclusionDesignation
@@ -216,9 +219,11 @@ import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import CharacteristicBlanksTable from '@/components/Editor/CharacteristicBlanksTable';
 import ParameterDetailsTable from '@/components/Editor/ParameterDetailsTable';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent';
-
 import type { ICreatorProps } from './interfaces/interfaces';
-import { defaultParametrs } from '@/extensions/items/default-values';
+import {
+  defaultParametrsCbedProduct,
+  defaultParametrsDetal
+} from '@/extensions/items/default-values';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -321,13 +326,22 @@ const unmountFileModal = (res): void => {
 };
 
 const unmountTechProcess = (techProcesses): void => {
+  state.parametrs.techProcessesModal = false;
   if (!techProcesses?.id) return;
   state.obj.techProcesses = techProcesses;
+  let result;
 
-  const result = useCalcParameters(
-    defaultParametrs,
-    state.obj.techProcesses?.operations
-  );
+  if (props.is === ActionEntityTypes.detal) {
+    result = useCalcParametersDetals(
+      defaultParametrsDetal,
+      state.obj.techProcesses?.operations
+    );
+  } else {
+    result = useCalcParametersCbedProduct(
+      state.obj.parametrs as any[],
+      state.obj.techProcesses?.operations || []
+    );
+  }
 
   state.obj.parametrs = result;
 };
@@ -433,7 +447,12 @@ const save = async (): Promise<void> => {
   state.formData.append('responsible', state.obj.responsible);
   state.formData.append('description', state.obj.description);
   if (props.is !== ActionEntityTypes.detal) {
-    state.formData.append('parametrs', JSON.stringify(state.obj.parametrs));
+    const correctedParamters = (state.obj.parametrs as any[]).map(parametr => ({
+      ez: parametr.ez,
+      name: parametr.name,
+      znach: parametr.znach
+    }));
+    state.formData.append('parametrs', JSON.stringify(correctedParamters));
   } else {
     const correctedParamters = Object.keys(state.obj.parametrs).map(key => {
       const copyObject = Object.assign({}, state.obj.parametrs[key]);
@@ -496,11 +515,16 @@ const save = async (): Promise<void> => {
   state.formData = null;
 };
 
-const updateArrayObjects = (targetObj, editable) => {
-  if (targetObj) {
+const updateArrayObjects = (
+  targetObj,
+  editable: boolean,
+  isCharacteristic: boolean
+) => {
+  if (targetObj?.length) {
     const disableItemsCount = ActionEntityTypes.product ? 2 : 1;
+
     targetObj = targetObj.map((item, index) => {
-      if (index < disableItemsCount) {
+      if ((index < disableItemsCount && isCharacteristic) || index === 0) {
         return {
           ...item,
           disabled: true,
@@ -524,29 +548,36 @@ const fillCharacteriticWithUpdate = (): void => {
     if (props.is !== ActionEntityTypes.detal) {
       state.obj.parametrs = updateArrayObjects(
         state.obj?.parametrs || [],
+        false,
         false
       );
       state.obj.characteristic = updateArrayObjects(
         state.obj?.characteristic || [],
+        true,
         true
       );
     } else {
       state.obj.characteristic = updateArrayObjects(
         state.obj?.characteristic || [],
-        false
+        false,
+        true
       );
 
       state.obj.parametrs = state.obj.techProcesses?.id
-        ? useCalcParameters(
+        ? useCalcParametersDetals(
             props.store.getOneSelectDetal.parametrs,
             state.obj?.techProcesses?.operations || []
           )
-        : Object.assign({}, defaultParametrs);
+        : Object.assign({}, defaultParametrsDetal);
     }
   } else {
     state.obj = Object.assign(obj.value || {}, state.obj);
     if (props.is === ActionEntityTypes.detal) {
-      state.obj.parametrs = Object.assign({}, defaultParametrs);
+      state.obj.parametrs = Object.assign({}, defaultParametrsDetal);
+    } else {
+      state.obj.parametrs = (state.obj?.parametrs as any[])?.length
+        ? state.obj?.parametrs
+        : [Object.assign({}, defaultParametrsCbedProduct)];
     }
   }
 
@@ -567,14 +598,6 @@ const handleChangeIsCustom = (checked: boolean): void => {
 };
 
 const fillCharacterestic = (): void => {
-  state.obj.parametrs = [
-    {
-      name: 'Рекомендуемый остаток',
-      ez: 'шт',
-      znach: 0,
-      disabled: true
-    }
-  ];
   if (props.is === ActionEntityTypes.product) {
     state.obj.characteristic = [
       {
@@ -605,7 +628,7 @@ const fillCharacterestic = (): void => {
   }
 };
 
-onMounted(async () => {
+onBeforeMount(async () => {
   fillCharacteriticWithUpdate();
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });

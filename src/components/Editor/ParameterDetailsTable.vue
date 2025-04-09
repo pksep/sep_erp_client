@@ -36,12 +36,12 @@
 import { reactive, watchEffect } from 'vue';
 import { UnitsEnum } from '@sep-erp-server/zod-shared';
 import type { ICharacteristicTableProps } from './interfaces/interfaces';
-import { defaultParametrs } from '@/extensions/items/default-values';
+import { defaultParametrsDetal } from '@/extensions/items/default-values';
 
 const props = defineProps<ICharacteristicTableProps>();
 
 const state = reactive({
-  characteristic: props.modelValue || defaultParametrs,
+  characteristic: props.modelValue || defaultParametrsDetal,
   units: Object.values(UnitsEnum)
 });
 
@@ -49,7 +49,7 @@ watchEffect(() => {
   if (state.characteristic) {
     state.characteristic = props.modelValue;
   } else {
-    state.characteristic = defaultParametrs;
+    state.characteristic = defaultParametrsDetal;
   }
 });
 </script>

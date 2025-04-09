@@ -45,6 +45,7 @@
             ></th>
           </tr>
         </thead>
+
         <tbody>
           <tr
             class="table-yui-kit__tr"
@@ -52,9 +53,10 @@
             :key="inx"
           >
             <td :class="['table-yui-kit__td left', props.style?.tdStyle?.name]">
-              <span v-if="har.disabled || har.permanentDisable">
+              <span v-if="har.disabled">
                 {{ har.name }}
               </span>
+
               <YInput
                 v-else
                 class="initial table-input"
@@ -63,7 +65,7 @@
               />
             </td>
             <td :class="['table-yui-kit__td', props.style?.tdStyle?.ez]">
-              <span v-if="har.disabled || har.permanentDisable">
+              <span v-if="har.disabled">
                 {{ har.ez }}
               </span>
               <YDropdown
@@ -144,13 +146,13 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch } from 'vue';
+import { reactive, watchEffect } from 'vue';
 import type { ICharacteristicTableProps } from './interfaces/interfaces';
 import { UnitsEnum } from '@sep-erp-server/zod-shared';
 
 const props = defineProps<ICharacteristicTableProps>();
 
-const model = defineModel();
+const model = defineModel<any[]>();
 
 const state = reactive({
   characteristic: model.value,
@@ -167,12 +169,9 @@ const removeCharacteristic = (inx): void => {
   model.value = state.characteristic;
 };
 
-watch(
-  () => props.modelValue,
-  value => {
-    state.characteristic = value;
-  }
-);
+watchEffect(() => {
+  state.characteristic = props.modelValue;
+});
 </script>
 
 <style scoped>

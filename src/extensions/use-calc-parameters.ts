@@ -1,3 +1,5 @@
+import { ModelOperation } from '@sep-erp-server/zod-shared';
+
 const defaultParametrsNames = {
   preTime:
     'Норма времени подготовительная (учитывается только один раз при изготовлении партии)',
@@ -5,7 +7,10 @@ const defaultParametrsNames = {
   mainTime: 'Норма времени на сборку'
 };
 
-export const useCalcParameters = (parametrs, operations): any => {
+export const useCalcParametersDetals = (
+  parametrs: any,
+  operations: ModelOperation[]
+): any => {
   let newPreTime = 0;
   let newHelperTime = 0;
   let newMainTime = 0;
@@ -35,4 +40,27 @@ export const useCalcParameters = (parametrs, operations): any => {
   }
 
   return newParametrs;
+};
+
+export const useCalcParametersCbedProduct = (
+  parametrs: any[],
+  operations: ModelOperation[]
+): any => {
+  let newPreTime = 0;
+  let newHelperTime = 0;
+  let newMainTime = 0;
+  if (operations.length)
+    operations.forEach(op => {
+      newPreTime += Number(op.preTime);
+      newHelperTime += Number(op.helperTime);
+      newMainTime += Number(op.mainTime);
+    });
+
+  const znach = parseFloat(
+    ((newPreTime + newHelperTime + newMainTime) / 60).toFixed(2)
+  );
+
+  parametrs.splice(0, 1, { ...parametrs[0], znach });
+
+  return parametrs;
 };
