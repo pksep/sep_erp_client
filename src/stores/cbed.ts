@@ -361,7 +361,7 @@ export const useCbedStore = defineStore('cbed', {
 
         return result;
       } catch (error) {
-        console.error(error);
+        // Intentionally ignoring the error
       }
     },
     reverseMidlevareCbed() {
@@ -440,7 +440,7 @@ export const useCbedStore = defineStore('cbed', {
           try {
             if (product.listCbed) pars = product.listCbed;
           } catch (e) {
-            console.error(e);
+            // Intentionally ignoring the error
           }
           if (prod.id == cb.id) {
             const cbed_new = cb;

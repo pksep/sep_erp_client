@@ -39,13 +39,13 @@
       <p v-if="props.type !== EntityTypes.product">
         Потребность по заказам склада:
         <strong class="href hover" @click="openNeedsShipmentsToSclad">{{
-          state.izdels.deficit_by_sclad
+          state.izdels?.deficit_by_sclad
         }}</strong>
       </p>
       <p data-testid="ModalShipmentsToIzed-CountOfSclad">
         Количество на складе:
         <strong data-testid="ModalShipmentsToIzed-CountOfSclad-Quantity">{{
-          state.izdels.quantity
+          state.izdels?.quantity
         }}</strong>
       </p>
       <br /><span
