@@ -1,9 +1,5 @@
 <template>
-  <YModal
-    :open="state.openModal"
-    @close="closeModal"
-    class="modal-buyers right-menu-modal"
-  >
+  <YModal :open="state.openModal" @close="closeModal" class="modal-buyers">
     <div class="modal-buyers-content">
       <h3>Компании</h3>
       <FilterType

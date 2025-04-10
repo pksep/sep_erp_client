@@ -79,8 +79,8 @@ export const useProductStore = defineStore('product', {
       return result;
     },
     async getAllProduct(data?) {
-      const light = data.light || false;
-      const attributes = data.attributes || '[]';
+      const light = data?.light || false;
+      const attributes = data?.attributes || '[]';
 
       const res = await Req(`api/product/all/${light}/${attributes}`);
       if (!res.ok) return false;
@@ -289,7 +289,7 @@ export const useProductStore = defineStore('product', {
     },
     async getAllProductPagination(data, deleteOlds = false) {
       if (abortController && data.page === 0) {
-        abortController.abort();
+        abortController.abort(false);
       }
 
       abortController = new AbortController();

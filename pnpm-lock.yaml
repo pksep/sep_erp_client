@@ -14,6 +14,9 @@ importers:
       '@fontsource-variable/inter':
         specifier: ^5.2.5
         version: 5.2.5
+      '@openim/wasm-client-sdk':
+        specifier: 3.8.3-patch.3
+        version: 3.8.3-patch.3
       '@popperjs/core':
         specifier: ^2.11.8
         version: 2.11.8
@@ -51,8 +54,8 @@ importers:
         specifier: ^3.6.0
         version: 3.6.0(vue@3.5.13(typescript@5.6.3))
       sep-yui:
-        specifier: ^0.0.76
-        version: 0.0.76(storybook@8.6.12(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3))
+        specifier: ^0.0.77
+        version: 0.0.77(storybook@8.6.12(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3))
       socket.io-client:
         specifier: ^4.8.1
         version: 4.8.1
@@ -535,6 +538,10 @@ packages:
     resolution: {integrity: sha512-mJd2Z5TjYWq/ttPLLGqArdtnC74J6bOzg4rMDnN+p1xTacZ2yPRCk2y0oSWQtygLR9YVQXgOcONrwtnk3JupxQ==}
     engines: {node: ^12.13.0 || ^14.15.0 || >=16.0.0}
     deprecated: This functionality has been moved to @npmcli/fs
+
+  '@openim/wasm-client-sdk@3.8.3-patch.3':
+    resolution: {integrity: sha512-/+DiTrt+2wu/KElCiU8WBUMX34w1i1sEcAnTcv2hjmhQsMBenqj9FnAHLH1+ezXOOSb7XNAoJTPTeiWr9ON2Lw==}
+    engines: {node: '>=12.0'}
 
   '@pkgr/core@0.1.1':
     resolution: {integrity: sha512-cq8o4cWH0ibXh9VGi5P20Tu9XF/0fFXl9EUinr9QfTM7a7p0oTA4iJRCQWppXR1Pg8dSM0UCItCkPwsk9qWWYA==}
@@ -2866,7 +2873,6 @@ packages:
     engines: {node: '>=0.6.0', teleport: '>=0.2.0'}
     deprecated: |-
       You or someone you depend on is using Q, the JavaScript Promise library that gave JavaScript developers strong feelings about promises. They can almost certainly migrate to the native JavaScript promise now. Thank you literally everyone for joining me in this bet against the odds. Be excellent to each other.
-
       (For a CapTP with native promises, see @endo/eventual-send and @endo/captp)
 
   qrcode.vue@3.6.0:
@@ -3004,8 +3010,8 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
-  sep-yui@0.0.76:
-    resolution: {integrity: sha512-CBgL08J3D9FVtq7mxdwNDEE/AcXGhGRKp2NQf6qdaEuQeCQUp47mg/qRNc73k/x3HxOQKHP4vbwppZB+geBBhg==}
+  sep-yui@0.0.77:
+    resolution: {integrity: sha512-iLdAEFPpgpnrAEHUjeoXSVp5Ks1BujAedXUftQBAhZsydRYM/HttHwzvKFCxa1/ZInywu1X36YA4khm2hVAzJg==}
     peerDependencies:
       vue: '>=3'
 
@@ -4051,6 +4057,8 @@ snapshots:
     dependencies:
       mkdirp: 1.0.4
       rimraf: 3.0.2
+
+  '@openim/wasm-client-sdk@3.8.3-patch.3': {}
 
   '@pkgr/core@0.1.1': {}
 
@@ -6912,7 +6920,7 @@ snapshots:
 
   semver@7.6.3: {}
 
-  sep-yui@0.0.76(storybook@8.6.12(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3)):
+  sep-yui@0.0.77(storybook@8.6.12(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3)):
     dependencies:
       '@angelblanco/v-calendar': 3.1.3(@popperjs/core@2.11.8)(vue@3.5.13(typescript@5.6.3))
       '@fontsource-variable/inter': 5.2.5
