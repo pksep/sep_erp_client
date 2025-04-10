@@ -59,8 +59,8 @@
 
           <Assign
             v-if="state.showMiniModal && state.itemFiles"
-            :item-files="state.itemFiles"
-            @unmount="exitModalAttach"
+            v-model="state.itemFiles"
+            @close="exitModalAttach"
             data-testid="BaseFile-Assign"
           />
         </div>

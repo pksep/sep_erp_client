@@ -92,7 +92,7 @@ onMounted(async () => {
   state.loader = false;
   try {
     for (const wb of wbls) {
-      const products = wb.product ? JSON.parse(wb.product) : [];
+      const products = wb.product ? wb.product : [];
       wb.count = 0;
 
       for (const pr of products) {

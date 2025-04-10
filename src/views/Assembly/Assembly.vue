@@ -511,8 +511,8 @@
       </button>
     </div>
     <ModalDescription
-      v-if="state.descriptionKey"
-      :key="state.descriptionKey"
+      v-if="state.showDescription"
+      @close="state.showDescription = false"
       :parametrs="state.description"
       :data-testid="`Assembl-Modal-Description${state.descriptionKey}`"
     />
@@ -546,19 +546,20 @@
 
     <ModalCbed
       :id="state.open_cbed"
-      :key="state.cbedModalKey"
       v-if="state.open_cbed"
+      @unmount="state.open_cbed = null"
       :data-testid="`Assembly-Modal-Cbed${state.open_cbed}`"
     />
     <ModalProduct
       :id="state.parametrs_product"
-      :key="state.productModalKey"
+      @unmount="state.parametrs_product = null"
       v-if="state.parametrs_product"
       :data-testid="`Assembly-Modal-Product${state.parametrs_product}`"
     />
     <ModalUsersList
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
+      :open-modal="!!state.keyModalUser"
       :get_one="true"
       @unmount="unmountUser"
       :data-testid="`Assembly-Modal-UsersList${state.keyModalUser}`"
@@ -711,6 +712,7 @@ const unmountUser = async (user: any): Promise<void> => {
   clearPaginationData();
   state.responsibleUserId = user.id;
   await updateData();
+  state.keyModalUser = null;
   state.loader = false;
 };
 

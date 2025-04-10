@@ -395,6 +395,7 @@
         v-if="state.showModalUser"
         :key="state.keyModalUser"
         :get_one="true"
+        :open-modal="state.showModalUser"
         @unmount="unmountUserModal"
         :data-testid="`ModalShComlit-ModalUsersList${state.keyModalUser}`"
       />
@@ -563,6 +564,7 @@ const unmountUserModal = data => {
 
   state.selectShippedId = null;
   state.typeOpen = '';
+  state.keyModalUser = null;
 };
 
 const unmountUserModalToShComplit = data => {

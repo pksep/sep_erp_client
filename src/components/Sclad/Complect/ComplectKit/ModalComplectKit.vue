@@ -147,8 +147,9 @@
   </div>
 
   <ModalUsersList
-    v-if="state.keyModalUser"
-    :key="state.keyModalUser"
+    v-if="state.showModalUser"
+    :open-modal="state.showModalUser"
+    @close="state.showModalUser = false"
     :get_one="true"
     @unmount="unmountUser"
     :data-testid="`ModalComplectKit-ModalUsersList${state.keyModalUser}`"
@@ -192,6 +193,7 @@ const state = reactive({
   assembly: null,
   assemblyKit: [],
   docFiles: [],
+  showModalUser: false,
   selectKit: null,
   keyWhenModalGenerate: 0,
   hasAcess: computed(() =>
@@ -203,10 +205,13 @@ const state = reactive({
 const unmountUser = (user: ModelUser): void => {
   if (user) state.selectKit.receiving_user_id = user.id;
   else state.selectKit.receiving_user_id = null;
+
+  state.keyModalUser = null;
 };
 
 const selectUser = (kit: ModelAssembleKit): void => {
   state.keyModalUser = random(1, 999);
+  state.showModalUser = true;
   state.selectKit = kit;
 };
 

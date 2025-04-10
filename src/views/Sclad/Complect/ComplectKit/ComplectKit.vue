@@ -465,15 +465,15 @@
       :data-testid="`ComplectKit-Modal-ShipmentsToProduct${state.idForSchipment}`"
     />
     <ModalDescription
-      v-if="state.description"
-      :key="state.descriptionKey"
+      v-if="state.showDescription"
       :parametrs="state.description"
+      @close="state.showDescription = false"
       :data-testid="`ComplectKit-Modal-Description${state.descriptionKey}`"
     />
     <ModalCbed
       :id="state.parametrs_cbed"
-      :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
+      @unmount="state.parametrs_cbed = null"
       :data-testid="`ComplectKit-Modal-Cbed${state.parametrs_cbed}`"
     />
     <ModalProduct
@@ -492,6 +492,7 @@
     <ModalUsersList
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
+      :open-modal="!!state.keyModalUser"
       :get_one="true"
       @unmount="unmount_user"
       data-testid="ComplectKit-Modal-UsersList"
@@ -577,6 +578,7 @@ const state = reactive({
   description: '',
   descriptionKey: random(1, 999),
 
+  showDescription: false,
   parametrs_cbed: null,
   cbedModalKey: null,
   parametrs_product: null,
@@ -656,7 +658,7 @@ const clearAssembleFilters = async () => {
   state.sort_kit_count = 'all';
   state.val_search_str = '';
   state.shipmentId = null;
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.isShowDeactivate = false;
   state.cbedsIds = [];
   state.productIds = [];
@@ -742,6 +744,7 @@ const unmount_user = async user => {
     await updateData();
     state.loader = false;
   }
+  state.keyModalUser = null;
 };
 
 const toProduction = (ass, e = null) => {
@@ -802,6 +805,7 @@ const returnFirstDate = (ass, key: string): string => {
 };
 
 const openDescription = description => {
+  state.showDescription = true;
   state.description = description;
   state.descriptionKey = random(1, 999);
 };
@@ -912,9 +916,11 @@ const openListWaybillForStock = assembly => {
 };
 
 const paginationAssembleFetch = async () => {
-  state.currentPage++;
-  const res = await updateData();
-  return res;
+  if (state.getAssembles?.length) {
+    state.currentPage++;
+    const res = await updateData();
+    return res;
+  }
 };
 
 const callPaginationAssmeble = event => {
@@ -933,7 +939,7 @@ const clearAllKomplect = async () => {
   state.loader = true;
   state.val_search_str = '';
   assembleStore.clearAssemble();
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.isShowDeactivate = false;
   await updateData();
 
@@ -950,7 +956,7 @@ const showDesactiveKits = async (): Promise<void> => {
   state.loader = true;
   state.val_search_str = '';
   assembleStore.clearAssemble();
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.isShowDeactivate = true;
   await updateData();
   state.loader = false;
