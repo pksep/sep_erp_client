@@ -145,22 +145,9 @@ const handleClickFileName = (id: number): void => {
   width: 10.721649485%;
 }
 
-.users-file-table__th:first-child {
-  min-width: 67px;
-  width: 13.920618557%;
+:deep(.head-table-row) {
+  border: 0;
 }
-
-.users-file-table__th:last-child {
-  min-width: 50px;
-}
-
-@media (min-width: 1921px) {
-  .users-file-table__th:last-child {
-    min-width: 50px;
-    width: 10.621649485%;
-  }
-}
-
 .users-file-table__row {
   transition: all 0.2s ease;
 }

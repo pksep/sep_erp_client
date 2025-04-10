@@ -88,7 +88,7 @@
 
           <template #default>
             <template v-if="isShow">
-              {{ currentRole?.name }}
+              {{ currentRole?.value }}
             </template>
 
             <template v-else>
@@ -96,7 +96,7 @@
                 class="minor users-block__row-dropdown"
                 :options="optionsRole"
                 :class="errorClass.rolesId"
-                :default-option="currentRole?.name"
+                :default-option="currentRole?.value"
                 data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-dropdown"
                 @change="handleChangeRole"
               />
@@ -191,8 +191,6 @@
             <template v-else>
               <YCalendar
                 :set-date="birthday"
-                :start-date="defaultDate.start"
-                :end-date="defaultDate.end"
                 class="users-block__calendar users-block__calendar_small"
                 data-testId="UsersBlock-Block-2-ContactInfo-RowInfo-5-Calendar"
                 @change="handleChangeBirthday"
@@ -634,9 +632,9 @@ import {
 import ModalAddFile from '@/components/Users/ModalAddFile';
 import ModalBaseFiles from '@/components/Users/ModalBaseFiles';
 import ModalCroppedAvatar from '@/components/Users/ModalCroppedAvatar';
-import ModalHistoryAction from '@/components/Users/ModalHistoryAction.vue';
+import ModalHistoryAction from '@/components/Users/ModalHistoryAction';
 import UserContactInfo from '@/components/Users/UserContactInfo';
-import UserRowInfo from '@/components/Users/UserRowInfo.vue';
+import UserRowInfo from '@/components/Users/UserRowInfo';
 import UsersFileTable from '@/components/Users/UsersFileTable';
 import UsersWorkTable from '@/components/Users/UsersWorkTable';
 import { TMarkResultFetch } from '@/extensions/interface/interface';
@@ -810,8 +808,10 @@ const filesPath = computed(() => {
 
   return [];
 });
-const currentRole = computed<ModelRole | null>(() => {
-  const role = roles.value.find(role => user.value.rolesId === role.id);
+const currentRole = computed<OptionsObject | null>(() => {
+  const role = optionsRole.value.find(
+    role => String(user.value.rolesId) === role.key
+  );
 
   return role || null;
 });
@@ -916,7 +916,9 @@ watch([() => props.type, () => props.user], () => {
         requisites: structuredClone(toRaw(props.user.requisites)),
         newPassword: null
       };
+      birthday.value = getDateFromNormal(props.user.birthday);
     } else {
+      birthday.value = null;
       user.value = getResetForm();
     }
   }
@@ -932,7 +934,7 @@ watch(
 );
 
 watch(birthday, () => {
-  if (!isNaN(birthday.value.getTime())) {
+  if (birthday.value && !isNaN(birthday.value.getTime())) {
     user.value.birthday = birthday.value.toLocaleDateString();
   } else {
     user.value.birthday = props.user.birthday || '';
@@ -973,6 +975,7 @@ const setResetData = (): void => {
   imageSrc.value = '';
   imageFile.value = null;
   choosenFiles.value.length = 0;
+
   rangeDateJobs.value = defaultDate;
 };
 
@@ -986,16 +989,12 @@ const resetUnstageFile = (): void => {
   };
 };
 
-watch(
-  rangeDateJobs,
-  async () => {
-    markTable.clearMarkResults();
-    await markTable.updateData(computedMarkResultFetch.value);
-  },
-  {
-    deep: true
-  }
-);
+watch(rangeDateJobs, async () => {
+  console.log(rangeDateJobs.value);
+
+  markTable.clearMarkResults();
+  await markTable.updateData(computedMarkResultFetch.value);
+});
 
 const hideModal = (): void => {
   isShowFileModal.value = false;
@@ -1325,8 +1324,6 @@ const rejectSave = () => {
 const setDropDownWidth = (): void => {
   if (userRowInfoRef.value && userRowInfoRef.value.titleRef) {
     const widthTitle = userRowInfoRef.value.titleRef.clientWidth;
-
-    console.log(widthTitle);
 
     changeStyleProperties({
       '--dropdown-width': widthTitle - 10.5 + 'px'

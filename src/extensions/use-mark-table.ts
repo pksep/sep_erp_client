@@ -48,7 +48,10 @@ const useMarkTable = () => {
     });
   };
 
-  const clearMarkResults = (): void => markStore.clearMarksData();
+  const clearMarkResults = (): void => {
+    markStore.clearMarksData();
+    page.value = 0;
+  };
 
   return {
     getMarks,

@@ -18,7 +18,7 @@
         <table class="table-yui-kit" v-if="state.modalArrFiles.length > 0">
           <thead class="table-yui-kit__thead">
             <tr class="table-yui-kit__tr">
-              <th class="table-yui-kit__th colored" width="65px">№</th>
+              <th class="table-yui-kit__th colored" width="65px">Еи</th>
               <th class="table-yui-kit__th colored" width="150px">Тип</th>
               <th class="table-yui-kit__th colored" width="550px">Выбранное</th>
               <th class="table-yui-kit__th colored" width="50px"></th>
@@ -37,9 +37,14 @@
                 class="table-yui-kit__td table-yui-kit__td_button"
                 width="50px"
               >
-                <YButton type="ghost" @click="deleteFile(file.id)" size="small">
-                  <YIcon name="delete-small" />
-                </YButton>
+                <div class="table-yui-kit__delete">
+                  <YIcon
+                    name="delete-small"
+                    :width="24"
+                    :height="24"
+                    @click="deleteFile(file.id)"
+                  />
+                </div>
               </td>
             </tr>
           </tbody>
@@ -62,7 +67,7 @@
 <script setup lang="ts">
 /**
  * [TemplateDiscovery]:
- * /employee Добавление детали
+ * /settings/employee Сотрудники
  * [DiscoveryConditions]:
  * Выбрал пользователя
  * Нажал редактировать
@@ -178,20 +183,28 @@ table.table-yui-kit {
   margin-top: 20px;
   margin-right: 144px;
   overflow: hidden;
+}
 
-  & td.table-yui-kit__td {
-    padding: 3px 8px;
-    text-align: left;
-    max-width: 550px;
+table.table-yui-kit td.table-yui-kit__td {
+  padding: 7.5px 8px;
+  text-align: left;
+  max-width: 550px;
+}
 
-    & button.button-yui-kit {
-      padding: 2px;
+table.table-yui-kit td.table-yui-kit__td:first-child {
+  text-align: center;
+}
 
-      & .icon-yui-kit {
-        color: var(--color, var(--red5));
-      }
-    }
-  }
+table.table-yui-kit td.table-yui-kit__td button.button-yui-kit {
+  padding: 2px;
+}
+
+table.table-yui-kit td.table-yui-kit__td button.button-yui-kit .icon-yui-kit {
+  color: var(--color, var(--red5));
+}
+
+table.table-yui-kit th.table-yui-kit__th {
+  padding: 10px 8px;
 }
 
 .base-modal__footer {
@@ -237,5 +250,11 @@ table {
 
 :deep(.select-list-yui-kit__current) {
   --white: #f8f9fd;
+}
+
+.table-yui-kit__delete {
+  display: flex;
+  justify-content: center;
+  color: var(--red5);
 }
 </style>
