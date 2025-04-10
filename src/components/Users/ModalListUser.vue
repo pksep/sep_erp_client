@@ -203,6 +203,8 @@ const setUser = (userList): void => {
 const closeModal = (): void => {
   state.openModal = false;
   emits('close');
+  document.body.setAttribute('tabindex', '-1');
+  document.body.focus();
 };
 
 watch([() => props.usersList, () => props.openModal], () => {
@@ -265,6 +267,9 @@ onMounted(async () => {
   box-shadow: var(--shadow2);
   padding: 15px;
   gap: 20px;
+}
+:deep(.table-yui-kit__th) {
+  color: #181818;
 }
 
 table.table-yui-kit {

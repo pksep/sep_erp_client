@@ -15,16 +15,16 @@
           <YBaseFilter
             title="Сотрудник:"
             default-option="Не выбран"
-            :options="optionsUser"
+            :options="state.optionsUser"
             is-show-mini-options
             is-posible-to-clear
-            v-model="choosenUser"
+            v-model="state.choosenUser"
             class="actions__select"
-            @click="handleClickUserFilter"
+            @click="unmountClickUserFilter"
           />
 
           <YButton
-            :disabled="isDefaultValue"
+            :disabled="state.isDefaultValue"
             class="actions__button"
             @click="resetFilters"
           >
@@ -36,7 +36,7 @@
           <CategoriesFilters
             ref="categoriesRef"
             class="actions__categories"
-            v-model="choosenCategory"
+            v-model="state.choosenCategory"
           />
 
           <TableActionNew
@@ -51,11 +51,11 @@
       <Loader data-testid="Actions-Component-Loader" v-if="loader" />
 
       <ModalUsersList
-        :open-modal="isShowUserChose"
+        :open-modal="state.isShowUserChose"
         :get_one="false"
-        :users-list="choosenIdUser"
-        @unmount="handleChooseUser"
-        @close="handleCloseChooseUserModal"
+        :users-list="state.choosenIdUser"
+        @unmount="unmountChooseUser"
+        @close="unmountCloseChooseUserModal"
       />
     </template>
   </BasePage>
@@ -67,8 +67,10 @@ import useCalendar from '@/extensions/use-calendar';
 import { TChooseActionEntityTypes } from '@/components/Actions/interfaces/interfaces';
 import {
   computed,
+  ComputedRef,
   onMounted,
   onUnmounted,
+  reactive,
   ref,
   toRaw,
   useTemplateRef,
@@ -96,24 +98,35 @@ const { clearActions, fetchActions, callPagination, page, getActions } =
     loader,
     dateRange: range.value
   });
-const choosenCategory = ref<TChooseActionEntityTypes>('all');
-const optionsUser = ref<OptionsObject[]>([]);
-const choosenUser = ref<string[]>([]);
-const isShowUserChose = ref<boolean>(false);
-const isDefaultValue = ref<boolean>(true);
-const choosenIdUser = computed(() => choosenUser.value.map(id => Number(id)));
-
-const categoriesRef =
-  useTemplateRef<InstanceType<typeof CategoriesFilters>>('categoriesRef');
-const tableRef =
-  useTemplateRef<InstanceType<typeof TableActionNew>>('tableRef');
+const state = reactive<{
+  choosenCategory: TChooseActionEntityTypes;
+  optionsUser: OptionsObject[];
+  choosenUser: string[];
+  isShowUserChose: boolean;
+  isDefaultValue: boolean;
+  choosenIdUser: ComputedRef<number[]>;
+  page: ComputedRef<number>;
+  categoriesRef: InstanceType<typeof CategoriesFilters>;
+  tableRef: InstanceType<typeof TableActionNew>;
+}>({
+  categoriesRef:
+    useTemplateRef<InstanceType<typeof CategoriesFilters>>('categoriesRef'),
+  choosenCategory: 'all',
+  choosenIdUser: computed(() => state.choosenUser.map(id => Number(id))),
+  choosenUser: [],
+  isDefaultValue: true,
+  isShowUserChose: false,
+  optionsUser: [],
+  page: computed(() => page.value),
+  tableRef: useTemplateRef<InstanceType<typeof TableActionNew>>('tableRef')
+});
 
 const changeFilters = async (): Promise<void> => {
   loader.value = true;
   clearActions();
-  const type = choosenCategory.value === 'all' ? null : choosenCategory.value;
-  const usersIds = choosenUser.value.length
-    ? choosenUser.value.map(id => Number(id))
+  const type = state.choosenCategory === 'all' ? null : state.choosenCategory;
+  const usersIds = state.choosenUser.length
+    ? state.choosenUser.map(id => Number(id))
     : undefined;
 
   const requestRange: IRangeForDatePicker = {
@@ -134,34 +147,34 @@ const changeFilters = async (): Promise<void> => {
 
 watchEffect(() => {
   let isDefault = true;
-  if (isDefault) isDefault = choosenCategory.value === 'all';
+  if (isDefault) isDefault = state.choosenCategory === 'all';
   if (isDefault) isDefault = isEqual(toRaw(range.value), defaultDate);
-  if (isDefault) isDefault = choosenUser.value.length === 0;
-  isDefaultValue.value = isDefault;
+  if (isDefault) isDefault = state.choosenUser.length === 0;
+  state.isDefaultValue = isDefault;
   changeFilters();
 });
 
-const handleChooseUser = (value: TCroppedUser[]): void => {
-  optionsUser.value = value.map(user => ({
+const unmountChooseUser = (value: TCroppedUser[]): void => {
+  state.optionsUser = value.map(user => ({
     key: String(user.id),
     value: user.login
   }));
 
-  choosenUser.value = value.map(user => String(user.id));
+  state.choosenUser = value.map(user => String(user.id));
 };
 
-const handleClickUserFilter = (): void => {
-  isShowUserChose.value = true;
+const unmountClickUserFilter = (): void => {
+  state.isShowUserChose = true;
 };
 
-const handleCloseChooseUserModal = (): void => {
-  isShowUserChose.value = false;
+const unmountCloseChooseUserModal = (): void => {
+  state.isShowUserChose = false;
 };
 
 const formatedCallPagination = async (event: Event): Promise<void> => {
-  const type = choosenCategory.value === 'all' ? null : choosenCategory.value;
-  const usersIds = choosenUser.value.length
-    ? choosenUser.value.map(id => Number(id))
+  const type = state.choosenCategory === 'all' ? null : state.choosenCategory;
+  const usersIds = state.choosenUser.length
+    ? state.choosenUser.map(id => Number(id))
     : undefined;
 
   await callPagination(event, {
@@ -175,13 +188,13 @@ const formatedCallPagination = async (event: Event): Promise<void> => {
 const resetFilters = (): void => {
   range.value = defaultDate;
 
-  choosenUser.value = [];
-  choosenCategory.value = 'all';
-  isDefaultValue.value = true;
+  state.choosenUser = [];
+  state.choosenCategory = 'all';
+  state.isDefaultValue = true;
 };
 
 const setHeight = (): void => {
-  if (categoriesRef.value && tableRef.value) {
+  if (state.categoriesRef && state.tableRef) {
     const height = window.innerHeight;
 
     const heightCategories: number = height - 239;
@@ -192,14 +205,14 @@ const setHeight = (): void => {
       {
         '--categories-height': `${heightCategories}px`
       },
-      categoriesRef.value.$el
+      state.categoriesRef.$el
     );
 
     changeStyleProperties(
       {
         '--table-body-max-height': `${heightTable}px`
       },
-      tableRef.value.$el
+      state.tableRef.$el
     );
   }
 };

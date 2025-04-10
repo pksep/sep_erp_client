@@ -183,7 +183,9 @@ export default {
     [ActionEntityTypes.waybill]: 'Приход на склад',
     [ActionEntityTypes.deliveries]: 'Поставки',
     [ActionEntityTypes.production_task]: 'Производственная задача',
-    [ActionEntityTypes.type_operation]: 'Тип операции'
+    [ActionEntityTypes.type_operation]: 'Тип операции',
+    [ActionEntityTypes.contact]: 'Контакт',
+    [ActionEntityTypes.company]: 'Компания'
   },
   staff: {
     table: {
