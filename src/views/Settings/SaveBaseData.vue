@@ -8,47 +8,48 @@
       <div class="save-base-data__content">
         <div class="save-base-data__column">
           <div class="save-base-data__title save-base-data__title_color">
-            Cписок резервных копий: {{ countBackups }} {{ countLabel }}.
+            Cписок резервных копий: {{ state.countBackups }}
+            {{ state.countLabel }}.
           </div>
 
           <div class="save-base-data__wrapper">
             <BaseTable
-              :attrs="sortedDbByDateDesc"
+              :attrs="state.sortedDbByDateDesc"
               class="save-base-data__table"
               @unmount-choose="handleChooseDb"
             />
 
             <div class="save-base-data__bottom">
               <YButton
-                :disalbed="!hasAccess"
+                :disalbed="!state.hasAccess"
                 type="outline"
                 class="save-base-data__button save-base-data__button_long"
-                @click="pushNewDB"
+                @click="unmountsPushNewDB"
               >
                 Генерировать новую
               </YButton>
 
               <div class="save-base-data__buttons">
                 <YButton
-                  :disabled="!choosedDb"
+                  :disabled="!state.choosedDb"
                   class="save-base-data__button"
-                  @click="loadDb"
+                  @click="unmountsLoadDb"
                 >
                   Запустить
                 </YButton>
 
                 <YButton
-                  :disabled="!choosedDb"
+                  :disabled="!state.choosedDb"
                   class="save-base-data__button"
-                  @click="dropDB"
+                  @click="unmountsDropDB"
                 >
                   Удалить
                 </YButton>
 
                 <YButton
-                  :disabled="!choosedDb"
+                  :disabled="!state.choosedDb"
                   class="save-base-data__button"
-                  @click="downloadDb"
+                  @click="unmountsDownloadDb"
                 >
                   <template #left-icon>
                     <YIcon name="uploadCloud" :width="16" :height="16" />
@@ -74,37 +75,31 @@
             />
 
             <YButton
-              :disabled="!hasAccess || !isCanChange"
+              :disabled="!state.hasAccess || !state.isCanChange"
               class="save-base-data__button"
-              @click="saveInaction"
+              @click="unmountsSaveInaction"
             >
               Сохранить
             </YButton>
           </div>
         </div>
       </div>
-      <Loader v-if="loader" data-testid="SaveBaseData-Loader" />
+      <Loader v-if="state.loader" data-testid="SaveBaseData-Loader" />
     </template>
   </BasePage>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, ComputedRef, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import BasePage from '@/components/BasePage/BasePage';
-import BaseTable from '@/components/SaveBaseData/BaseTable.vue';
+import BaseTable from '@/components/SaveBaseData/BaseTable';
 import useDb from '@/extensions/settings/use-db';
 import { showMessage } from '@/utils';
 import useInaction from '@/extensions/settings/use-inaction';
+import { IAttrFiles } from '@/stores/interfaces/settings';
 
 const composableDb = useDb();
-const composableInaction = useInaction();
-const authStore = useAuthStore();
-const loader = ref<boolean>(false);
-
-const hasAccess = computed(() =>
-  authStore.hasRoleAccess('settings', 'changeEverything', 'backup', true)
-);
 const {
   choosedDb,
   countBackups,
@@ -112,14 +107,36 @@ const {
   sortedDbByDateDesc,
   handleChooseDb
 } = composableDb;
+const composableInaction = useInaction();
+const authStore = useAuthStore();
 
 const { inaction, isCanChange } = composableInaction;
+
+const state = reactive<{
+  choosedDb: ComputedRef<IAttrFiles | null>;
+  countBackups: ComputedRef<number>;
+  countLabel: ComputedRef<string>;
+  sortedDbByDateDesc: ComputedRef<IAttrFiles[]>;
+  hasAccess: ComputedRef<boolean>;
+  loader: boolean;
+  isCanChange: ComputedRef<boolean>;
+}>({
+  choosedDb: computed(() => choosedDb.value),
+  countBackups,
+  countLabel,
+  sortedDbByDateDesc,
+  hasAccess: computed(() =>
+    authStore.hasRoleAccess('settings', 'changeEverything', 'backup', true)
+  ),
+  loader: false,
+  isCanChange
+});
 
 const accessDecorator = <T extends (...args: any) => Promise<any>>(
   calle: T
 ): ((...args: Parameters<T>) => Promise<Awaited<ReturnType<T>>>) => {
   return async (...args: Parameters<T>): Promise<Awaited<ReturnType<T>>> => {
-    if (hasAccess.value) {
+    if (state.hasAccess) {
       return await calle(...args);
     } else {
       showMessage('', 'Не достаточно прав для выполнения действия', 'w');
@@ -128,47 +145,47 @@ const accessDecorator = <T extends (...args: any) => Promise<any>>(
 };
 
 const fetchAllDump = async () => {
-  loader.value = true;
+  state.loader = true;
   await composableDb.fetchAllDump();
-  loader.value = false;
+  state.loader = false;
 };
 
-const pushNewDB = accessDecorator(async () => {
-  loader.value = true;
+const unmountsPushNewDB = accessDecorator(async () => {
+  state.loader = true;
   await composableDb.pushNewDB();
-  loader.value = false;
+  state.loader = false;
 });
 
-const loadDb = accessDecorator(async () => {
-  loader.value = true;
+const unmountsLoadDb = accessDecorator(async () => {
+  state.loader = true;
   await composableDb.loadDb();
-  loader.value = false;
+  state.loader = false;
 });
 
-const downloadDb = async () => {
-  loader.value = true;
+const unmountsDownloadDb = async () => {
+  state.loader = true;
   await composableDb.downloadDb();
-  loader.value = false;
+  state.loader = false;
 };
 
-const dropDB = accessDecorator(async () => {
-  loader.value = true;
+const unmountsDropDB = accessDecorator(async () => {
+  state.loader = true;
   await composableDb.dropDB();
-  loader.value = false;
+  state.loader = false;
 });
 
-const saveInaction = accessDecorator(async () => {
-  loader.value = true;
+const unmountsSaveInaction = accessDecorator(async () => {
+  state.loader = true;
   await composableInaction.changeInaction();
-  loader.value = false;
+  state.loader = false;
 });
 
 onMounted(async () => {
-  loader.value = true;
+  state.loader = true;
   await composableInaction.fetchInaction();
 
   await fetchAllDump();
-  loader.value = false;
+  state.loader = false;
 });
 </script>
 

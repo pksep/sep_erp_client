@@ -59,7 +59,8 @@
   />
   <YDialog
     class="detailsdb-dialog"
-    :open="state.dialogOpen"
+    v-if="state.dialogOpen"
+    open
     height="260px"
     @close="state.dialogOpen = false"
   >

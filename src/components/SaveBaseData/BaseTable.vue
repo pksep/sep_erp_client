@@ -14,8 +14,8 @@
         v-for="(attr, idx) in attrs"
         :key="idx"
         class="base-table__row"
-        :class="{ 'base-table__row_active': attr === choosedDb }"
-        @click="handleChoose(attr)"
+        :class="{ 'base-table__row_active': attr === state.choosedDb }"
+        @click="unmountsChoose(attr)"
       >
         <YTableTd class="base-table__cell base-table__td">
           {{ idx + 1 }}
@@ -44,7 +44,7 @@ import {
   IBaseTableProps
 } from '@/components/SaveBaseData/interface';
 import { IAttrFiles } from '@/stores/interfaces/settings';
-import { ref } from 'vue';
+import { reactive } from 'vue';
 
 defineOptions({
   name: 'BaseTable'
@@ -52,16 +52,20 @@ defineOptions({
 defineProps<IBaseTableProps>();
 const emit = defineEmits<IBaseTableEmit>();
 
-const choosedDb = ref<IAttrFiles | null>(null);
+const state = reactive<{
+  choosedDb: IAttrFiles | null;
+}>({
+  choosedDb: null
+});
 
-const handleChoose = (attr: IAttrFiles): void => {
-  if (choosedDb.value === attr) {
-    choosedDb.value = null;
+const unmountsChoose = (attr: IAttrFiles): void => {
+  if (state.choosedDb === attr) {
+    state.choosedDb = null;
     emit('unmount-choose', null);
     return;
   }
 
-  choosedDb.value = attr;
+  state.choosedDb = attr;
   emit('unmount-choose', attr);
 };
 </script>
