@@ -46,7 +46,7 @@ export const useAccessories = ({ entries, functions }): any => [
       functions.equipments(parentElement(e), equipments)
   },
   {
-    name: 'Поставщики',
+    name: 'Компании',
     entries: entries.companies,
     tableColumns: [{ title: 'Наименование', data: 'name' }],
     clickFn: (e: Event): HTMLElement => functions.providers(parentElement(e))
@@ -96,12 +96,6 @@ export const useAccessories = ({ entries, functions }): any => [
   {
     name: 'Накладная',
     entries: entries.waybills,
-    tableColumns: [{ title: 'Названия', data: 'name' }],
-    clickFn: (e: Event): HTMLElement => functions.tr(parentElement(e))
-  },
-  {
-    name: 'Покупатели',
-    entries: entries.buyers,
     tableColumns: [{ title: 'Названия', data: 'name' }],
     clickFn: (e: Event): HTMLElement => functions.tr(parentElement(e))
   }

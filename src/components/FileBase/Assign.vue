@@ -64,17 +64,12 @@
       :get-one-material="true"
       :data-testid="`Assign-ModalBaseMaterial${state.key['addingFileToMaterial']}`"
     />
-    <ModalListProvider
-      @change="responsProvider"
-      @unmount="state.show['addingFileToProvider'] = false"
-      v-if="state.show['addingFileToProvider']"
-      :default-providers="files.value?.providers"
-      :data-testid="`Assign-ModalListProvider${state.key['addingFileToProvider']}`"
-    />
-    <ModalBaseBuyer
-      @unmount="responsBuyer"
-      v-if="state.show['addingFileToBuyer']"
-      :data-testid="`Assign-ModalBaseBuyer${state.key['addingFileToBuyer']}`"
+    <ModalListCompany
+      v-if="state.show['addingFileToCompany']"
+      @change="responsCompany"
+      @unmount="state.show['addingFileToCompany'] = false"
+      :default-companies="state.files['companies']"
+      :data-testid="`Assign-ModalListCompany${state.key['addingFileToCompany']}`"
     />
     <ModalBaseInventary
       :key="state.key['addingFileToInventary']"
@@ -94,18 +89,10 @@
   </YDialog>
 </template>
 <script setup lang="ts">
+import { computed, onBeforeMount, onMounted, reactive, watch } from 'vue';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { computed, onBeforeMount, onMounted, reactive } from 'vue';
-import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
-import BaseTools from '@/components/Instrument/ModalBaseTool';
-import ModalBaseBuyer from '@/components/BaseBuyer/ModalBaseBuyer';
-import ModalUsersList from '@/components/Users/ModalListUser';
-import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
-import ModalBaseInventary from '@/components/Inventary/ModalBaseInventary';
-import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment';
-import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
-import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct';
+
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { useCbedStore } from '@/stores/cbed';
@@ -115,23 +102,32 @@ import { useFilesStore } from '@/stores/files';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useInventaryStore } from '@/stores/inventary';
 import { useUsersStore } from '@/stores/users';
-import { IAssignProps } from '@/components/FileBase/interfaces/interfaces';
+import { useCompanyStore } from '@/stores/company';
+import { useAssignButtons } from '@/extensions/items/use-assign';
+
+import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
+import BaseTools from '@/components/Instrument/ModalBaseTool';
+import ModalUsersList from '@/components/Users/ModalListUser';
+import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
+import ModalBaseInventary from '@/components/Inventary/ModalBaseInventary';
+import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment';
+import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
+import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct';
+import ModalListCompany from '@/components/Company/ModalListCompany.vue';
+
 import type {
-  ModelBuyer,
   ModelCbed,
   ModelDetal,
   ModelEquipment,
   ModelInstrument,
   ModelInventary,
   ModelProduct,
-  ModelProviders,
+  ModelCompany,
   ModelUser,
   ModelMaterial,
   ModelDocuments
 } from '@sep-erp-server/zod-shared';
-import { useCompanyStore } from '@/stores/company';
-import ModalListProvider from '@/components/BaseProvider/ModalListProvider';
-import { useAssignButtons } from '@/extensions/items/use-assign';
+import type { IAssignProps } from '@/components/FileBase/interfaces/interfaces';
 
 const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();
@@ -148,12 +144,13 @@ const props = withDefaults(defineProps<IAssignProps>(), {});
 
 const emits = defineEmits(['close']);
 
-const files = defineModel<ModelDocuments & { companies: [] }>();
+const files = defineModel<ModelDocuments & { companies: ModelCompany[] }>();
 
 const state = reactive({
   openDialog: false,
   show: {},
   key: {},
+  files: [],
   getOneSelectedFile: computed(() => filesStore.getOneSelectedFile),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseFile', 'changeEverything')
@@ -283,7 +280,7 @@ const responsMaterials = (materials: ModelMaterial[]): void => {
   exitModal();
 };
 
-const responsProvider = async (companies: ModelProviders[]): void => {
+const responsCompany = async (companies: ModelCompany[]): Promise<void> => {
   if (!companies || !files.value?.id) return;
   if (isEqualItems(companies, files.value.companies)) {
     exitModal();
@@ -297,20 +294,7 @@ const responsProvider = async (companies: ModelProviders[]): void => {
     );
     filesStore.setOneSelectedFile(fileFromCompany);
   }
-  exitModal();
-};
-
-const responsBuyer = (buyer: ModelBuyer): void => {
-  state.show['addingFileToBuyer'] = false;
-  if (isEqualItem(files.value.buyers, buyer)) {
-    exitModal();
-    return;
-  }
-  if (!buyer || !files.value?.id) return;
-  files.value.buyers.push(buyer);
-  companyStore
-    .attachFileToCompany(buyer.id, files.value?.id)
-    .then(() => showMessage('', messageTest, 's'));
+  showMessage('', messageTest, 's');
   exitModal();
 };
 
@@ -354,6 +338,13 @@ const exitModal = () => {
   emits('close', false);
 };
 
+watch(
+  () => files.value,
+  () => {
+    state.files = files.value;
+  }
+);
+
 onBeforeMount(() => {
   buttons.map(button => {
     state.show[button.testid] = false;
@@ -366,6 +357,7 @@ onMounted(async () => {
     exitModal();
     return false;
   }
+  state.files = files.value;
   state.openDialog = true;
 });
 </script>
