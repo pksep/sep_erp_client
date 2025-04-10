@@ -79,9 +79,9 @@ export const useStockOrderStore = defineStore('stock-order', {
       const result = await res.json();
       this.addAllStockOrders(result);
     },
-    async fetchStockOrdersCount() {
+    async fetchStockOrdersCount(): Promise<number> {
       const res = await Req(`api/stock-order/count/`);
-      if (!res.ok) return false;
+      if (!res.ok) return 0;
 
       const result = await res.json();
       return result;

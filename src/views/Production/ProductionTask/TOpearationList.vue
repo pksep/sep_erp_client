@@ -7,7 +7,7 @@
         :key="item.tOperationId"
         data-testid="TOperationList-OperationItem"
         class="type-operation"
-        @click="emits('click', item.tOperationId)"
+        @click="selectTypeOperation(item.tOperationId)"
       >
         <p data-testid="TOperationList-OperationName">
           {{ item.tOperationName }} ({{ item.count }})
@@ -19,10 +19,30 @@
 
 <script setup lang="ts">
 import { reactive, computed } from 'vue';
+import { useRouter } from 'vue-router';
 import { ITOperationListProps } from './interfaces/toperation-list';
 
 const props = withDefaults(defineProps<ITOperationListProps>(), {});
 const emits = defineEmits(['click']);
+const router = useRouter();
+
+const selectTypeOperation = (tOperationId: number) => {
+  const query: any = {
+    tOperationId
+  };
+
+  if (props.selectProductionTaskId)
+    query.selectProductionTaskId = props.selectProductionTaskId;
+  if (props.productionType)
+    query.productionOperationType = props.productionType;
+
+  router.push({
+    path: 'task-by-toperation',
+    query
+  });
+
+  emits('click', tOperationId);
+};
 
 const state = reactive({
   operations: computed(() => props.operations)

@@ -49,7 +49,7 @@ export const useDetalStore = defineStore('detal', {
       deleteOlds = false
     ): Promise<boolean> {
       if (abortController && data.page === 0) {
-        abortController.abort();
+        abortController.abort(false);
       }
 
       abortController = new AbortController();
@@ -318,7 +318,7 @@ export const useDetalStore = defineStore('detal', {
 
         return result;
       } catch (error) {
-        console.error(error);
+        // Intentionally ignoring the error
       }
     },
     clearDetal() {
@@ -401,7 +401,7 @@ export const useDetalStore = defineStore('detal', {
             try {
               if (product.listDetal) pars = product.listDetal;
             } catch (e) {
-              console.error(e);
+              // Intentionally ignoring the error
             }
             if (detal.id == det.id) {
               const detal_new = det;
@@ -416,7 +416,7 @@ export const useDetalStore = defineStore('detal', {
           }
         }
       } catch (err) {
-        console.error(err);
+        // Intentionally ignoring the error
       }
       this._detal = newDetals;
     },
@@ -501,6 +501,10 @@ export const useDetalStore = defineStore('detal', {
         el.in_kit = 0;
         return el;
       });
+    },
+    resetWorkpiceCharacterization() {
+      this._select_detal.workpiece_characterization = null;
+      this.addOneSelectDetal(this._select_detal);
     },
     addDeficit(result) {
       const updatedRows = result.map(detal => {

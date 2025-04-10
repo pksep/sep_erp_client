@@ -25,10 +25,10 @@
                 placeholder="Введите обозначение"
               />
             </div>
-            <div class="editor__information-inputs w-full">
+            <div class="editor__information-inputs">
               <span>Наименование: </span>
               <YInput
-                class="initial editor__information-input w-full"
+                class="initial editor__information-input"
                 v-model="state.obj.name"
                 placeholder="Введите наименование"
               />
@@ -107,19 +107,21 @@
           <CharacteristicBlanksTable
             title="Характеристики заготовки"
             v-if="props.is === ActionEntityTypes.detal"
-            v-model="state.obj.workpieceCharacterization"
+            :model-value="state.obj.workpieceCharacterization"
+            @change="val => (state.obj.workpieceCharacterization = val)"
             :style="props.style?.characteristicsZag"
             :mat-zag="state.obj.matZag"
             :mat-zag-zam="state.obj.matZagZam"
             @change-mat-zag="val => (state.obj.matZag = val)"
             @change-mat-zag-zam="val => (state.obj.matZagZam = val)"
+            @check-variables-records="val => checkedDetalValues(val)"
             :mass-detal="+state.obj.characteristic?.[0]?.znach || 0"
           />
 
           <ParameterDetailsTable
             v-if="props.is === ActionEntityTypes.detal"
             title="Параметры детали"
-            v-model="state.obj.parametrs"
+            :model-value="state.obj.parametrs"
           />
 
           <CharacteristicTable
@@ -191,12 +193,15 @@
   </main>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onBeforeMount, reactive, ref } from 'vue';
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { useRoute } from 'vue-router';
-import { useCalcParameters } from '@/extensions/use-calc-parameters';
+import {
+  useCalcParametersCbedProduct,
+  useCalcParametersDetals
+} from '@/extensions/use-calc-parameters';
 import {
   ActionEntityTypes,
   isThisExclusionDesignation
@@ -216,8 +221,11 @@ import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import CharacteristicBlanksTable from '@/components/Editor/CharacteristicBlanksTable';
 import ParameterDetailsTable from '@/components/Editor/ParameterDetailsTable';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent';
-
 import type { ICreatorProps } from './interfaces/interfaces';
+import {
+  defaultParametrsCbedProduct,
+  defaultParametrsDetal
+} from '@/extensions/items/default-values';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -227,6 +235,7 @@ const props = withDefaults(defineProps<ICreatorProps>(), {});
 
 const state = reactive({
   obj: {
+    id: null,
     attention: false,
     is_custom: false,
     designation: '',
@@ -235,7 +244,7 @@ const state = reactive({
     responsible: 0,
     description: '',
     characteristic: [],
-    parametrs: [],
+    parametrs: {},
     list: {
       material: [],
       detal: props.is === ActionEntityTypes.detal ? null : [],
@@ -243,12 +252,13 @@ const state = reactive({
       cbed: props.is === ActionEntityTypes.detal ? null : []
     },
     documents: [],
-    techProcesses: {},
+    techProcesses: null,
     accessory: {},
     workpieceCharacterization: [],
     matZag: null,
     matZagZam: null
   },
+  checkedDetal: false,
   formData: null,
   informationButtons: [
     {
@@ -319,12 +329,24 @@ const unmountFileModal = (res): void => {
 };
 
 const unmountTechProcess = (techProcesses): void => {
+  state.parametrs.techProcessesModal = false;
   if (!techProcesses?.id) return;
   state.obj.techProcesses = techProcesses;
-  state.obj.parametrs = useCalcParameters(
-    state.obj.parametrs,
-    state.obj.techProcesses?.opers
-  );
+  let result;
+
+  if (props.is === ActionEntityTypes.detal) {
+    result = useCalcParametersDetals(
+      defaultParametrsDetal,
+      state.obj.techProcesses?.operations
+    );
+  } else {
+    result = useCalcParametersCbedProduct(
+      state.obj.parametrs as any[],
+      state.obj.techProcesses?.operations || []
+    );
+  }
+
+  state.obj.parametrs = result;
 };
 
 const checkDesignationUniq = async () => {
@@ -396,6 +418,10 @@ const openHistoryChanges = (): void => {
   state.parametrs.historyKey = random(1, 100);
 };
 
+const checkedDetalValues = (check: boolean): void => {
+  state.checkedDetal = check;
+};
+
 const save = async (): Promise<void> => {
   if (state.obj.name.length < 3)
     return showMessage(
@@ -411,9 +437,20 @@ const save = async (): Promise<void> => {
   ) {
     return showMessage('', 'Объект с таким обозначением уже существует', 'w');
   }
-
+  if (props.is === ActionEntityTypes.detal && state.checkedDetal) {
+    return showMessage(
+      '',
+      'Все характеристики детали должны быть заполнены',
+      'w'
+    );
+  }
   state.formData = new FormData();
   state.formData.append('techProcessID', state.obj.techProcesses?.id || null);
+  state.formData.append(
+    'characteristic',
+    JSON.stringify(state.obj.characteristic)
+  );
+
   state.formData.append('name', state.obj.name);
   state.formData.append('designation', state.obj.designation);
   if (props.is === ActionEntityTypes.product) {
@@ -428,28 +465,49 @@ const save = async (): Promise<void> => {
   state.formData.append('responsible', state.obj.responsible);
   state.formData.append('description', state.obj.description);
   if (props.is !== ActionEntityTypes.detal) {
-    state.formData.append('parametrs', JSON.stringify(state.obj.parametrs));
+    const correctedParamters = (state.obj.parametrs as any[]).map(parametr => ({
+      ez: parametr.ez,
+      name: parametr.name,
+      znach: parametr.znach
+    }));
+    state.formData.append('parametrs', JSON.stringify(correctedParamters));
+  } else {
+    const correctedParamters = Object.keys(state.obj.parametrs).map(key => {
+      const copyObject = Object.assign({}, state.obj.parametrs[key]);
+
+      delete copyObject.name;
+      delete copyObject.realZnach;
+
+      return { [key]: copyObject };
+    });
+
+    state.formData.append(
+      'parametrs',
+      JSON.stringify({
+        ...correctedParamters[0],
+        ...correctedParamters[1],
+        ...correctedParamters[2]
+      })
+    );
   }
-  state.formData.append(
-    'characteristic',
-    JSON.stringify(state.obj.characteristic)
-  );
+
   state.formData.append('attention', state.obj.attention);
 
   if (state.obj.workpieceCharacterization) {
     const workpieceCharacterizationValues = state.obj.workpieceCharacterization
       .map(item => item.key && { [item.key]: item.znach })
-      .reduce((acc, obj) => ({ ...acc, ...obj }));
+      .reduce((acc, obj) => ({ ...acc, ...obj }), {});
 
     state.formData.append(
       'workpiece_characterization',
       JSON.stringify(workpieceCharacterizationValues)
     );
   }
-
-  state.formData.append('listDetal', JSON.stringify(state.obj.list.detal));
-  state.formData.append('listCbed', JSON.stringify(state.obj.list.cbed));
-  state.formData.append('listPokDet', JSON.stringify(state.obj.list.pokDet));
+  if (props.is !== ActionEntityTypes.detal) {
+    state.formData.append('listDetal', JSON.stringify(state.obj.list.detal));
+    state.formData.append('listCbed', JSON.stringify(state.obj.list.cbed));
+    state.formData.append('listPokDet', JSON.stringify(state.obj.list.pokDet));
+  }
   state.formData.append(
     'materialList',
     JSON.stringify(state.obj.list.material)
@@ -475,11 +533,16 @@ const save = async (): Promise<void> => {
   state.formData = null;
 };
 
-const updateArrayObjects = (targetObj, editable) => {
-  if (targetObj) {
+const updateArrayObjects = (
+  targetObj,
+  editable: boolean,
+  isCharacteristic: boolean
+) => {
+  if (targetObj?.length) {
     const disableItemsCount = ActionEntityTypes.product ? 2 : 1;
+
     targetObj = targetObj.map((item, index) => {
-      if (index < disableItemsCount) {
+      if ((index < disableItemsCount && isCharacteristic) || index === 0) {
         return {
           ...item,
           disabled: true,
@@ -496,34 +559,44 @@ const fillCharacteriticWithUpdate = (): void => {
   if (props.action == ActionsEnum.create) {
     fillCharacterestic();
   }
+
   if (props.action !== ActionsEnum.create) {
-    state.obj = obj.value;
+    state.obj = Object.assign(state.obj, obj.value || {});
+
     if (props.is !== ActionEntityTypes.detal) {
-      state.obj.parametrs = updateArrayObjects(state.obj.parametrs, false);
+      state.obj.parametrs = updateArrayObjects(
+        state.obj?.parametrs || [],
+        false,
+        false
+      );
       state.obj.characteristic = updateArrayObjects(
-        state.obj.characteristic,
+        state.obj?.characteristic || [],
+        true,
         true
       );
     } else {
       state.obj.characteristic = updateArrayObjects(
-        state.obj.characteristic,
-        false
+        state.obj?.characteristic || [],
+        true,
+        true
       );
-      // state.obj.parametrs = state.obj.parametrs.map(item => ({
-      //   ...item,
-      //   ez: 'ч',
-      //   znach: item.znach || 0
-      // }));
-      if (state.obj.techProcesses?.id) {
-        const techProccessNew = state.obj.techProcesses.operations;
-        state.obj.parametrs = useCalcParameters(
-          state.obj.parametrs,
-          techProccessNew
-        );
-      }
+
+      state.obj.parametrs = state.obj.techProcesses?.id
+        ? useCalcParametersDetals(
+            props.store.getOneSelectDetal.parametrs,
+            state.obj?.techProcesses?.operations || []
+          )
+        : Object.assign({}, defaultParametrsDetal);
     }
   } else {
-    state.obj = { ...state.obj, ...obj.value };
+    state.obj = Object.assign(obj.value || {}, state.obj);
+    if (props.is === ActionEntityTypes.detal) {
+      state.obj.parametrs = Object.assign({}, defaultParametrsDetal);
+    } else {
+      state.obj.parametrs = (state.obj?.parametrs as any[])?.length
+        ? state.obj?.parametrs
+        : [Object.assign({}, defaultParametrsCbedProduct)];
+    }
   }
 
   state.tableSpecification = useSpecificationItems({
@@ -543,14 +616,6 @@ const handleChangeIsCustom = (checked: boolean): void => {
 };
 
 const fillCharacterestic = (): void => {
-  state.obj.parametrs = [
-    {
-      name: 'Рекомендуемый остаток',
-      ez: 'шт',
-      znach: 0,
-      disabled: true
-    }
-  ];
   if (props.is === ActionEntityTypes.product) {
     state.obj.characteristic = [
       {
@@ -571,17 +636,17 @@ const fillCharacterestic = (): void => {
   } else {
     state.obj.characteristic = [
       {
-        name: 'Масса детали',
+        name: `Масса ${props.is === ActionEntityTypes.detal ? 'детали' : 'сборки'}`,
         ez: 'кг',
         znach: 0,
         disabled: true,
-        editableZnach: props.is !== ActionEntityTypes.detal
+        editableZnach: true
       }
     ];
   }
 };
 
-onMounted(async () => {
+onBeforeMount(async () => {
   fillCharacteriticWithUpdate();
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
@@ -801,7 +866,8 @@ onMounted(async () => {
   --background: #f8f9fd !important;
 }
 
-.w-full {
+.editor__information-input,
+.editor__information-inputs {
   width: 100%;
   max-width: 565px;
 }

@@ -29,6 +29,7 @@ export const useDeliveriesStore = defineStore('deliveries', {
     },
 
     async fetchGetDeliveriesPagination(data) {
+      data.page++;
       const res = await Req(`api/deliveries/pagination`, {
         method: 'post',
         headers: {
