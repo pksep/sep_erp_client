@@ -45,6 +45,7 @@
             Выбранные позиции
           </h3>
           <CommonTable
+            ref="commonTableRef"
             v-if="state.productionTask.workingPosition.length"
             :items="state.productionTask.workingPosition"
             :key="state.productionTask.workingPosition.length"
@@ -120,7 +121,7 @@ import print from 'print-js';
 import { showMessage } from '@/utils';
 import { useUsersStore } from '@/stores/users';
 import { useModal } from '@/extensions/use-modal';
-import { computed, nextTick, onMounted, reactive } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { IModalProductionTaskOneProps } from './interfaces/production-task';
 import TOperationList from '@/views/Production/ProductionTask/TOpearationList';
@@ -145,6 +146,8 @@ const state = reactive({
     return usersStore.getUsers;
   })
 });
+
+const commonTableRef = ref(null);
 
 const updateProductionTask = async () => {
   state.loader = true;
@@ -183,6 +186,13 @@ const unmountChangePosition = ({ items: deliteItems }) => {
 };
 
 const printPage = async () => {
+  const tableElement = commonTableRef.value?.$refs?.rootElement;
+
+  const originalHeight = tableElement.style.height;
+  if (tableElement) {
+    tableElement.style.maxHeight = 'none';
+  }
+
   await nextTick();
 
   print({
@@ -194,6 +204,12 @@ const printPage = async () => {
     font_size: '10pt',
     maxWidth: '10%'
   } as any);
+
+  setTimeout(() => {
+    if (tableElement) {
+      tableElement.style.maxHeight = originalHeight || '700px';
+    }
+  }, 2000);
 };
 
 onMounted(async () => {
@@ -246,6 +262,7 @@ onMounted(async () => {
   display: flex;
   justify-content: space-between;
   align-content: center;
+  margin-top: 50px;
 }
 
 .footer-content > div:last-child {

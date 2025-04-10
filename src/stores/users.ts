@@ -81,12 +81,9 @@ export const useUsersStore = defineStore('users', {
       const { light = false, checkedCaсhе = false, includeRole = false } = data;
       if (checkedCaсhе && this._users.length) return this._users;
 
-      const res = await Req(`api/users/data/${light}`, {
-        query: includeRole ? { include_role: true } : null
-      });
-      if (!res.ok) return null;
+      const result = await Reqi(`api/users/list/${light}/${includeRole}`);
+      if (!result) return null;
 
-      const result = await res.json();
       this.updateUsers(result);
       return result;
     },

@@ -1,5 +1,9 @@
 <template>
-  <div class="table-container" data-testid="CommonTable-Container">
+  <div
+    class="table-container"
+    data-testid="CommonTable-Container"
+    ref="rootElement"
+  >
     <table data-testid="CommonTable-Table">
       <thead class="fixed_table">
         <tr data-testid="CommonTable-Header-TitleRow">
@@ -15,6 +19,22 @@
           </th>
         </tr>
         <tr data-testid="CommonTable-Header-Columns">
+          <th
+            style="cursor: pointer"
+            v-if="props.delitePosition"
+            @click="selectAllItem"
+            data-testid="CommonTable-Header-Delete"
+          >
+            <unicon name="glass-tea" fill="#ee0942d0" width="20" />
+          </th>
+          <th
+            style="cursor: pointer"
+            v-else
+            data-testid="CommonTable-Header-Select"
+            @click="selectAllItem"
+          >
+            <unicon name="check" fill="royalblue" />
+          </th>
           <th data-testid="CommonTable-Header-Number">№</th>
           <th data-testid="CommonTable-Header-Image">Изображение</th>
           <th
@@ -52,21 +72,6 @@
           <th data-testid="CommonTable-Header-MyProductionTime">
             Время изготовления СВОЕГО КОЛ-ВО
           </th>
-          <th
-            style="cursor: pointer"
-            v-if="props.delitePosition"
-            data-testid="CommonTable-Header-Delete"
-          >
-            Удалить
-          </th>
-          <th
-            style="cursor: pointer"
-            v-else
-            data-testid="CommonTable-Header-Select"
-            @click="selectAllItem"
-          >
-            <unicon name="check" fill="royalblue" />
-          </th>
         </tr>
       </thead>
       <tbody>
@@ -79,6 +84,22 @@
           @dragleave="e => dragleavePriory(e, inx)"
           :data-testid="`CommonTable-Row${item.id}`"
         >
+          <td class="center" data-testid="CommonTable-Row-Select">
+            <div
+              class="center_block checkbox_parent"
+              style="border: none; border-bottom: 1px solid #e4e4e4ce"
+              data-testid="CommonTable-Row-Select-Container"
+            >
+              <p
+                :class="{
+                  checkbox_block: true,
+                  checkbox_block_del: props.delitePosition
+                }"
+                @click="e => toggleEntity(item)"
+                data-testid="CommonTable-Row-Select-Checkbox"
+              ></p>
+            </div>
+          </td>
           <td class="center" data-testid="CommonTable-Row-Number">
             {{ inx + 1 }}
           </td>
@@ -188,21 +209,6 @@
             {{ item.operationExecutionTime * item.myQuantity }}
           </td>
           <!-- Время изготовления СВОЕГО КОЛ-ВО -->
-          <td class="center" data-testid="CommonTable-Row-Select">
-            <div
-              class="center_block checkbox_parent"
-              style="border: none; border-bottom: 1px solid #e4e4e4ce"
-              data-testid="CommonTable-Row-Select-Container"
-            >
-              <p
-                :class="{
-                  checkbox_block: true
-                }"
-                @click="e => toggleEntity(item)"
-                data-testid="CommonTable-Row-Select-Checkbox"
-              ></p>
-            </div>
-          </td>
         </tr>
       </tbody>
     </table>
@@ -223,16 +229,19 @@
   <ModalCbed
     :id="state.selectEntityId"
     :key="state.randomKeyCbedModal"
+    v-if="state.randomKeyCbedModal"
     :data-testid="`CommonTable-ModalCbed${state.selectEntityId}`"
   />
   <ModalProduct
     :id="state.selectEntityId"
     :key="state.randomKeyProductModal"
+    v-if="state.randomKeyProductModal"
     :data-testid="`CommonTable-ModalProduct${state.selectEntityId}`"
   />
   <ModalDetal
     :id="state.selectEntityId"
     :key="state.randomKeyDetalModal"
+    v-if="state.randomKeyDetalModal"
     :data-testid="`CommonTable-ModalDetal${state.selectEntityId}`"
   />
   <ModalShipmentsToIzed
@@ -246,7 +255,7 @@
 
 <script setup lang="ts">
 import { v4 as uuidv4 } from 'uuid';
-import { reactive, computed } from 'vue';
+import { reactive, computed, ref } from 'vue';
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
@@ -304,6 +313,8 @@ const state = reactive({
   idForSchipment: null
 });
 
+const rootElement = ref(null);
+
 const showOperationLength = (entity): void =>
   entity?.techProcesses?.operations?.length || 0;
 
@@ -334,18 +345,13 @@ const changeMyQuntity = (item, element): void => {
   item.myQuantity = keyQuntity;
 };
 
-const toggleEntity = (item: any, multiselect?: boolean): void => {
-  if (item.myQuantity < 1 && !multiselect) {
-    if (!props.delitePosition)
-      return showMessage(
-        '',
-        'Вы не можете ставить значение меньше единицы',
-        'w'
-      );
+const toggleEntity = (item: any): void => {
+  if (item.myQuantity < 1 && !props.delitePosition) {
+    return showMessage('', 'Вы не можете ставить значение меньше единицы', 'w');
   }
 
   const findIndex = state.items.findIndex(el => el.id === item.id);
-  if (findIndex) {
+  if (findIndex !== -1) {
     state.items.splice(findIndex, 1);
   }
 
@@ -360,7 +366,23 @@ const selectAllItem = (): void => {
       'w'
     );
 
-  state.items.forEach(el => toggleEntity(el, true));
+  const safeItems = [];
+  for (const item of state.items) {
+    if (item.myQuantity < 1 && !props.delitePosition) {
+      safeItems.push(item);
+      continue;
+    }
+
+    emitSelectPosition(item);
+  }
+  if (safeItems.length) {
+    showMessage(
+      '',
+      'Некоторые позиции нельзя выбрать. Они запланированы в других ПЗ',
+      'w'
+    );
+  }
+  state.items = safeItems;
 };
 
 const emitSelectPosition = (item): void => {
@@ -443,6 +465,7 @@ const openShipments = (productionOperation): void => {
   position: relative;
   max-height: 700px;
   overflow-y: auto;
+  display: flex;
 }
 
 .table-container table {
