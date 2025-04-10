@@ -5,7 +5,7 @@
       :key="idx"
       class="categories-filters__category"
       :class="getActiveClass(option.key)"
-      @click="handleChoose(option.key)"
+      @click="unmountsChoose(option.key)"
     >
       {{ option.value }}
     </div>
@@ -96,7 +96,7 @@ const model = defineModel<TChooseActionEntityTypes>({ default: 'all' });
 
 const $tt = state.instance.appContext.config.globalProperties.$tt;
 
-const handleChoose = (value: TChooseActionEntityTypes): void => {
+const unmountsChoose = (value: TChooseActionEntityTypes): void => {
   model.value = value;
   emit('unmount-choose', value);
 };
