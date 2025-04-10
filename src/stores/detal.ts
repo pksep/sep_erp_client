@@ -502,6 +502,10 @@ export const useDetalStore = defineStore('detal', {
         return el;
       });
     },
+    resetWorkpiceCharacterization() {
+      this._select_detal.workpiece_characterization = null;
+      this.addOneSelectDetal(this._select_detal);
+    },
     addDeficit(result) {
       const updatedRows = result.map(detal => {
         return {
