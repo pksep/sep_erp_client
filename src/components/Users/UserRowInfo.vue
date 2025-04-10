@@ -1,26 +1,29 @@
 <template>
   <tr
     class="user-row-info"
-    :class="classRow"
-    :data-testId="`UserInfoRow-${id}`"
+    :class="state.classRow"
+    :data-testId="`UserInfoRow-${state.id}`"
   >
     <td
       class="user-row-info__title"
       ref="title"
-      :data-testId="`UserInfoRow-${id}-title`"
+      :data-testId="`UserInfoRow-${state.id}-title`"
     >
       <slot name="title" />
     </td>
 
-    <td class="user-row-info__main" :data-testId="`UserInfoRow-${id}-main`">
+    <td
+      class="user-row-info__main"
+      :data-testId="`UserInfoRow-${state.id}-main`"
+    >
       <slot></slot>
     </td>
 
     <td
       v-if="canEdit && isShowDelete"
       class="user-row-info__del"
-      :class="classDelete"
-      :data-testId="`UserInfoRow-${id}-del`"
+      :class="state.classDelete"
+      :data-testId="`UserInfoRow-${state.id}-del`"
     >
       <div class="user-row-info__wrapper">
         <YTooltip
@@ -35,7 +38,7 @@
             class="user-row-info__icon"
             :width="24"
             :height="24"
-            @click="handleDelete"
+            @click="unmountsDelete"
           />
         </YTooltip>
       </div>
@@ -48,7 +51,7 @@ import {
   IUserRowInfoEmit,
   IUserRowInfoProps
 } from '@/components/Users/interfaces/interfaces';
-import { computed, useId, useTemplateRef } from 'vue';
+import { computed, ComputedRef, reactive, useId, useTemplateRef } from 'vue';
 
 defineOptions({
   name: 'UserRowInfo'
@@ -61,21 +64,28 @@ const props = withDefaults(defineProps<IUserRowInfoProps>(), {
   type: 'default'
 });
 const emit = defineEmits<IUserRowInfoEmit>();
-const id = useId();
-const classDelete = computed(() => [
-  {
-    'user-row-info__del_can': props.canDelete && props.canEdit
-  }
-]);
-const classRow = computed(() => [
-  {
-    'user-row-info_additional': props.type === 'additional' && props.canEdit
-  }
-]);
+
+const state = reactive<{
+  id: string;
+  classDelete: ComputedRef<Record<string, boolean>[]>;
+  classRow: ComputedRef<Record<string, boolean>[]>;
+}>({
+  id: useId(),
+  classDelete: computed(() => [
+    {
+      'user-row-info__del_can': props.canDelete && props.canEdit
+    }
+  ]),
+  classRow: computed(() => [
+    {
+      'user-row-info_additional': props.type === 'additional' && props.canEdit
+    }
+  ])
+});
 
 const titleRef = useTemplateRef('title');
 
-const handleDelete = (): void => {
+const unmountsDelete = (): void => {
   if (props.canDelete) emit('unmount-delete');
 };
 

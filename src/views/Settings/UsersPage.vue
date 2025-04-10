@@ -11,10 +11,10 @@
               :users
               :searchStr
               class="users-page__table"
-              @unmount-scroll="handleScrollTable"
-              @unmount-search="handleSearchTable"
-              @unmount-intersaction="handleIntersection"
-              @unmount-choose="handleChoose"
+              @unmount-scroll="unmontsScrollTable"
+              @unmount-search="unmountsSearchTable"
+              @unmount-intersaction="unmountsIntersection"
+              @unmount-choose="unmountsChoose"
             />
           </div>
 
@@ -22,8 +22,8 @@
             <YButton
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-1"
-              :disabled="!hasAccess"
-              @click="handleChooseCreate"
+              :disabled="!state.hasAccess"
+              @click="unmountsChooseCreate"
             >
               <template #left-icon>
                 <YIcon
@@ -39,10 +39,10 @@
             </YButton>
 
             <YButton
-              :disabled="!isUserChoosen || !hasAccess"
+              :disabled="!state.isUserChoosen || !state.hasAccess"
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-3"
-              @click="handleChooseEdit"
+              @click="unmountsChooseEdit"
             >
               <template #left-icon>
                 <YIcon
@@ -57,7 +57,7 @@
             </YButton>
 
             <YButton
-              :disabled="!isUserChoosen || !hasAccess"
+              :disabled="!state.isUserChoosen || !state.hasAccess"
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-4"
               @click="showConfirm"
@@ -78,9 +78,9 @@
         <div class="users-page__column">
           <Transition name="profile">
             <UsersBlock
-              v-if="selectUser || selectStatus === 'create'"
-              :type="selectStatus"
-              :user="userData"
+              v-if="state.selectUser || state.selectStatus === 'create'"
+              :type="state.selectStatus"
+              :user="state.userData"
               @unmount-cancel="handleCancelUser"
               @unmount-save="handleSaveUser"
             />
@@ -89,26 +89,27 @@
       </div>
 
       <ModalConfirm
-        v-if="isShowConfirm"
+        v-if="state.isShowConfirm"
         @unmount-close="hideConfirm"
         @unmount-confirm="banUser"
       >
-        Вы уверены, что хотите перенести сотрудника “{{ selectUser.initial }}”в
-        архив?
+        Вы уверены, что хотите перенести сотрудника “{{
+          state.selectUser.initial
+        }}”в архив?
       </ModalConfirm>
 
-      <Loader v-if="loader" />
+      <Loader v-if="state.loader" />
     </template>
   </BasePage>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { useAuthStore } from '@/stores/auth';
 import BasePage from '@/components/BasePage/BasePage';
 import UserTableListNew from '@/components/Users/UserTableListNew';
 import useUsersTable from '@/extensions/users/use-users-table';
-import { IUser, IUserData } from '@/stores/interfaces/users';
+import { IFullUser, IUser, IUserData } from '@/stores/interfaces/users';
 import ModalConfirm from '@/UI/ModalConfirm';
 import { showMessage } from '@/utils';
 import UsersBlock from '@/components/Users/UsersBlock';
@@ -135,67 +136,87 @@ const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const filesStore = useFilesStore();
 
-const loader = ref<boolean>(false);
-const selectUser = ref<IUser | null>(null);
-const userData = ref<IUserData | null>(null);
-const isIntersection = ref<boolean>(false);
-const isUserChoosen = computed(() => Boolean(selectUser.value));
-const isShowConfirm = ref<boolean>(false);
-const selectStatus = ref<TUsersBlockType>('show');
-
-const hasAccess = computed<ComputedRef<boolean>>(() =>
-  authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
-);
-
-const { pause, resume } = watch(isIntersection, () => {
-  if (isIntersection.value && totalCount.value > users.value.length)
-    paginationFetch();
+const state = reactive<{
+  loader: boolean;
+  selectUser: IUser | null;
+  userData: IUserData | null;
+  isIntersection: boolean;
+  isShowConfirm: boolean;
+  selectStatus: TUsersBlockType;
+  isUserChoosen: ComputedRef<boolean>;
+  hasAccess: ComputedRef<boolean>;
+  totalCount: ComputedRef<number>;
+  users: ComputedRef<IFullUser[]>;
+}>({
+  loader: false,
+  selectUser: null,
+  selectStatus: 'show',
+  hasAccess: authStore.hasRoleAccess(
+    'settings',
+    'changeEverything',
+    'employees',
+    true
+  ),
+  isIntersection: false,
+  isShowConfirm: false,
+  isUserChoosen: computed(() => Boolean(state.selectUser)),
+  userData: null,
+  totalCount: computed(() => totalCount.value),
+  users: computed(() => users.value)
 });
 
-const handleScrollTable = (e: Event): void => callPagination(e);
+const { pause, resume } = watch(
+  () => state.isIntersection,
+  () => {
+    if (state.isIntersection && state.totalCount > state.users.length)
+      paginationFetch();
+  }
+);
 
-const handleSearchTable = (value: string): void => {
+const unmontsScrollTable = (e: Event): void => callPagination(e);
+
+const unmountsSearchTable = (value: string): void => {
   searchStr.value = value;
 };
 
-const handleIntersection = (): void => {
-  isIntersection.value = true;
+const unmountsIntersection = (): void => {
+  state.isIntersection = true;
 };
 
-const handleChoose = async (id: number | null): Promise<void> => {
-  loader.value = true;
-  selectStatus.value = 'show';
-  selectUser.value = users.value.find(user => user.id === id) || null;
+const unmountsChoose = async (id: number | null): Promise<void> => {
+  state.loader = true;
+  state.selectStatus = 'show';
+  state.selectUser = users.value.find(user => user.id === id) || null;
 
   if (id) {
-    userData.value = await getUserData(id);
+    state.userData = await getUserData(id);
   }
-  loader.value = false;
+  state.loader = false;
 };
 
-const handleChooseEdit = (): void => {
-  selectStatus.value = 'edit';
+const unmountsChooseEdit = (): void => {
+  state.selectStatus = 'edit';
 };
 
-const handleChooseCreate = (): void => {
-  selectStatus.value = 'create';
+const unmountsChooseCreate = (): void => {
+  state.selectStatus = 'create';
 };
 
 const handleCancelUser = (): void => {
-  selectStatus.value = 'show';
+  state.selectStatus = 'show';
 };
 
 const handleSaveUser = async (
   form: IUserForm,
   files?: IUsersBlockFiles
 ): Promise<void> => {
-  if (!hasAccess.value) {
+  if (!state.hasAccess) {
     showMessage('', 'У вас нет прав для данного действия', 'w');
 
     return;
   }
 
-  loader.value = true;
+  state.loader = true;
   const formData = getFormData({
     birthday: form.birthday,
     dateWork: form.dateWork,
@@ -234,7 +255,7 @@ const handleSaveUser = async (
       formData.append('imageId', String(idImage));
     }
   } else {
-    if (selectStatus.value === 'create') {
+    if (state.selectStatus === 'create') {
       formData.append('imageId', '0');
     }
   }
@@ -243,12 +264,12 @@ const handleSaveUser = async (
     formData.append('documentIds', JSON.stringify(files.filebase));
   }
 
-  if (selectStatus.value === 'edit') {
+  if (state.selectStatus === 'edit') {
     if (form.newPassword) {
       formData.append('new_password', form.newPassword);
     }
 
-    formData.append('id', String(selectUser.value.id));
+    formData.append('id', String(state.selectUser.id));
 
     if (files.saveFiles) {
       const res = await saveFiles(files.saveFiles);
@@ -267,14 +288,14 @@ const handleSaveUser = async (
 
     if (res) {
       const newUser = await usersStore.getUserById(res.id);
-      const user = users.value.find(user => user.id === selectUser?.value.id);
+      const user = state.users.find(user => user.id === state.selectUser.id);
       if (user) {
         Object.assign(user, newUser);
       }
 
-      userData.value = newUser;
+      state.userData = newUser;
     }
-  } else if (selectStatus.value === 'create') {
+  } else if (state.selectStatus === 'create') {
     if (form.newPassword) {
       formData.append('password', form.newPassword);
     }
@@ -288,16 +309,16 @@ const handleSaveUser = async (
 
   if (files.deleteFiles) await deleteFiles(files.deleteFiles);
 
-  selectStatus.value = 'show';
-  loader.value = false;
+  state.selectStatus = 'show';
+  state.loader = false;
 };
 
 const hideConfirm = (): void => {
-  isShowConfirm.value = false;
+  state.isShowConfirm = false;
 };
 
 const showConfirm = (): void => {
-  isShowConfirm.value = true;
+  state.isShowConfirm = true;
 };
 
 const saveFiles = async (formData: FormData): Promise<IFile[]> => {
@@ -308,7 +329,7 @@ const saveFiles = async (formData: FormData): Promise<IFile[]> => {
 const deleteFiles = async (files: IFile[]): Promise<void> => {
   const requests = [];
   files.forEach(file => {
-    requests.push(usersStore.removeFileToUser(selectUser.value.id, file.id));
+    requests.push(usersStore.removeFileToUser(state.selectUser.id, file.id));
   });
   await Promise.all(requests);
 };
@@ -320,30 +341,30 @@ const getUserData = async (id: number): Promise<IUserData> => {
 };
 
 const banUser = async (): Promise<void> => {
-  if (!selectUser.value) showMessage('', 'Пользователь не выбран', 'w');
-  loader.value = true;
+  if (!state.selectUser) showMessage('', 'Пользователь не выбран', 'w');
+  state.loader = true;
 
-  const mes = await usersStore.banUserById(selectUser.value.id);
+  const mes = await usersStore.banUserById(state.selectUser.id);
   showMessage('', mes.message, mes.type);
-  authStore.removeSession(selectUser.value.id);
+  authStore.removeSession(state.selectUser.id);
 
   if (mes.type == 's') {
-    users.value = users.value.filter(user => user.id !== selectUser.value.id);
+    users.value = users.value.filter(user => user.id !== state.selectUser.id);
   }
 
-  selectUser.value = null;
-  loader.value = false;
+  state.selectUser = null;
+  state.loader = false;
 
   hideConfirm();
 };
 
 onMounted(async () => {
-  loader.value = true;
+  state.loader = true;
   pause();
   await fetchUsersWithPagination();
-  isIntersection.value = false;
+  state.isIntersection = false;
   resume();
-  loader.value = false;
+  state.loader = false;
 });
 </script>
 

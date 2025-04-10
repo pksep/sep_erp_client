@@ -21,7 +21,7 @@
             class="user-contact-info__button"
             type="ghost"
             :data-testId="`UserContactInfo-${id}-rowAdd-td-button`"
-            @click="handleCreate"
+            @click="unmountsCreate"
           >
             <template #left-icon>
               <YIcon
@@ -55,7 +55,7 @@ withDefaults(defineProps<IUserContactInfoProps>(), {
 });
 const emit = defineEmits<IUserContactInfoEmit>();
 const id = useId();
-const handleCreate = (): void => {
+const unmountsCreate = (): void => {
   emit('unmount-create');
 };
 </script>

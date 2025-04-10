@@ -2,9 +2,9 @@
   <div class="avatar-block" data-testId="AvatarBlock">
     <div class="avatar-block__content" data-testId="AvatarBlock-Content">
       <img
-        v-if="url && isAvalibleImg"
+        v-if="url && state.isAvalibleImg"
         class="avatar-block__picture"
-        :src="formatedUrl"
+        :src="state.formatedUrl"
         :alt
         data-testId="AvatarBlock-Picture"
       />
@@ -45,7 +45,7 @@ import {
   IAvatarBlockProps
 } from '@/components/Users/interfaces/interfaces';
 import PATH_TO_SERVER from '@/utils/path';
-import { computed, ref, watch } from 'vue';
+import { computed, ComputedRef, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'AvatarBlock'
@@ -54,22 +54,26 @@ defineOptions({
 const props = defineProps<IAvatarBlockProps>();
 const emit = defineEmits<IAvatarBlockEmit>();
 
-const formatedUrl = computed(() => {
-  if (props.url.split(':')[0] === 'blob') return props.url;
-  const fullPath = props.url.includes(PATH_TO_SERVER)
-    ? props.url
-    : `${PATH_TO_SERVER}${props.url}`;
-  return fullPath;
+const state = reactive<{
+  formatedUrl: ComputedRef<string>;
+  isAvalibleImg: boolean;
+}>({
+  formatedUrl: computed(() => {
+    if (props.url.split(':')[0] === 'blob') return props.url;
+    const fullPath = props.url.includes(PATH_TO_SERVER)
+      ? props.url
+      : `${PATH_TO_SERVER}${props.url}`;
+    return fullPath;
+  }),
+  isAvalibleImg: false
 });
-
-const isAvalibleImg = ref<boolean>(false);
 
 const getAvailableImg = (): void => {
   const img = new Image();
-  img.src = formatedUrl.value;
+  img.src = state.formatedUrl;
 
-  img.onload = () => (isAvalibleImg.value = true);
-  img.onerror = () => (isAvalibleImg.value = false);
+  img.onload = () => (state.isAvalibleImg = true);
+  img.onerror = () => (state.isAvalibleImg = false);
 };
 
 watch(

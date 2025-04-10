@@ -13,10 +13,10 @@
         <YTableTh class="users-file-table__th users-file-table__cell">
           <div class="users-file-table__cell-wrapper">
             <YCheckbox
-              v-model="totalChoose"
+              v-model="state.totalChoose"
               size="small"
               class="users-file-table__checkbox"
-              @change="handleTotalChange"
+              @change="unmountsTotalChange"
             />
           </div>
         </YTableTh>
@@ -25,10 +25,10 @@
 
     <template #body>
       <YTableRow
-        v-for="(file, idx) in files"
+        v-for="(file, idx) in state.files"
         :key="file.id"
         class="users-file-table__row"
-        @click="handleClickFileName(idx)"
+        @click="unmountsClickFileName(idx)"
       >
         <YTableTd class="users-file-table__td users-file-table__cell">
           <div class="users-file-table__cell-wrapper">
@@ -48,7 +48,7 @@
               v-model="file.choose"
               size="small"
               class="users-file-table__checkbox"
-              @change="status => handleChange(status, file)"
+              @change="status => unmountsChange(status, file)"
               @click.stop
             />
           </div>
@@ -64,7 +64,7 @@ import {
   IUsersFileTableProps,
   IUsersFileWithChoose
 } from '@/components/Users/interfaces/interfaces';
-import { computed, ref, watchEffect } from 'vue';
+import { computed, ComputedRef, reactive, watchEffect } from 'vue';
 
 defineOptions({
   name: 'UsersFileTable'
@@ -73,40 +73,46 @@ defineOptions({
 const props = defineProps<IUsersFileTableProps>();
 const emit = defineEmits<IUsersFileTableEmit>();
 
-const files = ref<IUsersFileWithChoose[]>([]);
-const choosenFileIds = computed(() =>
-  files.value.filter(file => file.choose).map(file => file.id)
-);
-const totalChoose = ref<boolean>(false);
+const state = reactive<{
+  files: IUsersFileWithChoose[];
+  totalChoose: boolean;
+  choosenFileIds: ComputedRef<number[]>;
+}>({
+  files: [],
+  totalChoose: false,
+  choosenFileIds: computed(() =>
+    state.files.filter(file => file.choose).map(file => file.id)
+  )
+});
+
+const unmountsChange = (status: boolean, file: IUsersFileWithChoose): void => {
+  file.choose = status;
+
+  let allStatus: boolean = true;
+  state.files.forEach(file => {
+    if (allStatus) allStatus = file.choose;
+  });
+
+  state.totalChoose = allStatus;
+
+  emit('unmount-change', state.choosenFileIds);
+};
+
+const unmountsTotalChange = (status: boolean): void => {
+  state.files.forEach(file => (file.choose = status));
+  emit('unmount-change', state.choosenFileIds);
+};
+
+const unmountsClickFileName = (id: number): void => {
+  emit('unmount-click-name', id);
+};
 
 watchEffect(() => {
-  files.value = props.files.map(file => ({
+  state.files = props.files.map(file => ({
     choose: false,
     ...file
   }));
 });
-
-const handleChange = (status: boolean, file: IUsersFileWithChoose): void => {
-  file.choose = status;
-
-  let allStatus: boolean = true;
-  files.value.forEach(file => {
-    if (allStatus) allStatus = file.choose;
-  });
-
-  totalChoose.value = allStatus;
-
-  emit('unmount-change', choosenFileIds.value);
-};
-
-const handleTotalChange = (status: boolean): void => {
-  files.value.forEach(file => (file.choose = status));
-  emit('unmount-change', choosenFileIds.value);
-};
-
-const handleClickFileName = (id: number): void => {
-  emit('unmount-click-name', id);
-};
 </script>
 
 <style scoped>
