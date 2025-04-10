@@ -300,6 +300,7 @@
         <ModalUsersList
           v-if="state.keyModalUser"
           :key="state.keyModalUser"
+          :open-modal="!!state.keyModalUser"
           :usersList="state.usersList"
           @unmount="responseUserList"
           :data-testid="`ModalAddIssue-UsersList${state.keyModalUser}`"
@@ -436,6 +437,7 @@ const selectUser = type => {
 const responseUserList = addUser => {
   if (state.typeUserList == 'executor') state.executorList = addUser;
   if (state.typeUserList == 'controller') state.controllerList = addUser;
+  state.keyModalUser = null;
 };
 
 const openFileModal = () => {

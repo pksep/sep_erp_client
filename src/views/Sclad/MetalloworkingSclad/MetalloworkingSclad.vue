@@ -22,7 +22,7 @@
       >
       <img
         src="@/assets/img/link.jpg"
-        @click="selectUser()"
+        @click="selectUser"
         class="link_img"
         atl="Показать"
         data-testid="MetalloworkingSclad-FiltersSection-SelectUserImage"
@@ -560,7 +560,8 @@
     <ModalUsersList
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
-      :get_one="true"
+      :get-one="true"
+      :open-modal="!!state.keyModalUser"
       @unmount="unmount_user"
       :data-testid="`MetalloworkingSclad-PrintControls-ModalUsersList${state.keyModalUser}`"
     />
@@ -707,6 +708,7 @@ const unmount_user = async user => {
     await updateData();
     state.loader = false;
   }
+  state.keyModalUser = null;
 };
 
 const unmountSelectObject = async data => {

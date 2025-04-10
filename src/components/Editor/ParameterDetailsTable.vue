@@ -13,7 +13,7 @@
         <tbody>
           <tr
             class="table-yui-kit__tr"
-            v-for="(har, inx) in state.characteristic"
+            v-for="(har, inx) in Object.values(state.characteristic)"
             :key="inx"
           >
             <td class="table-yui-kit__td left" width="55%">
@@ -36,31 +36,20 @@
 import { reactive, watchEffect } from 'vue';
 import { UnitsEnum } from '@sep-erp-server/zod-shared';
 import type { ICharacteristicTableProps } from './interfaces/interfaces';
+import { defaultParametrsDetal } from '@/extensions/items/default-values';
 
 const props = defineProps<ICharacteristicTableProps>();
 
-const model = defineModel();
-
-const defaultParametrs = [
-  {
-    name: 'Норма времени подготовительная (учитывается только один раз при изготовлении партии)',
-    ez: 'ч',
-    znach: 0
-  },
-  { name: 'Норма времени вспомогательная', ez: 'ч', znach: 0 },
-  { name: 'Норма времени на сборку', ez: 'ч', znach: 0 }
-];
-
 const state = reactive({
-  characteristic: model.value || defaultParametrs,
+  characteristic: props.modelValue || defaultParametrsDetal,
   units: Object.values(UnitsEnum)
 });
 
 watchEffect(() => {
-  if (model.value?.length > 1) {
-    state.characteristic = model.value;
+  if (state.characteristic) {
+    state.characteristic = props.modelValue;
   } else {
-    state.characteristic = defaultParametrs;
+    state.characteristic = defaultParametrsDetal;
   }
 });
 </script>
