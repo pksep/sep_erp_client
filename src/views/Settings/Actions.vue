@@ -145,15 +145,6 @@ const changeFilters = async (): Promise<void> => {
   loader.value = false;
 };
 
-watchEffect(() => {
-  let isDefault = true;
-  if (isDefault) isDefault = state.choosenCategory === 'all';
-  if (isDefault) isDefault = isEqual(toRaw(range.value), defaultDate);
-  if (isDefault) isDefault = state.choosenUser.length === 0;
-  state.isDefaultValue = isDefault;
-  changeFilters();
-});
-
 const unmountChooseUser = (value: TCroppedUser[]): void => {
   state.optionsUser = value.map(user => ({
     key: String(user.id),
@@ -170,6 +161,15 @@ const unmountClickUserFilter = (): void => {
 const unmountCloseChooseUserModal = (): void => {
   state.isShowUserChose = false;
 };
+
+watchEffect(() => {
+  let isDefault = true;
+  if (isDefault) isDefault = state.choosenCategory === 'all';
+  if (isDefault) isDefault = isEqual(toRaw(range.value), defaultDate);
+  if (isDefault) isDefault = state.choosenUser.length === 0;
+  state.isDefaultValue = isDefault;
+  changeFilters();
+});
 
 const formatedCallPagination = async (event: Event): Promise<void> => {
   const type = state.choosenCategory === 'all' ? null : state.choosenCategory;
