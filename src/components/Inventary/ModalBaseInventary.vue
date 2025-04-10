@@ -188,8 +188,10 @@ const addInventaryToList = () => {
  * @TODO функция не реализована.
  * @date 22.07.2024
  */
-const addInventary = data => {
-  console.log(data);
+const addInventary = () => {
+  if (!state.inventary) return 0;
+  emits('unmount', state.inventary);
+  return destroyModalF();
 };
 const returnOneInventary = () => {
   if (!state.inventary) return 0;

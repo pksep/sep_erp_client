@@ -8,8 +8,7 @@
         <MiniNavigation
           @unmount="unmountNavOrder"
           :arr-data="[
-            'По плану МО',
-            'По плану Сборка',
+            'По плану',
             'По заказу покупателя',
             'По производственному заданию',
             'Только дефициты'
@@ -78,7 +77,9 @@ import { StockOrderType } from '@sep-erp-server/zod-shared';
 import DatePicterRange from '@/UI/DatePicterRange';
 import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask';
 import random from 'lodash';
+import { useRoute } from 'vue-router';
 
+const route = useRoute();
 const emit = defineEmits(['unmount']);
 const state = reactive<IProdTaskState>({
   filterObject: {
@@ -92,7 +93,7 @@ const state = reactive<IProdTaskState>({
       orderId: []
     },
     onlyDeficit: false,
-    productionOperationType: StockOrderType.metall,
+    productionOperationType: route.params.productionType as StockOrderType,
     childrenByProductionTaskIds: null,
     searchStr: '',
     range: null
@@ -132,14 +133,14 @@ const unmountNavOrder = (inx: number): void => {
   };
   state.filterObject.onlyDeficit = false;
 
-  if (inx < 3) {
-    state.filterObject.productionOperationType =
-      inx === 1 ? StockOrderType.metall : StockOrderType.ass;
-  } else if (inx === 3) {
+  if (inx < 2) {
+    state.filterObject.productionOperationType = route.params
+      .productionType as StockOrderType;
+  } else if (inx === 2) {
     return (state.shipmentsModalKey = randomUUID());
-  } else if (inx === 4) {
+  } else if (inx === 3) {
     return (state.productionTaskModalKey = randomUUID());
-  } else if (inx === 5) {
+  } else if (inx === 4) {
     state.filterObject.onlyDeficit = true;
   }
 

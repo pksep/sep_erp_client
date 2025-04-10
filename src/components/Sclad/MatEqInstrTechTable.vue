@@ -311,7 +311,7 @@ const clearAllState = () => {
   materialStore.clearCascheMaterial();
   instrumentStore.clearCascheInstrument();
   equipmentStore.clearCascheEquipment();
-  inventaryStore.clearCascheInventary();
+  inventaryStore.clearCacheInventary();
 };
 
 const getCategory = async (type = 'material') => {

@@ -83,6 +83,7 @@
     <ModalUsersList
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
+      :open-modal="!!state.keyModalUser"
       :get_one="true"
       @unmount="unmountUserModal"
       :data-testid="`BoardFilters-ModalUsersList${state.keyModalUser}`"
@@ -161,6 +162,7 @@ const unmountWorkingOperation = oper => {
 const unmountUserModal = result => {
   state.filterObject.employeId = result.id || null;
   emit('unmount', state.filterObject);
+  state.keyModalUser = null;
 };
 
 const unmountNavOrder = result => {

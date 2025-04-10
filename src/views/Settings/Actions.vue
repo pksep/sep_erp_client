@@ -55,6 +55,7 @@
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
       :get_one="true"
+      :open-modal="!!state.keyModalUser"
       @unmount="unmountUser"
       :data-testid="`Actions-Component-ModalUsersList${state.keyModalUser}`"
     />
@@ -106,6 +107,7 @@ const filterType = (type: number) =>
 
 const unmountUser = async (user: ModelUser): Promise<void> => {
   state.responsibleUserId = user?.id;
+  state.keyModalUser = null;
 };
 </script>
 <style scoped>

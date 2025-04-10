@@ -7,17 +7,22 @@
     <div>
       <div class="modal-operation__header">
         <div>
-          <div>
+          <div
+            v-if="operation?.idx !== 1 || props.entityType === IzdType.detal"
+          >
             <span>Выбор операции:</span>
-            <YSelectFilter
-              class="modal-operation__select"
-              :options="unwrapTitle(state.getTypeOperations)"
-              :default-option="defaultOption"
-              title="Вид операции:"
-              @change="handleSelect"
-            />
+            <div>
+              <YSelectFilter
+                class="modal-operation__select"
+                :options="unwrapTitle(state.getTypeOperations)"
+                :default-option="defaultOption"
+                title="Вид операции:"
+                @change="handleSelect"
+              />
+            </div>
           </div>
         </div>
+
         <div>
           <div>
             <span>Подготовительное время, н.м.:</span>
@@ -230,7 +235,11 @@ import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import { IModalAddOperationProps } from '@/components/BaseDetal/interfaces/interfaces';
 import SelectAttachmentModal from '@/components/Company/SelectAttachmentModal.vue';
-import { ActionEntityTypes, ModelOperation } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  IzdType,
+  ModelOperation
+} from '@sep-erp-server/zod-shared';
 import { OptionsObject } from '@/utils/types/types';
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
@@ -357,6 +366,7 @@ const saveOperation = () => {
   } else {
     operationStore.createOperation(state.formData);
   }
+  state.formData = new FormData();
   closeModal();
 };
 

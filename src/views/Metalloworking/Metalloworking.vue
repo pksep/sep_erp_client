@@ -621,6 +621,7 @@
       v-if="state.keyModalUser"
       :key="state.keyModalUser"
       :get_one="true"
+      :open-modal="!!state.keyModalUser"
       @unmount="unmount_user"
       :data-testid="`Metalloworking-ModalOperationPathMetaloworking${state.keyModalUser}`"
     />
@@ -738,6 +739,7 @@ const unmount_user = async user => {
     await updateData();
     state.loader = false;
   }
+  state.keyModalUser = null;
 };
 
 const unmount_operation_path_metal = async metall => {
