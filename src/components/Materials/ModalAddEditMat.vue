@@ -548,6 +548,7 @@ const update = async () => {
   if (result) {
     emits('unmount', {
       name: state.objectName,
+      instance_type: props.instance,
       density: state.density,
       characteristics: state.characteristics,
       typeMaterial: props.typeMaterial

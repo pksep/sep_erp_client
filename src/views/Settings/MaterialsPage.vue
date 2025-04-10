@@ -152,7 +152,8 @@ const unmount = async res => {
   if (!res) return 0;
 
   const data: any = {
-    name: res.name
+    name: res.name,
+    instance_type: res.instance_type
   };
 
   state.loader = true;
@@ -175,7 +176,7 @@ const unmount = async res => {
     }
 
     data.density = res.density;
-    data.instance_type = state.instance;
+    data.instance_type = res.instance_type;
     data.parentMaterialId = state.material?.id || res.typeMaterial?.id;
 
     if (res?.typeMaterial) {

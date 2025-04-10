@@ -163,9 +163,7 @@ export const useMaterialStore = defineStore('material', {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          ...TypeSubTypeEntities
-        })
+        body: JSON.stringify(TypeSubTypeEntities)
       });
 
       const result = await res.json();

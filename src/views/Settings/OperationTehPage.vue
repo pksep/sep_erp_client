@@ -379,7 +379,7 @@ onMounted(async () => {
   state.getUsers.forEach(element => {
     state.optionsUsers.push({
       value: element.id,
-      label: `${element.tabel + ' ' + element.login + ' ' + element.role.name}`
+      label: `${element.tabel + ' ' + element.login + ' ' + element?.role?.name}`
     });
   });
 
