@@ -1,9 +1,10 @@
-import { Reqi } from '@/utils/req';
+import Req from '@/utils/req';
+import { ModelNormHours } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useNormHoursStore = defineStore('norm-hours', {
   state: () => ({
-    _normHours: null
+    _normHours: null as null | ModelNormHours
   }),
   getters: {
     getNormHours: state => state._normHours
@@ -15,8 +16,10 @@ export const useNormHoursStore = defineStore('norm-hours', {
      * @param {*} _normHours
      * @returns
      */
-    async fetchUpdateNormHours(_normHours) {
-      const result = await Reqi(`api/settings/norm-hours`, {
+    async fetchUpdateNormHours(
+      _normHours: ModelNormHours
+    ): Promise<ModelNormHours | null> {
+      const res = await Req(`api/settings/norm-hours`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
@@ -25,7 +28,10 @@ export const useNormHoursStore = defineStore('norm-hours', {
         body: JSON.stringify(_normHours)
       });
 
-      this.updateNormHours(result);
+      if (!res.ok) return null;
+      const result = await res.json();
+
+      if (!result) this.updateNormHours(result);
       return result;
     },
     /**
@@ -33,10 +39,13 @@ export const useNormHoursStore = defineStore('norm-hours', {
      * @param {*} state
      * @returns
      */
-    async fetchGetNormHourse() {
-      const result = await Reqi(`api/settings/norm-hours`);
-      console.log('normHourse:', result);
-      if (!result) return false;
+    async fetchGetNormHourse(): Promise<ModelNormHours | null> {
+      const res = await Req(`api/settings/norm-hours`);
+
+      if (!res.ok) return null;
+
+      const result = await res.json();
+
       this.updateNormHours(result);
     },
     updateNormHours(newNormHourse) {

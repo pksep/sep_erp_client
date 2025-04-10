@@ -4,7 +4,8 @@ export default {
   views: {
     settings: {
       unitsOfMeasurement: 'Единицы измерения',
-      technologicalProcessOperations: 'Операции технологического процесса'
+      technologicalProcessOperations: 'Операции технологического процесса',
+      priceHors: 'Стоимость норма-час'
     }
   },
   roles: {

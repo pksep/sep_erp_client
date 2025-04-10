@@ -14,7 +14,7 @@
 
         <div class="dolzn-user__buttons">
           <YButton
-            :disabled="!hasAcess"
+            :disabled="!state.hasAcess"
             class="dolzn-user__button"
             @click="handleCreate"
           >
@@ -26,7 +26,7 @@
           </YButton>
 
           <YButton
-            :disabled="!isCanChange"
+            :disabled="!state.isCanChange"
             class="dolzn-user__button"
             @click="handleEdit"
           >
@@ -38,7 +38,7 @@
           </YButton>
 
           <YButton
-            :disabled="!isCanChange"
+            :disabled="!state.isCanChange"
             class="dolzn-user__button"
             @click="handleDelete"
           >
@@ -52,14 +52,14 @@
       </div>
 
       <ModalRoles
-        v-if="isShowModal"
-        :parametrs
+        v-if="state.isShowModal"
+        :parametrs="state.paramters"
         @unmount-cancel="hideModal"
         @unmount-action="handleAction"
       />
 
       <ModalConfirm
-        v-if="isShowConfirm"
+        v-if="state.isShowConfirm"
         @unmount-close="hideModal"
         @unmount-confirm="deleteRole"
       >
@@ -68,13 +68,20 @@
         Вы уверены, что хотите перенести в архив “{{ choosedRole?.name }}”?
       </ModalConfirm>
 
-      <Loader v-if="loader" data-testid="DolznUser-Loader" />
+      <Loader v-if="state.loader" data-testid="DolznUser-Loader" />
     </template>
   </BasePage>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, useTemplateRef } from 'vue';
+import {
+  computed,
+  ComputedRef,
+  onMounted,
+  onUnmounted,
+  reactive,
+  useTemplateRef
+} from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import BasePage from '@/components/BasePage/BasePage';
 import TableDolzn from '@/components/DolznUser/TableDolzn.vue';
@@ -96,42 +103,50 @@ const {
   handleChoose: composableHandleChoose
 } = useDolznUser();
 
-const isShowModal = ref<boolean>(false);
-const isShowConfirm = ref<boolean>(false);
-const loader = ref<boolean>(false);
-const type = ref<'create' | 'edit'>('create');
+const state = reactive<{
+  isShowModal: boolean;
+  isShowConfirm: boolean;
+  loader: boolean;
+  type: 'create' | 'edit';
+  paramters: ComputedRef<{
+    type: 'create' | 'edit';
+    role: IRole | null;
+  }>;
+  hasAcess: ComputedRef<boolean>;
+  isCanChange: ComputedRef<boolean>;
+}>({
+  isShowConfirm: false,
+  isShowModal: false,
+  loader: false,
+  type: 'create',
+  paramters: computed(() => ({
+    type: state.type,
+    role: choosedRole.value
+  })),
+  hasAcess: computed(() =>
+    authStore.hasRoleAccess(
+      'settings',
+      'changeEverything',
+      'positionEmployees',
+      true
+    )
+  ),
+  isCanChange: computed(() => state.hasAcess && Boolean(choosedRole.value))
+});
 
 const tableRef = useTemplateRef<InstanceType<typeof TableDolzn>>('tableRef');
-tableRef.value;
-const parametrs = computed<{
-  type: 'create' | 'edit';
-  role: IRole | null;
-}>(() => ({
-  type: type.value,
-  role: choosedRole.value
-}));
-
-const hasAcess = computed(() =>
-  authStore.hasRoleAccess(
-    'settings',
-    'changeEverything',
-    'positionEmployees',
-    true
-  )
-);
-const isCanChange = computed(() => hasAcess.value && choosedRole.value);
 
 const hideModal = (): void => {
-  isShowModal.value = false;
-  isShowConfirm.value = false;
+  state.isShowModal = false;
+  state.isShowConfirm = false;
 };
 
 const showModalRoles = (): void => {
-  isShowModal.value = true;
+  state.isShowModal = true;
 };
 
 const showConfirm = (): void => {
-  isShowConfirm.value = true;
+  state.isShowConfirm = true;
 };
 
 const handleChoose = (role: IRole | null): void => {
@@ -139,7 +154,7 @@ const handleChoose = (role: IRole | null): void => {
 };
 
 const handleCreate = (): void => {
-  (type.value = 'create'), showModalRoles();
+  (state.type = 'create'), showModalRoles();
 };
 
 const handleDelete = (): void => {
@@ -147,23 +162,23 @@ const handleDelete = (): void => {
 };
 
 const handleEdit = (): void => {
-  type.value = 'edit';
+  state.type = 'edit';
   showModalRoles();
 };
 
 const handleAction = async (data: IModalRoleActionDto): Promise<void> => {
-  loader.value = true;
+  state.loader = true;
 
-  if (type.value === 'create') {
+  if (state.type === 'create') {
     await createRole({
       description: data.description,
       name: data.name
     });
-  } else if (type.value === 'edit') {
+  } else if (state.type === 'edit') {
     await updateRole(data.name, data.description);
   }
 
-  loader.value = false;
+  state.loader = false;
 };
 
 const setHeight = (): void => {
@@ -184,9 +199,9 @@ const setHeight = (): void => {
 onMounted(async () => {
   setHeight();
   window.addEventListener('resize', setHeight);
-  loader.value = true;
+  state.loader = true;
   await fetchRoles();
-  loader.value = false;
+  state.loader = false;
 });
 
 onUnmounted(() => {

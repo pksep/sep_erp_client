@@ -91,8 +91,8 @@ const handleAction = (): void => {
 };
 
 onMounted(() => {
-  const role = props.parametrs.role;
-  if (props.parametrs.type === 'edit') {
+  if (props.parametrs.role && props.parametrs.type === 'edit') {
+    const role = props.parametrs.role;
     form.value = {
       description: role.description,
       name: role.name

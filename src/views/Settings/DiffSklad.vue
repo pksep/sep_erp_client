@@ -1,45 +1,101 @@
 <template>
-  <BasePage class="diff-sclad">
+  <BasePage class="diff-sclad" data-testId="diffSclad">
     <template #title>Дефицит на складе</template>
 
     <template #default>
-      <div class="diff-sclad__content">
-        <div class="diff-sclad__column">
-          <div class="diff-sclad__main">
-            <div class="diff-sclad__attr">
-              <div class="diff-sclad__attr-title">
+      <div class="diff-sclad__content" data-testId="diffSclad-Content">
+        <div class="diff-sclad__column" data-testId="diffSclad-Content-Column">
+          <div
+            class="diff-sclad__main"
+            data-testId="diffSclad-Content-Column-Main"
+          >
+            <div
+              class="diff-sclad__attr"
+              data-testId="diffSclad-Content-Column-Main-Attr-1"
+            >
+              <div
+                class="diff-sclad__attr-title"
+                data-testId="diffSclad-Content-Column-Main-Attr-1-AttrTitle"
+              >
                 Минимальный остаток (месячное потребление):
               </div>
 
-              <YInputNumber min="0" class="diff-sclad__input" />
+              <YInputNumber
+                min="0"
+                v-model="state.model.minRemainder"
+                class="diff-sclad__input"
+                data-testId="diffSclad-Content-Column-Main-Attr-1-Input"
+              />
             </div>
 
-            <div class="diff-sclad__attr">
-              <div class="diff-sclad__attr-title">
+            <div
+              class="diff-sclad__attr"
+              data-testId="diffSclad-Content-Column-Main-Attr-2"
+            >
+              <div
+                class="diff-sclad__attr-title"
+                data-testId="diffSclad-Content-Column-Main-Attr-2-AttrTitle"
+              >
                 Рекомендуемый остаток (месячное потребление):
               </div>
 
-              <YInputNumber min="0" class="diff-sclad__input" />
+              <YInputNumber
+                min="0"
+                v-model="state.model.recommendedRemainder"
+                class="diff-sclad__input"
+                data-testId="diffSclad-Content-Column-Main-Attr-2-Input"
+              />
             </div>
           </div>
 
-          <YButton class="diff-sclad__button">Обновить</YButton>
+          <YButton
+            :disabled="state.isOldValues || !state.hasAcess"
+            class="diff-sclad__button"
+            data-testId="diffSclad-Content-Column-Main-Button"
+            @click="unmountsSetUpdate"
+          >
+            Обновить
+          </YButton>
         </div>
       </div>
     </template>
   </BasePage>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, reactive } from 'vue';
+import { computed, ComputedRef, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDeficitStore } from '@/stores/deficit';
 import BasePage from '@/components/BasePage/BasePage';
+import { ModelDeficit } from '@sep-erp-server/zod-shared';
+import { showMessage } from '@/utils';
+import { isEqual } from 'lodash';
 
 const authStore = useAuthStore();
 const deficitStore = useDeficitStore();
-const state = reactive({
-  minRemainder: 0,
-  recommendedRemainder: 0,
+const state = reactive<{
+  id: null | number;
+  loader: boolean;
+  updateDeficit: boolean;
+  model: {
+    minRemainder: number;
+    recommendedRemainder: number;
+  };
+  oldValue: {
+    minRemainder: number;
+    recommendedRemainder: number;
+  };
+  getDeficit: ComputedRef<ModelDeficit>;
+  hasAcess: ComputedRef<boolean>;
+  isOldValues: ComputedRef<boolean>;
+}>({
+  model: {
+    minRemainder: 0,
+    recommendedRemainder: 0
+  },
+  oldValue: {
+    minRemainder: 0,
+    recommendedRemainder: 0
+  },
   id: null,
   loader: false,
 
@@ -47,32 +103,27 @@ const state = reactive({
   getDeficit: computed(() => deficitStore.getDeficit),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'deficit', true)
-  )
+  ),
+  isOldValues: computed(() => isEqual(state.model, state.oldValue))
 });
 
-const update = () => {
-  if (
-    isNaN(state.minRemainder) ||
-    isNaN(state.recommendedRemainder) ||
-    state.minRemainder > 1 ||
-    state.recommendedRemainder > 1
-  ) {
-    if (state.getDeficit) {
-      state.minRemainder = state.getDeficit.minRemainder;
-      state.recommendedRemainder = state.getDeficit.recommendedRemainder;
-    }
-    return false;
-  }
-  state.updateDeficit = true;
-};
+// const isOldValues = computed(() => isEqual(state.model, state.oldValue));
 
-const setUpdate = async () => {
+const unmountsSetUpdate = async () => {
   state.loader = true;
-  await deficitStore.fetchUpdateDeficit({
-    minRemainder: Number(state.minRemainder),
-    recommendedRemainder: Number(state.recommendedRemainder),
+  const res = await deficitStore.fetchUpdateDeficit({
+    minRemainder: state.model.minRemainder,
+    recommendedRemainder: state.model.recommendedRemainder,
     id: state.id
   });
+
+  if (res) {
+    showMessage('', 'Дефицит обновлен', 's');
+    state.oldValue.minRemainder = state.model.minRemainder;
+    state.oldValue.recommendedremainder = state.model.recommendedRemainder;
+  } else {
+    showMessage('', 'Ошибка обновления дефицита', 'e');
+  }
   state.loader = false;
 
   state.updateDeficit = false;
@@ -81,11 +132,14 @@ const setUpdate = async () => {
 onMounted(async () => {
   state.loader = true;
   await deficitStore.fetchDeficit();
+
   state.loader = false;
 
-  if (state.getDeficit.length) {
-    state.minRemainder = state.getDeficit.minRemainder;
-    state.recommendedRemainder = state.getDeficit.recommendedRemainder;
+  if (state.getDeficit) {
+    state.model.minRemainder = state.getDeficit.minRemainder;
+    state.model.recommendedRemainder = state.getDeficit.recommendedRemainder;
+    state.oldValue.minRemainder = state.getDeficit.minRemainder;
+    state.oldValue.recommendedRemainder = state.getDeficit.recommendedRemainder;
     state.id = state.getDeficit.id;
   }
 });

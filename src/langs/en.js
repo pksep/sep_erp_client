@@ -4,7 +4,8 @@ export default {
   views: {
     settings: {
       unitsOfMeasurement: 'Units of measurement',
-      technologicalProcessOperations: 'Technological process operations'
+      technologicalProcessOperations: 'Technological process operations',
+      priceHors: 'Standard hourly rate'
     }
   },
   roles: {
