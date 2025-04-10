@@ -72,7 +72,6 @@ import {
   ref,
   toRaw,
   useTemplateRef,
-  watch,
   watchEffect
 } from 'vue';
 import useActionTable from '@/extensions/actions/use-action-table';
