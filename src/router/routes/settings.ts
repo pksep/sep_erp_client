@@ -78,7 +78,7 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'diffsklad',
     component: () => import('@/views/Settings/DiffSklad'),
     meta: {
-      title: 'Дефицит'
+      title: 'Дефицит на складе'
     }
   },
   {
