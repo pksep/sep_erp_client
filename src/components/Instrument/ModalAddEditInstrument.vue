@@ -6,7 +6,7 @@
     @unmount-close="handleCancel"
   >
     <template #title>
-      {{ labelAction }} {{ labelType }} инструмента или оснастки
+      {{ state.labelAction }} {{ state.labelType }} инструмента или оснастки
     </template>
 
     <template #default>
@@ -42,7 +42,7 @@
           <YInput
             placeholder="Введите наименование"
             class="minor"
-            v-model="nameInstrument"
+            v-model="state.nameInstrument"
           />
         </div>
 
@@ -53,7 +53,7 @@
             <YRadio
               class="modal-instrument__radio"
               name="instance"
-              v-model="instanceType"
+              v-model="state.instanceType"
               :value="InstansTypeInstrument.tools"
             />
           </div>
@@ -64,7 +64,7 @@
             <YRadio
               name="instance"
               class="modal-instrument__radio"
-              v-model="instanceType"
+              v-model="state.instanceType"
               :value="InstansTypeInstrument.accessories"
             />
           </div>
@@ -75,7 +75,7 @@
             <YRadio
               name="instance"
               class="modal-instrument__radio"
-              v-model="instanceType"
+              v-model="state.instanceType"
               :value="InstansTypeInstrument.measuringTools"
             />
           </div>
@@ -85,7 +85,7 @@
 
     <template #bottom>
       <div
-        v-if="hasAcess"
+        v-if="state.hasAcess"
         class="modal-instrument__buttons"
         data-testid="ModalAddEditInstrument-Content-Buttons"
       >
@@ -109,7 +109,7 @@
 
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth';
-import { computed, ref } from 'vue';
+import { computed, ComputedRef, reactive } from 'vue';
 import {
   IModalAddEditInstrumentProps,
   IModalTypeEmit
@@ -126,39 +126,43 @@ const authStore = useAuthStore();
 const props = defineProps<IModalAddEditInstrumentProps>();
 const emit = defineEmits<IModalTypeEmit>();
 
-const nameInstrument = ref<string>(props.parametrs?.data?.name || '');
-const instanceType = ref<InstansTypeInstrument>(
-  props.parametrs?.data?.instance_type || InstansTypeInstrument.tools
-);
-
-const labelAction = computed(() => {
-  let label: 'Создание' | 'Редактирование' = 'Создание';
-  if (props.parametrs?.type !== 'create') label = 'Редактирование';
-  return label;
+const state = reactive<{
+  nameInstrument: string;
+  instanceType: InstansTypeInstrument;
+  labelAction: ComputedRef<string>;
+  labelType: ComputedRef<string>;
+  hasAcess: ComputedRef<boolean>;
+}>({
+  nameInstrument: props.parametrs?.data?.name || '',
+  instanceType:
+    props.parametrs?.data?.instance_type || InstansTypeInstrument.tools,
+  hasAcess: authStore.hasRoleAccess('baseTools', 'changeEverything'),
+  labelAction: computed(() => {
+    let label: 'Создание' | 'Редактирование' = 'Создание';
+    if (props.parametrs?.type !== 'create') label = 'Редактирование';
+    return label;
+  }),
+  labelType: computed(() => {
+    let label: 'типа' | 'подтипа' = 'типа';
+    if (props.parametrs.parent) label = 'подтипа';
+    return label;
+  })
 });
-const labelType = computed(() => {
-  let label: 'типа' | 'подтипа' = 'типа';
-  if (props.parametrs.parent) label = 'подтипа';
-  return label;
-});
-const hasAcess = computed(() =>
-  authStore.hasRoleAccess('baseTools', 'changeEverything')
-);
 
 const handleCancel = (): void => {
   emit('unmount-close');
 };
 
 const handleSave = (): void => {
-  if (nameInstrument.value.length < 3) {
+  if (state.nameInstrument.length < 3) {
     showMessage('', 'Слишком короткое наименование', 'w');
     return;
   }
 
   emit('unmount-action', {
     action: props.parametrs.type,
-    instance_type: instanceType.value,
-    name: nameInstrument.value,
+    instance_type: state.instanceType,
+    name: state.nameInstrument,
     type: props.parametrs.instrument
   });
   emit('unmount-close');

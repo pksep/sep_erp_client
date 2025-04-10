@@ -141,14 +141,14 @@
         v-if="state.showModalInventary"
         :parametrs="state.parametrs"
         @unmount-action="unmount"
-        @unmount-close="hideModal"
+        @unmount-close="unmountsModal"
         :data-testid="`BaseTechInvPage-ModalAddEdit${state.keyModalInventary}`"
       />
 
       <ModalConfirm
         v-if="state.isShowConfirm"
         @unmount-confirm="remove"
-        @unmount-close="hideModal"
+        @unmount-close="unmountsModal"
       >
         <template #title>Архив</template>
 
@@ -243,7 +243,7 @@ const unmount = async (res: IModalInventoryActionDto): Promise<void> => {
   }
 };
 
-const hideModal = (): void => {
+const unmountsModal = (): void => {
   state.showModalInventary = false;
   state.isShowConfirm = false;
 };

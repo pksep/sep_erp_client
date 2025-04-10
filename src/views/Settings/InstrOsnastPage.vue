@@ -18,7 +18,7 @@
               @pagination-function="
                 instrumentStore.fetchAllTypeInstrumentPagination
               "
-              @unmount-clear-items="clearTypeInstrument"
+              @unmount-clear-items="unmountsClearTypeInstrument"
               @change="clickItem"
             />
           </div>
@@ -33,8 +33,8 @@
               title="Подтип"
               :type="PaginationTableTypes.subtype"
               class="instr-osnast-page__table"
-              @pagination-function="debounceSubtypeFetch"
-              @unmount-clear-items="clearSubtypeInstrument"
+              @pagination-function="unmountsDebounceSubtypeFetch"
+              @unmount-clear-items="unmountsClearSubtypeInstrument"
               @change="clickItem"
             />
           </div>
@@ -108,7 +108,7 @@
             class="instr-osnast-page__button"
             :disabled="!state.typeId && !state.subTypeId"
             data-testid="MaterialsPage-Content-Buttons-Button-4"
-            @click="showConfirmRemove"
+            @click="unmountsShowConfirmRemove"
           >
             <template #left-icon>
               <YIcon
@@ -127,14 +127,14 @@
       <ModalAddEditInstrument
         :parametrs="state.parametrs"
         v-if="state.showIs"
-        @unmount-close="hideModal"
+        @unmount-close="unmountsModal"
         @unmount-action="unmount"
       />
 
       <ModalConfirm
         v-if="state.isShowConfirm"
         @unmount-confirm="remove"
-        @unmount-close="hideModal"
+        @unmount-close="unmountsModal"
       >
         <template #title>Архив</template>
 
@@ -201,7 +201,7 @@ const typeInstrumentRef = ref(null);
 
 //Нужна задержка из-за дублирования запроса при обновление typeId
 // дублирование происходит при срабатывание watch внутри PaginationTableNew
-const debounceSubtypeFetch = debounce(
+const unmountsDebounceSubtypeFetch = debounce(
   instrumentStore.fetchAllSubtypeInstrumentPagination,
   200
 );
@@ -247,18 +247,18 @@ const unmount = async (res: IModalInstrumentActionDto): Promise<void> => {
   }
 };
 
-const hideModal = (): void => {
+const unmountsModal = (): void => {
   state.showIs = false;
   state.isShowConfirm = false;
 };
 
-const showConfirmRemove = (): void => {
+const unmountsShowConfirmRemove = (): void => {
   state.isShowConfirm = true;
 };
-const clearSubtypeInstrument = (): void => {
+const unmountsClearSubtypeInstrument = (): void => {
   instrumentStore.clearSubtypeInstrument();
 };
-const clearTypeInstrument = (): void => {
+const unmountsClearTypeInstrument = (): void => {
   instrumentStore.clearTypeInstrument();
 };
 

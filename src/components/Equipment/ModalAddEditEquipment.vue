@@ -5,7 +5,9 @@
     width="589px"
     @unmount-close="handleCancel"
   >
-    <template #title> {{ labelAction }} {{ labelType }} оборудования </template>
+    <template #title>
+      {{ state.labelAction }} {{ state.labelType }} оборудования
+    </template>
 
     <template #default>
       <div
@@ -40,7 +42,7 @@
           <YInput
             placeholder="Введите наименование"
             class="minor"
-            v-model="nameEquipment"
+            v-model="state.nameEquipment"
           />
         </div>
       </div>
@@ -48,7 +50,7 @@
 
     <template #bottom>
       <div
-        v-if="hasAcess"
+        v-if="state.hasAcess"
         class="modal-equipment__buttons"
         data-testid="ModalAddEditEquipment-Content-Buttons"
       >
@@ -77,14 +79,13 @@
  * Кликнул на 'Создать"
  */
 
-import { computed } from 'vue';
+import { computed, ComputedRef, reactive } from 'vue';
 import { showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import {
   IModalAddEditEquipmentEmit,
   IModalAddEditEquipmentProps
 } from '@/components/Equipment/interfaces/interfaces';
-import { ref } from 'vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { EquipmentTypeEnity } from '@/components/Equipment/enum';
 
@@ -93,22 +94,25 @@ const authStore = useAuthStore();
 const emit = defineEmits<IModalAddEditEquipmentEmit>();
 const props = withDefaults(defineProps<IModalAddEditEquipmentProps>(), {});
 
-const nameEquipment = ref<string>(props.parametrs?.data?.name || '');
-
-const hasAcess = computed(() =>
-  authStore.hasRoleAccess('baseEquipment', 'changeEverything')
-);
-const labelAction = computed(() => {
-  let label: 'Создание' | 'Редактирование' = 'Создание';
-  if (props.parametrs?.type !== 'create') label = 'Редактирование';
-  return label;
-});
-
-const labelType = computed(() => {
-  let label: 'типа' | 'подтипа' = 'типа';
-  if (props.parametrs.equipment === EquipmentTypeEnity.PODTYPE)
-    label = 'подтипа';
-  return label;
+const state = reactive<{
+  nameEquipment: string;
+  hasAcess: ComputedRef<boolean>;
+  labelAction: ComputedRef<string>;
+  labelType: ComputedRef<string>;
+}>({
+  nameEquipment: props.parametrs?.data?.name || '',
+  hasAcess: authStore.hasRoleAccess('baseEquipment', 'changeEverything'),
+  labelAction: computed(() => {
+    let label: 'Создание' | 'Редактирование' = 'Создание';
+    if (props.parametrs?.type !== 'create') label = 'Редактирование';
+    return label;
+  }),
+  labelType: computed(() => {
+    let label: 'типа' | 'подтипа' = 'типа';
+    if (props.parametrs.equipment === EquipmentTypeEnity.PODTYPE)
+      label = 'подтипа';
+    return label;
+  })
 });
 
 const handleCancel = (): void => {
@@ -116,14 +120,14 @@ const handleCancel = (): void => {
 };
 
 const handleSave = (): void => {
-  if (nameEquipment.value.length < 3) {
+  if (state.nameEquipment.length < 3) {
     showMessage('', 'Слишком короткое наименование', 'w');
     return;
   }
 
   emit('unmount-action', {
     action: props.parametrs.type,
-    name: nameEquipment.value,
+    name: state.nameEquipment,
     type: props.parametrs.equipment
   });
   emit('unmount-close');

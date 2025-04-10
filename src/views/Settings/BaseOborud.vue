@@ -21,8 +21,8 @@
               :type-id="state.typeId"
               :type="PaginationTableTypes.type"
               @pagination-function="equipmentStore.fetchEquipmentTypePagination"
-              @unmount-clear-items="clearEquipmentType"
-              @change="clickItem"
+              @unmount-clear-items="unmountsClearEquipmentType"
+              @change="unmountsChange"
             />
           </div>
 
@@ -40,9 +40,9 @@
               data-testId="BaseOborud-Content-Column-2-Table"
               :type-id="state.typeId"
               :type="PaginationTableTypes.subtype"
-              @pagination-function="debounceSubtypeFetch"
-              @unmount-clear-items="clearEquipmentSubtype"
-              @change="clickItem"
+              @pagination-function="unmountsDebounceSubtypeFetch"
+              @unmount-clear-items="unmountsClearEquipmentSubtype"
+              @change="unmountsChange"
             />
           </div>
         </div>
@@ -133,7 +133,7 @@
 
       <ModalAddEditEquipment
         @unmount-action="unmount"
-        @unmount-close="hideModal"
+        @unmount-close="unmountsModal"
         :parametrs="state.parametrs"
         v-if="state.showIs"
         :key="state.keyModals"
@@ -143,7 +143,7 @@
       <ModalConfirm
         v-if="state.isShowConfirm"
         @unmount-confirm="remove"
-        @unmount-close="hideModal"
+        @unmount-close="unmountsModal"
       >
         <template #title>Архив</template>
 
@@ -199,12 +199,10 @@ const state = reactive({
 const subtypeEquipmentRef = ref(null);
 const typeEquipmentRef = ref(null);
 
-//Нужна задержка из-за дублирования запроса при обновление typeId
-// дублирование происходит при срабатывание watch внутри PaginationTableNew
-const debounceSubtypeFetch = debounce(
-  equipmentStore.fetchEquipmentSubtypePagination,
-  200
-);
+const unmountsModal = (): void => {
+  state.showIs = false;
+  state.isShowConfirm = false;
+};
 
 const unmount = async (res: IModalEquipmentActionDto): Promise<void> => {
   state.loader = true;
@@ -245,16 +243,18 @@ const unmount = async (res: IModalEquipmentActionDto): Promise<void> => {
   state.loader = false;
 };
 
-const hideModal = (): void => {
-  state.showIs = false;
-  state.isShowConfirm = false;
-};
-
 const showConfirmRemove = (): void => {
   state.isShowConfirm = true;
 };
 
-const clickItem = async (parametrs: { id: number; type: string }) => {
+//Нужна задержка из-за дублирования запроса при обновление typeId
+// дублирование происходит при срабатывание watch внутри PaginationTableNew
+const unmountsDebounceSubtypeFetch = debounce(
+  equipmentStore.fetchEquipmentSubtypePagination,
+  200
+);
+
+const unmountsChange = async (parametrs: { id: number; type: string }) => {
   if (parametrs.type === PaginationTableTypes.type) {
     if (state.typeId === parametrs.id) {
       state.typeId = null;
@@ -281,10 +281,10 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
     }
   }
 };
-const clearEquipmentType = () => {
+const unmountsClearEquipmentType = () => {
   equipmentStore.clearEquipmentType();
 };
-const clearEquipmentSubtype = () => {
+const unmountsClearEquipmentSubtype = () => {
   equipmentStore.clearEquipmentSubtype();
 };
 

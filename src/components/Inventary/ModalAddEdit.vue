@@ -3,10 +3,11 @@
     class="modal-add-edit"
     :data-testid="dataTestid"
     width="589px"
-    @unmount-close="handleCancel"
+    @unmount-close="unmountsCancel"
   >
     <template #title>
-      {{ labelAction }} {{ labelType }} непроизв. техники и инвентаря
+      {{ state.labelAction }} {{ state.labelType }} непроизв. техники и
+      инвентаря
     </template>
 
     <template #default>
@@ -42,7 +43,7 @@
           <YInput
             placeholder="Введите наименование"
             class="minor"
-            v-model="nameInventary"
+            v-model="state.nameInventary"
           />
         </div>
       </div>
@@ -50,19 +51,19 @@
 
     <template #bottom>
       <div
-        v-if="hasAcess"
+        v-if="state.hasAcess"
         class="modal-add-edit__buttons"
         data-testid="ModalAddEditInventary-Content-Buttons"
       >
         <YButton
           autofocus
           type="outline"
-          @click="handleCancel"
+          @click="unmountsCancel"
           data-testid="ModalAddEditInventary-Content-Buttons-Button-1"
           >Отменить</YButton
         >
         <YButton
-          @click="handleSave"
+          @click="unmountsSave"
           data-testid="ModalAddEditInventary-Content-Buttons-Button-2"
         >
           Сохранить
@@ -79,7 +80,7 @@
  * Кликнул на "Создать тип" | "Создать подтип" | "Редактировать"
  */
 
-import { computed, ref } from 'vue';
+import { computed, ComputedRef, reactive } from 'vue';
 import { showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import {
@@ -94,42 +95,47 @@ const authStore = useAuthStore();
 
 const props = withDefaults(defineProps<IModalAddEditProps>(), {});
 
-const nameInventary = ref<string>(props.parametrs?.data?.name);
-
-const hasAcess = computed(() =>
-  authStore.hasRoleAccess(
-    'settings',
-    'changeEverything',
-    'nonProductionEquipmentAndInventory',
-    true
-  )
-);
-const labelAction = computed(() => {
-  let label: 'Создание' | 'Редактирование' = 'Создание';
-  if (props.parametrs?.type !== 'create') label = 'Редактирование';
-  return label;
+const state = reactive<{
+  hasAcess: ComputedRef<boolean>;
+  nameInventary: string;
+  labelAction: ComputedRef<string>;
+  labelType: ComputedRef<string>;
+}>({
+  hasAcess: computed(() =>
+    authStore.hasRoleAccess(
+      'settings',
+      'changeEverything',
+      'nonProductionEquipmentAndInventory',
+      true
+    )
+  ),
+  labelAction: computed(() => {
+    let label: 'Создание' | 'Редактирование' = 'Создание';
+    if (props.parametrs?.type !== 'create') label = 'Редактирование';
+    return label;
+  }),
+  labelType: computed(() => {
+    let label: 'типа' | 'подтипа' = 'типа';
+    if (props.parametrs.inventary === InventoryTypeEnity.PODTYPE)
+      label = 'подтипа';
+    return label;
+  }),
+  nameInventary: props.parametrs?.data?.name || ''
 });
 
-const labelType = computed(() => {
-  let label: 'типа' | 'подтипа' = 'типа';
-  if (props.parametrs.inventary === InventoryTypeEnity.PODTYPE)
-    label = 'подтипа';
-  return label;
-});
-
-const handleCancel = (): void => {
+const unmountsCancel = (): void => {
   emit('unmount-close');
 };
 
-const handleSave = (): void => {
-  if (nameInventary.value.length < 3) {
+const unmountsSave = (): void => {
+  if (state.nameInventary.length < 3) {
     showMessage('', 'Слишком короткое наименование', 'w');
     return;
   }
 
   emit('unmount-action', {
     action: props.parametrs.type,
-    name: nameInventary.value,
+    name: state.nameInventary,
     type: props.parametrs.inventary
   });
   emit('unmount-close');
