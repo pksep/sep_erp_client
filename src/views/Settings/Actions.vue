@@ -72,7 +72,8 @@ import {
   ref,
   toRaw,
   useTemplateRef,
-  watch
+  watch,
+  watchEffect
 } from 'vue';
 import useActionTable from '@/extensions/actions/use-action-table';
 import { TCroppedUser } from '@/stores/interfaces/users';
@@ -80,8 +81,8 @@ import { IRangeForDatePicker, OptionsObject } from 'sep-yui';
 import { isEqual } from 'lodash';
 import getUTCDate from '@/utils/date/get-utc-date';
 import changeStyleProperties from '@/utils/changeStyleProperties';
-import CategoriesFilters from '@/components/Actions/CategoriesFilters.vue';
-import TableActionNew from '@/components/Actions/TableActionNew.vue';
+import CategoriesFilters from '@/components/Actions/CategoriesFilters';
+import TableActionNew from '@/components/Actions/TableActionNew';
 
 const defaultDate: IRangeForDatePicker = {
   start: new Date(2021, 0, 1),
@@ -108,28 +109,6 @@ const categoriesRef =
 const tableRef =
   useTemplateRef<InstanceType<typeof TableActionNew>>('tableRef');
 
-watch(choosenCategory, () => {
-  isDefaultValue.value = choosenCategory.value === 'all';
-  changeFilters();
-});
-
-watch(
-  range,
-  newValue => {
-    isDefaultValue.value = isEqual(toRaw(newValue), defaultDate);
-
-    changeFilters();
-  },
-  {
-    deep: true
-  }
-);
-
-watch(choosenUser, () => {
-  isDefaultValue.value = choosenUser.value.length === 0;
-  changeFilters();
-});
-
 const changeFilters = async (): Promise<void> => {
   loader.value = true;
   clearActions();
@@ -153,6 +132,15 @@ const changeFilters = async (): Promise<void> => {
 
   loader.value = false;
 };
+
+watchEffect(() => {
+  let isDefault = true;
+  if (isDefault) isDefault = choosenCategory.value === 'all';
+  if (isDefault) isDefault = isEqual(toRaw(range.value), defaultDate);
+  if (isDefault) isDefault = choosenUser.value.length === 0;
+  isDefaultValue.value = isDefault;
+  changeFilters();
+});
 
 const handleChooseUser = (value: TCroppedUser[]): void => {
   optionsUser.value = value.map(user => ({
