@@ -10,6 +10,7 @@
             <UserTableListNew
               :users
               :searchStr
+              :select-id="state.selectUser?.id"
               class="users-page__table"
               @unmount-scroll="unmontsScrollTable"
               @unmount-search="unmountsSearchTable"
@@ -22,7 +23,7 @@
             <YButton
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-1"
-              :disabled="!state.hasAccess"
+              :disabled="!hasAccess"
               @click="unmountsChooseCreate"
             >
               <template #left-icon>
@@ -39,7 +40,7 @@
             </YButton>
 
             <YButton
-              :disabled="!state.isUserChoosen || !state.hasAccess"
+              :disabled="!isUserChoosen || !hasAccess"
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-3"
               @click="unmountsChooseEdit"
@@ -57,7 +58,7 @@
             </YButton>
 
             <YButton
-              :disabled="!state.isUserChoosen || !state.hasAccess"
+              :disabled="!isUserChoosen || !hasAccess"
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-4"
               @click="showConfirm"
@@ -81,8 +82,8 @@
               v-if="state.selectUser || state.selectStatus === 'create'"
               :type="state.selectStatus"
               :user="state.userData"
-              @unmount-cancel="handleCancelUser"
-              @unmount-save="handleSaveUser"
+              @unmount-cancel="unmountsCancelUser"
+              @unmount-save="unmountsSaveUser"
             />
           </Transition>
         </div>
@@ -103,16 +104,16 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { useAuthStore } from '@/stores/auth';
-import BasePage from '@/components/BasePage/BasePage';
-import UserTableListNew from '@/components/Users/UserTableListNew';
-import useUsersTable from '@/extensions/users/use-users-table';
-import { IFullUser, IUser, IUserData } from '@/stores/interfaces/users';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import UserTableListNew from '@/components/Users/UserTableListNew.vue';
+import useUsersTable from '@/components/Users/extensions/use-users-table';
+import { IUser, IUserData } from '@/stores/interfaces/users';
 import ModalConfirm from '@/UI/ModalConfirm';
 import { showMessage } from '@/utils';
-import UsersBlock from '@/components/Users/UsersBlock';
+import UsersBlock from '@/components/Users/UsersBlock.vue';
 import {
   IUserForm,
   IUsersBlockFiles,
@@ -121,7 +122,7 @@ import {
 import getFormData from '@/utils/formData/get-form-data';
 import { useFilesStore } from '@/stores/files';
 import { IFile } from '@/stores/interfaces/files';
-import { ComputedRef } from 'vue';
+import changeStyleProperties from '@/utils/changeStyleProperties';
 
 const {
   callPagination,
@@ -136,6 +137,14 @@ const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const filesStore = useFilesStore();
 
+const hasAccess = authStore.hasRoleAccess(
+  'settings',
+  'changeEverything',
+  'employees',
+  true
+);
+const isUserChoosen = computed(() => Boolean(state.selectUser));
+
 const state = reactive<{
   loader: boolean;
   selectUser: IUser | null;
@@ -143,32 +152,20 @@ const state = reactive<{
   isIntersection: boolean;
   isShowConfirm: boolean;
   selectStatus: TUsersBlockType;
-  isUserChoosen: ComputedRef<boolean>;
-  hasAccess: ComputedRef<boolean>;
-  totalCount: ComputedRef<number>;
-  users: ComputedRef<IFullUser[]>;
 }>({
   loader: false,
   selectUser: null,
   selectStatus: 'show',
-  hasAccess: authStore.hasRoleAccess(
-    'settings',
-    'changeEverything',
-    'employees',
-    true
-  ),
+
   isIntersection: false,
   isShowConfirm: false,
-  isUserChoosen: computed(() => Boolean(state.selectUser)),
-  userData: null,
-  totalCount: computed(() => totalCount.value),
-  users: computed(() => users.value)
+  userData: null
 });
 
 const { pause, resume } = watch(
   () => state.isIntersection,
   () => {
-    if (state.isIntersection && state.totalCount > state.users.length)
+    if (state.isIntersection && totalCount.value > users.value.length)
       paginationFetch();
   }
 );
@@ -200,17 +197,20 @@ const unmountsChooseEdit = (): void => {
 
 const unmountsChooseCreate = (): void => {
   state.selectStatus = 'create';
+
+  state.selectUser = null;
+  state.userData = null;
 };
 
-const handleCancelUser = (): void => {
+const unmountsCancelUser = (): void => {
   state.selectStatus = 'show';
 };
 
-const handleSaveUser = async (
+const unmountsSaveUser = async (
   form: IUserForm,
   files?: IUsersBlockFiles
 ): Promise<void> => {
-  if (!state.hasAccess) {
+  if (!hasAccess.value) {
     showMessage('', 'У вас нет прав для данного действия', 'w');
 
     return;
@@ -288,7 +288,7 @@ const handleSaveUser = async (
 
     if (res) {
       const newUser = await usersStore.getUserById(res.id);
-      const user = state.users.find(user => user.id === state.selectUser.id);
+      const user = users.value.find(user => user.id === state.selectUser.id);
       if (user) {
         Object.assign(user, newUser);
       }
@@ -366,6 +366,12 @@ onMounted(async () => {
   resume();
   state.loader = false;
 });
+
+onUnmounted(() => {
+  changeStyleProperties({
+    overflow: 'initial'
+  });
+});
 </script>
 
 <style scoped>
@@ -387,7 +393,6 @@ onMounted(async () => {
   flex-direction: column;
   gap: 10px;
   border-radius: 5px;
-  /* overflow: hidden; */
 }
 
 .users-page__column:first-child {

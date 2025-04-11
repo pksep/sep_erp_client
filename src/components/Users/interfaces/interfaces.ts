@@ -1,9 +1,15 @@
 import { IModalHistoryActionName } from '@/components/Editor/interfaces/interfaces';
+import { TUserFormErrorClass } from '@/extensions/interface/interface';
 import { IFile } from '@/stores/interfaces/files';
 import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
 import { IFullUser, IUserData } from '@/stores/interfaces/users';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
+import {
+  EnumRequisitesUserType,
+  RequisiteUserZodType
+} from '@sep-erp-server/zod-shared';
+import { IRangeForDatePicker, OptionsObject } from 'sep-yui';
 
 export interface IModalListUserProps extends IDataTestidProp {
   usersList?: any[];
@@ -20,6 +26,7 @@ export interface IUserTableListNewProps extends IDataTestidProp {
   isLight?: boolean;
   users: IFullUser[];
   searchStr: string;
+  selectId?: number | null;
 }
 
 export interface IUserTableListEmit {
@@ -133,4 +140,39 @@ export interface IModalHistoryActionProps {
   open: boolean;
   objectId?: number;
   name: Array<IModalHistoryActionName>;
+}
+
+export interface IUserContactInfoEntity {
+  isShow?: boolean;
+  isEdit?: boolean;
+  isCreated?: boolean;
+  user: IUserForm;
+}
+
+export interface IStableContactInfoProps extends IUserContactInfoEntity {
+  errorClass: TUserFormErrorClass;
+  passwordName: string;
+  birthday?: Date;
+  optionsRole: OptionsObject[];
+  currentRole: OptionsObject | null;
+}
+
+export interface IStableContactInfoEmit {
+  (
+    e: 'unmount-change-birthday',
+    value: IRangeForDatePicker | Date | null
+  ): void;
+  (e: 'unmount-change-role', id: string): void;
+}
+
+export interface IRequisitsContactInfoProps extends IUserContactInfoEntity {}
+
+export interface IRequisitsContactInfoEmit {
+  (
+    e: 'unmount-change-requisit-type',
+    requisiteObj: RequisiteUserZodType,
+    type: EnumRequisitesUserType
+  ): void;
+  (e: 'unmount-delete-additional-info', info: RequisiteUserZodType): void;
+  (e: 'unmount-create-additional-info'): void;
 }

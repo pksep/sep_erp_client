@@ -106,6 +106,15 @@ watch(
     emit('unmount-search', newValue);
   }
 );
+
+watch(
+  () => props.selectId,
+  () => {
+    if (!props.selectId) {
+      state.selectId = null;
+    }
+  }
+);
 </script>
 
 <style scoped>

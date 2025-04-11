@@ -81,7 +81,7 @@ const useUsersForm = () => {
   const hashedGetUnicUserTabel = cacheedDecorator(userStore.getUnicUserTabel);
 
   const checkName = (): boolean => {
-    if (user.value.initial.length <= 2) {
+    if (user.value.initial.length < 2) {
       userErrors.value.initial = 'Имя не должно быть меньше 2 символов';
       return false;
     }

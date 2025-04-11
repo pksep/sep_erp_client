@@ -81,9 +81,11 @@ import { computed, onMounted, onUnmounted, reactive } from 'vue';
 import { useFilesStore } from '@/stores/files';
 import { useAuthStore } from '@/stores/auth';
 import { IModalBaseFilesEmit } from '@/components/Users/interfaces/interfaces';
+import { IModalBaseFilesProps } from '@/components/FileBase/interfaces/interfaces';
 
 const authStore = useAuthStore();
 const filesStore = useFilesStore();
+const props = withDefaults(defineProps<IModalBaseFilesProps>(), {});
 const emit = defineEmits<IModalBaseFilesEmit>();
 
 const state = reactive({
@@ -142,6 +144,7 @@ const returnFileSelectList = (): void => {
 };
 
 onMounted(async () => {
+  if (props.fileArrModal) state.modalArrFiles = props.fileArrModal;
   state.openModal = true;
 });
 
