@@ -96,7 +96,7 @@ export const useUsersStore = defineStore('users', {
 
       if (checkedCaсhе && this._users.length) return this._users;
 
-      const res = await Req(`api/users/${light}/${includeRole}`);
+      const res = await Req(`api/users/list/${light}/${includeRole}`);
       if (!res.ok) return null;
 
       const result = await res.json();
