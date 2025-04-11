@@ -1,6 +1,6 @@
-import { IInaction } from '@/stores/interfaces/settings';
 import { useSettingsStore } from '@/stores/settings';
 import { showMessage } from '@/utils';
+import { ModelInaction } from '@sep-erp-server/zod-shared';
 import { computed, ref } from 'vue';
 
 const useInaction = () => {
@@ -13,7 +13,7 @@ const useInaction = () => {
     () => isChangeValue.value && inaction.value !== 0
   );
 
-  const fetchInaction = async (): Promise<IInaction | null> => {
+  const fetchInaction = async (): Promise<ModelInaction | null> => {
     const res = await settingsStore.fetchInactionHors();
     if (res !== null) {
       inaction.value = res.inaction;

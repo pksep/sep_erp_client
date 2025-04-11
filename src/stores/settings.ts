@@ -1,6 +1,7 @@
-import { IAttrFiles, IInaction } from '@/stores/interfaces/settings';
+import { IAttrFiles } from '@/stores/interfaces/settings';
 import loadFile from '@/utils/file/load-file';
 import Req from '@/utils/req';
+import { ModelInaction } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useSettingsStore = defineStore('settings', {
@@ -37,7 +38,7 @@ export const useSettingsStore = defineStore('settings', {
       });
       if (!res.ok) return false;
     },
-    async fetchInactionHors(): Promise<IInaction | null> {
+    async fetchInactionHors(): Promise<ModelInaction | null> {
       const res = await Req(`api/settings/inaction/`);
       if (!res.ok) return null;
 

@@ -17,6 +17,7 @@ const useDb = () => {
   const countLabel = computed(() =>
     numword(countBackups.value, ['копия', 'копии', 'копий'])
   );
+
   const sortedDbByDateDesc = computed(() =>
     getDB.value
       .slice()

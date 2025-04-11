@@ -94,9 +94,9 @@ import { computed, ComputedRef, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import BasePage from '@/components/BasePage/BasePage';
 import BaseTable from '@/components/SaveBaseData/BaseTable';
-import useDb from '@/extensions/settings/use-db';
+import useDb from '@/components/SaveBaseData/extensions/use-db';
 import { showMessage } from '@/utils';
-import useInaction from '@/extensions/settings/use-inaction';
+import useInaction from '@/components/SaveBaseData/extensions/use-inaction';
 import { IAttrFiles } from '@/stores/interfaces/settings';
 
 const composableDb = useDb();

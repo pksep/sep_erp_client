@@ -3,8 +3,3 @@ export interface IAttrFiles {
   date: string;
   size: number;
 }
-
-export interface IInaction {
-  id: number;
-  inaction: number;
-}
