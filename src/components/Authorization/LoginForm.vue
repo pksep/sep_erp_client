@@ -73,7 +73,7 @@
         v-model="state.data.password"
         data-testid="LoginForm-Password"
         @keyup.enter="login"
-        @input="changePassword"
+        @blur="changePassword"
       />
       <div
         class="authorization__save-account"
