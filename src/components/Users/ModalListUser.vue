@@ -114,7 +114,6 @@
       </section>
       <div
         class="modal-list-user__action-btns"
-        v-if="!props.getOne"
         data-testid="ModalListUser-ActionButtons"
       >
         <YButton
