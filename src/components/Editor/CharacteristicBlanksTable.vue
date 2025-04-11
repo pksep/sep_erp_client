@@ -248,6 +248,12 @@ const isAllVariableRecord = (checkedValues): boolean => {
   for (const key of keys) {
     const value = Number(checkedValues[key]?.znach);
     if (
+      checkedValues[key].key === 'trash' ||
+      checkedValues[key].key === 'mass'
+    ) {
+      return true;
+    }
+    if (
       !state.selectedMaterial?.characteristics[key]?.used &&
       (value === 0 || !checkedValues[key].znach)
     ) {
@@ -313,11 +319,13 @@ const clearMaterial = (): void => {
 
 onMounted(() => {
   state.selectedMaterial = props.matZag;
+  detalStore.resetWorkpiceCharacterization({ only: ['trash'] });
 
   state.workpieceCharacterization = useWorkpieceCharacterizationItems(
     state.selectedMaterial,
     state.getOneSelectalDetal?.workpiece_characterization
   );
+  updateCharacteristic();
 });
 </script>
 
