@@ -61,7 +61,6 @@ export interface IUsersBlockProps {
 
 export interface IUsersBlockFiles {
   filebase?: number[];
-  saveFiles?: FormData;
   deleteFiles?: IFile[] | null;
   avatar?: File | null;
 }

@@ -104,7 +104,14 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
+import {
+  computed,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  reactive,
+  watch
+} from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { useAuthStore } from '@/stores/auth';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -268,19 +275,6 @@ const unmountsSaveUser = async (
 
     formData.append('id', String(state.selectUser.id));
 
-    if (files.saveFiles) {
-      const res = await saveFiles(files.saveFiles);
-      const newIds = res.map(file => file.id);
-      formData.delete('documentIds');
-
-      if (files.filebase) {
-        formData.append(
-          'documentIds',
-          JSON.stringify(files.filebase.concat(newIds))
-        );
-      }
-    }
-
     const res = await usersStore.updateUser(formData);
 
     if (res) {
@@ -298,9 +292,13 @@ const unmountsSaveUser = async (
     }
     const res = await usersStore.saveUser(formData);
     if (res.result) {
-      if (files.saveFiles) await saveFiles(files.saveFiles);
       const newUser = await usersStore.getUserById(res.result.id);
       users.value.push(newUser);
+      state.userData = newUser;
+      nextTick(() => {
+        state.selectUser =
+          users.value.find(user => user.id === newUser.id) || null;
+      });
     }
   }
 

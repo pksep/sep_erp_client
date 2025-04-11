@@ -112,6 +112,8 @@ watch(
   () => {
     if (!props.selectId) {
       state.selectId = null;
+    } else {
+      state.selectId = props.selectId;
     }
   }
 );

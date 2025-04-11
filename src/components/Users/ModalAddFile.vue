@@ -136,7 +136,7 @@ import { IModalAddFileProps } from '@/components/FileBase/interfaces/interfaces'
 import { FileType, photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
-import { IModalAddFileEmit } from '../FileBase/interfaces/interfaces';
+import { IModalAddFileEmit } from '@/components/FileBase/interfaces/interfaces';
 import base64ToFile from '@/utils/file/base64-to-file';
 import { toRaw } from 'vue';
 import getChangedNameFile from '@/utils/file/get-changed-name-file';
@@ -231,7 +231,8 @@ const addFiles = async (): Promise<void> => {
 
   formData.append('docs', JSON.stringify(dataArr));
 
-  emit('unmount', formData);
+  const res = await filesStore.pushDocuments(formData);
+  emit('unmount', res);
   handleClode();
 };
 

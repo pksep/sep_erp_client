@@ -306,7 +306,7 @@
 
     <ModalBaseFiles
       v-if="state.isShowFileBaseModal"
-      :file-arr-modal="state.unstagesFiles.existing"
+      :file-arr-modal="allFiles"
       @unmount-close="unmountsModal"
       @unmount="unmountsChangeBaseFile"
     />
@@ -363,10 +363,10 @@ import {
   photoPreloadUrl,
   RequisiteUserZodType
 } from '@sep-erp-server/zod-shared';
-import { isEqual } from 'lodash';
+import { debounce, isEqual } from 'lodash';
 import printJS from 'print-js';
 import { IRangeForDatePicker, OptionsObject, Slider } from 'sep-yui';
-import { reactive } from 'vue';
+import { nextTick, reactive } from 'vue';
 import { computed, onMounted, toRaw, useTemplateRef, watch } from 'vue';
 import StableContactInfo from '@/components/Users/StableContactInfo.vue';
 import RequisitsContactInfo from '@/components/Users/RequisitsContactInfo.vue';
@@ -433,8 +433,8 @@ const filesPath = computed(() => {
         path: PATH_TO_SERVER + '/' + file.path
       }))
       .concat(
-        state.unstagesFiles.default.map(file => ({
-          path: URL.createObjectURL(file)
+        state.unstagesFiles.existing.map(file => ({
+          path: PATH_TO_SERVER + '/' + file.path
         }))
       );
     return result;
@@ -449,12 +449,6 @@ const formatedFile = computed<IUsersFile[]>(() =>
       name: file.name
     }))
     .concat(
-      ...state.unstagesFiles.default.map(file => ({
-        id: file.lastModified,
-        name: file.name
-      }))
-    )
-    .concat(
       ...state.unstagesFiles.existing.map(file => ({
         id: file.id,
         name: file.name
@@ -465,6 +459,13 @@ const formatedFile = computed<IUsersFile[]>(() =>
         !state.unstagesFiles.delete.map(value => value.id).includes(file.id)
     )
 );
+const allFiles = computed(() => {
+  const res = state.files
+    .concat(state.unstagesFiles.existing)
+    .filter(file => !state.unstagesFiles.delete.includes(file));
+
+  return res;
+});
 const isCanRemote = computed(() => user.value.rolesId === 1 && !isShow.value);
 const isCreated = computed(() => props.type === 'create');
 const isEdit = computed(() => props.type === 'edit');
@@ -480,10 +481,7 @@ const onlineDate = computed(() => {
   return 'никогда';
 });
 const isShowFilesButtons = computed(
-  () =>
-    state.files.length ||
-    state.unstagesFiles.default.length ||
-    state.unstagesFiles.existing.length
+  () => state.files.length || state.unstagesFiles.existing.length
 );
 
 const optionsRole = computed<OptionsObject[]>(() => {
@@ -523,10 +521,8 @@ const state = reactive<{
   imageSrc: string;
   unstagesFiles: {
     avatar: File | null;
-    default: File[];
     existing: IFile[];
     delete: IFile[];
-    formData?: FormData;
   };
   inputMessage: string;
   choosenFiles: IUsersFile[];
@@ -543,10 +539,8 @@ const state = reactive<{
   imageSrc: props.user?.image || '',
   unstagesFiles: {
     avatar: null,
-    default: [],
     existing: [],
-    delete: [],
-    formData: undefined
+    delete: []
   },
   inputMessage: 'Введите ФИО',
   choosenFiles: [],
@@ -615,31 +609,8 @@ const unmountsChooseFile = (files: FileList | null): void => {
   }
 };
 
-const unmountsAddedFile = async (value: FormData): Promise<void> => {
-  if (state.unstagesFiles.formData) {
-    value.forEach((value, key) => {
-      if (key === 'document') {
-        state.unstagesFiles.formData.append(key, value);
-      }
-    });
-
-    const oldDocs = state.unstagesFiles.formData.get('docs');
-    const newDocs = value.get('docs');
-    if (typeof oldDocs === 'string' && typeof newDocs === 'string') {
-      const mergedDocs = JSON.stringify(
-        JSON.parse(oldDocs).concat(JSON.parse(newDocs))
-      );
-
-      state.unstagesFiles.formData.set('docs', mergedDocs);
-    }
-  } else {
-    state.unstagesFiles.formData = value;
-  }
-  value.forEach(data => {
-    if (data instanceof File) {
-      state.unstagesFiles.default.push(data);
-    }
-  });
+const unmountsAddedFile = async (value: IFile[]): Promise<void> => {
+  value.forEach(file => state.unstagesFiles.existing.push(file));
 };
 
 const unmountsChangeChooseFiles = (ids: number[]): void => {
@@ -648,20 +619,13 @@ const unmountsChangeChooseFiles = (ids: number[]): void => {
     .filter(file => ids.includes(file.id))
     .concat(
       ...state.unstagesFiles.existing.filter(file => ids.includes(file.id))
-    )
-    .concat(
-      ...state.unstagesFiles.default.map(file => {
-        const obj = structuredClone(file);
-        return {
-          id: obj.lastModified,
-          name: obj.name
-        };
-      })
     );
 };
 
 const unmountsChangeBaseFile = (value: IFile[]): void => {
-  state.unstagesFiles.existing.push(...value);
+  state.unstagesFiles.existing = value.filter(
+    file => !state.files.some(contFile => contFile.id === file.id)
+  );
 };
 
 const unmountsCreateAdditionalInfo = (): void => {
@@ -703,10 +667,6 @@ const unmountsDeleteFiles = async (): Promise<void> => {
       ...state.files.filter(file => choosenIds.includes(file.id))
     );
 
-    state.unstagesFiles.default = state.unstagesFiles.default.filter(
-      file => !choosenIds.includes(file.lastModified)
-    );
-
     state.unstagesFiles.existing = state.unstagesFiles.existing.filter(
       file => !choosenIds.includes(file.id)
     );
@@ -723,8 +683,7 @@ const unmountsCroppedImage = (file: File): void => {
 };
 
 watch(rangeDateJobs, async () => {
-  markTable.clearMarkResults();
-  await markTable.updateData(computedMarkResultFetch.value);
+  await loadMarks();
 });
 
 watch([() => props.type, () => props.user], async () => {
@@ -748,16 +707,17 @@ watch([() => props.type, () => props.user], async () => {
         newPassword: null
       };
       birthday.value = getDateFromNormal(props.user.birthday);
-
-      state.files = props.user?.documents || [];
+      state.files = [];
+      nextTick(() => {
+        state.files = props.user?.documents || [];
+      });
 
       state.imageSrc = props.user.image;
       state.imageFile = null;
 
       if (isEqual(toRaw(rangeDateJobs.value), defaultDate)) {
-        markTable.clearMarkResults();
         // Помещаем в массив, чтобы не задерживать обновление статичных данных
-        request.push(markTable.updateData(computedMarkResultFetch.value));
+        request.push(loadMarks());
       } else {
         rangeDateJobs.value = defaultDate;
       }
@@ -790,6 +750,11 @@ watch(birthday, () => {
     user.value.birthday = props.user.birthday || '';
   }
 });
+
+const loadMarks = debounce(async () => {
+  markTable.clearMarkResults();
+  await markTable.updateData(computedMarkResultFetch.value);
+}, 100);
 
 const setStageData = (): void => {
   if (props.user) {
@@ -832,10 +797,8 @@ const setResetData = (): void => {
 const resetUnstageFile = (): void => {
   state.unstagesFiles = {
     avatar: null,
-    default: [],
     existing: [],
-    delete: [],
-    formData: undefined
+    delete: []
   };
 };
 
@@ -944,18 +907,16 @@ const saveData = async () => {
     .map(file => file.id)
     .concat(state.unstagesFiles.existing.map(file => file.id))
     .filter(id => !deletedIds.includes(id));
+
   emit('unmount-save', user.value, {
     filebase: filebaseIds,
     deleteFiles: choosenDeleteFiles,
-    saveFiles: state.unstagesFiles.formData,
     avatar: state.unstagesFiles.avatar
   });
 
   state.unstagesFiles = {
-    default: [],
     delete: [],
     existing: [],
-    formData: undefined,
     avatar: null
   };
   state.loader = false;
@@ -963,10 +924,8 @@ const saveData = async () => {
 
 const rejectSave = () => {
   state.unstagesFiles = {
-    default: [],
     delete: [],
     existing: [],
-    formData: undefined,
     avatar: null
   };
 
