@@ -319,7 +319,6 @@ const clearMaterial = (): void => {
 
 onMounted(() => {
   state.selectedMaterial = props.matZag;
-  detalStore.resetWorkpiceCharacterization({ only: ['trash'] });
 
   state.workpieceCharacterization = useWorkpieceCharacterizationItems(
     state.selectedMaterial,
