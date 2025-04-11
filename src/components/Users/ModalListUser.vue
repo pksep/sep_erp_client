@@ -19,9 +19,10 @@
         <UserTableList
           @unmount-user-to-show="setUser"
           :ids="state.userListArr.map(user => user.id) || []"
+          :get-one="props.getOne"
         />
         <div
-          v-if="state.userListArr.length"
+          v-if="state.userListArr.length && !props.getOne"
           class="table-yui-kit__border"
           data-testid="ModalListUser-Table-Wrapper"
         >
@@ -114,7 +115,6 @@
       </section>
       <div
         class="modal-list-user__action-btns"
-        v-if="!props.getOne"
         data-testid="ModalListUser-ActionButtons"
       >
         <YButton
@@ -156,7 +156,8 @@ const authStore = useAuthStore();
 
 const emits = defineEmits(['unmount', 'close', 'remove']);
 const props = withDefaults(defineProps<IModalListUserProps>(), {
-  dataTestid: 'ModalListUser'
+  dataTestid: 'ModalListUser',
+  openModal: false
 });
 
 const state = reactive({
@@ -215,7 +216,7 @@ onMounted(async () => {
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   state.loader = false;
 
-  state.openModal = props.openModal;
+  setTimeout(() => (state.openModal = props.openModal ?? true), 10);
 
   getUsersFromProps();
 });

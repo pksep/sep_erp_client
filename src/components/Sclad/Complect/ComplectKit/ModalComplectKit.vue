@@ -150,7 +150,8 @@
     v-if="state.showModalUser"
     :open-modal="state.showModalUser"
     @close="state.showModalUser = false"
-    :get_one="true"
+    :get-one="true"
+    :users-list="[state.selectKit.receiving_user_id]"
     @unmount="unmountUser"
     :data-testid="`ModalComplectKit-ModalUsersList${state.keyModalUser}`"
   />
