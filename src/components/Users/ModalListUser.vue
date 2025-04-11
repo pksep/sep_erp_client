@@ -19,9 +19,10 @@
         <UserTableList
           @unmount-user-to-show="setUser"
           :ids="state.userListArr.map(user => user.id) || []"
+          :get-one="props.getOne"
         />
         <div
-          v-if="state.userListArr.length"
+          v-if="state.userListArr.length && !props.getOne"
           class="table-yui-kit__border"
           data-testid="ModalListUser-Table-Wrapper"
         >
@@ -155,7 +156,8 @@ const authStore = useAuthStore();
 
 const emits = defineEmits(['unmount', 'close']);
 const props = withDefaults(defineProps<IModalListUserProps>(), {
-  dataTestid: 'ModalListUser'
+  dataTestid: 'ModalListUser',
+  openModal: false
 });
 
 const state = reactive({
@@ -175,6 +177,7 @@ const response = (): void => {
     emits('unmount', state.userListArr);
   }
   closeModal();
+  console.log(state.openModal);
 };
 
 const removeUser = (userId: number): void => {
@@ -208,7 +211,7 @@ onMounted(async () => {
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   state.loader = false;
 
-  state.openModal = props.openModal;
+  setTimeout(() => (state.openModal = props.openModal ?? true), 10);
 
   if (props.usersList) {
     state.userListArr = state.getUsers.filter(id =>

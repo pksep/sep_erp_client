@@ -250,9 +250,9 @@
     />
     <ModalUsersList
       v-if="state.showModalUser"
-      :key="state.keyModalUser"
-      :get-one="true"
       :open-modal="state.showModalUser"
+      :get-one="true"
+      @close="state.showModalUser = false"
       @unmount="response_user_list"
       data-testid="ModalAddMoving-ModalUsersList"
     />

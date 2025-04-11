@@ -3,32 +3,33 @@ import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
 
 export interface IFilterObject {
-  productionWorkType: StockOrderType;
-  typeOperationId: number | null;
-  employeId: number;
-  searchStr: string;
-  byParents: {
-    productIds: number[];
-    cbedIds: number[];
-    detalIds: number[];
-  };
-  byOrder: {
-    customer: OrderTypeEnum | null;
-    orderId: number | null;
-  };
-  onlyDeficit?: boolean;
+    productionWorkType: StockOrderType;
+    typeOperationId: number | null;
+    employeId: number;
+    searchStr: string;
+    byParents: {
+        productIds: number[];
+        cbedIds: number[];
+        detalIds: number[];
+    };
+    byOrder: {
+        customer: OrderTypeEnum | null;
+        orderId: number | null;
+    };
+    onlyDeficit?: boolean;
 
-  userByProductioinTask: IFiltersByUserProductionTask;
+    userByProductioinTask: IFiltersByUserProductionTask;
 }
 
 export interface IStateBoardFilter {
-  operationModalKey: string | null;
-  keyModalUser: string | null;
+    operationModalKey: string | null;
+    keyModalUser: string | null;
+    showModalUser: boolean;
 
-  filterObject: IFilterObject;
+    filterObject: IFilterObject;
 
-  shipmentsModalKey: null;
-  shipmentsInclude: string[];
-  shipmentsCustomer: OrderTypeEnum[];
-  userInformation: any;
+    shipmentsModalKey: null;
+    shipmentsInclude: string[];
+    shipmentsCustomer: OrderTypeEnum[];
+    userInformation: any;
 }
