@@ -508,7 +508,9 @@ export const useDetalStore = defineStore('detal', {
           item => (this._select_detal.workpiece_characterization[item] = null)
         );
       } else {
-        this._select_detal.workpiece_characterization = null;
+        if (this._select_detal) {
+          this._select_detal.workpiece_characterization = null;
+        }
       }
       this.addOneSelectDetal(this._select_detal);
     },

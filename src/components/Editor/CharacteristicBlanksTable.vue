@@ -201,46 +201,6 @@ const emits = defineEmits([
 
 const detalStore = useDetalStore();
 
-watch(
-  () => props.matZag,
-  () => {
-    state.selectedMaterial = props.matZag;
-
-    state.workpieceCharacterization = useWorkpieceCharacterizationItems(
-      state.selectedMaterial,
-      state.getOneSelectalDetal?.workpiece_characterization
-    );
-  },
-  { immediate: true }
-);
-
-watch(
-  () => props.matZagZam,
-  () => {
-    state.selectedZamMaterial = props.matZagZam;
-  }
-);
-
-watch(
-  () => props.massDetal,
-  () => {
-    updateCharacteristic();
-  }
-);
-
-const unmountMaterial = (materials: ModelMaterial[] | null): void => {
-  state.selectedMaterial = materials[0];
-  emits('change-mat-zag', state.selectedMaterial);
-  if (state.selectedMaterial?.characteristics) {
-    state.workpieceCharacterization = useWorkpieceCharacterizationItems(
-      state.selectedMaterial,
-      null
-    );
-    emits('change', state.workpieceCharacterization);
-  }
-  state.showMaterialListModal = false;
-};
-
 const isAllVariableRecord = (checkedValues): boolean => {
   if (!state.selectedMaterial?.characteristics) return true;
   const keys = Object.keys(checkedValues);
@@ -253,10 +213,7 @@ const isAllVariableRecord = (checkedValues): boolean => {
     ) {
       return true;
     }
-    if (
-      !state.selectedMaterial?.characteristics[key]?.used &&
-      (value === 0 || !checkedValues[key].znach)
-    ) {
+    if (value === 0 || !checkedValues[key].znach) {
       return false;
     }
   }
@@ -268,22 +225,13 @@ const checkedValuesEmit = (value): void => {
   emits('check-variables-records', !isAllVariableRecord(value));
 };
 
-const unmountZamMaterial = (materials: ModelMaterial[]): void => {
-  state.showZamMaterialListModal = false;
-  state.selectedZamMaterial = materials[0];
-
-  emits('change-mat-zag-zam', state.selectedZamMaterial);
-};
-
-const getClearMaterial = (): void => {
-  state.openBanDialog = true;
-};
-
 const updateCharacteristic = (): void => {
   if (!state.workpieceCharacterization?.length) return;
   const densityZnach =
     state.workpieceCharacterization.find(ch => ch.key === 'density')?.znach ||
     1;
+
+  console.log('get-a-density', densityZnach);
 
   const areaCrossSectionalZnach =
     state.workpieceCharacterization.find(ch => ch.key === 'areaCrossSectional')
@@ -306,20 +254,75 @@ const updateCharacteristic = (): void => {
   checkedValuesEmit(state.workpieceCharacterization);
 };
 
+watch(
+  () => props.matZag,
+  () => {
+    state.selectedMaterial = props.matZag;
+
+    state.workpieceCharacterization = useWorkpieceCharacterizationItems(
+      state.selectedMaterial,
+      state.getOneSelectalDetal?.workpiece_characterization
+    );
+    updateCharacteristic();
+    console.log(state.workpieceCharacterization);
+  },
+  { immediate: true }
+);
+
+watch(
+  () => props.matZagZam,
+  () => {
+    state.selectedZamMaterial = props.matZagZam;
+  }
+);
+
+watch(
+  () => props.massDetal,
+  () => {
+    updateCharacteristic();
+  }
+);
+
+const unmountMaterial = (materials: ModelMaterial[] | null): void => {
+  state.selectedMaterial = materials[0];
+  emits('change-mat-zag', state.selectedMaterial);
+  if (state.selectedMaterial?.characteristics) {
+    // detalStore.resetWorkpiceCharacterization({ only: ['trash', 'mass'] });
+    state.workpieceCharacterization = useWorkpieceCharacterizationItems(
+      state.selectedMaterial,
+      null
+    );
+    emits('change', state.workpieceCharacterization);
+  }
+  state.showMaterialListModal = false;
+};
+
+const unmountZamMaterial = (materials: ModelMaterial[]): void => {
+  state.showZamMaterialListModal = false;
+  state.selectedZamMaterial = materials[0];
+
+  emits('change-mat-zag-zam', state.selectedZamMaterial);
+};
+
+const getClearMaterial = (): void => {
+  state.openBanDialog = true;
+};
+
 const clearMaterial = (): void => {
   state.openBanDialog = false;
-  detalStore.resetWorkpiceCharacterization();
   state.selectedMaterial = null;
   state.workpieceCharacterization = useWorkpieceCharacterizationItems(
     state.selectedMaterial,
     state.getOneSelectalDetal?.workpiece_characterization
   );
+  detalStore.resetWorkpiceCharacterization();
   state.showMaterialListModal = true;
 };
 
-onMounted(() => {
+onMounted(async () => {
   state.selectedMaterial = props.matZag;
 
+  detalStore.resetWorkpiceCharacterization();
   state.workpieceCharacterization = useWorkpieceCharacterizationItems(
     state.selectedMaterial,
     state.getOneSelectalDetal?.workpiece_characterization
