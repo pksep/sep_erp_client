@@ -8,10 +8,14 @@
       </tr>
     </thead>
     <tbody class="table-yui-kit__tbody">
-      <template v-for="(label, key) in characteristicLabels" :key="key">
+      <template v-for="(label, key) in state.typeCharacteristics" :key="key">
         <tr class="table-yui-kit__tr" v-if="isShowCharacteristics(key)">
-          <td class="table-yui-kit__td">{{ label.name }}</td>
-          <td class="table-yui-kit__td center">{{ label.unit }}</td>
+          <td class="table-yui-kit__td">
+            {{ characteristicLabels[key].name }}
+          </td>
+          <td class="table-yui-kit__td center">
+            {{ characteristicLabels[key].unit }}
+          </td>
           <td class="table-yui-kit__td">
             <YInputNumber
               size="small"
@@ -52,8 +56,6 @@ const isShowCharacteristics = key => {
 
   return Boolean(rootChars || matChars);
 };
-
-onMounted(() => {});
 
 watch(
   () => props.typeCharacteristics,
@@ -132,6 +134,11 @@ const characteristicLabels = computed(() => ({
   areaCrossSectional: { name: 'Площадь сечения (ПС)', unit: 'метр. кв.' },
   density: { name: 'Плотность (П)', unit: 'кг/м.куб.' }
 }));
+
+onMounted(() => {
+  if (props.typeCharacteristics)
+    state.typeCharacteristics = props.typeCharacteristics;
+});
 </script>
 <style scoped>
 table.table-yui-kit {
