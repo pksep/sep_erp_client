@@ -1,7 +1,11 @@
 <template>
   <div class="shipments-content">
     <div
-      class="table-yui-kit__border table-yui-kit-with-scroll"
+      :class="{
+        'table-yui-kit__border': true,
+        'table-yui-kit-with-scroll': true,
+        'in-modal': props.inModal
+      }"
       @scroll="e => nextTick(() => !props.inModal && callPagination(e))"
     >
       <table class="table-yui-kit" id="tableshipments">
@@ -105,6 +109,7 @@
                     function: () => openDescription(shipments.description)
                   }
                 ]"
+                tooltip="Комплектация, примечание и др."
               />
             </td>
             <td class="table-yui-kit__td" width="64">{{ index + 1 }}</td>
@@ -120,6 +125,9 @@
               @click="state.selectedProductId = shipments.product?.id"
             >
               {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
+              <span class="warning-block" v-if="shipments.bron">
+                <YIcon name="alert-triangle" width="20" height="20" />
+              </span>
             </td>
             <td class="table-yui-kit__td" width="69">
               {{ shipments.kol }}
@@ -148,12 +156,12 @@
             <td
               :class="{
                 'table-yui-kit__td left': true,
-                link: !!shipments.buyer
+                link: !!shipments.company
               }"
               width="179"
               @click="openBuyerModal(shipments.company_id)"
             >
-              {{ shipments.buyer ? shipments.buyer?.name : 'нет' }}
+              {{ shipments.company ? shipments.company?.name : 'нет' }}
             </td>
             <td class="table-yui-kit__td" width="122">
               <div class="td-flex">
@@ -188,7 +196,7 @@
               />
             </td>
             <td class="table-yui-kit__td left" width="119">
-              {{ dateToFormat(shipments.date_order) }}
+              {{ dateToFormat(shipments.date_shipments) }}
             </td>
             <td class="table-yui-kit__td left" width="119">
               {{
@@ -215,6 +223,7 @@
         v-if="state.showDescriptionModal"
         :open-modal="state.showDescriptionModal"
         :parametrs="state.description"
+        @close="state.showDescriptionModal = false"
       />
       <ModalOpenFile
         :parametrs="state.itemFiles"
@@ -275,6 +284,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentComplect.vue';
 import UrgencyCalendar from '@/components/IssueShipment/UrgencyCalendar.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
+import Loader from '@/UI/Loader.vue';
 
 const shipmentsStore = useShipmentStore();
 
@@ -295,7 +305,6 @@ const state = reactive({
   komplect_generate_key: random(1, 999),
 
   showDescriptionModal: false,
-  descriptionKey: random(1, 999),
   description: '',
 
   itemFiles: null,
@@ -414,7 +423,6 @@ const openShipmentModal = (shipment: ModelShipments) => {
 
 const openDescription = description => {
   state.showDescriptionModal = true;
-  state.descriptionKey = random(1, 999);
   state.description = description;
 };
 
@@ -475,7 +483,7 @@ const updateData = async () => {
     offset: state.currentPage,
     status: props.shipmentStatus,
     date_range: state.range,
-    buyer_id: state.buyerIdFromProps,
+    company_id: state.buyerIdFromProps,
     search_str: state.searchString
   });
   state.loader = false;
@@ -530,7 +538,12 @@ div.shipments-content {
 
 div.table-yui-kit__border {
   overflow: scroll;
+  height: calc(100vh - 315px);
   max-height: calc(100vh - 315px);
+
+  &.in-modal {
+    height: inherit;
+  }
 
   &::-webkit-scrollbar {
     height: 10px;
@@ -551,7 +564,7 @@ div.table-yui-kit__border {
 
       & tr.table-yui-kit__tr {
         & th.table-yui-kit__th {
-          padding: 7px 4px;
+          padding: 5px;
 
           & .search {
             width: 566px;
@@ -582,6 +595,7 @@ div.table-yui-kit__border {
 
         & td.table-yui-kit__td {
           word-break: break-word;
+          overflow: visible;
           &.left {
             text-align: left;
 
@@ -594,6 +608,14 @@ div.table-yui-kit__border {
               cursor: pointer;
               color: var(--blue1);
               text-decoration: underline;
+              position: relative;
+
+              & .warning-block {
+                position: absolute;
+                right: 5px;
+                top: 50%;
+                transform: translateY(-50%);
+              }
             }
           }
 

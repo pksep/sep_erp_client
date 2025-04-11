@@ -599,7 +599,7 @@ export const routes = [
     component: ProductionTask
   },
   {
-    path: '/create-production-task',
+    path: '/create-production-task/:productionType',
     name: 'Создание производственного задания',
     component: CreateProductionTask
   },

@@ -36,17 +36,13 @@ const closeModal = () => {
 onMounted(() => {
   state.openModal = true;
   if (props.parametrs) state.description = props.parametrs;
-  state.openModal = props.openModal;
+  state.openModal = props.openModal ?? true;
 });
 </script>
 
 <style scoped>
 dialog.modal-yui-kit.modal-description {
-  display: grid;
-  min-height: 100vh;
-  width: 30.87%;
-  z-index: 10;
-  position: fixed;
+  width: 30%;
   padding: 30px;
   border-top-left-radius: 10px;
   border-bottom-left-radius: 10px;

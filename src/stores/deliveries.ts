@@ -1,7 +1,7 @@
 import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 
-export const useDeliveriesStore = defineStore('providers', {
+export const useDeliveriesStore = defineStore('deliveries', {
   state: () => ({
     _deliveries: [],
     _deliveriesCount: 0
@@ -29,6 +29,7 @@ export const useDeliveriesStore = defineStore('providers', {
     },
 
     async fetchGetDeliveriesPagination(data) {
+      data.page++;
       const res = await Req(`api/deliveries/pagination`, {
         method: 'post',
         headers: {

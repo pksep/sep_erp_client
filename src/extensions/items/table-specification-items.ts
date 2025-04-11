@@ -3,21 +3,35 @@ type specificationItemsType = {
   title: string;
 };
 
-export const useSpecificationItems = ({ entity }): specificationItemsType[] => [
-  {
-    entities: entity.cbed,
-    title: 'Сборочная единица (Тип Сб)'
-  },
-  {
-    entities: entity.detal,
-    title: 'Детали (Тип Д)'
-  },
-  {
-    entities: entity.pokDet,
-    title: 'Стандартные или покупные детали (Тип ПД)'
-  },
-  {
-    entities: entity.material,
-    title: 'Расходные материалы (Тип РМ)'
-  }
-];
+const multiplyEntity = (entities: any[], kol: number): any[] => {
+  return (
+    entities?.map(entity => ({
+      ...entity,
+      quantity: entity.quantity * kol
+    })) || []
+  );
+};
+
+export const useSpecificationItems = ({
+  entity,
+  kol = 1
+}): specificationItemsType[] => {
+  return [
+    {
+      entities: multiplyEntity(entity.cbed, kol),
+      title: 'Сборочная единица (Тип Сб)'
+    },
+    {
+      entities: multiplyEntity(entity.detal, kol),
+      title: 'Детали (Тип Д)'
+    },
+    {
+      entities: multiplyEntity(entity.pokDet, kol),
+      title: 'Стандартные или покупные детали (Тип ПД)'
+    },
+    {
+      entities: multiplyEntity(entity.material, kol),
+      title: 'Расходные материалы (Тип РМ)'
+    }
+  ];
+};

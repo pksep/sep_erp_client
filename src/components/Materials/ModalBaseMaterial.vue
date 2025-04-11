@@ -25,11 +25,11 @@
  * Кликнул на "Комплектация - Добавить" Выбрать "Стандартную или покупную деталь (тип ПД)"
  */
 import { reactive, computed, onMounted } from 'vue';
-import BaseModal from '@/layouts/BaseModal';
-import MaterialTableList from '@/components/Materials/MaterialTableList';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
-import { IModalBaseMaterialProps } from '@/components/Materials/interfaces/interfaces';
+import BaseModal from '@/layouts/BaseModal';
+import MaterialTableList from '@/components/Materials/MaterialTableList';
+import type { IModalBaseMaterialProps } from '@/components/Materials/interfaces/interfaces';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
@@ -37,13 +37,14 @@ const props = withDefaults(defineProps<IModalBaseMaterialProps>(), {
   matLightList: false
 });
 
-const emits = defineEmits(['responsMaterial', 'unmount']);
+const emits = defineEmits(['respons-material', 'unmount']);
 
 const state = reactive({
   material: null,
   isDisabled: true,
   materialList: [],
   pokDetList: [],
+  openBanDialog: false,
   openModal: false,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseMaterial', 'changeEverything')
@@ -55,7 +56,7 @@ const unmountSetMaterial = (newMaterial): void => {
   state.isDisabled = !(typeof state.material === 'object');
 };
 
-const response = (list): void => emits('responsMaterial', list);
+const response = (list): void => emits('respons-material', list);
 
 const getListMaterial = (): Array =>
   props.instanMaterial == 2 ? state.pokDetList : state.materialList;
@@ -91,9 +92,7 @@ onMounted(async () => {
 
 const closeModal = (): void => {
   state.openModal = false;
-  setTimeout(() => {
-    emits('unmount');
-  }, 100);
+  emits('unmount');
 };
 </script>
 

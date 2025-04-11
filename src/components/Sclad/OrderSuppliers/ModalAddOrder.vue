@@ -400,7 +400,7 @@
         >
           <p data-testid="ModalAddOrder-ProductionTable-SelectedCount">
             <strong>Выбрано: </strong>
-            {{ state.select_sclad_object.length }}
+            {{ state.selectScladObject.length }}
           </p>
           <div
             class="table-scroll"
@@ -466,7 +466,7 @@
                 >
                   <th colspan="10">
                     <Search
-                      :placeholder="'Поиск по обозначению и наименованию'"
+                      :placeholder="'Поиск по Обозначению и Наименованию'"
                       @unmount="keySearch"
                       data-testid="ModalAddOrder-ProductionTable-SearchInput"
                     />
@@ -618,7 +618,7 @@
     />
 
     <ModalProvider
-      :key="state.key_provider_modal"
+      :key="state.keyProviderModal"
       v-if="state.allProvider.length"
       :allProvider="state.allProvider"
       :getProvider="true"
@@ -627,8 +627,8 @@
     />
 
     <ModalNewPosition
-      :key="state.key_position"
-      v-if="state.show_position"
+      :key="state.keyPosition"
+      v-if="state.showPosition"
       @unmount="unmount_position"
       :data-testid="`ModalAddOrder-Modals-ModalNewPosition${state.keyPosition}`"
     />
@@ -662,8 +662,8 @@
     />
 
     <ModalShipmentsToIzed
-      v-if="state.shipments_key"
-      :key="state.shipments_key"
+      v-if="state.shipmentsKey"
+      :key="state.shipmentsKey"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
       :acess="state.hasAcess"
@@ -672,9 +672,9 @@
 
     <ModalStartProduction
       :acess="state.hasAcess"
-      v-if="state.paremetrs_for_start_production"
-      :parametrs="state.paremetrs_for_start_production"
-      :key="state.production_modal_key"
+      v-if="state.paremetrsForStartProduction"
+      :parametrs="state.paremetrsForStartProduction"
+      :key="state.productionModalKey"
       @unmount="unmountStartProduction"
       :data-testid="`ModalAddOrder-Modals-ModalStartProduction${state.productionModalKey}`"
     />
@@ -700,29 +700,24 @@ import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
 import { reactive, onMounted, computed, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
-import { useDetalStore } from '@/stores/detal';
-import { useCbedStore } from '@/stores/cbed';
-import { useProductStore } from '@/stores/product';
 import { useScladStore } from '@/stores/sclad';
 import { useDeficitStore } from '@/stores/deficit';
+import { useCompanyStore } from '@/stores/company';
 import { IModalAddOrderProps } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import {
   returnEzName,
   posToDeliveries,
   returnTypePosition,
   dateToTimestampFormat,
-  IzdType
+  IzdType,
+  EnumCompanyType
 } from '@sep-erp-server/zod-shared';
-import { useCompanyStore } from '@/stores/company';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared';
+import { handleScroll } from '@/utils/pagination';
 import { useDeliveriesStore } from '@/stores/deliveries';
 
-const companyStore = useCompanyStore();
+const companiesStore = useCompanyStore();
 const deliveriesStore = useDeliveriesStore();
 const deficitStore = useDeficitStore();
-const productStore = useProductStore();
-const cbedStore = useCbedStore();
-const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 const scladStore = useScladStore();
 const authStore = useAuthStore();
@@ -733,52 +728,57 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const state = reactive({
+  searchString: '',
+  page: 0,
+  items: [],
+  entityType: null,
+
   date_shipments: new Date().toLocaleString('ru-RU').split(',')[0],
   docFiles: [],
   keyWhenModalGenerate: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
   showModalFiles: false,
   isChangeFolderFile: false,
-  name_check: '',
+  nameCheck: '',
   formData: new FormData(),
 
-  key_provider_modal: random(1, 999),
-  allProvider: companyStore.allCompanies,
+  keyProviderModal: random(1, 999),
+  allProvider: [],
   provider: null,
-  number_check: '',
+  numberCheck: '',
   nds: 20,
   count: 0,
-  position_lists: [],
+  positionLists: [],
   description: '',
 
-  selected_material: null,
+  selectedMaterial: null,
 
-  select_material: null,
-  key_position: random(1, 999),
-  show_position: false,
-  id_product: null,
-  table_key: random(1, 999),
-  is_empty: false,
+  selectMaterial: null,
+  keyPosition: random(1, 999),
+  showPosition: false,
+  idProduct: null,
+  tableKey: random(1, 999),
+  isEmpty: false,
 
-  detal_modal_key: null,
-  cbed_modal_key: null,
-  product_modal_key: null,
-  parametrs_object: null,
+  detalModalKey: null,
+  cbedModalKey: null,
+  productModalKey: null,
+  parametrsObject: null,
 
   typeComing: '',
   idForSchipment: null,
   typeForShipment: null,
-  shipments_key: null,
-  select_sclad_object: [],
+  shipmentsKey: null,
+  selectScladObject: [],
 
-  paremetrs_for_start_production: null,
-  production_modal_key: null,
+  paremetrsForStartProduction: null,
+  productionModalKey: null,
 
   loader: false,
   getAllMaterials: computed(() => materialStore.getAllMaterials),
-  allDetal: computed(() => detalStore.allDetal),
-  allCbed: computed(() => cbedStore.allCbed),
-  allProduct: computed(() => productStore.allProduct),
+
+  getRemains: computed(() => scladStore.getRemains),
+  getRemainsCount: computed(() => scladStore.getRemainsCount),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',
@@ -791,18 +791,18 @@ const state = reactive({
 
 watch(
   () => state.typeComing,
-  async function (news) {
+  async () => {
     state.loader = true;
-    if (news === 'Изделии') await scladStore.fetchRemains(IzdType.product);
-    if (news === 'Сборки') await scladStore.fetchRemains(IzdType.cbed);
-    if (news === 'Детали') await scladStore.fetchRemains(IzdType.detal);
-
+    scladStore.clearRemains();
+    clearPaginationData();
+    state.entityType = getRypeObject();
+    await updateData();
     state.loader = false;
   }
 );
 
 const unmount_table = obj => {
-  state.selected_material = obj.obj;
+  state.selectedMaterial = obj.obj;
 };
 
 const unmount_position = mat_l => {
@@ -813,8 +813,8 @@ const unmount_position = mat_l => {
 
   if (mat_l && mat_l.length) {
     for (const mat of mat_l) {
-      state.selected_material = mat.obj;
-      state.selected_material.type = mat.type;
+      state.selectedMaterial = mat.obj;
+      state.selectedMaterial.type = mat.type;
       pushMaterial();
     }
   }
@@ -825,14 +825,14 @@ const unmount = (e: HTMLFormElement): void => {
 
   state.formData = e.formData;
   if (state.formData.get('document'))
-    state.name_check = state.formData.get('document')['name'];
+    state.nameCheck = state.formData.get('document')['name'];
 };
 
 const unmount_provider = provider => {
   if (provider) state.provider = provider;
 
-  state.id_product = provider.id;
-  state.table_key = random(1, 999);
+  state.idProduct = provider.id;
+  state.tableKey = random(1, 999);
 };
 
 const unmount_date_picters = val => {
@@ -845,11 +845,11 @@ const returnEzNames = ez => {
 
 const addObjectToScad = (obj, el) => {
   if (el.classList.contains('checkbox_block_select')) {
-    state.select_sclad_object = state.select_sclad_object.filter(
+    state.selectScladObject = state.selectScladObject.filter(
       el => el.id !== obj.id
     );
   } else {
-    state.select_sclad_object.push({
+    state.selectScladObject.push({
       ...obj,
       my_kolvo: obj?.my_kolvo || 0
     });
@@ -865,18 +865,18 @@ const unmountStartProduction = (): void => {
   allSelectElements.forEach(el => el.classList.remove('checkbox_block_select'));
 
   const type = getRypeObject();
-  state.select_sclad_object.forEach(el => {
+  state.selectScladObject.forEach(el => {
     if (type === IzdType.detal)
       el.production_ordered += Number(el?.my_kolvo) || 0;
     else el.production_ordered += Number(el?.my_kolvo) || 0;
   });
 
-  state.select_sclad_object = [];
+  state.selectScladObject = [];
 };
 
 const changeCountForObject = (val, el) => {
   el.my_kolvo = Number(val);
-  state.select_sclad_object = state.select_sclad_object.map(element => {
+  state.selectScladObject = state.selectScladObject.map(element => {
     return element.id === el.id
       ? {
           ...element,
@@ -905,80 +905,80 @@ const addDock = val => {
 };
 
 const addProvider = async () => {
-  await companyStore.fetchAllCompaniesPagination({
-    page: 0,
+  const res = await companiesStore.fetchAllCompaniesPagination({
     filterByTypes: [EnumCompanyType.provider]
   });
-  state.key_provider_modal = random(1, 999);
+  state.allProvider = res;
+  state.keyProviderModal = random(1, 999);
 };
 
 const selectDeficitMaterial = mat => {
-  state.selected_material = mat;
+  state.selectedMaterial = mat;
 };
 
 const pushMaterial = () => {
   const new_position = posToDeliveries(
-    state.selected_material,
-    state.position_lists
+    state.selectedMaterial,
+    state.positionLists
   );
-  state.selected_material = null;
+  state.selectedMaterial = null;
 
   if (!new_position) return false;
 
-  state.position_lists.push(new_position);
+  state.positionLists.push(new_position);
 };
 
 const editDesignation = (inx, val) => {
-  state.position_lists[inx].designation = val;
+  state.positionLists[inx].designation = val;
 };
 
 const editKol = (inx, val) => {
   const check = toNumber(val);
-  if (!check || val < 1) return (state.position_lists[inx].kol = 1);
+  if (!check || val < 1) return (state.positionLists[inx].kol = 1);
 
-  state.position_lists[inx].kol = toNumber(val);
+  state.positionLists[inx].kol = toNumber(val);
 };
 
 const editSum = (inx, val) => {
-  state.position_lists[inx].sum = val;
+  state.positionLists[inx].sum = val;
   changeMainSum();
 };
 
 const editDescription = (inx, val) => {
-  state.position_lists[inx].description = val;
+  state.positionLists[inx].description = val;
 };
 
 const changeMainSum = () => {
   state.count = 0;
-  if (state.position_lists.length) {
-    state.position_lists.forEach(
+  if (state.positionLists.length) {
+    state.positionLists.forEach(
       s => (state.count = Number(state.count) + Number(s.sum) * Number(s.kol))
     );
   }
 };
 
 const newPosition = () => {
-  state.key_position = random(1, 999);
-  state.show_position = true;
+  state.keyPosition = random(1, 999);
+  state.showPosition = true;
 };
 
 const clear = () => {
-  state.position_lists = [];
+  state.positionLists = [];
   state.count = 0;
 };
 
 const clearToSelect = () => {
-  if (!state.select_material) return 0;
-  state.position_lists = state.position_lists.filter(
-    e => e.id != state.select_material.id
+  if (!state.selectMaterial) return 0;
+  state.positionLists = state.positionLists.filter(
+    e => e.id != state.selectMaterial.id
   );
 };
 
-const setSelected = material => (state.select_material = material);
+const setSelected = material => (state.selectMaterial = material);
 
 const checkMaterialList = () => {
-  if (!state.position_lists.length) return false;
-  for (const mat of state.position_lists) {
+  if (!state.positionLists.length) return false;
+  for (const mat of state.positionLists) {
     if (!Number(mat.units_type) || !mat.units_type) mat.units_type = 1;
   }
 };
@@ -995,40 +995,40 @@ const showShipments = izd => {
   const type = getRypeObject();
   state.typeForShipment = type;
   state.idForSchipment = izd.id;
-  state.shipments_key = random(1, 999);
+  state.shipmentsKey = random(1, 999);
 };
 
 const save = async () => {
   if (state.typeComing !== 'Поставщики') {
-    if (!state.select_sclad_object.length)
+    if (!state.selectScladObject.length)
       return showMessage(
         '',
         'Сначала выберите объекты для запуска в производство',
         'i'
       );
 
-    state.paremetrs_for_start_production = {
-      izd: state.select_sclad_object,
+    state.paremetrsForStartProduction = {
+      izd: state.selectScladObject,
       type: getRypeObject()
     };
 
-    state.production_modal_key = random(1, 999);
+    state.productionModalKey = random(1, 999);
     return 0;
   }
 
   if (!state.provider) return showMessage('', 'Выберите поставщика', 'w');
-  if (!state.position_lists.length)
+  if (!state.positionLists.length)
     return showMessage('', 'Выберите позиции для прихода', 'w');
-  if (!state.number_check) return showMessage('', 'Введите номер счета', 'w');
+  if (!state.numberCheck) return showMessage('', 'Введите номер счета', 'w');
   checkMaterialList();
 
   state.formData.append('provider_id', state.provider.id);
-  state.formData.append('number_check', state.number_check);
+  state.formData.append('number_check', state.numberCheck);
   state.formData.append('nds', `${state.nds}`);
   state.formData.append('count', `${state.count}`);
   state.formData.append(
     'delivery_position_list',
-    JSON.stringify(state.position_lists)
+    JSON.stringify(state.positionLists)
   );
 
   state.formData.append(
@@ -1057,54 +1057,87 @@ const save = async () => {
 
 const editVariables = order => {
   state.provider = order.provider;
-  state.number_check = order.number_check;
+  state.numberCheck = order.number_check;
   state.nds = order.nds;
   state.count = order.count;
   state.description = order.description;
 
   if (order.product) {
     try {
-      state.position_lists = JSON.parse(order.product);
+      state.positionLists = JSON.parse(order.product);
     } catch (e) {
       console.error(e);
     }
   }
 
   if (order.documents && order.documents.length) {
-    state.name_check = order.documents[0].name;
+    state.nameCheck = order.documents[0].name;
     state.docFiles = order.documents;
   }
 
   state.date_shipments = order.date_shipments;
 };
 
-const keySearch = str => {
-  if (state.typeComing === 'Изделии') productStore.searchProduct(String(str));
-  if (state.typeComing === 'Сборки') cbedStore.searchCbed(String(str));
-  if (state.typeComing === 'Детали')
-    detalStore.filterDetalToDesignation(String(str));
+const keySearch = async (str: string) => {
+  state.loader = true;
+  clearPaginationData();
+  scladStore.clearRemains();
+  state.searchString = str;
+  await updateData();
+  state.loader = false;
 };
 
 const showProd = izd => {
   if (state.typeComing === 'Изделии') {
-    state.product_modal_key = random(1, 999);
-    state.parametrs_object = izd.id;
+    state.productModalKey = random(1, 999);
+  } else if (state.typeComing === 'Сборки') {
+    state.cbedModalKey = random(1, 999);
+  } else if (state.typeComing === 'Детали') {
+    state.detalModalKey = random(1, 999);
   }
-  if (state.typeComing === 'Сборки') {
-    state.cbed_modal_key = random(1, 999);
-    state.parametrs_object = izd.id;
-  }
-  if (state.typeComing === 'Детали') {
-    state.detal_modal_key = random(1, 999);
-    state.parametrs_object = izd.id;
+  state.parametrsObject = izd.id;
+};
+
+const updateData = async () => {
+  state.loader = true;
+  if (state.entityType)
+    await scladStore.fetchRemainsPagination({
+      page: state.page,
+      typeObject: state.entityType,
+      searchString: state.searchString
+    });
+  state.loader = false;
+};
+
+const paginationFetch = async () => {
+  if (state.getRemains.length) {
+    state.loader = true;
+    state.page += 1;
+    await updateData();
+    state.loader = false;
   }
 };
 
-onMounted(async () => {
-  state.loader = true;
-  await deficitStore.fetchGetAllDeficitPPM();
-  state.loader = false;
+const clearPaginationData = () => {
+  state.page = 0;
+  state.searchString = '';
+};
 
+const callPagination = event => {
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    filesCount: state.getRemainsCount,
+    allFilesLength: state.getRemains.length,
+    state: state,
+    scrollElement: '.table-scroll',
+    el: document
+  });
+};
+
+onMounted(async () => {
+  scladStore.clearRemains();
+  await updateData();
   if (props.orderParametr) editVariables(props.orderParametr);
 });
 </script>
@@ -1112,7 +1145,7 @@ onMounted(async () => {
 <style scoped>
 .table-scroll {
   height: 450px;
-  overflow: auto;
+  overflow-y: scroll;
 }
 .header_block * {
   margin-left: 5px;

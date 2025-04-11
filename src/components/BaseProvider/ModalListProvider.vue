@@ -1,9 +1,5 @@
 <template>
-  <YModal
-    :open="state.openModal"
-    @close="closeModal"
-    class="modal-providers right-menu-modal"
-  >
+  <YModal :open="state.openModal" @close="closeModal" class="modal-providers">
     <div class="modal-providers-content">
       <h3>Добавить поставщика</h3>
       <h4>База поставщиков</h4>

@@ -2053,7 +2053,7 @@ const state = reactive({
   shipmentsList: [],
   avaPath: '',
   setToScladKits: false,
-
+  isWatchCount: true,
   showZagParam: false,
   allBuyer: computed(() => companyStore.allCompanies),
   hasAcess: computed(() =>
@@ -2067,30 +2067,34 @@ const { sortedShipmentsAndWorkings, counAllKolvoIzd } =
 
 watch(
   () => state.myCount,
-  newVal => {
+  async newVal => {
     const maxMeKol = moreMinusNum(state.actualScladShips - state.ass.collected);
+    if (state.isWatchCount) {
+      state.isWatchCount = false;
+      if (newVal > maxMeKol) {
+        state.myCount = maxMeKol;
+        showMessage(
+          '',
+          'Скомплектованных наборов не может быть больше заказанных + скомплектованных наборов',
+          'w'
+        );
+      } else if (newVal < 1) {
+        state.myCount = 1;
+        showMessage(
+          '',
+          'Скомплектованных наборов не может быть меньше единицы',
+          'w'
+        );
+      }
+      await nextTick();
+      state.isWatchCount = true;
 
-    if (newVal > maxMeKol) {
-      state.myCount = maxMeKol;
-      return showMessage(
-        '',
-        'Скомплектованных наборов не может быть больше заказанных + скомплектованных наборов',
-        'w'
-      );
-    } else if (newVal < 1) {
-      state.myCount = 1;
-      return showMessage(
-        '',
-        'Скомплектованных наборов не может быть меньше единицы',
-        'w'
-      );
+      state.isAllKompillet = true;
+
+      state.miniLoader = true;
+      watchCountsForComplit();
+      setTimeout(() => (state.miniLoader = false), 1000);
     }
-
-    state.isAllKompillet = true;
-
-    state.miniLoader = true;
-    watchCountsForComplit();
-    setTimeout(() => (state.miniLoader = false), 1000);
   }
 );
 

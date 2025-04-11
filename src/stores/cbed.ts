@@ -55,7 +55,7 @@ export const useCbedStore = defineStore('cbed', {
     },
     async getAllCbedPagination(data, deleteOlds = false) {
       if (abortController && data.page === 0) {
-        abortController.abort();
+        abortController.abort(false);
       }
 
       abortController = new AbortController();
@@ -361,7 +361,7 @@ export const useCbedStore = defineStore('cbed', {
 
         return result;
       } catch (error) {
-        console.error(error);
+        // Intentionally ignoring the error
       }
     },
     reverseMidlevareCbed() {
@@ -440,7 +440,7 @@ export const useCbedStore = defineStore('cbed', {
           try {
             if (product.listCbed) pars = product.listCbed;
           } catch (e) {
-            console.error(e);
+            // Intentionally ignoring the error
           }
           if (prod.id == cb.id) {
             const cbed_new = cb;

@@ -1,39 +1,30 @@
 <template>
   <div>
     <div>
-      <h3 data-testid="TaskByUser-Title-TaskId">
-        Производственное задание № {{ props.task?.id }} от
-        {{ getDateProuctionTask() }}
-      </h3>
-      <p data-testid="TaskByUser-User-Login">
-        Сотрудник: <span class="bold">{{ props.task?.user?.login }}</span>
-      </p>
-      <p>Операции:</p>
-      <table class="operation-table" data-testid="TaskByUser-OperationTable">
-        <thead class="th_black" data-testid="TaskByUser-OperationTable-Header">
-          <tr>
-            <th>№</th>
-            <th>Наименование</th>
-          </tr>
-        </thead>
-        <tbody data-testid="TaskByUser-OperationTable-Body">
-          <tr
-            data-testid="TaskByUser-OperationTable-Row"
-            v-for="(operation, inx) of state.operations"
-            :key="inx"
-          >
-            <td data-testid="TaskByUser-OperationTable-Number" class="center">
-              {{ inx + 1 }}
-            </td>
-            <td class="center" data-testid="TaskByUser-OperationTable-Name">
-              {{ operation.full_name }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="header-information">
+        <div>
+          <h3 data-testid="Executive-Title-TaskId">
+            Производственное задание № {{ props.task?.id }} от
+            {{ getDateProuctionTask() }}
+          </h3>
+          <p data-testid="Executive-User-Login" v-if="props.showUser">
+            Сотрудник: <span class="bold">{{ props.task?.user?.login }}</span>
+          </p>
+        </div>
+        <div>
+          <textarea
+            maxlength="250"
+            cols="30"
+            rows="10"
+            placeholder="Примечание"
+            v-model="state.description"
+            data-testid="TableOperation-Note-Textarea"
+          ></textarea>
+        </div>
+      </div>
 
-      <table data-testid="TaskByUser-PlanTable">
-        <thead data-testid="TaskByUser-PlanTable-Header">
+      <table data-testid="Executive-PlanTable">
+        <thead data-testid="Executive-PlanTable-Header">
           <tr class="th_black">
             <th rowspan="2">№</th>
             <th rowspan="2">Тип сущности</th>
@@ -56,13 +47,14 @@
           </tr>
         </thead>
         <tbody
-          data-testid="TaskByUser-PlanTable-Body"
+          data-testid="Executive-PlanTable-Body"
           v-for="(item, inx) of state.getPlanSelected"
           :key="inx"
+          class="td-row"
         >
-          <tr data-testid="TaskByUser-PlanTable-Row">
+          <tr data-testid="Executive-PlanTable-Row">
             <td
-              data-testid="TaskByUser-PlanTable-Number"
+              data-testid="Executive-PlanTable-Number"
               :rowspan="getRowspan(item)"
               class="center"
             >
@@ -73,7 +65,7 @@
               :rowspan="getRowspan(item)"
               class="center"
               v-if="item?.detal_id"
-              data-testid="TaskByUser-PlanTable-Type"
+              data-testid="Executive-PlanTable-Type"
             >
               Д
             </td>
@@ -81,7 +73,7 @@
               :rowspan="getRowspan(item)"
               class="center"
               v-if="item?.product_id"
-              data-testid="TaskByUser-PlanTable-Type"
+              data-testid="Executive-PlanTable-Type"
             >
               Изд.
             </td>
@@ -89,29 +81,39 @@
               :rowspan="getRowspan(item)"
               class="center"
               v-if="item?.cbed_id"
-              data-testid="TaskByUser-PlanTable-Type"
+              data-testid="Executive-PlanTable-Type"
             >
               СБ.
             </td>
-            <!-- Тип сущности -->
+
             <td
-              data-testid="TaskByUser-PlanTable-Designation"
               :rowspan="getRowspan(item)"
               class="center"
+              data-testid="Executive-PlanTable-Type"
+            >
+              <AvaTable :document-path="item?.entity?.ava_path" />
+            </td>
+            <!-- Тип сущности -->
+            <td
+              data-testid="Executive-PlanTable-Designation"
+              :rowspan="getRowspan(item)"
+              class="center"
+              @click="openModal(item)"
             >
               {{ item.entity?.designation }}
             </td>
             <!-- Обозначение -->
             <td
-              data-testid="TaskByUser-PlanTable-Name"
+              data-testid="Executive-PlanTable-Name"
               :rowspan="getRowspan(item)"
               class="center"
+              @click="openModal(item)"
             >
               {{ item.entity?.name }}
             </td>
             <!-- Наименование -->
             <td
-              data-testid="TaskByUser-PlanTable-PlanDate"
+              data-testid="Executive-PlanTable-PlanDate"
               :rowspan="getRowspan(item)"
               class="center"
             >
@@ -119,7 +121,7 @@
             </td>
             <!-- Дата план. отгрузки -->
             <td
-              data-testid="TaskByUser-PlanTable-Quantity"
+              data-testid="Executive-PlanTable-Quantity"
               :rowspan="getRowspan(item)"
               class="center"
             >
@@ -129,7 +131,7 @@
             <td
               :rowspan="getRowspan(item)"
               class="center"
-              data-testid="TaskByUser-PlanTable-LeftToDo"
+              data-testid="Executive-PlanTable-LeftToDo"
             >
               {{ leftToDo(item) }}
             </td>
@@ -137,13 +139,13 @@
             <td
               :rowspan="getRowspan(item)"
               class="center"
-              data-testid="TaskByUser-PlanTable-TimeForDone"
+              data-testid="Executive-PlanTable-TimeForDone"
             ></td>
             <!-- Время на изготовление мин./ч. -->
             <td
               :rowspan="getRowspan(item)"
               class="center"
-              data-testid="TaskByUser-PlanTable-PreviousOperation"
+              data-testid="Executive-PlanTable-PreviousOperation"
             >
               {{ item.userOperations.before?.full_name || '-' }}
             </td>
@@ -151,7 +153,7 @@
             <td
               :rowspan="getRowspan(item)"
               class="center"
-              data-testid="TaskByUser-PlanTable-CurrentOperation"
+              data-testid="Executive-PlanTable-CurrentOperation"
             >
               {{ item.userOperations.current?.full_name }}
             </td>
@@ -164,7 +166,7 @@
             <td
               class="center"
               :rowspan="getRowspan(item)"
-              data-testid="TaskByUser-PlanTable-AddMark"
+              data-testid="Executive-PlanTable-AddMark"
             >
               <img
                 src="@/assets/img/link.jpg"
@@ -178,23 +180,23 @@
           <tr
             v-for="emPosition of marksByProductionTask(item) || []"
             :key="emPosition.id"
-            data-testid="TaskByUser-PlanTable-SubRow"
+            data-testid="Executive-PlanTable-SubRow"
           >
             <td
               class="center"
-              data-testid="TaskByUser-PlanTable-SubRow-DateBuild"
+              data-testid="Executive-PlanTable-SubRow-DateBuild"
             >
               {{ emPosition.date_build }}
             </td>
             <td
               class="center"
-              data-testid="TaskByUser-PlanTable-SubRow-ExecutionTime"
+              data-testid="Executive-PlanTable-SubRow-ExecutionTime"
             >
               {{ emPosition.execution_time }}
             </td>
             <td
               class="center"
-              data-testid="TaskByUser-PlanTable-SubRow-Quantity"
+              data-testid="Executive-PlanTable-SubRow-Quantity"
             >
               {{ emPosition.kol }}
             </td>
@@ -217,16 +219,42 @@
           : ProductionOperationType.metalworking
       "
       @unmount="unmountMarksCreate"
-      data-testid="TaskByUser-ModalMark"
+      data-testid="Executive-ModalMark"
+    />
+
+    <ModalDetal
+      :key="state.modalDetalKey"
+      v-if="state.modalDetalKey"
+      :id="state.entityId"
+      :data-testid="`Executive-Modal-Detal${state.entityId}`"
+    />
+
+    <ModalCbed
+      :key="state.modalCbedKey"
+      v-if="state.modalCbedKey"
+      :id="state.entityId"
+      :data-testid="`Executive-Modal-Cbed${state.entityId}`"
+    />
+
+    <ModalProduct
+      :key="state.modalProductKey"
+      v-if="state.modalProductKey"
+      :id="state.entityId"
+      :data-testid="`Executive-Modal-Product${state.entityId}`"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { reactive, computed, onMounted } from 'vue';
+import { reactive, computed } from 'vue';
 import ModalMark from '@/components/Sclad/ModalMark';
 import { uniqueId } from 'lodash';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
+import random from 'lodash';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import AvaTable from '@/UI/AvaTable';
 import {
   dateToFormat,
   ModelMarks,
@@ -234,20 +262,25 @@ import {
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 
-const props = withDefaults(
-  defineProps<{
-    task;
-  }>(),
-  {}
-);
+interface IExecutiveProps {
+  task;
+  showUser: boolean;
+}
+
+const props = withDefaults(defineProps<IExecutiveProps>(), {});
 
 const state = reactive({
-  operations: [],
   getPlanSelected: computed(() => props.task.workingPosition),
 
   markModalKey: null,
   selectOperation: null,
-  selectProductionOperation: null
+  selectProductionOperation: null,
+
+  modalProductKey: null,
+  modalCbedKey: null,
+  modalDetalKey: null,
+
+  entityId: null
 });
 
 const unmountMarksCreate = (newMark: any): void => {
@@ -297,11 +330,18 @@ const leftToDo = (item: any): number => {
   return moreMinusNum(item.myQuantity - createByMarks);
 };
 
-onMounted(() => {
-  state.getPlanSelected.forEach(position =>
-    state.operations.push(position.userOperations.current)
-  );
-});
+const openModal = (item: any): void => {
+  if (item.product_id) {
+    state.entityId = item.product_id;
+    state.modalProductKey = random(1, 999);
+  } else if (item.cbed_id) {
+    state.entityId = item.cbed_id;
+    state.modalCbedKey = random(1, 999);
+  } else if (item.detal_id) {
+    state.entityId = item.detal_id;
+    state.modalDetalKey = random(1, 999);
+  }
+};
 </script>
 
 <style scoped>
@@ -318,5 +358,18 @@ onMounted(() => {
   padding: 0px;
   width: 200px;
   height: 25px;
+}
+
+.header-information {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.header-information textarea {
+  width: 340px;
+  height: 100px;
+  margin-top: 40px;
 }
 </style>
