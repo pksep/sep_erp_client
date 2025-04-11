@@ -180,7 +180,7 @@
           />
 
           <div
-            v-if="state.files.length"
+            v-if="isShowFilesButtons"
             class="users-block__buttons"
             data-testId="UsersBlock-Block-4-Flex-column-Buttons"
           >
@@ -479,6 +479,12 @@ const onlineDate = computed(() => {
 
   return 'никогда';
 });
+const isShowFilesButtons = computed(
+  () =>
+    state.files.length ||
+    state.unstagesFiles.default.length ||
+    state.unstagesFiles.existing.length
+);
 
 const optionsRole = computed<OptionsObject[]>(() => {
   let result: OptionsObject[] = [
@@ -835,9 +841,11 @@ const resetUnstageFile = (): void => {
 
 const printFiles = async (): Promise<void> => {
   const choosenIds = state.choosenFiles.map(file => file.id);
-  const printendFiles = state.files.filter(file =>
-    choosenIds.includes(file.id)
-  );
+  const printendFiles = state.files
+    .filter(file => choosenIds.includes(file.id))
+    .concat(
+      state.unstagesFiles.existing.filter(file => choosenIds.includes(file.id))
+    );
 
   if (!printendFiles.length) {
     showMessage('', 'Нет объектов для печати', 'w');
