@@ -71,11 +71,14 @@ import { random } from 'lodash';
 import { computed, onBeforeMount, reactive } from 'vue';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import { useOperationStore } from '@/stores/operation';
+import { useRoute } from 'vue-router';
 
 const operationStore = useOperationStore();
+const route = useRoute();
+
 const state = reactive({
   loader: false,
-  responsibleUserId: null,
+  responsibleUserId: computed(() => Number(route.query?.userId) || null),
   selectTypeOperation: null,
   keyModalUser: 0,
   getTypeOperations: computed(() => operationStore.getTypeOperations)

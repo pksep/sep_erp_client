@@ -32,7 +32,7 @@ const selectTypeOperation = (tOperationId: number) => {
   };
 
   if (props.selectProductionTaskId)
-    query.selectProductionTaskId = props.selectProductionTaskId;
+    query.productionTaskIds = props.selectProductionTaskId;
   if (props.productionType)
     query.productionOperationType = props.productionType;
 
