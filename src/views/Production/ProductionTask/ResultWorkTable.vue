@@ -76,6 +76,7 @@
                 src="@/assets/img/link.jpg"
                 class="link_img"
                 atl="Показать"
+                @click="openResultWorks(item.user)"
                 data-testid="ResultWork-Detals"
               />
             </td>
@@ -124,6 +125,7 @@
                 src="@/assets/img/link.jpg"
                 class="link_img"
                 atl="Показать"
+                @click="openResultWorks(item.user)"
                 data-testid="ResultWork-Detals"
               />
             </td>
@@ -172,6 +174,7 @@
                 src="@/assets/img/link.jpg"
                 class="link_img"
                 atl="Показать"
+                @click="openResultWorks(item.user)"
                 data-testid="ResultWork-Detals"
               />
             </td>
@@ -203,8 +206,12 @@ import print from 'print-js';
 import { nextTick, reactive } from 'vue';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { useProductionTaskStore } from '@/stores/production-task';
+import { ModelUser } from '@sep-erp-server/zod-shared';
+import { showMessage } from '@/utils';
+import { useRouter } from 'vue-router';
 
 const productionTaskStore = useProductionTaskStore();
+const router = useRouter();
 
 const state = reactive({
   selectItem: null,
@@ -260,6 +267,19 @@ const printPage = (): void => {
   });
 
   setTimeout(() => (state.isPrint = false), 2000);
+};
+
+const openResultWorks = (user: ModelUser) => {
+  if (!user?.id) return showMessage('', 'Произошла ошибка', 'w');
+
+  const query: any = {
+    userId: user.id
+  };
+
+  router.push({
+    path: 'resultwork',
+    query
+  });
 };
 </script>
 
