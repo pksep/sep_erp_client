@@ -237,6 +237,7 @@
 
     <ModalHistoryAction
       v-if="state.modals.historyModal"
+      :open="state.modals.historyModal"
       @close="state.modals.historyModal = false"
       :type="props.is"
       :object-id="state.obj.id"
@@ -355,9 +356,12 @@ const clickMaterialSubtype = (
   subtype: ModelSubtypeMaterial & { type: any }
 ) => {
   if (!state.editedParent && props.action !== ActionsEnum.create) return;
+
+  state.obj.characteristics.density.znach = subtype.density;
   state.obj.parentId = subtype.id;
   state.obj.rootParentId = subtype.type.id;
 };
+
 const handleChangeParent = () => {
   state.obj.parentId = !state.editedParent
     ? 0
@@ -373,6 +377,7 @@ const handleChangeParent = () => {
 
   state.editedParent = !state.editedParent;
 };
+
 const checkNameUniq = async () => {
   const hash = sha256(state.obj.name);
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {

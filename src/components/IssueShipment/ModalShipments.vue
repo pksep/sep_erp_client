@@ -46,7 +46,7 @@
             <div>
               <span class="title">Покупатель:</span>
               <span class="link" @click="state.openModalBuyer = true">{{
-                state.getOneShipments.buyer?.name
+                state.getOneShipments.company?.name
               }}</span>
             </div>
             <div>

@@ -38,14 +38,14 @@
                 <th
                   class="table-yui-kit__th colored"
                   data-testid="ModalListUser-Thead-Number"
-                  width="5%"
+                  width="10%"
                 >
                   №
                 </th>
                 <th
                   class="table-yui-kit__th colored"
                   data-testid="ModalListUser-Thead-Login"
-                  width="30%"
+                  width="25%"
                 >
                   Табельный номер
                 </th>
@@ -59,7 +59,7 @@
                 <th
                   class="table-yui-kit__th colored"
                   data-testid="ModalListUser-Thead-Remove"
-                  width="5%"
+                  width="10%"
                 ></th>
               </tr>
             </thead>
@@ -154,7 +154,7 @@ import type { IModalListUserProps } from '@/components/Users/interfaces/interfac
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
 
-const emits = defineEmits(['unmount', 'close']);
+const emits = defineEmits(['unmount', 'close', 'remove']);
 const props = withDefaults(defineProps<IModalListUserProps>(), {
   dataTestid: 'ModalListUser',
   openModal: false
@@ -170,14 +170,25 @@ const state = reactive({
   )
 });
 
-const response = (): void => {
+const getUsersFromProps = (): void => {
+  if (props.usersList) {
+    state.userListArr = state.getUsers.filter(item =>
+      props.usersList.includes(item.id)
+    );
+  } else {
+    state.userListArr = [];
+  }
+};
+
+const response = (enableClose: boolean = true): void => {
   if (props.getOne) {
     emits('unmount', state.userListArr[0]);
   } else {
     emits('unmount', state.userListArr);
   }
-  closeModal();
-  console.log(state.openModal);
+  if (enableClose) {
+    closeModal();
+  }
 };
 
 const removeUser = (userId: number): void => {
@@ -197,13 +208,7 @@ const closeModal = (): void => {
 
 watch([() => props.usersList, () => props.openModal], () => {
   state.openModal = props.openModal;
-  if (props.usersList) {
-    state.userListArr = state.getUsers.filter(item =>
-      props.usersList.includes(item.id)
-    );
-  } else {
-    state.userListArr = [];
-  }
+  getUsersFromProps();
 });
 
 onMounted(async () => {
@@ -213,17 +218,13 @@ onMounted(async () => {
 
   setTimeout(() => (state.openModal = props.openModal ?? true), 10);
 
-  if (props.usersList) {
-    state.userListArr = state.getUsers.filter(id =>
-      props.usersList.includes(id)
-    );
-  }
+  getUsersFromProps();
 });
 </script>
 
 <style scoped>
 .modal-yui-kit {
-  width: 40%;
+  width: 42.5%;
   padding: 30px;
   overflow-x: hidden;
 }
@@ -274,15 +275,19 @@ table.table-yui-kit {
   & th.table-yui-kit__th,
   td.table-yui-kit__td {
     font-size: 14px;
-    &:not(:first-child):not(:last-child) {
-      text-align: left;
-    }
+  }
+  & td.table-yui-kit__td:not(:first-child):not(:last-child) {
+    text-align: left;
+  }
+  & th.table-yui-kit__th {
+    padding-block: 11px;
   }
 }
 
 table.table-yui-kit td.modal-list-user__table__td {
   & button.button-yui-kit {
     padding: 2px;
+    min-height: 22px;
     & .icon-yui-kit {
       color: var(--color, var(--red5));
     }
@@ -293,5 +298,16 @@ table.table-yui-kit td.modal-list-user__table__td {
       --color: #d5d5d6;
     }
   }
+}
+
+table.table-yui-kit td.table-yui-kit__td {
+  padding-block: 5.5px;
+}
+
+table.table-yui-kit
+  tbody.table-yui-kit__tbody
+  tr.table-yui-kit__tr:last-child
+  > td.table-yui-kit__td {
+  border-bottom: 0;
 }
 </style>
