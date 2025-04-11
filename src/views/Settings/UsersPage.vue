@@ -137,11 +137,8 @@ const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const filesStore = useFilesStore();
 
-const hasAccess = authStore.hasRoleAccess(
-  'settings',
-  'changeEverything',
-  'employees',
-  true
+const hasAccess = computed(() =>
+  authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
 );
 const isUserChoosen = computed(() => Boolean(state.selectUser));
 
