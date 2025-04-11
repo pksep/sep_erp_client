@@ -139,12 +139,6 @@ const state = reactive<{
   gap: 10px;
 }
 
-.uthet-work-time__calendar {
-}
-
-.uthet-work-time__table {
-}
-
 .uthet-work-time__calendar :deep(.button-yui-kit) {
   padding: 0;
   min-height: auto;
