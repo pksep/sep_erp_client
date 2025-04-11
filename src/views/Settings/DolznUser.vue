@@ -86,7 +86,7 @@ import { useAuthStore } from '@/stores/auth';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import TableDolzn from '@/components/DolznUser/TableDolzn.vue';
 import useDolznUser from '@/components/DolznUser/extensions/use-dolzn-user';
-import ModalRoles from '@/components/DolznUser/ModalRoles';
+import ModalRoles from '@/components/DolznUser/ModalRoles.vue';
 import { IRole } from '@/stores/interfaces/roles/interface';
 import { IModalRoleActionDto } from '@/components/DolznUser/interfaces/interfaces';
 import changeStyleProperties from '@/utils/changeStyleProperties';
@@ -227,6 +227,10 @@ onUnmounted(() => {
 
 .dolzn-user__button {
   padding: 10.5px 13px;
+}
+
+.dolzn-user__button:first-child :deep(svg) {
+  display: flex;
 }
 
 .dolzn-user__table :deep(.table__table) {

@@ -1,6 +1,6 @@
 <template>
   <ModalRight class="modal-roles" width="587px" @unmount-close="handleCancel">
-    <template #title>{{ titleLabel }} Должности</template>
+    <template #title>{{ titleLabel }} должности</template>
 
     <template #default>
       <div class="modal-roles__label-wrapper">
