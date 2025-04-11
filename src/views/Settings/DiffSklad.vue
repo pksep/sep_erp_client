@@ -49,7 +49,7 @@
           </div>
 
           <YButton
-            :disabled="state.isOldValues || !state.hasAcess"
+            :disabled="isOldValues || !state.hasAcess"
             class="diff-sclad__button"
             data-testId="diffSclad-Content-Column-Main-Button"
             @click="unmountsSetUpdate"
@@ -72,6 +72,9 @@ import { isEqual } from 'lodash';
 
 const authStore = useAuthStore();
 const deficitStore = useDeficitStore();
+
+const isOldValues = computed(() => isEqual(state.model, state.oldValue));
+
 const state = reactive<{
   id: null | number;
   loader: boolean;
@@ -86,7 +89,6 @@ const state = reactive<{
   };
   getDeficit: ComputedRef<ModelDeficit>;
   hasAcess: ComputedRef<boolean>;
-  isOldValues: ComputedRef<boolean>;
 }>({
   model: {
     minRemainder: 0,
@@ -103,11 +105,8 @@ const state = reactive<{
   getDeficit: computed(() => deficitStore.getDeficit),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'deficit', true)
-  ),
-  isOldValues: computed(() => isEqual(state.model, state.oldValue))
+  )
 });
-
-// const isOldValues = computed(() => isEqual(state.model, state.oldValue));
 
 const unmountsSetUpdate = async () => {
   state.loader = true;
@@ -120,7 +119,7 @@ const unmountsSetUpdate = async () => {
   if (res) {
     showMessage('', 'Дефицит обновлен', 's');
     state.oldValue.minRemainder = state.model.minRemainder;
-    state.oldValue.recommendedremainder = state.model.recommendedRemainder;
+    state.oldValue.recommendedRemainder = state.model.recommendedRemainder;
   } else {
     showMessage('', 'Ошибка обновления дефицита', 'e');
   }

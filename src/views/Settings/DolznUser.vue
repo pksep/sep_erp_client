@@ -83,14 +83,14 @@ import {
   useTemplateRef
 } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import BasePage from '@/components/BasePage/BasePage';
+import BasePage from '@/components/BasePage/BasePage.vue';
 import TableDolzn from '@/components/DolznUser/TableDolzn.vue';
-import useDolznUser from '@/extensions/dolzn-user/use-dolzn-user';
+import useDolznUser from '@/components/DolznUser/extensions/use-dolzn-user';
 import ModalRoles from '@/components/DolznUser/ModalRoles';
 import { IRole } from '@/stores/interfaces/roles/interface';
 import { IModalRoleActionDto } from '@/components/DolznUser/interfaces/interfaces';
 import changeStyleProperties from '@/utils/changeStyleProperties';
-import ModalConfirm from '@/UI/ModalConfirm';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 const authStore = useAuthStore();
 const {

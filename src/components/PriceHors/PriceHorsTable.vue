@@ -1,26 +1,59 @@
 <template>
-  <YTable class="price-hors-table">
+  <YTable class="price-hors-table" :date-testId="`PriceHorsTable-${state.id}`">
     <template #head>
-      <YHeadTableRow class="price-hors-table__head-row">
-        <YTableTh class="price-hors-table__th">Наименование</YTableTh>
+      <YHeadTableRow
+        class="price-hors-table__head-row"
+        :date-testId="`PriceHorsTable-${state.id}-HeadRow`"
+      >
+        <YTableTh
+          class="price-hors-table__th price-hors-table__cell"
+          :date-testId="`PriceHorsTable-${state.id}-HeadRow-Th-1`"
+          >Наименование</YTableTh
+        >
 
-        <YTableTh class="price-hors-table__th">Ед</YTableTh>
+        <YTableTh
+          class="price-hors-table__th price-hors-table__cell"
+          :date-testId="`PriceHorsTable-${state.id}-HeadRow-Th-2`"
+          >Ед</YTableTh
+        >
 
-        <YTableTh class="price-hors-table__th">Значение</YTableTh>
+        <YTableTh
+          class="price-hors-table__th price-hors-table__cell"
+          :date-testId="`PriceHorsTable-${state.id}-HeadRow-Th-3`"
+          >Значение</YTableTh
+        >
       </YHeadTableRow>
     </template>
 
     <template #body>
-      <YTableRow class="price-hors-table__row">
-        <YTableTd class="price-hors-table__td">Стоимость норм часа</YTableTd>
+      <YTableRow
+        class="price-hors-table__row"
+        :date-testId="`PriceHorsTable-${state.id}-Row`"
+      >
+        <YTableTd
+          class="price-hors-table__td price-hors-table__cell"
+          :date-testId="`PriceHorsTable-${state.id}-Row-Td-1`"
+          >{{ $tt('views.settings.priceHors') }}</YTableTd
+        >
 
-        <YTableTd class="price-hors-table__td"> Рубль </YTableTd>
+        <YTableTd
+          class="price-hors-table__td price-hors-table__cell"
+          :date-testId="`PriceHorsTable-${state.id}-Row-Td-2`"
+        >
+          Рубль
+        </YTableTd>
 
-        <YTableTd class="price-hors-table__td">
+        <YTableTd
+          class="price-hors-table__td price-hors-table__cell"
+          :date-testId="`PriceHorsTable-${state.id}-Row-Td-3`"
+        >
           <YInputNumber
-            v-if="model.value"
+            v-if="model"
             v-model="model.value"
+            min="0"
+            size="small"
             class="price-hors-table__input"
+            :date-testId="`PriceHorsTable-${state.id}-Row-Td-3-Input`"
           />
         </YTableTd>
       </YTableRow>
@@ -30,9 +63,14 @@
 
 <script setup lang="ts">
 import { ModelNormHours } from '@sep-erp-server/zod-shared';
+import { reactive, useId } from 'vue';
 
 defineOptions({
   name: 'PriceHorsTable'
+});
+
+const state = reactive<{ id: string }>({
+  id: useId()
 });
 
 const model = defineModel<ModelNormHours | null>({
@@ -43,4 +81,39 @@ const model = defineModel<ModelNormHours | null>({
 });
 </script>
 
-<style scoped></style>
+<style scoped>
+.price-hors-table {
+  background-color: transparent;
+  color: #181818;
+}
+
+.price-hors-table__th {
+  --th-vertical-padding: 5px;
+}
+
+.price-hors-table__row {
+  min-height: 40px;
+  background-color: var(--white);
+}
+
+.price-hors-table__td {
+  --td-vertical-padding: 5px;
+}
+
+.price-hors-table__cell:first-child {
+  width: 275px;
+}
+
+.price-hors-table__cell:nth-child(2) {
+  width: 125px;
+}
+
+.price-hors-table__cell:last-child {
+  width: 160px;
+}
+
+.price-hors-table__input {
+  width: 100%;
+  background-color: var(--blue9);
+}
+</style>
