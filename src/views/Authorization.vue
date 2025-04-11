@@ -262,12 +262,12 @@ const addAccount = (): void => {
 };
 
 onMounted(async () => {
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  const userList = await usersStore.getAllUsersList();
 
   state.loginData = {
-    tabels: state.getUsers.map(item => item.tabel),
-    logins: state.getUsers.map(item => item.login),
-    profiles: state.getUsers
+    tabels: userList.map(item => item.tabel),
+    logins: userList.map(item => item.login),
+    profiles: userList
   };
 
   const sessionForRemove = state.sessions.filter(
