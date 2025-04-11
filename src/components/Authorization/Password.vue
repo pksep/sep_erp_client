@@ -31,6 +31,8 @@
       class="authorization__input"
       :type="state.typePassword"
       autocomplete="off"
+      @input="onInputChange"
+      @keyup.enter="onInputChange"
       data-testid="Password-Inputs-Input"
       name="password"
       id="password"
@@ -46,6 +48,8 @@ import type { IDataTestIdProp } from './interfaces/interfaces';
 
 const props = withDefaults(defineProps<IDataTestIdProp>(), {});
 
+const emits = defineEmits(['input']);
+
 const state = reactive({
   typePassword: 'password'
 });
@@ -54,6 +58,10 @@ const password = defineModel();
 
 const changeType = (): void =>
   (state.typePassword = state.typePassword !== 'text' ? 'text' : 'password');
+
+const onInputChange = (): void => {
+  emits('input');
+};
 </script>
 
 <style scoped>

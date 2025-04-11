@@ -16,6 +16,11 @@
         </picture>
       </figure>
     </header>
+    <!-- <form -->
+    <!--   class="authorization__block__login" -->
+    <!--   data-testid="LoginForm-Block" -->
+    <!--   @submit.prevent="login" -->
+    <!-- > -->
     <div class="authorization__block__login" data-testid="LoginForm-Block">
       <h1 class="authorization__title" data-testid="LoginForm-Block-Title">
         Вход в ERP-систему
@@ -68,6 +73,7 @@
         v-model="state.data.password"
         data-testid="LoginForm-Password"
         @keyup.enter="login"
+        @input="changePassword"
       />
       <div
         class="authorization__save-account"
@@ -89,6 +95,7 @@
         </label>
       </div>
       <YButton
+        ref="buttonLoginRef"
         class="authorization__login"
         type="submit"
         :aria-hidden="state.isDisabledLogin"
@@ -104,12 +111,14 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch, onMounted } from 'vue';
+import { reactive, watch, onMounted, ref } from 'vue';
 import Password from '@/components/Authorization/Password';
 import type { IDataTestIdProp } from './interfaces/interfaces';
 import { showMessage } from '@/utils/';
 
 const props = withDefaults(defineProps<IDataTestIdProp>(), {});
+
+const emits = defineEmits(['unmount']);
 
 const state = reactive({
   data: {
@@ -122,7 +131,7 @@ const state = reactive({
   isDisabledLogin: true
 });
 
-const emits = defineEmits(['unmount']);
+const buttonLoginRef = ref(null);
 
 const loginData = defineModel();
 
@@ -211,6 +220,10 @@ watch(
   }
 );
 
+const changePassword = (): void => {
+  buttonLoginRef.value?.$el?.focus();
+};
+
 onMounted(async () => {
   state.data = loginData.value;
 });
@@ -267,6 +280,7 @@ label.authorization__label.authorization__label_checkbox {
 .authorization__block__login {
   display: grid;
   place-content: center;
+  font-size: 14px;
   gap: 25px;
   margin-top: 44px;
   margin-bottom: 129px;
