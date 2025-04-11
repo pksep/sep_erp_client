@@ -4,7 +4,7 @@
 
     <template #default>
       <div class="modal-roles__label-wrapper">
-        <div class="modal-roles__label"></div>
+        <div class="modal-roles__label">Наименование:</div>
 
         <YInput
           v-model="form.name"
@@ -106,14 +106,15 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  color: #181818;
 }
 
 .modal-roles__label {
-  color: #181818;
 }
 
 .modal-roles__sub-title {
   font-size: 18px;
+  color: #000000;
 }
 .modal-roles__textarea :deep(textarea.input-yui-kit__input) {
   height: 127px;
