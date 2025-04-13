@@ -22,7 +22,7 @@
           :get-one="props.getOne"
         />
         <div
-          v-if="state.userListArr.length && !props.getOne"
+          v-if="state.userListArr.length"
           class="table-yui-kit__border"
           data-testid="ModalListUser-Table-Wrapper"
         >
@@ -163,7 +163,7 @@ const props = withDefaults(defineProps<IModalListUserProps>(), {
 const state = reactive({
   loader: false,
   userListArr: [],
-  openModal: true,
+  openModal: false,
   getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
@@ -187,7 +187,7 @@ const response = (enableClose: boolean = true): void => {
     emits('unmount', state.userListArr);
   }
   if (enableClose) {
-    closeModal();
+    setTimeout(() => closeModal(), 1);
   }
 };
 
@@ -203,7 +203,9 @@ const setUser = (userList): void => {
 
 const closeModal = (): void => {
   state.openModal = false;
-  emits('close');
+  setTimeout(() => {
+    emits('close');
+  }, 1);
 };
 
 watch([() => props.usersList, () => props.openModal], () => {
@@ -215,10 +217,9 @@ onMounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   state.loader = false;
-
-  setTimeout(() => (state.openModal = props.openModal ?? true), 10);
-
   getUsersFromProps();
+
+  state.openModal = props.openModal ?? true;
 });
 </script>
 
