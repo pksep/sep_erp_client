@@ -318,7 +318,9 @@ const clearMaterial = (): void => {
 onMounted(async () => {
   state.selectedMaterial = props.matZag;
 
-  // detalStore.resetWorkpiceCharacterization();
+  if (!state.getOneSelectalDetal) {
+    detalStore.resetWorkpiceCharacterization();
+  }
   state.workpieceCharacterization = useWorkpieceCharacterizationItems(
     state.selectedMaterial,
     state.getOneSelectalDetal?.workpiece_characterization
