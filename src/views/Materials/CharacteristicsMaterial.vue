@@ -8,7 +8,7 @@
       </tr>
     </thead>
     <tbody class="table-yui-kit__tbody">
-      <template v-for="(label, key) in state.typeCharacteristics" :key="key">
+      <template v-for="(_, key) in state.typeCharacteristics" :key="key">
         <tr class="table-yui-kit__tr" v-if="isShowCharacteristics(key)">
           <td class="table-yui-kit__td">
             {{ characteristicLabels[key].name }}
@@ -21,7 +21,7 @@
               size="small"
               class="input initial"
               min="0"
-              v-model="obj[key].znach"
+              v-model="state.obj[key].znach"
             />
           </td>
         </tr>
@@ -29,49 +29,13 @@
     </tbody>
   </table>
 </template>
-
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, reactive, watch } from 'vue';
+import { ICharacteristicTableProps } from './interfaces/interfaces';
+
+const props = withDefaults(defineProps<ICharacteristicTableProps>(), {});
 
 const obj = defineModel();
-
-const props = defineProps({
-  typeCharacteristics: {
-    typeCharacteristics: Object,
-    required: true
-  }
-});
-
-const state = reactive({
-  typeCharacteristics: null
-});
-
-const isShowCharacteristics = key => {
-  const rootChars = state.typeCharacteristics?.[key]?.znach === 'permanent';
-  const matChars = obj.value?.[key]?.used;
-
-  if (rootChars || matChars) {
-    obj.value[key].used = true;
-  }
-
-  return Boolean(rootChars || matChars);
-};
-
-watch(
-  () => props.typeCharacteristics,
-  () => {
-    state.typeCharacteristics = props.typeCharacteristics;
-    obj.value = defaultCharacteristics;
-  }
-);
-
-onMounted(() => {
-  state.typeCharacteristics = props.typeCharacteristics;
-
-  if (!obj.value) {
-    obj.value = defaultCharacteristics;
-  }
-});
 
 const defaultCharacteristics = {
   density: {
@@ -124,6 +88,11 @@ const defaultCharacteristics = {
   }
 };
 
+const state = reactive({
+  typeCharacteristics: null,
+  obj: defaultCharacteristics
+});
+
 const characteristicLabels = computed(() => ({
   length: { name: 'Длина (Д)', unit: 'мм (миллиметр)' },
   width: { name: 'Ширина (Ш)', unit: 'мм (миллиметр)' },
@@ -135,9 +104,36 @@ const characteristicLabels = computed(() => ({
   density: { name: 'Плотность (П)', unit: 'кг/м.куб.' }
 }));
 
-onMounted(() => {
-  if (props.typeCharacteristics)
+const isShowCharacteristics = key => {
+  const rootChars = state.typeCharacteristics?.[key]?.znach === 'permanent';
+  const matChars = state.obj?.[key]?.used;
+
+  if (rootChars || matChars || key === 'density') {
+    state.obj[key].used = true;
+  }
+
+  return Boolean(rootChars || matChars);
+};
+
+watch([() => obj.value, () => props.typeCharacteristics], () => {
+  if (props.typeCharacteristics) {
     state.typeCharacteristics = props.typeCharacteristics;
+    if (!obj.value) {
+      obj.value = Object.assign(state.obj, {});
+    }
+  }
+});
+
+onMounted(() => {
+  if (!obj.value) {
+    obj.value = state.obj;
+  }
+  if (props.typeCharacteristics) {
+    state.typeCharacteristics = props.typeCharacteristics;
+  } else {
+    state.typeCharacteristics = obj.value;
+    state.obj = Object.assign(state.obj, obj.value);
+  }
 });
 </script>
 <style scoped>

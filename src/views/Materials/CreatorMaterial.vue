@@ -357,9 +357,13 @@ const clickMaterialSubtype = (
 ) => {
   if (!state.editedParent && props.action !== ActionsEnum.create) return;
 
-  state.obj.characteristics.density.znach = subtype.density;
   state.obj.parentId = subtype.id;
   state.obj.rootParentId = subtype.type.id;
+  state.obj.characteristics.density.znach = subtype.density;
+
+  state.obj.characteristics = Object.assign(state.typeCharacteristics, {
+    density: state.obj.characteristics?.density
+  });
 };
 
 const handleChangeParent = () => {
@@ -454,12 +458,18 @@ watch(
 watch(
   () => obj.value,
   () => {
-    state.obj = obj.value;
+    state.obj = Object.assign(obj.value, {});
+    if (state.obj.charateristics) {
+      state.typeCharacteristics = state.obj.charateristics;
+    }
   }
 );
 
 onMounted(async () => {
-  state.obj = JSON.parse(JSON.stringify(obj.value));
+  state.obj = Object.assign(obj.value, {});
+  if (state.obj.charateristics) {
+    state.typeCharacteristics = state.obj.charateristics;
+  }
 });
 </script>
 
