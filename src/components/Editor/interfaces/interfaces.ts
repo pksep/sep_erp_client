@@ -35,7 +35,7 @@ export interface IButtonSaveAndCancelProps {
   action?: ActionsEnum;
 }
 
-interface IModalHistoryActionName {
+export interface IModalHistoryActionName {
   key: string;
   value: string;
 }

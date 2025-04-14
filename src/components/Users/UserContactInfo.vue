@@ -21,7 +21,7 @@
             class="user-contact-info__button"
             type="ghost"
             :data-testId="`UserContactInfo-${id}-rowAdd-td-button`"
-            @click="handleCreate"
+            @click="unmountsCreate"
           >
             <template #left-icon>
               <YIcon
@@ -55,7 +55,7 @@ withDefaults(defineProps<IUserContactInfoProps>(), {
 });
 const emit = defineEmits<IUserContactInfoEmit>();
 const id = useId();
-const handleCreate = (): void => {
+const unmountsCreate = (): void => {
   emit('unmount-create');
 };
 </script>
@@ -66,24 +66,38 @@ const handleCreate = (): void => {
   border-radius: 15px;
   border-collapse: separate;
   border-spacing: 0;
-
-  overflow: hidden;
+  border: 1px solid #e7e7e7;
+  border-top: 1px solid transparent;
+  border-bottom: 1px solid transparent;
 }
 
 .user-contact-info ::v-deep(td) {
   border: none;
-  border-left: 1px solid var(--grey3);
-  border-top: 1px solid var(--grey3);
+  border-left: 1px solid #e7e7e7;
+  border-top: 1px solid #e7e7e7;
 }
 
-.user-contact-info ::v-deep(tr:first-child td) {
-  border-top: none;
+.user-contact-info ::v-deep(tr:first-child td:first-child) {
+  overflow: hidden;
+  border-top-left-radius: 14px;
+}
+
+.user-contact-info ::v-deep(tr:first-child td:last-child) {
+  border-top-right-radius: 13px;
+}
+
+.user-contact-info ::v-deep(tr:last-child td:last-child) {
+  border-bottom-right-radius: 14px;
+}
+
+.user-contact-info ::v-deep(tr:last-child td:first-child) {
+  border-bottom-left-radius: 14px;
+}
+.user-contact-info ::v-deep(tr:last-child td) {
+  border-bottom: 1px solid #e7e7e7;
 }
 .user-contact-info ::v-deep(td:first-child) {
   border-left: none;
-}
-
-.user-contact-info__row {
 }
 
 .user-contact-info__td {
