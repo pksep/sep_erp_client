@@ -166,6 +166,7 @@ const addHaracteristic = () => {
     znach: 0,
     disabled: false
   });
+
   model.value = state.characteristic;
 };
 
