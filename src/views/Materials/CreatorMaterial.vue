@@ -350,6 +350,16 @@ const clickMaterialType = (type: ModelTypeMaterial) => {
   state.obj.parentId = 0;
 
   state.typeCharacteristics = type.characteristics;
+  state.obj.characteristics = Object.fromEntries(
+    Object.entries(state.typeCharacteristics).map(([key, value]) => {
+      let updatedValue = Object.assign(value, { used: false });
+
+      if (updatedValue?.znach === 'permanent') {
+        updatedValue = { ...updatedValue, used: true, znach: 0 };
+      }
+      return [key, updatedValue];
+    })
+  );
 };
 
 const clickMaterialSubtype = (
@@ -359,10 +369,13 @@ const clickMaterialSubtype = (
 
   state.obj.parentId = subtype.id;
   state.obj.rootParentId = subtype.type.id;
-  state.obj.characteristics.density.znach = subtype.density;
-
-  state.obj.characteristics = Object.assign(state.typeCharacteristics, {
-    density: state.obj.characteristics?.density
+  state.obj.characteristics = Object.assign(state.obj.characteristics, {
+    density: {
+      znach: subtype.density,
+      edizmId: 9,
+      used: false,
+      shortName: 'kg/m3'
+    }
   });
 };
 
