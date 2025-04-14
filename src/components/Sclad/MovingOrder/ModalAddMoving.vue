@@ -250,9 +250,10 @@
     />
     <ModalUsersList
       v-if="state.showModalUser"
-      :key="state.keyModalUser"
-      :get-one="true"
       :open-modal="state.showModalUser"
+      :users-list="returnUsers()"
+      :get-one="true"
+      @close="state.showModalUser = false"
       @unmount="response_user_list"
       data-testid="ModalAddMoving-ModalUsersList"
     />
@@ -331,7 +332,11 @@ const save = () => {
 const response_user_list = user => {
   if (state.from_is_to == 'to') state.to_user = user;
   if (state.from_is_to == 'from') state.from_user = user;
-  state.keyModalUser = null;
+};
+
+const returnUsers = (): Array<number> => {
+  if (state.from_is_to == 'to') return [state.to_user?.id];
+  if (state.from_is_to == 'from') return [state.from_user?.id];
 };
 
 const unmount = e => {

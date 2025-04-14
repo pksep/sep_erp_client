@@ -54,8 +54,11 @@ export const useMarkStore = defineStore('mark', {
       if (!res.ok) return null;
 
       const result = await res.json();
-      this.addMarksPagination(result);
-
+      if (data.page === 0) {
+        this.setMarksPagination(result);
+      } else {
+        this.addMarksPagination(result);
+      }
       return result;
     },
     /**
@@ -117,6 +120,10 @@ export const useMarkStore = defineStore('mark', {
     addMarksPagination(result: IPaginationReturnData<ModelMarks>): void {
       this._marks = this._marks.concat(result.rows);
       this._marksCount = result.rows.length ? result.count : 0;
+    },
+    setMarksPagination(result: IPaginationReturnData<ModelMarks>): void {
+      this._marks = result.rows;
+      this._marksCount = result.count;
     }
   }
 });

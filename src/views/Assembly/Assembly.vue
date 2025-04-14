@@ -557,10 +557,11 @@
       :data-testid="`Assembly-Modal-Product${state.parametrs_product}`"
     />
     <ModalUsersList
-      v-if="state.keyModalUser"
-      :key="state.keyModalUser"
-      :open-modal="!!state.keyModalUser"
-      :get_one="true"
+      v-if="state.showModalUserList"
+      @close="state.showModalUserList = false"
+      :open-modal="state.showModalUserList"
+      :get-one="true"
+      :users-list="[state.responsibleUserId]"
       @unmount="unmountUser"
       :data-testid="`Assembly-Modal-UsersList${state.keyModalUser}`"
     />
@@ -638,6 +639,7 @@ const state = reactive({
   shipmentKey: null,
 
   assemble_props: null,
+  showModalUserList: false,
 
   loader: false,
 
@@ -716,7 +718,10 @@ const unmountUser = async (user: any): Promise<void> => {
   state.loader = false;
 };
 
-const selectUser = () => (state.keyModalUser = random(1, 999));
+const selectUser = () => {
+  state.keyModalUser = random(1, 999);
+  state.showModalUserList = true;
+};
 
 const unmount_operation_path = async assemble => {
   if (assemble?.id) {

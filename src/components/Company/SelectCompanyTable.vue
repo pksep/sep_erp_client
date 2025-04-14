@@ -58,11 +58,12 @@
               v-for="company in filteredCompanies"
               :key="company.id"
               class="table-yui-kit__tr"
+              @click="checkCompany(company)"
             >
-              <td class="table-yui-kit__td center" width="52">
+              <td class="table-yui-kit__td center" width="52" @click.stop>
                 <YCheckbox
                   size="small"
-                  @update:modelValue="checked => checkCompany(company, checked)"
+                  @update:modelValue="checkCompany(company)"
                   :modelValue="isChecked(company.id)"
                 />
               </td>
@@ -177,8 +178,8 @@ const unmountFilterTypes = async (types: string[]): Promise<void> => {
 
 const isChecked = (id: number) => state.checkedCompanies.some(p => p.id === id);
 
-const checkCompany = (company: ModelCompany, checked: boolean) => {
-  if (checked) {
+const checkCompany = (company: ModelCompany) => {
+  if (!isChecked(company.id)) {
     state.checkedCompanies = [...state.checkedCompanies, company];
   } else {
     state.checkedCompanies = [
@@ -287,7 +288,7 @@ table.table-yui-kit {
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
-  cursor: default;
+  cursor: pointer;
 }
 
 table.table-yui-kit thead.table-yui-kit__thead {

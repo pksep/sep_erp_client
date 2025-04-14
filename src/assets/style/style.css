@@ -354,10 +354,6 @@ table th {
   border-bottom: 2px solid #141414;
 }
 
-.header_block input[type='text'] {
-  width: 110px;
-}
-
 .header_block span {
   margin-left: 10px;
 }

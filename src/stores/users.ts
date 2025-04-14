@@ -96,11 +96,22 @@ export const useUsersStore = defineStore('users', {
 
       if (checkedCaсhе && this._users.length) return this._users;
 
-      const res = await Req(`api/users/${light}/${includeRole}`);
+      const res = await Req(`api/users/list/${light}/${includeRole}`);
       if (!res.ok) return null;
 
       const result = await res.json();
       this.updateUsers(result);
+      return result;
+    },
+    /**
+     * Получаем и возвращаем всех актуальных пользователей
+     * @returns {Promise<IUser[] | null>}
+     */
+    async getAllUsersList(): Promise<IUser[] | null> {
+      const res = await Req(`api/users/list`);
+      if (!res.ok) return null;
+
+      const result = await res.json();
       return result;
     },
     /**

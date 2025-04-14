@@ -502,8 +502,16 @@ export const useDetalStore = defineStore('detal', {
         return el;
       });
     },
-    resetWorkpiceCharacterization() {
-      this._select_detal.workpiece_characterization = null;
+    resetWorkpiceCharacterization(config?: { only?: string[] }) {
+      if (config?.only) {
+        config.only?.map(
+          item => (this._select_detal.workpiece_characterization[item] = null)
+        );
+      } else {
+        if (this._select_detal) {
+          this._select_detal.workpiece_characterization = null;
+        }
+      }
       this.addOneSelectDetal(this._select_detal);
     },
     addDeficit(result) {

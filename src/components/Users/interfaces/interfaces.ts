@@ -20,6 +20,7 @@ export interface IModalListUserProps extends IDataTestidProp {
 export interface IUserTableListProps extends IDataTestidProp {
   ids?: number[];
   isLight?: boolean;
+  getOne?: boolean;
 }
 
 export interface IUserTableListNewProps extends IDataTestidProp {

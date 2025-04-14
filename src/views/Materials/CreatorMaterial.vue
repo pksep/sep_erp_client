@@ -237,6 +237,7 @@
 
     <ModalHistoryAction
       v-if="state.modals.historyModal"
+      :open="state.modals.historyModal"
       @close="state.modals.historyModal = false"
       :type="props.is"
       :object-id="state.obj.id"
@@ -355,9 +356,16 @@ const clickMaterialSubtype = (
   subtype: ModelSubtypeMaterial & { type: any }
 ) => {
   if (!state.editedParent && props.action !== ActionsEnum.create) return;
+
   state.obj.parentId = subtype.id;
   state.obj.rootParentId = subtype.type.id;
+  state.obj.characteristics.density.znach = subtype.density;
+
+  state.obj.characteristics = Object.assign(state.typeCharacteristics, {
+    density: state.obj.characteristics?.density
+  });
 };
+
 const handleChangeParent = () => {
   state.obj.parentId = !state.editedParent
     ? 0
@@ -373,6 +381,7 @@ const handleChangeParent = () => {
 
   state.editedParent = !state.editedParent;
 };
+
 const checkNameUniq = async () => {
   const hash = sha256(state.obj.name);
   if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
@@ -449,12 +458,18 @@ watch(
 watch(
   () => obj.value,
   () => {
-    state.obj = obj.value;
+    state.obj = Object.assign(obj.value, {});
+    if (state.obj.charateristics) {
+      state.typeCharacteristics = state.obj.charateristics;
+    }
   }
 );
 
 onMounted(async () => {
-  state.obj = JSON.parse(JSON.stringify(obj.value));
+  state.obj = Object.assign(obj.value, {});
+  if (state.obj.charateristics) {
+    state.typeCharacteristics = state.obj.charateristics;
+  }
 });
 </script>
 

@@ -80,8 +80,8 @@
     />
     <ModalUsersList
       v-if="state.show['addingFileToUser']"
-      :get_one="true"
       :open-modal="state.show['addingFileToUser']"
+      :users-list="state.files['users']?.map(item => item.id)"
       @unmount="responsUser"
       @close="state.show['addingFileToUser'] = false"
       :data-testid="`Assign-ModalUsersList${state.key['addingFileToUser']}`"
