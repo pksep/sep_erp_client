@@ -4,7 +4,7 @@
     @close="destroyModalF"
     :data-testid="props.dataTestid"
   >
-    <h3 class="" data-testid="ModalBaseProductAll-title">База Продукции</h3>
+    <h3 data-testid="ModalBaseProductAll-title">База Продукции</h3>
     <div
       class="main_table_control"
       data-testid="ModalBaseProductAll-main-tableControl"
@@ -22,6 +22,7 @@
         >
           <YButton
             @click="selectElement(IzdType.product)"
+            :disabled="state.isDisabledProduct"
             data-testid="ModalBaseProductAll-SelectProductsButtons-Button"
           >
             Выбрать
@@ -42,6 +43,7 @@
         >
           <YButton
             @click="selectElement(IzdType.cbed)"
+            :disabled="state.isDisabledCbed"
             data-testid="ModalBaseProductAll-SelectCbed-Buttons"
           >
             Выбрать
@@ -222,20 +224,20 @@
       </div>
     </div>
     <ModalDetal
-      :key="state.detalModalKey"
       v-if="state.parametrs_detal"
+      @unmount="state.parametrs_detal = null"
       :id="state.parametrs_detal"
       :data-testid="`ModalBaseProductAll-ModalDetal${state.parametrs_detal}`"
     />
     <ModalCbed
       :id="state.parametrs_cbed"
-      :key="state.cbedModalKey"
+      @unmount="state.parametrs_cbed = null"
       v-if="state.parametrs_cbed"
       :data-testid="`ModalBaseProductAll-ModalCbed${state.parametrs_cbed}`"
     />
     <ModalProduct
       :id="state.parametrs_product"
-      :key="state.productModalKey"
+      @unmount="state.parametrs_product = null"
       v-if="state.parametrs_product"
       :data-testid="`ModalBaseProductAll-ModalProduct${state.parametrs_product}`"
     />
@@ -293,6 +295,8 @@ const state = reactive({
   parametrs_detal: null,
   parametrs_product: null,
   productModalKey: random(1, 999),
+  isDisabledCbed: true,
+  isDisabledProduct: true,
 
   selectedElements: {
     products: [],
@@ -312,6 +316,18 @@ const isShowElementsTable = () => {
 const setDetals = async ({ detal, e }) => {
   state.selectedDetal = detal;
 
+  const res = await detalStore.getOneDetal({
+    id: detal.id,
+    modelsInclude: [ModuleInclude.material, ModuleInclude.document]
+  });
+  state.selectedElements.detals = res;
+
+  detalStore.addOneSelectDetal(res);
+
+  state.tr = eSelectSpan(state.tr, e, 'active');
+  if (state.tr_cb?.classList.contains('active')) {
+    state.tr_cb.classList.replace('active', 'passive');
+  }
   state.tr = eSelectSpan(state.tr, e);
 };
 
@@ -323,10 +339,15 @@ const infoDetal = () => {
 };
 
 const setCbed = async ({ cbed, e }) => {
+  if (state.selectedCbEd !== null) {
+    state.tr_cb?.classList.remove('passive');
+  }
+
   if (state.selectedCbEd && state.selectedCbEd.id == cbed.id) {
     detalStore.clearFilterDetalByProduct();
     e.classList.remove('active');
     state.oneProductListDetal = [];
+    state.isDisabledCbed = true;
     return (state.selectedCbEd = null);
   }
   const res = await cbedStore.getOneCbEdById({
@@ -336,7 +357,11 @@ const setCbed = async ({ cbed, e }) => {
 
   state.oneProductListDetal = res.listDetal;
   state.selectedCbEd = res;
-
+  state.isDisabledCbed = false;
+  if (state.tr_product && state.tr_product.classList.contains('active')) {
+    state.tr_product.classList.replace('active', 'passive');
+    state.selecteProduct.passive = true;
+  }
   state.tr_cb = eSelectSpan(state.tr_cb, e, 'active');
 };
 
@@ -347,11 +372,15 @@ const infoModalCbed = cb => {
 };
 
 const setProduct = async ({ product, e }) => {
+  if (state.selecteProduct !== null) {
+    state.tr_product.classList.remove('passive');
+  }
   if (state.selecteProduct?.id === product.id) {
     cbedStore.clearFilterCbedByProduct();
     detalStore.clearFilterDetalByProduct();
     state.oneProductListCbed = [];
     state.oneProductListDetal = [];
+    state.isDisabledProduct = true;
     e.classList.remove('active');
     state.selecteProduct = null;
     return;
@@ -365,6 +394,8 @@ const setProduct = async ({ product, e }) => {
   productStore.setOneProduct(res);
   state.oneProductListCbed = res.listCbed;
   state.oneProductListDetal = res.listDetal;
+
+  state.isDisabledProduct = false;
 
   state.tr_product = eSelectSpan(state.tr_product, e, 'active');
 };
@@ -454,9 +485,6 @@ const emitToManyElements = () => {
 };
 
 onMounted(async () => {
-  productStore.getAllProduct({ light: true });
-  cbedStore.getAllCbed({ light: true });
-  detalStore.getAllDetals({ light: true });
   state.openModal = true;
 });
 </script>

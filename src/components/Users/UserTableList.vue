@@ -20,6 +20,7 @@
               width="8%"
             >
               <YCheckbox
+                v-if="!props.getOne"
                 size="small"
                 @change="checkAll"
                 data-testid="UserTableList-Thead-InputCheckbox"
@@ -202,11 +203,28 @@ watch(
 );
 
 const getCheckUser = (val: boolean, user): void => {
+  if (props.getOne) {
+    state.checked = Object.keys(state.checked).reduce((acc, key) => {
+      acc[key] = false;
+      return acc;
+    }, {});
+  }
   state.checked[user.id] = val;
 
   const itemParent = !state.selectUsers.some(
     userItem => userItem.id === user.id
   );
+
+  if (props.getOne) {
+    state.selectUsers = [
+      {
+        id: user.id,
+        tabel: user.tabel,
+        login: user.login
+      }
+    ];
+    return;
+  }
 
   if (state.checked[user.id] && itemParent) {
     state.selectUsers = [
@@ -295,7 +313,6 @@ onMounted(async () => {
     res.rows?.map(userRes => (state.checked[userRes.id] = false));
     if (props.ids.length > 0) {
       state.ids = props.ids;
-      // state.ids.map(id => (state.checked[id] = true));
       state.selectUsers = res?.rows?.filter(item =>
         state.ids.includes(item.id)
       );
