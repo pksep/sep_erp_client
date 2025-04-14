@@ -419,6 +419,7 @@ onUnmounted(() => {
 
 .users-page__button {
   padding: 10.5px 13px;
+  gap: 10px;
 }
 
 .users-page__button-icon {

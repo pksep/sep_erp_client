@@ -623,9 +623,8 @@ const unmountsChangeChooseFiles = (ids: number[]): void => {
 };
 
 const unmountsChangeBaseFile = (value: IFile[]): void => {
-  state.unstagesFiles.existing = value.filter(
-    file => !state.files.some(contFile => contFile.id === file.id)
-  );
+  state.files = [];
+  state.unstagesFiles.existing = value;
 };
 
 const unmountsCreateAdditionalInfo = (): void => {
@@ -747,7 +746,7 @@ watch(birthday, () => {
   if (birthday.value && !isNaN(birthday.value.getTime())) {
     user.value.birthday = birthday.value.toLocaleDateString();
   } else {
-    user.value.birthday = props.user.birthday || '';
+    user.value.birthday = '';
   }
 });
 
@@ -777,7 +776,7 @@ const setStageData = (): void => {
     };
 
     birthday.value = getDateFromNormal(props.user.birthday);
-    state.files = props.user.documents;
+    state.files = props.user?.documents || [];
     state.imageSrc = props.user.image;
     state.imageFile = null;
   }
@@ -1108,6 +1107,7 @@ onMounted(async () => {
 
 .users-block__button {
   padding: 10.5px 13px;
+  gap: 10px;
 }
 
 .users-block__attr .users-block__button {
