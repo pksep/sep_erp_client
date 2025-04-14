@@ -598,7 +598,6 @@ const saveOrder = async () => {
     } else {
       showMessage('', 'Произошла ошибка при создании заказа', 'e');
     }
-    setTimeout(() => window.location.reload(), 100);
   } catch (err) {
     showMessage('', 'Произошла ошибка', 'e');
     console.error(err);

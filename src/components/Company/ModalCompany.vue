@@ -465,7 +465,6 @@ h4 {
           }
 
           & .company-modal-content__info__left__textarea {
-            height: 118px;
             margin-top: 7px;
             margin-bottom: 20px;
             --background: #f8f9fd;
@@ -512,6 +511,7 @@ h4 {
 
     & .company-modal__buttons {
       margin-top: 10px;
+      margin-right: 35px;
       box-shadow: 0 0 22px 0 #00000012;
       padding: 15px;
       border-radius: 10px;
@@ -576,5 +576,9 @@ h4 {
     .company-modal-content__inputs fieldset.input-yui-kit .input-yui-kit__input
   ) {
   padding-block: 0;
+}
+
+:deep(.company-modal-content__info__left__textarea .input-yui-kit__input) {
+  height: 118px !important;
 }
 </style>
