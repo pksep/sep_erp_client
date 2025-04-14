@@ -1,10 +1,6 @@
 <template>
-  <YModal
-    :open="state.openModal"
-    @close="closeModal"
-    class="company-modal__wrapper"
-  >
-    <section class="company-modal" v-if="state.obj">
+  <YModal :open="state.openModal" @close="closeModal" class="right-menu-modal">
+    <div class="company-modal" v-if="state.obj">
       <div class="company-modal-content">
         <div class="company-modal-content__heading">
           <h3 v-if="!state.isEdit">Подробная информация о компании</h3>
@@ -188,7 +184,7 @@
         <YButton @click="state.banDialogOpen = true">Удалить</YButton>
         <YButton @click="saveCompany">Сохранить</YButton>
       </div>
-    </section>
+    </div>
 
     <BanDialog
       :dialogOpen="state.banDialogOpen"
@@ -209,7 +205,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, onUnmounted, reactive } from 'vue';
 import {
   IAttachmentList,
   IModalCompany
@@ -247,14 +243,77 @@ const state = reactive({
   historyActionName: computed(() => [])
 });
 
-const emits = defineEmits(['close']);
+onMounted(async () => {
+  if (props.id) {
+    await companyStore.fetchOneCompany(props.id);
+    await companyStore.fetchIncludesCompany(props.id, [
+      'documents',
+      'shipments',
+      'instruments',
+      'materials',
+      'equipments',
+      'inventary',
+      'contacts'
+    ]);
+    state.obj = JSON.parse(JSON.stringify(state.company));
+  } else {
+    state.action = ActionsEnum.create;
+    state.isEdit = true;
+    state.obj = {
+      name: '',
+      inn: '',
+      cpp: '',
+      description: '',
+      type: [],
+      attention: false,
+      requisites: [
+        {
+          title: {
+            type: 'phone'
+          },
+          value: ''
+        },
+        {
+          title: {
+            type: 'email'
+          },
+          value: ''
+        },
+        {
+          title: {
+            type: 'telegram'
+          },
+          value: ''
+        },
+        {
+          title: {
+            type: 'website'
+          },
+          value: ''
+        },
+        {
+          title: {
+            type: 'address'
+          },
+          value: ''
+        }
+      ],
+      documents: [],
+      contacts: [],
+      materials: [],
+      equipments: [],
+      instruments: [],
+      inventary: []
+    };
+  }
+  state.openModal = true;
+});
 
-const unmountAttachment = async (obj: IAttachmentList): Promise<void> => {
-  state.obj.materials = obj.materials;
-  state.obj.equipments = obj.equipments;
-  state.obj.instruments = obj.instruments;
-  state.obj.inventary = obj.inventary;
-};
+onUnmounted(() => {
+  closeModal();
+});
+
+const emits = defineEmits(['close']);
 
 const closeModal = () => {
   state.openModal = false;
@@ -262,6 +321,13 @@ const closeModal = () => {
   setTimeout(() => {
     emits('close');
   }, 100);
+};
+
+const unmountAttachment = async (obj: IAttachmentList): Promise<void> => {
+  state.obj.materials = obj.materials;
+  state.obj.equipments = obj.equipments;
+  state.obj.instruments = obj.instruments;
+  state.obj.inventary = obj.inventary;
 };
 
 const saveCompany = async (): Promise<void> => {
@@ -319,72 +385,6 @@ const toggleType = (type: EnumCompanyType): void => {
     state.obj.type.splice(index, 1);
   }
 };
-
-onMounted(async () => {
-  if (props.id) {
-    await companyStore.fetchOneCompany(props.id);
-    await companyStore.fetchIncludesCompany(props.id, [
-      'documents',
-      'shipments',
-      'instruments',
-      'materials',
-      'equipments',
-      'inventary',
-      'contacts'
-    ]);
-    state.obj = Object.assign(state.company, {});
-  } else {
-    state.action = ActionsEnum.create;
-    state.isEdit = true;
-    state.obj = {
-      name: '',
-      inn: '',
-      cpp: '',
-      description: '',
-      type: [],
-      attention: false,
-      requisites: [
-        {
-          title: {
-            type: 'phone'
-          },
-          value: ''
-        },
-        {
-          title: {
-            type: 'email'
-          },
-          value: ''
-        },
-        {
-          title: {
-            type: 'telegram'
-          },
-          value: ''
-        },
-        {
-          title: {
-            type: 'website'
-          },
-          value: ''
-        },
-        {
-          title: {
-            type: 'address'
-          },
-          value: ''
-        }
-      ],
-      documents: [],
-      contacts: [],
-      materials: [],
-      equipments: [],
-      instruments: [],
-      inventary: []
-    };
-  }
-  state.openModal = true;
-});
 </script>
 
 <style scoped>
@@ -410,126 +410,122 @@ h4 {
   margin-top: 20px;
 }
 
-dialog.company-modal__wrapper {
-  padding: 30px;
-  width: 60%;
-}
-
-.company-modal .company-modal-content__heading {
-  & h3 {
-    font-size: 20px;
-    font-weight: bold;
-  }
-}
-
-.company-modal .company-modal-content {
-  width: 100%;
+.right-menu-modal {
+  width: 1115px;
   height: 100%;
-
-  outline: none;
-  width: 100%;
   display: grid;
-  height: calc(100vh - 160px);
-  align-content: start;
-  overflow: scroll;
-  padding: 0 30px 0 0;
-}
 
-.company-modal {
-  & .company-modal-content__info {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    margin-top: 20px;
+  & .company-modal {
+    width: 100%;
+    height: 100%;
+    padding: 30px 0 30px 30px;
 
-    & .company-modal-content__info__left {
-      & .company-modal-content__info__left__heading {
-        display: flex;
-        align-items: center;
+    & .company-modal-content {
+      outline: none;
+      width: 100%;
+      display: grid;
+      height: calc(100vh - 160px);
+      align-content: start;
+      overflow: scroll;
+      padding: 0 30px 0 0;
+
+      & .company-modal-content__heading {
+        & h3 {
+          font-size: 20px;
+        }
+      }
+
+      & .company-modal-content__info {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
         gap: 20px;
-        & .company-modal-content__inputs__attention {
-          display: flex;
-          align-items: center;
-          gap: 5px;
+        margin-top: 20px;
+
+        & .company-modal-content__info__left {
+          & .company-modal-content__info__left__heading {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            & .company-modal-content__inputs__attention {
+              display: flex;
+              align-items: center;
+              gap: 5px;
+
+              & .company-modal-content__inputs__attention__label {
+                font-size: 16px;
+                color: var(--text-black);
+                margin: 0;
+                font-weight: normal;
+              }
+            }
+
+            & .company-modal-content__info__left__history-button {
+              height: 40px;
+            }
+          }
 
           & .company-modal-content__info__left__textarea {
             margin-top: 7px;
             margin-bottom: 20px;
             --background: #f8f9fd;
-            
-          & .company-modal-content__inputs__attention__label {
-            font-size: 16px;
-            color: var(--text-black);
-            margin: 0;
-            font-weight: normal;
           }
         }
 
-        & .company-modal-content__info__left__history-button {
-          height: 40px;
+        & .company-modal-content__info__right {
+          h4 {
+            margin-top: 20px;
+          }
+
+          & .short-information__information-title {
+            font-size: 16px;
+          }
+
+          & .short-information__information-text span {
+            font-size: 16px;
+          }
+
+          & .company-modal-content__info__right__heading {
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: end;
+            gap: 20px;
+
+            & > div {
+              display: flex;
+              align-items: center;
+              gap: 5px;
+            }
+
+            & :deep(.checkbox-yui-kit) {
+              --size: 20px;
+            }
+          }
         }
       }
 
-      & .company-modal-content__info__left__textarea {
-        height: 118px;
-        margin-top: 7px;
-        margin-bottom: 20px;
-        --background: #f8f9fd;
-      }
-    }
-
-    & .company-modal-content__info__right {
-      h4 {
+      & .company-modal-content__orders {
         margin-top: 20px;
       }
+    }
 
-      & .short-information__information-title {
-        font-size: 16px;
-      }
+    & .company-modal__buttons {
+      margin-top: 10px;
+      margin-right: 35px;
+      box-shadow: 0 0 22px 0 #00000012;
+      padding: 15px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      position: relative;
 
-      & .short-information__information-text span {
-        font-size: 16px;
-      }
-
-      & .company-modal-content__info__right__heading {
-        height: 40px;
-        display: flex;
-        align-items: center;
-        justify-content: end;
-        gap: 20px;
-
-        & > div {
-          display: flex;
-          align-items: center;
-          gap: 5px;
-        }
-
-        & :deep(.checkbox-yui-kit) {
-          --size: 20px;
-        }
+      & .position-right {
+        position: absolute;
+        right: 15px;
       }
     }
-  }
-
-  & .company-modal-content__orders {
-    margin-top: 20px;
-  }
-}
-
-.company-modal .company-modal__buttons {
-  margin-top: 10px;
-  box-shadow: 0 0 22px 0 #00000012;
-  padding: 15px;
-  border-radius: 10px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 20px;
-  position: relative;
-
-  & .position-right {
-    position: absolute;
-    right: 15px;
   }
 }
 
