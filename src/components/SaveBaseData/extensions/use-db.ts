@@ -1,4 +1,4 @@
-import { IAttrFiles } from '@/stores/interfaces/settings';
+import { IAttrFile } from '@/stores/interfaces/settings';
 import { useSettingsStore } from '@/stores/settings';
 import { showMessage } from '@/utils';
 import getDateFromNormal from '@/utils/date/get-date-from-normal';
@@ -10,7 +10,7 @@ const useDb = () => {
   const settingsStore = useSettingsStore();
 
   const { getDB } = storeToRefs(settingsStore);
-  const choosedDb = ref<IAttrFiles | null>(null);
+  const choosedDb = ref<IAttrFile | null>(null);
   const isUpdateDb = ref<boolean>(false);
 
   const countBackups = computed(() => getDB.value.length);
@@ -28,11 +28,11 @@ const useDb = () => {
       )
   );
 
-  const handleChooseDb = (attr: IAttrFiles | null): void => {
+  const handleChooseDb = (attr: IAttrFile | null): void => {
     choosedDb.value = attr;
   };
 
-  const fetchAllDump = async (): Promise<IAttrFiles[]> => {
+  const fetchAllDump = async (): Promise<IAttrFile[]> => {
     return await settingsStore.fetchDB();
   };
 

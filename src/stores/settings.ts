@@ -1,4 +1,4 @@
-import { IAttrFiles } from '@/stores/interfaces/settings';
+import { IAttrFile } from '@/stores/interfaces/settings';
 import loadFile from '@/utils/file/load-file';
 import Req from '@/utils/req';
 import { ModelInaction } from '@sep-erp-server/zod-shared';
@@ -6,13 +6,13 @@ import { defineStore } from 'pinia';
 
 export const useSettingsStore = defineStore('settings', {
   state: () => ({
-    _db: [] as IAttrFiles[]
+    _db: [] as IAttrFile[]
   }),
   getters: {
     getDB: state => state._db
   },
   actions: {
-    async fetchDB(): Promise<IAttrFiles[]> {
+    async fetchDB(): Promise<IAttrFile[]> {
       const res = await Req(`api/settings/db/`);
       if (res.ok == true) {
         const result = await res.json();

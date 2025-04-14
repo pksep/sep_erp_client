@@ -1,9 +1,9 @@
-import { IAttrFiles } from '@/stores/interfaces/settings';
+import { IAttrFile } from '@/stores/interfaces/settings';
 
 export interface IBaseTableProps {
-  attrs: IAttrFiles[];
+  attrs: IAttrFile[];
 }
 
 export interface IBaseTableEmit {
-  (e: 'unmount-choose', attr: IAttrFiles | null): void;
+  (e: 'unmount-choose', attr: IAttrFile | null): void;
 }

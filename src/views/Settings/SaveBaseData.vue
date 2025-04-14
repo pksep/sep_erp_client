@@ -8,20 +8,19 @@
       <div class="save-base-data__content">
         <div class="save-base-data__column">
           <div class="save-base-data__title save-base-data__title_color">
-            Cписок резервных копий: {{ state.countBackups }}
-            {{ state.countLabel }}.
+            Cписок резервных копий: {{ countBackups }} {{ countLabel }}.
           </div>
 
           <div class="save-base-data__wrapper">
             <BaseTable
-              :attrs="state.sortedDbByDateDesc"
+              :attrs="sortedDbByDateDesc"
               class="save-base-data__table"
               @unmount-choose="handleChooseDb"
             />
 
             <div class="save-base-data__bottom">
               <YButton
-                :disalbed="!state.hasAccess"
+                :disalbed="!hasAccess"
                 type="outline"
                 class="save-base-data__button save-base-data__button_long"
                 @click="unmountsPushNewDB"
@@ -31,7 +30,7 @@
 
               <div class="save-base-data__buttons">
                 <YButton
-                  :disabled="!state.choosedDb"
+                  :disabled="!choosedDb"
                   class="save-base-data__button"
                   @click="unmountsLoadDb"
                 >
@@ -39,7 +38,7 @@
                 </YButton>
 
                 <YButton
-                  :disabled="!state.choosedDb"
+                  :disabled="!choosedDb"
                   class="save-base-data__button"
                   @click="unmountsDropDB"
                 >
@@ -47,7 +46,7 @@
                 </YButton>
 
                 <YButton
-                  :disabled="!state.choosedDb"
+                  :disabled="!choosedDb"
                   class="save-base-data__button"
                   @click="unmountsDownloadDb"
                 >
@@ -75,7 +74,7 @@
             />
 
             <YButton
-              :disabled="!state.hasAccess || !state.isCanChange"
+              :disabled="!hasAccess || !isCanChange"
               class="save-base-data__button"
               @click="unmountsSaveInaction"
             >
@@ -90,14 +89,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ComputedRef, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import BasePage from '@/components/BasePage/BasePage';
-import BaseTable from '@/components/SaveBaseData/BaseTable';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import BaseTable from '@/components/SaveBaseData/BaseTable.vue';
 import useDb from '@/components/SaveBaseData/extensions/use-db';
 import { showMessage } from '@/utils';
 import useInaction from '@/components/SaveBaseData/extensions/use-inaction';
-import { IAttrFiles } from '@/stores/interfaces/settings';
 
 const composableDb = useDb();
 const {
@@ -112,31 +110,21 @@ const authStore = useAuthStore();
 
 const { inaction, isCanChange } = composableInaction;
 
+const hasAccess = computed(() =>
+  authStore.hasRoleAccess('settings', 'changeEverything', 'backup', true)
+);
+
 const state = reactive<{
-  choosedDb: ComputedRef<IAttrFiles | null>;
-  countBackups: ComputedRef<number>;
-  countLabel: ComputedRef<string>;
-  sortedDbByDateDesc: ComputedRef<IAttrFiles[]>;
-  hasAccess: ComputedRef<boolean>;
   loader: boolean;
-  isCanChange: ComputedRef<boolean>;
 }>({
-  choosedDb: computed(() => choosedDb.value),
-  countBackups,
-  countLabel,
-  sortedDbByDateDesc,
-  hasAccess: computed(() =>
-    authStore.hasRoleAccess('settings', 'changeEverything', 'backup', true)
-  ),
-  loader: false,
-  isCanChange
+  loader: false
 });
 
 const accessDecorator = <T extends (...args: any) => Promise<any>>(
   calle: T
 ): ((...args: Parameters<T>) => Promise<Awaited<ReturnType<T>>>) => {
   return async (...args: Parameters<T>): Promise<Awaited<ReturnType<T>>> => {
-    if (state.hasAccess) {
+    if (hasAccess.value) {
       return await calle(...args);
     } else {
       showMessage('', 'Не достаточно прав для выполнения действия', 'w');

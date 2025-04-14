@@ -43,7 +43,7 @@ import {
   IBaseTableEmit,
   IBaseTableProps
 } from '@/components/SaveBaseData/interface';
-import { IAttrFiles } from '@/stores/interfaces/settings';
+import { IAttrFile } from '@/stores/interfaces/settings';
 import { reactive } from 'vue';
 
 defineOptions({
@@ -53,12 +53,12 @@ defineProps<IBaseTableProps>();
 const emit = defineEmits<IBaseTableEmit>();
 
 const state = reactive<{
-  choosedDb: IAttrFiles | null;
+  choosedDb: IAttrFile | null;
 }>({
   choosedDb: null
 });
 
-const unmountsChoose = (attr: IAttrFiles): void => {
+const unmountsChoose = (attr: IAttrFile): void => {
   if (state.choosedDb === attr) {
     state.choosedDb = null;
     emit('unmount-choose', null);
