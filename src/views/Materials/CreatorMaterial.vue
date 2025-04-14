@@ -79,10 +79,7 @@
         <section class="editor__additional">
           <div class="editor__characteristic">
             <h3 class="editor__headings">Характеристики</h3>
-            <CharacteristicsMaterial
-              v-model="state.obj.characteristics"
-              :type-characteristics="state.typeCharacteristics"
-            />
+            <CharacteristicsMaterial v-model="state.characteristics" />
           </div>
 
           <div class="editor__parameters">
@@ -256,6 +253,7 @@
     </YDialog>
   </main>
 </template>
+
 <script setup lang="ts">
 import { computed, onMounted, reactive, watch } from 'vue';
 import { showMessage } from '@/utils';
@@ -291,7 +289,56 @@ const materialStore = useMaterialStore();
 const state = reactive({
   formData: null,
   obj: null,
-  typeCharacteristics: null,
+  characteristics: {
+    density: {
+      used: true,
+      edizmId: 9,
+      znach: 0,
+      shortName: 'kg/m3'
+    },
+    length: {
+      used: false,
+      edizmId: 6,
+      znach: 0,
+      shortName: 'mm'
+    },
+    width: {
+      used: false,
+      edizmId: 6,
+      znach: 0,
+      shortName: 'mm'
+    },
+    height: {
+      used: false,
+      edizmId: 6,
+      znach: 0,
+      shortName: 'mm'
+    },
+    wallThickness: {
+      used: false,
+      edizmId: 6,
+      znach: 0,
+      shortName: 'mm'
+    },
+    outsideDiameter: {
+      used: false,
+      edizmId: 6,
+      znach: 0,
+      shortName: 'mm'
+    },
+    thickness: {
+      used: false,
+      edizmId: 6,
+      znach: 0,
+      shortName: 'mm'
+    },
+    areaCrossSectional: {
+      used: false,
+      edizmId: 8,
+      znach: 0,
+      shortName: 'm2'
+    }
+  },
   hashObjet: {},
   idWithThisName: -1,
   getLinkId: computed(() => materialStore.getLinkId),
@@ -331,35 +378,26 @@ const unmountFileModal = (res): void => {
   closeFileModal();
 };
 
-const closeFileModal = () => {
-  state.modals.fileModal = false;
-};
-
-const unselectProvider = (id: number) => {
-  state.obj.providers = state.obj.providers.filter(p => p.id !== id);
-};
+const closeFileModal = () => (state.modals.fileModal = false);
 
 const unmountProviderModal = (res): void => {
   state.obj.providers = res;
 };
 
-const clickMaterialType = (type: ModelTypeMaterial) => {
+const clickMaterialType = (type: ModelTypeMaterial): void => {
   if (!state.editedParent && props.action !== ActionsEnum.create) return;
 
   state.obj.rootParentId = state.obj.rootParentId === type.id ? 0 : type.id;
   state.obj.parentId = 0;
 
-  state.typeCharacteristics = type.characteristics;
-  state.obj.characteristics = Object.fromEntries(
-    Object.entries(state.typeCharacteristics).map(([key, value]) => {
-      let updatedValue = Object.assign(value, { used: false });
+  Object.entries(state.characteristics).forEach(([key]) => {
+    if (key !== 'density') state.characteristics[key].used = false;
+  });
 
-      if (updatedValue?.znach === 'permanent') {
-        updatedValue = { ...updatedValue, used: true, znach: 0 };
-      }
-      return [key, updatedValue];
-    })
-  );
+  Object.entries(type.characteristics).forEach(([key]) => {
+    if (type.characteristics[key]?.znach === 'permanent')
+      state.characteristics[key].used = true;
+  });
 };
 
 const clickMaterialSubtype = (
@@ -369,14 +407,7 @@ const clickMaterialSubtype = (
 
   state.obj.parentId = subtype.id;
   state.obj.rootParentId = subtype.type.id;
-  state.obj.characteristics = Object.assign(state.obj.characteristics, {
-    density: {
-      znach: subtype.density,
-      edizmId: 9,
-      used: false,
-      shortName: 'kg/m3'
-    }
-  });
+  state.characteristics.density.znach = Number(subtype.density) || 0;
 };
 
 const handleChangeParent = () => {
@@ -405,6 +436,7 @@ const checkNameUniq = async () => {
     state.hashObjet[hash] = result;
   }
 };
+
 const save = async (): Promise<void> => {
   if (!state.obj.parentId) return showMessage('', 'Выберите Подтип', 'w');
 
@@ -433,7 +465,7 @@ const save = async (): Promise<void> => {
   state.formData.append('rootParentId', state.obj.rootParentId);
   state.formData.append(
     'characteristics',
-    JSON.stringify(state.obj.characteristics)
+    JSON.stringify(state.characteristics)
   );
   state.formData.append(
     'units_measurement',
@@ -468,21 +500,9 @@ watch(
   { deep: true }
 );
 
-watch(
-  () => obj.value,
-  () => {
-    state.obj = Object.assign(obj.value, {});
-    if (state.obj.charateristics) {
-      state.typeCharacteristics = state.obj.charateristics;
-    }
-  }
-);
-
 onMounted(async () => {
   state.obj = Object.assign(obj.value, {});
-  if (state.obj.charateristics) {
-    state.typeCharacteristics = state.obj.charateristics;
-  }
+  state.characteristics = obj.value['characteristics'];
 });
 </script>
 
