@@ -193,7 +193,7 @@
   </main>
 </template>
 <script setup lang="ts">
-import { computed, onBeforeMount, reactive, ref } from 'vue';
+import { computed, onBeforeMount, onMounted, reactive, ref } from 'vue';
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
@@ -226,9 +226,11 @@ import {
   defaultParametrsCbedProduct,
   defaultParametrsDetal
 } from '@/extensions/items/default-values';
+import { useTechProcess } from '@/stores/techprocess';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
+const techProcessStore = useTechProcess();
 const route = useRoute();
 
 const props = withDefaults(defineProps<ICreatorProps>(), {});
@@ -654,6 +656,19 @@ onBeforeMount(async () => {
     val => val.id === state.obj.responsible
   )?.login;
   state.loader = false;
+});
+
+onMounted(async () => {
+  if (state.obj.techProcesses?.id) {
+    const res = await techProcessStore.fetchTechProcess(
+      state.obj.techProcesses.id
+    );
+    unmountTechProcess({
+      id: state.obj.techProcesses?.id,
+      opers: res.operations,
+      operations: res.operations
+    });
+  }
 });
 </script>
 
