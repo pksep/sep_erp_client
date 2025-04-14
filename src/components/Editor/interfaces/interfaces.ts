@@ -10,7 +10,7 @@ interface ITableStyles {
 
 export interface ICharacteristicTableProps {
   title: string;
-  modelValue?: any[];
+  modelValue?: any;
   noAddedBtn?: boolean;
   noDeletedBtn?: boolean;
   entityType?: ActionEntityTypes;

@@ -25,7 +25,7 @@
                 placeholder="Введите обозначение"
               />
             </div>
-            <div class="editor__information-inputs">
+            <div class="editor__information-inputs large">
               <span>Наименование: </span>
               <YInput
                 class="initial editor__information-input"
@@ -51,7 +51,7 @@
           <div class="editor__information-btns">
             <div
               v-if="props.is === ActionEntityTypes.product"
-              class="editor__information-attention"
+              class="editor__information-attention is_custom"
             >
               <label
                 class="editor__information-attention__label"
@@ -390,7 +390,8 @@ const responseList = (responseObj): void => {
       detal: state.obj.list.detal,
       pokDet: state.obj.list.pokDet,
       material: state.obj.list.material
-    }
+    },
+    is: props.is
   });
 };
 
@@ -607,7 +608,8 @@ const fillCharacteriticWithUpdate = (): void => {
       detal: state.obj.list?.detal,
       pokDet: state.obj.list?.pokDet,
       material: state.obj.list?.material
-    }
+    },
+    is: props.is
   });
 };
 
@@ -801,6 +803,10 @@ onMounted(async () => {
   display: flex;
   align-items: end;
   gap: 20px;
+
+  & .large {
+    width: 200%;
+  }
 }
 
 .editor__information-btns {
@@ -828,6 +834,10 @@ onMounted(async () => {
   align-items: center;
   gap: 5px;
   height: 40px;
+
+  &.is_custom {
+    margin-right: 9px;
+  }
 }
 
 .editor__information-attention__label {
