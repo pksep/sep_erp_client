@@ -65,4 +65,5 @@
     "plugins": [
       "@babel/plugin-transform-private-methods"
     ]
+  }
 }
