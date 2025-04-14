@@ -248,4 +248,8 @@ fieldset.save-base-data__input.input-yui-kit.minor {
   background-color: var(--blue9);
   width: 320px;
 }
+
+:deep(fieldset.save-base-data__input.input-yui-kit .input-yui-kit__input) {
+  font-size: 16px;
+}
 </style>

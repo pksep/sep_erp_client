@@ -2,10 +2,14 @@
   <YTable class="base-table">
     <template #head>
       <YHeadTableRow class="base-table__head-row">
-        <YTableTh class="base-table__cell">№</YTableTh>
-        <YTableTh class="base-table__cell">Дата и время</YTableTh>
-        <YTableTh class="base-table__cell">Полное название</YTableTh>
-        <YTableTh class="base-table__cell">Размер</YTableTh>
+        <YTableTh class="base-table__th base-table__cell">№</YTableTh>
+        <YTableTh class="base-table__th base-table__cell"
+          >Дата и время</YTableTh
+        >
+        <YTableTh class="base-table__th base-table__cell"
+          >Полное название</YTableTh
+        >
+        <YTableTh class="base-table__th base-table__cell">Размер</YTableTh>
       </YHeadTableRow>
     </template>
 
@@ -73,6 +77,7 @@ const unmountsChoose = (attr: IAttrFile): void => {
 <style scoped>
 .base-table {
   width: 701px;
+  color: #1d2433;
 }
 
 .base-table :deep(.table__body) {
