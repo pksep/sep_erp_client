@@ -28,6 +28,7 @@
           <tr class="th_black">
             <th rowspan="2">№</th>
             <th rowspan="2">Тип сущности</th>
+            <th rowspan="2">Изображение</th>
             <th rowspan="2">Обозначение</th>
             <th rowspan="2">Наименование</th>
             <th rowspan="2">Дата план. отгрузки</th>
