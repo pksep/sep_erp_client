@@ -114,10 +114,6 @@ const handleUpdateData = (contact: ModelContact): void => {
   }
 };
 
-onMounted(async () => {
-  state.obj = { contacts: obj };
-});
-
 watch(
   () => props.editable,
   () => {
@@ -147,6 +143,17 @@ const closeModal = () => {
   state.selectedContactId = null;
   state.showModal = false;
 };
+
+watch(
+  () => obj.value,
+  () => {
+    state.obj = Object.assign(state.obj, { contacts: obj.value });
+  }
+);
+
+onMounted(async () => {
+  state.obj = Object.assign(state.obj, { contacts: obj.value });
+});
 </script>
 
 <style scoped>

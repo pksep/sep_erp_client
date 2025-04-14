@@ -255,7 +255,7 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
       });
       const includes = await materialStore.getIncludeForMaterial({
         id: materialData.id,
-        includes: ['documents', 'detals', 'cbeds', 'products']
+        includes: ['documents', 'detals', 'cbeds', 'products', 'companies']
       });
       state.material = materialData;
 

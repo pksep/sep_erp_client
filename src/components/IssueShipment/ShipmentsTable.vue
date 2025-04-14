@@ -259,9 +259,9 @@
         @unmount="state.selectedProductId = null"
       />
       <ModalCompany
-        v-if="!!state.modalBuyerId"
+        v-if="state.showModalBuyer"
         :id="state.modalBuyerId"
-        @close="state.modalBuyerId = null"
+        @close="state.showModalBuyer = false"
       />
     </div>
   </div>
@@ -330,7 +330,8 @@ const state = reactive({
   getShipmentsCount: computed(() => shipmentsStore.getShipmentsCount),
   getShipments: computed(() => props.shipments || shipmentsStore.getShipments),
   selectedProductId: null,
-  modalBuyerId: null
+  modalBuyerId: null,
+  showModalBuyer: false
 });
 
 watch([() => props.range?.start, () => props.range?.end], async () => {
@@ -458,6 +459,7 @@ const openDocuments = async (shipments: ModelShipments) => {
 };
 
 const openBuyerModal = async (buyerId: number) => {
+  state.showModalBuyer = true;
   state.modalBuyerId = buyerId;
 };
 

@@ -37,11 +37,12 @@
           :key="contact.id"
           class="table-yui-kit__tr"
           @dblclick="openContactInfo(contact.id)"
+          @click="checkContact(contact.id)"
         >
-          <td class="table-yui-kit__td center" width="52">
+          <td class="table-yui-kit__td center" width="52" @click.stop>
             <YCheckbox
               size="small"
-              @update:modelValue="checked => checkContact(contact.id, checked)"
+              @update:modelValue="checkContact(contact.id)"
               :modelValue="isChecked(contact.id)"
             />
           </td>
@@ -162,8 +163,8 @@ const tbodyRef = ref<HTMLTableSectionElement | null>(null);
 
 const isChecked = (id: number) => state.checkedIds.includes(id);
 
-const checkContact = (id: number, checked: boolean) => {
-  if (checked) {
+const checkContact = (id: number) => {
+  if (!isChecked(id)) {
     state.checkedIds = [...state.checkedIds, id];
   } else {
     state.checkedIds = [...state.checkedIds.filter(c => c !== id)];
