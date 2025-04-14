@@ -19,6 +19,7 @@
         <UserTableList
           @unmount-user-to-show="setUser"
           :ids="state.userListArr.map(user => user.id) || []"
+          :get-one="props.getOne"
         />
         <div
           v-if="state.userListArr.length"
@@ -114,7 +115,6 @@
       </section>
       <div
         class="modal-list-user__action-btns"
-        v-if="!props.getOne"
         data-testid="ModalListUser-ActionButtons"
       >
         <YButton
@@ -145,7 +145,7 @@
  * Кликнул на "иконку плюсик рядом с Сотрудник" => "Выбрать сотрудника"
  */
 
-import UserTableList from '@/components/Users/UserTableList';
+import UserTableList from '@/components/Users/UserTableList.vue';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
@@ -156,7 +156,8 @@ const authStore = useAuthStore();
 
 const emits = defineEmits(['unmount', 'close', 'remove']);
 const props = withDefaults(defineProps<IModalListUserProps>(), {
-  dataTestid: 'ModalListUser'
+  dataTestid: 'ModalListUser',
+  openModal: false
 });
 
 const state = reactive({
@@ -216,6 +217,7 @@ onMounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   state.loader = false;
+  getUsersFromProps();
 
   state.openModal = props.openModal;
 

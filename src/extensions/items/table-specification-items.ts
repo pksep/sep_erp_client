@@ -14,7 +14,7 @@ const multiplyEntity = (entities: any[], kol: number): any[] => {
 
 export const useSpecificationItems = ({
   entity,
-  kol
+  kol = 1
 }): specificationItemsType[] => {
   return [
     {

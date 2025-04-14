@@ -95,16 +95,16 @@
             <div
               :class="{
                 'attachments-item': true,
-                'attachments-empty': !state.selectedBuyer
+                'attachments-empty': !state.selectedCompany
               }"
             >
               <span class="title">Покупатель:</span>
               <div class="attachments-value">
                 <span
-                  v-if="!!state.selectedBuyer"
+                  v-if="!!state.selectedCompany"
                   class="link"
                   @click="state.openModalBuyer = true"
-                  >{{ state.selectedBuyer?.name }}</span
+                  >{{ state.selectedCompany?.name }}</span
                 >
                 <div class="attachments-buttons">
                   <YButton @click="openBuyersModal">Выбрать</YButton>
@@ -184,12 +184,12 @@
         v-if="state.showBuyersModal"
         @change="unmount_buyer"
         @unmount="state.showBuyersModal = false"
-        :default-buyer="state.selectedBuyer"
+        :default-buyer="state.selectedCompany"
       />
 
       <ModalCompany
         v-if="state.openModalBuyer"
-        :id="state.selectedBuyer?.id"
+        :id="state.selectedCompany?.id"
         @close="state.openModalBuyer = false"
         view-only
       />
@@ -280,7 +280,7 @@ const state = reactive({
   base: '',
   buyer: 0,
   selectedProduct: null,
-  selectedBuyer: null,
+  selectedCompany: null,
   description: '',
   nameCustomProduct: '',
   isCustomProduct: false,
@@ -358,7 +358,7 @@ const organiseListCbedDetal = (obj: any, type: IzdType) => {
 };
 
 const unmount_buyer = async buyer => {
-  state.selectedBuyer = buyer;
+  state.selectedCompany = buyer;
 };
 
 const unmount_product = async product => {
@@ -440,8 +440,8 @@ const editVariable = async () => {
     }
   }
 
-  if (state.getOneShipments?.buyerId) {
-    state.selectedBuyer = state.getOneShipments.buyer;
+  if (state.getOneShipments?.company_id) {
+    state.selectedCompany = state.getOneShipments.company;
   }
 
   if (state.getOneShipments?.documents)
@@ -533,7 +533,7 @@ const saveOrder = async () => {
   if (!state.isCustomProduct && !state.selectedProduct)
     return showMessage('', 'Выберите Изделие', 'w');
 
-  if (!state.selectedBuyer)
+  if (!state.selectedCompany)
     return showMessage('', 'Выберите Покупателя или склад', 'w');
 
   if (!state.date_order) return showMessage('', 'Выберите Дата заказа', 'w');
@@ -548,7 +548,7 @@ const saveOrder = async () => {
     kol: state.kol,
     bron: state.bron,
     base: state.base,
-    buyer: state.selectedBuyer.id,
+    buyer: state.selectedCompany.id,
     is_custom_product: state.isCustomProduct,
     description: state.description,
     name_custom_product: state.nameCustomProduct

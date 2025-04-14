@@ -58,11 +58,12 @@
               v-for="contact in filteredContacts"
               :key="contact.id"
               class="table-yui-kit__tr"
+              @click="checkContact(contact)"
             >
-              <td class="table-yui-kit__td center" width="52">
+              <td class="table-yui-kit__td center" width="52" @click.stop>
                 <YCheckbox
                   size="small"
-                  @update:modelValue="checked => checkContact(contact, checked)"
+                  @update:modelValue="checkContact(contact)"
                   :modelValue="isChecked(contact.id)"
                 />
               </td>
@@ -73,7 +74,35 @@
                 </span>
               </td>
               <td class="table-yui-kit__td" width="302">
-                <div class="badges">tip</div>
+                <div class="badges">
+                  <YBadges
+                    v-if="contact.type?.includes(EnumCompanyType.buyer)"
+                    text="Покупатель"
+                    type="green"
+                    readonly
+                    disabled
+                  />
+                  <YBadges
+                    v-if="contact.type?.includes(EnumCompanyType.provider)"
+                    text="Поставщик"
+                    type="blue"
+                    readonly
+                    disabled
+                  />
+                  <YBadges
+                    v-if="contact.type?.includes(EnumCompanyType.dealer)"
+                    text="Дилер"
+                    type="violet"
+                    readonly
+                    disabled
+                  />
+                  <YBadges
+                    v-if="!contact.type || contact.type?.length === 0"
+                    text="Не выбрано"
+                    type="orange"
+                    readonly
+                  />
+                </div>
               </td>
             </tr>
           </tbody>
@@ -100,7 +129,7 @@ import { handleScroll } from '@/utils/pagination';
 import { useContactsStore } from '@/stores/contacts';
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
 import { ISelectContactTableProps } from '@/components/Contact/interfaces/interface';
-import { ModelContact } from '@sep-erp-server/zod-shared';
+import { EnumCompanyType, ModelContact } from '@sep-erp-server/zod-shared';
 import FilterType from '@/UI/FilterType.vue';
 import Filter from '@/UI/Filter.vue';
 
@@ -148,8 +177,8 @@ const unmountFilterTypes = async (types: string[]): Promise<void> => {
 
 const isChecked = (id: number) => state.checkedContacts.some(p => p.id === id);
 
-const checkContact = (contact: ModelContact, checked: boolean) => {
-  if (checked) {
+const checkContact = (contact: ModelContact) => {
+  if (!isChecked(contact.id)) {
     state.checkedContacts = [...state.checkedContacts, contact];
   } else {
     state.checkedContacts = [
@@ -258,7 +287,7 @@ table.table-yui-kit {
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
-  cursor: default;
+  cursor: pointer;
 }
 
 table.table-yui-kit thead.table-yui-kit__thead {

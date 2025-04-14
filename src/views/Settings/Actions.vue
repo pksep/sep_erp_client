@@ -61,8 +61,8 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import ModalUsersList from '@/components/Users/ModalListUser';
-import BasePage from '@/components/BasePage/BasePage';
+import ModalUsersList from '@/components/Users/ModalListUser.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
 import useCalendar from '@/extensions/use-calendar';
 import { TChooseActionEntityTypes } from '@/components/Actions/interfaces/interfaces';
 import {
@@ -82,8 +82,8 @@ import { IRangeForDatePicker, OptionsObject } from 'sep-yui';
 import { isEqual } from 'lodash';
 import getUTCDate from '@/utils/date/get-utc-date';
 import changeStyleProperties from '@/utils/changeStyleProperties';
-import CategoriesFilters from '@/components/Actions/CategoriesFilters';
-import TableActionNew from '@/components/Actions/TableActionNew';
+import CategoriesFilters from '@/components/Actions/CategoriesFilters.vue';
+import TableActionNew from '@/components/Actions/TableActionNew.vue';
 
 const defaultDate: IRangeForDatePicker = {
   start: new Date(2021, 0, 1),
@@ -106,20 +106,20 @@ const state = reactive<{
   isDefaultValue: boolean;
   choosenIdUser: ComputedRef<number[]>;
   page: ComputedRef<number>;
-  categoriesRef: InstanceType<typeof CategoriesFilters>;
-  tableRef: InstanceType<typeof TableActionNew>;
 }>({
-  categoriesRef:
-    useTemplateRef<InstanceType<typeof CategoriesFilters>>('categoriesRef'),
   choosenCategory: 'all',
   choosenIdUser: computed(() => state.choosenUser.map(id => Number(id))),
   choosenUser: [],
   isDefaultValue: true,
   isShowUserChose: false,
   optionsUser: [],
-  page: computed(() => page.value),
-  tableRef: useTemplateRef<InstanceType<typeof TableActionNew>>('tableRef')
+  page: computed(() => page.value)
 });
+
+const categoriesRef =
+  useTemplateRef<InstanceType<typeof CategoriesFilters>>('categoriesRef');
+const tableRef =
+  useTemplateRef<InstanceType<typeof TableActionNew>>('tableRef');
 
 const changeFilters = async (): Promise<void> => {
   loader.value = true;
@@ -194,7 +194,7 @@ const resetFilters = (): void => {
 };
 
 const setHeight = (): void => {
-  if (state.categoriesRef && state.tableRef) {
+  if (categoriesRef.value && tableRef.value) {
     const height = window.innerHeight;
 
     const heightCategories: number = height - 239;
@@ -205,14 +205,14 @@ const setHeight = (): void => {
       {
         '--categories-height': `${heightCategories}px`
       },
-      state.categoriesRef.$el
+      categoriesRef.value.$el
     );
 
     changeStyleProperties(
       {
         '--table-body-max-height': `${heightTable}px`
       },
-      state.tableRef.$el
+      tableRef.value.$el
     );
   }
 };
