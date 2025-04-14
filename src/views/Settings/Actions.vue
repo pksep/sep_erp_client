@@ -282,4 +282,8 @@ onUnmounted(() => {
 .actions__button {
   padding: 10.5px 13px;
 }
+
+.actions :deep(.modal-list-user .user-table-list .table-yui-kit__th) {
+  color: #1d2433;
+}
 </style>
