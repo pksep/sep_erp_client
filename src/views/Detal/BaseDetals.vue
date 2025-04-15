@@ -1,4 +1,5 @@
 <template>
+  <YLoader v-if="state.loader" />
   <main class="detailsdb" data-testid="BaseDetals-Container-MainContainer">
     <div class="detailsdb__header" data-testid="BaseDetals-Header-Container">
       <h3 class="detailsdb__title" data-testid="BaseDetals-Header-Title">
@@ -87,8 +88,8 @@
   <YDialog
     data-testid="BaseDetals-Dialog-CreateOptions"
     class="detailsdb-dialog"
-    v-if="state.dialogOpen"
-    open
+    v-show="state.dialogOpen"
+    :open="state.dialogOpen"
     height="260px"
     @close="state.dialogOpen = false"
   >
@@ -173,6 +174,7 @@ const createDialogElements = [
 ];
 
 const state = reactive({
+  loader: false,
   tr_cb: null,
   keyPromptMini: null,
   selectEntityType: IzdType.product,
@@ -286,14 +288,17 @@ const setCbed = async ({ cbed, e }) => {
   });
   if (!res) return false;
 
+  state.loader = true;
+
   const result = await cbedStore.getOneCbEdBelongs(res.id);
   if (!result) return false;
-
   res.detals = result.detals;
   res.products = result.products;
   state.oneProductListDetal = result.listDetal;
   state.selected.cbed = res;
   cbedStore.setOneCbed(res);
+  state.loader = false;
+
   state.isDisabled = false;
 
   if (state.tr_product && state.tr_product.classList.contains('active')) {
@@ -320,9 +325,11 @@ const setProduct = async ({ product, e }) => {
     return;
   }
 
+  state.loader = true;
   const res = await productStore.getAllProductById({
     id: product.id
   });
+  state.loader = false;
   if (!res) return false;
   state.selected.product = res;
 

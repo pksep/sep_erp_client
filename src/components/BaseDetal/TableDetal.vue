@@ -1,6 +1,5 @@
 <template>
   <div>
-    <Loader v-if="state.loader" />
     <BasePaginationTable
       ref="basePaginationTable"
       title="Деталь (Тип Д)"
@@ -11,6 +10,7 @@
       @clear-all-items-mutation="detalStore.clearDetal()"
       :total-items-count="detalStore.allDetalCount"
       :with-operations-items-count="state.withOperationsDetalCount.length"
+      :loader="state.loader"
       :light="props.light"
       :list-detal="props.listDetal"
     >
