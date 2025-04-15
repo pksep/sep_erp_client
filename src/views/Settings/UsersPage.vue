@@ -10,11 +10,12 @@
             <UserTableListNew
               :users
               :searchStr
+              :select-id="state.selectUser?.id"
               class="users-page__table"
-              @unmount-scroll="handleScrollTable"
-              @unmount-search="handleSearchTable"
-              @unmount-intersaction="handleIntersection"
-              @unmount-choose="handleChoose"
+              @unmount-scroll="unmontsScrollTable"
+              @unmount-search="unmountsSearchTable"
+              @unmount-intersaction="unmountsIntersection"
+              @unmount-choose="unmountsChoose"
             />
           </div>
 
@@ -22,25 +23,27 @@
             <YButton
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-1"
-              @click="handleChooseCreate"
+              :disabled="!hasAccess"
+              @click="unmountsChooseCreate"
             >
               <template #left-icon>
                 <YIcon
                   :width="16"
                   :height="16"
-                  name="plus"
+                  name="plus16"
+                  class="users-page__button-icon"
                   data-testid="UsersPage-Content-Buttons-Button-1-Icon"
                 />
               </template>
 
-              <template #default> Создать тип</template>
+              <template #default> Добавить </template>
             </YButton>
 
             <YButton
-              :disabled="!isUserChoosen"
+              :disabled="!isUserChoosen || !hasAccess"
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-3"
-              @click="handleChooseEdit"
+              @click="unmountsChooseEdit"
             >
               <template #left-icon>
                 <YIcon
@@ -55,7 +58,7 @@
             </YButton>
 
             <YButton
-              :disabled="!isUserChoosen"
+              :disabled="!isUserChoosen || !hasAccess"
               class="users-page__button"
               data-testid="UsersPage-Content-Buttons-Button-4"
               @click="showConfirm"
@@ -76,38 +79,46 @@
         <div class="users-page__column">
           <Transition name="profile">
             <UsersBlock
-              v-if="selectUser || selectStatus === 'create'"
-              :type="selectStatus"
-              :user="userData"
-              @unmount-cancel="handleCancelUser"
-              @unmount-save="handleSaveUser"
+              v-if="state.selectUser || state.selectStatus === 'create'"
+              :type="state.selectStatus"
+              :user="state.userData"
+              @unmount-cancel="unmountsCancelUser"
+              @unmount-save="unmountsSaveUser"
             />
           </Transition>
         </div>
       </div>
 
       <ModalConfirm
-        v-if="isShowConfirm"
+        v-if="state.isShowConfirm"
         @unmount-close="hideConfirm"
         @unmount-confirm="banUser"
       >
-        Вы уверены, что хотите перенести сотрудника “{{ selectUser.initial }}”в
-        архив?
+        Вы уверены, что хотите перенести сотрудника “{{
+          state.selectUser.initial
+        }}”в архив?
       </ModalConfirm>
 
-      <Loader v-if="loader" />
+      <Loader v-if="state.loader" />
     </template>
   </BasePage>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import {
+  computed,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  reactive,
+  watch
+} from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { useAuthStore } from '@/stores/auth';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import UserTableListNew from '@/components/Users/UserTableListNew.vue';
-import useUsersTable from '@/extensions/users/use-users-table';
+import useUsersTable from '@/components/Users/extensions/use-users-table';
 import { IUser, IUserData } from '@/stores/interfaces/users';
-import ModalConfirm from '@/UI/ModalConfirm.vue';
+import ModalConfirm from '@/UI/ModalConfirm';
 import { showMessage } from '@/utils';
 import UsersBlock from '@/components/Users/UsersBlock.vue';
 import {
@@ -118,6 +129,7 @@ import {
 import getFormData from '@/utils/formData/get-form-data';
 import { useFilesStore } from '@/stores/files';
 import { IFile } from '@/stores/interfaces/files';
+import changeStyleProperties from '@/utils/changeStyleProperties';
 
 const {
   callPagination,
@@ -132,74 +144,95 @@ const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const filesStore = useFilesStore();
 
-const loader = ref<boolean>(false);
-const selectUser = ref<IUser | null>(null);
-const userData = ref<IUserData | null>(null);
-const isIntersection = ref<boolean>(false);
-const isUserChoosen = computed(() => Boolean(selectUser.value));
-const isShowConfirm = ref<boolean>(false);
-const selectStatus = ref<TUsersBlockType>('show');
+const hasAccess = computed(() =>
+  authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
+);
+const isUserChoosen = computed(() => Boolean(state.selectUser));
 
-const { pause, resume } = watch(isIntersection, () => {
-  if (isIntersection.value && totalCount.value > users.value.length)
-    paginationFetch();
+const state = reactive<{
+  loader: boolean;
+  selectUser: IUser | null;
+  userData: IUserData | null;
+  isIntersection: boolean;
+  isShowConfirm: boolean;
+  selectStatus: TUsersBlockType;
+}>({
+  loader: false,
+  selectUser: null,
+  selectStatus: 'show',
+
+  isIntersection: false,
+  isShowConfirm: false,
+  userData: null
 });
 
-const handleScrollTable = (e: Event): void => callPagination(e);
+const { pause, resume } = watch(
+  () => state.isIntersection,
+  () => {
+    if (state.isIntersection && totalCount.value > users.value.length)
+      paginationFetch();
+  }
+);
 
-const handleSearchTable = (value: string): void => {
+const unmontsScrollTable = (e: Event): void => callPagination(e);
+
+const unmountsSearchTable = (value: string): void => {
   searchStr.value = value;
 };
 
-const handleIntersection = (): void => {
-  isIntersection.value = true;
+const unmountsIntersection = (): void => {
+  state.isIntersection = true;
 };
 
-const handleChoose = async (id: number | null): Promise<void> => {
-  loader.value = true;
-  selectStatus.value = 'show';
-  selectUser.value = users.value.find(user => user.id === id) || null;
+const unmountsChoose = async (id: number | null): Promise<void> => {
+  state.loader = true;
+  state.selectStatus = 'show';
+  state.selectUser = users.value.find(user => user.id === id) || null;
 
   if (id) {
-    userData.value = await getUserData(id);
+    state.userData = await getUserData(id);
   }
-  loader.value = false;
+  state.loader = false;
 };
 
-const handleChooseEdit = (): void => {
-  selectStatus.value = 'edit';
+const unmountsChooseEdit = (): void => {
+  state.selectStatus = 'edit';
 };
 
-const handleChooseCreate = (): void => {
-  selectStatus.value = 'create';
+const unmountsChooseCreate = (): void => {
+  state.selectStatus = 'create';
+
+  state.selectUser = null;
+  state.userData = null;
 };
 
-const handleCancelUser = (): void => {
-  selectStatus.value = 'show';
+const unmountsCancelUser = (): void => {
+  state.selectStatus = 'show';
 };
 
-const handleSaveUser = async (
+const unmountsSaveUser = async (
   form: IUserForm,
   files?: IUsersBlockFiles
 ): Promise<void> => {
-  loader.value = true;
+  if (!hasAccess.value) {
+    showMessage('', 'У вас нет прав для данного действия', 'w');
+
+    return;
+  }
+
+  state.loader = true;
   const formData = getFormData({
-    adress: form.adress,
-    adressProps: form.adressProps,
     birthday: form.birthday,
     dateWork: form.dateWork,
-    email: form.email,
     haracteristic: form.haracteristic,
     initial: form.initial,
     login: form.login,
-    phone: form.phone,
     primetch: form.primetch,
-    remote_work: JSON.stringify(form.remote_work),
+    remoteWork: JSON.stringify(form.remote_work),
     roles: String(form.rolesId),
     tabel: form.tabel,
     dateUnWork: form.dateUnWork,
-    telegramLink: form.telegramLink,
-    additionalInformation: JSON.stringify(form.additionalInformation)
+    requisites: JSON.stringify(form.requisites)
   });
 
   if (files.avatar) {
@@ -220,71 +253,67 @@ const handleSaveUser = async (
     );
 
     const res = await saveFiles(imageData);
+
     if (res[0]) {
       const idImage = res[0].id;
       formData.append('imageId', String(idImage));
     }
+  } else {
+    if (state.selectStatus === 'create') {
+      formData.append('imageId', '0');
+    }
   }
 
   if (files.filebase) {
-    formData.append('file_base', JSON.stringify(files.filebase));
+    formData.append('documentIds', JSON.stringify(files.filebase));
   }
 
-  if (selectStatus.value === 'edit') {
+  if (state.selectStatus === 'edit') {
     if (form.newPassword) {
       formData.append('new_password', form.newPassword);
     }
 
-    formData.append('id', String(selectUser.value.id));
-
-    if (files.saveFiles) {
-      const res = await saveFiles(files.saveFiles);
-      const newIds = res.map(file => file.id);
-      formData.delete('file_base');
-
-      if (files.filebase) {
-        formData.append(
-          'file_base',
-          JSON.stringify(files.filebase.concat(newIds))
-        );
-      }
-    }
+    formData.append('id', String(state.selectUser.id));
 
     const res = await usersStore.updateUser(formData);
 
     if (res) {
       const newUser = await usersStore.getUserById(res.id);
-      const user = users.value.find(user => user.id === selectUser?.value.id);
+      const user = users.value.find(user => user.id === state.selectUser.id);
       if (user) {
         Object.assign(user, newUser);
       }
 
-      userData.value = newUser;
+      state.userData = newUser;
     }
-  } else if (selectStatus.value === 'create') {
+  } else if (state.selectStatus === 'create') {
     if (form.newPassword) {
       formData.append('password', form.newPassword);
     }
     const res = await usersStore.saveUser(formData);
     if (res.result) {
-      if (files.saveFiles) await saveFiles(files.saveFiles);
       const newUser = await usersStore.getUserById(res.result.id);
       users.value.push(newUser);
+      state.userData = newUser;
+      nextTick(() => {
+        state.selectUser =
+          users.value.find(user => user.id === newUser.id) || null;
+      });
     }
   }
 
   if (files.deleteFiles) await deleteFiles(files.deleteFiles);
 
-  selectStatus.value = 'show';
-  loader.value = false;
+  state.selectStatus = 'show';
+  state.loader = false;
 };
 
 const hideConfirm = (): void => {
-  isShowConfirm.value = false;
+  state.isShowConfirm = false;
 };
 
 const showConfirm = (): void => {
-  isShowConfirm.value = true;
+  state.isShowConfirm = true;
 };
 
 const saveFiles = async (formData: FormData): Promise<IFile[]> => {
@@ -295,7 +324,7 @@ const saveFiles = async (formData: FormData): Promise<IFile[]> => {
 const deleteFiles = async (files: IFile[]): Promise<void> => {
   const requests = [];
   files.forEach(file => {
-    requests.push(usersStore.removeFileToUser(selectUser.value.id, file.id));
+    requests.push(usersStore.removeFileToUser(state.selectUser.id, file.id));
   });
   await Promise.all(requests);
 };
@@ -307,34 +336,43 @@ const getUserData = async (id: number): Promise<IUserData> => {
 };
 
 const banUser = async (): Promise<void> => {
-  if (!selectUser.value) showMessage('', 'Пользователь не выбран', 'w');
-  loader.value = true;
+  if (!state.selectUser) showMessage('', 'Пользователь не выбран', 'w');
+  state.loader = true;
 
-  const mes = await usersStore.banUserById(selectUser.value.id);
+  const mes = await usersStore.banUserById(state.selectUser.id);
   showMessage('', mes.message, mes.type);
-  authStore.removeSession(selectUser.value.id);
+  authStore.removeSession(state.selectUser.id);
 
   if (mes.type == 's') {
-    users.value = users.value.filter(user => user.id !== selectUser.value.id);
+    users.value = users.value.filter(user => user.id !== state.selectUser.id);
   }
 
-  selectUser.value = null;
-  loader.value = false;
+  state.selectUser = null;
+  state.loader = false;
 
   hideConfirm();
 };
 
 onMounted(async () => {
-  loader.value = true;
+  state.loader = true;
   pause();
   await fetchUsersWithPagination();
-  isIntersection.value = false;
+  state.isIntersection = false;
   resume();
-  loader.value = false;
+  state.loader = false;
+});
+
+onUnmounted(() => {
+  changeStyleProperties({
+    overflow: 'initial'
+  });
 });
 </script>
 
 <style scoped>
+:global(body) {
+  overflow-y: scroll;
+}
 ::v-deep(.users-page__table) {
   --table-body-max-height: 56vh;
 }
@@ -350,7 +388,6 @@ onMounted(async () => {
   flex-direction: column;
   gap: 10px;
   border-radius: 5px;
-  overflow: hidden;
 }
 
 .users-page__column:first-child {
@@ -382,6 +419,11 @@ onMounted(async () => {
 
 .users-page__button {
   padding: 10.5px 13px;
+  gap: 10px;
+}
+
+.users-page__button-icon {
+  display: flex;
 }
 
 .profile-enter-active,

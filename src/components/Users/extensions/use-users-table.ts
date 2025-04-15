@@ -46,6 +46,8 @@ const useUsersTable = () => {
 
     if (isArrayFullUser(getUsersPaginate.value)) {
       users.value = getUsersPaginate.value;
+    } else {
+      users.value = [];
     }
     return res;
   };

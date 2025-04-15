@@ -10,10 +10,11 @@ import {
   UpdateMarkDto
 } from '@sep-erp-server/zod-shared';
 import { IGetResultWorksPagination } from './interfaces/mark/result-work.interface';
+import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
 
 export const useMarkStore = defineStore('mark', {
   state: () => ({
-    _marks: [],
+    _marks: [] as IMarkResult[],
     _marksCount: 0
   }),
   getters: {

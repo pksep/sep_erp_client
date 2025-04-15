@@ -1,10 +1,6 @@
 // Views
 import WorkTable from '@/views/WorkTable/WorkTable.vue';
 import MaterialsPage from '@/views/Settings/MaterialsPage.vue';
-import InstrOsnastPage from '@/views/Settings/InstrOsnastPage.vue';
-import BaseOborud from '@/views/Settings/BaseOborud.vue';
-import BaseTechInvPage from '@/views/Settings/BaseTechInvPage.vue';
-import RoliUserPage from '@/views/Settings/RoliUserPage.vue';
 import AddEditUser from '@/views/Settings/AddEditUser.vue';
 import BaseFile from '@/views/File/BaseFile.vue';
 import BaseMaterial from '@/views/Materials/BaseMaterial.vue';
@@ -452,16 +448,6 @@ export const routes: RouteRecordRaw[] = [
     component: AddEditUser,
     props: true
   },
-  // {
-  //   path: '/employee',
-  //   name: 'Пользователи',
-  //   component: UsersPage
-  // },
-  // {
-  //   path: '/edizm',
-  //   name: 'Единицы измерений',
-  //   component: EdizmPage
-  // },
   {
     path: '/materials/:instance',
     name: 'Материалы',
@@ -485,27 +471,6 @@ export const routes: RouteRecordRaw[] = [
       }
       next();
     }
-  },
-  {
-    path: '/instrosn',
-    name: 'Инструмент и Оснастка',
-    component: InstrOsnastPage
-  },
-  {
-    path: '/baseoborud',
-    name: 'Оборудование',
-    component: BaseOborud
-  },
-  {
-    path: '/basetech',
-    name: 'Техника и Инвентарь',
-    component: BaseTechInvPage
-  },
-
-  {
-    path: '/rolesuser',
-    name: 'Роли',
-    component: RoliUserPage
   },
 
   {

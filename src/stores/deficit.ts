@@ -1,10 +1,11 @@
 import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 import { useMaterialStore } from '@/stores/material';
+import { ModelDeficit } from '@sep-erp-server/zod-shared';
 
 export const useDeficitStore = defineStore('deficit', {
   state: () => ({
-    _deficit: []
+    _deficit: [] as ModelDeficit[]
   }),
   getters: {
     /**
@@ -23,8 +24,8 @@ export const useDeficitStore = defineStore('deficit', {
       this.setDeficit(result);
       return result;
     },
-    async fetchUpdateDeficit(data) {
-      return await Req(`api/sclad/deficits/table_deficit`, {
+    async fetchUpdateDeficit(data: ModelDeficit): Promise<ModelDeficit | null> {
+      const res = await Req(`api/deficits/table_deficit`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
@@ -32,6 +33,11 @@ export const useDeficitStore = defineStore('deficit', {
         },
         body: JSON.stringify({ ...data })
       });
+
+      if (!res.ok) return null;
+      const result = await res.json();
+
+      return result;
     },
 
     /**

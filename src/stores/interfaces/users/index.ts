@@ -1,10 +1,6 @@
 import { IFile } from '@/stores/interfaces/files';
 import { IRole } from '@/stores/interfaces/roles/interface';
-
-export interface IUserAdditionalInformation {
-  infoName: string;
-  text: string;
-}
+import { RequisiteUserZodType } from '@sep-erp-server/zod-shared';
 
 export interface IUser {
   id: number;
@@ -23,19 +19,14 @@ export interface IFullUser extends IUser {
   dateWork: string;
   dateUnWork: string;
   birthday: string;
-  adress: string;
-  adressProps: string;
-  phone: string;
   haracteristic: string;
   primetch: string;
-  email: string;
+  requisites: RequisiteUserZodType[];
   banReason: string | null;
   last_online?: string;
   rolesId: number;
   createdAt: string;
   updatedAt: string;
-  telegramLink: string;
-  additionalInformation: IUserAdditionalInformation[];
 }
 export interface IUserData extends IFullUser {
   documents: IFile[];

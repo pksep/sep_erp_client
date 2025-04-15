@@ -1,10 +1,16 @@
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { MonthEnum } from '@/utils/enums';
+import {
+  ActionEntityTypes,
+  EnumRequisitesUserType
+} from '@sep-erp-server/zod-shared';
 
 export default {
   views: {
     settings: {
       unitsOfMeasurement: 'Units of measurement',
-      technologicalProcessOperations: 'Technological process operations'
+      technologicalProcessOperations: 'Technological process operations',
+      priceHors: 'Standard hourly rate',
+      uthetWorkTime: 'Time tracking'
     }
   },
   roles: {
@@ -192,6 +198,16 @@ export default {
         jobTitle: 'Job title',
         fullName: 'Full name'
       }
+    },
+    requisites: {
+      [EnumRequisitesUserType.addres]: 'Permanent address',
+      // функция транслита работает только в нижнем регистре
+      [EnumRequisitesUserType.adressProps.toLowerCase()]:
+        'Address of registration',
+      [EnumRequisitesUserType.email]: 'Email',
+      [EnumRequisitesUserType.phone]: 'Phone',
+      [EnumRequisitesUserType.telegram]: 'Telegram',
+      [EnumRequisitesUserType.other]: 'Other'
     }
   },
   technologicalProcessOperations: {
@@ -209,5 +225,28 @@ export default {
         responsible: 'Responsible persons'
       }
     }
+  },
+  uthetWorkTime: {
+    table: {
+      headers: {
+        mounth: 'Месяц',
+        countWorkDay: 'Number of working days',
+        workHours: 'Working hours'
+      }
+    }
+  },
+  months: {
+    [MonthEnum.january]: 'January',
+    [MonthEnum.february]: 'February',
+    [MonthEnum.march]: 'March',
+    [MonthEnum.april]: 'April',
+    [MonthEnum.may]: 'May',
+    [MonthEnum.june]: 'June',
+    [MonthEnum.july]: 'July',
+    [MonthEnum.august]: 'August',
+    [MonthEnum.september]: 'September',
+    [MonthEnum.october]: 'October',
+    [MonthEnum.november]: 'November',
+    [MonthEnum.december]: 'December'
   }
 };
