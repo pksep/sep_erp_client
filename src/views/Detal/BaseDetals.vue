@@ -41,7 +41,7 @@
         size="small"
         :disabled="state.isDisabled"
         data-testid="BaseDetals-Button-Copy"
-        @click="createCopy"
+        @click="state.dialogOpen = true"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
@@ -52,7 +52,7 @@
         size="small"
         :disabled="state.isDisabled"
         data-testid="BaseDetals-Button-Edit"
-        @click="edit"
+        @click="createCopy"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
@@ -63,7 +63,7 @@
         size="small"
         :disabled="state.isDisabled"
         data-testid="BaseDetals-Button-Archive"
-        @click="openBanDialog"
+        @click="edit"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="editing" />
