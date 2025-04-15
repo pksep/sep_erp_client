@@ -502,7 +502,9 @@ watch(
 
 onMounted(async () => {
   state.obj = Object.assign(obj.value, {});
-  state.characteristics = obj.value['characteristics'];
+  if (obj.value['characteristics']) {
+    state.characteristics = obj.value['characteristics'];
+  }
 });
 </script>
 
