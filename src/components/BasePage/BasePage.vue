@@ -25,6 +25,5 @@ defineOptions({
   font-weight: 400;
   line-height: 100%;
   letter-spacing: 0;
-  color: #181818;
 }
 </style>
