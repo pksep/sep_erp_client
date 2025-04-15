@@ -86,7 +86,7 @@ const assembleStore = useAssembleStore();
 onMounted(async () => {
   state.loader = true;
   const assembly = await assembleStore.fetchAsseblyByIzdId({
-    id: props.shipment.productId,
+    id: props.shipment?.productId,
     type_izd: IzdType.product
   });
 

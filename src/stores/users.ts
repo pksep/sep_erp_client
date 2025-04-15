@@ -96,11 +96,21 @@ export const useUsersStore = defineStore('users', {
 
       if (checkedCaсhе && this._users.length) return this._users;
 
-      const res = await Req(`api/users/${light}/${includeRole}`);
+      const result = await Reqi(`api/users/list/${light}/${includeRole}`);
+      if (!result) return null;
+
+      this.updateUsers(result);
+      return result;
+    },
+    /**
+     * Получаем и возвращаем всех актуальных пользователей
+     * @returns {Promise<IUser[] | null>}
+     */
+    async getAllUsersList(): Promise<IUser[] | null> {
+      const res = await Req(`api/users/list`);
       if (!res.ok) return null;
 
       const result = await res.json();
-      this.updateUsers(result);
       return result;
     },
     /**
@@ -226,8 +236,17 @@ export const useUsersStore = defineStore('users', {
       this._usersFromPaginate = [];
       this._usersCount = 0;
     },
-    updateUsersPagination(users) {
-      this._usersFromPaginate = this._usersFromPaginate.concat(users.rows);
+    updateUsersPagination(users): void {
+      const filterUsers = users.rows.filter(user => {
+        if (this._usersFromPaginate.length === 0) return true;
+
+        const isExist = this._usersFromPaginate.some(
+          existing => existing.id === user.id
+        );
+        return !isExist;
+      });
+
+      this._usersFromPaginate = this._usersFromPaginate.concat(filterUsers);
       this._usersCount = users.count;
     },
     updateUsers(users) {

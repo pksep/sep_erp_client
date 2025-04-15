@@ -22,7 +22,7 @@ export interface IModalAddFileProps extends IDataTestidProp {
 }
 
 export interface IModalAddFileEmit {
-  (e: 'unmount', params: FormData): void;
+  (e: 'unmount', params: IFile[]): void;
   (e: 'unmount-close'): void;
 }
 

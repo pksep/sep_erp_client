@@ -81,10 +81,11 @@
       :data-testid="`BoardFilters-modalWorkingsOperations${state.operationModalKey}`"
     />
     <ModalUsersList
-      v-if="state.keyModalUser"
-      :key="state.keyModalUser"
-      :open-modal="!!state.keyModalUser"
-      :get_one="true"
+      v-if="state.showModalUser"
+      @close="state.showModalUser = false"
+      :open-modal="state.showModalUser"
+      :users-list="[state.filterObject.employeId]"
+      :get-one="true"
       @unmount="unmountUserModal"
       :data-testid="`BoardFilters-ModalUsersList${state.keyModalUser}`"
     />
@@ -124,6 +125,7 @@ const emit = defineEmits(['unmount']);
 const state = reactive<IStateBoardFilter>({
   operationModalKey: null,
   keyModalUser: null,
+  showModalUser: false,
 
   filterObject: {
     productionWorkType: StockOrderType.metall,
@@ -184,8 +186,10 @@ const unmounEmployeOrOperation = result => {
   state.filterObject.employeId = null;
   state.filterObject.typeOperationId = null;
 
-  if (result === 2) state.keyModalUser = randomUUID();
-  else if (result === 3) state.operationModalKey = randomUUID();
+  if (result === 2) {
+    state.keyModalUser = randomUUID();
+    state.showModalUser = true;
+  } else if (result === 3) state.operationModalKey = randomUUID();
   else emit('unmount', state.filterObject);
 };
 

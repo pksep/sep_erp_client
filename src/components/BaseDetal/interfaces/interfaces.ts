@@ -34,7 +34,7 @@ export interface IModalBaseDetalProps extends IDataTestidProp {
   get_one?: boolean;
 }
 
-export interface ITableDetalProps {
+export interface ITableDetalProps extends IDataTestidProp {
   listDetal?: IListDetalType[];
   filterParams?: IFilterBaseDetal;
   light?: boolean;

@@ -393,8 +393,9 @@
       />
       <ModalUsersList
         v-if="state.showModalUser"
-        :key="state.keyModalUser"
-        :get_one="true"
+        :get-one="true"
+        @close="state.showModalUser = false"
+        :users-list="[state.responsibleUser.id]"
         :open-modal="state.showModalUser"
         @unmount="unmountUserModal"
         :data-testid="`ModalShComlit-ModalUsersList${state.keyModalUser}`"

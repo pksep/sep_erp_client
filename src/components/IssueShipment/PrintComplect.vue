@@ -83,13 +83,13 @@
         >
 
         <span class="hover" data-testid="PrintComplect-Buyer-Id">
-          Покупатель: {{ state.getOneShipments?.buyerId }}
+          Покупатель: {{ state.getOneShipments?.company?.name }}
         </span>
         <span
           npo-copy
           v-if="state.getOneShipments?.buyer?.name"
           data-testid="PrintComplect-Buyer-Name"
-          >{{ state.getOneShipments?.buyer?.name }}</span
+          >{{ state.getOneShipments?.company?.name }}</span
         >
         <span class="tooltip" v-else data-testid="PrintComplect-Buyer-Select">
           <select

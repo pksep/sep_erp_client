@@ -111,7 +111,6 @@ const closeModal = () => {
 
 onMounted(async () => {
   state.selectedCompanies = props.defaultCompanies;
-  console.log(props.defaultCompanies);
   state.openModal = true;
 });
 </script>

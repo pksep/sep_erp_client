@@ -3,16 +3,18 @@
     @unmount="unmountFilterParams"
     disable-sort-by-own
     v-if="!props.noFilter"
+    :data-testid="`${props.dataTestid}-Filter`"
   />
-  <div class="switch">
+  <div class="switch" :data-testid="`${props.dataTestid}-Switch-Wrapper`">
     <YSwitch
       class="switch__block"
       :items="state.materialCategory"
       @change="({ value }) => instansMaterial(value)"
       :defaultValue="switchDefaultValue"
+      :data-testid="`${props.dataTestid}-Switch`"
     />
   </div>
-  <div class="tables">
+  <div class="tables" :data-testid="`${props.dataTestid}-Table-Wrapper`">
     <PaginationTable
       :type="PaginationTableTypes.type"
       :title="
@@ -30,6 +32,7 @@
       @unmount-clear-items="clearTypeMaterial"
       @pagination-function="paginationFunction.type"
       @change="change"
+      :data-testid="`${props.dataTestid}-Table-Type`"
     />
     <PaginationTable
       :type="PaginationTableTypes.subtype"
@@ -48,6 +51,7 @@
       @change="change"
       @pagination-function="paginationFunction.subType"
       @unmount-clear-items="clearSubtypeMaterial"
+      :data-testid="`${props.dataTestid}-Table-SubType`"
     />
     <PaginationTable
       title="Наименование (Марка / типоразмер)"
@@ -63,11 +67,12 @@
       @change="change"
       @dbchange="dbChange"
       @pagination-function="paginationFunction.material"
+      :data-testid="`${props.dataTestid}-Table-Item`"
     />
     <ModalMaterialInformation
       v-if="state.showModal"
       :id="Number(state.material?.id)"
-      :key="state.keyModal"
+      :data-testid="`${props.dataTestid}-Table-Modal${state.material?.id}`"
     />
   </div>
 </template>
@@ -255,7 +260,7 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
       });
       const includes = await materialStore.getIncludeForMaterial({
         id: materialData.id,
-        includes: ['documents', 'detals', 'cbeds', 'products']
+        includes: ['documents', 'detals', 'cbeds', 'products', 'companies']
       });
       state.material = materialData;
 

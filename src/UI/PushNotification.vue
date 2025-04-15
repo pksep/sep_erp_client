@@ -38,6 +38,7 @@ const style = (inx: number): CSSProperties => {
   const pushNotificationHeight = 75;
   const gap = 5;
   return {
+    'max-width': '800px',
     marginTop:
       headerHeight + (inx + 1) * gap + inx * pushNotificationHeight + 'px'
   };

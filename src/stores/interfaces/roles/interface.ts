@@ -1,3 +1,5 @@
+import { ModelRole } from '@sep-erp-server/zod-shared';
+
 export type TDefaultAccessKey =
   | 'baseProduct'
   | 'workResult'
@@ -44,10 +46,6 @@ export type TAccesseWithOutChildrens = Record<
 >;
 export type TDefaultAccess = Record<TDefaultAccessKey, IAccess>;
 
-export interface IRole {
-  id: number;
-  name: string;
-  description: string;
-  ban: boolean;
+export interface IRole extends ModelRole {
   accesses: TDefaultAccess;
 }
