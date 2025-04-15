@@ -237,13 +237,6 @@ const infoDetal = () => {
   state.parametrs_detal = state.selected.detal.id;
 };
 
-const timeoutPromise = () =>
-  new Promise((_, reject) => {
-    setTimeout(() => {
-      reject(new Error('Request timed out')); // Reject the promise after a timeout period (e.g., 5 seconds)
-    }, 5000); // Timeout set to 5000ms (5 seconds)
-  });
-
 const setCbed = async ({ cbed, e }) => {
   if (state.selected.cbed !== null) {
     state.tr_cb?.classList.remove('passive');
@@ -301,9 +294,7 @@ const setProduct = async ({ product, e }) => {
   const res = await productStore.getAllProductById({
     id: product.id
   });
-  Promise.race([res]).then(() => {
-    state.loader = false;
-  });
+  state.loader = false;
   if (!res) return false;
   state.selected.product = res;
 
