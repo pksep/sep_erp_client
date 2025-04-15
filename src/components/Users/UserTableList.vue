@@ -266,6 +266,19 @@ const paginationFetch = async (): Promise<any> => {
   return res;
 };
 
+const callPaginationInstance = async (): Promise<void> => {
+  if (tableScrollRef.value) {
+    nextTick(async () => {
+      if (
+        tableScrollRef.value.clientHeight >= tableScrollRef.value.scrollHeight
+      ) {
+        await paginationFetch();
+        filterUsers();
+      }
+    });
+  }
+};
+
 const callPagination = (event: Event): void => {
   handleScroll({
     event,
@@ -301,7 +314,9 @@ const filterUsers = (): void => {
 
 const returnUsers = (): void => {
   filterUsers();
+
   emits('unmountUserToShow', state.selectUsers);
+  callPaginationInstance();
 };
 
 onMounted(async () => {
@@ -321,16 +336,7 @@ onMounted(async () => {
     }
   }
 
-  if (tableScrollRef.value) {
-    nextTick(async () => {
-      if (
-        tableScrollRef.value.clientHeight >= tableScrollRef.value.scrollHeight
-      ) {
-        await paginationFetch();
-        filterUsers();
-      }
-    });
-  }
+  await callPaginationInstance();
   state.loader = false;
 });
 </script>
