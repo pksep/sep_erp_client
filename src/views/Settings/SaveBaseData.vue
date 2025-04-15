@@ -22,7 +22,7 @@
               <YButton
                 :disalbed="!hasAccess"
                 type="outline"
-                class="save-base-data__button save-base-data__button_long"
+                class="save-base-data__button save-base-data__button_long save-base-data__button_color"
                 @click="unmountsPushNewDB"
               >
                 Генерировать новую
@@ -251,5 +251,9 @@ fieldset.save-base-data__input.input-yui-kit.minor {
 
 :deep(fieldset.save-base-data__input.input-yui-kit .input-yui-kit__input) {
   font-size: 16px;
+}
+
+.save-base-data__button_color {
+  color: #282828;
 }
 </style>
