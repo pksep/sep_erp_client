@@ -138,7 +138,7 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'savebasedata',
     component: () => import('@/views/Settings/SaveBaseData'),
     meta: {
-      title: 'База данных'
+      title: 'Сохранение баз данных'
     }
   },
 
