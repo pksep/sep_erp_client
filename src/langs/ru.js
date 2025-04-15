@@ -159,11 +159,12 @@ export default {
     'short record': 'Краткая запись'
   },
   entityNames: {
-    [ActionEntityTypes.product]: 'Продукт',
+    all: 'Все',
+    [ActionEntityTypes.product]: 'Изделие',
     [ActionEntityTypes.cbed]: 'Сборочная единица',
     [ActionEntityTypes.rack]: 'Стеллаж',
     [ActionEntityTypes.tools]: 'Инструменты',
-    [ActionEntityTypes.shcomplit]: 'Отгруженные Заказы',
+    [ActionEntityTypes.shcomplit]: 'Отгрузка покупателю',
     [ActionEntityTypes.detal]: 'Деталь',
     [ActionEntityTypes.equipment]: 'Оборудование',
     [ActionEntityTypes.provider]: 'Поставщик',
@@ -173,7 +174,7 @@ export default {
     [ActionEntityTypes.tech_process]: 'Технологический процесс',
     [ActionEntityTypes.buyer]: 'Покупатель',
     [ActionEntityTypes.inventary]: 'Инвентарь',
-    [ActionEntityTypes.shipment]: 'Отгрузка',
+    [ActionEntityTypes.shipment]: 'Задача на отгрузку',
     [ActionEntityTypes.metaloworking]: 'Металлообработка',
     [ActionEntityTypes.ass]: 'Сборка',
     [ActionEntityTypes.assembly_kit]: 'Комплект сборки',
@@ -188,7 +189,9 @@ export default {
     [ActionEntityTypes.waybill]: 'Приход на склад',
     [ActionEntityTypes.deliveries]: 'Поставки',
     [ActionEntityTypes.production_task]: 'Производственная задача',
-    [ActionEntityTypes.type_operation]: 'Тип операции'
+    [ActionEntityTypes.type_operation]: 'Тип операции',
+    [ActionEntityTypes.contact]: 'Контакт',
+    [ActionEntityTypes.company]: 'Компания'
   },
   staff: {
     table: {

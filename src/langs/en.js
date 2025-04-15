@@ -159,6 +159,7 @@ export default {
     'short record': 'Short record'
   },
   entityNames: {
+    all: 'All',
     [ActionEntityTypes.product]: 'Product',
     [ActionEntityTypes.cbed]: 'Assembly Unit',
     [ActionEntityTypes.rack]: 'Rack',
