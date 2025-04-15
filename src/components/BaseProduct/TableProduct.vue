@@ -15,10 +15,31 @@
       :light="props.light"
     >
       <template v-slot:header>
-        <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored" width="25%">Обозначение</th>
-          <th class="table-yui-kit__th colored" width="20%">Артикул</th>
-          <th class="table-yui-kit__th colored" width="55%">Наименование</th>
+        <tr
+          class="table-yui-kit__tr"
+          data-testid="TableProduct-TableHead-TableRow"
+        >
+          <th
+            data-testid="TableProduct-TableHead-Designation"
+            class="table-yui-kit__th colored"
+            width="25%"
+          >
+            Обозначение
+          </th>
+          <th
+            class="table-yui-kit__th colored"
+            width="20%"
+            data-testid="TableProduct-TableHead-Article"
+          >
+            Артикул
+          </th>
+          <th
+            class="table-yui-kit__th colored"
+            width="55%"
+            data-testid="TableProduct-TableHead-Name"
+          >
+            Наименование
+          </th>
         </tr>
       </template>
       <template v-slot:table-body>
@@ -38,14 +59,33 @@
               emit('unmount_db_set_product', product);
             }
           "
+          data-testid="TableProduct-TableBody-TableRow"
         >
-          <td class="table-yui-kit__td" width="25%">
+          <td
+            class="table-yui-kit__td"
+            width="25%"
+            data-testid="TableProduct-TableBody-Designation"
+          >
             {{ product.designation }}
           </td>
-          <td class="table-yui-kit__td" width="20%">{{ product.articl }}</td>
-          <td class="table-yui-kit__td" width="55%">
+          <td
+            class="table-yui-kit__td"
+            width="20%"
+            data-testid="TableProduct-TableBody-Designation"
+          >
+            {{ product.articl }}
+          </td>
+          <td
+            class="table-yui-kit__td"
+            width="55%"
+            data-testid="TableProduct-TableBody-Name"
+          >
             {{ product.name }}
-            <span class="warning-block" v-if="product.attention">
+            <span
+              class="warning-block"
+              v-if="product.attention"
+              data-testid="TableProduct-TableBody-Attention"
+            >
               <YIcon name="alert-triangle" width="20" height="20" />
             </span>
           </td>
