@@ -46,6 +46,7 @@
           @keyup.enter="login"
           @change="getTabel"
           @error="findData"
+          @focusout-option="changeCombobox"
         />
       </div>
       <div class="authorization__inputs" data-testid="LoginForm-Inputs-Login">
@@ -67,13 +68,13 @@
           @keyup.enter="login"
           @change="getLogin"
           @error="findData"
+          @focusout-option="changeCombobox"
         />
       </div>
       <Password
         v-model="state.data.password"
         data-testid="LoginForm-Password"
         @keyup.enter="login"
-        @blur="changePassword"
       />
       <div
         class="authorization__save-account"
@@ -220,8 +221,10 @@ watch(
   }
 );
 
-const changePassword = (): void => {
-  buttonLoginRef.value?.$el?.focus();
+const changeCombobox = (): void => {
+  if (!state.isDisabledLogin) {
+    buttonLoginRef.value?.$el?.focus();
+  }
 };
 
 onMounted(async () => {
