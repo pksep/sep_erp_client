@@ -62,7 +62,7 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'basetech',
     component: () => import('@/views/Settings/BaseTechInvPage'),
     meta: {
-      title: 'Техника и Инвентарь'
+      title: 'База непроизводственной техники и инвентаря'
     }
   },
   {
@@ -70,7 +70,7 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'baseoborud',
     component: () => import('@/views/Settings/BaseOborud'),
     meta: {
-      title: 'Оборудование'
+      title: 'База оборудования'
     }
   },
   {
@@ -86,7 +86,7 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'instrosn',
     component: () => import('@/views/Settings/InstrOsnastPage'),
     meta: {
-      title: 'Инструмент и Оснастка'
+      title: 'База инструмента и оснастки'
     }
   },
 
@@ -138,7 +138,7 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'savebasedata',
     component: () => import('@/views/Settings/SaveBaseData'),
     meta: {
-      title: 'База данных'
+      title: 'Сохранение баз данных'
     }
   },
 
