@@ -102,7 +102,7 @@
 
 <script setup lang="ts">
 import { ITableActionNewProps } from '@/components/Actions/interfaces/interfaces';
-import { IPopoverOption } from 'sep-yui/dist/components/Popover/interface/interface';
+// import { IPopoverOption } from 'sep-yui/dist/components/Popover/interface/interface';
 import { reactive, useId } from 'vue';
 
 defineOptions({
@@ -111,7 +111,7 @@ defineOptions({
 defineProps<ITableActionNewProps>();
 
 const state = reactive<{
-  popoverOptions: IPopoverOption[];
+  popoverOptions: any[];
   id: string;
 }>({
   popoverOptions: [
