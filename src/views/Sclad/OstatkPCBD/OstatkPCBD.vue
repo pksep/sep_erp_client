@@ -1,9 +1,14 @@
 <template>
-  <div>
-    <h3>Остатки продукции, сборок и деталей на складе</h3>
-    <div class="main">
-      <div class="main_table_control">
-        <div>
+  <div data-testid="OstatkPCBD-Div-Container">
+    <h3 data-testid="OstatkPCBD-Heading-Title">
+      Остатки продукции, сборок и деталей на складе
+    </h3>
+    <div class="main" data-testid="OstatkPCBD-Div-Main">
+      <div
+        class="main_table_control"
+        data-testid="OstatkPCBD-Div-MainTableControl"
+      >
+        <div data-testid="OstatkPCBD-Div-ProductTable">
           <OstatkiPCBDTable
             type="product"
             :items="state.allProduct"
@@ -23,9 +28,10 @@
               }
             "
             @dblclickItem="infoModalProduct"
+            data-testid="OstatkPCBD-Product"
           />
         </div>
-        <div>
+        <div data-testid="OstatkPCBD-Div-Cbed">
           <OstatkiPCBDTable
             type="cbed"
             :items="state.allCbed"
@@ -46,9 +52,10 @@
               }
             "
             @dblclickItem="infoModalCbed"
+            data-testid="OstatkPCBD-Cbed"
           />
         </div>
-        <div>
+        <div data-testid="OstatkPCBD-Div-Detal">
           <OstatkiPCBDTable
             type="detal"
             :items="state.allDetal"
@@ -69,42 +76,48 @@
               }
             "
             @dblclickItem="infoDetal"
+            data-testid="OstatkPCBD-Detal"
           />
         </div>
       </div>
 
-      <div class="btn-control">
+      <div class="btn-control" data-testid="OstatkPCBD-Div-BtnControl">
         <button
           class="btn-small btn-del"
           @click="confirmResetInSets"
           v-if="state.hasAcess"
+          data-testid="OstatkPCBD-Button-ResetInSets"
         >
-          Обнулить "В наборах"
+          Акутализировать "В наборах"
         </button>
       </div>
     </div>
     <ModalDetal
-      :key="state.detalModalKey"
       v-if="state.parametrs_detal"
+      @unmount="state.parametrs_detal = null"
       :id="state.parametrs_detal"
+      :data-testid="`OstatkPCBD-ModalDetal${state.parametrs_detal}`"
     />
     <ModalCbed
       :id="state.parametrs_cbed"
-      :key="state.cbedModalKey"
+      @unmount="state.parametrs_cbed = null"
       v-if="state.parametrs_cbed"
+      :data-testid="`OstatkPCBD-ModalCbed${state.parametrs_cbed}`"
     />
     <ModalProduct
-      :id="state.parametrs_product"
-      :key="state.productModalKey"
       v-if="state.parametrs_product"
+      :id="state.parametrs_product"
+      @unmount="state.parametrs_product = null"
+      :data-testid="`OstatkPCBD-ModalProduct${state.parametrs_product}`"
     />
     <ModalPromptMini
-      :text="'Обнулить В наборах для всего ?'"
+      :text="'Акутализировать В наборах для всего ?'"
       v-if="state.key_show_confirm_modal"
       :key="state.key_show_confirm_modal"
       @unmount="resetInSets"
+      :data-testid="`OstatkPCBD-ModalPromptMini${state.key_show_confirm_modal}`"
     />
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="OstatkPCBD-Loader" />
   </div>
 </template>
 <script setup lang="ts">
@@ -119,14 +132,14 @@ import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
-import { useScladStore } from '@/stores/sclad';
 import OstatkiPCBDTable from '@/components/Sclad/OstatkPCBD/OstatkiPCBDTable';
+import { useAssembleStore } from '@/stores/assemble';
 
 const cbedStore = useCbedStore();
 const productStore = useProductStore();
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
-const scladStore = useScladStore();
+const assembleStore = useAssembleStore();
 
 const state = reactive({
   listDetalIds: [],
@@ -170,14 +183,10 @@ const resetInSets = async is_confirm => {
   if (!is_confirm) return;
 
   state.loader = true;
-  const result = await scladStore.fetchResetInSets();
-  if (!result) showMessage('', 'Не удалось обнулить в наборах', 'e');
+  const result = await assembleStore.fethcActualInKit();
+  if (!result) showMessage('', 'Не удалось актуализировать "в наборах"', 'e');
   else {
-    showMessage('', 'В наборах успешно обнулено', 's');
-
-    cbedStore.resetInKitsCbed();
-    detalStore.resetInKitsDetal();
-    productStore.resetInKitsProduct();
+    showMessage('', 'В наборах успешно актуализировано', 's');
   }
   state.loader = false;
 };
@@ -225,14 +234,12 @@ const setProduct = async ({ item }) => {
   width: 470px;
 }
 .main {
-  width: fit-content;
+  display: grid;
 }
 td {
   height: 10px;
 }
-.scroll-table {
-  height: 700px;
-}
+
 .tb-title {
   text-align: center;
 }
@@ -243,10 +250,10 @@ td {
 .btn-control button {
   margin: 2px;
 }
-table {
-  font-size: 14px;
-}
+
 .main_table_control {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  justify-items: start;
 }
 </style>

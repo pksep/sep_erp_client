@@ -1,57 +1,109 @@
 <template>
-  <div>
-    <h3>Создание производственного задания</h3>
-    <HeadFilter @unmount="unmountRefreshFilter" />
+  <div data-testid="CreateProductionTask-Container">
+    <h3 data-testid="CreateProductionTask-Title">
+      Создание производственного задания
+    </h3>
+    <div class="container__header">
+      <HeadFilter
+        @unmount="unmountRefreshFilter"
+        data-testid="CreateProductionTask-HeadFilter"
+      />
+      <InformationBlocks
+        v-if="state.historySearch?.byOrder?.orderId"
+        :shipment-ids="state.historySearch.byOrder.orderId"
+      />
+      <div data-testid="CreateProductionTask-Description-Container">
+        <h3 data-testid="CreateProductionTask-Description-Header">
+          Примечание
+        </h3>
+        <textarea
+          maxlength="250"
+          v-model="state.description"
+          data-testid="CreateProductionTask-Description-Textarea"
+        ></textarea>
+      </div>
+    </div>
 
-    <div v-if="!state.loader">
+    <div v-if="!state.loader" data-testid="CreateProductionTask-Content">
       <CommonTable
         v-if="state.productionOperationType === StockOrderType.ass"
         :items="state.getProductionTaskAss"
+        :key="state.getProductionTaskAss.length"
         :type-working="StockOrderType.ass"
-        @unmount-save-position="unmountSavePosition"
+        @unmount-add-position="item => unmountPosition(item, true)"
+        data-testid="CreateProductionTask-CommonTable-Ass"
       />
       <CommonTable
         v-if="state.productionOperationType === StockOrderType.metall"
         :items="state.getProductionTaskMo"
         :type-working="StockOrderType.metall"
-        @unmount-save-position="unmountSavePosition"
+        :key="state.getProductionTaskMo.length"
+        @unmount-add-position="item => unmountPosition(item, true)"
+        data-testid="CreateProductionTask-CommonTable-Metall"
       />
 
-      <div>
-        <h3>Выбранные позиции</h3>
+      <div
+        data-testid="CreateProductionTask-SelectedPositions"
+        v-if="state.selectedPositionPO.length"
+      >
+        <h3 data-testid="CreateProductionTask-SelectedPositions-Title">
+          Выбранные позиции
+        </h3>
         <CommonTable
-          v-if="state.selectedPositionPO.length"
           :items="state.selectedPositionPO"
-          :key="state.selectTypeForCreatePZ.length"
+          :key="state.selectedPositionPO.length"
           :type-working="state.selectTypeForCreatePZ"
-          :changePrioryIdx="true"
+          :change-priory-idx="true"
+          :delite-position="true"
+          @unmount-add-position="unmountRemovePosition"
+          data-testid="CreateProductionTask-CommonTable-SelectedPositions"
         />
+        <button
+          class="btn-small btn-add btn"
+          @click="updateOperationList"
+          data-testid="CommonTable-Footer-FormOperations"
+        >
+          Сформировать операции
+        </button>
       </div>
-      <div class="operation-block">
-        <div v-if="state.uniqueOperationsAss.length">
+      <div
+        class="operation-block"
+        data-testid="CreateProductionTask-OperationBlock"
+      >
+        <div
+          v-if="state.uniqueOperationsAss.length"
+          data-testid="CreateProductionTask-OperationBlock-Ass"
+        >
           <OperationTable
             :work-type="StockOrderType.ass"
             :title="'Операции Сборки'"
             :operations="state.uniqueOperationsAss"
             :key="state.keyOperationsTableAss"
+            data-testid="CreateProductionTask-OperationTable-Ass"
           />
           <CreateProductionTaskFooter
             @unmount-save-event="
               dueDate => createProductionTask(dueDate, StockOrderType.ass)
             "
+            data-testid="CreateProductionTask-Footer-Ass"
           />
         </div>
-        <div v-if="state.uniqueOperationsMo.length">
+        <div
+          v-if="state.uniqueOperationsMo.length"
+          data-testid="CreateProductionTask-OperationBlock-Metall"
+        >
           <OperationTable
             :work-type="StockOrderType.metall"
             :title="'Операции Металлообркботки'"
             :operations="state.uniqueOperationsMo"
             :key="state.keyOperationsTableMo"
+            data-testid="CreateProductionTask-OperationTable-Metall"
           />
           <CreateProductionTaskFooter
             @unmount-save-event="
               dueDate => createProductionTask(dueDate, StockOrderType.metall)
             "
+            data-testid="CreateProductionTask-Footer-Metall"
           />
         </div>
       </div>
@@ -60,10 +112,11 @@
         v-if="state.userPositions.length"
         :userPositions="state.userPositions"
         :key="state.userPositionTableKey"
+        data-testid="CreateProductionTask-TaskByUsersTable"
       />
     </div>
-    <Loader v-if="state.loader" />
   </div>
+  <Loader v-if="state.loader" data-testid="CreateProductionTask-Loader" />
 </template>
 
 <script setup lang="ts">
@@ -82,7 +135,8 @@ import OperationTable from '@/views/Production/ProductionTask/OperationTable';
 import CreateProductionTaskFooter from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTaskFooter';
 import { showMessage } from '@/utils/';
 import { ICreateProductionTaskData } from '@/stores/interfaces/production-task';
-import { copyObject, StockOrderType } from '@sep-erp-server/zod-shared';
+import { StockOrderType, copyObject } from '@sep-erp-server/zod-shared';
+import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
 
 const productionTaskStore = useProductionTaskStore();
 const usersStore = useUsersStore();
@@ -116,7 +170,8 @@ const state = reactive({
   keyOperationsTableMo: null,
 
   productionOperationType: StockOrderType.metall,
-  historySearch: null
+  historySearch: null,
+  description: null
 });
 
 const arrayByWorkType = (typeWork: StockOrderType) =>
@@ -124,84 +179,53 @@ const arrayByWorkType = (typeWork: StockOrderType) =>
     ? state.uniqueOperationsAss
     : state.uniqueOperationsMo;
 
-const unmountSavePosition = async ({ items, typeWorking: typeWork }) => {
-  state.selectedPositionPO = [];
-
-  if (typeWork === StockOrderType.ass) {
-    state.uniqueOperationsAss = [];
-    state.assemblyPositions = [];
-  }
-  if (typeWork === StockOrderType.metall) {
-    state.uniqueOperationsMo = [];
-    state.metaloworkingPositions = [];
-  }
-
-  const useArray = arrayByWorkType(typeWork);
-
-  for (const item of items) {
-    const opers = item.entity?.techProcesses?.operations;
-    if (!opers) continue;
-
-    if (typeWork === StockOrderType.ass) state.assemblyPositions.push(item);
-    if (typeWork === StockOrderType.metall)
-      state.metaloworkingPositions.push(item);
-
-    // Формируем список уникальных операций
-    for (const operation of opers) {
-      const findOper = useArray.find(
-        el => el.tOperationId === operation.tOperationId
-      );
-
-      item.selectedUsers = [];
-
-      if (!findOper) {
-        useArray.push({
-          ...operation,
-          counts: 1,
-          productionOperatioins: copyObject([item])
-        });
-      } else {
-        findOper.counts += 1;
-        findOper.productionOperatioins.push(copyObject(item));
-      }
-    }
-  }
-
+const unmountPosition = (
+  { item, typeWorking: typeWork },
+  isRemove: boolean = false
+): void => {
+  state.selectedPositionPO.push(item);
   // Отображаем список операций
   if (typeWork === StockOrderType.ass) {
-    state.keyOperationsTableAss = uuidv4();
-    state.selectedPositionPO = state.assemblyPositions;
+    state.assemblyPositions.push(item);
     state.selectTypeForCreatePZ = StockOrderType.ass;
   } else if (typeWork === StockOrderType.metall) {
-    state.keyOperationsTableMo = uuidv4();
-    state.selectedPositionPO = state.metaloworkingPositions;
+    state.metaloworkingPositions.push(item);
     state.selectTypeForCreatePZ = StockOrderType.metall;
   }
+
+  if (isRemove) productionTaskStore.removeItemsForGoals(item, typeWork);
 };
 
 const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
+  clearAllState();
+
   state.loader = true;
+
   const parametrs = {
     byParents: filters?.byParents,
     byOrder: filters?.byOrder,
     onlyDeficit: filters.onlyDeficit,
     workingType: filters.productionOperationType,
-    searchStr: filters.searchStr
+    childrenByProductionTaskIds: filters.childrenByProductionTaskIds,
+    searchStr: filters.searchStr,
+    range: filters.range
   };
 
   const detailSorting: IDescriptionFilters = {
     byOrder: filters.byOrder,
     onlyDeficit: filters.onlyDeficit,
+    childrenByProductionTaskIds: filters.childrenByProductionTaskIds,
     byParents: {
       cbedIds: filters.byParents.cbedIds,
       productIds: filters.byParents.productIds
     }
   };
-  state.historySearch = detailSorting;
 
+  state.historySearch = detailSorting;
   state.productionOperationType = filters.productionOperationType;
 
   await productionTaskStore.fetchPlanForProductionTask(parametrs);
+
   state.loader = false;
 };
 
@@ -237,7 +261,6 @@ const createProductionTask = async (
 
             return currentOperation.map(curOperation => ({
               id: curOperation.id,
-              // TODO: remove full_name field
               full_name: operation.full_name,
               tOperationId: operation.tOperationId,
               employeeIds: el.selectedUsers
@@ -258,7 +281,8 @@ const createProductionTask = async (
       idx: el.idx,
       quantity: el.myQuantity,
       operationPositions: el.operationPositions
-    }))
+    })),
+    description: state.description
   };
 
   state.loader = true;
@@ -272,9 +296,68 @@ const createProductionTask = async (
         'e'
       );
 
-  productionOperations.length = 0;
-  operations.length = 0;
+  window.location.reload();
   state.loader = false;
+};
+
+const updateOperationList = (): void => {
+  state.uniqueOperationsAss.length = 0;
+  state.uniqueOperationsMo.length = 0;
+
+  const useArrayOperations = arrayByWorkType(state.selectTypeForCreatePZ);
+  const useArray =
+    state.selectTypeForCreatePZ === StockOrderType.ass
+      ? state.assemblyPositions
+      : state.metaloworkingPositions;
+
+  for (const item of useArray) {
+    const opers = item.entity?.techProcesses?.operations;
+    if (!opers) continue;
+
+    // Формируем список уникальных операций
+    for (const operation of opers) {
+      const findOper = useArrayOperations.find(
+        el => el.tOperationId === operation.tOperationId
+      );
+
+      item.selectedUsers.length = 0;
+
+      if (!findOper) {
+        useArrayOperations.push({
+          ...operation,
+          counts: 1,
+          productionOperatioins: copyObject([item])
+        });
+      } else {
+        findOper.counts += 1;
+        findOper.productionOperatioins.push(copyObject(item));
+      }
+    }
+  }
+
+  if (state.selectTypeForCreatePZ === StockOrderType.ass) {
+    state.keyOperationsTableAss = uuidv4();
+  } else if (state.selectTypeForCreatePZ === StockOrderType.metall) {
+    state.keyOperationsTableMo = uuidv4();
+  }
+};
+
+const unmountRemovePosition = ({ item }) => {
+  productionTaskStore.addItemsForGoals(item, state.productionOperationType);
+  state.selectedPositionPO = state.selectedPositionPO.filter(
+    el => el.id !== item.id
+  );
+};
+
+const clearAllState = (): void => {
+  state.uniqueOperationsAss.length = 0;
+  state.uniqueOperationsMo.length = 0;
+  state.assemblyPositions.length = 0;
+  state.metaloworkingPositions.length = 0;
+
+  state.selectedPositionPO.length = 0;
+
+  state.selectTypeForCreatePZ = null;
 };
 </script>
 
@@ -283,5 +366,13 @@ const createProductionTask = async (
   display: flex;
   flex-direction: column;
   width: 70%;
+}
+.container__header {
+  display: flex;
+  justify-content: space-between;
+}
+
+textarea {
+  width: 350px;
 }
 </style>

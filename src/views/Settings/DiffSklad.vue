@@ -1,37 +1,60 @@
 <template>
-  <div>
-    <h3>10. Настройки для отображения</h3>
-    <div class="block">
-      <div>
-        <span>Минимальный остаток: </span>
-        <p>
-          <input type="text" v-model="state.minRemainder" @keyup="update" />
-          <span>мес. потребление</span>
+  <div data-testid="DiffSklad">
+    <h3 data-testid="DiffSklad-Title-DisplaySettings">
+      10. Настройки для отображения
+    </h3>
+    <div class="block" data-testid="DiffSklad-Block">
+      <div data-testid="DiffSklad-MinimalRemainder">
+        <span data-testid="DiffSklad-MinimalRemainderText">
+          Минимальный остаток:
+        </span>
+        <p data-testid="DiffSklad-MinimalRemainderParagraph">
+          <input
+            type="text"
+            v-model="state.minRemainder"
+            @keyup="update"
+            data-testid="DiffSklad-Input-MinRemainder"
+          />
+          <span
+            data-testid="DiffSklad-MinimalRemainderParagraph-MonthConsumption"
+            >мес. потребление</span
+          >
         </p>
       </div>
-      <div>
-        <span>Рекомендуемый остаток: </span>
-        <p>
+      <div
+        data-testid="DiffSklad-MinimalRemainderParagraph-RecomendedRemainderWrapper"
+      >
+        <span
+          data-testid="DiffSklad-MinimalRemainderParagraph-RecomendedRemainder"
+          >Рекомендуемый остаток:
+        </span>
+        <p data-testid="DiffSklad-RecomendedRemainder-Paragraph">
           <input
             type="text"
             v-model="state.recommendedRemainder"
             @keyup="update"
+            data-testid="DiffSklad-Input-RecommendedRemainder"
           />
-          <span>мес. потребление</span>
+          <span data-testid="DiffSklad-MonthConsumption">мес. потребление</span>
         </p>
       </div>
     </div>
-    <div class="container__out-btn-control">
+    <div
+      class="container__out-btn-control"
+      data-testid="DiffSklad-ButtonControl"
+    >
       <div
         class="btn-control out-btn-control"
         v-if="state.updateDeficit"
         style="margin-top: 30px"
+        data-testid="DiffSklad-UpdateDeficit"
       >
         <button
           v-if="state.hasAcess"
           class="btn-status btn-black"
           style="height: 0px"
           @click="setUpdate"
+          data-testid="DiffSklad-Button-UpdateValues"
         >
           Обновить значения
         </button>

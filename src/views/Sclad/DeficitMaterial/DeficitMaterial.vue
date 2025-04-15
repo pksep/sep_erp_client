@@ -1,25 +1,33 @@
 <template>
-  <div>
-    <h3>Дефицит материалов</h3>
-    <div class="header_block">
-      <p>
-        <label for="order1">Все: </label>
+  <div data-testid="DeficitMaterial">
+    <h3 data-testid="DeficitMaterial-Title">Дефицит материалов</h3>
+    <div class="header_block" data-testid="DeficitMaterial-HeaderBlock">
+      <p data-testid="DeficitMaterial-All-Paragraph">
+        <label for="order1" data-testid="DeficitMaterial-All-Label"
+          >Все:
+        </label>
         <input
           type="radio"
           id="order1"
           name="order"
           @click="e => filterAll((e.target as HTMLInputElement).checked)"
+          data-testid="DeficitMaterial-All-Radio"
         />
-        <label for="order2">Заказано: </label>
+        <label data-testid="DeficitMaterial-Order-Label" for="order2"
+          >Заказано:
+        </label>
         <input
           type="radio"
-          id="order2 "
+          id="order2"
           name="order"
           @click="
             e => filterOrder((e.target as HTMLInputElement).checked, 'yes')
           "
+          data-testid="DeficitMaterial-Order-Radio"
         />
-        <label for="order3">Не Заказано: </label>
+        <label data-testid="DeficitMaterial-NoOrder-Label" for="order3"
+          >Не Заказано:
+        </label>
         <input
           type="radio"
           id="order3"
@@ -27,8 +35,11 @@
           @click="
             e => filterOrder((e.target as HTMLInputElement).checked, 'no')
           "
+          data-testid="DeficitMaterial-NoOrder-Radio"
         />
-        <label for="order4">Дефицит общий: </label>
+        <label data-testid="DeficitMaterial-NoOrder-Deficit" for="order4"
+          >Дефицит общий:
+        </label>
         <input
           type="radio"
           id="order4"
@@ -36,8 +47,11 @@
           @click="
             e => filterOrder((e.target as HTMLInputElement).checked, 'def')
           "
+          data-testid="DeficitMaterial-Deficit-Radio"
         />
-        <label for="order5">Дефицит по заказам покупателя: </label>
+        <label data-testid="DeficitMaterial-DeficitByBuyers-Label" for="order5"
+          >Дефицит по заказам покупателя:
+        </label>
         <input
           type="radio"
           id="order5"
@@ -45,8 +59,11 @@
           @click="
             e => filterOrder((e.target as HTMLInputElement).checked, 'ship')
           "
+          data-testid="DeficitMaterial-DeficitByBuyers-Radio"
         />
-        <label for="order6">Все Дефициты: </label>
+        <label data-testid="DeficitMaterial-AllDeficit-Label" for="order6"
+          >Все Дефициты:
+        </label>
         <input
           type="radio"
           id="order6"
@@ -54,18 +71,47 @@
           @click="
             e => filterOrder((e.target as HTMLInputElement).checked, 'all_def')
           "
+          data-testid="DeficitMaterial-AllDeficit-Radio"
         />
       </p>
     </div>
 
-    <div style="width: max-content">
-      <div class="scroll-table table_material">
+    <div
+      style="margin-top: 20px; display: flex; gap: 10px"
+      data-testid="DeficitMaterial-ShipmentList-Shipments"
+    >
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="state.isShowShipments = !state.isShowShipments"
+        data-testid="DeficitMaterial-ShipmentList-ShipmentsShow"
+      >
+        {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+      </button>
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="cleanSelectedShipments"
+        data-testid="DeficitMaterial-ShipmentList-ShipmentsClear"
+      >
+        Сбросить все фильтры
+      </button>
+    </div>
+
+    <div
+      style="width: max-content"
+      data-testid="DeficitMaterial-ShipmentList-TableBlock"
+    >
+      <div
+        class="scroll-table table_material"
+        data-testid="DeficitMaterial-ShipmentList-TableWrapper"
+      >
         <ShipmentList
+          v-if="state.isShowShipments && !state.loader"
           :modelsInclude="[IzdType.cbed, IzdType.detal, IzdType.product]"
           @unmount_set="unmount_order"
           @unmount_clear="unmount_clear"
           @update_data="clearAllMaterial"
           :byCustomer="['buyer']"
+          data-testid="DeficitMaterial-ShipmentList-Table"
         />
 
         <div class="typemateiral-body">
@@ -77,20 +123,35 @@
           </div>
           <TableTypeMaterial
             v-if="!state.loader && state.is_show_table_filter"
+            data-testid="DeficitMaterial-TableTypeMaterial"
           />
         </div>
-        <TableMaterial :type_view="'def'" v-if="!state.loader" />
+        <TableMaterial
+          :type_view="'def'"
+          v-if="!state.loader"
+          data-testid="DeficitMaterial-TableMaterial"
+        />
       </div>
       <div class="container__out-btn-control">
         <div class="btn-control out-btn-control wh_80p">
-          <button class="btn-small" @click="exportExcel">
+          <button
+            class="btn-small"
+            @click="exportExcel"
+            data-testid="DeficitMaterial-ExportExcelButton"
+          >
             Выгрузка в Excel
           </button>
-          <button class="btn-small" @click="printPage">Печать отчета</button>
+          <button
+            class="btn-small"
+            @click="printPage"
+            data-testid="DeficitMaterial-PrintReportButton"
+          >
+            Печать отчета
+          </button>
         </div>
       </div>
     </div>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="DeficitMaterial-Loader" />
   </div>
 </template>
 <script setup lang="ts">
@@ -99,7 +160,7 @@ import print from 'print-js';
 import TableMaterial from '@/components/Sclad/DeficitMaterial/TableMaterial';
 import TableTypeMaterial from '@/components/Sclad/DeficitMaterial/TableTypeMaterial';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import { reactive } from 'vue';
+import { reactive, ref } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 import { useDeficitStore } from '@/stores/deficit';
 import { IzdType } from '@sep-erp-server/zod-shared';
@@ -112,8 +173,11 @@ const state = reactive({
   all_type_order: true,
   loader: false,
 
-  is_show_table_filter: true
+  is_show_table_filter: true,
+  isShowShipments: false
 });
+
+const shipmentListRef = ref(null);
 
 const unmount_order = order => {
   materialStore.filterMaterialBySpetification([
@@ -190,15 +254,20 @@ const filterAll = val => {
 const isShowTableFilter = () => {
   state.is_show_table_filter = !state.is_show_table_filter;
 };
+
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllMaterial();
+};
 </script>
 
 <style scoped>
 .table_material {
   display: flex;
   width: fit-content;
+  height: 70vh;
 }
 .table_material > div:first-child {
-  display: flex;
   margin-top: 10px;
 }
 table {

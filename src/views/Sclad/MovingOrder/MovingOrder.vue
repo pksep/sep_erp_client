@@ -1,24 +1,50 @@
 <template>
-  <div>
-    <h3>Перемещение склад / производство / офис</h3>
-    <div>
-      <div class="block header_block">
-        <DatePicterRange @unmount="changeDatePicterRange" />
+  <div data-testid="MovingOrder">
+    <h3 data-testid="MovingOrder-Title-Relocation">
+      Перемещение склад / производство / офис
+    </h3>
+    <div data-testid="MovingOrder-HeaderBlock">
+      <div
+        class="block header_block"
+        data-testid="MovingOrder-HeaderBlock-Wrapper"
+      >
+        <DatePicterRange
+          data-testid="MovingOrder-DatePicterRange-DateRange"
+          @unmount="changeDatePicterRange"
+        />
       </div>
     </div>
 
-    <div style="width: fit-content">
-      <div class="scroll-table" style="width: 99%">
-        <table>
+    <div style="width: fit-content" data-testid="MovingOrder-ScrollTable-Root">
+      <div
+        class="scroll-table"
+        style="width: 99%"
+        data-testid="MovingOrder-ScrollTable-Deliveries"
+      >
+        <table data-testid="MovingOrder-Table-Deliveries">
           <thead>
-            <tr>
-              <th><unicon name="check" fill="royalblue" /></th>
-              <th>№ Перемещения</th>
-              <th>Дата перемещения</th>
-              <th>отправитель</th>
-              <th>Получатель</th>
-              <th>Примечание</th>
-              <th>Подробности</th>
+            <tr data-testid="MovingOrder-TableHeader-TableHeader">
+              <th data-testid="MovingOrder-MovementTable-SelectColumn">
+                <unicon name="check" fill="royalblue" />
+              </th>
+              <th data-testid="MovingOrder-MovementTable-MovementNumberColumn">
+                № Перемещения
+              </th>
+              <th data-testid="MovingOrder-MovementTable-MovementDateColumn">
+                Дата перемещения
+              </th>
+              <th data-testid="MovingOrder-MovementTable-SenderColumn">
+                отправитель
+              </th>
+              <th data-testid="MovingOrder-MovementTable-RecipientColumn">
+                Получатель
+              </th>
+              <th data-testid="MovingOrder-MovementTable-NoteColumn">
+                Примечание
+              </th>
+              <th data-testid="MovingOrder-MovementTable-DetailsColumn">
+                Подробности
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -28,20 +54,40 @@
               @click="
                 e => selectOrder(order, (e.target as HTMLElement).parentElement)
               "
-              :key="order"
+              :key="order.id"
+              :data-testid="`MovingOrder-TableRow-Delivery${order.id}`"
             >
-              <td>{{ order.name }}</td>
-              <td>{{ order.date_create }}</td>
-              <td>{{ order.provider.name }}</td>
-              <td>{{ order.number_check }}</td>
-              <td>{{ order.count }}</td>
-              <td>{{ order.date_shipments }}</td>
-              <td>Заказано</td>
-              <td class="center tooltip" @mousemove="getDetals(order)">
+              <td data-testid="MovingOrder-TableCell-Check">
+                <unicon name="check" fill="royalblue" />
+              </td>
+              <td data-testid="MovingOrder-TableCell-OrderNumber">
+                {{ order.name }}
+              </td>
+              <td data-testid="MovingOrder-TableCell-OrderDate">
+                {{ order.date_create }}
+              </td>
+              <td data-testid="MovingOrder-TableCell-Sender">
+                {{ order.provider.name }}
+              </td>
+              <td data-testid="MovingOrder-TableCell-Recipient">
+                {{ order.number_check }}
+              </td>
+              <td data-testid="MovingOrder-TableCell-Note">
+                {{ order.count }}
+              </td>
+              <td data-testid="MovingOrder-TableCell-DateShipments">
+                {{ order.date_shipments }}
+              </td>
+              <td data-testid="MovingOrder-TableCell-Status">Заказано</td>
+              <td
+                class="center tooltip"
+                @mousemove="getDetals(order)"
+                data-testid="MovingOrder-TableCell-Details"
+              >
                 <div class="tooltiptext">
-                  <table>
+                  <table data-testid="MovingOrder-Table-DeliveryDetails">
                     <thead>
-                      <tr>
+                      <tr data-testid="MovingOrder-TableHeader-DeliveryDetails">
                         <th>Обозначение</th>
                         <th>Наименование</th>
                         <th>ЕИ</th>
@@ -53,14 +99,29 @@
                     <tbody>
                       <tr
                         v-for="material of state.detals_order"
-                        :key="material"
+                        :key="material.id"
                         class="td-row"
+                        :data-testid="`MovingOrder-TableRow-DeliveryDetail${material.id}`"
                       >
-                        <td>{{ material.designation }}</td>
-                        <td>{{ material.name }}</td>
-                        <td v-html="material.ez"></td>
-                        <td>{{ material.kol }}</td>
-                        <td class="tooltip">
+                        <td
+                          data-testid="MovingOrder-TableCell-DetailDesignation"
+                        >
+                          {{ material.designation }}
+                        </td>
+                        <td data-testid="MovingOrder-TableCell-DetailName">
+                          {{ material.name }}
+                        </td>
+                        <td
+                          v-html="material.ez"
+                          data-testid="MovingOrder-TableCell-DetailUnit"
+                        ></td>
+                        <td data-testid="MovingOrder-TableCell-DetailQuantity">
+                          {{ material.kol }}
+                        </td>
+                        <td
+                          class="tooltip"
+                          data-testid="MovingOrder-TableCell-DetailSum"
+                        >
                           {{ material.sum }}
                           <span class="tooltiptext"
                             >Общая сумма:
@@ -69,7 +130,11 @@
                             }}</span
                           >
                         </td>
-                        <td>{{ material.description }}</td>
+                        <td
+                          data-testid="MovingOrder-TableCell-DetailDescription"
+                        >
+                          {{ material.description }}
+                        </td>
                       </tr>
                     </tbody>
                   </table>
@@ -78,6 +143,7 @@
                   src="@/assets/img/link.jpg"
                   class="link_img"
                   atl="Показать"
+                  data-testid="MovingOrder-Image-ShowDetails"
                 />
               </td>
             </tr>
@@ -85,9 +151,16 @@
         </table>
       </div>
       <div class="btn-control">
-        <button class="btn-small" @click="editOrder">Печать</button>
+        <button
+          data-testid="MovingOrder-Button-Print"
+          class="btn-small"
+          @click="editOrder"
+        >
+          Печать
+        </button>
         <button
           v-if="state.hasAcess"
+          data-testid="MovingOrder-Button-CreateMovement"
           class="btn-small btn-add"
           @click="newMoving"
         >
@@ -95,7 +168,11 @@
         </button>
       </div>
     </div>
-    <ModalAddMoving v-if="state.showAddMoving" :key="state.keyAddMovind" />
+    <ModalAddMoving
+      v-if="state.showAddMoving"
+      :key="state.keyAddMovind"
+      :data-testid="`MovingOrder-ModalAddMoving-AddMovementModal${state.keyAddMovind}`"
+    />
   </div>
 </template>
 <script setup lang="ts">

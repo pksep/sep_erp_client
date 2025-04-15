@@ -4,16 +4,16 @@
       <table class="table-yui-kit">
         <thead class="table-yui-kit__thead table-file-head">
           <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="181">ИНН</th>
-            <th class="table-yui-kit__th colored" width="465">
-              Наименование поставщика
-            </th>
             <th class="table-yui-kit__th colored center">
               <YCheckbox
                 size="small"
                 @update:modelValue="checked => checkFileAll(checked)"
                 :modelValue="isCheckedAll()"
               />
+            </th>
+            <th class="table-yui-kit__th colored" width="181">ИНН</th>
+            <th class="table-yui-kit__th colored" width="465">
+              Наименование поставщика
             </th>
           </tr>
           <tr class="table-yui-kit__tr">
@@ -35,20 +35,21 @@
           <tr
             v-for="provider in filteredProviders"
             :key="provider.id"
-            class="table-yui-kit__tr"
+            :class="['table-yui-kit__tr', { active: isChecked(provider.id) }]"
+            @click="checkProvider(provider, !isChecked(provider.id))"
           >
-            <td class="table-yui-kit__td" width="181">
-              {{ provider.inn }}
-            </td>
-            <td class="table-yui-kit__td" width="465">
-              {{ provider.name }}
-            </td>
-            <td class="table-yui-kit__td center" width="52">
+            <td class="table-yui-kit__td center" width="52" @click.stop>
               <YCheckbox
                 size="small"
                 @update:modelValue="checked => checkProvider(provider, checked)"
                 :modelValue="isChecked(provider.id)"
               />
+            </td>
+            <td class="table-yui-kit__td" width="181">
+              {{ provider.inn }}
+            </td>
+            <td class="table-yui-kit__td" width="465">
+              {{ provider.name }}
             </td>
           </tr>
           <tr class="table-yui-kit__empty"></tr>
@@ -217,31 +218,29 @@ onMounted(async () => {
 
 .table-yui-kit__border {
   overflow: visible;
-}
-
-.scroll-table {
-  height: 600px;
-  overflow: visible;
-  direction: ltr;
-  width: auto;
+  border: none;
 }
 
 table.table-yui-kit {
   border-radius: 15px;
-}
-
-table.table-yui-kit tr.table-yui-kit__tr {
-  cursor: default;
+  border: 1px solid #d3d3d3;
 }
 
 table.table-yui-kit thead.table-yui-kit__thead {
   border-radius: 15px;
   overflow: hidden;
   display: contents;
+
+  & tr.table-yui-kit__tr {
+    cursor: default;
+  }
 }
 
 table.table-yui-kit tr.table-yui-kit__tr {
   height: 40px;
+  &.active td.table-yui-kit__td {
+    background-color: var(--blue11);
+  }
 }
 
 table.table-yui-kit td.table-yui-kit__td {

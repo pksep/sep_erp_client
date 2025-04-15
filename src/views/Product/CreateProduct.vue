@@ -12,7 +12,7 @@ import { useRouter } from 'vue-router';
 import { useProductStore } from '@/stores/product';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import Creator from '@/layouts/Creator.vue';
+import Creator from '@/layouts/Creator';
 
 const productStore = useProductStore();
 const router = useRouter();

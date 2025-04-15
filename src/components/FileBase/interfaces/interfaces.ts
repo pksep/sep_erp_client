@@ -3,9 +3,7 @@ import { ModelDocuments } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface IAssignProps extends IDataTestidProp {
-  itemFiles: {
-    id: number;
-  };
+  modelValue: ModelDocuments;
 }
 
 export interface IMediaSliderProps extends IDataTestidProp {
@@ -24,7 +22,7 @@ export interface IModalAddFileProps extends IDataTestidProp {
 }
 
 export interface IModalAddFileEmit {
-  (e: 'unmount', params: FormData): void;
+  (e: 'unmount', params: IFile[]): void;
   (e: 'unmount-close'): void;
 }
 

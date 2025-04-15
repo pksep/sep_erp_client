@@ -1,41 +1,93 @@
 <template>
-  <div>
-    <h3>Скомплектованные наборы</h3>
-    <div class="block">
-      <strong style="margin-left: 20px">Фильтрация по наборам:</strong>
-      <select class="btn-small select-small" v-model="state.sort_kit_count">
+  <div data-testid="ComplectKit-Container">
+    <h3 data-testid="ComplectKit-Title-ComplectationCollection">
+      Скомплектованные наборы
+    </h3>
+    <div class="block" data-testid="ComplectKit-Block-Filter">
+      <strong
+        style="margin-left: 20px"
+        data-testid="ComplectKit-SortSelect-Title"
+        >Фильтрация по наборам:</strong
+      >
+      <select
+        data-testid="ComplectKit-SortSelect-KitCount"
+        class="btn-small select-small"
+        v-model="state.sort_kit_count"
+      >
         <option value="all">Все</option>
         <option value="no_transfer">Не переданы на производство</option>
         <option value="no_ship">Не отгружены полностью</option>
       </select>
-
-      <div class="filter-resp-body">
-        <div class="filter-resp">
-          <strong style="margin-left: 20px">Фильтрация по сборщикам:</strong>
+      <div class="filter-resp-body" data-testid="ComplectKit-FilterLabel-Body">
+        <div class="filter-resp" data-testid="ComplectKit-FilterLabel-Response">
+          <strong
+            data-testid="ComplectKit-FilterLabel-Assemblers"
+            style="margin-left: 20px"
+            >Фильтрация по сборщикам:</strong
+          >
           <img
+            data-testid="ComplectKit-FilterButton-Assemblers"
             src="@/assets/img/link.jpg"
             @click="selectUser('filter_responsible')"
             class="link_img"
-            atl="Показать"
+            alt="Show"
           />
         </div>
-        <span>{{ state.responsible_user?.initial }}</span>
+        <span data-testid="ComplectKit-FilterValue-Assemblers">{{
+          state.responsible_user?.initial
+        }}</span>
       </div>
-      <div class="filter-resp-body">
-        <div class="filter-resp">
-          <strong style="margin-left: 20px">Сбросить все фильтры:</strong>
+      <div class="filter-resp-body" data-testid="ComplectKit-FilterLabel-Body2">
+        <div
+          class="filter-resp"
+          data-testid="ComplectKit-FilterLabel-Response2"
+        >
+          <strong
+            data-testid="ComplectKit-FilterLabel-ClearFilters"
+            style="margin-left: 20px"
+            >Сбросить все фильтры:</strong
+          >
           <img
+            data-testid="ComplectKit-FilterButton-ClearFiltersIcon"
             src="@/assets/img/link.jpg"
             @click="clearAssembleFilters"
             class="link_img"
-            atl="очистить фильтры"
+            alt="Clear filters"
           />
         </div>
       </div>
     </div>
-
-    <div class="table_block">
+    <div
+      style="margin-top: 20px; display: flex; gap: 10px; align-items: center"
+      data-testid="ComplectKit-SelectList-Shipments"
+    >
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="state.isShowShipments = !state.isShowShipments"
+        data-testid="ComplectKit-SelectList-ShipmentsShow"
+      >
+        {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+      </button>
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="cleanSelectedShipments"
+        data-testid="ComplectKit-SelectList-ClearFilters"
+      >
+        Сбросить все фильтры
+      </button>
+      <button
+        :class="{ 'btn-small': true, 'btn-del': true }"
+        @click="showDesactiveKits"
+        :disabled="!Boolean(state.disactiveCount)"
+        data-testid="ComplectKit-SelectList-Disactive"
+      >
+        Измененные наборы ({{ state.disactiveCount }})
+      </button>
+    </div>
+    <div class="table_block" data-testid="ComplectKit-SelectList-TableBlock">
       <ShipmentList
+        v-if="state.isShowShipments"
+        data-testid="ComplectKit-ShipmentList-Main"
         ref="shipmentListRef"
         :modelsInclude="[ModuleInclude.product, ModuleInclude.cbed]"
         @unmount_set_work="toSetOrdersAss"
@@ -44,43 +96,111 @@
         @clear_sets="clearAssembleFilters"
       />
 
-      <div class="table-scroll table-scroll__listener" style="margin-left: 5px">
-        <table>
-          <thead>
-            <tr class="fixed_table_85">
-              <th rowspan="3">
+      <div
+        class="table-scroll table-scroll__listener"
+        data-testid="ComplectKit-TableScroll"
+      >
+        <table data-testid="ComplectKit-Table-Main">
+          <thead data-testid="ComplectKit-Table-Head">
+            <tr class="fixed_table_85" data-testid="ComplectKit-Table-HeadRow">
+              <th data-testid="ComplectKit-TableHeader-Check" rowspan="3">
                 <unicon name="check" fill="royalblue" />
               </th>
-              <th rowspan="3">№</th>
-              <th rowspan="3">Изображение</th>
-              <th rowspan="3">Тип</th>
-              <th rowspan="3">Обозначение</th>
-              <th rowspan="3">Наименование</th>
-              <th rowspan="3">Заказано</th>
-              <th rowspan="3">Планируемая отгрузка</th>
-              <th colspan="17">Наборы</th>
+              <th data-testid="ComplectKit-TableHeader-Number" rowspan="3">
+                №
+              </th>
+              <th data-testid="ComplectKit-TableHeader-Image" rowspan="3">
+                Изображение
+              </th>
+              <th data-testid="ComplectKit-TableHeader-Type" rowspan="3">
+                Тип
+              </th>
+              <th data-testid="ComplectKit-TableHeader-Designation" rowspan="3">
+                Обозначение
+              </th>
+              <th data-testid="ComplectKit-TableHeader-Name" rowspan="3">
+                Наименование
+              </th>
+              <th data-testid="ComplectKit-TableHeader-Ordered" rowspan="3">
+                Заказано
+              </th>
+              <th data-testid="ComplectKit-TableHeader-DueDate" rowspan="3">
+                Дата по срочности
+              </th>
+              <th
+                data-testid="ComplectKit-TableHeader-PlannedShipmentDate"
+                rowspan="3"
+              >
+                Дата план. отгрузки
+              </th>
+              <th data-testid="ComplectKit-TableHeader-Kits" colspan="17">
+                Наборы
+              </th>
             </tr>
-            <tr class="fixed_table_85-1">
-              <th rowspan="2">Надо собрать</th>
-              <th rowspan="2">Собрано</th>
-              <th colspan="6">Инфо о сборке набора</th>
-
-              <th rowspan="2">Осталось собрать</th>
-              <th rowspan="2">На складе</th>
-              <th rowspan="2">Передано на сборку</th>
-              <th rowspan="2">Осталось передать</th>
-              <th rowspan="2" colspan="4">Инфо об отгрузке</th>
+            <tr
+              data-testid="ComplectKit-TableHeadRow-Kits"
+              class="fixed_table_85-1"
+            >
+              <th data-testid="ComplectKit-TableHeader-Assembled" rowspan="2">
+                Собрано
+              </th>
+              <th
+                data-testid="ComplectKit-TableHeader-AssemblyInfo"
+                colspan="5"
+              >
+                Инфо о сборке набора
+              </th>
+              <th
+                data-testid="ComplectKit-TableHeader-RemainingToAssemble"
+                rowspan="2"
+              >
+                Осталось собрать
+              </th>
+              <th data-testid="ComplectKit-TableHeader-InStock" rowspan="2">
+                На складе
+              </th>
+              <th
+                data-testid="ComplectKit-TableHeader-TransferredToAssembly"
+                rowspan="2"
+              >
+                Передано на сборку
+              </th>
+              <th
+                data-testid="ComplectKit-TableHeader-RemainingToTransfer"
+                rowspan="2"
+              >
+                Осталось передать
+              </th>
+              <th
+                data-testid="ComplectKit-TableHeader-ShippingInfo"
+                rowspan="2"
+                colspan="4"
+              >
+                Инфо об отгрузке
+              </th>
             </tr>
-            <tr class="fixed_table_85-2">
-              <th>Кол-во</th>
-              <th>№ Заказа</th>
-              <th>№ Комплектации</th>
-              <th>Сотрудник</th>
-              <th>Информация</th>
-              <th>Отгружено по набору</th>
+            <tr
+              class="fixed_table_85-2"
+              data-testid="ComplectKit-MovementTable-FixedRow"
+            >
+              <th data-testid="ComplectKit-MovementTable-QuantityColumn">
+                Кол-во
+              </th>
+              <th data-testid="ComplectKit-MovementTable-OrderNumberColumn">
+                № Заказа
+              </th>
+              <th data-testid="ComplectKit-MovementTable-KitNumberColumn">
+                № Комплектации
+              </th>
+              <th data-testid="ComplectKit-MovementTable-EmployeeColumn">
+                Сотрудник
+              </th>
+              <th data-testid="ComplectKit-MovementTable-InformationColumn">
+                Информация
+              </th>
             </tr>
-            <tr>
-              <th colspan="7">
+            <tr data-testid="ComplectKit-TableHead-SearchRow">
+              <th data-testid="ComplectKit-TableHeader-Search" colspan="7">
                 <Search
                   :placeholder="'Поиск по артиклу и наименованию'"
                   @unmount="keySearch"
@@ -89,167 +209,252 @@
               <th colspan="17"></th>
             </tr>
           </thead>
-          <tbody v-for="(ass, inx) of state.getAssembles" :key="ass.id">
-            <tr @click="selectObject(ass)" class="td-row">
-              <td :rowspan="kitsLength(ass) + 1">
-                <div
-                  class="center_block checkbox_parent"
-                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
+          <tbody :data-testid="`ComplectKit-TableBody-Main`">
+            <template v-for="(ass, inx) of state.getAssembles" :key="ass.id">
+              <tr
+                :data-testid="`ComplectKit-TableBody-Row${ass.id}`"
+                @click="selectObject(ass)"
+                class="td-row"
+              >
+                <td
+                  data-testid="ComplectKit-TableCell-Checkbox"
+                  :rowspan="kitsLength(ass) + 1"
                 >
-                  <p
-                    class="checkbox_block"
-                    @click="e => toProduction(ass, e.target)"
-                  ></p>
-                </div>
-              </td>
-              <td :rowspan="kitsLength(ass) + 1" class="center">
-                {{ returnOffsetInx(inx) }}
-              </td>
-              <td :rowspan="kitsLength(ass) + 1" class="center">
-                <img
-                  v-if="ass?.cbed?.ava_path"
-                  width="100"
-                  height="100"
-                  :src="state.pathCDN + ass?.cbed?.ava_path"
-                  alt=""
-                />
-                <img
-                  v-else
-                  width="100"
-                  height="100"
-                  src="@/assets/img/not_fount_img.jpg"
-                  alt=""
-                />
-              </td>
-              <td :rowspan="kitsLength(ass) + 1" class="center">
-                {{ ass.type_izd === AssemblyTypeIzdEnum.cbed ? 'Сб.' : 'Изд.' }}
-              </td>
-              <td :rowspan="kitsLength(ass) + 1" class="center">
-                {{ ass.cbed?.designation }}
-              </td>
-              <!-- Обозначение -->
-              <td
-                :rowspan="kitsLength(ass) + 1"
-                class="center"
-                @click="showInformIzdel(ass)"
+                  <div
+                    class="center_block checkbox_parent"
+                    style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                  >
+                    <p
+                      class="checkbox_block"
+                      @click="e => toProduction(ass, e.target)"
+                    ></p>
+                  </div>
+                </td>
+                <td
+                  data-testid="ComplectKit-TableCell-Number"
+                  :rowspan="kitsLength(ass) + 1"
+                  class="center"
+                >
+                  {{ returnOffsetInx(inx) }}
+                </td>
+                <td
+                  data-testid="ComplectKit-TableCell-Image"
+                  :rowspan="kitsLength(ass) + 1"
+                  class="center"
+                >
+                  <img
+                    v-if="ass?.cbed?.ava_path"
+                    width="100"
+                    height="100"
+                    :src="state.pathCDN + ass?.cbed?.ava_path"
+                    alt=""
+                  />
+                  <img
+                    v-else
+                    width="100"
+                    height="100"
+                    src="@/assets/img/not_fount_img.jpg"
+                    alt=""
+                  />
+                </td>
+                <td
+                  data-testid="ComplectKit-TableCell-Type"
+                  :rowspan="kitsLength(ass) + 1"
+                  class="center"
+                >
+                  {{
+                    ass.type_izd === AssemblyTypeIzdEnum.cbed ? 'Сб.' : 'Изд.'
+                  }}
+                </td>
+                <td
+                  data-testid="ComplectKit-TableCell-Designation"
+                  :rowspan="kitsLength(ass) + 1"
+                  class="center"
+                >
+                  {{ ass.cbed?.designation }}
+                </td>
+                <!-- Designation -->
+                <td
+                  data-testid="ComplectKit-TableCell-Name"
+                  :rowspan="kitsLength(ass) + 1"
+                  class="center"
+                  @click="showInformIzdel(ass)"
+                >
+                  {{ ass.cbed?.name }}
+                </td>
+                <!-- Name -->
+                <td
+                  data-testid="ComplectKit-TableCell-Ordered"
+                  :rowspan="kitsLength(ass) + 1"
+                  class="center"
+                >
+                  {{ moreMinNull(ass.kolvo_shipments - ass.kolvo_create) }}
+                </td>
+                <!-- Ordered -->
+                <td
+                  data-testid="ComplectKit-TableCell-DueDate"
+                  :rowspan="kitsLength(ass) + 1"
+                  class="center"
+                >
+                  {{ returnFirstDate(ass, 'date_by_urgency') }}
+                </td>
+                <!-- Дата по срочности -->
+                <td
+                  data-testid="ComplectKit-TableCell-PlannedShipmentDate"
+                  :rowspan="kitsLength(ass) + 1"
+                  class="center"
+                >
+                  {{ returnFirstDate(ass, 'date_shipments') }}
+                </td>
+                <!-- Planned Shipment Date -->
+                <td
+                  data-testid="ComplectKit-TableCell-Assembled"
+                  :rowspan="kitsLength(ass) + 1"
+                  class="center"
+                >
+                  {{ ass?.collected }}
+                </td>
+                <!-- Assembled -->
+              </tr>
+              <tr
+                :class="{ red_back: !kit.actual_spetificatoin, 'td-row': true }"
+                v-for="(kit, inx) of ass.assembly_kits"
+                :key="kit.id"
+                :data-testid="`ComplectKit-TableRow-Kit${kit.id}`"
+                @click="() => selectAssemblyKit(kit)"
               >
-                {{ ass.cbed?.name }}
-              </td>
-              <!-- Наиенование -->
-              <td :rowspan="kitsLength(ass) + 1" class="center">
-                {{ moreMinNull(ass.kolvo_shipments - ass.kolvo_create) }}
-              </td>
-              <!-- Заказано -->
-              <td :rowspan="kitsLength(ass) + 1" class="center">
-                {{ returnFirstDate(ass) }}
-              </td>
-              <!-- Планируемая отгрузка -->
-              <td :rowspan="kitsLength(ass) + 1" class="center">
-                {{ needCollect(ass) }}
-              </td>
-              <!-- Надо собрать  -->
-              <td :rowspan="kitsLength(ass) + 1" class="center">
-                {{ ass?.collected }}
-              </td>
-              <!-- Собрано -->
-            </tr>
-
-            <tr v-for="(kit, inx) of ass.assembly_kits" :key="kit.id">
-              <td class="center">{{ kit?.kolvo_collected }}</td>
-              <!-- Кол-во -->
-              <td class="center">{{ numShipmentsKit(kit) }}</td>
-              <!-- № Заказа -->
-              <td class="center">
-                {{
-                  kit?.number_order ||
-                  new Date(kit?.createdAt).toLocaleDateString('ru-RU')
-                }}
-              </td>
-              <!-- № Набора -->
-              <td class="center">{{ showUserInitial(kit?.responsible_id) }}</td>
-              <!-- Сотрудник -->
-              <td class="center">
-                <img
-                  src="@/assets/img/link.jpg"
-                  class="link_img"
-                  atl="Показать"
-                  @click="openDescription(kit?.description)"
-                />
-              </td>
-              <!-- Информация -->
-              <td class="center">{{ kit.quantity_received }}</td>
-              <!-- Отгружено по набору -->
-
-              <td
-                class="center"
-                v-if="inx === 0"
-                :rowspan="kitsLength(ass) + 1"
-              >
-                {{ needCollect(ass) }}
-              </td>
-              <!-- Осталось собрать -->
-              <td
-                class="center"
-                v-if="inx === 0"
-                :rowspan="kitsLength(ass) + 1"
-              >
-                {{ collectedInSclad(ass) }}
-              </td>
-              <!-- На складе -->
-              <td
-                class="center"
-                v-if="inx === 0"
-                :rowspan="kitsLength(ass) + 1"
-              >
-                {{ ass.submitted }}
-              </td>
-              <!-- Передано на сборку -->
-              <td
-                class="center"
-                v-if="inx === 0"
-                :rowspan="kitsLength(ass) + 1"
-              >
-                {{ leftSubmitted(ass) }}
-              </td>
-              <!-- Осталось передать -->
-
-              <td
-                v-if="inx === 0"
-                :rowspan="kitsLength(ass) + 1"
-                class="center"
-              >
-                <img
-                  src="@/assets/img/link.jpg"
-                  class="link_img"
-                  atl="Показать"
-                  @click="openListWaybillForStock(ass)"
-                />
-              </td>
-              <!-- Информация -->
-            </tr>
+                <td data-testid="ComplectKit-TableCell-Quantity" class="center">
+                  {{ kit?.kolvo_collected }}
+                </td>
+                <!-- Quantity -->
+                <td
+                  data-testid="ComplectKit-TableCell-OrderNumber"
+                  class="center"
+                >
+                  {{ numShipmentsKit(kit) }}
+                </td>
+                <!-- Order Number -->
+                <td
+                  data-testid="ComplectKit-TableCell-KitNumber"
+                  class="center"
+                >
+                  {{
+                    kit?.number_order ||
+                    new Date(kit?.createdAt).toLocaleDateString('ru-RU')
+                  }}
+                </td>
+                <!-- Kit Number -->
+                <td data-testid="ComplectKit-TableCell-Employee" class="center">
+                  {{ showUserInitial(kit?.responsible_id) }}
+                </td>
+                <!-- Employee -->
+                <td data-testid="ComplectKit-TableCell-Info" class="center">
+                  <img
+                    src="@/assets/img/link.jpg"
+                    class="link_img"
+                    alt="Show"
+                    @click="openDescription(kit?.description)"
+                  />
+                </td>
+                <!-- Info -->
+                <td
+                  data-testid="ComplectKit-TableCell-RemainingToAssemble"
+                  class="center"
+                  v-if="inx === 0"
+                  :rowspan="kitsLength(ass) + 1"
+                >
+                  {{ needCollect(ass) }}
+                </td>
+                <!-- Remaining To Assemble -->
+                <td
+                  data-testid="ComplectKit-TableCell-InStock"
+                  class="center"
+                  v-if="inx === 0"
+                  :rowspan="kitsLength(ass) + 1"
+                >
+                  {{ collectedInSclad(ass) }}
+                </td>
+                <!-- In Stock -->
+                <td
+                  data-testid="ComplectKit-TableCell-TransferredToAssembly"
+                  class="center"
+                  v-if="inx === 0"
+                  :rowspan="kitsLength(ass) + 1"
+                >
+                  {{ ass.submitted }}
+                </td>
+                <!-- Transferred To Assembly -->
+                <td
+                  data-testid="ComplectKit-TableCell-RemainingToTransfer"
+                  class="center"
+                  v-if="inx === 0"
+                  :rowspan="kitsLength(ass) + 1"
+                >
+                  {{ leftSubmitted(ass) }}
+                </td>
+                <!-- Remaining To Transfer -->
+                <td
+                  data-testid="ComplectKit-TableCell-ShippingInfo"
+                  v-if="inx === 0"
+                  :rowspan="kitsLength(ass) + 1"
+                  class="center"
+                >
+                  <img
+                    src="@/assets/img/link.jpg"
+                    class="link_img"
+                    alt="Show"
+                    @click="openListWaybillForStock(ass)"
+                  />
+                </td>
+                <!-- Shipping Info -->
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>
     </div>
-
-    <div class="container__out-btn-control">
+    <div
+      data-testid="ComplectKit-ButtonControl-Main"
+      class="container__out-btn-control"
+    >
       <div class="btn-control out-btn-control wh_70p" v-if="state.hasAcess">
-        <button class="btn-small" v-if="routerAssemblyId()">
-          <router-link to="/complect_kit/0"> Показать все наборы </router-link>
+        <button
+          class="btn-small"
+          v-if="routerAssemblyId()"
+          data-testid="ComplectKit-Button-ShowAllKits"
+        >
+          <router-link to="/complect_kit/0"> Показать все наборы</router-link>
         </button>
-        <button class="btn-small btn-del" @click="uncomplect">
+        <button
+          data-testid="ComplectKit-Button-Archive"
+          class="btn-small btn-del"
+          v-if="state.selectedAssemblyKit?.id"
+          @click="banComplect"
+        >
+          В архив
+        </button>
+        <button
+          data-testid="ComplectKit-Button-Unassemble"
+          class="btn-small btn-del"
+          @click="uncomplect"
+        >
           Разкомплектовать
         </button>
-        <button class="btn-small btn-add" @click="start">
+
+        <button
+          data-testid="ComplectKit-Button-TransferToAssembly"
+          class="btn-small btn-add"
+          @click="start"
+        >
           Передать на сборку
         </button>
       </div>
     </div>
-
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
+      :data-testid="`ComplectKit-Modal-OpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
@@ -257,47 +462,57 @@
       :id="state.idForSchipment"
       :type="state.typeForShipment"
       :acess="state.hasAcess"
+      :data-testid="`ComplectKit-Modal-ShipmentsToProduct${state.idForSchipment}`"
     />
     <ModalDescription
-      v-if="state.description"
-      :key="state.descriptionKey"
+      v-if="state.showDescription"
       :parametrs="state.description"
+      @close="state.showDescription = false"
+      :data-testid="`ComplectKit-Modal-Description${state.descriptionKey}`"
     />
     <ModalCbed
       :id="state.parametrs_cbed"
-      :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
+      @unmount="state.parametrs_cbed = null"
+      :data-testid="`ComplectKit-Modal-Cbed${state.parametrs_cbed}`"
     />
     <ModalProduct
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
+      :data-testid="`ComplectKit-Modal-Product${state.parametrs_product}`"
     />
     <ModalComplectKit
-      v-if="state.keyComplectKitModal"
+      :data-testid="`ComplectKit-Modal-ComplectKit${state.keyComplectKitModal}`"
+      v-if="state.keyComplectKitModal && state.selectedAssembly"
       :key="state.keyComplectKitModal"
-      :arr="state.toProductionArr"
+      @unmount="unmountComplect"
+      :select-kit="state.selectedAssembly"
     />
     <ModalUsersList
-      v-if="state.keyModalUser"
-      :key="state.keyModalUser"
-      :get_one="true"
+      v-if="state.showModalUser"
+      :open-modal="state.showModalUser"
+      @close="state.showModalUser = false"
+      :users-list="[state.selectUserIndex]"
+      :get-one="true"
       @unmount="unmount_user"
+      data-testid="ComplectKit-Modal-UsersList"
     />
     <ModalUncomplectKit
-      v-if="state.keyModalUncomplect"
+      v-if="state.keyModalUncomplect && state.selectedAssembly"
       :key="state.keyModalUncomplect"
-      :arr="state.toProductionArr"
-      @unmount="unmount_uncomplect"
+      :select-kit="state.selectedAssembly"
+      :data-testid="`ComplectKit-Modal-UncomplectKit${state.keyModalUncomplect}`"
+      @unmount="unmountUncomplect"
     />
     <ModalListWaybillForStock
-      v-if="state.listWaybillKey && state.selectOneAssKit?.id"
+      v-if="state.listWaybillKey && state.selectedAssembly?.id"
       :key="state.listWaybillKey"
-      :stock_id="state.selectOneAssKit.id"
+      :stock_id="state.selectedAssembly.id"
       :stock_type="'assembly'"
+      :data-testid="`ComplectKit-Modal-WaybillListForStock${state.selectedAssembly?.id}`"
     />
-
-    <Loader v-if="state.loader" />
+    <Loader data-testid="ComplectKit-Loader-Main" v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
@@ -346,7 +561,10 @@ const state = reactive({
   currentPage: 0,
   isAssembleScroll: false,
   cbedsIds: [],
+  shipmentId: null,
   productIds: [],
+  isShowDeactivate: false,
+  disactiveCount: 0,
 
   idForSchipment: null,
   typeForShipment: null,
@@ -354,6 +572,7 @@ const state = reactive({
   loader: false,
   keyWhenModalGenerateFileOpen: random(1, 999),
   itemFiles: [],
+  showModalUser: false,
 
   span: null,
   type_open: 'open',
@@ -361,17 +580,18 @@ const state = reactive({
   description: '',
   descriptionKey: random(1, 999),
 
+  showDescription: false,
   parametrs_cbed: null,
   cbedModalKey: null,
   parametrs_product: null,
   productModalKey: null,
-
-  toProductionArr: [],
+  toProductionEntity: null,
   keyComplectKitModal: 0,
   keyModalUser: 0,
   selectUserIndex: 0,
   type_open_user: 'set_for_kits', // filter_responsible
-  selectOneAssKit: null,
+  selectedAssembly: null,
+  selectedAssemblyKit: null,
   kolvo_uncomplit: 1,
 
   val_status: 'Собрано',
@@ -390,8 +610,11 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   ),
-  pathCDN: computed(() => PATH_TO_FILE_CDN)
+  pathCDN: computed(() => PATH_TO_FILE_CDN),
+  isShowShipments: false
 });
+
+const shipmentListRef = ref(null);
 
 watch(
   () => state.sort_kit_count,
@@ -402,6 +625,7 @@ watch(
       state.val_search_str = '';
       state.currentPage = 0;
       state.cbedsIds = [];
+      state.shipmentId = null;
       state.productIds = [];
       await updateData();
       state.loader = false;
@@ -419,18 +643,25 @@ watch(
     state.val_search_str = '';
     state.currentPage = 0;
     state.cbedsIds = [];
+    state.shipmentId = null;
     state.productIds = [];
     await updateData();
     state.loader = false;
   }
 );
 
+const selectAssemblyKit = (kit): void => {
+  state.selectedAssemblyKit = kit.actual_spetificatoin ? null : kit;
+};
+
 const clearAssembleFilters = async () => {
   assembleStore.clearAssemble();
   state.responsible_user = null;
   state.sort_kit_count = 'all';
   state.val_search_str = '';
+  state.shipmentId = null;
   state.currentPage = 0;
+  state.isShowDeactivate = false;
   state.cbedsIds = [];
   state.productIds = [];
   await updateData();
@@ -441,6 +672,7 @@ const toSetOrdersAss = async work => {
   state.loader = true;
   state.responsible_user = null;
   state.val_search_str = '';
+  state.shipmentId = null;
   state.productIds = work.product_ids;
   state.cbedsIds = work.cbed_ids;
   assembleStore.clearAssemble();
@@ -449,13 +681,14 @@ const toSetOrdersAss = async work => {
   state.loader = false;
 };
 
-const toSetOrders = async shipments => {
+const toSetOrders = async shipment => {
   state.loader = true;
   state.responsible_user = null;
   state.sort_kit_count = 'all';
   state.val_search_str = '';
-  state.cbedsIds = shipments.cbed_ids;
-  state.productIds = [shipments.product_id];
+  state.shipmentId = shipment.id;
+  state.cbedsIds = shipment.cbed_ids;
+  state.productIds = [shipment.product_id];
 
   assembleStore.clearAssemble();
   state.currentPage = 0;
@@ -463,13 +696,26 @@ const toSetOrders = async shipments => {
   state.loader = false;
 };
 
-const unmount_uncomplect = () => {
-  state.toProductionArr = [];
-  state.selectOneAssKit = null;
+const unmountUncomplect = async (): Promise<void> => {
+  state.selectedAssembly = null;
+  state.keyModalUncomplect = null;
 
   document
     .querySelectorAll('.checkbox_block_select')
     .forEach(e => e.classList.remove('checkbox_block_select'));
+
+  await clearAllKomplect();
+};
+
+const unmountComplect = async (): Promise<void> => {
+  state.selectedAssembly = null;
+  state.keyComplectKitModal = null;
+
+  document
+    .querySelectorAll('.checkbox_block_select')
+    .forEach(e => e.classList.remove('checkbox_block_select'));
+
+  await clearAllKomplect();
 };
 
 const returnOffsetInx = inx => {
@@ -494,52 +740,34 @@ const unmount_user = async user => {
     state.sort_kit_count = 'all';
     state.val_search_str = '';
     state.cbedsIds = [];
+    state.shipmentId = null;
     state.productIds = [];
     state.responsible_user = user;
     await updateData();
     state.loader = false;
   }
-};
-
-const uncomplectPrepare = () => {
-  if (!state.toProductionArr.length) {
-    state.selectOneAssKit = null;
-    state.kolvo_uncomplit = 0;
-    return false;
-  }
-
-  state.selectOneAssKit =
-    state.toProductionArr[state.toProductionArr.length - 1];
+  state.keyModalUser = null;
 };
 
 const toProduction = (ass, e = null) => {
   if (e) {
     if (e.classList.contains('checkbox_block_select')) {
       state.span = null;
+      state.selectedAssembly = null;
       e.classList.remove('checkbox_block_select');
-    } else e.classList.add('checkbox_block_select');
-  }
-
-  let check = true;
-  // Проверяем на дублирование
-  for (const izdd of state.toProductionArr) {
-    if (izdd?.id == ass?.id) {
-      state.toProductionArr = state.toProductionArr.filter(
-        iz => iz.id != ass.id
-      );
-      check = false;
+    } else {
+      state.selectedAssembly = {
+        ...ass,
+        assembly_kits: ass.assembly_kits.filter(
+          assembleKit => assembleKit.actual_spetificatoin
+        )
+      };
+      document
+        .querySelectorAll('.checkbox_block_select')
+        .forEach(e => e.classList.remove('checkbox_block_select'));
+      e.classList.add('checkbox_block_select');
     }
   }
-  if (check) {
-    const [kit] = ass.assembly_kits;
-    ass.kit = kit;
-
-    state.selectOneAssKit = ass;
-    ass.kolvo_uncomplit = ass?.kit?.kolvo_collected;
-    state.toProductionArr.push(ass);
-  }
-
-  uncomplectPrepare();
 };
 
 const showUserInitial = user_id => {
@@ -552,8 +780,13 @@ const showUserInitial = user_id => {
 };
 
 const start = () => {
-  if (!state.selectOneAssKit) return showMessage('', 'Выберите набор', 'i');
-  state.keyComplectKitModal = random(1, 999);
+  if (!state.selectedAssembly) return showMessage('', 'Выберите набор', 'i');
+
+  const activeKits = state.selectedAssembly.assembly_kits.filter(
+    assembleKit => assembleKit.actual_spetificatoin
+  );
+  if (activeKits.length) state.keyComplectKitModal = random(1, 999);
+  else showMessage('', 'Невозможно отправить на сборку выбрнанный набор', 'w');
 };
 
 /**
@@ -564,18 +797,18 @@ const selectUser = (type_open = 'set_for_kits', inx = null) => {
   if (type_open === 'set_for_kits') state.selectUserIndex = inx;
 
   state.type_open_user = type_open;
+  state.showModalUser = true;
   state.keyModalUser = random(1, 999);
 };
 
-const returnFirstDate = ass => {
-  const { shipments } = ass?.cbed;
-
-  return shipments && shipments.length
-    ? dateToFormat(shipments[0].date_shipments)
+const returnFirstDate = (ass, key: string): string => {
+  return ass?.shipment && ass?.shipment?.[key]
+    ? dateToFormat(ass?.shipment?.[key])
     : '-';
 };
 
 const openDescription = description => {
+  state.showDescription = true;
   state.description = description;
   state.descriptionKey = random(1, 999);
 };
@@ -600,6 +833,7 @@ const keySearch = async str => {
   state.val_search_str = str;
   state.currentPage = 0;
   state.sort_kit_count = 'all';
+  state.shipmentId = null;
   state.cbedsIds = [];
   state.productIds = [];
   state.responsible_user = null;
@@ -610,10 +844,24 @@ const keySearch = async str => {
 };
 
 const uncomplect = async () => {
-  if (!state.toProductionArr.length)
+  if (!state.selectedAssembly)
     return showMessage('', 'Выберите скомплектованный набор', 'w');
+  const activeKits = state.selectedAssembly.assembly_kits.filter(
+    assembleKit => assembleKit.actual_spetificatoin
+  );
+  if (activeKits.length) state.keyModalUncomplect = random(1, 999);
+  else showMessage('', 'Невозможно раскомплектовать выбрнанный набор', 'w');
+};
 
-  state.keyModalUncomplect = random(1, 999);
+const banComplect = async () => {
+  if (!state.selectedAssemblyKit?.id)
+    return showMessage('', 'Выберите неактивный скомплектованный набор', 'w');
+
+  state.loader = true;
+  await assembleStore.fetchAssemblyKitBan(state.selectedAssemblyKit?.id);
+  await keySearch('');
+  state.disactiveCount = await assembleStore.fetchСountDisactiveKits('all');
+  state.loader = false;
 };
 
 const routerAssemblyId = () => {
@@ -628,11 +876,13 @@ const updateData = async () => {
     offset: 0,
     status: state.val_status,
     search_str: state.val_search_str,
+    shipmentId: state.shipmentId,
     sort_kit_count: state.sort_kit_count,
     responsible_id: state.responsible_user?.id,
     assembly_id: routerAssemblyId(),
     cbeds_ids: state.cbedsIds,
-    product_ids: state.productIds
+    product_ids: state.productIds,
+    isShowDeactivate: state.isShowDeactivate
   });
 
   state.loader = false;
@@ -642,24 +892,16 @@ const selectObject = ass => {
   console.log(ass);
 };
 
-const needCollect = ({ collected, kolvo_shipments, kolvo_create }) => {
-  const actualShipments = moreMinusNum(kolvo_shipments - kolvo_create);
-  const actualCollected = moreMinusNum(collected - kolvo_create);
-  return moreMinusNum(actualShipments - actualCollected);
-};
+const needCollect = ({ collected, kolvo_shipments, kolvo_create }): number =>
+  moreMinusNum(kolvo_shipments - kolvo_create - collected);
 
-const collectedInSclad = ({ collected, submitted }) => {
-  return moreMinusNum(collected - submitted);
-};
+const collectedInSclad = ({ collected, submitted }): number =>
+  moreMinusNum(collected - submitted);
 
-const leftSubmitted = ({ submitted, collected }) => {
-  const left_submited = moreMinusNum(collected - submitted);
-  return left_submited;
-};
+const leftSubmitted = ({ submitted, collected }): number =>
+  moreMinusNum(collected - submitted);
 
-const kitsLength = ass => {
-  return ass.assembly_kits?.length || 0;
-};
+const kitsLength = ass => ass.assembly_kits?.length || 0;
 
 const numShipmentsKit = ({ shipments }) => {
   if (!shipments?.length) return '-';
@@ -667,14 +909,21 @@ const numShipmentsKit = ({ shipments }) => {
 };
 
 const openListWaybillForStock = assembly => {
-  state.selectOneAssKit = assembly;
+  state.selectedAssembly = {
+    ...assembly,
+    assembly_kits: assembly.assembly_kits.filter(
+      assembleKit => assembleKit.actual_spetificatoin
+    )
+  };
   state.listWaybillKey = random(1, 999);
 };
 
 const paginationAssembleFetch = async () => {
-  state.currentPage++;
-  const res = await updateData();
-  return res;
+  if (state.getAssembles?.length) {
+    state.currentPage++;
+    const res = await updateData();
+    return res;
+  }
 };
 
 const callPaginationAssmeble = event => {
@@ -694,18 +943,41 @@ const clearAllKomplect = async () => {
   state.val_search_str = '';
   assembleStore.clearAssemble();
   state.currentPage = 0;
+  state.isShowDeactivate = false;
+  await updateData();
+
+  state.loader = false;
+};
+
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllKomplect();
+  await clearAssembleFilters();
+};
+
+const showDesactiveKits = async (): Promise<void> => {
+  state.loader = true;
+  state.val_search_str = '';
+  assembleStore.clearAssemble();
+  state.currentPage = 0;
+  state.isShowDeactivate = true;
   await updateData();
   state.loader = false;
 };
 
 onMounted(async () => {
   state.loader = true;
+  state.disactiveCount = await assembleStore.fetchСountDisactiveKits('all');
 
   assembleStore.clearAssemble();
   state.currentPage = 0;
   await updateData();
 
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({
+    light: true,
+    checkedCaсhе: false,
+    includeRole: false
+  });
 
   state.loader = false;
   scrollRef.value = document.querySelector('.table-scroll__listener');
@@ -726,6 +998,9 @@ onBeforeUnmount(() => {
 });
 </script>
 <style scoped>
+.table_block {
+  gap: 5px;
+}
 .fixed_table_85-1,
 .fixed_table_85-2,
 .fixed_table_85 {
@@ -736,6 +1011,10 @@ onBeforeUnmount(() => {
 
 .fixed_table_85 {
   top: 0;
+}
+
+.red_back {
+  background-color: #ee09428f;
 }
 
 .fixed_table_85-1 {
@@ -754,33 +1033,41 @@ onBeforeUnmount(() => {
 .btn-control input {
   width: 50px;
 }
+
 .btn-control {
   align-items: center;
 }
+
 .block {
   display: flex;
   align-items: center;
   padding: 5px;
 }
+
 .block .btn {
   margin: 0px;
 }
+
 #operation > p {
   font-size: small;
   font-weight: bold;
   margin: 0;
 }
+
 .filter-resp-body {
   display: flex;
   flex-direction: column;
 }
+
 .filter-resp-body span {
   padding-left: 20px;
 }
+
 .filter-resp {
   display: flex;
   align-items: center;
 }
+
 .filter-resp > img {
   margin-left: 5px;
 }

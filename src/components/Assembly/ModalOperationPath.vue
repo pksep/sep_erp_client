@@ -1,79 +1,155 @@
 <template>
-  <div class="right-menu-modal">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount', state.fetchedAssemble)"
+      data-testid="ModalOperationPath-destroyModalLeft"
     ></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Путь сборочной единицы</h3>
-        <div class="block">
-          <table>
-            <thead>
-              <tr>
-                <th>№ Заказа</th>
-                <th>Срок отгрузки</th>
-                <th>Кол-во, шт</th>
-                <th>Готовность %</th>
-                <th>Готовность к сборке</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="ship of state.shipments || []" :key="ship.id">
-                <td>{{ ship?.number_order }}</td>
-                <td>{{ dateToFormat(ship?.date_shipments) }}</td>
-                <td class="center">{{ ship?.kol }}</td>
-                <td class="center">{{ 0 }}</td>
-                <td class="center">{{ 0 }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <ComplectationCbed
-          v-if="state.fetchedAssemble?.cbed"
-          :izdel="state.fetchedAssemble?.cbed"
-        />
-
-        <div class="pb_100">
-          <OperationTable
-            ref="refsOperationTable"
-            @unmount_mark="unmount_select_mark"
-            @unmount_operation="unmount_select_operation"
-            :tp="state.fetchedAssembleTechProcess"
-            :izdeles="state.fetchedAssemble"
-            v-if="state.fetchedAssembleTechProcess"
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalOperationPath-destroyModalRight"
+    >
+      <div
+        id="spec_table"
+        :style="hiddens"
+        data-testid="ModalOperationPath-hiddens"
+      >
+        <h3 data-testid="ModalOperationPath-h3-path">
+          Производственный путь сборки
+        </h3>
+        <div v-if="!state.loader">
+          <div class="block">
+            <table data-testid="ModalOperationPath-table">
+              <thead data-testid="ModalOperationPath-thead">
+                <tr data-testid="ModalOperationPath-tr">
+                  <th data-testid="ModalOperationPath-Th-numberOrder">
+                    № Заказа
+                  </th>
+                  <th data-testid="ModalOperationPath-Th-dateShipments">
+                    Дата план. отгрузки
+                  </th>
+                  <th data-testid="ModalOperationPath-Th-Kol">Кол-во, шт</th>
+                  <th data-testid="ModalOperationPath-Th-ReadinessPercentage">
+                    Готовность %
+                  </th>
+                  <th data-testid="ModalOperationPath-Th-ReadinessForAssembly">
+                    Готовность к сборке
+                  </th>
+                </tr>
+              </thead>
+              <tbody data-testid="ModalOperationPath-tbody">
+                <tr
+                  v-for="ship of state.shipments || []"
+                  :key="ship.id"
+                  :data-testid="`ModalOperationPath-tr-shipment${ship.id}`"
+                >
+                  <td
+                    :data-testid="`ModalOperationPath-td-NumberOrder${ship.id}`"
+                  >
+                    {{ ship?.number_order }}
+                  </td>
+                  <td
+                    :data-testid="`ModalOperationPath-td-DateShipments${ship.id}`"
+                  >
+                    {{ dateToFormat(ship?.date_shipments) }}
+                  </td>
+                  <td
+                    class="center"
+                    :data-testid="`ModalOperationPath-td-kol${ship.id}`"
+                  >
+                    {{ ship?.kol }}
+                  </td>
+                  <td
+                    class="center"
+                    :data-testid="`ModalOperationPath-Td-readinessPercentage${ship.id}`"
+                  >
+                    {{ 0 }}
+                  </td>
+                  <td
+                    class="center"
+                    :data-testid="`ModalOperationPath-Td-readinessForAssembly${ship.id}`"
+                  >
+                    {{ 0 }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ComplectationCbed
+            v-if="state.fetchedAssemble?.cbed"
+            :izdel="state.fetchedAssemble?.cbed"
+            data-testid="ModalOperationPath-ComplectationCbed"
           />
-          <h3 v-else>У данной сборки нет активного тех процесса</h3>
-        </div>
-        <div class="container__out-btn-control">
+
+          <div class="pb_100" data-testid="ModalOperationPath-pb_100">
+            <OperationTable
+              ref="refsOperationTable"
+              @unmount_mark="unmountSelectMark"
+              @unmount_operation="unmountSelectOperation"
+              :is-assembly="true"
+              :tp="state.fetchedAssembleTechProcess"
+              :izdeles="state.fetchedAssemble"
+              v-if="state.fetchedAssembleTechProcess"
+              data-testid="ModalOperationPath-OperationTable"
+            />
+            <h3 v-else data-testid="ModalOperationPath-h3-noActiveTechProcess">
+              У данной сборки нет активного тех процесса
+            </h3>
+          </div>
           <div
-            class="btn-control out-btn-control"
-            style="position: fixed; bottom: 10px; width: 58%"
+            class="container__out-btn-control"
+            id="button_control"
+            data-testid="ModalOperationPath-ContainerOutBtnControl"
           >
-            <button class="btn-status btn-black" style="height: 0px">
-              Печать
-            </button>
-            <button
-              v-if="state.markSelected?.id"
-              class="btn-status btn-black"
-              style="height: 0px"
-              @click="deleteMarkChild"
+            <div
+              class="btn-control out-btn-control"
+              style="position: fixed; bottom: 10px; width: 58%"
+              data-testid="ModalOperationPath-btn-control"
             >
-              В архив
-            </button>
-            <button
-              v-if="state.selectedOperation?.id"
-              class="btn-status btn-black"
-              style="height: 0px"
-              @click="addMarkChild"
-            >
-              Добавить Отметку
-            </button>
+              <button
+                class="btn-status"
+                @click="initialize()"
+                data-testid="ModalOperationPath-btn-StatusInitialize"
+              >
+                Актуализировать
+              </button>
+              <button
+                class="btn-status btn-black"
+                style="height: 0px"
+                @click="printPage"
+                data-testid="ModalOperationPath-btn-StatusPrint"
+              >
+                Печать
+              </button>
+
+              <button
+                v-if="state.markSelected?.id"
+                class="btn-status btn-black"
+                style="height: 0px"
+                @click="deleteMarkChild"
+                data-testid="ModalOperationPath-btn-StatusArchive"
+              >
+                В архив
+              </button>
+
+              <button
+                v-if="
+                  state.selectedOperation?.id &&
+                  state.selectedOperation?.idx !== 1
+                "
+                class="btn-status btn-black"
+                style="height: 0px"
+                @click="addMarkChild"
+                data-testid="ModalOperationPath-btn-StatusAddMark"
+              >
+                Добавить Отметку
+              </button>
+            </div>
           </div>
         </div>
       </div>
     </div>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="ModalOperationPath-Loader" />
   </div>
 </template>
 
@@ -91,6 +167,7 @@ import { useModal } from '@/extensions/use-modal';
 import { onMounted, reactive, ref } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 import { showMessage } from '@/utils';
+import print from 'print-js';
 import { useAssembleStore } from '@/stores/assemble';
 import { IModalOperationPathProps } from '@/components/Assembly/interfaces/interfaces';
 import { dateToFormat } from '@sep-erp-server/zod-shared';
@@ -120,14 +197,14 @@ const state = reactive({
   selectedOperation: null
 });
 
-const unmount_select_operation = operation => {
+const unmountSelectOperation = operation => {
   if (!operation.id) return;
 
   state.markSelected = null;
   state.selectedOperation = operation;
 };
 
-const unmount_select_mark = mark => {
+const unmountSelectMark = mark => {
   if (!mark.id) return;
 
   state.selectedOperation = null;
@@ -156,8 +233,19 @@ const addMarkChild = () => {
   refsOperationTable.value.addMark(state.selectedOperation);
 };
 
-onMounted(async () => {
-  if (!props.assembleId) return destroyModalF('unmount');
+const printPage = (): void => {
+  print({
+    printable: 'spec_table',
+    type: 'html',
+    targetStyles: ['*'],
+    ignoreElements: ['button_control'],
+    documentTitle: 'Производственный путь сборки',
+    font_size: '10pt',
+    maxWidth: '100%'
+  } as any);
+};
+
+const initialize = async () => {
   state.loader = true;
 
   const assemble = await assembleStore.fetchAssembleById(props.assembleId);
@@ -178,6 +266,11 @@ onMounted(async () => {
     if (ships) state.shipments.push(ships);
   }
   state.loader = false;
+};
+
+onMounted(async () => {
+  if (!props.assembleId) return destroyModalF('unmount');
+  await initialize();
 });
 </script>
 

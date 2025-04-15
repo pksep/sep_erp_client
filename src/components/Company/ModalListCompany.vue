@@ -57,7 +57,7 @@
  * Кликнул на 'Присвоить к...' -> Присвоить к Поставщику
  */
 
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { ModelCompany } from '@sep-erp-server/zod-shared/dist/company';
 import SelectCompanyTable from '@/components/Company/SelectCompanyTable.vue';
@@ -84,6 +84,13 @@ const state = reactive({
 const selectCompany = (companies: ModelCompany[]) => {
   state.selectedCompanies = [...companies];
 };
+
+watch(
+  () => props.defaultCompanies,
+  () => {
+    state.selectedCompanies = props.defaultCompanies;
+  }
+);
 
 const unselect = (id: number) => {
   state.selectedCompanies = state.selectedCompanies.filter(p => p.id !== id);

@@ -29,7 +29,7 @@ const router = useRouter();
 const state = reactive({
   id: null,
   loader: false,
-  obj: {},
+  obj: null,
   dataMedia: [],
   getOneSelectProduct: computed(() => productStore.getOneSelectProduct),
   techProcesses: {},
@@ -89,6 +89,7 @@ const saveProduct = async (formData: FormData): Promise<void> => {
 
 onMounted(async () => {
   if (!route.params?.id) return router.back();
+  if (route.params.copy == 'false') state.id = Number(route.params?.id);
 
   state.loader = true;
   const res = await productStore.getAllProductById({

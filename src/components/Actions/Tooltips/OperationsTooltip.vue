@@ -1,25 +1,27 @@
 <template>
-  <div class="tooltiptext">
-    <table>
-      <thead>
-        <tr>
-          <th>Тип операции</th>
-          <th>Выполнено по операции</th>
+  <div class="tooltiptext" :data-testid="props.dataTestid">
+    <table data-testid="OperationsTooltip-Table">
+      <thead data-testid="OperationsTooltip-Thead">
+        <tr data-testid="OperationsTooltip-Thead-TableRow">
+          <th data-testid="OperationsTooltip-Thead-FullName">Тип операции</th>
+          <th data-testid="OperationsTooltip-Thead-DoneByOperation">
+            Выполнено по операции
+          </th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity">
-        <tr class="td-row">
-          <td>
+      <tbody v-if="state.entity" data-testid="OperationsTooltip-Tbody">
+        <tr class="td-row" data-testid="OperationsTooltip-Tbody-TableRow">
+          <td data-testid="OperationsTooltip-Tbody-FullName">
             {{ state.entity?.full_name }}
           </td>
-          <td>
+          <td data-testid="OperationsTooltip-Tbody-DoneByOperation">
             {{ state.entity?.doneByOperation }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="OperationsTooltip-Loader" />
   </div>
 </template>
 <script setup lang="ts">

@@ -12,9 +12,7 @@
         v-if="!props.getOne"
         @click="respons"
       >
-        <template #left-icon>
-          <YIcon name="plus" width="16" height="16" />
-        </template>
+        <YIcon name="plus16" width="16" height="16" />
         Добавить
       </YButton>
       <div
@@ -24,13 +22,13 @@
         <table class="table-yui-kit">
           <thead class="table-yui-kit__thead">
             <tr class="table-yui-kit__tr">
-              <th class="table-yui-kit__th colored" width="30%">Обозначение</th>
-              <th class="table-yui-kit__th colored" width="30%">
+              <th class="table-yui-kit__th colored" width="32%">Обозначение</th>
+              <th class="table-yui-kit__th colored" width="35%">
                 Наименование
               </th>
-              <th class="table-yui-kit__th colored" width="15%">ЕИ</th>
-              <th class="table-yui-kit__th colored" width="15%">Количество</th>
-              <th class="table-yui-kit__th colored" width="5%"></th>
+              <th class="table-yui-kit__th colored" width="8%">ЕИ</th>
+              <th class="table-yui-kit__th colored" width="20%">Количество</th>
+              <th class="table-yui-kit__th colored" width="7%"></th>
             </tr>
           </thead>
           <tbody class="table-yui-kit__tbody">
@@ -39,7 +37,7 @@
               v-for="item of state.list"
               :key="item.id"
             >
-              <td class="table-yui-kit__td" width="30%">
+              <td class="table-yui-kit__td">
                 <template v-if="!props.isDesignationPossibleToEdit">
                   {{ item.designation }}
                 </template>
@@ -49,10 +47,11 @@
                   type="text"
                   v-model="item.designation"
                   class="table-input initial"
+                  placeholder="Введите обозначение"
                 />
               </td>
-              <td class="table-yui-kit__td" width="30%">{{ item.name }}</td>
-              <td class="table-yui-kit__td" width="10%">
+              <td class="table-yui-kit__td">{{ item.name }}</td>
+              <td class="table-yui-kit__td">
                 <YDropdown
                   v-if="false"
                   class="base-modal__dropdown"
@@ -62,14 +61,14 @@
                 />
                 {{ state.units[item.units - 1] }}
               </td>
-              <td class="table-yui-kit__td" width="10%">
+              <td class="table-yui-kit__td">
                 <YInputNumber
                   v-model="item.quantity"
                   class="table-input active"
                   :min="0"
                 />
               </td>
-              <td class="table-yui-kit__td" width="5%">
+              <td class="table-yui-kit__td">
                 <YButton type="ghost" @click="deleteItem(item.id)" size="small">
                   <YIcon name="delete-small" />
                 </YButton>
@@ -80,9 +79,7 @@
       </div>
     </section>
     <div class="base-modal__section-button-return">
-      <YButton @click="state.openModal = false" type="outline">
-        Отменить
-      </YButton>
+      <YButton @click="closeModal" type="outline"> Отменить </YButton>
       <YButton @click="returnList"> Добавить </YButton>
     </div>
   </YModal>
@@ -131,14 +128,12 @@ const respons = (): void => {
     characteristics: selected.value.characteristics || null
   };
   if (add && !props.getOne) {
-    state.list.push(defaultList);
+    state.list = [...state.list, defaultList];
     return;
   } else if (add && props.getOne) {
     state.list = [defaultList];
     return;
   }
-  emits('response', state.list);
-  state.openModal = false;
 };
 
 const returnList = (): void => {
@@ -148,7 +143,7 @@ const returnList = (): void => {
     if (add && props.getOne) state.list = [selected.value];
   }
   emits('response', state.list);
-  state.openModal = false;
+  closeModal();
 };
 
 watchEffect(() => {
@@ -267,6 +262,16 @@ table.table-yui-kit {
   font-size: 14px;
   border: none;
   width: 100%;
+}
+
+table.table-yui-kit th.table-yui-kit__th {
+  padding-block: 10px;
+}
+
+table.table-yui-kit
+  tbody.table-yui-kit__tbody:has(tr.table-yui-kit__tr:last-child)
+  td.table-yui-kit__td {
+  border-bottom: 0;
 }
 
 table.table-yui-kit td.table-yui-kit__td {

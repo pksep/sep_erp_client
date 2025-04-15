@@ -6,6 +6,7 @@ export class GetAssembleByOperationPaginationDto {
   readonly searchString: string;
   readonly status: AssembleStatus;
   readonly cbedIds: number[];
+  readonly shipmentId?: number;
   readonly productIds: number[];
   readonly parentData: {
     parentType: ParentType;

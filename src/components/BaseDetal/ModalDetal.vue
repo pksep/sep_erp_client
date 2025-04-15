@@ -1,7 +1,7 @@
 <template>
   <YModal
     :open="state.openModal"
-    @close="emits('unmount')"
+    @close="closeModal"
     class="short-information__modal"
   >
     <section
@@ -157,7 +157,7 @@
     @unmount="unmount_tech_process"
     :tech-process-id="state.techProcess?.id"
   />
-  <Loader v-if="state.loader" />
+  <Loader v-if="state.loader" data-testid="ModalDetal-Loader" />
 </template>
 <script setup lang="ts">
 /**
@@ -274,6 +274,11 @@ const setDetal = async _id => {
 const showTechProcess = () => {
   state.techProcessIsShow = true;
   state.techProcessKey = random(1, 999);
+};
+
+const closeModal = (): void => {
+  state.openModal = false;
+  setTimeout(() => emits('unmount'), 10);
 };
 
 watchEffect(() => {

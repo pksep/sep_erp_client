@@ -19,7 +19,7 @@
                 :placeholder="requisitePlaceholders[requisite.title.type]"
                 class="initial"
               />
-              <span v-else>{{ requisite.value }}</span>
+              <span v-else>{{ requisite.title.value }}</span>
             </td>
             <td class="table-yui-kit__td" v-if="state.isEdit" width="50">
               <YButton
@@ -84,10 +84,6 @@ const state = reactive({
 
 const obj = defineModel();
 
-onMounted(async () => {
-  state.obj = { requisites: obj };
-});
-
 watch(
   () => props.editable,
   () => {
@@ -115,6 +111,17 @@ const selectTypeRequisite = (item: string, index: number): void => {
 
   state.obj.requisites[index].title.type = newValue;
 };
+
+watch(
+  () => obj.value,
+  () => {
+    state.obj = Object.assign(state.obj, { requisites: obj.value });
+  }
+);
+
+onMounted(async () => {
+  state.obj = Object.assign(state.obj, { requisites: obj.value });
+});
 </script>
 
 <style scoped>
@@ -198,7 +205,8 @@ table.table-yui-kit th.table-yui-kit__th:first-child {
 }
 
 table.table-yui-kit
-  tbody.table-yui-kit__tbody:has(tr.table-yui-kit__tr:last-child) {
+  tbody.table-yui-kit__tbody
+  > tr.table-yui-kit__tr:last-child {
   & th.table-yui-kit__th,
   td.table-yui-kit__td {
     border-bottom: 0;

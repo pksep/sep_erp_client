@@ -87,7 +87,8 @@
   <YDialog
     data-testid="BaseDetals-Dialog-CreateOptions"
     class="detailsdb-dialog"
-    :open="state.dialogOpen"
+    v-if="state.dialogOpen"
+    open
     height="260px"
     @close="state.dialogOpen = false"
   >
@@ -109,27 +110,27 @@
     </template>
   </YDialog>
   <ModalDetal
-    data-testid="BaseDetals-Modal-Detal"
-    :key="state.detalModalKey"
+    :data-testid="`BaseDetals-Modal-Detal${state.detalModalKey}`"
     v-if="state.parametrs_detal"
     :id="state.parametrs_detal"
+    @unmount="state.parametrs_detal = null"
   />
   <ModalCbed
     data-testid="BaseDetals-Modal-Cbed"
     :id="state.parametrs_cbed"
-    :key="state.cbedModalKey"
     v-if="state.parametrs_cbed"
+    @unmount="state.parametrs_cbed = null"
   />
   <ModalProduct
     data-testid="BaseDetals-Modal-Product"
     v-if="state.parametrs_product"
     :id="state.parametrs_product"
-    :key="state.productModalKey"
+    @unmount="state.parametrs_product = null"
   />
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import { eSelectSpan, IzdType } from '@sep-erp-server/zod-shared';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
@@ -173,6 +174,8 @@ const createDialogElements = [
 
 const state = reactive({
   tr_cb: null,
+  keyPromptMini: null,
+  selectEntityType: IzdType.product,
   tr_product: null,
   tr: null,
   detalModalKey: random(1, 999),

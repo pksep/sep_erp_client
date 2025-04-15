@@ -1,61 +1,83 @@
 <template>
-  <div class="table-container">
-    <table>
-      <thead class="fixed_table">
-        <tr>
-          <th>№</th>
-          <th>Дата Создания</th>
-          <th>ПЗ на сборку/металлообработку</th>
-          <th>Общее время выполнения ПЗ, мин./часы</th>
-          <th>Общий % выполнения ПЗ</th>
-          <th>Дата выполнения</th>
+  <div class="table-container" data-testid="TaskTable-Container">
+    <table data-testid="TaskTable-Table">
+      <thead class="fixed_table" data-testid="TaskTable-Header">
+        <tr data-testid="TaskTable-Tr">
+          <th data-testid="TaskTable-Th-Number">№</th>
+          <th data-testid="TaskTable-Th-NumberPZ">Номер ПЗ</th>
+          <th data-testid="TaskTable-Th-DateCreate">Дата создания</th>
+          <th data-testid="TaskTable-Th-TypePZ">
+            ПЗ на сборку/металлообработку
+          </th>
+          <th data-testid="TaskTable-Th-TimeExecution">
+            Общее время выполнения ПЗ, мин./часы
+          </th>
+          <th data-testid="TaskTable-Th-PrecentExecution">
+            Общий % выполнения ПЗ
+          </th>
+          <th data-testid="TaskTable-Th-DateDone">Дата выполнения</th>
           <!-- Действующее не действующее  -->
-          <th v-if="props.showStatus">Статус</th>
-          <th>Информация о сортировке</th>
+          <th v-if="props.showStatus" data-testid="TaskTable-Th-Status">
+            Статус
+          </th>
         </tr>
       </thead>
-      <tbody>
+      <tbody data-testid="TaskTable-Body">
         <tr
           v-for="(item, inx) of props.items"
           :key="inx"
-          class="td-row"
-          @dblclick="emits('unmountDbclick', item)"
-          @click="emits('unmountClick', item)"
+          :class="{
+            'td-row': true,
+            'td-row-all': item.id === state.selectItem?.id,
+            tooltip: true
+          }"
+          @dblclick="dbClick(item)"
+          @click="click(item)"
+          data-testid="TaskTable-Tbody-Tr"
         >
-          <td class="center">{{ inx + 1 }}</td>
-          <td class="center">
+          <td class="center" data-testid="TaskTable-Td-Number">
+            {{ inx + 1 }}
+          </td>
+          <td class="center" data-testid="TaskTable-Td-NumberPZ">
+            {{ item.id }}
+          </td>
+          <td class="center" data-testid="TaskTable-Td-DateCreate">
             {{ new Date(item.createdAt).toLocaleDateString('ru-RU') }}
           </td>
-          <td class="center">
+          <td class="center" data-testid="TaskTable-Td-TaskType">
             {{ item.working_type === StockOrderType.metall ? 'М' : 'Сб' }}
           </td>
-          <td class="center">{{ item.commonTimeExecution }}</td>
-          <td class="center"></td>
-          <td class="center">
+          <td class="center" data-testid="TaskTable-Td-ExecutionTime">
+            {{ item.commonTimeExecution }}
+          </td>
+          <td
+            class="center"
+            data-testid="TaskTable-Td-CompletionPercentage"
+          ></td>
+          <td class="center" data-testid="TaskTable-Td-DueDate">
             {{ new Date(item.due_data).toLocaleDateString('ru-RU') }}
           </td>
-          <td class="center" v-if="props.showStatus">
+          <td
+            class="center tooltip"
+            v-if="props.showStatus"
+            data-testid="TaskTable-Td-Status"
+          >
             <select
               class="select"
               v-model="item.status"
               @change="changeStatus(item)"
+              data-testid="TaskTable-Td-StatusSelect"
             >
               <option
                 v-for="status in Object.values(StatusProductionTask)"
                 :key="status"
                 :value="status"
+                data-testid="TaskTable-Td-StatusOption"
               >
                 {{ status }}
               </option>
             </select>
-          </td>
-          <td class="center">
-            <img
-              src="@/assets/img/link.jpg"
-              @click="openDetilsSorting(item)"
-              class="link_img"
-              atl="Показать"
-            />
+            <span class="tooltiptext">Примечание: {{ item.description }}</span>
           </td>
         </tr>
       </tbody>
@@ -66,6 +88,7 @@
 <script setup lang="ts">
 import { StatusProductionTask } from '@/stores/enums/production-task/index';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
+import { reactive } from 'vue';
 
 interface ITaskTableProps {
   items: any[];
@@ -75,20 +98,32 @@ const props = withDefaults(defineProps<ITaskTableProps>(), {
   showStatus: true
 });
 
-const emits = defineEmits(['unmountClick', 'changeStatus', 'unmountDbclick']);
+const state = reactive({
+  selectItem: null
+});
 
-const changeStatus = item => emits('changeStatus', item);
+const emits = defineEmits([
+  'unmount-click',
+  'change-status',
+  'unmount-dbclick'
+]);
 
-const openDetilsSorting = ({ details_filters }) => {
-  console.log(details_filters);
+const changeStatus = item => emits('change-status', item);
+
+const dbClick = (item: any): void => {
+  state.selectItem = item;
+
+  emits('unmount-dbclick', item);
+};
+
+const click = (item: any): void => {
+  state.selectItem = item;
+
+  emits('unmount-click', item);
 };
 </script>
 
 <style soped>
-.table-container {
-  width: 100%;
-}
-
 .select {
   width: auto;
   height: auto;

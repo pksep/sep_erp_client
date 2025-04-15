@@ -1,25 +1,54 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Норма времени по операциям</h3>
-        <div class="block">
-          <table v-if="state.operations.length">
-            <thead>
-              <tr>
-                <th>Операция</th>
-                <th>Норма времени, ч</th>
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalNormTimeOperation-DestroyModalLeft"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalNormTimeOperation-DestroyModalRight"
+    >
+      <div :style="hiddens" data-testid="ModalNormTimeOperation-Hiddens">
+        <h3 data-testid="ModalNormTimeOperation-Title">
+          Норма времени по операциям
+        </h3>
+        <div class="block" data-testid="ModalNormTimeOperation-Block">
+          <table
+            v-if="state.operations.length"
+            data-testid="ModalNormTimeOperation-Table"
+          >
+            <thead data-testid="ModalNormTimeOperation-Thead">
+              <tr data-testid="ModalNormTimeOperation-Thead-TableRow">
+                <th data-testid="ModalNormTimeOperation-Thead-Operation">
+                  Операция
+                </th>
+                <th data-testid="ModalNormTimeOperation-Thead-NormTime">
+                  Норма времени, ч
+                </th>
               </tr>
             </thead>
-            <tbody>
-              <tr v-for="operation of state.operations" :key="operation">
-                <td>{{ operation.full_name }}</td>
-                <td class="center">{{ oneIzdTime(operation) }}</td>
+            <tbody data-testid="ModalNormTimeOperation-Tbody">
+              <tr
+                v-for="operation of state.operations"
+                :key="operation.id"
+                :data-testid="`ModalNormTimeOperation-Tbody-TableRow${operation.id}`"
+              >
+                <td data-testid="ModalNormTimeOperation-Tbody-TableData1">
+                  {{ operation.full_name }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalNormTimeOperation-Tbody-TableData2"
+                >
+                  {{ oneIzdTime(operation) }}
+                </td>
               </tr>
             </tbody>
           </table>
-          <span v-else>В технологическом процессе нет операций</span>
+          <span v-else data-testid="ModalNormTimeOperation-NoOperations"
+            >В технологическом процессе нет операций</span
+          >
         </div>
       </div>
     </div>

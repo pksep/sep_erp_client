@@ -34,7 +34,7 @@
         :shipmentStatus="state.status"
         :shipment_sclad="true"
         :buyer_id="state.selectedBuyer?.id"
-        @unmount="unmount_table_shipments"
+        @unmount="unmountTableShipments"
       />
     </div>
 
@@ -54,12 +54,13 @@ import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable';
 import { reactive, ref } from 'vue';
 import { IShipmentsTableBlockProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { ModelCompany, statusShipment } from '@sep-erp-server/zod-shared';
-import FilterType from '@/UI/FilterType.vue';
-import FilterSelect from '@/UI/FilterSelect.vue';
-import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
+import FilterType from '@/UI/FilterType';
+import FilterSelect from '@/UI/FilterSelect';
+import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer';
 
 const emit = defineEmits(['unmount_select_shipment']);
 const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
+  isSclad: false,
   is_print: false,
   isShowKitRemnants: false,
   isShowPlus: false
@@ -76,11 +77,6 @@ const state = reactive({
 });
 
 const shipmentsTableRef = ref(null);
-
-const unmount_table_shipments = sh => {
-  state.selectShipments = sh;
-  emit('unmount_select_shipment', sh);
-};
 
 const unmountDatepickerRange = range => {
   if (range) state.rangeToTable = range;
@@ -124,7 +120,11 @@ const clearAllFilters = async () => {
   state.rangeToTable = null;
   state.status = [statusShipment.order, statusShipment.overbue];
   state.isClearDisabled = true;
-  shipmentsTableRef.value.clearAllFilters();
+};
+
+const unmountTableShipments = sh => {
+  state.selectShipments = sh;
+  emit('unmount_select_shipment', sh);
 };
 
 defineExpose({

@@ -5,13 +5,16 @@ import {
   GetMarkForModalDto,
   GetMarkForOperationType,
   GetResultWorkingPaginationDto,
+  IPaginationReturnData,
+  ModelMarks,
   UpdateMarkDto
 } from '@sep-erp-server/zod-shared';
+import { IGetResultWorksPagination } from './interfaces/mark/result-work.interface';
 import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
 
 export const useMarkStore = defineStore('mark', {
   state: () => ({
-    _marks: [],
+    _marks: [] as IMarkResult[],
     _marksCount: 0
   }),
   getters: {
@@ -39,7 +42,7 @@ export const useMarkStore = defineStore('mark', {
     },
     async fetchResultWorkMarks(
       data: GetResultWorkingPaginationDto
-    ): Promise<IMarkResult[] | null> {
+    ): Promise<IPaginationReturnData<IGetResultWorksPagination> | null> {
       const res = await Req(`api/marks/resultworks/`, {
         method: 'POST',
         headers: {
@@ -49,8 +52,13 @@ export const useMarkStore = defineStore('mark', {
         body: JSON.stringify(data)
       });
       if (!res.ok) return null;
+
       const result = await res.json();
-      this.addMarksPagination(result);
+      if (data.page === 0) {
+        this.setMarksPagination(result);
+      } else {
+        this.addMarksPagination(result);
+      }
       return result;
     },
     /**
@@ -108,9 +116,14 @@ export const useMarkStore = defineStore('mark', {
       this._marks = [];
       this._marksCount = 0;
     },
-    addMarksPagination(result) {
+
+    addMarksPagination(result: IPaginationReturnData<ModelMarks>): void {
       this._marks = this._marks.concat(result.rows);
       this._marksCount = result.rows.length ? result.count : 0;
+    },
+    setMarksPagination(result: IPaginationReturnData<ModelMarks>): void {
+      this._marks = result.rows;
+      this._marksCount = result.count;
     }
   }
 });

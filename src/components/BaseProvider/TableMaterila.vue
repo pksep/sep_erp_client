@@ -1,5 +1,5 @@
 <template>
-  <div class="main_content">
+  <div class="main_content" data-testid="TableMaterila-MainContent-Container">
     <PaginationTable
       :width="props.width"
       ref="typeMaterialRef"
@@ -13,6 +13,7 @@
       @paginationfunction="unmount_pagination_fetch_material_type"
       @unmount_clear_items="clearTypeMaterial"
       @clickItem="clickItem"
+      data-testid="TableMaterila-TypeMaterialPaginationTable-Component"
     />
     <PaginationTable
       :width="props.width"
@@ -26,6 +27,7 @@
       @paginationfunction="unmount_pagination_fetch_material_subtype"
       @unmount_clear_items="clearSubtypeMaterial"
       @clickItem="clickItem"
+      data-testid="TableMaterila-SubtypeMaterialPaginationTable-Component"
     />
 
     <PaginationTable
@@ -41,9 +43,10 @@
       @paginationfunction="unmount_pagination_fetch_material"
       @unmount_clear_items="clearMaterial"
       @clickItem="clickItem"
+      data-testid="TableMaterila-MaterialPaginationTable-Component"
     />
 
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="TableMaterila-Loader-Component" />
   </div>
 </template>
 <script setup lang="ts">

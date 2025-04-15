@@ -24,11 +24,9 @@ export const useStockOrderStore = defineStore('stock-order', {
   },
   actions: {
     async fetchAllStockOrders(archive = false) {
-      const res = await Req(`api/stock-order/all/${archive}`);
-      if (!res.ok) return false;
+      const res = await Reqi(`api/stock-order/all/${archive}`);
 
-      const result = await res.json();
-      this.addAllStockOrders(result);
+      if (res) this.addAllStockOrders(res);
     },
     async fetchAllStockOrdersWithPagination(data) {
       const res = await Req(`api/stock-order/pagination`, {
@@ -81,9 +79,9 @@ export const useStockOrderStore = defineStore('stock-order', {
       const result = await res.json();
       this.addAllStockOrders(result);
     },
-    async fetchStockOrdersCount() {
+    async fetchStockOrdersCount(): Promise<number> {
       const res = await Req(`api/stock-order/count/`);
-      if (!res.ok) return false;
+      if (!res.ok) return 0;
 
       const result = await res.json();
       return result;
@@ -196,7 +194,7 @@ export const useStockOrderStore = defineStore('stock-order', {
       this._stockOrders.push(stockOrder);
     },
 
-    deleteOneStockOrder(_id) {
+    deleteOneStockOrder(_id: number): void {
       this._stockOrders = this._stockOrders.filter(el => el.id != _id);
     },
     /**

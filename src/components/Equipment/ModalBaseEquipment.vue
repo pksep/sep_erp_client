@@ -1,21 +1,30 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Добавление Оборудования</h3>
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalBaseEquipment-destroyModalLeft"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalBaseEquipment-destroyModalRight"
+    >
+      <div :style="hiddens" data-testid="ModalBaseEquipment-hiddens">
+        <h3 data-testid="ModalBaseEquipment-title">Добавление Оборудования</h3>
         <div class="body_table_instr">
           <DynamicComponentTable
             :title="'Тип'"
             :items="state.allEquipmentType"
             @search="serhType"
             @clickMat="clickEquipmentType"
+            data-testid="ModalBaseEquipment-dynamicComponentTable-type"
           />
           <DynamicComponentTable
             :title="'Подтип'"
             :items="state.allEquipmentSubtype"
             @search="serhPType"
             @clickMat="clickEquipmentPType"
+            data-testid="ModalBaseEquipment-dynamicComponentTable-subtype"
           />
           <DynamicComponentTable
             :title="' Наименование (Марка / типоразмер)'"
@@ -23,6 +32,7 @@
             @search="serhEq"
             @clickMat="clickEquipment"
             @dbClickMat="dbClickEquipment"
+            data-testid="ModalBaseEquipment-dynamicComponentTable-name"
           />
         </div>
         <div class="btn-control body_table_instr" v-if="state.hasAcess">
@@ -30,6 +40,7 @@
             class="btn-small btn-add"
             v-if="!props.get_one"
             @click="addEquipmentToList"
+            data-testid="ModalBaseEquipment-Button-Select"
           >
             Выбрать
           </button>
@@ -37,28 +48,53 @@
             class="btn-small btn-add"
             v-if="props.get_one"
             @click="returnOneEquipment"
+            data-testid="ModalBaseEquipment-Button-SelectOne"
           >
             Выбрать
           </button>
         </div>
         <div v-if="state.equipmentList?.length">
-          <table>
-            <thead>
-              <tr>
-                <th>Выбранное</th>
-                <th>Действие</th>
+          <table data-testid="ModalBaseEquipment-Table">
+            <thead data-testid="ModalBaseEquipment-TableHead">
+              <tr data-testid="ModalBaseEquipment-TableHead-TableRow">
+                <th data-testid="ModalBaseEquipment-TableHeader-Selected">
+                  Выбранное
+                </th>
+                <th data-testid="ModalBaseEquipment-TableHeader-Action">
+                  Действие
+                </th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="eq of state.equipmentList" :key="eq">
-                <td>{{ eq.name }}</td>
-                <td class="delete_span" @click="delEQ(eq.id)">удалить</td>
+              <tr
+                v-for="eq of state.equipmentList"
+                :key="eq"
+                :data-testid="`ModalBaseEquipment-TableRow${eq.id}`"
+              >
+                <td :data-testid="`ModalBaseEquipment-TableCell-Name${eq.id}`">
+                  {{ eq.name }}
+                </td>
+                <td
+                  class="delete_span"
+                  @click="delEQ(eq.id)"
+                  :data-testid="`ModalBaseEquipment-TableCell-Delete${eq.id}`"
+                >
+                  удалить
+                </td>
               </tr>
             </tbody>
           </table>
         </div>
-        <div class="container__out-btn-control" v-if="state.hasAcess">
-          <div class="btn-control out-btn-control" v-if="!props.get_one">
+        <div
+          class="container__out-btn-control"
+          v-if="state.hasAcess"
+          data-testid="ModalBaseEquipment-Buttons-Control"
+        >
+          <div
+            class="btn-control out-btn-control"
+            v-if="!props.get_one"
+            data-testid="ModalBaseEquipment-Buttons"
+          >
             <button
               class="btn-status"
               @click="
@@ -66,6 +102,7 @@
                   destroyModalF();
                 }
               "
+              data-testid="ModalBaseEquipment-Button-Cancel"
             >
               Отменить
             </button>
@@ -73,6 +110,7 @@
               class="btn-status btn-black"
               style="height: 0px"
               @click="addEquipment"
+              data-testid="ModalBaseEquipment-Button-AddSelected"
             >
               Добавить выбранное
             </button>
@@ -84,8 +122,9 @@
       v-if="state.eq_modal_id"
       :id="state.eq_modal_id"
       :key="state.keyModalInformation"
+      :data-testid="`ModalBaseEquipment-modalInformation${state.eq_modal_id}`"
     />
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="ModalBaseEquipment-loader" />
   </div>
 </template>
 <script setup lang="ts">
@@ -110,7 +149,7 @@ const usersStore = useUsersStore();
 const equipmentStore = useEquipmentStore();
 const authStore = useAuthStore();
 
-const emits = defineEmits(['unmount_eq']);
+const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 const props = withDefaults(defineProps<IModalBaseEquipmentProps>(), {});
@@ -165,7 +204,7 @@ const addEquipmentToList = () => {
 };
 const returnOneEquipment = () => {
   if (!state.equipment) return 0;
-  emits('unmount_eq', state.equipment);
+  emits('unmount', state.equipment);
   return destroyModalF();
 };
 const delEQ = id => {
@@ -174,7 +213,7 @@ const delEQ = id => {
 };
 const addEquipment = () => {
   destroyModalF();
-  emits('unmount_eq', {
+  emits('unmount', {
     equipmentListId: state.equipmentListId,
     equipmentList: state.equipmentList
   });

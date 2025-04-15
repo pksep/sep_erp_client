@@ -33,12 +33,6 @@ export const useActionsStore = defineStore('actions', {
       if (res) this.addActionsPagination(res);
       return res;
     },
-    /**
-     * Получает все типы объектов по для которых пишутся действия пользователей
-     */
-    async fetchActionTypesObject() {
-      return await Reqi(`api/actions/object-types`);
-    },
     addActionsPagination(result) {
       this._actions = result.rows;
       this._actionsCount = result.rows.length ? result.count : 0;

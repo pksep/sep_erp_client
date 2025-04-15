@@ -1,6 +1,6 @@
 <template>
-  <div>
-    <div class="main_svg">
+  <div :data-testid="props.dataTestid">
+    <div class="main_svg" data-testid="MiniLoader-MiniLoader-Icon">
       <svg
         version="1.1"
         class="svg-loader"
@@ -8,6 +8,7 @@
         xmlns:xlink="http://www.w3.org/1999/xlink"
         x="0px"
         y="0px"
+        data-testid="MiniLoader-Icon"
         viewBox="0 0 80 80"
         xml:space="preserve"
       >
@@ -62,11 +63,25 @@
         </path>
       </svg>
 
-      <div class="btn_block" v-if="state.time > 15">
-        <button class="btn-small" @click="reloadToHome">
+      <div
+        class="btn_block"
+        v-if="state.time > 15"
+        data-testid="MiniLoader-Update-Root"
+      >
+        <button
+          class="btn-small"
+          @click="reloadToHome"
+          data-testid="MiniLoader-Update-Main"
+        >
           Обновить и уйти на главную
         </button>
-        <button class="btn-small" @click="reload">Обновить страницу</button>
+        <button
+          class="btn-small"
+          @click="reload"
+          data-testid="MiniLoader-Update-Main"
+        >
+          Обновить страницу
+        </button>
       </div>
     </div>
   </div>
@@ -76,11 +91,14 @@
 import { showMessage } from '@/utils/';
 import { checlMinusTd } from '@/workers';
 import { onBeforeUnmount, onMounted, onUnmounted, reactive, watch } from 'vue';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 const state = reactive({
   time: 0,
   id_interval: null
 });
+
+const props = defineProps<IDataTestidProp>();
 
 const reload = () => document.location.reload();
 const reloadToHome = () => (document.location.href = '/');

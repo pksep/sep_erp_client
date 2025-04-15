@@ -1,64 +1,85 @@
 <template>
-  <div>
-    <h3>Действия пользователей</h3>
-    <div class="main-block">
-      <div class="filters">
-        <div class="filter-resp">
-          <button class="btn-small btn-del" @click="clearFilters">
+  <div data-testid="Actions">
+    <h3 data-testid="Actions-Title-UserActions">Действия пользователей</h3>
+    <div class="main-block" data-testid="Actions-BlockMain">
+      <div class="filters" data-testid="Actions-Filters">
+        <div class="filter-resp" data-testid="Actions-Button-FilterResponse">
+          <button
+            data-testid="Actions-Button-ClearFilters"
+            class="btn-small btn-del"
+            @click="clearFilters"
+          >
             Сбросить фильтры
           </button>
         </div>
-        <div class="filter-resp-body">
-          <div class="filter-resp">
-            <strong style="margin-left: 20px">Сотрудник:</strong>
+        <div
+          class="filter-resp-body"
+          data-testid="Actions-Button-FilterResponse-Body"
+        >
+          <div
+            class="filter-resp"
+            data-testid="Actions-Button-FilterResponse-User"
+          >
+            <strong
+              data-testid="Actions-Label-ResponsibleUser"
+              style="margin-left: 20px"
+              >Сотрудник:</strong
+            >
             <img
+              data-testid="Actions-Image-SelectUser"
               src="@/assets/img/link.jpg"
               @click="selectUser('filter_responsible')"
               class="link_img"
-              atl="Показать"
+              alt="Показать"
             />
           </div>
         </div>
         <MiniNavigation
-          v-if="state.objectActionTypesValues.length"
+          data-testid="Actions-Component-MiniNavigation"
           @unmount="filterType"
-          :arrData="state.objectActionTypesValues"
+          :arr-data="state.listEntity"
           :pos="'y'"
         />
       </div>
 
       <TableAction
+        data-testid="Actions-Component-TableAction"
         ref="tableActionRef"
-        :responsibleUserId="state.responsibleUserId"
+        :responsible-user-id="state.responsibleUserId"
         :actions="state.actions"
-        :type="state.type_object"
-        :typeObjects="state.objectActionTypes"
+        :type="state.entityType"
+        :type-objects="ActionEntityTypes"
       />
     </div>
     <ModalUsersList
-      v-if="state.keyModalUser"
-      :key="state.keyModalUser"
-      :get_one="true"
-      @unmount="unmount_user"
+      v-if="state.showModalUser"
+      :get-one="true"
+      @close="state.showModalUser = false"
+      :open-modal="state.showModalUser"
+      :users-list="[state.responsibleUserId]"
+      @unmount="unmountUser"
+      :data-testid="`Actions-Component-ModalUsersList${state.keyModalUser}`"
     />
-    <Loader v-if="state.loader" />
+    <Loader data-testid="Actions-Component-Loader" v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
 import ModalUsersList from '@/components/Users/ModalListUser';
 import TableAction from '@/components/Actions/TableAction';
-import { onMounted, reactive, ref } from 'vue';
-import { useActionsStore } from '@/stores/actions';
+import { reactive, ref } from 'vue';
 import { random } from 'lodash';
+import { ActionEntityTypes, ModelUser } from '@sep-erp-server/zod-shared';
+import { useI18n } from 'vue-i18n';
 
-const actionsStore = useActionsStore();
+const { t } = useI18n();
+
 const state = reactive({
-  objectActionTypes: [],
-  objectActionTypesValues: [],
+  listEntity: Object.keys(ActionEntityTypes).map(el => t(`entityNames.${el}`)),
   loader: false,
+  showModalUser: false,
   keyModalUser: 0,
   responsibleUserId: null,
-  type_object: null,
+  entityType: null,
   actions: [],
   selectUserIndex: null
 });
@@ -69,40 +90,28 @@ const tableActionRef = ref(null);
  * set_for_kits - Для выбора исполнителя для набора, передается с индексом
  * filter_responsible - пользователь по которому будут отсортированы наборы
  */
-const selectUser = (type_open = 'set_for_kits', inx = null) => {
-  if (type_open === 'set_for_kits') state.selectUserIndex = inx;
-
+const selectUser = (typeOpen = 'set_for_kits', inx = null): void => {
+  if (typeOpen === 'set_for_kits') state.selectUserIndex = inx;
+  state.showModalUser = true;
   state.keyModalUser = random(1, 999);
 };
 
-const clearFilters = () => {
+const clearFilters = (): void => {
   tableActionRef.value.clearMarksFilters();
   state.responsibleUserId = null;
-  state.type_object = 1;
+  state.entityType = 1;
   filterType(1);
 };
 
-const filterType = async type => {
-  if (type === 1) {
-    state.type_object = null;
-  } else {
-    const type_object = Object.keys(state.objectActionTypes)[type - 2];
-    state.type_object = type_object;
-  }
-};
-const unmount_user = async user => {
-  state.responsibleUserId = user?.id;
-};
-onMounted(async () => {
-  state.loader = true;
-  const result = await actionsStore.fetchActionTypesObject();
+const filterType = (type: number) =>
+  type === 1
+    ? (state.entityType = null)
+    : (state.entityType = Object.keys(ActionEntityTypes)[type - 2]);
 
-  if (result) {
-    state.objectActionTypes = result;
-    state.objectActionTypesValues = Object.values(result);
-  }
-  state.loader = false;
-});
+const unmountUser = async (user: ModelUser): Promise<void> => {
+  state.responsibleUserId = user?.id;
+  state.keyModalUser = null;
+};
 </script>
 <style scoped>
 .main-block {

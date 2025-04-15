@@ -8,16 +8,18 @@ export const useFilesStore = defineStore('files', {
   state: () => ({
     _files: [],
     _filesByParams: [],
-    _filesByParamCount: 0
+    _filesByParamCount: 0,
+    _oneSelectedFile: null
   }),
   getters: {
     filesByParams: state => state._filesByParams,
-    filesByParamsCount: state => state._filesByParamCount
+    filesByParamsCount: state => state._filesByParamCount,
+    getOneSelectedFile: state => state._oneSelectedFile
   },
   actions: {
     async fetchFilesByParams(data) {
       if (abortController) {
-        abortController.abort();
+        abortController.abort(false);
       }
 
       abortController = new AbortController();
@@ -100,6 +102,7 @@ export const useFilesStore = defineStore('files', {
 
       const result = await res.json();
       if (!res.ok) return false;
+      this.setOneSelectedFile(result);
       return result;
     },
 
@@ -163,6 +166,9 @@ export const useFilesStore = defineStore('files', {
     updateFilesByParam(files) {
       this._filesByParams = this._filesByParams.concat(files.rows);
       this._filesByParamCount = files.count;
+    },
+    setOneSelectedFile(file) {
+      this._oneSelectedFile = file;
     }
   }
 });

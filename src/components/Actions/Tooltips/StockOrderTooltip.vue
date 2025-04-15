@@ -1,39 +1,50 @@
 <template>
-  <div class="tooltiptext">
-    <table>
-      <thead>
-        <tr>
-          <th>Тип</th>
-          <th>Номер заказа</th>
-          <th>Дата заказа</th>
+  <div class="tooltiptext" :data-testid="props.dataTestid">
+    <table data-testid="StockOrderTooltip-Table">
+      <thead data-testid="StockOrderTooltip-Thead">
+        <tr data-testid="StockOrderTooltip-Thead-TableRow">
+          <th data-testid="StockOrderTooltip-Thead-Type">Тип</th>
+          <th data-testid="StockOrderTooltip-Thead-NumberOrder">
+            Номер заказа
+          </th>
+          <th data-testid="StockOrderTooltip-Thead-DateOrder">Дата заказа</th>
         </tr>
       </thead>
 
-      <tbody v-if="state.entity">
-        <tr class="td-row">
-          <td>
+      <tbody v-if="state.entity" data-testid="StockOrderTooltip-Tbody">
+        <tr class="td-row" data-testid="StockOrderTooltip-Tbody-TableRow">
+          <td data-testid="StockOrderTooltip-Tbody-Type">
             {{
-              state.entity?.type === StockOrderType.metall
-                ? ActionObjTypeRuLang.metaloworking
-                : ActionObjTypeRuLang.ass
+              $tt(
+                `entityNames.${
+                  state.entity.stock_order?.type === StockOrderType.metall
+                    ? ActionEntityTypes.metaloworking
+                    : ActionEntityTypes.ass
+                }`
+              )
             }}
           </td>
-          <td>
+          <td data-testid="StockOrderTooltip-Tbody-NumberOrder">
             {{ state.entity?.number_order || '-' }}
           </td>
-          <td>
+          <td data-testid="StockOrderTooltip-Tbody-DateOrder">
             {{ dateToFormat(state.entity?.date_order) }}
           </td>
         </tr>
       </tbody>
     </table>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="StockOrderTooltip-Loader" />
   </div>
 </template>
 <script setup lang="ts">
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
 import { useStockOrderStore } from '@/stores/stock-order';
+import {
+  ActionEntityTypes,
+  dateToFormat,
+  StockOrderType
+} from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 

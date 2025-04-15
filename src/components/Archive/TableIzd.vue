@@ -1,30 +1,37 @@
 <template>
-  <table class="table-base-detal">
-    <thead>
-      <tr>
-        <th colspan="3" style="font-size: 12px">
+  <table class="table-base-detal" data-testid="TableIzd-Table">
+    <thead data-testid="TableIzd-Thead">
+      <tr data-testid="TableIzd-Header-TableRow">
+        <th
+          colspan="3"
+          style="font-size: 12px"
+          data-testid="TableIzd-Header-Count"
+        >
           Кол-во: {{ state.allProduct.length }}
         </th>
       </tr>
     </thead>
-    <tbody class="fixed_table_10">
-      <tr>
-        <th colspan="3" scope="col">Изделие</th>
+    <thead data-testid="TableIzd-Thead2" class="fixed_table_10">
+      <tr data-testid="TableIzd-Thead2-TableRow">
+        <th colspan="3" scope="col" data-testid="TableIzd-Thead2-Product">
+          Изделие
+        </th>
       </tr>
       <tr>
-        <th>Обозначение</th>
-        <th>Артикул</th>
-        <th>Наименование</th>
+        <th data-testid="TableIzd-Thead2-Designation">Обозначение</th>
+        <th data-testid="TableIzd-Thead2-Articl">Артикул</th>
+        <th data-testid="TableIzd-Thead2-Name">Наименование</th>
       </tr>
-      <tr>
-        <td colspan="3">
+      <tr data-testid="TableIzd-SearchRow">
+        <td colspan="3" data-testid="TableIzd-Search">
           <Search
-            :placeholder="'Поиск по артиклу, наименованию и номеру'"
+            data-testid="TableIzd-SearchInput"
+            :placeholder="'Поиск по Артиклу, Наименованию и Номеру'"
             @unmount="keySearch"
           />
         </td>
       </tr>
-    </tbody>
+    </thead>
     <tbody>
       <tr
         v-for="product in state.allProduct"
@@ -33,18 +40,27 @@
         @click="
           e => setObject(product, (e.target as HTMLElement).parentElement)
         "
+        :data-testid="`TableIzd-Row${product.id}`"
       >
-        <td>{{ product.designation }}</td>
-        <td>{{ product.articl }}</td>
-        <td>{{ product.name }}</td>
+        <td :data-testid="`TableIzd-Row-Designation${product.id}`">
+          {{ product.designation }}
+        </td>
+        <td :data-testid="`TableIzd-Row-Articl${product.id}`">
+          {{ product.articl }}
+        </td>
+        <td :data-testid="`TableIzd-Row-Name${product.id}`">
+          {{ product.name }}
+        </td>
       </tr>
     </tbody>
   </table>
+  <Loader v-if="state.loader" data-testid="TableIzd-Loader" />
 
   <ModalProduct
-    :id="state.parametrs_product"
-    :key="state.productModalKey"
     v-if="state.parametrs_product"
+    :id="state.parametrs_product"
+    @unmount="state.parametrs_product = null"
+    :data-testid="`TableIzd-ModalProduct${state.parametrs_product}`"
   />
 </template>
 <script setup lang="ts">
@@ -59,6 +75,7 @@ const state = reactive({
   selected: null,
   tr: null,
   parametrs_product: null,
+  loader: false,
   productModalKey: null,
   allProduct: computed(() => productStore.allProduct)
 });
@@ -73,8 +90,10 @@ const setObject = (product, e) => {
   state.productModalKey = random(1, 999);
 };
 
-const keySearch = str => {
-  productStore.searchProduct(String(str));
+const keySearch = async (str: string): Promise<void> => {
+  state.loader = true;
+  await productStore.getAllProductArchive({ searchString: str });
+  state.loader = false;
 };
 </script>
 <style>

@@ -2,7 +2,7 @@
   <YModal
     :open="state.openModal"
     @close="closeModal"
-    class="modal-tech-process right-menu-modal"
+    class="modal-tech-process"
   >
     <h3 class="modal-tech-process__title">Технологический процесс</h3>
     <section class="modal-tech-process__table">
@@ -36,6 +36,7 @@
               </th>
             </tr>
           </thead>
+
           <Draggable
             :list="state.allOperationNewList"
             group="operations"
@@ -43,6 +44,7 @@
             tag="tbody"
             handle=".drag-handle"
             class="table-yui-kit__body"
+            :move="checkMove"
           >
             <template #item="{ element: operation, index: inx }">
               <tr
@@ -172,7 +174,11 @@
           Редактировать
         </YButton>
         <YButton
-          :disabled="!state.selectedOperation?.id"
+          :disabled="
+            !state.selectedOperation?.id ||
+            (state.selectedOperation?.idx === 1 &&
+              props.entityType !== IzdType.detal)
+          "
           size="small"
           @click="state.banDialogOpen = true"
         >
@@ -239,6 +245,7 @@
     <ModalAddOperation
       v-if="state.operationShow"
       :operation="state.selectedOperation"
+      :entity-type="props.entityType"
       @close="state.operationShow = false"
     />
     <ModalHistoryAction
@@ -268,7 +275,11 @@
 
 import { showMessage } from '@/utils/';
 import { isEmpty } from 'lodash';
-import { ActionEntityTypes, ModelOperation } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  IzdType,
+  ModelOperation
+} from '@sep-erp-server/zod-shared';
 import Draggable from 'vuedraggable';
 import { computed, onMounted, reactive, onUnmounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
@@ -348,9 +359,11 @@ onUnmounted(() => {
 const closeModal = () => {
   state.openModal = false;
 
-  setTimeout(() => {
-    emits('close');
-  }, 100);
+  emits('unmount', {
+    id: props.techProcessId,
+    opers: state.allOperationNewList,
+    operations: state.allOperationNewList
+  });
 };
 
 const saveTechProcess = async () => {
@@ -377,7 +390,7 @@ const saveTechProcess = async () => {
   }
 
   const res = await techProcessStore.createTechProcess(state.formData);
-
+  state.formData = null;
   if (res) {
     emits('unmount', {
       id: res.id,
@@ -389,6 +402,7 @@ const saveTechProcess = async () => {
   } else {
     showMessage('', 'Не удалось обновить Технологический процесс', 'e');
   }
+
   closeModal();
 };
 
@@ -407,6 +421,14 @@ const printPage = () => {
     documentTitle: 'Технологический процесс',
     font_size: '10pt'
   });
+};
+
+const checkMove = ({ draggedContext, relatedContext }) => {
+  if (props.entityType === IzdType.detal) return true;
+  const draggedIndex = draggedContext.index;
+  const targetIndex = relatedContext.index;
+
+  return draggedIndex !== 0 && targetIndex !== 0;
 };
 
 const updateVarilables = async () => {

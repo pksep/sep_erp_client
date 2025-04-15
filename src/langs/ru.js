@@ -1,3 +1,8 @@
+import {
+  ActionEntityTypes,
+  EnumRequisitesUserType
+} from '@sep-erp-server/zod-shared';
+
 export default {
   views: {
     settings: {
@@ -151,10 +156,36 @@ export default {
     'short record': 'Краткая запись'
   },
   entityNames: {
-    detal: 'Деталь',
-    material: 'Материал',
-    product: 'Изделие',
-    cbed: 'Сборочная единица'
+    [ActionEntityTypes.product]: 'Продукт',
+    [ActionEntityTypes.cbed]: 'Сборочная единица',
+    [ActionEntityTypes.rack]: 'Стеллаж',
+    [ActionEntityTypes.tools]: 'Инструменты',
+    [ActionEntityTypes.shcomplit]: 'Отгруженные Заказы',
+    [ActionEntityTypes.detal]: 'Деталь',
+    [ActionEntityTypes.equipment]: 'Оборудование',
+    [ActionEntityTypes.provider]: 'Поставщик',
+    [ActionEntityTypes.document]: 'Документ',
+    [ActionEntityTypes.material]: 'Материал',
+    [ActionEntityTypes.instrument]: 'Инструмент',
+    [ActionEntityTypes.tech_process]: 'Технологический процесс',
+    [ActionEntityTypes.buyer]: 'Покупатель',
+    [ActionEntityTypes.inventary]: 'Инвентарь',
+    [ActionEntityTypes.shipment]: 'Отгрузка',
+    [ActionEntityTypes.metaloworking]: 'Металлообработка',
+    [ActionEntityTypes.ass]: 'Сборка',
+    [ActionEntityTypes.assembly_kit]: 'Комплект сборки',
+    [ActionEntityTypes.stock_order]: 'Заказ на склад',
+    [ActionEntityTypes.stock_order_item]: 'Элемент заказа на склад',
+    [ActionEntityTypes.operation]: 'Операция',
+    [ActionEntityTypes.mark]: 'Отметка о выполнении',
+    [ActionEntityTypes.user]: 'Пользователь',
+    [ActionEntityTypes.role]: 'Роль',
+    [ActionEntityTypes.issue]: 'Задача',
+    [ActionEntityTypes.movement_object]: 'Объект перемещения',
+    [ActionEntityTypes.waybill]: 'Приход на склад',
+    [ActionEntityTypes.deliveries]: 'Поставки',
+    [ActionEntityTypes.production_task]: 'Производственная задача',
+    [ActionEntityTypes.type_operation]: 'Тип операции'
   },
   staff: {
     table: {
@@ -163,6 +194,15 @@ export default {
         jobTitle: 'Должность',
         fullName: 'ФИО'
       }
+    },
+    requisites: {
+      [EnumRequisitesUserType.addres]: 'Постоянный адрес',
+      // функция транслита работает только в нижнем регистре
+      [EnumRequisitesUserType.adressProps.toLowerCase()]: 'Адрес по прописке',
+      [EnumRequisitesUserType.email]: 'Эл.почта',
+      [EnumRequisitesUserType.phone]: 'Телефон',
+      [EnumRequisitesUserType.telegram]: 'Телеграм',
+      [EnumRequisitesUserType.other]: 'Остальное'
     }
   },
   technologicalProcessOperations: {

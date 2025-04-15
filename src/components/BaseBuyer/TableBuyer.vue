@@ -1,5 +1,9 @@
 <template>
-  <div @scroll="callPagination" class="scroll-table">
+  <div
+    @scroll="callPagination"
+    class="scroll-table"
+    :data-testid="props.dataTestid"
+  >
     <QuickFilter
       v-if="props.attention"
       @attention="
@@ -14,21 +18,25 @@
       "
       @my_object="emit('sortToMyObject')"
       :hide_filter_responsibil="props.hide_filter_responsibil"
+      data-testid="TableBuyer-QuickFilter"
     />
-    <Loader v-if="state.loader" />
-    <table class="provider_table">
-      <thead>
-        <tr>
-          <th>ИНН</th>
-          <th style="width: 440px">Наименование покупателя</th>
+    <Loader v-if="state.loader" data-testid="TableBuyer-Loader" />
+    <table class="provider_table" data-testid="TableBuyer-ProviderTable">
+      <thead data-testid="TableBuyer-Thead">
+        <tr data-testid="TableBuyer-Thead-Tr">
+          <th data-testid="TableBuyer-thead-Inn">ИНН</th>
+          <th style="width: 440px" data-testid="TableBuyer-Thead-Name">
+            Наименование покупателя
+          </th>
         </tr>
       </thead>
-      <tbody>
-        <tr>
+      <tbody data-testid="TableBuyer-Tbody">
+        <tr data-testid="TableBuyer-Tbody-SearchRow">
           <td colspan="2">
             <Search
               :placeholder="`Поиск по наименованиям и ИНН`"
               @unmount="keySearch"
+              data-testid="TableBuyer-Tbody-Search"
             />
           </td>
         </tr>
@@ -37,16 +45,24 @@
           :key="buyer.id"
           class="td-row"
           @click="e => setBuyer(buyer, (e.target as HTMLElement).parentElement)"
+          :data-testid="`TableBuyer-Tbody-TrBuyer${buyer.id}`"
         >
-          <td>{{ buyer.inn }}</td>
-          <td>
+          <td :data-testid="`TableBuyer-Tbody-TrBuyerInn${buyer.id}`">
+            {{ buyer.inn }}
+          </td>
+          <td :data-testid="`TableBuyer-Tbody-TrBuyerName${buyer.id}`">
             {{ buyer.name
-            }}<span class="exclamation_item" v-if="buyer.attention">!</span>
+            }}<span
+              class="exclamation_item"
+              v-if="buyer.attention"
+              :data-testid="`TableBuyer-Tbody-TrNameExclamation${buyer.id}`"
+              >!</span
+            >
           </td>
         </tr>
-        <tr>
-          <td>...</td>
-          <td>...</td>
+        <tr data-testid="TableBuyer-Tbody-EmptyTr">
+          <td data-testid="TableBuyer-Tbody-EmptyTd1">...</td>
+          <td data-testid="TableBuyer-Tbody-EmptyTd2">...</td>
         </tr>
       </tbody>
     </table>
@@ -64,7 +80,8 @@ const companyStore = useCompanyStore();
 const emit = defineEmits(['unmount', 'sortToMyObject']);
 const props = withDefaults(defineProps<ITableBuyerProps>(), {
   attention: false,
-  hide_filter_responsibil: true
+  hide_filter_responsibil: true,
+  dataTestid: 'TableBuyer-ScrollTable'
 });
 
 const state = reactive({

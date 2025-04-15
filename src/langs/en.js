@@ -1,3 +1,8 @@
+import {
+  ActionEntityTypes,
+  EnumRequisitesUserType
+} from '@sep-erp-server/zod-shared';
+
 export default {
   views: {
     settings: {
@@ -79,7 +84,8 @@ export default {
     materialsWarehouse: 'Materials warehouse',
     planRequirements: 'Plan requirements',
     metalworkingEquipment: 'Metalworking equipment',
-    assemblyAndProduct: 'Assembly and Product kitting'
+    assemblyAndProduct: 'Assembly and Product kitting',
+    onlineBoard: 'Онлайн табло'
   },
   settings: {
     staff: 'Staff',
@@ -150,12 +156,37 @@ export default {
     'short record': 'Short record'
   },
   entityNames: {
-    detal: 'Part',
-    material: 'Material',
-    product: 'Product',
-    cbed: 'Assembly unit'
+    [ActionEntityTypes.product]: 'Product',
+    [ActionEntityTypes.cbed]: 'Assembly Unit',
+    [ActionEntityTypes.rack]: 'Rack',
+    [ActionEntityTypes.tools]: 'Tools',
+    [ActionEntityTypes.shcomplit]: 'Finished Goods',
+    [ActionEntityTypes.detal]: 'Part',
+    [ActionEntityTypes.equipment]: 'Equipment',
+    [ActionEntityTypes.provider]: 'Provider',
+    [ActionEntityTypes.document]: 'Document',
+    [ActionEntityTypes.material]: 'Material',
+    [ActionEntityTypes.instrument]: 'Instrument',
+    [ActionEntityTypes.tech_process]: 'Tech Process',
+    [ActionEntityTypes.buyer]: 'Buyer',
+    [ActionEntityTypes.inventary]: 'Inventory',
+    [ActionEntityTypes.shipment]: 'Shipment',
+    [ActionEntityTypes.metaloworking]: 'Metalworking',
+    [ActionEntityTypes.ass]: 'Assembly',
+    [ActionEntityTypes.assembly_kit]: 'Assembly Kit',
+    [ActionEntityTypes.stock_order]: 'Stock Order',
+    [ActionEntityTypes.stock_order_item]: 'Stock Order Item',
+    [ActionEntityTypes.operation]: 'Operation',
+    [ActionEntityTypes.mark]: 'Mark',
+    [ActionEntityTypes.user]: 'User',
+    [ActionEntityTypes.role]: 'Role',
+    [ActionEntityTypes.issue]: 'Issue',
+    [ActionEntityTypes.movement_object]: 'Movement Object',
+    [ActionEntityTypes.waybill]: 'Waybill',
+    [ActionEntityTypes.deliveries]: 'Deliveries',
+    [ActionEntityTypes.production_task]: 'Production Task',
+    [ActionEntityTypes.type_operation]: 'Type Operation'
   },
-
   staff: {
     table: {
       headers: {
@@ -163,6 +194,16 @@ export default {
         jobTitle: 'Job title',
         fullName: 'Full name'
       }
+    },
+    requisites: {
+      [EnumRequisitesUserType.addres]: 'Permanent address',
+      // функция транслита работает только в нижнем регистре
+      [EnumRequisitesUserType.adressProps.toLowerCase()]:
+        'Address of registration',
+      [EnumRequisitesUserType.email]: 'Email',
+      [EnumRequisitesUserType.phone]: 'Phone',
+      [EnumRequisitesUserType.telegram]: 'Telegram',
+      [EnumRequisitesUserType.other]: 'Other'
     }
   },
   technologicalProcessOperations: {

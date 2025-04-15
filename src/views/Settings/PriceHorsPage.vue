@@ -1,32 +1,52 @@
 <template>
-  <div>
-    <h3>15. Стоимость норма-часа</h3>
+  <div data-testid="PriceHorsPage-Container">
+    <h3 data-testid="PriceHorsPage-Title-Price">15. Стоимость норма-часа</h3>
     <div class="cont">
-      <table>
+      <table data-testid="PriceHorsPage-PriceTable-Component">
         <thead>
-          <tr>
-            <th class="width-350">Наименование</th>
-            <th>Ед.</th>
-            <th>Значение</th>
+          <tr data-testid="PriceHorsPage-TableHeadRow">
+            <th class="width-350" data-testid="PriceHorsPage-TableHead-Name">
+              Наименование
+            </th>
+            <th data-testid="PriceHorsPage-TableHead-Unit">Ед.</th>
+            <th data-testid="PriceHorsPage-TableHead-Value">Значение</th>
           </tr>
         </thead>
-        <tbody>
-          <tr class="td-row" v-if="state.norm_hours">
-            <td>Стоимость норма-часа</td>
-            <td>руб.</td>
-            <td>
+        <tbody data-testid="PriceHorsPage-TableBody">
+          <tr
+            class="td-row"
+            v-if="state.norm_hours"
+            data-testid="PriceHorsPage-TableBody-Row"
+          >
+            <td data-testid="PriceHorsPage-TableBody-Name">
+              Стоимость норма-часа
+            </td>
+            <td data-testid="PriceHorsPage-TableBody-Unit">руб.</td>
+            <td data-testid="PriceHorsPage-TableBody-Value">
               <input
                 style="width: 100px"
                 type="number"
                 min="1"
                 v-model="state.norm_hours"
+                data-testid="PriceHorsPage-Input-NormHours"
               />
             </td>
           </tr>
         </tbody>
       </table>
-      <div class="btn-control" style="margin-top: 10px" v-if="state.hasAcess">
-        <button class="btn-small btn-add" @click="update">Сохранить</button>
+      <div
+        class="btn-control"
+        style="margin-top: 10px"
+        v-if="state.hasAcess"
+        data-testid="PriceHorsPage-ButtonControl"
+      >
+        <button
+          class="btn-small btn-add"
+          @click="update"
+          data-testid="PriceHorsPage-Button-Save"
+        >
+          Сохранить
+        </button>
       </div>
     </div>
   </div>

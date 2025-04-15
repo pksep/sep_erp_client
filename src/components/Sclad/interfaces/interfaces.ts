@@ -4,6 +4,8 @@ import {
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 
+import type { IDataTestidProp } from '@/utils/types/types';
+
 export enum TypeComing {
   metalloworking = 'Металлообработка',
   provider = 'Поставщики',
@@ -15,12 +17,13 @@ export enum AssemblyTypeIzdEnum {
   prod = IzdType.product
 }
 
-export interface IModalEditTreatmentProps {
+export interface IModalEditTreatmentProps extends IDataTestidProp {
   treatment: any;
   type_treatment: string;
 }
 
-export interface IModalMarkProps {
+export interface IModalMarkProps extends IDataTestidProp {
+  maxByComplect?: number;
   isHideComplet?: boolean;
   operationId?: number;
   id?: number;
@@ -28,56 +31,62 @@ export interface IModalMarkProps {
   tOperationId?: number;
   markId?: number;
   update?: boolean;
+  productionTaksId?: number;
 }
 
-export interface IModalNeedShipmentsToScladProps {
+export interface IModalNeedShipmentsToScladProps extends IDataTestidProp {
   type: string;
   id: number;
   acess: boolean;
 }
 
-export interface IModalNormTimeOperationProps {
+export interface IModalNormTimeOperationProps extends IDataTestidProp {
   type: IzdType.cbed | 'det' | IzdType.product;
   izdelie: any;
 }
 
-export interface IModalShipmentsToIzedProps {
+export interface IModalShComplitList extends IDataTestidProp {
+  shipmentId: number;
+  dataTestid?: string;
+}
+
+export interface IModalShipmentsToIzedProps extends IDataTestidProp {
   id: number;
   type: EntityTypes;
   only_byer_order?: boolean;
   acess?: boolean;
 }
 
-export interface IModalStartProductionProps {
+export interface IModalStartProductionProps extends IDataTestidProp {
   parametrs: {
     izd: any;
     type: IzdType;
   };
 }
 
-export interface IModalStockOrderProps {
+export interface IModalStockOrderProps extends IDataTestidProp {
   selectStockOrderId: number;
   typeOpen?: string;
 }
 
-export interface IModalWorkersForIzdProps {
+export interface IModalWorkersForIzdProps extends IDataTestidProp {
   metall?: any;
   ass?: any;
   izd?: any | null;
 }
 
-export interface IModalWorkingsOperationsProps {
-  parametrs: any[];
+export interface IModalWorkingsOperationsProps extends IDataTestidProp {
   is_type: 'metall' | 'ass';
-  working_arr: any[];
-  onlySelected: boolean;
+  working_arr?: any[];
+  onlySelected?: boolean;
 }
 
-export interface IOperationPathInfoProps {
+export interface IOperationPathInfoProps extends IDataTestidProp {
+  isAssembly?: boolean;
   tp: any;
   izdeles: any;
 }
 
-export interface ISelectTypeComingProps {
+export interface ISelectTypeComingProps extends IDataTestidProp {
   typeComing: TypeComing;
 }

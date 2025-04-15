@@ -1,31 +1,62 @@
 <template>
-  <div>
-    <h3>13. Должности сотрудников</h3>
-    <div class="cont">
-      <table>
-        <thead>
-          <tr>
-            <th>№</th>
-            <th class="width-350">Название должности</th>
+  <div data-testid="DolznUser">
+    <h3 data-testid="DolznUser-Title-EmployeePositions">
+      13. Должности сотрудников
+    </h3>
+    <div class="cont" data-testid="DolznUser-Cont">
+      <table data-testid="DolznUser-Table">
+        <thead data-testid="DolznUser-Table-Thead">
+          <tr data-testid="DolznUser-TableHead-TableRow">
+            <th data-testid="DolznUser-TableHead-TableRowNumber">№</th>
+            <th data-testid="DolznUser-TableHead-Name" class="width-350">
+              Название должности
+            </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody data-testid="DolznUser-Tbody">
           <tr
             class="td-row"
             v-for="role in state.allRoles"
             :key="role.id"
             @click="e => clickRole(role, e.currentTarget)"
+            :data-testid="`DolznUser-Tbody-TableRow${role.id}`"
           >
-            <td>{{ role.id }}</td>
-            <td>{{ role.name }}</td>
+            <td :data-testid="`DolznUser-TableData-Number${role.id}`">
+              {{ role.id }}
+            </td>
+            <td :data-testid="`DolznUser-TableData-Name${role.id}`">
+              {{ role.name }}
+            </td>
           </tr>
         </tbody>
       </table>
-      <div class="btn-control" v-if="state.hasAcess">
-        <button class="btn-small btn-add" @click="addRole">Создать</button>
-        <span v-if="state.role">
-          <button class="btn-small" @click="editRole">Редактировать</button>
-          <button class="btn-small" @click="deleteRoleReq">В архив</button>
+      <div
+        class="btn-control"
+        v-if="state.hasAcess"
+        data-testid="DolznUser-ButtonControl"
+      >
+        <button
+          class="btn-small btn-add"
+          @click="addRole"
+          data-testid="DolznUser-Button-CreateRole"
+        >
+          Создать
+        </button>
+        <span v-if="state.role" data-testid="DolznUser-ButtonControl-Role">
+          <button
+            class="btn-small"
+            @click="editRole"
+            data-testid="DolznUser-Button-EditRole"
+          >
+            Редактировать
+          </button>
+          <button
+            class="btn-small"
+            @click="deleteRoleReq"
+            data-testid="DolznUser-Button-ArchiveRole"
+          >
+            В архив
+          </button>
         </span>
       </div>
     </div>
@@ -33,17 +64,20 @@
       v-if="state.addPanel"
       :parametrs="state.parametrs"
       @unmount="unmountModalData"
+      data-testid="DolznUser-Modal-AddRoles"
     />
     <ChangeRolesModal
       v-if="state.showChangeRoleModal"
       :parametrs="state.parametrs"
       @unmount="unmountChangeRoleData"
+      data-testid="DolznUser-Modal-ChangeRoles"
     />
     <ModalChangeRoleVotiong
       v-if="state.showChangeModal"
       @unmount="unmountModalVotingData"
+      data-testid="DolznUser-Modal-ChangeRoleVoting"
     />
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="DolznUser-Loader" />
   </div>
 </template>
 

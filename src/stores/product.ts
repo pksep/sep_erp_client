@@ -7,7 +7,8 @@ import {
   GetRemainsProductDto
 } from '@/stores/dto/product.dto';
 import { myQuantityForDeficit } from '@/utils/deficits';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import { IzdType, IGetArchiveEntities } from '@sep-erp-server/zod-shared';
+import { debounce } from 'lodash';
 
 const defaultState = {
   _product: [],
@@ -20,7 +21,7 @@ const defaultState = {
   _tmpOperation: [],
   _tmpResponsible: []
 };
-let abortController: AbortController | null = null;
+let debouncedFetch = null;
 
 export const useProductStore = defineStore('product', {
   state: () => ({
@@ -51,9 +52,11 @@ export const useProductStore = defineStore('product', {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
 
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
+
       return result;
     },
     /**
@@ -63,7 +66,7 @@ export const useProductStore = defineStore('product', {
      * @returns {documents: [], id}
      */
     async fetchIncludesProduct(data: GetIncludeProductDto) {
-      const res = await Req(`api/product/getinclude/${data.id}/`, {
+      const res = await Req(`api/product/getinclude/${data.id} `, {
         method: 'post',
         headers: {
           Accept: 'application/json',
@@ -77,8 +80,8 @@ export const useProductStore = defineStore('product', {
       return result;
     },
     async getAllProduct(data?) {
-      const light = data.light || false;
-      const attributes = data.attributes || '[]';
+      const light = data?.light || false;
+      const attributes = data?.attributes || '[]';
 
       const res = await Req(`api/product/all/${light}/${attributes}`);
       if (!res.ok) return false;
@@ -94,8 +97,15 @@ export const useProductStore = defineStore('product', {
       return result;
     },
 
-    async getAllProductArchive() {
-      const res = await Req(`api/product/archive/`);
+    async getAllProductArchive(data: IGetArchiveEntities) {
+      const res = await Req(`api/product/archive/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -182,8 +192,10 @@ export const useProductStore = defineStore('product', {
         body: data
       });
 
-      if (!res.ok) return false;
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
+
       this.updateProductMutation(result);
       return result;
     },
@@ -248,37 +260,37 @@ export const useProductStore = defineStore('product', {
       });
       return res;
     },
-    async getAllProductPagination(data, deleteOlds = false) {
-      if (abortController && data.page === 0) {
-        abortController.abort();
-      }
+    /**
+     * 
+     * @param {*} data = {
+     * 	product_id: number;
+        is_appended_materials?: boolean;
 
-      abortController = new AbortController();
-      const signal = abortController.signal;
-      const res = await Reqi(`api/product/pagination`, {
+        attributes?: string[];
+        attributes_cbeds?: string[];
+        attributes_detals?: string[];
+        attributes_materials?: string[]; 
+
+        includes?: any[];
+        includes_cbeds?: any[];
+        includes_detals?: any[];
+        includes_materials?: any[];}
+     * @returns
+     */
+    async getAllChildrensListProductGraph(data) {
+      const res = await Reqi(`api/product/graph-childrens`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data),
-        signal
+        body: JSON.stringify(data)
       });
-
-      if (deleteOlds || data.page === 0) {
-        this.setProductsPagination(res);
-      } else {
-        this.addProductsPagination(res);
-      }
-      abortController = null;
       return res;
     },
-    /**
-     * Получаем все дефицитные позиции для Изделия
-     * @returns
-     */
-    async fetchDeficit(data) {
-      const result = await Reqi(`api/product/deficits`, {
+
+    async _getAllProductPagination(data, deleteOlds = false) {
+      const res = await Reqi(`api/product/pagination`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -287,10 +299,43 @@ export const useProductStore = defineStore('product', {
         body: JSON.stringify(data)
       });
 
-      if (!result) return false;
+      if (deleteOlds || data.page === 0) {
+        this.setProductsPagination(res);
+      } else {
+        this.addProductsPagination(res);
+      }
 
-      this.addDeficit(result);
-      return result;
+      return res;
+    },
+
+    getAllProductPagination(data, deleteOlds = false) {
+      if (!debouncedFetch) {
+        debouncedFetch = debounce(this._getAllProductPagination, 300);
+      }
+      debouncedFetch(data, deleteOlds);
+    },
+    /**
+     * Получаем все дефицитные позиции для Изделия
+     * @returns
+     */
+    async fetchDeficit(data) {
+      try {
+        const result = await Req(`api/product/deficits`, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
+
+        if (!result.ok) return false;
+        const res = await result.json();
+        this.addDeficit(res);
+        return result;
+      } catch (error) {
+        console.error(error);
+      }
     },
     clearProduct() {
       this._productCount = 0;
@@ -387,13 +432,14 @@ export const useProductStore = defineStore('product', {
       });
     },
     addDeficit(result) {
-      result.rows.map(product => {
+      const updatedRows = result.map(product => {
         return {
           ...product,
           my_kolvo: myQuantityForDeficit(product, IzdType.product)
         };
       });
-      this.addAllProduct(result);
+
+      this.addAllProduct(updatedRows);
     },
     /**
      * Очищаем польностью стор

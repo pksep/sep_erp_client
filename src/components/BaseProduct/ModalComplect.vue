@@ -33,7 +33,7 @@
               </h3>
             </div>
 
-            <div>
+            <div v-if="!!state.deepSpetification.designation">
               <span class="short-information__information-title">
                 Обозначение:
               </span>
@@ -54,7 +54,11 @@
               </h3>
             </div>
 
-            <YButton @click="handlePrint" type="primary" class="no-print print-button">
+            <YButton
+              @click="handlePrint"
+              type="primary"
+              class="no-print print-button"
+            >
               <template #left-icon>
                 <YIcon width="16" height="16" name="printer" />
               </template>
@@ -167,6 +171,9 @@
                     Размер заготовки
                   </th>
                   <th class="table-yui-kit__th colored" width="85px">Кол-во</th>
+                  <th class="table-yui-kit__th colored" width="85px">
+                    Потребность
+                  </th>
                 </tr>
               </thead>
               <tbody class="table-yui-kit__tbody">
@@ -175,6 +182,7 @@
                   :key="detal.id"
                   class="table-yui-kit__tr"
                   @click="showInformIzdel(detal.id, IzdType.detal)"
+                  :data-testid="`ModalComplect-DetalsTableRow${detal.id}`"
                 >
                   <td class="table-yui-kit__td">{{ inx + 1 }}</td>
                   <td class="table-yui-kit__td center extra-small-padding">
@@ -217,10 +225,14 @@
                     <TableZag
                       :characteristics="detal?.workpiece_characterization"
                       :key="detal.id"
+                      :data-testid="`ModalComplect-DetalsTableBody-WorkpieceCharacterizationTable${detal.id}`"
                     />
                   </td>
                   <td class="table-yui-kit__td center">
                     {{ detal.count_to_obj }}
+                  </td>
+                  <td class="table-yui-kit__td center">
+                    {{ detal.count_to_needs }}
                   </td>
                 </tr>
               </tbody>
@@ -362,17 +374,20 @@
       v-if="state.parametrsDetal"
       :id="state.parametrsDetal"
       :is="ModalDetal"
+      :data-testid="`ModalComplect-ModalDetal${state.parametrsDetal}`"
     />
     <ModalCbed
       :id="state.parametrsCbed"
       :key="state.cbedModalKey"
       v-if="state.parametrsCbed"
       :is="ModalCbed"
+      :data-testid="`ModalComplect-ModalCbed${state.parametrsCbed}`"
     />
     <ModalMaterialInformation
       :key="state.materialKey"
       v-if="state.materialId"
       :id="state.materialId"
+      :data-testid="`ModalComplect-ModalMaterialInformation${state.materialId}`"
     />
     <Loader v-if="state.loader" />
   </YModal>
@@ -454,6 +469,43 @@ const openMaterial = (id: number): void => {
   state.materialId = id;
 };
 
+// Merge Problem
+// const appendNeeds = (goalArray: any[], targetArray: any[]) => {
+//   for (const item of goalArray) {
+//     const find = targetArray.find(entity => entity.id === item.id);
+//     if (!find) continue;
+
+//     find.rowColumn = targetArray.reduce(
+//       (count, item) => (item.id === find.id ? count + 1 : count),
+//       0
+//     );
+//     find.commonNeeds = item.needs;
+//   }
+// };
+
+// const filterMaterials = (
+//   deepSpetification: any,
+//   instanceType: number
+// ): any[] => {
+//   const resultMaterials = [];
+//   const filteredMaterial = deepSpetification.materialGraph.filter(
+//     material => material.instance_type == instanceType
+//   );
+
+//   for (const material of filteredMaterial) {
+//     const materialIndex = resultMaterials.findIndex(
+//       item => item.id === material.id
+//     );
+//     if (materialIndex === -1) {
+//       resultMaterials.push(material);
+//     } else {
+//       resultMaterials[materialIndex].needs += material.needs;
+//     }
+//   }
+
+//   return resultMaterials;
+// };
+
 onBeforeMount(async () => {
   if (!props.id || !props.type) {
     return showMessage('', 'Не правильно переданы параметры', 'w');
@@ -475,6 +527,8 @@ onBeforeMount(async () => {
     attributes_materials: ['id', 'name', 'instance_type'],
     is_appended_parent_attr: true
   };
+
+  state.loader = true;
 
   state.deepSpetification =
     props.type === IzdType.cbed
@@ -498,11 +552,12 @@ onBeforeMount(async () => {
       detal.zag = findMaterial;
       const { workpiece_characterization } = detal;
       findMaterial.mass =
-        (findMaterial?.mass || 0) + workpiece_characterization.mass / 100;
-      findMaterial.mass = _.round(findMaterial.mass, 2);
+        (findMaterial?.mass || 0) + workpiece_characterization?.mass || 0 / 100;
+      findMaterial.mass = _.round(findMaterial?.mass || 0, 2);
 
       findMaterial.len = findMaterial.len =
-        (findMaterial?.len || 0) + workpiece_characterization.length / 100;
+        (findMaterial?.len || 0) + workpiece_characterization?.length ||
+        0 / 100;
 
       findMaterial.len = _.round(findMaterial.len, 2);
     }
@@ -534,7 +589,7 @@ onBeforeMount(async () => {
 .modal {
   width: 100%;
   height: 100%;
-  max-width: max-content;
+  max-width: 80%;
 }
 
 #modal_complect {

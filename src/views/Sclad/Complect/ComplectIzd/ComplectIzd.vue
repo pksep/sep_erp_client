@@ -1,8 +1,9 @@
 <template>
-  <div>
-    <h3>Комплектация Изделий на план</h3>
-    <div class="table_block">
+  <div data-testid="ComplectIzd-Container">
+    <h3 data-testid="ComplectIzd-Title">Комплектация Изделий на план</h3>
+    <div class="table_block" data-testid="ComplectIzd-TableBlock">
       <TableComplect
+        data-testid="ComplectIzd-TableComplect"
         :type="IzdType.product"
         :modelsInclude="[IzdType.product]"
       />

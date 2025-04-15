@@ -1,32 +1,67 @@
 <template>
-  <div>
-    <h3>Склад отходов</h3>
-    <div>
-      <div class="block header_block">
-        <DatePicterRange @unmount="changeDatePicterRange" />
+  <div data-testid="ScladTrash-Div-Container">
+    <h3 data-testid="ScladTrash-Heading-Title">Склад отходов</h3>
+    <div data-testid="ScladTrash-Div-DatePicterContainer">
+      <div class="block header_block" data-testid="ScladTrash-Div-HeaderBlock">
+        <DatePicterRange
+          @unmount="changeDatePicterRange"
+          data-testid="ScladTrash-DatePicterRange"
+        />
       </div>
     </div>
 
-    <div>
-      <div class="scroll-table">
-        <table>
-          <thead>
-            <tr>
-              <th colspan="3"></th>
-              <th colspan="2">Приход за период</th>
-              <th colspan="2">Планируемый приход от плана</th>
-              <th colspan="2"></th>
+    <div data-testid="ScladTrash-Div-TableContainer">
+      <div class="scroll-table" data-testid="ScladTrash-Div-ScrollTable">
+        <table data-testid="ScladTrash-Table">
+          <thead data-testid="ScladTrash-ScladTrashTable-Thead">
+            <tr data-testid="ScladTrashScladTrashTableTheadRow1">
+              <th
+                colspan="3"
+                data-testid="ScladTrash-ScladTrashTableTheadRow1Col1"
+              ></th>
+              <th
+                colspan="2"
+                data-testid="ScladTrash-ScladTrashTableTheadRow1Col2"
+              >
+                Приход за период
+              </th>
+              <th
+                colspan="2"
+                data-testid="ScladTrash-ScladTrashTableTheadRow1Col3"
+              >
+                Планируемый приход от плана
+              </th>
+              <th
+                colspan="2"
+                data-testid="ScladTrash-ScladTrashTableTheadRow1Col4"
+              ></th>
             </tr>
-            <tr>
-              <th>Материал</th>
-              <th>ЕИ</th>
-              <th>Остатки на дату</th>
-              <th>Заготовительные операции</th>
-              <th>Производство</th>
-              <th>Заготовительные операции</th>
-              <th>Производство</th>
-              <th>Реализация отходов</th>
-              <th>Остатки на дату</th>
+            <tr data-testid="ScladTrashScladTrashTableTheadRow2">
+              <th data-testid="ScladTrash-ScladTrashTableTheadRow2Col1">
+                Материал
+              </th>
+              <th data-testid="ScladTrash-ScladTrashTableTheadRow2Col2">ЕИ</th>
+              <th data-testid="ScladTrash-ScladTrashTableTheadRow2Col3">
+                Остатки на дату
+              </th>
+              <th data-testid="ScladTrash-ScladTrashTableTheadRow2Col4">
+                Заготовительные операции
+              </th>
+              <th data-testid="ScladTrash-ScladTrashTableTheadRow2Col5">
+                Производство
+              </th>
+              <th data-testid="ScladTrash-ScladTrashTableTheadRow2Col6">
+                Заготовительные операции
+              </th>
+              <th data-testid="ScladTrash-ScladTrashTableTheadRow2Col7">
+                Производство
+              </th>
+              <th data-testid="ScladTrash-ScladTrashTableTheadRow2Col8">
+                Реализация отходов
+              </th>
+              <th data-testid="ScladTrash-ScladTrashTableTheadRow2Col9">
+                Остатки на дату
+              </th>
             </tr>
           </thead>
         </table>

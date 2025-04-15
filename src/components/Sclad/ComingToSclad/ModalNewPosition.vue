@@ -1,41 +1,89 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Добавить поставку</h3>
-        <TableObjects @unmount="unmount_table" />
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalNewPosition-LeftClose"
+    ></div>
+    <div :class="destroyModalRight" data-testid="ModalNewPosition-RightContent">
+      <div :style="hiddens" data-testid="ModalNewPosition-HiddenContent">
+        <h3 data-testid="ModalNewPosition-Title">Добавить поставку</h3>
+        <TableObjects
+          @unmount="unmount_table"
+          data-testid="ModalNewPosition-TableObjects"
+        />
 
-        <div v-if="state.position_list.length">
-          <table style="width: 90%">
-            <thead>
-              <tr>
-                <th>Выбранное</th>
-                <th>Тип</th>
-                <th>Кол-во, м</th>
-                <th style="cursor: pointer" @click="allItemsDel">
-                  <unicon name="glass-tea" fill="#ee0942d0" width="20" />
+        <div
+          v-if="state.position_list.length"
+          data-testid="ModalNewPosition-PositionList"
+        >
+          <table style="width: 90%" data-testid="ModalNewPosition-Table">
+            <thead data-testid="ModalNewPosition-TableHeader">
+              <tr data-testid="ModalNewPosition-TableHeaderRow">
+                <th data-testid="ModalNewPosition-TableHeader-Selected">
+                  Выбранное
+                </th>
+                <th data-testid="ModalNewPosition-TableHeader-Type">Тип</th>
+                <th data-testid="ModalNewPosition-TableHeader-Quantity">
+                  Кол-во, м
+                </th>
+                <th
+                  style="cursor: pointer"
+                  @click="allItemsDel"
+                  data-testid="ModalNewPosition-TableHeader-DeleteAll"
+                >
+                  <unicon
+                    name="glass-tea"
+                    fill="#ee0942d0"
+                    width="20"
+                    data-testid="ModalNewPosition-TableHeader-DeleteAllIcon"
+                  />
                 </th>
               </tr>
             </thead>
-            <tbody>
-              <tr v-for="pos of state.position_list" :key="pos">
-                <td>{{ pos.name }}</td>
-                <td>{{ returnTypePositions(pos.type) }}</td>
-                <td class="center">{{ pos.kol }}</td>
+            <tbody data-testid="ModalNewPosition-TableBody">
+              <tr
+                v-for="pos of state.position_list"
+                :key="pos.id"
+                :data-testid="`ModalNewPosition-TableRow${pos.id}`"
+              >
+                <td :data-testid="`ModalNewPosition-TableRow-Name${pos.id}`">
+                  {{ pos.name }}
+                </td>
+                <td :data-testid="`ModalNewPosition-TableRow-Type${pos.id}`">
+                  {{ returnTypePositions(pos.type) }}
+                </td>
+                <td
+                  class="center"
+                  :data-testid="`ModalNewPosition-TableRow-Quantity${pos.id}`"
+                >
+                  {{ pos.kol }}
+                </td>
                 <td
                   class="center_block checkbox_parent"
                   style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                  :data-testid="`ModalNewPosition-TableRow-Delete${pos.id}`"
                 >
-                  <p class="checkbox_block_del" @click="delProd(pos)"></p>
+                  <p
+                    class="checkbox_block_det"
+                    @click="delProd(pos)"
+                    :data-testid="`ModalNewPosition-TableRow-DeleteIcon${pos.id}`"
+                  ></p>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control" v-if="state.hasAcess">
+        <div
+          class="container__out-btn-control"
+          data-testid="ModalNewPosition-ButtonControlContainer"
+        >
+          <div
+            class="btn-control out-btn-control"
+            v-if="state.hasAcess"
+            data-testid="ModalNewPosition-ButtonControl"
+          >
             <button
               class="btn-status"
               @click="
@@ -43,10 +91,15 @@
                   destroyModalF();
                 }
               "
+              data-testid="ModalNewPosition-CancelButton"
             >
               Отменить
             </button>
-            <button class="btn-status btn-black" @click="pushMaterial">
+            <button
+              class="btn-status btn-black"
+              @click="pushMaterial"
+              data-testid="ModalNewPosition-AddButton"
+            >
               Добавить выбранное
             </button>
           </div>
@@ -71,6 +124,7 @@ import {
   returnTypePosition,
   TypeCategoryEnum
 } from '@sep-erp-server/zod-shared';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 const emits = defineEmits(['unmount']);
 const authStore = useAuthStore();
@@ -90,6 +144,8 @@ const state = reactive({
     )
   )
 });
+
+const props = defineProps<IDataTestidProp>();
 
 const unmount_table = data => {
   if (!data) return false;

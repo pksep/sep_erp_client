@@ -11,6 +11,7 @@ export class GetByTypeOperationDto {
 export class GetAllAssembleKitDto {
   offset: number;
   currentPage: number;
+  shipmentId?: number;
   status: string;
   search_str: string;
   sort_kit_count: string;
@@ -18,4 +19,5 @@ export class GetAllAssembleKitDto {
   assembly_id?: number;
   cbeds_ids?: number[] = [];
   product_ids?: number[] = [];
+  isShowDeactivate: boolean;
 }

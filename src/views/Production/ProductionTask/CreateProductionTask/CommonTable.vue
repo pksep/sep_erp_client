@@ -1,9 +1,16 @@
 <template>
-  <div class="table-container">
-    <table>
+  <div
+    class="table-container"
+    data-testid="CommonTable-Container"
+    ref="rootElement"
+  >
+    <table data-testid="CommonTable-Table">
       <thead class="fixed_table">
-        <tr>
-          <th :colspan="props.typeWorking === StockOrderType.metall ? 14 : 15">
+        <tr data-testid="CommonTable-Header-TitleRow">
+          <th
+            :colspan="props.typeWorking === StockOrderType.metall ? 14 : 15"
+            data-testid="CommonTable-Header-Title"
+          >
             {{
               props.typeWorking === StockOrderType.metall
                 ? 'Металлообработка'
@@ -11,24 +18,60 @@
             }}
           </th>
         </tr>
-        <tr>
-          <th>№</th>
-          <th>№ Заказа покупателя</th>
-          <th v-if="props.typeWorking === StockOrderType.ass">
+        <tr data-testid="CommonTable-Header-Columns">
+          <th
+            style="cursor: pointer"
+            v-if="props.delitePosition"
+            @click="selectAllItem"
+            data-testid="CommonTable-Header-Delete"
+          >
+            <unicon name="glass-tea" fill="#ee0942d0" width="20" />
+          </th>
+          <th
+            style="cursor: pointer"
+            v-else
+            data-testid="CommonTable-Header-Select"
+            @click="selectAllItem"
+          >
+            <unicon name="check" fill="royalblue" />
+          </th>
+          <th data-testid="CommonTable-Header-Number">№</th>
+          <th data-testid="CommonTable-Header-Image">Изображение</th>
+          <th
+            v-if="props.typeWorking === StockOrderType.ass"
+            data-testid="CommonTable-Header-Product"
+          >
             Изделие/Сборка
           </th>
-          <th>Артикул/Обозначение</th>
-          <th>Наименование</th>
-          <th>Дата планируемой отгрузки</th>
-          <th>Заказано</th>
-          <th>Операции</th>
-          <th>Готовность</th>
-          <th>Дефицит</th>
-          <th>Время изготовления 1шт</th>
-          <th>Свое кол-во</th>
-          <th>Время изготовления СВОЕГО КОЛ-ВО</th>
-          <th style="cursor: pointer" v-if="props.delitePosition">Удалить</th>
-          <th style="cursor: pointer" v-else>Выбрать</th>
+          <th data-testid="CommonTable-Header-Article">Артикул/Обозначение</th>
+          <th data-testid="CommonTable-Header-Name">Наименование</th>
+          <th data-testid="CommonTable-Header-OrderNumber">
+            № Заказа покупателя
+          </th>
+          <th data-testid="CommonTable-Header-Orders">Заказы</th>
+          <th data-testid="CommonTable-Header-UrgencyDate">
+            Дата по срочности
+          </th>
+          <th data-testid="CommonTable-Header-PlannedShipmentDate">
+            Дата планируемой отгрузки
+          </th>
+          <th data-testid="CommonTable-Header-Ordered">Заказано</th>
+          <th data-testid="CommonTable-Header-PlannedByPZ">
+            Запланировано по ПЗ
+          </th>
+          <th data-testid="CommonTable-Header-AvailableForPZ">
+            Доступно к планированию по ПЗ
+          </th>
+          <th data-testid="CommonTable-Header-Operations">Операции</th>
+          <th data-testid="CommonTable-Header-Readiness">Готовность</th>
+          <th data-testid="CommonTable-Header-Deficit">Дефицит</th>
+          <th data-testid="CommonTable-Header-ProductionTime">
+            Время изготовления 1шт
+          </th>
+          <th data-testid="CommonTable-Header-MyQuantity">Свое кол-во</th>
+          <th data-testid="CommonTable-Header-MyProductionTime">
+            Время изготовления СВОЕГО КОЛ-ВО
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -39,95 +82,180 @@
           :draggable="props.changePrioryIdx ? true : false"
           @dragstart="e => dragstartPriory(e)"
           @dragleave="e => dragleavePriory(e, inx)"
+          :data-testid="`CommonTable-Row${item.id}`"
         >
-          <td class="center">{{ inx + 1 }}</td>
-          <td class="center">{{ returnNumberOrder(item.entity) }}</td>
-          <td class="center" v-if="props.typeWorking === StockOrderType.ass">
+          <td class="center" data-testid="CommonTable-Row-Select">
+            <div
+              class="center_block checkbox_parent"
+              style="border: none; border-bottom: 1px solid #e4e4e4ce"
+              data-testid="CommonTable-Row-Select-Container"
+            >
+              <p
+                :class="{
+                  checkbox_block: true,
+                  checkbox_block_del: props.delitePosition
+                }"
+                @click="e => toggleEntity(item)"
+                data-testid="CommonTable-Row-Select-Checkbox"
+              ></p>
+            </div>
+          </td>
+          <td class="center" data-testid="CommonTable-Row-Number">
+            {{ inx + 1 }}
+          </td>
+          <td class="center" data-testid="CommonTable-Row-Image">
+            <AvaTable :document-path="item?.entity?.ava_path" />
+          </td>
+          <!-- Изображение -->
+          <td
+            class="center"
+            v-if="props.typeWorking === StockOrderType.ass"
+            data-testid="CommonTable-Row-Path"
+          >
             {{ item.type_izd === IzdType.cbed ? 'Сб.' : 'Изд.' }}
           </td>
-          <td class="center" @dblclick="openInformationModal(item)">
+          <!-- Изделие/Сборка -->
+          <td
+            class="center"
+            @dblclick="openInformationModal(item)"
+            data-testid="CommonTable-Row-Article"
+          >
             {{
-              item.type_izd === IzdType.cbed
-                ? item.entity?.designation
-                : item.entity?.articl
+              item.type_izd === IzdType.product
+                ? item.entity?.articl
+                : item.entity?.designation
             }}
           </td>
-          <td class="center" @dblclick="openInformationModal(item)">
+          <!-- Артикул/Обозначение -->
+          <td
+            class="center"
+            @dblclick="openInformationModal(item)"
+            data-testid="CommonTable-Row-Name"
+          >
             {{ item.entity?.name }}
           </td>
-          <td class="center">{{ returnFirstDate(item.entity) }}</td>
-          <td class="center">{{ item.kolvo_shipments }}</td>
-          <td class="center" id="th10">
-            <p>{{ showOperationLength(item.entity) }}</p>
+          <!-- Наименование -->
+          <td class="center" data-testid="CommonTable-Row-UrgencyDate">
+            {{ item?.shipment?.number_order || '-' }}
+          </td>
+          <!-- № Заказа покупателя -->
+          <td class="center" data-testid="CommonTable-Row-Shipments">
+            <img
+              src="@/assets/img/link.jpg"
+              @click="openShipments(item)"
+              class="link_img"
+              atl="Показать"
+            />
+          </td>
+          <!--Заказы-->
+          <td class="center">
+            {{ dateToFormat(item?.shipment?.date_by_urgency) }}
+          </td>
+          <!-- Дата по срочности -->
+          <td class="center" data-testid="CommonTable-Row-PlannedShipmentDate">
+            {{
+              item?.shipment ? dateToFormat(item?.shipment.date_shipments) : '-'
+            }}
+          </td>
+          <!-- Дата планируемой отгрузки -->
+
+          <td class="center" data-testid="CommonTable-Row-Ordered">
+            {{ moreMinNull(item.kolvo_shipments - item.kolvo_create) }}
+          </td>
+          <!-- Заказано -->
+          <td class="center" data-testid="CommonTable-Row-PlannedByPZ">
+            <span class="href">{{ item.countByProductionTask }}</span>
+          </td>
+          <!-- Запланировано по ПЗ -->
+          <td class="center" data-testid="CommonTable-Row-AvailableForPZ">
+            {{ item.maxAvailable || 0 }}
+          </td>
+          <!-- Доступно к планированию по ПЗ -->
+          <td class="center" id="th10" data-testid="CommonTable-Row-Operations">
+            <p data-testid="CommonTable-Row-Operations-Count">
+              {{ showOperationLength(item.entity) }}
+            </p>
             <img
               src="@/assets/img/link.jpg"
               @click="openOperationPath(item)"
               class="link_img"
               atl="Показать"
+              data-testid="CommonTable-Row-Operations-Link"
             />
           </td>
           <!-- Операции -->
-          <td class="center">{{ item.precentCreated }}%</td>
+          <td class="center" data-testid="CommonTable-Row-Readiness">
+            {{ item.precentCreated }}%
+          </td>
           <!-- Готовность -->
-          <td class="center">{{ item.entity?.deficit }}</td>
+          <td class="center" data-testid="CommonTable-Row-Deficit">
+            {{ item.entity?.deficit }}
+          </td>
           <!-- Дефицит-->
-          <td class="center">{{ item.operationExecutionTime }}</td>
+          <td class="center" data-testid="CommonTable-Row-ProductionTime">
+            {{ item.operationExecutionTime }}
+          </td>
           <!-- Время изготовления 1шт -->
           <td
             class="center"
             contenteditable="true"
             @keyup="e => changeMyQuntity(item, e.target)"
+            data-testid="CommonTable-Row-MyQuantity"
           >
             {{ item.myQuantity }}
           </td>
           <!-- Свое кол-во -->
-          <td class="center">
+          <td class="center" data-testid="CommonTable-Row-MyProductionTime">
             {{ item.operationExecutionTime * item.myQuantity }}
           </td>
           <!-- Время изготовления СВОЕГО КОЛ-ВО -->
-          <td class="center">
-            <div
-              class="center_block checkbox_parent"
-              style="border: none; border-bottom: 1px solid #e4e4e4ce"
-            >
-              <p
-                class="checkbox_block"
-                @click="e => toggleEntity(item, e.target)"
-              ></p>
-            </div>
-          </td>
         </tr>
       </tbody>
     </table>
-    <div class="footer" v-if="!props.changePrioryIdx">
-      <button class="btn-small" @click="showAllItems">СМ Все</button>
-      <button class="btn-small" @click="showOnlySelected">
-        СМ. Только Отмеченные
-      </button>
-      <button class="btn-small btn-add btn" @click="emitSelectedList">
-        Сформировать операции
-      </button>
-    </div>
   </div>
   <ModalOperationPathMetaloworking
-    :metaloworkingId="state.metalloworkingId"
+    :metaloworking-id="state.metalloworkingId"
     v-if="state.metalloworkingId"
     :key="state.operationMetalloworkingKey"
+    :data-testid="`CommonTable-ModalOperationPathMetaloworking${state.metalloworkingId}`"
   />
   <ModalOperationPath
-    :assembleId="state.assemblyId"
+    :assemble-id="state.assemblyId"
     v-if="state.operationAssemblyKey"
     :key="state.operationAssemblyKey"
+    :data-testid="`CommonTable-ModalOperationPath${state.assemblyId}`"
   />
 
-  <ModalCbed :id="state.selectEntityId" :key="state.randomKeyCbedModal" />
-  <ModalProduct :id="state.selectEntityId" :key="state.randomKeyProductModal" />
-  <ModalDetal :id="state.selectEntityId" :key="state.randomKeyDetalModal" />
+  <ModalCbed
+    :id="state.selectEntityId"
+    :key="state.randomKeyCbedModal"
+    v-if="state.randomKeyCbedModal"
+    :data-testid="`CommonTable-ModalCbed${state.selectEntityId}`"
+  />
+  <ModalProduct
+    :id="state.selectEntityId"
+    :key="state.randomKeyProductModal"
+    v-if="state.randomKeyProductModal"
+    :data-testid="`CommonTable-ModalProduct${state.selectEntityId}`"
+  />
+  <ModalDetal
+    :id="state.selectEntityId"
+    :key="state.randomKeyDetalModal"
+    v-if="state.randomKeyDetalModal"
+    :data-testid="`CommonTable-ModalDetal${state.selectEntityId}`"
+  />
+  <ModalShipmentsToIzed
+    v-if="state.shipmentKey"
+    :key="state.shipmentKey"
+    :id="state.idForSchipment"
+    :type="state.typeForShipment"
+    :data-testid="`CommonTable-ModalShipmentsToIzed${state.idForSchipment}`"
+  />
 </template>
 
 <script setup lang="ts">
 import { v4 as uuidv4 } from 'uuid';
-import { reactive, computed } from 'vue';
+import { reactive, computed, ref } from 'vue';
 import { showMessage } from '@/utils';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
@@ -136,21 +264,28 @@ import { ICommonTableProps } from './interfaces/common-table';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { IzdType, StockOrderType } from '@sep-erp-server/zod-shared';
+import {
+  IzdType,
+  moreMinusNum,
+  StockOrderType
+} from '@sep-erp-server/zod-shared';
 import {
   movingPositionsInArray,
   dateToFormat
 } from '@sep-erp-server/zod-shared';
+import AvaTable from '@/UI/AvaTable';
+import { random } from 'lodash';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 
 const props = defineProps<ICommonTableProps>();
 
-const emits = defineEmits(['unmountSavePosition', 'unmountChangePosition']);
+const emits = defineEmits(['unmountAddPosition', 'unmountChangePosition']);
 
 const state = reactive({
   items: props.items,
-  selectedEntityes: [],
 
   metalloworkingId: null,
   operationMetalloworkingKey: null,
@@ -165,32 +300,25 @@ const state = reactive({
       };
     })
   ),
+
   selectEntityId: null,
   randomKeyDetalModal: null,
   randomKeyCbedModal: null,
   randomKeyProductModal: null,
 
-  screenY: 0
+  screenY: 0,
+
+  shipmentKey: null,
+  typeForShipment: null,
+  idForSchipment: null
 });
 
-const returnFirstDate = entity => {
-  if (!entity) return '-';
-  const { shipments } = entity;
+const rootElement = ref(null);
 
-  return shipments?.length ? dateToFormat(shipments[0].date_shipments) : '-';
-};
-
-const returnNumberOrder = entity => {
-  if (!entity) return '-';
-  const { shipments } = entity;
-
-  return shipments?.length ? shipments[0].number_order : '-';
-};
-
-const showOperationLength = entity =>
+const showOperationLength = (entity): void =>
   entity?.techProcesses?.operations?.length || 0;
 
-const openOperationPath = item => {
+const openOperationPath = (item): void => {
   if (!item.entity?.techProcesses.operations)
     return showMessage('', 'Нет Технологического процесса!', 'w');
 
@@ -203,7 +331,7 @@ const openOperationPath = item => {
   }
 };
 
-const changeMyQuntity = (item, element) => {
+const changeMyQuntity = (item, element): void => {
   const keyQuntity = Number(element.innerText);
   if (isNaN(keyQuntity)) {
     element.innerText = item.myQuantity;
@@ -217,44 +345,54 @@ const changeMyQuntity = (item, element) => {
   item.myQuantity = keyQuntity;
 };
 
-const toggleEntity = (item, e) => {
-  e.classList.toggle('checkbox_block_select');
-
-  console.log('item: ', item);
-  const findItem = state.selectedEntityes.find(el => el.id === item.id);
-  if (findItem) {
-    state.selectedEntityes = state.selectedEntityes.filter(
-      el => el.id != item.id
-    );
-
-    return changePositionEvent();
+const toggleEntity = (item: any): void => {
+  if (item.myQuantity < 1 && !props.delitePosition) {
+    return showMessage('', 'Вы не можете ставить значение меньше единицы', 'w');
   }
 
-  state.selectedEntityes.push(item);
-  changePositionEvent();
+  const findIndex = state.items.findIndex(el => el.id === item.id);
+  if (findIndex !== -1) {
+    state.items.splice(findIndex, 1);
+  }
+
+  emitSelectPosition(item);
 };
 
-const changePositionEvent = () => {
-  emits('unmountChangePosition', {
-    items: state.selectedEntityes,
+const selectAllItem = (): void => {
+  if (state.items.length > 100)
+    return showMessage(
+      '',
+      'Позиций слишком много, нельзя выбрать более 100 позиций сразу',
+      'w'
+    );
+
+  const safeItems = [];
+  for (const item of state.items) {
+    if (item.myQuantity < 1 && !props.delitePosition) {
+      safeItems.push(item);
+      continue;
+    }
+
+    emitSelectPosition(item);
+  }
+  if (safeItems.length) {
+    showMessage(
+      '',
+      'Некоторые позиции нельзя выбрать. Они запланированы в других ПЗ',
+      'w'
+    );
+  }
+  state.items = safeItems;
+};
+
+const emitSelectPosition = (item): void => {
+  emits('unmountAddPosition', {
+    item: item,
     typeWorking: props.typeWorking
   });
-
-  if (props.delitePosition) state.selectedEntityes = [];
 };
 
-const emitSelectedList = () => {
-  emits('unmountSavePosition', {
-    items: state.selectedEntityes,
-    typeWorking: props.typeWorking
-  });
-};
-
-const showOnlySelected = () => (state.items = state.selectedEntityes);
-
-const showAllItems = () => (state.items = props.items);
-
-const openInformationModal = item => {
+const openInformationModal = (item): void => {
   const { entity } = item;
   if (!entity) return showMessage('', 'Произошла ошибка при открытии', 'w');
 
@@ -270,11 +408,10 @@ const openInformationModal = item => {
   state.randomKeyDetalModal = uuidv4();
 };
 
-const dragstartPriory = event => {
-  if (event.screenY) state.screenY = event.screenY;
-};
+const dragstartPriory = event =>
+  event.screenY && (state.screenY = event.screenY);
 
-const dragleavePriory = (event, inx: number) => {
+const dragleavePriory = (event, inx: number): void => {
   const movingData = {
     items: state.items,
     inx,
@@ -292,6 +429,21 @@ const dragleavePriory = (event, inx: number) => {
   }
 
   state.screenY = 0;
+};
+
+const moreMinNull = (num: number): number => moreMinusNum(num);
+
+const openShipments = (productionOperation): void => {
+  state.typeForShipment = productionOperation.cbed_id
+    ? IzdType.cbed
+    : productionOperation.product_id
+      ? EntityTypes.product
+      : productionOperation.detal_id
+        ? EntityTypes.detal
+        : null;
+
+  state.shipmentKey = random(1, 999);
+  state.idForSchipment = productionOperation.entity.id;
 };
 </script>
 
@@ -311,8 +463,9 @@ const dragleavePriory = (event, inx: number) => {
 
 .table-container {
   position: relative;
-  max-height: 500px;
+  max-height: 700px;
   overflow-y: auto;
+  display: flex;
 }
 
 .table-container table {

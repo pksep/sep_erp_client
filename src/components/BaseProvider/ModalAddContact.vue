@@ -1,13 +1,26 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalAddContact-LeftBlockModal-Background"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalAddContact-ContentModalRight-Container"
+    >
       <div :style="hiddens">
-        <h3>Создать контакт</h3>
+        <h3 data-testid="ModalAddContact-Title-CreateContact">
+          Создать контакт
+        </h3>
         <div class="block">
           <p>
             <span>Инициалы ФИО</span>
-            <input type="text" v-model="state.initial" />
+            <input
+              type="text"
+              v-model="state.initial"
+              data-testid="ModalAddContact-Input-Initials"
+            />
           </p>
           <p>
             <span>Описаниее, информация для связи: </span>
@@ -16,15 +29,24 @@
               cols="30"
               rows="10"
               v-model="state.description"
+              data-testid="ModalAddContact-Textarea-Description"
             ></textarea>
           </p>
         </div>
         <div class="container__out-btn-control" v-if="state.hasAcess">
           <div class="btn-control out-btn-control">
-            <button class="btn-status" @click="destroyModalF('unmount')">
+            <button
+              class="btn-status"
+              @click="destroyModalF('unmount')"
+              data-testid="ModalAddContact-Button-Cancel"
+            >
               Отменить
             </button>
-            <button class="btn-status btn-black" @click="addContact">
+            <button
+              class="btn-status btn-black"
+              @click="addContact"
+              data-testid="ModalAddContact-Button-AddContact"
+            >
               Добавить контакт
             </button>
           </div>

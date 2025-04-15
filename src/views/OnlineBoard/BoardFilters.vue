@@ -1,9 +1,12 @@
 <template>
-  <div>
+  <div data-testid="BoardFilters-filter">
     <div class="filter">
       <div>
-        <h4>Формируем список сборок/Деталей</h4>
+        <h4 data-testid="BoardFilters-formingList">
+          Формируем список сборок/Деталей
+        </h4>
         <MiniNavigation
+          data-testid="BoardFilters-productionNavigation"
           @unmount="unmountNavOrder"
           :arrData="[
             'По плану',
@@ -14,23 +17,35 @@
           :key="randomUUID"
         />
 
-        <h4>Сортировка по родителям:</h4>
-        <SelectObject :selectIsMany="true" @unmount="unmountSelectObjects" />
+        <h4 data-testid="BoardFilters-sortByParents">
+          Сортировка по родителям:
+        </h4>
+        <SelectObject
+          data-testid="BoardFilters-selectObject"
+          :is-show-detal="false"
+          :selectIsMany="true"
+          @unmount="unmountSelectObjects"
+        />
       </div>
       <div v-if="Number(route.params.userIdByProductionTask)">
-        <h4>Сортировка по ПЗ для сотрудника</h4>
-        <p>
+        <h4 data-testid="BoardFilters-sortByEmployee">
+          Сортировка по ПЗ для сотрудника
+        </h4>
+        <p data-testid="BoardFilters-employeeFio">
           <strong>ФИО: </strong>
           <span>{{ state.userInformation?.initial }}</span>
         </p>
-        <p>
+        <p data-testid="BoardFilters-employeeTabel">
           <strong>Табель: </strong>
           <span>{{ state.userInformation?.tabel }}</span>
         </p>
       </div>
       <div>
-        <h4>Сортировка по операции или сотруднику</h4>
+        <h4 data-testid="BoardFilters-sortByOperationOrEmployee">
+          Сортировка по операции или сотруднику
+        </h4>
         <MiniNavigation
+          data-testid="BoardFilters-employeeOrOperationNavigation"
           @unmount="unmounEmployeOrOperation"
           :arrData="['По сотруднику', 'По операции']"
           :key="randomUUID"
@@ -38,33 +53,41 @@
       </div>
     </div>
     <div>
-      <h4>Сортировка по МО/Сборке</h4>
+      <h4 data-testid="BoardFilters-sortByMOOrAssembly">
+        Сортировка по МО/Сборке
+      </h4>
       <MiniNavigation
+        data-testid="BoardFilters-moOrAssemblyNavigation"
         @unmount="unmountByProductionType"
         :arrData="['Металлообработка', 'Сборка']"
         :default_item="false"
         :key="randomUUID"
       />
     </div>
-    <div class="search">
+    <div data-testid="BoardFilters-search" class="search">
       <Search
-        :placeholder="'Поиск по артиклу и наименованию'"
+        data-testid="BoardFilters-searchInput"
+        :placeholder="'Поиск по Артиклу и Наименованию'"
         @unmount="unmountSearch"
       />
     </div>
 
     <ModalWorkingsOperations
       @unmount="unmountWorkingOperation"
-      :onlySelected="true"
+      :only-selected="true"
       :key="state.operationModalKey"
       v-if="state.operationModalKey"
       :is_type="state.filterObject.productionWorkType"
+      :data-testid="`BoardFilters-modalWorkingsOperations${state.operationModalKey}`"
     />
     <ModalUsersList
-      v-if="state.keyModalUser"
-      :key="state.keyModalUser"
-      :get_one="true"
+      v-if="state.showModalUser"
+      @close="state.showModalUser = false"
+      :open-modal="state.showModalUser"
+      :users-list="[state.filterObject.employeId]"
+      :get-one="true"
       @unmount="unmountUserModal"
+      :data-testid="`BoardFilters-ModalUsersList${state.keyModalUser}`"
     />
     <ModalShipmentsList
       :key="state.shipmentsModalKey"
@@ -75,6 +98,7 @@
       :byCustomer="state.shipmentsCustomer"
       @unmount_set="data => unmountShipments(OrderTypeEnum.buyer, data)"
       @unmount_set_work="data => unmountShipments(OrderTypeEnum.sclad, data)"
+      :data-testid="`BoardFilters-ModalShipmentsList${state.shipmentsModalKey}`"
     />
   </div>
 </template>
@@ -101,6 +125,7 @@ const emit = defineEmits(['unmount']);
 const state = reactive<IStateBoardFilter>({
   operationModalKey: null,
   keyModalUser: null,
+  showModalUser: false,
 
   filterObject: {
     productionWorkType: StockOrderType.metall,
@@ -139,6 +164,7 @@ const unmountWorkingOperation = oper => {
 const unmountUserModal = result => {
   state.filterObject.employeId = result.id || null;
   emit('unmount', state.filterObject);
+  state.keyModalUser = null;
 };
 
 const unmountNavOrder = result => {
@@ -160,8 +186,10 @@ const unmounEmployeOrOperation = result => {
   state.filterObject.employeId = null;
   state.filterObject.typeOperationId = null;
 
-  if (result === 2) state.keyModalUser = randomUUID();
-  else if (result === 3) state.operationModalKey = randomUUID();
+  if (result === 2) {
+    state.keyModalUser = randomUUID();
+    state.showModalUser = true;
+  } else if (result === 3) state.operationModalKey = randomUUID();
   else emit('unmount', state.filterObject);
 };
 

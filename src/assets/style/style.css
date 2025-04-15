@@ -40,6 +40,11 @@ input {
   margin: 0;
 }
 
+input[type='range'] {
+  padding: 0;
+  border: none;
+}
+
 .min_width {
   width: 10px;
   word-break: break-all;
@@ -349,10 +354,6 @@ table th {
   border-bottom: 2px solid #141414;
 }
 
-.header_block input[type='text'] {
-  width: 110px;
-}
-
 .header_block span {
   margin-left: 10px;
 }
@@ -571,6 +572,11 @@ textarea.input-yui-kit__input {
   z-index: 5;
 }
 
+.btn-sub-controll {
+  display: flex;
+  gap: 10px;
+}
+
 .btn-small {
   /* border: none; */
   border-radius: 4px;
@@ -696,6 +702,15 @@ textarea.input-yui-kit__input {
   box-shadow: inset 0 1px 2px #c13345;
 }
 
+.btn-del:disabled {
+  top: 0px;
+  border: 1px solid #928e8f;
+  border-top: 1px solid #9b9697;
+  border-bottom: 1px solid #7e7a7a;
+  background: #888484;
+  box-shadow: inset 0 1px 2px #a59fa0;
+}
+
 /* btn styles */
 /* https://studio-gost.ru/krasivye-3d-knopki-s-pomoshhyu-css3/ */
 
@@ -801,7 +816,7 @@ textarea.input-yui-kit__input {
   position: fixed;
   right: 0;
   top: 0;
-  z-index: 10;
+  z-index: 15;
   width: 100%;
   display: flex;
 }

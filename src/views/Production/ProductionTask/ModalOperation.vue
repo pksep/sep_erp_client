@@ -1,13 +1,23 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Операция: {{ props.operation?.full_name }}</h3>
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalOperation-LeftDestroyModal"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalOperation-RightDestroyModal"
+    >
+      <div :style="hiddens" data-testid="ModalOperation-Hiddens">
+        <h3 data-testid="ModalOperation-Title">
+          Операция: {{ props.operation?.full_name }}
+        </h3>
 
         <POTableByTypeOperation
           :items="props.operation.productionOperatioins"
-          :typeOperationId="props.operation.tOperationId"
+          :type-operation-id="props.operation.tOperationId"
+          data-testid="ModalOperation-POTableByTypeOperation"
         />
       </div>
     </div>

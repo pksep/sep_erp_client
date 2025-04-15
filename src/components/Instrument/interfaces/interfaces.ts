@@ -21,4 +21,5 @@ export interface IModalInformationProps extends IDataTestidProp {
 
 export interface ITableInstrumentList extends IDataTestidProp {
   instanceTypeIndex?: number;
+  noFilter: boolean;
 }

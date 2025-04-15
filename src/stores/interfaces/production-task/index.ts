@@ -11,6 +11,7 @@ export interface IUpdateStatusProductionTaskData {
 export interface IUpdateProductionTaskData {
   productionTaskId: number;
   production_operation_pos: IProductionTaskPositions[];
+  description: string;
 }
 
 interface IOperationPosition {
@@ -30,14 +31,17 @@ export interface ICreateProductionTaskData {
   readonly typeWork: StockOrderType;
   readonly details_filters: IDescriptionFilters;
   readonly productionOperationPos: IProductionTaskPositions[];
+  readonly description: string;
 }
 export interface IGetProductionTaskPafination {
   page: number;
   status?: StatusProductionTask;
+  productionOperationType?: StockOrderType.ass | StockOrderType.metall;
+  responsibleUserIds?: number[];
 }
 
 export interface IGetTaskByUser {
-  taskId: number;
+  taskId?: number;
   userId: number;
 }
 
@@ -73,10 +77,33 @@ export interface IPlanProductionTaskData {
   onlyDeficit?: boolean;
   searchStr?: string;
   byParents?: IFiltersByParents;
+  childrenByProductionTaskIds: number[] | null;
   byOrder?: IFiltersByByOrder;
+  range: { start: string; end: string } | null;
 }
 
 export interface IUpdateMarks {
   productionTaskId: number;
   employeePositions: any[];
+}
+
+export interface IGetOperarationListResponse {
+  tOperationId: number;
+  tOperationName: string;
+  count: number;
+}
+
+export class GetTOperationsListDto {
+  productionTaskIds?: number[];
+  productionOperationType: StockOrderType;
+}
+
+export class ProductionTaskByTypeOperatoinDto {
+  productionTaskIds?: number[];
+  productionOperationType: StockOrderType;
+  tOperationId: number;
+}
+
+export class GetResultWorksDto {
+  dateRange: { start: string; end: string } | null;
 }

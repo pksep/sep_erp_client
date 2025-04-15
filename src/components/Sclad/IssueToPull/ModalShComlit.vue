@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="destroyModalF('unmount')"
@@ -375,7 +375,6 @@
         v-if="state.selectShipment?.id"
         :key="state.komplectGenerateKey"
         :shipment-id="state.selectShipment?.id"
-        :change_complect="props.change_complect"
         :data-testid="`ModalShComlit-ModalKomplect${state.selectShipment?.id}`"
       />
       <ModalAddFile
@@ -394,8 +393,10 @@
       />
       <ModalUsersList
         v-if="state.showModalUser"
-        :key="state.keyModalUser"
-        :get_one="true"
+        :get-one="true"
+        @close="state.showModalUser = false"
+        :users-list="[state.responsibleUser.id]"
+        :open-modal="state.showModalUser"
         @unmount="unmountUserModal"
         :data-testid="`ModalShComlit-ModalUsersList${state.keyModalUser}`"
       />
@@ -564,6 +565,7 @@ const unmountUserModal = data => {
 
   state.selectShippedId = null;
   state.typeOpen = '';
+  state.keyModalUser = null;
 };
 
 const unmountUserModalToShComplit = data => {

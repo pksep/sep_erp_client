@@ -1,49 +1,65 @@
 <template>
-  <table class="table-base-detal">
-    <thead>
-      <tr>
-        <th colspan="2" style="font-size: 12px">
+  <table class="table-base-detal" data-testid="TableDetal-Table">
+    <thead data-testid="TableDetal-Thead">
+      <tr data-testid="TableDetal-Thead-TableRowCount">
+        <th
+          data-testid="TableDetal-Thead-Count"
+          colspan="2"
+          style="font-size: 12px"
+        >
           Кол-во: {{ state.allDetal.length }}
         </th>
       </tr>
     </thead>
-    <tbody class="fixed_table_10">
-      <tr>
-        <th colspan="2" scope="col">Деталь (Тип Д)</th>
+    <thead class="fixed_table_10" data-testid="TableDetal-Thead2">
+      <tr data-testid="TableDetal-Thead2-TableRow">
+        <th data-testid="TableDetal-Thead2-TitleText" colspan="2" scope="col">
+          Деталь (Тип Д)
+        </th>
       </tr>
-      <tr>
-        <th>Обознчачение</th>
-        <th>Наименование</th>
+      <tr data-testid="TableDetal-Thead2-TableColumns">
+        <th data-testid="TableDetal-Thead2-Designation">Обознчачение</th>
+        <th data-testid="TableDetal-Thead2-Name">Наименование</th>
       </tr>
-      <tr>
-        <td colspan="2">
+      <tr data-testid="TableDetal-Thead2-SearchTableRow">
+        <td data-testid="TableDetal-Thead2-SearchTableCell" colspan="2">
           <Search
-            :placeholder="'Поиск по обозначению и наименованию'"
+            data-testid="TableDetal-Thead2-SearchInput"
+            :placeholder="'Поиск по Обозначению и Наименованию'"
             @unmount="keySearch"
           />
         </td>
       </tr>
-    </tbody>
-    <tbody>
+    </thead>
+    <tbody data-testid="TableDetal-Tbody">
       <tr
         v-for="detal in state.allDetal"
         :key="detal"
         class="td-row"
+        :data-testid="`TableDetal-Tbody-TableRow${detal.id}`"
         @click="e => setObject(detal, (e.target as HTMLElement).parentElement)"
       >
-        <td>{{ detal.designation }}</td>
-        <td>
-          {{ detal.name }}
-          <span class="exclamation_item" v-if="detal.attention">!</span>
+        <td :data-testid="`TableDetal-Designation-TableCell${detal.id}`">
+          {{ detal.designation }}
+        </td>
+        <td :data-testid="`TableDetal-Name-TableCell${detal.id}`">
+          {{ detal.name
+          }}<span
+            data-testid="TableDetal-ExclaminationItem"
+            class="exclamation_item"
+            v-if="detal.attention"
+            >!</span
+          >
         </td>
       </tr>
     </tbody>
   </table>
-
+  <Loader v-if="state.loader" data-testid="TableDetal-Loader" />
   <ModalDetal
-    :key="state.detalModalKey"
     v-if="state.parametrs_detal"
     :id="state.parametrs_detal"
+    @unmount="state.parametrs_detal = false"
+    :data-testid="`TableDetal-Modal${state.parametrs_detal}`"
   />
 </template>
 <script setup lang="ts">
@@ -59,6 +75,7 @@ const state = reactive({
   selected: null,
   tr: null,
   detalModalKey: null,
+  loader: false,
   parametrs_detal: null,
   allDetal: computed(() => detalStore.allDetal)
 });
@@ -72,8 +89,10 @@ const setObject = (detal, e) => {
   state.detalModalKey = random(1, 999);
 };
 
-const keySearch = str => {
-  detalStore.filterDetalToDesignation(String(str));
+const keySearch = async (str: string): Promise<void> => {
+  state.loader = true;
+  await detalStore.getAllDetalsArchive({ searchString: str });
+  state.loader = false;
 };
 </script>
 

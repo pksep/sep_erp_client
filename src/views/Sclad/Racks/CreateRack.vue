@@ -1,20 +1,25 @@
 <template>
-  <div>
-    <h3>Создать стеллаж</h3>
+  <div data-testid="CreateRack-Div-Container">
+    <h3 data-testid="CreateRack-Heading-Title">Создать стеллаж</h3>
 
-    <div class="main-block">
-      <div class="btn-control">
-        <label class="label" for="deept">
+    <div class="main-block" data-testid="CreateRack-Div-MainBlock">
+      <div class="btn-control" data-testid="CreateRack-Div-BtnControl1">
+        <label class="label" for="deept" data-testid="CreateRack-Label-Depth">
           Глубина
           <input
             id="deept"
             type="number"
             @input="validateDeeptSize"
             :value="state.deept"
+            data-testid="CreateRack-Input-Depth"
           />
         </label>
-        <div class="coordinates">
-          <label for="x-size" class="label">
+        <div class="coordinates" data-testid="CreateRack-Div-Coordinates">
+          <label
+            for="x-size"
+            class="label"
+            data-testid="CreateRack-Label-XSize"
+          >
             Кол-во ячеек на полке
             <input
               id="x-size"
@@ -23,9 +28,14 @@
               @blur="shelfSizeChange"
               @input="validateXSize"
               :value="state.size.x"
+              data-testid="CreateRack-Input-XSize"
             />
           </label>
-          <label for="y-size" class="label">
+          <label
+            for="y-size"
+            class="label"
+            data-testid="CreateRack-Label-YSize"
+          >
             Кол-во полок
             <input
               id="y-size"
@@ -34,18 +44,20 @@
               @blur="shelfSizeChange"
               @input="validateYSize"
               :value="state.size.y"
+              data-testid="CreateRack-Input-YSize"
             />
           </label>
         </div>
       </div>
-      <div class="table">
-        <table class="center">
-          <thead>
-            <tr>
+      <div class="table" data-testid="CreateRack-Div-Table">
+        <table class="center" data-testid="CreateRack-Table-Center">
+          <thead data-testid="CreateRack-Thead">
+            <tr data-testid="CreateRack-Tr-Header">
               <th
                 class="width"
                 v-for="index in state.shelfs[0].cells.length + 1"
                 :key="index"
+                :data-testid="`CreateRack-Th-Header${index}`"
               >
                 <template v-if="index === 1"> Ширина/Высота </template>
                 <template v-else>
@@ -60,16 +72,22 @@
                       }
                     "
                     :value="state.shelfs[0].cells[index - 2].width"
+                    data-testid="CreateRack-Input-Width"
                   />
                 </template>
               </th>
             </tr>
           </thead>
-          <tbody>
-            <tr v-for="yIndex in state.shelfs.length" :key="`${yIndex}-y`">
+          <tbody data-testid="CreateRack-Tbody">
+            <tr
+              v-for="yIndex in state.shelfs.length"
+              :key="`${yIndex}-y`"
+              :data-testid="`CreateRack-Tr-Body${yIndex}`"
+            >
               <td
                 v-for="xIndex in state.shelfs[0].cells.length + 1"
                 :key="`${xIndex}-x`"
+                :data-testid="`CreateRack-Td${yIndex}-Body${xIndex}`"
               >
                 <template v-if="xIndex === 1">
                   <input
@@ -82,6 +100,7 @@
                       }
                     "
                     :value="state.shelfs[yIndex - 1].height"
+                    data-testid="CreateRack-Input-Height"
                   />
                 </template>
                 <template v-else>
@@ -92,11 +111,17 @@
           </tbody>
         </table>
       </div>
-      <div class="btn-control">
-        <button class="btn-small btn-add" @click="createRack">Создать</button>
+      <div class="btn-control" data-testid="CreateRack-Div-BtnControl2">
+        <button
+          class="btn-small btn-add"
+          @click="createRack"
+          data-testid="CreateRack-Button-Create"
+        >
+          Создать
+        </button>
       </div>
     </div>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="CreateRack-Loader" />
   </div>
 </template>
 <script setup lang="ts">

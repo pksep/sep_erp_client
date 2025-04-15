@@ -1,6 +1,6 @@
 <template>
   <section class="result-work__table-section" data-testid="ResultWork-Table">
-    <div class="result-work__table" data-testid="ResultWork-Table-Section">
+    <div class="result-work__section" data-testid="ResultWork-Table-Section">
       <div
         @scroll="callPagination"
         class="result-work__table-scroll table-yui-kit__border"
@@ -11,6 +11,18 @@
           id="result-work__table"
           data-testid="ResultWork-TableSection-ScrollTable"
         >
+          <colgroup>
+            <template v-for="i in 6" :key="i">
+              <col />
+            </template>
+            <col class="result-work__table-tr2__col-type" />
+            <col class="result-work__table-tr2__col-designation" />
+            <col class="result-work__table-tr2__col-name" />
+            <col class="result-work__table-tr2__col-count" />
+            <col class="result-work__table-tr2__col-categories" />
+            <col class="result-work__table-tr2__col-time" />
+            <col class="result-work__table-tr2__col-other" />
+          </colgroup>
           <thead
             class="table-yui-kit__thead"
             data-testid="ResultWork-TableThead"
@@ -20,13 +32,11 @@
                 class="table-yui-kit__th__icon table-yui-kit__th colored"
                 data-testid="ResultWork-TheadRow1-More"
                 rowspan="2"
-                width="5%"
               ></th>
               <th
                 class="table-yui-kit__th colored"
                 rowspan="2"
                 data-testid="ResultWork-TheadRow1-Number"
-                width="5%"
               >
                 №
               </th>
@@ -34,7 +44,6 @@
                 class="table-yui-kit__th colored"
                 rowspan="2"
                 data-testid="ResultWork-TheadRow1-TabelNumber"
-                width="8%"
               >
                 Табельный номер
               </th>
@@ -42,7 +51,6 @@
                 class="table-yui-kit__th colored"
                 rowspan="2"
                 data-testid="ResultWork-TheadRow1-Employee"
-                width="10%"
               >
                 Сотрудник
               </th>
@@ -50,23 +58,20 @@
                 class="table-yui-kit__th colored"
                 data-testid="ResultWork-TheadRow1-Date"
                 rowspan="2"
-                width="10%"
               >
                 Дата
               </th>
               <th
-                class="table-yui-kit__th colored"
+                class="table-yui-kit__th colored table-yui-kit__operation"
                 data-testid="ResultWork-TheadRow1-Operation"
                 rowspan="2"
-                width="15%"
               >
                 Операция
               </th>
               <th
-                class="table-yui-kit__th colored"
+                class="table-yui-kit__th colored table-yui-kit__th_essense"
                 data-testid="ResultWork-TheadRow1-Essence"
                 colspan="4"
-                width="30%"
               >
                 Сущность
               </th>
@@ -74,7 +79,6 @@
                 data-testid="ResultWork-TheadRow1-1Item"
                 class="table-yui-kit__th colored"
                 colspan="3"
-                width="30%"
               >
                 За 1 шт.
               </th>
@@ -82,7 +86,6 @@
                 data-testid="ResultWork-TheadRow1-1Item"
                 class="table-yui-kit__th colored"
                 colspan="3"
-                width="30%"
               >
                 За партию
               </th>
@@ -90,9 +93,8 @@
                 class="table-yui-kit__th colored"
                 data-testid="ResultWork-TheadRow2-AllTime"
                 rowspan="2"
-                width="5%"
               >
-                Всего, н.ч.
+                Всего н.ч.
               </th>
             </tr>
 
@@ -104,7 +106,6 @@
                 class="table-yui-kit__th table-yui-kit__th_no-rounded colored"
                 data-testid="ResultWork-TheadRow2-Type"
                 scope="col"
-                width="5%"
               >
                 Тип
               </th>
@@ -112,7 +113,6 @@
                 class="table-yui-kit__th colored"
                 data-testid="ResultWork-TheadRow2-Designation"
                 scope="col"
-                width="10%"
               >
                 Обозначение
               </th>
@@ -120,15 +120,13 @@
                 class="table-yui-kit__th colored"
                 scope="col"
                 data-testid="ResultWork-TheadRow2-Name"
-                width="10%"
               >
                 Наименование
               </th>
               <th
-                class="table-yui-kit__th colored"
+                class="table-yui-kit__th colored table-yui-kit__th_quantity"
                 data-testid="ResultWork-TheadRow2-Quantity"
                 scope="col"
-                width="10%"
               >
                 Кол-во
               </th>
@@ -136,49 +134,63 @@
                 class="table-yui-kit__th colored"
                 scope="col"
                 data-testid="ResultWork-TheadRow2-PreTime"
-                width="10%"
               >
-                Подготовительное время, Н.Ч.
+                <AbbreviatedText
+                  short="Подг. вр., Н.Ч."
+                  full="Подготовительное время Н.Ч."
+                />
               </th>
               <th
                 class="table-yui-kit__th colored"
                 scope="col"
                 data-testid="ResultWork-TheadRow2-AuxTime"
-                width="10%"
               >
-                Вспомогательное время, Н.Ч.
+                <AbbreviatedText
+                  short="Всп. вр., Н.Ч."
+                  full="Вспомогательное время Н.Ч."
+                />
               </th>
               <th
                 class="table-yui-kit__th table-yui-kit__th_no-rounded colored"
                 scope="col"
                 data-testid="ResultWork-TheadRow2-MachTime"
-                width="10%"
               >
-                Машинное время, Н.Ч.
+                <AbbreviatedText
+                  short="Маш. вр., Н.Ч."
+                  full="Машинное время Н.Ч."
+                />
               </th>
               <th
                 class="table-yui-kit__th colored"
                 scope="col"
                 data-testid="ResultWork-TheadRow2-PreparationTime"
-                width="20%"
               >
-                Подготовительное время, н.ч.
+                <AbbreviatedText
+                  short="Подг. вр., Н.Ч."
+                  full="Подготовительное время Н.Ч."
+                />
               </th>
               <th
                 class="table-yui-kit__th colored"
                 data-testid="ResultWork-TheadRow2-HelperTime"
-                width="20%"
                 scope="col"
               >
-                Вспомогательное время, н.ч.
+                <AbbreviatedText
+                  short="Всп. вр., Н.Ч."
+                  full="Вспомогательное время Н.Ч."
+                  position="bottom-right"
+                />
               </th>
               <th
                 class="table-yui-kit__th table-yui-kit__th_no-rounded colored"
                 data-testid="ResultWork-TheadRow2-MachineTime"
                 scope="col"
-                width="40%"
               >
-                Машинное время, н.ч.
+                <AbbreviatedText
+                  short="Маш. вр., Н.Ч."
+                  full="Машинное время Н.Ч."
+                  position="bottom-right"
+                />
               </th>
             </tr>
             <tr class="table-yui-kit__tr table-yui-kit__tr-search">
@@ -210,14 +222,16 @@
                 class="table-yui-kit__td result-work__table-tbody__td-popover"
                 data-testid="ResultWork-TbodyRow-More"
               >
-                <YPopover
-                  :options="[
-                    {
-                      value: 'Примечание',
-                      function: () => openDescription(mark.description)
-                    }
-                  ]"
-                />
+                <YTooltip hint="Примечание" position="top-left" size="small">
+                  <YPopover
+                    :options="[
+                      {
+                        value: 'Примечание',
+                        function: () => openDescription(mark.description)
+                      }
+                    ]"
+                  />
+                </YTooltip>
               </td>
               <td
                 class="table-yui-kit__td"
@@ -254,7 +268,7 @@
                 class="table-yui-kit__td"
                 data-testid="ResultWork-TbodyRow-Type"
               >
-                {{ mark?.assemble ? 'Сборка' : 'Металлообработка' }}
+                {{ mark?.assemble ? 'Сборка' : 'Деталь' }}
               </td>
               <td
                 class="table-yui-kit__td"
@@ -350,12 +364,17 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { computed, onDeactivated, onMounted, reactive, watch } from 'vue';
-import { useUsersStore } from '@/stores/users';
-import { useMarkStore } from '@/stores/marks';
-import ModalDescription from '@/UI/ModalDescription';
+import print from 'print-js';
 import { handleScroll } from '@/utils/pagination';
 import { OperationTime } from '@sep-erp-server/zod-shared';
-import print from 'print-js';
+
+import { useUsersStore } from '@/stores/users';
+import { useMarkStore } from '@/stores/marks';
+
+import ModalDescription from '@/UI/ModalDescription';
+import AbbreviatedText from '@/components/ResultWork/AbbreviatedText';
+
+import { ONE_DAY } from '@/utils';
 import type { IRangeForDatePicker } from 'sep-yui';
 import type { IResultWorkTableProps } from './interfaces/interfaces';
 
@@ -398,25 +417,39 @@ const clearPaginationData = () => {
   marksStore.clearMarksData();
 };
 
-watch([() => obj.value?.typeOperation, () => obj.value?.userIds], async () => {
-  state.loader = true;
-  clearPaginationData();
-  await updateData(obj.value);
-  state.loader = false;
-});
+watch(
+  [() => obj.value?.typeOperation, () => obj.value?.userIds],
+  async (newValue, OldValue) => {
+    clearPaginationData();
+    if (obj.value?.typeOperation === null || obj.value?.userIds === null) {
+      state.searchData = '';
+    }
+    if (newValue[0] !== OldValue[0]) {
+      state.searchData = '';
+    }
+    state.loader = true;
+    await updateData(obj.value);
+    state.loader = false;
+  }
+);
 
 const wrapDate = (
   dateRange: IRangeForDatePicker
 ): { start: string; end: string } => ({
-  start: dateRange?.start.toString() || new Date(1985, 1, 1).toString(),
-  end: dateRange?.end.toString() || new Date().toString()
+  start: dateRange?.start
+    ? new Date(dateRange?.start?.getTime() + ONE_DAY).toString()
+    : new Date(1985, 1, 1).toString(),
+  end: dateRange?.end?.toString() || new Date().toString()
 });
 
 watch(
-  () => props.dateRange,
+  [() => props.dateRange.start, () => props.dateRange.end],
   async newValue => {
-    state.dateRange = wrapDate(newValue);
     state.loader = true;
+    state.dateRange = wrapDate({
+      start: newValue[0],
+      end: newValue[1]
+    });
     clearPaginationData();
     await updateData(obj.value);
     state.loader = false;
@@ -441,6 +474,7 @@ const updateData = async (dataObject?: any): Promise<void> => {
     dateRange: state.dateRange
   });
 };
+
 const paginationFetch = async () => {
   state.loader = true;
   state.page += 1;
@@ -473,11 +507,12 @@ const printPage = (): void => {
 onMounted(async () => {
   state.loader = true;
   marksStore.clearMarksData();
+  clearPaginationData();
 
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
 
   state.dateRange = wrapDate(props.dateRange);
-  await updateData();
+  await updateData(obj.value);
 
   obj.value = {
     users: state.getUsers
@@ -488,16 +523,22 @@ onMounted(async () => {
 
 onDeactivated(() => {
   marksStore.clearMarksData();
+  clearPaginationData();
 });
 </script>
 <style scoped>
 table.table-yui-kit {
-  width: 120%;
   border: none;
   margin-top: 0;
+  table-layout: fixed;
   & th.table-yui-kit__th,
   td.table-yui-kit__td {
     font-size: 14px;
+  }
+  & th.table-yui-kit__th {
+    padding: 6px;
+    word-wrap: break-word;
+    overflow: visible;
   }
   & tr.table-yui-kit__tr.table-yui-kit__tr-search:hover {
     --background: var(--white);
@@ -508,6 +549,35 @@ table.table-yui-kit {
   }
   & td.table-yui-kit__td:nth-child(n + 10) {
     text-align: center;
+  }
+}
+
+table.table-yui-kit {
+  width: 100%;
+  & th.table-yui-kit__th:first-child {
+    width: 33px;
+  }
+  & th.table-yui-kit__th:nth-child(2) {
+    width: 68px;
+  }
+  & th.table-yui-kit__th:nth-child(3) {
+    width: 110px;
+  }
+  & th.table-yui-kit__th:nth-child(4) {
+    width: 170px;
+  }
+  & th.table-yui-kit__th:nth-child(5) {
+    width: 100px;
+  }
+  & th.table-yui-kit__th:nth-child(6) {
+    width: 190px;
+  }
+  & th.table-yui-kit__th:nth-child(8),
+  th.table-yui-kit__th:nth-child(9) {
+    width: 240px;
+  }
+  & th.table-yui-kit__th:last-child {
+    width: 60px;
   }
 }
 
@@ -526,18 +596,17 @@ table.table-yui-kit thead.table-yui-kit__thead {
 table.table-yui-kit th.table-yui-kit__th.table-yui-kit__th_no-rounded {
   border-top-left-radius: 0;
   border-top-right-radius: 0;
+  &:last-child {
+    border-right: 0.5px solid var(--grey13);
+  }
 }
 
-table.table-yui-kit tbody.table-yui-kit__tbody {
-  height: 100%;
-}
-
-.result-work__table {
+.result-work__section {
   padding: 15px;
-  overflow-x: scroll;
-  table-layout: fixed;
   background: var(--white);
   border-radius: 10px;
+  overflow-x: hidden;
+  min-width: calc(100vw - 265px);
 }
 
 .result-work__table-section {
@@ -550,10 +619,21 @@ table.table-yui-kit tbody.table-yui-kit__tbody {
 }
 
 .result-work__table-scroll {
-  height: 58vh;
+  height: calc(100vh - 335px);
   overflow: scroll;
+  display: grid;
+  align-content: start;
   padding: 0;
   margin: 0;
+}
+table.table-yui-kit td.result-work__table-tbody__td-popover {
+  & :deep(.popover-yui-kit__wrapper) {
+    color: var(--grey4);
+    &:hover,
+    &.active-yui-kit {
+      color: var(--border-blue);
+    }
+  }
 }
 
 tr.table-yui-kit__tr.result-work__table-tr2,
@@ -563,7 +643,41 @@ tr.table-yui-kit__tr.result-work__table-tr2:hover {
 
 table.table-yui-kit th.table-yui-kit__td-search {
   div.search-yui-kit.table-yui-kit__td-search__input {
-    width: 55% !important;
+    width: 566px !important;
+  }
+}
+
+table.table-yui-kit td.table-yui-kit__td:first-child {
+  overflow: visible;
+}
+
+col.result-work__table-tr2__col-type {
+  width: 90px;
+}
+
+col.result-work__table-tr2__col-designation {
+  width: 110px;
+}
+
+col.result-work__table-tr2__col-name {
+  width: 150px;
+}
+
+col.result-work__table-tr2__col-count {
+  width: 70px;
+}
+
+.tooltip-yui-kit {
+  width: 100% !important;
+}
+
+.tooltip-yui-kit__hint {
+  z-index: 10 !important;
+}
+
+:deep(.tooltip-yui-kit:has(.popover-yui-kit__wrapper.active-yui-kit)) {
+  & .tooltip-yui-kit__hint_show {
+    display: none;
   }
 }
 </style>

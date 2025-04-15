@@ -104,6 +104,7 @@ const banned = async () => {
 <style scoped>
 main {
   display: grid;
+  justify-content: start;
 }
 
 h3 {

@@ -1,39 +1,81 @@
 <template>
-  <div>
-    <h3>Металлообработка склад</h3>
+  <div data-testid="MetalloworkingSclad-MetallProcessingSclad">
+    <h3 data-testid="MetalloworkingSclad-MetallProcessingSclad-Title">
+      Металлообработка склад
+    </h3>
 
-    <h4>Сортировка по родителю:</h4>
-    <SelectObject @unmount="unmountSelectObject" ref="selectObjectRef" />
-
-    <div class="table_block">
-      <div class="filters">
-        <div class="filter-resp">
-          <strong style="margin-left: 20px">Фильтрация по сборщикам:</strong>
-          <img
-            src="@/assets/img/link.jpg"
-            @click="selectUser()"
-            class="link_img"
-            atl="Показать"
-          />
-        </div>
-        <ShipmentList
-          ref="shipmentListRef"
-          :modelsInclude="[IzdType.detal]"
-          @unmount_set="toSetOrders"
-          @unmount_set_work="toSetOrdersMetal"
-          @update_data="clearAllMetallworking"
-        />
-      </div>
+    <h4 data-testid="MetalloworkingSclad-SortedByParent">
+      Сортировка по родителю:
+    </h4>
+    <SelectObject
+      @unmount="unmountSelectObject"
+      :is-show-detal="false"
+      ref="selectObjectRef"
+      data-testid="MetalloworkingSclad-SelectObject"
+    />
+    <div
+      class="filter-resp"
+      data-testid="MetalloworkingSclad-FiltersSection-FilterResp"
+    >
+      <strong data-testid="MetalloworkingSclad-FiltersSection-FilterLabel"
+        >Фильтрация по сборщикам:</strong
+      >
+      <img
+        src="@/assets/img/link.jpg"
+        @click="selectUser"
+        class="link_img"
+        atl="Показать"
+        data-testid="MetalloworkingSclad-FiltersSection-SelectUserImage"
+      />
+    </div>
+    <div
+      style="margin-top: 20px; display: flex; gap: 10px"
+      data-testid="MetalloworkingSclad-FiltersSection-Wrapper"
+    >
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="state.isShowShipments = !state.isShowShipments"
+        data-testid="MetalloworkingSclad-FiltersSection-PlanHidden"
+      >
+        {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+      </button>
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="cleanSelectedShipments"
+        data-testid="MetalloworkingSclad-FiltersSection-ClearFilters"
+      >
+        Сбросить все фильтры
+      </button>
+    </div>
+    <div
+      class="table_block"
+      data-testid="MetalloworkingSclad-FiltersSection-Container"
+    >
+      <ShipmentList
+        v-if="state.isShowShipments"
+        ref="shipmentListRef"
+        :modelsInclude="[IzdType.detal]"
+        @unmount_set="toSetOrders"
+        @unmount_set_work="toSetOrdersMetal"
+        @update_data="clearAllMetallworking"
+        data-testid="MetalloworkingSclad-FiltersSection-ShipmentList"
+      />
 
       <div
         class="scroll-table"
         @scroll="callPagination"
-        style="margin-left: 5px"
+        data-testid="MetalloworkingSclad-ScrollTable"
       >
-        <table id="tablebody">
-          <tbody class="fixed_table_85">
-            <tr>
-              <th id="th1">
+        <table id="tablebody" data-testid="MetalloworkingSclad-DetailsTable">
+          <thead
+            class="fixed_table_85"
+            data-testid="MetalloworkingSclad-DetailsTableHeader-TableBody"
+          >
+            <tr data-testid="MetalloworkingSclad-DetailsTableHeader-HeaderRow">
+              <th
+                id="th1"
+                data-testid="MetalloworkingSclad-DetailsTableHeader-NumberColumn"
+              >
                 №
                 <input
                   type="checkbox"
@@ -43,7 +85,10 @@
                   @change="thToggleShow('th1')"
                 />
               </th>
-              <th id="th2">
+              <th
+                id="th2"
+                data-testid="MetalloworkingSclad-DetailsTableHeader-ImageColumn"
+              >
                 Изображение
                 <input
                   type="checkbox"
@@ -53,8 +98,11 @@
                   @change="thToggleShow('th2')"
                 />
               </th>
-              <th id="th3">
-                Обозначение Детали
+              <th
+                id="th3"
+                data-testid="MetalloworkingSclad-DetailsTableHeader-DesignationColumn"
+              >
+                Обозначение
                 <input
                   type="checkbox"
                   id="checbox_th"
@@ -63,8 +111,11 @@
                   @change="thToggleShow('th3')"
                 />
               </th>
-              <th id="th4">
-                Наименование Детали
+              <th
+                id="th4"
+                data-testid="MetalloworkingSclad-DetailsTableHeader-NameColumn"
+              >
+                Наименование
                 <input
                   type="checkbox"
                   id="checbox_th"
@@ -73,7 +124,10 @@
                   @change="thToggleShow('th4')"
                 />
               </th>
-              <th id="th5">
+              <th
+                id="th5"
+                data-testid="MetalloworkingSclad-DetailsTableHeader-OrderedColumn"
+              >
                 Заказано
                 <input
                   type="checkbox"
@@ -83,7 +137,23 @@
                   @change="thToggleShow('th5')"
                 />
               </th>
-              <th id="th6">
+              <th
+                id="th16"
+                data-testid="MetalloworkingSclad-DetailsTableHeader-UrgencyDateColumn"
+              >
+                Дата по срочности
+                <input
+                  type="checkbox"
+                  id="checbox_th"
+                  v-if="state.starting_print"
+                  :checked="showOrHiddenTh('th16')"
+                  @change="thToggleShow('th16')"
+                />
+              </th>
+              <th
+                id="th6"
+                data-testid="MetalloworkingSclad-DetailsTableHeader-PlannedShipmentDateColumn"
+              >
                 Дата план. отгрузки
                 <input
                   type="checkbox"
@@ -93,7 +163,10 @@
                   @change="thToggleShow('th6')"
                 />
               </th>
-              <th id="th7">
+              <th
+                id="th7"
+                data-testid="MetalloworkingSclad-DetailsTableHeader-ShipmentsColumn"
+              >
                 Заказы
                 <input
                   type="checkbox"
@@ -103,7 +176,10 @@
                   @change="thToggleShow('th7')"
                 />
               </th>
-              <th id="th8">
+              <th
+                id="th8"
+                data-testid="MetalloworkingSclad-DetailsTableHeader-WarehouseRequirementsColumn"
+              >
                 Потребность по заказам склада
                 <input
                   type="checkbox"
@@ -113,7 +189,10 @@
                   @change="thToggleShow('th8')"
                 />
               </th>
-              <th id="th9">
+              <th
+                id="th9"
+                data-testid="MetalloworkingSclad-DetailsTableHeader-DeficitWithMinBalanceColumn"
+              >
                 Дефицит с уч. мин. остатка
                 <input
                   type="checkbox"
@@ -123,7 +202,10 @@
                   @change="thToggleShow('th9')"
                 />
               </th>
-              <th id="th10">
+              <th
+                id="th10"
+                data-testid="MetalloworkingSclad-DetailsTableHeader-QuantityOnWarehouseColumn"
+              >
                 Кол-во на складе
                 <input
                   type="checkbox"
@@ -133,7 +215,10 @@
                   @change="thToggleShow('th10')"
                 />
               </th>
-              <th id="th11">
+              <th
+                id="th11"
+                data-testid="MetalloworkingSclad-DetailsTableHeader-OperationsColumn"
+              >
                 Операции
                 <input
                   type="checkbox"
@@ -143,7 +228,10 @@
                   @change="thToggleShow('th11')"
                 />
               </th>
-              <th id="th12">
+              <th
+                id="th12"
+                data-testid="MetalloworkingSclad-DetailsTableHeader-CompletionPercentageColumn"
+              >
                 Готовность в %
                 <input
                   type="checkbox"
@@ -153,7 +241,10 @@
                   @change="thToggleShow('th12')"
                 />
               </th>
-              <th id="th13">
+              <th
+                id="th13"
+                data-testid="MetalloworkingSclad-DetailsTableHeader-EditColumn"
+              >
                 Редактировать
                 <input
                   type="checkbox"
@@ -163,7 +254,11 @@
                   @change="thToggleShow('th13')"
                 />
               </th>
-              <th style="cursor: pointer" id="th14">
+              <th
+                style="cursor: pointer"
+                id="th14"
+                data-testid="MetalloworkingSclad-DetailsTableHeader-SelectColumn"
+              >
                 <unicon
                   name="check"
                   fill="royalblue"
@@ -178,16 +273,26 @@
                 />
               </th>
             </tr>
-            <tr id="search_th">
-              <th colspan="4">
+            <tr
+              id="search_th"
+              data-testid="MetalloworkingSclad-DetailsTableHeader-SearchRow"
+            >
+              <th
+                colspan="4"
+                data-testid="MetalloworkingSclad-DetailsTableHeader-SearchLabelCell"
+              >
                 <Search
                   :placeholder="'Поиск по артиклу, наименованию и заготовки'"
                   @unmount="keySearch"
+                  data-testid="MetalloworkingSclad-DetailsTableHeader-SearchInput"
                 />
               </th>
-              <th colspan="13"></th>
+              <th
+                colspan="13"
+                data-testid="MetalloworkingSclad-DetailsTableHeader-SearchEmptyCell"
+              ></th>
             </tr>
-          </tbody>
+          </thead>
           <tbody>
             <tr
               v-for="(metalowork, inx) of state.getMetaloworkings"
@@ -201,30 +306,32 @@
                   ? 'delete_operation td-row'
                   : 'td-row'
               "
+              :data-testid="`MetalloworkingSclad-MetaloworkingTable-TableRow-${metalowork?.id}`"
             >
-              <td id="th1">{{ inx + 1 }}</td>
-              <td id="th2">
-                <img
-                  v-if="metalowork?.detal?.ava_path"
-                  width="100"
-                  height="100"
-                  :src="state.pathCDN + metalowork?.detal?.ava_path"
-                  alt=""
-                />
-                <img
-                  v-else
-                  width="100"
-                  height="100"
-                  src="@/assets/img/not_fount_img.jpg"
-                  alt=""
-                />
+              <td
+                id="th1"
+                :data-testid="`MetalloworkingSclad-MetaloworkingTable-NumberCell-${metalowork?.id}`"
+              >
+                {{ inx + 1 }}
               </td>
-              <td npo-copy npo-copy-contentid="th3">
+              <td
+                id="th2"
+                :data-testid="`MetalloworkingSclad-MetaloworkingTable-ImageCell-${metalowork?.id}`"
+              >
+                <AvaTable :document-path="metalowork?.detal?.ava_path" />
+              </td>
+              <td
+                id="th3"
+                npo-copy
+                npo-copy-content
+                :data-testid="`MetalloworkingSclad-MetaloworkingTable-DesignationCell-${metalowork?.id}`"
+              >
                 {{ metalowork?.detal?.designation || 'Нет детали' }}
               </td>
               <!-- Обозначение Детали -->
               <td
                 id="th4"
+                :data-testid="`MetalloworkingSclad-MetaloworkingTable-NameCell-${metalowork?.id}`"
                 @dblclick="showInformIzdel(metalowork?.detal.id)"
                 npo-copy
                 npo-copy-content
@@ -232,7 +339,11 @@
                 {{ metalowork?.detal?.name || 'Нет детали' }}
               </td>
               <!-- Наименование Детали -->
-              <td id="th5" class="center tooltip">
+              <td
+                id="th5"
+                class="center"
+                :data-testid="`MetalloworkingSclad-MetaloworkingTable-OrderedCell-${metalowork?.id}`"
+              >
                 {{
                   moreMinNull(
                     metalowork.kolvo_shipments - metalowork.kolvo_create
@@ -240,32 +351,65 @@
                 }}
               </td>
               <!-- Заказано -->
-              <td id="th6" class="center">
+              <td
+                id="th16"
+                class="center"
+                :data-testid="`MetalloworkingSclad-MetaloworkingTable-UrgencyDateCell-${metalowork?.id}`"
+              >
+                {{ returnUrgencyDate(metalowork) }}
+              </td>
+              <!-- Дата по срочности -->
+              <td
+                id="th6"
+                class="center"
+                :data-testid="`MetalloworkingSclad-MetaloworkingTable-PlannedShipmentDateCell-${metalowork?.id}`"
+              >
                 {{ compareShipmentWorkingDate(metalowork) }}
               </td>
               <!-- Дата план отгрузки -->
-              <td id="th7" class="center">
+              <td
+                id="th7"
+                class="center"
+                :data-testid="`MetalloworkingSclad-MetaloworkingTable-ShipmentsCell-${metalowork?.id}`"
+              >
                 <img
                   src="@/assets/img/link.jpg"
                   @click="returnShipmentsDateModal(metalowork?.detal)"
                   class="link_img"
+                  :data-testid="`MetalloworkingSclad-MetaloworkingTable-ShipmentsCell-Image${metalowork?.id}`"
                   atl="Показать"
                 />
               </td>
               <!-- Заказы -->
-              <td id="th8" class="center">
+              <td
+                id="th8"
+                class="center"
+                :data-testid="`MetalloworkingSclad-MetaloworkingTable-ScladRequirementsCell-${metalowork?.id}`"
+              >
                 {{ metalowork?.detal?.deficit_by_sclad }}
               </td>
               <!-- Потребность по заказам покупателя -->
-              <td id="th9" class="center">
+              <td
+                id="th9"
+                class="center"
+                :data-testid="`MetalloworkingSclad-MetaloworkingTable-DeficitCell-${metalowork?.id}`"
+              >
                 {{ returnDificits(metalowork?.detal) }}
               </td>
               <!-- Дефицит с уч. мин. остатка -->
-              <td id="th10" class="center">
+              <td
+                id="th10"
+                class="center"
+                :data-testid="`MetalloworkingSclad-MetaloworkingTable-WarehouseQuantityCell-${metalowork?.id}`"
+              >
                 {{ metalowork?.detal?.quantity }}
               </td>
               <!-- Кол-во на складе -->
-              <td id="th11" class="center">
+              <td
+                id="th11"
+                class="center"
+                :data-testid="`MetalloworkingSclad-MetaloworkingTable-OperationsCell-${metalowork?.id}`"
+              >
                 <p>{{ showOperationLength(metalowork) }}</p>
                 <img
                   src="@/assets/img/link.jpg"
@@ -277,16 +421,26 @@
               <!-- Операции -->
               <td
                 id="th12"
+                :data-testid="`MetalloworkingSclad-MetaloworkingTable-CompletionPercentageCell-${metalowork?.id}`"
                 v-if="metalowork.precentCreated >= 100"
-                :class="'success_operation tooltip center'"
+                :class="'success_operation center'"
               >
                 <span>{{ metalowork.precentCreated }}%</span>
               </td>
-              <td id="th12" v-else :class="'work_operation tooltip center'">
+              <td
+                id="th12"
+                :data-testid="`MetalloworkingSclad-MetaloworkingTable-CompletionPercentageCell-${metalowork?.id}`"
+                v-else
+                :class="'work_operation center'"
+              >
                 <span>{{ metalowork.precentCreated }}%</span>
               </td>
               <!-- Готовность -->
-              <td id="th13" class="center">
+              <td
+                id="th13"
+                class="center"
+                :data-testid="`MetalloworkingSclad-MetaloworkingTable-EditCell-${metalowork?.id}`"
+              >
                 <!-- Здесь открывается модальное окно со всеми металлообработками -->
                 <img
                   src="@/assets/img/link.jpg"
@@ -295,7 +449,11 @@
                   atl="Показать"
                 />
               </td>
-              <td id="th14" class="center">
+              <td
+                id="th14"
+                class="center"
+                :data-testid="`MetalloworkingSclad-MetaloworkingTable-SelectCell-${metalowork?.id}`"
+              >
                 <div
                   class="center_block checkbox_parent"
                   style="border: none; border-bottom: 1px solid #e4e4e4ce"
@@ -308,60 +466,87 @@
               </td>
             </tr>
           </tbody>
-
-          <tbody></tbody>
         </table>
       </div>
     </div>
-    <div class="container__out-btn-control">
-      <div class="btn-control out-btn-control wh_70p">
+    <div
+      class="container__out-btn-control"
+      data-testid="MetalloworkingSclad-PrintControls-Container"
+    >
+      <div
+        class="btn-control out-btn-control wh_70p"
+        data-testid="MetalloworkingSclad-PrintControls-ButtonContainer"
+      >
         <button
           class="btn-small"
           v-if="!state.starting_print"
           @click="state.starting_print = true"
+          data-testid="MetalloworkingSclad-PrintControls-SelectColumnsButton"
         >
           Выбрать столбцы для печати
         </button>
-        <button class="btn-small" v-else @click="printPage">Печать</button>
-        <button class="btn-small" @click="exportToExcel">
+        <button
+          class="btn-small"
+          v-else
+          @click="printPage"
+          data-testid="MetalloworkingSclad-PrintControls-PrintButton"
+        >
+          Печать
+        </button>
+        <button
+          class="btn-small"
+          @click="exportToExcel"
+          data-testid="MetalloworkingSclad-PrintControls-ExportExcelButton"
+        >
           Экспорт в EXCEL
         </button>
         <button
           v-if="state.hasAcess"
           class="btn-small btn-del"
           @click="toArchive"
+          data-testid="MetalloworkingSclad-PrintControls-ArchiveButton"
         >
           Переместить в архив
         </button>
       </div>
     </div>
+
     <ModalDescription
       v-if="state.description"
       :key="state.descriptionKey"
       :parametrs="state.description"
+      :data-testid="`MetalloworkingSclad-PrintControls-ModalDescription${state.descriptionKey}`"
     />
+
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
       :key="state.keyWhenModalGenerateFileOpen"
+      :data-testid="`MetalloworkingSclad-PrintControls-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
+
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
       :acess="state.hasAcess"
+      :data-testid="`MetalloworkingSclad-PrintControls-ModalShipmentsToIzed${state.idForSchipment}`"
     />
+
     <ModalDetal
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
+      :data-testid="`MetalloworkingSclad-PrintControls-ModalDetal${state.parametrs_detal}`"
     />
+
     <ModalWorkersForIzd
       v-if="state.WorkersForIzdKey && state.WorkersForIzdIzd && state.hasAcess"
       :metall="state.WorkersForIzdArr"
       :key="state.WorkersForIzdKey"
       :izd="state.WorkersForIzdIzd"
+      :data-testid="`MetalloworkingSclad-PrintControls-ModalWorkersForIzd${state.WorkersForIzdKey}`"
     />
 
     <ModalPromptMini
@@ -369,22 +554,32 @@
       :text="'Перенести ' + state.seleciton_tr.length + ' в архив?'"
       :key="state.promtKeys"
       @unmount="unmount_promt"
+      :data-testid="`MetalloworkingSclad-PrintControls-ModalPromptMini${state.promtKeys}`"
     />
+
     <ModalUsersList
-      v-if="state.keyModalUser"
-      :key="state.keyModalUser"
-      :get_one="true"
+      v-if="state.showUserModal"
+      :get-one="true"
+      @close="state.showUserModal = false"
+      :users-list="[state.responsibleUserId]"
+      :open-modal="state.showUserModal"
       @unmount="unmount_user"
+      :data-testid="`MetalloworkingSclad-PrintControls-ModalUsersList${state.keyModalUser}`"
     />
+
     <ModalOperationPathMetaloworking
       @unmount="unmount_operation_path_metal"
       :metaloworkingId="state.metaloworking_props.id"
       v-if="state.showOperationPathModal"
       :key="state.keyOperationPathModal"
       :acess="state.hasAcess"
+      :data-testid="`MetalloworkingSclad-PrintControls-ModalOperationPathMetaloworking${state.keyOperationPathModal}`"
     />
 
-    <Loader v-if="state.loader" />
+    <Loader
+      v-if="state.loader"
+      data-testid="MetalloworkingSclad-PrintControls-Loader"
+    />
   </div>
 </template>
 <script setup lang="ts">
@@ -398,8 +593,11 @@
 import print from 'print-js';
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { moreMinusNum, returnDificit } from '@sep-erp-server/zod-shared';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
+import {
+  dateToFormat,
+  moreMinusNum,
+  returnDificit
+} from '@sep-erp-server/zod-shared';
 import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
@@ -422,6 +620,7 @@ import {
   eSelectSpan,
   statusWorkings
 } from '@sep-erp-server/zod-shared';
+import AvaTable from '@/UI/AvaTable';
 
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
@@ -458,9 +657,11 @@ const state = reactive({
   keyOperationPathModal: random(1, 999),
   showOperationPathModal: false,
   currentPage: 0,
+  showUserModal: false,
   isScrolling: false,
   isArchive: false,
   detalIds: [],
+  shipmentId: null,
   searchString: '',
   starting_print: false,
   parentData: {
@@ -474,7 +675,6 @@ const state = reactive({
   getMetaloworkingsCount: computed(
     () => metalWorkingStore.getMetaloworkingsCount
   ),
-  pathCDN: computed(() => PATH_TO_FILE_CDN),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',
@@ -482,7 +682,8 @@ const state = reactive({
       'stockOrderMetalworking',
       true
     )
-  )
+  ),
+  isShowShipments: false
 });
 const { showOrHiddenTh, thToggleShow } = usePrintTable(state.hide_ths_print);
 const unmount_operation_path_metal = async metall => {
@@ -498,6 +699,9 @@ const selectUser = () => {
   state.keyModalUser = random(1, 999);
 };
 
+const returnUrgencyDate = metall =>
+  dateToFormat(metall?.shipment?.date_by_urgency);
+
 const unmount_user = async user => {
   if (user?.id) {
     state.loader = true;
@@ -506,6 +710,8 @@ const unmount_user = async user => {
     await updateData();
     state.loader = false;
   }
+  state.showUserModal = true;
+  state.keyModalUser = null;
 };
 
 const unmountSelectObject = async data => {
@@ -517,7 +723,7 @@ const unmountSelectObject = async data => {
   const { select_type, obj } = data;
 
   state.loader = true;
-  shipmentListRef.value.clearFilter();
+  shipmentListRef.value?.clearFilter();
   clearPaginationData();
   metalWorkingStore.clearAllMetallworkingData();
 
@@ -580,21 +786,25 @@ const moreMinNull = num => {
 const keySearch = async str => {
   state.responsibleUserId = null;
   state.loader = true;
-  metalWorkingStore.clearAllMetallworkingData();
+
   if (state.detalIds.length) {
-    shipmentListRef.value.clearFilter();
+    shipmentListRef.value?.clearFilter();
   }
 
   if (state.parentData.parentType) {
     selectObjectRef.value.clear();
   }
+
+  metalWorkingStore.clearAllMetallworkingData();
+  state.detalIds = [];
+  state.shipmentId = null;
+  clearPaginationData();
+  state.searchString = str;
   state.parentData = {
     parentType: null,
     parentId: null
   };
-  state.detalIds = [];
-  clearPaginationData();
-  state.searchString = str;
+
   await updateData();
   state.loader = false;
 };
@@ -642,10 +852,13 @@ const exportToExcel = async () => {
   link.remove();
 };
 
-const toSetOrders = async shipments => {
+const toSetOrders = async shipment => {
   state.loader = true;
   await selectObjectRef.value.clearObject();
-  await clearAllMetallworking({ detalIds: shipments.detal_ids });
+  await clearAllMetallworking({
+    detalIds: shipment.detal_ids,
+    shipmentId: shipment.id
+  });
   state.loader = false;
 };
 
@@ -702,6 +915,7 @@ const updateData = async () => {
   await metalWorkingStore.fetchMetaloworkingPagination({
     page: state.currentPage,
     isBan: state.isArchive,
+    shipmentId: state.shipmentId,
     parentData: state.parentData,
     detalIds: state.detalIds,
     searchString: state.searchString,
@@ -724,6 +938,7 @@ const clearAllMetallworking = async (data?) => {
     parentId: null
   };
   state.responsibleUserId = null;
+  state.shipmentId = data?.shipmentId ? data.shipmentId : null;
   state.detalIds = data?.detalIds?.length ? data.detalIds : [];
   clearPaginationData();
   await updateData();
@@ -731,10 +946,12 @@ const clearAllMetallworking = async (data?) => {
 };
 
 const paginationFetch = async () => {
-  state.loader = true;
-  state.currentPage += 1;
-  await updateData();
-  state.loader = false;
+  if (state.getMetaloworkings.length) {
+    state.loader = true;
+    state.currentPage += 1;
+    await updateData();
+    state.loader = false;
+  }
 };
 
 const callPagination = event => {
@@ -748,6 +965,12 @@ const callPagination = event => {
     el: document
   });
 };
+
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllMetallworking();
+};
+
 onMounted(async () => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
@@ -757,13 +980,9 @@ onMounted(async () => {
 });
 </script>
 <style scoped>
-.filters {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
 .table_block {
   display: flex;
+  gap: 5px;
 }
 #operation > p {
   font-size: small;
@@ -778,10 +997,12 @@ onMounted(async () => {
 .block .btn {
   margin: 0px;
 }
+
 td {
   width: 100px;
-  word-break: break-all;
+  word-break: break-word;
 }
+
 .sort_span {
   margin-left: 50px;
   display: flex;
@@ -799,7 +1020,7 @@ td {
 .scroll-table {
   user-select: none;
   width: 100%;
-  height: 90vh !important;
+  height: 67vh !important;
   overflow-y: scroll;
 }
 

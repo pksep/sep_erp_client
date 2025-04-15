@@ -1,42 +1,71 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3 v-if="props.typeInstrument == 3">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalBaseTool-LeftClose"
+    ></div>
+    <div :class="destroyModalRight" data-testid="ModalBaseTool-RightContent">
+      <div :style="hiddens" data-testid="ModalBaseTool-Hiddens">
+        <h3
+          v-if="props.typeInstrument == 3"
+          data-testid="ModalBaseTool-TitleMeasurement"
+        >
           Добавление меритального инструмента
         </h3>
-        <h3 v-else-if="props.typeInstrument == 2">Добавление оснастки</h3>
-        <h3 v-else>Добавление инструмента</h3>
-        <div class="type-issue">
+        <h3
+          v-else-if="props.typeInstrument == 2"
+          data-testid="ModalBaseTool-TitleTool"
+        >
+          Добавление оснастки
+        </h3>
+        <h3 v-else data-testid="ModalBaseTool-TitleInstrument">
+          Добавление инструмента
+        </h3>
+        <div class="type-issue" data-testid="ModalBaseTool-TypeIssue">
           <span
             ref="allRefs"
             class="active"
             @click="e => instansTools(0, e.target)"
+            data-testid="ModalBaseTool-TypeIssueAll"
             >Все</span
           >
-          <span ref="insRefs" @click="e => instansTools(1, e.target)"
+          <span
+            ref="insRefs"
+            @click="e => instansTools(1, e.target)"
+            data-testid="ModalBaseTool-TypeIssueInstrument"
             >Инструмент</span
           >
-          <span ref="osnRefs" @click="e => instansTools(2, e.target)"
+          <span
+            ref="osnRefs"
+            @click="e => instansTools(2, e.target)"
+            data-testid="ModalBaseTool-TypeIssueTool"
             >Оснастка</span
           >
-          <span ref="merRefs" @click="e => instansTools(3, e.target)"
+          <span
+            ref="merRefs"
+            @click="e => instansTools(3, e.target)"
+            data-testid="ModalBaseTool-TypeIssueMeasurement"
             >Мерительный инструмент</span
           >
         </div>
-        <div class="body_table_instr">
+        <div
+          class="body_table_instr"
+          data-testid="ModalBaseTool-BodyTableInstr"
+        >
           <DynamicComponentTable
             :title="'Тип (инструмента или оснастки)'"
             :items="state.allTypeInstrument"
             @search="searchType"
             @clickMat="clickTInstrument"
+            data-testid="ModalBaseTool-DynamicComponentTableType"
           />
           <DynamicComponentTable
             :title="'Подтип'"
             :items="state.allSubtypeInstrument"
             @search="searchPType"
             @clickMat="clickPTInstrument"
+            data-testid="ModalBaseTool-DynamicComponentTableSubtype"
           />
           <DynamicComponentTable
             :title="' Наименование (Марка / типоразмер)'"
@@ -44,13 +73,19 @@
             @search="searchName"
             @clickMat="clickPPTInstrument"
             @dbClickMat="dbClickPPTInstrument"
+            data-testid="ModalBaseTool-DynamicComponentTableName"
           />
         </div>
-        <div class="btn-control body_table_instr" v-if="state.hasAcess">
+        <div
+          class="btn-control body_table_instr"
+          v-if="state.hasAcess"
+          data-testid="ModalBaseTool-BodyTableInstrButtons"
+        >
           <button
             class="btn-small btn-add"
             v-if="!props.get_one"
             @click="addInstrumentToList"
+            data-testid="ModalBaseTool-BodyTableInstrSelectButton"
           >
             Выбрать
           </button>
@@ -58,28 +93,56 @@
             class="btn-small btn-add"
             v-if="props.get_one"
             @click="returnOneInstrument"
+            data-testid="ModalBaseTool-BodyTableInstrSelectOneButton"
           >
             Выбрать
           </button>
         </div>
-        <div v-if="state.instrumentList.length > 0">
-          <table>
-            <thead>
-              <tr>
-                <th>Выбранное</th>
-                <th>Действие</th>
+        <div
+          v-if="state.instrumentList.length > 0"
+          data-testid="ModalBaseTool-InstrumentList"
+        >
+          <table data-testid="ModalBaseTool-InstrumentListTable">
+            <thead data-testid="ModalBaseTool-InstrumentListTableHead">
+              <tr data-testid="ModalBaseTool-InstrumentListTableHeadRow">
+                <th data-testid="ModalBaseTool-InstrumentListTableHeadSelected">
+                  Выбранное
+                </th>
+                <th data-testid="ModalBaseTool-InstrumentListTableHeadAction">
+                  Действие
+                </th>
               </tr>
             </thead>
-            <tbody>
-              <tr v-for="instr of state.instrumentList" :key="instr">
-                <td>{{ instr.name }}</td>
-                <td class="delete_span" @click="delInstr(instr.id)">удалить</td>
+            <tbody data-testid="ModalBaseTool-InstrumentListTableBody">
+              <tr
+                v-for="instr of state.instrumentList"
+                :key="instr"
+                data-testid="ModalBaseTool-InstrumentListTableBodyRow"
+              >
+                <td data-testid="ModalBaseTool-InstrumentListTableBodyRowName">
+                  {{ instr.name }}
+                </td>
+                <td
+                  class="delete_span"
+                  @click="delInstr(instr.id)"
+                  data-testid="ModalBaseTool-InstrumentListTableBodyRowDelete"
+                >
+                  удалить
+                </td>
               </tr>
             </tbody>
           </table>
         </div>
-        <div class="container__out-btn-control" v-if="state.hasAcess">
-          <div class="btn-control out-btn-control" v-if="!props.get_one">
+        <div
+          class="container__out-btn-control"
+          v-if="state.hasAcess"
+          data-testid="ModalBaseTool-ContainerOutBtnControl"
+        >
+          <div
+            class="btn-control out-btn-control"
+            v-if="!props.get_one"
+            data-testid="ModalBaseTool-OutBtnControl"
+          >
             <button
               class="btn-status"
               @click="
@@ -87,6 +150,7 @@
                   destroyModalF();
                 }
               "
+              data-testid="ModalBaseTool-OutBtnControlCancelButton"
             >
               Отменить
             </button>
@@ -94,6 +158,7 @@
               class="btn-status btn-black"
               style="height: 0px"
               @click="addInstruement"
+              data-testid="ModalBaseTool-OutBtnControlAddButton"
             >
               Добавить выбранное
             </button>
@@ -105,8 +170,9 @@
       v-if="state.showModalInformation"
       :key="state.keyModalInformation"
       :id="state.PPTInstrument.id"
+      :data-testid="`ModalBaseTool-ModalInstrumentInformation${state.PPTInstrument.id}`"
     />
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="ModalBaseTool-Loader" />
   </div>
 </template>
 <script setup lang="ts">
@@ -119,7 +185,7 @@ import { useInstrumentStore } from '@/stores/instrument';
 import { useAuthStore } from '@/stores/auth';
 import { IModalBaseToolProps } from '@/components/Instrument/interfaces/interfaces';
 
-const emits = defineEmits(['unmount', 'unmount_instrument']);
+const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -184,9 +250,9 @@ const addInstrumentToList = () => {
     state.instrumentList.push(state.PPTInstrument);
   }
 };
-const returnOneInstrument = () => {
+const returnOneInstrument = async () => {
   if (!state.PPTInstrument) return 0;
-  emits('unmount_instrument', state.PPTInstrument);
+  emits('unmount', state.PPTInstrument);
   return destroyModalF();
 };
 const delInstr = id => {
@@ -195,7 +261,7 @@ const delInstr = id => {
 };
 const addInstruement = () => {
   destroyModalF();
-  emits('unmount_instrument', {
+  emits('unmount', {
     instrumentListId: state.instrumentListId,
     instrumentList: state.instrumentList
   });

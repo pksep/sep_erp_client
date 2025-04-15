@@ -1,11 +1,21 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Детали сортировки</h3>
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalDetailsSorting-LeftDestroyModal"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalDetailsSorting-RightDestroyModal"
+    >
+      <div :style="hiddens" data-testid="ModalDetailsSorting-Hiddens">
+        <h3 data-testid="ModalDetailsSorting-Title">Детали сортировки</h3>
 
-        <div v-if="props.details_filters"></div>
+        <div
+          v-if="props.details_filters"
+          data-testid="ModalDetailsSorting-DetailsFilters"
+        ></div>
       </div>
     </div>
   </div>
@@ -19,14 +29,17 @@
  * Кликнуть на ячейку в таблице Детали по фильтрации
  */
 import { useModal } from '@/extensions/use-modal';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
-const props = defineProps({
-  details_filters: null
-});
+const props = defineProps<
+  {
+    details_filters: string;
+  } & IDataTestidProp
+>();
 
 console.log('props/details_filters', props.details_filters);
 </script>

@@ -1,42 +1,88 @@
 <template>
-  <div>
-    <h3>Комплектация</h3>
-    <table v-if="state.load" style="width: 100%">
-      <thead>
-        <tr class="fixed_table">
-          <th>Обозначение</th>
-          <th>Наименование</th>
-          <th>Ед.</th>
-          <th>Кол-во на 1 СБ</th>
-          <th>Потребность</th>
-          <th>Кол-во всего, шт</th>
-          <th>Дефицит всего, шт.</th>
+  <div :data-testid="props.dataTestid">
+    <h3 data-testid="ComplectationTable-Header-Complectation">Комплектация</h3>
+    <table
+      v-if="state.load"
+      style="width: 100%"
+      data-testid="ComplectationTable-Table-Root"
+    >
+      <thead data-testid="ComplectationTable-Thead-Header">
+        <tr class="fixed_table" data-testid="ComplectationTable-Tr-RowHeader">
+          <th data-testid="ComplectationTable-Th-Designation">Обозначение</th>
+          <th data-testid="ComplectationTable-Th-Name">Наименование</th>
+          <th data-testid="ComplectationTable-Th-Units">Ед.</th>
+          <th data-testid="ComplectationTable-Th-QuantityPerSB">
+            Кол-во на 1 СБ
+          </th>
+          <th data-testid="ComplectationTable-Th-Demand">Потребность</th>
+          <th data-testid="ComplectationTable-Th-TotalQuantity">
+            Кол-во всего, шт
+          </th>
+          <th data-testid="ComplectationTable-Th-TotalDeficit">
+            Дефицит всего, шт.
+          </th>
         </tr>
       </thead>
-      <tbody>
-        <tr v-for="komp of state.komplect" :key="komp">
-          <td>{{ komp.designation }}</td>
-          <td>{{ komp.name }}</td>
-          <td class="center">
-            <span v-if="komp.units == 1"> шт</span>
-            <span v-if="komp.units == 2"> л </span>
-            <span v-if="komp.units == 3"> кг</span>
-            <span v-if="komp.units == 4"> м </span>
-            <span v-if="komp.units == 5"> м.куб</span>
+      <tbody data-testid="ComplectationTable-Tbody-Body">
+        <tr
+          v-for="komp of state.komplect"
+          :key="komp"
+          :data-testid="`ComplectationTable-Tr-RowItem${komp.id}`"
+        >
+          <td data-testid="ComplectationTable-Td-Designation">
+            {{ komp.designation }}
           </td>
-          <td class="center">{{ komp.quantity }}</td>
-          <td class="center">
+          <td data-testid="ComplectationTable-Td-Name">{{ komp.name }}</td>
+          <td class="center" data-testid="ComplectationTable-Td-Units">
+            <span
+              v-if="komp.units == 1"
+              data-testid="ComplectationTable-Span-UnitsSh"
+            >
+              шт</span
+            >
+            <span
+              v-if="komp.units == 2"
+              data-testid="ComplectationTable-Span-UnitsL"
+            >
+              л
+            </span>
+            <span
+              v-if="komp.units == 3"
+              data-testid="ComplectationTable-Span-UnitsKg"
+            >
+              кг</span
+            >
+            <span
+              v-if="komp.units == 4"
+              data-testid="ComplectationTable-Span-UnitsM"
+            >
+              м
+            </span>
+            <span
+              v-if="komp.units == 5"
+              data-testid="ComplectationTable-Span-UnitsM3"
+            >
+              м.куб</span
+            >
+          </td>
+          <td class="center" data-testid="ComplectationTable-Td-Quantity">
+            {{ komp.quantity }}
+          </td>
+          <td class="center" data-testid="ComplectationTable-Td-Demand">
             {{ Number(state.production_ordered) * Number(komp.quantity) }}
           </td>
-          <td class="center">{{ komp.kol_all }}</td>
-          <td class="center">{{ komp.dificit }}</td>
+          <td class="center" data-testid="ComplectationTable-Td-TotalQuantity">
+            {{ komp.kol_all }}
+          </td>
+          <td class="center" data-testid="ComplectationTable-Td-TotalDeficit">
+            {{ komp.dificit }}
+          </td>
         </tr>
       </tbody>
     </table>
-    <MiniLoader v-else />
+    <MiniLoader v-else data-testid="ComplectationTable-Component-MiniLoader" />
   </div>
 </template>
-
 <script setup lang="ts">
 import { onMounted, reactive } from 'vue';
 import { useMaterialStore } from '@/stores/material';
@@ -48,7 +94,9 @@ const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 
-const props = withDefaults(defineProps<IComplectationTableProps>(), {});
+const props = withDefaults(defineProps<IComplectationTableProps>(), {
+  dataTestid: 'ComplectationTable-Container-Root'
+});
 
 const state = reactive({
   load: false,

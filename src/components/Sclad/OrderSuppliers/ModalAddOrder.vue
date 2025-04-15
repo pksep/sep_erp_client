@@ -1,57 +1,138 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Создание заказа поставщика</h3>
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalAddOrder-SupplierOrderCreationModal-CloseOverlay"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalAddOrder-SupplierOrderCreationModal-Content"
+    >
+      <div
+        :style="hiddens"
+        data-testid="ModalAddOrder-SupplierOrderCreationModal-Hiddens"
+      >
+        <h3 data-testid="ModalAddOrder-SupplierOrderCreationModal-Heading">
+          Создание заказа поставщика
+        </h3>
 
         <SelectTypeObject
           :typeComing="state.typeComing"
           :key="state.typeComing"
           @unmount="e => (state.typeComing = e)"
+          data-testid="ModalAddOrder-SupplierOrderCreationModal-SelectTypeObject"
         />
-
-        <div class="block header_block">
-          <div>
-            <span>Поставщик: </span>
-            <p v-if="state.typeComing === 'Поставщики'">
+        <div
+          class="block header_block"
+          data-testid="ModalAddOrder-SupplierOrderDetails"
+        >
+          <div data-testid="ModalAddOrder-SupplierOrderDetails-Root">
+            <span data-testid="ModalAddOrder-SupplierOrderDetails-SupplierLabel"
+              >Поставщик:
+            </span>
+            <p
+              v-if="state.typeComing === 'Поставщики'"
+              data-testid="ModalAddOrder-SupplierOrderDetails-ProviderInput"
+            >
               <input
                 type="text"
                 :value="state.provider ? state.provider.name : ''"
+                data-testid="ModalAddOrder-SupplierOrderDetails-ProviderInputField"
               />
-              <button class="btn-small" @click="addProvider">Выбрать</button>
+              <button
+                class="btn-small"
+                @click="addProvider"
+                data-testid="ModalAddOrder-SupplierOrderDetails-ChooseProviderButton"
+              >
+                Выбрать
+              </button>
             </p>
-            <p v-else style="font-weight: bold">{{ state.typeComing }}</p>
+            <p
+              v-else
+              style="font-weight: bold"
+              data-testid="ModalAddOrder-SupplierOrderDetails-TypeComingDisplay"
+            >
+              {{ state.typeComing }}
+            </p>
           </div>
-          <button class="btn" @click="state.typeComing = ''">
+          <button
+            class="btn"
+            @click="state.typeComing = ''"
+            data-testid="ModalAddOrder-SupplierOrderDetails-ChangeSelectionButton"
+          >
             Изменить выбор
           </button>
         </div>
 
         <!-- Приход от поставщиков -->
-        <div v-if="state.typeComing === 'Поставщики'">
-          <div class="block two_header">
-            <p>
-              <span>№ Счета: </span>
-              <input type="text" v-model="state.number_check" />
-              <span>Сумма счета, руб:</span>
-              <input type="text" v-model="state.count" />
+        <div
+          v-if="state.typeComing === 'Поставщики'"
+          data-testid="ModalAddOrder-SupplierOrderDetails-SupplierIncoming"
+        >
+          <div
+            class="block two_header"
+            data-testid="ModalAddOrder-SupplierOrderDetails-TwoHeaderBlock"
+          >
+            <p
+              data-testid="ModalAddOrder-SupplierOrderDetails-CheckNumberAndAmount"
+            >
+              <span
+                data-testid="ModalAddOrder-SupplierOrderDetails-CheckNumberLabel"
+                >№ Счета:
+              </span>
+              <input
+                type="text"
+                v-model="state.numberCheck"
+                data-testid="ModalAddOrder-SupplierOrderDetails-CheckNumberInput"
+              />
+              <span
+                data-testid="ModalAddOrder-SupplierOrderDetails-CheckAmountLabel"
+                >Сумма счета, руб:</span
+              >
+              <input
+                type="text"
+                v-model="state.count"
+                data-testid="ModalAddOrder-SupplierOrderDetails-CheckAmountInput"
+              />
             </p>
-            <p>
-              <span>Планируемая дата прихода:</span>
+            <p
+              data-testid="ModalAddOrder-SupplierOrderDetails-ExpectedArrivalAndVAT"
+            >
+              <span
+                data-testid="ModalAddOrder-SupplierOrderDetails-ExpectedArrivalLabel"
+                >Планируемая дата прихода:</span
+              >
               <DatePicterCustom
                 :key="state.date_shipments"
                 @unmount="unmount_date_picters"
                 :dateStart="state.date_shipments"
+                data-testid="ModalAddOrder-SupplierOrderDetails-ExpectedArrivalDatePicter"
               />
-              <span>НДС %: </span>
-              <input type="text" v-model="state.nds" />
+              <span data-testid="ModalAddOrder-SupplierOrderDetails-VATLabel"
+                >НДС %:
+              </span>
+              <input
+                type="text"
+                v-model="state.nds"
+                data-testid="ModalAddOrder-SupplierOrderDetails-VATInput"
+              />
             </p>
           </div>
-
-          <div class="block" style="padding: 5px" v-if="!props.only_view">
-            <p style="margin: 5px">
-              <label for="docsFileSelected" class="btn-small btn_file"
+          <div
+            class="block"
+            style="padding: 5px"
+            v-if="!props.only_view"
+            data-testid="ModalAddOrder-SupplierOrderDetails-UploadInvoice"
+          >
+            <p
+              style="margin: 5px"
+              data-testid="ModalAddOrder-SupplierOrderDetails-UploadInvoiceLabel"
+            >
+              <label
+                for="docsFileSelected"
+                class="btn-small btn_file"
+                data-testid="ModalAddOrder-SupplierOrderDetails-UploadInvoiceLabelBtn"
                 >Загрузить счет</label
               >
               <input
@@ -61,61 +142,140 @@
                 style="display: none"
                 required
                 multiple
+                data-testid="ModalAddOrder-SupplierOrderDetails-UploadInvoiceFileInput"
               />
-              <span class="active" @click="openFiles()">{{
-                state.name_check
-              }}</span>
+              <span
+                class="active"
+                @click="openFiles()"
+                data-testid="ModalAddOrder-SupplierOrderDetails-UploadedFileName"
+                >{{ state.nameCheck }}</span
+              >
             </p>
           </div>
-
-          <div>
-            <h3>Дефицитный материал</h3>
-            <TableObjects @unmount="unmount_table" />
+          <div data-testid="ModalAddOrder-SupplierOrderDetails-DeficitMaterial">
+            <h3
+              data-testid="ModalAddOrder-SupplierOrderDetails-DeficitMaterialHeading"
+            >
+              Дефицитный материал
+            </h3>
+            <TableObjects
+              @unmount="unmount_table"
+              data-testid="ModalAddOrder-SupplierOrderDetails-DeficitMaterialTableObjects"
+            />
           </div>
-
-          <div class="btn-control" v-if="state.hasAcess && !props.only_view">
-            <button class="btn-small btn-add" @click="pushMaterial">
+          <div
+            class="btn-control"
+            v-if="state.hasAcess && !props.only_view"
+            data-testid="ModalAddOrder-SupplierOrderDetails-AddToSupplierButtonContainer"
+          >
+            <button
+              class="btn-small btn-add"
+              @click="pushMaterial"
+              data-testid="ModalAddOrder-SupplierOrderDetails-AddToSupplierButton"
+            >
               Добавить к поставщику
             </button>
           </div>
 
-          <div class="table_material_provider scroll-table">
-            <h3>Список поставляемого поставщиком</h3>
+          <div
+            class="table_material_provider scroll-table"
+            data-testid="ModalAddOrder-SupplierOrderDetails-ProvidedMaterialList"
+          >
+            <h3
+              data-testid="ModalAddOrder-SupplierOrderDetails-ProvidedMaterialHeading"
+            >
+              Список поставляемого поставщиком
+            </h3>
             <TableMaterialFilter
-              :id_product="state.id_product"
-              :key="state.table_key"
-              :is_empty="state.is_empty"
-              @unmount-material="selectDeficitMaterial"
+              :id_product="state.idProduct"
+              :key="state.tableKey"
+              :is_empty="state.isEmpty"
+              @unmount_material="selectDeficitMaterial"
+              data-testid="ModalAddOrder-SupplierOrderDetails-ProvidedMaterialTableFilter"
             />
           </div>
 
-          <div class="btn-control" v-if="state.hasAcess && !props.only_view">
-            <button class="btn-small btn-add" @click="pushMaterial">
+          <div
+            class="btn-control"
+            v-if="state.hasAcess && !props.only_view"
+            data-testid="ModalAddOrder-SupplierOrderDetails-AddToSupplierButtonContainer2"
+          >
+            <button
+              class="btn-small btn-add"
+              @click="pushMaterial"
+              data-testid="ModalAddOrder-SupplierOrderDetails-AddToSupplierButton2"
+            >
               Добавить к поставщику
             </button>
           </div>
 
-          <div>
-            <h3 class="link_h3" @click="newPosition">Выбранные позиции</h3>
-            <div class="table-scroll">
-              <table>
-                <thead>
+          <div
+            data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositions"
+          >
+            <h3
+              class="link_h3"
+              @click="newPosition"
+              data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsHeading"
+            >
+              Выбранные позиции
+            </h3>
+            <div
+              class="table-scroll"
+              data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableScroll"
+            >
+              <table
+                data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTable"
+              >
+                <thead
+                  data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableHeader"
+                >
                   <tr>
-                    <th>Обозначение</th>
-                    <th>Наименование</th>
-                    <th>ЕИ</th>
-                    <th>Кол-во</th>
-                    <th>Сумма, руб (за шт.)</th>
-                    <th>Примечание</th>
-                    <th>Тип</th>
+                    <th
+                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableHeaderDesignation"
+                    >
+                      Обозначение
+                    </th>
+                    <th
+                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableHeaderName"
+                    >
+                      Наименование
+                    </th>
+                    <th
+                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableHeaderUnit"
+                    >
+                      ЕИ
+                    </th>
+                    <th
+                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableHeaderQuantity"
+                    >
+                      Кол-во
+                    </th>
+                    <th
+                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableHeaderSum"
+                    >
+                      Сумма, руб (за шт.)
+                    </th>
+                    <th
+                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableHeaderNote"
+                    >
+                      Примечание
+                    </th>
+                    <th
+                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableHeaderType"
+                    >
+                      Тип
+                    </th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody
+                  data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableBody"
+                >
                   <tr
-                    v-for="(pos, inx) of state.position_lists"
-                    :key="pos"
+                    v-for="(pos, inx) of state.positionLists"
+                    :key="pos.id"
                     class="td-row"
                     @click="setSelected(pos)"
+                    :data-testid="`ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRow${pos.id}`"
                   >
                     <td
                       @keyup="
@@ -126,6 +286,7 @@
                           )
                       "
                       contenteditable="true"
+                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowDesignation"
                     >
                       {{ pos.designation }}
                     </td>
@@ -135,11 +296,13 @@
                         class="select-small"
                         v-model="pos.units_type"
                         v-if="pos?.units_measurement"
+                        data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowUnit"
                       >
                         <option
                           v-for="item of pos.units_measurement"
-                          :key="item"
+                          :key="item.id"
                           :value="item.units_type"
+                          :data-testid="`ModalAddOrder-SupplierOrderDetails${pos.id}-SelectedPositionsTableRowUnitOption${item.id}`"
                         >
                           {{ returnEzNames(item.units_type) }}
                         </option>
@@ -148,6 +311,7 @@
                         v-else
                         :value="pos.units_type"
                         v-text="returnEzNames(pos.units_type)"
+                        data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowUnitSpan"
                       ></span>
                     </td>
                     <td
@@ -156,10 +320,14 @@
                       "
                       @click="editKol(inx, null)"
                       contenteditable="true"
+                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowQuantity"
                     >
                       {{ pos.kol }}
                     </td>
-                    <td class="tooltip">
+                    <td
+                      class="tooltip"
+                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowSum"
+                    >
                       <input
                         type="number"
                         @change="
@@ -169,6 +337,7 @@
                         @click="editSum(inx, null)"
                         min="0"
                         :value="pos.sum"
+                        data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowSumInput"
                       />
                       <span class="tooltiptext" contenteditable="false">{{
                         Number(pos.kol) * Number(pos.sum)
@@ -183,6 +352,7 @@
                           )
                       "
                       contenteditable="true"
+                      data-testid="ModalAddOrder-SupplierOrderDetails-SelectedPositionsTableRowNote"
                     >
                       {{ pos.description }}
                     </td>
@@ -191,122 +361,229 @@
                 </tbody>
               </table>
             </div>
-            <div class="btn-control" v-if="state.hasAcess && !props.only_view">
-              <button class="btn-small" @click="clear">Очистить</button>
-              <button class="btn-small" @click="clearToSelect">
+            <div
+              class="btn-control"
+              v-if="state.hasAcess && !props.only_view"
+              data-testid="ModalAddOrder-SupplierOrderDetails-ClearButtonsContainer"
+            >
+              <button
+                class="btn-small"
+                @click="clear"
+                data-testid="ModalAddOrder-SupplierOrderDetails-ClearButton"
+              >
+                Очистить
+              </button>
+              <button
+                class="btn-small"
+                @click="clearToSelect"
+                data-testid="ModalAddOrder-SupplierOrderDetails-RemoveSelectedButton"
+              >
                 Удалить выбранное
               </button>
             </div>
-            <h3>Примечание</h3>
+            <h3 data-testid="ModalAddOrder-SupplierOrderDetails-NoteHeading">
+              Примечание
+            </h3>
             <textarea
               maxlength="250"
               class="textarea"
               v-model="state.description"
+              data-testid="ModalAddOrder-SupplierOrderDetails-NoteTextarea"
             ></textarea>
           </div>
         </div>
 
         <!-- Изделия, Сборки и Детали -->
-        <div v-if="state.typeComing !== 'Поставщики'">
-          <p>
+        <div
+          v-if="state.typeComing !== 'Поставщики'"
+          data-testid="ModalAddOrder-ProductionTable-Container"
+        >
+          <p data-testid="ModalAddOrder-ProductionTable-SelectedCount">
             <strong>Выбрано: </strong>
-            {{ state.select_sclad_object.length }}
+            {{ state.selectScladObject.length }}
           </p>
-          <div class="table-scroll">
-            <table id="production_table">
-              <tbody class="fixed_table_10">
-                <tr>
-                  <th style="cursor: pointer">
+          <div
+            class="table-scroll"
+            @scroll="callPagination"
+            data-testid="ModalAddOrder-ProductionTable-ScrollContainer"
+          >
+            <table
+              id="production_table"
+              data-testid="ModalAddOrder-ProductionTable-Table"
+            >
+              <thead
+                class="fixed_table"
+                data-testid="ModalAddOrder-ProductionTable-TableHeader"
+              >
+                <tr data-testid="ModalAddOrder-ProductionTable-HeaderRow">
+                  <th
+                    style="cursor: pointer"
+                    data-testid="ModalAddOrder-ProductionTable-SelectColumn"
+                  >
                     <unicon name="check" fill="royalblue" width="20" />
                   </th>
-                  <th>№</th>
-                  <th>Обозначение</th>
-                  <th>Наименование</th>
-                  <th>На складе</th>
-                  <th>Заказано у покупателя</th>
-                  <th>Минимальный остаток</th>
-                  <th>Заказано на производстве</th>
-                  <th>Свое кол-во</th>
-                  <th>Заказы</th>
+                  <th data-testid="ModalAddOrder-ProductionTable-NumberColumn">
+                    №
+                  </th>
+                  <th
+                    data-testid="ModalAddOrder-ProductionTable-DesignationColumn"
+                  >
+                    Обозначение
+                  </th>
+                  <th data-testid="ModalAddOrder-ProductionTable-NameColumn">
+                    Наименование
+                  </th>
+                  <th data-testid="ModalAddOrder-ProductionTable-OnScladColumn">
+                    На складе
+                  </th>
+                  <th
+                    data-testid="ModalAddOrder-ProductionTable-OrderedByCustomerColumn"
+                  >
+                    Заказано у покупателя
+                  </th>
+                  <th
+                    data-testid="ModalAddOrder-ProductionTable-MinimumBalanceColumn"
+                  >
+                    Минимальный остаток
+                  </th>
+                  <th
+                    data-testid="ModalAddOrder-ProductionTable-OrderedOnProductionColumn"
+                  >
+                    Заказано на производстве
+                  </th>
+                  <th
+                    data-testid="ModalAddOrder-ProductionTable-YourQuantityColumn"
+                  >
+                    Свое кол-во
+                  </th>
+                  <th data-testid="ModalAddOrder-ProductionTable-OrdersColumn">
+                    Заказы
+                  </th>
                 </tr>
-                <tr id="search">
+                <tr
+                  id="search"
+                  data-testid="ModalAddOrder-ProductionTable-SearchRow"
+                >
                   <th colspan="10">
                     <Search
-                      :placeholder="'Поиск по обозначению и наименованию'"
+                      :placeholder="'Поиск по Обозначению и Наименованию'"
                       @unmount="keySearch"
+                      data-testid="ModalAddOrder-ProductionTable-SearchInput"
                     />
                   </th>
                 </tr>
-              </tbody>
-              <tr
-                v-for="(obj, inx) of getArraysObject()"
-                :key="obj.id"
-                :class="`td-row ${obj.ban ? 'delete_operation' : ''}`"
-              >
-                <td
-                  class="center_block checkbox_parent"
-                  style="border: none; border-bottom: 1px solid #e4e4e4ce"
+              </thead>
+              <tbody data-testid="ModalAddOrder-ProductionTable-TableBody">
+                <tr
+                  v-for="(obj, inx) of state.getRemains"
+                  :key="obj.id"
+                  :class="`td-row ${obj.ban ? 'delete_operation' : ''}`"
+                  :data-testid="`ModalAddOrder-ProductionTable-TableRow${obj.id}`"
                 >
-                  <p
-                    class="checkbox_block"
-                    @click="el => addObjectToScad(obj, el.target)"
-                  ></p>
-                </td>
-                <td class="center">{{ inx + 1 }}</td>
-                <td class="min_width-100" @click="showProd(obj)">
-                  {{ obj.designation }}
-                </td>
-                <td class="td-row min_width-100" @click="showProd(obj)">
-                  {{ obj.name }}
-                </td>
-                <td class="center">
-                  {{ obj.quantity }}
-                </td>
-                <!-- На складе -->
-                <td class="center">
-                  {{ obj.shipments_kolvo }}
-                </td>
-                <!-- Заказано у покупателя -->
-                <td class="center">
-                  {{ obj.min_remaining }}
-                </td>
-                <!-- Минимальный остаток -->
-                <td class="center">
-                  {{ obj.production_ordered }}
-                </td>
-                <!-- Заказано на производстве -->
-                <td class="center min_width-50">
-                  <input
-                    class="min_width-50"
-                    type="number"
-                    @change="
-                      el =>
-                        changeCountForObject(
-                          (el.target as HTMLInputElement).value,
-                          obj
-                        )
-                    "
-                  />
-                </td>
-                <!-- Свое кол-во -->
-                <td class="center">
-                  <img
-                    src="@/assets/img/link.jpg"
-                    @click="showShipments(obj)"
-                    class="link_img"
-                    atl="Показать"
-                  />
-                </td>
-                <!-- Заказы -->
-              </tr>
+                  <td
+                    class="center_block checkbox_parent"
+                    style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowSelectCell${obj.id}`"
+                  >
+                    <p
+                      class="checkbox_block"
+                      @click="el => addObjectToScad(obj, el.target)"
+                      :data-testid="`ModalAddOrder-ProductionTable-TableRowCheckbox${obj.id}`"
+                    ></p>
+                  </td>
+                  <td
+                    class="center"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowNumberCell${obj.id}`"
+                  >
+                    {{ inx + 1 }}
+                  </td>
+                  <td
+                    class="min_width-100"
+                    @click="showProd(obj)"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowDesignationCell${obj.id}`"
+                  >
+                    {{ obj.designation }}
+                  </td>
+                  <td
+                    class="td-row min_width-100"
+                    @click="showProd(obj)"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowNameCell${obj.id}`"
+                  >
+                    {{ obj.name }}
+                  </td>
+                  <td
+                    class="center"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOnScladCell${obj.id}`"
+                  >
+                    {{ obj.quantity }}
+                  </td>
+                  <!-- На складе -->
+                  <td
+                    class="center"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOrderedByCustomerCell${obj.id}`"
+                  >
+                    {{ obj.shipments_kolvo }}
+                  </td>
+                  <!-- Заказано у покупателя -->
+                  <td
+                    class="center"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowMinimumBalanceCell${obj.id}`"
+                  >
+                    {{ obj.min_remaining }}
+                  </td>
+                  <!-- Минимальный остаток -->
+                  <td
+                    class="center"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOrderedOnProductionCell${obj.id}`"
+                  >
+                    {{ obj.production_ordered }}
+                  </td>
+                  <!-- Заказано на производстве -->
+                  <td
+                    class="center min_width-50"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowYourQuantityCell${obj.id}`"
+                  >
+                    <input
+                      class="min_width-50"
+                      type="number"
+                      @change="
+                        el =>
+                          changeCountForObject(
+                            (el.target as HTMLInputElement).value,
+                            obj
+                          )
+                      "
+                      data-testid="ModalAddOrder-ProductionTable-TableRowYourQuantityInput"
+                    />
+                  </td>
+                  <!-- Свое кол-во -->
+                  <td
+                    class="center"
+                    :data-testid="`ModalAddOrder-ProductionTable-TableRowOrdersCell${obj.id}`"
+                  >
+                    <img
+                      src="@/assets/img/link.jpg"
+                      @click="showShipments(obj)"
+                      class="link_img"
+                      atl="Показать"
+                      :data-testid="`ModalAddOrder-ProductionTable-TableRowOrdersImage${obj.id}`"
+                    />
+                  </td>
+                  <!-- Заказы -->
+                </tr>
+              </tbody>
             </table>
           </div>
         </div>
-
-        <div class="container__out-btn-control" style="width: 35%">
+        <div
+          class="container__out-btn-control"
+          style="width: 35%"
+          data-testid="ModalAddOrder-ProductionTable-ButtonControlContainer"
+        >
           <div
             class="btn-control out-btn-control"
             v-if="state.hasAcess && !props.only_view"
+            data-testid="ModalAddOrder-ProductionTable-ButtonContainer"
           >
             <button
               class="btn-status"
@@ -315,14 +592,20 @@
                   destroyModalF();
                 }
               "
+              data-testid="ModalAddOrder-ProductionTable-CancelButton"
             >
               Отменить
             </button>
-            <button class="btn-status btn-black" @click="save">Заказать</button>
+            <button
+              class="btn-status btn-black"
+              @click="save"
+              data-testid="ModalAddOrder-ProductionTable-OrderButton"
+            >
+              Заказать
+            </button>
           </div>
         </div>
       </div>
-
       <MiniLoader v-if="state.loader" />
     </div>
     <ModalAddFile
@@ -331,53 +614,69 @@
       @unmount="unmount"
       :typeGetFile="'getfile'"
       :key="state.keyWhenModalGenerate"
+      :data-testid="`ModalAddOrder-Modals-ModalAddFile${state.keyWhenModalGenerate}`"
     />
+
     <ModalProvider
-      :key="state.key_provider_modal"
+      :key="state.keyProviderModal"
       v-if="state.allProvider.length"
       :allProvider="state.allProvider"
       :getProvider="true"
       @unmount="unmount_provider"
+      :data-testid="`ModalAddOrder-Modals-ModalProvider${state.keyProviderModal}`"
     />
+
     <ModalNewPosition
-      :key="state.key_position"
-      v-if="state.show_position"
+      :key="state.keyPosition"
+      v-if="state.showPosition"
       @unmount="unmount_position"
+      :data-testid="`ModalAddOrder-Modals-ModalNewPosition${state.keyPosition}`"
     />
+
     <ModalOpenFile
       :parametrs="state.docFiles"
       v-if="state.showModalFiles"
       :key="state.keyWhenModalGenerateFileOpen"
+      :data-testid="`ModalAddOrder-Modals-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
 
     <ModalProduct
-      v-if="state.parametrs_object && state.product_modal_key"
-      :id="state.parametrs_object"
-      :key="state.product_modal_key"
+      v-if="state.parametrsObject && state.productModalKey"
+      :id="state.parametrsObject"
+      :key="state.productModalKey"
+      :data-testid="`ModalAddOrder-Modals-ModalProduct${state.productModalKey}`"
     />
+
     <ModalCbed
-      v-if="state.parametrs_object && state.cbed_modal_key"
-      :id="state.parametrs_object"
-      :key="state.cbed_modal_key"
+      v-if="state.parametrsObject && state.cbedModalKey"
+      :id="state.parametrsObject"
+      :key="state.cbedModalKey"
+      :data-testid="`ModalAddOrder-Modals-ModalCbed${state.cbedModalKey}`"
     />
+
     <ModalDetal
-      v-if="state.parametrs_object && state.detal_modal_key"
-      :id="state.parametrs_object"
-      :key="state.detal_modal_key"
+      v-if="state.parametrsObject && state.detalModalKey"
+      :id="state.parametrsObject"
+      :key="state.detalModalKey"
+      :data-testid="`ModalAddOrder-Modals-ModalDetal${state.detalModalKey}`"
     />
+
     <ModalShipmentsToIzed
-      v-if="state.shipments_key"
-      :key="state.shipments_key"
+      v-if="state.shipmentsKey"
+      :key="state.shipmentsKey"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
       :acess="state.hasAcess"
+      :data-testid="`ModalAddOrder-Modals-ModalShipmentsToIzed${state.idForSchipment}`"
     />
+
     <ModalStartProduction
       :acess="state.hasAcess"
-      v-if="state.paremetrs_for_start_production"
-      :parametrs="state.paremetrs_for_start_production"
-      :key="state.production_modal_key"
+      v-if="state.paremetrsForStartProduction"
+      :parametrs="state.paremetrsForStartProduction"
+      :key="state.productionModalKey"
       @unmount="unmountStartProduction"
+      :data-testid="`ModalAddOrder-Modals-ModalStartProduction${state.productionModalKey}`"
     />
   </div>
 </template>
@@ -401,29 +700,24 @@ import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
 import { reactive, onMounted, computed, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
-import { useDetalStore } from '@/stores/detal';
-import { useCbedStore } from '@/stores/cbed';
-import { useProductStore } from '@/stores/product';
 import { useScladStore } from '@/stores/sclad';
 import { useDeficitStore } from '@/stores/deficit';
+import { useCompanyStore } from '@/stores/company';
 import { IModalAddOrderProps } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import {
   returnEzName,
   posToDeliveries,
   returnTypePosition,
   dateToTimestampFormat,
-  IzdType
+  IzdType,
+  EnumCompanyType
 } from '@sep-erp-server/zod-shared';
-import { useCompanyStore } from '@/stores/company';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared';
+import { handleScroll } from '@/utils/pagination';
 import { useDeliveriesStore } from '@/stores/deliveries';
 
-const companyStore = useCompanyStore();
+const companiesStore = useCompanyStore();
 const deliveriesStore = useDeliveriesStore();
 const deficitStore = useDeficitStore();
-const productStore = useProductStore();
-const cbedStore = useCbedStore();
-const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
 const scladStore = useScladStore();
 const authStore = useAuthStore();
@@ -434,52 +728,57 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
 const state = reactive({
+  searchString: '',
+  page: 0,
+  items: [],
+  entityType: null,
+
   date_shipments: new Date().toLocaleString('ru-RU').split(',')[0],
   docFiles: [],
   keyWhenModalGenerate: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
   showModalFiles: false,
   isChangeFolderFile: false,
-  name_check: '',
+  nameCheck: '',
   formData: new FormData(),
 
-  key_provider_modal: random(1, 999),
-  allProvider: companyStore.allCompanies,
+  keyProviderModal: random(1, 999),
+  allProvider: [],
   provider: null,
-  number_check: '',
+  numberCheck: '',
   nds: 20,
   count: 0,
-  position_lists: [],
+  positionLists: [],
   description: '',
 
-  selected_material: null,
+  selectedMaterial: null,
 
-  select_material: null,
-  key_position: random(1, 999),
-  show_position: false,
-  id_product: null,
-  table_key: random(1, 999),
-  is_empty: false,
+  selectMaterial: null,
+  keyPosition: random(1, 999),
+  showPosition: false,
+  idProduct: null,
+  tableKey: random(1, 999),
+  isEmpty: false,
 
-  detal_modal_key: null,
-  cbed_modal_key: null,
-  product_modal_key: null,
-  parametrs_object: null,
+  detalModalKey: null,
+  cbedModalKey: null,
+  productModalKey: null,
+  parametrsObject: null,
 
   typeComing: '',
   idForSchipment: null,
   typeForShipment: null,
-  shipments_key: null,
-  select_sclad_object: [],
+  shipmentsKey: null,
+  selectScladObject: [],
 
-  paremetrs_for_start_production: null,
-  production_modal_key: null,
+  paremetrsForStartProduction: null,
+  productionModalKey: null,
 
   loader: false,
   getAllMaterials: computed(() => materialStore.getAllMaterials),
-  allDetal: computed(() => detalStore.allDetal),
-  allCbed: computed(() => cbedStore.allCbed),
-  allProduct: computed(() => productStore.allProduct),
+
+  getRemains: computed(() => scladStore.getRemains),
+  getRemainsCount: computed(() => scladStore.getRemainsCount),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',
@@ -492,18 +791,18 @@ const state = reactive({
 
 watch(
   () => state.typeComing,
-  async function (news) {
+  async () => {
     state.loader = true;
-    if (news === 'Изделии') await scladStore.fetchRemains(IzdType.product);
-    if (news === 'Сборки') await scladStore.fetchRemains(IzdType.cbed);
-    if (news === 'Детали') await scladStore.fetchRemains(IzdType.detal);
-
+    scladStore.clearRemains();
+    clearPaginationData();
+    state.entityType = getRypeObject();
+    await updateData();
     state.loader = false;
   }
 );
 
 const unmount_table = obj => {
-  state.selected_material = obj.obj;
+  state.selectedMaterial = obj.obj;
 };
 
 const unmount_position = mat_l => {
@@ -514,8 +813,8 @@ const unmount_position = mat_l => {
 
   if (mat_l && mat_l.length) {
     for (const mat of mat_l) {
-      state.selected_material = mat.obj;
-      state.selected_material.type = mat.type;
+      state.selectedMaterial = mat.obj;
+      state.selectedMaterial.type = mat.type;
       pushMaterial();
     }
   }
@@ -526,14 +825,14 @@ const unmount = (e: HTMLFormElement): void => {
 
   state.formData = e.formData;
   if (state.formData.get('document'))
-    state.name_check = state.formData.get('document')['name'];
+    state.nameCheck = state.formData.get('document')['name'];
 };
 
 const unmount_provider = provider => {
   if (provider) state.provider = provider;
 
-  state.id_product = provider.id;
-  state.table_key = random(1, 999);
+  state.idProduct = provider.id;
+  state.tableKey = random(1, 999);
 };
 
 const unmount_date_picters = val => {
@@ -546,11 +845,11 @@ const returnEzNames = ez => {
 
 const addObjectToScad = (obj, el) => {
   if (el.classList.contains('checkbox_block_select')) {
-    state.select_sclad_object = state.select_sclad_object.filter(
+    state.selectScladObject = state.selectScladObject.filter(
       el => el.id !== obj.id
     );
   } else {
-    state.select_sclad_object.push({
+    state.selectScladObject.push({
       ...obj,
       my_kolvo: obj?.my_kolvo || 0
     });
@@ -566,18 +865,18 @@ const unmountStartProduction = (): void => {
   allSelectElements.forEach(el => el.classList.remove('checkbox_block_select'));
 
   const type = getRypeObject();
-  state.select_sclad_object.forEach(el => {
+  state.selectScladObject.forEach(el => {
     if (type === IzdType.detal)
       el.production_ordered += Number(el?.my_kolvo) || 0;
     else el.production_ordered += Number(el?.my_kolvo) || 0;
   });
 
-  state.select_sclad_object = [];
+  state.selectScladObject = [];
 };
 
 const changeCountForObject = (val, el) => {
   el.my_kolvo = Number(val);
-  state.select_sclad_object = state.select_sclad_object.map(element => {
+  state.selectScladObject = state.selectScladObject.map(element => {
     return element.id === el.id
       ? {
           ...element,
@@ -606,80 +905,80 @@ const addDock = val => {
 };
 
 const addProvider = async () => {
-  await companyStore.fetchAllCompaniesPagination({
-    page: 0,
+  const res = await companiesStore.fetchAllCompaniesPagination({
     filterByTypes: [EnumCompanyType.provider]
   });
-  state.key_provider_modal = random(1, 999);
+  state.allProvider = res;
+  state.keyProviderModal = random(1, 999);
 };
 
 const selectDeficitMaterial = mat => {
-  state.selected_material = mat;
+  state.selectedMaterial = mat;
 };
 
 const pushMaterial = () => {
   const new_position = posToDeliveries(
-    state.selected_material,
-    state.position_lists
+    state.selectedMaterial,
+    state.positionLists
   );
-  state.selected_material = null;
+  state.selectedMaterial = null;
 
   if (!new_position) return false;
 
-  state.position_lists.push(new_position);
+  state.positionLists.push(new_position);
 };
 
 const editDesignation = (inx, val) => {
-  state.position_lists[inx].designation = val;
+  state.positionLists[inx].designation = val;
 };
 
 const editKol = (inx, val) => {
   const check = toNumber(val);
-  if (!check || val < 1) return (state.position_lists[inx].kol = 1);
+  if (!check || val < 1) return (state.positionLists[inx].kol = 1);
 
-  state.position_lists[inx].kol = toNumber(val);
+  state.positionLists[inx].kol = toNumber(val);
 };
 
 const editSum = (inx, val) => {
-  state.position_lists[inx].sum = val;
+  state.positionLists[inx].sum = val;
   changeMainSum();
 };
 
 const editDescription = (inx, val) => {
-  state.position_lists[inx].description = val;
+  state.positionLists[inx].description = val;
 };
 
 const changeMainSum = () => {
   state.count = 0;
-  if (state.position_lists.length) {
-    state.position_lists.forEach(
+  if (state.positionLists.length) {
+    state.positionLists.forEach(
       s => (state.count = Number(state.count) + Number(s.sum) * Number(s.kol))
     );
   }
 };
 
 const newPosition = () => {
-  state.key_position = random(1, 999);
-  state.show_position = true;
+  state.keyPosition = random(1, 999);
+  state.showPosition = true;
 };
 
 const clear = () => {
-  state.position_lists = [];
+  state.positionLists = [];
   state.count = 0;
 };
 
 const clearToSelect = () => {
-  if (!state.select_material) return 0;
-  state.position_lists = state.position_lists.filter(
-    e => e.id != state.select_material.id
+  if (!state.selectMaterial) return 0;
+  state.positionLists = state.positionLists.filter(
+    e => e.id != state.selectMaterial.id
   );
 };
 
-const setSelected = material => (state.select_material = material);
+const setSelected = material => (state.selectMaterial = material);
 
 const checkMaterialList = () => {
-  if (!state.position_lists.length) return false;
-  for (const mat of state.position_lists) {
+  if (!state.positionLists.length) return false;
+  for (const mat of state.positionLists) {
     if (!Number(mat.units_type) || !mat.units_type) mat.units_type = 1;
   }
 };
@@ -696,40 +995,40 @@ const showShipments = izd => {
   const type = getRypeObject();
   state.typeForShipment = type;
   state.idForSchipment = izd.id;
-  state.shipments_key = random(1, 999);
+  state.shipmentsKey = random(1, 999);
 };
 
 const save = async () => {
   if (state.typeComing !== 'Поставщики') {
-    if (!state.select_sclad_object.length)
+    if (!state.selectScladObject.length)
       return showMessage(
         '',
         'Сначала выберите объекты для запуска в производство',
         'i'
       );
 
-    state.paremetrs_for_start_production = {
-      izd: state.select_sclad_object,
+    state.paremetrsForStartProduction = {
+      izd: state.selectScladObject,
       type: getRypeObject()
     };
 
-    state.production_modal_key = random(1, 999);
+    state.productionModalKey = random(1, 999);
     return 0;
   }
 
   if (!state.provider) return showMessage('', 'Выберите поставщика', 'w');
-  if (!state.position_lists.length)
+  if (!state.positionLists.length)
     return showMessage('', 'Выберите позиции для прихода', 'w');
-  if (!state.number_check) return showMessage('', 'Введите номер счета', 'w');
+  if (!state.numberCheck) return showMessage('', 'Введите номер счета', 'w');
   checkMaterialList();
 
   state.formData.append('provider_id', state.provider.id);
-  state.formData.append('number_check', state.number_check);
+  state.formData.append('number_check', state.numberCheck);
   state.formData.append('nds', `${state.nds}`);
   state.formData.append('count', `${state.count}`);
   state.formData.append(
     'delivery_position_list',
-    JSON.stringify(state.position_lists)
+    JSON.stringify(state.positionLists)
   );
 
   state.formData.append(
@@ -758,60 +1057,87 @@ const save = async () => {
 
 const editVariables = order => {
   state.provider = order.provider;
-  state.number_check = order.number_check;
+  state.numberCheck = order.number_check;
   state.nds = order.nds;
   state.count = order.count;
   state.description = order.description;
 
   if (order.product) {
     try {
-      state.position_lists = JSON.parse(order.product);
+      state.positionLists = JSON.parse(order.product);
     } catch (e) {
       console.error(e);
     }
   }
 
   if (order.documents && order.documents.length) {
-    state.name_check = order.documents[0].name;
+    state.nameCheck = order.documents[0].name;
     state.docFiles = order.documents;
   }
 
   state.date_shipments = order.date_shipments;
 };
 
-const keySearch = str => {
-  if (state.typeComing === 'Изделии') productStore.searchProduct(String(str));
-  if (state.typeComing === 'Сборки') cbedStore.searchCbed(String(str));
-  if (state.typeComing === 'Детали')
-    detalStore.filterDetalToDesignation(String(str));
-};
-
-const getArraysObject = () => {
-  if (state.typeComing === 'Изделии') return state.allProduct;
-  if (state.typeComing === 'Сборки') return state.allCbed;
-  if (state.typeComing === 'Детали') return state.allDetal;
+const keySearch = async (str: string) => {
+  state.loader = true;
+  clearPaginationData();
+  scladStore.clearRemains();
+  state.searchString = str;
+  await updateData();
+  state.loader = false;
 };
 
 const showProd = izd => {
   if (state.typeComing === 'Изделии') {
-    state.product_modal_key = random(1, 999);
-    state.parametrs_object = izd.id;
+    state.productModalKey = random(1, 999);
+  } else if (state.typeComing === 'Сборки') {
+    state.cbedModalKey = random(1, 999);
+  } else if (state.typeComing === 'Детали') {
+    state.detalModalKey = random(1, 999);
   }
-  if (state.typeComing === 'Сборки') {
-    state.cbed_modal_key = random(1, 999);
-    state.parametrs_object = izd.id;
-  }
-  if (state.typeComing === 'Детали') {
-    state.detal_modal_key = random(1, 999);
-    state.parametrs_object = izd.id;
+  state.parametrsObject = izd.id;
+};
+
+const updateData = async () => {
+  state.loader = true;
+  if (state.entityType)
+    await scladStore.fetchRemainsPagination({
+      page: state.page,
+      typeObject: state.entityType,
+      searchString: state.searchString
+    });
+  state.loader = false;
+};
+
+const paginationFetch = async () => {
+  if (state.getRemains.length) {
+    state.loader = true;
+    state.page += 1;
+    await updateData();
+    state.loader = false;
   }
 };
 
-onMounted(async () => {
-  state.loader = true;
-  await deficitStore.fetchGetAllDeficitPPM();
-  state.loader = false;
+const clearPaginationData = () => {
+  state.page = 0;
+  state.searchString = '';
+};
 
+const callPagination = event => {
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    filesCount: state.getRemainsCount,
+    allFilesLength: state.getRemains.length,
+    state: state,
+    scrollElement: '.table-scroll',
+    el: document
+  });
+};
+
+onMounted(async () => {
+  scladStore.clearRemains();
+  await updateData();
   if (props.orderParametr) editVariables(props.orderParametr);
 });
 </script>
@@ -819,7 +1145,7 @@ onMounted(async () => {
 <style scoped>
 .table-scroll {
   height: 450px;
-  overflow: auto;
+  overflow-y: scroll;
 }
 .header_block * {
   margin-left: 5px;

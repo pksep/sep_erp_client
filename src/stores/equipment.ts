@@ -1,5 +1,5 @@
 import Req from '@/utils/req';
-import { sortState } from '@sep-erp-server/zod-shared';
+import { IGetArchiveEntities, sortState } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
 
@@ -232,8 +232,15 @@ export const useEquipmentStore = defineStore('equipment', {
       this.pushAllEquipment(result);
       return result;
     },
-    async fetchAllEquipmentArchive() {
-      const res = await Req(`api/equipment/eq/archive/`);
+    async fetchAllEquipmentArchive(data: IGetArchiveEntities) {
+      const res = await Req(`api/equipment/eq/archive/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res.ok) return false;
 
       const result = await res.json();

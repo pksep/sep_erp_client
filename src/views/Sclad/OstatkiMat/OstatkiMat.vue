@@ -1,60 +1,77 @@
 <template>
-  <div>
-    <h3>Остатки материалов на складе</h3>
-    <div>
-      <div class="block header_block">
-        <DatePicterRange @unmount="changeDatePicterRange" />
+  <div data-testid="OstatkiMat-Div-Container">
+    <h3 data-testid="OstatkiMat-Heading-Title">Остатки материалов на складе</h3>
+    <div data-testid="OstatkiMat-Div-HeaderContainer">
+      <div class="block header_block" data-testid="OstatkiMat-Div-HeaderBlock">
+        <DatePicterRange
+          @unmount="changeDatePicterRange"
+          data-testid="OstatkiMat-DatePicterRange-DatePicterRange"
+        />
       </div>
     </div>
 
-    <div>
-      <div class="scroll-table table_material" style="height: 100%">
-        <table style="width: 200px">
+    <div data-testid="OstatkiMat-Div-ContentContainer">
+      <div
+        class="scroll-table table_material"
+        style="height: 100%"
+        data-testid="OstatkiMat-ScrollTable-TableContainer"
+      >
+        <table
+          style="width: 200px"
+          data-testid="OstatkiMat-Table-CategoryTable"
+        >
           <thead>
-            <tr>
-              <th>Категория</th>
+            <tr data-testid="OstatkiMat-Tr-TableHeader">
+              <th data-testid="OstatkiMat-Th-Category">Категория</th>
             </tr>
           </thead>
           <tbody>
             <tr
               :class="`td-row + ${state.typeCategory == 'all' ? ' td-row-all' : ''}`"
               @click="setCategories('all')"
+              data-testid="OstatkiMat-Tr-CategoryRow-All"
             >
-              <td>Все</td>
+              <td data-testid="OstatkiMat-Td-Category-All">Все</td>
             </tr>
             <tr
               :class="`td-row + ${state.typeCategory == 'mat' ? ' td-row-all' : ''}`"
               @click="setCategories('mat')"
+              data-testid="OstatkiMat-Tr-CategoryRow-Materials"
             >
-              <td>Материалы</td>
+              <td data-testid="OstatkiMat-Td-Category-Materials">Материалы</td>
             </tr>
             <tr
               :class="`td-row + ${state.typeCategory == 'tools' ? ' td-row-all' : ''}`"
               @click="setCategories('tools')"
+              data-testid="OstatkiMat-Tr-CategoryRow-Tools"
             >
-              <td>Инструмент</td>
+              <td data-testid="OstatkiMat-Td-Category-Tools">Инструмент</td>
             </tr>
             <tr
               :class="`td-row + ${state.typeCategory == 'eq' ? ' td-row-all' : ''}`"
               @click="setCategories('eq')"
+              data-testid="OstatkiMat-Tr-CategoryRow-Equipment"
             >
-              <td>Обдование</td>
+              <td data-testid="OstatkiMat-Td-Category-Equipment">Обдование</td>
             </tr>
             <tr
               :class="`td-row + ${state.typeCategory == 'inventary' ? ' td-row-all' : ''}`"
               @click="setCategories('inventary')"
+              data-testid="OstatkiMat-Tr-CategoryRow-Inventary"
             >
-              <td>Техника и Инвенарь</td>
+              <td data-testid="OstatkiMat-Td-Category-Inventary">
+                Техника и Инвенарь
+              </td>
             </tr>
-            <tr class="td-row">
-              <td>Склад Отходов</td>
+            <tr class="td-row" data-testid="OstatkiMat-Tr-CategoryRow-Waste">
+              <td data-testid="OstatkiMat-Td-Category-Waste">Склад Отходов</td>
             </tr>
           </tbody>
         </table>
-        <table style="width: 150px">
+        <table style="width: 150px" data-testid="OstatkiMat-Table-TypeTable">
           <thead>
-            <tr>
-              <th>Тип</th>
+            <tr data-testid="OstatkiMat-Tr-TableHeader">
+              <th data-testid="OstatkiMat-Th-Type">Тип</th>
             </tr>
           </thead>
           <tbody>
@@ -63,73 +80,89 @@
               v-for="typ of state.allTypeMaterials"
               :key="typ"
               @click="clickMat(typ, 'type')"
+              :data-testid="`OstatkiMat-TypeRow-Material${typ.id}`"
             >
-              <td>{{ typ.name }}</td>
+              <td data-testid="OstatkiMat-Td-Type-Material">{{ typ.name }}</td>
             </tr>
             <tr
               class="td-row"
               v-for="typ of state.allEquipmentType"
               :key="typ"
               @click="clickEq(typ, 'type')"
+              :data-testid="`OstatkiMat-Tr-TypeRow-Equipment${typ.id}`"
             >
-              <td>{{ typ.name }}</td>
+              <td data-testid="OstatkiMat-Td-Type-Equipment">{{ typ.name }}</td>
             </tr>
             <tr
               class="td-row"
               v-for="typ of state.allTypeInstrument"
               :key="typ"
               @click="clickTools(typ, 'type')"
+              :data-testid="`OstatkiMat-TypeRow-Tools${typ.id}`"
             >
-              <td>{{ typ.name }}</td>
+              <td data-testid="OstatkiMat-Td-Type-Tools">{{ typ.name }}</td>
             </tr>
             <tr
               class="td-row"
               v-for="typ of state.getTypeInventary"
               :key="typ"
               @click="clickInventary(typ, 'type')"
+              :data-testid="`OstatkiMat-Tr-TypeRow-Inventary${typ.id}`"
             >
-              <td>{{ typ.name }}</td>
+              <td data-testid="OstatkiMat-Td-Type-Inventary">{{ typ.name }}</td>
             </tr>
           </tbody>
         </table>
-        <table style="width: 150px">
+        <table style="width: 150px" data-testid="OstatkiMat-Table-SubtypeTable">
           <thead>
-            <tr>
-              <th>Подтип</th>
+            <tr data-testid="OstatkiMat-Tr-TableHeader">
+              <th data-testid="OstatkiMat-Th-Subtype">Подтип</th>
             </tr>
           </thead>
           <tbody>
             <tr
               class="td-row"
               v-for="p_type of state.allSubTypeMaterial"
-              :key="p_type"
+              :key="p_type.id"
               @click="clickMat(p_type, 'subtypeMaterial')"
+              :data-testid="`OstatkiMat-Tr-SubtypeRow-Material${p_type.id}`"
             >
-              <td>{{ p_type.name }}</td>
+              <td data-testid="OstatkiMat-Td-Subtype-Material">
+                {{ p_type.name }}
+              </td>
             </tr>
             <tr
               class="td-row"
               v-for="p_type of state.allEquipmentSubtype"
-              :key="p_type"
+              :key="p_type.id"
               @click="clickEq(p_type, 'podT')"
+              :data-testid="`OstatkiMat-Tr-SubtypeRow-Equipment${p_type.id}`"
             >
-              <td>{{ p_type.name }}</td>
+              <td data-testid="OstatkiMat-Td-Subtype-Equipment">
+                {{ p_type.name }}
+              </td>
             </tr>
             <tr
               class="td-row"
               v-for="p_type of state.allSubtypeInstrument"
               :key="p_type"
               @click="clickTools(p_type, 'podT')"
+              :data-testid="`OstatkiMat-Tr-SubtypeRow-Tools${p_type.id}`"
             >
-              <td>{{ p_type.name }}</td>
+              <td data-testid="OstatkiMat-Td-Subtype-Tools">
+                {{ p_type.name }}
+              </td>
             </tr>
             <tr
               class="td-row"
               v-for="p_type of state.getSubtypeInventary"
               :key="p_type"
               @click="clickInventary(p_type, 'podT')"
+              :data-testid="`OstatkiMat-Tr-SubtypeRow-Inventary${p_type.id}`"
             >
-              <td>{{ p_type.name }}</td>
+              <td data-testid="OstatkiMat-Td-Subtype-Inventary">
+                {{ p_type.name }}
+              </td>
             </tr>
           </tbody>
         </table>
@@ -138,13 +171,21 @@
           :items="state.selectItems"
           :key="state.typeCategory"
           :typeCategory="state.typeCategory"
+          data-testid="OstatkiMat-TableItems-TableItems"
         />
-        <h3 v-if="!state.selectItems.length" style="margin-left: 10px">
+        <h3
+          v-if="!state.selectItems.length"
+          style="margin-left: 10px"
+          data-testid="OstatkiMat-Heading-NoResults"
+        >
           Результаты отстутствуют
         </h3>
       </div>
     </div>
-    <Loader v-if="state.loader" />
+    <Loader
+      v-if="state.loader"
+      data-testid="OstatkiMat-Loader-LoadingIndicator"
+    />
   </div>
 </template>
 <script setup lang="ts">
@@ -284,7 +325,7 @@ const clearAllState = () => {
   materialStore.clearCascheMaterial();
   instrumentStore.clearCascheInstrument();
   equipmentStore.clearCascheEquipment();
-  inventaryStore.clearCascheInventary();
+  inventaryStore.clearCacheInventary();
 
   state.selectItems = [];
 };

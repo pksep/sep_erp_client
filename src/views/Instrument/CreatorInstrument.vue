@@ -43,7 +43,7 @@
             <YButton
               size="small"
               type="ghost"
-              :disabled="state.isDisableEditedParent"
+              :disabled="!state.obj.parentId && !state.editedParent"
               @click="handleChangeParent"
             >
               {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
@@ -52,22 +52,14 @@
           <div>
             <DynamicComponentTableNew
               :title="'Тип (инструмента или оснастки)'"
-              :items="
-                !state.editedParent && props.action !== ActionsEnum.create
-                  ? [state.obj.rootParent]
-                  : state.allTypeInstrument
-              "
+              :items="getRootParentItems"
               @search="serhType"
               @clickMat="clickTInstrument"
               :selected-item-id="state.obj.rootParentId"
             />
             <DynamicComponentTableNew
               :title="'Подтип'"
-              :items="
-                !state.editedParent && props.action !== ActionsEnum.create
-                  ? [state.obj.parent]
-                  : state.allSubtypeInstrument
-              "
+              :items="getParentItems"
               @search="serhPType"
               @clickMat="clickPTInstrument"
               :selected-item-id="state.obj.parentId"
@@ -268,7 +260,6 @@ const state = reactive({
   hashObjet: {},
   loader: false,
   idWithThisName: -1,
-  isDisableEditedParent: true,
   allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
   allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
   getLinkIdInstrument: computed(() => instrumentStore.getLinkIdInstrument),
@@ -339,21 +330,14 @@ const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
 const clickTInstrument = (instrument: ModelInstrument) => {
   state.obj.parentId = 0;
   if (state.obj.rootParentId === instrument.id) {
-    state.isDisableEditedParent = true;
     state.obj.rootParentId = 0;
     instrumentStore.fetchAllInstrumentsSubtype();
   } else {
-    state.isDisableEditedParent = false;
     state.obj.rootParentId = instrument.id;
     instrumentStore.filterAllpInstrument(instrument);
   }
 };
 const clickPTInstrument = PTInstrument => {
-  if (state.obj.parentId !== PTInstrument.id) {
-    state.isDisableEditedParent = false;
-  } else {
-    state.isDisableEditedParent = true;
-  }
   state.obj.parentId = PTInstrument.id;
   if (PTInstrument.NodePtTInstrument) {
     state.obj.rootParentId = PTInstrument.NodePtTInstrument.instrumentId;
@@ -362,12 +346,35 @@ const clickPTInstrument = PTInstrument => {
       PTInstrument.instruments[0].NodePtTInstrument.instrumentId;
   }
 };
+
+const getParentItems = computed(() => {
+  if (state.obj.parentId) {
+    return state.allSubtypeInstrument.filter(s => s.id === state.obj.parentId);
+  }
+
+  return !state.editedParent && props.action !== ActionsEnum.create
+    ? [state.obj.parent]
+    : state.allSubtypeInstrument;
+});
+
+const getRootParentItems = computed(() => {
+  if (state.obj.parentId) {
+    return state.allTypeInstrument.filter(s => s.id === state.obj.rootParentId);
+  }
+
+  return !state.editedParent && props.action !== ActionsEnum.create
+    ? [state.obj.rootParent]
+    : state.allTypeInstrument;
+});
+
 const handleChangeParent = () => {
   state.obj.parentId = !state.editedParent ? 0 : state.obj.parent.id;
 
   state.obj.rootParentId = !state.editedParent ? 0 : state.obj.rootParent.id;
 
-  state.editedParent = !state.editedParent;
+  if (props.action !== ActionsEnum.create) {
+    state.editedParent = !state.editedParent;
+  }
   if (!state.editedParent) {
     instrumentStore.fetchAllInstrumentsSubtype();
   }
@@ -410,7 +417,7 @@ const save = async (): Promise<void> => {
     'companyIds',
     JSON.stringify(state.obj.providers.map(p => p.id))
   );
-  state.formData.append('responsible_user_id', state.obj.responsible);
+  state.formData.append('responsible_user_id', state.obj.responsible || null);
 
   const files = state.obj.documents.map(file => file.id);
   state.formData.append('documents_base', JSON.stringify(files));
@@ -437,7 +444,7 @@ onMounted(async () => {
   }
 
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   defaultOptionResponsible.value = state.getUsers.find(
     val => val.id === state.obj.responsible
   )?.login;

@@ -19,6 +19,7 @@
         <UserTableList
           @unmount-user-to-show="setUser"
           :ids="state.userListArr.map(user => user.id) || []"
+          :get-one="props.getOne"
         />
         <div
           v-if="state.userListArr.length"
@@ -37,14 +38,14 @@
                 <th
                   class="table-yui-kit__th colored"
                   data-testid="ModalListUser-Thead-Number"
-                  width="5%"
+                  width="10%"
                 >
                   №
                 </th>
                 <th
                   class="table-yui-kit__th colored"
                   data-testid="ModalListUser-Thead-Login"
-                  width="30%"
+                  width="25%"
                 >
                   Табельный номер
                 </th>
@@ -58,7 +59,7 @@
                 <th
                   class="table-yui-kit__th colored"
                   data-testid="ModalListUser-Thead-Remove"
-                  width="5%"
+                  width="10%"
                 ></th>
               </tr>
             </thead>
@@ -114,7 +115,6 @@
       </section>
       <div
         class="modal-list-user__action-btns"
-        v-if="!props.getOne"
         data-testid="ModalListUser-ActionButtons"
       >
         <YButton
@@ -154,28 +154,41 @@ import type { IModalListUserProps } from '@/components/Users/interfaces/interfac
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
 
-const emits = defineEmits(['unmount', 'close']);
+const emits = defineEmits(['unmount', 'close', 'remove']);
 const props = withDefaults(defineProps<IModalListUserProps>(), {
-  dataTestid: 'ModalListUser'
+  dataTestid: 'ModalListUser',
+  openModal: false
 });
 
 const state = reactive({
   loader: false,
   userListArr: [],
-  openModal: true,
+  openModal: false,
   getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
   )
 });
 
-const response = (): void => {
+const getUsersFromProps = (): void => {
+  if (props.usersList) {
+    state.userListArr = state.getUsers.filter(item =>
+      props.usersList.includes(item.id)
+    );
+  } else {
+    state.userListArr = [];
+  }
+};
+
+const response = (enableClose: boolean = true): void => {
   if (props.getOne) {
     emits('unmount', state.userListArr[0]);
   } else {
     emits('unmount', state.userListArr);
   }
-  closeModal();
+  if (enableClose) {
+    setTimeout(() => closeModal(), 1);
+  }
 };
 
 const removeUser = (userId: number): void => {
@@ -190,38 +203,29 @@ const setUser = (userList): void => {
 
 const closeModal = (): void => {
   state.openModal = false;
-  emits('close');
+  setTimeout(() => {
+    emits('close');
+  }, 1);
 };
 
 watch([() => props.usersList, () => props.openModal], () => {
   state.openModal = props.openModal;
-  if (props.usersList) {
-    state.userListArr = state.getUsers.filter(item =>
-      props.usersList.includes(item.id)
-    );
-  } else {
-    state.userListArr = [];
-  }
+  getUsersFromProps();
 });
 
 onMounted(async () => {
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checked_caсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   state.loader = false;
+  getUsersFromProps();
 
-  state.openModal = props.openModal;
-
-  if (props.usersList) {
-    state.userListArr = state.getUsers.filter(id =>
-      props.usersList.includes(id)
-    );
-  }
+  state.openModal = props.openModal ?? true;
 });
 </script>
 
 <style scoped>
 .modal-yui-kit {
-  width: 40%;
+  width: 42.5%;
   padding: 30px;
   overflow-x: hidden;
 }
@@ -272,15 +276,19 @@ table.table-yui-kit {
   & th.table-yui-kit__th,
   td.table-yui-kit__td {
     font-size: 14px;
-    &:not(:first-child):not(:last-child) {
-      text-align: left;
-    }
+  }
+  & td.table-yui-kit__td:not(:first-child):not(:last-child) {
+    text-align: left;
+  }
+  & th.table-yui-kit__th {
+    padding-block: 11px;
   }
 }
 
 table.table-yui-kit td.modal-list-user__table__td {
   & button.button-yui-kit {
     padding: 2px;
+    min-height: 22px;
     & .icon-yui-kit {
       color: var(--color, var(--red5));
     }
@@ -291,5 +299,16 @@ table.table-yui-kit td.modal-list-user__table__td {
       --color: #d5d5d6;
     }
   }
+}
+
+table.table-yui-kit td.table-yui-kit__td {
+  padding-block: 5.5px;
+}
+
+table.table-yui-kit
+  tbody.table-yui-kit__tbody
+  tr.table-yui-kit__tr:last-child
+  > td.table-yui-kit__td {
+  border-bottom: 0;
 }
 </style>

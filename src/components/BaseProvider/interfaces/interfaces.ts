@@ -1,10 +1,11 @@
 import { ModelProviders } from '@sep-erp-server/zod-shared';
+import type { IDataTestidProp } from '@/utils/types/types';
 
-export interface IModalAddContactProps {
+export interface IModalAddContactProps extends IDataTestidProp {
   parametrs: any;
 }
 
-export interface IModalProviderProps {
+export interface IModalProviderProps extends IDataTestidProp {
   allProvider: any[];
   getProvider?: boolean;
 }

@@ -1,27 +1,43 @@
 <template>
-  <div id="cover" @mousemove="showhistory" @mouseleave="hidehistory">
-    <div class="tb">
+  <div
+    id="cover"
+    @mousemove="showhistory"
+    @mouseleave="hidehistory"
+    :data-testid="props.dataTestid"
+  >
+    <div class="tb" data-testid="Search-Cover-Tb">
       <!-- finds -->
-      <div class="finds">
-        <div class="td">
+      <div class="finds" data-testid="Search-Cover-Finds">
+        <div class="td" data-testid="Search-Cover-DivTd">
           <input
             type="text"
+            data-testid="Search-Cover-Input"
             :placeholder="props.placeholder"
             required
             v-model="state.input"
+            ref="inputRef"
             @keyup.enter="e => key((e.target as HTMLInputElement).value)"
           />
         </div>
-        <div class="icon" @click="key(state.input)">
+        <div
+          class="icon"
+          @click="key(state.input)"
+          data-testid="Search-Cover-Icon"
+        >
           <unicon name="search-alt" fill="gray" />
         </div>
       </div>
       <!-- END finds -->
-      <div class="search_history" v-if="state.show_history_bar">
+      <div
+        class="search_history"
+        v-if="state.show_history_bar"
+        data-testid="Search-Cover-History"
+      >
         <p
           v-for="item of state.getHistorySearch"
           :key="item"
           @click="showHistoryPanel(item)"
+          :data-testid="`Search-Cover-HistoryParagraph${item.id}`"
         >
           {{ item }}
         </p>
@@ -29,6 +45,7 @@
       <div
         v-else-if="state.mousehover && state.getHistorySearch.length"
         class="show_history"
+        data-testid="Search-Cover-ShowHistoryParagraph"
         @click="showHistoryPanel()"
       >
         <p>Показать историю запросов</p>
@@ -37,7 +54,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useGlobalStore } from '@/stores/global';
 import { ISearchProps } from '@/UI/interfaces/interfaces';
 
@@ -56,9 +73,12 @@ const state = reactive({
   getHistorySearch: computed(() => globalStore.getHistorySearch)
 });
 
+const inputRef = ref(null);
+
 const key = val => {
-  emits('unmount', val);
-  globalStore.addHistorySearch(val);
+  inputRef.value.blur();
+  emits('unmount', val.trim());
+  globalStore.addHistorySearch(val.trim());
 };
 
 const showhistory = () => {

@@ -8,34 +8,37 @@
   >
     <div>
       <div>
-        <h3>Комплектация заказа {{ props.shipment.product.articl }}</h3>
+        <h3>Комплектация заказа {{ props.shipment.number_order }}</h3>
 
-        <YButton
-          class="specification__btns-full"
-          size="small"
-          type="outline"
-          @click="openModalComplect"
-        >
-          Полная спецификация
-        </YButton>
-        <div id="table">
-          <TableSpecification
-            ref="refTableSpecification"
-            :table-specification="state.tableSpecification"
-            :type="IzdType.cbed"
-          />
-        </div>
-        <YButton class="print-btn small" @click="printComplit">
-          <template #left-icon>
-            <YIcon width="16" height="16" name="printer" />
-          </template>
-          Печать
-        </YButton>
+        <p v-if="!state.tableSpecification?.length">Компектациа отсутсвует</p>
+        <template v-else>
+          <YButton
+            class="specification__btns-full"
+            size="small"
+            type="outline"
+            @click="openModalComplect"
+          >
+            Полная спецификация
+          </YButton>
+          <div id="table">
+            <TableSpecification
+              ref="refTableSpecification"
+              :table-specification="state.tableSpecification"
+              :type="IzdType.cbed"
+            />
+          </div>
+          <YButton class="print-btn small" @click="printComplit">
+            <template #left-icon>
+              <YIcon width="16" height="16" name="printer" />
+            </template>
+            Печать
+          </YButton>
+        </template>
       </div>
     </div>
     <ModalComplect
       v-if="state.showComplectModal"
-      :type="IzdType.cbed"
+      :type="IzdType.product"
       :id="props.shipment.productId"
       @unmount="state.showComplectModal = false"
     />
@@ -55,7 +58,6 @@ import { useAuthStore } from '@/stores/auth';
 import { IModalComplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { IzdType } from '@sep-erp-server/zod-shared';
 import TableSpecification from '@/components/Specification/TableSpecification.vue';
-import { showMessage } from '@/utils';
 import { useAssembleStore } from '@/stores/assemble';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import ModalComplect from '@/components/BaseProduct/ModalComplect.vue';
@@ -84,41 +86,41 @@ const assembleStore = useAssembleStore();
 onMounted(async () => {
   state.loader = true;
   const assembly = await assembleStore.fetchAsseblyByIzdId({
-    id: props.shipment.productId,
+    id: props.shipment?.productId,
     type_izd: IzdType.product
   });
 
   if (!assembly) {
-    closeModal();
-    return showMessage(
-      '',
-      'Не удалось получить комплектацию задачи на отгрузку',
-      'w'
-    );
+    state.loader = false;
+    state.openModal = true;
+    return;
   }
 
   const result = await assembleStore.fetchAssembleWaybil(assembly.id);
-
+  state.openModal = true;
   if (!result) {
-    closeModal();
-    return showMessage(
-      '',
-      'Не удалось получить комплектацию задачи на отгрузку',
-      'w'
-    );
+    state.loader = false;
+    return;
   }
+
+  const getQuantity = (data: any[]) =>
+    data
+      .filter(item => item.quantity)
+      .map(item => ({
+        ...item,
+        quantity: item.kolForIzd * props.shipment.kol
+      }));
 
   state.tableSpecification = useSpecificationItems({
     entity: {
-      cbed: result.cbeds,
-      detal: result.detal,
-      pokDet: result.materialPok,
-      material: result.material
+      cbed: getQuantity(result.cbeds),
+      detal: getQuantity(result.detal),
+      pokDet: getQuantity(result.materialPok),
+      material: getQuantity(result.material)
     }
   });
 
   state.loader = false;
-  state.openModal = true;
 });
 
 const printComplit = () => {
@@ -159,7 +161,7 @@ const closeModal = () => {
 
   .specification__btns-full {
     width: 100%;
-    margin-block: 10px;
+    margin-block: 15px;
     justify-content: center;
   }
 

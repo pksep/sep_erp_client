@@ -1,14 +1,15 @@
 <template>
-  <div>
-    <h3>Архив</h3>
+  <div data-testid="Archive-Container">
+    <h3 data-testid="Archive-Title">Архив</h3>
 
-    <div class="main">
-      <div>
+    <div class="main" data-testid="Archive-Main">
+      <div data-testid="Archive-MiniNavigationContainer">
         <MiniNavigation
           @unmount="filterType"
           :arrData="state.arrData"
           :pos="'y'"
           :default_item="false"
+          data-testid="Archive-MiniNavigation"
         />
       </div>
       <div class="table_content">
@@ -24,7 +25,7 @@
       </div>
     </div>
   </div>
-  <Loader v-if="state.loader" />
+  <Loader v-if="state.loader" data-testid="Archive-Loader" />
 </template>
 <script setup lang="ts">
 import TableIzd from '@/components/Archive/TableIzd';
@@ -76,28 +77,28 @@ const filterType = async number => {
   state.loader = true;
   switch (state.selectItem) {
     case 1:
-      await productStore.getAllProductArchive();
+      await productStore.getAllProductArchive({ searchString: '' });
       break;
     case 2:
-      await cbedStore.getAllCbedArchive();
+      await cbedStore.getAllCbedArchive({ searchString: '' });
       break;
     case 3:
-      await detalStore.getAllDetalsArchive();
+      await detalStore.getAllDetalsArchive({ searchString: '' });
       break;
     case 4:
-      await materialStore.fetchGetArchiveMaterials();
+      await materialStore.fetchGetArchiveMaterials({ searchString: '' });
       break;
     case 5:
-      await usersStore.getAllUsersArchive();
+      await usersStore.getAllUsersArchive({ searchString: '' });
       break;
     case 6:
-      await instrumentStore.getAllNameInstrumentArchive();
+      await instrumentStore.getAllNameInstrumentArchive({ searchString: '' });
       break;
     case 7:
-      await equipmentStore.fetchAllEquipmentArchive();
+      await equipmentStore.fetchAllEquipmentArchive({ searchString: '' });
       break;
     case 8:
-      await inventaryStore.fetchAllNameInventaryArchive();
+      await inventaryStore.fetchAllNameInventaryArchive({ searchString: '' });
       break;
   }
   state.loader = false;

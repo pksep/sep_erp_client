@@ -1,0 +1,376 @@
+<template>
+  <div>
+    <div>
+      <div class="header-information">
+        <div>
+          <h3 data-testid="Executive-Title-TaskId">
+            Производственное задание № {{ props.task?.id }} от
+            {{ getDateProuctionTask() }}
+          </h3>
+          <p data-testid="Executive-User-Login" v-if="props.showUser">
+            Сотрудник: <span class="bold">{{ props.task?.user?.login }}</span>
+          </p>
+        </div>
+        <div>
+          <textarea
+            maxlength="250"
+            cols="30"
+            rows="10"
+            placeholder="Примечание"
+            v-model="state.description"
+            data-testid="TableOperation-Note-Textarea"
+          ></textarea>
+        </div>
+      </div>
+
+      <table data-testid="Executive-PlanTable">
+        <thead data-testid="Executive-PlanTable-Header">
+          <tr class="th_black">
+            <th rowspan="2">№</th>
+            <th rowspan="2">Тип сущности</th>
+            <th rowspan="2">Изображение</th>
+            <th rowspan="2">Обозначение</th>
+            <th rowspan="2">Наименование</th>
+            <th rowspan="2">Дата план. отгрузки</th>
+            <th rowspan="2">Кол-во Заказанное по ПЗ</th>
+            <th rowspan="2">Осталось сделать</th>
+            <th rowspan="2">Время на изготовление мин./ч.</th>
+            <th rowspan="2">Предыдущая операция</th>
+            <th rowspan="2">Текущая операция</th>
+            <th rowspan="2">Следующая операция</th>
+            <th colspan="4">Отметки о выполнении</th>
+          </tr>
+          <tr>
+            <th>Добавить отметку</th>
+            <th>Дата исполнения</th>
+            <th>Время выполнения</th>
+            <th>Кол-во</th>
+          </tr>
+        </thead>
+        <tbody
+          data-testid="Executive-PlanTable-Body"
+          v-for="(item, inx) of state.getPlanSelected"
+          :key="inx"
+          class="td-row"
+        >
+          <tr data-testid="Executive-PlanTable-Row">
+            <td
+              data-testid="Executive-PlanTable-Number"
+              :rowspan="getRowspan(item)"
+              class="center"
+            >
+              {{ inx + 1 }}
+            </td>
+            <!-- № -->
+            <td
+              :rowspan="getRowspan(item)"
+              class="center"
+              v-if="item?.detal_id"
+              data-testid="Executive-PlanTable-Type"
+            >
+              Д
+            </td>
+            <td
+              :rowspan="getRowspan(item)"
+              class="center"
+              v-if="item?.product_id"
+              data-testid="Executive-PlanTable-Type"
+            >
+              Изд.
+            </td>
+            <td
+              :rowspan="getRowspan(item)"
+              class="center"
+              v-if="item?.cbed_id"
+              data-testid="Executive-PlanTable-Type"
+            >
+              СБ.
+            </td>
+
+            <td
+              :rowspan="getRowspan(item)"
+              class="center"
+              data-testid="Executive-PlanTable-Type"
+            >
+              <AvaTable :document-path="item?.entity?.ava_path" />
+            </td>
+            <!-- Тип сущности -->
+            <td
+              data-testid="Executive-PlanTable-Designation"
+              :rowspan="getRowspan(item)"
+              class="center"
+              @click="openModal(item)"
+            >
+              {{ item.entity?.designation }}
+            </td>
+            <!-- Обозначение -->
+            <td
+              data-testid="Executive-PlanTable-Name"
+              :rowspan="getRowspan(item)"
+              class="center"
+              @click="openModal(item)"
+            >
+              {{ item.entity?.name }}
+            </td>
+            <!-- Наименование -->
+            <td
+              data-testid="Executive-PlanTable-PlanDate"
+              :rowspan="getRowspan(item)"
+              class="center"
+            >
+              {{ returnFirstDate(item.entity) }}
+            </td>
+            <!-- Дата план. отгрузки -->
+            <td
+              data-testid="Executive-PlanTable-Quantity"
+              :rowspan="getRowspan(item)"
+              class="center"
+            >
+              {{ item.myQuantity }}
+            </td>
+            <!-- Кол-во Заказанное по ПЗ -->
+            <td
+              :rowspan="getRowspan(item)"
+              class="center"
+              data-testid="Executive-PlanTable-LeftToDo"
+            >
+              {{ leftToDo(item) }}
+            </td>
+            <!-- Осталось сделать -->
+            <td
+              :rowspan="getRowspan(item)"
+              class="center"
+              data-testid="Executive-PlanTable-TimeForDone"
+            ></td>
+            <!-- Время на изготовление мин./ч. -->
+            <td
+              :rowspan="getRowspan(item)"
+              class="center"
+              data-testid="Executive-PlanTable-PreviousOperation"
+            >
+              {{ item.userOperations.before?.full_name || '-' }}
+            </td>
+            <!-- Предыдущая операция -->
+            <td
+              :rowspan="getRowspan(item)"
+              class="center"
+              data-testid="Executive-PlanTable-CurrentOperation"
+            >
+              {{ item.userOperations.current?.full_name }}
+            </td>
+            <!-- Текущая операция -->
+            <td :rowspan="getRowspan(item)" class="center">
+              {{ item.userOperations.after?.full_name || '-' }}
+            </td>
+            <!-- Следующая операция -->
+
+            <td
+              class="center"
+              :rowspan="getRowspan(item)"
+              data-testid="Executive-PlanTable-AddMark"
+            >
+              <img
+                src="@/assets/img/link.jpg"
+                @click="addNewMark(item)"
+                class="link_img"
+                atl="Создать новую отметку"
+              />
+            </td>
+            <!-- Добавить отметку -->
+          </tr>
+          <tr
+            v-for="emPosition of marksByProductionTask(item) || []"
+            :key="emPosition.id"
+            data-testid="Executive-PlanTable-SubRow"
+          >
+            <td
+              class="center"
+              data-testid="Executive-PlanTable-SubRow-DateBuild"
+            >
+              {{ emPosition.date_build }}
+            </td>
+            <td
+              class="center"
+              data-testid="Executive-PlanTable-SubRow-ExecutionTime"
+            >
+              {{ emPosition.execution_time }}
+            </td>
+            <td
+              class="center"
+              data-testid="Executive-PlanTable-SubRow-Quantity"
+            >
+              {{ emPosition.kol }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ModalMark
+      v-if="state.markModalKey && state.selectOperation"
+      :key="state.markModalKey"
+      :max-by-complect="null"
+      :operation-id="state.selectOperation?.id"
+      :id="state.selectProductionOperation?.id"
+      :t-operation-id="state.selectOperation?.tOperationId"
+      :production-taks-id="props.task.id"
+      :type-izd="
+        props.task?.working_type === StockOrderType.ass
+          ? ProductionOperationType.assembly
+          : ProductionOperationType.metalworking
+      "
+      @unmount="unmountMarksCreate"
+      data-testid="Executive-ModalMark"
+    />
+
+    <ModalDetal
+      :key="state.modalDetalKey"
+      v-if="state.modalDetalKey"
+      :id="state.entityId"
+      :data-testid="`Executive-Modal-Detal${state.entityId}`"
+    />
+
+    <ModalCbed
+      :key="state.modalCbedKey"
+      v-if="state.modalCbedKey"
+      :id="state.entityId"
+      :data-testid="`Executive-Modal-Cbed${state.entityId}`"
+    />
+
+    <ModalProduct
+      :key="state.modalProductKey"
+      v-if="state.modalProductKey"
+      :id="state.entityId"
+      :data-testid="`Executive-Modal-Product${state.entityId}`"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { reactive, computed } from 'vue';
+import ModalMark from '@/components/Sclad/ModalMark';
+import { uniqueId } from 'lodash';
+import { StockOrderType } from '@sep-erp-server/zod-shared';
+import random from 'lodash';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import AvaTable from '@/UI/AvaTable';
+import {
+  dateToFormat,
+  ModelMarks,
+  moreMinusNum,
+  ProductionOperationType
+} from '@sep-erp-server/zod-shared';
+
+interface IExecutiveProps {
+  task;
+  showUser: boolean;
+}
+
+const props = withDefaults(defineProps<IExecutiveProps>(), {});
+
+const state = reactive({
+  getPlanSelected: computed(() => props.task.workingPosition),
+
+  markModalKey: null,
+  selectOperation: null,
+  selectProductionOperation: null,
+
+  modalProductKey: null,
+  modalCbedKey: null,
+  modalDetalKey: null,
+
+  entityId: null
+});
+
+const unmountMarksCreate = (newMark: any): void => {
+  if (!newMark || !state.selectProductionOperation) return;
+  state.selectProductionOperation?.userOperations?.current?.marks.push(newMark);
+};
+
+const returnFirstDate = (entity: any): string => {
+  const { shipments } = entity;
+
+  return shipments?.length ? dateToFormat(shipments[0].date_shipments) : '-';
+};
+
+const getDateProuctionTask = (): string =>
+  props.task?.createdAt
+    ? new Date(props.task.createdAt).toLocaleDateString('ru-RU')
+    : new Date().toLocaleDateString('ru-RU');
+
+const getRowspan = (item: any): number =>
+  marksByProductionTask(item).length + 1;
+
+const marksByProductionTask = (item: any): ModelMarks[] => {
+  const marks = item?.userOperations?.current?.marks;
+  if (!marks) return [];
+
+  return marks.filter((el: any) => el.production_task_id === props.task.id);
+};
+
+const addNewMark = (item: any): void => {
+  state.selectProductionOperation = item;
+  state.selectOperation = item.userOperations.current;
+  state.markModalKey = uniqueId('markmodal_');
+};
+
+const leftToDo = (item: any): number => {
+  const marks = item?.userOperations?.current?.marks;
+  if (!marks) return item.myQuantity;
+
+  const createByMarks = marks.reduce(
+    (curr, mark) =>
+      mark.production_task_id === props.task.id
+        ? curr + Number(mark.kol)
+        : curr,
+    0
+  );
+
+  return moreMinusNum(item.myQuantity - createByMarks);
+};
+
+const openModal = (item: any): void => {
+  if (item.product_id) {
+    state.entityId = item.product_id;
+    state.modalProductKey = random(1, 999);
+  } else if (item.cbed_id) {
+    state.entityId = item.cbed_id;
+    state.modalCbedKey = random(1, 999);
+  } else if (item.detal_id) {
+    state.entityId = item.detal_id;
+    state.modalDetalKey = random(1, 999);
+  }
+};
+</script>
+
+<style scoped>
+.operation-table {
+  width: 40%;
+}
+
+.btn-control {
+  margin-top: 34px;
+}
+
+.add-time-btn {
+  margin: 0px;
+  padding: 0px;
+  width: 200px;
+  height: 25px;
+}
+
+.header-information {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.header-information textarea {
+  width: 340px;
+  height: 100px;
+  margin-top: 40px;
+}
+</style>

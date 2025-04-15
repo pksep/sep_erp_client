@@ -1,11 +1,9 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import { GetByTypeOperationDto } from '@/stores/dto/metalloworking/get-by-typeoperation.dto';
 import { GetMetaloworkingByOperationPaginationDto } from './dto/metalloworking/get-metallworking-operation-pagination.dto';
 import { UpdateMetalloWorkingMarkDto } from './dto/metalloworking/update-metalloworking-mark.dto';
 import { GetMetaloworkingComingDto } from './dto/metalloworking/metaloworking-coming.dto';
 import {
-  sortDateShipmentsWorkings,
   comparison,
   toFormatString,
   returnKolvoCreateWorking,
@@ -27,14 +25,6 @@ export const useMetalworkingStore = defineStore('metalworking', {
     getMetaloworkingsCount: state => state._metaloworkingsCount
   },
   actions: {
-    async fetchMetaloworking(isBan = false) {
-      const res = await Req(`api/metaloworking/all/${isBan}`);
-      if (!res.ok) return false;
-      const result = await res.json();
-      this.allMetaloworking(result);
-      return result;
-    },
-
     async fetchMetalloworkShapeBid(data) {
       const res = await Req(`api/metaloworking/shapebid`, {
         headers: {
@@ -113,18 +103,6 @@ export const useMetalworkingStore = defineStore('metalworking', {
         body: JSON.stringify(data)
       });
       if (result) this.addMetallworkingPagination(result);
-      return result;
-    },
-    async fetchAllMetalloworkingTypeOperation(data: GetByTypeOperationDto) {
-      const result = await Reqi(`api/metaloworking/typeoperation`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      if (result) this.allMetaloworkingOperation(result);
       return result;
     },
 
@@ -244,19 +222,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
      * @param {*} state
      * @param {*} detal_ids
      */
-    filterMetaloworkingByShipments(detal_ids) {
-      const new_arr = [];
-      for (const met of this._metaloworkings) {
-        for (const id of detal_ids) {
-          if (!met.detal) continue;
-          if (id === met.detal.id) new_arr.push(met);
-        }
-      }
-      if (this._filterMetal.length == 0)
-        this._filterMetal = this._metaloworkings;
 
-      this._metaloworkings = sortDateShipmentsWorkings(new_arr);
-    },
     breackFIlterMetal() {
       if (this._filterMetal.length) {
         this._metaloworkings = this._filterMetal;
@@ -266,25 +232,6 @@ export const useMetalworkingStore = defineStore('metalworking', {
     addMetallworkingPagination(result) {
       this._metaloworkings = this._metaloworkings.concat(result.rows);
       this._metaloworkingsCount = result.rows.length ? result.count : 0;
-    },
-    sortMaterialStatus(val) {
-      if (this._middlewareStatus.length == 0)
-        this._middlewareStatus = this._metaloworkings;
-
-      this._metaloworkings = this._middlewareStatus;
-      if (val == 'Все') return null;
-
-      if (val == 'В работе')
-        this._metaloworkings = this._middlewareStatus.filter(
-          m =>
-            m.kolvo_shipments - returnKolvoCreateWorking(m) != 0 &&
-            !returnKolvoCreateWorking(m)
-        );
-
-      if (val == 'Готово')
-        this._metaloworkings = this._middlewareStatus.filter(
-          m => m.kolvo_shipments - returnKolvoCreateWorking(m) < 1
-        );
     },
     updateProcessMetallworking(newMetall: any): void {
       const metalloworking = this._metaloworkings.find(
@@ -302,7 +249,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
 
         metalloworking.current = {
           ...updatedOperation,
-          createCount: returnKolvoCreateWorking(updatedOperation)
+          createCount: returnKolvoCreateWorking(updatedOperation.marks)
         };
       }
     },

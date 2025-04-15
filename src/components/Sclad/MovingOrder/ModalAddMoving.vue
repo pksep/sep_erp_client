@@ -1,90 +1,158 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalAddMoving-LeftCloseButton"
+    ></div>
+    <div :class="destroyModalRight" data-testid="ModalAddMoving-RightContent">
       <div :style="hiddens">
-        <h3>
+        <h3 data-testid="ModalAddMoving-Title">
           Создание Перемещение от
           {{ new Date().toLocaleString('ru-RU').split(',')[0] }}
         </h3>
         <div class="block header_block" v-if="state.hasAcess">
-          <p>
+          <p data-testid="ModalAddMoving-SenderSelection">
             <span>Выбор отправителя:</span>
             <input
               type="text"
               :value="state.to_user ? state.to_user.login : ''"
+              data-testid="ModalAddMoving-SenderInput"
             />
-            <button class="btn-small" @click="openUserModal('to')">
+            <button
+              class="btn-small"
+              @click="openUserModal('to')"
+              data-testid="ModalAddMoving-SenderSelectButton"
+            >
               Выбрать
             </button>
           </p>
-          <p>
+          <p data-testid="ModalAddMoving-ReceiverSelection">
             <span>Выбор получаеля:</span>
             <input
               type="text"
               :value="state.from_user ? state.from_user.login : ''"
+              data-testid="ModalAddMoving-ReceiverInput"
             />
-            <button class="btn-small" @click="openUserModal('from')">
+            <button
+              class="btn-small"
+              @click="openUserModal('from')"
+              data-testid="ModalAddMoving-ReceiverSelectButton"
+            >
               Выбрать
             </button>
           </p>
           <p>
-            <label for="cause">Причина перемещения </label>
+            <label for="cause" data-testid="ModalAddMoving-ReasonLabel"
+              >Причина перемещения
+            </label>
             <select
               id="cause"
               class="select-small btn-add"
               v-model="state.cause"
+              data-testid="ModalAddMoving-ReasonSelect"
             >
-              <option value="Возврат на склад (товар в годном сосотоянии)">
+              <option
+                value="Возврат на склад (товар в годном сосотоянии)"
+                data-testid="ModalAddMoving-ReasonOption-Return"
+              >
                 Возврат на склад (товар в годном сосотоянии)
               </option>
-              <option value="Износ (естественный износ или плохой товар)">
+              <option
+                value="Износ (естественный износ или плохой товар)"
+                data-testid="ModalAddMoving-ReasonOption-Wear"
+              >
                 Износ (естественный износ или плохой товар)
               </option>
-              <option value="Поломка (виноват сотрудник)">
+              <option
+                value="Поломка (виноват сотрудник)"
+                data-testid="ModalAddMoving-ReasonOption-Breakage"
+              >
                 Поломка (виноват сотрудник)
               </option>
-              <option value="Брак (виноват сотрудник)">
+              <option
+                value="Брак (виноват сотрудник)"
+                data-testid="ModalAddMoving-ReasonOption-Defect"
+              >
                 Брак (виноват сотрудник)
               </option>
             </select>
           </p>
         </div>
 
-        <div>
-          <table>
-            <thead>
-              <tr>
-                <th><unicon name="check" fill="royalblue" /></th>
-                <th>Категория</th>
-                <th>Тип</th>
-                <th>Артикул</th>
-                <th>Наименование</th>
-                <th>ЕИ</th>
-                <th>Кол-во</th>
-                <th>Кол-во на перемещение</th>
+        <div data-testid="ModalAddMoving-ProductTable-Wrapper">
+          <table data-testid="ModalAddMoving-ProductTable">
+            <thead data-testid="ModalAddMoving-ProductThead">
+              <tr data-testid="ModalAddMoving-ProductTableHeader">
+                <th data-testid="ModalAddMoving-ProductTableHeader-Select">
+                  <unicon name="check" fill="royalblue" />
+                </th>
+                <th data-testid="ModalAddMoving-ProductTableHeader-Category">
+                  Категория
+                </th>
+                <th data-testid="ModalAddMoving-ProductTableHeader-Type">
+                  Тип
+                </th>
+                <th data-testid="ModalAddMoving-ProductTableHeader-Article">
+                  Артикул
+                </th>
+                <th data-testid="ModalAddMoving-ProductTableHeader-Name">
+                  Наименование
+                </th>
+                <th data-testid="ModalAddMoving-ProductTableHeader-Unit">ЕИ</th>
+                <th data-testid="ModalAddMoving-ProductTableHeader-Quantity">
+                  Кол-во
+                </th>
+                <th
+                  data-testid="ModalAddMoving-ProductTableHeader-MoveQuantity"
+                >
+                  Кол-во на перемещение
+                </th>
               </tr>
             </thead>
-            <tbody>
-              <tr v-for="(product, inx) of state.all_product" :key="product">
+            <tbody data-testid="ModalAddMoving-TableBody">
+              <tr
+                v-for="(product, inx) of state.all_product"
+                :key="product.id"
+                :data-testid="`ModalAddMoving-ProductTableRow${product.id}`"
+              >
                 <td
                   class="center_block checkbox_parent"
                   style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                  data-testid="ModalAddMoving-ProductTableSelectCell"
                 >
                   <p
                     class="checkbox_block"
                     @click="e => toElements(product, e.target)"
+                    data-testid="ModalAddMoving-ProductTableSelectCheckbox"
                   ></p>
                 </td>
-                <td>Продукция</td>
-                <td>П</td>
-                <td>{{ product.articl }}</td>
-                <td>{{ product.name }}</td>
-                <td class="center">шт</td>
-                <td class="center">{{ product.quantity }}</td>
+                <td data-testid="ModalAddMoving-ProductTableCategory">
+                  Продукция
+                </td>
+                <td data-testid="ModalAddMoving-ProductTableType">П</td>
+                <td data-testid="ModalAddMoving-ProductTableArticle">
+                  {{ product.articl }}
+                </td>
+                <td data-testid="ModalAddMoving-ProductName">
+                  {{ product.name }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalAddMoving-ProductTableUnit"
+                >
+                  шт
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalAddMoving-ProductTableQuantity"
+                >
+                  {{ product.quantity }}
+                </td>
                 <td
                   contenteditable="true"
                   @keyup="e => editMove(inx, e.target)"
+                  data-testid="ModalAddMoving-ProductTableMoveQuantity"
                 >
                   {{ product.movind_kolvo }}
                 </td>
@@ -93,33 +161,50 @@
           </table>
         </div>
 
-        <div>
-          <h3>Причина перемещения</h3>
+        <div data-testid="ModalAddMoving-ReasonDescription">
+          <h3 data-testid="ModalAddMoving-ReasonDescriptionTitle">
+            Причина перемещения
+          </h3>
           <textarea
             maxlength="250"
             class="textarea"
             v-model="state.description"
+            data-testid="ModalAddMoving-ReasonDescriptionTextarea"
           ></textarea>
         </div>
 
-        <div class="block block_file">
+        <div class="block block_file" data-testid="ModalAddMoving-AttachFile">
           <input
             type="file"
             id="file"
             hidden
             @change="e => addDock(e.target)"
+            data-testid="ModalAddMoving-AttachFileInput"
           />
-          <label for="file" class="btn-small append_file"
-            >Прикрепить файл</label
+          <label
+            for="file"
+            class="btn-small append_file"
+            data-testid="ModalAddMoving-AttachFileLabel"
           >
-          <span v-if="state.formData.get('document')">{{
-            state.formData.get('document').name
-          }}</span>
+            Прикрепить файл
+          </label>
+          <span
+            v-if="state.formData.get('document')"
+            data-testid="ModalAddMoving-AttachedFileName"
+          >
+            {{ state.formData.get('document').name }}
+          </span>
         </div>
 
-        <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control">
-            <div>
+        <div
+          class="container__out-btn-control"
+          data-testid="ModalAddMoving-ButtonControls"
+        >
+          <div
+            class="btn-control out-btn-control"
+            data-testid="ModalAddMoving-ButtonControlsInner"
+          >
+            <div data-testid="ModalAddMoving-ButtonControlsLeft">
               <button
                 class="btn-status"
                 @click="
@@ -127,12 +212,14 @@
                     destroyModalF();
                   }
                 "
+                data-testid="ModalAddMoving-ButtonControlsCancelButton"
               >
                 Отменить</button
               ><button
                 v-if="state.hasAcess"
                 class="btn-status btn-black"
                 @click="save"
+                data-testid="ModalAddMoving-ButtonControlsCreateButton"
               >
                 Создать перемещение
               </button>
@@ -145,6 +232,7 @@
                   destroyModalF();
                 }
               "
+              data-testid="ModalAddMoving-ButtonControlsPrintButton"
             >
               Печать
             </button>
@@ -156,14 +244,18 @@
       :parametrs="state.docFiles"
       v-if="state.isChangeFolderFile"
       @unmount="unmount"
-      :typeGetFile="'getfile'"
+      :type-get-gile="'getfile'"
       :key="state.keyWhenModalGenerate"
+      data-testid="ModalAddMoving-ModalAddFile"
     />
     <ModalUsersList
       v-if="state.showModalUser"
-      :key="state.keyModalUser"
-      :get_one="true"
+      :open-modal="state.showModalUser"
+      :users-list="returnUsers()"
+      :get-one="true"
+      @close="state.showModalUser = false"
       @unmount="response_user_list"
+      data-testid="ModalAddMoving-ModalUsersList"
     />
   </div>
 </template>
@@ -179,13 +271,13 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
-
 import { useModal } from '@/extensions/use-modal';
 import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { useProductStore } from '@/stores/product';
 import { useMovingStore } from '@/stores/moving';
+import { IDataTestidProp } from '@/utils/types/types';
 
 const productStore = useProductStore();
 const movingStore = useMovingStore();
@@ -195,6 +287,8 @@ const emits = defineEmits(['unmount']);
 const authStore = useAuthStore();
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
+
+const props = defineProps<IDataTestidProp>();
 
 const state = reactive({
   docFiles: [],
@@ -240,6 +334,11 @@ const response_user_list = user => {
   if (state.from_is_to == 'from') state.from_user = user;
 };
 
+const returnUsers = (): Array<number> => {
+  if (state.from_is_to == 'to') return [state.to_user?.id];
+  if (state.from_is_to == 'from') return [state.from_user?.id];
+};
+
 const unmount = e => {
   if (!e) return 0;
   state.formData = e.formData;
@@ -255,8 +354,8 @@ const addDock = val => {
 
 const openUserModal = from_is_to => {
   state.from_is_to = from_is_to;
-  state.showModalUser = true;
   state.keyModalUser = random(1, 999);
+  state.showModalUser = true;
 };
 
 const editMove = (inx, e) => {

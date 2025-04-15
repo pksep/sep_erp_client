@@ -1,5 +1,5 @@
 <template>
-  <div class="right-menu-modal">
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
       :class="destroyModalLeft"
       @click="
@@ -7,35 +7,52 @@
           destroyModalF('unmount');
         }
       "
+      data-testid="ModalBaseInventary-Destroy-Left"
     ></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Добавление Техники или инвентаря</h3>
-        <div class="body_table_instr">
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalBaseInventary-Destroy-Right"
+    >
+      <div :style="hiddens" data-testid="ModalBaseInventary-Destroy-Hiddens">
+        <h3 data-testid="ModalBaseInventary-Headings">
+          Добавление Техники или инвентаря
+        </h3>
+        <div
+          class="body_table_instr"
+          data-testid="ModalBaseInventary-BodyTable"
+        >
           <DynamicComponentTable
             :title="'Тип'"
             :items="state.getTypeInventary"
             @search="searchT"
             @clickMat="clickTInventary"
+            data-testid="ModalBaseInventary-Table-Type"
           />
           <DynamicComponentTable
             :title="'Подтип'"
             :items="state.getSubtypeInventary"
             @search="searchTP"
             @clickMat="clickPTInventary"
+            data-testid="ModalBaseInventary-Table-Subtype"
           />
           <DynamicComponentTable
             :title="' Наименование'"
             :items="state.getInventary"
             @search="search"
             @clickMat="clickInventary"
+            data-testid="ModalBaseInventary-Table-Name"
           />
         </div>
-        <div class="btn-control body_table_instr" v-if="state.hasAcess">
+        <div
+          class="btn-control body_table_instr"
+          v-if="state.hasAcess"
+          data-testid="ModalBaseInventary-BodyTable"
+        >
           <button
             class="btn-small btn-add"
             v-if="!props.get_one"
             @click="addInventaryToList"
+            data-testid="ModalBaseInventary-Inventary-Select"
           >
             Выбрать
           </button>
@@ -43,6 +60,7 @@
             class="btn-small btn-add"
             v-if="props.get_one"
             @click="returnOneInventary"
+            data-testid="ModalBaseInventary-Inventary-Return"
           >
             Выбрать
           </button>
@@ -56,6 +74,7 @@
                   destroyModalF();
                 }
               "
+              data-testid="ModalBaseInventary-Button-Cancel"
             >
               Отменить
             </button>
@@ -63,6 +82,7 @@
               class="btn-status btn-black"
               style="height: 0px"
               @click="addInventary"
+              data-testid="ModalBaseInventary-Button-Add"
             >
               Добавить выбранное
             </button>
@@ -168,8 +188,10 @@ const addInventaryToList = () => {
  * @TODO функция не реализована.
  * @date 22.07.2024
  */
-const addInventary = data => {
-  console.log(data);
+const addInventary = () => {
+  if (!state.inventary) return 0;
+  emits('unmount', state.inventary);
+  return destroyModalF();
 };
 const returnOneInventary = () => {
   if (!state.inventary) return 0;

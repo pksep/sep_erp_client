@@ -1,34 +1,62 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Список отгрузок</h3>
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalListWaybillForStock-DestroyModalLeft"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalListWaybillForStock-DestroyModalRight"
+    >
+      <div :style="hiddens" data-testid="ModalListWaybillForStock-Hiddens">
+        <h3 data-testid="ModalListWaybillForStock-Heading">Список отгрузок</h3>
 
-        <table style="width: 100%">
-          <thead>
-            <tr>
-              <th>№</th>
-              <th>Дата</th>
-              <th>Кол-во</th>
-              <th>ФИО</th>
+        <table style="width: 100%" data-testid="ModalListWaybillForStock-Table">
+          <thead data-testid="ModalListWaybillForStock-TableHead">
+            <tr data-testid="ModalListWaybillForStock-TableHeadRow">
+              <th data-testid="ModalListWaybillForStock-TableHeadNumber">№</th>
+              <th data-testid="ModalListWaybillForStock-TableHeadDate">Дата</th>
+              <th data-testid="ModalListWaybillForStock-TableHeadQuantity">
+                Кол-во
+              </th>
+              <th data-testid="ModalListWaybillForStock-TableHeadFIO">ФИО</th>
             </tr>
           </thead>
-          <tbody>
-            <tr v-for="(wb, inx) of state.waybils" :key="inx">
-              <td>{{ inx + 1 }}</td>
-              <td class="center">
+          <tbody data-testid="ModalListWaybillForStock-TableBody">
+            <tr
+              v-for="(wb, inx) of state.waybils"
+              :key="inx"
+              :data-testid="`ModalListWaybillForStock-TableBodyRow${wb.id}`"
+            >
+              <td data-testid="ModalListWaybillForStock-TableBodyRowNumber">
+                {{ inx + 1 }}
+              </td>
+              <td
+                class="center"
+                data-testid="ModalListWaybillForStock-TableBodyRowDate"
+              >
                 {{ new Date(wb.createdAt).toLocaleString('ru-RU') }}
               </td>
-              <td class="center">{{ wb.count }}</td>
-              <td class="center">-</td>
+              <td
+                class="center"
+                data-testid="ModalListWaybillForStock-TableBodyRowQuantity"
+              >
+                {{ wb.count }}
+              </td>
+              <td
+                class="center"
+                data-testid="ModalListWaybillForStock-TableBodyRowFIO"
+              >
+                -
+              </td>
             </tr>
           </tbody>
         </table>
       </div>
     </div>
   </div>
-  <Loader v-if="state.loader" />
+  <Loader v-if="state.loader" data-testid="ModalListWaybillForStock-Loader" />
 </template>
 <script setup lang="ts">
 /**
@@ -64,7 +92,7 @@ onMounted(async () => {
   state.loader = false;
   try {
     for (const wb of wbls) {
-      const products = wb.product ? JSON.parse(wb.product) : [];
+      const products = wb.product ? wb.product : [];
       wb.count = 0;
 
       for (const pr of products) {

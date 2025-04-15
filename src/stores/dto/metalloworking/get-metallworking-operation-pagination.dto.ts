@@ -5,6 +5,7 @@ export class GetMetaloworkingByOperationPaginationDto {
   readonly page: number;
   readonly operationId: number | null = null;
   readonly searchString: string;
+  readonly shipmentId?: number;
   readonly parentData: {
     parentType: ParentType;
     parentId: number | null;

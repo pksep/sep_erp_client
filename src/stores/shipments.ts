@@ -3,7 +3,6 @@ import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import {
   GetAttributesDto,
-  OrganiseChildrenListDto,
   ShCheckDto,
   ShipmentCheckPaginationDto,
   ShipmentsCountDto,
@@ -14,8 +13,8 @@ import {
   comparison,
   shipmentsNull,
   dateToFormat,
-  ShipmentsType,
-  ChangeDateUrgencyDto
+  ChangeDateUrgencyDto,
+  ModelShipments
 } from '@sep-erp-server/zod-shared';
 
 export const useShipmentStore = defineStore('shipments', {
@@ -52,7 +51,7 @@ export const useShipmentStore = defineStore('shipments', {
 
       return res;
     },
-    async fetchCreateShComplit(data: ShCheckDto) {
+    async fetchCreateShComplit(data: ShCheckDto): Promise<boolean> {
       const res = await Req(`api/shipments/shcheck`, {
         method: 'post',
         body: data
@@ -115,83 +114,12 @@ export const useShipmentStore = defineStore('shipments', {
       if (!res.ok) return false;
       return true;
     },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 20.05.2024
-     */
-    async fetchAllShipmentsNoStatus(status = 2) {
-      const res = await Req(`api/shipments/status/${status}`);
-      if (!res.ok) return false;
+    async fetchGetOneShipment(id: number): Promise<ModelShipments | null> {
+      const res = await Req(`api/shipments/oneships/${id}`);
+      if (!res.ok) return null;
 
       const result = await res.json();
-      this.allShipments(result);
-      return result;
-    },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 20.05.2024
-     */
-    /**
-     *
-     * @returns
-     * @deprecated используйте {@link #fetchAllShipmentsPagination()} вместо этого метода.
-     */
-    async fetchAllShipmentsTo() {
-      const res = await Req(`api/shipments/all/to/shipments/`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.allShipments(result);
-      return result;
-    },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 15.10.2024
-     */
-    /**
-     *
-     * @param {*} data {
-     * 	paginate: number,
-     * 	status: string,
-     * 	date_range: {
-     * 		start: new Date(),
-     * 		end: new Date(),
-     * 	},
-     * buyer_id: number
-     * }
-     * @returns
-     */
-    async fetchAllShipmentsPagination(data: ShipmentsPaginateDto) {
-      const res = await Req(`api/shipments/all/to/shipments_pagination`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.allShipments(result);
-      return result;
-    },
-
-    /**
-     * Получает массив данных сборок и возвращает рекурсивных детей этих сборок
-     */
-    async fetchOrganiseChildrenList(data: OrganiseChildrenListDto) {
-      const res = await Req(`api/shipments/childrens`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) return false;
-
-      const result = await res.json();
+      this.setOneShipment(result);
       return result;
     },
 
@@ -303,7 +231,7 @@ export const useShipmentStore = defineStore('shipments', {
     async fetchAllShipmentsById(obj: {
       id: number;
       light: boolean;
-    }): Promise<ShipmentsType | boolean> {
+    }): Promise<ModelShipments | boolean> {
       const res = await Req(`api/shipments/light/${obj.id}/${obj.light}`);
       if (!res.ok) return false;
 
@@ -317,36 +245,21 @@ export const useShipmentStore = defineStore('shipments', {
       const result = await res.json();
       return result;
     },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 20.05.2024
-     */
-    async fetchAllShipmentsAssemble({ light = false }) {
-      const res = await Req(`api/shipments/assemble/${light}`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.allShipments(result);
-      return result;
-    },
 
     /**
      * Получаемм атрибуты для задачи на отгрузку по ID
-     * @param shipmentsId
+     * @param shipmentIds
      * @param attributes
      * @returns
      */
-    async fetchAttributesForShipment(dto: GetAttributesDto) {
-      const result = await Reqi(`api/shipments/get-attributes-by-id/`, {
+    async fetchAttributes(dto: GetAttributesDto) {
+      const result = await Reqi(`api/shipments/attributes/`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          ...dto,
-          attributes: JSON.stringify(dto.attributes)
-        })
+        body: JSON.stringify(dto)
       });
 
       return result;
@@ -375,15 +288,7 @@ export const useShipmentStore = defineStore('shipments', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      this.allShipments(result);
-      return result;
-    },
-    async fetchAllShipmentsMetaloworking({ light = false }) {
-      const res = await Req(`api/shipments/metaloworking/${light}`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.allShipments(result);
+      this.allShipmentsPagination(result);
       return result;
     },
     async fetchUpdateDateUrgency(data: ChangeDateUrgencyDto) {
@@ -409,6 +314,9 @@ export const useShipmentStore = defineStore('shipments', {
     },
     clearShipments() {
       this._shipments = [];
+    },
+    setAllShipments(shipments) {
+      this._shipments = shipments;
     },
     allShipments(result) {
       if (result?.rows) {
@@ -471,6 +379,11 @@ export const useShipmentStore = defineStore('shipments', {
     deleteComplit(id) {
       this._shComplits = this._shComplits.filter(el => el.id !== id);
     },
+
+    /**
+     * @todo удалить. нигде не используется
+     * @date 13.01.2025
+     */
     filterShComplitData(range) {
       if (!this._dateSortShcomplit.length)
         this._dateSortShcomplit = this._shComplits;
@@ -486,6 +399,10 @@ export const useShipmentStore = defineStore('shipments', {
           return el;
       });
     },
+    /**
+     * @todo удалить. нигде не используется
+     * @date 13.01.2025
+     */
     searchComplitSh(str) {
       if (!this._strSortComplit.length) this._strSortComplit = this._shComplits;
 
@@ -513,30 +430,6 @@ export const useShipmentStore = defineStore('shipments', {
               str.toLowerCase() ||
             el.number_order.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
           );
-      });
-    },
-    shComplitSearch(str) {
-      if (!this._strSortComplit.length) this._strSortComplit = this._shComplits;
-
-      this._shComplits = this._strSortComplit;
-
-      this._shComplits = this._shComplits.filter(complit => {
-        for (const way of complit.shipments) {
-          const arr_one = JSON.parse(way.list_cbed_detal);
-          const arr_two = JSON.parse(way.list_hidden_cbed_detal);
-          const arr = arr_one.concat(arr_two);
-
-          let find = false;
-          for (const inx in arr) {
-            const item = arr[inx].obj;
-            find =
-              item?.designation.slice(0, str.length).toLowerCase() ==
-                str.toLowerCase() ||
-              item.name?.toLowerCase()?.indexOf(str.toLowerCase(), 0) != -1;
-
-            if (Number(inx) == arr[inx].length - 1 || find) return find;
-          }
-        }
       });
     }
   }

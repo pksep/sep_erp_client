@@ -1,19 +1,37 @@
 <template>
-  <div>
-    <div class="block header_block">
-      <p class="p_select_header">
-        <label for="statusOperation">Сортировать по Статусу</label>
+  <div data-testid="TableOperationBody-Select-Root">
+    <div
+      class="block header_block"
+      data-testid="TableOperationBody-Select-Header"
+    >
+      <p
+        class="p_select_header"
+        data-testid="TableOperationBody-Header-Paragraph"
+      >
+        <label
+          for="statusOperation"
+          data-testid="TableOperationBody-StatusOperation-Label"
+          >Сортировать по Статусу</label
+        >
         <select
-          id=""
           class="select-small"
           v-model="state.selectStatusOperation"
+          data-testid="TableOperationBody-Select-StatusOperation"
         >
-          <option v-for="stat of state.statusOperation" :key="stat">
+          <option
+            v-for="stat of state.statusOperation"
+            :key="stat"
+            data-testid="TableOperationBody-StatusOperation-Option"
+          >
             {{ stat }}
           </option>
         </select>
       </p>
-      <p class="select-responsible" v-if="props.setResponsibleUsers">
+      <p
+        class="select-responsible"
+        v-if="props.setResponsibleUsers"
+        data-testid="TableOperationBody-StatusOperation-Paragraph"
+      >
         <multiselect
           v-model="state.selectedUsers"
           :options="state.getUsersForMultiselect"
@@ -21,29 +39,49 @@
           :close-on-select="false"
           placeholder="Выбрать исполнителей"
           :searchable="true"
+          data-testid="TableOperationBody-Multiselect-ResponsibleUsers"
         />
       </p>
+      <SelectObject
+        @unmount="unmountSelectObject"
+        ref="selectObjectRef"
+        :is-show-detal="false"
+        data-testid="TableOperationBody-SelectObject-SelectObject"
+      />
     </div>
-
-    <h4>Сортировка по родителю:</h4>
-    <SelectObject
-      @unmount="unmountSelectObject"
-      ref="selectObjectRef"
-      :is-show-detal="false"
-    />
-
-    <div class="body_container">
-      <div class="shipments_block">
-        <ShipmentList
-          ref="shipmentListRef"
-          :modelsInclude="[IzdType.cbed, IzdType.product]"
-          @unmount_set="toSetOrders"
-          @unmount_set_work="toSetOrdersWork"
-          @update_data="clearAllAssembly"
-        />
-      </div>
-
-      <div>
+    <div
+      style="margin-top: 20px; display: flex; gap: 10px"
+      data-testid="TableOperationBody-OperationTable-Wrapper"
+    >
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="state.isShowShipments = !state.isShowShipments"
+        data-testid="TableOperationBody-BodyContainer-Root"
+      >
+        {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
+      </button>
+      <button
+        style="width: 162px; font-size: 11px"
+        @click="cleanSelectedShipments"
+        data-testid="TableOperationBody-BodyContainer-Root"
+      >
+        Сбросить все фильтры
+      </button>
+    </div>
+    <div
+      class="body_container"
+      data-testid="TableOperationBody-BodyContainer-ShipmentList"
+    >
+      <ShipmentList
+        v-if="state.isShowShipments"
+        ref="shipmentListRef"
+        :modelsInclude="[IzdType.cbed, IzdType.product]"
+        @unmount_set="toSetOrders"
+        @unmount_set_work="toSetOrdersWork"
+        @update_data="clearAllAssembly"
+        data-testid="TableOperationBody-ShipmentList-ShipmentList"
+      />
+      <div :style="{ flex: '66%' }">
         <TableOperation
           @unmount_clear_filters="unmount_clear_filters"
           ref="tableOperationRef"
@@ -52,34 +90,58 @@
           :selectStatusOperation="state.selectStatusOperation"
           :type_operation_id="props.type_operation_id"
           :name_operaiton="props.name_operaiton"
+          :is-assembly="true"
+          data-testid="TableOperationBody-TableOperation-TableOperation"
         />
         <div class="btn-control">
           <button
             class="btn-small"
             v-if="props.setResponsibleUsers"
             @click="emits('unmountResponsibleUsers', state.selectedUsers)"
+            data-testid="TableOperationBody-Button-SelectResponsibleUsers"
           >
             Выбрать исполнителей
           </button>
-          <button class="btn-small" @click="shapeBid" v-if="state.hasAcess">
+          <button
+            class="btn-small"
+            @click="shapeBid"
+            v-if="state.hasAcess"
+            data-testid="TableOperationBody-Button-ShapeBid"
+          >
             Сформировать заявку
           </button>
           <button
             class="btn-small"
             v-if="!state.starting_print"
             @click="selectTablecolum"
+            data-testid="TableOperationBody-Button-SelectTableColumns"
           >
             Выбрать столбцы для печати
           </button>
-          <button class="btn-small" v-else @click="printPage">Печать</button>
-          <button class="btn-small" @click="uploadToExcel">
+          <button
+            class="btn-small"
+            v-else
+            @click="printPage"
+            data-testid="TableOperationBody-Button-Print"
+          >
+            Печать
+          </button>
+          <button
+            class="btn-small"
+            @click="uploadToExcel"
+            data-testid="TableOperationBody-Button-ExportToExcel"
+          >
             Экспорт в EXCEL
           </button>
         </div>
       </div>
     </div>
 
-    <div v-if="state.getAssembles.length == 0" style="margin-top: 20px">
+    <div
+      v-if="state.getAssembles.length == 0"
+      style="margin-top: 20px"
+      data-testid="TableOperationBody-NotFoundOperation"
+    >
       Операций не найдено
     </div>
   </div>
@@ -132,6 +194,7 @@ const state = reactive({
     parentId: null
   },
   cbedIds: [],
+  shipmentId: null,
 
   assembly_set: null,
   starting_print: false,
@@ -147,7 +210,8 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseBuyer', 'changeEverything')
   ),
-  selectedUsers: []
+  selectedUsers: [],
+  isShowShipments: false
 });
 
 const selectObjectRef = ref(null);
@@ -155,14 +219,14 @@ const shipmentListRef = ref(null);
 const tableOperationRef = ref(null);
 
 const unmountSelectObject = async data => {
-  if (!data?.obj?.id || data?.select_type === 'detal') {
+  if (!data?.obj?.id) {
     await tableOperationRef.value.clearAllAssembly();
     return null;
   }
   const { select_type, obj } = data;
 
   state.loader = true;
-  shipmentListRef.value.clearFilter();
+  shipmentListRef.value?.clearFilter();
   state.parentData = {
     parentType: select_type,
     parentId: obj.id
@@ -171,7 +235,7 @@ const unmountSelectObject = async data => {
 };
 const unmount_clear_filters = async () => {
   state.loader = true;
-  await shipmentListRef.value.clearFilter();
+  await shipmentListRef.value?.clearFilter();
   await selectObjectRef.value.clearObject();
   state.loader = false;
 };
@@ -180,6 +244,7 @@ const toSetOrders = async shipments => {
   state.loader = true;
   await selectObjectRef.value.clearObject();
   await tableOperationRef.value.clearAllAssembly({
+    shipmentId: shipments.id,
     cbedIds: shipments.cbed_ids,
     productIds: [shipments.productId]
   });
@@ -236,7 +301,7 @@ const printPage = async () => {
       state.css.tbody_header = 'fixed_table_85';
       state.starting_print = false;
     }
-  });
+  } as any);
 };
 
 const uploadToExcel = () => {
@@ -274,7 +339,7 @@ const uploadToExcel = () => {
     bookSST: false,
     type: 'base64'
   };
-  const wbout = XLSX.write(workbook, wopts);
+  const wbout = XLSX.write(workbook, wopts as any);
   const mediaType =
     'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' +
     wbout;
@@ -292,6 +357,12 @@ const clearAllAssembly = async () => {
   state.loader = false;
 };
 
+const cleanSelectedShipments = async (): Promise<void> => {
+  await shipmentListRef.value?.clearFilter();
+  await clearAllAssembly();
+  await unmount_clear_filters();
+};
+
 onBeforeMount(async () => {
   if (!props.type_operation_id) return router.back();
   assembleStore.clearAssemble();
@@ -305,12 +376,13 @@ onUnmounted(async () => {
 .scroll-table {
   user-select: none;
   width: 100%;
-  height: 90vh !important;
+  height: 65vh !important;
   overflow-y: scroll;
 }
 th {
   word-break: break-all;
 }
+
 .params_td {
   padding: 0px;
 }
@@ -338,25 +410,24 @@ th {
 }
 .p_select_header {
   display: flex;
-  width: 400px;
   align-items: center;
 }
 .p_select_header > select {
   width: 100px;
 }
 .shipments_block {
-  width: min-content;
-  margin-right: 21px;
+  flex: 33%;
+
+  margin-right: 3px;
 }
 .body_container {
+  position: relative;
   display: flex;
 }
 .select-responsible {
   width: 200px;
 }
 .fixed_table_85 {
-  position: sticky;
   top: 0px;
-  background: #b6b6b6;
 }
 </style>

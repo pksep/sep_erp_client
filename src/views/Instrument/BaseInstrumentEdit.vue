@@ -18,7 +18,7 @@ import { useInstrumentStore } from '@/stores/instrument';
 import { useAuthStore } from '@/stores/auth';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import CreatorInstrument from '@/views/Instrument/CreatorInstrument.vue';
+import CreatorInstrument from '@/views/Instrument/CreatorInstrument';
 import { showMessage } from '@/utils';
 
 const route = useRoute();
@@ -79,11 +79,6 @@ const saveInstrument = async (formData: FormData): Promise<void> => {
 
 const checkedUpdate = async () => {
   if (route.params.copy == 'false') {
-    instrumentStore.filterAllInstrumentNyId({
-      type: state.getOneNameInstrument.rootParentId,
-      pType: state.getOneNameInstrument.parent.id
-    });
-
     state.obj.id = state.getOneNameInstrument.id;
   }
 

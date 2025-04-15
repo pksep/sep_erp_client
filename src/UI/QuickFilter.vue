@@ -1,20 +1,49 @@
 <template>
-  <div class="main_filter exclamation">
-    <span class="tooltip" @click="emits('attention')">
-      <unicon name="exclamation" fill="red" />
-      <span class="tooltiptext">Соритировать по отметке</span>
+  <div class="main_filter exclamation" :data-testid="props.dataTestid">
+    <span
+      class="tooltip"
+      @click="emits('attention')"
+      data-testid="QuickFilter-AttentionTooltip-Container"
+    >
+      <unicon
+        name="exclamation"
+        fill="red"
+        data-testid="QuickFilter-AttentionTooltip-Icon"
+      />
+      <span class="tooltiptext" data-testid="QuickFilter-AttentionTooltip-Text"
+        >Соритировать по отметке</span
+      >
     </span>
-    <span class="tooltip" @click="emits('date_first')">
-      <unicon name="align-center-v" fill="blue" width="20" />
-      <span class="tooltiptext">Соритировать по дате создания</span>
+    <span
+      class="tooltip"
+      @click="emits('date_first')"
+      data-testid="QuickFilter-Tooltip-DateFirst"
+    >
+      <unicon
+        name="align-center-v"
+        fill="blue"
+        width="20"
+        data-testid="QuickFilter-Tooltip-Icon"
+      />
+      <span class="tooltiptext" data-testid="QuickFilter-Tooltip-Text"
+        >Соритировать по дате создания</span
+      >
     </span>
     <span
       class="tooltip"
       @click="emits('my_object')"
       v-if="!props.hide_filter_responsibil"
+      data-testid="QuickFilter-Tooltip-Responsibl"
     >
-      <unicon name="okta" fill="black" width="20" />
-      <span class="tooltiptext">Показать мои</span>
+      <unicon
+        name="okta"
+        fill="black"
+        width="20"
+        data-testid="QuickFilter-Tooltip-Icon"
+      />
+      <span class="tooltiptext" data-testid="QuickFilter-Tooltip-Text"
+        >Показать мои</span
+      >
     </span>
   </div>
 </template>

@@ -1,19 +1,21 @@
 import { modelsInclude } from '@/components/IssueShipment/interfaces/interfaces';
+import type { IDataTestidProp } from '@/utils/types/types';
+import { IzdType } from '@sep-erp-server/zod-shared';
 
-export interface IModalComplectKitProps {
-  arr?: any[];
+export interface IModalComplectKitProps extends IDataTestidProp {
+  selectKit?: any;
 }
 
-export interface IModalUncomplectKitProps {
-  arr?: any[];
+export interface IModalUncomplectKitProps extends IDataTestidProp {
+  selectKit?: any;
 }
 
-export interface IModalAddWaybillProps {
+export interface IModalAddWaybillProps extends IDataTestidProp {
   assemblyId: number;
   type_open?: 'see' | 'add';
 }
 
-export interface IModalDeepDeficitForObjectProps {
+export interface IModalDeepDeficitForObjectProps extends IDataTestidProp {
   assembly?: any;
   prevIzd?: {
     id?: number;
@@ -21,7 +23,7 @@ export interface IModalDeepDeficitForObjectProps {
   };
 }
 
-export interface IModalDeficitForObjectProps {
+export interface IModalDeficitForObjectProps extends IDataTestidProp {
   assemblyIdProps?: number;
   prevIzd?: {
     id: number;
@@ -29,13 +31,26 @@ export interface IModalDeficitForObjectProps {
   }[];
 }
 
-export interface IModalListWaybillForStockProps {
+export interface IModalListWaybillForStockProps extends IDataTestidProp {
   stock_id: number;
   stock_type: string;
 }
 
-export interface ITableComplectProps {
-  type?: string;
+export interface IModalDeficitForObjectProps extends IDataTestidProp {
+  assemblyIdProps?: number;
+  prevIzd?: {
+    id: number;
+    type: string;
+  }[];
+}
+
+export interface IModalListWaybillForStockProps extends IDataTestidProp {
+  stock_id: number;
+  stock_type: string;
+}
+
+export interface ITableComplectProps extends IDataTestidProp {
+  type?: IzdType | 'all';
   parentType?: any;
   modelsInclude?: modelsInclude[];
 }

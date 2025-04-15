@@ -1,20 +1,39 @@
 <template>
-  <div class="picter">
+  <div class="picter" :data-testid="props.dataTestid">
     <DatePicker
       :masks="state.masks"
       v-model="state.range"
       is-range
       color="gray"
       locale="ru"
+      data-testid="DatePicterRange-DatePicker-Component"
     >
       <template v-slot="{ inputValue, inputEvents }">
-        <div class="block-picter">
-          <span>Выбрать период, с:</span>
-          <input :value="inputValue.start" v-on="inputEvents.start" />
-          <span>по: </span>
-          <input :value="inputValue.end" v-on="inputEvents.end" />
-          <button class="btn-small" @click="clearDate">
-            Сбросить период или дату
+        <div
+          class="block-picter"
+          data-testid="DatePicterRange-BlockPicter-root"
+        >
+          <span data-testid="DatePicterRange-BlockPicter-Period"
+            >Период, с:</span
+          >
+          <input
+            :value="inputValue.start"
+            v-on="inputEvents.start"
+            data-testid="DatePicterRange-BlockPicter-InputValueStart"
+          />
+          <span data-testid="DatePicterRange-BlockPicter-From">по: </span>
+          <input
+            :value="inputValue.end"
+            v-on="inputEvents.end"
+            data-testid="DatePicterRange-BlockPicter-InputValueEnd"
+          />
+          <button
+            class="btn-small"
+            @click="clearDate"
+            data-testid="DatePicterRange-BlockPicter-PeriodButton"
+            id="btn-small"
+          >
+            Сбросить
           </button>
         </div>
       </template>
@@ -48,14 +67,32 @@ const state = reactive({
 watch(
   () => state.range,
   () => {
-    emits('unmount', {
-      start: new Date(new Date(state.range.start).setHours(0, 0, 0, 0)),
-      end: new Date(new Date(state.range.end).setHours(23, 59, 59, 999))
-    });
-    emits('unmount_handler', {
-      start: new Date(new Date(state.range.start).setHours(0, 0, 0, 0)),
-      end: new Date(new Date(state.range.end).setHours(23, 59, 59, 999))
-    });
+    const data = {
+      start: new Date(
+        Date.UTC(
+          new Date(state.range.start).getUTCFullYear(),
+          new Date(state.range.start).getUTCMonth(),
+          new Date(state.range.start).getUTCDate(),
+          0,
+          0,
+          0,
+          0
+        )
+      ),
+      end: new Date(
+        Date.UTC(
+          new Date(state.range.end).getUTCFullYear(),
+          new Date(state.range.end).getUTCMonth(),
+          new Date(state.range.end).getUTCDate(),
+          23,
+          59,
+          59,
+          999
+        )
+      )
+    };
+    emits('unmount', data);
+    emits('unmount_handler', data);
   },
   { deep: true }
 );
@@ -87,7 +124,7 @@ onMounted(() => emits('unmount', state.range));
 
 <style scoped>
 input {
-  width: 110px;
+  width: 75px;
 }
 .picter {
   widows: fit-content;

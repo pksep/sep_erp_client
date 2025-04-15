@@ -3,9 +3,16 @@ import { checlMinusTd } from '@/workers';
 import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetOneDetalDto, GetRemainsDetalDto } from '@/stores/dto/detal.dto';
+import {
+  IGetArchiveEntities,
+  IzdType,
+  sortState
+} from '@sep-erp-server/zod-shared';
+import { myQuantityForDeficit } from '@/utils/deficits';
 import { showMessage } from '@/utils';
+import { debounce } from 'lodash';
 
-let abortController: AbortController | null = null;
+let debouncedFetch = null;
 
 export interface IGetAllDetalPagination {
   isSortedByAttention: boolean;
@@ -16,9 +23,6 @@ export interface IGetAllDetalPagination {
   page: number;
   searchString: string;
 }
-
-import { IzdType, sortState } from '@sep-erp-server/zod-shared';
-import { myQuantityForDeficit } from '@/utils/deficits';
 
 const defaultState = {
   _detal: [],
@@ -41,25 +45,17 @@ export const useDetalStore = defineStore('detal', {
     allDetalCount: state => state._detalCount
   },
   actions: {
-    async getAllDetalPagination(
+    async _getAllDetalPagination(
       data: IGetAllDetalPagination,
       deleteOlds = false
     ): Promise<boolean> {
-      if (abortController && data.page === 0) {
-        abortController.abort();
-      }
-
-      abortController = new AbortController();
-      const signal = abortController.signal;
-
       const res = await Req(`api/detal/pagination`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data),
-        signal
+        body: JSON.stringify(data)
       });
       if (!res.ok) return false;
 
@@ -69,8 +65,14 @@ export const useDetalStore = defineStore('detal', {
       } else {
         this.addDetalPagination(result);
       }
-      abortController = null;
+
       return result;
+    },
+    getAllDetalPagination(data, deleteOlds = false) {
+      if (!debouncedFetch) {
+        debouncedFetch = debounce(this._getAllDetalPagination, 300);
+      }
+      debouncedFetch(data, deleteOlds);
     },
     async checkDesignationUniq(designation: string) {
       const res = await Req(`api/detal/designation/check`, {
@@ -131,7 +133,7 @@ export const useDetalStore = defineStore('detal', {
      * @returns
      */
     async fetchIncludesDetal(data) {
-      const res = await Req(`api/detal/getinclude/${data.id}/`, {
+      const res = await Req(`api/detal/getinclude/${data.id}`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
@@ -144,14 +146,29 @@ export const useDetalStore = defineStore('detal', {
       const result = res.json();
       return result;
     },
+
+    /**
+     *
+     * @param {*} data
+     * @example {includes: ['documents'], id}
+     * @returns
+     */
+    async fetchGetShipmentsAndOrders(id) {
+      const res = await Req(`api/detal/shipments/${id}`);
+      if (!res.ok) return false;
+
+      const result = res.json();
+      return result;
+    },
     async createNewDetal(data) {
       const res = await Req(`api/detal`, {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
-
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
+
       return result;
     },
     async deleteDetelyId(id) {
@@ -176,9 +193,11 @@ export const useDetalStore = defineStore('detal', {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
 
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
+
       this.fetchUpdateDetalMutation(result);
       return result;
     },
@@ -188,8 +207,15 @@ export const useDetalStore = defineStore('detal', {
       const result = await res.json();
       return result;
     },
-    async getAllDetalsArchive() {
-      const res = await Req(`api/detal/archive/`);
+    async getAllDetalsArchive(data: IGetArchiveEntities) {
+      const res = await Req(`api/detal/archive/`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
       if (!res.ok) return false;
 
       const result = await res.json();
@@ -272,14 +298,30 @@ export const useDetalStore = defineStore('detal', {
      * Получаем все дефицитные позиции для Сборок
      * @returns
      */
-    async fetchDeficit() {
-      const result = await Reqi(`api/detal/deficits`);
-      if (!result) return false;
+    async fetchDeficit(data) {
+      try {
+        const result = await Req(`api/detal/deficits`, {
+          method: 'POST',
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(data)
+        });
 
-      this.addDeficit(result);
-      return true;
+        if (!result.ok) return false;
+
+        const res = await result.json();
+
+        this.addDeficit(res);
+
+        return result;
+      } catch (error) {
+        // Intentionally ignoring the error
+      }
     },
     clearDetal() {
+      this._detalCount = 0;
       this._detal = [];
     },
     reverseMidlevareDetal() {
@@ -358,7 +400,7 @@ export const useDetalStore = defineStore('detal', {
             try {
               if (product.listDetal) pars = product.listDetal;
             } catch (e) {
-              console.error(e);
+              // Intentionally ignoring the error
             }
             if (detal.id == det.id) {
               const detal_new = det;
@@ -373,7 +415,7 @@ export const useDetalStore = defineStore('detal', {
           }
         }
       } catch (err) {
-        console.error(err);
+        // Intentionally ignoring the error
       }
       this._detal = newDetals;
     },
@@ -459,12 +501,27 @@ export const useDetalStore = defineStore('detal', {
         return el;
       });
     },
+    resetWorkpiceCharacterization(config?: { only?: string[] }) {
+      if (config?.only) {
+        config.only?.map(
+          item => (this._select_detal.workpiece_characterization[item] = null)
+        );
+      } else {
+        if (this._select_detal) {
+          this._select_detal.workpiece_characterization = null;
+        }
+      }
+      this.addOneSelectDetal(this._select_detal);
+    },
     addDeficit(result) {
-      result.map(
-        detal => (detal.my_kolvo = myQuantityForDeficit(detal, IzdType.detal))
-      );
+      const updatedRows = result.map(detal => {
+        return {
+          ...detal,
+          my_kolvo: myQuantityForDeficit(detal, IzdType.cbed)
+        };
+      });
 
-      this.setDetalMutation(result);
+      this.setDetalMutation(updatedRows);
     },
     /**
      * Очищаем польностью стор

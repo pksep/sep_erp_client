@@ -13,6 +13,8 @@ export interface IHaracteristicZagProps {
 
 export interface IModalAddOperationProps extends IDataTestidProp {
   operation: any;
+  entityType: IzdType;
+  dataTestid?: string;
 }
 
 export interface IModalDetalProps extends IDataTestidProp {
@@ -35,6 +37,7 @@ export interface IModalBaseDetalProps extends IDataTestidProp {
 export interface ITableDetalProps {
   listDetal?: IListDetalType[];
   filterParams?: IFilterBaseDetal;
+  light?: boolean;
 }
 
 export interface IFilterBaseDetal {

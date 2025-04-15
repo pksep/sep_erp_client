@@ -10,7 +10,7 @@
   />
 </template>
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { onBeforeMount, reactive } from 'vue';
 import { random } from 'lodash';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
@@ -78,4 +78,8 @@ const saveDetal = async (formData: FormData): Promise<void> => {
     });
   }, 1000);
 };
+
+onBeforeMount(() => {
+  detalStore.addOneSelectDetal(null);
+});
 </script>

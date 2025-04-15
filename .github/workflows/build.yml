@@ -1,8 +1,10 @@
 name: Build
+
 on:
   push:
     branches:
       - canary
+
 jobs:
   update-packages:
     runs-on: self-hosted
@@ -18,6 +20,8 @@ jobs:
           node-version: '20.x'
           registry-url: 'https://registry.npmjs.org'
           cache: 'pnpm'
+      - name: Install @sep-erp-server/zod-shared@canary
+        run: pnpm i @sep-erp-server/zod-shared@canary
       - uses: stefanzweifel/git-auto-commit-action@v5
         with:
           branch: ${{ github.event.repository.default_branch }}

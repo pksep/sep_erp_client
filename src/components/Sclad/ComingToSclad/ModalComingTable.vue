@@ -1,28 +1,52 @@
 <template>
-  <div v-if="state.typeComing !== WaybilTypeComingEnums.provider">
+  <div
+    v-if="state.typeComing !== WaybilTypeComingEnums.provider"
+    data-testid="ModalComingTable-Container-TypeComing"
+  >
     <div>
-      <div @scroll="callPagination" class="table-scroll">
-        <table>
-          <tbody class="fixed_table_10">
-            <tr>
+      <div
+        @scroll="callPagination"
+        class="table-scroll"
+        data-testid="ModalComingTable-TableScroll"
+      >
+        <table data-testid="ModalComingTable-Table">
+          <tbody class="fixed_table" data-testid="ModalComingTable-FixedTable">
+            <tr data-testid="ModalComingTable-HeaderRow">
               <th
                 style="cursor: pointer"
-                @click="allItemsAdd(props.items.slice(0, 29))"
+                @click="allItemsAdd()"
+                data-testid="ModalComingTable-Header-AllItemsAdd"
               >
                 <unicon name="check" fill="royalblue" width="20" />
               </th>
-              <th>Обозначение</th>
-              <th>Наименование</th>
-              <th>Заказано/Сделано/Осталось</th>
-              <th>ЕИ</th>
-              <th>Тип</th>
-              <th>Кол-во/План приход</th>
-              <th>Заказы</th>
-              <th>Процент готовности</th>
-              <th>План. дата прихода</th>
+              <th data-testid="ModalComingTable-Header-Designation">
+                Обозначение
+              </th>
+              <th data-testid="ModalComingTable-Header-Name">Наименование</th>
+              <th data-testid="ModalComingTable-Header-OrderMadeLeft">
+                Заказано/Сделано/Осталось
+              </th>
+              <th data-testid="ModalComingTable-Header-Type">Тип</th>
+              <th data-testid="ModalComingTable-Header-QuantityPlan">
+                Кол-во/План приход
+              </th>
+              <th data-testid="ModalComingTable-Header-MaxAvailable">
+                {{
+                  props.typeComing === WaybilTypeComingEnums.cbed
+                    ? 'Макс. доступное к оприходыванию'
+                    : 'Макс. доступное по отметкам'
+                }}
+              </th>
+              <th data-testid="ModalComingTable-Header-Orders">Заказы</th>
+              <th data-testid="ModalComingTable-Header-ReadinessPercentage">
+                Процент готовности
+              </th>
+              <th data-testid="ModalComingTable-Header-PlannedArrivalDate">
+                План. дата прихода
+              </th>
             </tr>
-            <tr id="search">
-              <th colspan="10">
+            <tr id="search" data-testid="ModalComingTable-SearchRow">
+              <th colspan="10" data-testid="ModalComingTable-SearchInput">
                 <Search
                   :placeholder="'Поиск по артиклу и наименованию'"
                   @unmount="keySearch"
@@ -33,37 +57,51 @@
           <tbody>
             <tr
               v-for="(prod, inx) of props.items"
-              :key="prod"
+              :key="prod.id"
               :class="`td-row ${prod.ban ? 'delete_operation' : ''}`"
+              :data-testid="`ModalComingTable-ProductRow${prod.id}`"
             >
               <td
                 class="center_block checkbox_parent"
                 style="border: none; border-bottom: 1px solid #e4e4e4ce"
+                :data-testid="`ModalComingTable-Product-Checkbox${prod.id}`"
               >
                 <p
                   class="checkbox_block"
                   @click="
                     () => {
-                      emit('unmountReturnObject', prod);
+                      returnEntity(prod);
                     }
                   "
+                  :data-testid="`ModalComingTable-Product-CheckboxBlock${prod.id}`"
                 ></p>
               </td>
-              <td>
+              <td
+                :data-testid="`ModalComingTable-Product-Designation${prod.id}`"
+              >
                 {{ prod.designation || '-' }}
               </td>
               <!-- Обозначение -->
-              <td class="td-row" @click="showInformIzdel(prod, prod.type)">
+              <td
+                class="td-row"
+                @click="showInformIzdel(prod, prod.type)"
+                :data-testid="`ModalComingTable-Product-Name${prod.id}`"
+              >
                 {{ prod.name || '-' }}
               </td>
-              <td class="center">
+              <td
+                class="center"
+                :data-testid="`ModalComingTable-Product-OrderMadeLeft${prod.id}`"
+              >
                 {{ prod.kolvo_shipments }} | {{ prod.kolvo_create }} |
                 {{ moreMinNull(prod.kolvo_shipments - prod.kolvo_create || 0) }}
               </td>
               <!-- Заказано/Сделано/Осталось -->
-              <td class="center">шт</td>
-              <!-- ЕИ -->
-              <td class="center">
+
+              <td
+                class="center"
+                :data-testid="`ModalComingTable-Product-Type${prod.id}`"
+              >
                 {{
                   prod.type == PositionItemType.cbed
                     ? 'СБ'
@@ -74,24 +112,28 @@
                         : '-'
                 }}
               </td>
-              <td>
+              <td
+                :data-testid="`ModalComingTable-Product-QuantityInput${prod.id}`"
+              >
                 <input
                   type="number"
-                  @change="
-                    e =>
-                      editKol(
-                        inx,
-                        (e.target as HTMLInputElement).value,
-                        props.items
-                      )
-                  "
-                  min="0"
+                  @input="e => editKol(e, inx, prod.maxCreateKol)"
                   :value="prod.kol"
-                  :max="getMaxValue(prod)"
+                  :disabled="props.typeComing === WaybilTypeComingEnums.cbed"
                 />
               </td>
               <!-- Кол-во/План приход -->
-              <td class="center">
+              <td
+                class="center"
+                :data-testid="`ModalComingTable-Product-MaxAvailable${prod.id}`"
+              >
+                {{ prod.maxCreateKol }}
+              </td>
+              <!-- Макс. Доступное по отметкам -->
+              <td
+                class="center"
+                :data-testid="`ModalComingTable-Product-OrdersLink${prod.id}`"
+              >
                 <img
                   src="@/assets/img/link.jpg"
                   @click="returnShipmentsDateModal(prod)"
@@ -107,13 +149,19 @@
                       ? StatusWorkingsEnum.process
                       : prod?.status,
                     precentWorksAsOperation(prod)
-                  ) + ' tooltip center'
+                  ) + ' center'
                 "
+                :data-testid="`ModalComingTable-Product-ReadinessPercentage${prod.id}`"
               >
                 {{ precentWorksAsOperation(prod) }}%
               </td>
               <!-- процент готовности -->
-              <td class="center">{{ compareShipmentWorkingDate(prod) }}</td>
+              <td
+                class="center"
+                :data-testid="`ModalComingTable-Product-PlannedArrivalDate${prod.id}`"
+              >
+                {{ compareShipmentWorkingDate(prod) }}
+              </td>
             </tr>
           </tbody>
         </table>
@@ -123,28 +171,33 @@
       :key="state.detalModalKey"
       v-if="state.parametrs_detal"
       :id="state.parametrs_detal"
+      :data-testid="`ModalComingTable-ModalDetal${state.parametrs_detal}`"
     />
     <ModalCbed
       :id="state.parametrs_cbed"
       :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
+      :data-testid="`ModalComingTable-ModalCbed${state.parametrs_cbed}`"
     />
     <ModalProduct
       :id="state.parametrs_product"
       :key="state.productModalKey"
       v-if="state.parametrs_product"
+      :data-testid="`ModalComingTable-ModalProduct${state.parametrs_product}`"
     />
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
       :id="state.idForSchipment"
       :type="state.typeForShipment"
+      :data-testid="`ModalComingTable-ModalShipmentsToIzed${state.idForSchipment}`"
     />
 
     <Loader
       v-if="state.loader"
       :key="state.description_loader"
       :description="state.description_loader"
+      data-testid="ModalComingTable-Loader"
     />
   </div>
 </template>
@@ -157,7 +210,7 @@
  */
 
 import { showMessage } from '@/utils/';
-import { random, toNumber, debounce } from 'lodash';
+import { random, debounce } from 'lodash';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
@@ -181,7 +234,8 @@ import {
 const emit = defineEmits([
   'unmountReturnObject',
   'unmountClearItems',
-  'unmountFetchItems'
+  'unmountFetchItems',
+  'unmountEditKolObject'
 ]);
 const props = withDefaults(defineProps<IModalComingTableProps>(), {
   items: () => [],
@@ -224,7 +278,6 @@ const state = reactive({
   idForSchipment: null,
   typeForShipment: null,
   shipmentKey: null,
-
   selectAssembly: null
 });
 
@@ -250,16 +303,31 @@ const clearPaginationData = () => {
   state.searchString = '';
 };
 
-const allItemsAdd = async arr => {
+const returnEntity = (entity: any): void => {
+  if (entity.maxCreateKol) emit('unmountReturnObject', entity);
+  else showMessage('', 'Нельзя оприходовать данную сущность', 'w');
+};
+
+const allItemsAdd = async (): Promise<void> => {
   if (state.typeComing === WaybilTypeComingEnums.cbed) return;
+
+  const arr = [];
+
+  for (const entity of props.items) {
+    if (arr.length >= 30) break;
+
+    if (entity.maxCreateKol) arr.push(entity);
+  }
 
   for (const prod of arr) {
     const findKol = props.kolNeed.find(
       currentProd => currentProd.id === prod.entityId
     );
+
+    const findKolForIzd = findKol?.kolForIzd ? findKol.kolForIzd : prod.kol;
     emit('unmountReturnObject', {
       ...prod,
-      kol: findKol?.kolForIzd ? findKol.kolForIzd : prod.kol
+      kol: findKolForIzd > prod.maxCreateKol ? prod.maxCreateKol : findKolForIzd
     });
   }
 
@@ -268,11 +336,8 @@ const allItemsAdd = async arr => {
   }
 };
 
-const editKol = (inx, val, arr) => {
-  const check = toNumber(val);
-  if (!check) return (arr[inx].kol = 0);
-
-  arr[inx].kol = toNumber(val);
+const editKol = (event, index, maxValue) => {
+  emit('unmountEditKolObject', { event, index, maxValue });
 };
 
 const showInformIzdel = (item, type) => {
@@ -319,20 +384,6 @@ const returnShipmentsDateModal = async prod => {
   state.shipmentKey = random(1, 999);
 
   state.loader = false;
-};
-
-const getMaxValue = ({
-  type,
-  kolvo_create,
-  collected,
-  kolvo_shipments,
-  kol
-}) => {
-  if (type == PositionItemType.cbed || type == PositionItemType.product) {
-    return moreMinusNum(collected - kolvo_create);
-  }
-
-  return kolvo_shipments || kol || 0;
 };
 
 const updateData = async () => {

@@ -1,8 +1,10 @@
 <template>
   <div>
-    <h3>Задачи на отгрузку</h3>
+    <h3 data-testid="IssueShipment-Title-ShippingTasks">Задачи на отгрузку</h3>
     <ShipmentsTableBlock
-      :isShowPlus="false"
+      data-testid="IssueShipment-ShipmentsTableBlock-Main"
+      :is-show-plus="false"
+      :is-sclad="false"
       :is_print="state.is_print"
       :isShowKitRemnants="true"
       @unmount_select_shipment="unmount_table_shipments"
@@ -15,7 +17,7 @@
         @click="router.push(`/addorder/false/false/${0}`)"
       >
         <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="plus" />
+          <YIcon width="24" height="24" name="plus-small" />
         </template>
         Создать заказ
       </YButton>
@@ -53,6 +55,7 @@
       </YButton>
     </div>
     <ModalPromptMini
+      :data-testid="`IssueShipment-ModalPromptMini-Archive${state.selectShipments.id}`"
       v-if="state.promtKeys"
       :text="'Перенести в архив?'"
       :key="state.promtKeys"
@@ -70,7 +73,6 @@
   </div>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
 import { computed, reactive } from 'vue';
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock';
 import { useAuthStore } from '@/stores/auth';
@@ -78,7 +80,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
-import BanDialog from '@/UI/BanDialog.vue';
+import BanDialog from '@/UI/BanDialog';
 
 const router = useRouter();
 const shipmentsStore = useShipmentStore();
@@ -90,7 +92,6 @@ const state = reactive({
   is_print: false,
   status_sort_key: 0,
 
-  random: random,
   promtKeys: null,
   count_pagination: 0,
   new_request_for_table: 0,
@@ -151,5 +152,6 @@ h3 {
   display: flex;
   justify-content: end;
   gap: 10px;
+  height: 40px;
 }
 </style>

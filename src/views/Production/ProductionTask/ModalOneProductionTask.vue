@@ -1,39 +1,112 @@
 <template>
-  <div class="right-menu-modal">
-    <div :class="destroyModalLeft" @click="destroyModalF('unmount')"></div>
-    <div :class="destroyModalRight">
-      <div :style="hiddens">
-        <h3>Производственное задание № {{ state.productionTask?.id }}</h3>
+  <div class="right-menu-modal" :data-testid="props.dataTestid">
+    <div
+      :class="destroyModalLeft"
+      @click="destroyModalF('unmount')"
+      data-testid="ModalOneProductionTask-LeftDestroyModal"
+    ></div>
+    <div
+      :class="destroyModalRight"
+      data-testid="ModalOneProductionTask-RightDestroyModal"
+    >
+      <div
+        :style="hiddens"
+        data-testid="ModalOneProductionTask-Hiddens"
+        id="tablebody"
+      >
+        <h3 data-testid="ModalOneProductionTask-Title">
+          Производственное задание № {{ state.productionTask?.id }}
+        </h3>
 
         <div v-if="state.productionTask">
-          <h3>Выбранные позиции</h3>
+          <div
+            class="information__container"
+            data-testid="ModalOneProductionTask-InformationBlock"
+          >
+            <InformationBlocks
+              v-if="state.productionTask?.details_filters?.byOrder?.orderId"
+              :shipment-ids="
+                state.productionTask.details_filters.byOrder.orderId
+              "
+            />
+            <div data-testid="ModalOneProductionTask-Description-Container">
+              <h3 data-testid="ModalOneProductionTask-Description-Header">
+                Примечание
+              </h3>
+              <textarea
+                maxlength="250"
+                v-model="state.productionTask.description"
+                data-testid="ModalOneProductionTask-Description-Textarea"
+              ></textarea>
+            </div>
+          </div>
+
+          <h3 data-testid="ModalOneProductionTask-SelectedPositionsTitle">
+            Выбранные позиции
+          </h3>
           <CommonTable
+            ref="commonTableRef"
             v-if="state.productionTask.workingPosition.length"
             :items="state.productionTask.workingPosition"
             :key="state.productionTask.workingPosition.length"
             :type-working="state.productionTask.working_type"
-            :changePrioryIdx="true"
+            :change-priory-idx="true"
             :delite-position="true"
             @unmount-change-position="unmountChangePosition"
+            data-testid="ModalOneProductionTask-CommonTable"
           />
         </div>
+        <div v-if="state.productionTask" class="footer-content">
+          <div>
+            <p>Операции:</p>
+            <TOperationList
+              :operations="state.tOpeartionList"
+              :production-type="state.productionTask.working_type"
+              :select-production-task-id="state.productionTask.id"
+              data-testid="ModalOneProductionTask-TOperationList"
+            />
+          </div>
 
-        <div v-if="props.details_filters"></div>
-
-        <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control wh_40p">
+          <div>
+            <p>Сотрудники:</p>
+            <TaskByUsersTable
+              :production-task-id="state.productionTask.id"
+              :user-positions="state.userPositions"
+              data-testid="ModalOneProductionTask-TaskByUsersTable"
+            />
+          </div>
+        </div>
+        <div
+          class="container__out-btn-control"
+          data-testid="ModalOneProductionTask-ButtonControlContainer"
+          id="btn-control"
+        >
+          <div
+            class="btn-control out-btn-control wh_40p"
+            data-testid="ModalOneProductionTask-ButtonControl"
+          >
             <button
               class="btn-status btn-black"
               style="height: 0px"
               @click="updateProductionTask"
+              data-testid="ModalOneProductionTask-UpdateButton"
             >
               Обновить производственное задание
+            </button>
+
+            <button
+              class="btn-status btn-black"
+              style="height: 0px"
+              @click="printPage"
+              data-testid="ModalOneProductionTask-UpdateButton"
+            >
+              Печать
             </button>
           </div>
         </div>
       </div>
     </div>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" data-testid="ModalOneProductionTask-Loader" />
   </div>
 </template>
 
@@ -44,15 +117,20 @@
  * [DiscoveryConditions]:
  * Кликнуть на ячейку в таблице Детали по фильтрации
  */
-import { useModal } from '@/extensions/use-modal';
-import { useProductionTaskStore } from '@/stores/production-task';
-import { onMounted, reactive } from 'vue';
-import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable';
-
-import { IModalProductionTaskOneProps } from './interfaces/production-task';
+import print from 'print-js';
 import { showMessage } from '@/utils';
+import { useUsersStore } from '@/stores/users';
+import { useModal } from '@/extensions/use-modal';
+import { computed, nextTick, onMounted, reactive, ref } from 'vue';
+import { useProductionTaskStore } from '@/stores/production-task';
+import { IModalProductionTaskOneProps } from './interfaces/production-task';
+import TOperationList from '@/views/Production/ProductionTask/TOpearationList';
+import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable';
+import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable';
+import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
 
 const productionTaskStore = useProductionTaskStore();
+const usersStore = useUsersStore();
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -61,10 +139,15 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 const props = withDefaults(defineProps<IModalProductionTaskOneProps>(), {});
 const state = reactive({
   loader: false,
-  productionTask: null
+  productionTask: null,
+  tOpeartionList: [],
+  userPositions: [],
+  getUsers: computed(() => {
+    return usersStore.getUsers;
+  })
 });
 
-console.log('props/details_filters', props.productionTaskId);
+const commonTableRef = ref(null);
 
 const updateProductionTask = async () => {
   state.loader = true;
@@ -85,7 +168,8 @@ const updateProductionTask = async () => {
   }
   const result = await productionTaskStore.fetchUpdateProductionTask({
     production_operation_pos: productionOperationPos,
-    productionTaskId: props.productionTaskId
+    productionTaskId: props.productionTaskId,
+    description: state.productionTask.description
   });
   result
     ? showMessage('', 'Успешно обновлено', 's')
@@ -101,44 +185,112 @@ const unmountChangePosition = ({ items: deliteItems }) => {
     );
 };
 
+const printPage = async () => {
+  const tableElement = commonTableRef.value?.$refs?.rootElement;
+
+  const originalHeight = tableElement.style.height;
+  if (tableElement) {
+    tableElement.style.maxHeight = 'none';
+  }
+
+  await nextTick();
+
+  print({
+    printable: 'tablebody',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: 'Производственнная задание: ' + state.productionTask?.id,
+    ignoreElements: ['checbox_th', 'btn-control'],
+    font_size: '10pt',
+    maxWidth: '10%'
+  } as any);
+
+  setTimeout(() => {
+    if (tableElement) {
+      tableElement.style.maxHeight = originalHeight || '700px';
+    }
+  }, 2000);
+};
+
 onMounted(async () => {
   state.loader = true;
   state.productionTask = await productionTaskStore.fetchProductionTaskById(
     props.productionTaskId
   );
 
-  console.log('productionTask: ', state.productionTask);
+  if (!state.productionTask) destroyModalF();
+
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+
+  state.tOpeartionList = await productionTaskStore.fetchTOpeartionList({
+    productionTaskIds: state.productionTask.id,
+    productionOperationType: state.productionTask.working_type
+  });
+
+  for (const productionOperation of state.productionTask
+    .production_operation_pos) {
+    const { operationPositions } = productionOperation;
+    const unicalsUsers = new Set();
+
+    operationPositions.forEach(operation =>
+      operation.employeePositions.forEach(userPosition =>
+        unicalsUsers.add(userPosition.userId)
+      )
+    );
+
+    for (const userId of Array.from(unicalsUsers)) {
+      const findUser = state.userPositions.find(el => userId === el.id);
+
+      if (!findUser) {
+        const userFullInformation = state.getUsers.find(el => el.id === userId);
+        if (userFullInformation) {
+          state.userPositions.push({
+            positionLength: 1,
+            ...userFullInformation
+          });
+        }
+      } else findUser.positionLength++;
+    }
+  }
+
   state.loader = false;
 });
 </script>
 
 <style scoped>
-.content-modal-right-menu-hidden {
-  animation: width-replace 1s 1 ease;
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  align-content: center;
+  margin-top: 50px;
 }
-.content-modal-right-menu-hidden > div {
-  animation: hidden-content-replace 1s 1 ease;
+
+.footer-content > div:last-child {
+  margin-left: 10px;
 }
+
+.footer-content > div {
+  flex: 1;
+}
+
 .content-modal-right-menu {
   animation: width 1s 1 ease;
-  width: 50%;
+  width: 90%;
 }
 .left-block-modal {
-  width: 50%;
+  width: 10%;
   animation: width-right 1s 1 ease;
 }
-.left-block-modal-hidden {
-  animation: width-right-replace 1s 1 ease;
-}
-.content-modal-right-menu > div {
-  animation: hidden-content 1s 1 ease;
+.information__container {
+  display: flex;
+  justify-content: space-between;
 }
 @keyframes width {
   from {
     width: 1vw;
   }
   to {
-    width: 50%;
+    width: 90%;
   }
 }
 @keyframes width-right {
@@ -146,7 +298,7 @@ onMounted(async () => {
     width: 0vw;
   }
   to {
-    width: 50%;
+    width: 10%;
   }
 }
 @keyframes hidden-content {
@@ -165,7 +317,7 @@ onMounted(async () => {
 }
 @keyframes width-replace {
   from {
-    width: 50%;
+    width: 90%;
   }
   to {
     width: 00vw;
@@ -173,7 +325,7 @@ onMounted(async () => {
 }
 @keyframes width-right-replace {
   from {
-    width: 5040%;
+    width: 10%;
   }
   to {
     width: 0vw;

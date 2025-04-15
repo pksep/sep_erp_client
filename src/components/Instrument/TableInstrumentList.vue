@@ -1,5 +1,9 @@
 <template>
-  <Filter @unmount="unmountFilterParams" disable-sort-by-own />
+  <Filter
+    @unmount="unmountFilterParams"
+    disable-sort-by-own
+    v-if="!props.noFilter"
+  />
   <div class="switch">
     <YSwitch
       class="switch__block"
@@ -77,7 +81,8 @@ import { ITableInstrumentList } from '@/components/Instrument/interfaces/interfa
 const instrumentStore = useInstrumentStore();
 
 const props = withDefaults(defineProps<ITableInstrumentList>(), {
-  instanceTypeIndex: 0
+  instanceTypeIndex: 0,
+  noFilter: true
 });
 
 const state = reactive({

@@ -1,47 +1,82 @@
 <template>
-  <div class="main">
-    <h3>Заказано / в пути</h3>
-    <div v-if="state.getAllMaterials.length || state.getStockOrders.length">
+  <div class="main" data-testid="OrderToWay-Main-Container">
+    <h3 data-testid="OrderToWay-Heading-Title">Заказано / в пути</h3>
+    <div
+      v-if="state.getAllMaterials.length || state.getStockOrders.length"
+      data-testid="OrderToWay-Div-ContentContainer"
+    >
       <!-- Не реализовано -->
-      <div class="scroll-table table_material" v-if="false">
-        <TableObjects @unmount="unmount_table" />
+      <div
+        class="scroll-table table_material"
+        v-if="false"
+        data-testid="OrderToWay-ScrollTable-MaterialTable"
+      >
+        <TableObjects
+          @unmount="unmount_table"
+          data-testid="OrderToWay-TableObjects-TableObjects"
+        />
 
-        <table>
+        <table data-testid="OrderToWay-Table-MaterialTable">
           <thead>
-            <tr>
-              <th>№</th>
-              <th>Наименование</th>
-              <th>ЕИ</th>
-              <th style="width: 10px">Планируемый приход</th>
-              <th>Дата прихода</th>
-              <th style="width: 120px">
+            <tr data-testid="OrderToWay-Tr-TableHeader">
+              <th data-testid="OrderToWay-Th-Number">№</th>
+              <th data-testid="OrderToWay-Th-Name">Наименование</th>
+              <th data-testid="OrderToWay-Th-Unit">ЕИ</th>
+              <th
+                style="width: 10px"
+                data-testid="OrderToWay-Th-PlannedArrival"
+              >
+                Планируемый приход
+              </th>
+              <th data-testid="OrderToWay-Th-ActualArrivalDate">
+                Дата прихода
+              </th>
+              <th
+                style="width: 120px"
+                data-testid="OrderToWay-Th-PlannedBalance"
+              >
                 План. остаток после план прихода и план. расхода
               </th>
-              <th>Поставщик</th>
-              <th>№ счета</th>
+              <th data-testid="OrderToWay-Th-Supplier">Поставщик</th>
+              <th data-testid="OrderToWay-Th-InvoiceNumber">№ счета</th>
             </tr>
           </thead>
           <tbody>
             <tr
               v-for="(subtypeMaterial, inx) of state.getAllMaterials"
-              :key="subtypeMaterial"
+              :key="subtypeMaterial.id"
+              :data-testid="`OrderToWay-Tr-MaterialRow${subtypeMaterial.id}`"
             >
-              <td class="center">{{ (state.inxMet = inx + 1) }}</td>
+              <td class="center" data-testid="OrderToWay-Td-Number">
+                {{ (state.inxMet = inx + 1) }}
+              </td>
               <td
                 @click="e => setMaterial(subtypeMaterial, e.target)"
                 class="td-row"
+                data-testid="OrderToWay-Td-MaterialName"
               >
                 {{ subtypeMaterial.name }}
               </td>
-              <td class="center" v-html="getComing(subtypeMaterial, 'ez')"></td>
-              <td class="center">{{ getComing(subtypeMaterial, 'kol') }}</td>
-              <td class="center">
+              <td
+                class="center"
+                v-html="getComing(subtypeMaterial, 'ez')"
+                data-testid="OrderToWay-Td-Unit"
+              ></td>
+              <td
+                class="center"
+                data-testid="OrderToWay-Td-PlannedArrivalQuantity"
+              >
+                {{ getComing(subtypeMaterial, 'kol') }}
+              </td>
+              <td class="center" data-testid="OrderToWay-Td-ActualArrivalDate">
                 {{
                   subtypeMaterial.dev ? subtypeMaterial.dev.date_shipments : ''
                 }}
               </td>
-              <td class="center">{{ materialOstat(subtypeMaterial) }}</td>
-              <td>
+              <td class="center" data-testid="OrderToWay-Td-PlannedBalance">
+                {{ materialOstat(subtypeMaterial) }}
+              </td>
+              <td data-testid="OrderToWay-Td-Supplier">
                 {{
                   subtypeMaterial && subtypeMaterial.dev
                     ? subtypeMaterial?.dev?.provider?.name
@@ -55,6 +90,7 @@
                     : false
                 "
                 class="select_span_href"
+                data-testid="OrderToWay-Td-InvoiceNumber"
               >
                 {{
                   subtypeMaterial.dev ? subtypeMaterial.dev.number_check : ''
@@ -69,65 +105,108 @@
         class="scroll-table"
         v-if="state.getStockOrders.length"
         @scroll="callPagination"
+        data-testid="OrderToWay-ScrollTable-StockOrderTable"
       >
-        <table id="tablebody">
+        <table id="tablebody" data-testid="OrderToWay-Table-StockOrderTable">
           <thead>
-            <tr class="fixed_table">
-              <th>№</th>
-              <th>№ Заказа</th>
-              <th>Дата создания</th>
-              <th>Тип Заказа</th>
-              <th>Наименование поставщика</th>
-              <th>№ счета и Дата</th>
-              <th>Сумма, руб.</th>
-              <th>Статус</th>
-              <th id="th9">Подробнее</th>
+            <tr class="fixed_table" data-testid="OrderToWay-Tr-TableHeader">
+              <th data-testid="OrderToWay-Th-Number">№</th>
+              <th data-testid="OrderToWay-Th-OrderNumber">№ Заказа</th>
+              <th data-testid="OrderToWay-Th-CreationDate">Дата создания</th>
+              <th data-testid="OrderToWay-Th-OrderType">Тип Заказа</th>
+              <th data-testid="OrderToWay-Th-SupplierName">
+                Наименование поставщика
+              </th>
+              <th data-testid="OrderToWay-Th-InvoiceNumberAndDate">
+                № счета и Дата
+              </th>
+              <th data-testid="OrderToWay-Th-Amount">Сумма, руб.</th>
+              <th data-testid="OrderToWay-Th-Status">Статус</th>
+              <th id="th9" data-testid="OrderToWay-Th-Details">Подробнее</th>
             </tr>
           </thead>
-          <tbody v-for="(works, inx) of state.getStockOrders" :key="works">
-            <tr class="td-row" @click="setWorkers(works)">
-              <td class="center">
+          <tbody
+            v-for="(works, inx) of state.getStockOrders"
+            :key="works.id"
+            :data-testid="`OrderToWay-Tbody${works.id}`"
+          >
+            <tr
+              class="td-row"
+              @click="setWorkers(works)"
+              data-testid="OrderToWay-Tr-StockOrderRow"
+            >
+              <td class="center" data-testid="OrderToWay-Td-Number">
                 {{ (state.inxWork = inx + 1 + state.inxMet) }}
               </td>
-              <td class="center">{{ works.number_order }}</td>
+              <td class="center" data-testid="OrderToWay-Td-OrderNumber">
+                {{ works.number_order }}
+              </td>
               <!-- Номер заказа -->
-              <td class="center">{{ dateToFormat(works.date_order) }}</td>
+              <td class="center" data-testid="OrderToWay-Td-CreationDate">
+                {{ dateToFormat(works.date_order) }}
+              </td>
               <!-- Дата заказа -->
-              <td class="center bold">
+              <td class="center bold" data-testid="OrderToWay-Td-OrderType">
                 {{ works.type == 'metall' ? 'M' : 'С' }}
               </td>
               <!-- Тип Заказа -->
-              <td class="center">склад</td>
+              <td class="center" data-testid="OrderToWay-Td-SupplierName">
+                склад
+              </td>
               <!-- Поставщик -->
-              <td class="center">{{ dateToFormat(works.date_order) }}</td>
+              <td
+                class="center"
+                data-testid="OrderToWay-Td-InvoiceNumberAndDate"
+              >
+                {{ dateToFormat(works.date_order) }}
+              </td>
               <!-- Номер счета и дата -->
-              <td class="center">-</td>
+              <td class="center" data-testid="OrderToWay-Td-Amount">-</td>
               <!-- Сумма -->
-              <td>В работе</td>
+              <td data-testid="OrderToWay-Td-Status">В работе</td>
               <!-- Статус -->
-              <td id="th9" class="center tooltip">
+              <td
+                id="th9"
+                class="center tooltip"
+                data-testid="OrderToWay-Td-Details"
+              >
                 <!-- Подробнее -->
-                <div class="tooltiptext">
-                  <table>
-                    <tbody>
-                      <tr>
-                        <th>Обозначение</th>
-                        <th>Наименование</th>
-                        <th>Кол-во</th>
-                        <th>Примечание</th>
+                <div
+                  class="tooltiptext"
+                  data-testid="OrderToWay-Table-TooltipText"
+                >
+                  <table data-testid="OrderToWay-Table">
+                    <tbody data-testid="OrderToWay-TableRow-Tbody">
+                      <tr data-testid="OrderToWay-TableRow">
+                        <th data-testid="OrderToWay-Th-Designation">
+                          Обозначение
+                        </th>
+                        <th data-testid="OrderToWay-Th-Name">Наименование</th>
+                        <th data-testid="OrderToWay-Th-Quantity">Кол-во</th>
+                        <th data-testid="OrderToWay-Th-Description">
+                          Примечание
+                        </th>
                       </tr>
                     </tbody>
 
-                    <tbody v-for="obj of works.items" :key="obj">
-                      <tr>
-                        <td>
+                    <tbody
+                      v-for="obj of works.items"
+                      :key="obj.id"
+                      :data-testid="`OrderToWay-WorkItems-TableRow${obj.id}`"
+                    >
+                      <tr data-testid="OrderToWay-TableRow">
+                        <td data-testid="OrderToWay-Td-Designation">
                           {{ returnTypeObj(obj).designation }}
                         </td>
-                        <td>{{ returnTypeObj(obj)?.name }}</td>
-                        <td>
+                        <td data-testid="OrderToWay-Td-Name">
+                          {{ returnTypeObj(obj)?.name }}
+                        </td>
+                        <td data-testid="OrderToWay-Td-Quantity">
                           {{ returnTypeObj(obj)?.shipments_kolvo }}
                         </td>
-                        <td>{{ returnTypeObj(obj)?.description }}</td>
+                        <td data-testid="OrderToWay-Td-Description">
+                          {{ returnTypeObj(obj)?.description }}
+                        </td>
                       </tr>
                     </tbody>
                   </table>
@@ -136,23 +215,36 @@
                   src="@/assets/img/link.jpg"
                   class="link_img"
                   atl="Показать"
+                  data-testid="OrderToWay-Img-ShowDetails"
                 />
               </td>
             </tr>
           </tbody>
         </table>
       </div>
-      <div class="btn-control">
-        <button class="btn-small" @click="printPage">Печать отчета</button>
+      <div class="btn-control" data-testid="OrderToWay-Div-ButtonControl">
+        <button
+          class="btn-small"
+          @click="printPage"
+          data-testid="OrderToWay-Button-PrintReport"
+        >
+          Печать отчета
+        </button>
       </div>
     </div>
-    <div v-else class="center">Ничего не найдено...</div>
-    <Loader v-if="state.loader" />
+    <div v-else class="center" data-testid="OrderToWay-Div-NoResults">
+      Ничего не найдено...
+    </div>
+    <Loader
+      v-if="state.loader"
+      data-testid="OrderToWay-Loader-LoadingIndicator"
+    />
 
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
+      :data-testid="`OrderToWay-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
   </div>
 </template>

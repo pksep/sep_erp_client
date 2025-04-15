@@ -11,14 +11,18 @@ export interface IFilterObjectProdTask {
     customer: OrderTypeEnum;
     orderId: number | null | number[];
   };
+  childrenByProductionTaskIds: number[] | null;
   onlyDeficit: boolean;
   searchStr: string;
+  range: { start: string; end: string } | null;
   productionOperationType: StockOrderType;
 }
 
 export interface IProdTaskState {
   filterObject: IFilterObjectProdTask;
   shipmentsModalKey: string | null;
+  productionTaskModalKey: string | null;
+  keyDataPickter: number;
 }
 
 export interface IDescriptionFilters {
@@ -27,6 +31,7 @@ export interface IDescriptionFilters {
     orderId: number | null | number[];
   };
   onlyDeficit: boolean;
+  childrenByProductionTaskIds: number[] | null;
   byParents: {
     cbedIds: number[];
     productIds: number[];
