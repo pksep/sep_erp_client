@@ -1,5 +1,8 @@
 <template>
-  <UserContactInfo :data-testId="`StableContactInfo-${state.id}`">
+  <UserContactInfo
+    class="stable-contact-info"
+    :data-testId="`StableContactInfo-${state.id}`"
+  >
     <UserRowInfo
       :data-testId="`StableContactInfo-${state.id}-RowInfo`"
       :can-edit="!isShow"
@@ -82,16 +85,15 @@
 
       <template #default>
         <template v-if="isShow">
-          {{ user.dateWork }}
+          {{ user.dateUnWork }}
         </template>
 
         <template v-else>
-          <YInput
-            class="stable-contact-info__row-input minor"
-            :class="errorClass.dateWork"
-            placeholder="Введите дату"
-            v-model="user.dateWork"
-            :data-testId="`StableContactInfo-${state.id}-RowInfo-4-Input`"
+          <YCalendar
+            :set-date="dateWorkUp"
+            class="stable-contact-info__calendar stable-contact-info__calendar_small"
+            :data-testId="`StableContactInfo-${state.id}-RowInfo-4-Calendar`"
+            @change="handleChangeDateWorkUp"
           />
         </template>
       </template>
@@ -180,12 +182,21 @@ const handleChangeBirthday = (
   emit('unmount-change-birthday', value);
 };
 
+const handleChangeDateWorkUp = (
+  value: IRangeForDatePicker | Date | null
+): void => {
+  emit('unmount-change-date-work-up', value);
+};
+
 const unmountsChangeRole = (id: string): void => {
   emit('unmount-change-role', id);
 };
 </script>
 
 <style scoped>
+.stable-contact-info {
+  color: #181818;
+}
 :deep(fieldset.input-yui-kit.stable-contact-info__row-input) {
   height: auto;
 }
@@ -193,6 +204,7 @@ const unmountsChangeRole = (id: string): void => {
 .stable-contact-info__row-dropdown {
   position: relative;
   --width: 13.90750499vw;
+  color: #000000;
 }
 
 .stable-contact-info__row-dropdown :deep(.icon-yui-kit) {

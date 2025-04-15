@@ -116,6 +116,9 @@ watchEffect(() => {
 </script>
 
 <style scoped>
+.users-file-table {
+  color: #181818;
+}
 :deep(.table__body) {
   max-height: 215px;
 }

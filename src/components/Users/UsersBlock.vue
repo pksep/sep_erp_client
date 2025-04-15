@@ -86,10 +86,12 @@
         :error-class
         :password-name
         :birthday
+        :date-work-up
         :options-role
         :current-role
         @unmount-change-role="unmountsChangeRole"
         @unmount-change-birthday="handleChangeBirthday"
+        @unmount-change-date-work-up="handleChangedateWorkUp"
       />
 
       <RequisitsContactInfo
@@ -394,6 +396,8 @@ const { range: rangeDateJobs, handleChange: handleChangeRange } = useCalendar({
   defaultRange: defaultDate
 });
 const { date: birthday, handleChange: handleChangeBirthday } = useCalendar();
+const { date: dateWorkUp, handleChange: handleChangedateWorkUp } =
+  useCalendar();
 
 const props = withDefaults(defineProps<IUsersBlockProps>(), {
   type: 'show'
@@ -706,6 +710,7 @@ watch([() => props.type, () => props.user], async () => {
         newPassword: null
       };
       birthday.value = getDateFromNormal(props.user.birthday);
+      dateWorkUp.value = getDateFromNormal(props.user.dateUnWork);
       state.files = [];
       nextTick(() => {
         state.files = props.user?.documents || [];
@@ -749,6 +754,14 @@ watch(birthday, () => {
   }
 });
 
+watch(dateWorkUp, () => {
+  if (dateWorkUp.value && !isNaN(dateWorkUp.value.getTime())) {
+    user.value.dateUnWork = dateWorkUp.value.toLocaleDateString();
+  } else {
+    user.value.dateUnWork = '';
+  }
+});
+
 const loadMarks = debounce(async () => {
   markTable.clearMarkResults();
   await markTable.updateData(computedMarkResultFetch.value);
@@ -775,6 +788,7 @@ const setStageData = (): void => {
     };
 
     birthday.value = getDateFromNormal(props.user.birthday);
+    dateWorkUp.value = getDateFromNormal(props.user.dateUnWork);
     state.files = props.user?.documents || [];
     state.imageSrc = props.user.image;
     state.imageFile = null;
@@ -789,6 +803,7 @@ const setResetData = (): void => {
   state.imageFile = null;
   state.choosenFiles.length = 0;
   birthday.value = null;
+  dateWorkUp.value = null;
 
   rangeDateJobs.value = defaultDate;
 };
@@ -998,6 +1013,7 @@ onMounted(async () => {
 :deep(fieldset.users-block__textarea textarea.input-yui-kit__input) {
   height: 127px;
   font-size: 16px;
+  color: #181818;
 }
 
 :deep(
