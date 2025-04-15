@@ -130,6 +130,7 @@ const state = reactive<{
 .table-action {
   padding: 15px 6px 15px 15px;
   border-radius: 5px;
+  color: #181818;
 }
 
 .table-action :deep(.table__header) {
@@ -145,7 +146,6 @@ const state = reactive<{
 .table-action__th {
   --th-vertical-padding: 25px;
   --th-horizontal-padding: 0px;
-  color: #181818;
 }
 :deep(.table-action__th.table-th) {
   line-height: 100%;

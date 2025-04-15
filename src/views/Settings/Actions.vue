@@ -14,7 +14,7 @@
 
           <YBaseFilter
             title="Сотрудник:"
-            default-option="Не выбран"
+            default-option="Все"
             :options="state.optionsUser"
             is-show-mini-options
             is-posible-to-clear
@@ -283,7 +283,7 @@ onUnmounted(() => {
   padding: 10.5px 13px;
 }
 
-.actions :deep(.modal-list-user .user-table-list .table-yui-kit__th) {
+.actions :deep(.modal-list-user .user-table-list) {
   color: #1d2433;
 }
 </style>

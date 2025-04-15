@@ -316,4 +316,8 @@ table.table-yui-kit
   > td.table-yui-kit__td {
   border-bottom: 0;
 }
+
+.modal-list-user__section-content .table-yui-kit {
+  color: #181818;
+}
 </style>

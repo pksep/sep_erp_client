@@ -136,6 +136,7 @@ const getActiveClass = (
   transition: all 0.2s ease;
   cursor: pointer;
 
+  color: #181818;
   font-size: 14px;
 }
 
