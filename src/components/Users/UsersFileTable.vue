@@ -109,7 +109,7 @@ const unmountsClickFileName = (id: number): void => {
 
 watchEffect(() => {
   state.files = props.files.map(file => ({
-    choose: false,
+    choose: props.choosedIds?.includes(file.id),
     ...file
   }));
 });

@@ -176,6 +176,7 @@
             class="users-block__file-table"
             v-if="formatedFile.length"
             :files="formatedFile"
+            :choosed-ids="choosedFileIds"
             data-testId="UsersBlock-Block-4-Flex-column-FileTable"
             @unmount-change="unmountsChangeChooseFiles"
             @unmount-click-name="unmountsClickFileRow"
@@ -308,7 +309,7 @@
 
     <ModalBaseFiles
       v-if="state.isShowFileBaseModal"
-      :file-arr-modal="allFiles"
+      :file-arr-modal="state.files"
       @unmount-close="unmountsModal"
       @unmount="unmountsChangeBaseFile"
     />
@@ -432,15 +433,9 @@ const currentRole = computed<OptionsObject | null>(() => {
 });
 const filesPath = computed(() => {
   if (state.files) {
-    const result = state.files
-      .map(file => ({
-        path: PATH_TO_SERVER + '/' + file.path
-      }))
-      .concat(
-        state.unstagesFiles.existing.map(file => ({
-          path: PATH_TO_SERVER + '/' + file.path
-        }))
-      );
+    const result = state.files.map(file => ({
+      path: PATH_TO_SERVER + '/' + file.path
+    }));
     return result;
   }
 
@@ -452,24 +447,12 @@ const formatedFile = computed<IUsersFile[]>(() =>
       id: file.id,
       name: file.name
     }))
-    .concat(
-      ...state.unstagesFiles.existing.map(file => ({
-        id: file.id,
-        name: file.name
-      }))
-    )
     .filter(
       file =>
         !state.unstagesFiles.delete.map(value => value.id).includes(file.id)
     )
 );
-const allFiles = computed(() => {
-  const res = state.files
-    .concat(state.unstagesFiles.existing)
-    .filter(file => !state.unstagesFiles.delete.includes(file));
 
-  return res;
-});
 const isCanRemote = computed(() => user.value.rolesId === 1 && !isShow.value);
 const isCreated = computed(() => props.type === 'create');
 const isEdit = computed(() => props.type === 'edit');
@@ -484,9 +467,7 @@ const onlineDate = computed(() => {
 
   return 'никогда';
 });
-const isShowFilesButtons = computed(
-  () => state.files.length || state.unstagesFiles.existing.length
-);
+const isShowFilesButtons = computed(() => state.files.length);
 
 const optionsRole = computed<OptionsObject[]>(() => {
   let result: OptionsObject[] = [
@@ -515,6 +496,8 @@ const blockClass = computed(() => [
     'users-block_edit': isEdit.value
   }
 ]);
+
+const choosedFileIds = computed(() => state.choosenFiles.map(file => file.id));
 
 const state = reactive<{
   loader: boolean;
@@ -614,21 +597,15 @@ const unmountsChooseFile = (files: FileList | null): void => {
 };
 
 const unmountsAddedFile = async (value: IFile[]): Promise<void> => {
-  value.forEach(file => state.unstagesFiles.existing.push(file));
+  value.forEach(file => state.files.push(file));
 };
 
 const unmountsChangeChooseFiles = (ids: number[]): void => {
-  state.choosenFiles = state.files
-    .map(file => ({ id: file.id, name: file.name }))
-    .filter(file => ids.includes(file.id))
-    .concat(
-      ...state.unstagesFiles.existing.filter(file => ids.includes(file.id))
-    );
+  setChoosedFiles(ids);
 };
 
 const unmountsChangeBaseFile = (value: IFile[]): void => {
-  state.files = [];
-  state.unstagesFiles.existing = value;
+  state.files = value;
 };
 
 const unmountsCreateAdditionalInfo = (): void => {
@@ -670,9 +647,7 @@ const unmountsDeleteFiles = async (): Promise<void> => {
       ...state.files.filter(file => choosenIds.includes(file.id))
     );
 
-    state.unstagesFiles.existing = state.unstagesFiles.existing.filter(
-      file => !choosenIds.includes(file.id)
-    );
+    state.files = state.files.filter(file => !choosenIds.includes(file.id));
   }
 
   state.choosenFiles.length = 0;
@@ -808,6 +783,12 @@ const setResetData = (): void => {
   rangeDateJobs.value = defaultDate;
 };
 
+const setChoosedFiles = (ids: number[]): void => {
+  state.choosenFiles = state.files
+    .map(file => ({ id: file.id, name: file.name }))
+    .filter(file => ids.includes(file.id));
+};
+
 const resetUnstageFile = (): void => {
   state.unstagesFiles = {
     avatar: null,
@@ -818,11 +799,9 @@ const resetUnstageFile = (): void => {
 
 const printFiles = async (): Promise<void> => {
   const choosenIds = state.choosenFiles.map(file => file.id);
-  const printendFiles = state.files
-    .filter(file => choosenIds.includes(file.id))
-    .concat(
-      state.unstagesFiles.existing.filter(file => choosenIds.includes(file.id))
-    );
+  const printendFiles = state.files.filter(file =>
+    choosenIds.includes(file.id)
+  );
 
   if (!printendFiles.length) {
     showMessage('', 'Нет объектов для печати', 'w');
@@ -919,7 +898,6 @@ const saveData = async () => {
   const deletedIds = state.unstagesFiles.delete.map(file => file.id);
   const filebaseIds = state.files
     .map(file => file.id)
-    .concat(state.unstagesFiles.existing.map(file => file.id))
     .filter(id => !deletedIds.includes(id));
 
   emit('unmount-save', user.value, {

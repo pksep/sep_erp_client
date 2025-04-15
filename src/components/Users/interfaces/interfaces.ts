@@ -92,6 +92,7 @@ export interface IUsersFileWithChoose extends IUsersFile {
 
 export interface IUsersFileTableProps {
   files: IUsersFile[];
+  choosedIds?: number[];
 }
 
 export interface IUsersFileTableEmit {
