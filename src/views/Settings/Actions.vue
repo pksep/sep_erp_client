@@ -13,7 +13,7 @@
           />
 
           <YBaseFilter
-            title="Сотрудник:"
+            title="Сотрудники:"
             default-option="Все"
             :options="state.optionsUser"
             is-show-mini-options
