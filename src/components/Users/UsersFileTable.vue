@@ -13,9 +13,10 @@
         <YTableTh class="users-file-table__th users-file-table__cell">
           <div class="users-file-table__cell-wrapper">
             <YCheckbox
-              v-model="totalChoose"
+              v-model="state.totalChoose"
+              size="small"
               class="users-file-table__checkbox"
-              @change="handleTotalChange"
+              @change="unmountsTotalChange"
             />
           </div>
         </YTableTh>
@@ -24,9 +25,10 @@
 
     <template #body>
       <YTableRow
-        v-for="(file, idx) in files"
+        v-for="(file, idx) in state.files"
         :key="file.id"
         class="users-file-table__row"
+        @click="unmountsClickFileName(idx)"
       >
         <YTableTd class="users-file-table__td users-file-table__cell">
           <div class="users-file-table__cell-wrapper">
@@ -34,16 +36,20 @@
           </div>
         </YTableTd>
 
-        <YTableTd class="users-file-table__td users-file-table__cell">{{
-          file.name
-        }}</YTableTd>
+        <YTableTd
+          class="users-file-table__td users-file-table__td_name users-file-table__cell"
+        >
+          {{ file.name }}
+        </YTableTd>
 
         <YTableTd class="users-file-table__td users-file-table__cell">
           <div class="users-file-table__cell-wrapper">
             <YCheckbox
               v-model="file.choose"
+              size="small"
               class="users-file-table__checkbox"
-              @change="status => handleChange(status, file)"
+              @change="status => unmountsChange(status, file)"
+              @click.stop
             />
           </div>
         </YTableTd>
@@ -58,7 +64,7 @@ import {
   IUsersFileTableProps,
   IUsersFileWithChoose
 } from '@/components/Users/interfaces/interfaces';
-import { computed, ref, watchEffect } from 'vue';
+import { computed, ComputedRef, reactive, watchEffect } from 'vue';
 
 defineOptions({
   name: 'UsersFileTable'
@@ -67,36 +73,46 @@ defineOptions({
 const props = defineProps<IUsersFileTableProps>();
 const emit = defineEmits<IUsersFileTableEmit>();
 
-const files = ref<IUsersFileWithChoose[]>([]);
-const choosenFileIds = computed(() =>
-  files.value.filter(file => file.choose).map(file => file.id)
-);
-const totalChoose = ref<boolean>(false);
+const state = reactive<{
+  files: IUsersFileWithChoose[];
+  totalChoose: boolean;
+  choosenFileIds: ComputedRef<number[]>;
+}>({
+  files: [],
+  totalChoose: false,
+  choosenFileIds: computed(() =>
+    state.files.filter(file => file.choose).map(file => file.id)
+  )
+});
+
+const unmountsChange = (status: boolean, file: IUsersFileWithChoose): void => {
+  file.choose = status;
+
+  let allStatus: boolean = true;
+  state.files.forEach(file => {
+    if (allStatus) allStatus = file.choose;
+  });
+
+  state.totalChoose = allStatus;
+
+  emit('unmount-change', state.choosenFileIds);
+};
+
+const unmountsTotalChange = (status: boolean): void => {
+  state.files.forEach(file => (file.choose = status));
+  emit('unmount-change', state.choosenFileIds);
+};
+
+const unmountsClickFileName = (id: number): void => {
+  emit('unmount-click-name', id);
+};
 
 watchEffect(() => {
-  files.value = props.files.map(file => ({
+  state.files = props.files.map(file => ({
     choose: false,
     ...file
   }));
 });
-
-const handleChange = (status: boolean, file: IUsersFileWithChoose): void => {
-  file.choose = status;
-
-  let allStatus: boolean = true;
-  files.value.forEach(file => {
-    if (allStatus) allStatus = file.choose;
-  });
-
-  totalChoose.value = allStatus;
-
-  emit('unmount-change', choosenFileIds.value);
-};
-
-const handleTotalChange = (status: boolean): void => {
-  files.value.forEach(file => (file.choose = status));
-  emit('unmount-change', choosenFileIds.value);
-};
 </script>
 
 <style scoped>
@@ -106,14 +122,18 @@ const handleTotalChange = (status: boolean): void => {
 .users-file-table__head-row {
   display: table;
   width: 100%;
-  --th-vertical-padding: 7px;
-  --th-horizontal-padding: 3px;
+  min-height: 40px;
+  --th-vertical-padding: 5px;
+  --th-horizontal-padding: 0px;
 
   background-color: var(--blue9);
 }
 
 .users-file-table__th {
   line-height: 100%;
+}
+.users-file-table__row {
+  min-height: 40px;
 }
 
 .users-file-table__cell:first-child {
@@ -131,14 +151,15 @@ const handleTotalChange = (status: boolean): void => {
   width: 10.721649485%;
 }
 
-.users-file-table__th:first-child {
-  min-width: 67px;
-  width: 13.920618557%;
+:deep(.head-table-row) {
+  border: 0;
 }
-
-.users-file-table__th:last-child {
-  min-width: 51px;
-  width: 10.421649485%;
+.users-file-table__row {
+  transition: all 0.2s ease;
+}
+.users-file-table__row:hover {
+  background-color: var(--blue11);
+  cursor: pointer;
 }
 
 .users-file-table__cell-wrapper {

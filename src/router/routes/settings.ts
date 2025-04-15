@@ -38,7 +38,7 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'employee',
     component: () => import('@/views/Settings/UsersPage'),
     meta: {
-      title: 'Стотрудники'
+      title: 'Сотрудники'
     }
   },
   {

@@ -10,8 +10,9 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { myQuantityForDeficit } from '@/utils/deficits';
 import { showMessage } from '@/utils';
+import { debounce } from 'lodash';
 
-let abortController: AbortController | null = null;
+let debouncedFetch = null;
 
 export interface IGetAllDetalPagination {
   isSortedByAttention: boolean;
@@ -44,25 +45,17 @@ export const useDetalStore = defineStore('detal', {
     allDetalCount: state => state._detalCount
   },
   actions: {
-    async getAllDetalPagination(
+    async _getAllDetalPagination(
       data: IGetAllDetalPagination,
       deleteOlds = false
     ): Promise<boolean> {
-      if (abortController && data.page === 0) {
-        abortController.abort(false);
-      }
-
-      abortController = new AbortController();
-      const signal = abortController.signal;
-
       const res = await Req(`api/detal/pagination`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data),
-        signal
+        body: JSON.stringify(data)
       });
       if (!res.ok) return false;
 
@@ -72,8 +65,14 @@ export const useDetalStore = defineStore('detal', {
       } else {
         this.addDetalPagination(result);
       }
-      abortController = null;
+
       return result;
+    },
+    getAllDetalPagination(data, deleteOlds = false) {
+      if (!debouncedFetch) {
+        debouncedFetch = debounce(this._getAllDetalPagination, 300);
+      }
+      debouncedFetch(data, deleteOlds);
     },
     async checkDesignationUniq(designation: string) {
       const res = await Req(`api/detal/designation/check`, {

@@ -13,6 +13,7 @@ import {
   IzdType
 } from '@sep-erp-server/zod-shared';
 import { myQuantityForDeficit } from '@/utils/deficits';
+import { debounce } from 'lodash';
 
 const defaultState = {
   _cbed: [],
@@ -25,7 +26,7 @@ const defaultState = {
   _tmp_operation: [],
   _tmp_responsible: []
 };
-let abortController: AbortController | null = null;
+let debouncedFetch = null;
 
 export const useCbedStore = defineStore('cbed', {
   state: () => ({
@@ -53,21 +54,14 @@ export const useCbedStore = defineStore('cbed', {
 
       return result;
     },
-    async getAllCbedPagination(data, deleteOlds = false) {
-      if (abortController && data.page === 0) {
-        abortController.abort(false);
-      }
-
-      abortController = new AbortController();
-      const signal = abortController.signal;
+    async _getAllCbedPagination(data, deleteOlds = false) {
       const res = await Req(`api/cbed/pagination`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data),
-        signal
+        body: JSON.stringify(data)
       });
       if (!res.ok) return false;
 
@@ -77,9 +71,16 @@ export const useCbedStore = defineStore('cbed', {
       } else {
         this.addAllCbedPagination(result);
       }
-      abortController = null;
+
       return result;
     },
+    getAllCbedPagination(data, deleteOlds = false) {
+      if (!debouncedFetch) {
+        debouncedFetch = debounce(this._getAllCbedPagination, 300);
+      }
+      debouncedFetch(data, deleteOlds);
+    },
+
     async getCbedRemains(data: GetRemainsCbedDto) {
       const res = await Req(`api/cbed/sclad/remains`, {
         method: 'POST',
@@ -300,7 +301,7 @@ export const useCbedStore = defineStore('cbed', {
      * @returns
      */
     async getAllChildrensListCbed(data) {
-      const res = await Reqi(`api/cbed/recursive-childrens`, {
+      const res = await Reqi(`api/cbed/graph-childrens`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
