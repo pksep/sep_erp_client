@@ -92,7 +92,8 @@ import { ParametrsType } from '@/UI/types/pagination-table';
 const materialStore = useMaterialStore();
 
 const props = withDefaults(defineProps<IMaterialTableListProps>(), {
-  defaultInstans: 0
+  defaultInstans: 0,
+  dataTestid: 'MaterialTableList'
 });
 
 const emits = defineEmits(['set', 'unmountDbClick', 'click']);
