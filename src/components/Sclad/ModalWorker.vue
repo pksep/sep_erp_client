@@ -1,5 +1,5 @@
 <template>
-  <YModal :open="state.openModal" @close="destroyModalF()">
+  <YModal :open="state.openModal" @close="destroyModalF()" class="old-modals">
     <h3 data-testid="ModalWorker-StockOrderModal-Heading">Заказ</h3>
     <div class="block" data-testid="ModalWorker-StockOrderModal-Block">
       <p
