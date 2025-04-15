@@ -2,6 +2,7 @@
   <YModal
     :open="state.openModal"
     @close="closeModal"
+    class="old-modals"
     data-testid="AssemblyKitByParent-Container-RightMenuModal"
   >
     <div

@@ -1387,3 +1387,9 @@ fieldset {
 details.accordion-yui-kit summary.accordion-yui-kit__summary {
   align-content: center;
 }
+
+.old-modals {
+  .modal-yui-kit__modal-content {
+    padding: 15px;
+  }
+}
