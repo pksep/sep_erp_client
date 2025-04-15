@@ -25,4 +25,5 @@ export interface IBasePaginationTableProps {
   listCbed?: listItem[];
   listDetal?: listItem[];
   placeholder?: string;
+  loader?: boolean;
 }
