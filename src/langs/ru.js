@@ -1,3 +1,4 @@
+import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
   EnumRequisitesUserType
@@ -7,7 +8,9 @@ export default {
   views: {
     settings: {
       unitsOfMeasurement: 'Единицы измерения',
-      technologicalProcessOperations: 'Операции технологического процесса'
+      technologicalProcessOperations: 'Операции технологического процесса',
+      priceHors: 'Стоимость норма-час',
+      uthetWorkTime: 'Учёт рабочего времени'
     }
   },
   roles: {
@@ -220,5 +223,28 @@ export default {
         responsible: 'Ответственные лица'
       }
     }
+  },
+  uthetWorkTime: {
+    table: {
+      headers: {
+        mounth: 'Месяц',
+        countWorkDay: 'Кол-во рабочих дней',
+        workHours: 'Рабочие часы'
+      }
+    }
+  },
+  months: {
+    [MonthEnum.january]: 'Январь',
+    [MonthEnum.february]: 'Февраль',
+    [MonthEnum.march]: 'Март',
+    [MonthEnum.april]: 'Апрель',
+    [MonthEnum.may]: 'Май',
+    [MonthEnum.june]: 'Июнь',
+    [MonthEnum.july]: 'Июль',
+    [MonthEnum.august]: 'Август',
+    [MonthEnum.september]: 'Сентябрь',
+    [MonthEnum.october]: 'Октябрь',
+    [MonthEnum.november]: 'Ноябрь',
+    [MonthEnum.december]: 'Декабрь'
   }
 };
