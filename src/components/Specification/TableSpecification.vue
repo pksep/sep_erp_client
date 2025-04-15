@@ -49,100 +49,123 @@
           </th>
         </tr>
       </thead>
-      <tbody data-testid="TableSpecification-Tbody">
-        <template
-          v-for="(columns, index) of state.tableSpecification"
-          :key="columns.title"
-        >
-          <template v-if="columns.entities">
-            <tr
-              class="table-yui-kit__tr"
-              :data-testid="`TableSpecification-Tbody-TableRowHead${index}`"
+
+      <template
+        v-for="(specification, idy) in state.tableSpecification"
+        :key="idy"
+      >
+        <template v-if="specification.entities">
+          <tr
+            class="table-yui-kit__tr"
+            :data-testid="`TableSpecification-Tbody-TableRowHead${idy}`"
+          >
+            <td
+              class="table-yui-kit__td table-specification__colored-th"
+              :data-testid="`TableSpecification-TableRowHead${idy}-Title`"
+              colspan="5"
             >
-              <td
-                class="table-yui-kit__td table-specification__colored-th"
-                :data-testid="`TableSpecification-TableRowHead${index}-Title`"
-                colspan="5"
-              >
-                {{ columns.title }}
-              </td>
-            </tr>
-          </template>
-          <template v-if="columns.entities?.length">
-            <tr
-              v-for="(column, inx) in columns.entities"
-              class="table-yui-kit__tr"
-              :key="column.id"
-              @click="clickFn(index, column.id)"
-              :data-testid="`TableSpecification-TableRowEntity${column.id}`"
-            >
-              <td
-                class="table-yui-kit__td"
-                :data-testid="`TableSpecification-TableEntity${column.id}-TableDataIndex`"
-              >
-                {{ inx + 1 }}
-              </td>
-              <td
-                :data-testid="`TableSpecification-TableEntity${column.id}-TableDataDesignation`"
-                class="table-yui-kit__td"
-              >
-                {{ column.designation }}
-              </td>
-              <td
-                class="table-yui-kit__td table-yui-kit__td_text-start"
-                :data-testid="`TableSpecification-TableEntity${column.id}-TableDataName`"
-              >
-                {{ column.name }}
-              </td>
-              <td
-                class="table-yui-kit__td"
-                :data-testid="`TableSpecification-TableEntity${column.id}-TableDataUnit`"
-              >
-                <template v-for="(unit, index) in units" :key="unit">
-                  <span
-                    v-if="column.units - 1 === index"
-                    :data-testid="`TableSpecification-TableEntity${column.id}-TableDataUnit`"
-                  >
-                    {{ unit }}
-                  </span>
-                </template>
-                <span
-                  v-if="!column.units"
-                  :data-testid="`TableSpecification-TableEntity${column.id}-TableDataUnit`"
+              {{ specification.title }}
+            </td>
+          </tr>
+
+          <Draggable
+            :list="specification.entities"
+            :group="{ name: `entities`, pull: false, put: false }"
+            item-key="order"
+            tag="tbody"
+            handle=".table-yui-kit__draggable"
+            class="table-yui-kit__body"
+            :data-testid="`TableSpecification-Tbody`"
+            @change="unmountChangeDraggable"
+          >
+            <template #item="{ element: entity, index: index }">
+              <template v-if="entity">
+                <tr
+                  class="table-yui-kit__tr table-yui-kit__draggable"
+                  :key="entity.id"
+                  @click="clickFn(index, entity.id)"
+                  :data-testid="`TableSpecification-TableRowEntity${entity.id}`"
                 >
-                  {{ 'шт' }}
-                </span>
-              </td>
-              <td
-                class="table-yui-kit__td table-yui-kit__td-center"
-                :data-testid="`TableSpecification-TableEntity${column.id}-TableDataQuantity`"
-              >
-                {{ column.quantity }}
-              </td>
-            </tr>
-          </template>
+                  <td
+                    class="table-yui-kit__td"
+                    :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataIndex`"
+                  >
+                    {{ index + 1 }}
+                  </td>
+                  <td
+                    :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataDesignation`"
+                    class="table-yui-kit__td"
+                  >
+                    {{ entity.designation }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td table-yui-kit__td_text-start"
+                    :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataName`"
+                  >
+                    {{ entity.name }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td"
+                    :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataUnit`"
+                  >
+                    <template v-for="(unit, index) in units" :key="unit">
+                      <span
+                        v-if="entity.units - 1 === index"
+                        :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataUnit`"
+                      >
+                        {{ unit }}
+                      </span>
+                    </template>
+                    <span
+                      v-if="!entity.units"
+                      :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataUnit`"
+                    >
+                      {{ 'шт' }}
+                    </span>
+                  </td>
+                  <td
+                    class="table-yui-kit__td table-yui-kit__td-center"
+                    :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataQuantity`"
+                  >
+                    {{ entity.quantity }}
+                  </td>
+                </tr>
+              </template>
+            </template>
+          </Draggable>
         </template>
-      </tbody>
+      </template>
     </table>
   </div>
 </template>
 <script setup lang="ts">
 import { reactive, watchEffect } from 'vue';
-import type { ISpecificationProps } from '@/components/Specification/interfaces/interfaces';
+import type {
+  ISpecificationProps,
+  ISpecificationTableEmit
+} from '@/components/Specification/interfaces/interfaces';
+import Draggable from 'vuedraggable';
+import { specificationItemsType } from '@/extensions/interface/interface';
 
-const emits = defineEmits(['clickFunction']);
+const emits = defineEmits<ISpecificationTableEmit>();
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => []
 });
 
-const state = reactive({
+const state = reactive<{
+  tableSpecification: specificationItemsType[];
+}>({
   tableSpecification: []
 });
 
 const units = ['шт', 'л', 'кг', 'м', 'м.куб'];
 
 const clickFn = (inx, id) => emits('clickFunction', inx, id);
+
+const unmountChangeDraggable = (): void => {
+  emits('unmount-draggable', state.tableSpecification);
+};
 
 watchEffect(() => (state.tableSpecification = props.tableSpecification));
 </script>
