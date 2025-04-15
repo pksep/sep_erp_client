@@ -721,7 +721,6 @@ watch([() => props.type, () => props.user], async () => {
         rangeDateJobs.value = defaultDate;
       }
     } else {
-      birthday.value = null;
       setResetData();
     }
   } else {
@@ -789,6 +788,7 @@ const setResetData = (): void => {
   state.imageSrc = '';
   state.imageFile = null;
   state.choosenFiles.length = 0;
+  birthday.value = null;
 
   rangeDateJobs.value = defaultDate;
 };
