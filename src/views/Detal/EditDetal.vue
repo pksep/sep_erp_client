@@ -9,7 +9,6 @@
       route.params.copy === 'false' ? ActionsEnum.update : ActionsEnum.copy
     "
     @save="saveDetal"
-    :style="styleObject"
     :store="detalStore"
   />
 </template>

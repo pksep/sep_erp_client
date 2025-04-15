@@ -52,9 +52,11 @@
       />
     </div>
     <ModalUsersList
-      v-if="state.keyModalUser"
-      :key="state.keyModalUser"
-      :get_one="true"
+      v-if="state.showModalUser"
+      :get-one="true"
+      @close="state.showModalUser = false"
+      :open-modal="state.showModalUser"
+      :users-list="[state.responsibleUserId]"
       @unmount="unmountUser"
       :data-testid="`Actions-Component-ModalUsersList${state.keyModalUser}`"
     />
@@ -74,6 +76,7 @@ const { t } = useI18n();
 const state = reactive({
   listEntity: Object.keys(ActionEntityTypes).map(el => t(`entityNames.${el}`)),
   loader: false,
+  showModalUser: false,
   keyModalUser: 0,
   responsibleUserId: null,
   entityType: null,
@@ -89,6 +92,7 @@ const tableActionRef = ref(null);
  */
 const selectUser = (typeOpen = 'set_for_kits', inx = null): void => {
   if (typeOpen === 'set_for_kits') state.selectUserIndex = inx;
+  state.showModalUser = true;
   state.keyModalUser = random(1, 999);
 };
 
@@ -106,6 +110,7 @@ const filterType = (type: number) =>
 
 const unmountUser = async (user: ModelUser): Promise<void> => {
   state.responsibleUserId = user?.id;
+  state.keyModalUser = null;
 };
 </script>
 <style scoped>

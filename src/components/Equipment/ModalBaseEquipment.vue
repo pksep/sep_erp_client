@@ -149,7 +149,7 @@ const usersStore = useUsersStore();
 const equipmentStore = useEquipmentStore();
 const authStore = useAuthStore();
 
-const emits = defineEmits(['unmount_eq']);
+const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 const props = withDefaults(defineProps<IModalBaseEquipmentProps>(), {});
@@ -204,7 +204,7 @@ const addEquipmentToList = () => {
 };
 const returnOneEquipment = () => {
   if (!state.equipment) return 0;
-  emits('unmount_eq', state.equipment);
+  emits('unmount', state.equipment);
   return destroyModalF();
 };
 const delEQ = id => {
@@ -213,7 +213,7 @@ const delEQ = id => {
 };
 const addEquipment = () => {
   destroyModalF();
-  emits('unmount_eq', {
+  emits('unmount', {
     equipmentListId: state.equipmentListId,
     equipmentList: state.equipmentList
   });

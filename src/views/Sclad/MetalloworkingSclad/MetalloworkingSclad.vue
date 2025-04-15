@@ -22,7 +22,7 @@
       >
       <img
         src="@/assets/img/link.jpg"
-        @click="selectUser()"
+        @click="selectUser"
         class="link_img"
         atl="Показать"
         data-testid="MetalloworkingSclad-FiltersSection-SelectUserImage"
@@ -558,9 +558,11 @@
     />
 
     <ModalUsersList
-      v-if="state.keyModalUser"
-      :key="state.keyModalUser"
-      :get_one="true"
+      v-if="state.showUserModal"
+      :get-one="true"
+      @close="state.showUserModal = false"
+      :users-list="[state.responsibleUserId]"
+      :open-modal="state.showUserModal"
       @unmount="unmount_user"
       :data-testid="`MetalloworkingSclad-PrintControls-ModalUsersList${state.keyModalUser}`"
     />
@@ -655,6 +657,7 @@ const state = reactive({
   keyOperationPathModal: random(1, 999),
   showOperationPathModal: false,
   currentPage: 0,
+  showUserModal: false,
   isScrolling: false,
   isArchive: false,
   detalIds: [],
@@ -707,6 +710,8 @@ const unmount_user = async user => {
     await updateData();
     state.loader = false;
   }
+  state.showUserModal = true;
+  state.keyModalUser = null;
 };
 
 const unmountSelectObject = async data => {

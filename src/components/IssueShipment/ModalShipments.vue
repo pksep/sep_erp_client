@@ -38,7 +38,13 @@
           <div class="attachments-section">
             <div>
               <span class="title">Изделие:</span>
-              <div class="custom-icon">КИ</div>
+              <YTooltip
+                position="top-center"
+                hint="Кастомное изделие"
+                v-if="state.selectProduct?.is_custom"
+              >
+                <div class="custom-icon">КИ</div>
+              </YTooltip>
               <span class="link" @click="state.openModalProduct = true">{{
                 state.getOneShipments.product?.name
               }}</span>
@@ -46,7 +52,7 @@
             <div>
               <span class="title">Покупатель:</span>
               <span class="link" @click="state.openModalBuyer = true">{{
-                state.getOneShipments.buyer?.name
+                state.getOneShipments.company?.name
               }}</span>
             </div>
             <div>

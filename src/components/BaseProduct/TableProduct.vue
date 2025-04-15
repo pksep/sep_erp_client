@@ -9,6 +9,7 @@
       :items-length="state.allProduct?.length || 0"
       :total-items-count="productStore.allProductsCount"
       :with-operations-items-count="state.withOperationsProductsCount.length"
+      :loader="state.loader"
       @unmount-pagination="unmountPagination"
       @clear-all-items-mutation="productStore.clearProduct"
       :light="props.light"
@@ -76,6 +77,7 @@ const basePaginationTable = ref(null);
 const emit = defineEmits(['unmount_set_product', 'unmount_db_set_product']);
 
 const state = reactive({
+  loader: false,
   withOperationsProductsCount: [],
   allProduct: computed(() => productStore.allProduct),
   unmountPaginationData: null
@@ -103,12 +105,16 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     isSortedByDate: props.filterParams?.isSortedByDate,
     isSortedByOwn: props.filterParams?.isSortedByOwn
   };
+  state.loader = true;
   await productStore.getAllProductPagination(parametrs, deleteOlds);
+  state.loader = false;
 };
 
 onMounted(async () => {
+  state.loader = true;
   state.withOperationsProductsCount =
     await productStore.fetchAllProductOperation();
+  state.loader = false;
 });
 </script>
 

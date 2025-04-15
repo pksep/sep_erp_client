@@ -144,7 +144,10 @@ export const useCompanyStore = defineStore('company', {
     },
     async attachFileToCompany(companyId: number, documentId: number) {
       const res = await Req(
-        `api/companies/attach-document/${companyId}/${documentId}`
+        `api/companies/attach-document/${companyId}/${documentId}`,
+        {
+          method: 'put'
+        }
       );
       if (!res.ok) return false;
 

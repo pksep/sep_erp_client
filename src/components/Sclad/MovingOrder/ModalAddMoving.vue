@@ -244,14 +244,16 @@
       :parametrs="state.docFiles"
       v-if="state.isChangeFolderFile"
       @unmount="unmount"
-      :typeGetFile="'getfile'"
+      :type-get-gile="'getfile'"
       :key="state.keyWhenModalGenerate"
       data-testid="ModalAddMoving-ModalAddFile"
     />
     <ModalUsersList
       v-if="state.showModalUser"
-      :key="state.keyModalUser"
-      :get_one="true"
+      :open-modal="state.showModalUser"
+      :users-list="returnUsers()"
+      :get-one="true"
+      @close="state.showModalUser = false"
       @unmount="response_user_list"
       data-testid="ModalAddMoving-ModalUsersList"
     />
@@ -269,7 +271,6 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
-
 import { useModal } from '@/extensions/use-modal';
 import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
@@ -333,6 +334,11 @@ const response_user_list = user => {
   if (state.from_is_to == 'from') state.from_user = user;
 };
 
+const returnUsers = (): Array<number> => {
+  if (state.from_is_to == 'to') return [state.to_user?.id];
+  if (state.from_is_to == 'from') return [state.from_user?.id];
+};
+
 const unmount = e => {
   if (!e) return 0;
   state.formData = e.formData;
@@ -348,8 +354,8 @@ const addDock = val => {
 
 const openUserModal = from_is_to => {
   state.from_is_to = from_is_to;
-  state.showModalUser = true;
   state.keyModalUser = random(1, 999);
+  state.showModalUser = true;
 };
 
 const editMove = (inx, e) => {

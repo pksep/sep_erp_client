@@ -618,9 +618,11 @@
       :data-testid="`Metalloworking-ModalOperationPathMetaloworking${state.parametrs_detal}`"
     />
     <ModalUsersList
-      v-if="state.keyModalUser"
-      :key="state.keyModalUser"
-      :get_one="true"
+      v-if="state.showModalUser"
+      :get-one="true"
+      @close="state.showModalUser = false"
+      :open-modal="state.showModalUser"
+      :users-list="[state.responsibleUserId]"
       @unmount="unmount_user"
       :data-testid="`Metalloworking-ModalOperationPathMetaloworking${state.keyModalUser}`"
     />
@@ -702,6 +704,7 @@ const state = reactive({
   parametrs_detal: false,
   keyModalUser: 0,
   starting_print: false,
+  showModalUser: false,
   parentData: {
     parentType: null,
     parentId: null
@@ -727,6 +730,7 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
 ]);
 const selectUser = type_open => {
   state.type_open_user = type_open;
+  state.showModalUser = true;
   state.keyModalUser = random(1, 999);
 };
 
@@ -738,6 +742,7 @@ const unmount_user = async user => {
     await updateData();
     state.loader = false;
   }
+  state.keyModalUser = null;
 };
 
 const unmount_operation_path_metal = async metall => {

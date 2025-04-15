@@ -1,4 +1,5 @@
 <template>
+  <Loader v-if="state.loader" />
   <div class="data-items" v-if="!props.light">
     <span
       >Кол-во:
@@ -17,7 +18,6 @@
     <div class="base-pagination-table__heading">
       <h3>{{ props.title }}</h3>
     </div>
-    <MiniLoader v-if="state.loader" />
     <div class="base-pagination-table__wrapper">
       <div class="table-yui-kit__border">
         <table class="table-yui-kit">
@@ -74,26 +74,42 @@ const state = reactive({
   loader: false
 });
 
+const scroll = ref(null);
+
 watch(
-  () => props.listDetal,
-  async () => {
-    state.loader = true;
-    clearFilters();
-    await updateData();
-    state.loader = false;
-  }
-);
-watch(
-  () => props.listCbed,
-  async () => {
-    state.loader = true;
-    clearFilters();
-    await updateData();
-    state.loader = false;
+  () => props.loader,
+  () => {
+    state.loader = props.loader;
   }
 );
 
-const scroll = ref(null);
+watch(
+  () => props.listCbed,
+  async newValue => {
+    if (newValue.length > 0) {
+      clearFilters();
+      await updateData({ cbed: newValue });
+    }
+  }
+);
+
+watch(
+  () => state.searchData,
+  async () => {
+    clearFilters();
+    await updateData();
+  }
+);
+
+watch(
+  () => props.listDetal,
+  async newValue => {
+    if (newValue.length > 0) {
+      clearFilters();
+      await updateData({ cbed: props.listCbed, detal: newValue });
+    }
+  }
+);
 
 const scrollToTop = (): void => {
   if (!scroll.value) return;
@@ -107,24 +123,25 @@ const clearFilters = (): void => {
   state.currentPage = 0;
 };
 
-const updateData = async (): Promise<void> => {
-  state.loader = true;
+const updateData = async (list?: {
+  cbed?: Array<any>;
+  detal?: Array<any>;
+}): Promise<void> => {
   const payload: IUnmountPagination = {
     page: state.currentPage,
     searchString: state.searchData,
-    listCbed: JSON.stringify(props.listCbed),
-    listDetal: JSON.stringify(props.listDetal)
+    listCbed: JSON.stringify(list?.cbed || []),
+    listDetal: JSON.stringify(list?.detal || [])
   };
 
-  await emit('unmountPagination', payload);
+  state.loader = true;
+  emit('unmountPagination', payload);
   state.loader = false;
 };
 
 const paginationFetch = async () => {
-  state.loader = true;
   state.currentPage += 1;
   const res = await updateData();
-  state.loader = false;
   return res;
 };
 
@@ -146,21 +163,9 @@ const callPagination = (event: Event): void => {
 };
 
 onMounted(async () => {
-  state.loader = true;
   clearFilters();
   await updateData();
-  state.loader = false;
 });
-
-watch(
-  () => state.searchData,
-  async () => {
-    state.loader = true;
-    clearFilters();
-    await updateData();
-    state.loader = false;
-  }
-);
 
 defineExpose({
   clearFilters

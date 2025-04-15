@@ -8,16 +8,20 @@
       </tr>
     </thead>
     <tbody class="table-yui-kit__tbody">
-      <template v-for="(label, key) in characteristicLabels" :key="key">
-        <tr class="table-yui-kit__tr" v-if="isShowCharacteristics(key)">
-          <td class="table-yui-kit__td">{{ label.name }}</td>
-          <td class="table-yui-kit__td center">{{ label.unit }}</td>
+      <template v-for="key in Object.keys(characteristics)" :key="key">
+        <tr class="table-yui-kit__tr" v-if="characteristics[key].used">
+          <td class="table-yui-kit__td">
+            {{ characteristicLabels[key]?.name || '-' }}
+          </td>
+          <td class="table-yui-kit__td center">
+            {{ characteristicLabels[key]?.unit || '-' }}
+          </td>
           <td class="table-yui-kit__td">
             <YInputNumber
               size="small"
               class="input initial"
               min="0"
-              v-model="obj[key].znach"
+              v-model="characteristics[key].znach"
             />
           </td>
         </tr>
@@ -25,104 +29,11 @@
     </tbody>
   </table>
 </template>
+<script setup lang="ts">
+import { ICharacteristicTableProps } from './interfaces/interfaces';
 
-<script setup>
-import { computed, onMounted, reactive, watch } from 'vue';
-
-const obj = defineModel();
-
-const props = defineProps({
-  typeCharacteristics: {
-    typeCharacteristics: Object,
-    required: true
-  }
-});
-
-const state = reactive({
-  typeCharacteristics: null
-});
-
-const isShowCharacteristics = key => {
-  const rootChars = state.typeCharacteristics?.[key]?.znach === 'permanent';
-  const matChars = obj.value?.[key]?.used;
-
-  if (rootChars || matChars) {
-    obj.value[key].used = true;
-  }
-
-  return Boolean(rootChars || matChars);
-};
-
-onMounted(() => {});
-
-watch(
-  () => props.typeCharacteristics,
-  () => {
-    state.typeCharacteristics = props.typeCharacteristics;
-    obj.value = defaultCharacteristics;
-  }
-);
-
-onMounted(() => {
-  state.typeCharacteristics = props.typeCharacteristics;
-
-  if (!obj.value) {
-    obj.value = defaultCharacteristics;
-  }
-});
-
-const defaultCharacteristics = {
-  density: {
-    used: false,
-    edizmId: 9,
-    znach: 0,
-    shortName: 'kg/m3'
-  },
-  length: {
-    used: false,
-    edizmId: 6,
-    znach: 0,
-    shortName: 'mm'
-  },
-  width: {
-    used: false,
-    edizmId: 6,
-    znach: 0,
-    shortName: 'mm'
-  },
-  height: {
-    used: false,
-    edizmId: 6,
-    znach: 0,
-    shortName: 'mm'
-  },
-  wallThickness: {
-    used: false,
-    edizmId: 6,
-    znach: 0,
-    shortName: 'mm'
-  },
-  outsideDiameter: {
-    used: false,
-    edizmId: 6,
-    znach: 0,
-    shortName: 'mm'
-  },
-  thickness: {
-    used: false,
-    edizmId: 6,
-    znach: 0,
-    shortName: 'mm'
-  },
-  areaCrossSectional: {
-    used: false,
-    edizmId: 8,
-    znach: 0,
-    shortName: 'm2'
-  }
-};
-
-const characteristicLabels = computed(() => ({
+const characteristics = defineModel<ICharacteristicTableProps>();
+const characteristicLabels = {
   length: { name: 'Длина (Д)', unit: 'мм (миллиметр)' },
   width: { name: 'Ширина (Ш)', unit: 'мм (миллиметр)' },
   height: { name: 'Высота (В)', unit: 'мм (миллиметр)' },
@@ -131,7 +42,7 @@ const characteristicLabels = computed(() => ({
   thickness: { name: 'Толщина (Т)', unit: 'мм (миллиметр)' },
   areaCrossSectional: { name: 'Площадь сечения (ПС)', unit: 'метр. кв.' },
   density: { name: 'Плотность (П)', unit: 'кг/м.куб.' }
-}));
+};
 </script>
 <style scoped>
 table.table-yui-kit {

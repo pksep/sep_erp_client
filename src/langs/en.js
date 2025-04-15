@@ -1,4 +1,7 @@
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  EnumRequisitesUserType
+} from '@sep-erp-server/zod-shared';
 
 export default {
   views: {
@@ -191,6 +194,16 @@ export default {
         jobTitle: 'Job title',
         fullName: 'Full name'
       }
+    },
+    requisites: {
+      [EnumRequisitesUserType.addres]: 'Permanent address',
+      // функция транслита работает только в нижнем регистре
+      [EnumRequisitesUserType.adressProps.toLowerCase()]:
+        'Address of registration',
+      [EnumRequisitesUserType.email]: 'Email',
+      [EnumRequisitesUserType.phone]: 'Phone',
+      [EnumRequisitesUserType.telegram]: 'Telegram',
+      [EnumRequisitesUserType.other]: 'Other'
     }
   },
   technologicalProcessOperations: {

@@ -21,6 +21,8 @@ const useCalendar = (
       if (isDate(value)) {
         date.value = value;
       }
+    } else {
+      date.value = null;
     }
   };
 

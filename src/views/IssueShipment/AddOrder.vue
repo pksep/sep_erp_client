@@ -50,7 +50,8 @@
           <div class="add-order-component__info__left__content">
             <div class="complectaion_block">
               <ShipmentComplect
-                :shipment="state.selectedProduct?.id"
+                :select-product="state.selectedProduct"
+                :kol="state.kol"
                 in-editor
               />
             </div>
@@ -70,6 +71,13 @@
               }"
             >
               <span class="title">Изделие:</span>
+              <YTooltip
+                position="top-center"
+                hint="Кастомное изделие"
+                v-if="state.selectedProduct?.is_custom"
+              >
+                <div class="custom-icon">КИ</div>
+              </YTooltip>
               <div class="attachments-value">
                 <span
                   v-if="!!state.selectedProduct"
@@ -94,16 +102,16 @@
             <div
               :class="{
                 'attachments-item': true,
-                'attachments-empty': !state.selectedBuyer
+                'attachments-empty': !state.selectedCompany
               }"
             >
               <span class="title">Покупатель:</span>
               <div class="attachments-value">
                 <span
-                  v-if="!!state.selectedBuyer"
+                  v-if="!!state.selectedCompany"
                   class="link"
                   @click="state.openModalBuyer = true"
-                  >{{ state.selectedBuyer?.name }}</span
+                  >{{ state.selectedCompany?.name }}</span
                 >
                 <div class="attachments-buttons">
                   <YButton @click="openBuyersModal">Выбрать</YButton>
@@ -183,12 +191,12 @@
         v-if="state.showBuyersModal"
         @change="unmount_buyer"
         @unmount="state.showBuyersModal = false"
-        :default-buyer="state.selectedBuyer"
+        :default-buyer="state.selectedCompany"
       />
 
       <ModalCompany
         v-if="state.openModalBuyer"
-        :id="state.selectedBuyer?.id"
+        :id="state.selectedCompany?.id"
         @close="state.openModalBuyer = false"
         view-only
       />
@@ -279,7 +287,7 @@ const state = reactive({
   base: '',
   buyer: 0,
   selectedProduct: null,
-  selectedBuyer: null,
+  selectedCompany: null,
   description: '',
   nameCustomProduct: '',
   isCustomProduct: false,
@@ -324,7 +332,6 @@ watch(
 
     if (val) {
       await changeKolForCustom();
-      state.selectedProduct = null;
     } else {
       if (state.isSwitchedProduct) {
         state.list_cbed_detal = [];
@@ -357,7 +364,7 @@ const organiseListCbedDetal = (obj: any, type: IzdType) => {
 };
 
 const unmount_buyer = async buyer => {
-  state.selectedBuyer = buyer;
+  state.selectedCompany = buyer;
 };
 
 const unmount_product = async product => {
@@ -387,27 +394,13 @@ const changeKolForCustom = async () => {
   state.list_cbed_detal = [];
   state.list_hidden_cbed_detal = [];
 
-  for (const listCbedItem of state.selectedProduct.listCbed) {
+  for (const listCbedItem of state.selectedProduct?.listCbed) {
     state.list_cbed_detal.push(
       organiseListCbedDetal(listCbedItem, IzdType.cbed)
     );
   }
 
-  const cbedDetalCopy = state.list_cbed_detal.slice(0);
-  state.list_hidden_cbed_detal = await shipmentsStore.fetchOrganiseChildrenList(
-    {
-      entity: JSON.stringify(
-        cbedDetalCopy.map(cbedDetalEntity => {
-          return {
-            id: cbedDetalEntity.obj.id,
-            quantity: cbedDetalEntity.kol,
-            type: IzdType.cbed
-          };
-        })
-      )
-    }
-  );
-  for (const listDetalItem of state.selectedProduct.listDetal) {
+  for (const listDetalItem of state.selectedProduct?.listDetal) {
     state.list_cbed_detal.push(
       organiseListCbedDetal(listDetalItem, IzdType.detal)
     );
@@ -426,11 +419,11 @@ const editVariable = async () => {
   state.numberOrder = state.getOneShipments?.number_order;
   state.isCustomProduct = state.getOneShipments?.is_custom_product;
 
-  if (state.getOneShipments?.productId) {
+  if (state.getOneShipments?.product?.id) {
     const res = await productStore.getAllProductByIdLight(
-      state.getOneShipments.productId
+      state.getOneShipments?.product?.id
     );
-    if (res) state.selectedProduct = res;
+    if (res?.id) state.selectedProduct = res;
 
     if (state.isCustomProduct && state.selectedProduct) {
       const { name } = state.selectedProduct;
@@ -439,9 +432,8 @@ const editVariable = async () => {
     }
   }
 
-  if (state.getOneShipments?.buyerId) {
-    await companyStore.fetchOneCompany(state.getOneShipments?.buyerId);
-    state.selectedBuyer = companyStore.getOneCompany;
+  if (state.getOneShipments?.company_id) {
+    state.selectedCompany = state.getOneShipments.company;
   }
 
   if (state.getOneShipments?.documents)
@@ -533,7 +525,7 @@ const saveOrder = async () => {
   if (!state.isCustomProduct && !state.selectedProduct)
     return showMessage('', 'Выберите Изделие', 'w');
 
-  if (!state.selectedBuyer)
+  if (!state.selectedCompany)
     return showMessage('', 'Выберите Покупателя или склад', 'w');
 
   if (!state.date_order) return showMessage('', 'Выберите Дата заказа', 'w');
@@ -548,7 +540,7 @@ const saveOrder = async () => {
     kol: state.kol,
     bron: state.bron,
     base: state.base,
-    buyer: state.selectedBuyer.id,
+    buyer: state.selectedCompany.id,
     is_custom_product: state.isCustomProduct,
     description: state.description,
     name_custom_product: state.nameCustomProduct
@@ -564,6 +556,7 @@ const saveOrder = async () => {
   }
 
   try {
+    state.formData = new FormData();
     if (route.params.edit === 'true') {
       data['id'] = state.getOneShipments?.id;
       state.formData.append('data', JSON.stringify(data));
@@ -577,7 +570,7 @@ const saveOrder = async () => {
       } else {
         showMessage('', 'Произошла ошибка при создании заказа', 'e');
       }
-
+      setTimeout(() => window.location.reload(), 100);
       return;
     }
 
@@ -733,6 +726,7 @@ onMounted(async () => {
         & .attachments-item {
           display: flex;
           gap: 10px;
+          align-items: start;
 
           &.attachments-empty {
             align-items: center;
@@ -770,6 +764,22 @@ onMounted(async () => {
             font-weight: 400;
             font-size: 16px;
             line-height: 19.36px;
+          }
+
+          & .custom-icon {
+            font-weight: 700;
+            font-size: 12px;
+            line-height: 0;
+            color: var(--grey6);
+            background-color: var(--grey2);
+            width: 24px;
+            height: 22px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+            margin-left: -5px;
           }
 
           & .link {
@@ -829,5 +839,9 @@ onMounted(async () => {
 
 :deep(.date-picker-yui-kit__header-btn .button-yui-kit) {
   padding: 0;
+}
+
+:deep(fieldset.input-yui-kit:disabled .input-yui-kit__input) {
+  background-color: transparent;
 }
 </style>

@@ -10,7 +10,7 @@ interface ITableStyles {
 
 export interface ICharacteristicTableProps {
   title: string;
-  modelValue?: any[];
+  modelValue?: any;
   noAddedBtn?: boolean;
   noDeletedBtn?: boolean;
   entityType?: ActionEntityTypes;
@@ -35,7 +35,7 @@ export interface IButtonSaveAndCancelProps {
   action?: ActionsEnum;
 }
 
-interface IModalHistoryActionName {
+export interface IModalHistoryActionName {
   key: string;
   value: string;
 }

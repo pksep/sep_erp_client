@@ -29,7 +29,7 @@ const router = useRouter();
 const state = reactive({
   id: null,
   loader: false,
-  obj: {},
+  obj: null,
   dataMedia: [],
   getOneSelectProduct: computed(() => productStore.getOneSelectProduct),
   techProcesses: {},

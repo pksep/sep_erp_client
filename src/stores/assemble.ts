@@ -1,9 +1,6 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import {
-  GetAllAssembleKitDto,
-  GetByTypeOperationDto
-} from '@/stores/dto/assembly/get-by-typeoperation.dto';
+import { GetAllAssembleKitDto } from '@/stores/dto/assembly/get-by-typeoperation.dto';
 import { GetAssembleByOperationPaginationDto } from './dto/assembly/get-assemble-operation-pagination.dto';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import { GetAssembleComingDto } from './dto/assembly/assemble-coming.dto';
@@ -44,13 +41,6 @@ export const useAssembleStore = defineStore('assemble', {
     getAssemblesCount: state => state._assembleCount
   },
   actions: {
-    async fetchAssemble(isBan = false) {
-      const res = await Req(`api/assemble/all/${isBan}`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.allAssemble(result);
-    },
     async fetchAssembleByIdLight(id: number) {
       const res = await Req(`api/assemble/light/${id}`);
       if (!res.ok) return false;
@@ -182,18 +172,7 @@ export const useAssembleStore = defineStore('assemble', {
       this.deleteAssemble(id);
       return result;
     },
-    async fetchAllAssembleTypeOperation(data: GetByTypeOperationDto) {
-      const result = await Reqi(`api/assemble/typeoperation`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      if (result) this.allAssembleOperation(result);
-      return result;
-    },
+
     async fetchAllAssembleTypeOperationPagination(
       data: GetAssembleByOperationPaginationDto
     ) {

@@ -11,6 +11,7 @@
       :total-items-count="cbedStore.totalCbedCount"
       :with-operations-items-count="state.withOperationsCbedCount.length"
       :list-cbed="props.listCbed"
+      :loader="state.loader"
       :light="props.light"
     >
       <template v-slot:header>
@@ -69,7 +70,8 @@ const basePaginationTable = ref(null);
 const state = reactive({
   withOperationsCbedCount: [],
   allCbed: computed(() => cbedStore.allCbed),
-  unmountPaginationData: null
+  unmountPaginationData: null,
+  loader: false
 });
 
 watch(
@@ -99,7 +101,9 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
 };
 
 onMounted(async () => {
+  state.loader = true;
   state.withOperationsCbedCount = await cbedStore.getCbEdOperations();
+  state.loader = false;
 });
 </script>
 

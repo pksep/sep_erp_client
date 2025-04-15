@@ -44,9 +44,9 @@ const state = reactive({
 
 watch(
   () => props.file,
-  () => {
+  value => {
     state.infoAccessories = useAccessories({
-      entries: props.file,
+      entries: value,
       functions: null
     });
   },
