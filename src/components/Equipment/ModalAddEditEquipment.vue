@@ -144,6 +144,7 @@ const handleSave = (): void => {
 
 .modal-equipment__content {
   gap: 20px;
+  color: #181818;
 }
 
 .modal-equipment__label {
@@ -158,6 +159,7 @@ const handleSave = (): void => {
 
 .modal-equipment__type {
   font-size: 18px;
+  color: #282828;
 }
 
 .modal-equipment__span {

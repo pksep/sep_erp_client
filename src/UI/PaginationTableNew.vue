@@ -273,7 +273,7 @@ defineExpose({
   z-index: 1;
 }
 
-.base-pagination-table .table-yui-kit__th {
+.base-pagination-table {
   color: #1d2433;
 }
 .base-pagination-table__row {

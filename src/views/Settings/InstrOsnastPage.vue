@@ -156,12 +156,12 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useInstrumentStore } from '@/stores/instrument';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
-import BasePage from '@/components/BasePage/BasePage';
-import PaginationTableNew from '@/UI/PaginationTableNew';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import PaginationTableNew from '@/UI/PaginationTableNew.vue';
 import ModalConfirm from '@/UI/ModalConfirm';
 import { InstrumentTypeEnity } from '@/components/Instrument/enum';
 import { IModalInstrumentActionDto } from '@/components/Instrument/interfaces/interfaces';
-import ModalAddEditInstrument from '@/components/Instrument/ModalAddEditInstrument';
+import ModalAddEditInstrument from '@/components/Instrument/ModalAddEditInstrument.vue';
 
 const instrumentStore = useInstrumentStore();
 const authStore = useAuthStore();

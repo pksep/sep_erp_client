@@ -161,7 +161,7 @@
 <script setup lang="ts">
 import { debounce, random } from 'lodash';
 import { computed, onMounted, reactive, ref } from 'vue';
-import ModalAddEditEquipment from '@/components/Equipment/ModalAddEditEquipment';
+import ModalAddEditEquipment from '@/components/Equipment/ModalAddEditEquipment.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useEquipmentStore } from '@/stores/equipment';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';

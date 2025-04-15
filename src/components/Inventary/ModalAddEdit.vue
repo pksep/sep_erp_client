@@ -152,6 +152,7 @@ const unmountsSave = (): void => {
 
 .modal-add-edit__content {
   gap: 20px;
+  color: #181818;
 }
 
 .modal-add-edit__label {
@@ -166,6 +167,7 @@ const unmountsSave = (): void => {
 
 .modal-add-edit__type {
   font-size: 18px;
+  color: #282828;
 }
 
 .modal-add-edit__span {
