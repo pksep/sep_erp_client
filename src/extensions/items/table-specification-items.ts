@@ -1,3 +1,5 @@
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+
 type specificationItemsType = {
   entities: any[];
   title: string;
@@ -14,8 +16,18 @@ const multiplyEntity = (entities: any[], kol: number): any[] => {
 
 export const useSpecificationItems = ({
   entity,
-  kol
+  kol = 1,
+  is = ActionEntityTypes.cbed
 }): specificationItemsType[] => {
+  if (is === ActionEntityTypes.detal) {
+    return [
+      {
+        entities: multiplyEntity(entity.material, kol),
+        title: 'Расходные материалы (Тип РМ)'
+      }
+    ];
+  }
+
   return [
     {
       entities: multiplyEntity(entity.cbed, kol),

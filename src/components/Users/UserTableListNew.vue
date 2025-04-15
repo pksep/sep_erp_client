@@ -2,8 +2,8 @@
   <YTable
     class="user-table-list-new"
     :class="$attrs.class"
-    @unmount-scroll="handleScroll"
-    @unmount-intersection="handleIntersection"
+    @unmount-scroll="unmountsScroll"
+    @unmount-intersection="unmountsIntersection"
     is-show-vertical-scroll
   >
     <template #head>
@@ -23,7 +23,11 @@
     </template>
 
     <template #search>
-      <YSearch v-model="searchStr" class="user-table-list-new__search" />
+      <YSearch
+        v-model="state.searchStr"
+        class="user-table-list-new__search"
+        placeholder="Поиск по табельному номеру или ФИО"
+      />
     </template>
 
     <template #body>
@@ -31,8 +35,10 @@
         v-for="user in users"
         :key="user.id"
         class="user-table-list-new__row"
-        :class="{ 'user-table-list-new__row_active': user.id === selectId }"
-        @click="chooseUser(user.id)"
+        :class="{
+          'user-table-list-new__row_active': user.id === state.selectId
+        }"
+        @click="unmountsChooseUser(user.id)"
       >
         <YTableTd class="user-table-list-new__td user-table-list-new__cell">
           {{ user.tabel }}
@@ -55,7 +61,7 @@ import {
   IUserTableListEmit,
   IUserTableListNewProps
 } from '@/components/Users/interfaces/interfaces';
-import { ref, watch } from 'vue';
+import { reactive, watch } from 'vue';
 
 defineOptions({
   name: 'UserTableListNew'
@@ -67,30 +73,50 @@ const props = withDefaults(defineProps<IUserTableListNewProps>(), {
 });
 
 const emit = defineEmits<IUserTableListEmit>();
-const searchStr = ref<string>(props.searchStr);
-const selectId = ref<number | null>(null);
-watch(searchStr, newValue => {
-  emit('unmount-search', newValue);
+const state = reactive<{
+  searchStr: string;
+  selectId: number | null;
+}>({
+  searchStr: props.searchStr,
+  selectId: null
 });
 
-const handleScroll = (e: Event): void => {
+const unmountsScroll = (e: Event): void => {
   emit('unmount-scroll', e);
 };
 
-const handleIntersection = (): void => {
+const unmountsIntersection = (): void => {
   emit('unmount-intersaction');
 };
 
-const chooseUser = (id: number): void => {
-  if (selectId.value === id) {
-    selectId.value = null;
+const unmountsChooseUser = (id: number): void => {
+  if (state.selectId === id) {
+    state.selectId = null;
     emit('unmount-choose', null);
     return;
   }
 
-  selectId.value = id;
+  state.selectId = id;
   emit('unmount-choose', id);
 };
+
+watch(
+  () => state.searchStr,
+  newValue => {
+    emit('unmount-search', newValue);
+  }
+);
+
+watch(
+  () => props.selectId,
+  () => {
+    if (!props.selectId) {
+      state.selectId = null;
+    } else {
+      state.selectId = props.selectId;
+    }
+  }
+);
 </script>
 
 <style scoped>

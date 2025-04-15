@@ -24,7 +24,7 @@
         data-testid="ResultWork-ResponsibleBlock-SelectEmployee"
         @click="selectUser"
       >
-        Сотрудник:
+        Сотрудники:
         <div class="result-work__responsible-select-employee-popover">
           <YBadges
             class="result-work__responsible-select-employee__badge"
@@ -49,8 +49,10 @@
           class="result-work__responsible-select-employee-counter"
           v-if="state.countUsers > 0"
         >
-          <span> + {{ state.countUsers }}</span>
-          <YPopoverHover>
+          <span> +{{ state.countUsers }}</span>
+          <YPopoverHover
+            class="result-work__responsible-select-employee__popover"
+          >
             <template v-for="(item, inx) in state.userInitials" :key="inx">
               <YBadges
                 v-if="inx > 0"
@@ -68,12 +70,13 @@
           type="ghost"
           @click="clearUsers"
         >
-          <YIcon name="cross-small" width="20" height="20" />
+          <YIcon name="cross-large" width="16" height="16" />
         </YButton>
       </YButton>
       <YSelectFilter
-        title="Операция:"
+        title="Вид операции:"
         data-testid="ResultWork-ResponsibleBlock-SelectOperation"
+        :enable-clear-all="state.isClearFilter"
         class="result-work__responsible-select-list"
         no-option-text="Все"
         :default-option="state.selectTypeOperation"
@@ -117,13 +120,17 @@ import { useOperationStore } from '@/stores/operation';
 import { getDefaultDate, areDatesEqual } from '@/utils';
 
 import type { IRangeForDatePicker } from 'sep-yui';
+import { useRoute } from 'vue-router';
 
 const operationStore = useOperationStore();
+const route = useRoute();
+
 const state = reactive({
   obj: {
     users: [],
     typeOperation: null,
-    userIds: null
+    userIds: null,
+    updateData: false
   },
   userInitials: 'Все' as Array<string> | string,
   selectTypeOperation: 'Все',
@@ -132,9 +139,12 @@ const state = reactive({
   loader: false,
   dateRange: getDefaultDate(),
   isClearDisabled: true,
+  isClearFilter: false,
   openModal: false,
   getTypeOperations: computed(() => operationStore.getTypeOperations),
-  allTypeOperations: []
+  allTypeOperations: [],
+  responsibleUserId: computed(() => Number(route.query?.userId) || null),
+  keyModalUser: 0
 });
 
 const selectUser = (): void => {
@@ -153,6 +163,7 @@ watch(
       areDatesEqual(state.dateRange.end, date.end)
     ) {
       state.isClearDisabled = true;
+      state.isClearFilter = false;
     } else {
       state.isClearDisabled = false;
     }
@@ -171,10 +182,9 @@ const clearOneUser = (_: boolean, text: string): void => {
     Array.isArray(state.userInitials) &&
     state.userInitials.filter(initial => initial != text);
   state.countUsers--;
-  const users = state.obj.users.find(
-    user => user.login != text && state.obj.userIds.includes(user.id)
-  ).id;
-  state.obj.userIds = state.obj.userIds.filter(item => item === users);
+  state.obj.userIds = state.obj.users
+    .filter(user => user.login !== text && state.obj.userIds.includes(user.id))
+    .map(user => user.id);
   if (state.countUsers < 0) {
     state.obj.userIds = null;
     state.userInitials = 'Все';
@@ -197,17 +207,28 @@ const selectOperation = (val: string): void => {
     operation => operation.name === val
   )?.id;
   state.selectTypeOperation = val;
+  state.isClearFilter = true;
 };
 
 const unmountUser = (user: any): void => {
-  state.userInitials = user.map(item => item.login) || 'Все';
+  state.userInitials = user.length > 0 ? user.map(item => item.login) : 'Все';
   state.obj.userIds = user.map(item => item.id);
   state.countUsers = Math.max(0, user.length - 1);
-  state.openModal = false;
 };
 
 const changeDatePicker = async (val: IRangeForDatePicker): Promise<void> => {
-  if (val.start === null || val.end === null) return;
+  if (val.start === null) {
+    state.isClearDisabled = false;
+    state.dateRange.end = val.end;
+    state.dateRange.start = null;
+    return;
+  }
+  if (val.end === null) {
+    state.isClearDisabled = false;
+    state.dateRange.start = val.start;
+    state.dateRange.end = null;
+    return;
+  }
   state.dateRange = val;
 };
 
@@ -240,7 +261,7 @@ onBeforeMount(async () => {
   gap: 10px;
 }
 
-button.button-yui-kit.result-work__responsible-select-employee {
+button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {
   border-radius: 10px;
   padding: 10px 13px;
   border-color: var(--border-grey);
@@ -249,6 +270,10 @@ button.button-yui-kit.result-work__responsible-select-employee {
   font-size: 14px;
   &:hover {
     border-color: var(--border-blue);
+  }
+  &:focus-visible,
+  &:focus {
+    border-color: var(--border-grey);
   }
   &.active {
     cursor: pointer;
@@ -260,15 +285,8 @@ button.button-yui-kit.result-work__responsible-select-employee {
 .result-work__responsible-select-list {
   & :deep(.filter__header) {
     padding-block: 11px;
-    & span.filter__header-title {
-      overflow: visible !important;
-    }
-    & .filter__options-badge {
-      max-width: 20ch;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      overflow: hidden;
-    }
+    width: inherit;
+    max-width: calc(161px + 20ch);
   }
 
   & :deep(.filter__options) {
@@ -287,8 +305,15 @@ button.result-work__responsible-select-employee {
 
 button.result-work__responsible-select-employee {
   & button.ghost-yui-kit {
+    padding: 2px;
     min-height: 20px;
+    & :deep(svg.icon-yui-kit) > g > path {
+      stroke-width: 1.5;
+    }
   }
+}
+.result-work__responsible-select-list :deep(button.ghost-yui-kit) {
+  min-height: auto;
 }
 
 .result-work__responsible-select-employee-popover,
@@ -298,12 +323,13 @@ button.result-work__responsible-select-employee {
   &:focus {
     & .popover-hover-yui-kit {
       display: grid;
+      gap: 5px;
     }
   }
   & .popover-hover-yui-kit {
     display: none;
     max-height: 225px;
-    overflow: scroll;
+    overflow-y: auto;
   }
 }
 

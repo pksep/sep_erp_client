@@ -415,9 +415,7 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.modal-operation {
-  min-height: 100vh;
-  display: grid;
+.modal-yui-kit.modal-operation {
   width: 62%;
   overflow-x: hidden;
   padding: 30px 30px 140px;
@@ -516,12 +514,14 @@ table.table-yui-kit {
 .base-modal__footer {
   position: sticky;
   bottom: 30px;
+  z-index: 10;
   background-color: var(--white);
 }
 
 .base-modal__section-button-return {
   display: grid;
   place-content: center;
+  position: relative;
   grid-auto-flow: column;
   background: var(--white);
   box-shadow: 0 0 22px 0 #00000012;

@@ -448,16 +448,6 @@ export const routes: RouteRecordRaw[] = [
     component: AddEditUser,
     props: true
   },
-  // {
-  //   path: '/employee',
-  //   name: 'Пользователи',
-  //   component: UsersPage
-  // },
-  // {
-  //   path: '/edizm',
-  //   name: 'Единицы измерений',
-  //   component: EdizmPage
-  // },
   {
     path: '/materials/:instance',
     name: 'Материалы',

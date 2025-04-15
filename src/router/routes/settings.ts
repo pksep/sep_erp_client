@@ -38,7 +38,7 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'employee',
     component: () => import('@/views/Settings/UsersPage'),
     meta: {
-      title: 'Стотрудники'
+      title: 'Сотрудники'
     }
   },
   {
@@ -78,7 +78,7 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'diffsklad',
     component: () => import('@/views/Settings/DiffSklad'),
     meta: {
-      title: 'Дефицит'
+      title: 'Дефицит на складе'
     }
   },
   {
@@ -112,7 +112,7 @@ const settingsChildren: RouteRecordRaw[] = [
     path: 'dolznuser',
     name: 'dolznuser',
     component: () => import('@/views/Settings/DolznUser'),
-    meta: { title: 'Должности' }
+    meta: { title: 'Должности сотрудников' }
   },
 
   {
@@ -138,7 +138,7 @@ const settingsChildren: RouteRecordRaw[] = [
     name: 'savebasedata',
     component: () => import('@/views/Settings/SaveBaseData'),
     meta: {
-      title: 'База данных'
+      title: 'Сохранение баз данных'
     }
   },
 

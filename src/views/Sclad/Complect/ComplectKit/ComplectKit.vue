@@ -490,10 +490,11 @@
       :select-kit="state.selectedAssembly"
     />
     <ModalUsersList
-      v-if="state.keyModalUser"
-      :key="state.keyModalUser"
-      :open-modal="!!state.keyModalUser"
-      :get_one="true"
+      v-if="state.showModalUser"
+      :open-modal="state.showModalUser"
+      @close="state.showModalUser = false"
+      :users-list="[state.selectUserIndex]"
+      :get-one="true"
       @unmount="unmount_user"
       data-testid="ComplectKit-Modal-UsersList"
     />
@@ -571,6 +572,7 @@ const state = reactive({
   loader: false,
   keyWhenModalGenerateFileOpen: random(1, 999),
   itemFiles: [],
+  showModalUser: false,
 
   span: null,
   type_open: 'open',
@@ -795,6 +797,7 @@ const selectUser = (type_open = 'set_for_kits', inx = null) => {
   if (type_open === 'set_for_kits') state.selectUserIndex = inx;
 
   state.type_open_user = type_open;
+  state.showModalUser = true;
   state.keyModalUser = random(1, 999);
 };
 

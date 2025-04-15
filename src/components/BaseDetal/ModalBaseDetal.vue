@@ -4,6 +4,7 @@
     title="База деталей"
     :is-disabled="state.isDisabled"
     :list="props.listDetal"
+    :data-testid="props.dataTestid"
     v-model="state.selected.detal"
     @response="response"
     @unmount="closeModal"

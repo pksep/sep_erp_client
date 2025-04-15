@@ -4,23 +4,30 @@
       <table ref="tableRef" class="table-yui-kit">
         <thead class="table-yui-kit__thead table-file-head">
           <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="68px">№</th>
-            <th class="table-yui-kit__th colored" width="104px">Тип</th>
-            <th class="table-yui-kit__th colored" width="395px">
-              Наименование
-            </th>
-            <th class="table-yui-kit__th colored" width="104px">Дата</th>
-            <th class="table-yui-kit__th colored" width="206px">Примечание</th>
             <th
               class="table-yui-kit__th colored table-yui-kit__center"
               width="52px"
             >
-              <YCheckbox
-                size="small"
-                @update:modelValue="checked => checkFileAll(checked)"
-                :modelValue="isCheckedAll()"
-              />
+              <div class="table-yui-kit__warpper">
+                <YCheckbox
+                  size="small"
+                  @update:modelValue="checked => checkFileAll(checked)"
+                  :modelValue="isCheckedAll()"
+                />
+              </div>
             </th>
+
+            <th class="table-yui-kit__th colored" width="68px">№</th>
+
+            <th class="table-yui-kit__th colored" width="104px">Тип</th>
+
+            <th class="table-yui-kit__th colored" width="395px">
+              Наименование
+            </th>
+
+            <th class="table-yui-kit__th colored" width="104px">Дата</th>
+
+            <th class="table-yui-kit__th colored" width="206px">Примечание</th>
           </tr>
           <tr class="table-yui-kit__tr">
             <td colspan="6" class="table-yui-kit__td table-yui-kit__td-search">
@@ -55,28 +62,37 @@
               ava: file.ava
             }"
           >
-            <td class="table-yui-kit__td" width="68px">{{ inx + 1 }}</td>
-            <td class="table-yui-kit__td" width="104px">{{ file.type }}</td>
-            <td class="table-yui-kit__td table-yui-kit__td-left" width="395px">
-              {{ file.name }}
-            </td>
-            <td class="table-yui-kit__td" width="104px">
-              {{ file.updatedAt ? getDateRevers(file.updatedAt) : '...' }}
-            </td>
-            <td class="table-yui-kit__td table-yui-kit__td-left" width="206px">
-              {{ file.description }}
-            </td>
             <td
               class="table-yui-kit__td center"
               width="52px"
               @dblclick.stop
               @click.stop
             >
-              <YCheckbox
-                size="small"
-                @update:modelValue="checked => checkFile(file, checked)"
-                :modelValue="state.checkedDocuments.some(p => p.id === file.id)"
-              />
+              <div class="table-yui-kit__warpper">
+                <YCheckbox
+                  size="small"
+                  @update:modelValue="checked => checkFile(file, checked)"
+                  :modelValue="
+                    state.checkedDocuments.some(p => p.id === file.id)
+                  "
+                />
+              </div>
+            </td>
+
+            <td class="table-yui-kit__td center" width="68px">{{ inx + 1 }}</td>
+
+            <td class="table-yui-kit__td" width="104px">{{ file.type }}</td>
+
+            <td class="table-yui-kit__td table-yui-kit__td-left" width="395px">
+              {{ file.name }}
+            </td>
+
+            <td class="table-yui-kit__td" width="104px">
+              {{ file.updatedAt ? getDateRevers(file.updatedAt) : '...' }}
+            </td>
+
+            <td class="table-yui-kit__td table-yui-kit__td-left" width="206px">
+              {{ file.description }}
             </td>
           </tr>
           <tr class="table-yui-kit__empty"></tr>
@@ -204,10 +220,10 @@ div.table-yui-kit__border {
 
 table.table-yui-kit td.table-yui-kit__td {
   padding: 11px 8px;
+}
 
-  &.center {
-    text-align: center;
-  }
+table.table-yui-kit td.table-yui-kit__td.center {
+  text-align: center;
 }
 
 table.table-yui-kit th.table-yui-kit__th {
@@ -276,5 +292,11 @@ table.table-yui-kit {
   & .checkbox-yui-kit {
     margin-top: 7px;
   }
+}
+
+.table-yui-kit__warpper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 </style>

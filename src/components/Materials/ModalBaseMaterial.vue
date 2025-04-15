@@ -1,6 +1,7 @@
 <template>
   <BaseModal
     :openModal="state.openModal"
+    data-testid="ModalBaseMaterial"
     title="Добавление материала"
     :is-disabled="state.isDisabled"
     :list="getListMaterial()"
@@ -14,6 +15,7 @@
       @set="unmountSetMaterial"
       :default-instans="props.instanMaterial"
       no-filter
+      data-testid="ModalBaseMaterial-TableList"
     />
   </BaseModal>
 </template>

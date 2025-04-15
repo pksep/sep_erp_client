@@ -558,10 +558,11 @@
     />
 
     <ModalUsersList
-      v-if="state.keyModalUser"
-      :key="state.keyModalUser"
+      v-if="state.showUserModal"
       :get-one="true"
-      :open-modal="!!state.keyModalUser"
+      @close="state.showUserModal = false"
+      :users-list="[state.responsibleUserId]"
+      :open-modal="state.showUserModal"
       @unmount="unmount_user"
       :data-testid="`MetalloworkingSclad-PrintControls-ModalUsersList${state.keyModalUser}`"
     />
@@ -656,6 +657,7 @@ const state = reactive({
   keyOperationPathModal: random(1, 999),
   showOperationPathModal: false,
   currentPage: 0,
+  showUserModal: false,
   isScrolling: false,
   isArchive: false,
   detalIds: [],
@@ -708,6 +710,7 @@ const unmount_user = async user => {
     await updateData();
     state.loader = false;
   }
+  state.showUserModal = true;
   state.keyModalUser = null;
 };
 
