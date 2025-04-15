@@ -22,9 +22,7 @@
         @click="handleClickAddButton"
         data-testid="Spectification-Buttons-addingSpecification"
       >
-        <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="plus" />
-        </template>
+        <YIcon width="16" height="16" name="plus16" />
         Добавить
       </YButton>
     </div>
@@ -76,7 +74,7 @@
     <ModalBaseDetal
       v-if="state.show.createDetal"
       :data-testid="`Spectification-ModalBaseDetal${state.parametrs.createDetalKey}`"
-      @respons-detal="responsDetal"
+      @unmount-response-detal="responsDetal"
       :get-list-detal="true"
       :list-detal="state.listDetal"
       @unmount="state.show.createDetal = false"
@@ -92,9 +90,9 @@
     />
     <ModalCbed
       :data-testid="`Spectification-ModalCbed${state.parametrs.cbedId}`"
-      v-if="state.parametrs.cbedId"
-      :key="state.parametrs.cbedKey"
+      v-if="!!state.parametrs.cbedId"
       :id="state.parametrs.cbedId"
+      @unmount="state.parametrs.cbedId = null"
     />
     <ModalComplect
       v-if="state.showComplectModal && props.izd"
@@ -105,20 +103,22 @@
     />
     <ModalDetal
       :data-testid="`Spectification-ModalDetal${state.parametrs.detalId}`"
-      v-if="state.parametrs.detalId"
+      v-if="!!state.parametrs.detalId"
       :id="state.parametrs.detalId"
+      @unmount="state.parametrs.detalId = null"
     />
     <ModalMaterialInformation
       :data-testid="`Spectification-ModalMaterialInformation${state.parametrs.materialId}`"
-      v-if="state.parametrs.materialId"
+      v-if="!!state.parametrs.materialId"
       :id="state.parametrs.materialId"
+      @unmount="state.parametrs.materialId = null"
     />
   </div>
 </template>
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { reactive, ref, watch } from 'vue';
+import { reactive, ref, watchEffect } from 'vue';
 import TableSpecification from '@/components/Specification/TableSpecification';
 import ModalComplect from '@/components/BaseProduct/ModalComplect';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
@@ -260,7 +260,6 @@ const openCbed = (id: number): void => {
 
 const openDetal = (id: number): void => {
   state.parametrs.detalId = id;
-  state.parametrs.detalKey = random(1, 999);
 };
 
 const handleClickAddButton = (): void => {
@@ -278,9 +277,8 @@ const openFns = [
   (id: number): void => openMaterial(id)
 ];
 
-watch(
-  () => props.tableSpecification,
-  () => {
+watchEffect(() => {
+  if (props.tableSpecification?.length) {
     state.tableSpecification = props.tableSpecification;
     state.listCbed = state.tableSpecification[0]?.entities;
     state.listDetal = state.tableSpecification[1]?.entities;
@@ -289,7 +287,7 @@ watch(
       { entries: state.tableSpecification[3]?.entities, instan: 3 }
     ];
   }
-);
+});
 </script>
 
 <style scoped>

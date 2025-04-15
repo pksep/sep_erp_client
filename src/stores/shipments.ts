@@ -122,6 +122,7 @@ export const useShipmentStore = defineStore('shipments', {
       this.setOneShipment(result);
       return result;
     },
+
     /**
      *
      * @param {*} data {

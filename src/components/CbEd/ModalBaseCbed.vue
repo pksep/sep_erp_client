@@ -18,7 +18,6 @@
     <TableCbed
       @unmount_set_cbed="setCbed"
       @unmount_db_set_cbed="infoModalCbed"
-      :ids-to-ignore="state.idsToIgnore"
       :list-cbed="state.oneProductListCbed"
       light
     />
@@ -47,7 +46,7 @@ import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import BaseModal from '@/layouts/BaseModal';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { onBeforeMount, onMounted, reactive } from 'vue';
+import { onMounted, reactive } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import TableProduct from '@/components/BaseProduct/TableProduct';
@@ -71,7 +70,6 @@ const state = reactive({
   tr: null,
   tr_cb: null,
   tr_product: null,
-  idsToIgnore: [],
   oneProductListCbed: [],
   parametrs_cbed: null,
   parametrs_product: null,
@@ -169,13 +167,6 @@ const infoModalProduct = product => {
   state.parametrs_product = product.id;
   state.productModalKey = random(1, 999);
 };
-
-onBeforeMount(async () => {
-  state.relativeId = Number(props?.relativeCbedId);
-  state.idsToIgnore = []
-    .concat(props.listCbed.map(currentCbed => currentCbed.id))
-    .filter(Boolean);
-});
 
 onMounted(() => {
   state.openModal = true;

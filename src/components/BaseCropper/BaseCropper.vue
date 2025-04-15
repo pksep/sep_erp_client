@@ -2,22 +2,32 @@
   <div ref="container" class="base-cropper" :data-testId="`BaseCropper-${id}`">
     <canvas
       ref="canvas"
+      class="base-cropper__canvas"
       :data-testId="`BaseCropper-${id}-canvas`"
       @mousedown="startMove"
-      @wheel.prevent="zoomImage"
+      @wheel.prevent="scaleImage"
     ></canvas>
   </div>
 </template>
 
 <script setup lang="ts">
-import { IBaseCropperProps } from '@/components/BaseCropper/interface';
+import {
+  IBaseCropperEmit,
+  IBaseCropperProps
+} from '@/components/BaseCropper/interface';
 import { nextTick, onMounted, ref, useId, useTemplateRef, watch } from 'vue';
 
 defineOptions({
   name: 'BaseCropper'
 });
 
-const props = defineProps<IBaseCropperProps>();
+const props = withDefaults(defineProps<IBaseCropperProps>(), {
+  max: 3,
+  min: 1,
+  step: 0.5
+});
+
+const emit = defineEmits<IBaseCropperEmit>();
 
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas');
 const container = useTemplateRef<HTMLElement>('container');
@@ -31,8 +41,9 @@ const position = ref({ x: 0, y: 0 });
 const isDragging = ref<boolean>(false);
 const startX = ref<number>(0);
 const startY = ref<number>(0);
-const minScale = 1;
-const maxScale = 3;
+const minScale = props.min;
+const maxScale = props.max;
+const stepScale = props.step;
 
 watch(
   () => props.image,
@@ -182,31 +193,53 @@ const stopMove = (): void => {
 const getCorrectScale = (newScale: number): number =>
   Math.max(minScale, Math.min(newScale, maxScale));
 
-const zoomImage = (event: WheelEvent): void => {
-  const oldScale = scale.value;
-  const newScale = scale.value + event.deltaY * -0.001;
-
-  scale.value = getCorrectScale(newScale);
-
-  const deltaScale = newScale / oldScale;
+const setScalePostion = (deltaScale: number): void => {
   const centerX = canvas.value.width / 2;
   const centerY = canvas.value.height / 2;
 
   position.value.x = centerX - (centerX - position.value.x) * deltaScale;
   position.value.y = centerY - (centerY - position.value.y) * deltaScale;
+};
 
+// событие мыши
+const scaleImage = (event: WheelEvent): void => {
+  const oldScale = scale.value;
+  const newScale = scale.value + event.deltaY * -0.001;
+
+  // завершаем функцию, если уперлись в граинцу масштабирования
+  if (oldScale === getCorrectScale(newScale)) return;
+
+  scale.value = getCorrectScale(newScale);
+
+  const deltaScale = newScale / oldScale;
+
+  setScalePostion(deltaScale);
+
+  emit('unmount-scale', scale.value);
   drawImage();
 };
 
-const zoomPlus = (): void => {
-  const newScale = scale.value + 0.5;
+const scalePlus = (): void => {
+  const newScale = scale.value + stepScale;
   scale.value = getCorrectScale(newScale);
   drawImage();
 };
 
-const zoomMinus = (): void => {
-  const newScale = scale.value - 0.5;
+const scaleMinus = (): void => {
+  const newScale = scale.value - stepScale;
   scale.value = getCorrectScale(newScale);
+  drawImage();
+};
+
+const setScale = (value: number): void => {
+  const oldScale = scale.value;
+  const newScale = value;
+
+  const deltaScale = newScale / oldScale;
+
+  scale.value = getCorrectScale(value);
+
+  setScalePostion(deltaScale);
   drawImage();
 };
 
@@ -246,8 +279,9 @@ const cropImage = (): File | null => {
 
 defineExpose({
   cropImage,
-  zoomPlus,
-  zoomMinus
+  scalePlus,
+  scaleMinus,
+  setScale
 });
 
 onMounted(() => {
@@ -285,5 +319,9 @@ onMounted(() => {
   background-position:
     0 0,
     16px 16px;
+}
+
+.base-cropper__canvas {
+  cursor: move;
 }
 </style>

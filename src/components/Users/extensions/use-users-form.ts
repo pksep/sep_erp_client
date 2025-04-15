@@ -2,30 +2,57 @@ import { IUserForm } from '@/components/Users/interfaces/interfaces';
 import { TUserFormErrorClass } from '@/extensions/interface/interface';
 import { useUsersStore } from '@/stores/users';
 import cacheedDecorator from '@/utils/cache/cached-decorator';
+import { EnumRequisitesUserType } from '@sep-erp-server/zod-shared';
 import { computed, ref, watch } from 'vue';
 
 const useUsersForm = () => {
   const userStore = useUsersStore();
   const getResetForm = (): IUserForm => {
     return {
-      adress: '',
-      adressProps: '',
       birthday: '',
       dateUnWork: '',
       dateWork: '',
-      email: '',
       haracteristic: '',
       initial: '',
       last_online: '',
       login: '',
-      phone: '',
       primetch: '',
       remote_work: false,
-      rolesId: 16,
+      rolesId: null,
       tabel: '',
       image: null,
-      telegramLink: '',
-      additionalInformation: [],
+      requisites: [
+        {
+          title: {
+            type: EnumRequisitesUserType.phone
+          },
+          value: ''
+        },
+        {
+          title: {
+            type: EnumRequisitesUserType.email
+          },
+          value: ''
+        },
+        {
+          title: {
+            type: EnumRequisitesUserType.telegram
+          },
+          value: ''
+        },
+        {
+          title: {
+            type: EnumRequisitesUserType.adressProps
+          },
+          value: ''
+        },
+        {
+          title: {
+            type: EnumRequisitesUserType.addres
+          },
+          value: ''
+        }
+      ],
       newPassword: null
     };
   };
@@ -46,23 +73,18 @@ const useUsersForm = () => {
   for (const key of Object.keys(user.value)) {
     watch(
       () => user.value[key],
-      () => (userErrors.value[key] = undefined)
+      () => (userErrors.value[key] = null),
+      { flush: 'sync' }
     );
   }
 
   const hashedGetUnicUserTabel = cacheedDecorator(userStore.getUnicUserTabel);
 
   const checkName = (): boolean => {
-    if (user.value.initial.length <= 2) {
+    if (user.value.initial.length < 2) {
       userErrors.value.initial = 'Имя не должно быть меньше 2 символов';
       return false;
     }
-
-    return true;
-  };
-
-  const checkEmail = (): boolean => {
-    if (user.value.email.length === undefined) return false;
 
     return true;
   };
@@ -106,22 +128,10 @@ const useUsersForm = () => {
   };
 
   const checkRoles = (): boolean => {
-    if (user.value.rolesId === undefined) return false;
-    return true;
-  };
-
-  const checkAdress = (): boolean => {
-    if (user.value.adress === undefined) return false;
-    return true;
-  };
-
-  const checkAdressProps = (): boolean => {
-    if (user.value.adressProps === undefined) return false;
-    return true;
-  };
-
-  const checkPhone = (): boolean => {
-    if (user.value.phone === undefined) return false;
+    if (user.value.rolesId === null) {
+      userErrors.value.rolesId = 'Необходимо выбрать роль';
+      return false;
+    }
     return true;
   };
 
@@ -155,7 +165,7 @@ const useUsersForm = () => {
     if (
       user.value.newPassword !== null &&
       user.value.newPassword !== '' &&
-      user.value.newPassword.length < 3
+      user.value.newPassword.length < 6
     ) {
       userErrors.value.newPassword =
         'Пароль как минимум должен состоять и 6 символов';
@@ -171,14 +181,10 @@ const useUsersForm = () => {
 
     const functions: (() => boolean | Promise<boolean>)[] = [
       checkName,
-      checkAdress,
-      checkAdressProps,
       checkBirthday,
       checkDateWork,
-      checkEmail,
       checkHaracteristics,
       checkLogin,
-      checkPhone,
       checkPrimetch,
       checkRemote,
       checkRoles,
@@ -209,7 +215,8 @@ const useUsersForm = () => {
     userErrors,
     errorClass,
     getIsCorrectForm,
-    resetErrors
+    resetErrors,
+    checkName
   };
 };
 

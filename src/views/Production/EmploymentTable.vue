@@ -107,9 +107,9 @@
         </tr>
 
         <tr v-for="ops of item.operationList" :key="ops.full_name">
-          <td></td>
-          <td></td>
-          <td></td>
+          <td class="center">{{ ops.positions }}</td>
+          <td class="center">{{ ops.entitiesCount }}</td>
+          <td class="center">{{ ops.executionTime }}</td>
           <td>{{ ops.full_name }}</td>
           <td data-testid="EmploymentTable-TableCell-ShowPZ" class="center">
             <img

@@ -1,6 +1,7 @@
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import {
   IzdType,
+  ModelProduct,
   ModelShipments,
   statusShipment
 } from '@sep-erp-server/zod-shared';
@@ -17,8 +18,10 @@ export interface IModalKomplectProps extends IDataTestidProp {
 }
 
 export interface IModalComplectProps {
-  shipment: ModelShipments | number;
+  selectProduct?: ModelProduct | null;
+  kol: number;
   inEditor?: boolean;
+  shipment?: ModelShipments;
 }
 
 export interface IModalShipmentsProps extends IDataTestidProp {

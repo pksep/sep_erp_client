@@ -59,7 +59,8 @@
   />
   <YDialog
     class="detailsdb-dialog"
-    :open="state.dialogOpen"
+    v-if="state.dialogOpen"
+    open
     height="260px"
     @close="state.dialogOpen = false"
   >
@@ -77,19 +78,19 @@
     </template>
   </YDialog>
   <ModalDetal
-    :key="state.detalModalKey"
     v-if="state.parametrs_detal"
     :id="state.parametrs_detal"
+    @unmount="state.parametrs_detal = null"
   />
   <ModalCbed
     :id="state.parametrs_cbed"
-    :key="state.cbedModalKey"
     v-if="state.parametrs_cbed"
+    @unmount="state.parametrs_cbed = null"
   />
   <ModalProduct
     v-if="state.parametrs_product"
     :id="state.parametrs_product"
-    :key="state.productModalKey"
+    @unmount="state.parametrs_product = null"
   />
 </template>
 <script setup lang="ts">

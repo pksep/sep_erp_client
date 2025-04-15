@@ -8,6 +8,7 @@ import {
 } from '@/stores/dto/product.dto';
 import { myQuantityForDeficit } from '@/utils/deficits';
 import { IzdType, IGetArchiveEntities } from '@sep-erp-server/zod-shared';
+import { debounce } from 'lodash';
 
 const defaultState = {
   _product: [],
@@ -20,7 +21,7 @@ const defaultState = {
   _tmpOperation: [],
   _tmpResponsible: []
 };
-let abortController: AbortController | null = null;
+let debouncedFetch = null;
 
 export const useProductStore = defineStore('product', {
   state: () => ({
@@ -79,8 +80,8 @@ export const useProductStore = defineStore('product', {
       return result;
     },
     async getAllProduct(data?) {
-      const light = data.light || false;
-      const attributes = data.attributes || '[]';
+      const light = data?.light || false;
+      const attributes = data?.attributes || '[]';
 
       const res = await Req(`api/product/all/${light}/${attributes}`);
       if (!res.ok) return false;
@@ -287,22 +288,15 @@ export const useProductStore = defineStore('product', {
       });
       return res;
     },
-    async getAllProductPagination(data, deleteOlds = false) {
-      if (abortController && data.page === 0) {
-        abortController.abort();
-      }
 
-      abortController = new AbortController();
-      const signal = abortController.signal;
-
+    async _getAllProductPagination(data, deleteOlds = false) {
       const res = await Reqi(`api/product/pagination`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify(data),
-        signal
+        body: JSON.stringify(data)
       });
 
       if (deleteOlds || data.page === 0) {
@@ -310,8 +304,15 @@ export const useProductStore = defineStore('product', {
       } else {
         this.addProductsPagination(res);
       }
-      abortController = null;
+
       return res;
+    },
+
+    getAllProductPagination(data, deleteOlds = false) {
+      if (!debouncedFetch) {
+        debouncedFetch = debounce(this._getAllProductPagination, 300);
+      }
+      debouncedFetch(data, deleteOlds);
     },
     /**
      * Получаем все дефицитные позиции для Изделия

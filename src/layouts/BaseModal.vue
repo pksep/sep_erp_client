@@ -29,9 +29,7 @@
         @click="respons"
         :data-testid="`${props.dataTestid}-Select-Button`"
       >
-        <template #left-icon>
-          <YIcon name="plus" width="16" height="16" />
-        </template>
+        <YIcon name="plus16" width="16" height="16" />
         Добавить
       </YButton>
       <div
@@ -104,6 +102,7 @@
                   v-model="item.designation"
                   class="table-input initial"
                   :data-testid="`${props.dataTestid}-Designation-Input`"
+                  placeholder="Введите обозначение"
                 />
               </td>
               <td
@@ -221,14 +220,12 @@ const respons = (): void => {
     characteristics: selected.value.characteristics || null
   };
   if (add && !props.getOne) {
-    state.list.push(defaultList);
+    state.list = [...state.list, defaultList];
     return;
   } else if (add && props.getOne) {
     state.list = [defaultList];
     return;
   }
-  emits('response', state.list);
-  state.openModal = false;
 };
 
 const returnList = (): void => {

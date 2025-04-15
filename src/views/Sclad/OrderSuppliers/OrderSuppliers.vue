@@ -98,7 +98,7 @@
                 state.showDev && item.modelType === ActionEntityTypes.deliveries
               "
               @click="
-                e => selectOrder(order, (e.target as HTMLElement).parentElement)
+                e => selectOrder(item, (e.target as HTMLElement).parentElement)
               "
             >
               <td
@@ -381,18 +381,18 @@
                           :data-testid="`OrderSuppliers-WorkTable-Designation${stockOrderItem.id}`"
                         >
                           {{
-                            item.detal?.designation ||
-                            item.cbed?.designation ||
-                            item.product?.articl
+                            stockOrderItem.detal?.designation ||
+                            stockOrderItem.cbed?.designation ||
+                            stockOrderItem.product?.articl
                           }}
                         </td>
                         <td
                           :data-testid="`OrderSuppliers-WorkTable-Name${stockOrderItem.id}`"
                         >
                           {{
-                            item.detal?.name ||
-                            item.cbed?.name ||
-                            item.product?.name
+                            stockOrderItem.detal?.name ||
+                            stockOrderItem.cbed?.name ||
+                            stockOrderItem.product?.name
                           }}
                         </td>
                         <td
@@ -485,9 +485,12 @@ const state = reactive({
   },
   select_nav: 1,
   isScrolling: false,
-
+  items: [],
   showAddOrder: false,
   AddOrderKey: random(1, 999),
+
+  top: 0,
+  left: 0,
 
   detals_order: [],
   span: null,
@@ -535,6 +538,14 @@ watch(
     }
   }
 );
+
+watch(
+  () => [state.getAllDeliveries, state.getStockOrders],
+  async () => {
+    state.items = calculateItems();
+  }
+);
+
 const unmountOrder = async (): Promise<void> => {
   state.loader = true;
   clearPaginationData();
@@ -551,9 +562,33 @@ const addOrder = () => {
   state.orderParametr = null;
 };
 
-const getDetals = (order: any): void => {
-  if (order.delivery_position_list)
+const calculateItems = (): any[] => {
+  return [
+    ...stockOrderStore.getStockOrders.map(stockOrder => {
+      return { ...stockOrder, modelType: ActionEntityTypes.stock_order };
+    }),
+    ...deliveriesStore.getAllDeliveries.map(delivery => {
+      return { ...delivery, modelType: ActionEntityTypes.deliveries };
+    })
+  ].sort((a, b) => {
+    const aDate = a?.date_order || a?.date_shipments;
+    const bDate = b?.date_order || b?.date_shipments;
+    return new Date(bDate).getTime() - new Date(aDate).getTime();
+  });
+};
+
+const getWork = event => {
+  state.top = event.currentTarget.getBoundingClientRect().top + 40;
+  state.left = event.currentTarget.getBoundingClientRect().left;
+};
+
+const getDetals = (event, order: any): void => {
+  if (order.delivery_position_list) {
     state.detals_order = order.delivery_position_list;
+
+    state.top = event.currentTarget.getBoundingClientRect().top + 40;
+    state.left = event.currentTarget.getBoundingClientRect().left;
+  }
 };
 
 const selectOrder = (order, span: HTMLElement): void => {
@@ -673,9 +708,27 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.tooltiptext {
+.tooltip {
+  position: relative;
   margin-top: 40px;
 }
+
+.tooltip .tooltiptext {
+  visibility: hidden;
+  background-color: #464646;
+  color: #fff;
+  text-align: center;
+  border-radius: 3px;
+  padding: 5px 5px;
+  position: fixed;
+  z-index: 999;
+  border-left: 3px solid rgba(61, 150, 34, 0.788);
+}
+
+.tooltip:hover .tooltiptext {
+  visibility: visible;
+}
+
 .scroll-table {
   user-select: none;
   width: 100%;

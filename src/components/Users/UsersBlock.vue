@@ -1,16 +1,25 @@
 <template>
-  <div class="users-block" data-testId="UsersBlock">
+  <div class="users-block" :class="blockClass" data-testId="UsersBlock">
     <div class="users-block__block" data-testId="UsersBlock-Block-1">
       <AvatarBlock
-        :url="imageSrc"
+        :url="state.imageSrc"
         :alt="user.initial"
         :is-edit="isCreated || isEdit"
-        @unmount-edit="handleEditAvatar"
+        @unmount-edit="unmountsEditAvatar"
       />
 
-      <div class="users-block__header">
-        <div class="users-block__head">
-          <div v-if="isShow" class="users-block__name">{{ user.initial }}</div>
+      <div class="users-block__header" data-testId="UsersBlock-Block-1-Header">
+        <div
+          class="users-block__head"
+          data-testId="UsersBlock-Block-1-Header-Head"
+        >
+          <div
+            v-if="isShow"
+            class="users-block__name"
+            data-testId="UsersBlock-Block-1-Header-Head-Name"
+          >
+            {{ user.initial }}
+          </div>
 
           <YInput
             v-if="isCreated || isEdit"
@@ -19,26 +28,49 @@
             :class="errorClass.initial"
             placeholder="Введите ФИО"
             required
-            :inputMessage="inputMessage"
+            :inputMessage="state.inputMessage"
+            data-testId="UsersBlock-Block-1-Header-Head-input"
+            @update:modelValue="unmountsInputName"
           />
 
-          <div v-if="!isCreated" class="users-block__online">
+          <div
+            v-if="!isCreated"
+            class="users-block__online"
+            data-testId="UsersBlock-Block-1-Header-Head-online"
+          >
             Был в сети:
             {{ onlineDate }}
           </div>
         </div>
 
-        <div class="users-block__attr">
-          <YButton type="outline" class="users-block__button">
+        <div
+          class="users-block__attr"
+          data-testId="UsersBlock-Block-1-Header-Attr"
+        >
+          <YButton
+            type="outline"
+            class="users-block__button"
+            data-testId="UsersBlock-Block-1-Header-Attr-Button"
+            @click="unmountsShowHistoryModal"
+          >
             История изменений
           </YButton>
 
-          <label class="users-block__label">
-            <span class="users-block__label-text">Удаленное подключение</span>
+          <label
+            class="users-block__label"
+            data-testId="UsersBlock-Block-1-Header-Attr-Label"
+          >
+            <span
+              class="users-block__label-text"
+              data-testId="UsersBlock-Block-1-Header-Attr-Label-Text"
+              >Удаленное подключение</span
+            >
+
             <YCheckbox
               :disabled="!isCanRemote"
               v-model="user.remote_work"
               class="users-block__checkbox"
+              data-testId="UsersBlock-Block-1-Header-Attr-Label-Checkbox"
             />
           </label>
         </div>
@@ -46,299 +78,116 @@
     </div>
 
     <div class="users-block__block" data-testId="UsersBlock-Block-2">
-      <UserContactInfo>
-        <UserRowInfo>
-          <template #title>Должность</template>
+      <StableContactInfo
+        :user
+        :is-show
+        :is-edit
+        :is-created
+        :error-class
+        :password-name
+        :birthday
+        :options-role
+        :current-role
+        @unmount-change-role="unmountsChangeRole"
+        @unmount-change-birthday="handleChangeBirthday"
+      />
 
-          <template #default>
-            <template v-if="isShow">
-              {{ currentRole?.name }}
-            </template>
-
-            <template v-else>
-              <YDropdown
-                class="minor users-block__row-dropdown"
-                :options="optionsRole"
-                :default-option="currentRole?.name"
-                @change="handleChangeRole"
-              />
-            </template>
-          </template>
-        </UserRowInfo>
-
-        <UserRowInfo>
-          <template #title>Табельный номер</template>
-
-          <template #default>
-            <template v-if="isShow">
-              {{ user.tabel }}
-            </template>
-
-            <template v-else>
-              <YInput
-                class="users-block__row-input minor"
-                :class="errorClass.tabel"
-                v-model="user.tabel"
-              />
-            </template>
-          </template>
-        </UserRowInfo>
-
-        <UserRowInfo>
-          <template #title>Логин</template>
-
-          <template #default>
-            <template v-if="isShow">
-              {{ user.login }}
-            </template>
-
-            <template v-else>
-              <YInput
-                class="users-block__row-input minor"
-                :class="errorClass.login"
-                v-model="user.login"
-              />
-            </template>
-          </template>
-        </UserRowInfo>
-
-        <UserRowInfo>
-          <template #title>Дата приема на работу</template>
-
-          <template #default>
-            <template v-if="isShow">
-              {{ user.dateWork }}
-            </template>
-
-            <template v-else>
-              <YInput
-                class="users-block__row-input minor"
-                :class="errorClass.dateWork"
-                v-model="user.dateWork"
-              />
-            </template>
-          </template>
-        </UserRowInfo>
-
-        <UserRowInfo>
-          <template #title>День рождения</template>
-
-          <template #default>
-            <template v-if="isShow">
-              {{ user.birthday }}
-            </template>
-
-            <template v-else>
-              <YCalendar
-                :set-date="birthday"
-                class="users-block__calendar users-block__calendar_small"
-                @change="handleChangeBirthday"
-              />
-            </template>
-          </template>
-        </UserRowInfo>
-
-        <UserRowInfo>
-          <template #title>Новый пароль</template>
-
-          <template #default>
-            <template v-if="isShow">
-              {{ user.newPassword }}
-            </template>
-
-            <template v-else>
-              <YInput
-                class="users-block__row-input minor"
-                :class="errorClass.newPassword"
-                v-model="user.newPassword"
-              />
-            </template>
-          </template>
-        </UserRowInfo>
-      </UserContactInfo>
-
-      <UserContactInfo
-        :can-create="isEdit || isCreated"
-        @unmount-create="handleCreateAdditionalInfo"
-      >
-        <UserRowInfo>
-          <template #title>Телефон</template>
-
-          <template #default>
-            <template v-if="isShow">
-              {{ user.phone }}
-            </template>
-
-            <template v-else>
-              <YInput
-                class="users-block__row-input minor"
-                :class="errorClass.phone"
-                v-model="user.phone"
-              />
-            </template>
-          </template>
-        </UserRowInfo>
-
-        <UserRowInfo>
-          <template #title>Постоянный адрес</template>
-
-          <template #default>
-            <template v-if="isShow">
-              {{ user.adress }}
-            </template>
-
-            <template v-else>
-              <YInput
-                class="users-block__row-input minor"
-                :class="errorClass.adress"
-                v-model="user.adress"
-              />
-            </template>
-          </template>
-        </UserRowInfo>
-
-        <UserRowInfo>
-          <template #title>Адрес по прописке</template>
-
-          <template #default>
-            <template v-if="isShow">
-              {{ user.adressProps }}
-            </template>
-
-            <template v-else>
-              <YInput
-                class="users-block__row-input minor"
-                :class="errorClass.adressProps"
-                v-model="user.adressProps"
-              />
-            </template>
-          </template>
-        </UserRowInfo>
-
-        <UserRowInfo>
-          <template #title>Эл.почта</template>
-
-          <template #default>
-            <template v-if="isShow">
-              {{ user.email }}
-            </template>
-
-            <template v-else>
-              <YInput
-                class="users-block__row-input minor"
-                :class="errorClass.email"
-                v-model="user.email"
-              />
-            </template>
-          </template>
-        </UserRowInfo>
-
-        <UserRowInfo>
-          <template #title>Телеграмм</template>
-
-          <template #default>
-            <template v-if="isShow">
-              {{ user.telegramLink }}
-            </template>
-
-            <template v-else>
-              <YInput
-                class="users-block__row-input minor"
-                :class="errorClass.telegramLink"
-                v-model="user.telegramLink"
-              />
-            </template>
-          </template>
-        </UserRowInfo>
-
-        <UserRowInfo
-          v-for="(info, idx) in user.additionalInformation"
-          :key="idx"
-          can-delete
-          type="additional"
-          :can-edit="!isShow"
-          @unmount-delete="handleDeleteAdditionalInfo(info)"
-        >
-          <template #title>
-            <template v-if="isShow">
-              {{ info.infoName }}
-            </template>
-
-            <template v-else>
-              <YInput
-                class="users-block__row-input minor"
-                v-model="info.infoName"
-              />
-            </template>
-          </template>
-
-          <template #default>
-            <template v-if="isShow">
-              {{ info.text }}
-            </template>
-
-            <template v-else>
-              <YInput
-                class="users-block__row-input minor"
-                v-model="info.text"
-              />
-            </template>
-          </template>
-        </UserRowInfo>
-      </UserContactInfo>
+      <RequisitsContactInfo
+        :user
+        :is-show
+        :is-edit
+        :is-created
+        @unmount-change-requisit-type="unmountsChangeRequisitType"
+        @unmount-create-additional-info="unmountsCreateAdditionalInfo"
+        @unmount-delete-additional-info="unmountsDeleteAdditionalInfo"
+      />
     </div>
 
     <div
       class="users-block__block users-block__block_textarea"
       data-testId="UsersBlock-Block-3"
     >
-      <div class="users-block__info">
-        <div class="users-block__info-title">Примечание</div>
+      <div class="users-block__info" data-testId="UsersBlock-Block-3-Info">
+        <div
+          class="users-block__info-title"
+          data-testId="UsersBlock-Block-3-Info-Title"
+        >
+          Примечание
+        </div>
 
         <YTextarea
           :readonly="isShow"
           v-model="user.primetch"
           type="minor"
+          placeholder="Введите примечание"
           class="users-block__textarea"
           :class="errorClass.primetch"
+          data-testId="UsersBlock-Block-3-Info-Textarea"
         />
       </div>
 
-      <div class="users-block__info">
-        <div class="users-block__info-title">Характеристики</div>
+      <div class="users-block__info" data-testId="UsersBlock-Block-3-Info-2">
+        <div
+          class="users-block__info-title"
+          data-testId="UsersBlock-Block-3-Info-2-title"
+        >
+          Характеристики
+        </div>
 
         <YTextarea
           :readonly="isShow"
           v-model="user.haracteristic"
           type="minor"
+          placeholder="Введите характеристики"
           class="users-block__textarea"
           :class="errorClass.haracteristic"
+          data-testId="UsersBlock-Block-3-Info-2-textarea"
         />
       </div>
     </div>
 
     <div
-      v-if="files.length || isEdit || isCreated"
+      v-if="state.files?.length || isEdit || isCreated"
       class="users-block__block"
       data-testId="UsersBlock-Block-4"
     >
-      <div class="users-block__info-title">Медиа файлы</div>
+      <div
+        class="users-block__info-title"
+        data-testId="UsersBlock-Block-4-Title"
+      >
+        Медиа файлы
+      </div>
 
-      <div class="users-block__flex">
-        <YSlider v-if="formatedFile.length" :items="filesPath" />
+      <div class="users-block__flex" data-testId="UsersBlock-Block-4-Flex">
+        <YSlider
+          ref="slider"
+          v-if="formatedFile.length"
+          :items="filesPath"
+          data-testId="UsersBlock-Block-4-Flex-Slide"
+        />
 
-        <div class="users-block__column">
+        <div
+          class="users-block__column"
+          data-testId="UsersBlock-Block-4-Flex-column"
+        >
           <UsersFileTable
             class="users-block__file-table"
             v-if="formatedFile.length"
             :files="formatedFile"
-            @unmount-change="handleChangeChooseFiles"
+            data-testId="UsersBlock-Block-4-Flex-column-FileTable"
+            @unmount-change="unmountsChangeChooseFiles"
+            @unmount-click-name="unmountsClickFileRow"
           />
 
-          <div v-if="files.length" class="users-block__buttons">
+          <div
+            v-if="isShowFilesButtons"
+            class="users-block__buttons"
+            data-testId="UsersBlock-Block-4-Flex-column-Buttons"
+          >
             <YButton
-              :disabled="!choosenFiles.length"
+              :disabled="!state.choosenFiles.length"
               class="users-block__button small"
+              data-testId="UsersBlock-Block-4-Flex-column-Buttons-Print"
               @click="printFiles"
             >
               <template #left-icon>
@@ -347,6 +196,7 @@
                   :width="16"
                   :height="16"
                   name="printer"
+                  data-testId="UsersBlock-Block-4-Flex-column-Buttons-Print-Icon"
                 />
               </template>
 
@@ -354,10 +204,11 @@
             </YButton>
 
             <YButton
-              :disabled="!choosenFiles.length"
+              :disabled="!state.choosenFiles.length"
               v-if="isEdit || isCreated"
               class="users-block__button"
-              @click="handleDeleteFiles"
+              data-testId="UsersBlock-Block-4-Flex-column-Buttons-Delete"
+              @click="unmountsDeleteFiles"
             >
               <template #left-icon>
                 <YIcon
@@ -365,6 +216,7 @@
                   :width="16"
                   :height="16"
                   name="trash"
+                  data-testId="UsersBlock-Block-4-Flex-column-Buttons-Delete-Icon"
                 />
               </template>
 
@@ -374,15 +226,16 @@
 
           <FileUpload
             v-if="isEdit || isCreated"
-            accept=".png"
             multiple
-            @unmount-change="handleChooseFile"
+            data-testId="UsersBlock-Block-4-Flex-column-FileUpload"
+            @unmount-change="unmountsChooseFile"
           />
 
           <YButton
             v-if="isCreated || isEdit"
             class="users-block__button users-block__button_end"
-            @click="showFileBaseModal"
+            data-testId="UsersBlock-Block-4-Flex-column-AddFromBase"
+            @click="unmountsShowFileBaseModal"
           >
             <template #left-icon>
               <YIcon
@@ -390,6 +243,7 @@
                 :width="16"
                 :height="16"
                 name="plus16"
+                data-testId="UsersBlock-Block-4-Flex-column-AddFromBase-Icon"
               />
             </template>
 
@@ -404,16 +258,26 @@
       class="users-block__block"
       data-testId="UsersBlock-Block-5"
     >
-      <div class="users-block__info-title">Объём выполненных работ</div>
+      <div
+        class="users-block__info-title"
+        data-testId="UsersBlock-Block-5-Title"
+      >
+        Объём выполненных работ
+      </div>
 
       <YCalendar
         is-range
         :range="rangeDateJobs"
         class="users-block__calendar users-block__calendar_results"
         @change="handleChangeRange"
+        data-testId="UsersBlock-Block-5-Calendar"
       />
 
-      <UsersWorkTable :results="getMarks" @unmount-scroll="handleScrollWorks" />
+      <UsersWorkTable
+        :results="sortedMarkByDate"
+        @unmount-scroll="unmountsScrollWorks"
+        data-testId="UsersBlock-Block-5-WorkTable"
+      />
     </div>
 
     <div
@@ -421,38 +285,55 @@
       class="users-block__bottom"
       data-testId="UsersBlock-Bottom"
     >
-      <YButton type="outline" @click="rejectSave">Отменить</YButton>
+      <YButton
+        type="outline"
+        data-testId="UsersBlock-Bottom-Cancel"
+        @click="rejectSave"
+        >Отменить</YButton
+      >
 
-      <YButton @click="saveData">Сохранить</YButton>
+      <YButton data-testId="UsersBlock-Bottom-Save" @click="saveData"
+        >Сохранить</YButton
+      >
     </div>
 
     <ModalAddFile
-      v-if="isShowFileModal"
-      :parametrs="loadedFiles"
-      @unmount-close="hideModal"
-      @unmount="handleAddedFile"
+      v-if="state.isShowFileModal"
+      :parametrs="state.loadedFiles"
+      @unmount-close="unmountsModal"
+      @unmount="unmountsAddedFile"
     />
 
     <ModalBaseFiles
-      v-if="isShowFileBaseModal"
-      @unmount-close="hideModal"
-      @unmount="handleChangeBaseFile"
+      v-if="state.isShowFileBaseModal"
+      :file-arr-modal="allFiles"
+      @unmount-close="unmountsModal"
+      @unmount="unmountsChangeBaseFile"
     />
 
     <ModalCroppedAvatar
-      v-if="isShowCroppedAvatarModal"
-      :image="imageFile"
-      @unmount-close="hideModal"
-      @unmount-save="handleCroppedImage"
+      v-if="state.isShowCroppedAvatarModal"
+      :image="state.imageFile"
+      @unmount-close="unmountsModal"
+      @unmount-save="unmountsCroppedImage"
     />
 
-    <Loader v-if="loader" />
+    <ModalHistoryAction
+      v-if="!isCreated && state.isShowHistoryModal"
+      :open="state.isShowHistoryModal"
+      :name="[{ key: 'Сотрудник:', value: user.initial }]"
+      :type="ActionEntityTypes.user"
+      :object-id="props?.user?.id || 0"
+      @close="unmountsModal"
+    />
+
+    <Loader v-if="state.loader" />
   </div>
 </template>
 
 <script setup lang="ts">
-import FileUpload from '@/components/FileUpload/FileUpload.vue';
-import AvatarBlock from '@/components/Users/AvatarBlock.vue';
+import FileUpload from '@/components/FileUpload/FileUpload';
+import AvatarBlock from '@/components/Users/AvatarBlock';
 import {
   IUsersBlockEmit,
   IUsersBlockProps,
@@ -461,25 +342,34 @@ import {
 import ModalAddFile from '@/components/Users/ModalAddFile.vue';
 import ModalBaseFiles from '@/components/Users/ModalBaseFiles.vue';
 import ModalCroppedAvatar from '@/components/Users/ModalCroppedAvatar.vue';
-import UserContactInfo from '@/components/Users/UserContactInfo.vue';
-import UserRowInfo from '@/components/Users/UserRowInfo.vue';
+import ModalHistoryAction from '@/components/Users/ModalHistoryAction.vue';
 import UsersFileTable from '@/components/Users/UsersFileTable.vue';
 import UsersWorkTable from '@/components/Users/UsersWorkTable.vue';
 import { TMarkResultFetch } from '@/extensions/interface/interface';
 import useCalendar from '@/extensions/use-calendar';
 import useMarkTable from '@/extensions/use-mark-table';
-import useUsersForm from '@/extensions/users/use-users-form';
+import useUsersForm from '@/components/Users/extensions/use-users-form';
 import { IFile } from '@/stores/interfaces/files';
-import { IUserAdditionalInformation } from '@/stores/interfaces/users';
 import { useRolesStore } from '@/stores/roles';
-import Loader from '@/UI/Loader.vue';
+import Loader from '@/UI/Loader';
 import { showMessage } from '@/utils';
 import getDateFromNormal from '@/utils/date/get-date-from-normal';
+import getUTCDate from '@/utils/date/get-utc-date';
 import PATH_TO_SERVER from '@/utils/path';
-import { ModelRole, photoPreloadUrl } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  EnumRequisitesUserType,
+  ModelRole,
+  photoPreloadUrl,
+  RequisiteUserZodType
+} from '@sep-erp-server/zod-shared';
+import { debounce, isEqual } from 'lodash';
 import printJS from 'print-js';
-import { OptionsObject } from 'sep-yui';
-import { computed, onMounted, ref, toRaw, watch, watchEffect } from 'vue';
+import { IRangeForDatePicker, OptionsObject, Slider } from 'sep-yui';
+import { nextTick, reactive } from 'vue';
+import { computed, onMounted, toRaw, useTemplateRef, watch } from 'vue';
+import StableContactInfo from '@/components/Users/StableContactInfo.vue';
+import RequisitsContactInfo from '@/components/Users/RequisitsContactInfo.vue';
 
 defineOptions({
   name: 'UsersBlock'
@@ -492,77 +382,59 @@ const {
   getResetForm,
   userErrors,
   getIsCorrectForm,
-  resetErrors
+  resetErrors,
+  checkName
 } = useUsersForm();
+const { sortedMarkByDate } = markTable;
+const defaultDate: IRangeForDatePicker = {
+  start: new Date(2021, 0, 1),
+  end: new Date()
+};
 const { range: rangeDateJobs, handleChange: handleChangeRange } = useCalendar({
-  defaultRange: {
-    start: new Date(2001, 1, 1),
-    end: new Date()
-  }
+  defaultRange: defaultDate
 });
 const { date: birthday, handleChange: handleChangeBirthday } = useCalendar();
+
 const props = withDefaults(defineProps<IUsersBlockProps>(), {
   type: 'show'
 });
 const emit = defineEmits<IUsersBlockEmit>();
 
-const loader = ref<boolean>(false);
-const files = ref<IFile[] | null>(null);
-const loadedFiles = ref<File[]>();
-const roles = ref<ModelRole[]>([]);
-const imageFile = ref<File | null>(null);
-const imageSrc = ref<string>(props.user?.image || '');
-const unstageFiles = ref<{
-  avatar: File | null;
-  default: File[];
-  existing: IFile[];
-  delete: IFile[];
-  formData?: FormData;
-}>({
-  avatar: null,
-  default: [],
-  existing: [],
-  delete: []
+const computedMarkResultFetch = computed<TMarkResultFetch>(() => {
+  const result: TMarkResultFetch = {
+    dateRange: {
+      start: new Date(2000, 0, 0).toString(),
+      end: new Date().toString()
+    },
+    responsibleUserIds: [props.user.id]
+  };
+
+  const clonedRange = rangeDateJobs.value;
+
+  if (clonedRange.start)
+    result.dateRange.start = getUTCDate(clonedRange.start).toString();
+
+  if (clonedRange.end)
+    result.dateRange.end = getUTCDate(clonedRange.end).toString();
+
+  return result;
 });
-const inputMessage = ref<string>('Введите ФИО');
-const optionsRole = computed<OptionsObject[]>(() =>
-  roles.value.map(role => ({
-    key: role.id.toString(),
-    value: role.name
-  }))
-);
-const formatedFile = computed<IUsersFile[]>(() =>
-  files.value
-    .map(file => ({
-      id: file.id,
-      name: file.name
-    }))
-    .concat(
-      ...unstageFiles.value.default.map(file => ({
-        id: file.lastModified,
-        name: file.name
-      }))
-    )
-    .concat(
-      ...unstageFiles.value.existing.map(file => ({
-        id: file.id,
-        name: file.name
-      }))
-    )
-    .filter(
-      file =>
-        !unstageFiles.value.delete.map(value => value.id).includes(file.id)
-    )
-);
+const currentRole = computed<OptionsObject | null>(() => {
+  const role = optionsRole.value.find(
+    role => String(user.value.rolesId) === role.key
+  );
+
+  return role || null;
+});
 const filesPath = computed(() => {
-  if (files.value) {
-    const result = files.value
+  if (state.files) {
+    const result = state.files
       .map(file => ({
         path: PATH_TO_SERVER + '/' + file.path
       }))
       .concat(
-        unstageFiles.value.default.map(file => ({
-          path: URL.createObjectURL(file)
+        state.unstagesFiles.existing.map(file => ({
+          path: PATH_TO_SERVER + '/' + file.path
         }))
       );
     return result;
@@ -570,17 +442,34 @@ const filesPath = computed(() => {
 
   return [];
 });
-const currentRole = computed<ModelRole | null>(() => {
-  const role = roles.value.find(role => user.value.rolesId === role.id);
+const formatedFile = computed<IUsersFile[]>(() =>
+  state.files
+    .map(file => ({
+      id: file.id,
+      name: file.name
+    }))
+    .concat(
+      ...state.unstagesFiles.existing.map(file => ({
+        id: file.id,
+        name: file.name
+      }))
+    )
+    .filter(
+      file =>
+        !state.unstagesFiles.delete.map(value => value.id).includes(file.id)
+    )
+);
+const allFiles = computed(() => {
+  const res = state.files
+    .concat(state.unstagesFiles.existing)
+    .filter(file => !state.unstagesFiles.delete.includes(file));
 
-  return role || null;
+  return res;
 });
-const { getMarks } = markTable;
-const choosenFiles = ref<IUsersFile[]>([]);
-const isShow = computed(() => props.type === 'show');
+const isCanRemote = computed(() => user.value.rolesId === 1 && !isShow.value);
 const isCreated = computed(() => props.type === 'create');
 const isEdit = computed(() => props.type === 'edit');
-const isCanRemote = computed(() => user.value.rolesId === 1 && !isShow.value);
+const isShow = computed(() => props.type === 'show');
 const onlineDate = computed(() => {
   if (user.value.last_online) {
     const date = new Date(Number(user.value.last_online));
@@ -591,234 +480,334 @@ const onlineDate = computed(() => {
 
   return 'никогда';
 });
-const computedMarkResultFetch = computed<TMarkResultFetch>(() => ({
-  dateRange: {
-    start: rangeDateJobs.value.start.toString(),
-    end: rangeDateJobs.value.end.toString()
+const isShowFilesButtons = computed(
+  () => state.files.length || state.unstagesFiles.existing.length
+);
+
+const optionsRole = computed<OptionsObject[]>(() => {
+  let result: OptionsObject[] = [
+    {
+      key: 'null',
+      value: 'Не выбрано'
+    }
+  ];
+  result = result.concat(
+    state.roles.map(role => ({
+      key: role.id.toString(),
+      value: role.name
+    }))
+  );
+
+  return result;
+});
+const passwordName = computed(() => {
+  if (isEdit.value) return 'Новый пароль';
+  return 'Пароль';
+});
+const blockClass = computed(() => [
+  {
+    'users-block_show': isShow.value,
+    'users-block_create': isCreated.value,
+    'users-block_edit': isEdit.value
+  }
+]);
+
+const state = reactive<{
+  loader: boolean;
+  files: IFile[];
+  loadedFiles: File[];
+  roles: ModelRole[];
+  imageFile: File | null;
+  imageSrc: string;
+  unstagesFiles: {
+    avatar: File | null;
+    existing: IFile[];
+    delete: IFile[];
+  };
+  inputMessage: string;
+  choosenFiles: IUsersFile[];
+  isShowFileModal: boolean;
+  isShowFileBaseModal: boolean;
+  isShowCroppedAvatarModal: boolean;
+  isShowHistoryModal: boolean;
+}>({
+  loader: false,
+  files: [],
+  loadedFiles: [],
+  roles: [],
+  imageFile: null,
+  imageSrc: props.user?.image || '',
+  unstagesFiles: {
+    avatar: null,
+    existing: [],
+    delete: []
   },
-  responsibleUserIds: [props.user.id]
-}));
-
-const isShowFileModal = ref<boolean>(false);
-const isShowFileBaseModal = ref<boolean>(false);
-const isShowCroppedAvatarModal = ref<boolean>(false);
-watchEffect(async () => {
-  if (props.user && props.type !== 'create') {
-    user.value = {
-      adress: props.user.adress,
-      adressProps: props.user.adressProps,
-      birthday: props.user.birthday,
-      dateUnWork: props.user.dateUnWork,
-      dateWork: props.user.dateWork,
-      email: props.user.email,
-      haracteristic: props.user.haracteristic,
-      initial: props.user.initial,
-      last_online: props.user.last_online,
-      login: props.user.login,
-      phone: props.user.phone,
-      primetch: props.user.primetch,
-      remote_work: props.user.remote_work,
-      rolesId: props.user.rolesId,
-      tabel: props.user.tabel,
-      image: null,
-      additionalInformation: structuredClone(
-        toRaw(props.user.additionalInformation)
-      ),
-      telegramLink: props.user.telegramLink,
-      newPassword: null
-    };
-
-    birthday.value = getDateFromNormal(props.user.birthday);
-
-    files.value = props.user.documents;
-    imageSrc.value = props.user.image;
-    imageFile.value = null;
-
-    markTable.clearMarkResults();
-    await markTable.updateData(computedMarkResultFetch.value);
-  } else {
-    user.value = getResetForm();
-    files.value = [];
-    imageSrc.value = '';
-    imageFile.value = null;
-  }
+  inputMessage: 'Введите ФИО',
+  choosenFiles: [],
+  isShowFileModal: false,
+  isShowCroppedAvatarModal: false,
+  isShowFileBaseModal: false,
+  isShowHistoryModal: false
 });
 
-watch(birthday, () => {
-  if (!isNaN(birthday.value.getTime())) {
-    user.value.birthday = birthday.value.toLocaleDateString();
-  } else {
-    user.value.birthday = props.user.birthday || '';
-  }
-});
+const sliderRef = useTemplateRef<InstanceType<typeof Slider>>('slider');
 
-const setStageData = (): void => {
-  if (props.user) {
-    user.value = {
-      adress: props.user.adress,
-      adressProps: props.user.adressProps,
-      birthday: props.user.birthday,
-      dateUnWork: props.user.dateUnWork,
-      dateWork: props.user.dateWork,
-      email: props.user.email,
-      haracteristic: props.user.haracteristic,
-      initial: props.user.initial,
-      last_online: props.user.last_online,
-      login: props.user.login,
-      phone: props.user.phone,
-      primetch: props.user.primetch,
-      remote_work: props.user.remote_work,
-      rolesId: props.user.rolesId,
-      tabel: props.user.tabel,
-      image: null,
-      additionalInformation: structuredClone(
-        toRaw(props.user.additionalInformation)
-      ),
-      telegramLink: props.user.telegramLink,
-      newPassword: null
-    };
-
-    birthday.value = getDateFromNormal(props.user.birthday);
-    files.value = props.user.documents;
-    imageSrc.value = props.user.image;
-    imageFile.value = null;
-  }
+const unmountsModal = (): void => {
+  state.isShowFileModal = false;
+  state.isShowFileBaseModal = false;
+  state.isShowCroppedAvatarModal = false;
+  state.isShowHistoryModal = false;
 };
 
-const setResetData = (): void => {
-  user.value = getResetForm();
-  files.value = [];
-  imageSrc.value = '';
-  imageFile.value = null;
+const unmountsShowFileModal = (): void => {
+  state.isShowFileModal = true;
 };
 
-watch(rangeDateJobs, async () => {
-  markTable.clearMarkResults();
-  await markTable.updateData(computedMarkResultFetch.value);
-});
-
-watchEffect(() => {
-  if (user.value && user.value.initial.length) {
-    inputMessage.value = 'ФИО';
-    return;
-  }
-  inputMessage.value = 'Введите Фио';
-});
-
-const hideModal = (): void => {
-  isShowFileModal.value = false;
-  isShowFileBaseModal.value = false;
-  isShowCroppedAvatarModal.value = false;
-};
-const showFileModal = (): void => {
-  isShowFileModal.value = true;
+const unmountsShowFileBaseModal = (): void => {
+  state.isShowFileBaseModal = true;
 };
 
-const showFileBaseModal = (): void => {
-  isShowFileBaseModal.value = true;
+const unmountsShowHistoryModal = (): void => {
+  state.isShowHistoryModal = true;
 };
 
-const handleEditAvatar = (file: File): void => {
-  imageFile.value = file;
-  isShowCroppedAvatarModal.value = true;
+const unmountsEditAvatar = (file: File): void => {
+  state.imageFile = file;
+  state.isShowCroppedAvatarModal = true;
 };
 
-const handleScrollWorks = async (e: Event): Promise<void> => {
+const unmountsScrollWorks = async (e: Event): Promise<void> => {
   await markTable.callPagination(e, computedMarkResultFetch.value);
 };
 
-const handleChooseFile = (files: FileList | null): void => {
+const unmountsInputName = (value: string): void => {
+  checkName();
+
+  if (value.length) {
+    state.inputMessage = 'ФИО';
+    return;
+  }
+
+  if (userErrors.value.initial) {
+    state.inputMessage = 'Обязательное поле';
+    return;
+  }
+
+  state.inputMessage = 'Введите Фио';
+};
+
+const unmountsChooseFile = (files: FileList | null): void => {
   if (files) {
     const itemFiles: File[] = [];
 
     for (const file of files) {
       itemFiles.push(file);
     }
-    loadedFiles.value = itemFiles;
+    state.loadedFiles = itemFiles;
 
-    showFileModal();
+    unmountsShowFileModal();
   }
 };
 
-const handleAddedFile = async (value: FormData): Promise<void> => {
-  unstageFiles.value.formData = value;
-  value.forEach(data => {
-    if (data instanceof File) {
-      unstageFiles.value.default.push(data);
-    }
-  });
+const unmountsAddedFile = async (value: IFile[]): Promise<void> => {
+  value.forEach(file => state.unstagesFiles.existing.push(file));
 };
 
-const handleChangeChooseFiles = (ids: number[]): void => {
-  choosenFiles.value = files.value
+const unmountsChangeChooseFiles = (ids: number[]): void => {
+  state.choosenFiles = state.files
     .map(file => ({ id: file.id, name: file.name }))
     .filter(file => ids.includes(file.id))
     .concat(
-      ...unstageFiles.value.existing.filter(file => ids.includes(file.id))
-    )
-    .concat(
-      ...unstageFiles.value.default.map(file => {
-        const obj = structuredClone(file);
-        return {
-          id: obj.lastModified,
-          name: obj.name
-        };
-      })
+      ...state.unstagesFiles.existing.filter(file => ids.includes(file.id))
     );
 };
 
-const handleChangeBaseFile = (value: IFile[]): void => {
-  unstageFiles.value.existing.push(...value);
+const unmountsChangeBaseFile = (value: IFile[]): void => {
+  state.files = [];
+  state.unstagesFiles.existing = value;
 };
 
-const handleCreateAdditionalInfo = (): void => {
-  user.value.additionalInformation.push({
-    infoName: '',
-    text: ''
+const unmountsCreateAdditionalInfo = (): void => {
+  user.value.requisites.push({
+    title: {
+      type: EnumRequisitesUserType.phone
+    },
+    value: ''
   });
 };
 
-const handleDeleteAdditionalInfo = (info: IUserAdditionalInformation): void => {
-  user.value.additionalInformation = user.value.additionalInformation.filter(
-    value => value !== info
-  );
+const unmountsClickFileRow = (id: number): void => {
+  if (sliderRef.value) sliderRef.value.setSlide(id);
 };
 
-const handleChangeRole = (id: string) => {
-  user.value.rolesId = Number(id);
+const unmountsDeleteAdditionalInfo = (info: RequisiteUserZodType): void => {
+  user.value.requisites = user.value.requisites.filter(value => value !== info);
 };
 
-const handleDeleteFiles = async (): Promise<void> => {
-  if (choosenFiles.value) {
-    const choosenIds = choosenFiles.value.map(file => file.id);
-    unstageFiles.value.delete.push(
-      ...files.value.filter(file => choosenIds.includes(file.id))
+const unmountsChangeRole = (id: string): void => {
+  if (id !== 'null') {
+    user.value.rolesId = Number(id);
+  } else {
+    user.value.rolesId = null;
+  }
+};
+
+const unmountsChangeRequisitType = (
+  requisiteObj: RequisiteUserZodType,
+  type: EnumRequisitesUserType
+): void => {
+  requisiteObj.title.type = EnumRequisitesUserType[type];
+};
+
+const unmountsDeleteFiles = async (): Promise<void> => {
+  if (state.choosenFiles) {
+    const choosenIds = state.choosenFiles.map(file => file.id);
+    state.unstagesFiles.delete.push(
+      ...state.files.filter(file => choosenIds.includes(file.id))
     );
 
-    unstageFiles.value.default = unstageFiles.value.default.filter(
-      file => !choosenIds.includes(file.lastModified)
-    );
-
-    unstageFiles.value.existing = unstageFiles.value.existing.filter(
+    state.unstagesFiles.existing = state.unstagesFiles.existing.filter(
       file => !choosenIds.includes(file.id)
     );
   }
 
-  choosenFiles.value.length = 0;
+  state.choosenFiles.length = 0;
 };
 
-const handleCroppedImage = (file: File): void => {
-  unstageFiles.value.avatar = file;
+const unmountsCroppedImage = (file: File): void => {
+  state.unstagesFiles.avatar = file;
 
   const url = URL.createObjectURL(file);
-  imageSrc.value = url;
+  state.imageSrc = url;
+};
+
+watch(rangeDateJobs, async () => {
+  await loadMarks();
+});
+
+watch([() => props.type, () => props.user], async () => {
+  const request: Promise<any>[] = [];
+  if (props.user) {
+    if (props.type !== 'create') {
+      user.value = {
+        birthday: props.user.birthday,
+        dateUnWork: props.user.dateUnWork,
+        dateWork: props.user.dateWork,
+        haracteristic: props.user.haracteristic,
+        initial: props.user.initial,
+        last_online: props.user.last_online,
+        login: props.user.login,
+        primetch: props.user.primetch,
+        remote_work: props.user.remote_work,
+        rolesId: props.user.rolesId,
+        tabel: props.user.tabel,
+        image: null,
+        requisites: structuredClone(toRaw(props.user.requisites)),
+        newPassword: null
+      };
+      birthday.value = getDateFromNormal(props.user.birthday);
+      state.files = [];
+      nextTick(() => {
+        state.files = props.user?.documents || [];
+      });
+
+      state.imageSrc = props.user.image;
+      state.imageFile = null;
+
+      if (isEqual(toRaw(rangeDateJobs.value), defaultDate)) {
+        // Помещаем в массив, чтобы не задерживать обновление статичных данных
+        request.push(loadMarks());
+      } else {
+        rangeDateJobs.value = defaultDate;
+      }
+    } else {
+      birthday.value = null;
+      setResetData();
+    }
+  } else {
+    setResetData();
+  }
+  state.choosenFiles.length = 0;
+
+  resetUnstageFile();
+  await Promise.all(request);
+});
+
+watch(
+  () => user.value.rolesId,
+  () => {
+    if (user.value.rolesId !== 1) {
+      user.value.remote_work = false;
+    }
+  }
+);
+
+watch(birthday, () => {
+  if (birthday.value && !isNaN(birthday.value.getTime())) {
+    user.value.birthday = birthday.value.toLocaleDateString();
+  } else {
+    user.value.birthday = '';
+  }
+});
+
+const loadMarks = debounce(async () => {
+  markTable.clearMarkResults();
+  await markTable.updateData(computedMarkResultFetch.value);
+}, 100);
+
+const setStageData = (): void => {
+  if (props.user) {
+    user.value = {
+      birthday: props.user.birthday,
+      dateUnWork: props.user.dateUnWork,
+      dateWork: props.user.dateWork,
+      haracteristic: props.user.haracteristic,
+      initial: props.user.initial,
+      last_online: props.user.last_online,
+      login: props.user.login,
+      primetch: props.user.primetch,
+      remote_work: props.user.remote_work,
+      rolesId: props.user.rolesId,
+      tabel: props.user.tabel,
+      image: null,
+      requisites: structuredClone(toRaw(props.user.requisites)),
+
+      newPassword: null
+    };
+
+    birthday.value = getDateFromNormal(props.user.birthday);
+    state.files = props.user?.documents || [];
+    state.imageSrc = props.user.image;
+    state.imageFile = null;
+  }
+  state.choosenFiles.length = 0;
+};
+
+const setResetData = (): void => {
+  user.value = getResetForm();
+  state.files = [];
+  state.imageSrc = '';
+  state.imageFile = null;
+  state.choosenFiles.length = 0;
+
+  rangeDateJobs.value = defaultDate;
+};
+
+const resetUnstageFile = (): void => {
+  state.unstagesFiles = {
+    avatar: null,
+    existing: [],
+    delete: []
+  };
 };
 
 const printFiles = async (): Promise<void> => {
-  const choosenIds = choosenFiles.value.map(file => file.id);
-  const printendFiles = files.value.filter(file =>
-    choosenIds.includes(file.id)
-  );
+  const choosenIds = state.choosenFiles.map(file => file.id);
+  const printendFiles = state.files
+    .filter(file => choosenIds.includes(file.id))
+    .concat(
+      state.unstagesFiles.existing.filter(file => choosenIds.includes(file.id))
+    );
 
   if (!printendFiles.length) {
     showMessage('', 'Нет объектов для печати', 'w');
@@ -827,6 +816,7 @@ const printFiles = async (): Promise<void> => {
 
   const imagesArray: string[] = [];
   const docsArray: string[] = [];
+  const anotherFile: string[] = [];
 
   const checkFileExists = async (url: string): Promise<boolean> => {
     try {
@@ -850,7 +840,7 @@ const printFiles = async (): Promise<void> => {
 
           // Проверяем доступность файла перед добавлением
           if (!(await checkFileExists(fullPath))) {
-            console.warn(`Файл недоступен: ${fullPath}`);
+            showMessage('', `Файл недоступен: ${fullPath.split('__')[0]}`, 'w');
             return resolve();
           }
 
@@ -858,6 +848,8 @@ const printFiles = async (): Promise<void> => {
             imagesArray.push(fullPath);
           } else if (res.typename === 'pdf') {
             docsArray.push(fullPath);
+          } else {
+            anotherFile.push(fullPath);
           }
 
           resolve();
@@ -868,6 +860,7 @@ const printFiles = async (): Promise<void> => {
   });
 
   await Promise.all(preloadPromises.filter(Boolean)); // Дожидаемся завершения всех проверок
+  showMessage('Файл не может быть распечатан', anotherFile.join(','), 'w');
 
   if (imagesArray.length) {
     await new Promise<void>(resolve => {
@@ -901,41 +894,37 @@ const saveData = async () => {
     return;
   }
 
-  loader.value = true;
+  state.loader = true;
 
-  const choosenIds = choosenFiles.value.map(file => file.id);
-  const choosenDeleteFiles = files.value.filter(file =>
+  const choosenIds = state.choosenFiles.map(file => file.id);
+  const choosenDeleteFiles = state.files.filter(file =>
     choosenIds.includes(file.id)
   );
 
-  const deletedIds = unstageFiles.value.delete.map(file => file.id);
-  const filebaseIds = files.value
+  const deletedIds = state.unstagesFiles.delete.map(file => file.id);
+  const filebaseIds = state.files
     .map(file => file.id)
-    .concat(unstageFiles.value.existing.map(file => file.id))
+    .concat(state.unstagesFiles.existing.map(file => file.id))
     .filter(id => !deletedIds.includes(id));
+
   emit('unmount-save', user.value, {
     filebase: filebaseIds,
     deleteFiles: choosenDeleteFiles,
-    saveFiles: unstageFiles.value.formData,
-    avatar: unstageFiles.value.avatar
+    avatar: state.unstagesFiles.avatar
   });
 
-  unstageFiles.value = {
-    default: [],
+  state.unstagesFiles = {
     delete: [],
     existing: [],
-    formData: undefined,
     avatar: null
   };
-  loader.value = false;
+  state.loader = false;
 };
 
 const rejectSave = () => {
-  unstageFiles.value = {
-    default: [],
+  state.unstagesFiles = {
     delete: [],
     existing: [],
-    formData: undefined,
     avatar: null
   };
 
@@ -951,7 +940,7 @@ const rejectSave = () => {
 };
 
 onMounted(async () => {
-  roles.value = await useRoles.fetchRoles();
+  state.roles = await useRoles.fetchRoles();
 });
 </script>
 
@@ -966,7 +955,6 @@ onMounted(async () => {
 }
 
 .users-block {
-  position: relative;
   gap: 20px;
 
   padding: 30px;
@@ -1009,9 +997,19 @@ onMounted(async () => {
 
 :deep(fieldset.users-block__textarea textarea.input-yui-kit__input) {
   height: 127px;
+  font-size: 16px;
+}
+
+:deep(
+    fieldset.users-block__textarea
+      textarea.input-yui-kit__input:read-only::placeholder
+  ) {
+  opacity: 0;
 }
 
 .users-block__bottom {
+  position: sticky;
+  bottom: 30px;
   margin-top: 10px;
   padding: 15px;
   z-index: 1;
@@ -1029,7 +1027,9 @@ onMounted(async () => {
 .users-block__header {
   gap: 30px;
 }
-
+.users-block_create .users-block__header {
+  gap: 20px;
+}
 .users-block__head {
   gap: 10px;
 }
@@ -1089,9 +1089,6 @@ onMounted(async () => {
   cursor: default;
 }
 
-.users-block__label-text {
-}
-
 .users-block .users-block__checkbox {
   margin: 0;
   --size: 20px;
@@ -1110,6 +1107,7 @@ onMounted(async () => {
 
 .users-block__button {
   padding: 10.5px 13px;
+  gap: 10px;
 }
 
 .users-block__attr .users-block__button {
@@ -1122,9 +1120,6 @@ onMounted(async () => {
 
 .users-block__icon {
   display: flex;
-}
-:deep(.users-block__calendar_results .date-picker-yui-kit__header-btn > svg) {
-  order: 1;
 }
 
 :deep(.users-block__calendar_small .date-picker-yui-kit__header-btn) {
@@ -1151,22 +1146,45 @@ onMounted(async () => {
   color: var(--black);
 }
 :deep(.users-block__calendar_results .button-yui-kit) {
-  display: none;
+  padding: 0;
+  min-height: auto;
 }
 
 :deep(fieldset.input-yui-kit.users-block__row-input) {
   height: auto;
 }
-.users-block__block :deep(fieldset.input-yui-kit input.input-yui-kit__input) {
+
+.users-block__block
+  .user-contact-info
+  :deep(fieldset.input-yui-kit input.input-yui-kit__input) {
   font-size: 16px;
   padding: 4.5px 30px 4.5px 14px;
 }
 
 .users-block__row-dropdown {
-  --width: 12.90750499vw;
+  position: relative;
+  --width: 13.90750499vw;
 }
 
+.users-block__row-dropdown :deep(.icon-yui-kit) {
+  flex-shrink: 0;
+}
+
+@media (min-width: 1921px) {
+  .users-block__row-dropdown {
+    --width: 15.75750499vw;
+  }
+}
+
+.users-block__row-dropdown :deep(.select-list-yui-kit__list) {
+  max-height: 160px;
+}
 .users-block__row-dropdown :deep(.dropdown-yui-kit__text) {
   padding: 7px 0;
+}
+
+.users-block__row-dropdown.select-list-yui-kit.error
+  :deep(.select-list-yui-kit__current) {
+  border: 1px solid var(--red6);
 }
 </style>

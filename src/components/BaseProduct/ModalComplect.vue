@@ -33,7 +33,7 @@
               </h3>
             </div>
 
-            <div>
+            <div v-if="!!state.deepSpetification.designation">
               <span class="short-information__information-title">
                 Обозначение:
               </span>
@@ -171,6 +171,9 @@
                     Размер заготовки
                   </th>
                   <th class="table-yui-kit__th colored" width="85px">Кол-во</th>
+                  <th class="table-yui-kit__th colored" width="85px">
+                    Потребность
+                  </th>
                 </tr>
               </thead>
               <tbody class="table-yui-kit__tbody">
@@ -227,6 +230,9 @@
                   </td>
                   <td class="table-yui-kit__td center">
                     {{ detal.count_to_obj }}
+                  </td>
+                  <td class="table-yui-kit__td center">
+                    {{ detal.count_to_needs }}
                   </td>
                 </tr>
               </tbody>
@@ -583,7 +589,7 @@ onBeforeMount(async () => {
 .modal {
   width: 100%;
   height: 100%;
-  max-width: max-content;
+  max-width: 80%;
 }
 
 #modal_complect {

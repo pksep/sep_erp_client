@@ -1,6 +1,5 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import { GetByTypeOperationDto } from '@/stores/dto/metalloworking/get-by-typeoperation.dto';
 import { GetMetaloworkingByOperationPaginationDto } from './dto/metalloworking/get-metallworking-operation-pagination.dto';
 import { UpdateMetalloWorkingMarkDto } from './dto/metalloworking/update-metalloworking-mark.dto';
 import { GetMetaloworkingComingDto } from './dto/metalloworking/metaloworking-coming.dto';
@@ -26,14 +25,6 @@ export const useMetalworkingStore = defineStore('metalworking', {
     getMetaloworkingsCount: state => state._metaloworkingsCount
   },
   actions: {
-    async fetchMetaloworking(isBan = false) {
-      const res = await Req(`api/metaloworking/all/${isBan}`);
-      if (!res.ok) return false;
-      const result = await res.json();
-      this.allMetaloworking(result);
-      return result;
-    },
-
     async fetchMetalloworkShapeBid(data) {
       const res = await Req(`api/metaloworking/shapebid`, {
         headers: {
@@ -112,18 +103,6 @@ export const useMetalworkingStore = defineStore('metalworking', {
         body: JSON.stringify(data)
       });
       if (result) this.addMetallworkingPagination(result);
-      return result;
-    },
-    async fetchAllMetalloworkingTypeOperation(data: GetByTypeOperationDto) {
-      const result = await Reqi(`api/metaloworking/typeoperation`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      if (result) this.allMetaloworkingOperation(result);
       return result;
     },
 

@@ -11,6 +11,17 @@
       <YButton
         v-if="props.action === ActionsEnum.update"
         type="outline"
+        @click="emits('print')"
+        size="medium"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="printer" />
+        </template>
+        Печать
+      </YButton>
+      <YButton
+        v-if="props.action === ActionsEnum.update"
+        type="outline"
         @click="openBan"
         size="medium"
       >
@@ -18,12 +29,6 @@
           <YIcon width="16" height="16" name="archive" />
         </template>
         Архив
-      </YButton>
-      <YButton v-else type="outline" @click="emits('print')" size="medium">
-        <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="printer" />
-        </template>
-        Печать
       </YButton>
       <YButton
         v-if="props.action === ActionsEnum.update"

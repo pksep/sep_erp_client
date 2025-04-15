@@ -210,23 +210,21 @@
  * Кликнул на "Создать тип" или "Редактировать"
  */
 
+import { ref, computed, onMounted } from 'vue';
+
+import { showMessage } from '@/utils';
+import { useAuthStore } from '@/stores/auth';
+
+import ModalRight from '@/UI/ModalRight.vue';
+
 import { MaterialCharacterTypeEnum } from '@/components/Materials/enums/enums';
-import {
+import type {
   IMaterialCharacter,
   IModalTypeEmit,
   IModalTypeProps,
   TCharacter,
   TItemCharacteristics
 } from '@/components/Materials/interfaces/interfaces';
-import { useAuthStore } from '@/stores/auth';
-import ModalRight from '@/UI/ModalRight.vue';
-import { showMessage } from '@/utils';
-import { computed, onMounted } from 'vue';
-import { ref } from 'vue';
-
-defineOptions({
-  name: 'ModalType'
-});
 
 const authStore = useAuthStore();
 
@@ -239,7 +237,8 @@ const characters = ref<Record<TCharacter, IMaterialCharacter>>({
     isActive: false,
     name: 'Длина (Д)',
     measure: 'мм',
-    type: MaterialCharacterTypeEnum.permanent
+    type: MaterialCharacterTypeEnum.permanent,
+    used: true
   },
   width: {
     id: 6,
@@ -260,7 +259,8 @@ const characters = ref<Record<TCharacter, IMaterialCharacter>>({
     isActive: false,
     name: 'Толщина стенки (ТС)',
     measure: 'мм',
-    type: MaterialCharacterTypeEnum.permanent
+    type: MaterialCharacterTypeEnum.permanent,
+    used: true
   },
   outsideDiameter: {
     id: 6,
@@ -334,7 +334,6 @@ const create = () => {
     showMessage('', 'Слишком короткое наименование', 'i');
     return;
   }
-
   emit('unmount', {
     name: nameType.value,
     density: density.value,

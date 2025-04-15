@@ -7,7 +7,7 @@
       @change="handleChange"
       :selected-values="props.selectedValues"
       :max-show-count="props.maxShowCount"
-      :show-clear-button="props.is === 'statusType'"
+      :show-clear-button="props.is === 'statusType' || props.showClearButton"
     />
   </div>
 </template>
@@ -22,7 +22,8 @@ const props = withDefaults(defineProps<IFilterTypeProps>(), {
   title: 'Тип:',
   is: '',
   selectedValues: () => [],
-  maxShowCount: 9
+  maxShowCount: 9,
+  showClearButton: false
 });
 
 const state = reactive({

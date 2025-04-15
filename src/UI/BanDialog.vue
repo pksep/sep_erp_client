@@ -17,7 +17,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch } from 'vue';
+import { reactive, watch, onMounted } from 'vue';
 import type { IBanDialogProps } from './interfaces/interfaces';
 
 const emits = defineEmits(['ban', 'cancel']);
@@ -28,13 +28,14 @@ const props = withDefaults(defineProps<IBanDialogProps>(), {
 });
 
 const state = reactive({
-  banDialogOpen: false,
+  banDialogOpen: props.dialogOpen,
   actionWord: props.actionWord
 });
 
 watch(
   () => props.dialogOpen,
   () => {
+    console.log('dialog-open');
     state.banDialogOpen = props.dialogOpen;
   }
 );
@@ -55,6 +56,10 @@ const ban = (): void => {
   emits('ban');
   cancel();
 };
+
+onMounted(() => {
+  state.banDialogOpen = props.dialogOpen ?? true;
+});
 </script>
 
 <style scoped>

@@ -298,9 +298,10 @@
         </div>
 
         <ModalUsersList
-          v-if="state.keyModalUser"
-          :key="state.keyModalUser"
-          :usersList="state.usersList"
+          v-if="state.showModalUser"
+          :open-modal="state.showModalUser"
+          @close="state.showModalUser = false"
+          :users-list="state.usersList"
           @unmount="responseUserList"
           :data-testid="`ModalAddIssue-UsersList${state.keyModalUser}`"
         />
@@ -359,6 +360,7 @@ const state = reactive({
   fileArrModal: [],
   fileModalKey: random(10, 999),
   showModalFile: false,
+  showModalUser: false,
 
   itemFiles: null,
   showFile: false,
@@ -430,12 +432,14 @@ const selectUser = type => {
   if (type == 'executor') state.usersList = state.executorList;
   if (type == 'controller') state.usersList = state.controllerList;
 
+  state.showModalUser = true;
   state.keyModalUser = random(1, 999);
 };
 
 const responseUserList = addUser => {
   if (state.typeUserList == 'executor') state.executorList = addUser;
   if (state.typeUserList == 'controller') state.controllerList = addUser;
+  state.keyModalUser = null;
 };
 
 const openFileModal = () => {

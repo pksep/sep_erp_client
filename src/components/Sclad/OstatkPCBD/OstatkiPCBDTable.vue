@@ -254,6 +254,10 @@ table {
   table-layout: fixed;
 }
 
+.fixed_table_10 {
+  top: 0;
+}
+
 th {
   word-break: break-all;
 }

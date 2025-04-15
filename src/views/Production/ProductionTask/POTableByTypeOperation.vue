@@ -65,20 +65,15 @@
             data-testid="POTableByTypeOperation-TableExecutors"
           >
             <multiselect
-              v-model="item.selectedUsers"
+              v-model="item.selectUser"
               :options="state.getUsersForMultiselect"
-              mode="multiple"
+              mode="single"
+              v-if="state.getUsersForMultiselect.length"
               :close-on-select="false"
               placeholder="Выбрать исполнителей"
               :searchable="true"
               class="tooltip"
-              @change="
-                value =>
-                  emits('unmountResponsibleUsers', {
-                    productionOperationId: item.id,
-                    selectedUsers: value
-                  })
-              "
+              @change="value => (item.selectedUsers = [value])"
               data-testid="POTableByTypeOperation-TableExecutorsMultiselect"
             >
               <template v-slot:option="{ option }">
@@ -123,7 +118,7 @@ interface IPOTableByTypeOperationProps {
 
 const usersStore = useUsersStore();
 const props = withDefaults(defineProps<IPOTableByTypeOperationProps>(), {});
-const emits = defineEmits(['unmountResponsibleUsers']);
+
 const state = reactive({
   getUsersForMultiselect: [],
   pathCDN: computed(() => PATH_TO_FILE_CDN),
@@ -133,10 +128,12 @@ const state = reactive({
 const selectedUserList = values => {
   return values.map(value => `<p>${value.label}</p>`).join(' ');
 };
+
 onMounted(async () => {
   const result = await usersStore.getUsersByTypeOperation(
     props.typeOperationId
   );
+
   if (result && result.length) {
     state.getUsersForMultiselect = result.map(user => ({
       value: user.id,
@@ -149,12 +146,16 @@ onMounted(async () => {
       props.items.forEach(item => {
         if (!item.selectedUsers.length) {
           item.selectedUsers = [state.getUsersForMultiselect[0]?.value];
+          item.selectUser = state.getUsersForMultiselect[0]?.value;
         }
       });
     }
   }
 
   for (const user of state.getUsers) {
+    if (state.getUsersForMultiselect.find(item => item.value === user.id))
+      continue;
+
     state.getUsersForMultiselect.push({
       value: user.id,
       label: user.login,

@@ -6,15 +6,7 @@
         <thead>
           <tr class="table-yui-kit__tr">
             <th class="table-yui-kit__th colored" width="45%">Наименование</th>
-            <th
-              class="table-yui-kit__th colored"
-              :width="
-                (props.style?.thWidth?.ez && `${props.style?.thWidth?.ez}%`) ||
-                '20%'
-              "
-            >
-              ЕИ
-            </th>
+            <th class="table-yui-kit__th colored" width="20%">ЕИ</th>
             <th class="table-yui-kit__th colored" width="25%">Значение</th>
             <th class="table-yui-kit__th colored" width="10%"></th>
           </tr>
@@ -48,7 +40,7 @@
                 size="small"
                 class="characteristic__button-choose-modal"
                 type="secondary"
-                @click="state.showMaterialListModal = true"
+                @click="getClearMaterial"
                 :disabled="!state.selectedMaterial"
               >
                 <YIcon name="reset" />
@@ -139,6 +131,7 @@
   <ModalBaseMaterial
     v-if="state.showMaterialListModal"
     @respons-material="unmountMaterial"
+    @unmount="state.showMaterialListModal = false"
     :instan-material="1"
     get-one-material
   />
@@ -146,6 +139,7 @@
   <ModalBaseMaterial
     v-if="state.showZamMaterialListModal"
     @respons-material="unmountZamMaterial"
+    @unmount="state.showZamMaterialListModal = false"
     :instan-material="1"
     get-one-material
   />
@@ -155,20 +149,31 @@
     :id="state.selectedMaterialIdForInfo"
     @unmount="state.selectedMaterialIdForInfo = null"
   />
+  <BanDialog
+    v-if="state.openBanDialog"
+    :dialog-open="state.openBanDialog"
+    action-word="сбросить материал"
+    :name="state.selectedMaterial?.name"
+    @ban="clearMaterial"
+    @cancel="state.openBanDialog = false"
+  />
 </template>
 
 <script setup lang="ts">
-import { reactive, watch } from 'vue';
-import type { ICharacteristicBlanksTableProps } from './interfaces/interfaces';
+import { reactive, watch, computed, onMounted } from 'vue';
 import {
-  ModelMaterial,
+  type ModelMaterial,
   moreMinusNum,
   UnitsEnum
 } from '@sep-erp-server/zod-shared';
-import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial.vue';
-import { useWorkpieceCharacterizationItems } from '@/extensions/items/use-workpiece-characterization';
 import { useDetalStore } from '@/stores/detal';
+import { useWorkpieceCharacterizationItems } from '@/extensions/items/use-workpiece-characterization';
+
+import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import BanDialog from '@/UI/BanDialog.vue';
+
+import type { ICharacteristicBlanksTableProps } from './interfaces/interfaces';
 
 const props = defineProps<ICharacteristicBlanksTableProps>();
 
@@ -181,56 +186,43 @@ const state = reactive({
   selectedZamMaterial: props.matZagZam,
   showMaterialListModal: false,
   showZamMaterialListModal: false,
-  selectedMaterialIdForInfo: false,
-  workpieceCharacterization: []
+  selectedMaterialIdForInfo: null,
+  workpieceCharacterization: [],
+  openBanDialog: false,
+  getOneSelectalDetal: computed(() => detalStore.getOneSelectDetal)
 });
 
-const emits = defineEmits(['change-mat-zag', 'change-mat-zag-zam']);
+const emits = defineEmits([
+  'change',
+  'change-mat-zag',
+  'change-mat-zag-zam',
+  'check-variables-records'
+]);
 
 const detalStore = useDetalStore();
 
-watch(
-  () => props.matZag,
-  () => {
-    state.selectedMaterial = props.matZag;
-    state.workpieceCharacterization = useWorkpieceCharacterizationItems(
-      state.selectedMaterial,
-      detalStore.getOneSelectDetal?.workpiece_characterization
-    );
-  }
-);
+const isAllVariableRecord = (checkedValues): boolean => {
+  if (!state.selectedMaterial?.characteristics) return true;
+  const keys = Object.keys(checkedValues);
 
-watch(
-  () => props.matZagZam,
-  () => {
-    state.selectedZamMaterial = props.matZagZam;
+  for (const key of keys) {
+    const value = Number(checkedValues[key]?.znach);
+    if (
+      checkedValues[key].key === 'trash' ||
+      checkedValues[key].key === 'mass'
+    ) {
+      return true;
+    }
+    if (value === 0 || !checkedValues[key].znach) {
+      return false;
+    }
   }
-);
 
-watch(
-  () => props.massDetal,
-  () => {
-    updateCharacteristic();
-  }
-);
-
-const unmountMaterial = (materials: ModelMaterial[]): void => {
-  state.showMaterialListModal = false;
-  state.selectedMaterial = materials[0];
-  emits('change-mat-zag', state.selectedMaterial);
-
-  if (state.selectedMaterial?.characteristics) {
-    state.workpieceCharacterization = useWorkpieceCharacterizationItems(
-      state.selectedMaterial
-    );
-  }
+  return true;
 };
 
-const unmountZamMaterial = (materials: ModelMaterial[]): void => {
-  state.showZamMaterialListModal = false;
-  state.selectedZamMaterial = materials[0];
-
-  emits('change-mat-zag-zam', state.selectedZamMaterial);
+const checkedValuesEmit = (value): void => {
+  emits('check-variables-records', !isAllVariableRecord(value));
 };
 
 const updateCharacteristic = (): void => {
@@ -256,7 +248,85 @@ const updateCharacteristic = (): void => {
     moreMinusNum(massZnach - props.massDetal);
 
   model.value = state.workpieceCharacterization;
+  emits('change', state.workpieceCharacterization);
+  checkedValuesEmit(state.workpieceCharacterization);
 };
+
+watch(
+  () => props.matZag,
+  () => {
+    state.selectedMaterial = props.matZag;
+
+    state.workpieceCharacterization = useWorkpieceCharacterizationItems(
+      state.selectedMaterial,
+      state.getOneSelectalDetal?.workpiece_characterization
+    );
+    updateCharacteristic();
+  },
+  { immediate: true }
+);
+
+watch(
+  () => props.matZagZam,
+  () => {
+    state.selectedZamMaterial = props.matZagZam;
+  }
+);
+
+watch(
+  () => props.massDetal,
+  () => {
+    updateCharacteristic();
+  }
+);
+
+const unmountMaterial = (materials: ModelMaterial[] | null): void => {
+  state.selectedMaterial = materials[0];
+  emits('change-mat-zag', state.selectedMaterial);
+  if (state.selectedMaterial?.characteristics) {
+    state.workpieceCharacterization = useWorkpieceCharacterizationItems(
+      state.selectedMaterial,
+      null
+    );
+    emits('change', state.workpieceCharacterization);
+  }
+  state.showMaterialListModal = false;
+};
+
+const unmountZamMaterial = (materials: ModelMaterial[]): void => {
+  state.showZamMaterialListModal = false;
+  state.selectedZamMaterial = materials[0];
+
+  emits('change-mat-zag-zam', state.selectedZamMaterial);
+};
+
+const getClearMaterial = (): void => {
+  state.openBanDialog = true;
+};
+
+const clearMaterial = (): void => {
+  state.openBanDialog = false;
+  state.selectedMaterial = null;
+  detalStore.resetWorkpiceCharacterization();
+  state.workpieceCharacterization = useWorkpieceCharacterizationItems(
+    state.selectedMaterial,
+    state.getOneSelectalDetal?.workpiece_characterization
+  );
+  state.showMaterialListModal = true;
+};
+
+onMounted(async () => {
+  state.selectedMaterial = props.matZag;
+
+  if (!state.getOneSelectalDetal) {
+    detalStore.resetWorkpiceCharacterization();
+  }
+  state.workpieceCharacterization = useWorkpieceCharacterizationItems(
+    state.selectedMaterial,
+    state.getOneSelectalDetal?.workpiece_characterization
+  );
+  updateCharacteristic();
+});
 </script>
 
 <style scoped>
