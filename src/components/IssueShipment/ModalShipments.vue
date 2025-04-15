@@ -17,7 +17,11 @@
 
           <div class="modal-shipments-component__info__left__content">
             <div class="complectaion_block">
-              <ShipmentComplect :shipment="state.getOneShipments" in-editor />
+              <ShipmentComplect
+                :select-product="state.selectProduct"
+                in-editor
+                :kol="1"
+              />
             </div>
             <div class="file_content">
               <h3>Медиа файлы</h3>

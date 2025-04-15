@@ -21,7 +21,6 @@
                 class="add-order-component__input initial"
                 :min="1"
                 v-model="state.kol"
-                :disabled="state.isCustomProduct"
               />
 
               <label for="bron">Выделить в поиске</label>
