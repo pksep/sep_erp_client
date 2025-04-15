@@ -71,6 +71,8 @@
     />
     <ModalMaterialInformation
       v-if="state.showModal"
+      :open-modal="state.showModal"
+      @close="state.showModal = false"
       :id="Number(state.material?.id)"
       :data-testid="`${props.dataTestid}-Table-Modal${state.material?.id}`"
     />
@@ -265,7 +267,7 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
       });
       state.material = materialData;
 
-      if (state.includes) {
+      if (includes) {
         state.material.documents = includes.documents;
         state.material.detals = includes.detals;
         state.material.cbeds = includes.cbeds;
