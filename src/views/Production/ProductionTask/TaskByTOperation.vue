@@ -55,7 +55,6 @@ const printPage = async (): Promise<void> => {
   let title = 'Производственное задание';
 
   if (route.query.tOperationId) {
-    // @TODO: Получать tOperation по id
     const typeOperations = await operationStore.getAllTypeOperations(true);
 
     const findOperation = typeOperations.find(
@@ -69,6 +68,7 @@ const printPage = async (): Promise<void> => {
     printable: 'print-content',
     type: 'html',
     targetStyles: ['*'],
+    ignoreElements: ['add-marks'],
     documentTitle: title,
     font_size: '10pt'
   });
