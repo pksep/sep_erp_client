@@ -104,6 +104,7 @@ onMounted(async () => {
 .price-hors-page__input {
   min-width: 300px;
   width: 100%;
+  font-size: 16px;
 
   background-color: var(--blue15);
 }

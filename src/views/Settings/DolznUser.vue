@@ -227,6 +227,7 @@ onUnmounted(() => {
 
 .dolzn-user__button {
   padding: 10.5px 13px;
+  gap: 10px;
 }
 
 .dolzn-user__button:first-child :deep(svg) {

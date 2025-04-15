@@ -116,4 +116,8 @@ const model = defineModel<ModelNormHours | null>({
   width: 100%;
   background-color: var(--blue9);
 }
+
+.price-hors-table__input :deep(.input-yui-kit__input) {
+  font-size: 16px;
+}
 </style>
