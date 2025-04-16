@@ -136,7 +136,7 @@ const unmountsSaveUser = async (
       state.userData = newUser;
       showMessage('', 'Пользователь успешно обновлен', 's');
     } else {
-      showMessage('', 'Ошибка создания пользователя', 'e');
+      showMessage('', 'Ошибка обновления пользователя', 'e');
     }
 
     if (files.deleteFiles) await deleteFiles(files.deleteFiles);
