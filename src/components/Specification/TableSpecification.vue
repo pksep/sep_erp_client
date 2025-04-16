@@ -71,6 +71,7 @@
           <Draggable
             :list="specification.entities"
             :group="{ name: `entities`, pull: false, put: false }"
+            :disabled
             item-key="order"
             tag="tbody"
             handle=".table-yui-kit__draggable"
@@ -150,7 +151,8 @@ import { specificationItemsType } from '@/extensions/interface/interface';
 const emits = defineEmits<ISpecificationTableEmit>();
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
-  tableSpecification: () => []
+  tableSpecification: () => [],
+  disabled: true
 });
 
 const state = reactive<{

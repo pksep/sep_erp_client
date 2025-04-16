@@ -30,6 +30,7 @@
       ref="refTableSpecification"
       :table-specification="state.tableSpecification"
       :type="props.type"
+      :disabled
       :data-testid="`Spectification-TableSpecification-${toPascalCase(props.type)}`"
       @click-function="(inx, id) => openFns[inx](id)"
       @unmount-draggable="unmountDraggable"
