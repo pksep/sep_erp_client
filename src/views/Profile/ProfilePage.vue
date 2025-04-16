@@ -134,7 +134,7 @@ const unmountsSaveUser = async (
       const newUser = await userStore.getUserById(res.id);
 
       state.userData = newUser;
-      showMessage('', 'Пользователь успешно создан', 's');
+      showMessage('', 'Пользователь успешно обновлен', 's');
     } else {
       showMessage('', 'Ошибка создания пользователя', 'e');
     }
