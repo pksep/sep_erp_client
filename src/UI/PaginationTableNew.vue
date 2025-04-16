@@ -272,6 +272,10 @@ defineExpose({
   width: 100%;
   z-index: 1;
 }
+
+.base-pagination-table {
+  color: #1d2433;
+}
 .base-pagination-table__row {
   transition: all 0.2 ease;
   cursor: pointer;

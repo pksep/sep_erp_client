@@ -1,6 +1,7 @@
 <template>
   <YModal
     :open="state.openModal"
+    class="old-modals"
     @close="destroyModalF"
     :data-testid="props.dataTestid"
   >

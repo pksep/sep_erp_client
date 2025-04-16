@@ -120,8 +120,11 @@ import { useOperationStore } from '@/stores/operation';
 import { getDefaultDate, areDatesEqual } from '@/utils';
 
 import type { IRangeForDatePicker } from 'sep-yui';
+import { useRoute } from 'vue-router';
 
 const operationStore = useOperationStore();
+const route = useRoute();
+
 const state = reactive({
   obj: {
     users: [],
@@ -139,7 +142,9 @@ const state = reactive({
   isClearFilter: false,
   openModal: false,
   getTypeOperations: computed(() => operationStore.getTypeOperations),
-  allTypeOperations: []
+  allTypeOperations: [],
+  responsibleUserId: computed(() => Number(route.query?.userId) || null),
+  keyModalUser: 0
 });
 
 const selectUser = (): void => {

@@ -12,7 +12,7 @@ import {
 import { IRangeForDatePicker, OptionsObject } from 'sep-yui';
 
 export interface IModalListUserProps extends IDataTestidProp {
-  usersList?: any[];
+  usersList?: number[];
   getOne?: boolean;
   openModal: boolean;
 }

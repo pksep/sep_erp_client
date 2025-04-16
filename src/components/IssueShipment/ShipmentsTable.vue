@@ -122,7 +122,8 @@
             <td
               class="table-yui-kit__td left link"
               :width="props.inModal ? '190' : '251'"
-              @click="state.selectedProductId = shipments.product?.id"
+              @click.stop="state.selectedProductId = shipments.product?.id"
+              @dblclick.stop="state.selectedProductId = shipments.product?.id"
             >
               {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
               <span class="warning-block" v-if="shipments.bron">
@@ -149,7 +150,8 @@
                 link: !!shipments.base
               }"
               width="179"
-              @click="openDocuments(shipments)"
+              @click.stop="openDocuments(shipments)"
+              @dblclick.stop="openDocuments(shipments)"
             >
               {{ shipments.base ? shortText(shipments.base) : '-' }}
             </td>
@@ -159,7 +161,8 @@
                 link: !!shipments.company
               }"
               width="179"
-              @click="openBuyerModal(shipments.company_id)"
+              @click.stop="openBuyerModal(shipments.company_id)"
+              @dblclick.stop="openBuyerModal(shipments.company_id)"
             >
               {{ shipments.company ? shipments.company?.name : 'нет' }}
             </td>

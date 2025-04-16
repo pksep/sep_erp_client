@@ -1,21 +1,43 @@
 <template>
-  <div :class="`base-pagination-table ${type}`">
+  <div :class="`base-pagination-table ${type}`" :data-testid="props.dataTestid">
     <MiniLoader v-if="state.loader" />
-    <div class="base-pagination-table__wrapper">
-      <div class="table-yui-kit__border">
-        <table class="table-yui-kit">
-          <thead class="table-yui-kit__thead">
-            <tr class="table-yui-kit__tr">
-              <th class="table-yui-kit__th colored">
+    <div
+      class="base-pagination-table__wrapper"
+      :data-testid="`${props.dataTestid}-Wrapper`"
+    >
+      <div
+        class="table-yui-kit__border"
+        :data-testid="`${props.dataTestid}-Table-Box`"
+      >
+        <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
+          <thead
+            class="table-yui-kit__thead"
+            :data-testid="`${props.dataTestid}-Table-Thead`"
+          >
+            <tr
+              class="table-yui-kit__tr"
+              :data-testid="`${props.dataTestid}-Thead-TableRow`"
+            >
+              <th
+                class="table-yui-kit__th colored"
+                :data-testid="`${props.dataTestid}-Thead-Title`"
+              >
                 {{ title }}
               </th>
             </tr>
-            <tr class="table-yui-kit__tr">
-              <td class="table-yui-kit__td table-yui-kit__td-search">
+            <tr
+              class="table-yui-kit__tr"
+              :data-testid="`${props.dataTestid}-TableRow-Search`"
+            >
+              <td
+                class="table-yui-kit__td table-yui-kit__td-search"
+                :data-testid="`${props.dataTestid}-Search`"
+              >
                 <YSearch
                   placeholder="Поиск по наименованию"
                   v-model="state.searchString"
                   show-history
+                  :data-testid="`${props.dataTestid}-SearchInput`"
                 />
               </td>
             </tr>
@@ -24,6 +46,7 @@
             class="table-yui-kit__tbody"
             @scroll="e => nextTick(() => callPagination(e))"
             ref="scroll"
+            :data-testid="`${props.dataTestid}-Tbody`"
           >
             <tr
               v-for="mat in items"
@@ -35,15 +58,31 @@
               ]"
               @click="() => handleClick(mat, type)"
               @dblclick="dbHandle"
+              :data-testid="`${props.dataTestid}-Tbody-TableRow`"
             >
-              <td class="table-yui-kit__td">
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`${props.dataTestid}-Tbody-Title`"
+              >
                 {{ mat.name }}
-                <span class="warning-block" v-if="mat.attention">
-                  <YIcon name="alert-triangle" width="20" height="20" />
+                <span
+                  class="warning-block"
+                  v-if="mat.attention"
+                  :data-testid="`${props.dataTestid}-Tbody-Attention`"
+                >
+                  <YIcon
+                    name="alert-triangle"
+                    width="20"
+                    height="20"
+                    :data-testid="`${props.dataTestid}-Attention-Icon`"
+                  />
                 </span>
               </td>
             </tr>
-            <tr class="table-yui-kit__empty"></tr>
+            <tr
+              class="table-yui-kit__empty"
+              :data-testid="`${props.dataTestid}-TableRow-Empty`"
+            ></tr>
           </tbody>
         </table>
       </div>

@@ -145,7 +145,7 @@
  * Кликнул на "иконку плюсик рядом с Сотрудник" => "Выбрать сотрудника"
  */
 
-import UserTableList from '@/components/Users/UserTableList';
+import UserTableList from '@/components/Users/UserTableList.vue';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
@@ -187,7 +187,7 @@ const response = (enableClose: boolean = true): void => {
     emits('unmount', state.userListArr);
   }
   if (enableClose) {
-    setTimeout(() => closeModal(), 1);
+    closeModal();
   }
 };
 
@@ -203,9 +203,9 @@ const setUser = (userList): void => {
 
 const closeModal = (): void => {
   state.openModal = false;
-  setTimeout(() => {
-    emits('close');
-  }, 1);
+  emits('close');
+  document.body.setAttribute('tabindex', '-1');
+  document.body.focus();
 };
 
 watch([() => props.usersList, () => props.openModal], () => {
@@ -219,7 +219,9 @@ onMounted(async () => {
   state.loader = false;
   getUsersFromProps();
 
-  state.openModal = props.openModal ?? true;
+  state.openModal = props.openModal;
+
+  getUsersFromProps();
 });
 </script>
 
@@ -268,6 +270,9 @@ onMounted(async () => {
   padding: 15px;
   gap: 20px;
 }
+:deep(.table-yui-kit__th) {
+  color: #181818;
+}
 
 table.table-yui-kit {
   width: 100%;
@@ -310,5 +315,9 @@ table.table-yui-kit
   tr.table-yui-kit__tr:last-child
   > td.table-yui-kit__td {
   border-bottom: 0;
+}
+
+.modal-list-user__section-content .table-yui-kit {
+  color: #181818;
 }
 </style>

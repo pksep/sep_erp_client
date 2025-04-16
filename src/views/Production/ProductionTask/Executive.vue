@@ -17,7 +17,7 @@
             cols="30"
             rows="10"
             placeholder="Примечание"
-            v-model="state.description"
+            :value="props.task?.description"
             data-testid="TableOperation-Note-Textarea"
           ></textarea>
         </div>
@@ -27,7 +27,8 @@
         <thead data-testid="Executive-PlanTable-Header">
           <tr class="th_black">
             <th rowspan="2">№</th>
-            <th rowspan="2">Тип сущности</th>
+            <th rowspan="2">Тип</th>
+            <th rowspan="2">Изображение</th>
             <th rowspan="2">Обозначение</th>
             <th rowspan="2">Наименование</th>
             <th rowspan="2">Дата план. отгрузки</th>
@@ -40,7 +41,7 @@
             <th colspan="4">Отметки о выполнении</th>
           </tr>
           <tr>
-            <th>Добавить отметку</th>
+            <th id="add-marks">Добавить отметку</th>
             <th>Дата исполнения</th>
             <th>Время выполнения</th>
             <th>Кол-во</th>
@@ -166,6 +167,7 @@
             <td
               class="center"
               :rowspan="getRowspan(item)"
+              id="add-marks"
               data-testid="Executive-PlanTable-AddMark"
             >
               <img

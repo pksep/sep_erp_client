@@ -25,7 +25,7 @@
                 placeholder="Введите обозначение"
               />
             </div>
-            <div class="editor__information-inputs">
+            <div class="editor__information-inputs large">
               <span>Наименование: </span>
               <YInput
                 class="initial editor__information-input"
@@ -51,7 +51,7 @@
           <div class="editor__information-btns">
             <div
               v-if="props.is === ActionEntityTypes.product"
-              class="editor__information-attention"
+              class="editor__information-attention is_custom"
             >
               <label
                 class="editor__information-attention__label"
@@ -193,7 +193,7 @@
   </main>
 </template>
 <script setup lang="ts">
-import { computed, onBeforeMount, reactive, ref } from 'vue';
+import { computed, onBeforeMount, onMounted, reactive, ref } from 'vue';
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
@@ -226,9 +226,11 @@ import {
   defaultParametrsCbedProduct,
   defaultParametrsDetal
 } from '@/extensions/items/default-values';
+import { useTechProcess } from '@/stores/techprocess';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
+const techProcessStore = useTechProcess();
 const route = useRoute();
 
 const props = withDefaults(defineProps<ICreatorProps>(), {});
@@ -388,7 +390,8 @@ const responseList = (responseObj): void => {
       detal: state.obj.list.detal,
       pokDet: state.obj.list.pokDet,
       material: state.obj.list.material
-    }
+    },
+    is: props.is
   });
 };
 
@@ -605,7 +608,8 @@ const fillCharacteriticWithUpdate = (): void => {
       detal: state.obj.list?.detal,
       pokDet: state.obj.list?.pokDet,
       material: state.obj.list?.material
-    }
+    },
+    is: props.is
   });
 };
 
@@ -654,6 +658,19 @@ onBeforeMount(async () => {
     val => val.id === state.obj.responsible
   )?.login;
   state.loader = false;
+});
+
+onMounted(async () => {
+  if (state.obj.techProcesses?.id) {
+    const res = await techProcessStore.fetchTechProcess(
+      state.obj.techProcesses.id
+    );
+    unmountTechProcess({
+      id: state.obj.techProcesses?.id,
+      opers: res.operations,
+      operations: res.operations
+    });
+  }
 });
 </script>
 
@@ -786,6 +803,10 @@ onBeforeMount(async () => {
   display: flex;
   align-items: end;
   gap: 20px;
+
+  & .large {
+    width: 200%;
+  }
 }
 
 .editor__information-btns {
@@ -811,8 +832,12 @@ onBeforeMount(async () => {
   display: inline-grid;
   grid-auto-flow: column;
   align-items: center;
-  gap: 5px;
+  gap: 10px;
   height: 40px;
+
+  &.is_custom {
+    margin-right: 9px;
+  }
 }
 
 .editor__information-attention__label {

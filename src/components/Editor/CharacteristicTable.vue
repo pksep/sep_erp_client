@@ -152,7 +152,7 @@ import { UnitsEnum } from '@sep-erp-server/zod-shared';
 
 const props = defineProps<ICharacteristicTableProps>();
 
-const model = defineModel<any[]>();
+const model = defineModel();
 
 const state = reactive({
   characteristic: model.value,
@@ -166,6 +166,7 @@ const addHaracteristic = () => {
     znach: 0,
     disabled: false
   });
+
   model.value = state.characteristic;
 };
 
