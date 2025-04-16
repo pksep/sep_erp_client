@@ -33,7 +33,7 @@
   </div>
   <ModalComplect
     v-if="state.showComplectModal"
-    :type="IzdType.cbed"
+    :type="IzdType.product"
     :id="props.selectProduct?.id"
     @unmount="state.showComplectModal = false"
   />
