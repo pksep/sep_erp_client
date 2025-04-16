@@ -1,5 +1,5 @@
 <template>
-  <BasePage class="profile-page">
+  <BasePage class="profile-page" data-testid="ProfilePage">
     <template #title>{{ $t('views.profile') }}</template>
 
     <template #default>
@@ -7,10 +7,11 @@
         class="profile-page__user-block"
         type="edit"
         :user="state.userData"
+        data-testid="ProfilePage-UserBlock"
         @unmount-save="unmountsSaveUser"
       />
 
-      <Loader data-testid="AddEditUser-Component-Loader" v-if="state.loader" />
+      <Loader data-testid="ProfilePage-Component-Loader" v-if="state.loader" />
     </template>
   </BasePage>
 </template>
