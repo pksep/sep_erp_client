@@ -16,6 +16,11 @@
         </picture>
       </figure>
     </header>
+    <!-- <form -->
+    <!--   class="authorization__block__login" -->
+    <!--   data-testid="LoginForm-Block" -->
+    <!--   @submit.prevent="login" -->
+    <!-- > -->
     <div class="authorization__block__login" data-testid="LoginForm-Block">
       <h1 class="authorization__title" data-testid="LoginForm-Block-Title">
         Вход в ERP-систему
@@ -38,8 +43,10 @@
           :disable-open="state.data.tabels?.length == 0"
           :default-option="state.data.tabel"
           placeholder="Введите табельный номер"
+          @keyup.enter="login"
           @change="getTabel"
           @error="findData"
+          @focusout-option="changeCombobox"
         />
       </div>
       <div class="authorization__inputs" data-testid="LoginForm-Inputs-Login">
@@ -58,8 +65,10 @@
           :default-option="state.data.login"
           :disable-open="state.data.logins?.length == 0"
           :options="state.data.logins"
+          @keyup.enter="login"
           @change="getLogin"
           @error="findData"
+          @focusout-option="changeCombobox"
         />
       </div>
       <Password
@@ -87,6 +96,7 @@
         </label>
       </div>
       <YButton
+        ref="buttonLoginRef"
         class="authorization__login"
         type="submit"
         :aria-hidden="state.isDisabledLogin"
@@ -94,6 +104,7 @@
         size="small"
         data-testid="LoginForm-Login-Button"
         @click="login"
+        @keyup.enter="login"
         >Войти</YButton
       >
     </div>
@@ -101,12 +112,14 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch, onMounted } from 'vue';
+import { reactive, watch, onMounted, ref } from 'vue';
 import Password from '@/components/Authorization/Password';
 import type { IDataTestIdProp } from './interfaces/interfaces';
 import { showMessage } from '@/utils/';
 
 const props = withDefaults(defineProps<IDataTestIdProp>(), {});
+
+const emits = defineEmits(['unmount']);
 
 const state = reactive({
   data: {
@@ -119,7 +132,7 @@ const state = reactive({
   isDisabledLogin: true
 });
 
-const emits = defineEmits(['unmount']);
+const buttonLoginRef = ref(null);
 
 const loginData = defineModel();
 
@@ -208,6 +221,12 @@ watch(
   }
 );
 
+const changeCombobox = (): void => {
+  if (!state.isDisabledLogin) {
+    buttonLoginRef.value?.$el?.focus();
+  }
+};
+
 onMounted(async () => {
   state.data = loginData.value;
 });
@@ -264,6 +283,7 @@ label.authorization__label.authorization__label_checkbox {
 .authorization__block__login {
   display: grid;
   place-content: center;
+  font-size: 14px;
   gap: 25px;
   margin-top: 44px;
   margin-bottom: 129px;

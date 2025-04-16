@@ -34,6 +34,8 @@
         <div
           class="authorization__block-sessions__account authorization__block-sessions__account_create"
           @click="addAccount"
+          @keyup.enter="addAccount"
+          tabindex="0"
           data-testid="Authorization-Sessions-AccountCreate"
         >
           <div
@@ -97,6 +99,13 @@
                 />
                 <Password
                   v-model="state.loginData.password"
+                  @keyup.enter="
+                    login({
+                      login: session.login,
+                      password: state.loginData.password,
+                      saveSession: true
+                    })
+                  "
                   data-testid="Authorization-SelectList-Password"
                 />
                 <YButton
@@ -130,6 +139,7 @@
               class="authorization__active-btn authorization__active-exit"
               type="ghost"
               size="large"
+              tabindex="0"
               @click="state.isNotLogin = true"
               v-if="!state.isNotLogin"
               data-testid="Authorization-Login-ButtonExit"
@@ -174,15 +184,16 @@
   </main>
 </template>
 <script setup lang="ts">
-import { showMessage } from '@/utils/';
 import { computed, onMounted, onBeforeMount, reactive } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { showMessage, getImageString } from '@/utils';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { type NavigationFailure, useRoute, useRouter } from 'vue-router';
+
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { useSolidworksStore } from '@/stores/solidworks';
+
 import LoginForm from '@/components/Authorization/LoginForm.vue';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { getImageString } from '@/utils';
 import Password from '@/components/Authorization/Password.vue';
 
 const usersStore = useUsersStore();
@@ -215,7 +226,7 @@ const getAvatar = (id: number): string => {
   return state.image.find(item => item.id == id)?.url;
 };
 
-const getAvatarImages = async (): Promise<void> => {
+const getAvatarImages = async (): Promise<{ id?: string; url: string }[]> => {
   const profiles = state.loginData?.profiles;
   return await Promise.all(
     profiles.map(async item => ({
@@ -225,7 +236,11 @@ const getAvatarImages = async (): Promise<void> => {
   );
 };
 
-const login = async ({ login, password, saveSession }): Promise<void> => {
+const login = async ({
+  login,
+  password,
+  saveSession
+}): Promise<void | NavigationFailure> => {
   const res = await authStore.loginAuth({
     login,
     password,

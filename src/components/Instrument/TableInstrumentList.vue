@@ -61,14 +61,13 @@
     <ModalInstrumentInformation
       v-if="state.showInstrument"
       :id="state.getOneNameInstrument?.id"
-      :key="state.keyWhenModalGenerateFileOpen"
+      @unmount="state.showInstrument = false"
     />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue';
-import { random } from 'lodash';
 import { useInstrumentStore } from '@/stores/instrument';
 import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
@@ -87,7 +86,6 @@ const props = withDefaults(defineProps<ITableInstrumentList>(), {
 
 const state = reactive({
   showInstrument: false,
-  keyWhenModalGenerateFileOpen: random(1, 999),
   instanceType: props.instanceTypeIndex,
   filterParams: {
     isSortedByAttention: false,
@@ -146,7 +144,6 @@ const clickItem = async (parametrs: ParametrsType): Promise<void> => {
     if (state.getOneNameInstrument?.id !== parametrs.id) {
       await instrumentStore.fetchOneNameInstrument(parametrs.id);
     }
-    state.keyWhenModalGenerateFileOpen = random(1, 999);
     emits('set', state.getOneNameInstrument);
   }
 };
