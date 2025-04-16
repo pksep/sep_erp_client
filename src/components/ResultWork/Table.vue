@@ -619,7 +619,7 @@ table.table-yui-kit th.table-yui-kit__th.table-yui-kit__th_no-rounded {
 }
 
 .result-work__table-scroll {
-  height: calc(100vh - 335px);
+  height: calc(100vh - 301px);
   overflow: scroll;
   display: grid;
   align-content: start;
