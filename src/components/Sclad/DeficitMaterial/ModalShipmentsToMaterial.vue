@@ -110,8 +110,8 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import ModalWorker from '@/components/Sclad/ModalWorker';
-import ModalShipments from '@/components/IssueShipment/ModalShipments';
+import ModalWorker from '@/components/Sclad/ModalWorker.vue';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import { useModal } from '@/extensions/use-modal';
 import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';

@@ -222,7 +222,7 @@ import {
   returnKolvoCreateWorking,
   leftToDoByMarks
 } from '@sep-erp-server/zod-shared';
-import ModalDescription from '@/UI/ModalDescription';
+import ModalDescription from '@/UI/ModalDescription.vue';
 import { showMessage } from '@/utils';
 import { computed, onMounted, reactive } from 'vue';
 import { useUsersStore } from '@/stores/users';

@@ -176,7 +176,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import { dateToFormat } from '@sep-erp-server/zod-shared';
-import ModalEditTreatment from '@/components/Sclad/ModalEditTreatment';
+import ModalEditTreatment from '@/components/Sclad/ModalEditTreatment.vue';
 import { onMounted, reactive } from 'vue';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalStockOrderProps } from '@/components/Sclad/interfaces/interfaces';
