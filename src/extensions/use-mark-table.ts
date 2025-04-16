@@ -39,7 +39,7 @@ const useMarkTable = () => {
   const callPagination = (event: Event, data: TMarkResultFetch) => {
     handleScroll({
       event,
-      fetchFunction: paginationFetch.bind(data),
+      fetchFunction: paginationFetch.bind(null, data),
       filesCount: getMarksCount.value,
       allFilesLength: getMarks.value.length,
       state: state,

@@ -4,6 +4,7 @@
     title="База сборочных единиц"
     :is-disabled="state.isDisabled"
     :list="props.listCbed"
+    :data-testid="props.dataTestid"
     v-model="state.selected.cbed"
     @response="response"
     @unmount="closeModal"
@@ -60,7 +61,8 @@ const emits = defineEmits(['unmount', 'responsCbed']);
 const props = withDefaults(defineProps<IModalBaseCbedProps>(), {
   listCbed: () => [],
   openModal: false,
-  getOne: false
+  getOne: false,
+  dataTestid: 'ModalBaseCbed'
 });
 
 const state = reactive({

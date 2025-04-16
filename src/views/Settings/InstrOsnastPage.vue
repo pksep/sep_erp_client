@@ -1,113 +1,167 @@
 <template>
-  <div class="main-dive" data-testid="InstrOsnastPage-Container">
-    <h3 data-testid="InstrOsnastPage-Title">
-      7. База инструмента и оснастки (типы и подтипы)
-    </h3>
-    <div class="cont" data-testid="InstrOsnastPage-Title-Cont">
-      <PaginationTable
-        ref="typeInstrumentRef"
-        title="Тип (инструмента или оснастки)"
-        is-type-table
-        :items="state.allTypeInstrument"
-        :count="state.allTypeInstrumentCount"
-        :sub-type-id="state.subTypeId"
-        :type-id="state.typeId"
-        :type="PaginationTableTypes.type"
-        @pagination-function="instrumentStore.fetchAllTypeInstrumentPagination"
-        @unmount-clear-items="clearTypeInstrument"
-        @change="clickItem"
+  <BasePage class="instr-osnast-page">
+    <template #title>База инструмента и оснастки</template>
+
+    <template #default>
+      <div class="instr-osnast-page__content">
+        <div class="instr-osnast-page__row">
+          <div class="instr-osnast-page__column">
+            <PaginationTableNew
+              ref="typeInstrumentRef"
+              title="Тип (Инструмента или оснастки)"
+              is-type-table
+              :items="state.allTypeInstrument"
+              :count="state.allTypeInstrumentCount"
+              :type-id="state.typeId"
+              :type="PaginationTableTypes.type"
+              class="instr-osnast-page__table"
+              @pagination-function="
+                instrumentStore.fetchAllTypeInstrumentPagination
+              "
+              @unmount-clear-items="unmountsClearTypeInstrument"
+              @change="clickItem"
+            />
+          </div>
+
+          <div class="instr-osnast-page__column">
+            <PaginationTableNew
+              ref="subtypeInstrumentRef"
+              :items="state.allSubtypeInstrument"
+              :count="state.allSubtypeInstrumentCount"
+              :sub-type-id="state.subTypeId"
+              :type-id="state.typeId"
+              title="Подтип"
+              :type="PaginationTableTypes.subtype"
+              class="instr-osnast-page__table"
+              @pagination-function="unmountsDebounceSubtypeFetch"
+              @unmount-clear-items="unmountsClearSubtypeInstrument"
+              @change="clickItem"
+            />
+          </div>
+        </div>
+
+        <div
+          class="instr-osnast-page__buttons"
+          data-testid="MaterialsPage-Content-Buttons"
+          v-if="state.hasAcess"
+        >
+          <YButton
+            class="instr-osnast-page__button"
+            data-testid="MaterialsPage-Content-Buttons-Button-1"
+            @click="create(InstrumentTypeEnity.TYPE)"
+          >
+            <template #left-icon>
+              <YIcon
+                :width="16"
+                :height="16"
+                name="plus16"
+                data-testid="MaterialsPage-Content-Buttons-Button-1-Icon"
+              />
+            </template>
+
+            <template #default> Создать тип</template>
+          </YButton>
+
+          <YTooltip
+            :is-can-show="!state.typeId"
+            data-testid="MaterialsPage-Content-Buttons-Tooltip-2"
+            hint="Сначала выберите Тип"
+          >
+            <YButton
+              class="instr-osnast-page__button"
+              :disabled="!state.typeId"
+              @click="create(InstrumentTypeEnity.PODTYPE)"
+              data-testid="MaterialsPage-Content-Buttons-Button-2"
+            >
+              <template #left-icon>
+                <YIcon
+                  :width="16"
+                  :height="16"
+                  name="plus16"
+                  data-testid="MaterialsPage-Content-Buttons-Button-2-Icon"
+                />
+              </template>
+
+              <template #default> Создать подтип</template>
+            </YButton>
+          </YTooltip>
+
+          <YButton
+            class="instr-osnast-page__button"
+            :disabled="!state.typeId && !state.subTypeId"
+            data-testid="MaterialsPage-Content-Buttons-Button-3"
+            @click="edit()"
+          >
+            <template #left-icon>
+              <YIcon
+                :width="16"
+                :height="16"
+                name="editing"
+                data-testid="MaterialsPage-Content-Buttons-Button-2-Icon"
+              />
+            </template>
+
+            <template #default> Редактировать</template>
+          </YButton>
+
+          <YButton
+            class="instr-osnast-page__button"
+            :disabled="!state.typeId && !state.subTypeId"
+            data-testid="MaterialsPage-Content-Buttons-Button-4"
+            @click="unmountsShowConfirmRemove"
+          >
+            <template #left-icon>
+              <YIcon
+                :width="16"
+                :height="16"
+                name="archive"
+                data-testid="MaterialsPage-Content-Buttons-Button-2-Icon"
+              />
+            </template>
+
+            <template #default> Архив</template>
+          </YButton>
+        </div>
+      </div>
+
+      <ModalAddEditInstrument
+        :parametrs="state.parametrs"
+        v-if="state.showIs"
+        @unmount-close="unmountsModal"
+        @unmount-action="unmount"
       />
 
-      <div
-        class="btn-control"
-        v-if="state.hasAcess"
-        data-testid="InstrOsnastPage-TypeInstrumentButtonControl"
+      <ModalConfirm
+        v-if="state.isShowConfirm"
+        @unmount-confirm="remove"
+        @unmount-close="unmountsModal"
       >
-        <button
-          class="btn-add btn-small"
-          @click="create('TYPE')"
-          data-testid="InstrOsnastPage-TypeInstrumentButton-Create"
-        >
-          Создать
-        </button>
-        <button
-          class="btn-small"
-          @click="edit('TYPE', 'edit')"
-          data-testid="InstrOsnastPage-TypeInstrumentButton-Edit"
-        >
-          Редактировать
-        </button>
-        <button
-          class="btn-small"
-          @click="remove('TYPE')"
-          data-testid="InstrOsnastPage-TypeInstrumentButton-Delete"
-        >
-          Удалить
-        </button>
-      </div>
-    </div>
-    <div class="cont ml-10">
-      <PaginationTable
-        ref="subtypeInstrumentRef"
-        :items="state.allSubtypeInstrument"
-        :count="state.allSubtypeInstrumentCount"
-        :sub-type-id="state.subTypeId"
-        :type-id="state.typeId"
-        title="Подтип"
-        :type="PaginationTableTypes.subtype"
-        @pagination-function="
-          instrumentStore.fetchAllSubtypeInstrumentPagination
-        "
-        @unmount-clear-items="clearSubtypeInstrument"
-        @change="clickItem"
-      />
-      <div
-        class="btn-control"
-        v-if="state.hasAcess"
-        data-testid="InstrOsnastPage-SubtypeInstrumentButtonControl"
-      >
-        <button
-          class="btn-add btn-small"
-          @click="create('PODTYPE')"
-          data-testid="InstrOsnastPage-SubtypeInstrumentButton-Create"
-        >
-          Создать
-        </button>
-        <button
-          class="btn-small"
-          @click="edit('PODTYPE', 'edit')"
-          data-testid="InstrOsnastPage-SubtypeInstrumentButton-Edit"
-        >
-          Редактировать
-        </button>
-        <button
-          class="btn-small"
-          @click="remove('PODTYPE')"
-          data-testid="InstrOsnastPage-SubtypeInstrumentButton-Delete"
-        >
-          Удалить
-        </button>
-      </div>
-    </div>
-    <ModalAddEditInstrument
-      @unmount="unmount"
-      :parametrs="state.parametrs"
-      v-if="state.showIs"
-      :key="state.keyModals"
-      :data-testid="`InstrOsnastPage-ModalAddEditInstrument${state.keyModals}`"
-    />
-    <Loader v-if="state.loader" data-testid="InstrOsnastPage-Loader" />
-  </div>
+        <template #title>Архив</template>
+
+        <template #default>
+          Вы уверены, что хотите перенести в архив “{{
+            state.choosenItemLabel
+          }}”?
+        </template>
+      </ModalConfirm>
+
+      <Loader v-if="state.loader" data-testid="InstrOsnastPage-Loader" />
+    </template>
+  </BasePage>
 </template>
 
 <script setup lang="ts">
-import { random } from 'lodash';
-import { computed, reactive, ref } from 'vue';
-import ModalAddEditInstrument from '@/components/Instrument/ModalAddEditInstrument';
+import { debounce, random } from 'lodash';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useInstrumentStore } from '@/stores/instrument';
-import PaginationTable from '@/UI/PaginationTable';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import PaginationTableNew from '@/UI/PaginationTableNew.vue';
+import ModalConfirm from '@/UI/ModalConfirm';
+import { InstrumentTypeEnity } from '@/components/Instrument/enum';
+import { IModalInstrumentActionDto } from '@/components/Instrument/interfaces/interfaces';
+import ModalAddEditInstrument from '@/components/Instrument/ModalAddEditInstrument.vue';
 
 const instrumentStore = useInstrumentStore();
 const authStore = useAuthStore();
@@ -128,6 +182,10 @@ const state = reactive({
   allSubtypeInstrumentCount: computed(
     () => instrumentStore.allSubtypeInstrumentCount
   ),
+  isShowConfirm: false,
+  choosenItemLabel: computed(
+    () => state.instrumentSubtype?.name || state.instrumentType?.name || ''
+  ),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'settings',
@@ -137,48 +195,77 @@ const state = reactive({
     )
   )
 });
+
 const subtypeInstrumentRef = ref(null);
 const typeInstrumentRef = ref(null);
-const unmount = async res => {
-  if (!res) return 0;
 
-  if (res.type == 'TYPE') {
-    if (res.action == 'edit')
+//Нужна задержка из-за дублирования запроса при обновление typeId
+// дублирование происходит при срабатывание watch внутри PaginationTableNew
+const unmountsDebounceSubtypeFetch = debounce(
+  instrumentStore.fetchAllSubtypeInstrumentPagination,
+  200
+);
+
+const unmount = async (res: IModalInstrumentActionDto): Promise<void> => {
+  if (res.type === InstrumentTypeEnity.TYPE) {
+    if (res.action == 'edit') {
       await instrumentStore.updateTInstrument({
         id: state.typeId,
         name: res.name,
         instance_type: res.instance_type
       });
+
+      state.instrumentType = await instrumentStore.getOneInstrumentType(
+        state.typeId
+      );
+    }
+
     if (res.action == 'create')
       await instrumentStore.addNewTInstrument({
         name: res.name,
         instance_type: res.instance_type
       });
   }
-  if (res.type == 'PODTYPE') {
-    if (!state.instrumentType) return 0;
+
+  if (res.type === InstrumentTypeEnity.PODTYPE) {
     if (res.action == 'create')
       await instrumentStore.addNewPTInstrument({
         name: res.name,
         parentId: state.typeId
       });
-    if (res.action == 'edit')
+
+    if (res.action == 'edit') {
       await instrumentStore.updatePTInstryment({
         id: state.subTypeId,
         name: res.name
       });
+
+      state.instrumentSubtype = await instrumentStore.getOneInstrumentSubType(
+        state.subTypeId
+      );
+    }
   }
 };
-const clearSubtypeInstrument = () => {
+
+const unmountsModal = (): void => {
+  state.showIs = false;
+  state.isShowConfirm = false;
+};
+
+const unmountsShowConfirmRemove = (): void => {
+  state.isShowConfirm = true;
+};
+const unmountsClearSubtypeInstrument = (): void => {
   instrumentStore.clearSubtypeInstrument();
 };
-const clearTypeInstrument = () => {
+const unmountsClearTypeInstrument = (): void => {
   instrumentStore.clearTypeInstrument();
 };
 
-const clickItem = async (parametrs: { id: number; type: string }) => {
-  state.loader = true;
-
+const clickItem = async (parametrs: {
+  id: number;
+  type: string;
+}): Promise<void> => {
   if (parametrs.type === PaginationTableTypes.type) {
     if (state.typeId === parametrs.id) {
       state.typeId = null;
@@ -186,42 +273,46 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
     } else {
       state.typeId = parametrs.id;
       state.instrumentType = await instrumentStore.getOneInstrumentType(
-        state.typeId
+        parametrs.id
       );
     }
-    subtypeInstrumentRef.value.clearFilters();
     state.subTypeId = null;
+    subtypeInstrumentRef.value.clearFilters();
   }
 
   if (parametrs.type === PaginationTableTypes.subtype) {
     if (state.subTypeId === parametrs.id) {
       state.subTypeId = null;
-      state.instrumentSubType = null;
+      state.instrumentSubtype = null;
     } else {
       state.subTypeId = parametrs.id;
-      state.instrumentSubType = await instrumentStore.getOneInstrumentSubType(
+      state.instrumentSubtype = await instrumentStore.getOneInstrumentSubType(
         state.subTypeId
       );
     }
   }
-
-  state.loader = false;
 };
 
-const create = (instrument, type = 'create') => {
-  if (instrument == 'PODTYPE') {
-    if (!state.instrumentType) return 0;
+const create = (instrument): void => {
+  const type = 'create';
+  if (instrument === InstrumentTypeEnity.PODTYPE) {
+    if (!state.instrumentType) return;
     state.parametrs = { instrument, type, parent: state.instrumentType };
   }
-  if (instrument == 'TYPE') state.parametrs = { instrument, type };
+  if (instrument === InstrumentTypeEnity.TYPE)
+    state.parametrs = { instrument, type };
 
   state.keyModals = random(2, 999);
   state.showIs = true;
 };
 
-const edit = async (instrument, type = 'edit') => {
-  if (instrument == 'TYPE') {
-    if (!state.instrumentType) return 0;
+const edit = (): void => {
+  let instrument: InstrumentTypeEnity = InstrumentTypeEnity.TYPE;
+  if (state.subTypeId) instrument = InstrumentTypeEnity.PODTYPE;
+
+  const type = 'edit';
+  if (instrument === InstrumentTypeEnity.TYPE) {
+    if (!state.instrumentType) return;
     state.parametrs = {
       instrument,
       type,
@@ -232,13 +323,13 @@ const edit = async (instrument, type = 'edit') => {
     };
   }
 
-  if (instrument == 'PODTYPE') {
-    if (!state.instrumentSubType) return 0;
+  if (instrument === InstrumentTypeEnity.PODTYPE) {
+    if (!state.instrumentSubtype) return;
     state.parametrs = {
       instrument,
       type,
-      parent: state.instrumentType,
-      data: { name: state.instrumentSubType.name }
+      parent: state.instrumentType || state.instrumentSubtype.instruments[0],
+      data: { name: state.instrumentSubtype.name }
     };
   }
 
@@ -246,16 +337,78 @@ const edit = async (instrument, type = 'edit') => {
   state.showIs = true;
 };
 
-const remove = async type => {
-  if (type == 'TYPE' && state.typeId)
-    await instrumentStore.removeTInstrument(state.typeId);
-  if (type == 'PODTYPE' && state.subTypeId)
-    await instrumentStore.removePTInstrument(state.subTypeId);
+const remove = async (): Promise<void> => {
+  const type = state.subTypeId
+    ? InstrumentTypeEnity.PODTYPE
+    : InstrumentTypeEnity.TYPE;
+
+  if (type === InstrumentTypeEnity.TYPE && state.typeId) {
+    const res = await instrumentStore.banTInstrumen(state.typeId);
+
+    if (res) {
+      state.typeId = null;
+      state.instrumentType = null;
+    }
+  }
+  if (type === InstrumentTypeEnity.PODTYPE && state.subTypeId) {
+    const res = await instrumentStore.banPTInstrumen(state.subTypeId);
+
+    if (res) {
+      state.subTypeId = null;
+      state.instrumentSubtype = null;
+    }
+  }
 };
+
+onMounted(async () => {
+  state.loader = true;
+  await instrumentStore.fetchAllTypeInstrumentPagination({});
+  await instrumentStore.fetchAllSubtypeInstrumentPagination({});
+  state.loader = false;
+});
 </script>
 
 <style scoped>
-.ml-10 {
-  margin-left: 10px;
+.instr-osnast-page__content {
+  width: max-content;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.instr-osnast-page__row {
+  display: flex;
+  gap: 10px;
+}
+
+.instr-osnast-page__column {
+  flex: 1 1 0;
+  width: 28.385416667vw;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.instr-osnast-page__table {
+  --table-body-max-height: calc(68vh - 120px);
+  height: 100%;
+  width: 100%;
+  padding: 15px 5px 15px 15px;
+}
+
+.instr-osnast-page__buttons {
+  align-self: flex-end;
+  display: flex;
+  gap: 10px;
+}
+
+.instr-osnast-page .instr-osnast-page__button {
+  padding: 10.5px 13px;
+  gap: 10px;
+}
+
+.instr-osnast-page .instr-osnast-page__button:first-child .icon-yui-kit {
+  display: flex;
 }
 </style>

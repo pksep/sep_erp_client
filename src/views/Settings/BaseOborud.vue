@@ -1,106 +1,175 @@
 <template>
-  <div class="main-dive" data-testid="BaseOborud">
-    <h3 data-testid="BaseOborud-Title-EquipmentBase">
-      8. База Оборудования (типы и подтипы)
-    </h3>
-    <div class="cont" data-testid="BaseOborud-EquipmentBase-WrapperTable">
-      <PaginationTable
-        ref="typeEquipmentRef"
-        title="Тип"
-        isTypeTable
-        :items="state.allEquipmentType"
-        :count="state.allEquipmentTypeCount"
-        :sub-type-id="state.subTypeId"
-        :type-id="state.typeId"
-        :type="PaginationTableTypes.type"
-        @pagination-function="equipmentStore.fetchEquipmentTypePagination"
-        @unmount-clear-items="clearEquipmentType"
-        @change="clickItem"
+  <BasePage class="base-oborud" data-testId="BaseOborud">
+    <template #title> База оборудования </template>
+
+    <template #default>
+      <div class="base-oborud__content" data-testId="BaseOborud-Content">
+        <div class="base-oborud__row" data-testId="BaseOborud-Content-Row">
+          <div
+            class="base-oborud__column"
+            data-testId="BaseOborud-Content-Column-1"
+          >
+            <PaginationTableNew
+              ref="typeEquipmentRef"
+              title="Тип"
+              isTypeTable
+              class="base-oborud__table"
+              data-testId="BaseOborud-Content-Column-1-Table"
+              :items="state.allEquipmentType"
+              :count="state.allEquipmentTypeCount"
+              :sub-type-id="state.subTypeId"
+              :type-id="state.typeId"
+              :type="PaginationTableTypes.type"
+              @pagination-function="equipmentStore.fetchEquipmentTypePagination"
+              @unmount-clear-items="unmountsClearEquipmentType"
+              @change="unmountsChange"
+            />
+          </div>
+
+          <div
+            class="base-oborud__column"
+            data-testId="BaseOborud-Content-Column-2"
+          >
+            <PaginationTableNew
+              ref="subtypeEquipmentRef"
+              title="Подтип"
+              :items="state.allEquipmentSubtype"
+              :count="state.allEquipmentSubtypeCount"
+              :sub-type-id="state.subTypeId"
+              class="base-oborud__table"
+              data-testId="BaseOborud-Content-Column-2-Table"
+              :type-id="state.typeId"
+              :type="PaginationTableTypes.subtype"
+              @pagination-function="unmountsDebounceSubtypeFetch"
+              @unmount-clear-items="unmountsClearEquipmentSubtype"
+              @change="unmountsChange"
+            />
+          </div>
+        </div>
+
+        <div
+          class="base-oborud__buttons"
+          data-testId="BaseOborud-Content-Buttons"
+          v-if="state.hasAcess"
+        >
+          <YButton
+            class="base-oborud__button"
+            data-testid="BaseOborud-Content-Buttons-Button-1"
+            @click="create(EquipmentTypeEnity.TYPE)"
+          >
+            <template #left-icon>
+              <YIcon
+                :width="16"
+                :height="16"
+                name="plus16"
+                data-testid="BaseOborud-Content-Buttons-Button-1-Icon"
+              />
+            </template>
+
+            <template #default> Создать тип</template>
+          </YButton>
+
+          <YTooltip
+            :is-can-show="!state.typeId"
+            data-testid="BaseOborud-Content-Buttons-Tooltip-2"
+            hint="Сначала выберите Тип"
+          >
+            <YButton
+              class="base-oborud__button"
+              :disabled="!state.typeId"
+              @click="create(EquipmentTypeEnity.PODTYPE)"
+              data-testid="BaseOborud-Content-Buttons-Button-2"
+            >
+              <template #left-icon>
+                <YIcon
+                  :width="16"
+                  :height="16"
+                  name="plus16"
+                  data-testid="BaseOborud-Content-Buttons-Button-2-Icon"
+                />
+              </template>
+
+              <template #default> Создать подтип</template>
+            </YButton>
+          </YTooltip>
+
+          <YButton
+            class="base-oborud__button"
+            :disabled="!state.typeId && !state.subTypeId"
+            data-testid="BaseOborud-Content-Buttons-Button-3"
+            @click="edit()"
+          >
+            <template #left-icon>
+              <YIcon
+                :width="16"
+                :height="16"
+                name="editing"
+                data-testid="BaseOborud-Content-Buttons-Button-2-Icon"
+              />
+            </template>
+
+            <template #default> Редактировать</template>
+          </YButton>
+
+          <YButton
+            class="base-oborud__button"
+            :disabled="!state.typeId && !state.subTypeId"
+            data-testid="BaseOborud-Content-Buttons-Button-4"
+            @click="showConfirmRemove"
+          >
+            <template #left-icon>
+              <YIcon
+                :width="16"
+                :height="16"
+                name="archive"
+                data-testid="BaseOborud-Content-Buttons-Button-2-Icon"
+              />
+            </template>
+
+            <template #default> Архив</template>
+          </YButton>
+        </div>
+      </div>
+
+      <ModalAddEditEquipment
+        @unmount-action="unmount"
+        @unmount-close="unmountsModal"
+        :parametrs="state.parametrs"
+        v-if="state.showIs"
+        :key="state.keyModals"
+        :data-testid="`BaseOborud-ModalAddEditEquipment${state.keyModals}`"
       />
 
-      <div
-        class="btn-control"
-        v-if="state.hasAcess"
-        data-testid="BaseOborud-EquipmentBase-Buttons"
+      <ModalConfirm
+        v-if="state.isShowConfirm"
+        @unmount-confirm="remove"
+        @unmount-close="unmountsModal"
       >
-        <button
-          data-testid="BaseOborud-Button-CreateType"
-          class="btn-add btn-small"
-          @click="create('TYPE')"
-        >
-          Создать
-        </button>
-        <button
-          data-testid="BaseOborud-Button-EditType"
-          class="btn-small"
-          @click="edit('TYPE', 'edit')"
-        >
-          Редактировать
-        </button>
-        <button
-          data-testid="BaseOborud-Button-RemoveType"
-          class="btn-small"
-          @click="remove('TYPE')"
-        >
-          Удалить
-        </button>
-      </div>
-    </div>
-    <div class="cont" data-testid="BaseOborud-subEquipmentBase-Wrapper">
-      <PaginationTable
-        ref="subtypeEquipmentRef"
-        title="Подтип"
-        :items="state.allEquipmentSubtype"
-        :count="state.allEquipmentSubtypeCount"
-        :sub-type-id="state.subTypeId"
-        :type-id="state.typeId"
-        :type="PaginationTableTypes.subtype"
-        @pagination-function="equipmentStore.fetchEquipmentSubypePagination"
-        @unmount-clear-items="clearEquipmentSubtype"
-        @change="clickItem"
-      />
-      <div class="btn-control" v-if="state.hasAcess">
-        <button
-          data-testid="BaseOborud-Button-CreatePodType"
-          class="btn-add btn-small"
-          @click="create('PODTYPE')"
-        >
-          Создать
-        </button>
-        <button
-          data-testid="BaseOborud-Button-EditPodType"
-          class="btn-small"
-          @click="edit('PODTYPE', 'edit')"
-        >
-          Редактировать
-        </button>
-        <button
-          data-testid="BaseOborud-Button-RemovePodType"
-          class="btn-small"
-          @click="remove('PODTYPE')"
-        >
-          Удалить
-        </button>
-      </div>
-    </div>
-    <ModalAddEditEquipment
-      @unmount="unmount"
-      :parametrs="state.parametrs"
-      v-if="state.showIs"
-      :key="state.keyModals"
-      :data-testid="`BaseOborud-ModalAddEditEquipment${state.keyModals}`"
-    />
-    <Loader v-if="state.loader" data-testid="BaseOborud-Loader" />
-  </div>
+        <template #title>Архив</template>
+
+        <template #default>
+          Вы уверены, что хотите перенести в архив “{{
+            state.choosenItemLabel
+          }}”?
+        </template>
+      </ModalConfirm>
+
+      <Loader v-if="state.loader" data-testid="BaseOborud-Loader" />
+    </template>
+  </BasePage>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
+import { debounce, random } from 'lodash';
 import { computed, onMounted, reactive, ref } from 'vue';
-import ModalAddEditEquipment from '@/components/Equipment/ModalAddEditEquipment';
+import ModalAddEditEquipment from '@/components/Equipment/ModalAddEditEquipment.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useEquipmentStore } from '@/stores/equipment';
-import PaginationTable from '@/UI/PaginationTable';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import PaginationTableNew from '@/UI/PaginationTableNew.vue';
+import { EquipmentTypeEnity } from '@/components/Equipment/enum';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
+import { IModalEquipmentActionDto } from '@/components/Equipment/interfaces/interfaces';
 
 const equipmentStore = useEquipmentStore();
 const authStore = useAuthStore();
@@ -113,11 +182,15 @@ const state = reactive({
   loader: false,
   typeId: null,
   subTypeId: null,
+  isShowConfirm: false,
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
   allEquipmentSubtype: computed(() => equipmentStore.allEquipmentSubtype),
   allEquipmentTypeCount: computed(() => equipmentStore.allEquipmentTypeCount),
   allEquipmentSubtypeCount: computed(
     () => equipmentStore.allEquipmentSubtypeCount
+  ),
+  choosenItemLabel: computed(
+    () => state.equipmentSubtype?.name || state.equipmentType?.name || ''
   ),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'equipment', true)
@@ -125,22 +198,32 @@ const state = reactive({
 });
 const subtypeEquipmentRef = ref(null);
 const typeEquipmentRef = ref(null);
-const unmount = async res => {
-  if (!res) return 0;
 
-  if (res.type == 'TYPE') {
-    if (res.action == 'edit')
+const unmountsModal = (): void => {
+  state.showIs = false;
+  state.isShowConfirm = false;
+};
+
+const unmount = async (res: IModalEquipmentActionDto): Promise<void> => {
+  state.loader = true;
+
+  if (res.type === EquipmentTypeEnity.TYPE) {
+    if (res.action == 'edit') {
       await equipmentStore.updateEquipmentType({
         id: state.typeId,
         name: res.name
       });
+
+      state.equipmentType = await equipmentStore.getOneEquipmentType(
+        state.typeId
+      );
+    }
     if (res.action == 'create')
       await equipmentStore.addEquipmentType({ name: res.name });
   }
 
-  if (res.type == 'PODTYPE') {
+  if (res.type === EquipmentTypeEnity.PODTYPE) {
     if (res.action == 'create') {
-      if (!state.equipmentType) return 0;
       await equipmentStore.createEquipmentPT({
         name: res.name,
         parentId: state.typeId
@@ -151,13 +234,27 @@ const unmount = async res => {
         id: state.subTypeId,
         name: res.name
       });
+
+      state.equipmentSubtype = await equipmentStore.getOneEquipmentPType(
+        state.subTypeId
+      );
     }
   }
+  state.loader = false;
 };
 
-const clickItem = async (parametrs: { id: number; type: string }) => {
-  state.loader = true;
+const showConfirmRemove = (): void => {
+  state.isShowConfirm = true;
+};
 
+//Нужна задержка из-за дублирования запроса при обновление typeId
+// дублирование происходит при срабатывание watch внутри PaginationTableNew
+const unmountsDebounceSubtypeFetch = debounce(
+  equipmentStore.fetchEquipmentSubtypePagination,
+  200
+);
+
+const unmountsChange = async (parametrs: { id: number; type: string }) => {
   if (parametrs.type === PaginationTableTypes.type) {
     if (state.typeId === parametrs.id) {
       state.typeId = null;
@@ -183,31 +280,35 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
       );
     }
   }
-
-  state.loader = false;
 };
-const clearEquipmentType = () => {
+const unmountsClearEquipmentType = () => {
   equipmentStore.clearEquipmentType();
 };
-const clearEquipmentSubtype = () => {
+const unmountsClearEquipmentSubtype = () => {
   equipmentStore.clearEquipmentSubtype();
 };
 
-const create = (equipment, type = 'create') => {
-  if (equipment == 'PODTYPE') {
-    if (!state.equipmentType) return 0;
+const create = (equipment: EquipmentTypeEnity): void => {
+  const type = 'create';
+  if (equipment === EquipmentTypeEnity.PODTYPE) {
+    if (!state.equipmentType) return;
     state.parametrs = { equipment, type, parent: state.equipmentType };
   }
 
-  if (equipment == 'TYPE') state.parametrs = { equipment, type };
+  if (equipment === EquipmentTypeEnity.TYPE)
+    state.parametrs = { equipment, type };
 
   state.keyModals = random(1, 999);
   state.showIs = true;
 };
 
-const edit = async (equipment, type = 'edit') => {
-  if (equipment == 'TYPE') {
-    if (!state.equipmentType) return 0;
+const edit = (): void => {
+  let equipment: EquipmentTypeEnity = EquipmentTypeEnity.TYPE;
+  if (state.subTypeId) equipment = EquipmentTypeEnity.PODTYPE;
+  const type = 'edit';
+
+  if (equipment === EquipmentTypeEnity.TYPE) {
+    if (!state.equipmentType) return;
     state.parametrs = {
       equipment,
       type,
@@ -215,12 +316,12 @@ const edit = async (equipment, type = 'edit') => {
     };
   }
 
-  if (equipment == 'PODTYPE') {
-    if (!state.equipmentSubtype) return 0;
+  if (equipment === EquipmentTypeEnity.PODTYPE) {
+    if (!state.equipmentSubtype) return;
     state.parametrs = {
       equipment,
       type,
-      parent: state.equipmentType,
+      parent: state.equipmentType || state.equipmentSubtype.equipmentTypes[0],
       data: { name: state.equipmentSubtype.name }
     };
   }
@@ -229,11 +330,28 @@ const edit = async (equipment, type = 'edit') => {
   state.showIs = true;
 };
 
-const remove = async type => {
-  if (type == 'TYPE' && state.typeId)
-    await equipmentStore.removeEquipmentType(state.typeId);
-  if (type == 'PODTYPE' && state.subTypeId)
-    await equipmentStore.removeEquipmentPType(state.subTypeId);
+const remove = async (): Promise<void> => {
+  state.loader = true;
+  const type = state.subTypeId
+    ? EquipmentTypeEnity.PODTYPE
+    : EquipmentTypeEnity.TYPE;
+
+  if (type === EquipmentTypeEnity.TYPE && state.typeId) {
+    const res = await equipmentStore.banEquipmentType(state.typeId);
+    if (res) {
+      state.typeId = null;
+      state.equipmentType = null;
+    }
+  }
+
+  if (type === EquipmentTypeEnity.PODTYPE && state.subTypeId) {
+    const res = await equipmentStore.banEquipmentPType(state.subTypeId);
+    if (res) {
+      state.subTypeId = null;
+      state.equipmentSubtype = null;
+    }
+  }
+  state.loader = false;
 };
 
 onMounted(async () => {
@@ -243,3 +361,48 @@ onMounted(async () => {
   state.loader = false;
 });
 </script>
+
+<style scoped>
+.base-oborud__content {
+  width: max-content;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.base-oborud__row {
+  display: flex;
+  gap: 10px;
+}
+
+.base-oborud__column {
+  flex: 1 1 0;
+  width: 28.385416667vw;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.base-oborud__table {
+  --table-body-max-height: calc(68vh - 120px);
+  height: 100%;
+  width: 100%;
+  padding: 15px 5px 15px 15px;
+}
+
+.base-oborud__buttons {
+  align-self: flex-end;
+  display: flex;
+  gap: 10px;
+}
+
+.base-oborud .base-oborud__button {
+  padding: 10.5px 13px;
+  gap: 10px;
+}
+
+.base-oborud .base-oborud__button:first-child .icon-yui-kit {
+  display: flex;
+}
+</style>

@@ -1,3 +1,4 @@
+import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
   EnumRequisitesUserType
@@ -7,7 +8,9 @@ export default {
   views: {
     settings: {
       unitsOfMeasurement: 'Единицы измерения',
-      technologicalProcessOperations: 'Операции технологического процесса'
+      technologicalProcessOperations: 'Операции технологического процесса',
+      priceHors: 'Стоимость норма-час',
+      uthetWorkTime: 'Учёт рабочего времени'
     }
   },
   roles: {
@@ -156,11 +159,12 @@ export default {
     'short record': 'Краткая запись'
   },
   entityNames: {
-    [ActionEntityTypes.product]: 'Продукт',
+    all: 'Все',
+    [ActionEntityTypes.product]: 'Изделие',
     [ActionEntityTypes.cbed]: 'Сборочная единица',
     [ActionEntityTypes.rack]: 'Стеллаж',
     [ActionEntityTypes.tools]: 'Инструменты',
-    [ActionEntityTypes.shcomplit]: 'Отгруженные Заказы',
+    [ActionEntityTypes.shcomplit]: 'Отгрузка покупателю',
     [ActionEntityTypes.detal]: 'Деталь',
     [ActionEntityTypes.equipment]: 'Оборудование',
     [ActionEntityTypes.provider]: 'Поставщик',
@@ -170,7 +174,7 @@ export default {
     [ActionEntityTypes.tech_process]: 'Технологический процесс',
     [ActionEntityTypes.buyer]: 'Покупатель',
     [ActionEntityTypes.inventary]: 'Инвентарь',
-    [ActionEntityTypes.shipment]: 'Отгрузка',
+    [ActionEntityTypes.shipment]: 'Задача на отгрузку',
     [ActionEntityTypes.metaloworking]: 'Металлообработка',
     [ActionEntityTypes.ass]: 'Сборка',
     [ActionEntityTypes.assembly_kit]: 'Комплект сборки',
@@ -185,7 +189,9 @@ export default {
     [ActionEntityTypes.waybill]: 'Приход на склад',
     [ActionEntityTypes.deliveries]: 'Поставки',
     [ActionEntityTypes.production_task]: 'Производственная задача',
-    [ActionEntityTypes.type_operation]: 'Тип операции'
+    [ActionEntityTypes.type_operation]: 'Тип операции',
+    [ActionEntityTypes.contact]: 'Контакт',
+    [ActionEntityTypes.company]: 'Компания'
   },
   staff: {
     table: {
@@ -220,5 +226,28 @@ export default {
         responsible: 'Ответственные лица'
       }
     }
+  },
+  uthetWorkTime: {
+    table: {
+      headers: {
+        mounth: 'Месяц',
+        countWorkDay: 'Кол-во рабочих дней',
+        workHours: 'Рабочие часы'
+      }
+    }
+  },
+  months: {
+    [MonthEnum.january]: 'Январь',
+    [MonthEnum.february]: 'Февраль',
+    [MonthEnum.march]: 'Март',
+    [MonthEnum.april]: 'Апрель',
+    [MonthEnum.may]: 'Май',
+    [MonthEnum.june]: 'Июнь',
+    [MonthEnum.july]: 'Июль',
+    [MonthEnum.august]: 'Август',
+    [MonthEnum.september]: 'Сентябрь',
+    [MonthEnum.october]: 'Октябрь',
+    [MonthEnum.november]: 'Ноябрь',
+    [MonthEnum.december]: 'Декабрь'
   }
 };

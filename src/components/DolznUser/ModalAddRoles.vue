@@ -2,6 +2,7 @@
   <YModal
     :open="state.openModal"
     @close="destroyModalF"
+    class="old-modals"
     :data-testid="props.dataTestid"
   >
     <h3 data-testid="ModalAddRoles-RightMenuModal-Headings">

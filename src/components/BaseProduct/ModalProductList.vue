@@ -2,6 +2,7 @@
   <YModal
     :open="state.openModal"
     @close="closeModal"
+    class="old-modals"
     :data-testid="props.dataTestid"
   >
     <h3 data-testid="ModalProductList-BelongingTitle">Принадлежность</h3>

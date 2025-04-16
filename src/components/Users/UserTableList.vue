@@ -1,9 +1,10 @@
 <template>
   <div class="user-table-list" :data-testid="props.dataTestid">
     <div
+      ref="tableScrollElement"
       class="table-yui-kit__border user-table-list__scroll-table"
-      @scroll="callPagination"
       data-testid="UserTableList-ScrollTable"
+      @scroll="callPagination"
     >
       <table class="table-yui-kit" data-testid="UserTableList-Table">
         <thead
@@ -136,7 +137,14 @@
  */
 
 import { handleScroll } from '@/utils/pagination';
-import { computed, onMounted, reactive, watch } from 'vue';
+import {
+  computed,
+  nextTick,
+  onMounted,
+  reactive,
+  useTemplateRef,
+  watch
+} from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { IUserTableListProps } from '@/components/Users/interfaces/interfaces';
 
@@ -164,6 +172,8 @@ const state = reactive({
   checked: {},
   selectUsers: []
 });
+
+const tableScrollRef = useTemplateRef('tableScrollElement');
 
 const getCheckAll = (arr: boolean[]): boolean =>
   arr.length > 0 && arr.every(val => val);
@@ -215,17 +225,6 @@ const getCheckUser = (val: boolean, user): void => {
     userItem => userItem.id === user.id
   );
 
-  if (props.getOne) {
-    state.selectUsers = [
-      {
-        id: user.id,
-        tabel: user.tabel,
-        login: user.login
-      }
-    ];
-    return;
-  }
-
   if (state.checked[user.id] && itemParent) {
     state.selectUsers = [
       ...state.selectUsers,
@@ -262,7 +261,22 @@ const fetchUsersWithPagination = async (): Promise<any> => {
 const paginationFetch = async (): Promise<any> => {
   state.currentPage++;
   const res = await fetchUsersWithPagination();
+  filterUsers();
+
   return res;
+};
+
+const callPaginationInstance = async (): Promise<void> => {
+  if (tableScrollRef.value) {
+    nextTick(async () => {
+      if (
+        tableScrollRef.value.clientHeight >= tableScrollRef.value.scrollHeight
+      ) {
+        await paginationFetch();
+        filterUsers();
+      }
+    });
+  }
 };
 
 const callPagination = (event: Event): void => {
@@ -300,7 +314,9 @@ const filterUsers = (): void => {
 
 const returnUsers = (): void => {
   filterUsers();
+
   emits('unmountUserToShow', state.selectUsers);
+  callPaginationInstance();
 };
 
 onMounted(async () => {
@@ -319,6 +335,8 @@ onMounted(async () => {
       filterUsers();
     }
   }
+
+  await callPaginationInstance();
   state.loader = false;
 });
 </script>

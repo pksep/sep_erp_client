@@ -21,7 +21,6 @@
                 class="add-order-component__input initial"
                 :min="1"
                 v-model="state.kol"
-                :disabled="state.isCustomProduct"
               />
 
               <label for="bron">Выделить в поиске</label>
@@ -586,7 +585,9 @@ const saveOrder = async () => {
 
     if (res) {
       showMessage('', 'Заказ успешно создан!', 's');
-      router.push(`/addorder/true/false/${res.id}`);
+      router.replace(`/addorder/true/false/${res.id}`).then(() => {
+        window.location.reload();
+      });
     } else {
       showMessage('', 'Произошла ошибка при создании заказа', 'e');
     }
