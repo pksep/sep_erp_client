@@ -57,11 +57,12 @@ import {
   toRefs,
   watch,
   nextTick,
-  computed
+  computed,
+  ComputedRef
 } from 'vue';
 import { handleScroll } from '@/utils/pagination';
-import { MaterialEntitiesTypes } from './enums/enums.ts';
 import { ITableMaterialProps } from '@/components/Materials/interfaces/interfaces';
+import { MaterialEntitiesTypes } from '@/components/Materials/enums/enums';
 
 const emit = defineEmits(['unmountClearItems', 'paginationFunction', 'change']);
 
@@ -98,7 +99,7 @@ const {
   materialId
 } = toRefs(props);
 
-const isActiveRow = (mat: any): boolean => {
+const isActiveRow = (mat: any): ComputedRef<boolean> => {
   return computed(() => {
     if (
       type.value === MaterialEntitiesTypes.materialType &&

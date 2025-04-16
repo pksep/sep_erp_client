@@ -119,14 +119,14 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { reactive, ref, watchEffect } from 'vue';
-import TableSpecification from '@/components/Specification/TableSpecification';
-import ModalComplect from '@/components/BaseProduct/ModalComplect';
-import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
-import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
-import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
+import TableSpecification from '@/components/Specification/TableSpecification.vue';
+import ModalComplect from '@/components/BaseProduct/ModalComplect.vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal.vue';
+import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed.vue';
+import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial.vue';
 
 import type { ISpecificationProps } from '@/components/Specification/interfaces/interfaces';
 import { ActionEntityTypes, IzdType } from '@sep-erp-server/zod-shared';

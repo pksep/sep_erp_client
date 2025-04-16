@@ -5,6 +5,9 @@ export interface IModalAddRolesProps extends IDataTestidProp {
   parametrs: {
     type: 'create' | 'edit';
     role: IRole | null;
+    id: number;
+    name: string;
+    description: string;
   };
 }
 

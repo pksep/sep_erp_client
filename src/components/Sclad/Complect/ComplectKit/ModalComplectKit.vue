@@ -169,7 +169,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import { useModal } from '@/extensions/use-modal';
-import ModalUsersList from '@/components/Users/ModalListUser';
+import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useAssembleStore } from '@/stores/assemble';

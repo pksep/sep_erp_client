@@ -189,7 +189,7 @@
 </template>
 <script setup lang="ts">
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
-import ModalPromptMini from '@/UI/ModalPromptMini';
+import ModalPromptMini from '@/UI/ModalPromptMini.vue';
 import useRevisionTable from '@/extensions/use-revision-table';
 import { reactive, onMounted, computed, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
