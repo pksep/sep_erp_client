@@ -28,6 +28,7 @@ import { useFilesStore } from '@/stores/files';
 import { IFile } from '@/stores/interfaces/files';
 import { IUserData } from '@/stores/interfaces/users';
 import { useUsersStore } from '@/stores/users';
+import { showMessage } from '@/utils';
 import getFormData from '@/utils/formData/get-form-data';
 import { computed, onMounted, reactive } from 'vue';
 import { useRoute } from 'vue-router';
@@ -133,6 +134,9 @@ const unmountsSaveUser = async (
       const newUser = await userStore.getUserById(res.id);
 
       state.userData = newUser;
+      showMessage('', 'Пользователь успешно создан', 's');
+    } else {
+      showMessage('', 'Ошибка создания пользователя', 'e');
     }
 
     if (files.deleteFiles) await deleteFiles(files.deleteFiles);

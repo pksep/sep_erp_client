@@ -999,7 +999,6 @@ onMounted(async () => {
 
 :deep(fieldset.users-block__textarea textarea.input-yui-kit__input) {
   height: 127px;
-  font-size: 16px;
   color: #181818;
 }
 
@@ -1160,7 +1159,6 @@ onMounted(async () => {
 .users-block__block
   .user-contact-info
   :deep(fieldset.input-yui-kit input.input-yui-kit__input) {
-  font-size: 16px;
   padding: 4.5px 30px 4.5px 14px;
 }
 

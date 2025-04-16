@@ -285,6 +285,9 @@ const unmountsSaveUser = async (
       }
 
       state.userData = newUser;
+      showMessage('', 'Пользователь успешно обновлен', 's');
+    } else {
+      showMessage('', 'Ошибка обновления пользователя', 'e');
     }
   } else if (state.selectStatus === 'create') {
     if (form.newPassword) {
@@ -299,6 +302,9 @@ const unmountsSaveUser = async (
         state.selectUser =
           users.value.find(user => user.id === newUser.id) || null;
       });
+      showMessage('', 'Пользователь успешно создан', 's');
+    } else {
+      showMessage('', 'Ошибка создания пользователя', 'e');
     }
   }
 
