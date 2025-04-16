@@ -80,6 +80,7 @@ import NotFound from '@/views/UI/NotFound.vue';
 import AddOrder from '@/views/IssueShipment/AddOrder.vue';
 import settingsRoute from '@/router/routes/settings';
 import { RouteRecordRaw } from 'vue-router';
+import profileRoute from '@/router/routes/profile';
 
 /**
  * Объект со всеми роутами
@@ -446,22 +447,13 @@ export const routes: RouteRecordRaw[] = [
     component: BaseCompany
   },
   settingsRoute,
+  profileRoute,
   {
     path: '/employee/:action/:id',
     name: 'Добавить Пользователя',
     component: AddEditUser,
     props: true
   },
-  // {
-  //   path: '/employee',
-  //   name: 'Пользователи',
-  //   component: UsersPage
-  // },
-  // {
-  //   path: '/edizm',
-  //   name: 'Единицы измерений',
-  //   component: EdizmPage
-  // },
   {
     path: '/materials/:instance',
     name: 'Материалы',

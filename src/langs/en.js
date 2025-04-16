@@ -8,7 +8,8 @@ export default {
     settings: {
       unitsOfMeasurement: 'Units of measurement',
       technologicalProcessOperations: 'Technological process operations'
-    }
+    },
+    profile: 'My profile'
   },
   roles: {
     title: {

@@ -147,6 +147,7 @@ export interface IUserContactInfoEntity {
   isShow?: boolean;
   isEdit?: boolean;
   isCreated?: boolean;
+  hasAccess?: boolean;
   user: IUserForm;
 }
 

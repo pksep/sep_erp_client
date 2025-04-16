@@ -14,7 +14,7 @@
           data-testId="UsersBlock-Block-1-Header-Head"
         >
           <div
-            v-if="isShow"
+            v-if="isShow || !hasAccess"
             class="users-block__name"
             data-testId="UsersBlock-Block-1-Header-Head-Name"
           >
@@ -22,7 +22,7 @@
           </div>
 
           <YInput
-            v-if="isCreated || isEdit"
+            v-if="(isCreated || isEdit) && hasAccess"
             v-model="user.initial"
             class="users-block__input minor"
             :class="errorClass.initial"
@@ -67,7 +67,7 @@
             >
 
             <YCheckbox
-              :disabled="!isCanRemote"
+              :disabled="!isCanRemote || !hasAccess"
               v-model="user.remote_work"
               class="users-block__checkbox"
               data-testId="UsersBlock-Block-1-Header-Attr-Label-Checkbox"
@@ -86,6 +86,7 @@
         :error-class
         :password-name
         :birthday
+        :has-access
         :date-work-up
         :options-role
         :current-role
@@ -99,6 +100,7 @@
         :is-show
         :is-edit
         :is-created
+        :has-access
         @unmount-change-requisit-type="unmountsChangeRequisitType"
         @unmount-create-additional-info="unmountsCreateAdditionalInfo"
         @unmount-delete-additional-info="unmountsDeleteAdditionalInfo"
@@ -118,7 +120,7 @@
         </div>
 
         <YTextarea
-          :readonly="isShow"
+          :readonly="isShow || !hasAccess"
           v-model="user.primetch"
           type="minor"
           placeholder="Введите примечание"
@@ -137,7 +139,7 @@
         </div>
 
         <YTextarea
-          :readonly="isShow"
+          :readonly="isShow || !hasAccess"
           v-model="user.haracteristic"
           type="minor"
           placeholder="Введите характеристики"
@@ -208,7 +210,7 @@
 
             <YButton
               :disabled="!state.choosenFiles.length"
-              v-if="isEdit || isCreated"
+              v-if="(isEdit || isCreated) && hasAccess"
               class="users-block__button"
               data-testId="UsersBlock-Block-4-Flex-column-Buttons-Delete"
               @click="unmountsDeleteFiles"
@@ -228,14 +230,14 @@
           </div>
 
           <FileUpload
-            v-if="isEdit || isCreated"
+            v-if="(isEdit || isCreated) && hasAccess"
             multiple
             data-testId="UsersBlock-Block-4-Flex-column-FileUpload"
             @unmount-change="unmountsChooseFile"
           />
 
           <YButton
-            v-if="isCreated || isEdit"
+            v-if="(isCreated || isEdit) && hasAccess"
             class="users-block__button users-block__button_end"
             data-testId="UsersBlock-Block-4-Flex-column-AddFromBase"
             @click="unmountsShowFileBaseModal"
@@ -292,12 +294,13 @@
         type="outline"
         data-testId="UsersBlock-Bottom-Cancel"
         @click="rejectSave"
-        >Отменить</YButton
       >
+        Отменить
+      </YButton>
 
-      <YButton data-testId="UsersBlock-Bottom-Save" @click="saveData"
-        >Сохранить</YButton
-      >
+      <YButton data-testId="UsersBlock-Bottom-Save" @click="saveData">
+        Сохранить
+      </YButton>
     </div>
 
     <ModalAddFile
@@ -373,12 +376,14 @@ import { nextTick, reactive } from 'vue';
 import { computed, onMounted, toRaw, useTemplateRef, watch } from 'vue';
 import StableContactInfo from '@/components/Users/StableContactInfo.vue';
 import RequisitsContactInfo from '@/components/Users/RequisitsContactInfo.vue';
+import { useAuthStore } from '@/stores/auth';
 
 defineOptions({
   name: 'UsersBlock'
 });
 const markTable = useMarkTable();
 const useRoles = useRolesStore();
+const authStore = useAuthStore();
 const {
   user,
   errorClass,
@@ -404,6 +409,10 @@ const props = withDefaults(defineProps<IUsersBlockProps>(), {
   type: 'show'
 });
 const emit = defineEmits<IUsersBlockEmit>();
+
+const hasAccess = computed(() =>
+  authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
+);
 
 const computedMarkResultFetch = computed<TMarkResultFetch>(() => {
   const result: TMarkResultFetch = {

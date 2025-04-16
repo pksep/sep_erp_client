@@ -5,13 +5,13 @@
   >
     <UserRowInfo
       :data-testId="`StableContactInfo-${state.id}-RowInfo`"
-      :can-edit="!isShow"
+      :can-edit="!isShow && hasAccess"
       :is-show-delete="false"
     >
       <template #title>Должность</template>
 
       <template #default>
-        <template v-if="isShow">
+        <template v-if="isShow || !hasAccess">
           {{ currentRole?.value }}
         </template>
 
@@ -30,13 +30,13 @@
 
     <UserRowInfo
       :data-testId="`StableContactInfo-${state.id}-RowInfo-2`"
-      :can-edit="!isShow"
+      :can-edit="!isShow && hasAccess"
       :is-show-delete="false"
     >
       <template #title>Табельный номер</template>
 
       <template #default>
-        <template v-if="isShow">
+        <template v-if="isShow || !hasAccess">
           {{ user.tabel }}
         </template>
 
@@ -54,13 +54,13 @@
 
     <UserRowInfo
       :data-testId="`StableContactInfo-${state.id}-RowInfo-3`"
-      :can-edit="!isShow"
+      :can-edit="!isShow && hasAccess"
       :is-show-delete="false"
     >
       <template #title>Логин</template>
 
       <template #default>
-        <template v-if="isShow">
+        <template v-if="isShow || !hasAccess">
           {{ user.login }}
         </template>
 
@@ -78,13 +78,13 @@
 
     <UserRowInfo
       :data-testId="`StableContactInfo-${state.id}-RowInfo-4`"
-      :can-edit="!isShow"
+      :can-edit="!isShow && hasAccess"
       :is-show-delete="false"
     >
       <template #title>Дата приема на работу</template>
 
       <template #default>
-        <template v-if="isShow">
+        <template v-if="isShow || !hasAccess">
           {{ user.dateUnWork }}
         </template>
 
@@ -101,13 +101,13 @@
 
     <UserRowInfo
       :data-testId="`StableContactInfo-${state.id}-RowInfo-5`"
-      :can-edit="!isShow"
+      :can-edit="!isShow && hasAccess"
       :is-show-delete="false"
     >
       <template #title>День рождения</template>
 
       <template #default>
-        <template v-if="isShow">
+        <template v-if="isShow || !hasAccess">
           {{ user.birthday }}
         </template>
 
@@ -124,14 +124,14 @@
 
     <UserRowInfo
       :data-testId="`StableContactInfo-${state.id}-RowInfo-6`"
-      :can-edit="!isShow"
+      :can-edit="!isShow && hasAccess"
       :is-show-delete="false"
       v-if="!isShow"
     >
       <template #title>{{ passwordName }}</template>
 
       <template #default>
-        <template v-if="isShow">
+        <template v-if="isShow || !hasAccess">
           {{ user.newPassword }}
         </template>
 
@@ -166,7 +166,8 @@ defineOptions({
 withDefaults(defineProps<IStableContactInfoProps>(), {
   isShow: true,
   isCreated: false,
-  isEdit: false
+  isEdit: false,
+  hasAccess: false
 });
 const emit = defineEmits<IStableContactInfoEmit>();
 

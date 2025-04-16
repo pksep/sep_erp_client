@@ -1,20 +1,20 @@
 <template>
   <UserContactInfo
     class="requisits-contact-info"
-    :can-create="isEdit || isCreated"
+    :can-create="(isEdit || isCreated) && hasAccess"
     data-testId="UsersBlock-Block-2-ContactInfo-2"
     @unmount-create="unmountsCreateAdditionalInfo"
   >
     <UserRowInfo
       data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-1"
-      :can-edit="!isShow"
+      :can-edit="!isShow && hasAccess"
     >
       <template #title>{{
         $tt(`staff.requisites`, user?.requisites?.[0]?.title.type)
       }}</template>
 
       <template #default>
-        <template v-if="isShow">
+        <template v-if="isShow || !hasAccess">
           {{ user?.requisites?.[0]?.value }}
         </template>
 
@@ -31,14 +31,14 @@
 
     <UserRowInfo
       data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-5"
-      :can-edit="!isShow"
+      :can-edit="!isShow && hasAccess"
     >
       <template #title>{{
         $tt(`staff.requisites`, user?.requisites?.[4]?.title.type)
       }}</template>
 
       <template #default>
-        <template v-if="isShow">
+        <template v-if="isShow || !hasAccess">
           {{ user?.requisites?.[4]?.value }}
         </template>
 
@@ -55,14 +55,14 @@
 
     <UserRowInfo
       data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-4"
-      :can-edit="!isShow"
+      :can-edit="!isShow && hasAccess"
     >
       <template #title>{{
         $tt(`staff.requisites`, user?.requisites?.[3]?.title.type)
       }}</template>
 
       <template #default>
-        <template v-if="isShow">
+        <template v-if="isShow || !hasAccess">
           {{ user?.requisites?.[3]?.value }}
         </template>
 
@@ -79,14 +79,14 @@
 
     <UserRowInfo
       data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-2"
-      :can-edit="!isShow"
+      :can-edit="!isShow && hasAccess"
     >
       <template #title>{{
         $tt(`staff.requisites`, user?.requisites?.[1]?.title.type)
       }}</template>
 
       <template #default>
-        <template v-if="isShow">
+        <template v-if="isShow || !hasAccess">
           {{ user?.requisites?.[1]?.value }}
         </template>
 
@@ -103,7 +103,7 @@
 
     <UserRowInfo
       data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-3"
-      :can-edit="!isShow"
+      :can-edit="!isShow && hasAccess"
       ref="userRowInfoRef"
     >
       <template #title>{{
@@ -111,7 +111,7 @@
       }}</template>
 
       <template #default>
-        <template v-if="isShow">
+        <template v-if="isShow || !hasAccess">
           {{ user?.requisites?.[2]?.value }}
         </template>
 
@@ -131,12 +131,12 @@
       :key="idx"
       can-delete
       type="additional"
-      :can-edit="!isShow"
+      :can-edit="!isShow && hasAccess"
       :data-testId="`UsersBlock-Block-2-ContactInfo-2-RowInfo-${idx + 5}`"
       @unmount-delete="unmountsDeleteAdditionalInfo(info)"
     >
       <template #title>
-        <template v-if="isShow">
+        <template v-if="isShow || !hasAccess">
           {{ $tt('staff.requisites', info.title.type) }}
         </template>
 
@@ -152,7 +152,7 @@
       </template>
 
       <template #default>
-        <template v-if="isShow">
+        <template v-if="isShow || !hasAccess">
           {{ info.value }}
         </template>
 

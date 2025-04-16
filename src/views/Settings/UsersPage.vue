@@ -270,7 +270,7 @@ const unmountsSaveUser = async (
 
   if (state.selectStatus === 'edit') {
     if (form.newPassword) {
-      formData.append('new_password', form.newPassword);
+      formData.append('newPassword', form.newPassword);
     }
 
     formData.append('id', String(state.selectUser.id));
