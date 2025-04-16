@@ -87,10 +87,11 @@
             :table-specification="state.tableSpecification"
             :type="props.is"
             :disabled="props.action !== ActionsEnum.update"
-            @unmount-response-list="responseList"
             :izd="state.obj"
             :key="state.obj.id"
             data-testid="Editor-Specification"
+            @unmount-response-list="responseList"
+            @unmount-draggable-list="unmountDraggable"
           />
         </section>
         <section class="editor__characteristic">
@@ -212,7 +213,7 @@ import { useSpecificationItems } from '@/extensions/items/table-specification-it
 import { unwrapTitle } from '@/utils';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
 import CharacteristicTable from '@/components/Editor/CharacteristicTable';
-import Specification from '@/components/Specification/Specification';
+import Specification from '@/components/Specification/Specification.vue';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import NodeTable from '@/components/FileBase/NodeTable';
@@ -227,6 +228,7 @@ import {
   defaultParametrsDetal
 } from '@/extensions/items/default-values';
 import { useTechProcess } from '@/stores/techprocess';
+import { specificationItemsType } from '@/extensions/interface/interface';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -349,6 +351,17 @@ const unmountTechProcess = (techProcesses): void => {
   }
 
   state.obj.parametrs = result;
+};
+
+const unmountDraggable = (data: specificationItemsType[]): void => {
+  if (props.is === ActionEntityTypes.detal) {
+    state.obj.list.material = data[0].entities;
+  } else {
+    state.obj.list.cbed = data[0].entities;
+    state.obj.list.detal = data[1].entities;
+    state.obj.list.pokDet = data[2].entities;
+    state.obj.list.material = data[3].entities;
+  }
 };
 
 const checkDesignationUniq = async () => {
@@ -507,14 +520,16 @@ const save = async (): Promise<void> => {
     );
   }
   if (props.is !== ActionEntityTypes.detal) {
-    state.formData.append('listDetal', JSON.stringify(state.obj.list.detal));
-    state.formData.append('listCbed', JSON.stringify(state.obj.list.cbed));
-    state.formData.append('listPokDet', JSON.stringify(state.obj.list.pokDet));
+    const cbedWithOrder = getEnititiesWithOrder(state.obj.list.cbed);
+    const detalWithOrder = getEnititiesWithOrder(state.obj.list.detal);
+    const pokDetWithOrder = getEnititiesWithOrder(state.obj.list.pokDet);
+
+    state.formData.append('listDetal', JSON.stringify(detalWithOrder));
+    state.formData.append('listCbed', JSON.stringify(cbedWithOrder));
+    state.formData.append('listPokDet', JSON.stringify(pokDetWithOrder));
   }
-  state.formData.append(
-    'materialList',
-    JSON.stringify(state.obj.list.material)
-  );
+  const materialWithOrder = getEnititiesWithOrder(state.obj.list.material);
+  state.formData.append('materialList', JSON.stringify(materialWithOrder));
 
   if (props.is === ActionEntityTypes.detal) {
     state.obj.matZag && state.formData.append('mat_zag', state.obj.matZag.id);
@@ -556,6 +571,21 @@ const updateArrayObjects = (
     });
   }
   return targetObj;
+};
+
+const getEnititiesWithOrder = (
+  entities: any[]
+): (any & { order: number })[] => {
+  const result = entities.map((entity, idx) => {
+    let { order, ...args } = entity;
+    order = idx;
+    return {
+      order: order,
+      ...args
+    };
+  });
+
+  return result;
 };
 
 const fillCharacteriticWithUpdate = (): void => {
