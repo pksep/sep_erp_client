@@ -1,6 +1,7 @@
 <template>
   <YModal :open="state.openModal" class="modal" @close="closeModal">
-    <div v-if="!state.loader && state.deepSpetification">
+    <ModalLoader v-if="state.loader" />
+    <div v-else>
       <div id="modal_complect">
         <h3 class="modal-complect__title">Полная спецификация</h3>
 
@@ -423,6 +424,7 @@ import { isImage, IzdType } from '@sep-erp-server/zod-shared';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import { printPage } from '@/utils/print';
+import ModalLoader from '@/UI/ModalLoader.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -537,6 +539,8 @@ onBeforeMount(async () => {
     is_appended_parent_attr: true
   };
 
+  state.openModal = true;
+
   state.loader = true;
 
   state.deepSpetification =
@@ -550,7 +554,11 @@ onBeforeMount(async () => {
           ...incldes
         });
 
-  if (!state.deepSpetification) return showMessage('', 'Произошла ошибка', 'w');
+  if (!state.deepSpetification) {
+    state.openModal = false;
+    state.loader = false;
+    return showMessage('', 'Произошла ошибка', 'w');
+  }
 
   state.cbeds = state.deepSpetification.cbedGraph;
   state.detals = state.deepSpetification.detalsGraph.map(detal => {
@@ -586,7 +594,6 @@ onBeforeMount(async () => {
   state.materials.two = filterMaterials(state.deepSpetification, 2);
   state.materials.three = filterMaterials(state.deepSpetification, 3);
 
-  state.openModal = true;
   state.loader = false;
 });
 </script>
