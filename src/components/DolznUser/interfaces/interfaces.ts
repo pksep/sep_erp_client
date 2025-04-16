@@ -1,10 +1,28 @@
+import { IRole } from '@/stores/interfaces/roles/interface';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface IModalAddRolesProps extends IDataTestidProp {
   parametrs: {
     type: 'create' | 'edit';
-    id: number;
-    name: string;
-    description: string;
+    role: IRole | null;
   };
+}
+
+export interface IModalRoleActionDto {
+  name: string;
+  description: string;
+}
+
+export interface IModalAddRolesEmit {
+  (e: 'unmount-cancel'): void;
+  (e: 'unmount-action', data: IModalRoleActionDto);
+}
+
+export interface ITableDolznProps {
+  roles: IRole[];
+  choosedRole: IRole | null;
+}
+
+export interface ITableDolznEmit {
+  (e: 'unmount-choose', value: IRole | null): void;
 }

@@ -832,7 +832,7 @@ onMounted(async () => {
   display: inline-grid;
   grid-auto-flow: column;
   align-items: center;
-  gap: 5px;
+  gap: 10px;
   height: 40px;
 
   &.is_custom {

@@ -15,9 +15,24 @@
       :list-detal="props.listDetal"
     >
       <template v-slot:header>
-        <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored" width="36%">Обозначение</th>
-          <th class="table-yui-kit__th colored" width="66%">Наименование</th>
+        <tr
+          class="table-yui-kit__tr"
+          data-testid="TableDetal-TableHead-TableRow"
+        >
+          <th
+            class="table-yui-kit__th colored"
+            width="36%"
+            data-testid="TableDetal-TableHead-Designation"
+          >
+            Обозначение
+          </th>
+          <th
+            class="table-yui-kit__th colored"
+            width="66%"
+            data-testid="TableDetal-TableHead-Name"
+          >
+            Наименование
+          </th>
         </tr>
       </template>
       <template v-slot:table-body>
@@ -37,11 +52,26 @@
               emit('unmount_db_set_detal');
             }
           "
+          data-testid="TableDetal-TableBody"
         >
-          <td class="table-yui-kit__td" width="36%">{{ detal.designation }}</td>
-          <td class="table-yui-kit__td" width="66%">
+          <td
+            class="table-yui-kit__td"
+            width="36%"
+            data-testid="TableDetal-TableBody-Designation"
+          >
+            {{ detal.designation }}
+          </td>
+          <td
+            class="table-yui-kit__td"
+            width="66%"
+            data-testid="TableDetal-TableBody-Name"
+          >
             {{ detal.name }}
-            <span class="warning-block" v-if="detal.attention">
+            <span
+              class="warning-block"
+              v-if="detal.attention"
+              data-testid="TableDetal-TableBody-Attention"
+            >
               <YIcon name="alert-triangle" width="17" height="17" />
             </span>
           </td>

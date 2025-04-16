@@ -21,3 +21,8 @@ export interface IDataBaseEntity {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface IPagination<T> {
+  count: number;
+  rows: T[];
+}

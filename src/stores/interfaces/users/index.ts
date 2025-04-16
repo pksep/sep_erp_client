@@ -12,6 +12,7 @@ export interface IUser {
   ban: boolean;
   session_id?: number;
 }
+export type TCroppedUser = Pick<IUser, 'id' | 'tabel' | 'login'>;
 
 export interface IFullUser extends IUser {
   remote_work: boolean;

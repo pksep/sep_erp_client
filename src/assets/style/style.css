@@ -1289,7 +1289,7 @@ textarea.input-yui-kit__input {
   margin: 40px;
   margin-left: 260px;
   padding-top: 40px;
-  padding-bottom: 30px;
+  padding-bottom: 15px;
 }
 
 table {
@@ -1386,4 +1386,10 @@ fieldset {
 
 details.accordion-yui-kit summary.accordion-yui-kit__summary {
   align-content: center;
+}
+
+.old-modals {
+  .modal-yui-kit__modal-content {
+    padding: 15px;
+  }
 }

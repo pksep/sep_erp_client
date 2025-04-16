@@ -93,9 +93,7 @@
                   <th class="table-yui-kit__th colored" width="150px">
                     Кол-во
                   </th>
-                  <th class="table-yui-kit__th colored" width="190px">
-                    Потребность
-                  </th>
+                  <th class="table-yui-kit__th colored">Потребность</th>
                 </tr>
               </thead>
               <tbody class="table-yui-kit__tbody">
@@ -124,8 +122,15 @@
                   <td class="table-yui-kit__td left">
                     {{ cbed.name }}
                   </td>
-                  <td class="table-yui-kit__td">{{ cbed.count_to_obj }}</td>
                   <td class="table-yui-kit__td">{{ cbed.count_to_needs }}</td>
+                  <td
+                    class="table-yui-kit__td"
+                    v-show="cbed?.rowColumn"
+                    :rowspan="cbed?.rowColumn"
+                    :data-testid="`ModalComplect-CbedsTableBody-commonNeeds${cbed.id}`"
+                  >
+                    {{ cbed.commonNeeds }}
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -171,7 +176,7 @@
                     Размер заготовки
                   </th>
                   <th class="table-yui-kit__th colored" width="85px">Кол-во</th>
-                  <th class="table-yui-kit__th colored" width="85px">
+                  <th class="table-yui-kit__th colored" width="105px">
                     Потребность
                   </th>
                 </tr>
@@ -229,10 +234,15 @@
                     />
                   </td>
                   <td class="table-yui-kit__td center">
-                    {{ detal.count_to_obj }}
-                  </td>
-                  <td class="table-yui-kit__td center">
                     {{ detal.count_to_needs }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td center"
+                    v-show="detal?.rowColumn"
+                    :rowspan="detal?.rowColumn"
+                    :data-testid="`ModalComplect-DetalsTableBody-CommonNeeds${detal.id}`"
+                  >
+                    {{ detal.commonNeeds }}
                   </td>
                 </tr>
               </tbody>
@@ -469,42 +479,41 @@ const openMaterial = (id: number): void => {
   state.materialId = id;
 };
 
-// Merge Problem
-// const appendNeeds = (goalArray: any[], targetArray: any[]) => {
-//   for (const item of goalArray) {
-//     const find = targetArray.find(entity => entity.id === item.id);
-//     if (!find) continue;
+const appendNeeds = (goalArray: any[], targetArray: any[]) => {
+  for (const item of goalArray) {
+    const find = targetArray.find(entity => entity.id === item.id);
+    if (!find) continue;
 
-//     find.rowColumn = targetArray.reduce(
-//       (count, item) => (item.id === find.id ? count + 1 : count),
-//       0
-//     );
-//     find.commonNeeds = item.needs;
-//   }
-// };
+    find.rowColumn = targetArray.reduce(
+      (count, item) => (item.id === find.id ? count + 1 : count),
+      0
+    );
+    find.commonNeeds = item.needs;
+  }
+};
 
-// const filterMaterials = (
-//   deepSpetification: any,
-//   instanceType: number
-// ): any[] => {
-//   const resultMaterials = [];
-//   const filteredMaterial = deepSpetification.materialGraph.filter(
-//     material => material.instance_type == instanceType
-//   );
+const filterMaterials = (
+  deepSpetification: any,
+  instanceType: number
+): any[] => {
+  const resultMaterials = [];
+  const filteredMaterial = deepSpetification.materialGraph.filter(
+    material => material.instance_type == instanceType
+  );
 
-//   for (const material of filteredMaterial) {
-//     const materialIndex = resultMaterials.findIndex(
-//       item => item.id === material.id
-//     );
-//     if (materialIndex === -1) {
-//       resultMaterials.push(material);
-//     } else {
-//       resultMaterials[materialIndex].needs += material.needs;
-//     }
-//   }
+  for (const material of filteredMaterial) {
+    const materialIndex = resultMaterials.findIndex(
+      item => item.id === material.id
+    );
+    if (materialIndex === -1) {
+      resultMaterials.push(material);
+    } else {
+      resultMaterials[materialIndex].needs += material.needs;
+    }
+  }
 
-//   return resultMaterials;
-// };
+  return resultMaterials;
+};
 
 onBeforeMount(async () => {
   if (!props.id || !props.type) {
@@ -543,8 +552,8 @@ onBeforeMount(async () => {
 
   if (!state.deepSpetification) return showMessage('', 'Произошла ошибка', 'w');
 
-  state.cbeds = state.deepSpetification.cbeds;
-  state.detals = state.deepSpetification.detals.map(detal => {
+  state.cbeds = state.deepSpetification.cbedGraph;
+  state.detals = state.deepSpetification.detalsGraph.map(detal => {
     const findMaterial = state.deepSpetification.materials.find(
       material => material.id === detal.mat_zag
     );
@@ -570,15 +579,12 @@ onBeforeMount(async () => {
     return detal;
   });
 
-  state.materials.one = state.deepSpetification.materials.filter(
-    material => material.instance_type == 1
-  );
-  state.materials.two = state.deepSpetification.materials.filter(
-    material => material.instance_type == 2
-  );
-  state.materials.three = state.deepSpetification.materials.filter(
-    material => material.instance_type == 3
-  );
+  appendNeeds(state.deepSpetification.unicalDetalNeeds, state.detals);
+  appendNeeds(state.deepSpetification.unicalCbedNeeds, state.cbeds);
+
+  state.materials.one = filterMaterials(state.deepSpetification, 1);
+  state.materials.two = filterMaterials(state.deepSpetification, 2);
+  state.materials.three = filterMaterials(state.deepSpetification, 3);
 
   state.openModal = true;
   state.loader = false;

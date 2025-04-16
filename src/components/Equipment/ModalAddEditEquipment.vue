@@ -1,118 +1,75 @@
 <template>
-  <YModal
-    :open="state.openModal"
-    @close="destroyModalF"
-    :data-testid="props.dataTestid"
+  <ModalRight
+    class="modal-equipment"
+    :data-testid="dataTestid"
+    width="589px"
+    @unmount-close="handleCancel"
   >
-    <div
-      v-if="props.parametrs.equipment == 'TYPE'"
-      data-testid="ModalAddEditEquipment-ParametersEquipment"
-    >
-      <h3 data-testid="ModalAddEditEquipment-title-type">
-        {{ state.titleapp }} типа оборудования
-      </h3>
-      <div class="block" data-testid="ModalAddEditEquipment-Block">
-        <p class="p_modal_name" data-testid="ModalAddEditEquipment-ModalName">
-          <span data-testid="ModalAddEditEquipment-ModalName-Span"
-            >Наименование:
+    <template #title>
+      {{ state.labelAction }} {{ state.labelType }} оборудования
+    </template>
+
+    <template #default>
+      <div
+        class="modal-equipment__content"
+        data-testid="ModalAddEditEquipment-Content"
+      >
+        <div
+          v-if="props.parametrs.parent"
+          class="modal-equipment__type"
+          data-testid="ModalAddEditEquipment-Content-Type"
+        >
+          <span
+            class="modal-equipment__span"
+            data-testid="ModalAddEditEquipment-Content-Type-Span"
+          >
+            Тип:
           </span>
-          <input
-            type="text"
-            v-model.trim="state.inputs"
-            data-testid="ModalAddEditEquipment-ModalName-Input"
+          {{ props.parametrs.parent.name }}
+        </div>
+
+        <div
+          class="modal-equipment__label"
+          data-testid="ModalAddEditEquipment-Content-Label"
+        >
+          <div
+            class="modal-equipment__label-text"
+            data-testid="ModalAddEditEquipment-Content-LabelText"
+          >
+            Наименование:
+          </div>
+
+          <YInput
+            placeholder="Введите наименование"
+            class="minor"
+            v-model="state.nameEquipment"
           />
-        </p>
+        </div>
       </div>
+    </template>
+
+    <template #bottom>
       <div
-        class="btn-control out-btn-control"
         v-if="state.hasAcess"
-        data-testid="ModalAddEditEquipment-buttonControl-Out"
+        class="modal-equipment__buttons"
+        data-testid="ModalAddEditEquipment-Content-Buttons"
       >
-        <button
-          class="btn-status btn-black"
-          v-if="props.parametrs.type == 'create'"
-          @click="create"
-          data-testid="ModalAddEditEquipment-Button-Create"
+        <YButton
+          autofocus
+          type="outline"
+          @click="handleCancel"
+          data-testid="ModalAddEditEquipment-Content-Buttons-Button-1"
+          >Отменить</YButton
+        >
+        <YButton
+          @click="handleSave"
+          data-testid="ModalAddEditEquipment-Content-Buttons-Button-2"
         >
           Сохранить
-        </button>
-        <button
-          class="btn-status btn-black"
-          v-if="props.parametrs.type == 'edit'"
-          @click="update"
-          data-testid="ModalAddEditEquipment-Button-Update"
-        >
-          Сохранить
-        </button>
-        <button
-          class="btn-status"
-          @click="
-            () => {
-              destroyModalF();
-            }
-          "
-          data-testid="ModalAddEditEquipment-Button-Cancel"
-        >
-          Отменить
-        </button>
+        </YButton>
       </div>
-    </div>
-    <p
-      v-if="props.parametrs.parent"
-      data-testid="ModalAddEditEquipment-TypeInfo"
-    >
-      <span style="font-weight: bold">Тип: </span
-      ><span>{{ props.parametrs.parent.name }}</span>
-    </p>
-    <div v-if="props.parametrs.equipment == 'PODTYPE'">
-      <h3 data-testid="ModalAddEditEquipment-Title-Subtype">
-        {{ state.titleapp }} подтипа оборудования
-      </h3>
-      <div class="block">
-        <p style="align-items: center">
-          <span>Наименование: </span>
-          <input
-            type="text"
-            v-model.trim="state.inputs"
-            data-testid="ModalAddEditEquipment-InputName-Subtype"
-          />
-        </p>
-      </div>
-      <div
-        class="btn-control out-btn-control"
-        v-if="state.hasAcess"
-        data-testid="ModalAddEditEquipment-buttonControl"
-      >
-        <button
-          class="btn-status btn-black"
-          v-if="props.parametrs.type == 'create'"
-          @click="create"
-          data-testid="ModalAddEditEquipment-button-createSubtype"
-        >
-          Сохранить
-        </button>
-        <button
-          class="btn-status btn-black"
-          v-if="props.parametrs.type == 'edit'"
-          @click="update"
-          data-testid="ModalAddEditEquipment-button-UpdateSubtype"
-        >
-          Сохранить
-        </button>
-        <button
-          class="btn-status"
-          @click="
-            () => {
-              destroyModalF();
-            }
-          "
-          data-testid="ModalAddEditEquipment-button-CancelSubtype"
-        >
-          Отменить
-        </button>
-      </div>
-    </div>
-  </YModal>
+    </template>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 /**
@@ -122,112 +79,104 @@
  * Кликнул на 'Создать"
  */
 
-import { computed, onMounted, reactive } from 'vue';
+import { computed, ComputedRef, reactive } from 'vue';
 import { showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
-import { IModalAddEditEquipmentProps } from '@/components/Equipment/interfaces/interfaces';
+import {
+  IModalAddEditEquipmentEmit,
+  IModalAddEditEquipmentProps
+} from '@/components/Equipment/interfaces/interfaces';
+import ModalRight from '@/UI/ModalRight.vue';
+import { EquipmentTypeEnity } from '@/components/Equipment/enum';
 
 const authStore = useAuthStore();
 
-const emits = defineEmits(['unmount']);
+const emit = defineEmits<IModalAddEditEquipmentEmit>();
 const props = withDefaults(defineProps<IModalAddEditEquipmentProps>(), {});
 
-const state = reactive({
-  titleapp: 'Добавление',
-  inputs: '',
-  openModal: false,
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseEquipment', 'changeEverything')
-  )
+const state = reactive<{
+  nameEquipment: string;
+  hasAcess: ComputedRef<boolean>;
+  labelAction: ComputedRef<string>;
+  labelType: ComputedRef<string>;
+}>({
+  nameEquipment: props.parametrs?.data?.name || '',
+  hasAcess: authStore.hasRoleAccess('baseEquipment', 'changeEverything'),
+  labelAction: computed(() => {
+    let label: 'Создание' | 'Редактирование' = 'Создание';
+    if (props.parametrs?.type !== 'create') label = 'Редактирование';
+    return label;
+  }),
+  labelType: computed(() => {
+    let label: 'типа' | 'подтипа' = 'типа';
+    if (props.parametrs.equipment === EquipmentTypeEnity.PODTYPE)
+      label = 'подтипа';
+    return label;
+  })
 });
 
-const destroyModalF = (): void => {
-  state.openModal = false;
+const handleCancel = (): void => {
+  emit('unmount-close');
 };
 
-const create = () => {
-  if (state.inputs.length < 3)
-    return showMessage('', 'Наименование должно быть более 3-х символов', 'w');
-  emits('unmount', {
-    type: props.parametrs.equipment,
-    action: 'create',
-    name: state.inputs
-  });
-  destroyModalF();
-};
-const update = () => {
-  if (state.inputs.length < 3)
-    return showMessage('', 'Наименование должно быть более 3-х символов', 'w');
-  emits('unmount', {
-    type: props.parametrs.equipment,
-    action: 'edit',
-    name: state.inputs
-  });
-  destroyModalF();
-};
+const handleSave = (): void => {
+  if (state.nameEquipment.length < 3) {
+    showMessage('', 'Слишком короткое наименование', 'w');
+    return;
+  }
 
-onMounted(() => {
-  state.openModal = true;
-  if (props.parametrs.type != 'create') state.titleapp = 'Редактирование';
-  if (props.parametrs.type == 'edit') state.inputs = props.parametrs.data.name;
-});
+  emit('unmount-action', {
+    action: props.parametrs.type,
+    name: state.nameEquipment,
+    type: props.parametrs.equipment
+  });
+  emit('unmount-close');
+};
 </script>
 
 <style scoped>
-.right-menu-p > input {
-  width: 70%;
-}
-.input_znach {
+.modal-equipment__content,
+.modal-equipment__label,
+.modal-equipment__radios {
   display: flex;
-  justify-content: center;
-  align-items: flex-start;
   flex-direction: column;
 }
-.input_znach p {
+
+.modal-equipment__content {
+  gap: 20px;
+  color: #181818;
+}
+
+.modal-equipment__label {
+  gap: 10px;
+}
+
+.modal-equipment__buttons {
   display: flex;
-  justify-content: space-between;
-  margin-right: 5px;
-  margin-left: 5px;
-  margin: 0;
-  width: 100%;
+  justify-content: center;
+  gap: 20px;
 }
-.select-small {
-  font-size: 14px;
-  padding: 5px;
-  font-weight: bolder;
+
+.modal-equipment__type {
+  font-size: 18px;
+  color: #282828;
 }
-.block p * {
-  margin-left: 10px;
+
+.modal-equipment__span {
+  color: var(--blue1);
 }
-.block p {
+
+.modal-equipment__row {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
 }
-.block p input {
-  width: 76%;
-}
-.select-small {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  border: none;
-}
-.out-btn-control {
-  margin-top: 10px;
-}
-.p-types {
+
+.modal-equipment__label-radio {
   display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-}
-.p-types span:first-child {
-  font-weight: bold;
-}
-table {
-  user-select: none;
-}
-.p_modal_name {
-  display: flex;
+  gap: 10px;
   align-items: center;
+
+  font-size: 16px;
 }
 </style>

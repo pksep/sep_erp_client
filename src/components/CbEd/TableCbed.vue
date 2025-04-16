@@ -15,9 +15,24 @@
       :light="props.light"
     >
       <template v-slot:header>
-        <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored" width="36%">Обозначение</th>
-          <th class="table-yui-kit__th colored" width="66%">Наименование</th>
+        <tr
+          class="table-yui-kit__tr"
+          data-testid="TableCbed-TableHead-TableRow"
+        >
+          <th
+            class="table-yui-kit__th colored"
+            data-testid="TableCbed-TableHead-Designation"
+            width="36%"
+          >
+            Обозначение
+          </th>
+          <th
+            class="table-yui-kit__th colored"
+            width="66%"
+            data-testid="TableCbed-TableHead-Name"
+          >
+            Наименование
+          </th>
         </tr>
       </template>
       <template v-slot:table-body>
@@ -37,11 +52,26 @@
               emit('unmount_db_set_cbed', { cb });
             }
           "
+          data-testid="TableCbed-TableBody-TableRow"
         >
-          <td class="table-yui-kit__td" width="36%">{{ cb.designation }}</td>
-          <td class="table-yui-kit__td" width="66%">
+          <td
+            class="table-yui-kit__td"
+            width="36%"
+            data-testid="TableCbed-TableBody-Designation"
+          >
+            {{ cb.designation }}
+          </td>
+          <td
+            class="table-yui-kit__td"
+            width="66%"
+            data-testid="TableCbed-TableBody-Name"
+          >
             {{ cb.name }}
-            <span class="warning-block" v-if="cb.attention">
+            <span
+              class="warning-block"
+              v-if="cb.attention"
+              data-testid="TableCbed-TableBody-Attention"
+            >
               <YIcon name="alert-triangle" width="20" height="20" />
             </span>
           </td>
