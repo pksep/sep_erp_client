@@ -436,7 +436,7 @@ onMounted(async () => {
   gap: 10px;
 }
 .materials-page__table {
-  --table-body-max-height: calc(68vh - 120px);
+  --table-body-max-height: calc(100vh - 400px);
   height: 100%;
   width: 100%;
   padding: 15px 5px 15px 15px;

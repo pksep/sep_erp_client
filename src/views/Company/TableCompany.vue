@@ -233,7 +233,7 @@ div.table-yui-kit__border {
 
   & tbody.table-yui-kit__tbody.table-file-body {
     --width: calc(100vw - 780px);
-    height: calc(100vh - 400px);
+    --offset-height: -130px;
   }
 
   & tr.table-yui-kit__tr {

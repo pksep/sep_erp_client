@@ -231,4 +231,8 @@ const paginationFunction = {
   justify-content: start;
   gap: 10px;
 }
+
+:deep(table.table-yui-kit tbody.table-yui-kit__tbody) {
+  --offset: 17px;
+}
 </style>
