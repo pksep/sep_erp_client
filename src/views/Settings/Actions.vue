@@ -48,12 +48,12 @@
         </div>
       </div>
 
-      <Loader data-testid="Actions-Component-Loader" v-if="loader" />
+      <Loader data-testid="Actions-Component-Loader" v-if="state.loader" />
 
       <ModalUsersList
         :open-modal="state.isShowUserChose"
         :get_one="false"
-        :users-list="state.choosenIdUser"
+        :users-list="choosenIdUser"
         @unmount="unmountChooseUser"
         @close="unmountCloseChooseUserModal"
       />
@@ -67,11 +67,9 @@ import useCalendar from '@/extensions/use-calendar';
 import { TChooseActionEntityTypes } from '@/components/Actions/interfaces/interfaces';
 import {
   computed,
-  ComputedRef,
   onMounted,
   onUnmounted,
   reactive,
-  ref,
   toRaw,
   useTemplateRef,
   watchEffect
@@ -92,29 +90,30 @@ const defaultDate: IRangeForDatePicker = {
 const { range, handleChange } = useCalendar({
   defaultRange: defaultDate
 });
-const loader = ref<boolean>(false);
-const { clearActions, fetchActions, callPagination, page, getActions } =
-  useActionTable({
-    loader,
-    dateRange: range.value
-  });
+
+const choosenIdUser = computed(() => state.choosenUser.map(id => Number(id)));
+
 const state = reactive<{
   choosenCategory: TChooseActionEntityTypes;
   optionsUser: OptionsObject[];
   choosenUser: string[];
   isShowUserChose: boolean;
   isDefaultValue: boolean;
-  choosenIdUser: ComputedRef<number[]>;
-  page: ComputedRef<number>;
+  loader: boolean;
 }>({
   choosenCategory: 'all',
-  choosenIdUser: computed(() => state.choosenUser.map(id => Number(id))),
   choosenUser: [],
   isDefaultValue: true,
   isShowUserChose: false,
   optionsUser: [],
-  page: computed(() => page.value)
+  loader: false
 });
+
+const { clearActions, fetchActions, callPagination, page, getActions } =
+  useActionTable({
+    loader: state.loader,
+    dateRange: range.value
+  });
 
 const categoriesRef =
   useTemplateRef<InstanceType<typeof CategoriesFilters>>('categoriesRef');
@@ -122,7 +121,7 @@ const tableRef =
   useTemplateRef<InstanceType<typeof TableActionNew>>('tableRef');
 
 const changeFilters = async (): Promise<void> => {
-  loader.value = true;
+  state.loader = true;
   clearActions();
   const type = state.choosenCategory === 'all' ? null : state.choosenCategory;
   const usersIds = state.choosenUser.length
@@ -142,7 +141,7 @@ const changeFilters = async (): Promise<void> => {
     rangeDate: requestRange
   });
 
-  loader.value = false;
+  state.loader = false;
 };
 
 const unmountChooseUser = (value: TCroppedUser[]): void => {
@@ -221,13 +220,13 @@ onMounted(async () => {
   setHeight();
 
   window.addEventListener('resize', setHeight);
-  loader.value = true;
+  state.loader = true;
   clearActions();
   await fetchActions({
     type_object: null
   });
 
-  loader.value = false;
+  state.loader = false;
 });
 
 onUnmounted(() => {

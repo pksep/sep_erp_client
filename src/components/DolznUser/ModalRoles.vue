@@ -7,7 +7,7 @@
         <div class="modal-roles__label">Наименование:</div>
 
         <YInput
-          v-model="form.name"
+          v-model="state.form.name"
           placeholder="Например: Слесарь"
           class="modal-roles__input minor"
         />
@@ -17,7 +17,7 @@
         <div class="modal-roles__sub-title">Описание роли</div>
 
         <YTextarea
-          v-model="form.description"
+          v-model="state.form.description"
           placeholder="Введите описание"
           class="modal-roles__textarea minor"
         />
@@ -62,38 +62,45 @@ import {
 } from '@/components/DolznUser/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import { showMessage } from '@/utils';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 
 const props = defineProps<IModalAddRolesProps>();
 const emit = defineEmits<IModalAddRolesEmit>();
 
-const form = ref<{ name: string; description: string }>({
-  description: '',
-  name: ''
-});
-
 const titleLabel = computed(() =>
   props.parametrs.type === 'create' ? 'Добавление' : 'Редактирование'
 );
+
+const state = reactive<{
+  form: {
+    name: string;
+    description: string;
+  };
+}>({
+  form: {
+    description: '',
+    name: ''
+  }
+});
 
 const handleCancel = (): void => {
   emit('unmount-cancel');
 };
 
 const handleAction = (): void => {
-  if (form.value.name.length < 2) {
+  if (state.form.name.length < 2) {
     showMessage('', 'Слишком короткое наименование', 'w');
     return;
   }
 
-  emit('unmount-action', form.value);
+  emit('unmount-action', state.form);
   emit('unmount-cancel');
 };
 
 onMounted(() => {
   if (props.parametrs.role && props.parametrs.type === 'edit') {
     const role = props.parametrs.role;
-    form.value = {
+    state.form = {
       description: role.description,
       name: role.name
     };

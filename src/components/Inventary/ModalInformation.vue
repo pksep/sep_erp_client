@@ -110,13 +110,13 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import MediaSlider from '@/components/FileBase/MediaSlider';
-import TableDocument from '@/components/FileBase/TableDocument';
+import MediaSlider from '@/components/FileBase/MediaSlider.vue';
+import TableDocument from '@/components/FileBase/TableDocument.vue';
 
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useInventaryStore } from '@/stores/inventary';
 import { IModalInformationProps } from '@/components/Instrument/interfaces/interfaces';
-import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider';
+import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider.vue';
 
 const emits = defineEmits(['unmount']);
 

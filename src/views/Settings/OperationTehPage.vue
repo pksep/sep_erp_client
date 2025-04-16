@@ -348,22 +348,22 @@
       <!-- <ModalRight v-if="true" /> -->
       <ModalOperationTeh
         :users="state.getUsers"
-        :type-entity
-        :type-operation="currentOperation"
-        v-if="isShowModal"
+        :type-entity="state.typeEntity"
+        :type-operation="state.currentOperation"
+        v-if="state.isShowModal"
         @unmount-close="handleClose"
         @unmount-save="handleSave"
       >
-        {{ titleModal }}
+        {{ state.titleModal }}
       </ModalOperationTeh>
 
       <ModalConfirm
-        v-if="isShowConfirm"
+        v-if="state.isShowConfirm"
         @unmount-confirm="handleDelete"
         @unmount-close="handleClose"
       >
         Вы уверены, что хотите перенести в архив “{{
-          currentOperation.name || ''
+          state.currentOperation.name || ''
         }}”?
         <br />
         <br />
@@ -375,7 +375,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, toRaw } from 'vue';
+import { computed, onMounted, reactive, toRaw } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import { useUsersStore } from '@/stores/users';
@@ -408,15 +408,14 @@ const state = reactive({
   getTypeOperations: computed(() => operationStore.getTypeOperations),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'operations', true)
-  )
+  ),
+  isShowModal: false,
+  isShowConfirm: false,
+  titleModal: '',
+  currentOperation: null,
+  typeEntity: OperationTehTypeEntity.create
 });
-
-const isShowModal = ref<boolean>(false);
-const isShowConfirm = ref<boolean>(false);
-const currentOperation = ref<ITypeOperation | null>(null);
-const isChoosenOperation = computed(() => Boolean(currentOperation.value));
-const titleModal = ref<string>('');
-const typeEntity = ref<OperationTehTypeEntity>(OperationTehTypeEntity.create);
+const isChoosenOperation = computed(() => Boolean(state.currentOperation));
 const computedOptions = computed((): IOperationTehOption[] =>
   state.operations.map(operation => {
     const cut: operationTehCutType = operation.list
@@ -437,28 +436,28 @@ const computedOptions = computed((): IOperationTehOption[] =>
 );
 
 const closeModal = (): void => {
-  isShowModal.value = false;
-  isShowConfirm.value = false;
+  state.isShowModal = false;
+  state.isShowConfirm = false;
 };
 
 const showModal = (): void => {
-  isShowModal.value = true;
+  state.isShowModal = true;
 };
 
 const showCreate = (): void => {
-  titleModal.value = 'Создание типа операции';
-  typeEntity.value = OperationTehTypeEntity.create;
+  state.titleModal = 'Создание типа операции';
+  state.typeEntity = OperationTehTypeEntity.create;
   showModal();
 };
 
 const showEdit = (): void => {
-  titleModal.value = 'Редактирование типа операции';
-  typeEntity.value = OperationTehTypeEntity.edit;
+  state.titleModal = 'Редактирование типа операции';
+  state.typeEntity = OperationTehTypeEntity.edit;
   showModal();
 };
 
 const showConfirm = (): void => {
-  isShowConfirm.value = true;
+  state.isShowConfirm = true;
 };
 
 const returnUsersLogin = (users: number[]): string[] => {
@@ -470,14 +469,14 @@ const returnUsersLogin = (users: number[]): string[] => {
 };
 
 const getRowClass = (id: number): string => {
-  if (id === currentOperation.value?.id)
+  if (id === state.currentOperation?.id)
     return 'operation-teh-page__row_active';
   return '';
 };
 
 const selectOperation = (id: number): void => {
   const operation = state.operations.find(operation => operation.id === id);
-  currentOperation.value = operation || null;
+  state.currentOperation = operation || null;
 };
 
 const handleClose = (): void => closeModal();
@@ -485,16 +484,16 @@ const handleClose = (): void => closeModal();
 const handleSave = async (form: IModalOperationTehForm): Promise<void> => {
   if (state.hasAcess) {
     state.loader = true;
-    if (typeEntity.value === OperationTehTypeEntity.create) {
+    if (state.typeEntity === OperationTehTypeEntity.create) {
       await createTypeOperation(form);
-    } else if (typeEntity.value === OperationTehTypeEntity.edit) {
+    } else if (state.typeEntity === OperationTehTypeEntity.edit) {
       await editTypeOperation(form);
     }
 
     await setTypeOperation();
 
-    if (currentOperation.value) {
-      selectOperation(currentOperation.value.id);
+    if (state.currentOperation) {
+      selectOperation(state.currentOperation.id);
     }
 
     state.loader = false;
@@ -505,13 +504,13 @@ const handleSave = async (form: IModalOperationTehForm): Promise<void> => {
 const handleDelete = async (): Promise<void> => {
   if (state.hasAcess) {
     state.loader = true;
-    if (currentOperation.value) {
-      await operationStore.deleteTypeOperation(currentOperation.value.id);
+    if (state.currentOperation) {
+      await operationStore.deleteTypeOperation(state.currentOperation.id);
 
       state.operations = state.operations.filter(
-        operation => operation.id !== currentOperation.value.id
+        operation => operation.id !== state.currentOperation.id
       );
-      currentOperation.value = null;
+      state.currentOperation = null;
     }
     state.loader = false;
     closeModal();
@@ -537,7 +536,7 @@ const editTypeOperation = async (
   form: IModalOperationTehForm
 ): Promise<void> => {
   await operationStore.updateTypeOperation({
-    id: currentOperation.value.id,
+    id: state.currentOperation.id,
     cpu: form.CNC,
     helperTime: form.auxiliary,
     mainTime: form.main,
@@ -574,9 +573,6 @@ onMounted(async () => {
 .operation-teh-page__table {
   padding: 12px;
   padding-right: 3px;
-}
-
-.operation-teh-page__head-row {
 }
 
 .operation-teh-page__head-row:nth-child(1) .operation-teh-page__th:nth-child(1),

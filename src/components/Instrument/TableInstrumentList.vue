@@ -70,7 +70,7 @@
 import { computed, reactive, watch } from 'vue';
 import { random } from 'lodash';
 import { useInstrumentStore } from '@/stores/instrument';
-import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation';
+import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import Filter from '@/UI/Filter';
 import PaginationTable from '@/UI/PaginationTable';

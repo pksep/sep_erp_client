@@ -1,9 +1,13 @@
 <template>
-  <div ref="container" class="base-cropper" :data-testId="`BaseCropper-${id}`">
+  <div
+    ref="container"
+    class="base-cropper"
+    :data-testId="`BaseCropper-${state.id}`"
+  >
     <canvas
       ref="canvas"
       class="base-cropper__canvas"
-      :data-testId="`BaseCropper-${id}-canvas`"
+      :data-testId="`BaseCropper-${state.id}-canvas`"
       @mousedown="startMove"
       @wheel.prevent="scaleImage"
     ></canvas>
@@ -15,7 +19,14 @@ import {
   IBaseCropperEmit,
   IBaseCropperProps
 } from '@/components/BaseCropper/interface';
-import { nextTick, onMounted, ref, useId, useTemplateRef, watch } from 'vue';
+import {
+  nextTick,
+  onMounted,
+  reactive,
+  useId,
+  useTemplateRef,
+  watch
+} from 'vue';
 
 defineOptions({
   name: 'BaseCropper'
@@ -31,19 +42,38 @@ const emit = defineEmits<IBaseCropperEmit>();
 
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas');
 const container = useTemplateRef<HTMLElement>('container');
-const ctx = ref<CanvasRenderingContext2D | null>(null);
-const image = ref<HTMLImageElement | null>(null);
 
-const id = useId();
-
-const scale = ref<number>(1);
-const position = ref({ x: 0, y: 0 });
-const isDragging = ref<boolean>(false);
-const startX = ref<number>(0);
-const startY = ref<number>(0);
-const minScale = props.min;
-const maxScale = props.max;
-const stepScale = props.step;
+const state = reactive<{
+  ctx: CanvasRenderingContext2D | null;
+  image: HTMLImageElement | null;
+  scale: number;
+  position: {
+    x: number;
+    y: number;
+  };
+  id: string;
+  isDragging: boolean;
+  startX: number;
+  startY: number;
+  minScale: number;
+  maxScale: number;
+  stepScale: number;
+}>({
+  ctx: null,
+  image: null,
+  id: useId(),
+  scale: 1,
+  position: {
+    x: 0,
+    y: 0
+  },
+  isDragging: false,
+  startX: 0,
+  startY: 0,
+  minScale: props.min,
+  maxScale: props.max,
+  stepScale: props.step
+});
 
 watch(
   () => props.image,
@@ -55,7 +85,7 @@ watch(
 );
 
 const init = (): void => {
-  ctx.value = canvas.value.getContext('2d');
+  state.ctx = canvas.value.getContext('2d');
 
   // Устанавливакм начальный размер
   resizeCanvas();
@@ -67,23 +97,23 @@ const resizeCanvas = (): void => {
     const { width, height } = container.value.getBoundingClientRect();
     canvas.value.width = width;
     canvas.value.height = height;
-    if (image.value) drawImage();
+    if (state.image) drawImage();
   }
 };
 
 const drawImage = (): void => {
-  if (image.value) {
-    const ctxEl = ctx.value;
+  if (state.image) {
+    const ctxEl = state.ctx;
     const canvasEl = canvas.value;
 
     ctxEl.clearRect(0, 0, canvasEl.width, canvasEl.height);
 
     ctxEl.drawImage(
-      image.value,
-      position.value.x,
-      position.value.y,
-      image.value.width * scale.value,
-      image.value.height * scale.value
+      state.image,
+      state.position.x,
+      state.position.y,
+      state.image.width * state.scale,
+      state.image.height * state.scale
     );
   }
 };
@@ -92,9 +122,9 @@ const loadImage = (file: File): void => {
   const reader = new FileReader();
   reader.onload = async e => {
     if (typeof e.target.result === 'string') {
-      image.value = new Image();
-      image.value.src = e.target.result;
-      image.value.onload = async () => {
+      state.image = new Image();
+      state.image.src = e.target.result;
+      state.image.onload = async () => {
         await nextTick();
 
         // Размеры контейнера
@@ -102,24 +132,24 @@ const loadImage = (file: File): void => {
         const containerHeight = canvas.value.height;
 
         // Соотношение сторон изображения
-        const imageAspect = image.value.width / image.value.height;
+        const imageAspect = state.image.width / state.image.height;
         const containerAspect = containerWidth / containerHeight;
 
         // Уменьшаем изображение с сохранением пропорций
         if (imageAspect > containerAspect) {
           // Изображение шире, чем контейнер
-          image.value.width = containerWidth;
-          image.value.height = containerWidth / imageAspect;
+          state.image.width = containerWidth;
+          state.image.height = containerWidth / imageAspect;
         } else {
           // Изображение выше, чем контейнер
-          image.value.height = containerHeight;
-          image.value.width = containerHeight * imageAspect;
+          state.image.height = containerHeight;
+          state.image.width = containerHeight * imageAspect;
         }
 
         resizeCanvas(); // Пересчёт размеров canvas перед отрисовкой
 
-        position.value.x = (canvas.value.width - image.value.width) / 2;
-        position.value.y = (canvas.value.height - image.value.height) / 2;
+        state.position.x = (canvas.value.width - state.image.width) / 2;
+        state.position.y = (canvas.value.height - state.image.height) / 2;
         drawImage();
       };
     }
@@ -129,27 +159,27 @@ const loadImage = (file: File): void => {
 };
 
 const startMove = (event: MouseEvent): void => {
-  isDragging.value = true;
-  startX.value = event.clientX - position.value.x;
-  startY.value = event.clientY - position.value.y;
+  state.isDragging = true;
+  state.startX = event.clientX - state.position.x;
+  state.startY = event.clientY - state.position.y;
 
   window.addEventListener('mousemove', moveImage);
   window.addEventListener('mouseup', stopMove);
 };
 
 const moveImage = (event: DragEvent): void => {
-  if (!isDragging.value && !canvas.value) return;
+  if (!state.isDragging && !canvas.value) return;
 
   // Рассчитываем новую позицию
-  let newX = event.clientX - startX.value;
-  let newY = event.clientY - startY.value;
+  let newX = event.clientX - state.startX;
+  let newY = event.clientY - state.startY;
 
   // Проверяем, если изображение меньше контейнера по оси X, и даем возможность двигать внутри
-  const maxX = canvas.value.width - image.value.width * scale.value;
-  if (image.value.width * scale.value < canvas.value.width) {
+  const maxX = canvas.value.width - state.image.width * state.scale;
+  if (state.image.width * state.scale < canvas.value.width) {
     newX = Math.min(
       Math.max(newX, 0),
-      canvas.value.width - image.value.width * scale.value
+      canvas.value.width - state.image.width * state.scale
     );
   } else {
     // Если изображение больше контейнера, ограничиваем движение
@@ -162,11 +192,11 @@ const moveImage = (event: DragEvent): void => {
   }
 
   // Проверяем, если изображение меньше контейнера по оси Y, и даем возможность двигать внутри
-  const maxY = canvas.value.height - image.value.height * scale.value;
-  if (image.value.height * scale.value < canvas.value.height) {
+  const maxY = canvas.value.height - state.image.height * state.scale;
+  if (state.image.height * state.scale < canvas.value.height) {
     newY = Math.min(
       Math.max(newY, 0),
-      canvas.value.height - image.value.height * scale.value
+      canvas.value.height - state.image.height * state.scale
     );
   } else {
     // Если изображение больше контейнера, ограничиваем движение
@@ -179,65 +209,65 @@ const moveImage = (event: DragEvent): void => {
   }
 
   // Устанавливаем новые значения для позиции
-  position.value.x = newX;
-  position.value.y = newY;
+  state.position.x = newX;
+  state.position.y = newY;
   drawImage();
 };
 
 const stopMove = (): void => {
-  isDragging.value = false;
+  state.isDragging = false;
   window.removeEventListener('mousemove', moveImage);
   window.removeEventListener('mouseup', stopMove);
 };
 
 const getCorrectScale = (newScale: number): number =>
-  Math.max(minScale, Math.min(newScale, maxScale));
+  Math.max(state.minScale, Math.min(newScale, state.maxScale));
 
 const setScalePostion = (deltaScale: number): void => {
   const centerX = canvas.value.width / 2;
   const centerY = canvas.value.height / 2;
 
-  position.value.x = centerX - (centerX - position.value.x) * deltaScale;
-  position.value.y = centerY - (centerY - position.value.y) * deltaScale;
+  state.position.x = centerX - (centerX - state.position.x) * deltaScale;
+  state.position.y = centerY - (centerY - state.position.y) * deltaScale;
 };
 
 // событие мыши
 const scaleImage = (event: WheelEvent): void => {
-  const oldScale = scale.value;
-  const newScale = scale.value + event.deltaY * -0.001;
+  const oldScale = state.scale;
+  const newScale = state.scale + event.deltaY * -0.001;
 
   // завершаем функцию, если уперлись в граинцу масштабирования
   if (oldScale === getCorrectScale(newScale)) return;
 
-  scale.value = getCorrectScale(newScale);
+  state.scale = getCorrectScale(newScale);
 
   const deltaScale = newScale / oldScale;
 
   setScalePostion(deltaScale);
 
-  emit('unmount-scale', scale.value);
+  emit('unmount-scale', state.scale);
   drawImage();
 };
 
 const scalePlus = (): void => {
-  const newScale = scale.value + stepScale;
-  scale.value = getCorrectScale(newScale);
+  const newScale = state.scale + state.stepScale;
+  state.scale = getCorrectScale(newScale);
   drawImage();
 };
 
 const scaleMinus = (): void => {
-  const newScale = scale.value - stepScale;
-  scale.value = getCorrectScale(newScale);
+  const newScale = state.scale - state.stepScale;
+  state.scale = getCorrectScale(newScale);
   drawImage();
 };
 
 const setScale = (value: number): void => {
-  const oldScale = scale.value;
+  const oldScale = state.scale;
   const newScale = value;
 
   const deltaScale = newScale / oldScale;
 
-  scale.value = getCorrectScale(value);
+  state.scale = getCorrectScale(value);
 
   setScalePostion(deltaScale);
   drawImage();
@@ -252,11 +282,11 @@ const cropImage = (): File | null => {
     const croppedCtx = croppedCanvas.getContext('2d');
 
     croppedCtx.drawImage(
-      image.value,
-      position.value.x,
-      position.value.y,
-      image.value.width * scale.value,
-      image.value.height * scale.value
+      state.image,
+      state.position.x,
+      state.position.y,
+      state.image.width * state.scale,
+      state.image.height * state.scale
     );
 
     const url = croppedCanvas.toDataURL('image/png');

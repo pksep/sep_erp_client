@@ -101,7 +101,7 @@
  */
 
 import { random } from 'lodash';
-import DynamicComponentTable from '@/UI/DynamicComponentTable';
+import DynamicComponentTable from '@/UI/DynamicComponentTable.vue';
 
 import { computed, onMounted, reactive } from 'vue';
 import { useInventaryStore } from '@/stores/inventary';

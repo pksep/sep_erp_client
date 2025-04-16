@@ -58,7 +58,7 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
     event: Event,
     data: ActionsByParamDto
   ): Promise<void> => {
-    if (options.loader) options.loader.value = true;
+    if (options.loader) options.loader = true;
     await handleScroll({
       event,
       fetchFunction: paginationFetch.bind(null, data),
@@ -68,7 +68,7 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
       scrollElement: '.scroll-wrapper__slot',
       el: document
     });
-    if (options.loader) options.loader.value = false;
+    if (options.loader) options.loader = false;
   };
 
   const clearActions = (): void => {

@@ -277,7 +277,7 @@
  * [DiscoveryConditions]:
  * Кликнул на "Операции"
  */
-import OperationTable from '@/components/Sclad/OperationPathInfo';
+import OperationTable from '@/components/Sclad/OperationPathInfo.vue';
 import { showMessage } from '@/utils';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useMetalworkingStore } from '@/stores/metaloworking';

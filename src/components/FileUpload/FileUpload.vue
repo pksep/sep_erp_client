@@ -1,9 +1,9 @@
 <template>
-  <div class="file-upload" :data-testId="`$FileUpload-${id}`">
+  <div class="file-upload" :data-testId="`$FileUpload-${state.id}`">
     <input
       type="file"
       class="file-upload__input"
-      :data-testId="`$FileUpload-${id}-input`"
+      :data-testId="`$FileUpload-${state.id}-input`"
       :accept
       :multiple
       @change="handleChange"
@@ -12,11 +12,14 @@
     <YIcon
       class="file-upload__icon"
       name="paperClip"
-      :data-testId="`$FileUpload-${id}-icon`"
+      :data-testId="`$FileUpload-${state.id}-icon`"
     />
 
-    <div class="file-upload__text" :data-testId="`$FileUpload-${id}-text`">
-      {{ label }}
+    <div
+      class="file-upload__text"
+      :data-testId="`$FileUpload-${state.id}-text`"
+    >
+      {{ state.label }}
     </div>
   </div>
 </template>
@@ -26,7 +29,7 @@ import {
   IFileUploadEmit,
   IFileUploadProps
 } from '@/components/FileUpload/interface';
-import { ref, useId } from 'vue';
+import { reactive, useId } from 'vue';
 
 defineOptions({
   name: 'FileUpload'
@@ -36,8 +39,14 @@ withDefaults(defineProps<IFileUploadProps>(), {
   multiple: false
 });
 const emit = defineEmits<IFileUploadEmit>();
-const id = useId();
-const label = ref<string>('Прикрепить документ');
+
+const state = reactive<{
+  id: string;
+  label: string;
+}>({
+  id: useId(),
+  label: 'Прикрепить документ'
+});
 
 const handleChange = (event: Event): void => {
   const input = event.target as HTMLInputElement;

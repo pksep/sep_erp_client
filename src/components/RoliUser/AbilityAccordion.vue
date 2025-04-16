@@ -2,7 +2,7 @@
   <div class="ability-accordion" :class="accordionClass">
     <div class="ability-accordion__header">
       <AccordionButton
-        :is-open
+        :is-open="state.isOpen"
         class="ability-accordion__button"
         @click="toggle"
       />
@@ -15,13 +15,16 @@
       />
     </div>
 
-    <div v-if="isOpen && isHaveChildrens" class="ability-accordion__accordion">
+    <div
+      v-if="state.isOpen && isHaveChildrens"
+      class="ability-accordion__accordion"
+    >
       <AbilityCell
         class="ability-accordion__cell"
         v-for="(ability, idx) in access.childrens"
         :key="idx"
         :ability
-        @unmount-change="access => handleChangeAccess(access, idx)"
+        @unmount-change="access => handleChangeAccess(access, String(idx))"
       />
     </div>
   </div>
@@ -35,8 +38,7 @@ import {
 } from '@/components/RoliUser/interface/interface';
 import { IAccess } from '@/stores/interfaces/roles/interface';
 import AccordionButton from '@/UI/AccordionButton.vue';
-import { computed, watchEffect } from 'vue';
-import { ref } from 'vue';
+import { computed, reactive, watchEffect } from 'vue';
 
 defineOptions({
   name: 'AbilityAccordion'
@@ -47,11 +49,8 @@ const props = withDefaults(defineProps<IAbilityAccordionProps>(), {
   isChangeAll: true
 });
 const emit = defineEmits<IAbilityAccordionEmit>();
-const access = ref<IAccess>(props.access);
-
-const isOpen = ref<boolean>(props.firstOpen);
 const isHaveChildrens = computed<boolean>(() =>
-  Boolean(Object.keys(access.value.childrens ?? {}).length)
+  Boolean(Object.keys(state.access.childrens ?? {}).length)
 );
 
 const accordionClass = computed(() => [
@@ -60,38 +59,46 @@ const accordionClass = computed(() => [
   }
 ]);
 
+const state = reactive<{
+  access: IAccess;
+  isOpen: boolean;
+}>({
+  access: props.access,
+  isOpen: props.firstOpen
+});
+
 watchEffect(() => {
-  access.value = props.access;
+  state.access = props.access;
 });
 
 const toggle = (): void => {
-  isOpen.value = !isOpen.value;
+  state.isOpen = !state.isOpen;
 };
 const changeAllRead = (value: boolean): void => {
-  for (const ability of Object.keys(access.value.childrens)) {
-    access.value.childrens[ability].read = value;
+  for (const ability of Object.keys(state.access.childrens)) {
+    state.access.childrens[ability].read = value;
   }
 };
 
 const changeAllChanges = (value: boolean): void => {
-  for (const ability of Object.keys(access.value.childrens)) {
-    access.value.childrens[ability].changeEverything = value;
+  for (const ability of Object.keys(state.access.childrens)) {
+    state.access.childrens[ability].changeEverything = value;
   }
 };
 
 const handleChangeParent = (value: IAccess): void => {
-  if (access.value.read !== value.read) changeAllRead(value.read);
-  if (access.value.changeEverything !== value.changeEverything)
+  if (state.access.read !== value.read) changeAllRead(value.read);
+  if (state.access.changeEverything !== value.changeEverything)
     changeAllChanges(value.changeEverything);
 
-  access.value.read = value.read;
-  access.value.changeEverything = value.changeEverything;
+  state.access.read = value.read;
+  state.access.changeEverything = value.changeEverything;
 
   unmountChange();
 };
 
 const handleChangeAccess = (value: IAccess, key: string): void => {
-  access.value.childrens[key] = value;
+  state.access.childrens[key] = value;
   changeGlobalAccess();
   unmountChange();
 };
@@ -101,19 +108,19 @@ const changeGlobalAccess = (): void => {
   let changeEverything = false;
   let changeYour = false;
 
-  for (const element of Object.values(access.value.childrens)) {
+  for (const element of Object.values(state.access.childrens)) {
     read = read || element.read;
     changeEverything = changeEverything || element.changeEverything;
     changeYour = changeYour || element.changeYour;
   }
 
-  access.value.read = read;
-  access.value.changeYour = changeYour;
-  access.value.changeEverything = changeEverything;
+  state.access.read = read;
+  state.access.changeYour = changeYour;
+  state.access.changeEverything = changeEverything;
 };
 
 const unmountChange = (): void => {
-  emit('unmount-change', access.value);
+  emit('unmount-change', state.access);
 };
 </script>
 
