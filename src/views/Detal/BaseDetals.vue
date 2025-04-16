@@ -39,7 +39,6 @@
     <div class="detailsdb__editing" v-if="state.hasAcess">
       <YButton
         size="small"
-        :disabled="state.isDisabled"
         data-testid="BaseDetals-Button-Copy"
         @click="state.dialogOpen = true"
       >
