@@ -53,6 +53,7 @@
         <h4>Реквизиты</h4>
         <RequisiteTable
           :editable="state.isEdit"
+          :required-count-requisites="5"
           v-model="state.obj.requisites"
         />
         <h4>Примечание</h4>

@@ -134,9 +134,7 @@ const deleteItem = (id: number): void => {
 const closeModal = () => {
   state.openModal = false;
 
-  setTimeout(() => {
-    emits('unmount');
-  }, 100);
+  emits('unmount');
 };
 
 const unmountSetAttachment = (res: any) => {

@@ -1,8 +1,8 @@
 <template>
-  <main class="base_company">
+  <main class="base-company">
     <h3>База компаний</h3>
-    <section class="base_company__content">
-      <div class="base_company__content__filter">
+    <section class="base-company__content">
+      <div class="base-company__content__filter">
         <h3>Фильтрация</h3>
         <div>
           <FilterType
@@ -12,7 +12,7 @@
             @change="unmountFilterTypes"
           />
           <FilterByFeatures
-            class="base_company__content__filter_component"
+            class="base-company__content__filter_component"
             @unmount="unmountFilterParams"
             label="По особенностям:"
             disable-sort-by-own
@@ -25,16 +25,26 @@
         </div>
       </div>
       <div>
-        <div class="base_company__content__table">
+        <div class="base-company__content__table">
           <TableCompany
             @select="handleSelectCompanies"
             :params="state.params"
           />
         </div>
-        <div class="base_company__content__buttons">
-          <YButton size="small" type="primary" @click="state.showModal = true">
+        <div class="base-company__content__buttons">
+          <YButton
+            class="base-company__button"
+            size="small"
+            type="primary"
+            @click="state.showModal = true"
+          >
             <template v-slot:left-icon>
-              <YIcon width="16" height="16" name="plus" />
+              <YIcon
+                class="base-company__button-icon"
+                width="16"
+                height="16"
+                name="plus16"
+              />
             </template>
             Создать
           </YButton>
@@ -144,11 +154,11 @@ h3 {
   margin-bottom: 15px;
 }
 
-.base_company__content {
+.base-company__content {
   display: flex;
   gap: 13px;
 
-  & .base_company__content__filter {
+  & .base-company__content__filter {
     flex-shrink: 0;
     width: 467px;
     height: min-content;
@@ -165,7 +175,7 @@ h3 {
       gap: 15px;
     }
 
-    & .base_company__content__filter_component {
+    & .base-company__content__filter_component {
       flex-wrap: wrap;
       gap: 5px;
     }
@@ -177,18 +187,23 @@ h3 {
     }
   }
 
-  & .base_company__content__table {
+  & .base-company__content__table {
     border-radius: 5px;
     background-color: var(--white);
     padding: 12px;
   }
 
-  & .base_company__content__buttons {
+  & .base-company__content__buttons {
     display: flex;
     justify-content: end;
     gap: 10px;
     margin-top: 15px;
     height: 40px;
   }
+}
+
+:deep(.base-company__button span:first-child) {
+  display: flex;
+  align-items: center;
 }
 </style>

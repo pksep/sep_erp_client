@@ -4,11 +4,13 @@
       <thead class="table-yui-kit__thead table-file-head">
         <tr class="table-yui-kit__tr">
           <th class="table-yui-kit__th colored" width="52">
-            <YCheckbox
-              size="small"
-              @update:modelValue="checked => checkCompaniesAll(checked)"
-              :modelValue="isCheckedAll()"
-            />
+            <div class="table-yui-kit__wrapper">
+              <YCheckbox
+                size="small"
+                @update:modelValue="checked => checkCompaniesAll(checked)"
+                :modelValue="isCheckedAll()"
+              />
+            </div>
           </th>
           <th class="table-yui-kit__th colored" width="162">ИНН</th>
           <th class="table-yui-kit__th colored" width="45%">Наименование</th>
@@ -35,23 +37,34 @@
           v-for="company in state.allCompanies"
           :key="company.id"
           class="table-yui-kit__tr"
-          @dblclick="openCompanyInfo(company.id)"
           @click="checkCompany(company.id)"
         >
           <td class="table-yui-kit__td center" width="52" @click.stop>
-            <YCheckbox
-              size="small"
-              @update:modelValue="checkCompany(company.id)"
-              :modelValue="isChecked(company.id)"
-            />
+            <div class="table-yui-kit__wrapper">
+              <YCheckbox
+                size="small"
+                @update:modelValue="checkCompany(company.id)"
+                :modelValue="isChecked(company.id)"
+              />
+            </div>
           </td>
           <td class="table-yui-kit__td" width="162">{{ company.inn }}</td>
+
           <td class="table-yui-kit__td" width="45%">
-            {{ company.name }}
-            <span class="warning-block small" v-if="company.attention">
-              <YIcon name="alert-triangle" width="16" height="16" />
-            </span>
+            <div class="table-yui-kit__label">
+              <div
+                class="table-yui-kit__link"
+                @click.stop="openCompanyInfo(company.id)"
+              >
+                {{ company.name }}
+              </div>
+
+              <span class="warning-block small" v-if="company.attention">
+                <YIcon name="alert-triangle" width="16" height="16" />
+              </span>
+            </div>
           </td>
+
           <td class="table-yui-kit__td" width="25%">
             <div class="badges">
               <YBadges
@@ -61,6 +74,7 @@
                 readonly
                 disabled
               />
+
               <YBadges
                 v-if="company.type.includes(EnumCompanyType.provider)"
                 text="Поставщик"
@@ -68,6 +82,7 @@
                 readonly
                 disabled
               />
+
               <YBadges
                 v-if="company.type.includes(EnumCompanyType.dealer)"
                 text="Дилер"
@@ -75,6 +90,7 @@
                 readonly
                 disabled
               />
+
               <YBadges
                 v-if="company.type.length === 0"
                 text="Не выбрано"
@@ -83,6 +99,7 @@
               />
             </div>
           </td>
+
           <td class="table-yui-kit__td" width="130">
             {{ new Date(company.createdAt).toLocaleDateString('ru-RU') }}
           </td>
@@ -145,9 +162,7 @@ const checkCompany = (id: number) => {
 };
 
 const isCheckedAll = () => {
-  let isChecked =
-    state.allCompanies.length === state.checkedIds.length &&
-    state.allCompanies.length > 0;
+  let isChecked = true;
 
   state.allCompanies.forEach(company => {
     if (!isChecked) return;
@@ -209,14 +224,33 @@ const callPagination = event => {
   });
 };
 
-const openCompanyInfo = (id: number) => {
+const openCompanyInfo = (id: number): void => {
   state.selectedCompanyId = id;
   state.showModal = true;
+};
+
+const checkFirstOpenTable = async (): Promise<void> => {
+  if (tbodyRef.value) {
+    const clientHeight = tbodyRef.value.clientHeight;
+
+    const children = tbodyRef.value.children;
+    const tr = children[0];
+
+    if (tr) {
+      const rect = tr.getBoundingClientRect();
+
+      const totalHeight = rect.height * children.length;
+      if (totalHeight < clientHeight) {
+        await paginationFetch();
+      }
+    }
+  }
 };
 
 onMounted(async () => {
   state.loader = true;
   await updateData();
+  await checkFirstOpenTable();
   state.loader = false;
   state.params = JSON.parse(JSON.stringify(props.params));
 });
@@ -226,6 +260,8 @@ watch(
   () => {
     state.params = JSON.parse(JSON.stringify(props.params));
     state.currentPage = 0;
+    state.checkedIds = [];
+    checkFirstOpenTable();
     updateData();
   },
   { deep: true }
@@ -272,5 +308,25 @@ table.table-yui-kit td.center {
 
 table.table-yui-kit td.table-yui-kit__td div.badges > div {
   margin: 0;
+}
+
+.table-yui-kit__wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.table-yui-kit__label {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+table.table-yui-kit .table-yui-kit__link {
+  margin: 0;
+  color: var(--blue1);
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
 }
 </style>

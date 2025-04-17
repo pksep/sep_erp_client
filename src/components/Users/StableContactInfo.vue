@@ -1,6 +1,6 @@
 <template>
-  <UserContactInfo :data-testId="`StableContactInfo-${state.id}`">
-    <UserRowInfo
+  <ContactInfo :data-testId="`StableContactInfo-${state.id}`">
+    <RowInfo
       :data-testId="`StableContactInfo-${state.id}-RowInfo`"
       :can-edit="!isShow"
       :is-show-delete="false"
@@ -23,9 +23,9 @@
           />
         </template>
       </template>
-    </UserRowInfo>
+    </RowInfo>
 
-    <UserRowInfo
+    <RowInfo
       :data-testId="`StableContactInfo-${state.id}-RowInfo-2`"
       :can-edit="!isShow"
       :is-show-delete="false"
@@ -47,9 +47,9 @@
           />
         </template>
       </template>
-    </UserRowInfo>
+    </RowInfo>
 
-    <UserRowInfo
+    <RowInfo
       :data-testId="`StableContactInfo-${state.id}-RowInfo-3`"
       :can-edit="!isShow"
       :is-show-delete="false"
@@ -71,9 +71,9 @@
           />
         </template>
       </template>
-    </UserRowInfo>
+    </RowInfo>
 
-    <UserRowInfo
+    <RowInfo
       :data-testId="`StableContactInfo-${state.id}-RowInfo-4`"
       :can-edit="!isShow"
       :is-show-delete="false"
@@ -95,9 +95,9 @@
           />
         </template>
       </template>
-    </UserRowInfo>
+    </RowInfo>
 
-    <UserRowInfo
+    <RowInfo
       :data-testId="`StableContactInfo-${state.id}-RowInfo-5`"
       :can-edit="!isShow"
       :is-show-delete="false"
@@ -118,9 +118,9 @@
           />
         </template>
       </template>
-    </UserRowInfo>
+    </RowInfo>
 
-    <UserRowInfo
+    <RowInfo
       :data-testId="`StableContactInfo-${state.id}-RowInfo-6`"
       :can-edit="!isShow"
       :is-show-delete="false"
@@ -143,8 +143,8 @@
           />
         </template>
       </template>
-    </UserRowInfo>
-  </UserContactInfo>
+    </RowInfo>
+  </ContactInfo>
 </template>
 
 <script setup lang="ts">
@@ -152,8 +152,8 @@ import {
   IStableContactInfoEmit,
   IStableContactInfoProps
 } from '@/components/Users/interfaces/interfaces';
-import UserContactInfo from '@/components/Users/UserContactInfo.vue';
-import UserRowInfo from '@/components/Users/UserRowInfo.vue';
+import ContactInfo from '@/UI/Contact/ContactInfo.vue';
+import RowInfo from '@/UI/Contact/RowInfo.vue';
 import { IRangeForDatePicker } from 'sep-yui';
 import { reactive, useId } from 'vue';
 

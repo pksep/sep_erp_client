@@ -54,7 +54,7 @@ import {
 import { computed, ComputedRef, reactive, useId, useTemplateRef } from 'vue';
 
 defineOptions({
-  name: 'UserRowInfo'
+  name: 'RowInfo'
 });
 
 const props = withDefaults(defineProps<IUserRowInfoProps>(), {

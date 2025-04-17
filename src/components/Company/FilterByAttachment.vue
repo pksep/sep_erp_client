@@ -67,7 +67,7 @@
     v-if="state.showAttachmentModal"
     :list="state.obj[state.is]"
     @response="setAttachment"
-    @unmount="state.showAttachmentModal = false"
+    @unmount="unmountCloseSelectAttachment"
     :is="state.is"
   />
 </template>
@@ -128,6 +128,11 @@ const setAttachment = (res: any): void => {
   state.obj[state.is] = res;
 
   emits('unmount', state.obj);
+  state.showDialog = false;
+};
+
+const unmountCloseSelectAttachment = (): void => {
+  state.showAttachmentModal = false;
   state.showDialog = false;
 };
 

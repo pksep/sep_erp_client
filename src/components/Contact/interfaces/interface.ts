@@ -4,6 +4,7 @@ export interface IModalContact {
 
 export interface IRequisiteTable {
   editable?: boolean;
+  requiredCountRequisites?: number;
 }
 
 export interface IAttachFileComponent {

@@ -1,26 +1,26 @@
 <template>
-  <table class="user-contact-info" :data-testId="`UserContactInfo-${id}`">
+  <table class="user-contact-info" :data-testId="`ContactInfo-${id}`">
     <slot></slot>
 
     <tr
       v-if="canCreate"
       class="user-contact-info__row"
-      :data-testId="`UserContactInfo-${id}-rowAdd`"
+      :data-testId="`ContactInfo-${id}-rowAdd`"
     >
       <td
         class="user-contact-info__td"
-        :data-testId="`UserContactInfo-${id}-rowAdd-td`"
+        :data-testId="`ContactInfo-${id}-rowAdd-td`"
         colspan="3"
       >
         <div
           class="user-contact-info__wrapper"
-          :data-testId="`UserContactInfo-${id}-rowAdd-wrapper`"
+          :data-testId="`ContactInfo-${id}-rowAdd-wrapper`"
         >
           <YButton
             :disabled="!canCreate"
             class="user-contact-info__button"
             type="ghost"
-            :data-testId="`UserContactInfo-${id}-rowAdd-td-button`"
+            :data-testId="`ContactInfo-${id}-rowAdd-td-button`"
             @click="unmountsCreate"
           >
             <template #left-icon>
@@ -28,7 +28,7 @@
                 name="plus16"
                 :width="16"
                 :height="16"
-                :data-testId="`UserContactInfo-${id}-rowAdd-td-button-icon`"
+                :data-testId="`ContactInfo-${id}-rowAdd-td-button-icon`"
               />
             </template>
 
@@ -48,7 +48,7 @@ import {
 import { useId } from 'vue';
 
 defineOptions({
-  name: 'UserContactInfo'
+  name: 'ContactInfo'
 });
 withDefaults(defineProps<IUserContactInfoProps>(), {
   canCreate: false

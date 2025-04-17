@@ -1,10 +1,10 @@
 <template>
-  <UserContactInfo
+  <ContactInfo
     :can-create="isEdit || isCreated"
     data-testId="UsersBlock-Block-2-ContactInfo-2"
     @unmount-create="unmountsCreateAdditionalInfo"
   >
-    <UserRowInfo
+    <RowInfo
       data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-1"
       :can-edit="!isShow"
     >
@@ -26,9 +26,9 @@
           />
         </template>
       </template>
-    </UserRowInfo>
+    </RowInfo>
 
-    <UserRowInfo
+    <RowInfo
       data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-5"
       :can-edit="!isShow"
     >
@@ -50,9 +50,9 @@
           />
         </template>
       </template>
-    </UserRowInfo>
+    </RowInfo>
 
-    <UserRowInfo
+    <RowInfo
       data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-4"
       :can-edit="!isShow"
     >
@@ -74,9 +74,9 @@
           />
         </template>
       </template>
-    </UserRowInfo>
+    </RowInfo>
 
-    <UserRowInfo
+    <RowInfo
       data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-2"
       :can-edit="!isShow"
     >
@@ -98,9 +98,9 @@
           />
         </template>
       </template>
-    </UserRowInfo>
+    </RowInfo>
 
-    <UserRowInfo
+    <RowInfo
       data-testId="UsersBlock-Block-2-ContactInfo-2-RowInfo-3"
       :can-edit="!isShow"
       ref="userRowInfoRef"
@@ -123,9 +123,9 @@
           />
         </template>
       </template>
-    </UserRowInfo>
+    </RowInfo>
 
-    <UserRowInfo
+    <RowInfo
       v-for="(info, idx) in optionalRequisited"
       :key="idx"
       can-delete
@@ -164,8 +164,8 @@
           />
         </template>
       </template>
-    </UserRowInfo>
-  </UserContactInfo>
+    </RowInfo>
+  </ContactInfo>
 </template>
 
 <script setup lang="ts">
@@ -173,8 +173,8 @@ import {
   IRequisitsContactInfoEmit,
   IRequisitsContactInfoProps
 } from '@/components/Users/interfaces/interfaces';
-import UserContactInfo from '@/components/Users/UserContactInfo.vue';
-import UserRowInfo from '@/components/Users/UserRowInfo.vue';
+import ContactInfo from '@/UI/Contact/ContactInfo.vue';
+import RowInfo from '@/UI/Contact/RowInfo.vue';
 import changeStyleProperties from '@/utils/changeStyleProperties';
 import {
   EnumRequisitesUserType,
@@ -249,7 +249,7 @@ const state = reactive<{
 });
 
 const userRowInfoRef =
-  useTemplateRef<InstanceType<typeof UserRowInfo>>('userRowInfoRef');
+  useTemplateRef<InstanceType<typeof RowInfo>>('userRowInfoRef');
 
 const unmountsCreateAdditionalInfo = (): void => {
   emit('unmount-create-additional-info');

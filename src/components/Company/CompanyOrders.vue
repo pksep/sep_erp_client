@@ -1,9 +1,12 @@
 <template>
-  <div class="company_orders">
+  <div class="company-orders">
     <h4>Поставки/покупки</h4>
+
     <FilterOrders :type="props.type" />
+
     <FilterType label="" title="Статус:" is="statusType" :max-show-count="1" />
-    <div>
+
+    <div class="company-orders__table-wrapper">
       <div class="table-yui-kit__border table-yui-kit-with-scroll">
         <table class="table-yui-kit">
           <thead class="table-yui-kit__thead table-file-head">
@@ -43,6 +46,14 @@
         </table>
       </div>
     </div>
+
+    <YButton class="company-orders__button">
+      <template #left-icon>
+        <YIcon width="16" height="16" name="plus16" />
+      </template>
+
+      <template #default> Создать поставку </template>
+    </YButton>
   </div>
 </template>
 
@@ -60,7 +71,7 @@ const props = withDefaults(defineProps<IFilterOrders>(), {
 <style scoped>
 @import url('@/assets/style/base-pagination-table-globals.css');
 
-.company_orders {
+.company-orders {
   display: grid;
   gap: 15px;
 }
@@ -72,6 +83,7 @@ h4 {
 }
 
 table.table-yui-kit {
+  background-color: var(--white);
   & thead.table-yui-kit__thead {
     & th.table-yui-kit__th {
       font-weight: 700;
@@ -86,5 +98,24 @@ table.table-yui-kit {
       height: 100px;
     }
   }
+}
+
+.company-orders__table-wrapper {
+  padding: 12px;
+  background-color: var(--blue15);
+  border-radius: 5px;
+}
+
+.company-orders__button {
+  justify-self: flex-end;
+}
+
+:deep(.company-orders__button.button-yui-kit) {
+  gap: 10px;
+  padding: 11.5px 13px;
+}
+
+:deep(.company-orders__button.button-yui-kit span:first-child) {
+  display: flex;
 }
 </style>

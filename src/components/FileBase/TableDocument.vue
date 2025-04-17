@@ -11,13 +11,15 @@
               class="table-yui-kit__th colored table-yui-kit__no-right-border"
               width="4%"
             >
-              <YCheckbox
-                class="table-document__checkbox"
-                :disabled="!Object.values(state.checked).length"
-                @change="checkAll"
-                :modelValue="getCheckAll(Object.values(state.checked))"
-                size="small"
-              />
+              <div class="table-yui-kit__wrapper">
+                <YCheckbox
+                  class="table-document__checkbox"
+                  :disabled="!Object.values(state.checked).length"
+                  @change="checkAll"
+                  :modelValue="getCheckAll(Object.values(state.checked))"
+                  size="small"
+                />
+              </div>
             </th>
           </tr>
         </thead>
@@ -44,12 +46,14 @@
                 {{ doc.name }}
               </td>
               <td class="table-yui-kit__td table-yui-kit__no-right-border">
-                <YCheckbox
-                  size="small"
-                  v-model="state.checked[doc.id]"
-                  :disabled="!props.enableChange && checkExtenstion(doc.name)"
-                  class="table-document__checkbox"
-                />
+                <div class="table-yui-kit__wrapper">
+                  <YCheckbox
+                    size="small"
+                    v-model="state.checked[doc.id]"
+                    :disabled="!props.enableChange && checkExtenstion(doc.name)"
+                    class="table-document__checkbox"
+                  />
+                </div>
               </td>
             </tr>
           </template>
@@ -287,6 +291,11 @@ td.table-yui-kit__td {
   &:hover {
     cursor: pointer;
   }
+}
+
+.table-yui-kit__wrapper {
+  display: flex;
+  justify-content: center;
 }
 
 .table-document__btns {

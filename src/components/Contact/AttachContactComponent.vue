@@ -23,7 +23,7 @@
           <td class="table-yui-kit__td center">{{ i + 1 }}</td>
           <td class="table-yui-kit__td">{{ contact.initial }}</td>
           <td class="table-yui-kit__td">
-            {{ getPhoneNumbers(contact.requisites) }}
+            {{ contact.position }}
           </td>
           <td class="table-yui-kit__td" v-if="state.isEdit" width="50">
             <YButton
@@ -39,9 +39,14 @@
         <tr class="table-yui-kit__tr" v-if="state.isEdit">
           <td class="table-yui-kit__td__add-button" colspan="4">
             <div>
-              <YButton type="ghost" @click="addContact" size="small">
+              <YButton
+                class="table-yui-kit__button"
+                type="ghost"
+                @click="addContact"
+                size="small"
+              >
                 <template v-slot:left-icon>
-                  <YIcon width="16" height="16" name="plus" />
+                  <YIcon width="16" height="16" name="plus16" />
                 </template>
                 Добавить
               </YButton>
@@ -58,7 +63,7 @@
       v-if="state.isEdit"
     >
       <template v-slot:left-icon>
-        <YIcon width="16" height="16" name="plus" />
+        <YIcon width="16" height="16" name="plus16" />
       </template>
       Добавить из базы
     </YButton>
@@ -181,7 +186,7 @@ onMounted(async () => {
           color: var(--grey4);
         }
 
-        &:hover .icon-yui-kit {
+        & .icon-yui-kit {
           color: var(--red6);
         }
 
@@ -218,7 +223,7 @@ onMounted(async () => {
       }
 
       & td {
-        font-size: 16px;
+        font-size: 14px;
         font-weight: 400;
         line-height: 19.36px;
         text-align: left;
@@ -264,5 +269,10 @@ onMounted(async () => {
 
 :deep(.table-yui-kit__tbody .select-list-yui-kit__current) {
   height: 30px;
+}
+:deep(.table-yui-kit__button span:first-child),
+:deep(.attach-contact-component__btn span:first-child) {
+  display: flex;
+  align-items: center;
 }
 </style>
