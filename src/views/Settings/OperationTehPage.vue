@@ -568,7 +568,7 @@ onMounted(async () => {
 <style scoped>
 .operation-teh-page {
   --base-page-font-size: 16px;
-  --table-body-max-height: 50vh;
+  --table-body-max-height: calc(100vh - 400px);
 }
 
 .operation-teh-page__table {
@@ -576,7 +576,8 @@ onMounted(async () => {
   padding-right: 3px;
 }
 
-.operation-teh-page__head-row {
+:deep(.operation-teh-page__table .table__body) {
+  min-height: 300px;
 }
 
 .operation-teh-page__head-row:nth-child(1) .operation-teh-page__th:nth-child(1),
