@@ -237,8 +237,10 @@ onMounted(async () => {
       arr[index].VersionDocument = 1;
       arr[index].DescriptionDocument = '';
       arr[index].typefile = res.type;
-      arr[index].NameDocument = doc.name.split('.')[0];
-      arr[index].extension = doc.name.split('.')[1];
+      const name = doc.name;
+      const lastDotIndex = name.lastIndexOf('.');
+      arr[index].NameDocument = name.substring(0, lastDotIndex);
+      arr[index].extension = name.substring(lastDotIndex + 1);
 
       if (res.type == 'img') {
         arr[index].url = res.url;
