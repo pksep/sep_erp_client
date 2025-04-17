@@ -567,7 +567,7 @@ onMounted(async () => {
 <style scoped>
 .operation-teh-page {
   --base-page-font-size: 16px;
-  --table-body-max-height: calc(100vh - 400px);
+  --table-body-max-height: calc(100vh - 332px);
 }
 
 .operation-teh-page__table {

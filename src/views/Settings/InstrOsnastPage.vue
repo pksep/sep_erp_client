@@ -42,12 +42,12 @@
 
         <div
           class="instr-osnast-page__buttons"
-          data-testid="MaterialsPage-Content-Buttons"
+          data-testid="InstOsnastPage-Content-Buttons"
           v-if="state.hasAcess"
         >
           <YButton
             class="instr-osnast-page__button"
-            data-testid="MaterialsPage-Content-Buttons-Button-1"
+            data-testid="InstOsnastPage-Content-Buttons-Button-1"
             @click="create(InstrumentTypeEnity.TYPE)"
           >
             <template #left-icon>
@@ -55,7 +55,7 @@
                 :width="16"
                 :height="16"
                 name="plus16"
-                data-testid="MaterialsPage-Content-Buttons-Button-1-Icon"
+                data-testid="InstOsnastPage-Content-Buttons-Button-1-Icon"
               />
             </template>
 
@@ -64,21 +64,22 @@
 
           <YTooltip
             :is-can-show="!state.typeId"
-            data-testid="MaterialsPage-Content-Buttons-Tooltip-2"
+            position="top-center"
+            data-testid="InstOsnastPage-Content-Buttons-Tooltip-2"
             hint="Сначала выберите Тип"
           >
             <YButton
               class="instr-osnast-page__button"
               :disabled="!state.typeId"
               @click="create(InstrumentTypeEnity.PODTYPE)"
-              data-testid="MaterialsPage-Content-Buttons-Button-2"
+              data-testid="InstOsnastPage-Content-Buttons-Button-2"
             >
               <template #left-icon>
                 <YIcon
                   :width="16"
                   :height="16"
                   name="plus16"
-                  data-testid="MaterialsPage-Content-Buttons-Button-2-Icon"
+                  data-testid="InstOsnastPage-Content-Buttons-Button-2-Icon"
                 />
               </template>
 
@@ -89,7 +90,7 @@
           <YButton
             class="instr-osnast-page__button"
             :disabled="!state.typeId && !state.subTypeId"
-            data-testid="MaterialsPage-Content-Buttons-Button-3"
+            data-testid="InstOsnastPage-Content-Buttons-Button-3"
             @click="edit()"
           >
             <template #left-icon>
@@ -97,7 +98,7 @@
                 :width="16"
                 :height="16"
                 name="editing"
-                data-testid="MaterialsPage-Content-Buttons-Button-2-Icon"
+                data-testid="InstOsnastPage-Content-Buttons-Button-2-Icon"
               />
             </template>
 
@@ -107,7 +108,7 @@
           <YButton
             class="instr-osnast-page__button"
             :disabled="!state.typeId && !state.subTypeId"
-            data-testid="MaterialsPage-Content-Buttons-Button-4"
+            data-testid="InstOsnastPage-Content-Buttons-Button-4"
             @click="unmountsShowConfirmRemove"
           >
             <template #left-icon>
@@ -115,7 +116,7 @@
                 :width="16"
                 :height="16"
                 name="archive"
-                data-testid="MaterialsPage-Content-Buttons-Button-2-Icon"
+                data-testid="InstOsnastPage-Content-Buttons-Button-2-Icon"
               />
             </template>
 
@@ -391,10 +392,14 @@ onMounted(async () => {
 }
 
 .instr-osnast-page__table {
-  --table-body-max-height: calc(68vh - 120px);
+  --table-body-max-height: calc(100vh - 361px);
   height: 100%;
   width: 100%;
   padding: 15px 5px 15px 15px;
+}
+
+:deep(.instr-osnast-page__table .table__body) {
+  min-height: 300px;
 }
 
 .instr-osnast-page__buttons {

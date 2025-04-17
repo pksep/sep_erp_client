@@ -76,6 +76,7 @@
 
           <YTooltip
             :is-can-show="!state.typeId"
+            position="top-center"
             data-testId="BaseTechInvPage-Content-Buttons-Tooltip"
             hint="Сначала выберите Тип"
           >
@@ -372,10 +373,14 @@ const remove = async (): Promise<void> => {
 }
 
 .base-tech-inv-page__table {
-  --table-body-max-height: calc(68vh - 120px);
+  --table-body-max-height: calc(100vh - 361px);
   height: 100%;
   width: 100%;
   padding: 15px 5px 15px 15px;
+}
+
+:deep(.base-tech-inv-page__table .table__body) {
+  min-height: 300px;
 }
 
 .base-tech-inv-page__buttons {
