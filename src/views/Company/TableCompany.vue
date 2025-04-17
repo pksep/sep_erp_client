@@ -164,6 +164,8 @@ const checkCompany = (id: number) => {
 const isCheckedAll = () => {
   let isChecked = true;
 
+  isChecked = Boolean(state.allCompanies.length);
+
   state.allCompanies.forEach(company => {
     if (!isChecked) return;
     isChecked = state.checkedIds.includes(company.id);
@@ -257,12 +259,12 @@ onMounted(async () => {
 
 watch(
   () => props.params,
-  () => {
+  async () => {
     state.params = JSON.parse(JSON.stringify(props.params));
     state.currentPage = 0;
     state.checkedIds = [];
+    await updateData();
     checkFirstOpenTable();
-    updateData();
   },
   { deep: true }
 );
