@@ -442,6 +442,10 @@ onMounted(async () => {
   padding: 15px 5px 15px 15px;
 }
 
+:deep(.materials-page__table .table__body) {
+  min-height: 300px;
+}
+
 .materials-page__buttons {
   align-self: flex-end;
   display: flex;
