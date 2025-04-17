@@ -1,7 +1,7 @@
-import { Ref } from 'vue';
+import { Reactive } from 'vue';
 
 export interface IOptionsUseActionTable {
-  loader?: Ref<boolean>;
+  loader?: Reactive<boolean>;
   dateRange?: {
     start: Date;
     end: Date;

@@ -25,7 +25,7 @@
           <YInput
             class="minor modal-operation-teh__input"
             data-testId="ModalOperationTeh-Content-Block-1-Input"
-            v-model="form.name"
+            v-model="state.form.name"
             hide-clear-button
           />
         </div>
@@ -57,7 +57,7 @@
               </div>
 
               <YCheckbox
-                v-model="form.preparatory"
+                v-model="state.form.preparatory"
                 data-testId="ModalOperationTeh-Content-Block-2-box-Label-1-checkbox"
                 class="modal-operation-teh__checkbox"
               />
@@ -75,7 +75,7 @@
               </div>
 
               <YCheckbox
-                v-model="form.auxiliary"
+                v-model="state.form.auxiliary"
                 class="modal-operation-teh__checkbox"
                 data-testId="ModalOperationTeh-Content-Block-2-box-Label-2-checkbox"
               />
@@ -93,7 +93,7 @@
               </div>
 
               <YCheckbox
-                v-model="form.main"
+                v-model="state.form.main"
                 data-testId="ModalOperationTeh-Content-Block-2-box-Label-3-checkbox"
                 class="modal-operation-teh__checkbox"
               />
@@ -128,7 +128,7 @@
               </div>
 
               <YCheckbox
-                v-model="form.CNC"
+                v-model="state.form.CNC"
                 class="modal-operation-teh__checkbox"
                 data-testId="ModalOperationTeh-Content-Block-3-Box-Lable-checkbox"
               />
@@ -150,7 +150,7 @@
                 </div>
 
                 <YRadio
-                  v-model="form.cut"
+                  v-model="state.form.cut"
                   name="cat"
                   class="modal-operation-teh__radio"
                   data-testId="ModalOperationTeh-Content-Block-3-Box-row-label-1-radio"
@@ -170,7 +170,7 @@
                 </div>
 
                 <YRadio
-                  v-model="form.cut"
+                  v-model="state.form.cut"
                   name="cat"
                   class="modal-operation-teh__radio"
                   data-testId="ModalOperationTeh-Content-Block-3-Box-row-label-2-radio"
@@ -180,7 +180,7 @@
             </div>
 
             <YBaseFilter
-              v-model="form.usersId"
+              v-model="state.form.usersId"
               default-option="Не выбран"
               title="Ответственные:"
               :options="usersOptions"
@@ -234,7 +234,7 @@ import {
   operationTehCutType,
   OperationTehTypeEntity
 } from '@/views/Settings/enum';
-import { computed, ref, watchEffect } from 'vue';
+import { computed, reactive, watchEffect } from 'vue';
 
 defineOptions({
   name: 'ModalOperationTeh'
@@ -252,14 +252,18 @@ const usersOptions = computed<IOptionWithHint[]>(() =>
   }))
 );
 
-const form = ref<IModalOperationTehForm>({
-  auxiliary: false,
-  CNC: false,
-  main: false,
-  name: '',
-  preparatory: false,
-  cut: operationTehCutType.square,
-  usersId: []
+const state = reactive<{
+  form: IModalOperationTehForm;
+}>({
+  form: {
+    auxiliary: false,
+    CNC: false,
+    main: false,
+    name: '',
+    preparatory: false,
+    cut: operationTehCutType.square,
+    usersId: []
+  }
 });
 
 watchEffect(() => {
@@ -267,7 +271,7 @@ watchEffect(() => {
     const cut: operationTehCutType = props.typeOperation.list
       ? operationTehCutType.list
       : operationTehCutType.square;
-    form.value = {
+    state.form = {
       auxiliary: Boolean(props.typeOperation.helperTime),
       CNC: Boolean(props.typeOperation.cpu),
       cut: cut,
@@ -277,7 +281,7 @@ watchEffect(() => {
       usersId: props.typeOperation.users.map(user => String(user.id))
     };
   } else {
-    form.value = {
+    state.form = {
       auxiliary: false,
       CNC: false,
       main: false,
@@ -294,12 +298,12 @@ const handleCancel = (): void => {
 };
 
 const handleSave = (): void => {
-  if (form.value.name.length < 2) {
+  if (state.form.name.length < 2) {
     showMessage('', 'Слишком короткое наименование', 'i');
     return;
   }
 
-  emit('unmount-save', form.value);
+  emit('unmount-save', state.form);
 };
 </script>
 

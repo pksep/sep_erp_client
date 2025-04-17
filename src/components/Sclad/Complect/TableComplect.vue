@@ -511,15 +511,15 @@ import {
   ActionEntityTypes
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import ModalDescription from '@/UI/ModalDescription';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
-import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject';
+import ModalDescription from '@/UI/ModalDescription.vue';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ShipmentList from '@/components/IssueShipment/ShipmentsListTable.vue';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
+import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject.vue';
 
 import {
   reactive,

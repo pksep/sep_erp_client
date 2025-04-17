@@ -378,9 +378,9 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import ModalShipmentsToMaterial from '@/components/Sclad/DeficitMaterial/ModalShipmentsToMaterial';
-import ModalMaterialParent from '@/components/Sclad/DeficitMaterial/ModalMaterialParent';
-import ModalDescription from '@/UI/ModalDescription';
+import ModalShipmentsToMaterial from '@/components/Sclad/DeficitMaterial/ModalShipmentsToMaterial.vue';
+import ModalMaterialParent from '@/components/Sclad/DeficitMaterial/ModalMaterialParent.vue';
+import ModalDescription from '@/UI/ModalDescription.vue';
 import { reactive, onMounted, computed } from 'vue';
 import { useDeficitStore } from '@/stores/deficit';
 import { useMaterialStore } from '@/stores/material';

@@ -8,7 +8,7 @@
         <YToggle
           type="large"
           class="ability-cell__toggle"
-          v-model="read"
+          v-model="state.read"
           @change="change()"
         />
       </div>
@@ -18,7 +18,7 @@
         <YToggle
           type="large"
           class="ability-cell__toggle"
-          v-model="changeEverything"
+          v-model="state.changeEverything"
           @change="change()"
         />
       </div>
@@ -31,7 +31,7 @@ import {
   IAbilityCellEmit,
   IAbilityCellProps
 } from '@/components/RoliUser/interface/interface';
-import { computed, ref, watchEffect } from 'vue';
+import { computed, reactive, watchEffect } from 'vue';
 
 defineOptions({
   name: 'AbilityCell'
@@ -42,25 +42,30 @@ const props = withDefaults(defineProps<IAbilityCellProps>(), {
 });
 const emit = defineEmits<IAbilityCellEmit>();
 
-const read = ref<boolean>(props.ability.read);
-const changeEverything = ref<boolean>(props.ability.changeEverything);
-
 const abilityClass = computed(() => [
   {
     'ability-cell_less': !props.isChangeAll
   }
 ]);
 
+const state = reactive<{
+  read: boolean;
+  changeEverything: boolean;
+}>({
+  read: props.ability.read,
+  changeEverything: props.ability.changeEverything
+});
+
 watchEffect(() => {
-  read.value = props.ability.read;
-  changeEverything.value = props.ability.changeEverything;
+  state.read = props.ability.read;
+  state.changeEverything = props.ability.changeEverything;
 });
 
 const change = (): void => {
   emit('unmount-change', {
     changeYour: props.ability.changeYour,
-    changeEverything: changeEverything.value,
-    read: read.value,
+    changeEverything: state.changeEverything,
+    read: state.read,
     title: props.ability.title
   });
 };

@@ -127,10 +127,10 @@
  */
 
 import { random } from 'lodash';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import MediaSlider from '@/components/FileBase/MediaSlider';
-import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider';
-import TableDocument from '@/components/FileBase/TableDocument';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import MediaSlider from '@/components/FileBase/MediaSlider.vue';
+import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider.vue';
+import TableDocument from '@/components/FileBase/TableDocument.vue';
 import { computed, onMounted, reactive, ref, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';

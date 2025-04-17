@@ -54,6 +54,7 @@
       v-if="state.show['addingFileToTools']"
       @unmount="responsTools"
       :get_one="true"
+      :listInstrument="[]"
       :type-instrument="1"
       :data-testid="`Assign-BaseTools${state.key['addingFileToTools']}`"
     />
@@ -105,14 +106,14 @@ import { useUsersStore } from '@/stores/users';
 import { useCompanyStore } from '@/stores/company';
 import { useAssignButtons } from '@/extensions/items/use-assign';
 
-import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed';
-import BaseTools from '@/components/Instrument/ModalBaseTool';
-import ModalUsersList from '@/components/Users/ModalListUser';
-import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal';
-import ModalBaseInventary from '@/components/Inventary/ModalBaseInventary';
-import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment';
-import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial';
-import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct';
+import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed.vue';
+import BaseTools from '@/components/Instrument/ModalBaseTool.vue';
+import ModalUsersList from '@/components/Users/ModalListUser.vue';
+import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal.vue';
+import ModalBaseInventary from '@/components/Inventary/ModalBaseInventary.vue';
+import ModalBaseEquipment from '@/components/Equipment/ModalBaseEquipment.vue';
+import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial.vue';
+import ModalAllProduct from '@/components/BaseProduct/ModalAllProduct.vue';
 import ModalListCompany from '@/components/Company/ModalListCompany.vue';
 
 import type {

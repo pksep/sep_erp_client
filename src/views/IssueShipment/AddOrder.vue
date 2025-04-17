@@ -327,8 +327,6 @@ watch(
 watch(
   () => state.isCustomProduct,
   async val => {
-    state.kol = 1;
-
     if (val) {
       await changeKolForCustom();
     } else {

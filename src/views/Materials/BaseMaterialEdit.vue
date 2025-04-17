@@ -50,7 +50,8 @@ const state = reactive({
     providers: [],
     unitsMeasurement: [],
     characteristics: null,
-    accessory: {}
+    accessory: {},
+    typeMaterial: null
   },
   hasAccess: computed(() =>
     authStore.hasRoleAccess('baseMaterial', 'changeEverything')
@@ -107,6 +108,7 @@ const checkedUpdate = async () => {
   state.obj.attention = state.getOneMaterial.attention;
   state.obj.unitsMeasurement = state.getOneMaterial.units_measurement;
   state.obj.characteristics = state.getOneMaterial.characteristics;
+  state.obj.typeMaterial = state.getOneMaterial.typeMaterial;
 
   state.obj.documents = includes.documents;
   state.obj.providers = includes.companies;

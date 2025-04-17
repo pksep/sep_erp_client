@@ -23,8 +23,8 @@
 <script setup lang="ts">
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { reactive, watch } from 'vue';
-import DatePicterRange from '@/UI/DatePicterRange';
-import { IHeadFilter } from '../../../views/Sclad/ConsumptionSclad/interfaces/filter';
+import DatePicterRange from '@/UI/DatePicterRange.vue';
+import { IHeadFilter } from '@/views/Sclad/ConsumptionSclad/interfaces/filter';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 const emits = defineEmits(['unmount']);

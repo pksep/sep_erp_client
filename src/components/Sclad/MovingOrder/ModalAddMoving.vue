@@ -269,8 +269,8 @@
 
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import ModalAddFile from '@/components/FileBase/ModalAddFile';
-import ModalUsersList from '@/components/Users/ModalListUser';
+import ModalAddFile from '@/components/FileBase/ModalAddFile.vue';
+import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import { useModal } from '@/extensions/use-modal';
 import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';

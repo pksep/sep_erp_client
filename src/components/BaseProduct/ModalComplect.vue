@@ -1,5 +1,9 @@
 <template>
-  <YModal :open="state.openModal" class="modal" @close="closeModal">
+  <YModal
+    :open="state.openModal"
+    class="modal right-menu-modal"
+    @close="closeModal"
+  >
     <ModalLoader v-if="state.loader" />
     <div v-else>
       <div id="modal_complect">
@@ -126,7 +130,10 @@
                   <td class="table-yui-kit__td">{{ cbed.count_to_needs }}</td>
                   <td
                     class="table-yui-kit__td"
-                    v-show="cbed?.rowColumn"
+                    v-show="
+                      cbed.commonNeeds &&
+                      !(state.cbeds[inx - 1]?.rowColumn >= 2)
+                    "
                     :rowspan="cbed?.rowColumn"
                     :data-testid="`ModalComplect-CbedsTableBody-commonNeeds${cbed.id}`"
                   >
@@ -239,7 +246,10 @@
                   </td>
                   <td
                     class="table-yui-kit__td center"
-                    v-show="detal?.rowColumn"
+                    v-show="
+                      detal.commonNeeds &&
+                      !(state.detals[inx - 1]?.rowColumn >= 2)
+                    "
                     :rowspan="detal?.rowColumn"
                     :data-testid="`ModalComplect-DetalsTableBody-CommonNeeds${detal.id}`"
                   >
@@ -418,7 +428,7 @@ import _, { random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import TableZag from '@/components/Metalloworking/TableZag';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
-import { reactive, onBeforeMount } from 'vue';
+import { reactive, onMounted } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfaces';
@@ -462,7 +472,9 @@ const handlePrint = (): void => {
 
 const closeModal = (): void => {
   state.openModal = false;
-  emit('unmount');
+  setTimeout(() => {
+    emit('unmount');
+  }, 100);
 };
 
 const showInformIzdel = (id: number, type: ActionEntityTypes): void => {
@@ -519,7 +531,7 @@ const filterMaterials = (
   return resultMaterials;
 };
 
-onBeforeMount(async () => {
+onMounted(async () => {
   if (!props.id || !props.type) {
     return showMessage('', 'Не правильно переданы параметры', 'w');
   }

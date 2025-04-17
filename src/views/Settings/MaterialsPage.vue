@@ -143,7 +143,7 @@
         @unmount-close="closeModal"
         @unmount="unmount"
       >
-        <template #title> {{ modalTitle }} </template>
+        <template #title> {{ state.modalTitle }} </template>
       </ModalType>
 
       <ModalSubtype
@@ -154,7 +154,7 @@
         @unmount-close="closeModal"
         @unmount="unmount"
       >
-        <template #title> {{ modalTitle }}</template>
+        <template #title> {{ state.modalTitle }}</template>
       </ModalSubtype>
 
       <ModalConfirm
@@ -222,7 +222,8 @@ const state = reactive({
   getMaterialTypesCount: computed(() => materialStore.getMaterialTypesCount),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('settings', 'changeEverything', 'material', true)
-  )
+  ),
+  modalTitle: 'Создание типа материала'
 });
 
 const selectedObjectRef = ref(null);
@@ -230,12 +231,6 @@ const isTypeMaterialId = computed<boolean>(() =>
   Boolean(!state.typeMaterialId)
 );
 const isSubtypeId = computed<boolean>(() => Boolean(!state.subtypeId));
-const modalTitle = ref<
-  | 'Создание типа материала'
-  | 'Создание подтипа материала'
-  | 'Редактирование типа материала'
-  | 'Редактирование подтипа материала'
->('Создание типа материала');
 
 const unmount = async (res): Promise<void> => {
   if (!res) return;
@@ -310,10 +305,10 @@ const createMat = async (
   if (type === MaterialTypeEnity.SUBTYPE) {
     if (!state.type) return showMessage('', 'Сначала выберите тип', 'i');
     state.keyModalSubtype = random(1, 999);
-    modalTitle.value = 'Создание подтипа материала';
+    state.modalTitle = 'Создание подтипа материала';
     state.typeEntity = MaterialTypeEnity.SUBTYPE;
   } else if (type === MaterialTypeEnity.TYPE) {
-    modalTitle.value = 'Создание типа материала';
+    state.modalTitle = 'Создание типа материала';
     state.typeEntity = MaterialTypeEnity.TYPE;
     state.selectInstance = null;
     state.keyModals = random(1, 999);
@@ -346,7 +341,7 @@ const editMat = async (): Promise<void> => {
     state.keyModalSubtype = random(1, 999);
   } else state.selectInstance = null;
 
-  modalTitle.value =
+  state.modalTitle =
     typeMat === MaterialTypeEnity.TYPE
       ? 'Редактирование типа материала'
       : 'Редактирование подтипа материала';

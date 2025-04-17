@@ -74,7 +74,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { computed, onMounted, reactive } from 'vue';
-import ModalAddEdit from '@/components/Library/ModalAddEdit';
+import ModalAddEdit from '@/components/Library/ModalAddEdit.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useLibraryStore } from '@/stores/library';
 
@@ -84,7 +84,7 @@ const state = reactive({
   keyGenerateModal: random(1, 999),
   showGenerateModal: false,
   chapter_selected: null,
-  type_open: 'create',
+  type_open: 'create' as 'edit' | 'create',
 
   loader: false,
 

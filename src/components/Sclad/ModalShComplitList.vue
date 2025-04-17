@@ -156,8 +156,8 @@ import { IModalShComplitList } from '@/components/Sclad/interfaces/interfaces';
 import { useShipmentStore } from '@/stores/shipments';
 import { dateToFormat } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
-import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate';
-import ModalShipments from '@/components/IssueShipment/ModalShipments';
+import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 
 const shipmentsStore = useShipmentStore();
 

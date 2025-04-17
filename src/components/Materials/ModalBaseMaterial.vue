@@ -29,8 +29,8 @@
 import { reactive, computed, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
-import BaseModal from '@/layouts/BaseModal';
-import MaterialTableList from '@/components/Materials/MaterialTableList';
+import BaseModal from '@/layouts/BaseModal.vue';
+import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
 import type { IModalBaseMaterialProps } from '@/components/Materials/interfaces/interfaces';
 
 const materialStore = useMaterialStore();

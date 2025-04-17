@@ -26,7 +26,7 @@ export interface IModalAddFileEmit {
   (e: 'unmount-close'): void;
 }
 
-export interface IModalBaseFilesProps {
+export interface IModalBaseFilesProps extends IDataTestidProp {
   fileArrModal: IFile[];
 }
 

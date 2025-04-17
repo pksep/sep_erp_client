@@ -1,6 +1,7 @@
 <template>
   <Creator
     v-model="state.obj"
+    data-testid="AddDetal"
     title="Создать деталь"
     :is="ActionEntityTypes.detal"
     :action="ActionsEnum.create"
