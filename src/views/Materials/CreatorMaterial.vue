@@ -505,6 +505,12 @@ onMounted(async () => {
   if (obj.value['characteristics']) {
     state.characteristics = obj.value['characteristics'];
   }
+  if (state.obj.typeMaterial?.characteristics) {
+    Object.entries(state.obj.typeMaterial.characteristics).forEach(([key]) => {
+      if (state.obj.typeMaterial.characteristics[key]?.znach === 'permanent')
+        state.characteristics[key].used = true;
+    });
+  }
 });
 </script>
 

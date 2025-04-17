@@ -127,22 +127,28 @@
  */
 
 import { random } from 'lodash';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import MediaSlider from '@/components/FileBase/MediaSlider';
-import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider';
-import TableDocument from '@/components/FileBase/TableDocument';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import MediaSlider from '@/components/FileBase/MediaSlider.vue';
+import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider.vue';
+import TableDocument from '@/components/FileBase/TableDocument.vue';
 import { computed, onMounted, reactive, ref, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
 import Accessory from '@/components/Accessory/Accessory.vue';
-import { IModalMaterialInformationProps } from '@/components/Materials/interfaces/interfaces';
+import type {
+  IModalMaterialInformationProps,
+  IModalMaterialInformationEmits
+} from '@/components/Materials/interfaces/interfaces';
 import { checkIsArrayExist } from '@/utils';
 
 const materialStore = useMaterialStore();
 const router = useRouter();
 
-const emits = defineEmits(['unmount']);
-const props = withDefaults(defineProps<IModalMaterialInformationProps>(), {});
+const emits = defineEmits<IModalMaterialInformationEmits>();
+
+const props = withDefaults(defineProps<IModalMaterialInformationProps>(), {
+  openModal: true
+});
 
 const state = reactive({
   itemFiles: null,
@@ -169,14 +175,19 @@ const changeSlide = (id: number): void => {
 
 const closeModal = (): void => {
   state.openModal = false;
-  emits('unmount');
+  setTimeout(() => emits('close'), 1);
 };
 
-onMounted(async () => {
-  if (!props.id) return (state.openModal = false);
+watchEffect(() => setTimeout(() => (state.openModal = props.openModal), 1000));
 
-  state.openModal = true;
-  await materialStore.fetchGetOneMaterial({ id: props.id, light: false });
+onMounted(async () => {
+  if (!props.id) return closeModal();
+  state.openModal = props.openModal ?? true;
+
+  await materialStore.fetchGetOneMaterial({
+    id: props.id,
+    light: false
+  });
 
   const { documents } = await materialStore.getIncludeForMaterial({
     id: props.id,

@@ -8,12 +8,12 @@
           <YBaseFilter
             class="roli-user-page__filter"
             title="Роль:"
-            :options="roles"
+            :options="state.roles"
             v-model="state.selectModel"
             @change="changeRole"
           />
           <YButton
-            :disabled="!state.hasAcess"
+            :disabled="!hasAcess"
             class="roli-user-page__button small"
             @click="update"
           >
@@ -22,11 +22,11 @@
         </div>
 
         <div class="roli-user-page__accordions">
-          <template v-for="(accesses, idx) in currentAccesses" :key="idx">
+          <template v-for="(accesses, idx) in state.currentAccesses" :key="idx">
             <AbilityAccordion
               :first-open="idx === 'others'"
               :isChangeAll="idx !== 'others'"
-              :access="currentAccesses[idx]"
+              :access="state.currentAccesses[idx]"
               @unmount-change="value => handleChange(idx, value)"
             />
           </template>
@@ -44,10 +44,9 @@ import {
   computed,
   watchEffect,
   reactive,
-  ref,
   toRaw,
-  ComputedRef,
-  getCurrentInstance
+  getCurrentInstance,
+  ComponentInternalInstance
 } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRolesStore } from '@/stores/roles';
@@ -63,104 +62,109 @@ import { TRoleCategory } from '@/views/Settings/interface';
 
 const authStore = useAuthStore();
 const rolesStore = useRolesStore();
+
+const instance = getCurrentInstance();
+const $tt = instance.appContext.config.globalProperties.$tt;
+
+const allRoles = computed(() => rolesStore.allRoles);
+const hasAcess = computed(() =>
+  authStore.hasRoleAccess('settings', 'changeEverything', 'roles', true)
+);
+
 const state = reactive<{
   selectModel: number | null;
   selectRole: IRole | null;
   loader: boolean;
-  allRoles: ComputedRef<IRole[]>;
-  hasAcess: ComputedRef<boolean>;
+  instance: ComponentInternalInstance;
+  roles: { key: string; value: string }[];
+  categories: TRoleCategory;
+  currentAccesses: TAccess | undefined;
 }>({
   selectModel: null,
   selectRole: null,
   loader: false,
-
-  allRoles: computed(() => rolesStore.allRoles),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('settings', 'changeEverything', 'roles', true)
-  )
+  categories: {
+    others: {
+      title: $tt('roles.title.others'),
+      values: [
+        'issue',
+        'issueShipments',
+        'raport',
+        'complaint',
+        'writeOff',
+        'brak',
+        'archive',
+        'trash'
+      ]
+    },
+    base: {
+      title: $tt('roles.title.base'),
+      values: [
+        'baseFile',
+        'toolsAndAccessories',
+        'baseDetal',
+        'baseMaterial',
+        'baseTech',
+        'baseEquipment'
+      ]
+    },
+    production: {
+      title: 'Производство',
+      values: ['assembly', 'metalloworking']
+    },
+    settings: {
+      title: $tt('roles.title.settings'),
+      values: [
+        'employees',
+        'operations',
+        'toolsAndAccessories',
+        'equipment',
+        'nonProductionEquipmentAndInventory',
+        'timeTracking',
+        'roles',
+        'positionEmployees',
+        'normHours'
+      ]
+    },
+    sclad: {
+      title: $tt('roles.title.storage'),
+      values: [
+        'deficitProduction',
+        'deficitDetal',
+        'revision',
+        'movement',
+        'deficitMaterial',
+        'orderingSuppliers',
+        'orderedWay',
+        'ordersShipped',
+        'stockOrderMetalworking',
+        'stockOrderAssembly',
+        'averageConsumption',
+        'receiptsWarehouseForSuppliersAndProduction',
+        'warehouseConsumption',
+        'relocation',
+        'wasteStorage',
+        'shippingTasks',
+        'materialDeficitOnPlanMO',
+        'materialDeficitOnPlanAssembly',
+        'circleProfileCutting',
+        'sheetCutting',
+        'metalworkingPackage',
+        'completionCbedPlan',
+        'completionProductPlan',
+        'completeSets'
+      ]
+    }
+  },
+  currentAccesses: undefined,
+  instance: getCurrentInstance(),
+  roles: []
 });
-const instance = getCurrentInstance();
-const $tt = instance.appContext.config.globalProperties.$tt;
-const currentAccesses = ref<TAccess>();
-const roles = ref<{ key: string; value: string }[]>([]);
-const categories: TRoleCategory = {
-  others: {
-    title: $tt('roles.title.others'),
-    values: [
-      'issue',
-      'issueShipments',
-      'raport',
-      'complaint',
-      'writeOff',
-      'brak',
-      'archive',
-      'trash'
-    ]
-  },
-  base: {
-    title: $tt('roles.title.base'),
-    values: [
-      'baseFile',
-      'toolsAndAccessories',
-      'baseDetal',
-      'baseMaterial',
-      'baseTech',
-      'baseEquipment'
-    ]
-  },
-  production: {
-    title: 'Производство',
-    values: ['assembly', 'metalloworking']
-  },
-  settings: {
-    title: $tt('roles.title.settings'),
-    values: [
-      'employees',
-      'operations',
-      'toolsAndAccessories',
-      'equipment',
-      'nonProductionEquipmentAndInventory',
-      'timeTracking',
-      'roles',
-      'positionEmployees',
-      'normHours'
-    ]
-  },
-  sclad: {
-    title: $tt('roles.title.storage'),
-    values: [
-      'deficitProduction',
-      'deficitDetal',
-      'revision',
-      'movement',
-      'deficitMaterial',
-      'orderingSuppliers',
-      'orderedWay',
-      'ordersShipped',
-      'stockOrderMetalworking',
-      'stockOrderAssembly',
-      'averageConsumption',
-      'receiptsWarehouseForSuppliersAndProduction',
-      'warehouseConsumption',
-      'relocation',
-      'wasteStorage',
-      'shippingTasks',
-      'materialDeficitOnPlanMO',
-      'materialDeficitOnPlanAssembly',
-      'circleProfileCutting',
-      'sheetCutting',
-      'metalworkingPackage',
-      'completionCbedPlan',
-      'completionProductPlan',
-      'completeSets'
-    ]
-  }
-};
 
 const fetchRoles = async (): Promise<void> => {
   state.loader = true;
   await rolesStore.fetchRoles();
-  roles.value = state.allRoles.map(role => ({
+  state.roles = allRoles.value.map(role => ({
     key: String(role.id),
     value: role.name
   }));
@@ -168,23 +172,23 @@ const fetchRoles = async (): Promise<void> => {
 };
 const changeRole = (): void => {
   if (state.selectModel) {
-    const index = state.allRoles.findIndex(
+    const index = allRoles.value.findIndex(
       roles => Number(state.selectModel) === roles.id
     );
 
     setAccess(index);
   } else {
-    state.selectModel = state.allRoles[0].id;
+    state.selectModel = allRoles.value[0].id;
     setAccess(0);
   }
 };
 
 const setAccess = (idx: number = 0): void => {
-  state.selectRole = state.allRoles[idx];
+  state.selectRole = allRoles.value[idx];
 
-  const accesses = state.allRoles[idx].accesses;
+  const accesses = allRoles.value[idx].accesses;
 
-  currentAccesses.value = adaptAccessMassive(accesses);
+  state.currentAccesses = adaptAccessMassive(accesses);
 };
 
 /**
@@ -196,7 +200,7 @@ const adaptAccessMassive = (accesses: TAccess): TAccess => {
 
   const cloned = structuredClone(toRaw(accesses));
 
-  for (const [key, value] of Object.entries(categories)) {
+  for (const [key, value] of Object.entries(state.categories)) {
     if (cloned[key]) {
       groups[key] = {
         changeEverything: cloned[key].changeEverything,
@@ -315,11 +319,11 @@ const getRequestAccessess = (): TDefaultAccess => {
     toRaw(state.selectRole.accesses)
   );
 
-  return getAccessByAccessess(currentRoleAccessess, currentAccesses.value);
+  return getAccessByAccessess(currentRoleAccessess, state.currentAccesses);
 };
 
 const handleChange = (key: string, value: IAccess): void => {
-  currentAccesses.value[key] = value;
+  state.currentAccesses[key] = value;
 };
 
 const update = async (): Promise<void> => {

@@ -1,5 +1,5 @@
 <template>
-  <YLoader v-if="state.loader" />
+  <YLoader v-if="state.loader" data-testid="BaseDetals-Loader" />
   <main class="detailsdb" data-testid="BaseDetals-Container-MainContainer">
     <div class="detailsdb__header" data-testid="BaseDetals-Header-Container">
       <h3 class="detailsdb__title" data-testid="BaseDetals-Header-Title">
@@ -39,9 +39,8 @@
     <div class="detailsdb__editing" v-if="state.hasAcess">
       <YButton
         size="small"
-        :disabled="state.isDisabled"
         data-testid="BaseDetals-Button-Copy"
-        @click="createCopy"
+        @click="state.dialogOpen = true"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
@@ -51,8 +50,8 @@
       <YButton
         size="small"
         :disabled="state.isDisabled"
-        data-testid="BaseDetals-Button-Edit"
-        @click="edit"
+        @click="createCopy"
+        data-testid="BaseDetals-Button-CreateCopy"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
@@ -60,17 +59,22 @@
         Создать копированием
       </YButton>
       <YButton
+        data-testid="BaseDetals-Button-Edit"
         size="small"
         :disabled="state.isDisabled"
-        data-testid="BaseDetals-Button-Archive"
-        @click="openBanDialog"
+        @click="edit"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="editing" />
         </template>
         Редактировать
       </YButton>
-      <YButton size="small" :disabled="state.isDisabled" @click="openBanDialog">
+      <YButton
+        size="small"
+        :disabled="state.isDisabled"
+        @click="openBanDialog"
+        data-testid="BaseDetals-Button-Archive"
+      >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="archive" />
         </template>
@@ -117,13 +121,13 @@
     @unmount="state.parametrs_detal = null"
   />
   <ModalCbed
-    data-testid="BaseDetals-Modal-Cbed"
+    :data-testid="`BaseDetals-Modal-Cbed${state.cbedModalKey}`"
     :id="state.parametrs_cbed"
     v-if="state.parametrs_cbed"
     @unmount="state.parametrs_cbed = null"
   />
   <ModalProduct
-    data-testid="BaseDetals-Modal-Product"
+    :data-testid="`BaseDetals-Modal-Product${state.productModalKey}`"
     v-if="state.parametrs_product"
     :id="state.parametrs_product"
     @unmount="state.parametrs_product = null"

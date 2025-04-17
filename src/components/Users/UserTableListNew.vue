@@ -120,6 +120,10 @@ watch(
 </script>
 
 <style scoped>
+.user-table-list-new {
+  color: #181818;
+}
+
 .user-table-list-new .user-table-list-new__th {
   line-height: 100%;
   word-wrap: break-word;
@@ -127,17 +131,14 @@ watch(
 }
 
 .user-table-list-new__cell:first-child {
-  /* min-width: 112px; */
   width: 19.858156028%;
 }
 
 .user-table-list-new__cell:nth-child(2) {
-  /* min-width: 190px; */
   width: 33.687943262%;
 }
 
 .user-table-list-new__cell:nth-child(3) {
-  /* min-width: 260px; */
   width: 46.453900709%;
 }
 

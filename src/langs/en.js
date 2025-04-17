@@ -11,7 +11,8 @@ export default {
       technologicalProcessOperations: 'Technological process operations',
       priceHors: 'Standard hourly rate',
       uthetWorkTime: 'Time tracking'
-    }
+    },
+    profile: 'My profile'
   },
   roles: {
     title: {
@@ -159,6 +160,7 @@ export default {
     'short record': 'Short record'
   },
   entityNames: {
+    all: 'All',
     [ActionEntityTypes.product]: 'Product',
     [ActionEntityTypes.cbed]: 'Assembly Unit',
     [ActionEntityTypes.rack]: 'Rack',

@@ -98,6 +98,11 @@ export interface IModalBaseMaterialProps extends IDataTestidProp {
 
 export interface IModalMaterialInformationProps extends IDataTestidProp {
   id: number;
+  openModal?: boolean;
+}
+
+export interface IModalMaterialInformationEmits {
+  (e: 'close'): void;
 }
 
 export interface ITableMaterialProps extends IDataTestidProp {

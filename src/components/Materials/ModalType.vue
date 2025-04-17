@@ -19,7 +19,7 @@
           <YInput
             placeholder="Введите наименование"
             class="minor"
-            v-model="nameType"
+            v-model="state.nameType"
           />
         </div>
 
@@ -86,7 +86,7 @@
 
             <template #body>
               <YTableRow
-                v-for="(row, idx) in characters"
+                v-for="(row, idx) in state.characters"
                 :key="idx"
                 class="modal-type__row"
                 :data-testid="`ModalType-Content-Characters-Table-Row-${idx}`"
@@ -210,7 +210,7 @@
  * Кликнул на "Создать тип" или "Редактировать"
  */
 
-import { ref, computed, onMounted } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 
 import { showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
@@ -231,65 +231,69 @@ const authStore = useAuthStore();
 const props = defineProps<IModalTypeProps>();
 const emit = defineEmits<IModalTypeEmit>();
 
-const characters = ref<Record<TCharacter, IMaterialCharacter>>({
-  length: {
-    id: 6,
-    isActive: false,
-    name: 'Длина (Д)',
-    measure: 'мм',
-    type: MaterialCharacterTypeEnum.permanent,
-    used: true
-  },
-  width: {
-    id: 6,
-    isActive: false,
-    name: 'Ширина (Ш)',
-    measure: 'мм',
-    type: MaterialCharacterTypeEnum.permanent
-  },
-  height: {
-    id: 6,
-    isActive: false,
-    name: 'Высота (В)',
-    measure: 'мм',
-    type: MaterialCharacterTypeEnum.permanent
-  },
-  wallThickness: {
-    id: 6,
-    isActive: false,
-    name: 'Толщина стенки (ТС)',
-    measure: 'мм',
-    type: MaterialCharacterTypeEnum.permanent,
-    used: true
-  },
-  outsideDiameter: {
-    id: 6,
-    isActive: false,
-    name: 'Наружный диаметр (НД)',
-    measure: 'мм',
-    type: MaterialCharacterTypeEnum.permanent
-  },
-  thickness: {
-    id: 6,
-    isActive: false,
-    name: 'Толщина (Т)',
-    measure: 'мм',
-    type: MaterialCharacterTypeEnum.permanent
-  },
-  areaCrossSectional: {
-    id: 8,
-    isActive: true,
-    name: 'Площадь сечения (ПС)',
-    measure: 'м.кв',
-    type: MaterialCharacterTypeEnum.variable
-  }
-});
-
-const nameType = ref<string>('');
-const density = ref<any>(null);
 const hasAcess = computed(() =>
   authStore.hasRoleAccess('baseMaterial', 'changeEverything')
 );
+
+const state = reactive<{
+  nameType: string;
+  density: any;
+  characters: Record<TCharacter, IMaterialCharacter>;
+}>({
+  nameType: '',
+  density: null,
+  characters: {
+    length: {
+      id: 6,
+      isActive: false,
+      name: 'Длина (Д)',
+      measure: 'мм',
+      type: MaterialCharacterTypeEnum.permanent
+    },
+    width: {
+      id: 6,
+      isActive: false,
+      name: 'Ширина (Ш)',
+      measure: 'мм',
+      type: MaterialCharacterTypeEnum.permanent
+    },
+    height: {
+      id: 6,
+      isActive: false,
+      name: 'Высота (В)',
+      measure: 'мм',
+      type: MaterialCharacterTypeEnum.permanent
+    },
+    wallThickness: {
+      id: 6,
+      isActive: false,
+      name: 'Толщина стенки (ТС)',
+      measure: 'мм',
+      type: MaterialCharacterTypeEnum.permanent
+    },
+    outsideDiameter: {
+      id: 6,
+      isActive: false,
+      name: 'Наружный диаметр (НД)',
+      measure: 'мм',
+      type: MaterialCharacterTypeEnum.permanent
+    },
+    thickness: {
+      id: 6,
+      isActive: false,
+      name: 'Толщина (Т)',
+      measure: 'мм',
+      type: MaterialCharacterTypeEnum.permanent
+    },
+    areaCrossSectional: {
+      id: 8,
+      isActive: true,
+      name: 'Площадь сечения (ПС)',
+      measure: 'м.кв',
+      type: MaterialCharacterTypeEnum.variable
+    }
+  }
+});
 
 const handleCancel = () => {
   emit('unmount-close');
@@ -297,16 +301,16 @@ const handleCancel = () => {
 
 const setCharacters = () => {
   if (props.typeMaterial) {
-    nameType.value = props.typeMaterial.name;
+    state.nameType = props.typeMaterial.name;
 
     if (props.instance === 1) {
       for (const [key, value] of Object.entries(
         props.typeMaterial.characteristics
       )) {
-        characters.value[key] = {
+        state.characters[key] = {
           id: value.edizmId,
           isActive: value.znach !== null,
-          name: characters.value[key].name,
+          name: state.characters[key].name,
           measure: value.shortName,
           type: value.znach ? value.znach : MaterialCharacterTypeEnum.permanent
         };
@@ -318,7 +322,7 @@ const setCharacters = () => {
 const getCharacteries = (): Partial<TItemCharacteristics> => {
   const result: Partial<TItemCharacteristics> = {};
 
-  for (const [key, value] of Object.entries(characters.value)) {
+  for (const [key, value] of Object.entries(state.characters)) {
     result[key] = {
       edizmId: value.id,
       shortName: value.measure,
@@ -330,13 +334,13 @@ const getCharacteries = (): Partial<TItemCharacteristics> => {
 };
 
 const create = () => {
-  if (nameType.value.length < 2) {
+  if (state.nameType.length < 2) {
     showMessage('', 'Слишком короткое наименование', 'i');
     return;
   }
   emit('unmount', {
-    name: nameType.value,
-    density: density.value,
+    name: state.nameType,
+    density: state.density,
     characteristics: getCharacteries(),
     typeMaterial: props.typeMaterial
   });

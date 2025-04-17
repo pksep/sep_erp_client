@@ -285,8 +285,8 @@
  */
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
-import DatePicterCustom from '@/UI/DatePicter';
-import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
+import DatePicterCustom from '@/UI/DatePicter.vue';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { computed, onBeforeMount, reactive } from 'vue';
 import { useOperationStore } from '@/stores/operation';
 import { useMarkStore } from '@/stores/marks';

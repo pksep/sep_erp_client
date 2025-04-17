@@ -116,7 +116,7 @@
  * Кликнул на "создать приход" -> поставщик -> добавить новый
  */
 
-import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
+import TableObjects from '@/components/Sclad/MatEqInstrTechTable.vue';
 import { reactive, computed } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';

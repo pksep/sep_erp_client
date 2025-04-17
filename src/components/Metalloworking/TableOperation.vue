@@ -864,13 +864,13 @@ import {
   MetalloworkingStatus,
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import { showMessage } from '@/utils/';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalDescription from '@/UI/ModalDescription';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import ModalProductList from '@/components/BaseProduct/ModalProductList';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalDescription from '@/UI/ModalDescription.vue';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import ModalProductList from '@/components/BaseProduct/ModalProductList.vue';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import { useRouter } from 'vue-router';
 import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
 import { usePrintTable } from '@/extensions/use-print-table';

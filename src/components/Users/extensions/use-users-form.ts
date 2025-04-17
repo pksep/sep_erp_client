@@ -78,6 +78,16 @@ const useUsersForm = () => {
     );
   }
 
+  watch(
+    () => user.value.tabel,
+    newValue => {
+      user.value.tabel = newValue.replace(/\D/g, '');
+    },
+    {
+      flush: 'post'
+    }
+  );
+
   const hashedGetUnicUserTabel = cacheedDecorator(userStore.getUnicUserTabel);
 
   const checkName = (): boolean => {

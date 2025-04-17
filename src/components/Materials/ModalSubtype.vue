@@ -38,7 +38,7 @@
             data-testid="ModalSubtype-Content-NameInput"
             placeholder="Введите наименование"
             class="minor"
-            v-model="nameType"
+            v-model="state.nameType"
           />
         </div>
 
@@ -118,7 +118,7 @@
                   data-testid="ModalSubtype-Content-Characters-Row-Td-3"
                 >
                   <YInputNumber
-                    v-model="density"
+                    v-model="state.density"
                     min="0"
                     class="minor modal-subtype__input"
                     size="small"
@@ -168,8 +168,7 @@ import {
 import { useAuthStore } from '@/stores/auth';
 import ModalRight from '@/UI/ModalRight.vue';
 import { showMessage } from '@/utils';
-import { computed, onMounted } from 'vue';
-import { ref } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 
 defineOptions({
   name: 'ModalType'
@@ -180,20 +179,26 @@ const authStore = useAuthStore();
 const props = defineProps<IModalSubtypeProps>();
 const emit = defineEmits<IModalSubtypeEmit>();
 
-const density = ref<number>(0);
-const nameType = ref<string>('');
 const hasAcess = computed(() =>
   authStore.hasRoleAccess('baseMaterial', 'changeEverything')
 );
-const typesName = ref<string[]>([]);
-const typeString = computed(() => typesName.value.join(', '));
+const typeString = computed(() => state.typesName.join(', '));
 
+const state = reactive<{
+  density: number;
+  nameType: string;
+  typesName: string[];
+}>({
+  density: 0,
+  nameType: '',
+  typesName: []
+});
 const handleCancel = () => {
   emit('unmount-close');
 };
 
 const create = () => {
-  if (nameType.value.length < 2) {
+  if (state.nameType.length < 2) {
     showMessage('', 'Слишком короткое наименование', 'i');
     return;
   }
@@ -201,8 +206,8 @@ const create = () => {
   emit('unmount-close');
 
   emit('unmount', {
-    name: nameType.value,
-    density: density.value,
+    name: state.nameType,
+    density: state.density,
     typeMaterial: props.subtypeMaterial
   });
 };
@@ -214,12 +219,12 @@ const setData = () => {
       ? [props.typeMaterial]
       : null;
 
-  typesName.value = parentNames.map(type => type.name);
+  state.typesName = parentNames.map(type => type.name);
 
   if (props.subtypeMaterial) {
-    nameType.value = props.subtypeMaterial.name;
+    state.nameType = props.subtypeMaterial.name;
     if (props.instance === 1) {
-      density.value = props.subtypeMaterial.density;
+      state.density = props.subtypeMaterial.density;
     }
   }
 };

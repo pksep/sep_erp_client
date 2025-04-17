@@ -213,7 +213,10 @@ const isAllVariableRecord = (checkedValues): boolean => {
     ) {
       return true;
     }
-    if (value === 0 || !checkedValues[key].znach) {
+    if (
+      (value === 0 || !checkedValues[key].znach) &&
+      checkedValues[key].editable
+    ) {
       return false;
     }
   }

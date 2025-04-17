@@ -149,11 +149,11 @@
  */
 import * as XLSX from 'xlsx';
 import print from 'print-js';
-import TableOperation from '@/components/Metalloworking/TableOperation';
+import TableOperation from '@/components/Metalloworking/TableOperation.vue';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import SelectObject from '@/UI/SelectObject';
+import SelectObject from '@/UI/SelectObject.vue';
 import { showMessage } from '@/utils/';
-import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
+import ShipmentList from '@/components/IssueShipment/ShipmentsListTable.vue';
 import { computed, nextTick, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';

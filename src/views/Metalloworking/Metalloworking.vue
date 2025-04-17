@@ -579,16 +579,16 @@
     </div>
 
     <ModalDescription
-      v-if="state.descriptionKey"
-      :key="state.descriptionKey"
+      v-if="state.showDescriptionModal"
+      :open-modal="state.showDescriptionModal"
       :parametrs="state.description"
-      :data-testid="`Metalloworking-ModalDescription${state.descriptionKey}`"
+      @close="state.showDescriptionModal = false"
     />
-    <ModalOpenFile
-      :parametrs="state.itemFiles"
-      v-if="state.itemFiles.length"
-      :key="state.keyWhenModalGenerateFileOpen"
-      :data-testid="`Metalloworking-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
+    <ModalAttachFileComponent
+      v-model="state.itemFiles"
+      v-if="state.showModalFiles"
+      :data-testid="`Metalloworking-ModalOpenFile`"
+      @close="state.showModalFiles = false"
     />
     <ModalOperationPathMetaloworking
       @unmount="unmount_operation_path_metal"
@@ -637,12 +637,12 @@ import { showMessage } from '@/utils/';
 import {
   dateToFormat,
   IzdType,
+  ModelDetal,
   moreMinusNum,
   statusWorkings
 } from '@sep-erp-server/zod-shared';
 import SelectObject from '@/UI/SelectObject';
 import ModalDescription from '@/UI/ModalDescription';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import TableZag from '@/components/Metalloworking/TableZag';
 import {
@@ -669,6 +669,7 @@ import {
   eSelectSpan
 } from '@sep-erp-server/zod-shared';
 import AvaTable from '@/UI/AvaTable';
+import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
@@ -679,10 +680,8 @@ const state = reactive({
   isScrolling: false,
   isArchive: false,
   searchString: '',
-  descriptionKey: null,
   description: '',
   itemFiles: [],
-  keyWhenModalGenerateFileOpen: random(1, 999),
   key_operation_m: null,
   shipmentKey: null,
   selectShipmentId: null,
@@ -705,6 +704,8 @@ const state = reactive({
   keyModalUser: 0,
   starting_print: false,
   showModalUser: false,
+  showModalFiles: false,
+  showDescriptionModal: false,
   parentData: {
     parentType: null,
     parentId: null
@@ -886,8 +887,9 @@ const openOperationPath = metalowork => {
   state.keyOperationPathModal = random(1, 999);
 };
 
-const openDocuments = async detal => {
+const openDocuments = async (detal: ModelDetal) => {
   // Получить документы
+  state.showModalFiles = true;
   state.loader = true;
   const res = await detalStore.fetchIncludesDetal({
     id: detal.id,
@@ -896,13 +898,12 @@ const openDocuments = async detal => {
   if (!res || !res.documents) return showMessage('', 'Нет документов', 'w');
   state.loader = false;
 
-  state.keyWhenModalGenerateFileOpen = random(1, 999);
   state.itemFiles = res.documents;
 };
 
 const openDescription = description => {
-  state.descriptionKey = random(1, 999);
   state.description = description;
+  state.showDescriptionModal = true;
 };
 
 const openOperation = async () => {

@@ -1,5 +1,6 @@
-import { IzdType } from '@sep-erp-server/zod-shared/dist/utils/enums';
+import { specificationItemsType } from '@/extensions/interface/interface';
 import type { IDataTestidProp } from '@/utils/types/types';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
 interface ITableSpecification {
   entities: any[];
@@ -10,7 +11,17 @@ export interface ISpecificationProps extends IDataTestidProp {
   title?: string;
   tableSpecification?: ITableSpecification[];
   izd?: any;
-  type?: IzdType;
+  type?: ActionEntityTypes;
   isShortInformation?: boolean;
   disabled?: boolean;
+}
+
+export interface ISpecificationEmit {
+  (e: 'unmountResponseList', value: any): void;
+  (e: 'unmount-draggable-list', data: specificationItemsType[]): void;
+}
+
+export interface ISpecificationTableEmit {
+  (e: 'clickFunction', inx: any, id: any): void;
+  (e: 'unmount-draggable', data: specificationItemsType[]): void;
 }

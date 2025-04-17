@@ -51,8 +51,8 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { computed, reactive, watch, onMounted } from 'vue';
-import PaginationTable from '@/UI/PaginationTable';
-import ModalInformation from '@/components/Inventary/ModalInformation';
+import PaginationTable from '@/UI/PaginationTable.vue';
+import ModalInformation from '@/components/Inventary/ModalInformation.vue';
 import { useInventaryStore } from '@/stores/inventary';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
