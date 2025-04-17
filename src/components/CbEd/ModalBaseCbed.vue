@@ -187,6 +187,6 @@ const closeModal = (): void => {
 }
 
 :deep(.table-yui-kit__border) {
-  --table-width: 70%;
+  --table-width: min-content;
 }
 </style>
