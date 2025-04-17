@@ -72,6 +72,7 @@
       <Specification
         title="Спецификация"
         class="short-information__specification"
+        disabled
         :is-short-information="true"
         :key="state.selectedProduct.id"
         :table-specification="state.tableSpecification"
