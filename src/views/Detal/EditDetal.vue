@@ -1,7 +1,8 @@
 <template>
-  <YLoader v-if="state.loader" />
+  <YLoader data-testid="EditDetal-Loader" v-if="state.loader" />
   <Creator
     v-else
+    data-testid="EditDetal"
     v-model="state.obj"
     :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создание копированием'} детали`"
     :is="ActionEntityTypes.detal"
