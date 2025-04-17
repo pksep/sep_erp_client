@@ -50,92 +50,114 @@
         </tr>
       </thead>
 
-      <template
-        v-for="(specification, idy) in state.tableSpecification"
-        :key="idy"
+      <tbody
+        class="table-yui-kit__tbody"
+        data-testid="TableSpecification-Tbody"
       >
-        <template v-if="specification.entities">
-          <tr
-            class="table-yui-kit__tr"
-            :data-testid="`TableSpecification-Tbody-TableRowHead${idy}`"
-          >
-            <td
-              class="table-yui-kit__td table-specification__colored-th"
-              :data-testid="`TableSpecification-TableRowHead${idy}-Title`"
-              colspan="5"
+        <template
+          v-for="(specification, idy) in state.tableSpecification"
+          :key="idy"
+        >
+          <template v-if="specification.entities">
+            <tr
+              class="table-yui-kit__tr"
+              :data-testid="`TableSpecification-Tbody-TableRowHead${idy}`"
             >
-              {{ specification.title }}
-            </td>
-          </tr>
-
-          <Draggable
-            :list="specification.entities"
-            :group="{ name: `entities`, pull: false, put: false }"
-            :disabled
-            item-key="order"
-            tag="tbody"
-            handle=".table-yui-kit__draggable"
-            class="table-yui-kit__body"
-            :data-testid="`TableSpecification-Tbody`"
-            @change="unmountChangeDraggable"
-          >
-            <template #item="{ element: entity, index: index }">
-              <template v-if="entity">
-                <tr
-                  class="table-yui-kit__tr table-yui-kit__draggable"
-                  :key="entity.id"
-                  @click="clickFn(index, entity.id)"
-                  :data-testid="`TableSpecification-TableRowEntity${entity.id}`"
+              <td
+                class="table-yui-kit__td table-specification__colored-th"
+                :data-testid="`TableSpecification-TableRowHead${idy}-Title`"
+                colspan="5"
+              >
+                {{ specification.title }}
+              </td>
+            </tr>
+            <tr
+              class="draggable-table__tr"
+              :data-testid="`TableSpecification-DraggableTableRow${idy}`"
+            >
+              <td
+                class="draggable-table__td"
+                colspan="5"
+                :data-testid="`TableSpecification-DraggableTableRow${idy}-TableCell`"
+              >
+                <table
+                  class="draggable-table"
+                  :data-testid="`TableSpecification-DraggableTable${idy}`"
                 >
-                  <td
-                    class="table-yui-kit__td"
-                    :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataIndex`"
+                  <Draggable
+                    :list="specification.entities"
+                    :group="{ name: `entities`, pull: false, put: false }"
+                    :disabled
+                    item-key="order"
+                    tag="tbody"
+                    handle=".table-yui-kit__draggable"
+                    :data-testid="`TableSpecification-DraggableTable-Body${idy}`"
+                    @change="unmountChangeDraggable"
                   >
-                    {{ index + 1 }}
-                  </td>
-                  <td
-                    :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataDesignation`"
-                    class="table-yui-kit__td"
-                  >
-                    {{ entity.designation }}
-                  </td>
-                  <td
-                    class="table-yui-kit__td table-yui-kit__td_text-start"
-                    :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataName`"
-                  >
-                    {{ entity.name }}
-                  </td>
-                  <td
-                    class="table-yui-kit__td"
-                    :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataUnit`"
-                  >
-                    <template v-for="(unit, index) in units" :key="unit">
-                      <span
-                        v-if="entity.units - 1 === index"
-                        :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataUnit`"
-                      >
-                        {{ unit }}
-                      </span>
+                    <template #item="{ element: entity, index: index }">
+                      <template v-if="entity">
+                        <tr
+                          class="table-yui-kit__tr table-yui-kit__draggable"
+                          :key="entity.id"
+                          @click="clickFn(index, entity.id)"
+                          :data-testid="`TableSpecification-TableRowEntity${entity.id}`"
+                        >
+                          <td
+                            class="table-yui-kit__td"
+                            :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataIndex`"
+                          >
+                            {{ index + 1 }}
+                          </td>
+                          <td
+                            :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataDesignation`"
+                            class="table-yui-kit__td"
+                          >
+                            {{ entity.designation }}
+                          </td>
+                          <td
+                            class="table-yui-kit__td table-yui-kit__td_text-start"
+                            :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataName`"
+                          >
+                            {{ entity.name }}
+                          </td>
+                          <td
+                            class="table-yui-kit__td"
+                            :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataUnit`"
+                          >
+                            <template
+                              v-for="(unit, index) in units"
+                              :key="unit"
+                            >
+                              <span
+                                v-if="entity.units - 1 === index"
+                                :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataUnit`"
+                              >
+                                {{ unit }}
+                              </span>
+                            </template>
+                            <span
+                              v-if="!entity.units"
+                              :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataUnit`"
+                            >
+                              {{ 'шт' }}
+                            </span>
+                          </td>
+                          <td
+                            class="table-yui-kit__td table-yui-kit__td-center"
+                            :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataQuantity`"
+                          >
+                            {{ entity.quantity }}
+                          </td>
+                        </tr>
+                      </template>
                     </template>
-                    <span
-                      v-if="!entity.units"
-                      :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataUnit`"
-                    >
-                      {{ 'шт' }}
-                    </span>
-                  </td>
-                  <td
-                    class="table-yui-kit__td table-yui-kit__td-center"
-                    :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataQuantity`"
-                  >
-                    {{ entity.quantity }}
-                  </td>
-                </tr>
-              </template>
-            </template>
-          </Draggable>
+                  </Draggable>
+                </table>
+              </td>
+            </tr>
+          </template>
         </template>
-      </template>
+      </tbody>
     </table>
   </div>
 </template>
@@ -217,5 +239,16 @@ table.table-yui-kit tbody {
   tr.table-yui-kit__tr:last-child td.table-yui-kit__td {
     border-bottom: 0.5px solid #e2e2e2;
   }
+}
+
+table.draggable-table {
+  width: 100%;
+  border: 0;
+  font-size: inherit;
+}
+
+td.draggable-table__td {
+  padding: 0;
+  border: 0;
 }
 </style>
