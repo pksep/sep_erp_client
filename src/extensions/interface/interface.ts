@@ -30,3 +30,8 @@ export interface IOptionsRange {
   max?: number;
   step?: number;
 }
+
+export type specificationItemsType = {
+  entities: any[];
+  title: string;
+};

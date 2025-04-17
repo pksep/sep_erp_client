@@ -114,9 +114,9 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import MediaSlider from '@/components/FileBase/MediaSlider';
-import TableDocument from '@/components/FileBase/TableDocument';
-import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider';
+import MediaSlider from '@/components/FileBase/MediaSlider.vue';
+import TableDocument from '@/components/FileBase/TableDocument.vue';
+import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider.vue';
 
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';

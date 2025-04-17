@@ -65,7 +65,7 @@
 import { computed, ComputedRef, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDeficitStore } from '@/stores/deficit';
-import BasePage from '@/components/BasePage/BasePage';
+import BasePage from '@/components/BasePage/BasePage.vue';
 import { ModelDeficit } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 import { isEqual } from 'lodash';

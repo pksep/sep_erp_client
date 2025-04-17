@@ -2,10 +2,14 @@
   <YModal
     :open="state.openModal"
     @close="handleClose"
-    class="modal-files right-menu-modal"
+    class="modal-files"
+    :data-testid="props.dataTestid"
   >
-    <div class="modal-files-content">
-      <h3>База файлов</h3>
+    <div
+      class="modal-files-content"
+      :data-testid="`${props.dataTestid}-Files-Content`"
+    >
+      <h3 :data-testid="`${props.dataTestid}-Files-Title`">База файлов</h3>
 
       <FileWindow
         @getFilesToClick="getFilesToClick"
@@ -13,47 +17,124 @@
         in-modal
         :selected-documents="state.modalArrFiles"
         @setFiles="setFiles"
+        :data-testid="`${props.dataTestid}-FileWindow`"
       />
-      <div>
-        <table class="table-yui-kit" v-if="state.modalArrFiles.length > 0">
-          <thead class="table-yui-kit__thead">
-            <tr class="table-yui-kit__tr">
-              <th class="table-yui-kit__th colored" width="65px">№</th>
-              <th class="table-yui-kit__th colored" width="150px">Тип</th>
-              <th class="table-yui-kit__th colored" width="550px">Выбранное</th>
-              <th class="table-yui-kit__th colored" width="50px"></th>
+      <div :data-testid="`${props.dataTestid}-Table-Border`">
+        <table
+          class="table-yui-kit"
+          v-if="state.modalArrFiles.length > 0"
+          :data-testid="`${props.dataTestid}-Table`"
+        >
+          <thead
+            class="table-yui-kit__thead"
+            :data-testid="`${props.dataTestid}-Table-Thead`"
+          >
+            <tr
+              class="table-yui-kit__tr"
+              :data-testid="`${props.dataTestid}-Thead-TableRow`"
+            >
+              <th
+                class="table-yui-kit__th colored"
+                width="65px"
+                :data-testid="`${props.dataTestid}-Thead-Number`"
+              >
+                №
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                width="150px"
+                :data-testid="`${props.dataTestid}-Thead-Type`"
+              >
+                Тип
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                width="550px"
+                :data-testid="`${props.dataTestid}-Thead-Name`"
+              >
+                Выбранное
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                width="50px"
+                :data-testid="`${props.dataTestid}-Thead-Remove`"
+              ></th>
             </tr>
           </thead>
-          <tbody class="table-yui-kit__tbody">
+          <tbody
+            class="table-yui-kit__tbody"
+            :data-testid="`${props.dataTestid}-Tbody`"
+          >
             <tr
               class="table-yui-kit__tr"
               v-for="(file, i) of state.modalArrFiles"
               :key="file.id"
+              :data-testid="`${props.dataTestid}-Tbody-TableRow${file.id}`"
             >
-              <td class="table-yui-kit__td" width="65px">{{ i + 1 }}</td>
-              <td class="table-yui-kit__td" width="150px">{{ file.type }}</td>
-              <td class="table-yui-kit__td" width="550px">{{ file.name }}</td>
+              <td
+                class="table-yui-kit__td"
+                width="65px"
+                :data-testid="`${props.dataTestid}-Tbody-Number${file.id}`"
+              >
+                {{ i + 1 }}
+              </td>
+              <td
+                class="table-yui-kit__td"
+                width="150px"
+                :data-testid="`${props.dataTestid}-Tbody-Type${file.id}`"
+              >
+                {{ file.type }}
+              </td>
+              <td
+                class="table-yui-kit__td"
+                width="550px"
+                :data-testid="`${props.dataTestid}-Tbody-Name${file.id}`"
+              >
+                {{ file.name }}
+              </td>
               <td
                 class="table-yui-kit__td table-yui-kit__td_button"
                 width="50px"
+                :data-testid="`${props.dataTestid}-Tbody-Remove${file.id}`"
               >
-                <YButton type="ghost" @click="deleteFile(file.id)" size="small">
-                  <YIcon name="delete-small" />
+                <YButton
+                  type="ghost"
+                  @click="deleteFile(file.id)"
+                  size="small"
+                  :data-testid="`${props.dataTestid}-ButtonRemove${file.id}`"
+                >
+                  <YIcon
+                    name="delete-small"
+                    :data-testid="`${props.dataTestid}-ButtonRemove-Icon${file.id}`"
+                  />
                 </YButton>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
-      <div class="base-modal__footer">
-        <div class="base-modal__section-button-return">
-          <YButton @click="handleClose" type="outline"> Отменить</YButton>
+      <div
+        class="base-modal__footer"
+        :data-testid="`${props.dataTestid}-Footer`"
+      >
+        <div
+          class="base-modal__section-button-return"
+          :data-testid="`${props.dataTestid}-Footer-Buttons`"
+        >
+          <YButton
+            @click="handleClose"
+            type="outline"
+            :data-testid="`${props.dataTestid}-FooterButtons-CancelButton`"
+          >
+            Отменить</YButton
+          >
           <YButton
             @click="returnFileSelectList"
             :disabled="
               JSON.stringify(props.fileArrModal) ===
               JSON.stringify(state.modalArrFiles)
             "
+            :data-testid="`${props.dataTestid}-FooterButtons-AddButton`"
           >
             Добавить</YButton
           >
@@ -64,6 +145,7 @@
       :parametrs="state.itemFile"
       v-if="state.WhenModalGenerateFileOpenShow"
       :key="state.keyWhenModalGenerateFileOpen"
+      :data-testid="`${props.dataTestid}-ModalOpenFile`"
     />
   </YModal>
 </template>
@@ -76,8 +158,8 @@
  */
 
 import { random } from 'lodash';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import FileWindow from '@/components/FileBase/FileWindow';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import FileWindow from '@/components/FileBase/FileWindow.vue';
 import { computed, onMounted, reactive } from 'vue';
 import { useFilesStore } from '@/stores/files';
 import { useAuthStore } from '@/stores/auth';
@@ -85,7 +167,10 @@ import { IModalBaseFilesProps } from '@/components/FileBase/interfaces/interface
 
 const authStore = useAuthStore();
 const filesStore = useFilesStore();
-const props = withDefaults(defineProps<IModalBaseFilesProps>(), {});
+const props = withDefaults(defineProps<IModalBaseFilesProps>(), {
+  dataTestid: 'ModalBaseFiles'
+});
+
 const emit = defineEmits(['unmount', 'close']);
 
 const state = reactive({

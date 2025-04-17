@@ -1855,6 +1855,7 @@
     />
     <ModalDescription
       v-if="state.description"
+      :openModal="state.description"
       :key="state.descriptionKey"
       :parametrs="state.description"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalDescription${state.descriptionKey}`"
@@ -1913,6 +1914,7 @@
       :id="state.selectIzd?.id"
       :key="state.modalNeedShipKey"
       :type="state.typeSelectIzd"
+      :acess="state.hasAcess"
       v-if="state.modalNeedShipKey && state.selectIzd"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalNeedShipmentsToSclad${state.typeSelectIzd}`"
     />
@@ -1939,19 +1941,19 @@ import print from 'print-js';
 import { showMessage } from '@/utils/';
 import { random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import ModalDescription from '@/UI/ModalDescription';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalWorker from '@/components/Sclad/ModalWorker';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import TableZag from '@/components/Metalloworking/TableZag';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import ModalShipments from '@/components/IssueShipment/ModalShipments';
-import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing';
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
-import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
+import ModalDescription from '@/UI/ModalDescription.vue';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalWorker from '@/components/Sclad/ModalWorker.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import TableZag from '@/components/Metalloworking/TableZag.vue';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing.vue';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';

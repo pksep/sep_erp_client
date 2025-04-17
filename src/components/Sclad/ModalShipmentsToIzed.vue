@@ -254,13 +254,13 @@
  */
 
 import { random } from 'lodash';
-import ModalWorker from '@/components/Sclad/ModalWorker';
-import ModalShipments from '@/components/IssueShipment/ModalShipments';
+import ModalWorker from '@/components/Sclad/ModalWorker.vue';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import { reactive, onBeforeMount, onMounted } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { IModalShipmentsToIzedProps } from '@/components/Sclad/interfaces/interfaces';
 import { EntityTypes, dateToFormat } from '@sep-erp-server/zod-shared';

@@ -177,8 +177,8 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import DynamicComponentTable from '@/UI/DynamicComponentTable';
-import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation';
+import DynamicComponentTable from '@/UI/DynamicComponentTable.vue';
+import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
 import { useModal } from '@/extensions/use-modal';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';

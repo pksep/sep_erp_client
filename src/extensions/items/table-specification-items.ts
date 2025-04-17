@@ -1,9 +1,5 @@
+import { specificationItemsType } from '@/extensions/interface/interface';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
-
-type specificationItemsType = {
-  entities: any[];
-  title: string;
-};
 
 const multiplyEntity = (entities: any[], kol: number): any[] => {
   return (
@@ -14,6 +10,9 @@ const multiplyEntity = (entities: any[], kol: number): any[] => {
   );
 };
 
+const sortEntity = (entities: any[]) =>
+  entities.sort((a, b) => Number(a?.order) - Number(b?.order));
+
 export const useSpecificationItems = ({
   entity,
   kol = 1,
@@ -22,7 +21,7 @@ export const useSpecificationItems = ({
   if (is === ActionEntityTypes.detal) {
     return [
       {
-        entities: multiplyEntity(entity.material, kol),
+        entities: sortEntity(multiplyEntity(entity.material, kol)),
         title: 'Расходные материалы (Тип РМ)'
       }
     ];
@@ -30,19 +29,19 @@ export const useSpecificationItems = ({
 
   return [
     {
-      entities: multiplyEntity(entity.cbed, kol),
+      entities: sortEntity(multiplyEntity(entity.cbed, kol)),
       title: 'Сборочная единица (Тип Сб)'
     },
     {
-      entities: multiplyEntity(entity.detal, kol),
+      entities: sortEntity(multiplyEntity(entity.detal, kol)),
       title: 'Детали (Тип Д)'
     },
     {
-      entities: multiplyEntity(entity.pokDet, kol),
+      entities: sortEntity(multiplyEntity(entity.pokDet, kol)),
       title: 'Стандартные или покупные детали (Тип ПД)'
     },
     {
-      entities: multiplyEntity(entity.material, kol),
+      entities: sortEntity(multiplyEntity(entity.material, kol)),
       title: 'Расходные материалы (Тип РМ)'
     }
   ];

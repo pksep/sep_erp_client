@@ -101,7 +101,7 @@
 
       <ModalCompany
         v-if="state.openModalBuyer"
-        :id="state.getOneShipments.buyer?.id"
+        :id="state.getOneShipments.company?.id"
         @close="state.openModalBuyer = false"
         view-only
       />

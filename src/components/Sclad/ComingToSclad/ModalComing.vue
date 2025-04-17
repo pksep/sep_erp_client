@@ -628,13 +628,13 @@
  * Кликнул на "создать приход"
  */
 
-import ModalKitsList from '@/components/Sclad/ComingToSclad/ModalKitsList';
+import ModalKitsList from '@/components/Sclad/ComingToSclad/ModalKitsList.vue';
 import { showMessage } from '@/utils/';
-import ModalNewPosition from '@/components/Sclad/ComingToSclad/ModalNewPosition';
+import ModalNewPosition from '@/components/Sclad/ComingToSclad/ModalNewPosition.vue';
 import { random, toNumber } from 'lodash';
-import ModalAddFile from '@/components/FileBase/ModalAddFile';
-import SelectTypeComing from '@/components/Sclad/SelectTypeComing';
-import ModalProvider from '@/components/BaseProvider/ModalProvider';
+import ModalAddFile from '@/components/FileBase/ModalAddFile.vue';
+import SelectTypeComing from '@/components/Sclad/SelectTypeComing.vue';
+import ModalProvider from '@/components/BaseProvider/ModalProvider.vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { onMounted, reactive, computed, watch } from 'vue';
 import { useModal } from '@/extensions/use-modal';
@@ -643,8 +643,8 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useMaterialStore } from '@/stores/material';
 import { IModalComingProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 
-import ModalComingTableMetaloworking from '@/components/Sclad/ComingToSclad/ModalComingTable';
-import ModalComingTableAssemble from '@/components/Sclad/ComingToSclad/ModalComingTable';
+import ModalComingTableMetaloworking from '@/components/Sclad/ComingToSclad/ModalComingTable.vue';
+import ModalComingTableAssemble from '@/components/Sclad/ComingToSclad/ModalComingTable.vue';
 import {
   IProductList,
   PositionItemType,

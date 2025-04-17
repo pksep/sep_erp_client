@@ -14,7 +14,7 @@
           data-testId="UsersBlock-Block-1-Header-Head"
         >
           <div
-            v-if="isShow"
+            v-if="isShow || !hasAccess"
             class="users-block__name"
             data-testId="UsersBlock-Block-1-Header-Head-Name"
           >
@@ -22,7 +22,7 @@
           </div>
 
           <YInput
-            v-if="isCreated || isEdit"
+            v-if="(isCreated || isEdit) && hasAccess"
             v-model="user.initial"
             class="users-block__input minor"
             :class="errorClass.initial"
@@ -67,7 +67,7 @@
             >
 
             <YCheckbox
-              :disabled="!isCanRemote"
+              :disabled="!isCanRemote || !hasAccess"
               v-model="user.remote_work"
               class="users-block__checkbox"
               data-testId="UsersBlock-Block-1-Header-Attr-Label-Checkbox"
@@ -86,10 +86,13 @@
         :error-class
         :password-name
         :birthday
+        :has-access
+        :date-work-up
         :options-role
         :current-role
         @unmount-change-role="unmountsChangeRole"
         @unmount-change-birthday="handleChangeBirthday"
+        @unmount-change-date-work-up="handleChangedateWorkUp"
       />
 
       <RequisitsContactInfo
@@ -97,6 +100,7 @@
         :is-show
         :is-edit
         :is-created
+        :has-access
         @unmount-change-requisit-type="unmountsChangeRequisitType"
         @unmount-create-additional-info="unmountsCreateAdditionalInfo"
         @unmount-delete-additional-info="unmountsDeleteAdditionalInfo"
@@ -116,7 +120,7 @@
         </div>
 
         <YTextarea
-          :readonly="isShow"
+          :readonly="isShow || !hasAccess"
           v-model="user.primetch"
           type="minor"
           placeholder="Введите примечание"
@@ -135,7 +139,7 @@
         </div>
 
         <YTextarea
-          :readonly="isShow"
+          :readonly="isShow || !hasAccess"
           v-model="user.haracteristic"
           type="minor"
           placeholder="Введите характеристики"
@@ -174,6 +178,7 @@
             class="users-block__file-table"
             v-if="formatedFile.length"
             :files="formatedFile"
+            :choosed-ids="choosedFileIds"
             data-testId="UsersBlock-Block-4-Flex-column-FileTable"
             @unmount-change="unmountsChangeChooseFiles"
             @unmount-click-name="unmountsClickFileRow"
@@ -205,7 +210,7 @@
 
             <YButton
               :disabled="!state.choosenFiles.length"
-              v-if="isEdit || isCreated"
+              v-if="(isEdit || isCreated) && hasAccess"
               class="users-block__button"
               data-testId="UsersBlock-Block-4-Flex-column-Buttons-Delete"
               @click="unmountsDeleteFiles"
@@ -225,14 +230,14 @@
           </div>
 
           <FileUpload
-            v-if="isEdit || isCreated"
+            v-if="(isEdit || isCreated) && hasAccess"
             multiple
             data-testId="UsersBlock-Block-4-Flex-column-FileUpload"
             @unmount-change="unmountsChooseFile"
           />
 
           <YButton
-            v-if="isCreated || isEdit"
+            v-if="(isCreated || isEdit) && hasAccess"
             class="users-block__button users-block__button_end"
             data-testId="UsersBlock-Block-4-Flex-column-AddFromBase"
             @click="unmountsShowFileBaseModal"
@@ -289,12 +294,13 @@
         type="outline"
         data-testId="UsersBlock-Bottom-Cancel"
         @click="rejectSave"
-        >Отменить</YButton
       >
+        Отменить
+      </YButton>
 
-      <YButton data-testId="UsersBlock-Bottom-Save" @click="saveData"
-        >Сохранить</YButton
-      >
+      <YButton data-testId="UsersBlock-Bottom-Save" @click="saveData">
+        Сохранить
+      </YButton>
     </div>
 
     <ModalAddFile
@@ -306,7 +312,7 @@
 
     <ModalBaseFiles
       v-if="state.isShowFileBaseModal"
-      :file-arr-modal="allFiles"
+      :file-arr-modal="state.files"
       @unmount-close="unmountsModal"
       @unmount="unmountsChangeBaseFile"
     />
@@ -370,12 +376,14 @@ import { nextTick, reactive } from 'vue';
 import { computed, onMounted, toRaw, useTemplateRef, watch } from 'vue';
 import StableContactInfo from '@/components/Users/StableContactInfo.vue';
 import RequisitsContactInfo from '@/components/Users/RequisitsContactInfo.vue';
+import { useAuthStore } from '@/stores/auth';
 
 defineOptions({
   name: 'UsersBlock'
 });
 const markTable = useMarkTable();
 const useRoles = useRolesStore();
+const authStore = useAuthStore();
 const {
   user,
   errorClass,
@@ -394,11 +402,17 @@ const { range: rangeDateJobs, handleChange: handleChangeRange } = useCalendar({
   defaultRange: defaultDate
 });
 const { date: birthday, handleChange: handleChangeBirthday } = useCalendar();
+const { date: dateWorkUp, handleChange: handleChangedateWorkUp } =
+  useCalendar();
 
 const props = withDefaults(defineProps<IUsersBlockProps>(), {
   type: 'show'
 });
 const emit = defineEmits<IUsersBlockEmit>();
+
+const hasAccess = computed(() =>
+  authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
+);
 
 const computedMarkResultFetch = computed<TMarkResultFetch>(() => {
   const result: TMarkResultFetch = {
@@ -428,15 +442,9 @@ const currentRole = computed<OptionsObject | null>(() => {
 });
 const filesPath = computed(() => {
   if (state.files) {
-    const result = state.files
-      .map(file => ({
-        path: PATH_TO_SERVER + '/' + file.path
-      }))
-      .concat(
-        state.unstagesFiles.existing.map(file => ({
-          path: PATH_TO_SERVER + '/' + file.path
-        }))
-      );
+    const result = state.files.map(file => ({
+      path: PATH_TO_SERVER + '/' + file.path
+    }));
     return result;
   }
 
@@ -448,24 +456,12 @@ const formatedFile = computed<IUsersFile[]>(() =>
       id: file.id,
       name: file.name
     }))
-    .concat(
-      ...state.unstagesFiles.existing.map(file => ({
-        id: file.id,
-        name: file.name
-      }))
-    )
     .filter(
       file =>
         !state.unstagesFiles.delete.map(value => value.id).includes(file.id)
     )
 );
-const allFiles = computed(() => {
-  const res = state.files
-    .concat(state.unstagesFiles.existing)
-    .filter(file => !state.unstagesFiles.delete.includes(file));
 
-  return res;
-});
 const isCanRemote = computed(() => user.value.rolesId === 1 && !isShow.value);
 const isCreated = computed(() => props.type === 'create');
 const isEdit = computed(() => props.type === 'edit');
@@ -480,9 +476,7 @@ const onlineDate = computed(() => {
 
   return 'никогда';
 });
-const isShowFilesButtons = computed(
-  () => state.files.length || state.unstagesFiles.existing.length
-);
+const isShowFilesButtons = computed(() => state.files.length);
 
 const optionsRole = computed<OptionsObject[]>(() => {
   let result: OptionsObject[] = [
@@ -511,6 +505,8 @@ const blockClass = computed(() => [
     'users-block_edit': isEdit.value
   }
 ]);
+
+const choosedFileIds = computed(() => state.choosenFiles.map(file => file.id));
 
 const state = reactive<{
   loader: boolean;
@@ -610,21 +606,15 @@ const unmountsChooseFile = (files: FileList | null): void => {
 };
 
 const unmountsAddedFile = async (value: IFile[]): Promise<void> => {
-  value.forEach(file => state.unstagesFiles.existing.push(file));
+  value.forEach(file => state.files.push(file));
 };
 
 const unmountsChangeChooseFiles = (ids: number[]): void => {
-  state.choosenFiles = state.files
-    .map(file => ({ id: file.id, name: file.name }))
-    .filter(file => ids.includes(file.id))
-    .concat(
-      ...state.unstagesFiles.existing.filter(file => ids.includes(file.id))
-    );
+  setChoosedFiles(ids);
 };
 
 const unmountsChangeBaseFile = (value: IFile[]): void => {
-  state.files = [];
-  state.unstagesFiles.existing = value;
+  state.files = value;
 };
 
 const unmountsCreateAdditionalInfo = (): void => {
@@ -666,9 +656,7 @@ const unmountsDeleteFiles = async (): Promise<void> => {
       ...state.files.filter(file => choosenIds.includes(file.id))
     );
 
-    state.unstagesFiles.existing = state.unstagesFiles.existing.filter(
-      file => !choosenIds.includes(file.id)
-    );
+    state.files = state.files.filter(file => !choosenIds.includes(file.id));
   }
 
   state.choosenFiles.length = 0;
@@ -706,6 +694,7 @@ watch([() => props.type, () => props.user], async () => {
         newPassword: null
       };
       birthday.value = getDateFromNormal(props.user.birthday);
+      dateWorkUp.value = getDateFromNormal(props.user.dateUnWork);
       state.files = [];
       nextTick(() => {
         state.files = props.user?.documents || [];
@@ -721,7 +710,6 @@ watch([() => props.type, () => props.user], async () => {
         rangeDateJobs.value = defaultDate;
       }
     } else {
-      birthday.value = null;
       setResetData();
     }
   } else {
@@ -747,6 +735,14 @@ watch(birthday, () => {
     user.value.birthday = birthday.value.toLocaleDateString();
   } else {
     user.value.birthday = '';
+  }
+});
+
+watch(dateWorkUp, () => {
+  if (dateWorkUp.value && !isNaN(dateWorkUp.value.getTime())) {
+    user.value.dateUnWork = dateWorkUp.value.toLocaleDateString();
+  } else {
+    user.value.dateUnWork = '';
   }
 });
 
@@ -776,6 +772,7 @@ const setStageData = (): void => {
     };
 
     birthday.value = getDateFromNormal(props.user.birthday);
+    dateWorkUp.value = getDateFromNormal(props.user.dateUnWork);
     state.files = props.user?.documents || [];
     state.imageSrc = props.user.image;
     state.imageFile = null;
@@ -789,8 +786,16 @@ const setResetData = (): void => {
   state.imageSrc = '';
   state.imageFile = null;
   state.choosenFiles.length = 0;
+  birthday.value = null;
+  dateWorkUp.value = null;
 
   rangeDateJobs.value = defaultDate;
+};
+
+const setChoosedFiles = (ids: number[]): void => {
+  state.choosenFiles = state.files
+    .map(file => ({ id: file.id, name: file.name }))
+    .filter(file => ids.includes(file.id));
 };
 
 const resetUnstageFile = (): void => {
@@ -803,11 +808,9 @@ const resetUnstageFile = (): void => {
 
 const printFiles = async (): Promise<void> => {
   const choosenIds = state.choosenFiles.map(file => file.id);
-  const printendFiles = state.files
-    .filter(file => choosenIds.includes(file.id))
-    .concat(
-      state.unstagesFiles.existing.filter(file => choosenIds.includes(file.id))
-    );
+  const printendFiles = state.files.filter(file =>
+    choosenIds.includes(file.id)
+  );
 
   if (!printendFiles.length) {
     showMessage('', 'Нет объектов для печати', 'w');
@@ -904,7 +907,6 @@ const saveData = async () => {
   const deletedIds = state.unstagesFiles.delete.map(file => file.id);
   const filebaseIds = state.files
     .map(file => file.id)
-    .concat(state.unstagesFiles.existing.map(file => file.id))
     .filter(id => !deletedIds.includes(id));
 
   emit('unmount-save', user.value, {
@@ -997,7 +999,7 @@ onMounted(async () => {
 
 :deep(fieldset.users-block__textarea textarea.input-yui-kit__input) {
   height: 127px;
-  font-size: 16px;
+  color: #181818;
 }
 
 :deep(
@@ -1157,7 +1159,6 @@ onMounted(async () => {
 .users-block__block
   .user-contact-info
   :deep(fieldset.input-yui-kit input.input-yui-kit__input) {
-  font-size: 16px;
   padding: 4.5px 30px 4.5px 14px;
 }
 

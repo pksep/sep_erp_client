@@ -1,6 +1,11 @@
 <template>
-  <YModal :open="state.openModal" class="modal" @close="closeModal">
-    <div v-if="!state.loader && state.deepSpetification">
+  <YModal
+    :open="state.openModal"
+    class="modal right-menu-modal"
+    @close="closeModal"
+  >
+    <ModalLoader v-if="state.loader" />
+    <div v-else>
       <div id="modal_complect">
         <h3 class="modal-complect__title">Полная спецификация</h3>
 
@@ -101,7 +106,7 @@
                   class="table-yui-kit__tr"
                   v-for="(cbed, inx) of state.cbeds"
                   :key="cbed.id"
-                  @click="showInformIzdel(cbed.id, IzdType.cbed)"
+                  @click="showInformIzdel(cbed.id, ActionEntityTypes.cbed)"
                 >
                   <td class="table-yui-kit__td">{{ inx + 1 }}</td>
                   <td class="table-yui-kit__td extra-small-padding">
@@ -125,7 +130,10 @@
                   <td class="table-yui-kit__td">{{ cbed.count_to_needs }}</td>
                   <td
                     class="table-yui-kit__td"
-                    v-show="cbed?.rowColumn"
+                    v-show="
+                      cbed.commonNeeds &&
+                      !(state.cbeds[inx - 1]?.rowColumn >= 2)
+                    "
                     :rowspan="cbed?.rowColumn"
                     :data-testid="`ModalComplect-CbedsTableBody-commonNeeds${cbed.id}`"
                   >
@@ -186,7 +194,7 @@
                   v-for="(detal, inx) of state.detals"
                   :key="detal.id"
                   class="table-yui-kit__tr"
-                  @click="showInformIzdel(detal.id, IzdType.detal)"
+                  @click="showInformIzdel(detal.id, ActionEntityTypes.detal)"
                   :data-testid="`ModalComplect-DetalsTableRow${detal.id}`"
                 >
                   <td class="table-yui-kit__td">{{ inx + 1 }}</td>
@@ -238,7 +246,10 @@
                   </td>
                   <td
                     class="table-yui-kit__td center"
-                    v-show="detal?.rowColumn"
+                    v-show="
+                      detal.commonNeeds &&
+                      !(state.detals[inx - 1]?.rowColumn >= 2)
+                    "
                     :rowspan="detal?.rowColumn"
                     :data-testid="`ModalComplect-DetalsTableBody-CommonNeeds${detal.id}`"
                   >
@@ -327,7 +338,9 @@
                   <td class="table-yui-kit__td">{{ material?.mass || 0 }}</td>
                   <td
                     class="table-yui-kit__td"
-                    @click="showInformIzdel(material.id, IzdType.cbed)"
+                    @click="
+                      showInformIzdel(material.id, ActionEntityTypes.cbed)
+                    "
                   >
                     {{ material?.len || 0 }}
                   </td>
@@ -415,14 +428,15 @@ import _, { random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import TableZag from '@/components/Metalloworking/TableZag';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
-import { reactive, onBeforeMount } from 'vue';
+import { reactive, onMounted } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfaces';
-import { isImage, IzdType } from '@sep-erp-server/zod-shared';
+import { isImage, ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import { printPage } from '@/utils/print';
+import ModalLoader from '@/UI/ModalLoader.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -458,17 +472,19 @@ const handlePrint = (): void => {
 
 const closeModal = (): void => {
   state.openModal = false;
-  emit('unmount');
+  setTimeout(() => {
+    emit('unmount');
+  }, 100);
 };
 
-const showInformIzdel = (id: number, type: IzdType): void => {
+const showInformIzdel = (id: number, type: ActionEntityTypes): void => {
   if (!id) return;
-  if (type === IzdType.cbed) {
+  if (type === ActionEntityTypes.cbed) {
     state.parametrsCbed = id;
     state.cbedModalKey = random(1, 999);
   }
 
-  if (type === IzdType.detal) {
+  if (type === ActionEntityTypes.detal) {
     state.parametrsDetal = id;
     state.detalModalKey = random(1, 999);
   }
@@ -515,7 +531,7 @@ const filterMaterials = (
   return resultMaterials;
 };
 
-onBeforeMount(async () => {
+onMounted(async () => {
   if (!props.id || !props.type) {
     return showMessage('', 'Не правильно переданы параметры', 'w');
   }
@@ -537,10 +553,12 @@ onBeforeMount(async () => {
     is_appended_parent_attr: true
   };
 
+  state.openModal = true;
+
   state.loader = true;
 
   state.deepSpetification =
-    props.type === IzdType.cbed
+    props.type === ActionEntityTypes.cbed
       ? await cbedStore.getAllChildrensListCbed({
           cbed_id: props.id,
           ...incldes
@@ -550,7 +568,11 @@ onBeforeMount(async () => {
           ...incldes
         });
 
-  if (!state.deepSpetification) return showMessage('', 'Произошла ошибка', 'w');
+  if (!state.deepSpetification) {
+    state.openModal = false;
+    state.loader = false;
+    return showMessage('', 'Произошла ошибка', 'w');
+  }
 
   state.cbeds = state.deepSpetification.cbedGraph;
   state.detals = state.deepSpetification.detalsGraph.map(detal => {
@@ -586,7 +608,6 @@ onBeforeMount(async () => {
   state.materials.two = filterMaterials(state.deepSpetification, 2);
   state.materials.three = filterMaterials(state.deepSpetification, 3);
 
-  state.openModal = true;
   state.loader = false;
 });
 </script>

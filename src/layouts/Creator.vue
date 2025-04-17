@@ -1,33 +1,60 @@
 <template>
-  <main class="editor">
-    <h3 class="editor__headings">{{ props.title }}</h3>
-    <section class="editor__layout">
-      <aside class="editor__left">
-        <section class="editor__information">
+  <main class="editor" :data-testid="props.dataTestid">
+    <h3 class="editor__headings" :data-testid="`${props.dataTestid}-Title`">
+      {{ props.title }}
+    </h3>
+    <section class="editor__layout" :data-testid="`${props.dataTestid}-Layout`">
+      <aside
+        class="editor__left"
+        :data-testid="`${props.dataTestid}-Layout-Left`"
+      >
+        <section
+          class="editor__information"
+          :data-testid="`${props.dataTestid}-Information`"
+        >
           <!-- row 1 -->
-          <div class="editor__information-top">
+          <div
+            class="editor__information-top"
+            :data-testid="`${props.dataTestid}-Information-Top`"
+          >
             <div
               v-if="props.is === ActionEntityTypes.product"
               class="editor__information-inputs"
+              :data-testid="`${props.dataTestid}-Information-ArticleInput`"
             >
-              <span>Артикул: </span>
+              <span :data-testid="`${props.dataTestid}-Article-Text`"
+                >Артикул:
+              </span>
               <YInput
+                :data-testid="`${props.dataTestid}-Article-Input`"
                 class="initial editor__information-input"
                 v-model="state.obj.articl"
                 placeholder="Введите артикул"
               />
             </div>
-            <div class="editor__information-inputs">
-              <span>Обозначение: </span>
+            <div
+              class="editor__information-inputs"
+              :data-testid="`${props.dataTestid}-Information-Designation`"
+            >
+              <span :data-testid="`${props.dataTestid}-Designation-Title`"
+                >Обозначение:
+              </span>
               <YInput
+                :data-testid="`${props.dataTestid}-Designation-Input`"
                 class="initial editor__information-input"
                 v-model="state.obj.designation"
                 placeholder="Введите обозначение"
               />
             </div>
-            <div class="editor__information-inputs large">
-              <span>Наименование: </span>
+            <div
+              class="editor__information-inputs large"
+              :data-testid="`${props.dataTestid}-Name`"
+            >
+              <span :data-testid="`${props.dataTestid}-Name-Title`"
+                >Наименование:
+              </span>
               <YInput
+                :data-testid="`${props.dataTestid}-Information-Input`"
                 class="initial editor__information-input"
                 v-model="state.obj.name"
                 placeholder="Введите наименование"
@@ -35,12 +62,16 @@
             </div>
           </div>
           <!-- row 2 -->
-          <div class="editor__information-btns">
+          <div
+            class="editor__information-btns"
+            :data-testid="`${props.dataTestid}-Information-Buttons`"
+          >
             <template v-for="item in state.informationButtons" :key="item.text">
               <YButton
                 v-if="!item.isHide"
                 :disabled="item.isDisabled"
                 type="outline"
+                :data-testid="`${props.dataTestid}-Buttons-Text`"
                 @click="item.clickFn"
               >
                 {{ item.text }}
@@ -48,28 +79,41 @@
             </template>
           </div>
           <!-- row 3 -->
-          <div class="editor__information-btns">
+          <div
+            class="editor__information-btns"
+            :data-testid="`${props.dataTestid}-Buttons`"
+          >
             <div
               v-if="props.is === ActionEntityTypes.product"
               class="editor__information-attention is_custom"
+              :data-testid="`${props.dataTestid}-Buttons-AttentionCustom`"
             >
               <label
                 class="editor__information-attention__label"
                 for="attention"
+                :data-testid="`${props.dataTestid}-AttentionCustom-Product`"
                 >Кастомное изделие
               </label>
               <YCheckbox
                 v-model="state.obj.is_custom"
                 @change="handleChangeIsCustom"
+                :data-testid="`${props.dataTestid}-AttentionCustom-Checkbox`"
               />
             </div>
-            <div class="editor__information-attention">
+            <div
+              class="editor__information-attention"
+              :data-testid="`${props.dataTestid}-Attention`"
+            >
               <label
                 class="editor__information-attention__label"
                 for="attention"
+                :data-testid="`${props.dataTestid}-Attention-Label`"
                 >Выделить в поиске
               </label>
-              <YCheckbox v-model="state.obj.attention" />
+              <YCheckbox
+                v-model="state.obj.attention"
+                :data-testid="`${props.dataTestid}-Attention-Checkbox`"
+              />
             </div>
             <div>
               <YSelectFilter
@@ -78,22 +122,30 @@
                 :default-option="defaultOptionResponsible"
                 title="Ответственный:"
                 @change="filterUsers"
+                :data-testid="`${props.dataTestid}-SelectFilter-Responsible`"
               />
             </div>
           </div>
         </section>
-        <section class="editor__specification">
+        <section
+          class="editor__specification"
+          :data-testid="`${props.dataTestid}-Specification`"
+        >
           <Specification
             :table-specification="state.tableSpecification"
             :type="props.is"
             :disabled="props.action !== ActionsEnum.update"
-            @unmount-response-list="responseList"
             :izd="state.obj"
             :key="state.obj.id"
             data-testid="Editor-Specification"
+            @unmount-response-list="responseList"
+            @unmount-draggable-list="unmountDraggable"
           />
         </section>
-        <section class="editor__characteristic">
+        <section
+          class="editor__characteristic"
+          :data-testid="`${props.dataTestid}-Characteristic-Section`"
+        >
           <CharacteristicTable
             :title="
               props.is === ActionEntityTypes.detal
@@ -101,6 +153,7 @@
                 : 'Характеристики'
             "
             :entity-type="props.is"
+            :data-testid="`${props.dataTestid}-Characteristic-Table`"
             v-model="state.obj.characteristic"
             :style="props.style?.characteristics"
           />
@@ -112,6 +165,7 @@
             :style="props.style?.characteristicsZag"
             :mat-zag="state.obj.matZag"
             :mat-zag-zam="state.obj.matZagZam"
+            :data-testid="`${props.dataTestid}-Characteristic-BlanksTable`"
             @change-mat-zag="val => (state.obj.matZag = val)"
             @change-mat-zag-zam="val => (state.obj.matZagZam = val)"
             @check-variables-records="val => checkedDetalValues(val)"
@@ -121,6 +175,7 @@
           <ParameterDetailsTable
             v-if="props.is === ActionEntityTypes.detal"
             title="Параметры детали"
+            :data-testid="`${props.dataTestid}-Detail-Parameters`"
             :model-value="state.obj.parametrs"
           />
 
@@ -129,23 +184,48 @@
             title="Параметры"
             v-model="state.obj.parametrs"
             :style="props.style?.parametrs"
+            :data-testid="`${props.dataTestid}-Detail-Characteristics`"
           />
         </section>
       </aside>
 
-      <div class="editor__right">
-        <section class="editor__description">
-          <h3 class="editor__specification-headings">Описание / Примечание</h3>
+      <div
+        class="editor__right"
+        :data-testid="`${props.dataTestid}-Editor-Right`"
+      >
+        <section
+          class="editor__description"
+          :data-testid="`${props.dataTestid}-Editor-Description`"
+        >
+          <h3
+            class="editor__specification-headings"
+            :data-testid="`${props.dataTestid}-Description-Title`"
+          >
+            Описание / Примечание
+          </h3>
           <YTextarea
             class="initial editor__specification-textarea"
             placeholder="Введите описание / примечание"
             maxlength="250"
+            :data-testid="`${props.dataTestid}-Description-Textarea`"
             v-model.trim="state.obj.description"
           />
         </section>
-        <section class="editor__specification-media">
-          <h3 class="editor__specification-headings">Медиа файлы</h3>
-          <AttachFileComponent v-model="state.obj.documents" editable />
+        <section
+          class="editor__specification-media"
+          :data-testid="`${props.dataTestid}-Specification-Media`"
+        >
+          <h3
+            class="editor__specification-headings"
+            :data-testid="`${props.dataTestid}-Specification-Title`"
+          >
+            Медиа файлы
+          </h3>
+          <AttachFileComponent
+            v-model="state.obj.documents"
+            editable
+            :data-testid="`${props.dataTestid}-FileComponent`"
+          />
         </section>
       </div>
     </section>
@@ -155,6 +235,7 @@
       :type="props.is"
       :action="props.action"
       :name="state.obj.name"
+      :data-testid="`${props.dataTestid}-ButtonSaveAndCancel`"
     />
     <YDialog
       v-if="state.obj.accessory"
@@ -163,8 +244,12 @@
       class="editor__information-accessory"
       :open="state.parametrs.accessoryModal"
       :key="state.parametrs.accessoryKey"
+      :data-testid="`${props.dataTestid}-Dialog`"
     >
-      <NodeTable :file="state.obj.accessory" />
+      <NodeTable
+        :file="state.obj.accessory"
+        :data-testid="`${props.dataTestid}-NodeTable`"
+      />
     </YDialog>
     <ModalBaseFiles
       v-if="state.parametrs.fileModal"
@@ -172,6 +257,7 @@
       :file-arr-modal="state.obj.documents"
       @unmount="unmountFileModal"
       :search="state.obj.designation"
+      :data-testid="`${props.dataTestid}-ModalBaseFiles`"
     />
     <ModalTechProcess
       v-if="state.parametrs.techProcessesModal"
@@ -181,6 +267,7 @@
       :documents="state.obj.documents"
       :tech-process-id="state.obj.techProcesses?.id"
       :entity-id="state.obj.id"
+      :data-testid="`${props.dataTestid}-ModalTechProcess`"
     />
     <ModalHistoryAction
       v-if="state.parametrs.historyModal"
@@ -188,8 +275,9 @@
       :type="props.is"
       :object-id="state.obj.id"
       :name="state.parametrs.historyActionName"
+      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
     />
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
   </main>
 </template>
 <script setup lang="ts">
@@ -212,7 +300,7 @@ import { useSpecificationItems } from '@/extensions/items/table-specification-it
 import { unwrapTitle } from '@/utils';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
 import CharacteristicTable from '@/components/Editor/CharacteristicTable';
-import Specification from '@/components/Specification/Specification';
+import Specification from '@/components/Specification/Specification.vue';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import NodeTable from '@/components/FileBase/NodeTable';
@@ -227,13 +315,16 @@ import {
   defaultParametrsDetal
 } from '@/extensions/items/default-values';
 import { useTechProcess } from '@/stores/techprocess';
+import { specificationItemsType } from '@/extensions/interface/interface';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const techProcessStore = useTechProcess();
 const route = useRoute();
 
-const props = withDefaults(defineProps<ICreatorProps>(), {});
+const props = withDefaults(defineProps<ICreatorProps>(), {
+  dataTestid: 'Creator'
+});
 
 const state = reactive({
   obj: {
@@ -349,6 +440,17 @@ const unmountTechProcess = (techProcesses): void => {
   }
 
   state.obj.parametrs = result;
+};
+
+const unmountDraggable = (data: specificationItemsType[]): void => {
+  if (props.is === ActionEntityTypes.detal) {
+    state.obj.list.material = data[0].entities;
+  } else {
+    state.obj.list.cbed = data[0].entities;
+    state.obj.list.detal = data[1].entities;
+    state.obj.list.pokDet = data[2].entities;
+    state.obj.list.material = data[3].entities;
+  }
 };
 
 const checkDesignationUniq = async () => {
@@ -507,14 +609,16 @@ const save = async (): Promise<void> => {
     );
   }
   if (props.is !== ActionEntityTypes.detal) {
-    state.formData.append('listDetal', JSON.stringify(state.obj.list.detal));
-    state.formData.append('listCbed', JSON.stringify(state.obj.list.cbed));
-    state.formData.append('listPokDet', JSON.stringify(state.obj.list.pokDet));
+    const cbedWithOrder = getEnititiesWithOrder(state.obj.list.cbed);
+    const detalWithOrder = getEnititiesWithOrder(state.obj.list.detal);
+    const pokDetWithOrder = getEnititiesWithOrder(state.obj.list.pokDet);
+
+    state.formData.append('listDetal', JSON.stringify(detalWithOrder));
+    state.formData.append('listCbed', JSON.stringify(cbedWithOrder));
+    state.formData.append('listPokDet', JSON.stringify(pokDetWithOrder));
   }
-  state.formData.append(
-    'materialList',
-    JSON.stringify(state.obj.list.material)
-  );
+  const materialWithOrder = getEnititiesWithOrder(state.obj.list.material);
+  state.formData.append('materialList', JSON.stringify(materialWithOrder));
 
   if (props.is === ActionEntityTypes.detal) {
     state.obj.matZag && state.formData.append('mat_zag', state.obj.matZag.id);
@@ -556,6 +660,21 @@ const updateArrayObjects = (
     });
   }
   return targetObj;
+};
+
+const getEnititiesWithOrder = (
+  entities: any[]
+): (any & { order: number })[] => {
+  const result = entities.map((entity, idx) => {
+    let { order, ...args } = entity;
+    order = idx;
+    return {
+      order: order,
+      ...args
+    };
+  });
+
+  return result;
 };
 
 const fillCharacteriticWithUpdate = (): void => {

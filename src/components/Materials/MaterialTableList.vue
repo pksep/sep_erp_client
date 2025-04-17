@@ -71,6 +71,8 @@
     />
     <ModalMaterialInformation
       v-if="state.showModal"
+      :open-modal="state.showModal"
+      @close="state.showModal = false"
       :id="Number(state.material?.id)"
       :data-testid="`${props.dataTestid}-Table-Modal${state.material?.id}`"
     />
@@ -83,7 +85,7 @@ import { IMaterialTableListProps } from '@/components/Materials/interfaces/inter
 import { InstansMaterial } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
 import Filter from '@/UI/Filter';
-import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import PaginationTable from '@/UI/PaginationTable';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
@@ -92,7 +94,8 @@ import { ParametrsType } from '@/UI/types/pagination-table';
 const materialStore = useMaterialStore();
 
 const props = withDefaults(defineProps<IMaterialTableListProps>(), {
-  defaultInstans: 0
+  defaultInstans: 0,
+  dataTestid: 'MaterialTableList'
 });
 
 const emits = defineEmits(['set', 'unmountDbClick', 'click']);
@@ -264,7 +267,7 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
       });
       state.material = materialData;
 
-      if (state.includes) {
+      if (includes) {
         state.material.documents = includes.documents;
         state.material.detals = includes.detals;
         state.material.cbeds = includes.cbeds;

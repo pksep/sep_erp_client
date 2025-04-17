@@ -75,8 +75,8 @@
  */
 
 import { random } from 'lodash';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import FileWindow from '@/components/FileBase/FileWindow';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import FileWindow from '@/components/FileBase/FileWindow.vue';
 import { computed, onMounted, onUnmounted, reactive } from 'vue';
 import { useFilesStore } from '@/stores/files';
 import { useAuthStore } from '@/stores/auth';

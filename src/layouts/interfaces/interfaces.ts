@@ -2,11 +2,11 @@ import { ActionsEnum } from '@/layouts/enums/enums';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 
-export interface ICreatorProps {
+export interface ICreatorProps extends IDataTestidProp {
   title: string;
   is: ActionEntityTypes;
   action: ActionsEnum;
-  store: any;
+  store?: any;
   style?: any;
 }
 

@@ -11,7 +11,8 @@ export default {
       technologicalProcessOperations: 'Technological process operations',
       priceHors: 'Standard hourly rate',
       uthetWorkTime: 'Time tracking'
-    }
+    },
+    profile: 'My profile'
   },
   roles: {
     title: {

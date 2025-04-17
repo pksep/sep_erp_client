@@ -1,4 +1,6 @@
-const PATH_TO_SERVER = `${import.meta.env.VITE_PATH_TO_SERVER}/`;
+const PATH_TO_SERVER = import.meta.env.PROD
+  ? `${window.location.protocol}//${window.location.hostname}/`
+  : `${import.meta.env.VITE_PATH_TO_SERVER}/`;
 
 const PATH_TO_SOCKET = `${import.meta.env.VITE_PATH_TO_SOCKET}/`;
 const PATH_TO_FILE_CDN = `${import.meta.env.VITE_PATH_TO_FILE_CDN}/`;

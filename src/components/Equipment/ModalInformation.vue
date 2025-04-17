@@ -116,11 +116,11 @@
  */
 
 import { random } from 'lodash';
-import MediaSlider from '@/components/FileBase/MediaSlider';
-import TableDocument from '@/components/FileBase/TableDocument';
+import MediaSlider from '@/components/FileBase/MediaSlider.vue';
+import TableDocument from '@/components/FileBase/TableDocument.vue';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useEquipmentStore } from '@/stores/equipment';
-import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider';
+import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider.vue';
 import { IModalInformationProps } from '@/components/Equipment/interfaces/interfaces';
 
 const equipmentStore = useEquipmentStore();

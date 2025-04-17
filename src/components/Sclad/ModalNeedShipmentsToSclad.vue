@@ -175,9 +175,9 @@
 
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { onMounted, reactive } from 'vue';
 import { useScladStore } from '@/stores/sclad';
 import { IModalNeedShipmentsToScladProps } from '@/components/Sclad/interfaces/interfaces';

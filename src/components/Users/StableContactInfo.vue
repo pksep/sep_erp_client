@@ -1,14 +1,17 @@
 <template>
-  <UserContactInfo :data-testId="`StableContactInfo-${state.id}`">
+  <UserContactInfo
+    class="stable-contact-info"
+    :data-testId="`StableContactInfo-${state.id}`"
+  >
     <UserRowInfo
       :data-testId="`StableContactInfo-${state.id}-RowInfo`"
-      :can-edit="!isShow"
+      :can-edit="!isShow && hasAccess"
       :is-show-delete="false"
     >
       <template #title>Должность</template>
 
       <template #default>
-        <template v-if="isShow">
+        <template v-if="isShow || !hasAccess">
           {{ currentRole?.value }}
         </template>
 
@@ -27,13 +30,13 @@
 
     <UserRowInfo
       :data-testId="`StableContactInfo-${state.id}-RowInfo-2`"
-      :can-edit="!isShow"
+      :can-edit="!isShow && hasAccess"
       :is-show-delete="false"
     >
       <template #title>Табельный номер</template>
 
       <template #default>
-        <template v-if="isShow">
+        <template v-if="isShow || !hasAccess">
           {{ user.tabel }}
         </template>
 
@@ -51,13 +54,13 @@
 
     <UserRowInfo
       :data-testId="`StableContactInfo-${state.id}-RowInfo-3`"
-      :can-edit="!isShow"
+      :can-edit="!isShow && hasAccess"
       :is-show-delete="false"
     >
       <template #title>Логин</template>
 
       <template #default>
-        <template v-if="isShow">
+        <template v-if="isShow || !hasAccess">
           {{ user.login }}
         </template>
 
@@ -75,23 +78,22 @@
 
     <UserRowInfo
       :data-testId="`StableContactInfo-${state.id}-RowInfo-4`"
-      :can-edit="!isShow"
+      :can-edit="!isShow && hasAccess"
       :is-show-delete="false"
     >
       <template #title>Дата приема на работу</template>
 
       <template #default>
-        <template v-if="isShow">
-          {{ user.dateWork }}
+        <template v-if="isShow || !hasAccess">
+          {{ user.dateUnWork }}
         </template>
 
         <template v-else>
-          <YInput
-            class="stable-contact-info__row-input minor"
-            :class="errorClass.dateWork"
-            placeholder="Введите дату"
-            v-model="user.dateWork"
-            :data-testId="`StableContactInfo-${state.id}-RowInfo-4-Input`"
+          <YCalendar
+            :set-date="dateWorkUp"
+            class="stable-contact-info__calendar stable-contact-info__calendar_small"
+            :data-testId="`StableContactInfo-${state.id}-RowInfo-4-Calendar`"
+            @change="handleChangeDateWorkUp"
           />
         </template>
       </template>
@@ -99,13 +101,13 @@
 
     <UserRowInfo
       :data-testId="`StableContactInfo-${state.id}-RowInfo-5`"
-      :can-edit="!isShow"
+      :can-edit="!isShow && hasAccess"
       :is-show-delete="false"
     >
       <template #title>День рождения</template>
 
       <template #default>
-        <template v-if="isShow">
+        <template v-if="isShow || !hasAccess">
           {{ user.birthday }}
         </template>
 
@@ -122,14 +124,14 @@
 
     <UserRowInfo
       :data-testId="`StableContactInfo-${state.id}-RowInfo-6`"
-      :can-edit="!isShow"
+      :can-edit="!isShow && hasAccess"
       :is-show-delete="false"
       v-if="!isShow"
     >
       <template #title>{{ passwordName }}</template>
 
       <template #default>
-        <template v-if="isShow">
+        <template v-if="isShow || !hasAccess">
           {{ user.newPassword }}
         </template>
 
@@ -164,7 +166,8 @@ defineOptions({
 withDefaults(defineProps<IStableContactInfoProps>(), {
   isShow: true,
   isCreated: false,
-  isEdit: false
+  isEdit: false,
+  hasAccess: false
 });
 const emit = defineEmits<IStableContactInfoEmit>();
 
@@ -180,12 +183,21 @@ const handleChangeBirthday = (
   emit('unmount-change-birthday', value);
 };
 
+const handleChangeDateWorkUp = (
+  value: IRangeForDatePicker | Date | null
+): void => {
+  emit('unmount-change-date-work-up', value);
+};
+
 const unmountsChangeRole = (id: string): void => {
   emit('unmount-change-role', id);
 };
 </script>
 
 <style scoped>
+.stable-contact-info {
+  color: #181818;
+}
 :deep(fieldset.input-yui-kit.stable-contact-info__row-input) {
   height: auto;
 }
@@ -193,6 +205,7 @@ const unmountsChangeRole = (id: string): void => {
 .stable-contact-info__row-dropdown {
   position: relative;
   --width: 13.90750499vw;
+  color: #000000;
 }
 
 .stable-contact-info__row-dropdown :deep(.icon-yui-kit) {

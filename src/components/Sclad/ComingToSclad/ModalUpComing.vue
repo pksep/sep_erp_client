@@ -265,9 +265,9 @@
 
 import { showMessage } from '@/utils/';
 import { random } from 'lodash';
-import ModalAddFile from '@/components/FileBase/ModalAddFile';
-import MediaSlider from '@/components/FileBase/MediaSlider';
-import ModalProvider from '@/components/BaseProvider/ModalProvider';
+import ModalAddFile from '@/components/FileBase/ModalAddFile.vue';
+import MediaSlider from '@/components/FileBase/MediaSlider.vue';
+import ModalProvider from '@/components/BaseProvider/ModalProvider.vue';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { IModalUpComingProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';

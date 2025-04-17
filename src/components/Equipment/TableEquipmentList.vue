@@ -52,8 +52,8 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { computed, reactive, watch } from 'vue';
-import PaginationTable from '@/UI/PaginationTable';
-import ModalInformation from '@/components/Equipment/ModalInformation';
+import PaginationTable from '@/UI/PaginationTable.vue';
+import ModalInformation from '@/components/Equipment/ModalInformation.vue';
 import { useEquipmentStore } from '@/stores/equipment';
 import Filter from '@/UI/Filter';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
