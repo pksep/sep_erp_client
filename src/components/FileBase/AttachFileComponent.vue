@@ -1,5 +1,5 @@
 <template>
-  <section class="attach-file-component">
+  <section class="attach-file-component" :data-testid="props.dataTestid">
     <template v-if="state.obj.documents?.length">
       <MediaSlider :data="state.obj.documents" ref="mediaSliderRef" />
       <div class="editor__table-document">
@@ -46,7 +46,8 @@ import { ModelDocuments } from '@sep-erp-server/zod-shared';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles.vue';
 
 const props = withDefaults(defineProps<IAttachFileComponent>(), {
-  editable: false
+  editable: false,
+  dataTestid: 'AttachFileComponent'
 });
 
 const obj = defineModel();
