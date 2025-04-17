@@ -11,7 +11,8 @@ export default {
       technologicalProcessOperations: 'Операции технологического процесса',
       priceHors: 'Стоимость норма-час',
       uthetWorkTime: 'Учёт рабочего времени'
-    }
+    },
+    profile: 'Мой профиль'
   },
   roles: {
     title: {
@@ -205,7 +206,7 @@ export default {
       [EnumRequisitesUserType.addres]: 'Постоянный адрес',
       // функция транслита работает только в нижнем регистре
       [EnumRequisitesUserType.adressProps.toLowerCase()]: 'Адрес по прописке',
-      [EnumRequisitesUserType.email]: 'Эл.почта',
+      [EnumRequisitesUserType.email]: 'Эл. почта',
       [EnumRequisitesUserType.phone]: 'Телефон',
       [EnumRequisitesUserType.telegram]: 'Телеграм',
       [EnumRequisitesUserType.other]: 'Остальное'
