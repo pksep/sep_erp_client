@@ -102,7 +102,7 @@ export interface IModalMaterialInformationProps extends IDataTestidProp {
 }
 
 export interface IModalMaterialInformationEmits {
-  (e: 'unmount'): void;
+  (e: 'close'): void;
 }
 
 export interface ITableMaterialProps extends IDataTestidProp {
