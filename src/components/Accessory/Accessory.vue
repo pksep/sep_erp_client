@@ -1,32 +1,62 @@
 <template>
-  <section class="accessory">
-    <h3 class="accessory__headings">Принадлежность</h3>
-    <template v-for="accessory of state.infoAccessories" :key="accessory.name">
-      <YAccordion v-if="accessory.entries?.length">
+  <section class="accessory" :data-testid="props.dataTestid">
+    <h3 :data-testid="`${props.dataTestid}-Title`" class="accessory__headings">
+      Принадлежность
+    </h3>
+    <template
+      v-for="(accessory, inx) of state.infoAccessories"
+      :key="accessory.name"
+    >
+      <YAccordion
+        v-if="accessory.entries?.length"
+        :data-testid="`${props.dataTestid}-Accordion${inx}`"
+      >
         <template v-slot:summary>
           {{ accessory.name }} ({{ accessory.entries?.length }})
         </template>
-        <div class="accessory__tables">
-          <div class="table-yui-kit__border">
-            <table class="table-yui-kit">
-              <thead>
-                <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th table-yui-kit__th-number">№</th>
+        <div
+          class="accessory__tables"
+          :data-testid="`${props.dataTestid}-Accordion${inx}-TableWrapper`"
+        >
+          <div
+            class="table-yui-kit__border"
+            :data-testid="`${props.dataTestid}-Accordion${inx}-TableBorder`"
+          >
+            <table
+              class="table-yui-kit"
+              :data-testid="`${props.dataTestid}-Accordion${inx}-Table`"
+            >
+              <thead :data-testid="`${props.dataTestid}-Table-Thead`">
+                <tr
+                  class="table-yui-kit__tr"
+                  :data-testid="`${props.dataTestid}-Thead-TableRow`"
+                >
+                  <th
+                    class="table-yui-kit__th table-yui-kit__th-number"
+                    :data-testid="`${props.dataTestid}-Thead-Number`"
+                  >
+                    №
+                  </th>
                   <template
-                    v-for="column of accessory.tableColumns"
+                    v-for="(column, inx) of accessory.tableColumns"
                     :key="column.title"
                   >
-                    <th v-if="column.title !== '№'" class="table-yui-kit__th">
+                    <th
+                      v-if="column.title !== '№'"
+                      class="table-yui-kit__th"
+                      :data-testid="`${props.dataTestid}-Thead-Cell${inx}`"
+                    >
                       {{ column.title }}
                     </th>
                   </template>
                 </tr>
               </thead>
-              <tbody>
+              <tbody :data-testid="`${props.dataTestid}-Tbody`">
                 <tr
                   v-for="(product, index) in accessory.entries"
                   :key="product.id"
                   class="table-yui-kit__tr"
+                  :data-testid="`${props.dataTestid}-Tbody-TableRow`"
                   @click="
                     e =>
                       accessory.hasOwnProperty('clickFn')
@@ -34,7 +64,10 @@
                         : null
                   "
                 >
-                  <td class="table-yui-kit__td">
+                  <td
+                    class="table-yui-kit__td"
+                    :data-testid="`${props.dataTestid}-Tbody-Number`"
+                  >
                     {{ index + 1 }}
                   </td>
                   <template
@@ -44,10 +77,15 @@
                     <td
                       v-if="column.data != 'date_shipments'"
                       class="table-yui-kit__td"
+                      :data-testid="`${props.dataTestid}-Tbody-Cell${index}`"
                     >
                       {{ product[column.data] }}
                     </td>
-                    <td v-else class="table-yui-kit__td">
+                    <td
+                      v-else
+                      class="table-yui-kit__td"
+                      :data-testid="`${props.dataTestid}-Tbody-Cell${index}`"
+                    >
                       {{ dateToFormat(product[column.data]) }}
                     </td>
                   </template>
@@ -63,26 +101,31 @@
     v-if="state.parametrs.detal"
     :id="state.parametrs.detal"
     @unmount="state.parametrs.detal = null"
+    :data-testid="`${props.dataTestid}-ModalDetal`"
   />
   <ModalEquipment
     v-if="state.parametrs.eq"
     @unmount="state.parametrs.eq = null"
     :id="state.parametrs.eq"
+    :data-testid="`${props.dataTestid}-ModalEquipment`"
   />
   <ModalProvider
     :default-provider="state.parametrs.provider"
     @unmount="state.parametrs.provider = null"
     v-if="state.parametrs.provider"
+    :data-testid="`${props.dataTestid}-ModalProvider`"
   />
   <ModalCbed
     :id="state.parametrs.cbed"
     @unmount="state.parametrs.cbed = null"
     v-if="state.parametrs.cbed"
+    :data-testid="`${props.dataTestid}-ModalCbed`"
   />
   <ModalProduct
     :id="state.parametrs.product"
     @unmount="state.parametrs.product = null"
     v-if="state.parametrs.product"
+    :data-testid="`${props.dataTestid}-ModalProduct`"
   />
 </template>
 
@@ -98,7 +141,9 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import type { IAccessoryProps } from './interface/interface';
 
-const props = withDefaults(defineProps<IAccessoryProps>(), {});
+const props = withDefaults(defineProps<IAccessoryProps>(), {
+  dataTestid: 'Accessory'
+});
 
 const state = reactive({
   tr: null,
