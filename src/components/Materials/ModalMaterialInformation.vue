@@ -1,5 +1,4 @@
 <template>
-  <YLoader v-if="state.loader" />
   <YModal
     :open="state.openModal"
     @close="closeModal"
@@ -153,7 +152,6 @@ const props = withDefaults(defineProps<IModalMaterialInformationProps>(), {
 
 const state = reactive({
   itemFiles: null,
-  loader: false,
   showFile: false,
   openModal: false,
   showProvidersEq: false,
