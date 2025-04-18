@@ -38,7 +38,7 @@
     />
     <ModalAllProduct
       v-if="state.show['addingFileToProduct']"
-      @close="state.show['addingFileToProduct'] = false"
+      :key="state.key['addingFileToProduct']"
       @unmount="responsProduct"
       :data-testid="`Assign-ModalAllProduct${state.key['addingFileToProduct']}`"
     />
