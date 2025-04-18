@@ -69,9 +69,9 @@
     @unmount="state.parametrs.eq = null"
     :id="state.parametrs.eq"
   />
-  <ModalListCompany
-    :default-companies="state.parametrs.provider"
-    @unmount="state.parametrs.provider = null"
+  <ModalCompany
+    :id="state.parametrs.provider.id"
+    @close="state.parametrs.provider = null"
     v-if="state.parametrs.provider"
   />
   <ModalCbed
@@ -97,7 +97,7 @@ import {
 import { useAccessories } from '@/extensions/items/use-info-accessories';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalEquipment from '@/components/Equipment/ModalInformation';
-import ModalListCompany from '@/components/Company/ModalListCompany.vue';
+import ModalCompany from '@/components/Company/ModalCompany.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import type { IAccessoryProps } from './interface/interface';
@@ -149,9 +149,9 @@ const setEq = (eq, e) => {
   state.modalKey.eq = random(1, 999);
 };
 
-const setProvider = (e: Event, company: ModelCompany[]) => {
+const setProvider = (e: Event, company: ModelCompany) => {
   setTr(e);
-  state.parametrs.provider = [company];
+  state.parametrs.provider = company;
   state.modalKey.provider = random(1, 999);
 };
 
