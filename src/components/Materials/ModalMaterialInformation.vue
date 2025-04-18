@@ -175,7 +175,7 @@ const changeSlide = (id: number): void => {
 
 const closeModal = (): void => {
   state.openModal = false;
-  setTimeout(() => emits('close'), 1);
+  setTimeout(() => emits('unmount'), 1);
 };
 
 watchEffect(() => setTimeout(() => (state.openModal = props.openModal), 1000));
