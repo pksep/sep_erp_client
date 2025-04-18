@@ -14,13 +14,15 @@
       <YButton
         size="small"
         type="primary"
+        class="action-btns__btn"
         @click="router.push(`/addorder/false/false/${0}`)"
       >
         <template v-slot:left-icon>
-          <YIcon width="24" height="24" name="plus-small" />
+          <YIcon :width="16" :height="16" name="plus16" />
         </template>
         Создать заказ
       </YButton>
+
       <YButton
         size="small"
         type="primary"
@@ -32,16 +34,18 @@
         :disabled="!state.selectShipments"
       >
         <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="editing" />
+          <YIcon :width="16" :height="16" name="editing" />
         </template>
         Редактировать
       </YButton>
+
       <YButton size="small" type="primary" @click="printPage">
         <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="printer" />
+          <YIcon :width="16" :height="16" name="printer" />
         </template>
         Печать
       </YButton>
+
       <YButton
         size="small"
         type="primary"
@@ -49,7 +53,7 @@
         :disabled="!state.selectShipments"
       >
         <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="archive" />
+          <YIcon :width="16" :height="16" name="archive" />
         </template>
         Архив
       </YButton>
@@ -74,7 +78,7 @@
 </template>
 <script setup lang="ts">
 import { computed, reactive } from 'vue';
-import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock';
+import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import ModalPromptMini from '@/UI/ModalPromptMini';
@@ -153,5 +157,9 @@ h3 {
   justify-content: end;
   gap: 10px;
   height: 40px;
+}
+
+:deep(.action-btns__btn svg) {
+  display: flex;
 }
 </style>

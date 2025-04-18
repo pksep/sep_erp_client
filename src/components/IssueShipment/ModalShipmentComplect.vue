@@ -10,7 +10,7 @@
       <div>
         <h3>Комплектация заказа {{ props.shipment.number_order }}</h3>
 
-        <p v-if="!state.tableSpecification?.length">Компектациа отсутсвует</p>
+        <p v-if="isEmptySpecification">Компектациа отсутсвует</p>
         <template v-else>
           <YButton
             class="specification__btns-full"
@@ -24,7 +24,7 @@
             <TableSpecification
               ref="refTableSpecification"
               :table-specification="state.tableSpecification"
-              :type="IzdType.cbed"
+              :type="ActionEntityTypes.cbed"
             />
           </div>
           <YButton class="print-btn small" @click="printComplit">
@@ -38,7 +38,7 @@
     </div>
     <ModalComplect
       v-if="state.showComplectModal"
-      :type="IzdType.product"
+      :type="ActionEntityTypes.product"
       :id="props.shipment.productId"
       @unmount="state.showComplectModal = false"
     />
@@ -56,7 +56,7 @@ import { random } from 'lodash';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { IModalComplectProps } from '@/components/IssueShipment/interfaces/interfaces';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import TableSpecification from '@/components/Specification/TableSpecification.vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
@@ -67,6 +67,14 @@ const authStore = useAuthStore();
 const emits = defineEmits(['close']);
 const props = withDefaults(defineProps<IModalComplectProps>(), {});
 
+const isEmptySpecification = computed(() => {
+  if (!state.tableSpecification?.length) {
+    return true;
+  }
+  return state.tableSpecification.every(item => {
+    return item.entities.length === 0;
+  });
+});
 const state = reactive({
   openModal: false,
   parametrs_cbed: null,
@@ -87,7 +95,7 @@ onMounted(async () => {
   state.loader = true;
   const assembly = await assembleStore.fetchAsseblyByIzdId({
     id: props.shipment?.productId,
-    type_izd: IzdType.product
+    type_izd: ActionEntityTypes.product
   });
 
   if (!assembly) {
@@ -103,13 +111,18 @@ onMounted(async () => {
     return;
   }
 
-  const getQuantity = (data: any[]) =>
-    data
-      .filter(item => item.quantity)
-      .map(item => ({
-        ...item,
-        quantity: item.kolForIzd * props.shipment.kol
-      }));
+  const getQuantity = (data: any[]) => {
+    const result = data
+      .map(item => {
+        return {
+          ...item,
+          quantity: item.kolForIzd * props.shipment.kol
+        };
+      })
+      .filter(item => item.quantity);
+
+    return result;
+  };
 
   state.tableSpecification = useSpecificationItems({
     entity: {

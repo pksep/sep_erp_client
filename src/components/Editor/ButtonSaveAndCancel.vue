@@ -33,11 +33,12 @@
       <YButton
         v-if="props.action === ActionsEnum.update"
         type="outline"
+        class="editor-buttons__button"
         @click="addOrderInProduct"
         size="medium"
       >
         <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="plus" />
+          <YIcon width="16" height="16" name="plus16" />
         </template>
         Добавить новое изделие к заказу
       </YButton>
@@ -157,5 +158,9 @@ const save = () => emits('save');
   grid-column-start: 3;
   gap: 18px;
   justify-self: end;
+}
+
+.editor-buttons__button svg {
+  display: flex;
 }
 </style>

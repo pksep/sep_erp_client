@@ -43,7 +43,7 @@
           <span class="shipments_header_component__content__additional__title"
             >Дата плановой отгрузки:</span
           >
-          <span>{{ dateToFormat(state.getOneShipments?.date_order) }}</span>
+          <span>{{ dateToFormat(state.getOneShipments?.date_shipments) }}</span>
         </div>
         <div>
           <span class="shipments_header_component__content__additional__title"

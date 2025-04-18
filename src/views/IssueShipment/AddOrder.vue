@@ -87,11 +87,12 @@
                 <div class="attachments-buttons">
                   <YButton @click="openProductsModal">Выбрать</YButton>
                   <YButton
+                    class="attachments-buttons__button"
                     @click="copyProduct"
                     :disabled="!state.selectedProduct"
                   >
                     <template #left-icon>
-                      <YIcon width="24" height="24" name="plus-small" />
+                      <YIcon width="16" height="16" name="plus16" />
                     </template>
                     Создать копированием</YButton
                   >
@@ -245,16 +246,16 @@ import {
   IzdType
 } from '@sep-erp-server/zod-shared';
 import { useCompanyStore } from '@/stores/company';
-import ModalCompany from '@/components/Company/ModalCompany';
-import AttachFileComponent from '@/components/FileBase/AttachFileComponent';
-import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable';
-import ShipmentComplect from '@/components/IssueShipment/ShipmentComplect';
-import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
+import ModalCompany from '@/components/Company/ModalCompany.vue';
+import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
+import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
+import ShipmentComplect from '@/components/IssueShipment/ShipmentComplect.vue';
+import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import ModalListProduct from '@/components/BaseProduct/ModalListProduct';
-import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import PrintComplect from '@/components/IssueShipment/PrintComplect';
+import ModalListProduct from '@/components/BaseProduct/ModalListProduct.vue';
+import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import PrintComplect from '@/components/IssueShipment/PrintComplect.vue';
 import Loader from '@/UI/Loader.vue';
 
 const shipmentsStore = useShipmentStore();
@@ -842,5 +843,9 @@ onMounted(async () => {
 
 :deep(fieldset.input-yui-kit:disabled .input-yui-kit__input) {
   background-color: transparent;
+}
+
+:deep(.attachments-buttons__button svg) {
+  display: flex;
 }
 </style>

@@ -19,8 +19,8 @@ export interface IModalKomplectProps extends IDataTestidProp {
 
 export interface IModalComplectProps {
   selectProduct?: ModelProduct | null;
-  kol: number;
   inEditor?: boolean;
+  kol?: number;
   shipment?: ModelShipments;
 }
 
