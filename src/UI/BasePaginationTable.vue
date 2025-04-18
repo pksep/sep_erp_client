@@ -125,10 +125,8 @@ watch(
 watch(
   () => props.listCbed,
   async newValue => {
-    if (newValue.length > 0) {
-      clearFilters();
-      await updateData({ cbed: newValue });
-    }
+    clearFilters();
+    await updateData({ cbed: newValue });
   }
 );
 
@@ -143,10 +141,8 @@ watch(
 watch(
   () => props.listDetal,
   async newValue => {
-    if (newValue.length > 0) {
-      clearFilters();
-      await updateData({ cbed: props.listCbed, detal: newValue });
-    }
+    clearFilters();
+    await updateData({ cbed: props.listCbed, detal: newValue });
   }
 );
 
@@ -169,8 +165,8 @@ const updateData = async (list?: {
   const payload: IUnmountPagination = {
     page: state.currentPage,
     searchString: state.searchData,
-    listCbed: JSON.stringify(list?.cbed || []),
-    listDetal: JSON.stringify(list?.detal || [])
+    listCbed: JSON.stringify(list?.cbed || props.listCbed),
+    listDetal: JSON.stringify(list?.detal || props.listDetal)
   };
 
   state.loader = true;
