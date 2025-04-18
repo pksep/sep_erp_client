@@ -105,24 +105,28 @@
                           <td
                             class="table-yui-kit__td"
                             :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataIndex`"
+                            width="10%"
                           >
                             {{ index + 1 }}
                           </td>
                           <td
                             :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataDesignation`"
                             class="table-yui-kit__td"
+                            width="25%"
                           >
                             {{ entity.designation }}
                           </td>
                           <td
                             class="table-yui-kit__td table-yui-kit__td_text-start"
                             :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataName`"
+                            width="40%"
                           >
                             {{ entity.name }}
                           </td>
                           <td
                             class="table-yui-kit__td"
                             :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataUnit`"
+                            width="10%"
                           >
                             <template
                               v-for="(unit, index) in units"
@@ -145,6 +149,7 @@
                           <td
                             class="table-yui-kit__td table-yui-kit__td-center"
                             :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataQuantity`"
+                            width="15%"
                           >
                             {{ entity.quantity }}
                           </td>

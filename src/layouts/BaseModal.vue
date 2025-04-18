@@ -267,6 +267,10 @@ onBeforeMount(async () => {
 
   if (props.list) state.list = JSON.parse(JSON.stringify(props.list));
   state.openModal = props.openModal;
+
+  watchEffect(() => {
+    state.list = props.list;
+  });
 });
 </script>
 
