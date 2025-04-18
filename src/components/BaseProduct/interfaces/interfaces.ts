@@ -1,6 +1,6 @@
 import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
-import { IzdType } from '@sep-erp-server/zod-shared/dist/utils/enums';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
 export interface IModalBaseProductAllProps extends IDataTestidProp {
   enum: string;
@@ -9,7 +9,7 @@ export interface IModalBaseProductAllProps extends IDataTestidProp {
 }
 
 export interface IModalComplectProps extends IDataTestidProp {
-  type: IzdType;
+  type: ActionEntityTypes;
   id: number;
 }
 

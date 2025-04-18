@@ -238,7 +238,8 @@
   />
 
   <ModalMaterialInformation
-    v-if="!!state.selectedMaterialIdForInfo"
+    v-if="state.selectedMaterialShow"
+    :open-modal="state.selectedMaterialShow"
     :id="state.selectedMaterialIdForInfo"
     @close="closeMaterialInformation"
     :data-testid="`${props.dataTestid}-ModalBaseMaterialInformation`"
@@ -279,6 +280,7 @@ const state = reactive({
   units: Object.values(UnitsEnum),
   selectedMaterial: props.matZag,
   selectedZamMaterial: props.matZagZam,
+  selectedMaterialShow: false,
   showMaterialListModal: false,
   showZamMaterialListModal: false,
   selectedMaterialIdForInfo: null,
@@ -308,7 +310,10 @@ const isAllVariableRecord = (checkedValues): boolean => {
     ) {
       return true;
     }
-    if (value === 0 || !checkedValues[key].znach) {
+    if (
+      (value === 0 || !checkedValues[key].znach) &&
+      checkedValues[key].editable
+    ) {
       return false;
     }
   }
@@ -375,6 +380,11 @@ watch(
   }
 );
 
+const openInformationModal = (material): void => {
+  state.selectedMaterialIdForInfo = material.id;
+  state.selectedMaterialShow = true;
+};
+
 const unmountMaterial = (materials: ModelMaterial[] | null): void => {
   state.selectedMaterial = materials[0];
   emits('change-mat-zag', state.selectedMaterial);
@@ -397,6 +407,11 @@ const unmountZamMaterial = (materials: ModelMaterial[]): void => {
 
 const getClearMaterial = (): void => {
   state.openBanDialog = true;
+};
+
+const closeMaterialInformation = (): void => {
+  state.selectedMaterialShow = false;
+  state.selectedMaterialIdForInfo = null;
 };
 
 const clearMaterial = (): void => {

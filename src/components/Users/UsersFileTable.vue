@@ -64,7 +64,7 @@ import {
   IUsersFileTableProps,
   IUsersFileWithChoose
 } from '@/components/Users/interfaces/interfaces';
-import { computed, ComputedRef, reactive, watchEffect } from 'vue';
+import { computed, reactive, watchEffect } from 'vue';
 
 defineOptions({
   name: 'UsersFileTable'
@@ -73,49 +73,58 @@ defineOptions({
 const props = defineProps<IUsersFileTableProps>();
 const emit = defineEmits<IUsersFileTableEmit>();
 
+const choosenFileIds = computed<number[]>(() =>
+  state.files.filter(file => file.choose).map(file => file.id)
+);
+
 const state = reactive<{
   files: IUsersFileWithChoose[];
   totalChoose: boolean;
-  choosenFileIds: ComputedRef<number[]>;
 }>({
   files: [],
-  totalChoose: false,
-  choosenFileIds: computed(() =>
-    state.files.filter(file => file.choose).map(file => file.id)
-  )
+  totalChoose: false
 });
 
 const unmountsChange = (status: boolean, file: IUsersFileWithChoose): void => {
   file.choose = status;
 
-  let allStatus: boolean = true;
-  state.files.forEach(file => {
-    if (allStatus) allStatus = file.choose;
-  });
+  setTotalChoose();
 
-  state.totalChoose = allStatus;
-
-  emit('unmount-change', state.choosenFileIds);
+  emit('unmount-change', choosenFileIds.value);
 };
 
 const unmountsTotalChange = (status: boolean): void => {
   state.files.forEach(file => (file.choose = status));
-  emit('unmount-change', state.choosenFileIds);
+  emit('unmount-change', choosenFileIds.value);
 };
 
 const unmountsClickFileName = (id: number): void => {
   emit('unmount-click-name', id);
 };
 
+const setTotalChoose = (): void => {
+  let allStatus: boolean = true;
+  state.files.forEach(file => {
+    if (allStatus) allStatus = file.choose;
+  });
+
+  state.totalChoose = allStatus;
+};
+
 watchEffect(() => {
   state.files = props.files.map(file => ({
-    choose: false,
+    choose: props.choosedIds?.includes(file.id),
     ...file
   }));
+
+  setTotalChoose();
 });
 </script>
 
 <style scoped>
+.users-file-table {
+  color: #181818;
+}
 :deep(.table__body) {
   max-height: 215px;
 }

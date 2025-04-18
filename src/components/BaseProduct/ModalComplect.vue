@@ -106,7 +106,7 @@
                   class="table-yui-kit__tr"
                   v-for="(cbed, inx) of state.cbeds"
                   :key="cbed.id"
-                  @click="showInformIzdel(cbed.id, IzdType.cbed)"
+                  @click="showInformIzdel(cbed.id, ActionEntityTypes.cbed)"
                 >
                   <td class="table-yui-kit__td">{{ inx + 1 }}</td>
                   <td class="table-yui-kit__td extra-small-padding">
@@ -194,7 +194,7 @@
                   v-for="(detal, inx) of state.detals"
                   :key="detal.id"
                   class="table-yui-kit__tr"
-                  @click="showInformIzdel(detal.id, IzdType.detal)"
+                  @click="showInformIzdel(detal.id, ActionEntityTypes.detal)"
                   :data-testid="`ModalComplect-DetalsTableRow${detal.id}`"
                 >
                   <td class="table-yui-kit__td">{{ inx + 1 }}</td>
@@ -338,7 +338,9 @@
                   <td class="table-yui-kit__td">{{ material?.mass || 0 }}</td>
                   <td
                     class="table-yui-kit__td"
-                    @click="showInformIzdel(material.id, IzdType.cbed)"
+                    @click="
+                      showInformIzdel(material.id, ActionEntityTypes.cbed)
+                    "
                   >
                     {{ material?.len || 0 }}
                   </td>
@@ -430,7 +432,7 @@ import { reactive, onMounted } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfaces';
-import { isImage, IzdType } from '@sep-erp-server/zod-shared';
+import { isImage, ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import { printPage } from '@/utils/print';
@@ -475,14 +477,14 @@ const closeModal = (): void => {
   }, 100);
 };
 
-const showInformIzdel = (id: number, type: IzdType): void => {
+const showInformIzdel = (id: number, type: ActionEntityTypes): void => {
   if (!id) return;
-  if (type === IzdType.cbed) {
+  if (type === ActionEntityTypes.cbed) {
     state.parametrsCbed = id;
     state.cbedModalKey = random(1, 999);
   }
 
-  if (type === IzdType.detal) {
+  if (type === ActionEntityTypes.detal) {
     state.parametrsDetal = id;
     state.detalModalKey = random(1, 999);
   }
@@ -556,7 +558,7 @@ onMounted(async () => {
   state.loader = true;
 
   state.deepSpetification =
-    props.type === IzdType.cbed
+    props.type === ActionEntityTypes.cbed
       ? await cbedStore.getAllChildrensListCbed({
           cbed_id: props.id,
           ...incldes

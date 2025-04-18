@@ -5,7 +5,7 @@
     </h3>
     <div class="specification__btns" data-testid="Spectification-Buttons">
       <YButton
-        v-if="props.type !== IzdType.detal"
+        v-if="props.type !== ActionEntityTypes.detal"
         class="specification__btns-full"
         :disabled="props.disabled"
         size="small"
@@ -30,8 +30,10 @@
       ref="refTableSpecification"
       :table-specification="state.tableSpecification"
       :type="props.type"
-      @click-function="(inx, id) => openFns[inx](id)"
+      :disabled
       :data-testid="`Spectification-TableSpecification-${toPascalCase(props.type)}`"
+      @click-function="(inx, id) => openFns[inx](id)"
+      @unmount-draggable="unmountDraggable"
     />
     <YDialog
       :open="state.specificationDialog"
@@ -129,8 +131,10 @@ import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed.vue';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial.vue';
 
 import type { ISpecificationProps } from '@/components/Specification/interfaces/interfaces';
-import { ActionEntityTypes, IzdType } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { toPascalCase } from '@/utils';
+import { ISpecificationEmit } from './interfaces/interfaces';
+import { specificationItemsType } from '@/extensions/interface/interface';
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
@@ -140,7 +144,7 @@ const props = withDefaults(defineProps<ISpecificationProps>(), {
   disabled: false
 });
 
-const emits = defineEmits(['unmountResponseList']);
+const emits = defineEmits<ISpecificationEmit>();
 
 const refTableSpecification = ref(null);
 
@@ -244,6 +248,10 @@ const unmountMaterial = (mat): void => {
   });
 };
 
+const unmountDraggable = (data: specificationItemsType[]): void => {
+  emits('unmount-draggable-list', data);
+};
+
 const openModalComplect = (): void => {
   state.showComplectModal = true;
 };
@@ -263,7 +271,7 @@ const openDetal = (id: number): void => {
 };
 
 const handleClickAddButton = (): void => {
-  if (props.type === IzdType.detal) {
+  if (props.type === ActionEntityTypes.detal) {
     createMaterial(3);
   } else {
     state.specificationDialog = true;

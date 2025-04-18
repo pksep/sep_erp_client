@@ -92,6 +92,7 @@ export interface IUsersFileWithChoose extends IUsersFile {
 
 export interface IUsersFileTableProps {
   files: IUsersFile[];
+  choosedIds?: number[];
 }
 
 export interface IUsersFileTableEmit {
@@ -146,6 +147,7 @@ export interface IUserContactInfoEntity {
   isShow?: boolean;
   isEdit?: boolean;
   isCreated?: boolean;
+  hasAccess?: boolean;
   user: IUserForm;
 }
 
@@ -153,6 +155,7 @@ export interface IStableContactInfoProps extends IUserContactInfoEntity {
   errorClass: TUserFormErrorClass;
   passwordName: string;
   birthday?: Date;
+  dateWorkUp?: Date;
   optionsRole: OptionsObject[];
   currentRole: OptionsObject | null;
 }
@@ -160,6 +163,11 @@ export interface IStableContactInfoProps extends IUserContactInfoEntity {
 export interface IStableContactInfoEmit {
   (
     e: 'unmount-change-birthday',
+    value: IRangeForDatePicker | Date | null
+  ): void;
+
+  (
+    e: 'unmount-change-date-work-up',
     value: IRangeForDatePicker | Date | null
   ): void;
   (e: 'unmount-change-role', id: string): void;

@@ -1,5 +1,5 @@
 <template>
-  <YLoader data-testid="EditDetal-Loader" v-if="state.loader" />
+  <Loader data-testid="EditDetal-Loader" v-if="state.loader" />
   <Creator
     v-else
     data-testid="EditDetal"
@@ -23,6 +23,7 @@ import { ActionsEnum } from '@/layouts/enums/enums';
 import { ActionEntityTypes, ModuleInclude } from '@sep-erp-server/zod-shared';
 import Creator from '@/layouts/Creator';
 import { useMaterialStore } from '@/stores/material';
+import Loader from '@/UI/Loader.vue';
 
 const state = reactive({
   loader: false,

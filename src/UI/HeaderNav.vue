@@ -82,7 +82,7 @@ const emits = defineEmits(['exit']);
 const transitions = (options: string): void => {
   switch (options) {
     case 'profile':
-      router.push(`/employee/edit/${state.getAuth.id}`);
+      router.push(`/profile/${state.getAuth.id}`);
       break;
     case 'options':
       router.push('/settings');

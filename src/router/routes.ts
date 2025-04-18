@@ -1,7 +1,6 @@
 // Views
 import WorkTable from '@/views/WorkTable/WorkTable.vue';
 import MaterialsPage from '@/views/Settings/MaterialsPage.vue';
-import AddEditUser from '@/views/Settings/AddEditUser.vue';
 import BaseFile from '@/views/File/BaseFile.vue';
 import BaseMaterial from '@/views/Materials/BaseMaterial.vue';
 import BaseTools from '@/views/Instrument/BaseTools.vue';
@@ -76,6 +75,7 @@ import NotFound from '@/views/UI/NotFound.vue';
 import AddOrder from '@/views/IssueShipment/AddOrder.vue';
 import settingsRoute from '@/router/routes/settings';
 import { RouteRecordRaw } from 'vue-router';
+import profileRoute from '@/router/routes/profile';
 
 /**
  * Объект со всеми роутами
@@ -442,12 +442,8 @@ export const routes: RouteRecordRaw[] = [
     component: BaseCompany
   },
   settingsRoute,
-  {
-    path: '/employee/:action/:id',
-    name: 'Добавить Пользователя',
-    component: AddEditUser,
-    props: true
-  },
+  profileRoute,
+
   {
     path: '/materials/:instance',
     name: 'Материалы',
