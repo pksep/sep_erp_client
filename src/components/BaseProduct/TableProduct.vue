@@ -45,7 +45,7 @@
       <template v-slot:table-body>
         <tr
           v-for="product in state.allProduct"
-          :key="product"
+          :key="product.id"
           class="table-yui-kit__tr"
           @click="
             e =>
@@ -59,32 +59,32 @@
               emit('unmount_db_set_product', product);
             }
           "
-          data-testid="TableProduct-TableBody-TableRow"
+          :data-testid="`TableProduct-TableBody-TableRow${product.id}`"
         >
           <td
             class="table-yui-kit__td"
             width="25%"
-            data-testid="TableProduct-TableBody-Designation"
+            :data-testid="`TableProduct-TableBody-Designation${product.id}`"
           >
             {{ product.designation }}
           </td>
           <td
             class="table-yui-kit__td"
             width="20%"
-            data-testid="TableProduct-TableBody-Designation"
+            :data-testid="`TableProduct-TableBody-Designation${product.id}`"
           >
             {{ product.articl }}
           </td>
           <td
             class="table-yui-kit__td"
             width="55%"
-            data-testid="TableProduct-TableBody-Name"
+            :data-testid="`TableProduct-TableBody-Name${product.id}`"
           >
             {{ product.name }}
             <span
               class="warning-block"
               v-if="product.attention"
-              data-testid="TableProduct-TableBody-Attention"
+              :data-testid="`TableProduct-TableBody-Attention${product.id}`"
             >
               <YIcon name="alert-triangle" width="20" height="20" />
             </span>
