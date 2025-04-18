@@ -1,4 +1,5 @@
 <template>
+  <YLoader v-if="state.loader" />
   <YModal
     :open="state.openModal"
     @close="closeModal"
@@ -152,6 +153,7 @@ const props = withDefaults(defineProps<IModalMaterialInformationProps>(), {
 
 const state = reactive({
   itemFiles: null,
+  loader: false,
   showFile: false,
   openModal: false,
   showProvidersEq: false,
@@ -183,18 +185,16 @@ const closeModal = (): void => {
 watch(
   () => props.openModal,
   () => {
-    if (props.openModal) {
-      setTimeout(() => {
-        state.openModal = props.openModal;
-      }, 100);
-    }
+    state.openModal = props.openModal;
   }
 );
 
 onMounted(async () => {
   if (!props.id) return setTimeout(() => closeModal(), 1000);
-  setTimeout(() => (state.openModal = props.openModal ?? true), 300);
 
+  if (props.openModal) {
+    setTimeout(() => (state.openModal = true), 500);
+  }
   await materialStore.fetchGetOneMaterial({
     id: props.id,
     light: false

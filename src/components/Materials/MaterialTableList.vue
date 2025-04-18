@@ -103,6 +103,7 @@ const emits = defineEmits(['set', 'unmountDbClick', 'click']);
 const state = reactive({
   instansLet: props.defaultInstans,
   showModal: false,
+  loader: false,
   material: null,
   itemFiles: null,
   keyModal: random(10, 999),
