@@ -14,7 +14,6 @@
               <div class="table-yui-kit__wrapper">
                 <YCheckbox
                   class="table-document__checkbox"
-                  :disabled="!Object.values(state.checked).length"
                   @change="checkAll"
                   :modelValue="getCheckAll(Object.values(state.checked))"
                   size="small"
@@ -50,7 +49,6 @@
                   <YCheckbox
                     size="small"
                     v-model="state.checked[doc.id]"
-                    :disabled="!props.enableChange && checkExtenstion(doc.name)"
                     class="table-document__checkbox"
                   />
                 </div>
