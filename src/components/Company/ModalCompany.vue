@@ -208,7 +208,8 @@
 import { computed, onMounted, onUnmounted, reactive } from 'vue';
 import {
   IAttachmentList,
-  IModalCompany
+  IModalCompany,
+  IModalCompanyEmit
 } from '@/components/Company/interfaces/interface';
 import { useCompanyStore } from '@/stores/company';
 import BanDialog from '@/UI/BanDialog.vue';
@@ -229,6 +230,7 @@ import CompanyOrders from '@/components/Company/CompanyOrders.vue';
 const props = withDefaults(defineProps<IModalCompany>(), {
   viewOnly: false
 });
+const emits = defineEmits<IModalCompanyEmit>();
 
 const companyStore = useCompanyStore();
 
@@ -313,8 +315,6 @@ onUnmounted(() => {
   closeModal();
 });
 
-const emits = defineEmits(['close']);
-
 const closeModal = () => {
   state.openModal = false;
 
@@ -355,6 +355,7 @@ const saveCompany = async (): Promise<void> => {
       id: state.obj.id
     };
     isOk = await companyStore.updateCompany(updatedData);
+    if (isOk) emits('unmount-update', state.obj.id);
   }
 
   if (isOk) {
