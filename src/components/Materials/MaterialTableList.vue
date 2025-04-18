@@ -72,7 +72,7 @@
     <ModalMaterialInformation
       v-if="state.showModal"
       :open-modal="state.showModal"
-      @close="state.showModal = false"
+      @unmount="state.showModal = false"
       :id="Number(state.material?.id)"
       :data-testid="`${props.dataTestid}-Table-Modal${state.material?.id}`"
     />
