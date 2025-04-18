@@ -362,6 +362,9 @@ table.table-yui-kit th.table-yui-kit__th {
 
 table.table-yui-kit td.table-yui-kit__td {
   padding: 3px 8px;
+  &:has(.characteristic__table-span) {
+    color: var(--text-blue);
+  }
   &.left {
     text-align: left;
   }
