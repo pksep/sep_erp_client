@@ -39,7 +39,7 @@
             class="company-modal-content__info__left__textarea initial"
             v-model="state.obj.description"
             :readonly="!state.isEdit"
-            placeholder="Введите примечание"
+            :placeholder="primetchPlaceholder"
           />
 
           <section>
@@ -231,6 +231,10 @@ const props = withDefaults(defineProps<IModalCompany>(), {
 });
 
 const companyStore = useCompanyStore();
+
+const primetchPlaceholder = computed<string>(() =>
+  !state.isEdit ? 'Отсутствует' : 'Введите примечание'
+);
 
 const state = reactive({
   openModal: false,

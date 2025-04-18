@@ -27,7 +27,7 @@
       "
       :disabled="!props.type.includes(EnumCompanyType.buyer)"
     >
-      Покупки у компании
+      Покупки компании
     </button>
   </div>
 </template>

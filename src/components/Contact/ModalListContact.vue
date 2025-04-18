@@ -5,7 +5,7 @@
     class="modal-contacts right-menu-modal"
   >
     <div class="modal-contacts-content">
-      <h3>Компании</h3>
+      <h3>Контакты</h3>
 
       <SelectContactTable
         @select="selectContact"

@@ -14,9 +14,9 @@
               <th class="table-yui-kit__th colored center" width="70">№</th>
               <th class="table-yui-kit__th colored" width="140">номер счета</th>
               <th class="table-yui-kit__th colored" width="140">
-                План дата прихода
+                План <wbr /> дата прихода
               </th>
-              <th class="table-yui-kit__th colored" width="135">
+              <th class="table-yui-kit__th colored" width="130">
                 Дата заказов
               </th>
               <th class="table-yui-kit__th colored" width="140">
@@ -27,7 +27,7 @@
                 Кол-во позиций
               </th>
               <th class="table-yui-kit__th colored" width="100">Примечание</th>
-              <th class="table-yui-kit__th colored" width="105">Статус</th>
+              <th class="table-yui-kit__th colored" width="100">Статус</th>
             </tr>
             <tr class="table-yui-kit__tr">
               <td
@@ -83,6 +83,7 @@ h4 {
 }
 
 table.table-yui-kit {
+  width: 100%;
   background-color: var(--white);
   & thead.table-yui-kit__thead {
     & th.table-yui-kit__th {
@@ -90,7 +91,7 @@ table.table-yui-kit {
       font-size: 14px;
       line-height: 16.94px;
       text-align: center;
-      padding: 0;
+      padding: 3px;
     }
   }
   & tbody.table-yui-kit__tbody {
@@ -101,6 +102,7 @@ table.table-yui-kit {
 }
 
 .company-orders__table-wrapper {
+  width: 100%;
   padding: 12px;
   background-color: var(--blue15);
   border-radius: 5px;

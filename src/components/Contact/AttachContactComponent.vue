@@ -13,18 +13,22 @@
           ></th>
         </tr>
       </thead>
+
       <tbody class="table-yui-kit__tbody">
         <tr
           class="table-yui-kit__tr"
-          v-for="(contact, i) in state.obj.contacts"
+          v-for="(contact, i) in obj"
           :key="i"
           @dblclick="openContactInfo(contact.id)"
         >
           <td class="table-yui-kit__td center">{{ i + 1 }}</td>
+
           <td class="table-yui-kit__td">{{ contact.initial }}</td>
+
           <td class="table-yui-kit__td">
             {{ contact.position }}
           </td>
+
           <td class="table-yui-kit__td" v-if="state.isEdit" width="50">
             <YButton
               class="table-yui-kit__td__delete-button"
@@ -36,6 +40,7 @@
             </YButton>
           </td>
         </tr>
+
         <tr class="table-yui-kit__tr" v-if="state.isEdit">
           <td class="table-yui-kit__td__add-button" colspan="4">
             <div>
@@ -79,13 +84,13 @@
       v-if="state.showSelectContactModal"
       @unmount="state.showSelectContactModal = false"
       @change="unmountContactsModal"
-      :default-contacts="state.obj.contacts"
+      :default-contacts="obj"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, watch } from 'vue';
+import { reactive, watch } from 'vue';
 import { IAttachContactComponent } from '@/components/Contact/interfaces/interface';
 import ModalContact from '@/components/Contact/ModalContact.vue';
 import ModalListContact from '@/components/Contact/ModalListContact.vue';
@@ -99,22 +104,19 @@ const state = reactive({
   isEdit: props.editable,
   selectedContactId: null,
   showModal: false,
-  showSelectContactModal: false,
-  obj: {
-    contacts: []
-  }
+  showSelectContactModal: false
 });
 
-const obj = defineModel();
+const obj = defineModel<ModelContact[]>({
+  default: () => []
+});
 
 const handleUpdateData = (contact: ModelContact): void => {
-  const updatedContactIndex = state.obj.contacts.findIndex(
-    c => c.id === contact.id
-  );
+  const updatedContactIndex = obj.value.findIndex(c => c.id === contact.id);
   if (updatedContactIndex > -1) {
-    state.obj.contacts[updatedContactIndex] = contact;
+    obj.value[updatedContactIndex] = contact;
   } else {
-    state.obj.contacts.push(contact);
+    obj.value.push(contact);
   }
 };
 
@@ -131,7 +133,7 @@ const openContactInfo = (id: number): void => {
 };
 
 const unmountContactsModal = (contacts: ModelContact[]): void => {
-  state.obj.contacts = contacts;
+  obj.value = contacts;
 };
 
 const addContact = () => {
@@ -140,30 +142,20 @@ const addContact = () => {
 };
 
 const deleteContact = (index: number): void => {
-  state.obj.contacts = state.obj.contacts.filter((_, i) => i !== index);
+  obj.value = obj.value.filter((_, i) => i !== index);
 };
 
 const closeModal = () => {
   state.selectedContactId = null;
   state.showModal = false;
 };
-
-watch(
-  () => obj.value,
-  () => {
-    state.obj = Object.assign(state.obj, { contacts: obj.value });
-  }
-);
-
-onMounted(async () => {
-  state.obj = Object.assign(state.obj, { contacts: obj.value });
-});
 </script>
 
 <style scoped>
 .attach-contact-component {
   width: 100%;
   margin-top: 15px;
+  display: grid;
 
   & table {
     overflow: hidden;
