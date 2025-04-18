@@ -140,7 +140,6 @@ const state = reactive({
   showDocType: false,
   docType: '',
   arrItemsFile: [],
-  data_names: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
@@ -159,7 +158,12 @@ const checkUniqueName = debounce(async (index: number): Promise<void> => {
       file => file.NameDocument + '.' + file.extension === currentFile
     ).length > 1;
 
-  state.arrItemsFile[index].noUnique = id !== 0 || isDuplicate;
+  state.arrItemsFile = state.arrItemsFile.map((file, i) => {
+    if (index === i) {
+      file.noUnique = id !== 0 || isDuplicate;
+    }
+    return file;
+  });
 }, 300);
 
 const addFiles = async (getFormData = 'pushfile') => {
