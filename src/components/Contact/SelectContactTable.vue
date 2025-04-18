@@ -312,7 +312,7 @@ table.table-yui-kit td.table-yui-kit__td {
   padding: 0;
 }
 
-:deep(.table-yui-kit tbody.table-yui-kit__tbody) {
+:deep(table.table-yui-kit tbody.table-yui-kit__tbody) {
   --width: 1030px;
 }
 

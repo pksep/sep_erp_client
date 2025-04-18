@@ -348,6 +348,7 @@ table.table-yui-kit th.table-yui-kit__th {
 
 table.table-yui-kit > tbody {
   margin-bottom: 10px;
+  --offset-height: calc(var(--offset, 0px) - 85px);
 }
 
 table.table-yui-kit > tbody > tr.table-yui-kit__tr {
