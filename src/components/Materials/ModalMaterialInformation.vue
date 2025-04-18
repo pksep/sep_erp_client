@@ -190,9 +190,7 @@ watch(
 onMounted(async () => {
   if (!props.id) return setTimeout(() => closeModal(), 1000);
 
-  if (props.openModal) {
-    setTimeout(() => (state.openModal = true), 500);
-  }
+  state.openModal = props.openModal ?? true;
   await materialStore.fetchGetOneMaterial({
     id: props.id,
     light: false
