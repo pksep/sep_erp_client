@@ -84,7 +84,7 @@
                 <tr
                   class="table-yui-kit__tr table-yui-kit__draggable"
                   :key="entity.id"
-                  @click="clickFn(index, entity.id)"
+                  @click="clickFn(idy, entity.id)"
                   :data-testid="`TableSpecification-TableRowEntity${entity.id}`"
                 >
                   <td

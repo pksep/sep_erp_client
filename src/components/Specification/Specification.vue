@@ -32,7 +32,7 @@
       :type="props.type"
       :disabled
       :data-testid="`Spectification-TableSpecification-${toPascalCase(props.type)}`"
-      @click-function="(inx, id) => openFns[inx](id)"
+      @click-function="unmountClickItem"
       @unmount-draggable="unmountDraggable"
     />
     <YDialog
@@ -250,6 +250,10 @@ const unmountMaterial = (mat): void => {
 
 const unmountDraggable = (data: specificationItemsType[]): void => {
   emits('unmount-draggable-list', data);
+};
+
+const unmountClickItem = (inx: any, id: number): void => {
+  openFns[inx](id);
 };
 
 const openModalComplect = (): void => {

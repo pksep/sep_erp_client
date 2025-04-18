@@ -80,6 +80,7 @@
       <Specification
         title="Спецификация"
         class="short-information__specification"
+        disabled
         :is-short-information="true"
         :key="state.selectedCbEd.id"
         :table-specification="state.tableSpecification"
