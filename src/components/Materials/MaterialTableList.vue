@@ -72,7 +72,7 @@
     <ModalMaterialInformation
       v-if="state.showModal"
       :open-modal="state.showModal"
-      @close="state.showModal = false"
+      @close="closeMaterialInformation"
       :id="Number(state.material?.id)"
       :data-testid="`${props.dataTestid}-Table-Modal${state.material?.id}`"
     />
@@ -288,6 +288,10 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
 const dbChange = (): void => {
   state.showModal = true;
   state.keyModal = random(10, 999);
+};
+
+const closeMaterialInformation = (): void => {
+  state.showModal = false;
 };
 
 onMounted(async () => {
