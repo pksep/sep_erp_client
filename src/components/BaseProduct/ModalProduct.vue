@@ -3,45 +3,94 @@
     :open="state.openModal"
     @close="closeModal"
     class="short-information__modal"
+    :data-testid="props.dataTestid"
   >
-    <section class="short-information" v-if="state.selectedProduct">
-      <h3 class="short-information__headings">Краткая информация о изделии</h3>
-      <div class="short-information__information">
-        <span class="short-information__information-title">Наименование: </span>
-        <div class="short-information__information-text">
-          <span>{{ state.selectedProduct.name }}</span>
+    <section
+      class="short-information"
+      v-if="state.selectedProduct"
+      :data-testid="`${props.dataTestid}-Section`"
+    >
+      <h3
+        class="short-information__headings"
+        :data-testid="`${props.dataTestid}-Section-Title`"
+      >
+        Краткая информация о изделии
+      </h3>
+      <div
+        class="short-information__information"
+        :data-testid="`${props.dataTestid}-Information-Title`"
+      >
+        <span
+          class="short-information__information-title"
+          :data-testid="`${props.dataTestid}-Information-Name`"
+          >Наименование:
+        </span>
+        <div
+          class="short-information__information-text"
+          :data-testid="`${props.dataTestid}-Information-Copy`"
+        >
+          <span :data-testid="`${props.dataTestid}-Information-CopyTitle`">{{
+            state.selectedProduct.name
+          }}</span>
           <YTooltip
             hint="Копировать"
             size="small"
             type="black"
             position="top-right"
+            :data-testid="`${props.dataTestid}-Name-CopyIconTooltip`"
           >
-            <YCopyIcon :content="state.selectedProduct.name" />
+            <YCopyIcon
+              :content="state.selectedProduct.name"
+              :data-testid="`${props.dataTestid}-Name-CopyIcon`"
+            />
           </YTooltip>
         </div>
       </div>
-      <div class="short-information__information">
-        <span class="short-information__information-title">Артикул: </span>
-        <div class="short-information__information-text">
-          <span>{{ state.selectedProduct.articl }}</span>
+      <div
+        class="short-information__information"
+        :data-testid="`${props.dataTestid}-Information-Articl`"
+      >
+        <span
+          class="short-information__information-title"
+          :data-testid="`${props.dataTestid}-Articl-Title`"
+          >Артикул:
+        </span>
+        <div
+          class="short-information__information-text"
+          :data-testid="`${props.dataTestid}-ArticlInformationText-Title`"
+        >
+          <span :data-testid="`${props.dataTestid}-Articl-Title`">{{
+            state.selectedProduct.articl
+          }}</span>
           <YTooltip
             hint="Копировать"
+            :data-testid="`${props.dataTestid}-Articl-CopyIconTooltip`"
             size="small"
             type="black"
             position="top-right"
           >
-            <YCopyIcon :content="state.selectedProduct.articl" />
+            <YCopyIcon
+              :content="state.selectedProduct.articl"
+              :data-testid="`${props.dataTestid}-Articl-CopyIcon`"
+            />
           </YTooltip>
         </div>
       </div>
-      <h4 class="short-information__category-title short-information__media">
+      <h4
+        class="short-information__category-title short-information__media"
+        :data-testid="`${props.dataTestid}-MediaSlider-Information`"
+      >
         Медиа файлы
       </h4>
-      <div class="short-information__btns">
+      <div
+        class="short-information__btns"
+        :data-testid="`${props.dataTestid}-FullInfoButton`"
+      >
         <YButton
           v-if="state.selectedProduct"
           type="outline"
           @click="openInNewTabHandle"
+          :data-testid="`${props.dataTestid}-FullInfoButton-OpenInNewTableHandle`"
         >
           Полная информация
         </YButton>
@@ -49,22 +98,34 @@
           @click="showTechProcess"
           type="outline"
           v-if="state.selectedProduct?.techProcesses"
+          :data-testid="`${props.dataTestid}-TechProcessButton`"
         >
           Технологический процесс
         </YButton>
-        <YButton v-else type="outline" @click="createTechProcess">
+        <YButton
+          v-else
+          type="outline"
+          @click="createTechProcess"
+          :data-testid="`${props.dataTestid}-AddTechProcessButton`"
+        >
           Добавить технологический процесс
         </YButton>
-        <YButton type="outline" class="short-information__btns-icon">
+        <YButton
+          type="outline"
+          class="short-information__btns-icon"
+          :data-testid="`${props.dataTestid}-ExternalLinkButton`"
+        >
           <YIcon name="external-link" />
         </YButton>
       </div>
       <MediaSlider
         :data="state.selectedProduct.documents || []"
+        :data-testid="`${props.dataTestid}-MediaSlider`"
         class="short-information__slider"
         ref="mediaSliderRef"
       />
       <TableDocument
+        :data-testid="`${props.dataTestid}-TableDocument`"
         :documents="state.selectedProduct.documents"
         class="short-information__document"
         :change-slide="changeSlide"
@@ -72,24 +133,42 @@
       <Specification
         title="Спецификация"
         class="short-information__specification"
+        :data-testid="`${props.dataTestid}-Specification`"
         :is-short-information="true"
         :key="state.selectedProduct.id"
         :table-specification="state.tableSpecification"
         :izd="state.selectedProduct"
         :type="IzdType.product"
       />
-      <div class="short-information__category">
-        <h4 class="short-information__category-title">Характеристики</h4>
-        <div class="short-information__characteristic-border">
+      <div
+        class="short-information__category"
+        :data-testid="`${props.dataTestid}-Category-Characteristics`"
+      >
+        <h4
+          class="short-information__category-title"
+          :data-testid="`${props.dataTestid}-CategoryCharacteristics-Title`"
+        >
+          Характеристики
+        </h4>
+        <div
+          class="short-information__characteristic-border"
+          :data-testid="`${props.dataTestid}-Characteristic-Border`"
+        >
           <div
             class="short-information__characteristic short-information__characteristic_har"
             v-for="har in state.selectedProduct.characteristic"
             :key="har"
+            :data-testid="`${props.dataTestid}-Characteristic-Table`"
           >
-            <span class="short-information__characteristic-title">
+            <span
+              class="short-information__characteristic-title"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+            >
               {{ har?.name }}
             </span>
-            <span class="short-information__characteristic-items"
+            <span
+              class="short-information__characteristic-items"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
               >{{ har?.znach }}
             </span>
           </div>
@@ -98,28 +177,51 @@
       <div
         v-if="state.selectedProduct.parametrs"
         class="short-information__category"
+        :data-testid="`${props.dataTestid}-Category-Parameters`"
       >
-        <h4 class="short-information__category-title">Параметры</h4>
-        <div class="short-information__characteristic-border">
+        <h4
+          class="short-information__category-title"
+          :data-testid="`${props.dataTestid}-CategoryParameters-Title`"
+        >
+          Параметры
+        </h4>
+        <div
+          class="short-information__characteristic-border"
+          :data-testid="`${props.dataTestid}-CategoryParameters-Title`"
+        >
           <div
             class="short-information__characteristic"
             v-for="par in state.selectedProduct.parametrs"
             :key="par"
+            :data-testid="`${props.dataTestid}-CategoryParameters-Table`"
           >
-            <span class="short-information__characteristic-title"
+            <span
+              class="short-information__characteristic-title"
+              :data-testid="`${props.dataTestid}-CategoryTable-Title`"
               >{{ par?.name }}
             </span>
-            <span class="short-information__characteristic-items"
+            <span
+              class="short-information__characteristic-items"
+              :data-testid="`${props.dataTestid}-CategoryTable-Items`"
               >{{ par?.znach }}
             </span>
           </div>
         </div>
       </div>
-      <div class="short-information__category">
-        <h4 class="short-information__category-title">Описание / Примечание</h4>
+      <div
+        class="short-information__category"
+        :data-testid="`${props.dataTestid}-Description-Category`"
+      >
+        <h4
+          class="short-information__category-title"
+          :data-testid="`${props.dataTestid}-Description-Title`"
+        >
+          Описание / Примечание
+        </h4>
         <YTextarea
           maxlength="250"
           readonly
+          :data-testid="`${props.dataTestid}-DescriptionTextarea`"
           title="Описание"
           placeholder="Отсутствует"
           v-model="state.selectedProduct.description"
@@ -128,6 +230,7 @@
       <YButton
         class="short-information__btn-last"
         size="small"
+        :data-testid="`${props.dataTestid}-CostButton`"
         type="outline"
         disabled
         >Себестоимость</YButton
@@ -136,6 +239,7 @@
   </YModal>
   <ModalTechProcess
     v-if="state.techProcessKey"
+    :data-testid="`ModalProduct-ModalTechProcess${state.selectedProduct?.id}`"
     :key="state.techProcessKey"
     :entity-id="state.selectedProduct.id"
     :entity-type="IzdType.product"
@@ -171,7 +275,9 @@ import { IModalProductProps } from '@/components/BaseProduct/interfaces/interfac
 const productStore = useProductStore();
 
 const emits = defineEmits(['unmount']);
-const props = withDefaults(defineProps<IModalProductProps>(), {});
+const props = withDefaults(defineProps<IModalProductProps>(), {
+  dataTestid: 'ModalProduct'
+});
 
 const state = reactive({
   inputs: '',

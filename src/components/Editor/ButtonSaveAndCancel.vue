@@ -1,18 +1,36 @@
 <template>
-  <div class="editor-buttons">
-    <div class="editor-button__center">
-      <YButton @click="exit" type="outline" size="medium"> Отменить </YButton>
-      <YButton @click="save" size="medium"> Сохранить </YButton>
+  <div class="editor-buttons" :data-testid="props.dataTestid">
+    <div
+      class="editor-button__center"
+      :data-testid="`${props.dataTestid}-ButtonsCenter`"
+    >
+      <YButton
+        @click="exit"
+        type="outline"
+        size="medium"
+        :data-testid="`${props.dataTestid}-ButtonsCenter-Cancel`"
+      >
+        Отменить
+      </YButton>
+      <YButton
+        @click="save"
+        size="medium"
+        :data-testid="`${props.dataTestid}-ButtonsCenter-Save`"
+      >
+        Сохранить
+      </YButton>
     </div>
     <div
       class="editor-button__right"
       v-if="props.type === ActionEntityTypes.shipment"
+      :data-testid="`${props.dataTestid}-ButtonsRight`"
     >
       <YButton
         v-if="props.action === ActionsEnum.update"
         type="outline"
         @click="emits('print')"
         size="medium"
+        :data-testid="`${props.dataTestid}-ButtonsRight-Print`"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="printer" />
@@ -24,6 +42,7 @@
         type="outline"
         @click="openBan"
         size="medium"
+        :data-testid="`${props.dataTestid}-ButtonsRight-Archive`"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="archive" />
@@ -35,6 +54,7 @@
         type="outline"
         @click="addOrderInProduct"
         size="medium"
+        :data-testid="`${props.dataTestid}-ButtonsRight-AddNewIzd`"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
@@ -48,14 +68,25 @@
         props.action === ActionsEnum.update &&
         props.type !== ActionEntityTypes.shipment
       "
+      :data-testid="`${props.dataTestid}-ButtonsRight`"
     >
-      <YButton type="outline" @click="openBan" size="medium">
+      <YButton
+        type="outline"
+        @click="openBan"
+        size="medium"
+        :data-testid="`${props.dataTestid}-ButtonsRight-Archive`"
+      >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="archive" />
         </template>
         Архив
       </YButton>
-      <YButton type="outline" @click="createCopy" size="medium">
+      <YButton
+        type="outline"
+        @click="createCopy"
+        size="medium"
+        :data-testid="`${props.dataTestid}-ButtonsRight-CreateCopy`"
+      >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
         </template>
@@ -67,6 +98,7 @@
     :dialogOpen="state.banDialogOpen"
     :name="props.name"
     @ban="banned"
+    :data-testid="`${props.dataTestid}-BanDialog`"
     @cancel="val => (state.banDialogOpen = val)"
   />
 </template>

@@ -1,15 +1,44 @@
 <template>
-  <div class="table-document" v-if="props.documents && props.documents.length">
-    <h4 class="table-document__title" v-if="props.title">{{ props.title }}</h4>
-    <div class="table-yui-kit__border">
-      <table class="table-yui-kit">
-        <thead>
-          <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="4%">№</th>
-            <th class="table-yui-kit__th colored" width="27%">Файлы</th>
+  <div
+    class="table-document"
+    v-if="props.documents && props.documents.length"
+    :data-testid="props.dataTestid"
+  >
+    <h4
+      :data-testid="`${props.dataTestid}-Title`"
+      class="table-document__title"
+      v-if="props.title"
+    >
+      {{ props.title }}
+    </h4>
+    <div
+      class="table-yui-kit__border"
+      :data-testid="`${props.dataTestid}-Table-Border`"
+    >
+      <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
+        <thead :data-testid="`${props.dataTestid}-Table-Thead`">
+          <tr
+            class="table-yui-kit__tr"
+            :data-testid="`${props.dataTestid}-Thead-TableRow`"
+          >
+            <th
+              class="table-yui-kit__th colored"
+              width="4%"
+              :data-testid="`${props.dataTestid}-Thead-Number`"
+            >
+              №
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="27%"
+              :data-testid="`${props.dataTestid}-Thead-Files`"
+            >
+              Файлы
+            </th>
             <th
               class="table-yui-kit__th colored table-yui-kit__no-right-border"
               width="4%"
+              :data-testid="`${props.dataTestid}-Thead-Checkbox`"
             >
               <YCheckbox
                 class="table-document__checkbox"
@@ -17,11 +46,12 @@
                 @change="checkAll"
                 :modelValue="getCheckAll(Object.values(state.checked))"
                 size="small"
+                :data-testid="`${props.dataTestid}-Checkbox`"
               />
             </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody :data-testid="`${props.dataTestid}-Tbody`">
           <template v-for="(doc, inx) in props.documents" :key="doc.id">
             <tr
               :class="[
@@ -36,19 +66,30 @@
                   props.changeSlide?.(doc.id);
                 }
               "
+              :data-testid="`${props.dataTestid}-Tbody-TableRow${doc.id}`"
             >
-              <td class="table-yui-kit__td">
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`${props.dataTestid}-Tbody-Number${doc.id}`"
+              >
                 {{ inx + 1 }}
               </td>
-              <td class="table-yui-kit__td">
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`${props.dataTestid}-Tbody-Name${doc.id}`"
+              >
                 {{ doc.name }}
               </td>
-              <td class="table-yui-kit__td table-yui-kit__no-right-border">
+              <td
+                class="table-yui-kit__td table-yui-kit__no-right-border"
+                :data-testid="`${props.dataTestid}-Tbody-Checkbox${doc.id}`"
+              >
                 <YCheckbox
                   size="small"
                   v-model="state.checked[doc.id]"
                   :disabled="!props.enableChange && checkExtenstion(doc.name)"
                   class="table-document__checkbox"
+                  :data-testid="`${props.dataTestid}-Checkbox${doc.id}`"
                 />
               </td>
             </tr>
@@ -60,13 +101,18 @@
       :parametrs="state.itemFile"
       editable
       v-if="state.showModalFiles"
+      :data-testid="`${props.dataTestid}-OpenFile`"
       @unmount="state.showModalFiles = false"
     />
-    <div class="table-document__btns">
+    <div
+      class="table-document__btns"
+      :data-testid="`${props.dataTestid}-Buttons`"
+    >
       <YButton
         size="small"
         @click="printDocuments"
         :disabled="!Object.values(state.checked).includes(true)"
+        :data-testid="`${props.dataTestid}-Buttons-ButtonPrint`"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="printer" />
@@ -78,6 +124,7 @@
         size="small"
         @click="deleteDoc"
         :disabled="!Object.values(state.checked).includes(true)"
+        :data-testid="`${props.dataTestid}-Buttons-DeleteDoc`"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="delete-small" />
