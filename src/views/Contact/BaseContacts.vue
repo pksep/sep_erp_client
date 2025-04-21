@@ -32,9 +32,14 @@
           />
         </div>
         <div class="base_contact__content__buttons">
-          <YButton size="small" type="primary" @click="state.showModal = true">
+          <YButton
+            size="small"
+            type="primary"
+            class="base_contact__content__button"
+            @click="state.showModal = true"
+          >
             <template v-slot:left-icon>
-              <YIcon width="16" height="16" name="plus" />
+              <YIcon width="16" height="16" name="plus16" />
             </template>
             Создать
           </YButton>
@@ -54,12 +59,17 @@
 
       <ModalContact v-if="state.showModal" @close="state.showModal = false" />
 
-      <BanDialog
-        :dialogOpen="state.banDialogOpen"
-        name="Контакты"
-        @ban="banContact"
-        @cancel="() => (state.banDialogOpen = false)"
-      />
+      <ModalConfirm
+        v-if="state.banDialogOpen"
+        @unmount-close="() => (state.banDialogOpen = false)"
+        @unmount-confirm="banContact"
+      >
+        <template #title>Архив</template>
+
+        <template #default>
+          Вы уверены, что хотите перенести выбранное в архив?
+        </template>
+      </ModalConfirm>
     </section>
 
     <Loader v-if="state.loader" />
@@ -72,11 +82,11 @@ import { useAuthStore } from '@/stores/auth';
 import TableContacts from '@/views/Contact/TableContacts.vue';
 import ModalContact from '@/components/Contact/ModalContact.vue';
 import { useContactsStore } from '@/stores/contacts';
-import BanDialog from '@/UI/BanDialog.vue';
 import FilterType from '@/UI/FilterType.vue';
 import { ModelCompany } from '@sep-erp-server/zod-shared/dist/company';
 import FilterByCompany from '@/components/Company/FilterByCompany.vue';
 import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 const authStore = useAuthStore();
 const state = reactive({
@@ -181,6 +191,10 @@ h3 {
     gap: 10px;
     margin-top: 15px;
     height: 40px;
+  }
+
+  & .base_contact__content__button svg {
+    display: flex;
   }
 }
 

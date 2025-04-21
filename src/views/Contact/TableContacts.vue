@@ -51,27 +51,40 @@
           </td>
 
           <td class="table-yui-kit__td link" width="255px">
-            <span @click.stop="openContactInfo(contact.id)">
-              {{ contact.initial }}
-            </span>
+            <div class="table-yui-kit__flex">
+              <span @click.stop="openContactInfo(contact.id)">
+                {{ contact.initial }}
+              </span>
+
+              <span class="warning-block">
+                <YIcon
+                  v-if="contact.attention"
+                  name="alert-triangle"
+                  width="16"
+                  height="16"
+                />
+              </span>
+            </div>
           </td>
 
           <td class="table-yui-kit__td" width="290px">
             <ol v-if="contact.companies.length > 1">
               <li
-                class="company link"
+                class="link"
                 v-for="company in contact.companies"
                 :key="company.id"
                 @click.stop="viewCompany(company.id)"
               >
-                {{ company.name }}
-                <span class="warning-block small" v-if="company.attention">
-                  <YIcon name="alert-triangle" width="16" height="16" />
-                </span>
+                <div class="company">
+                  {{ company.name }}
+                  <span class="warning-block small" v-if="company.attention">
+                    <YIcon name="alert-triangle" width="16" height="16" />
+                  </span>
+                </div>
               </li>
             </ol>
             <p
-              v-else
+              v-else-if="contact.companies.length"
               class="company link"
               @click.stop="viewCompany(contact.companies[0].id)"
             >
@@ -131,6 +144,7 @@
       v-if="state.showModal"
       :id="state.selectedContactId"
       @close="closeModal"
+      @update="unmountUpdateContact"
     />
 
     <ModalCompany
@@ -151,6 +165,7 @@ import { ITableContactProps } from '@/views/Contact/interfaces/interface';
 import { getEmails } from '@/utils/requisites';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { EnumCompanyType } from '@sep-erp-server/zod-shared';
+import { IContactWithCompany } from '@/stores/interfaces/contacts';
 
 const contactStore = useContactsStore();
 
@@ -200,6 +215,13 @@ const unmountSaveCompany = async (companyId: number): Promise<void> => {
     .map(c => c.id);
 
   await contactStore.updateContactInList(contactIds);
+};
+
+const unmountUpdateContact = async (
+  contact: IContactWithCompany
+): Promise<void> => {
+  const id = contact.id;
+  await contactStore.updateContactInList(id);
 };
 
 const isCheckedAll = () => {
@@ -380,5 +402,11 @@ table.table-yui-kit td.table-yui-kit__td div.badges > div {
 .table-yui-kit__wrapper {
   display: flex;
   justify-content: center;
+}
+
+.table-yui-kit__flex {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
 }
 </style>

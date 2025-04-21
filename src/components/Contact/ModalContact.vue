@@ -25,6 +25,7 @@
             </div>
           </div>
         </div>
+
         <div class="contact-modal-content__inputs" v-if="state.isEdit">
           <div class="contact-modal-content__inputs__attention">
             <label
@@ -32,7 +33,8 @@
               for="attention"
               >Выделить в поиске
             </label>
-            <YCheckbox size="big" v-model="state.obj.attention" />
+
+            <YCheckbox v-model="state.obj.attention" />
           </div>
 
           <h4>ФИО</h4>
@@ -55,10 +57,11 @@
           :editable="state.isEdit"
           v-model="state.obj.requisites"
         />
-        <h4>Примечание</h4>
+        <h4>Описание/Примечание</h4>
         <YTextarea
           class="contact-modal-content__textarea initial"
           v-model="state.obj.description"
+          :placeholder="primetchPlaceholder"
           :readonly="!state.isEdit"
         />
 
@@ -68,25 +71,30 @@
           v-model="state.obj.companies"
         />
       </div>
-      <div class="contact-modal__buttons" v-if="!state.isEdit">
-        <YButton type="outline" @click="closeModal">Отменить</YButton>
 
-        <YButton @click="state.isEdit = true">
-          <template #left-icon>
-            <YIcon :width="16" :height="16" name="editing" />
-          </template>
+      <div class="contact-modal__buttons">
+        <template v-if="!state.isEdit">
+          <YButton type="outline" autofocus @click="closeModal"
+            >Отменить</YButton
+          >
 
-          <template #default> Редактировать </template>
-        </YButton>
+          <YButton @click="state.isEdit = true">
+            <template #left-icon>
+              <YIcon :width="16" :height="16" name="editing" />
+            </template>
 
-        <YButton v-if="false">Добавить</YButton>
-      </div>
+            <template #default> Редактировать </template>
+          </YButton>
 
-      <div class="contact-modal__buttons" v-else>
-        <YButton type="outline" @click="cancelEdit">Отменить</YButton>
-        <YButton @click="saveContact">{{
-          state.action === ActionsEnum.create ? 'Создать' : 'Сохранить'
-        }}</YButton>
+          <YButton v-if="false">Добавить</YButton>
+        </template>
+
+        <template v-else>
+          <YButton type="outline" @click="cancelEdit">Отменить</YButton>
+          <YButton @click="saveContact">{{
+            state.action === ActionsEnum.create ? 'Создать' : 'Сохранить'
+          }}</YButton>
+        </template>
       </div>
     </div>
 
@@ -113,6 +121,10 @@ import { UpdateCompanyDtoZodType } from '@sep-erp-server/zod-shared/dist/company
 const props = withDefaults(defineProps<IModalContact>(), {});
 
 const contactStore = useContactsStore();
+
+const primetchPlaceholder = computed(() =>
+  state.isEdit ? 'Введите примечание' : 'Отсутствует'
+);
 
 const state = reactive({
   openModal: false,
@@ -252,28 +264,27 @@ const cancelEdit = (): void => {
 .right-menu-modal {
   width: 587px;
   height: 100%;
-  display: grid;
+  position: relative;
 
   & .contact-modal {
     width: 100%;
     height: 100%;
-    padding: 30px 0 30px 30px;
+    padding: 30px 30px 30px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    justify-content: space-between;
 
     & .contact-modal-content {
-      outline: none;
-      padding: 0 30px 0 0;
       width: 100%;
       display: grid;
-      height: calc(100vh - 180px);
       align-content: start;
-      overflow: scroll;
-
       & .contact-modal-content__inputs {
         & .contact-modal-content__inputs__attention {
           display: inline-grid;
           grid-auto-flow: column;
           align-items: center;
-          gap: 5px;
+          gap: 10px;
           height: 30px;
           margin-top: 12px;
           margin-bottom: 2px;
@@ -340,10 +351,11 @@ const cancelEdit = (): void => {
     }
 
     & .contact-modal__buttons {
-      margin-top: 30px;
-      margin-right: 35px;
+      position: sticky;
+      bottom: 30px;
       box-shadow: 0 0 22px 0 #00000012;
       padding: 15px;
+      background-color: var(--white);
       border-radius: 10px;
       display: flex;
       justify-content: center;

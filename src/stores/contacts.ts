@@ -7,6 +7,9 @@ import {
 } from '@sep-erp-server/zod-shared/dist/contact';
 import { isArray } from 'lodash';
 import { IContactWithCompany } from '@/stores/interfaces/contacts';
+import { IShortCompany } from '@/stores/interfaces/company';
+import { IOneContactDto } from '@/stores/dto/contacts/one-contact-dto';
+import { EnumCompanyType } from '@sep-erp-server/zod-shared';
 
 export const useContactsStore = defineStore('contacts', {
   state: () => ({
@@ -40,7 +43,7 @@ export const useContactsStore = defineStore('contacts', {
       this._contactsCount = result.count;
       return true;
     },
-    async fetchOneContact(id: number): Promise<IContactWithCompany | null> {
+    async fetchOneContact(id: number): Promise<IOneContactDto | null> {
       const res = await Req(`api/contacts/${id}`);
       if (!res.ok) return null;
 
@@ -49,7 +52,10 @@ export const useContactsStore = defineStore('contacts', {
       this._oneContact = result;
       return result;
     },
-    async fetchIncludesContact(id: number, includes: string[]) {
+    async fetchIncludesContact(
+      id: number,
+      includes: string[]
+    ): Promise<IShortCompany[] | null> {
       const res = await Req(`api/contacts/include`, {
         method: 'post',
         headers: {
@@ -61,7 +67,7 @@ export const useContactsStore = defineStore('contacts', {
           includes
         })
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this._oneContact = {
@@ -69,7 +75,7 @@ export const useContactsStore = defineStore('contacts', {
         ...result
       };
 
-      return true;
+      return result;
     },
     async addContact(
       contact: CreateContactDtoZodType
@@ -89,6 +95,24 @@ export const useContactsStore = defineStore('contacts', {
 
       showMessage('Успешно', 'Контакт успешно создан', 's');
       const result = await res.json();
+
+      const resCompanies = await this.fetchIncludesContact(result.id, [
+        'companies'
+      ]);
+
+      if (resCompanies) {
+        const companies = resCompanies.companies;
+
+        console.log(companies);
+
+        if (companies.length !== 0) {
+          result.companies = companies;
+          result.type = companies[0].type;
+        } else {
+          result.companies = [];
+          result.type = EnumCompanyType.buyer;
+        }
+      }
       this._contacts.push(result);
 
       return result;
@@ -128,7 +152,7 @@ export const useContactsStore = defineStore('contacts', {
         return false;
       }
 
-      showMessage('Успешно', 'Контакт успешно удалён', 's');
+      showMessage('Успешно', 'Контакт успешно перенесен в архив', 's');
 
       this._contacts = this._contacts.filter(c => c.id !== id);
       this._oneContact = null;
@@ -143,7 +167,12 @@ export const useContactsStore = defineStore('contacts', {
         return false;
       }
 
-      showMessage('Успешно', 'Контакты успешно удалены', 's');
+      const label =
+        ids.length > 1
+          ? 'Контакты успешно перенесены в архив'
+          : 'Контакт успешно перенесен в архив';
+
+      showMessage('Успешно', label, 's');
 
       this._contacts = this._contacts.filter(c => !ids.includes(c.id));
       this._oneContact = null;
