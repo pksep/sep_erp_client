@@ -23,15 +23,23 @@
               <span v-else>{{ state.obj.requisites[i].value }}</span>
             </td>
             <td class="table-yui-kit__td" v-if="state.isEdit" width="50">
-              <YButton
-                class="table-yui-kit__td__delete-button"
-                type="ghost"
-                size="small"
-                :disabled="i < requiredCountRequisites"
-                @click="deleteRequisite(i)"
+              <YTooltip
+                :is-can-show="i < requiredCountRequisites"
+                position="top-right"
+                type="white"
+                class="contact-modal-content__tooltip"
+                hint="Обязательное поле, удаление невозможно"
               >
-                <YIcon name="delete-small" />
-              </YButton>
+                <YButton
+                  class="table-yui-kit__td__delete-button"
+                  type="ghost"
+                  size="small"
+                  :disabled="i < requiredCountRequisites"
+                  @click="deleteRequisite(i)"
+                >
+                  <YIcon name="delete-small" />
+                </YButton>
+              </YTooltip>
             </td>
           </tr>
         </template>
@@ -135,9 +143,10 @@ onMounted(async () => {
 .contact-modal-content__requisites {
   margin-top: 15px;
   width: 100%;
+  overflow: visible;
 
   & table.table-yui-kit {
-    overflow: hidden;
+    overflow: visible;
     border: 0;
     font-size: 14px;
 
@@ -147,6 +156,7 @@ onMounted(async () => {
       & .table-yui-kit__td {
         height: 40px;
         padding: 3px 8px;
+        overflow: visible;
       }
 
       & .table-yui-kit__td__delete-button {
@@ -270,5 +280,32 @@ table.table-yui-kit
 :deep(.table-yui-kit__button span:first-child) {
   display: flex;
   align-items: center;
+}
+
+:deep(.contact-modal-content__tooltip .tooltip-yui-kit__hint) {
+  width: 187px;
+  white-space: normal;
+}
+
+:deep(.contact-modal-content__tooltip .tooltip-yui-kit__hint_top-right) {
+  transform: translate(9%);
+}
+.contact-modal-content__tooltip {
+  display: inline-flex;
+}
+.contact-modal-content__requisites
+  table.table-yui-kit
+  .table-yui-kit__tr:first-child
+  .table-yui-kit__th:first-child {
+  overflow: hidden;
+  border-top-left-radius: 15px;
+}
+
+.contact-modal-content__requisites
+  table.table-yui-kit
+  .table-yui-kit__tr:last-child
+  .table-yui-kit__th:first-child {
+  overflow: hidden;
+  border-bottom-left-radius: 15px;
 }
 </style>

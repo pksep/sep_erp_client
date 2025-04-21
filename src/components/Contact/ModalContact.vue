@@ -334,6 +334,7 @@ const cancelEdit = (): void => {
 
         & .short-information__information {
           margin: 0;
+          gap: 5px;
         }
       }
 
