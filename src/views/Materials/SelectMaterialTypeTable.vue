@@ -85,15 +85,15 @@ const state = reactive({
 });
 
 const items = computed(() =>
-  state.defaultSelected
-    ? [state.defaultSelected]
+  props.defaultSelected
+    ? [props.defaultSelected]
     : props.type === PaginationTableTypes.type
       ? state.allTypeMaterials
       : state.allSubTypeMaterial
 );
 
 const count = computed(() =>
-  state.defaultSelected
+  props.defaultSelected
     ? 1
     : props.type === PaginationTableTypes.type
       ? state.getMaterialTypesCount

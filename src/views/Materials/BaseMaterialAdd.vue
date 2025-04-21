@@ -44,6 +44,7 @@ const state = reactive({
     rootParentId: 0,
     parentId: 0,
     providers: [],
+    typeMaterial: null,
     unitsMeasurement: [
       {
         units_type: 1,
