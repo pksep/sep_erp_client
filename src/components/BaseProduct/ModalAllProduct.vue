@@ -1,59 +1,50 @@
 <template>
-  <div class="right-menu-modal" :data-testid="props.dataTestid">
+  <YModal
+    class="modal-all-product"
+    :open="state.openModal"
+    @close="closeModal"
+    :data-testid="props.dataTestid"
+  >
+    <h3 data-testid="ModalAllProducts-heading-SelectProduct">
+      Выбрать изделие
+    </h3>
+    <TableProduct
+      @unmount_set_product="setProduct"
+      @unmount_db_set_product="infoModalProduct"
+      data-testid="ModalAllProducts-TableProduct"
+      light
+    />
     <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalAllProducts-destroyModalLeft"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalAllProducts-destroyModalRight"
+      class="base-modal__footer"
+      v-if="state.hasAcess"
+      data-testid="ModalAllProducts-ButtonControl"
     >
-      <div :style="hiddens" data-testid="ModalAllProducts-hiddenContent">
-        <h3 data-testid="ModalAllProducts-heading-SelectProduct">
-          Выбрать изделие
-        </h3>
-        <div class="scroll-table" data-testid="ModalAllProducts-scrollTable">
-          <TableProduct
-            @unmount_set_product="setProduct"
-            @unmount_db_set_product="infoModalProduct"
-            data-testid="ModalAllProducts-TableProduct"
-          />
-        </div>
-        <div
-          class="container__out-btn-control"
-          v-if="state.hasAcess"
-          data-testid="ModalAllProducts-outBtnControlContainer"
+      <div
+        class="base-modal__section-button-return"
+        data-testid="ModalAllProducts-btnControl"
+      >
+        <YButton
+          type="outline"
+          @click="closeModal"
+          data-testid="ModalAllProducts-btn-Cancel"
         >
-          <div
-            class="btn-control out-btn-control"
-            data-testid="ModalAllProducts-btnControl"
-          >
-            <button
-              class="btn-status"
-              @click="destroyModalF('unmount')"
-              data-testid="ModalAllProducts-btn-Cancel"
-            >
-              Отменить
-            </button>
-            <button
-              class="btn-status btn-black"
-              @click="responseProduct"
-              data-testid="ModalAllProducts-btn-Select"
-            >
-              Выбрать
-            </button>
-          </div>
-        </div>
+          Отменить
+        </YButton>
+        <YButton
+          @click="responseProduct"
+          data-testid="ModalAllProducts-btn-Select"
+        >
+          Выбрать
+        </YButton>
       </div>
     </div>
     <ModalProduct
-      :id="state.parametrs_product"
-      :key="state.productModalKey"
-      v-if="state.parametrs_product"
-      :data-testid="`ModalAllProducts-ModalProduct${state.parametrs_product}`"
+      v-if="state.showProduct"
+      :id="state.productId"
+      @unmount="state.showProduct = false"
+      :data-testid="`ModalAllProducts-ModalProduct${state.productId}`"
     />
-  </div>
+  </YModal>
 </template>
 <script setup lang="ts">
 /**
@@ -63,25 +54,27 @@
  * Кликнул на "Выбрать изделие - Выбрать"
  */
 
-import { random } from 'lodash';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { ModuleInclude } from '@sep-erp-server/zod-shared';
-import { computed, reactive } from 'vue';
-import { useModal } from '@/extensions/use-modal';
+import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
 import TableProduct from '@/components/BaseProduct/TableProduct';
-import { IDataTestidProp } from '@/utils/types/types';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 const productStore = useProductStore();
 const authStore = useAuthStore();
-const emit = defineEmits(['unmount']);
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emit);
+
+const emits = defineEmits(['unmount', 'close']);
+
+const props = withDefaults(defineProps<IDataTestidProp>(), {
+  dataTestid: 'ModalAllProduct'
+});
 
 const state = reactive({
-  parametrs_product: null,
-  productModalKey: random(1, 999),
+  showProduct: false,
+  productId: null,
+  openModal: false,
 
   selecteProduct: null,
   tr: null,
@@ -91,11 +84,9 @@ const state = reactive({
   )
 });
 
-const props = defineProps<IDataTestidProp>();
-
 const setProduct = ({ product, e }) => {
   state.selecteProduct = product;
-  if (state.tr) state.tr?.classList?.remove('td-row-all');
+  if (state.tr) state.tr?.classList?.remove('active');
 
   productStore
     .getAllProductById({
@@ -108,34 +99,67 @@ const setProduct = ({ product, e }) => {
     });
 
   state.tr = e;
-  state.tr.classList.add('td-row-all');
+  state.tr.classList.add('active');
+};
+
+const closeModal = (): void => {
+  state.openModal = false;
+  setTimeout(() => emits('close'), 1);
 };
 
 const infoModalProduct = product => {
   if (!product) return false;
-  state.parametrs_product = product.id;
-  state.productModalKey = random(1, 999);
+  state.showProduct = true;
+  state.productId = product.id;
 };
 
 const responseProduct = () => {
   if (!state.selecteProduct) return 0;
-  destroyModalF();
-  emit('unmount', state.selecteProduct);
+  closeModal();
+  emits('unmount', state.selecteProduct);
 };
+
+onMounted(() => {
+  state.openModal = true;
+});
 </script>
 
 <style scoped>
-.scroll-table {
-  width: 100%;
-  height: 650px;
+.modal-all-product {
+  padding: 30px;
+  & h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-black);
+  }
 }
-table {
-  width: 100%;
+
+:deep(.modal-yui-kit__modal-content) {
+  display: grid;
+  align-content: start;
+  gap: 10px;
 }
-table td {
-  height: 20px;
+
+.base-modal__footer {
+  position: fixed;
+  bottom: 0;
+  background-color: var(--white);
+  padding-bottom: 30px;
+  min-width: 450px;
 }
-.out-btn-control {
-  margin-top: 20px;
+
+.base-modal__section-button-return {
+  display: grid;
+  place-content: center;
+  grid-auto-flow: column;
+  background: var(--white);
+  box-shadow: 0 0 22px 0 #00000012;
+  padding: 15px;
+  gap: 20px;
+}
+
+:deep(div.table-yui-kit__border) {
+  margin: 0;
 }
 </style>

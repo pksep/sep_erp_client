@@ -542,17 +542,13 @@ div.shipments-content {
 }
 
 div.table-yui-kit__border {
+  --height: calc(100vh - 300px);
   overflow: scroll;
-  height: calc(100vh - 315px);
-  max-height: calc(100vh - 315px);
+  height: var(--height);
+  max-height: var(--height);
 
   &.in-modal {
     height: inherit;
-  }
-
-  &::-webkit-scrollbar {
-    height: 10px;
-    width: 5px;
   }
 
   & table.table-yui-kit {

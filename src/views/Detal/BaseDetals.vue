@@ -417,7 +417,6 @@ const banned = async () => {
 .detailsdb {
   display: grid;
   justify-content: start;
-  max-height: 60vh;
 }
 
 :deep(tr.table-yui-kit__tr.passive) {
