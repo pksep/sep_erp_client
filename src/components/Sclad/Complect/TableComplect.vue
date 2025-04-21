@@ -460,10 +460,11 @@
         :data-testid="`TableComplect-TableComplect-ModalOperationPath${state.ass_props.id}`"
       />
       <ModalDescription
-        v-if="state.descriptionKey"
-        :key="state.descriptionKey"
+        v-if="state.modalDescription"
+        :open-modal="state.modalDescription"
         :parametrs="state.description"
-        :data-testid="`TableComplect-TableComplect-ModalDescription${state.descriptionKey}`"
+        :data-testid="`TableComplect-TableComplect-ModalDescription`"
+        @close="state.modalDescription = false"
       />
       <ModalCbed
         :id="state.parametrs_cbed"
@@ -582,7 +583,7 @@ const state = reactive({
   keyOperationPathModal: 0,
   ass_props: null,
   description: '',
-  descriptionKey: null,
+  modalDescription: false,
 
   parametrs_cbed: null,
   informModalKey: null,
@@ -723,9 +724,9 @@ const returnStatusHandle = (status, precent = 0) => {
   return returnStatus(status, precent);
 };
 
-const openDescription = description => {
+const openDescription = (description: string) => {
+  state.modalDescription = true;
   state.description = description;
-  state.descriptionKey = random(1, 999);
 };
 
 const openHistory = assKit => {

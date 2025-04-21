@@ -252,9 +252,10 @@
     </table>
     <ModalDescription
       v-if="state.showDescriptionModal"
-      :key="state.descriptionKey"
+      :open-modal="state.showDescriptionModal"
       :parametrs="state.description"
-      :data-testid="`TableComplectSclad-Modal-Description${state.descriptionKey}`"
+      :data-testid="`TableComplectSclad-Modal-Description`"
+      @close="state.showDescriptionModal = false"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
@@ -335,7 +336,6 @@ const state = reactive({
   komplectGenerateKey: random(1, 999),
 
   showDescriptionModal: false,
-  descriptionKey: random(1, 999),
   description: '',
 
   itemFiles: [],
@@ -427,9 +427,8 @@ const toSetShipments = (shipments, e) => {
   setTimeout(() => state.tr?.classList.remove('td-row-all'), 0);
 };
 
-const openDescription = description => {
+const openDescription = (description: string) => {
   state.showDescriptionModal = true;
-  state.descriptionKey = random(1, 999);
   state.description = description;
 };
 

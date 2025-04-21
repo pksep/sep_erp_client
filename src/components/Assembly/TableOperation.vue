@@ -701,7 +701,6 @@ const state = reactive({
   assembleTOId: null,
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
-  descriptionKey: null,
   description: '',
   showProduct: false,
   showCbed: false,
@@ -833,7 +832,7 @@ const openObject = (cbed, type) => {
   }
 };
 
-const openDescription = description => {
+const openDescription = (description: string) => {
   state.showDescription = true;
   state.description = description;
 };

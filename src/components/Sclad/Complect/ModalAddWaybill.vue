@@ -1854,11 +1854,11 @@
       :data-testid="`ModalAddWaybill-ControlButtons-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalDescription
-      v-if="state.description"
-      :openModal="state.description"
-      :key="state.descriptionKey"
+      v-if="state.modalDescription"
+      :openModal="state.modalDescription"
       :parametrs="state.description"
-      :data-testid="`ModalAddWaybill-ControlButtons-ModalDescription${state.descriptionKey}`"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalDescription`"
+      @close="state.modalDescription = false"
     />
     <ModalDetal
       v-if="state.parametrsDetal"
@@ -2023,7 +2023,7 @@ const state = reactive({
   itemFiles: [],
 
   description: null,
-  descriptionKey: random(1, 999),
+  modalDescription: false,
 
   myCount: 0,
 
@@ -2234,9 +2234,9 @@ const openDocuments = work => {
   } else showMessage('', 'Документов нет', 'w');
 };
 
-const openDescription = (desc = 'нет описания') => {
-  state.description = desc ? desc : 'Нет описания';
-  state.descriptionKey = random(1, 999);
+const openDescription = (desc: string) => {
+  state.description = desc;
+  state.modalDescription = true;
 };
 
 const printInit = () => {
