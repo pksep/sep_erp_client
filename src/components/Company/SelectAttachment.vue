@@ -19,7 +19,7 @@
             :name="state.openedAccordion ? 'chevron-down' : 'chevron-right'"
           />
         </YButton>
-        <span>Поставляемые позиции</span>
+        <span class="accordion_summary__title">Поставляемые позиции</span>
       </div>
 
       <div v-if="state.openedAccordion">
@@ -71,7 +71,7 @@
           v-if="state.isEdit"
         >
           <template v-slot:left-icon>
-            <YIcon width="16" height="16" name="plus" />
+            <YIcon width="16" height="16" name="plus16" />
           </template>
           Добавить из базы
         </YButton>
@@ -280,6 +280,10 @@ p {
     & .attach-contact-component__btn {
       margin-top: 10px;
       margin-left: auto;
+
+      & svg {
+        display: flex;
+      }
     }
   }
 
@@ -348,5 +352,9 @@ p {
   .switch-yui-kit-list {
     width: max-content;
   }
+}
+
+.accordion_summary__title {
+  font-size: 18px;
 }
 </style>

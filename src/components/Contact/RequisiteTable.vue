@@ -197,7 +197,7 @@ onMounted(async () => {
       }
 
       & td {
-        font-size: 16px;
+        font-size: 14px;
         font-weight: 400;
         line-height: 19.36px;
         text-align: left;

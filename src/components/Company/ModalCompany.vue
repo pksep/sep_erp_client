@@ -1,165 +1,170 @@
 <template>
   <YModal :open="state.openModal" @close="closeModal" class="right-menu-modal">
     <div class="company-modal" v-if="state.obj">
-      <div class="company-modal-content__heading">
-        <h3 v-if="!state.isEdit">Подробная информация о компании</h3>
-        <h3 v-else-if="state.action === ActionsEnum.create">
-          Создание подробной информации о компании
-        </h3>
-        <h3 v-else>Редактирование подробной информации о компании</h3>
-      </div>
+      <div class="company-modal__info" id="company-info">
+        <div class="company-modal-content__heading">
+          <h3 v-if="!state.isEdit">Подробная информация о компании</h3>
+          <h3 v-else-if="state.action === ActionsEnum.create">
+            Создание подробной информации о компании
+          </h3>
+          <h3 v-else>Редактирование подробной информации о компании</h3>
+        </div>
 
-      <div class="company-modal-content__info">
-        <div class="company-modal-content__info__left">
-          <div class="company-modal-content__info__left__heading">
-            <YButton
-              class="company-modal-content__info__left__history-button"
-              type="outline"
-              size="small"
-              :disabled="state.action === ActionsEnum.create"
-              @click="state.historyModal = true"
-              >История изменений</YButton
-            >
+        <div class="company-modal-content__info">
+          <div class="company-modal-content__info__left">
+            <div class="company-modal-content__info__left__heading">
+              <YButton
+                class="company-modal-content__info__left__history-button"
+                type="outline"
+                size="small"
+                :disabled="state.action === ActionsEnum.create"
+                @click="state.historyModal = true"
+                >История изменений</YButton
+              >
 
-            <div
-              class="company-modal-content__inputs__attention"
-              v-if="state.isEdit"
-            >
-              <label
-                class="company-modal-content__inputs__attention__label"
-                for="attention"
-                >Выделить в поиске
-              </label>
-              <YCheckbox v-model="state.obj.attention" />
+              <div
+                class="company-modal-content__inputs__attention"
+                v-if="state.isEdit"
+              >
+                <label
+                  class="company-modal-content__inputs__attention__label"
+                  for="attention"
+                  >Выделить в поиске
+                </label>
+                <YCheckbox v-model="state.obj.attention" />
+              </div>
+            </div>
+
+            <h4 class="textarea-label">Примечание</h4>
+            <YTextarea
+              class="company-modal-content__info__left__textarea initial"
+              v-model="state.obj.description"
+              :readonly="!state.isEdit"
+              :placeholder="primetchPlaceholder"
+            />
+
+            <section>
+              <h4>Медиа файлы</h4>
+              <AttachFileComponent
+                v-model="state.obj.documents"
+                :editable="state.isEdit"
+              />
+            </section>
+          </div>
+          <div class="company-modal-content__info__right">
+            <div class="company-modal-content__info__right__heading">
+              <div>
+                <p>Поставщик</p>
+                <YCheckbox
+                  :model-value="
+                    state.obj.type.includes(EnumCompanyType.provider)
+                  "
+                  @update:model-value="toggleType(EnumCompanyType.provider)"
+                  :disabled="!state.isEdit"
+                />
+              </div>
+              <div>
+                <p>Покупатель</p>
+                <YCheckbox
+                  :model-value="state.obj.type.includes(EnumCompanyType.buyer)"
+                  @update:model-value="toggleType(EnumCompanyType.buyer)"
+                  :disabled="!state.isEdit"
+                />
+              </div>
+              <div>
+                <p>Дилер</p>
+                <YCheckbox
+                  :model-value="state.obj.type.includes(EnumCompanyType.dealer)"
+                  @update:model-value="toggleType(EnumCompanyType.dealer)"
+                  :disabled="!state.isEdit"
+                />
+              </div>
+            </div>
+
+            <div class="short-information__informations">
+              <div
+                class="company-modal-content__inputs short-information__information"
+              >
+                <div>
+                  <span class="short-information__information-title"
+                    >Наименование:</span
+                  >
+                  <YInput
+                    v-if="state.isEdit"
+                    v-model="state.obj.name"
+                    class="initial"
+                    placeholder="Введите Наименование"
+                  />
+                  <div v-else class="short-information__information-text">
+                    <span>{{ state.obj.name }}</span>
+                  </div>
+                </div>
+                <div>
+                  <span class="short-information__information-title">ИНН:</span>
+                  <YInput
+                    v-if="state.isEdit"
+                    v-model="state.obj.inn"
+                    class="initial"
+                    placeholder="Введите ИНН"
+                  />
+                  <div v-else class="short-information__information-text">
+                    <span>{{ state.obj.inn }}</span>
+                  </div>
+                </div>
+                <div>
+                  <span class="short-information__information-title">КПП:</span>
+                  <YInput
+                    v-if="state.isEdit"
+                    v-model="state.obj.cpp"
+                    class="initial"
+                    placeholder="Введите КПП"
+                  />
+                  <div v-else class="short-information__information-text">
+                    <span>{{ state.obj.cpp }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h4>Реквизиты</h4>
+              <RequisiteTable
+                :editable="state.isEdit"
+                v-model="state.obj.requisites"
+              />
+            </div>
+
+            <div>
+              <h4>Контакты</h4>
+              <AttachContactComponent
+                :editable="state.isEdit"
+                v-model="state.obj.contacts"
+              />
             </div>
           </div>
+        </div>
 
-          <h4 class="textarea-label">Примечание</h4>
-          <YTextarea
-            class="company-modal-content__info__left__textarea initial"
-            v-model="state.obj.description"
-            :readonly="!state.isEdit"
-            :placeholder="primetchPlaceholder"
+        <div
+          class="company-modal-content__orders"
+          v-if="state.obj.type.length > 0"
+        >
+          <CompanyOrders :type="state.obj.type" />
+        </div>
+
+        <div class="company-modal-content__attachment">
+          <SelectAttachment
+            @unmount="unmountAttachment"
+            v-model="state.obj"
+            :editable="state.isEdit"
           />
-
-          <section>
-            <h4>Медиа файлы</h4>
-            <AttachFileComponent
-              v-model="state.obj.documents"
-              :editable="state.isEdit"
-            />
-          </section>
-        </div>
-        <div class="company-modal-content__info__right">
-          <div class="company-modal-content__info__right__heading">
-            <div>
-              <p>Поставщик</p>
-              <YCheckbox
-                :model-value="state.obj.type.includes(EnumCompanyType.provider)"
-                @update:model-value="toggleType(EnumCompanyType.provider)"
-                :disabled="!state.isEdit"
-              />
-            </div>
-            <div>
-              <p>Покупатель</p>
-              <YCheckbox
-                :model-value="state.obj.type.includes(EnumCompanyType.buyer)"
-                @update:model-value="toggleType(EnumCompanyType.buyer)"
-                :disabled="!state.isEdit"
-              />
-            </div>
-            <div>
-              <p>Дилер</p>
-              <YCheckbox
-                :model-value="state.obj.type.includes(EnumCompanyType.dealer)"
-                @update:model-value="toggleType(EnumCompanyType.dealer)"
-                :disabled="!state.isEdit"
-              />
-            </div>
-          </div>
-
-          <div class="short-information__informations">
-            <div
-              class="company-modal-content__inputs short-information__information"
-            >
-              <div>
-                <span class="short-information__information-title"
-                  >Наименование:</span
-                >
-                <YInput
-                  v-if="state.isEdit"
-                  v-model="state.obj.name"
-                  class="initial"
-                  placeholder="Введите Наименование"
-                />
-                <div v-else class="short-information__information-text">
-                  <span>{{ state.obj.name }}</span>
-                </div>
-              </div>
-              <div>
-                <span class="short-information__information-title">ИНН:</span>
-                <YInput
-                  v-if="state.isEdit"
-                  v-model="state.obj.inn"
-                  class="initial"
-                  placeholder="Введите ИНН"
-                />
-                <div v-else class="short-information__information-text">
-                  <span>{{ state.obj.inn }}</span>
-                </div>
-              </div>
-              <div>
-                <span class="short-information__information-title">КПП:</span>
-                <YInput
-                  v-if="state.isEdit"
-                  v-model="state.obj.cpp"
-                  class="initial"
-                  placeholder="Введите КПП"
-                />
-                <div v-else class="short-information__information-text">
-                  <span>{{ state.obj.cpp }}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <h4>Реквизиты</h4>
-            <RequisiteTable
-              :editable="state.isEdit"
-              v-model="state.obj.requisites"
-            />
-          </div>
-
-          <div>
-            <h4>Контакты</h4>
-            <AttachContactComponent
-              :editable="state.isEdit"
-              v-model="state.obj.contacts"
-            />
-          </div>
         </div>
       </div>
 
-      <div
-        class="company-modal-content__orders"
-        v-if="state.obj.type.length > 0"
-      >
-        <CompanyOrders :type="state.obj.type" />
-      </div>
-
-      <div class="company-modal-content__attachment">
-        <SelectAttachment
-          @unmount="unmountAttachment"
-          v-model="state.obj"
-          :editable="state.isEdit"
-        />
-      </div>
       <div class="company-modal__buttons">
         <template v-if="!state.isEdit">
           <YButton type="outline" @click="closeModal">Отменить</YButton>
 
-          <YButton>
+          <YButton @click="unmountPrint">
             <template #left-icon>
               <YIcon width="16" height="16" name="printer" />
             </template>
@@ -225,6 +230,7 @@ import {
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import CompanyOrders from '@/components/Company/CompanyOrders.vue';
+import printJS from 'print-js';
 
 const props = withDefaults(defineProps<IModalCompany>(), {
   viewOnly: false
@@ -328,6 +334,16 @@ const unmountAttachment = async (obj: IAttachmentList): Promise<void> => {
   state.obj.inventary = obj.inventary;
 };
 
+const unmountPrint = (): void => {
+  printJS({
+    printable: 'company-info',
+    type: 'html',
+    targetStyles: ['*'],
+    documentTitle: state.company.name || 'Компания',
+    font_size: '10pt'
+  });
+};
+
 const saveCompany = async (): Promise<void> => {
   let isOk: boolean;
   const data: CreateCompanyDtoZodType = {
@@ -411,13 +427,19 @@ h4 {
 .right-menu-modal {
   width: 1115px;
   height: 100%;
-  display: grid;
+  display: flex;
 
   & .company-modal {
     width: 100%;
     height: 100%;
-    padding: 30px 30px 30px 30px;
+
     position: relative;
+    padding: 30px 30px 30px 30px;
+
+    display: grid;
+    align-content: space-between;
+
+    gap: 32px;
 
     & .company-modal-content__heading {
       & h3 {
@@ -502,11 +524,9 @@ h4 {
   }
 
   & .company-modal__buttons {
-    /* margin-top: 10px; */
     position: sticky;
     z-index: 2;
     bottom: 30px;
-    margin-top: 30px;
     background-color: var(--white);
     box-shadow: 0 0 22px 0 #00000012;
     padding: 15px;
