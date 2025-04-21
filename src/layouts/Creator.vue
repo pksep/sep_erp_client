@@ -156,7 +156,7 @@
                 : 'Характеристики'
             "
             :entity-type="props.is"
-            :data-testid="`${props.dataTestid}-Characteristic-Table`"
+            :data-testid="`${props.dataTestid}-Characteristic`"
             v-model="state.obj.characteristic"
             :style="props.style?.characteristics"
           />
@@ -168,7 +168,7 @@
             :style="props.style?.characteristicsZag"
             :mat-zag="state.obj.matZag"
             :mat-zag-zam="state.obj.matZagZam"
-            :data-testid="`${props.dataTestid}-Characteristic-BlanksTable`"
+            :data-testid="`${props.dataTestid}-CharacteristicBlanks`"
             @change-mat-zag="val => (state.obj.matZag = val)"
             @change-mat-zag-zam="val => (state.obj.matZagZam = val)"
             @check-variables-records="val => checkedDetalValues(val)"

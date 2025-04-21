@@ -43,12 +43,19 @@
       height="419px"
       @close="state.specificationDialog = false"
     >
-      <div class="specification-dialog__wrapper">
+      <div
+        class="specification-dialog__wrapper"
+        data-testid="Spectification-Dialog-Wrapper"
+      >
         <template
           v-for="element in state.specificationDialogElements"
           :key="element.text"
         >
-          <YCard class="specification-dialog__card" @click="element.clickFn">
+          <YCard
+            class="specification-dialog__card"
+            @click="element.clickFn"
+            data-testid="Spectification-Dialog-Card"
+          >
             <YIcon
               :class="[
                 'specification-dialog__icon',
@@ -57,10 +64,13 @@
                     element.text === 'Cтандартную или покупную деталь'
                 }
               ]"
+              :data-testid="`Spectification-Dialog-Card${element.icon}`"
               :name="element.icon"
               color="#77A6FF"
             />
-            <span>{{ element.text }}</span>
+            <span :data-testid="`Spectification-Dialog-Text${element.icon}`">{{
+              element.text
+            }}</span>
           </YCard>
         </template>
       </div>
