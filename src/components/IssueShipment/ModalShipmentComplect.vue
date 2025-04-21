@@ -10,30 +10,27 @@
       <div>
         <h3>Комплектация заказа {{ props.shipment.number_order }}</h3>
 
-        <p v-if="isEmptySpecification">Компектациа отсутсвует</p>
-        <template v-else>
-          <YButton
-            class="specification__btns-full"
-            size="small"
-            type="outline"
-            @click="openModalComplect"
-          >
-            Полная спецификация
-          </YButton>
-          <div id="table">
-            <TableSpecification
-              ref="refTableSpecification"
-              :table-specification="state.tableSpecification"
-              :type="ActionEntityTypes.cbed"
-            />
-          </div>
-          <YButton class="print-btn small" @click="printComplit">
-            <template #left-icon>
-              <YIcon width="16" height="16" name="printer" />
-            </template>
-            Печать
-          </YButton>
-        </template>
+        <YButton
+          class="specification__btns-full"
+          size="small"
+          type="outline"
+          @click="openModalComplect"
+        >
+          Полная спецификация
+        </YButton>
+        <div id="table">
+          <TableSpecification
+            ref="refTableSpecification"
+            :table-specification="state.tableSpecification"
+            :type="ActionEntityTypes.cbed"
+          />
+        </div>
+        <YButton class="print-btn small" @click="printComplit">
+          <template #left-icon>
+            <YIcon width="16" height="16" name="printer" />
+          </template>
+          Печать
+        </YButton>
       </div>
     </div>
     <ModalComplect

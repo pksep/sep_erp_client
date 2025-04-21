@@ -76,6 +76,7 @@
               maxlength="250"
               class="description-section__textearea"
               v-model="state.getOneShipments.description"
+              placeholder="Отсутсвует"
             />
           </div>
           <YButton class="history-btn" type="outline" @click="historyAction()"

@@ -137,7 +137,7 @@
             <YTextarea
               maxlength="250"
               v-model="state.description"
-              class="initial"
+              class="initial description-section__textarea"
               placeholder="Введите Примечание"
             />
           </div>
@@ -847,5 +847,10 @@ onMounted(async () => {
 
 :deep(.attachments-buttons__button svg) {
   display: flex;
+}
+:deep(
+    fieldset.input-yui-kit.description-section__textarea .input-yui-kit__input
+  ) {
+  height: 137px;
 }
 </style>

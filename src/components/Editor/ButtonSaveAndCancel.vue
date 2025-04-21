@@ -11,6 +11,7 @@
       <YButton
         v-if="props.action === ActionsEnum.update"
         type="outline"
+        class="editor-buttons__button"
         @click="emits('print')"
         size="medium"
       >
@@ -22,6 +23,7 @@
       <YButton
         v-if="props.action === ActionsEnum.update"
         type="outline"
+        class="editor-buttons__button"
         @click="openBan"
         size="medium"
       >
@@ -50,13 +52,24 @@
         props.type !== ActionEntityTypes.shipment
       "
     >
-      <YButton type="outline" @click="openBan" size="medium">
+      <YButton
+        type="outline"
+        @click="openBan"
+        size="medium"
+        class="editor-buttons__button"
+      >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="archive" />
         </template>
         Архив
       </YButton>
-      <YButton type="outline" @click="createCopy" size="medium">
+
+      <YButton
+        type="outline"
+        @click="createCopy"
+        size="medium"
+        class="editor-buttons__button"
+      >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
         </template>
@@ -158,6 +171,9 @@ const save = () => emits('save');
   grid-column-start: 3;
   gap: 18px;
   justify-self: end;
+}
+button.editor-buttons__button.button-yui-kit {
+  gap: 10px;
 }
 
 .editor-buttons__button svg {
