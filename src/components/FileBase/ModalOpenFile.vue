@@ -439,13 +439,7 @@ const setState = async () => {
   state.version = file.version;
   state.id = file.id;
   state.ava = file.ava;
-  if (props.parametrs && props.parametrs.responsible_user_id) {
-    for (const user of state.getUsers) {
-      if (user.id == props.parametrs.responsible_user_id) {
-        state.responsibleName = user.login;
-      }
-    }
-  }
+  state.responsibleName = props.parametrs.responible_user?.login;
 
   state.accessory = file;
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
