@@ -66,12 +66,15 @@
             class="editor__information-btns"
             :data-testid="`${props.dataTestid}-Information-Buttons`"
           >
-            <template v-for="item in state.informationButtons" :key="item.text">
+            <template
+              v-for="(item, inx) in state.informationButtons"
+              :key="item.text"
+            >
               <YButton
                 v-if="!item.isHide"
                 :disabled="item.isDisabled"
                 type="outline"
-                :data-testid="`${props.dataTestid}-Buttons-Text`"
+                :data-testid="`${props.dataTestid}-Buttons-Text${inx}`"
                 @click="item.clickFn"
               >
                 {{ item.text }}

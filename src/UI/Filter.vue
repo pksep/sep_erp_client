@@ -1,6 +1,8 @@
 <template>
-  <div class="filters">
-    <p v-if="props.label">{{ props.label }}</p>
+  <div class="filters" :data-testid="props.dataTestid">
+    <p v-if="props.label" :data-testid="`${props.dataTestid}-Label`">
+      {{ props.label }}
+    </p>
     <button
       :class="[`filters__btn`, { active: state.isSortedByAttention }]"
       @click="
@@ -9,6 +11,7 @@
           state.isClear = state.isSortedByAttention;
         }
       "
+      :data-testid="`${props.dataTestid}-SortByAttention`"
     >
       Сортировать по отметке
     </button>
@@ -20,6 +23,7 @@
           state.isClear = state.isSortedByDate;
         }
       "
+      :data-testid="`${props.dataTestid}-SortByDate`"
     >
       Сортировать по дате создания
     </button>
@@ -32,6 +36,7 @@
         }
       "
       :disabled="props.disableSortByOwn"
+      :data-testid="`${props.dataTestid}-SortByOwn`"
     >
       Показать мои
     </button>
@@ -52,7 +57,8 @@ const state = reactive({
 });
 
 const props = withDefaults(defineProps<IFilterProps>(), {
-  disableSortByOwn: false
+  disableSortByOwn: false,
+  dataTestid: 'Filter'
 });
 
 watch(

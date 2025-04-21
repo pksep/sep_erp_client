@@ -39,7 +39,7 @@
     <div class="detailsdb__editing" v-if="state.hasAcess">
       <YButton
         size="small"
-        data-testid="BaseDetals-Button-Copy"
+        data-testid="BaseDetals-Button-Create"
         @click="state.dialogOpen = true"
       >
         <template v-slot:left-icon>
