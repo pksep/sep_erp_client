@@ -55,12 +55,13 @@ import { useAuthStore } from '@/stores/auth';
 import { IModalComplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import TableSpecification from '@/components/Specification/TableSpecification.vue';
-import { useAssembleStore } from '@/stores/assemble';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import ModalComplect from '@/components/BaseProduct/ModalComplect.vue';
 import print from 'print-js';
+import { useProductStore } from '@/stores/product';
 
 const authStore = useAuthStore();
+const producStore = useProductStore();
 const emits = defineEmits(['close']);
 const props = withDefaults(defineProps<IModalComplectProps>(), {});
 
@@ -78,34 +79,20 @@ const state = reactive({
   loader: false
 });
 
-const assembleStore = useAssembleStore();
-
 onMounted(async () => {
   state.loader = true;
-  const assembly = await assembleStore.fetchAsseblyByIzdId({
-    id: props.shipment?.productId,
-    type_izd: ActionEntityTypes.product
+
+  const product = await producStore.getAllProductById({
+    id: props.shipment?.productId
   });
-
-  if (!assembly) {
-    state.loader = false;
-    state.openModal = true;
-    return;
-  }
-
-  const result = await assembleStore.fetchAssembleWaybil(assembly.id);
   state.openModal = true;
-  if (!result) {
-    state.loader = false;
-    return;
-  }
 
   const getQuantity = (data: any[]) => {
     const result = data
       .map(item => {
         return {
           ...item,
-          quantity: item.kolForIzd * props.shipment.kol
+          quantity: item.quantity * props.shipment.kol
         };
       })
       .filter(item => item.quantity);
@@ -115,10 +102,10 @@ onMounted(async () => {
 
   state.tableSpecification = useSpecificationItems({
     entity: {
-      cbed: getQuantity(result.cbeds),
-      detal: getQuantity(result.detal),
-      pokDet: getQuantity(result.materialPok),
-      material: getQuantity(result.material)
+      cbed: getQuantity(product.listCbed),
+      detal: getQuantity(product.listDetal),
+      pokDet: getQuantity(product.listPokDet),
+      material: getQuantity(product.materialList)
     }
   });
 

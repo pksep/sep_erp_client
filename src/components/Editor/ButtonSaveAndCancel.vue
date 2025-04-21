@@ -141,6 +141,7 @@ const save = () => emits('save');
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   align-content: center;
+  padding: 15px;
   height: 80px;
   background: var(--white);
   box-shadow: 0 0 22px 0 #00000012;
