@@ -158,7 +158,7 @@ const getProducitonTask = async (): Promise<void> => {
   productionTaskStore.cleanProductionTask();
 
   const params: IGetProductionTaskPafination = {
-    page: 1,
+    page: 0,
     status: StatusProductionTask.active
   };
   if (state.selectUserId) params.responsibleUserIds = [state.selectUserId];

@@ -490,7 +490,7 @@
         :key="state.actionModalKey"
         :type="ActionEntityTypes.assembly_kit"
         :object_id="state.selectedAssemblyToShowHistory?.id"
-        :name="`Скомплектованный набор`"
+        :name="[]"
         data-testid="ModalShipments-ShipmentDetails-ModalHistoryAction"
       />
       <Loader
