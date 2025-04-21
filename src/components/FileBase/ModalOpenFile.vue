@@ -371,7 +371,7 @@ const update = async (): Promise<void> => {
   }
 
   if (state.name.length < 3) {
-    showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
+    showMessage('', 'Имя файла должно быть длинее 3-символов', 'w');
     return;
   }
 

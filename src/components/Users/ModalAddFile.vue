@@ -191,7 +191,7 @@ const addFiles = async (): Promise<void> => {
     return;
   }
   if (state.arrItemsData.some(f => f.NameDocument.length < 3)) {
-    showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
+    showMessage('', 'Имя файла должно быть длинее 3-символов', 'w');
     return;
   }
   const formData = new FormData();
