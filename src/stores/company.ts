@@ -77,13 +77,20 @@ export const useCompanyStore = defineStore('company', {
           'Content-Type': 'application/json'
         }
       });
+
+      const result = await res.json();
       if (!res.ok) {
-        showMessage('', 'Произошла ошибка при создании компания', 'e');
+        console.log(result);
+
+        let label = 'Произошла ошибка при создании компания';
+        if (result.statusCode && result.message) {
+          label = result.message;
+        }
+        showMessage('', label, 'e');
         return false;
       }
 
       showMessage('Успешно', 'Компания успешно создан', 's');
-      const result = await res.json();
       this._companies.push(result);
 
       return true;
