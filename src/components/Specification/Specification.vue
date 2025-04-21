@@ -48,13 +48,13 @@
         data-testid="Spectification-Dialog-Wrapper"
       >
         <template
-          v-for="element in state.specificationDialogElements"
-          :key="element.text"
+          v-for="(element, inx) in state.specificationDialogElements"
+          :key="inx"
         >
           <YCard
             class="specification-dialog__card"
             @click="element.clickFn"
-            :data-testid="`Spectification-Dialog-Card${element.icon}`"
+            :data-testid="`Spectification-Dialog-Card${element.icon}${inx}`"
           >
             <YIcon
               :class="[
@@ -64,13 +64,14 @@
                     element.text === 'Cтандартную или покупную деталь'
                 }
               ]"
-              :data-testid="`Spectification-Dialog-Card${element.icon}`"
+              :data-testid="`Spectification-Dialog-Card${element.icon}${inx}`"
               :name="element.icon"
               color="#77A6FF"
             />
-            <span :data-testid="`Spectification-Dialog-Text${element.icon}`">{{
-              element.text
-            }}</span>
+            <span
+              :data-testid="`Spectification-Dialog-Text${element.icon}${inx}`"
+              >{{ element.text }}</span
+            >
           </YCard>
         </template>
       </div>
