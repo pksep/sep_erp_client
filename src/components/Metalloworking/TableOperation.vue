@@ -796,7 +796,7 @@
       :open-modal="state.openDescription"
       @close="state.openDescription = false"
       :parametrs="state.description"
-      :data-testid="`TableOperation-DescriptionKey${state.descriptionKey}`"
+      :data-testid="`TableOperation-ModalDescription`"
     />
     <ModalMark
       v-if="state.metalId"
@@ -912,7 +912,6 @@ const state = reactive({
   operationId: null,
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
-  descriptionKey: null,
   openDescription: false,
   description: '',
 
@@ -1103,10 +1102,9 @@ const openDocuments = id => {
   });
 };
 
-const openDescription = description => {
+const openDescription = (description: string) => {
   state.openDescription = true;
   state.description = description;
-  state.descriptionKey = random(1, 999);
 };
 
 const manyIzdTime = (operation, kol_create_detal) => {

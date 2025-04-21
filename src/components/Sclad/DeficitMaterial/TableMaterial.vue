@@ -362,10 +362,11 @@
       :data-testid="`TableMaterial-ModalShipmentsToMaterial${state.shipments_key}`"
     />
     <ModalDescription
-      v-if="state.descriptionKey"
-      :key="state.descriptionKey"
-      :data-testid="`TableMaterial-ModalDescription${state.descriptionKey}`"
+      v-if="state.showDescriptionModal"
+      :open-modal="state.showDescriptionModal"
+      :data-testid="`TableMaterial-ModalDescription`"
       :parametrs="state.description"
+      @close="state.showDescriptionModal = false"
     />
     <Loader
       v-if="state.loader"
@@ -413,7 +414,7 @@ const state = reactive({
   e_ptype_material: null,
 
   description: '',
-  descriptionKey: null,
+  showDescriptionModal: false,
 
   loader: false,
   getAllMaterials: computed(() => materialStore.getAllMaterials)
@@ -457,8 +458,8 @@ const keySearch = str => {
   materialStore.searchMaterialMutation(str);
 };
 
-const openDescription = description => {
-  state.descriptionKey = random(1, 999);
+const openDescription = (description: string) => {
+  state.showDescriptionModal = true;
   state.description = description;
 };
 
