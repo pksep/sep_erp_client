@@ -126,9 +126,10 @@ const state = reactive({
 });
 
 const unmount = (res): void => {
+  state.showModalOpenFile = false;
+
   if (!res) {
     state.docFiles = [];
-    state.showModalOpenFile = false;
     return;
   }
 
