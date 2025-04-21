@@ -68,16 +68,16 @@
           >
             <template
               v-for="(item, inx) in state.informationButtons"
-              :key="item.text"
+              :key="inx"
             >
               <YButton
                 v-if="!item.isHide"
                 :disabled="item.isDisabled"
                 type="outline"
-                :data-testid="`${props.dataTestid}-Buttons-Text${inx}`"
+                :data-testid="`${props.dataTestid}-Buttons-${toPascalCase(item.label)}`"
                 @click="item.clickFn"
               >
-                {{ item.text }}
+                {{ $tt(item.label) }}
               </YButton>
             </template>
           </div>
@@ -358,27 +358,27 @@ const state = reactive({
   formData: null,
   informationButtons: [
     {
-      text: 'Технологический процесс',
+      label: 'creator.informationButton.techProcess',
       isDisabled: computed(() => props.action !== ActionsEnum.update),
       clickFn: () => openTechnologyProcess()
     },
     {
-      text: 'Себестоимость',
+      label: 'creator.informationButton.costPrice',
       isDisabled: true
     },
     {
-      text: 'Принадлежность',
+      label: 'creator.informationButton.accessory',
       isDisabled: computed(() => props.action !== ActionsEnum.update),
       clickFn: () => openAccessoryDialog(),
       isHide: computed(() => props.is === ActionEntityTypes.product)
     },
     {
-      text: 'История изменений',
+      label: 'creator.informationButton.changeHistory',
       isDisabled: computed(() => props.action !== ActionsEnum.update),
       clickFn: () => openHistoryChanges()
     },
     {
-      text: 'Публикация',
+      label: 'creator.informationButton.publication',
       isDisabled: true,
       isHide: computed(() => props.is !== ActionEntityTypes.product)
     }
@@ -413,6 +413,12 @@ const emits = defineEmits(['save']);
 const defaultOptionResponsible = ref(null);
 
 const obj = defineModel();
+
+const toPascalCase = (input: string): string => {
+  const lastPart = input.split('.').pop();
+  const cleaned = lastPart.replace(/^\[|\]$/g, '');
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+};
 
 const unmountFileModal = (res): void => {
   if (res)
