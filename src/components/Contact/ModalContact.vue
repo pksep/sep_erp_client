@@ -50,7 +50,7 @@
           />
         </div>
 
-        <h4>Реквизиты</h4>
+        <h4>Контактные данные</h4>
         <RequisiteTable
           :editable="state.isEdit"
           v-model="state.obj.requisites"
@@ -70,7 +70,15 @@
       </div>
       <div class="contact-modal__buttons" v-if="!state.isEdit">
         <YButton type="outline" @click="closeModal">Отменить</YButton>
-        <YButton @click="state.isEdit = true">Редактировать</YButton>
+
+        <YButton @click="state.isEdit = true">
+          <template #left-icon>
+            <YIcon :width="16" :height="16" name="editing" />
+          </template>
+
+          <template #default> Редактировать </template>
+        </YButton>
+
         <YButton v-if="false">Добавить</YButton>
       </div>
 
@@ -120,6 +128,7 @@ onMounted(async () => {
     await contactStore.fetchOneContact(props.id);
     await contactStore.fetchIncludesContact(props.id, ['companies']);
     state.obj = JSON.parse(JSON.stringify(state.contact));
+    sortFirstRequisites();
   } else {
     state.action = ActionsEnum.create;
     state.isEdit = true;
@@ -131,19 +140,13 @@ onMounted(async () => {
       requisites: [
         {
           title: {
+            type: 'address'
+          },
+          value: ''
+        },
+        {
+          title: {
             type: 'phone'
-          },
-          value: ''
-        },
-        {
-          title: {
-            type: 'email'
-          },
-          value: ''
-        },
-        {
-          title: {
-            type: 'telegram'
           },
           value: ''
         },
@@ -155,7 +158,7 @@ onMounted(async () => {
         },
         {
           title: {
-            type: 'address'
+            type: 'email'
           },
           value: ''
         }
@@ -178,6 +181,24 @@ const closeModal = () => {
   setTimeout(() => {
     emits('close');
   }, 100);
+};
+
+const sortFirstRequisites = (): void => {
+  const firstSort = ['address', 'phone', 'website', 'email'];
+
+  if (state.obj?.requisites) {
+    const firstRequisites = firstSort.map(item => {
+      return state.obj.requisites.find(
+        requisite => requisite.title.type === item
+      );
+    });
+    console.log(firstRequisites);
+
+    const otherRequisites = state.obj.requisites.filter(
+      requisite => !firstSort.includes(requisite.title.type)
+    );
+    state.obj.requisites = [...firstRequisites, ...otherRequisites];
+  }
 };
 
 const saveContact = async (): Promise<void> => {
@@ -359,5 +380,10 @@ const cancelEdit = (): void => {
 
 :deep(.table-yui-kit__tbody .select-list-yui-kit__current) {
   height: 30px;
+}
+:deep(
+    fieldset.input-yui-kit.contact-modal-content__textarea .input-yui-kit__input
+  ) {
+  height: 118px;
 }
 </style>

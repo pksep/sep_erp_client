@@ -123,6 +123,7 @@ const closeModal = () => {
 .attach-company-component {
   width: 100%;
   margin-top: 15px;
+  display: grid;
 
   & table {
     overflow: hidden;
@@ -144,7 +145,7 @@ const closeModal = () => {
           color: var(--grey4);
         }
 
-        &:hover .icon-yui-kit {
+        & .icon-yui-kit {
           color: var(--red6);
         }
 

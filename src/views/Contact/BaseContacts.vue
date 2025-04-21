@@ -183,4 +183,8 @@ h3 {
     height: 40px;
   }
 }
+
+:deep(.button-yui-kit) {
+  gap: 10px !important;
+}
 </style>
