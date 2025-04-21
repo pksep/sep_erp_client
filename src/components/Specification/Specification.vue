@@ -54,7 +54,7 @@
           <YCard
             class="specification-dialog__card"
             @click="element.clickFn"
-            data-testid="Spectification-Dialog-Card"
+            :data-testid="`Spectification-Dialog-Card${element.icon}`"
           >
             <YIcon
               :class="[
