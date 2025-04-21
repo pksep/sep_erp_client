@@ -11,7 +11,7 @@
   />
   <ModalMaterialInformation
     v-if="state.materialId"
-    @unmount="state.materialId = null"
+    @close="state.materialId = null"
     :id="state.materialId"
   />
   <ModalComplect

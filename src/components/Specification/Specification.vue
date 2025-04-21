@@ -113,7 +113,7 @@
       :data-testid="`Spectification-ModalMaterialInformation${state.parametrs.materialId}`"
       v-if="!!state.parametrs.materialId"
       :id="state.parametrs.materialId"
-      @unmount="state.parametrs.materialId = null"
+      @close="state.parametrs.materialId = null"
     />
   </div>
 </template>
@@ -258,7 +258,6 @@ const openModalComplect = (): void => {
 
 const openMaterial = (id: number): void => {
   state.parametrs.materialId = id;
-  state.parametrs.materialKey = random(1, 999);
 };
 
 const openCbed = (id: number): void => {
