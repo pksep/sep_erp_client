@@ -247,13 +247,12 @@
                   <td
                     class="table-yui-kit__td center"
                     v-show="
-                      detal.commonNeeds &&
                       !(state.detals[inx - 1]?.rowColumn >= 2)
                     "
                     :rowspan="detal?.rowColumn"
                     :data-testid="`ModalComplect-DetalsTableBody-CommonNeeds${detal.id}`"
                   >
-                    {{ detal.commonNeeds }}
+                    {{ detal.commonNeeds || 1 }}
                   </td>
                 </tr>
               </tbody>
