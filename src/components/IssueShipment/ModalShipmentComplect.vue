@@ -64,14 +64,6 @@ const authStore = useAuthStore();
 const emits = defineEmits(['close']);
 const props = withDefaults(defineProps<IModalComplectProps>(), {});
 
-const isEmptySpecification = computed(() => {
-  if (!state.tableSpecification?.length) {
-    return true;
-  }
-  return state.tableSpecification.every(item => {
-    return item.entities.length === 0;
-  });
-});
 const state = reactive({
   openModal: false,
   parametrs_cbed: null,
