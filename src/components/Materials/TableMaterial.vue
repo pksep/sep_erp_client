@@ -36,8 +36,8 @@
               @click="() => handleClick(mat, type)"
             >
               <td class="table-yui-kit__td">
-                {{ mat.name }}
-                <span class="warning-block" v-if="mat.attention">
+                {{ mat.name
+                }}<span class="warning-block" v-if="mat.attention">
                   <YIcon name="alert-triangle" />
                 </span>
               </td>

@@ -80,8 +80,8 @@
             width="55%"
             :data-testid="`TableProduct-TableBody-Name${product.id}`"
           >
-            {{ product.name }}
-            <span
+            {{ product.name
+            }}<span
               class="warning-block"
               v-if="product.attention"
               :data-testid="`TableProduct-TableBody-Attention${product.id}`"

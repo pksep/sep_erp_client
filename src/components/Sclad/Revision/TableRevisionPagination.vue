@@ -147,8 +147,8 @@
             "
             data-testid="TableRevisionPagination-TableData-Name"
           >
-            {{ item.name }}
-            <span
+            {{ item.name
+            }}<span
               class="exclamation_item"
               v-if="item.attention"
               data-testid="TableRevisionPagination-span-Attention"

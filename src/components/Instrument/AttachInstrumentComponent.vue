@@ -21,8 +21,8 @@
           >
             <td class="table-yui-kit__td center">{{ i + 1 }}</td>
             <td class="table-yui-kit__td">
-              {{ company.name }}
-              <span class="warning-block" v-if="company.attention">
+              {{ company.name
+              }}<span class="warning-block" v-if="company.attention">
                 <YIcon name="alert-triangle" width="20" height="20" />
               </span>
             </td>
