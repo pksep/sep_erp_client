@@ -76,7 +76,7 @@
               </th>
               <th
                 class="table-yui-kit__th colored"
-                width="50px"
+                width="40px"
                 :data-testid="`${props.dataTestid}-Thead-Remove`"
               ></th>
             </tr>
@@ -387,7 +387,7 @@ table.table-yui-kit td.table-yui-kit__td {
   vertical-align: middle;
   & button.button-yui-kit {
     padding: 2px;
-    margin-left: 3.5px;
+    margin-left: -2px;
     min-height: 34px;
     & .icon-yui-kit {
       color: var(--color, var(--red5));
