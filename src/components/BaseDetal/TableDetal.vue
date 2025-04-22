@@ -66,8 +66,8 @@
             width="66%"
             data-testid="TableDetal-TableBody-Name"
           >
-            {{ detal.name }}
-            <span
+            {{ detal.name
+            }}<span
               class="warning-block"
               v-if="detal.attention"
               data-testid="TableDetal-TableBody-Attention"

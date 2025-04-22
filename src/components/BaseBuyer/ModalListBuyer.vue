@@ -75,8 +75,8 @@
                   />
                 </td>
                 <td class="table-yui-kit__td" width="677">
-                  {{ buyer.name }}
-                  <span class="warning-block" v-if="buyer.attention">
+                  {{ buyer.name
+                  }}<span class="warning-block" v-if="buyer.attention">
                     <YIcon name="alert-triangle" width="17" height="17" />
                   </span>
                 </td>

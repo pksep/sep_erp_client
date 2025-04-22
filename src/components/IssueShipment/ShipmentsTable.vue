@@ -130,8 +130,8 @@
               @dblclick.stop="state.selectedProductId = shipments.product?.id"
             >
               <div class="table-yui-kit__wrapper">
-                {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
-                <span class="warning-block" v-if="shipments.bron">
+                {{ shipments.product ? shipments.product.name : 'Нет Изделия'
+                }}<span class="warning-block" v-if="shipments.bron">
                   <YIcon name="alert-triangle" width="20" height="20" />
                 </span>
               </div>

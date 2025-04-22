@@ -68,8 +68,8 @@
                 />
               </td>
               <td class="table-yui-kit__td" width="677">
-                {{ company.name }}
-                <span class="warning-block small" v-if="company.attention">
+                {{ company.name
+                }}<span class="warning-block small" v-if="company.attention">
                   <YIcon name="alert-triangle" width="16" height="16" />
                 </span>
               </td>
