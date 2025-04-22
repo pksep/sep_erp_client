@@ -2,11 +2,14 @@
   <div class="contact-modal-content__requisites table-yui-kit__border">
     <table class="table-yui-kit">
       <tbody class="table-yui-kit__tbody">
-        <template v-for="(requisite, i) in state.obj.requisites" :key="i">
+        <template
+          v-for="(requisite, i) in state.requisitesWithDisabled"
+          :key="i"
+        >
           <tr class="table-yui-kit__tr">
             <th class="table-yui-kit__th colored" width="175">
               <YDropdown
-                v-if="i >= requiredCountRequisites && editable"
+                v-if="!requisite.disabled && editable"
                 :options="Object.values(requisiteLabel)"
                 :default-option="requisiteLabel[requisite.title.type]"
                 @change="item => selectTypeRequisite(item, i)"
@@ -24,7 +27,7 @@
             </td>
             <td class="table-yui-kit__td" v-if="state.isEdit" width="50">
               <YTooltip
-                :is-can-show="i < requiredCountRequisites"
+                :is-can-show="requisite.disabled"
                 position="top-right"
                 type="white"
                 class="contact-modal-content__tooltip"
@@ -34,7 +37,7 @@
                   class="table-yui-kit__td__delete-button"
                   type="ghost"
                   size="small"
-                  :disabled="i < requiredCountRequisites"
+                  :disabled="requisite.disabled"
                   @click="deleteRequisite(i)"
                 >
                   <YIcon name="delete-small" />
@@ -66,7 +69,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref, watch } from 'vue';
+import { onMounted, reactive, ref, shallowReactive, watch } from 'vue';
 import { IRequisiteTable } from '@/components/Contact/interfaces/interface';
 
 const props = withDefaults(defineProps<IRequisiteTable>(), {
@@ -93,8 +96,9 @@ const requisitePlaceholders = ref({
 const state = reactive({
   isEdit: props.editable,
   obj: {
-    requisites: []
-  }
+    requisites: shallowReactive([])
+  },
+  requisitesWithDisabled: []
 });
 
 const obj = defineModel();
@@ -106,10 +110,38 @@ watch(
   }
 );
 
+watch(
+  () => state.obj.requisites,
+  () => {
+    const requiredRequisites = ['address', 'phone', 'website', 'email'];
+    const existingRequisitesType = [];
+
+    state.requisitesWithDisabled = state.obj.requisites.map(requisite => {
+      let disabled: boolean = true;
+
+      if (!existingRequisitesType.includes(requisite.title.type)) {
+        existingRequisitesType.push(requisite.title.type);
+
+        if (!requiredRequisites.includes(requisite.title.type)) {
+          disabled = false;
+        }
+      } else {
+        disabled = false;
+      }
+
+      return {
+        ...requisite,
+        disabled
+      };
+    });
+  },
+  { deep: true }
+);
+
 const addRequisite = (): void => {
   state.obj.requisites.push({
     title: {
-      type: 'phone'
+      type: 'address'
     },
     value: ''
   });

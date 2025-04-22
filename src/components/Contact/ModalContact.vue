@@ -117,6 +117,7 @@ import RequisiteTable from '@/components/Contact/RequisiteTable.vue';
 import AttachCompanyComponent from '@/components/Company/AttachCompanyComponent.vue';
 import { CreateContactDtoZodType } from '@sep-erp-server/zod-shared/dist/contact';
 import { UpdateCompanyDtoZodType } from '@sep-erp-server/zod-shared/dist/company';
+import { showMessage } from '@/utils';
 
 const props = withDefaults(defineProps<IModalContact>(), {});
 
@@ -196,24 +197,34 @@ const closeModal = () => {
 };
 
 const sortFirstRequisites = (): void => {
-  const firstSort = ['address', 'phone', 'website', 'email'];
+  const firstSort = ['address', 'phone', 'website', 'email', 'telegram'];
 
   if (state.obj?.requisites) {
-    const firstRequisites = firstSort.map(item => {
-      return state.obj.requisites.find(
-        requisite => requisite.title.type === item
-      );
-    });
-    console.log(firstRequisites);
+    const sortedRequisites = state.obj.requisites.sort((a, b) => {
+      const indexA = firstSort.indexOf(a.title.type);
+      const indexB = firstSort.indexOf(b.title.type);
 
-    const otherRequisites = state.obj.requisites.filter(
-      requisite => !firstSort.includes(requisite.title.type)
-    );
-    state.obj.requisites = [...firstRequisites, ...otherRequisites];
+      // Если элемент не найден, отправляем его в конец
+      const safeIndexA = indexA === -1 ? Infinity : indexA;
+      const safeIndexB = indexB === -1 ? Infinity : indexB;
+
+      return safeIndexA - safeIndexB;
+    });
+
+    state.obj.requisites = sortedRequisites;
   }
 };
 
 const saveContact = async (): Promise<void> => {
+  if (state.obj.initial === '') {
+    showMessage('', 'ФИО не может быть пустым', 'w');
+    return;
+  }
+  if (state.obj.initial.length < 2) {
+    showMessage('', 'ФИО должно содержать минимум 2 символа', 'w');
+    return;
+  }
+
   const data: CreateContactDtoZodType = {
     initial: state.obj.initial,
     position: state.obj.position || '',
