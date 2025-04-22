@@ -64,8 +64,8 @@
                 class="table-yui-kit__td"
                 :data-testid="`${props.dataTestid}-Tbody-Title`"
               >
-                {{ mat.name }}
-                <span
+                {{ mat.name
+                }}<span
                   class="warning-block"
                   v-if="mat.attention"
                   :data-testid="`${props.dataTestid}-Tbody-Attention`"

@@ -246,9 +246,7 @@
                   </td>
                   <td
                     class="table-yui-kit__td center"
-                    v-show="
-                      !(state.detals[inx - 1]?.rowColumn >= 2)
-                    "
+                    v-show="!(state.detals[inx - 1]?.rowColumn >= 2)"
                     :rowspan="detal?.rowColumn"
                     :data-testid="`ModalComplect-DetalsTableBody-CommonNeeds${detal.id}`"
                   >
