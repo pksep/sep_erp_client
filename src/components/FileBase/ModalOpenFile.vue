@@ -371,7 +371,7 @@ const update = async (): Promise<void> => {
   }
 
   if (state.name.length < 3) {
-    showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
+    showMessage('', 'Имя файла должно быть длинее 3-символов', 'w');
     return;
   }
 
@@ -439,13 +439,7 @@ const setState = async () => {
   state.version = file.version;
   state.id = file.id;
   state.ava = file.ava;
-  if (props.parametrs && props.parametrs.responsible_user_id) {
-    for (const user of state.getUsers) {
-      if (user.id == props.parametrs.responsible_user_id) {
-        state.responsibleName = user.login;
-      }
-    }
-  }
+  state.responsibleName = props.parametrs.responible_user?.login;
 
   state.accessory = file;
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });

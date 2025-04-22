@@ -131,7 +131,7 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider.vue';
 import TableDocument from '@/components/FileBase/TableDocument.vue';
-import { computed, onMounted, reactive, ref, watchEffect } from 'vue';
+import { computed, onMounted, reactive, ref, watchEffect, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
 import Accessory from '@/components/Accessory/Accessory.vue';
@@ -146,9 +146,7 @@ const router = useRouter();
 
 const emits = defineEmits<IModalMaterialInformationEmits>();
 
-const props = withDefaults(defineProps<IModalMaterialInformationProps>(), {
-  openModal: true
-});
+const props = withDefaults(defineProps<IModalMaterialInformationProps>(), {});
 
 const state = reactive({
   itemFiles: null,
@@ -175,14 +173,22 @@ const changeSlide = (id: number): void => {
 
 const closeModal = (): void => {
   state.openModal = false;
-  setTimeout(() => emits('close'), 1);
+  setTimeout(() => {
+    emits('close');
+  }, 100);
 };
 
-watchEffect(() => setTimeout(() => (state.openModal = props.openModal), 1000));
+watch(
+  () => props.openModal,
+  () => {
+    state.openModal = props.openModal;
+  }
+);
 
 onMounted(async () => {
-  if (!props.id) return closeModal();
-  state.openModal = props.openModal ?? true;
+  if (!props.id) return setTimeout(() => closeModal(), 1000);
+
+  state.openModal = props.openModal || true;
 
   await materialStore.fetchGetOneMaterial({
     id: props.id,

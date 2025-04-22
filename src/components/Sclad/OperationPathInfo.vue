@@ -183,9 +183,10 @@
     </table>
     <ModalDescription
       v-if="state.show_des"
-      :key="state.descriptionKey"
+      :open-modal="state.show_des"
       :parametrs="state.description"
       :data-testid="`OperationPathInfo-Modal-Description${state.description.id}`"
+      @close="state.show_des = false"
     />
 
     <ModalMark
@@ -239,7 +240,6 @@ const emit = defineEmits(['unmount_operation', 'unmount_mark']);
 
 const state = reactive({
   description: '',
-  descriptionKey: random(1, 999),
   show_des: false,
   operation_list: [],
   complectOperation: null,
@@ -352,8 +352,7 @@ const openMark = markId => {
   state.mark_key = random(1, 999);
 };
 
-const openDescription = des => {
-  state.descriptionKey = random(1, 999);
+const openDescription = (des: string) => {
   state.show_des = true;
   state.description = des;
 };

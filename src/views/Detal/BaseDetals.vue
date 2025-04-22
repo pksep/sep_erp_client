@@ -1,5 +1,5 @@
 <template>
-  <YLoader v-if="state.loader" data-testid="BaseDetals-Loader" />
+  <Loader v-if="state.loader" data-testid="BaseDetals-Loader" />
   <main class="detailsdb" data-testid="BaseDetals-Container-MainContainer">
     <div class="detailsdb__header" data-testid="BaseDetals-Header-Container">
       <h3 class="detailsdb__title" data-testid="BaseDetals-Header-Title">
@@ -152,6 +152,7 @@ import { useProductStore } from '@/stores/product';
 import { IStateFilterDetal } from '@/components/BaseDetal/interfaces/interfaces';
 import { ModuleInclude, ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import BanDialog from '@/UI/BanDialog';
+import Loader from '@/UI/Loader.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -416,7 +417,6 @@ const banned = async () => {
 .detailsdb {
   display: grid;
   justify-content: start;
-  max-height: 60vh;
 }
 
 :deep(tr.table-yui-kit__tr.passive) {

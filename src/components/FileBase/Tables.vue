@@ -180,6 +180,7 @@ table.table-yui-kit th.table-yui-kit__th {
 }
 
 table.table-yui-kit tbody {
+  --offset-height: -1px;
   tr.table-yui-kit__tr:last-child td.table-yui-kit__td {
     border-bottom: 0.5px solid #e0e0e0;
   }

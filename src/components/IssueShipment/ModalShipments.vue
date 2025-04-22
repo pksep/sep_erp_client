@@ -20,7 +20,7 @@
               <ShipmentComplect
                 :select-product="state.selectProduct"
                 in-editor
-                :kol="1"
+                :kol="state.getOneShipments.kol"
               />
             </div>
             <div class="file_content">

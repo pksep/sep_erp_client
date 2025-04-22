@@ -68,7 +68,6 @@ import { TChooseActionEntityTypes } from '@/components/Actions/interfaces/interf
 import {
   computed,
   onMounted,
-  onUnmounted,
   reactive,
   toRaw,
   useTemplateRef,
@@ -79,7 +78,6 @@ import { TCroppedUser } from '@/stores/interfaces/users';
 import { IRangeForDatePicker, OptionsObject } from 'sep-yui';
 import { isEqual } from 'lodash';
 import getUTCDate from '@/utils/date/get-utc-date';
-import changeStyleProperties from '@/utils/changeStyleProperties';
 import CategoriesFilters from '@/components/Actions/CategoriesFilters.vue';
 import TableActionNew from '@/components/Actions/TableActionNew.vue';
 
@@ -192,34 +190,7 @@ const resetFilters = (): void => {
   state.isDefaultValue = true;
 };
 
-const setHeight = (): void => {
-  if (categoriesRef.value && tableRef.value) {
-    const height = window.innerHeight;
-
-    const heightCategories: number = height - 239;
-    let heightTable: number = height - 311 - 66;
-    heightTable = heightTable < 400 ? 400 : heightTable;
-
-    changeStyleProperties(
-      {
-        '--categories-height': `${heightCategories}px`
-      },
-      categoriesRef.value.$el
-    );
-
-    changeStyleProperties(
-      {
-        '--table-body-max-height': `${heightTable}px`
-      },
-      tableRef.value.$el
-    );
-  }
-};
-
 onMounted(async () => {
-  setHeight();
-
-  window.addEventListener('resize', setHeight);
   state.loader = true;
   clearActions();
   await fetchActions({
@@ -227,10 +198,6 @@ onMounted(async () => {
   });
 
   state.loader = false;
-});
-
-onUnmounted(() => {
-  window.removeEventListener('resize', setHeight);
 });
 </script>
 <style scoped>
@@ -249,18 +216,22 @@ onUnmounted(() => {
 }
 
 .actions__table {
-  --table-body-max-height: 50vh;
+  --table-body-max-height: calc(100vh - 313px);
+}
+
+:deep(.actions__table .table__body) {
+  min-height: 300px;
 }
 
 .actions__row {
   display: flex;
   gap: 10px;
-  align-items: flex-start;
 }
 
 .actions__categories {
-  min-height: 496px;
-  max-height: var(--categories-height, 70vh);
+  min-height: 395px;
+  height: 100%;
+  max-height: calc(100vh - 217px);
   width: 236px;
   flex-shrink: 0;
 }

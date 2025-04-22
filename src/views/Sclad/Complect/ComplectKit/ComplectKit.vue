@@ -466,9 +466,10 @@
     />
     <ModalDescription
       v-if="state.showDescription"
+      :open-modal="state.showDescription"
       :parametrs="state.description"
       @close="state.showDescription = false"
-      :data-testid="`ComplectKit-Modal-Description${state.descriptionKey}`"
+      :data-testid="`ComplectKit-Modal-Description`"
     />
     <ModalCbed
       :id="state.parametrs_cbed"
@@ -578,7 +579,6 @@ const state = reactive({
   type_open: 'open',
 
   description: '',
-  descriptionKey: random(1, 999),
 
   showDescription: false,
   parametrs_cbed: null,
@@ -807,10 +807,9 @@ const returnFirstDate = (ass, key: string): string => {
     : '-';
 };
 
-const openDescription = description => {
+const openDescription = (description: string) => {
   state.showDescription = true;
   state.description = description;
-  state.descriptionKey = random(1, 999);
 };
 
 const showInformIzdel = ass => {

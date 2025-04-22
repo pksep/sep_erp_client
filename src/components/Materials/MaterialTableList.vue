@@ -72,7 +72,7 @@
     <ModalMaterialInformation
       v-if="state.showModal"
       :open-modal="state.showModal"
-      @close="state.showModal = false"
+      @close="closeMaterialInformation"
       :id="Number(state.material?.id)"
       :data-testid="`${props.dataTestid}-Table-Modal${state.material?.id}`"
     />
@@ -103,6 +103,7 @@ const emits = defineEmits(['set', 'unmountDbClick', 'click']);
 const state = reactive({
   instansLet: props.defaultInstans,
   showModal: false,
+  loader: false,
   material: null,
   itemFiles: null,
   keyModal: random(10, 999),
@@ -290,6 +291,10 @@ const dbChange = (): void => {
   state.keyModal = random(10, 999);
 };
 
+const closeMaterialInformation = (): void => {
+  state.showModal = false;
+};
+
 onMounted(async () => {
   materialStore.clearCascheMaterial();
 });
@@ -310,5 +315,9 @@ onMounted(async () => {
   grid-template-columns: repeat(3, 1fr);
   justify-content: start;
   gap: 10px;
+}
+
+:deep(table.table-yui-kit tbody.table-yui-kit__tbody) {
+  --offset: 50px;
 }
 </style>

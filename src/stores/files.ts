@@ -1,12 +1,12 @@
 import { IFile } from '@/stores/interfaces/files';
 import Req from '@/utils/req';
 import { defineStore } from 'pinia';
+import { debounce } from 'lodash';
 
-let abortController: AbortController | null = null;
+let debouncedFetch = null;
 
 export const useFilesStore = defineStore('files', {
   state: () => ({
-    _files: [],
     _filesByParams: [],
     _filesByParamCount: 0,
     _oneSelectedFile: null
@@ -17,37 +17,30 @@ export const useFilesStore = defineStore('files', {
     getOneSelectedFile: state => state._oneSelectedFile
   },
   actions: {
-    async fetchFilesByParams(data) {
-      if (abortController) {
-        abortController.abort(false);
+    async _fetchFilesByParams(data) {
+      const res = await Req(`api/documents/param`, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
+      if (!res.ok) {
+        return false;
       }
 
-      abortController = new AbortController();
-      const signal = abortController.signal;
+      const result = await res.json();
+      this.updateFilesByParam(result);
+      return true;
+    },
 
-      try {
-        const res = await Req(`api/documents/param`, {
-          method: 'POST',
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(data),
-          signal
-        });
-
-        if (!res.ok) {
-          return false;
-        }
-
-        const result = await res.json();
-        this.updateFilesByParam(result);
-        abortController = null;
-
-        return true;
-      } finally {
-        abortController = null;
+    fetchFilesByParams(data, deleteOlds = false) {
+      if (!debouncedFetch) {
+        debouncedFetch = debounce(this._fetchFilesByParams, 300);
       }
+      debouncedFetch(data, deleteOlds);
     },
 
     async fetchAvaChange(id) {
@@ -92,6 +85,7 @@ export const useFilesStore = defineStore('files', {
         return { type: 'e', message: 'Произошла ошибка при изменении' };
       }
       if (content.ban) {
+        this.removeFileById(data.id);
         return { type: 's', message: 'Файл отправлен в архив' };
       }
       return { type: 's', message: 'Файл возвращен из архива' };
@@ -166,6 +160,10 @@ export const useFilesStore = defineStore('files', {
     updateFilesByParam(files) {
       this._filesByParams = this._filesByParams.concat(files.rows);
       this._filesByParamCount = files.count;
+    },
+    removeFileById(id) {
+      this._filesByParams = this._filesByParams.filter(file => file.id !== id);
+      this._filesByParamCount = this._filesByParams.length;
     },
     setOneSelectedFile(file) {
       this._oneSelectedFile = file;

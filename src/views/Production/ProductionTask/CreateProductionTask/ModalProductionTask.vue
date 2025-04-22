@@ -106,7 +106,7 @@ const getProducitonTask = async (): Promise<void> => {
   productionTaskStore.cleanProductionTask();
 
   const params: IGetProductionTaskPafination = {
-    page: 1,
+    page: 0,
     status: StatusProductionTask.active
   };
 

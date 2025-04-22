@@ -19,9 +19,7 @@
               <span
                 v-if="state.selectedMaterial"
                 class="characteristic__table-span"
-                @click="
-                  state.selectedMaterialIdForInfo = state.selectedMaterial.id
-                "
+                @click="openInformationModal(state.selectedMaterial)"
               >
                 {{ state.selectedMaterial?.name }}
               </span>
@@ -56,9 +54,7 @@
               <span
                 v-if="state.selectedZamMaterial"
                 class="characteristic__table-span"
-                @click="
-                  state.selectedMaterialIdForInfo = state.selectedZamMaterial.id
-                "
+                @click="openInformationModal(state.selectedZamMaterial)"
               >
                 {{ state.selectedZamMaterial?.name }}
               </span>
@@ -145,9 +141,10 @@
   />
 
   <ModalMaterialInformation
-    v-if="!!state.selectedMaterialIdForInfo"
+    v-if="state.selectedMaterialShow"
+    :open-modal="state.selectedMaterialShow"
     :id="state.selectedMaterialIdForInfo"
-    @unmount="state.selectedMaterialIdForInfo = null"
+    @close="closeMaterialInformation"
   />
   <BanDialog
     v-if="state.openBanDialog"
@@ -184,6 +181,7 @@ const state = reactive({
   units: Object.values(UnitsEnum),
   selectedMaterial: props.matZag,
   selectedZamMaterial: props.matZagZam,
+  selectedMaterialShow: false,
   showMaterialListModal: false,
   showZamMaterialListModal: false,
   selectedMaterialIdForInfo: null,
@@ -283,6 +281,11 @@ watch(
   }
 );
 
+const openInformationModal = (material): void => {
+  state.selectedMaterialIdForInfo = material.id;
+  state.selectedMaterialShow = true;
+};
+
 const unmountMaterial = (materials: ModelMaterial[] | null): void => {
   state.selectedMaterial = materials[0];
   emits('change-mat-zag', state.selectedMaterial);
@@ -305,6 +308,11 @@ const unmountZamMaterial = (materials: ModelMaterial[]): void => {
 
 const getClearMaterial = (): void => {
   state.openBanDialog = true;
+};
+
+const closeMaterialInformation = (): void => {
+  state.selectedMaterialShow = false;
+  state.selectedMaterialIdForInfo = null;
 };
 
 const clearMaterial = (): void => {
@@ -354,6 +362,9 @@ table.table-yui-kit th.table-yui-kit__th {
 
 table.table-yui-kit td.table-yui-kit__td {
   padding: 3px 8px;
+  &:has(.characteristic__table-span) {
+    color: var(--text-blue);
+  }
   &.left {
     text-align: left;
   }

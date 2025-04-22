@@ -449,9 +449,10 @@
     />
     <ModalDescription
       v-if="state.showDescriptionModal"
-      :key="state.descriptionKey"
+      :open-modal="state.showDescriptionModal"
       :parametrs="state.description"
-      :data-testid="`DeficitCbed-DescriptionModal${state.descriptionKey}`"
+      :data-testid="`DeficitCbed-DescriptionModal`"
+      @close="state.showDescriptionModal = false"
     />
     <ModalNormTimeOperation
       v-if="state.showNormTimeOperation"
@@ -526,7 +527,6 @@ const state = reactive({
   startProductionModalKey: random(1, 888),
 
   showDescriptionModal: false,
-  descriptionKey: random(1, 999),
   description: '',
 
   toProductionArr: [],
@@ -615,9 +615,8 @@ const start = () => {
   state.startProductionModalKey = random(1, 999);
 };
 
-const openDescription = description => {
+const openDescription = (description: string) => {
   state.showDescriptionModal = true;
-  state.descriptionKey = random(1, 999);
   state.description = description;
 };
 

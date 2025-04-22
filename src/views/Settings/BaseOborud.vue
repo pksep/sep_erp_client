@@ -71,6 +71,7 @@
 
           <YTooltip
             :is-can-show="!state.typeId"
+            position="top-center"
             data-testid="BaseOborud-Content-Buttons-Tooltip-2"
             hint="Сначала выберите Тип"
           >
@@ -385,10 +386,14 @@ onMounted(async () => {
 }
 
 .base-oborud__table {
-  --table-body-max-height: calc(68vh - 120px);
+  --table-body-max-height: calc(100vh - 361px);
   height: 100%;
   width: 100%;
   padding: 15px 5px 15px 15px;
+}
+
+:deep(.base-oborud__table .table__body) {
+  min-height: 300px;
 }
 
 .base-oborud__buttons {
