@@ -131,6 +131,7 @@
 
         <input
           type="number"
+          :autofocus="false"
           :min="state.minDet"
           :max="state.objMaxDet"
           :value="state.actualKol"
@@ -158,6 +159,7 @@
           <input
             type="checkbox"
             v-model="state.brak"
+            autofocus="false"
             data-testid="ModalMark-FlawInput"
             :disabled="
               state.actualKol > state.objMaxDet && state?.currentMark?.brak
@@ -172,6 +174,7 @@
         <span style="font-weight: bold" data-testid="ModalMark-FactTitleInput">
           <input
             data-testid="ModalMark-FactInput"
+            autofocus="false"
             type="number"
             v-model="state.executionTime"
           />
@@ -203,18 +206,21 @@
             <td data-testid="ModalMark-Time1TableData-preTime">
               <input
                 type="number"
+                autofocus="false"
                 v-model="state.operationExecutionTime.preTime"
               />
             </td>
             <td data-testid="ModalMark-Time1TableData-helperTime">
               <input
                 type="number"
+                autofocus="false"
                 v-model="state.operationExecutionTime.helperTime"
               />
             </td>
             <td data-testid="ModalMark-Time1TableData-mainTime">
               <input
                 type="number"
+                autofocus="false"
                 v-model="state.operationExecutionTime.mainTime"
               />
             </td>
@@ -287,7 +293,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import DatePicterCustom from '@/UI/DatePicter.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
-import { computed, onBeforeMount, reactive } from 'vue';
+import { computed, onBeforeMount, onMounted, reactive } from 'vue';
 import { useOperationStore } from '@/stores/operation';
 import { useMarkStore } from '@/stores/marks';
 import { useUsersStore } from '@/stores/users';
@@ -470,8 +476,6 @@ onBeforeMount(async () => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
 
-  state.openModal = true;
-
   if (props.update) {
     if (!props.markId) return closeModal();
     state.izd = await marksStore.fetchOneMark(props.markId, false);
@@ -596,6 +600,10 @@ onBeforeMount(async () => {
   }
 
   state.loader = false;
+});
+
+onMounted(() => {
+  state.openModal = true;
 });
 </script>
 
