@@ -216,17 +216,18 @@ const sortFirstRequisites = (): void => {
 };
 
 const saveContact = async (): Promise<void> => {
-  if (state.obj.initial === '') {
+  const initial = state.obj.initial.trim();
+  if (initial === '') {
     showMessage('', 'ФИО не может быть пустым', 'w');
     return;
   }
-  if (state.obj.initial.length < 2) {
-    showMessage('', 'ФИО должно содержать минимум 2 символа', 'w');
+  if (initial.length <= 2) {
+    showMessage('', 'ФИО должно содержать минимум 3 символа', 'w');
     return;
   }
 
   const data: CreateContactDtoZodType = {
-    initial: state.obj.initial,
+    initial,
     position: state.obj.position || '',
     description: state.obj.description || '',
     attention: state.obj.attention,
