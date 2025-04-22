@@ -147,6 +147,7 @@
     @close="closeMaterialInformation"
   />
   <BanDialog
+    data-testid="BaseDetals-Dialog-Clear-Material"
     v-if="state.openBanDialog"
     :dialog-open="state.openBanDialog"
     action-word="сбросить материал"
