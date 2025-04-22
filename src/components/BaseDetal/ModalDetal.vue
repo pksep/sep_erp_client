@@ -124,7 +124,8 @@
       </div>
 
       <MediaSlider
-        :data="state.getOneSelectDetal.documents || []"
+        v-if="state.selectedDetal"
+        :data="state.selectedDetal.documents || []"
         class="short-information__slider"
         ref="mediaSliderRef"
         :data-testid="`${props.dataTestid}-MediaSlider`"
@@ -324,7 +325,8 @@ const state = reactive({
   getOneSelectDetal: computed(() => detalStore.getOneSelectDetal),
   getCharacteristics: computed(
     () => detalStore.getOneSelectDetal.workpiece_characterization
-  )
+  ),
+  selectedDetal: null
 });
 
 const mediaSliderRef = ref(null);
@@ -378,6 +380,7 @@ const setDetal = async _id => {
   if (isEmpty(getDetal)) return (state.openModal = false);
   detalStore.addOneSelectDetal(getDetal);
 
+  state.selectedDetal = getDetal;
   state.loader = false;
 };
 
