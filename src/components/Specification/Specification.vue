@@ -78,7 +78,7 @@
     </YDialog>
     <ModalBaseCbed
       v-if="state.show.createCbed"
-      :data-testid="`Spectification-ModalBaseCbed${state.parametrs.createCbedKey}`"
+      :data-testid="`Spectification-ModalBaseCbed`"
       @respons-cbed="responsCbed"
       :get-list-cbed="true"
       :list-cbed="state.listCbed"
@@ -86,7 +86,7 @@
     />
     <ModalBaseDetal
       v-if="state.show.createDetal"
-      :data-testid="`Spectification-ModalBaseDetal${state.parametrs.createDetalKey}`"
+      :data-testid="`Spectification-ModalBaseDetal`"
       @unmount-response-detal="responsDetal"
       :get-list-detal="true"
       :list-detal="state.listDetal"
@@ -94,7 +94,7 @@
     />
     <ModalBaseMaterial
       v-if="state.show.createMaterial"
-      :data-testid="`Spectification-ModalBaseMaterial${state.parametrs.createMaterialKey}`"
+      :data-testid="`Spectification-ModalBaseMaterial`"
       @respons-material="unmountMaterial"
       :instan-material="state.instanMaterial"
       :get-one-material="false"
@@ -102,26 +102,26 @@
       @unmount="state.show.createMaterial = false"
     />
     <ModalCbed
-      :data-testid="`Spectification-ModalCbed${state.parametrs.cbedId}`"
+      :data-testid="`Spectification-ModalCbed`"
       v-if="!!state.parametrs.cbedId"
       :id="state.parametrs.cbedId"
       @unmount="state.parametrs.cbedId = null"
     />
     <ModalComplect
       v-if="state.showComplectModal && props.izd"
-      :data-testid="`Spectification-ModalCbed${props.izd.id}`"
+      :data-testid="`Spectification-ModalCbed`"
       :type="props.type"
       :id="props.izd.id"
       @unmount="state.showComplectModal = false"
     />
     <ModalDetal
-      :data-testid="`Spectification-ModalDetal${state.parametrs.detalId}`"
+      :data-testid="`Spectification-ModalDetal`"
       v-if="!!state.parametrs.detalId"
       :id="state.parametrs.detalId"
       @unmount="state.parametrs.detalId = null"
     />
     <ModalMaterialInformation
-      :data-testid="`Spectification-ModalMaterialInformation${state.parametrs.materialId}`"
+      :data-testid="`Spectification-ModalMaterialInformation`"
       v-if="!!state.parametrs.materialId"
       :id="state.parametrs.materialId"
       @unmount="state.parametrs.materialId = null"
