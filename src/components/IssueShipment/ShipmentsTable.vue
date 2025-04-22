@@ -112,23 +112,29 @@
                 tooltip="Комплектация, примечание и др."
               />
             </td>
+
             <td class="table-yui-kit__td" width="64">{{ index + 1 }}</td>
+
             <td class="table-yui-kit__td left" width="116">
               {{ shipments.number_order }}
             </td>
+
             <td class="table-yui-kit__td left" width="119">
               {{ shipments.product ? shipments.product.articl : 'Нет Изделия' }}
             </td>
+
             <td
               class="table-yui-kit__td left link"
               :width="props.inModal ? '190' : '251'"
               @click.stop="state.selectedProductId = shipments.product?.id"
               @dblclick.stop="state.selectedProductId = shipments.product?.id"
             >
-              {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
-              <span class="warning-block" v-if="shipments.bron">
-                <YIcon name="alert-triangle" width="20" height="20" />
-              </span>
+              <div class="table-yui-kit__wrapper">
+                {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
+                <span class="warning-block" v-if="shipments.bron">
+                  <YIcon name="alert-triangle" width="20" height="20" />
+                </span>
+              </div>
             </td>
             <td class="table-yui-kit__td" width="69">
               {{ shipments.kol }}
@@ -411,12 +417,17 @@ const keySearch = debounce(async (str): Promise<void> => {
   await updateData();
 }, 1000);
 
-const handleActiveShipment = (shipment: ModelShipments) => {
-  state.activedShipment = shipment;
-  emit('unmount', shipment);
+const handleActiveShipment = (shipment: ModelShipments): void => {
+  if (state.activedShipment === shipment) {
+    state.activedShipment = null;
+    emit('unmount', null);
+  } else {
+    state.activedShipment = shipment;
+    emit('unmount', shipment);
+  }
 };
 
-const openShipmentModal = (shipment: ModelShipments) => {
+const openShipmentModal = (shipment: ModelShipments): void => {
   if (!props.inModal) {
     state.selectedShipment = shipment;
     state.arrShipmentsState = state.getShipments;
@@ -610,13 +621,6 @@ div.table-yui-kit__border {
               color: var(--blue1);
               text-decoration: underline;
               position: relative;
-
-              & .warning-block {
-                position: absolute;
-                right: 5px;
-                top: 50%;
-                transform: translateY(-50%);
-              }
             }
           }
 
@@ -675,5 +679,10 @@ div.date-picker-yui-kit {
 }
 span.vc-popover-caret {
   display: none;
+}
+
+.table-yui-kit__wrapper {
+  display: flex;
+  align-items: center;
 }
 </style>
