@@ -44,7 +44,9 @@
               size="small"
               type="ghost"
               @click="handleChangeParent"
-              :disabled="props.action === ActionsEnum.create"
+              :disabled="
+                !state.subtypeMaterial && props.action === ActionsEnum.create
+              "
             >
               {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
             </YButton>
@@ -57,9 +59,11 @@
               :root-parent-id="state.obj.rootParentId"
               @change="clickMaterialType"
               :default-selected="
-                !state.editedParent && props.action !== ActionsEnum.create
-                  ? state.getOneMaterial?.typeMaterial
-                  : null
+                state.subtypeMaterial
+                  ? state.typeMaterial
+                  : !state.editedParent && props.action !== ActionsEnum.create
+                    ? state.getOneMaterial?.typeMaterial
+                    : null
               "
             />
             <SelectMaterialTypeTable
@@ -69,9 +73,10 @@
               :root-parent-id="state.obj.rootParentId"
               @change="clickMaterialSubtype"
               :default-selected="
-                !state.editedParent && props.action !== ActionsEnum.create
+                state.subtypeMaterial ||
+                (!state.editedParent && props.action !== ActionsEnum.create
                   ? state.getOneMaterial?.subtypeMaterial
-                  : null
+                  : null)
               "
             />
           </div>
@@ -359,12 +364,14 @@ const state = reactive({
       key: 'Тип обьекта:',
       value: 'Материал'
     }
-  ])
+  ]),
+  typeMaterial: null,
+  subtypeMaterial: null
 });
 
 const emits = defineEmits(['save']);
 
-const obj = defineModel();
+const obj = defineModel<any>();
 
 const unmountFileModal = (res): void => {
   if (res)
@@ -385,6 +392,12 @@ const unmountProviderModal = (res): void => {
 };
 
 const clickMaterialType = (type: ModelTypeMaterial): void => {
+  if (state.obj.rootParentId === type.id) {
+    state.typeMaterial = null;
+    state.subtypeMaterial = null;
+  } else {
+    state.typeMaterial = type;
+  }
   if (!state.editedParent && props.action !== ActionsEnum.create) return;
 
   state.obj.rootParentId = state.obj.rootParentId === type.id ? 0 : type.id;
@@ -404,7 +417,8 @@ const clickMaterialSubtype = (
   subtype: ModelSubtypeMaterial & { type: any }
 ) => {
   if (!state.editedParent && props.action !== ActionsEnum.create) return;
-
+  state.subtypeMaterial = subtype;
+  state.typeMaterial = subtype.type;
   state.obj.parentId = subtype.id;
   state.obj.rootParentId = subtype.type.id;
   state.characteristics.density.znach = Number(subtype.density) || 0;
@@ -421,6 +435,12 @@ const handleChangeParent = () => {
 
   if (state.editedParent) {
     state.obj.name = state.getOneMaterial.name;
+  }
+
+  state.typeMaterial = null;
+  state.subtypeMaterial = null;
+  if (props.action === ActionsEnum.create) {
+    state.editedParent = !state.editedParent;
   }
 
   state.editedParent = !state.editedParent;
