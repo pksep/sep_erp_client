@@ -231,6 +231,7 @@ import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import CompanyOrders from '@/components/Company/CompanyOrders.vue';
 import printJS from 'print-js';
+import { showMessage } from '@/utils';
 
 const props = withDefaults(defineProps<IModalCompany>(), {
   viewOnly: false
@@ -348,8 +349,20 @@ const unmountPrint = (): void => {
 
 const saveCompany = async (): Promise<void> => {
   let isOk: boolean;
+  const name = state.obj.name.trim();
+
+  if (!name) {
+    showMessage('', 'Наименование не может быть пустым', 'w');
+    return;
+  }
+
+  if (name.length <= 2) {
+    showMessage('', 'Наименование не может быть меньше 3 символов', 'w');
+    return;
+  }
+
   const data: CreateCompanyDtoZodType = {
-    name: state.obj.name,
+    name: name,
     inn: state.obj.inn,
     cpp: state.obj.cpp,
     description: state.obj.description,
