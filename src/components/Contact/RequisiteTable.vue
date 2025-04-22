@@ -2,11 +2,14 @@
   <div class="contact-modal-content__requisites table-yui-kit__border">
     <table class="table-yui-kit">
       <tbody class="table-yui-kit__tbody">
-        <template v-for="(requisite, i) in state.obj.requisites" :key="i">
+        <template
+          v-for="(requisite, i) in state.requisitesWithDisabled"
+          :key="i"
+        >
           <tr class="table-yui-kit__tr">
             <th class="table-yui-kit__th colored" width="175">
               <YDropdown
-                v-if="i >= requiredCountRequisites && editable"
+                v-if="!requisite.disabled && editable"
                 :options="Object.values(requisiteLabel)"
                 :default-option="requisiteLabel[requisite.title.type]"
                 @change="item => selectTypeRequisite(item, i)"
@@ -23,15 +26,23 @@
               <span v-else>{{ state.obj.requisites[i].value }}</span>
             </td>
             <td class="table-yui-kit__td" v-if="state.isEdit" width="50">
-              <YButton
-                class="table-yui-kit__td__delete-button"
-                type="ghost"
-                size="small"
-                :disabled="i < requiredCountRequisites"
-                @click="deleteRequisite(i)"
+              <YTooltip
+                :is-can-show="requisite.disabled"
+                position="top-right"
+                type="white"
+                class="contact-modal-content__tooltip"
+                hint="Обязательное поле, удаление невозможно"
               >
-                <YIcon name="delete-small" />
-              </YButton>
+                <YButton
+                  class="table-yui-kit__td__delete-button"
+                  type="ghost"
+                  size="small"
+                  :disabled="requisite.disabled"
+                  @click="deleteRequisite(i)"
+                >
+                  <YIcon name="delete-small" />
+                </YButton>
+              </YTooltip>
             </td>
           </tr>
         </template>
@@ -58,7 +69,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref, watch } from 'vue';
+import { onMounted, reactive, ref, shallowReactive, watch } from 'vue';
 import { IRequisiteTable } from '@/components/Contact/interfaces/interface';
 
 const props = withDefaults(defineProps<IRequisiteTable>(), {
@@ -85,8 +96,9 @@ const requisitePlaceholders = ref({
 const state = reactive({
   isEdit: props.editable,
   obj: {
-    requisites: []
-  }
+    requisites: shallowReactive([])
+  },
+  requisitesWithDisabled: []
 });
 
 const obj = defineModel();
@@ -98,10 +110,38 @@ watch(
   }
 );
 
+watch(
+  () => state.obj.requisites,
+  () => {
+    const requiredRequisites = ['address', 'phone', 'website', 'email'];
+    const existingRequisitesType = [];
+
+    state.requisitesWithDisabled = state.obj.requisites.map(requisite => {
+      let disabled: boolean = true;
+
+      if (!existingRequisitesType.includes(requisite.title.type)) {
+        existingRequisitesType.push(requisite.title.type);
+
+        if (!requiredRequisites.includes(requisite.title.type)) {
+          disabled = false;
+        }
+      } else {
+        disabled = false;
+      }
+
+      return {
+        ...requisite,
+        disabled
+      };
+    });
+  },
+  { deep: true }
+);
+
 const addRequisite = (): void => {
   state.obj.requisites.push({
     title: {
-      type: 'phone'
+      type: 'address'
     },
     value: ''
   });
@@ -128,6 +168,23 @@ watch(
 
 onMounted(async () => {
   state.obj = Object.assign(state.obj, { requisites: obj.value });
+
+  const firstSort = ['address', 'phone', 'website', 'email', 'telegram'];
+
+  if (state.obj?.requisites) {
+    const sortedRequisites = state.obj.requisites.sort((a, b) => {
+      const indexA = firstSort.indexOf(a.title.type);
+      const indexB = firstSort.indexOf(b.title.type);
+
+      // Если элемент не найден, отправляем его в конец
+      const safeIndexA = indexA === -1 ? Infinity : indexA;
+      const safeIndexB = indexB === -1 ? Infinity : indexB;
+
+      return safeIndexA - safeIndexB;
+    });
+
+    state.obj.requisites = sortedRequisites;
+  }
 });
 </script>
 
@@ -135,9 +192,10 @@ onMounted(async () => {
 .contact-modal-content__requisites {
   margin-top: 15px;
   width: 100%;
+  overflow: visible;
 
   & table.table-yui-kit {
-    overflow: hidden;
+    overflow: visible;
     border: 0;
     font-size: 14px;
 
@@ -147,6 +205,7 @@ onMounted(async () => {
       & .table-yui-kit__td {
         height: 40px;
         padding: 3px 8px;
+        overflow: visible;
       }
 
       & .table-yui-kit__td__delete-button {
@@ -197,7 +256,7 @@ onMounted(async () => {
       }
 
       & td {
-        font-size: 14px;
+        font-size: 16px;
         font-weight: 400;
         line-height: 19.36px;
         text-align: left;
@@ -270,5 +329,32 @@ table.table-yui-kit
 :deep(.table-yui-kit__button span:first-child) {
   display: flex;
   align-items: center;
+}
+
+:deep(.contact-modal-content__tooltip .tooltip-yui-kit__hint) {
+  width: 187px;
+  white-space: normal;
+}
+
+:deep(.contact-modal-content__tooltip .tooltip-yui-kit__hint_top-right) {
+  transform: translate(9%);
+}
+.contact-modal-content__tooltip {
+  display: inline-flex;
+}
+.contact-modal-content__requisites
+  table.table-yui-kit
+  .table-yui-kit__tr:first-child
+  .table-yui-kit__th:first-child {
+  overflow: hidden;
+  border-top-left-radius: 15px;
+}
+
+.contact-modal-content__requisites
+  table.table-yui-kit
+  .table-yui-kit__tr:last-child
+  .table-yui-kit__th:first-child {
+  overflow: hidden;
+  border-bottom-left-radius: 15px;
 }
 </style>

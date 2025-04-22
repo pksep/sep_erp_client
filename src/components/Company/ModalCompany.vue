@@ -335,12 +335,14 @@ const unmountAttachment = async (obj: IAttachmentList): Promise<void> => {
 };
 
 const unmountPrint = (): void => {
-  printJS({
-    printable: 'company-info',
-    type: 'html',
-    targetStyles: ['*'],
-    documentTitle: state.company.name || 'Компания',
-    font_size: '10pt'
+  requestIdleCallback(() => {
+    printJS({
+      printable: 'company-info',
+      type: 'html',
+      targetStyles: ['*'],
+      documentTitle: state.company.name || 'Компания',
+      font_size: '10pt'
+    });
   });
 };
 
