@@ -392,7 +392,12 @@ const unmountProviderModal = (res): void => {
 };
 
 const clickMaterialType = (type: ModelTypeMaterial): void => {
-  state.typeMaterial = type;
+  if (state.obj.rootParentId === type.id) {
+    state.typeMaterial = null;
+    state.subtypeMaterial = null;
+  } else {
+    state.typeMaterial = type;
+  }
   if (!state.editedParent && props.action !== ActionsEnum.create) return;
 
   state.obj.rootParentId = state.obj.rootParentId === type.id ? 0 : type.id;
