@@ -21,7 +21,7 @@
             Выполнено в н/ч
           </th>
           <th data-testid="OperationPathInfo-Thead-Status">Статус</th>
-          <th data-testid="OperationPathInfo-Thead-Make">Сделано, шт.</th>
+          <th data-testid="OperationPathInfo-Thead-Maked">Сделано, шт.</th>
           <th data-testid="OperationPathInfo-Thead-RemainsToDo">
             Осталось сделать, шт.
           </th>
@@ -229,9 +229,11 @@ import { computed, onMounted, reactive } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { useMarkStore } from '@/stores/marks';
 import { IOperationPathInfoProps } from '@/components/Sclad/interfaces/interfaces';
+import { useTechProcess } from '@/stores/techprocess';
 
 const usersStore = useUsersStore();
 const markStore = useMarkStore();
+const techProcessStore = useTechProcess();
 
 const props = withDefaults(defineProps<IOperationPathInfoProps>(), {
   isAssembly: false
@@ -268,23 +270,14 @@ const state = reactive({
   getUsers: computed(() => usersStore.getUsers)
 });
 
-const unmount_marks_update = res => {
-  if (!res || res == 'closed') return false;
-  for (const oper of state.operation_list) {
-    for (const mark of oper.marks) {
-      if (mark.id == res.id) {
-        mark.date_build = res.date_build;
-        mark.kol = res.kol;
-        mark.user_id = res.user_id;
-        mark.description = res.description;
-      }
-    }
-  }
+const unmount_marks_update = async (res): Promise<void> => {
+  if (!res || res == 'closed') return null;
+  await setTechProcess();
 };
 
-const unmount_marks_create = result => {
-  if (!result || result == 'closed') return false;
-  if (result) state.set_operation.marks.push(result);
+const unmount_marks_create = async (result): Promise<void> => {
+  if (!result || result == 'closed') return null;
+  if (result) await setTechProcess();
 };
 
 const addMark = operation => {
@@ -319,7 +312,7 @@ const addMark = operation => {
   state.mark_data = obj;
 };
 
-const deleteMarkChild = async markId => {
+const deleteMarkChild = async (markId: number): Promise<void> => {
   state.loader = true;
   const res = await markStore.fetchBanMarks(markId);
   state.loader = false;
@@ -328,6 +321,7 @@ const deleteMarkChild = async markId => {
   }
 
   showMessage('', 'Отметка успешно отправлена в архив', 's');
+  await setTechProcess();
 };
 
 const returnKolvoCreateMark = (oper, brak = true) => {
@@ -375,16 +369,24 @@ const setMark = (mark, e) => {
   state.tr_mark = eSelectSpan(state.tr_mark, e);
 };
 
+const setTechProcess = async () => {
+  if (!props.tp?.id) return 0;
+  state.loader = true;
+  const techprocess = await techProcessStore.fetchTechProcess(props.tp?.id);
+  state.loader = false;
+  state.operation_list = (techprocess as any)?.operations || [];
+  state.complectOperation = props.isAssembly
+    ? state.operation_list.sort((a, b) => a?.idx - b?.idx)?.[0] || null
+    : null;
+};
+
 onMounted(async () => {
   if (!props.tp) return 0;
 
   if (props.izdeles?.cbed_id) state.typeIzd = ProductionOperationType.assembly;
   else state.typeIzd = ProductionOperationType.metalworking;
 
-  state.operation_list = props.tp.operations;
-  state.complectOperation = props.isAssembly
-    ? state.operation_list.sort((a, b) => a?.idx - b?.idx)?.[0] || null
-    : null;
+  await setTechProcess();
 
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
 });
