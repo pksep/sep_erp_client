@@ -130,22 +130,26 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/scladtrash',
     name: 'Склад отходов',
-    component: ScladTrash
+    component: ScladTrash,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/comingsclad',
     name: 'Приход на склад',
-    component: ComingSclad
+    component: ComingSclad,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/consumptionsclad',
     name: 'Расход склада',
-    component: ConsumptionSclad
+    component: ConsumptionSclad,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/consumptionall',
     name: 'Расход всего',
-    component: ConsumptionAll
+    component: ConsumptionAll,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/racks/create',
@@ -160,58 +164,69 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/racks',
     name: 'Стеллаж',
-    component: Rack
+    component: Rack,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/cuttinglist',
     name: 'Резка листа',
-    component: CuttingList
+    component: CuttingList,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/complectmetall',
     name: 'Комплектация Металлообработки',
-    component: ComplectMetall
+    component: ComplectMetall,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/complect_kit/:assembly_id',
     name: 'Скомплектованные наборы',
     component: Complectkit,
-    props: true
+    props: true,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/cuttingcircle',
     name: 'Резка круга',
-    component: CuttingCircle
+    component: CuttingCircle,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/defmatplanass',
     name: 'Дефицит на сборку',
-    component: DefMatPlanAssembly
+    component: DefMatPlanAssembly,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/defmatplan',
     name: 'Дефицит на металлообработку',
-    component: DefMatPlan
+    component: DefMatPlan,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/ostatokprod',
     name: 'Остаток продукции',
-    component: OstatolProdCbDet
+    component: OstatolProdCbDet,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/ostatolmat',
     name: 'Остаток материалов',
-    component: OstatolMat
+    component: OstatolMat,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/movingorder',
     name: 'Перемещение',
-    component: MovingOrder
+    component: MovingOrder,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/ordertoway',
     name: 'Заказано / в пути',
-    component: OrderToWay
+    component: OrderToWay,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/issuetopull',
@@ -221,17 +236,20 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/completcbed',
     name: 'Комплектация сборок ',
-    component: CompletCbed
+    component: CompletCbed,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/complectizd',
     name: 'Комплектация изделий ',
-    component: CompletIzd
+    component: CompletIzd,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/ordersuppliers',
     name: 'Заказы у поставщиков ',
-    component: OrderSuppliers
+    component: OrderSuppliers,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/issues',
@@ -251,12 +269,14 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/metalloworking',
     name: 'Металлообработка',
-    component: Metalloworking
+    component: Metalloworking,
+    meta: { parent: '/production' }
   },
   {
     path: '/assembly',
     name: 'Сборка',
-    component: Assembly
+    component: Assembly,
+    meta: { parent: '/production' }
   },
   {
     path: '/addorder/:edit/:parent/:id/',
@@ -277,22 +297,26 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/deficitcbed',
     name: 'Дефицит сборок',
-    component: DeficitCbed
+    component: DeficitCbed,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/deficitizd',
     name: 'Дефицит Изделий',
-    component: DeficitIzd
+    component: DeficitIzd,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/deficitmaterial',
     name: 'Дефицит материалов',
-    component: DeficitMaterial
+    component: DeficitMaterial,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/deficitdetal',
     name: 'Дефицит деталей',
-    component: DefcitDetal
+    component: DefcitDetal,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/product/edit/:copy/:id',
@@ -472,27 +496,32 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/ordercomplit',
     name: 'Отгруженные заказы',
-    component: OrderComplite
+    component: OrderComplite,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/metalloworkingsclad',
     name: 'Металлообработка склад',
-    component: MetalloworkingSclad
+    component: MetalloworkingSclad,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/assemblysclad',
     name: 'Сборка склад',
-    component: AssemblySclad
+    component: AssemblySclad,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/revision/:entityType/:entityId',
     name: 'Ревизия',
-    component: Revision
+    component: Revision,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/movement-object',
     name: 'Движение Изд, СБ, Д',
-    component: MovementObject
+    component: MovementObject,
+    meta: { parent: '/sclad' }
   },
 
   {
@@ -504,12 +533,14 @@ export const routes: RouteRecordRaw[] = [
     path: '/online-board/:userIdByProductionTask?',
     name: 'Онлайн табло',
     component: () => import('@/views/OnlineBoard/OnlineBoard'),
-    props: true
+    props: true,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/production-task',
     name: 'Производственные задания',
-    component: ProductionTask
+    component: ProductionTask,
+    meta: { parent: '/production' }
   },
   {
     path: '/create-production-task/:productionType',
