@@ -107,6 +107,10 @@
                   {
                     value: 'Примечание',
                     function: () => openDescription(shipments.description)
+                  },
+                  {
+                    value: 'Накладной на комплектация',
+                    function: () => openWaybillModal(shipments)
                   }
                 ]"
                 tooltip="Комплектация, примечание и др."
@@ -256,11 +260,6 @@
         :key="state.keyAddWaybill"
         :type_open="'open'"
         :assemblyId="state.selectedAss?.id"
-        @unmount="
-          () => {
-            keySearch('');
-          }
-        "
       />
       <ModalProduct
         v-if="!!state.selectedProductId"
@@ -279,7 +278,11 @@
 import print from 'print-js';
 import { debounce, random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { dateToFormat, ModelShipments } from '@sep-erp-server/zod-shared';
+import {
+  dateToFormat,
+  IzdType,
+  ModelShipments
+} from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalDescription from '@/UI/ModalDescription';
@@ -294,8 +297,10 @@ import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentCompl
 import UrgencyCalendar from '@/components/IssueShipment/UrgencyCalendar.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import Loader from '@/UI/Loader.vue';
+import { useAssembleStore } from '@/stores/assemble';
 
 const shipmentsStore = useShipmentStore();
+const assembleStore = useAssembleStore();
 
 const emit = defineEmits(['unmount', 'unmount_search']);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
@@ -352,6 +357,7 @@ watch([() => props.range?.start, () => props.range?.end], async () => {
   await updateData();
   state.loader = false;
 });
+
 watch(
   () => props.is_print,
   val => {
@@ -386,6 +392,7 @@ watch(
     }
   }
 );
+
 watch(
   () => props.buyer_id,
   async newValue => {
@@ -533,12 +540,28 @@ const shortText = (str: string) => {
 
   return str;
 };
+
+const openWaybillModal = async shipments => {
+  state.loader = true;
+  const { productId } = shipments;
+  const assembly = await assembleStore.fetchAsseblyByIzdId({
+    id: productId,
+    type_izd: IzdType.product
+  });
+  state.loader = false;
+  if (!assembly)
+    return showMessage('', 'У данного изделия нет запущенной сборки', 'w');
+  state.keyAddWaybill = random(1, 999);
+  state.selectedAss = assembly;
+};
+
 onMounted(async () => {
   if (!props.shipments) {
     shipmentsStore.clearShipments();
     await updateData();
   }
 });
+
 defineExpose({
   clearAllFilters,
   updateClearPagination
