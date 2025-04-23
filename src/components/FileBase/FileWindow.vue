@@ -1,205 +1,290 @@
 <template>
-  <div :data-testid="props.dataTestid">
-    <div class="type-issue" data-testid="FileWindow-type-issue-1">
-      <span
-        @click="e => getType('all', e.target)"
+  <div>
+    <div class="file-window__filters">
+      <YSwitch
+        :items="state.category"
+        :default-value="state.defaultCategory"
+        @change="({ index }) => changeParams('categoryFilter', index)"
+        class="file-window__switch"
         ref="allFilesLink"
-        data-testid="FileWindow-typeIssue-All"
-      >
-        Все
-      </span>
-      <span
-        @click="e => getType('ban', e.target)"
-        data-testid="FileWindow-typeIssue-ban"
-        >Архив</span
-      >
-      <span
-        @click="e => getType('DXF', e.target)"
-        data-testid="FileWindow-typeIssue-DXF"
-        >DXF</span
-      >
-      <span
-        @click="e => getType('noTies', e.target)"
-        data-testid="FileWindow-typeIssue-noTies"
-        >Без связи</span
-      >
-      <span
-        @click="e => getType('nonType', e.target)"
-        data-testid="FileWindow-typeIssue-nonType"
-        >Без типа</span
-      >
-    </div>
-    <div class="type-issue" data-testid="FileWindow-type-issue-2">
-      <span
-        @click="e => getType('МД', e.target)"
-        data-testid="FileWindow-typeIssue-Media"
-        >Медиа (тип МД)</span
-      >
-      <span
-        @click="e => getType('КД', e.target)"
-        data-testid="FileWindow-typeIssue-Construct"
-      >
-        Конструкторская документация (тип КД)
-      </span>
-      <span
-        @click="e => getType('ЧЖ', e.target)"
-        data-testid="FileWindow-typeIssue-Drawings"
-        >Чертежи (тип ЧЖ)</span
-      >
-      <span
-        @click="e => getType('СД', e.target)"
-        data-testid="FileWindow-typeIssue-OtherDocs"
-      >
-        Сопутствующие документы (тип СД)
-      </span>
+      />
+
+      <YDropdown
+        class="file-window__dropdown"
+        :default-option="state.dropdownDefaultValue"
+        :options="Object.values(state.fileTypeMap)"
+        @change="item => changeParams('typeFile', item)"
+      />
     </div>
 
     <div
-      class="scroll-table"
-      ref="scrollRef"
-      style="height: 600px"
-      data-testid="FileWindow-scroll-table"
+      :class="[
+        { 'in-modal': props.inModal, 'file-window__table-wrapper': true }
+      ]"
     >
+      <SelectFileTable
+        v-if="props.inModal"
+        ref="refTable"
+        class="file-window__table"
+        :documents="filteredDocuments"
+        @push-file="getFilesToClick"
+        @db-push-file="dbPushFile"
+        @key-search="keySearch"
+        @pagination="callPagination"
+        @select="setChecked"
+      />
       <Tables
+        v-else
+        ref="refTable"
+        class="file-window__table"
         :documents="state.filesByParams"
-        search_data=""
-        @pushFile="getFilesToClick"
-        @dbPushFile="dbPushFile"
-        @keySearch="keySearch"
-        data-testid="FileWindow-Tables"
+        @push-file="getFilesToClick"
+        @db-push-file="dbPushFile"
+        @key-search="keySearch"
+        @pagination="callPagination"
       />
     </div>
-    <Loader v-if="state.loader" data-testid="FileWindow-Loader" />
+
+    <YButton
+      size="small"
+      class="add_button"
+      @click="setSelected"
+      v-if="props.inModal"
+      :disabled="!state.checkedDocuments.length"
+    >
+      <YIcon width="16" height="16" name="plus16" />
+      Добавить
+    </YButton>
+
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
 import Tables from '@/components/FileBase/Tables';
 import { handleScroll } from '@/utils/pagination';
-import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useFilesStore } from '@/stores/files';
-import type { IDataTestidProp } from '@/utils/types/types';
+import {
+  FileType,
+  FileCategory,
+  ModelDocuments
+} from '@sep-erp-server/zod-shared';
+import SelectFileTable from '@/components/FileBase/SelectFileTable.vue';
 
 const filesStore = useFilesStore();
-const emit = defineEmits(['getFilesToClick', 'dbPushFile', 'changeEnv']);
+const emits = defineEmits([
+  'getFilesToClick',
+  'dbPushFile',
+  'changeCategoryFilter',
+  'setFiles'
+]);
 
-const props = withDefaults(defineProps<IDataTestidProp>(), {
-  dataTestid: 'FileWindow-root'
+type IPropsFileWindow = {
+  inModal?: boolean;
+  selectedDocuments?: ModelDocuments[];
+};
+
+const props = withDefaults(defineProps<IPropsFileWindow>(), {
+  inModal: false,
+  selectedDocuments: () => []
 });
 
 const state = reactive({
   searchData: '',
   targetLink: null,
-  nowType: 'all',
   searchFileType: '',
+  filterOptions: {
+    category: null,
+    typeFile: null
+  },
+  fileTypeMap: {
+    '': 'Фильтрация по типу',
+    [FileType.MD]: 'Медиа (тип МД)',
+    [FileType.KD]: 'Конструкторская документация (тип КД)',
+    [FileType.CHZ]: 'Чертежи (тип ЧЖ)',
+    [FileType.DXF]: 'DXF',
+    [FileType.SD]: 'Сопутствующие документы (тип СД)'
+  },
   currentParam: '',
   loader: false,
   isScrolling: false,
-  currentPage: 1,
+  currentPage: 0,
   filesByParamsCount: computed(() => filesStore.filesByParamsCount),
-  filesByParams: computed(() => filesStore.filesByParams)
+  filesByParams: computed(() => filesStore.filesByParams),
+  category: ['Все', 'Архив', 'Без связи', 'Без типа'],
+  defaultCategory: 0,
+  dropdownDefaultValue: '',
+  selectedDocuments: [],
+  checkedDocuments: []
 });
 
-const scrollRef = ref(null);
+const filteredDocuments = computed(() =>
+  state.filesByParams.filter(
+    f => !state.selectedDocuments.some(s => s.id === f.id)
+  )
+);
+
 const allFilesLink = ref();
 
+const refTable = ref(null);
+
 const getFilesToClick = file => {
-  emit('getFilesToClick', file);
+  emits('getFilesToClick', file);
 };
 
 const dbPushFile = file => {
-  emit('dbPushFile', file);
+  emits('dbPushFile', file);
 };
 
-const fetchFiles = async () => {
-  filesStore.fetchFilesByParams({
-    ban: state.nowType === 'ban' ? true : false,
+const fetchFiles = async filterOptions => {
+  await filesStore.fetchFilesByParams({
     searchString: state.searchData,
-    currentPage: state.currentPage,
-    currentParam: state.currentParam
+    page: state.currentPage,
+    filterOptions
   });
 };
 
-const getType = async (types, e = state.targetLink) => {
-  if (state.currentParam === types) return;
-  state.loader = true;
-  filesStore.cleaerAllFiles();
-  state.searchData = '';
-  if (state.targetLink) state.targetLink.style.color = 'black';
+const getType = (item: string): FileType =>
+  Object.keys(state.fileTypeMap).find(key => state.fileTypeMap[key] === item);
 
-  state.targetLink = e;
-
-  state.targetLink.style.color = '#0c40dd';
-  state.currentPage = 1;
-  switch (types) {
-    case 'all':
-      state.nowType = 'all';
-      state.currentParam = 'all';
-      break;
-    case 'ban':
-      state.nowType = 'ban';
-      state.currentParam = 'ban';
-      break;
-    default:
-      state.nowType = 'typesFile';
-      state.currentParam = types;
-      break;
+const getCategory = (index: number): FileCategory | null => {
+  if (index === 0) {
+    return null;
   }
-  emit('changeEnv', { nowType: state.nowType });
-  await fetchFiles();
+  return Object.values(FileCategory)[index - 1];
+};
+
+const changeParams = async (type, val): Promise<void> => {
+  refTable.value.scrollToTop();
+  if (type === 'typeFile') {
+    if (state.filterOptions.category === FileCategory.nonType) {
+      state.defaultCategory = state.category[0];
+      state.filterOptions.category = getCategory(0);
+    }
+    state.filterOptions.typeFile = getType(val);
+    state.dropdownDefaultValue = val;
+  }
+
+  if (type === 'categoryFilter') {
+    const category = getCategory(val);
+    if (category === FileCategory.nonType) {
+      state.dropdownDefaultValue = state.fileTypeMap[''];
+      state.filterOptions.typeFile = getType(state.dropdownDefaultValue);
+    }
+    state.defaultCategory = state.category[val];
+    state.filterOptions.category = category;
+  }
+
+  emits('changeCategoryFilter', state.filterOptions.category);
+
+  state.checkedDocuments = [];
+
+  state.loader = true;
+  state.currentPage = 0;
+  filesStore.clearAllFiles();
+
+  await fetchFiles(state.filterOptions);
   state.loader = false;
 };
 
-const keySearch = async str => {
+const keySearch = async (str: string): Promise<void> => {
   if (str === state.searchData) return;
-  state.loader = true;
-  filesStore.cleaerAllFiles();
+  filesStore.clearAllFiles();
   state.searchData = str;
-
-  await fetchFiles();
-  state.loader = false;
+  state.currentPage = 0;
+  await fetchFiles(state.filterOptions);
 };
 
 const paginationFetch = async () => {
   state.loader = true;
   state.currentPage++;
-  const res = await fetchFiles();
+  const res = await fetchFiles(state.filterOptions);
   state.loader = false;
   return res;
 };
 
-const callPagination = event => {
+const callPagination = (event: Event): void => {
+  state.loader = true;
   handleScroll({
     event,
     fetchFunction: paginationFetch,
     filesCount: state.filesByParamsCount,
     allFilesLength: state.filesByParams.length,
     state: state,
-    scrollElement: '.scroll-table',
+    scrollElement: '.file-window__table',
     el: document
   });
+  state.loader = false;
 };
 
-onMounted(async () => {
+const setChecked = files => {
+  state.checkedDocuments = files;
+};
+
+const setSelected = () => {
+  state.selectedDocuments = [
+    ...state.selectedDocuments,
+    ...state.checkedDocuments
+  ];
+  emits('setFiles', state.selectedDocuments);
+  state.checkedDocuments = [];
+};
+
+watch(
+  () => props.selectedDocuments,
+  () => {
+    state.selectedDocuments = props.selectedDocuments;
+  }
+);
+
+onMounted(async (): Promise<void> => {
   state.targetLink = allFilesLink.value;
   state.loader = true;
-  getType('all');
-  filesStore.cleaerAllFiles();
-  await fetchFiles();
+  filesStore.clearAllFiles();
+  await fetchFiles(state.filterOptions);
   state.loader = false;
-
-  scrollRef.value = document.querySelector('.scroll-table');
-  nextTick(() => {
-    if (scrollRef.value) {
-      scrollRef.value.addEventListener('scroll', callPagination);
-    }
-  });
-});
-
-onUnmounted(() => {
-  nextTick(() => {
-    if (scrollRef.value) {
-      scrollRef.value.removeEventListener('scroll', callPagination);
-    }
-  });
+  state.selectedDocuments = props.selectedDocuments;
 });
 </script>
+
+<style scoped>
+.file-window__table-wrapper {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  min-width: calc((100vw - 240px) / 2);
+  background-color: white;
+  border-radius: 15px;
+
+  &.in-modal {
+    min-width: min-content;
+  }
+}
+
+.file-window__switch {
+  gap: 6px;
+  height: 36px;
+  font-size: 14px;
+}
+
+:deep(li.switch-yui-kit-item) {
+  width: initial;
+}
+
+.file-window__filters {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.file-window__dropdown {
+  --width: 354px;
+  margin-left: 15px;
+  font-size: 14px;
+}
+
+.add_button {
+  margin-top: 10px;
+  margin-left: auto;
+}
+</style>

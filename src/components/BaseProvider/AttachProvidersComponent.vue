@@ -1,0 +1,203 @@
+<template>
+  <div class="attach-provider-component">
+    <table class="table-yui-kit" v-if="state.obj.providers.length > 0">
+      <thead class="table-yui-kit__thead">
+        <tr class="table-yui-kit__tr">
+          <th class="table-yui-kit__th colored" width="192">ИНН</th>
+          <th class="table-yui-kit__th colored" width="272">Наименование</th>
+          <th class="table-yui-kit__th colored" width="50"></th>
+        </tr>
+      </thead>
+      <tbody class="table-yui-kit__tbody">
+        <tr
+          class="table-yui-kit__tr"
+          v-for="(provider, i) of state.obj.providers"
+          :key="provider.id"
+        >
+          <td class="table-yui-kit__td">{{ provider.inn }}</td>
+          <td class="table-yui-kit__td">{{ provider.name }}</td>
+          <td class="table-yui-kit__td small center">
+            <YButton
+              class="table-yui-kit__td__delete-button"
+              type="ghost"
+              size="small"
+              @click="deleteProvider(i)"
+            >
+              <YIcon name="delete-small" />
+            </YButton>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <YButton
+      v-if="state.isEdit"
+      @click="state.showSelectProviderModal = true"
+      :class="{
+        'attach-provider-component__btn': true,
+        'no-empty': state.obj.providers?.length
+      }"
+      size="small"
+    >
+      <template v-slot:left-icon>
+        <YIcon width="16" height="16" name="plus" />
+      </template>
+      Добавить из базы
+    </YButton>
+
+    <ModalListProvider
+      v-if="state.showSelectProviderModal"
+      @unmount="state.showSelectProviderModal = false"
+      :default-providers="state.obj.providers"
+      @change="unmountProvidersModal"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { onMounted, reactive, watch } from 'vue';
+import { IAttachProviderComponent } from '@/components/BaseProvider/interfaces/interfaces';
+import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
+
+const props = withDefaults(defineProps<IAttachProviderComponent>(), {
+  editable: false
+});
+
+const state = reactive({
+  isEdit: props.editable,
+  showSelectProviderModal: false,
+  obj: {
+    providers: []
+  }
+});
+
+const obj = defineModel();
+
+onMounted(async () => {
+  state.obj = { providers: obj };
+});
+
+watch(
+  () => props.editable,
+  () => {
+    state.isEdit = props.editable;
+  }
+);
+
+const unmountProvidersModal = (res): void => {
+  state.obj.providers = res;
+};
+
+const deleteProvider = (index: number): void => {
+  state.obj.providers = state.obj.providers.filter((_, i) => i !== index);
+};
+</script>
+
+<style scoped>
+.attach-provider-component {
+  width: 100%;
+  margin-top: 10px;
+
+  & table {
+    overflow: hidden;
+
+    & tr {
+      --cursor: default;
+
+      & .table-yui-kit__td {
+        height: 40px;
+        padding: 3px 8px;
+      }
+
+      & .table-yui-kit__td__delete-button {
+        padding: 0 4px;
+        min-height: 24px;
+        background-color: transparent;
+
+        & .icon-yui-kit {
+          color: var(--red6);
+        }
+
+        &.disabled-yui-kit {
+          &:hover .icon-yui-kit,
+          & .icon-yui-kit {
+            color: var(--grey2);
+          }
+        }
+      }
+
+      & .table-yui-kit__td__add-button {
+        border: none;
+        text-align: center;
+        vertical-align: middle;
+
+        & > div {
+          display: grid;
+          justify-items: center;
+
+          & > button {
+            width: 241px;
+            justify-content: center;
+          }
+        }
+      }
+
+      & th {
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 16.94px;
+        color: #1d2433;
+        text-align: center;
+      }
+
+      & td {
+        font-size: 16px;
+        font-weight: 400;
+        line-height: 19.36px;
+        text-align: left;
+        color: #181818;
+
+        &.center {
+          text-align: center;
+        }
+      }
+    }
+  }
+}
+
+.attach-provider-component__btn {
+  &.no-empty {
+    justify-self: end;
+    margin-top: 15px;
+  }
+}
+
+:deep(
+    table.table-yui-kit tr.table-yui-kit__tr:hover,
+    table.table-yui-kit tr.table-yui-kit__tr.active
+  ) {
+  background-color: transparent;
+}
+
+:deep(button.medium.outline-you-kit) {
+  height: 50px;
+}
+
+:deep(table fieldset.input-yui-kit) {
+  height: 32px;
+  --background: var(--blue18);
+}
+
+:deep(table fieldset.input-yui-kit .input-yui-kit__input) {
+  padding: 6.5px 30px 6.5px 15px;
+}
+
+:deep(.table-yui-kit__tbody .select-list-yui-kit__list) {
+  width: 158px;
+  max-height: max-content;
+}
+
+:deep(.table-yui-kit__tbody .select-list-yui-kit__current) {
+  height: 30px;
+}
+</style>

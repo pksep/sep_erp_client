@@ -1,200 +1,213 @@
 <template>
-  <div :data-testid="props.dataTestid">
-    <div
-      ref="tableContainerRef"
-      :class="`cont scroll-table scrolls-type-490 ${type}`"
-      data-testid="TableMaterial-TableContainer"
-    >
-      <QuickFilter
-        v-if="attention"
-        @attention="unmount_filter_attention"
-        @date_first="unmount_filter_time"
-        @my_object="emit('sortToMyObject')"
-        :hide_filter_responsibil="hide_filter_responsibil"
-        data-testid="TableMaterial-QuickFilter"
-      />
-
-      <table class="type-table" data-testid="TableMaterial-TypeTable">
-        <thead
-          class="fixed_table_10"
-          data-testid="TableMaterial-TypeTable-Tbody"
-        >
-          <tr data-testid="TableMaterial-TypeTable-TableRow">
-            <th
-              :class="width ? width : 'width-350'"
-              data-testid="TableMaterial-TypeTable-Title"
+  <div
+    :class="`material-tables__table ${type}`"
+    @scroll="e => nextTick(() => callPagination(e))"
+    ref="scroll"
+  >
+    <div class="material-tables__table__wrapper">
+      <div class="table-yui-kit__border">
+        <table class="table-yui-kit">
+          <thead class="table-yui-kit__thead">
+            <tr class="table-yui-kit__tr">
+              <th class="table-yui-kit__th colored">
+                {{ title }}
+              </th>
+            </tr>
+            <tr class="table-yui-kit__tr">
+              <td class="table-yui-kit__td table-yui-kit__td-search">
+                <YSearch
+                  placeholder="Поиск по наименованиям"
+                  @input="keySearch"
+                  show-history
+                />
+              </td>
+            </tr>
+          </thead>
+          <MiniLoader v-if="state.loader" />
+          <tbody v-else>
+            <tr
+              v-for="mat in items"
+              :key="mat.id"
+              :class="[
+                'table-yui-kit__tr',
+                { active: isActiveRow(mat).value },
+                { passive: isPassiveRow(mat).value }
+              ]"
+              @click="() => handleClick(mat, type)"
             >
-              {{ title }}
-            </th>
-          </tr>
-          <tr data-testid="TableMaterial-TableTypeRow-Search">
-            <td data-testid="TableMaterial-TableTypeRow-SearchCell">
-              <Search
-                :placeholder="`Поиск по наименованиям`"
-                @unmount="keySearch"
-                data-testid="TableMaterial-TableTypeRow-SearchInput"
-              />
-            </td>
-          </tr>
-        </thead>
-        <MiniLoader
-          v-if="state.loader"
-          data-testid="TableMaterial-MiniLoader"
-        />
-        <tbody v-else data-testid="TableMaterial-TableBody">
-          <tr
-            v-for="mat in items"
-            :class="`td-row ${mat?.ban ? 'del_background' : ''} ${state.activeTd === mat.id ? 'td-row-all' : ''}`"
-            :key="mat.id"
-            @click="
-              e => {
-                emit('clickMat', mat, type);
-                active(mat.id);
-              }
-            "
-            :data-testid="`TableMaterial-TableRow-Material${mat.id}`"
-          >
-            <td :data-testid="`TableMaterial-TableCell-MaterialName${mat.id}`">
-              {{ mat.name
-              }}<span
-                class="exclamation_item"
-                v-if="mat.attention"
-                :data-testid="`TableMaterial-Span-Attention${mat.id}`"
-                >!</span
-              >
-            </td>
-          </tr>
-          <tr data-testid="TableMaterial-TableBody">
-            <td data-testid="TableMaterial-TableCell-Empty">...</td>
-          </tr>
-        </tbody>
-      </table>
+              <td class="table-yui-kit__td">
+                {{ mat.name
+                }}<span class="warning-block" v-if="mat.attention">
+                  <YIcon name="alert-triangle" />
+                </span>
+              </td>
+            </tr>
+            <tr class="table-yui-kit__empty"></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, reactive, ref, toRefs, watch } from 'vue';
+import {
+  onMounted,
+  reactive,
+  ref,
+  toRefs,
+  watch,
+  nextTick,
+  computed,
+  ComputedRef
+} from 'vue';
 import { handleScroll } from '@/utils/pagination';
-import { useMaterialStore } from '@/stores/material';
 import { ITableMaterialProps } from '@/components/Materials/interfaces/interfaces';
+import { MaterialEntitiesTypes } from '@/components/Materials/enums/enums';
 
-const materialStore = useMaterialStore();
-const emit = defineEmits(['unmount_clear_items', 'clickMat', 'sortToMyObject']);
+const emit = defineEmits(['unmountClearItems', 'paginationFunction', 'change']);
+
 const props = withDefaults(defineProps<ITableMaterialProps>(), {
   items: () => [],
   title: '',
   count: 0,
   subtypeMaterialId: null,
   typeMaterialId: null,
+  materialId: null,
   attention: false,
   hide_filter_responsibil: true,
   instans: 0
 });
+
+const state = reactive({
+  isActive: false,
+  loader: false,
+  page: 0,
+  searchString: '',
+  isTableScrolling: false
+});
+
+const scroll = ref<HTMLElement | null>(null);
+
 const {
   items,
   type,
   title,
-  width,
-  attention,
-  hide_filter_responsibil,
   count,
-  pagination_req,
   instans,
   subtypeMaterialId,
-  typeMaterialId
+  typeMaterialId,
+  materialId
 } = toRefs(props);
 
-const state = reactive({
-  page: 1,
-  seatchString: '',
-  loader: false,
-  filterByAttention: false,
-  filterByTime: false,
-  activeTd: null,
-  typeMaterialIdFromProps: null,
-  subtypeMaterialIdFromProps: null
-});
+const isActiveRow = (mat: any): ComputedRef<boolean> => {
+  return computed(() => {
+    if (
+      type.value === MaterialEntitiesTypes.materialType &&
+      !subtypeMaterialId.value
+    ) {
+      return mat.id === typeMaterialId.value;
+    }
 
-const tableContainerRef = ref(null);
+    if (
+      type.value === MaterialEntitiesTypes.materialSubType &&
+      !materialId.value
+    ) {
+      return mat.id === subtypeMaterialId.value;
+    }
+
+    if (type.value === MaterialEntitiesTypes.material) {
+      return mat.id === materialId.value;
+    }
+
+    return false;
+  });
+};
+
+const isPassiveRow = (mat: any) => {
+  return computed(() => {
+    if (
+      type.value === MaterialEntitiesTypes.materialType &&
+      subtypeMaterialId.value
+    ) {
+      return mat.id === typeMaterialId.value;
+    }
+
+    if (
+      type.value === MaterialEntitiesTypes.materialSubType &&
+      materialId.value
+    ) {
+      return mat.id === subtypeMaterialId.value;
+    }
+
+    return false;
+  });
+};
 
 watch(instans, async (newValue, oldValue) => {
   if (newValue !== oldValue) {
     clearPaginationData();
-    state.activeTd = null;
     await updateData();
   }
 });
+
 watch(typeMaterialId, async (newValue, oldValue) => {
   if (
     newValue !== oldValue &&
-    type.value !== 'typeMaterial' &&
-    newValue !== null
+    type.value !== MaterialEntitiesTypes.materialType
   ) {
-    state.typeMaterialIdFromProps = newValue;
-    state.activeTd = null;
     clearPaginationData();
     await updateData();
   }
 });
+
 watch(subtypeMaterialId, async (newValue, oldValue) => {
-  if (newValue !== oldValue && type.value === 'material' && newValue !== null) {
-    state.subtypeMaterialIdFromProps = newValue;
-    state.activeTd = null;
+  if (newValue !== oldValue && type.value === MaterialEntitiesTypes.material) {
     clearPaginationData();
     await updateData();
   }
 });
 
-const unmount_filter_attention = async () => {
-  state.filterByAttention = !state.filterByAttention;
-  emit('unmount_clear_items');
-  await updateData();
+const handleClick = async (entity, type) => {
+  emit('change', {
+    id: entity.id,
+    type,
+    active: isActiveRow(entity).value
+  });
 };
 
-const unmount_filter_time = async () => {
-  state.filterByTime = !state.filterByTime;
-  emit('unmount_clear_items');
-  await updateData();
-};
-
-const active = id => {
-  state.activeTd = id;
+const scrollTop = (): void => {
+  if (!scroll.value) return;
+  scroll.value.scrollTop = 0;
 };
 
 const clearFilters = async () => {
   state.loader = true;
-  state.subtypeMaterialIdFromProps = null;
-  state.typeMaterialIdFromProps = null;
   clearPaginationData();
   await updateData();
   state.loader = false;
 };
 
 const clearPaginationData = () => {
-  state.seatchString = '';
-  state.page = 1;
-  state.filterByTime = false;
-  state.filterByAttention = false;
-  emit('unmount_clear_items');
+  emit('unmountClearItems');
+  scrollTop();
+  state.searchString = '';
+  state.page = 0;
 };
 
 const keySearch = async key => {
   clearPaginationData();
-  state.activeTd = null;
-  state.seatchString = String(key);
+  state.searchString = String(key);
   await updateData();
 };
 
 const updateData = async () => {
   state.loader = true;
-  await materialStore[pagination_req.value]({
+  await emit('paginationFunction', {
     page: state.page,
     instans: instans.value,
-    searchString: state.seatchString,
-    subtypeMaterialId: state.subtypeMaterialIdFromProps,
-    typeMaterialId: state.typeMaterialIdFromProps,
-    filterByAttention: state.filterByAttention,
-    filterByTime: state.filterByTime
+    searchString: state.searchString,
+    subtypeMaterialId: props.subtypeMaterialId,
+    typeMaterialId: props.typeMaterialId
   });
   state.loader = false;
 };
@@ -205,42 +218,75 @@ const paginationFetch = async () => {
   await updateData();
   state.loader = false;
 };
-const callPagination = async event => {
-  state.loader = true;
-  await handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    filesCount: count.value,
-    allFilesLength: items.value.length,
-    state: state,
-    scrollElement: `.${type.value}`,
-    el: document
-  });
 
-  state.loader = false;
+const callPagination = async event => {
+  if (scroll.value.scrollTop > 0) {
+    state.loader = true;
+    await handleScroll({
+      event,
+      fetchFunction: paginationFetch,
+      filesCount: count.value,
+      allFilesLength: items.value.length,
+      state: state,
+      scrollElement: `.${type.value}`,
+      el: document
+    });
+
+    state.loader = false;
+  }
 };
+
 onMounted(async () => {
-  emit('unmount_clear_items');
+  emit('unmountClearItems');
   await updateData();
-  tableContainerRef.value.addEventListener('scroll', callPagination);
 });
+
 defineExpose({
   clearFilters
 });
 </script>
 <style scoped>
-.scroll-table {
-  height: 490px;
-  overflow-y: scroll;
-  direction: none !important;
-  width: max-content;
+div.table-yui-kit__border {
+  width: 26.9vw;
 }
 
-.cont {
-  float: none !important;
+table.table-yui-kit tr.table-yui-kit__tr {
+  & td.table-yui-kit__td-search {
+    border-bottom: 0.5px solid #e2e2e2;
+  }
 }
 
-.scrolls-type-490 {
-  height: 490px !important;
+.table-yui-kit {
+  font-size: 14px;
+  margin-top: 0;
+  border: none;
+  height: 45vh;
+  table-layout: fixed;
+
+  & td {
+    text-align: left;
+  }
+}
+
+.material-tables__table__wrapper {
+  padding: 12px;
+}
+
+.material-tables__table {
+  width: 28.3vw;
+  border-radius: 10px;
+  background: white;
+  overflow-y: auto;
+  height: 58vh;
+}
+
+table.table-yui-kit th.table-yui-kit__th {
+  height: 66px;
+  color: #1d2433;
+  font-size: 14px;
+}
+
+table.table-yui-kit > tbody > tr.table-yui-kit__tr {
+  cursor: pointer;
 }
 </style>

@@ -1,0 +1,186 @@
+<template>
+  <main class="base_contact">
+    <h3>База контактов</h3>
+    <section class="base_contact__content">
+      <div class="base_contact__content__filter">
+        <h3>Фильтрация</h3>
+        <div>
+          <FilterType
+            label="По типу:"
+            placeholder="Тип:"
+            is="companyType"
+            @change="unmountFilterTypes"
+          />
+          <FilterByFeatures
+            class="base_contact__content__filter_component"
+            @unmount="unmountFilterParams"
+            label="По особенностям:"
+            disable-sort-by-own
+          />
+          <div class="divider" />
+          <FilterByCompany
+            @unmount="unmountFilterByCompany"
+            label="По компании:"
+          />
+        </div>
+      </div>
+      <div>
+        <div class="base_contact__content__table">
+          <TableContacts
+            @select="handleSelectContacts"
+            :params="state.params"
+          />
+        </div>
+        <div class="base_contact__content__buttons">
+          <YButton size="small" type="primary" @click="state.showModal = true">
+            <template v-slot:left-icon>
+              <YIcon width="16" height="16" name="plus" />
+            </template>
+            Создать
+          </YButton>
+          <YButton
+            size="small"
+            type="primary"
+            :disabled="!state.selectedIds.length"
+            @click="state.banDialogOpen = true"
+          >
+            <template v-slot:left-icon>
+              <YIcon width="16" height="16" name="archive" />
+            </template>
+            Архив
+          </YButton>
+        </div>
+      </div>
+
+      <ModalContact v-if="state.showModal" @close="state.showModal = false" />
+
+      <BanDialog
+        :dialogOpen="state.banDialogOpen"
+        name="Контакты"
+        @ban="banContact"
+        @cancel="() => (state.banDialogOpen = false)"
+      />
+    </section>
+
+    <Loader v-if="state.loader" />
+  </main>
+</template>
+
+<script setup lang="ts">
+import { computed, reactive } from 'vue';
+import { useAuthStore } from '@/stores/auth';
+import TableContacts from '@/views/Contact/TableContacts.vue';
+import ModalContact from '@/components/Contact/ModalContact.vue';
+import { useContactsStore } from '@/stores/contacts';
+import BanDialog from '@/UI/BanDialog.vue';
+import FilterType from '@/UI/FilterType.vue';
+import { ModelCompany } from '@sep-erp-server/zod-shared/dist/company';
+import FilterByCompany from '@/components/Company/FilterByCompany.vue';
+import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
+
+const authStore = useAuthStore();
+const state = reactive({
+  hasAccess: computed(() =>
+    authStore.hasRoleAccess('contactBase', 'changeEverything')
+  ),
+  showModal: false,
+  banDialogOpen: false,
+  loader: false,
+  selectedIds: [],
+  params: {
+    isSortedByAttention: false,
+    isSortedByDate: false,
+    isSortedByOwn: false,
+    byType: [],
+    companyIds: []
+  }
+});
+
+const contactStore = useContactsStore();
+
+const unmountFilterTypes = async (types: string[]): Promise<void> => {
+  state.params = {
+    ...state.params,
+    byType: types
+  };
+};
+
+const unmountFilterParams = async (params: any): Promise<void> => {
+  state.params = {
+    ...state.params,
+    ...params
+  };
+};
+
+const unmountFilterByCompany = async (
+  companies: ModelCompany[]
+): Promise<void> => {
+  state.params.companyIds = companies.map(c => c.id);
+};
+
+const handleSelectContacts = (ids: number[]): void => {
+  state.selectedIds = ids;
+};
+
+const banContact = async (): Promise<void> => {
+  await contactStore.bulkDeleteContactsById(state.selectedIds);
+  state.selectedIds = [];
+  state.banDialogOpen = false;
+};
+</script>
+
+<style scoped>
+h3 {
+  font-size: 18px;
+  margin-top: 10px;
+  margin-bottom: 15px;
+}
+
+.base_contact__content {
+  display: flex;
+  gap: 13px;
+
+  & .base_contact__content__filter {
+    flex-shrink: 0;
+    width: 467px;
+    height: min-content;
+    border-radius: 5px;
+    background-color: var(--white);
+    padding: 20px;
+
+    & > h3 {
+      margin-top: 0;
+    }
+
+    & > div {
+      display: grid;
+      gap: 15px;
+    }
+
+    & .base_contact__content__filter_component {
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    & .divider {
+      width: 100%;
+      height: 1px;
+      background-color: var(--grey3);
+    }
+  }
+
+  & .base_contact__content__table {
+    border-radius: 5px;
+    background-color: var(--white);
+    padding: 12px;
+  }
+
+  & .base_contact__content__buttons {
+    display: flex;
+    justify-content: end;
+    gap: 10px;
+    margin-top: 15px;
+    height: 40px;
+  }
+}
+</style>

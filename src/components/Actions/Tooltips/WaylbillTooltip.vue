@@ -25,11 +25,11 @@
 <script setup lang="ts">
 import { ITooltipProps } from '@/components/Actions/interfaces/interfaces';
 import { onMounted, reactive } from 'vue';
-import { useProvidersStore } from '@/stores/providers';
+import { useCompanyStore } from '@/stores/company';
 
 const props = withDefaults(defineProps<ITooltipProps>(), {});
 
-const waylbillStore = useProvidersStore();
+const companyStore = useCompanyStore();
 
 const state = reactive({
   loader: false,
@@ -41,7 +41,7 @@ const getWaylbillTooltip = async (
 ): Promise<void | boolean> => {
   if (!waylbillId) return false;
   try {
-    state.entity = await waylbillStore.fetchWaybillById(waylbillId);
+    state.entity = await companyStore.fetchOneCompany(waylbillId);
   } catch (e) {
     console.error(e);
   }

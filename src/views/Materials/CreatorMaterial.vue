@@ -1,0 +1,836 @@
+<template>
+  <main class="editor" v-if="Boolean(state.obj)">
+    <h3 class="editor__headings">{{ props.title }}</h3>
+    <div class="editor__layout">
+      <div class="editor__left">
+        <section class="editor__information">
+          <div class="editor__information-top">
+            <div class="editor__information-inputs">
+              <span>Наименование: </span>
+              <YInput
+                class="initial editor__information-input"
+                v-model="state.obj.name"
+                placeholder="Введите наименование"
+              />
+            </div>
+            <YButton
+              :disabled="props.action !== ActionsEnum.update"
+              type="outline"
+              @click="state.modals.accessoryModal = true"
+            >
+              Принадлежность
+            </YButton>
+            <YButton
+              :disabled="props.action !== ActionsEnum.update"
+              type="outline"
+              @click="state.modals.historyModal = true"
+            >
+              История изменений
+            </YButton>
+            <div class="editor__information-attention">
+              <label
+                class="editor__information-attention__label"
+                for="attention"
+                >Выделить в поиске
+              </label>
+              <YCheckbox size="big" v-model="state.obj.attention" />
+            </div>
+          </div>
+        </section>
+        <section class="editor__specification">
+          <div class="editor__specification__header">
+            <h3 class="editor__headings">Выбор типа и подтипа</h3>
+            <YButton
+              size="small"
+              type="ghost"
+              @click="handleChangeParent"
+              :disabled="
+                !state.subtypeMaterial && props.action === ActionsEnum.create
+              "
+            >
+              {{ !state.editedParent ? 'Изменить' : 'Сбросить' }}
+            </YButton>
+          </div>
+          <div>
+            <SelectMaterialTypeTable
+              title="Тип (Тип профиля заготовки)"
+              :type="PaginationTableTypes.type"
+              :parent-id="state.obj.parentId"
+              :root-parent-id="state.obj.rootParentId"
+              @change="clickMaterialType"
+              :default-selected="
+                state.subtypeMaterial
+                  ? state.typeMaterial
+                  : !state.editedParent && props.action !== ActionsEnum.create
+                    ? state.getOneMaterial?.typeMaterial
+                    : null
+              "
+            />
+            <SelectMaterialTypeTable
+              title="Подтип (Материал заготовки)"
+              :type="PaginationTableTypes.subtype"
+              :parent-id="state.obj.parentId"
+              :root-parent-id="state.obj.rootParentId"
+              @change="clickMaterialSubtype"
+              :default-selected="
+                state.subtypeMaterial ||
+                (!state.editedParent && props.action !== ActionsEnum.create
+                  ? state.getOneMaterial?.subtypeMaterial
+                  : null)
+              "
+            />
+          </div>
+        </section>
+        <section class="editor__additional">
+          <div class="editor__characteristic">
+            <h3 class="editor__headings">Характеристики</h3>
+            <CharacteristicsMaterial v-model="state.characteristics" />
+          </div>
+
+          <div class="editor__parameters">
+            <h3 class="editor__headings">Параметры</h3>
+            <div>
+              <span>Единицы измерения:</span>
+              <label v-if="Boolean(state.obj.unitsMeasurement[0])"
+                ><span>Шт</span>
+                <YCheckbox
+                  v-model="state.obj.unitsMeasurement[0].used"
+                  size="big"
+              /></label>
+              <label v-if="Boolean(state.obj.unitsMeasurement[1])"
+                ><span>л</span>
+                <YCheckbox
+                  v-model="state.obj.unitsMeasurement[1].used"
+                  size="big"
+              /></label>
+              <label v-if="Boolean(state.obj.unitsMeasurement[2])"
+                ><span>кг</span>
+                <YCheckbox
+                  v-model="state.obj.unitsMeasurement[2].used"
+                  size="big"
+              /></label>
+              <label v-if="Boolean(state.obj.unitsMeasurement[3])"
+                ><span>м</span>
+                <YCheckbox
+                  v-model="state.obj.unitsMeasurement[3].used"
+                  size="big"
+              /></label>
+              <label v-if="Boolean(state.obj.unitsMeasurement[4])"
+                ><span>мКуб</span>
+                <YCheckbox
+                  v-model="state.obj.unitsMeasurement[4].used"
+                  size="big"
+              /></label>
+            </div>
+            <table class="table-yui-kit">
+              <thead class="table-yui-kit__thead">
+                <tr class="table-yui-kit__tr">
+                  <th class="table-yui-kit__th colored" width="42%">
+                    Наименование
+                  </th>
+                  <th class="table-yui-kit__th colored" width="22%">ЕИ</th>
+                  <th class="table-yui-kit__th colored" width="34%">
+                    Значение
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="table-yui-kit__tbody">
+                <tr class="table-yui-kit__tr">
+                  <td class="table-yui-kit__td">Срок поставки</td>
+                  <td class="table-yui-kit__td text-center">дн (дни)</td>
+                  <td class="table-yui-kit__td">
+                    <YInputNumber
+                      class="editor__parameters__input initial"
+                      size="small"
+                      v-model="state.obj.deliveryTime"
+                      min="0"
+                    />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="editor__providers">
+            <h3 class="editor__headings">Поставщики</h3>
+            <table class="table-yui-kit" v-if="state.obj.providers.length > 0">
+              <thead class="table-yui-kit__thead">
+                <tr class="table-yui-kit__tr">
+                  <th class="table-yui-kit__th colored" width="193">ИНН</th>
+                  <th class="table-yui-kit__th colored" width="275">
+                    Наименование
+                  </th>
+                  <th class="table-yui-kit__th colored" width="50"></th>
+                </tr>
+              </thead>
+              <tbody class="table-yui-kit__tbody">
+                <tr
+                  class="table-yui-kit__tr"
+                  v-for="provider of state.obj.providers"
+                  :key="provider.id"
+                >
+                  <td class="table-yui-kit__td">{{ provider.inn }}</td>
+                  <td class="table-yui-kit__td">{{ provider.name }}</td>
+                  <td class="table-yui-kit__td small center">
+                    <YButton
+                      type="ghost"
+                      size="small"
+                      @click="unselectProvider(provider.id)"
+                    >
+                      <YIcon name="delete-small" />
+                    </YButton>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <div
+              v-if="state.hasAccess"
+              :class="{ 'justify-end': state.obj.providers.length > 0 }"
+            >
+              <YButton @click="addProvider" size="small">
+                <template v-slot:left-icon>
+                  <YIcon width="16" height="16" name="plus" />
+                </template>
+                Добавить из базы
+              </YButton>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="editor__right">
+        <section class="editor__description">
+          <h3 class="editor__description-headings">Описание / Примечание</h3>
+          <YTextarea
+            class="initial editor__description-textarea"
+            placeholder="Введите описание / примечание"
+            maxlength="250"
+            v-model.trim="state.obj.description"
+          />
+        </section>
+
+        <section class="editor__media">
+          <h3 class="editor__description-headings">Медиа файлы</h3>
+          <AttachFileComponent v-model="state.obj.documents" editable />
+        </section>
+      </div>
+    </div>
+    <ButtonSaveAndCancel
+      @save="save"
+      exit-path="/basematerial"
+      :type="props.is"
+      :action="props.action"
+      :name="state.obj.name"
+    />
+    <ModalBaseFiles
+      v-if="state.modals.fileModal"
+      :fileArrModal="state.obj.documents"
+      @unmount="unmountFileModal"
+      @close="closeFileModal"
+      :search="state.obj.designation"
+    />
+
+    <ModalListProvider
+      v-if="state.modals.showProvider"
+      @unmount="state.modals.showProvider = false"
+      :default-providers="state.obj.providers"
+      @change="unmountProviderModal"
+    />
+
+    <ModalHistoryAction
+      v-if="state.modals.historyModal"
+      :open="state.modals.historyModal"
+      @close="state.modals.historyModal = false"
+      :type="props.is"
+      :object-id="state.obj.id"
+      :name="state.historyActionName"
+    />
+
+    <YDialog
+      v-if="state.modals.accessoryModal"
+      width="655px"
+      height="649px"
+      class="editor__information-accessory"
+      :open="state.modals.accessoryModal"
+      @close="state.modals.accessoryModal = false"
+    >
+      <NodeTable :file="state.obj.accessory" />
+    </YDialog>
+  </main>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted, reactive, watch } from 'vue';
+import { showMessage } from '@/utils';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { useAuthStore } from '@/stores/auth';
+import { useUsersStore } from '@/stores/users';
+import { sha256 } from 'js-sha256';
+import { useMaterialStore } from '@/stores/material';
+
+import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
+import ModalListProvider from '@/components/BaseProvider/ModalListProvider.vue';
+import SelectMaterialTypeTable from '@/views/Materials/SelectMaterialTypeTable.vue';
+import CharacteristicsMaterial from '@/views/Materials/CharacteristicsMaterial.vue';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
+import NodeTable from '@/components/FileBase/NodeTable.vue';
+import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
+
+import { ActionsEnum } from '@/layouts/enums/enums';
+import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import type { ICreatorProps } from '@/layouts/interfaces/interfaces';
+import type {
+  ModelTypeMaterial,
+  ModelSubtypeMaterial
+} from '@sep-erp-server/zod-shared';
+
+const usersStore = useUsersStore();
+const authStore = useAuthStore();
+
+const props = withDefaults(defineProps<ICreatorProps>(), {});
+const materialStore = useMaterialStore();
+
+const state = reactive({
+  formData: null,
+  obj: null,
+  characteristics: {
+    density: {
+      used: true,
+      edizmId: 9,
+      znach: 0,
+      shortName: 'kg/m3'
+    },
+    length: {
+      used: false,
+      edizmId: 6,
+      znach: 0,
+      shortName: 'mm'
+    },
+    width: {
+      used: false,
+      edizmId: 6,
+      znach: 0,
+      shortName: 'mm'
+    },
+    height: {
+      used: false,
+      edizmId: 6,
+      znach: 0,
+      shortName: 'mm'
+    },
+    wallThickness: {
+      used: false,
+      edizmId: 6,
+      znach: 0,
+      shortName: 'mm'
+    },
+    outsideDiameter: {
+      used: false,
+      edizmId: 6,
+      znach: 0,
+      shortName: 'mm'
+    },
+    thickness: {
+      used: false,
+      edizmId: 6,
+      znach: 0,
+      shortName: 'mm'
+    },
+    areaCrossSectional: {
+      used: false,
+      edizmId: 8,
+      znach: 0,
+      shortName: 'm2'
+    }
+  },
+  hashObjet: {},
+  idWithThisName: -1,
+  getLinkId: computed(() => materialStore.getLinkId),
+  modals: {
+    fileModal: false,
+    showProvider: false,
+    historyModal: false,
+    accessoryModal: false
+  },
+  editedParent: false,
+  getUsers: computed(() => usersStore.getUsers),
+  hasAccess: computed(() =>
+    authStore.hasRoleAccess('baseMaterial', 'changeEverything')
+  ),
+  getOneMaterial: computed(() => materialStore.getOneMaterial),
+  historyActionName: computed(() => [
+    {
+      key: 'Тип обьекта:',
+      value: 'Материал'
+    }
+  ]),
+  typeMaterial: null,
+  subtypeMaterial: null
+});
+
+const emits = defineEmits(['save']);
+
+const obj = defineModel<any>();
+
+const unmountFileModal = (res): void => {
+  if (res)
+    state.obj.documents = res.map(file => ({
+      ...file,
+      path: file.path.includes(PATH_TO_FILE_CDN)
+        ? file.path
+        : PATH_TO_FILE_CDN + file.path
+    }));
+
+  closeFileModal();
+};
+
+const closeFileModal = () => (state.modals.fileModal = false);
+
+const unmountProviderModal = (res): void => {
+  state.obj.providers = res;
+};
+
+const clickMaterialType = (type: ModelTypeMaterial): void => {
+  if (state.obj.rootParentId === type.id) {
+    state.typeMaterial = null;
+    state.subtypeMaterial = null;
+  } else {
+    state.typeMaterial = type;
+  }
+  if (!state.editedParent && props.action !== ActionsEnum.create) return;
+
+  state.obj.rootParentId = state.obj.rootParentId === type.id ? 0 : type.id;
+  state.obj.parentId = 0;
+
+  Object.entries(state.characteristics).forEach(([key]) => {
+    if (key !== 'density') state.characteristics[key].used = false;
+  });
+
+  Object.entries(type.characteristics).forEach(([key]) => {
+    if (type.characteristics[key]?.znach === 'permanent')
+      state.characteristics[key].used = true;
+  });
+};
+
+const clickMaterialSubtype = (
+  subtype: ModelSubtypeMaterial & { type: any }
+) => {
+  if (!state.editedParent && props.action !== ActionsEnum.create) return;
+  state.subtypeMaterial = subtype;
+  state.typeMaterial = subtype.type;
+  state.obj.parentId = subtype.id;
+  state.obj.rootParentId = subtype.type.id;
+  state.characteristics.density.znach = Number(subtype.density) || 0;
+};
+
+const handleChangeParent = () => {
+  state.obj.parentId = !state.editedParent
+    ? 0
+    : state.getOneMaterial.subtypeMaterial.id;
+
+  state.obj.rootParentId = !state.editedParent
+    ? 0
+    : state.getOneMaterial.typeMaterial.id;
+
+  if (state.editedParent) {
+    state.obj.name = state.getOneMaterial.name;
+  }
+
+  state.typeMaterial = null;
+  state.subtypeMaterial = null;
+  if (props.action === ActionsEnum.create) {
+    state.editedParent = !state.editedParent;
+  }
+
+  state.editedParent = !state.editedParent;
+};
+
+const checkNameUniq = async () => {
+  const hash = sha256(state.obj.name);
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    state.idWithThisName = state.hashObjet[hash];
+  } else {
+    const result = await materialStore.checkNameUniq(state.obj.name);
+    state.idWithThisName = result;
+    state.hashObjet[hash] = result;
+  }
+};
+
+const save = async (): Promise<void> => {
+  if (!state.obj.parentId) return showMessage('', 'Выберите Подтип', 'w');
+
+  if (state.obj.name.length < 3)
+    return showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
+  await checkNameUniq();
+  if (
+    state.idWithThisName &&
+    (state.obj.id !== state.idWithThisName ||
+      props.action !== ActionsEnum.update)
+  )
+    return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+  if (!state.formData) state.formData = new FormData();
+
+  if (props.action === ActionsEnum.update) {
+    state.formData.append('id', state.obj.id);
+  }
+
+  state.formData.append('name', state.obj.name);
+  state.formData.append('deliveryTime', state.obj.deliveryTime);
+  state.formData.append('mountUsed', state.obj.mountUsed);
+  state.formData.append('min_remaining', state.obj.min_remaining);
+  state.formData.append('description', state.obj.description);
+  state.formData.append('attention', state.obj.attention);
+  state.formData.append('subtypeMaterialId', state.obj.parentId);
+  state.formData.append('rootParentId', state.obj.rootParentId);
+  state.formData.append(
+    'characteristics',
+    JSON.stringify(state.characteristics)
+  );
+  state.formData.append(
+    'units_measurement',
+    JSON.stringify(state.obj.unitsMeasurement)
+  );
+  state.formData.append(
+    'companyIds',
+    JSON.stringify(state.obj.providers.map(p => p.id))
+  );
+
+  const files = state.obj.documents.map(file => file.id);
+  state.formData.append('file_base', JSON.stringify(files));
+
+  emits('save', state.formData);
+
+  state.formData = null;
+};
+
+const addProvider = () => {
+  state.modals.showProvider = true;
+};
+
+watch(
+  () => state.obj?.unitsMeasurement,
+  () => {
+    if (state.obj?.unitsMeasurement.every(u => !u.used)) {
+      setTimeout(() => {
+        state.obj.unitsMeasurement[0].used = true;
+      }, 100);
+    }
+  },
+  { deep: true }
+);
+
+onMounted(async () => {
+  state.obj = Object.assign(obj.value, {});
+  if (obj.value['characteristics']) {
+    state.characteristics = obj.value['characteristics'];
+  }
+  if (state.obj.typeMaterial?.characteristics) {
+    Object.entries(state.obj.typeMaterial.characteristics).forEach(([key]) => {
+      if (state.obj.typeMaterial.characteristics[key]?.znach === 'permanent')
+        state.characteristics[key].used = true;
+    });
+  }
+});
+</script>
+
+<style scoped>
+:global(.container) {
+  margin-bottom: 0;
+  padding-right: 0;
+  margin-right: 24px;
+}
+
+.editor {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+
+.editor__additional {
+  background: var(--white);
+  padding: 15px;
+  min-height: calc(100vh - 409px);
+
+  & h3 {
+    margin: 0;
+  }
+
+  & .editor__parameters {
+    display: grid;
+    align-content: start;
+    gap: 15px;
+    margin-top: 20px;
+
+    & .editor__parameters__input {
+      --background: var(--blue9);
+      width: 100%;
+      max-width: 160px;
+    }
+
+    & label span {
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 19.36px;
+    }
+
+    & > div {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+
+      & > span {
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 19.36px;
+        color: var(--blue1);
+      }
+
+      & label {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 400;
+        line-height: 19.36px;
+        color: var(--black);
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+    }
+  }
+
+  & .editor__characteristic {
+    display: grid;
+    gap: 15px;
+  }
+
+  & .editor__providers {
+    margin-top: 20px;
+    display: grid;
+    gap: 10px;
+
+    & > div {
+      display: flex;
+    }
+  }
+
+  & table.table-yui-kit {
+    overflow: hidden;
+    & .table-yui-kit__tr {
+      height: 40px;
+
+      & .table-yui-kit__th {
+        padding-block: 10px;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 16.94px;
+        color: #1d2433;
+      }
+
+      & td.table-yui-kit__td {
+        padding: 3px 8px;
+        text-align: left;
+
+        &.small {
+          padding-block: 0;
+        }
+
+        &.center {
+          display: flex;
+          justify-content: center;
+        }
+
+        &.text-center {
+          text-align: center;
+        }
+
+        & button.button-yui-kit {
+          padding: 2px;
+          margin: 0;
+
+          & .icon-yui-kit {
+            color: var(--color, var(--red5));
+          }
+        }
+      }
+    }
+  }
+}
+
+.justify-end {
+  justify-content: end;
+}
+
+.editor__table-document {
+  margin-block: 5px;
+}
+
+:deep(.editor__parameters .checkbox-yui-kit) {
+  margin: 0;
+}
+
+.editor__specification {
+  & .editor__specification__header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  h3 {
+    margin: 0;
+  }
+
+  background: var(--white);
+  padding: 15px;
+  min-height: calc(100vh - 460px);
+
+  & > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+  }
+}
+
+:deep(.editor__specification__header button.button-yui-kit) {
+  min-height: 30px;
+  padding: 6.5px 13px;
+  line-height: 16.94px;
+}
+
+.editor__description-headings {
+  margin: 0;
+  font-size: 18px;
+}
+
+.editor__media__btn {
+  justify-self: end;
+}
+
+.editor__media__dnd {
+  height: 64px;
+  background: #f8f9fd !important;
+  border-radius: 5px;
+}
+
+.editor__layout {
+  display: grid;
+  align-items: start;
+  grid-template-columns: 2fr 0.9fr;
+  gap: 20px;
+  margin-bottom: 100px;
+
+  & .editor__left {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: 1fr 1fr;
+
+    & .editor__information-inputs {
+      display: grid;
+      gap: 15px;
+      margin-right: 5px;
+
+      & span {
+        height: 18px;
+      }
+    }
+  }
+
+  & .editor__right {
+    .editor__description {
+      .editor__description-textarea {
+        height: 137px;
+        margin-top: 10px;
+        & :deep(.input-yui-kit__input) {
+          border: inherit;
+          border-radius: 0;
+          height: 100%;
+        }
+      }
+    }
+
+    .editor__media {
+      margin-top: 20px;
+      display: grid;
+      align-content: start;
+      padding: 15px;
+      gap: 10px;
+      background: var(--white);
+      min-height: calc(100vh - 460px);
+    }
+  }
+}
+
+.editor__information {
+  grid-column: 1 / span 2;
+  display: grid;
+  row-gap: 15px;
+  padding: 20px;
+  background: var(--white);
+}
+
+.editor__information-top {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.editor__information-attention {
+  display: inline-grid;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 5px;
+  height: 40px;
+  margin-left: 5px;
+}
+
+.editor__information-attention__label {
+  font-size: 16px;
+  color: var(--text-black);
+  margin: 0;
+  font-weight: normal;
+}
+
+:deep(.specification-dialog__card) {
+  width: 220px;
+  margin-right: 0;
+}
+
+.editor__information-input {
+  margin: 0;
+  --background: #f8f9fd !important;
+  width: 520px;
+}
+
+.editor__headings {
+  margin: 10px 0 0 0;
+  font-size: 18px;
+}
+
+.editor__information-accessory {
+  --background: var(--white);
+
+  &:deep(.dialog-yui-kit__dialog-content) {
+    display: block !important;
+    padding: 0 !important;
+  }
+}
+
+:deep(.editor__information-top button.button-yui-kit) {
+  height: 40px;
+  padding: 11.5px 13px;
+  text-align: center;
+  justify-content: center;
+  letter-spacing: 0.08px;
+  margin-bottom: 2px;
+}
+
+:global(.dnd-yui-kit__label) {
+  margin: 0;
+}
+
+:global(.dnd-yui-kit) {
+  --background: #f8f9fd !important;
+}
+</style>

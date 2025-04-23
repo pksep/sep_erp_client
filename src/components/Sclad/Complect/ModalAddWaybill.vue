@@ -1854,10 +1854,11 @@
       :data-testid="`ModalAddWaybill-ControlButtons-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalDescription
-      v-if="state.description"
-      :key="state.descriptionKey"
+      v-if="state.modalDescription"
+      :openModal="state.modalDescription"
       :parametrs="state.description"
-      :data-testid="`ModalAddWaybill-ControlButtons-ModalDescription${state.descriptionKey}`"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalDescription`"
+      @close="state.modalDescription = false"
     />
     <ModalDetal
       v-if="state.parametrsDetal"
@@ -1913,6 +1914,7 @@
       :id="state.selectIzd?.id"
       :key="state.modalNeedShipKey"
       :type="state.typeSelectIzd"
+      :acess="state.hasAcess"
       v-if="state.modalNeedShipKey && state.selectIzd"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalNeedShipmentsToSclad${state.typeSelectIzd}`"
     />
@@ -1939,24 +1941,24 @@ import print from 'print-js';
 import { showMessage } from '@/utils/';
 import { random } from 'lodash';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import ModalDescription from '@/UI/ModalDescription';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalWorker from '@/components/Sclad/ModalWorker';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import TableZag from '@/components/Metalloworking/TableZag';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import ModalShipments from '@/components/IssueShipment/ModalShipments';
-import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing';
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
-import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
+import ModalDescription from '@/UI/ModalDescription.vue';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalWorker from '@/components/Sclad/ModalWorker.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import TableZag from '@/components/Metalloworking/TableZag.vue';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing.vue';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { useAuthStore } from '@/stores/auth';
-import { useBuyerStore } from '@/stores/buyer';
+import { useCompanyStore } from '@/stores/company';
 import { useAssembleStore } from '@/stores/assemble';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { useMetalworkingStore } from '@/stores/metaloworking';
@@ -1971,13 +1973,14 @@ import {
   openInNewTab,
   EntityTypes,
   dataFormat,
-  dateToFormat
+  dateToFormat,
+  EnumCompanyType
 } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
-import ModalHistoryAction from '@/components/ModalHistoryAction.vue';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 
 const stockOrderStore = useStockOrderStore();
-const buyerStore = useBuyerStore();
+const companyStore = useCompanyStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
 const scladStore = useScladStore();
@@ -2020,7 +2023,7 @@ const state = reactive({
   itemFiles: [],
 
   description: null,
-  descriptionKey: random(1, 999),
+  modalDescription: false,
 
   myCount: 0,
 
@@ -2052,9 +2055,9 @@ const state = reactive({
   shipmentsList: [],
   avaPath: '',
   setToScladKits: false,
-
+  isWatchCount: true,
   showZagParam: false,
-  allBuyer: computed(() => buyerStore.allBuyer),
+  allBuyer: computed(() => companyStore.allCompanies),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   ),
@@ -2066,30 +2069,34 @@ const { sortedShipmentsAndWorkings, counAllKolvoIzd } =
 
 watch(
   () => state.myCount,
-  newVal => {
+  async newVal => {
     const maxMeKol = moreMinusNum(state.actualScladShips - state.ass.collected);
+    if (state.isWatchCount) {
+      state.isWatchCount = false;
+      if (newVal > maxMeKol) {
+        state.myCount = maxMeKol;
+        showMessage(
+          '',
+          'Скомплектованных наборов не может быть больше заказанных + скомплектованных наборов',
+          'w'
+        );
+      } else if (newVal < 1) {
+        state.myCount = 1;
+        showMessage(
+          '',
+          'Скомплектованных наборов не может быть меньше единицы',
+          'w'
+        );
+      }
+      await nextTick();
+      state.isWatchCount = true;
 
-    if (newVal > maxMeKol) {
-      state.myCount = maxMeKol;
-      return showMessage(
-        '',
-        'Скомплектованных наборов не может быть больше заказанных + скомплектованных наборов',
-        'w'
-      );
-    } else if (newVal < 1) {
-      state.myCount = 1;
-      return showMessage(
-        '',
-        'Скомплектованных наборов не может быть меньше единицы',
-        'w'
-      );
+      state.isAllKompillet = true;
+
+      state.miniLoader = true;
+      watchCountsForComplit();
+      setTimeout(() => (state.miniLoader = false), 1000);
     }
-
-    state.isAllKompillet = true;
-
-    state.miniLoader = true;
-    watchCountsForComplit();
-    setTimeout(() => (state.miniLoader = false), 1000);
   }
 );
 
@@ -2227,9 +2234,9 @@ const openDocuments = work => {
   } else showMessage('', 'Документов нет', 'w');
 };
 
-const openDescription = (desc = 'нет описания') => {
-  state.description = desc ? desc : 'Нет описания';
-  state.descriptionKey = random(1, 999);
+const openDescription = (desc: string) => {
+  state.description = desc;
+  state.modalDescription = true;
 };
 
 const printInit = () => {
@@ -2394,7 +2401,9 @@ const initFetch = async () => {
   counAllKolvoIzd(izd);
   sortedShipmentsAndWorkings(izd, wokring);
 
-  await buyerStore.fetchAllBuyers(true);
+  await companyStore.fetchAllCompaniesPagination({
+    filterByTypes: [EnumCompanyType.buyer]
+  });
 
   state.actualScladShips = moreMinusNum(
     state.ass.kolvo_shipments - state.ass.kolvo_create

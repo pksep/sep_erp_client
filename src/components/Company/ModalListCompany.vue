@@ -1,0 +1,219 @@
+<template>
+  <YModal
+    :open="state.openModal"
+    @close="closeModal"
+    class="modal-companies right-menu-modal"
+  >
+    <div class="modal-companies-content">
+      <h3>Компании</h3>
+
+      <SelectCompanyTable
+        @select="selectCompany"
+        :selected-companies="state.selectedCompanies"
+      />
+
+      <table class="table-yui-kit" v-if="state.selectedCompanies.length > 0">
+        <thead class="table-yui-kit__thead">
+          <tr class="table-yui-kit__tr">
+            <th class="table-yui-kit__th colored" width="765">Наименование</th>
+            <th class="table-yui-kit__th colored" width="50"></th>
+          </tr>
+        </thead>
+        <tbody class="table-yui-kit__tbody">
+          <tr
+            class="table-yui-kit__tr"
+            v-for="company of state.selectedCompanies"
+            :key="company.id"
+          >
+            <td class="table-yui-kit__td table-yui-kit__td-left">
+              {{ company.name
+              }}<span class="warning-block small" v-if="company.attention">
+                <YIcon name="alert-triangle" width="16" height="16" />
+              </span>
+            </td>
+            <td class="table-yui-kit__td center" @click="unselect(company.id)">
+              <YButton type="ghost" size="small">
+                <YIcon name="delete-small" />
+              </YButton>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="base-modal__footer">
+        <div class="base-modal__section-button-return">
+          <YButton @click="closeModal" type="outline"> Отменить </YButton>
+          <YButton @click="unmountCompanies"> Добавить </YButton>
+        </div>
+      </div>
+    </div>
+  </YModal>
+</template>
+<script setup lang="ts">
+/**
+ * [TemplateDiscovery]:
+ * /filebase
+ * [DiscoveryConditions]:
+ * Кликнул на 'Присвоить к...' -> Присвоить к Поставщику
+ */
+
+import { computed, onMounted, reactive, watch } from 'vue';
+import { useAuthStore } from '@/stores/auth';
+import { ModelCompany } from '@sep-erp-server/zod-shared/dist/company';
+import SelectCompanyTable from '@/components/Company/SelectCompanyTable.vue';
+
+type ModalListCompany = {
+  defaultCompanies: ModelCompany[];
+};
+
+const props = withDefaults(defineProps<ModalListCompany>(), {
+  defaultCompanies: () => []
+});
+
+const emits = defineEmits(['unmount', 'change']);
+const authStore = useAuthStore();
+
+const state = reactive({
+  openModal: false,
+  selectedCompanies: [],
+  hasAccess: computed(() =>
+    authStore.hasRoleAccess('companyBase', 'changeEverything')
+  )
+});
+
+const selectCompany = (companies: ModelCompany[]) => {
+  state.selectedCompanies = [...companies];
+};
+
+watch(
+  () => props.defaultCompanies,
+  () => {
+    state.selectedCompanies = props.defaultCompanies;
+  }
+);
+
+const unselect = (id: number) => {
+  state.selectedCompanies = state.selectedCompanies.filter(p => p.id !== id);
+};
+
+const unmountCompanies = () => {
+  emits('change', state.selectedCompanies);
+  closeModal();
+};
+
+const closeModal = () => {
+  state.openModal = false;
+
+  setTimeout(() => {
+    emits('unmount');
+  }, 100);
+};
+
+onMounted(async () => {
+  state.selectedCompanies = props.defaultCompanies;
+  state.openModal = true;
+});
+</script>
+
+<style scoped>
+.modal-companies {
+  width: 1123px;
+  height: 100%;
+  overflow-y: scroll;
+
+  & .modal-companies-content {
+    display: grid;
+    justify-items: left;
+    gap: 15px;
+    padding: 30px;
+
+    & > h3 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 24.2px;
+    }
+
+    & > h4 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 21.78px;
+    }
+  }
+
+  & .modal-companies-content:after {
+    content: '';
+    display: block;
+    height: 97px;
+  }
+}
+
+table.table-yui-kit {
+  margin-top: 20px;
+
+  & th.table-yui-kit__th {
+    font-size: 14px;
+  }
+
+  & td.table-yui-kit__td {
+    padding: 3px 8px;
+
+    &.table-yui-kit__td-left {
+      text-align: left;
+    }
+
+    & button.button-yui-kit {
+      padding: 2px;
+
+      & .icon-yui-kit {
+        color: var(--color, var(--red5));
+      }
+    }
+  }
+
+  .warning-block {
+    margin-top: 1px;
+  }
+}
+
+.base-modal__footer {
+  position: fixed;
+  bottom: 0;
+  background-color: var(--white);
+  padding-bottom: 30px;
+}
+
+.base-modal__section-button-return {
+  display: grid;
+  place-content: center;
+  grid-auto-flow: column;
+  background: var(--white);
+  box-shadow: 0 0 22px 0 #00000012;
+  padding: 15px;
+  gap: 20px;
+  width: 1056px;
+}
+
+.center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.table-yui-kit {
+  overflow: hidden;
+}
+
+.badges {
+  display: flex;
+  margin: 0;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+table.table-yui-kit td.table-yui-kit__td div.badges > div {
+  margin: 0;
+}
+</style>

@@ -1,121 +1,259 @@
 <template>
-  <div data-testid="Actions">
-    <h3 data-testid="Actions-Title-UserActions">Действия пользователей</h3>
-    <div class="main-block" data-testid="Actions-BlockMain">
-      <div class="filters" data-testid="Actions-Filters">
-        <div class="filter-resp" data-testid="Actions-Button-FilterResponse">
-          <button
-            data-testid="Actions-Button-ClearFilters"
-            class="btn-small btn-del"
-            @click="clearFilters"
+  <BasePage class="actions">
+    <template #title>Действия пользователей</template>
+
+    <template #default>
+      <div class="actions__content">
+        <div class="actions__filters">
+          <YCalendar
+            class="actions__calendar"
+            is-range
+            :range
+            @change="handleChange"
+          />
+
+          <YBaseFilter
+            title="Сотрудники:"
+            default-option="Все"
+            :options="state.optionsUser"
+            is-show-mini-options
+            is-posible-to-clear
+            v-model="state.choosenUser"
+            class="actions__select"
+            @click="unmountClickUserFilter"
+          />
+
+          <YButton
+            :disabled="state.isDefaultValue"
+            class="actions__button"
+            @click="resetFilters"
           >
-            Сбросить фильтры
-          </button>
+            Сбросить
+          </YButton>
         </div>
-        <div
-          class="filter-resp-body"
-          data-testid="Actions-Button-FilterResponse-Body"
-        >
-          <div
-            class="filter-resp"
-            data-testid="Actions-Button-FilterResponse-User"
-          >
-            <strong
-              data-testid="Actions-Label-ResponsibleUser"
-              style="margin-left: 20px"
-              >Сотрудник:</strong
-            >
-            <img
-              data-testid="Actions-Image-SelectUser"
-              src="@/assets/img/link.jpg"
-              @click="selectUser('filter_responsible')"
-              class="link_img"
-              alt="Показать"
-            />
-          </div>
+
+        <div class="actions__row">
+          <CategoriesFilters
+            ref="categoriesRef"
+            class="actions__categories"
+            v-model="state.choosenCategory"
+          />
+
+          <TableActionNew
+            :actions="getActions"
+            ref="tableRef"
+            class="actions__table"
+            @unmount-scroll="formatedCallPagination"
+          />
         </div>
-        <MiniNavigation
-          data-testid="Actions-Component-MiniNavigation"
-          @unmount="filterType"
-          :arr-data="state.listEntity"
-          :pos="'y'"
-        />
       </div>
 
-      <TableAction
-        data-testid="Actions-Component-TableAction"
-        ref="tableActionRef"
-        :responsible-user-id="state.responsibleUserId"
-        :actions="state.actions"
-        :type="state.entityType"
-        :type-objects="ActionEntityTypes"
+      <Loader data-testid="Actions-Component-Loader" v-if="state.loader" />
+
+      <ModalUsersList
+        :open-modal="state.isShowUserChose"
+        :get_one="false"
+        :users-list="choosenIdUser"
+        @unmount="unmountChooseUser"
+        @close="unmountCloseChooseUserModal"
       />
-    </div>
-    <ModalUsersList
-      v-if="state.keyModalUser"
-      :key="state.keyModalUser"
-      :get_one="true"
-      @unmount="unmountUser"
-      :data-testid="`Actions-Component-ModalUsersList${state.keyModalUser}`"
-    />
-    <Loader data-testid="Actions-Component-Loader" v-if="state.loader" />
-  </div>
+    </template>
+  </BasePage>
 </template>
 <script setup lang="ts">
-import ModalUsersList from '@/components/Users/ModalListUser';
-import TableAction from '@/components/Actions/TableAction';
-import { reactive, ref } from 'vue';
-import { random } from 'lodash';
-import { ActionEntityTypes, ModelUser } from '@sep-erp-server/zod-shared';
-import { useI18n } from 'vue-i18n';
+import ModalUsersList from '@/components/Users/ModalListUser.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import useCalendar from '@/extensions/use-calendar';
+import { TChooseActionEntityTypes } from '@/components/Actions/interfaces/interfaces';
+import {
+  computed,
+  onMounted,
+  reactive,
+  toRaw,
+  useTemplateRef,
+  watchEffect
+} from 'vue';
+import useActionTable from '@/extensions/actions/use-action-table';
+import { TCroppedUser } from '@/stores/interfaces/users';
+import { IRangeForDatePicker, OptionsObject } from 'sep-yui';
+import { isEqual } from 'lodash';
+import getUTCDate from '@/utils/date/get-utc-date';
+import CategoriesFilters from '@/components/Actions/CategoriesFilters.vue';
+import TableActionNew from '@/components/Actions/TableActionNew.vue';
 
-const { t } = useI18n();
-
-const state = reactive({
-  listEntity: Object.keys(ActionEntityTypes).map(el => t(`entityNames.${el}`)),
-  loader: false,
-  keyModalUser: 0,
-  responsibleUserId: null,
-  entityType: null,
-  actions: [],
-  selectUserIndex: null
+const defaultDate: IRangeForDatePicker = {
+  start: new Date(2021, 0, 1),
+  end: new Date()
+};
+const { range, handleChange } = useCalendar({
+  defaultRange: defaultDate
 });
 
-const tableActionRef = ref(null);
+const choosenIdUser = computed(() => state.choosenUser.map(id => Number(id)));
 
-/**
- * set_for_kits - Для выбора исполнителя для набора, передается с индексом
- * filter_responsible - пользователь по которому будут отсортированы наборы
- */
-const selectUser = (typeOpen = 'set_for_kits', inx = null): void => {
-  if (typeOpen === 'set_for_kits') state.selectUserIndex = inx;
-  state.keyModalUser = random(1, 999);
+const state = reactive<{
+  choosenCategory: TChooseActionEntityTypes;
+  optionsUser: OptionsObject[];
+  choosenUser: string[];
+  isShowUserChose: boolean;
+  isDefaultValue: boolean;
+  loader: boolean;
+}>({
+  choosenCategory: 'all',
+  choosenUser: [],
+  isDefaultValue: true,
+  isShowUserChose: false,
+  optionsUser: [],
+  loader: false
+});
+
+const { clearActions, fetchActions, callPagination, page, getActions } =
+  useActionTable({
+    loader: state.loader,
+    dateRange: range.value
+  });
+
+const categoriesRef =
+  useTemplateRef<InstanceType<typeof CategoriesFilters>>('categoriesRef');
+const tableRef =
+  useTemplateRef<InstanceType<typeof TableActionNew>>('tableRef');
+
+const changeFilters = async (): Promise<void> => {
+  state.loader = true;
+  clearActions();
+  const type = state.choosenCategory === 'all' ? null : state.choosenCategory;
+  const usersIds = state.choosenUser.length
+    ? state.choosenUser.map(id => Number(id))
+    : undefined;
+
+  const requestRange: IRangeForDatePicker = {
+    start: range.value.start
+      ? getUTCDate(range.value.start)
+      : new Date(2000, 0, 1),
+    end: range.value.end ? getUTCDate(range.value.end) : new Date()
+  };
+
+  await fetchActions({
+    type_object: type,
+    responsible_id: usersIds,
+    rangeDate: requestRange
+  });
+
+  state.loader = false;
 };
 
-const clearFilters = (): void => {
-  tableActionRef.value.clearMarksFilters();
-  state.responsibleUserId = null;
-  state.entityType = 1;
-  filterType(1);
+const unmountChooseUser = (value: TCroppedUser[]): void => {
+  state.optionsUser = value.map(user => ({
+    key: String(user.id),
+    value: user.login
+  }));
+
+  state.choosenUser = value.map(user => String(user.id));
 };
 
-const filterType = (type: number) =>
-  type === 1
-    ? (state.entityType = null)
-    : (state.entityType = Object.keys(ActionEntityTypes)[type - 2]);
-
-const unmountUser = async (user: ModelUser): Promise<void> => {
-  state.responsibleUserId = user?.id;
+const unmountClickUserFilter = (): void => {
+  state.isShowUserChose = true;
 };
+
+const unmountCloseChooseUserModal = (): void => {
+  state.isShowUserChose = false;
+};
+
+watchEffect(() => {
+  let isDefault = true;
+  if (isDefault) isDefault = state.choosenCategory === 'all';
+  if (isDefault) isDefault = isEqual(toRaw(range.value), defaultDate);
+  if (isDefault) isDefault = state.choosenUser.length === 0;
+  state.isDefaultValue = isDefault;
+  changeFilters();
+});
+
+const formatedCallPagination = async (event: Event): Promise<void> => {
+  const type = state.choosenCategory === 'all' ? null : state.choosenCategory;
+  const usersIds = state.choosenUser.length
+    ? state.choosenUser.map(id => Number(id))
+    : undefined;
+
+  await callPagination(event, {
+    type_object: type,
+    offset: page.value,
+    responsible_id: usersIds,
+    rangeDate: range.value
+  });
+};
+
+const resetFilters = (): void => {
+  range.value = defaultDate;
+
+  state.choosenUser = [];
+  state.choosenCategory = 'all';
+  state.isDefaultValue = true;
+};
+
+onMounted(async () => {
+  state.loader = true;
+  clearActions();
+  await fetchActions({
+    type_object: null
+  });
+
+  state.loader = false;
+});
 </script>
 <style scoped>
-.main-block {
-  display: flex;
+.actions {
+  --base-page-font-size: 16px;
 }
-.filters {
+.actions__content {
   display: flex;
   flex-direction: column;
+  gap: 15px;
+}
+
+.actions__filters {
+  display: flex;
   gap: 10px;
-  align-items: center;
+}
+
+.actions__table {
+  --table-body-max-height: calc(100vh - 313px);
+}
+
+:deep(.actions__table .table__body) {
+  min-height: 300px;
+}
+
+.actions__row {
+  display: flex;
+  gap: 10px;
+}
+
+.actions__categories {
+  min-height: 395px;
+  height: 100%;
+  max-height: calc(100vh - 217px);
+  width: 236px;
+  flex-shrink: 0;
+}
+
+.actions__calendar :deep(.button-yui-kit) {
+  padding: 0;
+  min-height: auto;
+}
+
+.actions .actions__select {
+  --filter-padding: 11px 10px;
+  width: auto;
+}
+
+.actions .actions__select :deep(.filter__options) {
+  display: none;
+}
+.actions__button {
+  padding: 10.5px 13px;
+}
+
+.actions :deep(.modal-list-user .user-table-list) {
+  color: #1d2433;
 }
 </style>

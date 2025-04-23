@@ -1,306 +1,107 @@
 <template>
-  <div class="right-menu-modal" :data-testid="props.dataTestid">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalAddFile-destroyModalLeft"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalAddFile-destroyModalRight"
-    >
-      <div :style="hiddens">
-        <h3
-          v-if="props.parametrs.length > 1"
-          data-testid="ModalAddFile-heading-multiple-documents"
-        >
-          Добавление документов всего: {{ props.parametrs.length }} шт
-        </h3>
-        <h3 v-else data-testid="ModalAddFile-heading-single-document">
-          Добавление документа
-        </h3>
-        <div class="block scroll-table" data-testid="ModalAddFile-scroll-table">
-          <div
-            v-for="(file, index) of state.arrItemsFile"
-            :key="file.id"
-            :data-testid="`ModalAddFile-File-Item${file.id}`"
-          >
-            <h4 :data-testid="`ModalAddFile-File-Title${file.id}`">
-              Файл {{ index + 1 }}
-            </h4>
-            <div
-              class="main_info"
-              :data-testid="`ModalAddFile-MainInfo${file.id}`"
-            >
-              <div
-                class="fb-img-block"
-                :data-testid="`ModalAddFile-Image-Block${file.id}`"
+  <YModal :open="state.openModal" @close="closeModal" class="basefile__modal">
+    <h3 class="basefile__modal-title">Добавление документа</h3>
+    <section class="basefile__modal-section">
+      <template v-for="(file, index) of state.arrItemsFile" :key="file.id">
+        <div class="basefile__modal-file">
+          <div class="basefile__modal-file__header">
+            <h4>Файл <span>№</span>{{ index + 1 }}</h4>
+            <YButton type="ghost" size="small" @click="removeFile(index)">
+              <YIcon name="delete-small" width="28" height="30" />
+            </YButton>
+          </div>
+          <div class="basefile__modal-image">
+            <div v-if="file.typefile !== 'img'">.{{ file.typename }}</div>
+            <template v-else>
+              <img :src="file.url" :alt="file.typename" />
+            </template>
+          </div>
+          <div class="basefile__modal-inputs">
+            <YTextarea
+              placeholder="Введите примечание"
+              class="initial"
+              v-model="state.arrItemsFile[index].DescriptionDocument"
+            />
+            <span class="basefile__modal-inputs__span">
+              <label for="base" class="basefile__modal-inputs__label"
+                >Главный:
+              </label>
+              <YCheckbox
+                id="base"
+                v-model="state.arrItemsFile[index].ava"
+                size="big"
+              />
+            </span>
+            <span class="basefile__modal-inputs__span">
+              <label for="version" class="basefile__modal-inputs__label"
+                >Версия:
+              </label>
+              <YInputNumber
+                id="version"
+                class="initial basefile__modal-inputs__number"
+                v-model="state.arrItemsFile[index].VersionDocument"
+                min="1"
+              />
+            </span>
+            <span class="basefile__modal-inputs__span">
+              <label class="basefile__modal-inputs__label" for="file"
+                >Файл:
+              </label>
+              <YInput
+                id="file"
+                type="text"
+                placeholder="Введите наименование"
+                :class="
+                  state.arrItemsFile[index].noUnique
+                    ? 'warning pressed'
+                    : 'initial'
+                "
+                :input-message="
+                  state.arrItemsFile[index].noUnique
+                    ? 'Такое наименование уже существует'
+                    : 'Введите наименование'
+                "
+                v-model="state.arrItemsFile[index].NameDocument"
+                @update:modelValue="checkUniqueName(index)"
+                required
+              />
+            </span>
+            <span class="basefile__modal-inputs__span">
+              <label for="type" class="basefile__modal-inputs__label"
+                >Тип:</label
               >
-                <span
-                  class="span-type-files"
-                  v-if="file.typefile != 'img'"
-                  :data-testid="`ModalAddFile-SpanType-Files${file.id}`"
-                >
-                  .{{ file.typename }}
-                </span>
-                <div
-                  class="imgShow-modal-div"
-                  v-if="file.typefile == 'img'"
-                  :data-testid="`ModalAddFile-imgShow-ModalDiv${file.id}`"
-                >
-                  <img
-                    class="imgShow-modal"
-                    :src="file.url"
-                    alt=""
-                    :data-testid="`ModalAddFile-imgShow-modal${file.id}`"
-                  />
-                </div>
-              </div>
-              <div
-                class="main-fb-modal-block"
-                :data-testid="`ModalAddFile-MainBlock-block${file.id}`"
-              >
-                <div :data-testid="`ModalAddFile-MainBlock${file.id}`">
-                  <span :data-testid="`ModalAddFile-MainBlock-File${file.id}`"
-                    >Файл:
-                  </span>
-                  <div
-                    class="tooltip"
-                    :data-testid="`ModalAddFile-Tooltip${file.id}`"
-                  >
-                    <input
-                      type="text"
-                      :data-testid="`ModalAddFile-tooltipInput-FileName${file.id}`"
-                      :placeholder="file.name"
-                      :class="
-                        returnZnachName(file.name) && !file.newVersion
-                          ? 'succsess_border'
-                          : 'del_border'
-                      "
-                    />
-                    <span
-                      class="tooltiptext"
-                      v-if="returnNamesExist(file.name).length"
-                      :data-testid="`ModalAddFile-TooltipText${file.id}`"
-                    >
-                      <strong
-                        :data-testid="`ModalAddFile-TooltipText-ListSomeFiles${file.id}`"
-                        >Список похожих файлов:
-                      </strong>
-                      <span
-                        v-for="(name, inx) of returnNamesExist(file.name)"
-                        :key="name"
-                        :data-testid="`ModalAddFile-Tooltip${file.id}-${toPascalCase(name)}`"
-                        >{{ inx + 1 + ' . ' + name }}</span
-                      >
-                    </span>
-                  </div>
-                  <span :data-testid="`ModalAddFile-TypeText${file.id}`"
-                    >Тип:</span
-                  >
-                  <select
-                    class="select-small"
-                    :data-testid="`ModalAddFile-DocumentType${file.id}`"
-                    @change="
-                      e =>
-                        fileRead(
-                          (e.target as HTMLInputElement).value,
-                          'TypeDocument',
-                          index
-                        )
-                    "
-                  >
-                    <option
-                      :data-testid="`ModalAddFile-DocumentType-Option${file.id}`"
-                      value=""
-                    >
-                      Изменить тип
-                    </option>
-                    <option
-                      value="МД"
-                      :data-testid="`ModalAddFile-DocumentType-Media${file.id}`"
-                    >
-                      Медиа (тип МД)
-                    </option>
-                    <option
-                      value="КД"
-                      :data-testid="`ModalAddFile-DocumentType-Construct${file.id}`"
-                    >
-                      Конструкторская документация (тип КД)
-                    </option>
-                    <option
-                      value="ЧЖ"
-                      :data-testid="`ModalAddFile-DocumentType-Drawings${file.id}`"
-                    >
-                      Чертежи (тип ЧЖ)
-                    </option>
-                    <option
-                      value="СД"
-                      :data-testid="`ModalAddFile-DocumentType-CoEmpty${file.id}`"
-                    >
-                      Сопутствующие документы (тип СД)
-                    </option>
-                    <option
-                      value="DXF"
-                      :data-testid="`ModalAddFile-DocumentType-DXF${file.id}`"
-                    >
-                      Резка листа (тип DXF)
-                    </option>
-                  </select>
-                </div>
-                <div :data-testid="`ModalAddFile-Rename${file.id}`">
-                  <span :data-testid="`ModalAddFile-Rename-Text${file.id}`"
-                    >Переименовать:
-                  </span>
-                  <input
-                    type="text"
-                    :value="
-                      file.name.slice(
-                        0,
-                        file.name.length -
-                          1 -
-                          file.name.split('.')[file.name.split('.').length - 1]
-                            .length
-                      )
-                    "
-                    @change="
-                      e =>
-                        fileRead(
-                          (e.target as HTMLInputElement).value,
-                          'NameDocument',
-                          index
-                        )
-                    "
-                    :data-testid="`ModalAddFile-InputRename-File${file.id}`"
-                  />
-                  <p
-                    v-if="!returnZnachName(file.name)"
-                    :data-testid="`ModalAddFile-NewVersion${file.id}`"
-                  >
-                    <label
-                      for="newVersion"
-                      class="newVersion_label"
-                      :data-testid="`ModalAddFile-Label-NewVersion${file.id}`"
-                    >
-                      Новая версия
-                    </label>
-                    <input
-                      type="checkbox"
-                      id="newVersion"
-                      :value="file.newVersion"
-                      @click="
-                        e => fileRead(!file.newVersion, 'newVersion', index)
-                      "
-                      :data-testid="`ModalAddFile-Checkbox-NewVersion${file.id}`"
-                    />
-                  </p>
-                </div>
-                <p :data-testid="`ModalAddFile-Version${file.id}`">
-                  <span :data-testid="`ModalAddFile-Version-Title${file.id}`"
-                    >Версия:
-                  </span>
-                  <input
-                    type="text"
-                    disabled
-                    placeholder="1"
-                    @change="
-                      e =>
-                        fileRead(
-                          (e.target as HTMLInputElement).value,
-                          'VersionDocument',
-                          index
-                        )
-                    "
-                    :data-testid="`ModalAddFile-InputVersion${file.id}`"
-                  />
-                  <span>
-                    <label
-                      class="label"
-                      for="base"
-                      :data-testid="`ModalAddFile-LabelBase${file.id}`"
-                    >
-                      Главный:
-                    </label>
-                    <span>
-                      <input
-                        id="base"
-                        type="checkbox"
-                        @change="e => fileRead(!file.ava, 'ava', index)"
-                        :data-testid="`ModalAddFile-CheckboxBase${file.id}`"
-                      />
-                    </span>
-                  </span>
-                </p>
-                <p
-                  class="right-menu-p"
-                  :data-testid="`ModalAddFile-Description-Paragraph${file.id}`"
-                >
-                  <span :data-testid="`ModalAddFile-Description${file.id}`"
-                    >Примечание:
-                  </span>
-                  <input
-                    type="text"
-                    placeholder="Описание файла"
-                    @change="
-                      e =>
-                        fileRead(
-                          (e.target as HTMLInputElement).value,
-                          'DescriptionDocument',
-                          index
-                        )
-                    "
-                    :data-testid="`ModalAddFile-Input-Description${file.id}`"
-                  />
-                </p>
-              </div>
-            </div>
+              <YDropdown
+                id="type"
+                :options="Object.values(state.fileTypeMap)"
+                @change="
+                  item => (state.arrItemsFile[index].TypeDocument = item)
+                "
+              />
+            </span>
           </div>
         </div>
-        <div
-          class="container__out-btn-control"
-          v-if="state.hasAcess"
-          data-testid="ModalAddFile-Control-Container"
-        >
-          <div
-            class="btn-control out-btn-control"
-            data-testid="ModalAddFile-Control"
-          >
-            <button
-              class="btn-status"
-              @click="
-                () => {
-                  destroyModalF();
-                }
-              "
-              data-testid="ModalAddFile-Button-Cancel"
-            >
-              Отменить
-            </button>
-            <button
-              class="btn-status btn-black"
-              @click="addFiles('getfile')"
-              v-if="props.typeGetFile == 'getfile'"
-              data-testid="ModalAddFile-Button-LoadFiles"
-            >
-              Загрузить файлы
-            </button>
-            <button
-              class="btn-status btn-black"
-              @click="
-                async () => {
-                  await addFiles();
-                }
-              "
-              v-if="props.typeGetFile !== 'getfile'"
-              data-testid="ModalAddFile-Button-LoadAllFiles"
-            >
-              Загрузить все файлы
-            </button>
-          </div>
-        </div>
-      </div>
+      </template>
+    </section>
+    <div class="basefile__modal-btns" v-if="state.hasAcess">
+      <YButton
+        @click="state.openModal = false"
+        type="outline"
+        class="cancel-btn"
+      >
+        Отменить
+      </YButton>
+      <YButton
+        class="upload-btn"
+        @click="
+          async () => {
+            await addFiles();
+          }
+        "
+      >
+        Загрузить все файлы
+      </YButton>
     </div>
-  </div>
+  </YModal>
 </template>
 <script setup lang="ts">
 /**
@@ -311,42 +112,81 @@
  */
 
 import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
 import { useFilesStore } from '@/stores/files';
 import { IModalAddFileProps } from '@/components/FileBase/interfaces/interfaces';
-import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
-import { toPascalCase } from '@/utils';
+import { FileType, photoPreloadUrl } from '@sep-erp-server/zod-shared';
+import { debounce } from 'lodash';
+import { showMessage } from '@/utils';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
 
 const emit = defineEmits(['unmount']);
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emit);
 const props = withDefaults(defineProps<IModalAddFileProps>(), {});
 
 const state = reactive({
-  typeDocs: ['МД', 'КД', 'ЧЖ', 'СД'],
+  fileTypeMap: {
+    ['']: 'Без типа',
+    [FileType.MD]: 'Медиа (тип МД)',
+    [FileType.KD]: 'Конструкторская документация (тип КД)',
+    [FileType.CHZ]: 'Чертежи (тип ЧЖ)',
+    [FileType.DXF]: 'DXF',
+    [FileType.SD]: 'Сопутствующие документы (тип СД)'
+  },
   urlImg: '',
   imgShow: false,
+  openModal: false,
   showDocType: false,
   docType: '',
   arrItemsFile: [],
-  data_names: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
 
+const checkUniqueName = debounce(async (index: number): Promise<void> => {
+  const currentFile =
+    state.arrItemsFile[index].NameDocument +
+    '.' +
+    state.arrItemsFile[index].extension;
+
+  const id = await filesStore.checkNameUniq(currentFile);
+
+  const isDuplicate =
+    state.arrItemsFile.filter(
+      file => file.NameDocument + '.' + file.extension === currentFile
+    ).length > 1;
+
+  state.arrItemsFile = state.arrItemsFile.map((file, i) => {
+    if (index === i) {
+      file.noUnique = id !== 0 || isDuplicate;
+    }
+    return file;
+  });
+}, 300);
+
 const addFiles = async (getFormData = 'pushfile') => {
+  if (state.arrItemsFile.some(f => f.noUnique)) {
+    showMessage('', 'Файл с таким именем уже существует', 'w');
+    return;
+  }
+  if (state.arrItemsFile.some(f => f.NameDocument.length < 3)) {
+    showMessage('', 'Имя файла должно быть длинее 3-символов', 'w');
+    return;
+  }
   const formData = new FormData();
   const dataArr = [];
 
   for (const inx in state.arrItemsFile) {
     const currentFileItem = state.arrItemsFile[inx];
-
     formData.append('document', currentFileItem);
+
+    if (currentFileItem.TypeDocument) {
+      currentFileItem.TypeDocument = Object.keys(state.fileTypeMap).find(
+        key => state.fileTypeMap[key] === currentFileItem.TypeDocument
+      );
+    }
 
     dataArr.push({
       type: currentFileItem.TypeDocument,
@@ -357,6 +197,7 @@ const addFiles = async (getFormData = 'pushfile') => {
       ava: currentFileItem.ava
     });
   }
+
   formData.append('docs', JSON.stringify(dataArr));
 
   if (getFormData == 'getfile') {
@@ -364,7 +205,7 @@ const addFiles = async (getFormData = 'pushfile') => {
       formData
     });
 
-    destroyModalF();
+    state.openModal = false;
     return 0;
   }
 
@@ -374,207 +215,212 @@ const addFiles = async (getFormData = 'pushfile') => {
     type: 'w',
     message: 'Файлы переданы на сервер для обработки'
   });
-  destroyModalF();
+  state.openModal = false;
 };
 
-const fileRead = (val, folder, index) => {
-  state.arrItemsFile[index][folder] = val;
+const closeModal = (): void => {
+  state.openModal = false;
 };
 
-const returnZnachName = file_name => {
-  for (const name of state.data_names) {
-    if (name.name?.toLocaleLowerCase() == file_name.toLocaleLowerCase())
-      return false;
-  }
-  return true;
-};
-
-const returnNamesExist = file_name => {
-  const arr_names = [];
-  for (const name of state.data_names) {
-    if (name.name == file_name) arr_names.push(name.name);
-  }
-  return arr_names;
+const removeFile = (index: number): void => {
+  state.arrItemsFile.splice(index, 1);
+  if (!state.arrItemsFile.length) state.openModal = false;
 };
 
 onMounted(async () => {
   if (props.parametrs.type == 'create') {
     return 0;
   }
+  state.openModal = true;
 
   const arr = props.parametrs;
-  arr.forEach((doc, index) => {
+  for (const doc of arr) {
+    const index = arr.indexOf(doc);
+    arr[index].noUnique = (await filesStore.checkNameUniq(doc.name)) !== 0;
     photoPreloadUrl(doc, res => {
+      arr[index].VersionDocument = 1;
+      arr[index].DescriptionDocument = '';
+      arr[index].typefile = res.type;
+      const name = doc.name;
+      const lastDotIndex = name.lastIndexOf('.');
+      arr[index].NameDocument = name.substring(0, lastDotIndex);
+      arr[index].extension = name.substring(lastDotIndex + 1);
+
       if (res.type == 'img') {
-        arr[index].TypeDocument = '';
-        arr[index].VersionDocument = 1;
-        arr[index].DescriptionDocument = '';
         arr[index].url = res.url;
-        arr[index].NameDocument = '';
-        arr[index].newVersion = false;
-        arr[index].typefile = res.type;
-        state.arrItemsFile.push(...[arr[index]]);
       } else {
-        arr[index].TypeDocument = '';
-        arr[index].VersionDocument = 1;
-        arr[index].DescriptionDocument = '';
-        arr[index].NameDocument = '';
         arr[index].typename = res.typename;
-        arr[index].newVersion = false;
-        arr[index].typefile = res.type;
-        state.arrItemsFile.push(...[arr[index]]);
       }
+      state.arrItemsFile.push(...[arr[index]]);
     });
-  });
-  state.data_names = await filesStore.fetchFilesNames();
+  }
 });
 </script>
 
 <style scoped>
-.newVersion_label {
-  color: rgb(49, 201, 36);
-  margin: 0px;
-  font-size: 12px;
-  user-select: none;
-  cursor: pointer;
+.basefile__modal {
+  width: 953px;
+  min-height: 100vh;
+  overflow-y: scroll;
+  overflow-x: hidden;
 }
-.main_info {
-  display: flex;
-  align-items: center;
-}
-.tooltiptext {
-  margin-top: 100px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-.right-menu-p > input {
-  width: 70%;
-}
-.main-fb-modal-block p,
-.main-fb-modal-block div {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-}
-.main-fb-modal-block {
-  display: flex;
-  flex-wrap: wrap;
-  width: 64%;
-  justify-content: space-between;
-}
-.main-fb-modal-block > p *,
-.main-fb-modal-block > div * {
-  margin-left: 10px;
-}
-.fb-img-block {
-  width: 36%;
-  float: left;
-  height: 190px;
-}
-.scroll-table {
-  width: 98%;
-  height: 78vh;
-}
-.out-btn-control {
-  margin-top: 10px;
-}
-.span-type-files {
-  width: 100%;
-  display: flex;
-  height: 100%;
-  justify-content: center;
-  align-items: center;
-  font-size: 70px;
-  color: #606060;
-  background: #a4a4a4;
-}
-.imgShow-modal {
-  height: 100%;
-  max-width: 100%;
-}
-.imgShow-modal-div {
-  display: flex;
-  justify-content: center;
-  widows: 100%;
-  height: 100%;
-}
-.content-modal-right-menu-hidden {
-  animation: width-replace 1s 1 ease;
-}
-.content-modal-right-menu-hidden > div {
-  animation: hidden-content-replace 1s 1 ease;
-}
-.content-modal-right-menu {
-  animation: width 1s 1 ease;
 
-  width: 40vw;
+:deep(.modal-yui-kit__modal-content) {
+  padding: 30px;
 }
-.left-block-modal {
-  width: 60vw;
-  animation: width-right 1s 1 ease;
+
+.basefile__modal-section {
+  display: grid;
+  min-height: calc(100vh - 190px);
+  gap: 20px;
 }
-.left-block-modal-hidden {
-  animation: width-right-replace 1s 1 ease;
+
+.basefile__modal-title {
+  font-size: 20px;
+  font-weight: bold;
+  margin-top: 0;
+  margin-bottom: 20px;
 }
-.content-modal-right-menu > div {
-  animation: hidden-content 1s 1 ease;
-}
-@keyframes width {
-  from {
-    width: 1vw;
+
+.basefile__modal-file__header {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  align-items: center;
+  grid-area: a;
+  h4 {
+    color: var(--text-blue);
+    font-size: 20px;
+    margin: 0;
+
+    & span {
+      font-family: sans-serif;
+    }
   }
-  to {
-    width: 40vw;
-  }
-}
-@keyframes width-right {
-  from {
-    width: 0vw;
-  }
-  to {
-    width: 60vw;
-  }
-}
-@keyframes hidden-content {
-  from {
-    opacity: 0;
-  }
-  80% {
-    opacity: 0;
-  }
-  90% {
-    opacity: 0.5;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes width-replace {
-  from {
-    width: 60vw;
-  }
-  to {
-    width: 00vw;
+
+  & .button-yui-kit {
+    justify-self: end;
+    padding: 0;
+    transform: translateY(-5px);
+    min-height: 24px;
+    & .icon-yui-kit {
+      color: var(--grey4);
+    }
+    &:hover {
+      background-color: transparent;
+      & .icon-yui-kit {
+        color: var(--red5);
+      }
+    }
   }
 }
-@keyframes width-right-replace {
-  from {
-    width: 50vw;
+
+.basefile__modal-file {
+  display: grid;
+  background: #f2f7ff;
+  align-self: start;
+  padding: 25px;
+  border-radius: 15px;
+  grid-template-columns: 35fr 65fr;
+  column-gap: 20px;
+  row-gap: 12px;
+  grid-template-areas:
+    'a a'
+    'b c';
+}
+
+.basefile__modal-image {
+  grid-area: b;
+  border-radius: 15px;
+  overflow: hidden;
+  background-image: url('@/assets/img/transparent.png');
+  place-items: center;
+  height: 389px;
+  & img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: flex;
+    justify-content: center;
+    align-content: center;
   }
-  to {
-    width: 0vw;
+
+  & div {
+    width: 100%;
+    height: 100%;
+    color: #77a6ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 53.96px;
   }
 }
-@keyframes hidden-content-replace {
-  from {
-    opacity: 1;
+
+.basefile__modal-inputs {
+  display: grid;
+  grid-area: c;
+  margin-bottom: 59px;
+  gap: 15px;
+  & .basefile__modal-inputs__span {
+    display: grid;
+    grid-template-columns: 0.5fr 1fr;
+    align-items: center;
+    justify-items: start;
   }
-  20% {
-    opacity: 0;
+  & .basefile__modal-inputs__label {
+    margin: 0;
+    font-size: 16px;
+    font-weight: normal;
+    color: var(--text-grey);
   }
-  to {
-    opacity: 0;
+}
+
+.basefile__modal-btns {
+  display: grid;
+  place-content: center;
+  align-self: end;
+  grid-auto-flow: column;
+  background: var(--white);
+  box-shadow: 0 0 22px 0 #00000012;
+  padding: 15px;
+  gap: 15px;
+
+  & .cancel-btn {
+    width: 150px;
+    height: 50px;
+    justify-content: center;
   }
+
+  & .upload-btn {
+    width: 200px;
+    height: 50px;
+    justify-content: center;
+  }
+}
+
+.select-list-yui-kit {
+  --width: 100%;
+  & :deep(.select-list-yui-kit__list) {
+    width: 354px;
+  }
+}
+
+:deep(.select-list-yui-kit__current) {
+  font-size: 14px;
+}
+:deep(.select-list-yui-kit__item) {
+  font-size: 14px;
+}
+
+:deep(fieldset.basefile__modal-inputs__number) {
+  width: 91px;
+}
+
+:deep(fieldset.input-yui-kit) {
+  margin: 0;
+}
+
+:deep(#file) {
+  width: 100%;
 }
 </style>

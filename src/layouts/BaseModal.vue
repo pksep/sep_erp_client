@@ -1,0 +1,403 @@
+<template>
+  <YModal
+    :open="state.openModal"
+    @close="closeModal"
+    class="base-modal"
+    :data-testid="props.dataTestid"
+  >
+    <section
+      class="base-modal__section"
+      :data-testid="`${props.dataTestid}-Section`"
+    >
+      <h3
+        class="base-modal__section-heading"
+        :data-testid="`${props.dataTestid}-Title`"
+      >
+        {{ props.title }}
+      </h3>
+      <div
+        class="base-modal__section__tables"
+        :data-testid="`${props.dataTestid}-Tables`"
+      >
+        <slot />
+      </div>
+      <YButton
+        class="base-modal__section-select__button"
+        size="small"
+        :disabled="state.isDisabled"
+        v-if="!props.getOne"
+        @click="respons"
+        :data-testid="`${props.dataTestid}-Select-Button`"
+      >
+        <YIcon name="plus16" width="16" height="16" />
+        Добавить
+      </YButton>
+      <div
+        class="table-yui-kit__border"
+        v-if="state.list.length > 0 && !props.getOne"
+        :data-testid="`${props.dataTestid}-Table-Box`"
+      >
+        <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
+          <thead
+            class="table-yui-kit__thead"
+            :data-testid="`${props.dataTestid}-Thead`"
+          >
+            <tr
+              class="table-yui-kit__tr"
+              :data-testid="`${props.dataTestid}-Thead-TableRow`"
+            >
+              <th
+                class="table-yui-kit__th colored"
+                width="260px"
+                :data-testid="`${props.dataTestid}-Thead-Designation`"
+              >
+                Обозначение
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                width="280px"
+                :data-testid="`${props.dataTestid}-Thead-Name`"
+              >
+                Наименование
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                width="65px"
+                :data-testid="`${props.dataTestid}-Thead-Ez`"
+              >
+                ЕИ
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                width="160px"
+                :data-testid="`${props.dataTestid}-Thead-Count`"
+              >
+                Количество
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                width="40px"
+                :data-testid="`${props.dataTestid}-Thead-Remove`"
+              ></th>
+            </tr>
+          </thead>
+          <tbody class="table-yui-kit__tbody">
+            <tr
+              class="table-yui-kit__tr"
+              v-for="item of state.list"
+              :key="item.id"
+              :data-testid="`${props.dataTestid}-TableRow-${item.id}`"
+            >
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`${props.dataTestid}-Tbody-Designation`"
+              >
+                <template v-if="!props.isDesignationPossibleToEdit">
+                  {{ item.designation }}
+                </template>
+
+                <YInput
+                  v-if="props.isDesignationPossibleToEdit"
+                  type="text"
+                  v-model="item.designation"
+                  class="table-input initial"
+                  :data-testid="`${props.dataTestid}-Designation-Input`"
+                  placeholder="Введите обозначение"
+                />
+              </td>
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`${props.dataTestid}-Tbody-Name`"
+              >
+                {{ item.name }}
+              </td>
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`${props.dataTestid}-Tbody-Unit`"
+              >
+                <YDropdown
+                  v-if="false"
+                  class="base-modal__dropdown"
+                  :options="state.units"
+                  @change="val => (item.units = state.units.indexOf(val) + 1)"
+                  :defaultOption="state.units[item.units - 1]"
+                  :data-testid="`${props.dataTestid}-Unit-Dropdown`"
+                />
+                {{ state.units[item.units - 1] }}
+              </td>
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`${props.dataTestid}-Tbody-Number`"
+              >
+                <YInputNumber
+                  size="small"
+                  v-model="item.quantity"
+                  class="table-input active"
+                  :min="0"
+                  :data-testid="`${props.dataTestid}-Quantity-Input`"
+                />
+              </td>
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`${props.dataTestid}-Tbody-Remove`"
+              >
+                <YButton
+                  type="ghost"
+                  @click="deleteItem(item.id)"
+                  size="small"
+                  :data-testid="`${props.dataTestid}-Remove-Button`"
+                >
+                  <YIcon name="delete-small" />
+                </YButton>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <div
+      class="base-modal__section-button-return"
+      :data-testid="`${props.dataTestid}-Buttons-Return`"
+    >
+      <YButton
+        @click="closeModal"
+        type="outline"
+        :data-testid="`${props.dataTestid}-Cancel-Button`"
+      >
+        Отменить
+      </YButton>
+
+      <YButton
+        @click="returnList"
+        :data-testid="`${props.dataTestid}-Add-Button`"
+      >
+        Добавить
+      </YButton>
+    </div>
+  </YModal>
+</template>
+<script setup lang="ts">
+import { onBeforeMount, reactive, watchEffect } from 'vue';
+import { IBaseModalProps, IListType } from './interfaces/interfaces';
+import { UnitsEnum } from '@sep-erp-server/zod-shared';
+import { showMessage } from '@/utils';
+
+const emits = defineEmits(['unmount', 'response']);
+
+const props = withDefaults(defineProps<IBaseModalProps>(), {
+  list: () => [],
+  openModal: false,
+  isDesignationPossibleToEdit: false
+});
+
+interface IStateType {
+  isDisabled: boolean;
+  isDelete: boolean;
+  units: UnitsEnum[];
+  list: IListType[];
+  openModal: boolean;
+}
+
+const state = reactive<IStateType>({
+  isDisabled: true,
+  isDelete: false,
+  units: Object.values(UnitsEnum),
+  list: [],
+  openModal: props.openModal
+});
+
+const selected = defineModel();
+
+const respons = (): void => {
+  if (!selected.value) return;
+  const add = !state.list.some(item => item.id === selected.value.id);
+
+  const defaultList = {
+    designation: selected.value.designation,
+    name: selected.value.name,
+    id: selected.value.id,
+    quantity: 1,
+    units: 1,
+    characteristics: selected.value.characteristics || null
+  };
+  if (add && !props.getOne) {
+    state.list = [...state.list, defaultList];
+    return;
+  } else if (add && props.getOne) {
+    state.list = [defaultList];
+    return;
+  }
+};
+
+const returnList = (): void => {
+  if (selected.value) {
+    const add = !state.list.some(item => item.id === selected.value.id);
+
+    if (add && props.getOne) state.list = [selected.value];
+  }
+  emits('response', state.list);
+  if (state.list.some(item => item.quantity === 0)) {
+    return showMessage('', 'Количество не может быть равно нулю.', 'w');
+  }
+  closeModal();
+};
+
+watchEffect(() => {
+  state.isDisabled = props.isDisabled;
+});
+
+watchEffect(() => {
+  state.openModal = props.openModal;
+});
+
+const deleteItem = id => {
+  state.list = state.list.filter(cb => cb.id != id);
+  state.isDelete = true;
+};
+
+const closeModal = (): void => {
+  state.openModal = false;
+  emits('unmount');
+};
+
+onBeforeMount(async () => {
+  state.idsToIgnore = [Number(props?.relativeCbedId)]
+    .concat(props.list.map(currentCbed => currentCbed.id))
+    .filter(Boolean);
+
+  if (props.list) state.list = JSON.parse(JSON.stringify(props.list));
+  state.openModal = props.openModal;
+
+  watchEffect(() => {
+    state.list = props.list;
+  });
+});
+</script>
+
+<style scoped>
+.base-modal {
+  min-height: 100vh;
+  overflow-y: scroll;
+  overflow-x: hidden;
+}
+
+.base-modal__section {
+  display: grid;
+  padding: 30px;
+  gap: 10px;
+}
+
+.base-modal__section-heading {
+  font-size: 20px;
+  font-weight: bold;
+  margin-top: 0;
+  margin-bottom: 5px;
+}
+
+.base-modal__section__tables {
+  display: flex;
+  column-gap: 20px;
+  & :deep(.data-items) {
+    --primary: #f8f9fd;
+  }
+  & :deep(div.tables) {
+    gap: 20px;
+  }
+  & :deep(div.table-yui-kit__border) {
+    --width: inherit;
+  }
+  & :deep(.base-pagination-table) {
+    --background: #f8f9fd;
+  }
+  & :deep(.table-yui-kit__tr) {
+    --background: var(--white);
+  }
+  & :deep(table.table-yui-kit) {
+    background: var(--white);
+  }
+}
+
+.base-modal__section-select__button {
+  justify-self: end;
+}
+
+.base-modal__dropdown {
+  --width: 75px;
+  & :deep(.select-list-yui-kit__list) {
+    display: grid;
+  }
+}
+
+.base-modal__section-button-return {
+  display: grid;
+  place-content: center;
+  grid-auto-flow: column;
+  background: var(--white);
+  box-shadow: 0px 0px 22px 0px #00000012;
+  padding: 15px;
+  margin-inline: 30px;
+  margin-bottom: 30px;
+  gap: 20px;
+}
+
+.table-yui-kit__border {
+  justify-self: start;
+  width: var(--table-width, 50%);
+}
+
+.table-input {
+  width: 100%;
+  font-size: 14px;
+  max-height: 30px;
+  --background: var(--blue15);
+  & :deep(.input-yui-kit__input) {
+    font-size: 14px !important;
+    padding-block: 5px;
+  }
+}
+
+table.table-yui-kit td.table-yui-kit__td {
+  padding: 3px 8px;
+}
+
+:global(input) {
+  border-radius: 0;
+  padding: 0;
+  border: none;
+}
+
+table.table-yui-kit {
+  table-layout: fixed;
+  font-size: 14px;
+  border: none;
+  width: 100%;
+}
+
+table.table-yui-kit th.table-yui-kit__th {
+  padding-block: 10px;
+}
+
+table.table-yui-kit tbody.table-yui-kit__tbody {
+  & tr.table-yui-kit__tr:last-child td.table-yui-kit__td {
+    border-bottom: 0;
+  }
+}
+
+table.table-yui-kit td.table-yui-kit__td {
+  vertical-align: middle;
+  & button.button-yui-kit {
+    padding: 2px;
+    margin-left: -2px;
+    min-height: 34px;
+    & .icon-yui-kit {
+      color: var(--color, var(--red5));
+    }
+  }
+  & .disabled-yui-kit {
+    background-color: transparent;
+    & .icon-yui-kit {
+      --color: #d5d5d6;
+    }
+  }
+}
+</style>

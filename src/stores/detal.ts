@@ -10,6 +10,19 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { myQuantityForDeficit } from '@/utils/deficits';
 import { showMessage } from '@/utils';
+import { debounce } from 'lodash';
+
+let debouncedFetch = null;
+
+export interface IGetAllDetalPagination {
+  isSortedByAttention: boolean;
+  isSortedByDate: boolean;
+  isSortedByOwn: boolean;
+  listCbed: string;
+  listDetal: string;
+  page: number;
+  searchString: string;
+}
 
 const defaultState = {
   _detal: [],
@@ -32,7 +45,10 @@ export const useDetalStore = defineStore('detal', {
     allDetalCount: state => state._detalCount
   },
   actions: {
-    async getAllDetalPagination(data) {
+    async _getAllDetalPagination(
+      data: IGetAllDetalPagination,
+      deleteOlds = false
+    ): Promise<boolean> {
       const res = await Req(`api/detal/pagination`, {
         method: 'post',
         headers: {
@@ -44,8 +60,19 @@ export const useDetalStore = defineStore('detal', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      this.addDetalPagination(result);
+      if (deleteOlds || data.page === 0) {
+        this.setDetalPagination(result);
+      } else {
+        this.addDetalPagination(result);
+      }
+
       return result;
+    },
+    getAllDetalPagination(data, deleteOlds = false) {
+      if (!debouncedFetch) {
+        debouncedFetch = debounce(this._getAllDetalPagination, 300);
+      }
+      debouncedFetch(data, deleteOlds);
     },
     async checkDesignationUniq(designation: string) {
       const res = await Req(`api/detal/designation/check`, {
@@ -148,8 +175,18 @@ export const useDetalStore = defineStore('detal', {
       const res = await Req(`api/detal/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return false;
+      if (!res.ok) {
+        showMessage(
+          'Ошибка',
+          'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
+          'e'
+        );
+        return false;
+      }
+      showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
+      const result = await res.json();
       this.deleteDetalById(id);
+      return result;
     },
     async fetchUpdateDetal(data) {
       const res = await Req(`api/detal/update`, {
@@ -280,7 +317,7 @@ export const useDetalStore = defineStore('detal', {
 
         return result;
       } catch (error) {
-        console.error(error);
+        // Intentionally ignoring the error
       }
     },
     clearDetal() {
@@ -343,7 +380,11 @@ export const useDetalStore = defineStore('detal', {
     },
     addDetalPagination(res) {
       this._detal = this._detal.concat(res.rows);
-      this._detalCount = res.rows.length ? res.count : 0;
+      this._detalCount = res.count;
+    },
+    setDetalPagination(res) {
+      this._detal = res.rows;
+      this._detalCount = res.count;
     },
     getAllDetalByProduct(product) {
       if (!this._middleware_detals.length)
@@ -359,7 +400,7 @@ export const useDetalStore = defineStore('detal', {
             try {
               if (product.listDetal) pars = product.listDetal;
             } catch (e) {
-              console.error(e);
+              // Intentionally ignoring the error
             }
             if (detal.id == det.id) {
               const detal_new = det;
@@ -374,7 +415,7 @@ export const useDetalStore = defineStore('detal', {
           }
         }
       } catch (err) {
-        console.error(err);
+        // Intentionally ignoring the error
       }
       this._detal = newDetals;
     },
@@ -459,6 +500,18 @@ export const useDetalStore = defineStore('detal', {
         el.in_kit = 0;
         return el;
       });
+    },
+    resetWorkpiceCharacterization(config?: { only?: string[] }) {
+      if (config?.only) {
+        config.only?.map(
+          item => (this._select_detal.workpiece_characterization[item] = null)
+        );
+      } else {
+        if (this._select_detal) {
+          this._select_detal.workpiece_characterization = null;
+        }
+      }
+      this.addOneSelectDetal(this._select_detal);
     },
     addDeficit(result) {
       const updatedRows = result.map(detal => {

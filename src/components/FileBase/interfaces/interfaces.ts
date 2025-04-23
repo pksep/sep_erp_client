@@ -1,9 +1,9 @@
+import { IFile } from '@/stores/interfaces/files';
+import { ModelDocuments } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface IAssignProps extends IDataTestidProp {
-  itemFiles: {
-    id: number;
-  };
+  modelValue: ModelDocuments;
 }
 
 export interface IMediaSliderProps extends IDataTestidProp {
@@ -18,29 +18,32 @@ export interface IMiniTableProps extends IDataTestidProp {
 }
 
 export interface IModalAddFileProps extends IDataTestidProp {
-  typeGetFile: string;
   parametrs: any;
 }
 
+export interface IModalAddFileEmit {
+  (e: 'unmount', params: IFile[]): void;
+  (e: 'unmount-close'): void;
+}
+
 export interface IModalBaseFilesProps extends IDataTestidProp {
-  fileArrModal: any[];
+  fileArrModal: IFile[];
 }
 
 export interface IModalOpenFileProps extends IDataTestidProp {
   parametrs: any;
-  dataTestid?: string;
+  editable?: boolean;
 }
 
-export interface INodeTableProps {
+export interface INodeTableProps extends IDataTestidProp {
   file: any;
 }
 
-export interface ITableDocumentProps {
-  documents: any[];
-  title: string;
-}
-
-export interface ITablesProps {
-  documents: any[];
-  search_data?: string;
+export interface ITableDocumentProps extends IDataTestidProp {
+  documents: ModelDocuments[];
+  enableChange?: boolean;
+  title?: string;
+  changeSlide?: (id: number) => void;
+  showAll?: boolean;
+  searchData?: string;
 }

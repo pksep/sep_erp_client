@@ -1,4 +1,8 @@
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { IUserForm } from '@/components/Users/interfaces/interfaces';
+import {
+  ActionEntityTypes,
+  GetResultWorkingPaginationDto
+} from '@sep-erp-server/zod-shared';
 
 export enum StatusKitsEnum {
   work = 'В работе',
@@ -10,3 +14,24 @@ export type ReturnCountIzdTypeType =
   | ActionEntityTypes.cbed
   | ActionEntityTypes.detal
   | ActionEntityTypes.material;
+
+export type TMarkResultFetch = Pick<
+  GetResultWorkingPaginationDto,
+  'responsibleUserIds' | 'dateRange' | 'selectTypeOperation'
+>;
+
+export type TUserFormErrorClass = Partial<
+  Record<keyof IUserForm, Record<string, boolean>[]>
+>;
+
+export interface IOptionsRange {
+  defaultValue?: number;
+  min?: number;
+  max?: number;
+  step?: number;
+}
+
+export type specificationItemsType = {
+  entities: any[];
+  title: string;
+};

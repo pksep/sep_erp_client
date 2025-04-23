@@ -1,359 +1,123 @@
 <template>
-  <div class="right-menu-modal informat" :data-testid="props.dataTestid">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount_shpment')"
-      data-testid="ModalShipments-destroyModalLeft"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalShipments-destroyModalRight"
-    >
-      <div :style="hiddens" data-testid="ModalShipments-Hiddens">
-        <div>
-          <ShipmentsHeader data-testid="ModalShipments-Header" />
+  <YModal
+    :open="state.openModal"
+    @close="state.openModal = false"
+    class="right-menu-modal"
+  >
+    <div class="modal-shipments-component" v-if="state.getOneShipments">
+      <h3>
+        Заказ {{ state.pretterNumberOrder }}
+        <span class="warning-block">
+          <YIcon name="alert-triangle" width="24" height="24" />
+        </span>
+      </h3>
+      <div class="modal-shipments-component__info">
+        <div class="modal-shipments-component__info__left">
+          <ShipmentsHeader />
 
-          <div id="tablebody" data-testid="ModalShipments-Table">
-            <div data-testid="ModalShipments-Table-Wrapper">
-              <div
-                v-if="
-                  state.childrens &&
-                  state.childrens.length &&
-                  state.getOneShipments?.id
-                "
-                data-testid="ModalShipments-TableChildren"
-              >
-                <h4 data-testid="ModalShipments-Positions-Header">
-                  Позиции по Счету:
-                </h4>
-                <TableShipments
-                  v-if="state.childrens.length"
-                  :fixed_table="'fixed_table_10'"
-                  :shipmentsArr="state.childrens"
-                  :cheked_show="true"
-                  :select_sh="state.getOneShipments?.id"
-                  @unmount_dbclick="unmount_dbclick"
-                  @unmount_sh="unmount_sh"
-                  :return_dbclick="true"
-                  :no_set="true"
-                  :is_search="false"
-                  data-testid="ModalShipments-Table-Shipments"
-                />
-
-                <TableSpetification
-                  v-if="state.print_click"
-                  :listCbed="state.listCbed"
-                  :listDetal="state.listDetal"
-                  :listPokDet="state.listPokDet"
-                  :materialList="state.materialList"
-                  :izd="state.selectProduct"
-                  :type_izd="'izd'"
-                  data-testid="ModalShipments-Table-Specification"
-                />
-              </div>
-            </div>
-
-            <div
-              v-if="props.shipment_sclad"
-              id="tablebody_select"
-              data-testid="ModalShipments-Table-Shipment"
-            >
-              <div
-                v-if="state.selected_sh && state.selected_sh.length"
-                data-testid="ModalShipments-Table-Selected"
-              >
-                <h4 data-testid="ModalShipments-Selected">
-                  Выбранные на отгрузку :
-                </h4>
-                <TableShipments
-                  :fixed_table="'fixed_table_10'"
-                  :shipmentsArr="state.selected_sh"
-                  :remove_show="true"
-                  :return_dbclick="true"
-                  @unmount_dbclick="unmount_dbclick"
-                  :select_sh="state.getOneShipments?.id"
-                  @unmount_sh_remove="unmount_sh_remove"
-                  :no_set="true"
-                  :is_search="false"
-                  data-testid="ModalShipments-Shipments"
-                />
-              </div>
-
-              <TableSpetification
-                v-if="state.print_click"
-                :listCbed="state.listCbed"
-                :listDetal="state.listDetal"
-                :listPokDet="state.listPokDet"
-                :materialList="state.materialList"
-                :izd="state.selectProduct"
-                :type_izd="'izd'"
-                data-testid="ModalShipments-Specification"
+          <div class="modal-shipments-component__info__left__content">
+            <div class="complectaion_block">
+              <ShipmentComplect
+                :select-product="state.selectProduct"
+                in-editor
+                :kol="state.getOneShipments.kol"
               />
             </div>
-          </div>
-        </div>
-
-        <!-- Комплектация/ примечание / История изменений -->
-        <div class="table_block" data-testid="ModalShipments-TableBlock">
-          <div
-            v-if="!props.shipment_sclad"
-            data-testid="ModalShipments-SpecificationTable-Container"
-          >
-            <h3 data-testid="ModalShipments-SpecificationTable-Heading">
-              Комплектация изделия
-            </h3>
-            <table data-testid="ModalShipments-SpecificationTable-Table">
-              <thead data-testid="ModalShipments-SpecificationTable-TableHead">
-                <tr
-                  data-testid="ModalShipments-SpecificationTable-TableRowHeader"
-                >
-                  <th
-                    data-testid="ModalShipments-SpecificationTable-ColumnIndex"
-                  >
-                    #
-                  </th>
-                  <th
-                    data-testid="ModalShipments-SpecificationTable-ColumnDesignation"
-                  >
-                    Обозначение
-                  </th>
-                  <th
-                    data-testid="ModalShipments-SpecificationTable-ColumnName"
-                  >
-                    Наименование СБ или детали
-                  </th>
-                  <th
-                    data-testid="ModalShipments-SpecificationTable-ColumnQuantity"
-                  >
-                    Кол-во
-                  </th>
-                </tr>
-              </thead>
-              <tbody data-testid="ModalShipments-SpecificationTable-TableBody">
-                <tr
-                  v-for="(obj, inx) of state.specificationList"
-                  :key="obj.id"
-                  class="td-row"
-                  @click="
-                    e => selectTr(inx, (e.target as HTMLElement).parentElement)
-                  "
-                  :data-testid="`ModalShipments-SpecificationTable-TableRow-${obj.id}`"
-                >
-                  <td
-                    class="center"
-                    :data-testid="`ModalShipments-SpecificationTable${obj.id}-ColumnIndex`"
-                  >
-                    {{ inx + 1 }}
-                  </td>
-                  <td
-                    :data-testid="`ModalShipments-SpecificationTable${obj.id}-ColumnDesignation`"
-                  >
-                    {{ obj?.designation }}
-                  </td>
-                  <td
-                    @click="showInformIzdel(obj?.id, obj?.type)"
-                    :data-testid="`ModalShipments-SpecificationTable${obj.id}-ColumnName`"
-                  >
-                    {{ obj?.name }}
-                  </td>
-                  <td
-                    class="center"
-                    :data-testid="`ModalShipments-SpecificationTable${obj.id}-ColumnQuantity`"
-                  >
-                    <input
-                      type="text"
-                      :value="obj.quantity"
-                      class="input_kol center"
-                      disabled
-                      :data-testid="`ModalShipments-SpecificationTable${obj.id}-InputQuantity`"
-                    />
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div
-            width="300px;"
-            class="flex_direction"
-            data-testid="ModalShipments-AdditionalInfo-DocumentsContainer"
-          >
-            <div
-              class="file_content"
-              style="width: fit-content; padding: 0"
-              data-testid="ModalShipments-AdditionalInfo-DocumentsSection"
-            >
-              <h3 data-testid="ModalShipments-AdditionalInfo-DocumentsHeading">
-                Документы
-              </h3>
-              <div
-                v-if="
-                  state.getOneShipments?.documents &&
-                  state.getOneShipments?.documents?.length
-                "
-                data-testid="ModalShipments-AdditionalInfo-DocumentsList"
-              >
-                <table
-                  data-testid="ModalShipments-AdditionalInfo-DocumentsTable"
-                >
-                  <thead
-                    data-testid="ModalShipments-AdditionalInfo-DocumentsTableHead"
-                  >
-                    <tr
-                      data-testid="ModalShipments-AdditionalInfo-DocumentsTableRowHeader"
-                    >
-                      <th
-                        data-testid="ModalShipments-AdditionalInfo-DocumentsColumnFile"
-                      >
-                        Файл
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody
-                    data-testid="ModalShipments-AdditionalInfo-DocumentsTableBody"
-                  >
-                    <tr
-                      v-for="fil of state.getOneShipments?.documents || []"
-                      :key="fil.id"
-                      class="td-row"
-                      @click="setDocs(fil)"
-                      :data-testid="`ModalShipments-AdditionalInfo-DocumentsTableRow${fil.id}`"
-                    >
-                      <td
-                        :data-testid="`ModalShipments-DocumentsRow-ColumnFile${fil.id}`"
-                      >
-                        {{ fil.name }}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+            <div class="file_content">
+              <h3>Медиа файлы</h3>
+              <AttachFileComponent v-model="state.getOneShipments.documents" />
             </div>
           </div>
+          <ModalHistoryAction
+            v-if="state.action_modal_key && state.getOneShipments?.number_order"
+            :open="
+              state.action_modal_key && state.getOneShipments?.number_order
+            "
+            :key="state.action_modal_key"
+            :type="'shipment'"
+            :object-id="state.getOneShipments?.id"
+            :name="state.historyActionName"
+          />
+          <Loader v-if="state.loader" :description="'Загрузка Заказов'" />
+        </div>
 
-          <div data-testid="ModalShipments-AdditionalInfo-Container">
-            <h3 data-testid="ModalShipments-AdditionalInfo-NoteHeading">
-              Примечание
-            </h3>
-            <textarea
-              v-if="state.getOneShipments?.description"
+        <div class="modal-shipments-component__info__right">
+          <div class="attachments-section">
+            <div>
+              <span class="title">Изделие:</span>
+              <YTooltip
+                position="top-center"
+                hint="Кастомное изделие"
+                v-if="state.selectProduct?.is_custom"
+              >
+                <div class="custom-icon">КИ</div>
+              </YTooltip>
+              <span class="link" @click="state.openModalProduct = true">{{
+                state.getOneShipments.product?.name
+              }}</span>
+            </div>
+            <div>
+              <span class="title">Покупатель:</span>
+              <span class="link" @click="state.openModalBuyer = true">{{
+                state.getOneShipments.company?.name
+              }}</span>
+            </div>
+            <div>
+              <span class="title">Основание:</span>
+              <span class="link" @click="handleOpenModalDocument">{{
+                state.getOneShipments.base
+              }}</span>
+            </div>
+          </div>
+          <div class="description-section">
+            <h3>Примечание</h3>
+            <YTextarea
+              readonly
               maxlength="250"
+              class="description-section__textearea"
               v-model="state.getOneShipments.description"
-              disabled
-              data-testid="ModalShipments-AdditionalInfo-NoteTextarea"
-            ></textarea>
-            <h3
-              class="link_h3"
-              @click="historyAction()"
-              style="margin-top: 20px"
-              data-testid="ModalShipments-AdditionalInfo-HistoryLink"
-            >
-              История изменений
-            </h3>
+              placeholder="Отсутсвует"
+            />
           </div>
+          <YButton class="history-btn" type="outline" @click="historyAction()"
+            >История изменений</YButton
+          >
         </div>
-
-        <div
-          v-if="props.shipment_sclad && state.getOneShipments?.id"
-          data-testid="ModalShipments-AdditionalInfo-ShipmentControl"
-        >
-          <div
-            class="btn-control"
-            v-if="state.hasAcess"
-            data-testid="ModalShipments-AdditionalInfo-ButtonControl"
-          >
-            <button
-              class="btn-small btn-add"
-              @click="openShipment"
-              data-testid="ModalShipments-AdditionalInfo-OpenShipmentButton"
-            >
-              Отгрузить
-            </button>
-          </div>
-        </div>
-
-        <div
-          class="btn-control"
-          data-testid="ModalShipments-AdditionalInfo-PrintButtons"
-        >
-          <button
-            class="btn-small btn-add"
-            @click="printPage('tablebody_select')"
-            v-if="props.shipment_sclad"
-            data-testid="ModalShipments-AdditionalInfo-PrintSelectedButton"
-          >
-            Печать c выбранными
-          </button>
-          <button
-            class="btn-small btn-add"
-            @click="printPage('tablebody')"
-            data-testid="ModalShipments-AdditionalInfo-PrintButton"
-          >
-            Печать
-          </button>
-          <button
-            class="btn-small btn-add"
-            @click="actualModal"
-            data-testid="ModalShipments-AdditionalInfo-ActualButton"
-          >
-            Актуализировать данные
-          </button>
-        </div>
-
-        <ModalOpenFile
-          :parametrs="state.itemFiles"
-          v-if="state.itemFiles"
-          :key="state.keyWhenModalGenerateFileOpen"
-          :data-testid="`ModalShipments-ShipmentDetails-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
-        />
-
-        <ModalDetal
-          :key="state.detalModalKey"
-          v-if="state.parametrs_detal"
-          :id="state.parametrs_detal"
-          :data-testid="`ModalShipments-ShipmentDetails-ModalDetal${state.parametrs_detal}`"
-        />
-
-        <ModalCbed
-          :id="state.parametrs_cbed"
-          :key="state.cbedModalKey"
-          v-if="state.parametrs_cbed"
-          :data-testid="`ModalShipments-ShipmentDetails-ModalCbed${state.parametrs_cbed}`"
-        />
-
-        <ModalBaseFiles
-          v-if="state.showModalFile"
-          :key="state.fileModalKey"
-          :fileArrModal="state.documentsData"
-          @unmount="unmount_filemodal"
-          :data-testid="`ModalShipments-ShipmentDetails-ModalBaseFiles${state.fileModalKey}`"
-        />
-
-        <ModalShComlit
-          v-if="state.showShipmentModal && state.getOneShipments"
-          :key="state.shipmentKey"
-          :selected_sh="state.selected_sh"
-          @unmount="unmount_sh_complit_handle"
-          :data-testid="`ModalShipments-ShipmentDetails-ModalShComlit${state.shipmentKey}`"
-        />
-
-        <ModalHistoryAction
-          v-if="state.action_modal_key && state.getOneShipments?.number_order"
-          :key="state.action_modal_key"
-          :type="'shipment'"
-          :object_id="state.getOneShipments?.id"
-          :name="`Номер заказа: ${state.getOneShipments?.number_order}`"
-          :data-testid="`ModalShipments-ShipmentDetails-ModalHistoryAction${state.getOneShipments?.id}`"
-        />
-
-        <Loader
-          v-if="state.loader"
-          :description="'Загрузка Заказов'"
-          data-testid="ModalShipments-ShipmentDetails-Loader"
-        />
       </div>
+
+      <div class="table-section">
+        <div
+          v-if="
+            state.childrens &&
+            state.childrens.length &&
+            state.getOneShipments?.id
+          "
+        >
+          <h4>Позиции по Счету:</h4>
+          <ShipmentsTable :shipments="state.childrens" in-modal />
+        </div>
+      </div>
+
+      <ModalProduct
+        v-if="state.openModalProduct"
+        :id="state.getOneShipments.product?.id"
+        @unmount="state.openModalProduct = false"
+      />
+
+      <ModalCompany
+        v-if="state.openModalBuyer"
+        :id="state.getOneShipments.company?.id"
+        @close="state.openModalBuyer = false"
+        view-only
+      />
+
+      <ModalOpenFile
+        v-if="state.openModalBase"
+        :parametrs="state.baseFile"
+        @unmount="handleCloseModalDocument"
+      />
     </div>
-  </div>
+  </YModal>
 </template>
 <script setup lang="ts">
 /**
@@ -363,37 +127,27 @@
  * Кликнул на номер заказа в левой колонке "Заказ покупателя на задач на отгрузку"
  */
 
-import print from 'print-js';
 import { random } from 'lodash';
-import { showMessage } from '@/utils/';
-import TableSpetification from '@/components/CbEd/TableSptification';
-import { ActionEntityTypes, eSelectSpan } from '@sep-erp-server/zod-shared';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalHistoryAction from '@/components/ModalHistoryAction';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
-import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit';
-import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
-import { useModal } from '@/extensions/use-modal';
-import TableShipments from '@/components/IssueShipment/TableKomplect';
-
-import { computed, onBeforeMount, reactive } from 'vue';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
+import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader.vue';
+import { computed, onBeforeMount, onMounted, onUnmounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useBuyerStore } from '@/stores/buyer';
 import { useShipmentStore } from '@/stores/shipments';
 import { IModalShipmentsProps } from '@/components/IssueShipment/interfaces/interfaces';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalCompany from '@/components/Company/ModalCompany.vue';
+import ShipmentComplect from '@/components/IssueShipment/ShipmentComplect.vue';
+import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
+import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
 const shipmentsStore = useShipmentStore();
-const buyerStore = useBuyerStore();
 const authStore = useAuthStore();
 const props = withDefaults(defineProps<IModalShipmentsProps>(), {});
 
-const emit = defineEmits(['unmount_sh_complit']);
-const { destroyModalLeft, hiddens, destroyModalRight, destroyModalF } =
-  useModal(emit);
-
 const state = reactive({
+  openModal: false,
   keyWhenModalGenerate: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
   shComplits: [],
@@ -403,19 +157,23 @@ const state = reactive({
   baseFormData: new FormData(),
   itemFiles: null,
 
-  detalModalKey: random(1, 999),
-  parametrs_detal: false,
-  parametrs_cbed: null,
-  cbedModalKey: random(1, 999),
+  openModalProduct: false,
+  openModalBuyer: false,
+  openModalBase: false,
+  baseFile: null,
+
+  historyActionName: computed(() => [
+    {
+      key: 'Номер заказа:',
+      value: state.getOneShipments?.number_order
+    }
+  ]),
   documentsData: [],
 
   is_not_product: false,
 
-  showShipmentModal: false,
   shipmentKey: random(1, 999),
 
-  showModalFile: false,
-  fileModalKey: random(1, 999),
   selectedBaseProvesses: false,
 
   listCbed: [],
@@ -426,53 +184,41 @@ const state = reactive({
 
   loader: false,
   selected_sh: [],
-  print_click: false,
-  specificationList: [],
+  list_cbed_detal: [],
   childrens: [],
   buyer: null,
   action_modal_key: null,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
   ),
-  getOneShipments: computed(() => shipmentsStore.getOneShipments)
+  getOneShipments: computed(() => shipmentsStore.getOneShipments),
+  pretterNumberOrder: computed(() => {
+    if (!state.getOneShipments || !state.getOneShipments?.number_order)
+      return '';
+    let str = state.getOneShipments.number_order.split('/');
+    if (str.length == 2) str = str[0].concat([str[1].substring(2)]);
+    else str = str[0];
+
+    return str;
+  })
 });
 
-const unmount_dbclick = id => {
-  childrenSord(id);
-};
+onMounted(() => {
+  state.openModal = true;
+});
 
-const unmount_sh = sh => {
-  if (sh.status === 'Отгружено')
-    return showMessage('', 'Задача уже отгружена!', 'w');
-  for (const item of state.selected_sh) {
-    if (item.id == sh.id) return showMessage('', 'Задача уже выбранная', 'w');
+const handleOpenModalDocument = () => {
+  state.baseFile = state.getOneShipments.documents.find(
+    sh => sh.name === state.getOneShipments.base
+  );
+  if (state.baseFile) {
+    state.openModalBase = true;
   }
-  state.selected_sh.push(sh);
 };
 
-const unmount_sh_remove = sh => {
-  state.selected_sh = state.selected_sh.filter(el => el.id != sh.id);
-};
-
-/**
- * @TODO не реализована функция.
- * @date 22.07.2024
- */
-const unmount_filemodal = data => {
-  console.log(data);
-};
-
-const unmount_sh_complit_handle = async is_true => {
-  if (is_true) {
-    await actualModal();
-  } else emit('unmount_sh_complit');
-};
-
-const actualModal = async (): Promise<void> => {
-  state.loader = true;
-  state.selected_sh = [];
-  await childrenSord(props.id_shipments);
-  state.loader = false;
+const handleCloseModalDocument = () => {
+  state.baseFile = null;
+  state.openModalBase = false;
 };
 
 const childrenSord = async id => {
@@ -484,7 +230,10 @@ const childrenSord = async id => {
       light: true
     });
 
-    if (!result) return destroyModalF();
+    if (!result) {
+      state.openModal = false;
+      return;
+    }
     shipmentsStore.setOneShipment(result);
 
     state.selectProduct = result.product;
@@ -531,64 +280,17 @@ const childrenSord = async id => {
   }
 };
 
-const printPage = id_name => {
-  state.print_click = true;
-  setTimeout(() => {
-    print({
-      printable: id_name,
-      type: 'html',
-      targetStyles: ['*'],
-      documentTitle: 'Комплектация заказа',
-      ignoreElements: ['complect', 'check', 'description'],
-      font_size: '10pt',
-      maxWidth: '10%'
-    } as any);
-  });
-  setTimeout(() => (state.print_click = false), 1000);
-};
-
 const historyAction = () => {
   state.action_modal_key = random(1, 888);
 };
 
-const setDocs = dc => {
-  state.itemFiles = dc;
-  state.keyWhenModalGenerateFileOpen = random(10, 999);
-};
-
-const selectTr = (inx, e) => {
-  if (state.select_tr_inx == inx && state.tr)
-    return (state.select_tr_inx = null);
-
-  state.tr = eSelectSpan(state.tr, e);
-  state.select_tr_inx = inx;
-};
-
-const showInformIzdel = (id, type) => {
-  if (type == ActionEntityTypes.cbed) {
-    if (id) {
-      state.parametrs_cbed = id;
-      state.cbedModalKey = random(1, 999);
-    }
-  }
-  if (type == ActionEntityTypes.detal) {
-    if (id) {
-      state.parametrs_detal = id;
-      state.detalModalKey = random(1, 999);
-    }
-  }
-};
-
-const openShipment = () => {
-  state.showShipmentModal = true;
-  state.shipmentKey = random(1, 999);
-};
-
 onBeforeMount(async () => {
   state.loader = true;
-  await buyerStore.fetchAllBuyers(true);
   try {
-    if (!props.id_shipments) return destroyModalF('unmount_shpment');
+    if (!props.id_shipments) {
+      state.openModal = false;
+      return;
+    }
     await childrenSord(props.id_shipments);
   } catch (err) {
     console.error(err, 'shipments modal mounted');
@@ -596,128 +298,172 @@ onBeforeMount(async () => {
 
   state.loader = false;
 });
+
+onUnmounted(() => {
+  state.openModal = false;
+});
 </script>
 
 <style scoped>
-.buyer_select {
-  width: fit-content;
-}
-.file_content {
-  width: 500px;
-  padding: 40px;
-}
-table {
-  width: 100%;
-}
-select {
-  width: 100px;
-}
-label {
-  margin: 0px;
-  padding: 0px;
-  color: black;
-  font-weight: bold;
-  margin-left: 5px;
-  font-size: 15px;
-  cursor: pointer;
-  user-select: none;
+.right-menu-modal {
+  width: max-content;
 }
 
-textarea {
-  height: 140px;
-}
-.p_flex {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  flex-wrap: wrap;
+.modal-shipments-component {
+  padding: 30px;
+  min-height: 100vh;
+  width: 1728px;
+
+  & h3 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 24.2px;
+
+    & .warning-block {
+      float: none;
+      margin: 0;
+    }
+  }
+
+  & .modal-shipments-component__info {
+    display: flex;
+    gap: 20px;
+    margin-top: 15px;
+
+    & .modal-shipments-component__info__left {
+      width: 1124px;
+
+      & .modal-shipments-component__info__left__content {
+        display: flex;
+        margin-top: 20px;
+        gap: 20px;
+
+        & .complectaion_block {
+          width: 586px;
+          padding: 15px;
+          background-color: var(--blue15);
+          border-radius: 10px;
+        }
+
+        & .file_content {
+          width: 518px;
+          padding: 15px;
+          background-color: var(--blue15);
+          border-radius: 10px;
+
+          & .attach-file-component {
+            --white: --blue15;
+          }
+
+          & h3 {
+            margin: 0 0 10px;
+            font-weight: 400;
+            font-size: 18px;
+            line-height: 21.78px;
+            letter-spacing: 0;
+          }
+        }
+      }
+    }
+
+    & .modal-shipments-component__info__right {
+      width: 519px;
+
+      & .attachments-section {
+        padding: 20px;
+        border-radius: 5px;
+        background-color: var(--blue15);
+        display: grid;
+        gap: 20px;
+
+        & > div {
+          display: flex;
+          gap: 10px;
+
+          & .title {
+            font-weight: 400;
+            font-size: 16px;
+            line-height: 19.36px;
+          }
+
+          & .custom-icon {
+            font-weight: 700;
+            font-size: 12px;
+            line-height: 0;
+            color: var(--grey6);
+            background-color: var(--grey2);
+            width: 24px;
+            height: 22px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+            margin-left: -5px;
+          }
+
+          & .link {
+            font-weight: 400;
+            font-size: 14px;
+            line-height: 16.94px;
+            color: var(--blue1);
+            cursor: pointer;
+            text-decoration: underline;
+          }
+        }
+      }
+
+      & .description-section {
+        margin-top: 20px;
+
+        & h3 {
+          font-weight: 400;
+          font-size: 18px;
+          line-height: 21.78px;
+          margin-bottom: 10px;
+        }
+      }
+
+      & .history-btn {
+        margin-top: 20px;
+        height: 40px;
+      }
+    }
+  }
+
+  & .table-section {
+    margin-top: 20px;
+    background-color: var(--blue15);
+    border-radius: 5px;
+    padding: 15px;
+
+    & h4 {
+      margin: 0 0 10px;
+      font-weight: 400;
+      font-size: 18px;
+      line-height: 21.78px;
+      color: #181818;
+    }
+
+    & .shipments-content {
+      background: transparent;
+      padding: 0;
+    }
+  }
+
+  :deep(.description-section .input-yui-kit) {
+    --white: var(--blue15);
+  }
 }
 
-.p_flex > * {
-  margin-top: 5px;
-}
-.content-modal-right-menu-hidden {
-  animation: width-replace 1s 1 ease;
-}
-.content-modal-right-menu-hidden > div {
-  animation: hidden-content-replace 1s 1 ease;
-}
-.content-modal-right-menu {
-  animation: width 1s 1 ease;
-  height: 100vh;
-  width: 90%;
-}
-.left-block-modal {
-  width: 10%;
-  height: 10000px;
-  animation: width-right 1s 1 ease;
-}
-.left-block-modal-hidden {
-  animation: width-right-replace 1s 1 ease;
-}
-.content-modal-right-menu > div {
-  animation: hidden-content 1s 1 ease;
+.description-section__textearea {
+  color: #09101d;
 }
 
-.table_block {
-  justify-content: space-between;
-}
-
-@keyframes width {
-  from {
-    width: 1%;
-  }
-  to {
-    width: 90%;
-  }
-}
-@keyframes width-right {
-  from {
-    width: 0%;
-  }
-  to {
-    width: 10%;
-  }
-}
-@keyframes hidden-content {
-  from {
-    opacity: 0;
-  }
-  80% {
-    opacity: 0;
-  }
-  90% {
-    opacity: 0.5;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes width-replace {
-  from {
-    width: 10vw;
-  }
-  to {
-    width: 00vw;
-  }
-}
-@keyframes width-right-replace {
-  from {
-    width: 90vw;
-  }
-  to {
-    width: 0vw;
-  }
-}
-@keyframes hidden-content-replace {
-  from {
-    opacity: 1;
-  }
-  20% {
-    opacity: 0;
-  }
-  to {
-    opacity: 0;
-  }
+:deep(
+    fieldset.input-yui-kit.description-section__textearea .input-yui-kit__input
+  ) {
+  height: 137px;
 }
 </style>

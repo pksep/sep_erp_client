@@ -1,81 +1,116 @@
 <template>
-  <div data-testid="PriceHorsPage-Container">
-    <h3 data-testid="PriceHorsPage-Title-Price">15. Стоимость норма-часа</h3>
-    <div class="cont">
-      <table data-testid="PriceHorsPage-PriceTable-Component">
-        <thead>
-          <tr data-testid="PriceHorsPage-TableHeadRow">
-            <th class="width-350" data-testid="PriceHorsPage-TableHead-Name">
-              Наименование
-            </th>
-            <th data-testid="PriceHorsPage-TableHead-Unit">Ед.</th>
-            <th data-testid="PriceHorsPage-TableHead-Value">Значение</th>
-          </tr>
-        </thead>
-        <tbody data-testid="PriceHorsPage-TableBody">
-          <tr
-            class="td-row"
-            v-if="state.norm_hours"
-            data-testid="PriceHorsPage-TableBody-Row"
-          >
-            <td data-testid="PriceHorsPage-TableBody-Name">
-              Стоимость норма-часа
-            </td>
-            <td data-testid="PriceHorsPage-TableBody-Unit">руб.</td>
-            <td data-testid="PriceHorsPage-TableBody-Value">
-              <input
-                style="width: 100px"
-                type="number"
-                min="1"
-                v-model="state.norm_hours"
-                data-testid="PriceHorsPage-Input-NormHours"
-              />
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <div
-        class="btn-control"
-        style="margin-top: 10px"
-        v-if="state.hasAcess"
-        data-testid="PriceHorsPage-ButtonControl"
-      >
-        <button
-          class="btn-small btn-add"
-          @click="update"
-          data-testid="PriceHorsPage-Button-Save"
+  <BasePage>
+    <template #title>{{ $tt('views.settings.priceHors') }}</template>
+
+    <template #default>
+      <div class="price-hors-page__content" data-testId="diffSclad-Content">
+        <div
+          class="price-hors-page__column"
+          data-testId="diffSclad-Content-Column"
         >
-          Сохранить
-        </button>
+          <div
+            class="price-hors-page__main"
+            data-testId="diffSclad-Content-Column-Main"
+          >
+            <PriceHorsTable
+              v-model="horsElement"
+              class="price-hors-page__table"
+            />
+          </div>
+
+          <YButton
+            :disabled="isOldValue || !hasAcess"
+            class="price-hors-page__button"
+            data-testId="diffSclad-Content-Column-Main-Button"
+            @click="unmountsUpdate"
+          >
+            Сохранить
+          </YButton>
+        </div>
       </div>
-    </div>
-  </div>
+
+      <Loader v-if="state.loader" />
+    </template>
+  </BasePage>
 </template>
 
 <script setup lang="ts">
-import { showMessage } from '@/utils/';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useNormHoursStore } from '@/stores/norm-hours';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import PriceHorsTable from '@/components/PriceHors/PriceHorsTable.vue';
+import usePriceHors from '@/components/PriceHors/extensions/use-price-hors';
 
 const authStore = useAuthStore();
-const normHoursStore = useNormHoursStore();
+const { horsElement, isOldValue, updateHors, getNormHourse } = usePriceHors();
 
-const state = reactive({
-  norm_hours: computed(() => normHoursStore.getNormHours),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('settings', 'changeEverything', 'normHours', true)
-  )
+const hasAcess = computed(() =>
+  authStore.hasRoleAccess('settings', 'changeEverything', 'normHours', true)
+);
+
+const state = reactive<{
+  loader: boolean;
+}>({
+  loader: false
 });
 
-const update = async () => {
-  const res = await normHoursStore.fetchUpdateNormHours(state.norm_hours);
-
-  if (res) showMessage('', 'Значение успешно обновлено', 's');
-  else showMessage('', 'Произошла ошибка при обновлении значения', 'e');
+const unmountsUpdate = async (): Promise<void> => {
+  state.loader = true;
+  await updateHors();
+  state.loader = false;
 };
 
 onMounted(async () => {
-  await normHoursStore.fetchGetNormHourse();
+  state.loader = true;
+  await getNormHourse();
+  state.loader = false;
 });
 </script>
+
+<style scoped>
+.price-hors-page {
+  --base-page-font-size: 16px;
+}
+.price-hors-page__content {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.price-hors-page__column,
+.price-hors-page__attr {
+  display: flex;
+  flex-direction: column;
+}
+
+.price-hors-page__column {
+  max-width: 560px;
+  gap: 10px;
+}
+
+.price-hors-page__main {
+  display: flex;
+  gap: 25px;
+  border-radius: 5px;
+}
+
+.price-hors-page__attr {
+  gap: 10px;
+}
+
+.price-hors-page__attr-title {
+  color: #181818;
+}
+
+.price-hors-page__input {
+  min-width: 300px;
+  width: 100%;
+  font-size: 16px;
+
+  background-color: var(--blue15);
+}
+
+.price-hors-page__button {
+  align-self: flex-end;
+  padding: 11.5px 13px;
+}
+</style>

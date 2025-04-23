@@ -1,99 +1,105 @@
 <template>
-  <div data-testid="App-Container">
-    <InformFolder
-      :title="state.getTitleInform"
-      :message="state.getMessageInform"
-      :type="state.getTypeInform"
-      :key="state.getKeyInform"
-      :data-testid="`App-InformFolder-${state.getTitleInform}`"
-    />
-
-    <div id="nav" v-if="state.renderApplication" data-testid="App-NavContainer">
-      <HeadersNav @exit="unAuth" data-testid="App-HeadersNav" />
-      <MenuItem />
-      <NavigationPanel data-testid="App-NavigationPanel" />
-
-      <UserActionNotificationsVue data-testid="App-UserActionNotifications" />
-
-      <div class="container" data-testid="App-ContainerDiv">
-        <Suspense>
-          <template #default>
-            <router-view data-testid="App-RouterView" />
-          </template>
-          <template #fallback>
-            <Loader data-testid="App-Loader" />
-          </template>
-        </Suspense>
-        <Chat data-testid="App-Chat" />
-      </div>
+  <PushNotification :is-not-app="state.renderApplication" />
+  <div id="nav" v-if="state.renderApplication">
+    <HeadersNav @exit="unAuth" />
+    <MenuItem :active-menu="activeMenu" />
+    <UserActionNotificationsVue />
+    <div class="container">
+      <YBreadCrumbs
+        v-if="breadcrumbs"
+        :items="breadcrumbs"
+        :key="route.path"
+        @click="routesSelect"
+      />
+      <Suspense>
+        <template #default>
+          <router-view />
+        </template>
+        <template #fallback>
+          <Loader />
+        </template>
+      </Suspense>
     </div>
-    <div
-      v-if="!state.renderApplication"
-      data-testid="App-AuthorizationContainer"
-    >
-      <Authorization data-testid="App-Authorization" />
-    </div>
-    <div class="garland_image" data-testid="App-GarlandImage"></div>
   </div>
+  <template v-if="!state.renderApplication">
+    <Authorization />
+  </template>
 </template>
 <script setup lang="ts">
 import '@/assets/style/style.css';
 import HeadersNav from '@/UI/HeaderNav';
-import * as DarkReader from 'darkreader';
-import Chat from '@/components/Chat/Chat';
 import MenuItem from '@/components/MenuLeft';
 import Authorization from '@/views/Authorization';
 import { computed, reactive } from 'vue';
-import NavigationPanel from '@/components/NavigationPanel';
 import UserActionNotificationsVue from '@/UI/UserActionNotifications';
+import PushNotification from '@/UI/PushNotification';
 import { useAuthStore } from '@/stores/auth';
-import { useGlobalStore } from '@/stores/global';
-import { useRoute } from 'vue-router';
+import { RouteLocation, useRoute, useRouter } from 'vue-router';
+import { routes } from '@/router/routes';
+import { BreadcrumbsType } from '@/UI/types/breadcrumbs';
 
-const globalStore = useGlobalStore();
 const authStore = useAuthStore();
 const route = useRoute();
+const router = useRouter();
+
+const breadcrumbs = computed<BreadcrumbsType>(() => getBreadCrumbs(route));
+const activeMenu = computed<string>(() =>
+  breadcrumbs.value.length > 0 ? breadcrumbs.value[1]?.path : '/'
+);
+
+const getBreadCrumbs = (route: RouteLocation, answer = []): BreadcrumbsType => {
+  const firsItem = {
+    title: 'Главная',
+    path: '/'
+  };
+  if (route.path === '/') {
+    return [firsItem];
+  }
+  const fullPath: string = route.fullPath;
+
+  if (fullPath.startsWith('/settings')) {
+    firsItem.title = 'Настройки';
+    firsItem.path = '/settings';
+  }
+
+  if (route.name === 'settings') return [firsItem];
+
+  const title = route.meta?.title || route.name;
+  answer.unshift({
+    title: title,
+    path: route.path
+  });
+
+  const routeItem = routes.find(r => r.name === route.name);
+
+  if (routeItem && routeItem.meta?.parent) {
+    const parentRoute = routes.find(r => r.path === routeItem.meta.parent);
+
+    if (parentRoute) {
+      const location = router.resolve(parentRoute);
+      return getBreadCrumbs(location, answer);
+    }
+  }
+
+  return [firsItem, ...answer];
+};
+
+const routesSelect = item => {
+  router.push(item);
+};
 
 const state = reactive({
-  renderApplication: computed(
-    () => authStore.getAuth && route.path !== '/oidc'
-  ),
-  getTitleInform: computed(() => globalStore.getTitleInform),
-  getMessageInform: computed(() => globalStore.getMessageInform),
-  getTypeInform: computed(() => globalStore.getTypeInform),
-  getKeyInform: computed(() => globalStore.getKeyInform)
+  renderApplication: computed(() => authStore.getAuth && route.path !== '/oidc')
 });
 
 const unAuth = () => authStore.unAuth();
-
-if (localStorage.getItem('dark-mode')) {
-  if (!DarkReader.isEnabled()) {
-    DarkReader.enable({
-      brightness: 90,
-      contrast: 90,
-      sepia: 0
-    });
-  }
-} else {
-  if (DarkReader.isEnabled()) DarkReader.disable();
-}
 </script>
 
 <style src="@vueform/multiselect/themes/default.css"></style>
 <style>
-#app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: subpixel-antialiased;
-  left: 0;
-  top: 0;
-}
 .btn-sub-group {
   display: flex;
   gap: 10px;
-}
-body {
-  margin: 0px;
 }
 
 h3 {
@@ -109,32 +115,18 @@ h3 {
 table {
   border: 1px solid #d3d3d3;
   border-collapse: collapse;
-  margin-top: 10px;
   font-size: 16px;
 }
 
 th {
   border: 1px solid #d3d3d3;
-  padding: 6px !important;
+  padding: 6px;
 }
 
 td {
   border: 1px solid #d3d3d3;
   padding: 5px;
   white-space: pre-wrap;
-}
-
-.result-work {
-  margin: 10px;
-  border: 1px solid #d3d3d3;
-  border-radius: 5px;
-  padding: 20px;
-  display: flex;
-  align-items: center;
-}
-
-.result-work * {
-  margin-left: 10px;
 }
 
 option {
@@ -176,6 +168,10 @@ a {
   float: left;
 }
 
+.container {
+  margin-right: 15px;
+}
+
 .block {
   border: 1px solid #d3d3d3;
   border-radius: 4px;
@@ -187,5 +183,13 @@ input {
   border: 1px solid #d3d3d3;
   padding: 5px;
   width: max-content;
+}
+
+input[type='checkbox'] {
+  padding: 0;
+}
+
+.fullName-yui-kit {
+  z-index: 10 !important;
 }
 </style>

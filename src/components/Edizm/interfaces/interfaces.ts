@@ -1,9 +1,6 @@
-import type { IDataTestidProp } from '@/utils/types/types';
+import { ISectionTable } from '@/components/BaseTable/interface/interface';
 
-export interface IModalAddEdizmProps extends IDataTestidProp {
-  parametrs: {
-    type: 'create' | 'edit';
-    obj: any;
-    typeE: any[];
-  };
+export interface IEdizmTable {
+  headers: [string, string];
+  sections: ISectionTable<[string, string]>[];
 }

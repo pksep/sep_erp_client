@@ -1,237 +1,219 @@
 <template>
-  <div :data-testid="props.dataTestid">
+  <div :class="`base-pagination-table ${type}`" :data-testid="props.dataTestid">
+    <MiniLoader v-if="state.loader" />
     <div
-      @scroll="callPagination"
-      :class="`cont scroll-table scrolls-type-490 ${props.type}`"
-      data-testid="PaginationTable-ScrollContainer-Container"
+      class="base-pagination-table__wrapper"
+      :data-testid="`${props.dataTestid}-Wrapper`"
     >
-      <QuickFilter
-        v-if="props.attention"
-        @attention="unmount_filter_attention"
-        @date_first="unmount_filter_time"
-        @my_object="unmount_filter_own"
-        :hide_filter_responsibil="props.hide_filter_responsibil"
-        data-testid="PaginationTable-QuickFilter-Component"
-      />
-      <table class="type-table" data-testid="PaginationTable-Table-Component">
-        <tbody
-          class="fixed_table_10"
-          data-testid="PaginationTable-TableHeader-Container"
-        >
-          <tr data-testid="PaginationTable-TableHeader-Row">
-            <th
-              :style="{ width: `${props.width}px` }"
-              data-testid="PaginationTable-TableHeader-Title"
+      <div
+        class="table-yui-kit__border"
+        :data-testid="`${props.dataTestid}-Table-Box`"
+      >
+        <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
+          <thead
+            class="table-yui-kit__thead"
+            :data-testid="`${props.dataTestid}-Table-Thead`"
+          >
+            <tr
+              class="table-yui-kit__tr"
+              :data-testid="`${props.dataTestid}-Thead-TableRow`"
             >
-              {{ props.title }}
-            </th>
-          </tr>
-          <tr
-            v-if="props.showSearch"
-            data-testid="PaginationTable-TableHeader-SearchRow"
-          >
-            <td data-testid="PaginationTable-TableHeader-SearchCell">
-              <Search
-                :placeholder="`Поиск по наименованиям`"
-                @unmount="keySearch"
-                data-testid="PaginationTable-Search-Component"
-              />
-            </td>
-          </tr>
-        </tbody>
-        <tbody data-testid="PaginationTable-TableBody-Container">
-          <MiniLoader
-            v-if="state.loader"
-            data-testid="PaginationTable-MiniLoader-Component"
-          />
-          <tr
-            v-else
-            v-for="item in props.items"
-            :class="getClassForItem(item, state.activeId)"
-            :key="item.id"
-            @click="
-              e => {
-                clickItem(item);
-              }
-            "
-            :data-testid="`PaginationTable-TableBody-ItemRow${item.id}`"
-          >
-            <td data-testid="PaginationTable-TableBody-ItemCell">
-              {{ item.name
-              }}<span
-                class="exclamation_item"
-                v-if="item.attention"
-                data-testid="PaginationTable-TableBody-ExclamationItem"
-                >!</span
+              <th
+                class="table-yui-kit__th colored"
+                :data-testid="`${props.dataTestid}-Thead-Title`"
               >
-            </td>
-          </tr>
-          <tr data-testid="PaginationTable-TableBody-EmptyRow">
-            <td data-testid="PaginationTable-TableBody-Empty">...</td>
-          </tr>
-        </tbody>
-      </table>
+                {{ title }}
+              </th>
+            </tr>
+            <tr
+              class="table-yui-kit__tr"
+              :data-testid="`${props.dataTestid}-TableRow-Search`"
+            >
+              <td
+                class="table-yui-kit__td table-yui-kit__td-search"
+                :data-testid="`${props.dataTestid}-Search`"
+              >
+                <YSearch
+                  placeholder="Поиск по наименованию"
+                  v-model="state.searchString"
+                  show-history
+                  :data-testid="`${props.dataTestid}-SearchInput`"
+                />
+              </td>
+            </tr>
+          </thead>
+          <tbody
+            class="table-yui-kit__tbody"
+            @scroll="e => nextTick(() => callPagination(e))"
+            ref="scroll"
+            :data-testid="`${props.dataTestid}-Tbody`"
+          >
+            <tr
+              v-for="mat in items"
+              :key="mat.id"
+              :class="[
+                'table-yui-kit__tr',
+                { active: isActiveRow(mat).value },
+                { passive: isPassiveRow(mat).value }
+              ]"
+              @click="() => handleClick(mat, type)"
+              @dblclick="dbHandle"
+              :data-testid="`${props.dataTestid}-Tbody-TableRow`"
+            >
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`${props.dataTestid}-Tbody-Title`"
+              >
+                {{ mat.name
+                }}<span
+                  class="warning-block"
+                  v-if="mat.attention"
+                  :data-testid="`${props.dataTestid}-Tbody-Attention`"
+                >
+                  <YIcon
+                    name="alert-triangle"
+                    width="20"
+                    height="20"
+                    :data-testid="`${props.dataTestid}-Attention-Icon`"
+                  />
+                </span>
+              </td>
+            </tr>
+            <tr
+              class="table-yui-kit__empty"
+              :data-testid="`${props.dataTestid}-TableRow-Empty`"
+            ></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </template>
 <script setup lang="ts">
-import { onMounted, reactive, watch } from 'vue';
+import {
+  onMounted,
+  reactive,
+  ref,
+  toRefs,
+  watch,
+  nextTick,
+  computed
+} from 'vue';
 import { handleScroll } from '@/utils/pagination';
-import { computedClass } from '@sep-erp-server/zod-shared';
 import { IPaginationTableProps } from '@/UI/interfaces/interfaces';
+import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 
 const emit = defineEmits([
-  'unmount_clear_items',
-  'clickItem',
-  'sortToMyObject',
-  'paginationfunction'
+  'unmountClearItems',
+  'paginationFunction',
+  'change',
+  'dbchange'
 ]);
+
 const props = withDefaults(defineProps<IPaginationTableProps>(), {
-  showSearch: true,
   items: () => [],
-  type: '',
   title: '',
-  width: 350,
-  attention: false,
-  isTypeTable: false,
-  isMainTable: false,
-  hide_filter_responsibil: true,
   count: 0,
-  instans: 0,
   subTypeId: null,
-  typeId: null
+  typeId: null,
+  itemId: null,
+  attention: false,
+  hide_filter_responsibil: true,
+  instans: 0
 });
 
 const state = reactive({
-  page: 0,
+  isActive: false,
   loader: false,
+  page: 0,
   searchString: '',
-  isScrolling: false,
-  filterByAttention: false,
-  filtereByOwn: false,
-  filterByTime: false,
-  activeId: null,
-  typeIdFromProps: null,
-  subtypeIdFromProps: null
+  isTableScrolling: false
 });
 
-watch(
-  () => props.instans,
-  async (newValue, oldValue) => {
-    if (newValue !== oldValue) {
-      clearPaginationData();
-      state.activeId = null;
-      await updateData();
+const scroll = ref<HTMLElement | null>(null);
+
+const { items, type, title, count, instans, subTypeId, typeId, itemId } =
+  toRefs(props);
+
+const isActiveRow = (mat: any) => {
+  return computed(() => {
+    if (type.value === PaginationTableTypes.type && !subTypeId.value) {
+      return mat.id === typeId.value;
     }
-  }
-);
-watch(
-  () => props.typeId,
-  async (newValue, oldValue) => {
-    if (newValue !== oldValue && !props.isTypeTable && newValue !== null) {
-      state.subtypeIdFromProps = null;
-      state.typeIdFromProps = newValue;
-      state.activeId = null;
-      clearPaginationData();
-      await updateData();
+
+    if (type.value === PaginationTableTypes.subtype && !itemId.value) {
+      return mat.id === subTypeId.value;
     }
-  }
-);
-watch(
-  () => props.subTypeId,
-  async (newValue, oldValue) => {
-    if (newValue !== oldValue && props.isMainTable && newValue !== null) {
-      state.subtypeIdFromProps = newValue;
-      state.activeId = null;
-      clearPaginationData();
-      await updateData();
+
+    if (type.value === PaginationTableTypes.item) {
+      return mat.id === itemId.value;
     }
-  }
-);
 
-const clickItem = item => {
-  emit('clickItem', item, props.type);
-  if (state.activeId === item.id) {
-    state.activeId = null;
-  } else {
-    active(item.id);
-  }
-};
-
-const unmount_filter_attention = async () => {
-  state.searchString = '';
-  state.page = 0;
-  state.filterByAttention = !state.filterByAttention;
-  emit('unmount_clear_items');
-  await updateData();
-};
-
-const unmount_filter_time = async () => {
-  state.searchString = '';
-  state.page = 0;
-  state.filterByTime = !state.filterByTime;
-  emit('unmount_clear_items');
-  await updateData();
-};
-
-const unmount_filter_own = async () => {
-  state.searchString = '';
-  state.page = 0;
-  state.filtereByOwn = !state.filtereByOwn;
-  emit('unmount_clear_items');
-  await updateData();
-};
-const active = id => {
-  state.activeId = id;
-};
-
-const getClassForItem = (item, activeId) =>
-  computedClass({
-    'td-row': true,
-    del_background: item?.ban,
-    'td-row-all': activeId === item.id
+    return false;
   });
+};
+
+const isPassiveRow = (mat: any) => {
+  return computed(() => {
+    if (type.value === PaginationTableTypes.type && subTypeId.value) {
+      return mat.id === typeId.value;
+    }
+
+    if (type.value === PaginationTableTypes.subtype && itemId.value) {
+      return mat.id === subTypeId.value;
+    }
+
+    return false;
+  });
+};
+
+const handleClick = async (entity, type) => {
+  emit('change', {
+    id: entity.id,
+    type,
+    active: isActiveRow(entity).value
+  });
+};
+
+const dbHandle = () => {
+  emit('dbchange');
+};
+
+const clearSelectedTypes = (): void => {
+  emit('change', {
+    id: null,
+    type: PaginationTableTypes.type,
+    active: true
+  });
+};
+
+const scrollToTop = (): void => {
+  if (!scroll.value) return;
+  scroll.value.scrollTop = 0;
+};
 
 const clearFilters = async () => {
+  scrollToTop();
   state.loader = true;
-  state.subtypeIdFromProps = null;
-  state.typeIdFromProps = null;
   clearPaginationData();
   await updateData();
   state.loader = false;
 };
 
 const clearPaginationData = () => {
-  state.searchString = '';
+  emit('unmountClearItems');
   state.page = 0;
-  state.filterByTime = false;
-  state.filterByAttention = false;
-  state.filtereByOwn = false;
-  emit('unmount_clear_items');
-};
-
-const keySearch = async key => {
-  clearPaginationData();
-  state.activeId = null;
-  state.searchString = String(key);
-  await updateData();
 };
 
 const updateData = async () => {
   state.loader = true;
-  const data: any = {
+  await emit('paginationFunction', {
     page: state.page,
+    instans: instans.value,
     searchString: state.searchString,
-    subTypeId: state.subtypeIdFromProps,
-    typeId: state.typeIdFromProps,
-    isFilteredByDate: state.filterByTime,
-    isFilteredByOwn: state.filtereByOwn,
-    isFilteredByAttention: state.filterByAttention
-  };
-  if (props.instans) {
-    data.instance_type = props.instans;
-  }
-  await emit('paginationfunction', data);
+    subTypeId: props.subTypeId,
+    typeId: props.typeId
+  });
   state.loader = false;
 };
 
@@ -241,46 +223,145 @@ const paginationFetch = async () => {
   await updateData();
   state.loader = false;
 };
-const callPagination = async event => {
-  state.loader = true;
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    filesCount: props.count,
-    allFilesLength: props.items?.length,
-    state: state,
-    scrollElement: `.${props.type}`,
-    el: document
-  });
 
-  state.loader = false;
+const callPagination = (event: Event): void => {
+  if (scroll.value.scrollTop > 0) {
+    state.loader = true;
+    handleScroll({
+      event,
+      fetchFunction: paginationFetch,
+      filesCount: count.value,
+      allFilesLength: items.value.length,
+      state: state,
+      scrollElement: `.${type.value}`,
+      el: document
+    });
+
+    state.loader = false;
+  }
 };
+
 onMounted(async () => {
-  state.loader = true;
-  await clearFilters();
-  state.loader = false;
+  emit('unmountClearItems');
+  await updateData();
 });
+
+watch(
+  () => props.instans,
+  async (newValue, oldValue) => {
+    if (newValue !== oldValue) {
+      clearPaginationData();
+      clearSelectedTypes();
+      await updateData();
+    }
+  }
+);
+
+watch(
+  () => props.typeId,
+  async (newValue, oldValue) => {
+    if (newValue !== oldValue && type.value !== PaginationTableTypes.type) {
+      clearPaginationData();
+      await updateData();
+    }
+  }
+);
+
+watch(
+  () => props.subTypeId,
+  async (newValue, oldValue) => {
+    if (newValue !== oldValue && type.value === PaginationTableTypes.item) {
+      clearPaginationData();
+      await updateData();
+    }
+  }
+);
+
+watch(
+  () => state.searchString,
+  async () => {
+    state.page = 0;
+    await updateData();
+  }
+);
+
+watch(
+  () => props.filterParams,
+  async () => {
+    clearPaginationData();
+    clearSelectedTypes();
+    await updateData();
+  },
+  { deep: true }
+);
+
 defineExpose({
   clearFilters
 });
 </script>
 <style scoped>
-.scroll-table {
-  height: 490px;
-  overflow-y: scroll;
-  direction: none !important;
-  width: max-content;
+@import url('@/assets/style/base-pagination-table-globals.css');
+
+.base-pagination-table {
+  display: grid;
+  justify-items: center;
+  background: var(--background, var(--white));
+  border-radius: 10px;
+  align-content: start;
 }
 
-.width-150 {
-  width: 150px;
+.base-pagination-table__heading {
+  display: grid;
+  justify-items: center;
+  background: var(--background, var(--white));
+  width: 100%;
+  z-index: 1;
 }
 
-.cont {
-  float: none !important;
+div.table-yui-kit__border {
+  width: 26.9vw;
 }
 
-.scrolls-type-490 {
-  height: 490px !important;
+table.table-yui-kit tr.table-yui-kit__tr {
+  & td.table-yui-kit__td-search {
+    border-bottom: 0.5px solid #e2e2e2;
+  }
+}
+
+.pagination-tables__table__wrapper {
+  padding: 12px;
+}
+
+.pagination-tables__table {
+  width: 28.3vw;
+  border-radius: 10px;
+  background: white;
+  overflow-y: auto;
+  height: 58vh;
+}
+
+table.table-yui-kit th.table-yui-kit__th {
+  height: 66px;
+  color: #1d2433;
+  font-size: 14px;
+}
+
+table.table-yui-kit > tbody {
+  margin-bottom: 10px;
+  --offset-height: calc(var(--offset, 0px) - 85px);
+}
+
+table.table-yui-kit > tbody > tr.table-yui-kit__tr {
+  cursor: pointer;
+}
+
+div.table-yui-kit__border {
+  margin: 12px;
+  overflow: visible;
+  box-sizing: content-box;
+}
+
+th.table-yui-kit__th {
+  border-radius: 15px 15px 0 0 !important;
 }
 </style>

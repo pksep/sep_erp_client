@@ -1,0 +1,1023 @@
+<template>
+  <main class="editor" :data-testid="props.dataTestid">
+    <h3 class="editor__headings" :data-testid="`${props.dataTestid}-Title`">
+      {{ props.title }}
+    </h3>
+    <section class="editor__layout" :data-testid="`${props.dataTestid}-Layout`">
+      <aside
+        class="editor__left"
+        :data-testid="`${props.dataTestid}-Layout-Left`"
+      >
+        <section
+          class="editor__information"
+          :data-testid="`${props.dataTestid}-Information`"
+        >
+          <!-- row 1 -->
+          <div
+            class="editor__information-top"
+            :data-testid="`${props.dataTestid}-Information-Top`"
+          >
+            <div
+              v-if="props.is === ActionEntityTypes.product"
+              class="editor__information-inputs"
+              :data-testid="`${props.dataTestid}-Information-ArticleInput`"
+            >
+              <span :data-testid="`${props.dataTestid}-Article-Text`"
+                >Артикул:
+              </span>
+              <YInput
+                :data-testid="`${props.dataTestid}-Article-Input`"
+                class="initial editor__information-input"
+                v-model="state.obj.articl"
+                placeholder="Введите артикул"
+              />
+            </div>
+            <div
+              class="editor__information-inputs"
+              :data-testid="`${props.dataTestid}-Information-Designation`"
+            >
+              <span :data-testid="`${props.dataTestid}-Designation-Title`"
+                >Обозначение:
+              </span>
+              <YInput
+                :data-testid="`${props.dataTestid}-Designation-Input`"
+                class="initial editor__information-input"
+                v-model="state.obj.designation"
+                placeholder="Введите обозначение"
+              />
+            </div>
+            <div
+              class="editor__information-inputs large"
+              :data-testid="`${props.dataTestid}-Name`"
+            >
+              <span :data-testid="`${props.dataTestid}-Name-Title`"
+                >Наименование:
+              </span>
+              <YInput
+                :data-testid="`${props.dataTestid}-Information-Input`"
+                class="initial editor__information-input"
+                v-model="state.obj.name"
+                placeholder="Введите наименование"
+              />
+            </div>
+          </div>
+          <!-- row 2 -->
+          <div
+            class="editor__information-btns"
+            :data-testid="`${props.dataTestid}-Information-Buttons`"
+          >
+            <template v-for="item in state.informationButtons" :key="item.text">
+              <YButton
+                v-if="!item.isHide"
+                :disabled="item.isDisabled"
+                type="outline"
+                :data-testid="`${props.dataTestid}-Buttons-Text`"
+                @click="item.clickFn"
+              >
+                {{ item.text }}
+              </YButton>
+            </template>
+          </div>
+          <!-- row 3 -->
+          <div
+            class="editor__information-btns"
+            :data-testid="`${props.dataTestid}-Buttons`"
+          >
+            <div
+              v-if="props.is === ActionEntityTypes.product"
+              class="editor__information-attention is_custom"
+              :data-testid="`${props.dataTestid}-Buttons-AttentionCustom`"
+            >
+              <label
+                class="editor__information-attention__label"
+                for="attention"
+                :data-testid="`${props.dataTestid}-AttentionCustom-Product`"
+                >Кастомное изделие
+              </label>
+              <YCheckbox
+                v-model="state.obj.is_custom"
+                @change="handleChangeIsCustom"
+                :data-testid="`${props.dataTestid}-AttentionCustom-Checkbox`"
+              />
+            </div>
+            <div
+              class="editor__information-attention"
+              :data-testid="`${props.dataTestid}-Attention`"
+            >
+              <label
+                class="editor__information-attention__label"
+                for="attention"
+                :data-testid="`${props.dataTestid}-Attention-Label`"
+                >Выделить в поиске
+              </label>
+              <YCheckbox
+                v-model="state.obj.attention"
+                :data-testid="`${props.dataTestid}-Attention-Checkbox`"
+              />
+            </div>
+            <div>
+              <YSelectFilter
+                class="editor__information-responsible"
+                :options="unwrapTitle(state.getUsers)"
+                :default-option="defaultOptionResponsible"
+                title="Ответственный:"
+                @change="filterUsers"
+                :data-testid="`${props.dataTestid}-SelectFilter-Responsible`"
+              />
+            </div>
+          </div>
+        </section>
+        <section
+          class="editor__specification"
+          :data-testid="`${props.dataTestid}-Specification`"
+        >
+          <Specification
+            :table-specification="state.tableSpecification"
+            :type="props.is"
+            :disabled="props.action !== ActionsEnum.update"
+            :izd="state.obj"
+            :key="state.obj.id"
+            data-testid="Editor-Specification"
+            @unmount-response-list="responseList"
+            @unmount-draggable-list="unmountDraggable"
+          />
+        </section>
+        <section
+          class="editor__characteristic"
+          :data-testid="`${props.dataTestid}-Characteristic-Section`"
+        >
+          <CharacteristicTable
+            :title="
+              props.is === ActionEntityTypes.detal
+                ? 'Характеристики детали'
+                : 'Характеристики'
+            "
+            :entity-type="props.is"
+            :data-testid="`${props.dataTestid}-Characteristic-Table`"
+            v-model="state.obj.characteristic"
+            :style="props.style?.characteristics"
+          />
+          <CharacteristicBlanksTable
+            title="Характеристики заготовки"
+            v-if="props.is === ActionEntityTypes.detal"
+            :model-value="state.obj.workpieceCharacterization"
+            @change="val => (state.obj.workpieceCharacterization = val)"
+            :style="props.style?.characteristicsZag"
+            :mat-zag="state.obj.matZag"
+            :mat-zag-zam="state.obj.matZagZam"
+            :data-testid="`${props.dataTestid}-Characteristic-BlanksTable`"
+            @change-mat-zag="val => (state.obj.matZag = val)"
+            @change-mat-zag-zam="val => (state.obj.matZagZam = val)"
+            @check-variables-records="val => checkedDetalValues(val)"
+            :mass-detal="+state.obj.characteristic?.[0]?.znach || 0"
+          />
+
+          <ParameterDetailsTable
+            v-if="props.is === ActionEntityTypes.detal"
+            title="Параметры детали"
+            :data-testid="`${props.dataTestid}-Detail-Parameters`"
+            :model-value="state.obj.parametrs"
+          />
+
+          <CharacteristicTable
+            v-else
+            title="Параметры"
+            v-model="state.obj.parametrs"
+            :style="props.style?.parametrs"
+            :data-testid="`${props.dataTestid}-Detail-Characteristics`"
+          />
+        </section>
+      </aside>
+
+      <div
+        class="editor__right"
+        :data-testid="`${props.dataTestid}-Editor-Right`"
+      >
+        <section
+          class="editor__description"
+          :data-testid="`${props.dataTestid}-Editor-Description`"
+        >
+          <h3
+            class="editor__specification-headings"
+            :data-testid="`${props.dataTestid}-Description-Title`"
+          >
+            Описание / Примечание
+          </h3>
+          <YTextarea
+            class="initial editor__specification-textarea"
+            placeholder="Введите описание / примечание"
+            maxlength="250"
+            :data-testid="`${props.dataTestid}-Description-Textarea`"
+            v-model.trim="state.obj.description"
+          />
+        </section>
+        <section
+          class="editor__specification-media"
+          :data-testid="`${props.dataTestid}-Specification-Media`"
+        >
+          <h3
+            class="editor__specification-headings"
+            :data-testid="`${props.dataTestid}-Specification-Title`"
+          >
+            Медиа файлы
+          </h3>
+          <AttachFileComponent
+            v-model="state.obj.documents"
+            editable
+            :data-testid="`${props.dataTestid}-FileComponent`"
+          />
+        </section>
+      </div>
+    </section>
+    <ButtonSaveAndCancel
+      @save="save"
+      exit-path="/basedetals"
+      :type="props.is"
+      :action="props.action"
+      :name="state.obj.name"
+      :data-testid="`${props.dataTestid}-ButtonSaveAndCancel`"
+    />
+    <YDialog
+      v-if="state.obj.accessory"
+      width="655px"
+      height="649px"
+      class="editor__information-accessory"
+      :open="state.parametrs.accessoryModal"
+      :key="state.parametrs.accessoryKey"
+      :data-testid="`${props.dataTestid}-Dialog`"
+    >
+      <NodeTable
+        :file="state.obj.accessory"
+        :data-testid="`${props.dataTestid}-NodeTable`"
+      />
+    </YDialog>
+    <ModalBaseFiles
+      v-if="state.parametrs.fileModal"
+      :key="state.parametrs.fileKey"
+      :file-arr-modal="state.obj.documents"
+      @unmount="unmountFileModal"
+      :search="state.obj.designation"
+      :data-testid="`${props.dataTestid}-ModalBaseFiles`"
+    />
+    <ModalTechProcess
+      v-if="state.parametrs.techProcessesModal"
+      :entity-type="props.is"
+      @unmount="unmountTechProcess"
+      @close="state.parametrs.techProcessesModal = false"
+      :documents="state.obj.documents"
+      :tech-process-id="state.obj.techProcesses?.id"
+      :entity-id="state.obj.id"
+      :data-testid="`${props.dataTestid}-ModalTechProcess`"
+    />
+    <ModalHistoryAction
+      v-if="state.parametrs.historyModal"
+      :key="state.parametrs.historyKey"
+      :type="props.is"
+      :object-id="state.obj.id"
+      :name="state.parametrs.historyActionName"
+      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
+    />
+    <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
+  </main>
+</template>
+<script setup lang="ts">
+import { computed, onBeforeMount, onMounted, reactive, ref } from 'vue';
+import { random } from 'lodash';
+import { showMessage } from '@/utils';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { useRoute } from 'vue-router';
+import {
+  useCalcParametersCbedProduct,
+  useCalcParametersDetals
+} from '@/extensions/use-calc-parameters';
+import {
+  ActionEntityTypes,
+  isThisExclusionDesignation
+} from '@sep-erp-server/zod-shared';
+import { useAuthStore } from '@/stores/auth';
+import { useUsersStore } from '@/stores/users';
+import { useSpecificationItems } from '@/extensions/items/table-specification-items';
+import { unwrapTitle } from '@/utils';
+import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
+import CharacteristicTable from '@/components/Editor/CharacteristicTable';
+import Specification from '@/components/Specification/Specification.vue';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
+import { ActionsEnum } from '@/layouts/enums/enums';
+import NodeTable from '@/components/FileBase/NodeTable';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
+import CharacteristicBlanksTable from '@/components/Editor/CharacteristicBlanksTable';
+import ParameterDetailsTable from '@/components/Editor/ParameterDetailsTable';
+import AttachFileComponent from '@/components/FileBase/AttachFileComponent';
+import type { ICreatorProps } from './interfaces/interfaces';
+import {
+  defaultParametrsCbedProduct,
+  defaultParametrsDetal
+} from '@/extensions/items/default-values';
+import { useTechProcess } from '@/stores/techprocess';
+import { specificationItemsType } from '@/extensions/interface/interface';
+
+const usersStore = useUsersStore();
+const authStore = useAuthStore();
+const techProcessStore = useTechProcess();
+const route = useRoute();
+
+const props = withDefaults(defineProps<ICreatorProps>(), {
+  dataTestid: 'Creator'
+});
+
+const state = reactive({
+  obj: {
+    id: null,
+    attention: false,
+    is_custom: false,
+    designation: '',
+    articl: '',
+    name: '',
+    responsible: 0,
+    description: '',
+    characteristic: [],
+    parametrs: {},
+    list: {
+      material: [],
+      detal: props.is === ActionEntityTypes.detal ? null : [],
+      pokDet: props.is === ActionEntityTypes.detal ? null : [],
+      cbed: props.is === ActionEntityTypes.detal ? null : []
+    },
+    documents: [],
+    techProcesses: null,
+    accessory: {},
+    workpieceCharacterization: [],
+    matZag: null,
+    matZagZam: null
+  },
+  checkedDetal: false,
+  formData: null,
+  informationButtons: [
+    {
+      text: 'Технологический процесс',
+      isDisabled: computed(() => props.action !== ActionsEnum.update),
+      clickFn: () => openTechnologyProcess()
+    },
+    {
+      text: 'Себестоимость',
+      isDisabled: true
+    },
+    {
+      text: 'Принадлежность',
+      isDisabled: computed(() => props.action !== ActionsEnum.update),
+      clickFn: () => openAccessoryDialog(),
+      isHide: computed(() => props.is === ActionEntityTypes.product)
+    },
+    {
+      text: 'История изменений',
+      isDisabled: computed(() => props.action !== ActionsEnum.update),
+      clickFn: () => openHistoryChanges()
+    },
+    {
+      text: 'Публикация',
+      isDisabled: true,
+      isHide: computed(() => props.is !== ActionEntityTypes.product)
+    }
+  ],
+  parametrs: {
+    techProcessesModal: false,
+    accessoryModal: false,
+    accessoryKey: random(1, 9999),
+    fileModal: false,
+    fileKey: random(1, 999),
+    historyModal: false,
+    historyKey: random(1, 999),
+    historyActionName: computed(() => [
+      {
+        key: 'Тип обьекта:',
+        value: getTypeObject(props.is)
+      }
+    ])
+  },
+  idWithThisDesignation: -1,
+  tableSpecification: null,
+
+  loader: false,
+  getUsers: computed(() => usersStore.getUsers),
+  hasAcess: computed(() =>
+    authStore.hasRoleAccess('baseCbed', 'changeEverything')
+  )
+});
+
+const emits = defineEmits(['save']);
+
+const defaultOptionResponsible = ref(null);
+
+const obj = defineModel();
+
+const unmountFileModal = (res): void => {
+  if (res)
+    state.obj.documents = res.map(file => ({
+      ...file,
+      path: file.path.includes(PATH_TO_FILE_CDN)
+        ? file.path
+        : PATH_TO_FILE_CDN + file.path
+    }));
+};
+
+const unmountTechProcess = (techProcesses): void => {
+  state.parametrs.techProcessesModal = false;
+  if (!techProcesses?.id) return;
+  state.obj.techProcesses = techProcesses;
+  let result;
+
+  if (props.is === ActionEntityTypes.detal) {
+    result = useCalcParametersDetals(
+      defaultParametrsDetal,
+      state.obj.techProcesses?.operations
+    );
+  } else {
+    result = useCalcParametersCbedProduct(
+      state.obj.parametrs as any[],
+      state.obj.techProcesses?.operations || []
+    );
+  }
+
+  state.obj.parametrs = result;
+};
+
+const unmountDraggable = (data: specificationItemsType[]): void => {
+  if (props.is === ActionEntityTypes.detal) {
+    state.obj.list.material = data[0].entities;
+  } else {
+    state.obj.list.cbed = data[0].entities;
+    state.obj.list.detal = data[1].entities;
+    state.obj.list.pokDet = data[2].entities;
+    state.obj.list.material = data[3].entities;
+  }
+};
+
+const checkDesignationUniq = async () => {
+  if (isThisExclusionDesignation(state.obj.designation)) {
+    state.idWithThisDesignation = 0;
+    return;
+  }
+  state.loader = true;
+  const result = await props.store.checkDesignationUniq(state.obj.designation);
+  state.idWithThisDesignation = result;
+  state.loader = false;
+};
+
+const openTechnologyProcess = (): any => {
+  state.parametrs.techProcessesModal = true;
+};
+
+const responseList = (responseObj): void => {
+  switch (responseObj.type) {
+    case ActionEntityTypes.cbed:
+      state.obj.list.cbed = responseObj.data;
+      break;
+    case ActionEntityTypes.detal:
+      state.obj.list.detal = responseObj.data;
+      break;
+    case 'pokDetal':
+      state.obj.list.pokDet = responseObj.data;
+      break;
+    case ActionEntityTypes.material:
+      state.obj.list.material = responseObj.data;
+      break;
+    default:
+      break;
+  }
+
+  state.tableSpecification = useSpecificationItems({
+    entity: {
+      cbed: state.obj.list.cbed,
+      detal: state.obj.list.detal,
+      pokDet: state.obj.list.pokDet,
+      material: state.obj.list.material
+    },
+    is: props.is
+  });
+};
+
+const getTypeObject = (is: string): string => {
+  switch (is) {
+    case ActionEntityTypes.product:
+      return 'Продукт';
+    case ActionEntityTypes.cbed:
+      return 'Сборочная единица';
+    case ActionEntityTypes.detal:
+      return 'Деталь';
+  }
+};
+
+const openAccessoryDialog = (): void => {
+  state.parametrs.accessoryModal = true;
+  state.parametrs.accessoryKey = random(1, 100);
+};
+
+const filterUsers = (val: string): void => {
+  state.obj.responsible =
+    state.getUsers.find(item => item.initial === val)?.id || 0;
+};
+
+const openHistoryChanges = (): void => {
+  state.parametrs.historyModal = true;
+  state.parametrs.historyKey = random(1, 100);
+};
+
+const checkedDetalValues = (check: boolean): void => {
+  state.checkedDetal = check;
+};
+
+const save = async (): Promise<void> => {
+  if (state.obj.name.length < 3)
+    return showMessage(
+      '',
+      'Наименование должно быть длинее или равно 3-м символам',
+      'w'
+    );
+  await checkDesignationUniq();
+  if (
+    state.idWithThisDesignation &&
+    (Number(route.params.id) !== state.idWithThisDesignation ||
+      props.action !== ActionsEnum.update)
+  ) {
+    return showMessage('', 'Объект с таким обозначением уже существует', 'w');
+  }
+  if (props.is === ActionEntityTypes.detal && state.checkedDetal) {
+    return showMessage(
+      '',
+      'Все характеристики детали должны быть заполнены',
+      'w'
+    );
+  }
+  state.formData = new FormData();
+  state.formData.append('techProcessID', state.obj.techProcesses?.id || null);
+  state.formData.append(
+    'characteristic',
+    JSON.stringify(state.obj.characteristic)
+  );
+
+  state.formData.append('name', state.obj.name);
+  state.formData.append('designation', state.obj.designation);
+  if (props.is === ActionEntityTypes.product) {
+    state.formData.append('articl', state.obj.articl);
+  }
+  if (
+    props.is === ActionEntityTypes.product &&
+    props.action === ActionsEnum.copy
+  ) {
+    state.formData.append('is_custom', state.obj.is_custom);
+  }
+  state.formData.append('responsible', state.obj.responsible);
+  state.formData.append('description', state.obj.description);
+  if (props.is !== ActionEntityTypes.detal) {
+    const correctedParamters = (state.obj.parametrs as any[]).map(parametr => ({
+      ez: parametr.ez,
+      name: parametr.name,
+      znach: parametr.znach
+    }));
+    state.formData.append('parametrs', JSON.stringify(correctedParamters));
+  } else {
+    const correctedParamters = Object.keys(state.obj.parametrs).map(key => {
+      const copyObject = Object.assign({}, state.obj.parametrs[key]);
+
+      delete copyObject.name;
+      delete copyObject.realZnach;
+
+      return { [key]: copyObject };
+    });
+
+    state.formData.append(
+      'parametrs',
+      JSON.stringify({
+        ...correctedParamters[0],
+        ...correctedParamters[1],
+        ...correctedParamters[2]
+      })
+    );
+  }
+
+  state.formData.append('attention', state.obj.attention);
+
+  if (state.obj.workpieceCharacterization) {
+    const workpieceCharacterizationValues = state.obj.workpieceCharacterization
+      .map(item => item.key && { [item.key]: item.znach })
+      .reduce((acc, obj) => ({ ...acc, ...obj }), {});
+
+    state.formData.append(
+      'workpiece_characterization',
+      JSON.stringify(workpieceCharacterizationValues)
+    );
+  }
+  if (props.is !== ActionEntityTypes.detal) {
+    const cbedWithOrder = getEnititiesWithOrder(state.obj.list.cbed);
+    const detalWithOrder = getEnititiesWithOrder(state.obj.list.detal);
+    const pokDetWithOrder = getEnititiesWithOrder(state.obj.list.pokDet);
+
+    state.formData.append('listDetal', JSON.stringify(detalWithOrder));
+    state.formData.append('listCbed', JSON.stringify(cbedWithOrder));
+    state.formData.append('listPokDet', JSON.stringify(pokDetWithOrder));
+  }
+  const materialWithOrder = getEnititiesWithOrder(state.obj.list.material);
+  state.formData.append('materialList', JSON.stringify(materialWithOrder));
+
+  if (props.is === ActionEntityTypes.detal) {
+    state.obj.matZag && state.formData.append('mat_zag', state.obj.matZag.id);
+    state.obj.matZagZam &&
+      state.formData.append('mat_zag_zam', state.obj.matZagZam.id);
+  }
+
+  const files = state.obj.documents.map(file => file.id);
+  state.formData.append('file_base', JSON.stringify(files));
+
+  if (props.action === ActionsEnum.update) {
+    state.formData.append('id', route.params.id);
+    emits('save', state.formData);
+    showMessage('', `${getTypeObject(props.is)} успешно Обновлена.`, 's');
+  } else {
+    emits('save', state.formData);
+    showMessage('', `${getTypeObject(props.is)} успешно Создана.`, 's');
+  }
+  state.formData = null;
+};
+
+const updateArrayObjects = (
+  targetObj,
+  editable: boolean,
+  isCharacteristic: boolean
+) => {
+  if (targetObj?.length) {
+    const disableItemsCount = ActionEntityTypes.product ? 2 : 1;
+
+    targetObj = targetObj.map((item, index) => {
+      if ((index < disableItemsCount && isCharacteristic) || index === 0) {
+        return {
+          ...item,
+          disabled: true,
+          editableZnach: editable
+        };
+      }
+      return item;
+    });
+  }
+  return targetObj;
+};
+
+const getEnititiesWithOrder = (
+  entities: any[]
+): (any & { order: number })[] => {
+  const result = entities.map((entity, idx) => {
+    // eslint-disable-next-line prefer-const
+    let { order, ...args } = entity;
+    order = idx;
+    return {
+      order: order,
+      ...args
+    };
+  });
+
+  return result;
+};
+
+const fillCharacteriticWithUpdate = (): void => {
+  if (props.action == ActionsEnum.create) {
+    fillCharacterestic();
+  }
+
+  if (props.action !== ActionsEnum.create) {
+    state.obj = Object.assign(state.obj, obj.value || {});
+
+    if (props.is !== ActionEntityTypes.detal) {
+      state.obj.parametrs = updateArrayObjects(
+        state.obj?.parametrs || [],
+        false,
+        false
+      );
+      state.obj.characteristic = updateArrayObjects(
+        state.obj?.characteristic || [],
+        true,
+        true
+      );
+    } else {
+      state.obj.characteristic = updateArrayObjects(
+        state.obj?.characteristic || [],
+        true,
+        true
+      );
+
+      state.obj.parametrs = state.obj.techProcesses?.id
+        ? useCalcParametersDetals(
+            props.store.getOneSelectDetal.parametrs,
+            state.obj?.techProcesses?.operations || []
+          )
+        : Object.assign({}, defaultParametrsDetal);
+    }
+  } else {
+    state.obj = Object.assign(obj.value || {}, state.obj);
+    if (props.is === ActionEntityTypes.detal) {
+      state.obj.parametrs = Object.assign({}, defaultParametrsDetal);
+    } else {
+      state.obj.parametrs = (state.obj?.parametrs as any[])?.length
+        ? state.obj?.parametrs
+        : [Object.assign({}, defaultParametrsCbedProduct)];
+    }
+  }
+
+  state.tableSpecification = useSpecificationItems({
+    entity: {
+      cbed: state.obj.list?.cbed,
+      detal: state.obj.list?.detal,
+      pokDet: state.obj.list?.pokDet,
+      material: state.obj.list?.material
+    },
+    is: props.is
+  });
+};
+
+const handleChangeIsCustom = (checked: boolean): void => {
+  state.obj.name = checked
+    ? `КИ ${state.obj.name}`
+    : state.obj.name.replace(/^КИ/, '').trim();
+};
+
+const fillCharacterestic = (): void => {
+  if (props.is === ActionEntityTypes.product) {
+    state.obj.characteristic = [
+      {
+        name: 'Рекомендуемый остаток',
+        ez: 'шт',
+        znach: 0,
+        disabled: true,
+        editableZnach: true
+      },
+      {
+        name: 'Минимальный остаток',
+        ez: 'шт',
+        znach: 0,
+        disabled: true,
+        editableZnach: true
+      }
+    ];
+  } else {
+    state.obj.characteristic = [
+      {
+        name: `Масса ${props.is === ActionEntityTypes.detal ? 'детали' : 'сборки'}`,
+        ez: 'кг',
+        znach: 0,
+        disabled: true,
+        editableZnach: true
+      }
+    ];
+  }
+};
+
+onBeforeMount(async () => {
+  fillCharacteriticWithUpdate();
+  state.loader = true;
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  defaultOptionResponsible.value = state.getUsers.find(
+    val => val.id === state.obj.responsible
+  )?.login;
+  state.loader = false;
+});
+
+onMounted(async () => {
+  if (state.obj.techProcesses?.id) {
+    const res = await techProcessStore.fetchTechProcess(
+      state.obj.techProcesses.id
+    );
+    unmountTechProcess({
+      id: state.obj.techProcesses?.id,
+      opers: res.operations,
+      operations: res.operations
+    });
+  }
+});
+</script>
+
+<style scoped>
+:global(.container) {
+  margin-bottom: 0;
+  padding-right: 0;
+  margin-right: 24px;
+}
+
+.complectaion {
+  display: grid;
+  grid-template-columns: 1fr 0.5fr;
+  column-gap: 10px;
+}
+
+.complectaion__block {
+  display: grid;
+  justify-content: center;
+  border: 1px solid #9cbeff;
+  padding: 11.5px;
+  border-radius: 5px;
+
+  & .complectaion__block-text {
+    font-size: 14px;
+  }
+}
+
+.editor__characteristic {
+  background: var(--white);
+  padding: 15px;
+  display: grid;
+  align-content: start;
+  gap: 15px;
+}
+
+.editor {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+
+.editor__table-document {
+  margin-block: 5px;
+}
+
+.editor__specification {
+  & > div {
+    min-height: 60vh;
+    padding-bottom: 10vh;
+    justify-content: stretch;
+  }
+}
+
+.editor__specification-headings {
+  margin: 0;
+  font-size: 18px;
+}
+
+.editor__specification-media__btn {
+  justify-self: end;
+}
+
+.editor__specification-media__dnd {
+  height: 64px;
+  background: #f8f9fd !important;
+  border-radius: 5px;
+}
+
+.editor__layout {
+  display: grid;
+  align-items: start;
+  grid-template-columns: 2fr 0.922fr;
+  gap: 20px;
+  margin-bottom: 100px;
+
+  & .editor__left {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: 1fr 1fr;
+
+    & .editor__information-inputs {
+      display: grid;
+      gap: 12px;
+
+      & .editor__information-input {
+        margin-left: 0;
+      }
+
+      & span {
+        height: 18px;
+      }
+    }
+  }
+
+  & .editor__right {
+    .editor__description {
+      .editor__specification-textarea {
+        height: 137px;
+        margin-top: 10px;
+        & :deep(.input-yui-kit__input) {
+          border: inherit;
+          border-radius: 0;
+          height: 100%;
+        }
+      }
+    }
+
+    .editor__specification-media {
+      margin-top: 20px;
+      display: grid;
+      align-content: start;
+      padding: 15px;
+      gap: 10px;
+      background: var(--white);
+      min-height: 60vh;
+    }
+  }
+}
+
+.editor__information {
+  grid-column: 1 / span 2;
+  display: grid;
+  row-gap: 15px;
+  padding: 20px;
+  background: var(--white);
+}
+
+.editor__information-top {
+  display: flex;
+  align-items: end;
+  gap: 20px;
+
+  & .large {
+    width: 200%;
+  }
+}
+
+.editor__information-btns {
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: start;
+  gap: 15px;
+
+  & .editor__information-responsible {
+    margin-left: 5px;
+  }
+
+  & button.button-yui-kit {
+    height: 40px;
+    padding: 11.5px 13px;
+    text-align: center;
+    justify-content: center;
+    letter-spacing: 0.08px;
+  }
+}
+
+.editor__information-attention {
+  display: inline-grid;
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+
+  &.is_custom {
+    margin-right: 9px;
+  }
+}
+
+.editor__information-attention__label {
+  font-size: 16px;
+  color: var(--text-black);
+  margin: 0;
+  font-weight: normal;
+}
+
+:deep(.specification-dialog__card) {
+  width: 220px;
+  margin-right: 0;
+}
+
+.editor__information-responsible {
+  & :deep(.filter__header) {
+    max-height: 44px;
+  }
+
+  & :deep(.filter__options) {
+    width: initial;
+  }
+}
+
+.editor__information-input {
+  --background: #f8f9fd !important;
+  width: 261px;
+}
+
+.editor__headings {
+  margin: 0;
+  margin-top: 10px;
+  margin-bottom: -5px;
+  font-size: 18px;
+}
+
+.editor__information-accessory {
+  --background: var(--white);
+
+  &:deep(.dialog-yui-kit__dialog-content) {
+    display: block !important;
+    padding: 0 !important;
+  }
+}
+
+:global(.dnd-yui-kit__label) {
+  margin: 0;
+}
+
+:global(.dnd-yui-kit) {
+  --background: #f8f9fd !important;
+}
+
+.editor__information-input,
+.editor__information-inputs {
+  width: 100%;
+  max-width: 565px;
+}
+
+section {
+  border-radius: 5px;
+}
+</style>

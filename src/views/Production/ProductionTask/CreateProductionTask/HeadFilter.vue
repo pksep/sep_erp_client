@@ -39,7 +39,7 @@
         </div>
 
         <Search
-          :placeholder="'Поиск по Артиклу и Наименованию'"
+          :placeholder="'Поиск по артиклу и наименованию'"
           @unmount="str => unmountSearch(str)"
           data-testid="HeadFilter-Filter-Search"
         />

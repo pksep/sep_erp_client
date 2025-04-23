@@ -283,8 +283,9 @@
       />
       <ModalUsersList
         v-if="state.showModalUser"
-        :key="state.keyModalUser"
-        :get_one="true"
+        :get-one="true"
+        :open-modal="state.showModalUser"
+        @close="state.showModalUser = false"
         @unmount="unmount_user_modal"
         :data-testid="`ModalShComlitUpdate-ModalUsersList${state.keyModalUser}`"
       />
@@ -310,15 +311,19 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import { useModal } from '@/extensions/use-modal';
 import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useBuyerStore } from '@/stores/buyer';
 import { useShipmentStore } from '@/stores/shipments';
 import { IModalShComlitUpdateProps } from '@/components/Sclad/IssueToPull/interfaces/interfaces';
-import { DateMethods, dateToFormat } from '@sep-erp-server/zod-shared';
+import {
+  DateMethods,
+  dateToFormat,
+  EnumCompanyType
+} from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
+import { useCompanyStore } from '@/stores/company';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
-const buyerStore = useBuyerStore();
+const companyStore = useCompanyStore();
 
 const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -378,6 +383,7 @@ const unmount_user_modal = data => {
 
   state.selectShippedId = null;
   state.typeOpen = '';
+  state.keyModalUser = null;
 };
 
 const changeDatePicter = val => {
@@ -468,7 +474,9 @@ const fetchUpdate = async () => {
 onMounted(async () => {
   state.loader = true;
   if (!props.complit) return destroyModalF();
-  await buyerStore.fetchAllBuyers(true);
+  await companyStore.fetchAllCompaniesPagination({
+    filterByTypes: [EnumCompanyType.buyer]
+  });
 
   await update();
 

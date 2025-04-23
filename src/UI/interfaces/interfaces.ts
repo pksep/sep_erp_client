@@ -1,5 +1,26 @@
-import { ListItem } from '@sep-erp-server/zod-shared';
-import type { IDataTestidProp } from '@/utils/types/types';
+import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
+import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import { IDataTestidProp } from '@/utils/types/types';
+import { EnumCompanyType } from '@sep-erp-server/zod-shared';
+
+type listItem = {
+  id: number;
+  name: string;
+  designation: string;
+  quantity: number;
+  units: number;
+};
+
+export interface IYModal {
+  open?: boolean;
+  width?: string;
+  height?: string;
+}
+
+export interface IModalConfirm extends IYModal {
+  confirmLabel?: string;
+  cancelLabel?: string;
+}
 
 export interface IBasePaginationTableProps extends IDataTestidProp {
   type: string;
@@ -8,8 +29,8 @@ export interface IBasePaginationTableProps extends IDataTestidProp {
   isShowResponsibleFilter?: boolean;
   totalItemsCount?: number;
   withOperationsItemsCount?: number;
-  listCbed?: ListItem[];
-  listDetal?: ListItem[];
+  listCbed?: listItem[];
+  listDetal?: listItem[];
 }
 
 export interface ICheckboxProps extends IDataTestidProp {
@@ -35,16 +56,18 @@ export interface IDatePicterRangeProps extends IDataTestidProp {
 
 export interface IDragDropFileProps extends IDataTestidProp {
   typeGetFile?: string;
-  is_one?: boolean;
+  singleFileMode?: boolean;
+  title?: string;
 }
 
 export interface IDynamicComponentTableProps extends IDataTestidProp {
   items?: any[];
-  type: string;
+  type?: string;
   title: string;
   width?: string;
   attention?: boolean;
   hide_filter_responsibil?: boolean;
+  selectedItemId?: number;
 }
 
 export interface ILoaderProps extends IDataTestidProp {
@@ -60,6 +83,7 @@ export interface IMiniNavigationProps extends IDataTestidProp {
 
 export interface IModalDescriptionProps extends IDataTestidProp {
   parametrs?: string;
+  openModal?: boolean;
 }
 
 export interface IModalPromptMiniProps extends IDataTestidProp {
@@ -76,6 +100,7 @@ export interface IPaginationTableProps extends IDataTestidProp {
   type?: string;
   title?: string;
   width?: number;
+  height?: number;
   attention?: boolean;
   isTypeTable?: boolean;
   isMainTable?: boolean;
@@ -84,6 +109,8 @@ export interface IPaginationTableProps extends IDataTestidProp {
   instans?: number;
   subTypeId?: number | null;
   typeId?: number | null;
+  itemId?: number | null;
+  filterParams?: IFilterBaseDetal;
 }
 
 export interface IQuickFilterProps extends IDataTestidProp {
@@ -98,4 +125,52 @@ export interface ISearchProps extends IDataTestidProp {
 export interface ISelectObjectProps extends IDataTestidProp {
   selectIsMany?: boolean;
   isShowDetal?: boolean;
+}
+
+export interface IBanDialogProps {
+  dialogOpen: boolean;
+  name?: string;
+  actionWord?: string;
+}
+
+export interface IFilterProps {
+  disableSortByOwn?: boolean;
+  label?: string;
+}
+
+export interface IPushNotificationProps {
+  isNotApp?: boolean;
+}
+
+export interface IFilterOrders {
+  type?: EnumCompanyType[];
+  label?: string;
+}
+
+export interface ISelectFromTableProps {
+  title: string;
+  type: PaginationTableTypes;
+  parentId: number;
+  rootParentId: number;
+  defaultSelected?: any;
+}
+
+export interface IFilterTypeProps {
+  label?: string;
+  title?: string;
+  placeholder?: string;
+  is: string;
+  selectedValues?: string[];
+  maxShowCount?: number;
+  showClearButton?: boolean;
+}
+
+export interface IFilterSelectProps {
+  title: string;
+  selectedLabel: string | null;
+  isOpenModal?: boolean;
+}
+
+export interface IAccordionButton {
+  isOpen: boolean;
 }

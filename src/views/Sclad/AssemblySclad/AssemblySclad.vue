@@ -265,7 +265,7 @@
                 data-testid="AssemblySclad-PrintTableHeader-SearchLabelCell"
               >
                 <Search
-                  :placeholder="'Поиск по Артиклу и Наименованию'"
+                  :placeholder="'Поиск по артиклу и наименованию'"
                   @unmount="keySearch"
                   data-testid="AssemblySclad-PrintTableHeader-SearchInput"
                 />
@@ -504,13 +504,6 @@
         </button>
       </div>
     </div>
-
-    <ModalDescription
-      v-if="state.descriptionKey"
-      :key="state.descriptionKey"
-      :parametrs="state.description"
-      :data-testid="`AssemblySclad-PrintControls-ModalDescription${state.descriptionKey}`"
-    />
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
       :key="state.shipmentKey"
@@ -568,7 +561,6 @@ import ModalWorkersForIzd from '@/components/Sclad/ModalWorkersForIzd';
 import SelectObject from '@/UI/SelectObject';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalPromptMini from '@/UI/ModalPromptMini';
-import ModalDescription from '@/UI/ModalDescription';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
@@ -602,9 +594,6 @@ const state = reactive({
     parentType: null,
     parentId: null
   },
-
-  descriptionKey: null,
-  description: '',
 
   idForSchipment: null,
   typeForShipment: null,

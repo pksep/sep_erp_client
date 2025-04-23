@@ -434,7 +434,6 @@
         </button>
       </div>
     </div>
-
     <ModalAddOrder
       v-if="state.showAddOrder"
       :key="state.AddOrderKey"
@@ -460,7 +459,6 @@ import ModalAddOrder from '@/components/Sclad/OrderSuppliers/ModalAddOrder';
 import ModalWorker from '@/components/Sclad/ModalWorker';
 import { ActionEntityTypes, eSelectSpan } from '@sep-erp-server/zod-shared';
 import DatePicterRange from '@/UI/DatePicterRange';
-import { useProvidersStore } from '@/stores/providers';
 import { useAuthStore } from '@/stores/auth';
 import { reactive, computed, watch, onMounted } from 'vue';
 import { useStockOrderStore } from '@/stores/stock-order';
@@ -469,12 +467,13 @@ import {
   dateToFormat,
   dateToTimestampFormat
 } from '@sep-erp-server/zod-shared';
+import { useDeliveriesStore } from '@/stores/deliveries';
 
 const stockOrderStore = useStockOrderStore();
 const authStore = useAuthStore();
-const providerStore = useProvidersStore();
+const deliveriesStore = useDeliveriesStore();
 const state = reactive({
-  currentPage: 1,
+  currentPage: 0,
   searchString: '',
   dateRange: {
     start: dateToTimestampFormat(
@@ -486,15 +485,17 @@ const state = reactive({
   },
   select_nav: 1,
   isScrolling: false,
-  top: 0,
-  left: 0,
-
+  items: [],
   showAddOrder: false,
   AddOrderKey: random(1, 999),
+
+  top: 0,
+  left: 0,
 
   detals_order: [],
   span: null,
   order: null,
+  orderParametr: null,
 
   loader: false,
 
@@ -507,11 +508,10 @@ const state = reactive({
   arhives: false,
 
   update_mini_nav: 0,
-  getAllDeliveriesCount: computed(() => providerStore.getAllDeliveriesCount),
+  getAllDeliveriesCount: computed(() => deliveriesStore.getAllDeliveriesCount),
   getStockOrdersCount: computed(() => stockOrderStore.getStockOrdersCount),
-  getAllDeliveries: computed(() => providerStore.getAllDeliveries),
+  getAllDeliveries: computed(() => deliveriesStore.getAllDeliveries),
   getStockOrders: computed(() => stockOrderStore.getStockOrders),
-  items: [],
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',
@@ -521,7 +521,6 @@ const state = reactive({
     )
   )
 });
-
 watch(
   () => state.dateRange,
   async (newVal, oldVal) => {
@@ -532,7 +531,7 @@ watch(
       state.loader = true;
       clearPaginationData();
       state.arhives = false;
-      providerStore.clearDelivery();
+      deliveriesStore.clearDelivery();
       stockOrderStore.clearStockOrders();
       await updateData();
       state.loader = false;
@@ -550,10 +549,17 @@ watch(
 const unmountOrder = async (): Promise<void> => {
   state.loader = true;
   clearPaginationData();
-  providerStore.clearDelivery();
   stockOrderStore.clearStockOrders();
   await updateData();
+  state.orderParametr = null;
   state.loader = false;
+};
+
+const addOrder = () => {
+  state.showAddOrder = true;
+  state.AddOrderKey = random(1, 999);
+
+  state.orderParametr = null;
 };
 
 const calculateItems = (): any[] => {
@@ -561,7 +567,7 @@ const calculateItems = (): any[] => {
     ...stockOrderStore.getStockOrders.map(stockOrder => {
       return { ...stockOrder, modelType: ActionEntityTypes.stock_order };
     }),
-    ...providerStore.getAllDeliveries.map(delivery => {
+    ...deliveriesStore.getAllDeliveries.map(delivery => {
       return { ...delivery, modelType: ActionEntityTypes.deliveries };
     })
   ].sort((a, b) => {
@@ -569,11 +575,6 @@ const calculateItems = (): any[] => {
     const bDate = b?.date_order || b?.date_shipments;
     return new Date(bDate).getTime() - new Date(aDate).getTime();
   });
-};
-
-const addOrder = () => {
-  state.showAddOrder = true;
-  state.AddOrderKey = random(1, 999);
 };
 
 const getWork = event => {
@@ -603,7 +604,7 @@ const changeDatePicterRange = (val: any): void => {
 };
 
 const clearPaginationData = (): void => {
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.searchString = '';
 };
 
@@ -617,7 +618,7 @@ const filterType = async (number: number): Promise<void> => {
   }
   clearPaginationData();
 
-  providerStore.clearDelivery();
+  deliveriesStore.clearDelivery();
   stockOrderStore.clearStockOrders();
 
   if (number === 1) {
@@ -638,7 +639,7 @@ const filterType = async (number: number): Promise<void> => {
 const updateData = async (): Promise<void> => {
   state.loader = true;
   if (state.select_nav <= 2 || state.select_nav === 5) {
-    await providerStore.fetchGetDeliveriesPagination({
+    await deliveriesStore.fetchGetDeliveriesPagination({
       dateRange: state.dateRange,
       searchString: state.searchString,
       page: state.currentPage
@@ -669,7 +670,7 @@ const keySearch = async str => {
   clearPaginationData();
   state.arhives = false;
   state.searchString = str;
-  providerStore.clearDelivery();
+  deliveriesStore.clearDelivery();
   stockOrderStore.clearStockOrders();
   await updateData();
   state.loader = false;
@@ -699,7 +700,7 @@ const callPagination = event => {
 
 onMounted(async () => {
   state.loader = true;
-  providerStore.clearDelivery();
+  deliveriesStore.clearDelivery();
   stockOrderStore.clearStockOrders();
   await updateData();
   state.loader = false;
@@ -728,18 +729,11 @@ onMounted(async () => {
   visibility: visible;
 }
 
-.fixed_table_10 {
-  z-index: 2;
-}
-
 .scroll-table {
   user-select: none;
   width: 100%;
-  height: 80vh;
+  height: 90vh;
+  max-height: 650px;
   overflow-y: scroll;
-}
-
-.archived {
-  background-color: rgb(255 39 39 / 62%);
 }
 </style>

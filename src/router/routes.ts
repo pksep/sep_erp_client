@@ -1,83 +1,65 @@
 // Views
-import WorkTable from '@/views/WorkTable/WorkTable';
-import settings from '@/views/Settings';
-import UsersPage from '@/views/Settings/UsersPage';
-import EdizmPage from '@/views/Settings/EdizmPage';
-import MaterialsPage from '@/views/Settings/MaterialsPage';
-import OperationTehPage from '@/views/Settings/OperationTehPage';
-import InstrOsnastPage from '@/views/Settings/InstrOsnastPage';
-import BaseOborud from '@/views/Settings/BaseOborud';
-import BaseTechInvPage from '@/views/Settings/BaseTechInvPage';
-import DiffSklad from '@/views/Settings/DiffSklad';
-import UthetWorkTimePage from '@/views/Settings/UthetWorkTimePage';
-import RoliUserPage from '@/views/Settings/RoliUserPage';
-import DolznUser from '@/views/Settings/DolznUser';
-import LibbaryPage from '@/views/Settings/LibbaryPage';
-import PriceHorsPage from '@/views/Settings/PriceHorsPage';
-import SaveBaseData from '@/views/Settings/SaveBaseData';
-import AddEditUser from '@/views/Settings/AddEditUser';
-import BaseFile from '@/views/File/BaseFile';
-import BaseMaterial from '@/views/Materials/BaseMaterial';
-import BaseBuyer from '@/views/Buyer/BaseBuyer';
-import BaseProvider from '@/views/Provider/BaseProvider';
-import BaseTools from '@/views/Instrument/BaseTools';
-import BaseEquipment from '@/views/Equipment/BaseEquipment';
-import BaseDetals from '@/views/Detal/BaseDetals';
-import Sclad from '@/views/Sclad/Sclad';
-import BaseCbEd from '@/views/Cbed/BaseCbEd';
-import Product from '@/views/Product/Product';
-import IssueShipment from '@/views/IssueShipment/IssueShipment';
-import Assembly from '@/views/Assembly/Assembly';
-import Metalloworking from '@/views/Metalloworking/Metalloworking';
-import Library from '@/views/Library/Library';
-import ResultWork from '@/views/ResultWork/ResultWork';
-import Issues from '@/views/Issues/Issues';
-import Actions from '@/views/Settings/Actions';
-import Production from '@/views/Production/Production';
-import ProductionTask from '@/views/Production/ProductionTask/ProductionTask';
-import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask';
-import ProductionTaskByUser from '@/views/Production/ProductionTask/TaskByUser';
-import ProductionTaskByTOperation from '@/views/Production/ProductionTask/TaskByTOperation';
+import WorkTable from '@/views/WorkTable/WorkTable.vue';
+import MaterialsPage from '@/views/Settings/MaterialsPage.vue';
+import BaseFile from '@/views/File/BaseFile.vue';
+import BaseMaterial from '@/views/Materials/BaseMaterial.vue';
+import BaseTools from '@/views/Instrument/BaseTools.vue';
+import BaseEquipment from '@/views/Equipment/BaseEquipment.vue';
+import BaseDetals from '@/views/Detal/BaseDetals.vue';
+import Sclad from '@/views/Sclad/Sclad.vue';
+import IssueShipment from '@/views/IssueShipment/IssueShipment.vue';
+import Assembly from '@/views/Assembly/Assembly.vue';
+import Metalloworking from '@/views/Metalloworking/Metalloworking.vue';
+import Library from '@/views/Library/Library.vue';
+import ResultWork from '@/views/ResultWork/ResultWork.vue';
+import Issues from '@/views/Issues/Issues.vue';
+import Production from '@/views/Production/Production.vue';
+import ProductionTask from '@/views/Production/ProductionTask/ProductionTask.vue';
+import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask.vue';
+import ProductionTaskByUser from '@/views/Production/ProductionTask/TaskByUser.vue';
+import ProductionTaskByTOperation from '@/views/Production/ProductionTask/TaskByTOperation.vue';
 import SuccessAuthorizationSolidWorks from '@/views/SolidWorks/SuccessAuthorization.vue';
+import BaseContacts from '@/views/Contact/BaseContacts.vue';
+import BaseCompany from '@/views/Company/BaseCompany.vue';
 
 // Sclad
 import DefcitDetal from '@/views/Sclad/DeficitDetal/DeficitDetal.vue';
 import DeficitMaterial from '@/views/Sclad/DeficitMaterial/DeficitMaterial.vue';
 import DeficitCbed from '@/views/Sclad/DeficitCbed/DeficitCbed.vue';
 import DeficitIzd from '@/views/Sclad/DeficitIzd/DeficitIzd.vue';
-import OrderSuppliers from '@/views/Sclad/OrderSuppliers/OrderSuppliers';
-import CompletCbed from '@/views/Sclad/Complect/CompletCbed/CompletCbed';
-import CompletIzd from '@/views/Sclad/Complect/ComplectIzd/ComplectIzd';
-import IssueToPull from '@/views/Sclad/IssueToPull/IssueToPull';
-import OrderToWay from '@/views/Sclad/OrderToWay/OrderToWay';
-import MovingOrder from '@/views/Sclad/MovingOrder/MovingOrder';
-import OstatolMat from '@/views/Sclad/OstatkiMat/OstatkiMat';
-import OstatolProdCbDet from '@/views/Sclad/OstatkPCBD/OstatkPCBD';
-import DefMatPlan from '@/views/Sclad/DefMatPlan/DefMatPlan';
-import DefMatPlanAssembly from '@/views/Sclad/DefMatPlanAss/DefMatPlanAss';
-import CuttingCircle from '@/views/Sclad/CuttingCircle/CuttingCircle';
-import CuttingList from '@/views/Sclad/CuttingList/CuttingList';
-import ConsumptionAll from '@/views/Sclad/ConsumptionAll/ConsumptionAll';
-import ConsumptionSclad from '@/views/Sclad/ConsumptionSclad/ConsumptionSclad';
-import ComingSclad from '@/views/Sclad/ComingToSclad/ComingToSclad';
-import ScladTrash from '@/views/Sclad/ScladTrash/ScladTrash';
-import OrderComplite from '@/views/Sclad/OrderComplit/OrderComplit';
-import MetalloworkingSclad from '@/views/Sclad/MetalloworkingSclad/MetalloworkingSclad';
-import AssemblySclad from '@/views/Sclad/AssemblySclad/AssemblySclad';
-import ComplectMetall from '@/views/Sclad/ComplectMetall/ComplectMetall';
-import Complectkit from '@/views/Sclad/Complect/ComplectKit/ComplectKit';
-import Revision from '@/views/Sclad/Revision/Revision';
-import MovementObject from '@/views/Sclad/MovementObject/MovementObject';
+import OrderSuppliers from '@/views/Sclad/OrderSuppliers/OrderSuppliers.vue';
+import CompletCbed from '@/views/Sclad/Complect/CompletCbed/CompletCbed.vue';
+import CompletIzd from '@/views/Sclad/Complect/ComplectIzd/ComplectIzd.vue';
+import IssueToPull from '@/views/Sclad/IssueToPull/IssueToPull.vue';
+import OrderToWay from '@/views/Sclad/OrderToWay/OrderToWay.vue';
+import MovingOrder from '@/views/Sclad/MovingOrder/MovingOrder.vue';
+import OstatolMat from '@/views/Sclad/OstatkiMat/OstatkiMat.vue';
+import OstatolProdCbDet from '@/views/Sclad/OstatkPCBD/OstatkPCBD.vue';
+import DefMatPlan from '@/views/Sclad/DefMatPlan/DefMatPlan.vue';
+import DefMatPlanAssembly from '@/views/Sclad/DefMatPlanAss/DefMatPlanAss.vue';
+import CuttingCircle from '@/views/Sclad/CuttingCircle/CuttingCircle.vue';
+import CuttingList from '@/views/Sclad/CuttingList/CuttingList.vue';
+import ConsumptionAll from '@/views/Sclad/ConsumptionAll/ConsumptionAll.vue';
+import ConsumptionSclad from '@/views/Sclad/ConsumptionSclad/ConsumptionSclad.vue';
+import ComingSclad from '@/views/Sclad/ComingToSclad/ComingToSclad.vue';
+import ScladTrash from '@/views/Sclad/ScladTrash/ScladTrash.vue';
+import OrderComplite from '@/views/Sclad/OrderComplit/OrderComplit.vue';
+import MetalloworkingSclad from '@/views/Sclad/MetalloworkingSclad/MetalloworkingSclad.vue';
+import AssemblySclad from '@/views/Sclad/AssemblySclad/AssemblySclad.vue';
+import ComplectMetall from '@/views/Sclad/ComplectMetall/ComplectMetall.vue';
+import Complectkit from '@/views/Sclad/Complect/ComplectKit/ComplectKit.vue';
+import Revision from '@/views/Sclad/Revision/Revision.vue';
+import MovementObject from '@/views/Sclad/MovementObject/MovementObject.vue';
 import Rack from '@/views/Sclad/Racks/Rack.vue';
-import EditRack from '@/views/Sclad/Racks/EditRack';
-import CreateRack from '@/views/Sclad/Racks/CreateRack';
-
-import BaseInventary from '@/views/Inventary/BaseInventary';
-import BaseInventaryEdit from '@/views/Inventary/AddEdit';
+import EditRack from '@/views/Sclad/Racks/EditRack.vue';
+import CreateRack from '@/views/Sclad/Racks/CreateRack.vue';
+import BaseInventary from '@/views/Inventary/BaseInventary.vue';
+import BaseInventaryAdd from '@/views/Inventary/BaseInventaryAdd.vue';
+import BaseInventaryEdit from '@/views/Inventary/BaseInventaryEdit.vue';
 import Archive from '@/views/Archive/Archive.vue';
 import OparationDetalMetalloworking from '@/views/Metalloworking/OperationMetall.vue';
 import AddMaterialBase from '@/views/Materials/BaseMaterialAdd.vue';
-import AddEditBaseProvider from '@/views/Provider/AddEdit.vue';
+import EditMaterialBase from '@/views/Materials/BaseMaterialEdit.vue';
 import AddBaseInstrument from '@/views/Instrument/BaseInstrumentAdd.vue';
 import EditBaseInstrument from '@/views/Instrument/BaseInstrumentEdit.vue';
 import AddBaseEquipment from '@/views/Equipment/BaseEquipmentAdd.vue';
@@ -88,27 +70,40 @@ import CreateCbEd from '@/views/Cbed/CreateCbed.vue';
 import EditCbEd from '@/views/Cbed/EditCbed.vue';
 import CreateProduct from '@/views/Product/CreateProduct.vue';
 import EditProduct from '@/views/Product/EditProduct.vue';
-import CreateBuyer from '@/views/Buyer/AddBuyer.vue';
-import EditBuyer from '@/views/Buyer/EditBuyer.vue';
 import OparationDetalAssembly from '@/views/Assembly/OperationAssemble.vue';
 import NotFound from '@/views/UI/NotFound.vue';
 import AddOrder from '@/views/IssueShipment/AddOrder.vue';
+import settingsRoute from '@/router/routes/settings';
+import { RouteRecordRaw } from 'vue-router';
+import profileRoute from '@/router/routes/profile';
 
 /**
  * Объект со всеми роутами
  * значения name/path должны быть уникальны, иначе будет кидать на страницу "NotFound"
  */
-export const routes = [
+export const routes: RouteRecordRaw[] = [
   {
-    path: '/inventary/:edit/:id',
-    name: 'Редактировать Технику|Инвентарь',
+    path: '/',
+    name: 'Главная',
+    component: WorkTable
+  },
+
+  {
+    path: '/inventary/edit/:copy/:id',
+    name: 'Редактирование техники и инвентаря',
     component: BaseInventaryEdit,
-    props: true
+    props: true,
+    meta: { parent: '/inventary' },
+    beforeEnter: (to, from, next) => {
+      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} техники и инвентаря`;
+      next();
+    }
   },
   {
     path: '/inventary/create/',
-    name: 'Создать Технику|Инвентарь',
-    component: BaseInventaryEdit
+    name: 'Создание техники и инвентаря',
+    component: BaseInventaryAdd,
+    meta: { parent: '/inventary' }
   },
   {
     path: '/inventary',
@@ -135,22 +130,26 @@ export const routes = [
   {
     path: '/scladtrash',
     name: 'Склад отходов',
-    component: ScladTrash
+    component: ScladTrash,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/comingsclad',
     name: 'Приход на склад',
-    component: ComingSclad
+    component: ComingSclad,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/consumptionsclad',
     name: 'Расход склада',
-    component: ConsumptionSclad
+    component: ConsumptionSclad,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/consumptionall',
     name: 'Расход всего',
-    component: ConsumptionAll
+    component: ConsumptionAll,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/racks/create',
@@ -165,58 +164,69 @@ export const routes = [
   {
     path: '/racks',
     name: 'Стеллаж',
-    component: Rack
+    component: Rack,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/cuttinglist',
     name: 'Резка листа',
-    component: CuttingList
+    component: CuttingList,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/complectmetall',
     name: 'Комплектация Металлообработки',
-    component: ComplectMetall
+    component: ComplectMetall,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/complect_kit/:assembly_id',
     name: 'Скомплектованные наборы',
     component: Complectkit,
-    props: true
+    props: true,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/cuttingcircle',
     name: 'Резка круга',
-    component: CuttingCircle
+    component: CuttingCircle,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/defmatplanass',
     name: 'Дефицит на сборку',
-    component: DefMatPlanAssembly
+    component: DefMatPlanAssembly,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/defmatplan',
     name: 'Дефицит на металлообработку',
-    component: DefMatPlan
+    component: DefMatPlan,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/ostatokprod',
     name: 'Остаток продукции',
-    component: OstatolProdCbDet
+    component: OstatolProdCbDet,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/ostatolmat',
     name: 'Остаток материалов',
-    component: OstatolMat
+    component: OstatolMat,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/movingorder',
     name: 'Перемещение',
-    component: MovingOrder
+    component: MovingOrder,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/ordertoway',
     name: 'Заказано / в пути',
-    component: OrderToWay
+    component: OrderToWay,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/issuetopull',
@@ -226,17 +236,20 @@ export const routes = [
   {
     path: '/completcbed',
     name: 'Комплектация сборок ',
-    component: CompletCbed
+    component: CompletCbed,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/complectizd',
     name: 'Комплектация изделий ',
-    component: CompletIzd
+    component: CompletIzd,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/ordersuppliers',
     name: 'Заказы у поставщиков ',
-    component: OrderSuppliers
+    component: OrderSuppliers,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/issues',
@@ -256,18 +269,25 @@ export const routes = [
   {
     path: '/metalloworking',
     name: 'Металлообработка',
-    component: Metalloworking
+    component: Metalloworking,
+    meta: { parent: '/production' }
   },
   {
     path: '/assembly',
     name: 'Сборка',
-    component: Assembly
+    component: Assembly,
+    meta: { parent: '/production' }
   },
   {
-    path: '/addorder/:edit/:parent/:id',
-    name: 'Добавить Заказ',
+    path: '/addorder/:edit/:parent/:id/',
+    name: 'Редактирование заказа',
     component: AddOrder,
-    props: true
+    props: true,
+    meta: { parent: '/issueshipment' },
+    beforeEnter: (to, from, next) => {
+      to.name = `${to.params.edit === 'true' ? 'Редактирование' : 'Создание'} заказа`;
+      next();
+    }
   },
   {
     path: '/issueshipment',
@@ -277,62 +297,62 @@ export const routes = [
   {
     path: '/deficitcbed',
     name: 'Дефицит сборок',
-    component: DeficitCbed
+    component: DeficitCbed,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/deficitizd',
     name: 'Дефицит Изделий',
-    component: DeficitIzd
+    component: DeficitIzd,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/deficitmaterial',
     name: 'Дефицит материалов',
-    component: DeficitMaterial
+    component: DeficitMaterial,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/deficitdetal',
     name: 'Дефицит деталей',
-    component: DefcitDetal
-  },
-  {
-    path: '/buyer/edit/:id',
-    name: 'Редактировать покупателя',
-    component: EditBuyer
-  },
-  {
-    path: '/buyer/create',
-    name: 'Создать покупателя',
-    component: CreateBuyer
+    component: DefcitDetal,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/product/edit/:copy/:id',
-    name: 'Обновление Изделия',
-    component: EditProduct
+    name: 'Редактирование изделия',
+    component: EditProduct,
+    meta: { parent: '/basedetals' },
+    beforeEnter: (to, from, next) => {
+      if (to.params.copy === 'false') {
+        to.name = 'Редактирование изделия';
+      } else {
+        to.name = 'Создание изделия';
+      }
+      next();
+    }
   },
   {
     path: '/cbed/edit/:copy/:id',
-    name: 'Обновление',
-    component: EditCbEd
+    name: 'Редактирование сборочной единицы',
+    component: EditCbEd,
+    meta: { parent: '/basedetals' },
+    beforeEnter: (to, from, next) => {
+      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} сборочной единицы`;
+      next();
+    }
   },
   {
     path: '/createproduct',
-    name: 'Создать изделие',
-    component: CreateProduct
+    name: 'Создание изделия',
+    component: CreateProduct,
+    meta: { parent: '/basedetals' }
   },
   {
     path: '/cbed/create',
-    name: 'Создать Сборочную Ед.',
-    component: CreateCbEd
-  },
-  {
-    path: '/product',
-    name: 'Продукция НПО Автомотив',
-    component: Product
-  },
-  {
-    path: '/cbed',
-    name: 'Сборочная Еденица',
-    component: BaseCbEd
+    name: 'Создание сборочной единицы',
+    component: CreateCbEd,
+    meta: { parent: '/basedetals' }
   },
   {
     path: '/sclad',
@@ -340,61 +360,75 @@ export const routes = [
     component: Sclad
   },
   {
-    path: '/detal/edit/:editAndCopt/:id',
-    name: 'Редактировать Деталь',
+    path: '/detal/edit/:copy/:id',
+    name: 'Редактирование детали',
     component: EditDetal,
-    props: true
+    props: true,
+    meta: { parent: '/basedetals' },
+    beforeEnter: (to, from, next) => {
+      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} детали`;
+      next();
+    }
   },
   {
     path: '/detal/add',
-    name: 'Добавить деталь',
-    component: AddDetal
+    name: 'Создание детали',
+    component: AddDetal,
+    meta: { parent: '/basedetals' }
   },
   {
     path: '/equipment/edit/:copy/:id',
-    name: 'Редактировать/Копировать Оборудование',
+    name: 'Редактирование оборудования',
     component: EditBaseEquipment,
-    props: true
+    props: true,
+    meta: { parent: '/baseequipment' },
+    beforeEnter: (to, from, next) => {
+      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} оборудования`;
+      next();
+    }
   },
   {
     path: '/equipment/add',
-    name: 'Добавить Оборудование',
-    component: AddBaseEquipment
+    name: 'Создание оборудования',
+    component: AddBaseEquipment,
+    meta: { parent: '/baseequipment' }
   },
   {
     path: '/instrument/edit/:copy/:id',
-    name: 'Редактировать инструмент',
+    name: 'Редактирование инструмента или оснастки',
     component: EditBaseInstrument,
-    props: true
+    props: true,
+    meta: { parent: '/basetools' },
+    beforeEnter: (to, from, next) => {
+      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} инструмента или оснастки`;
+      next();
+    }
   },
   {
     path: '/instrument/add/:type',
-    name: 'Добавить инструмент',
+    name: 'Создание инструмента или оснастки',
     component: AddBaseInstrument,
-    props: true
+    props: true,
+    meta: { parent: '/basetools' }
   },
+
   {
-    path: '/provider/edit/:id',
-    name: 'Редактировать Поставщика',
-    component: AddEditBaseProvider,
-    props: true
-  },
-  {
-    path: '/baseprovider/addedit/:type',
-    name: 'Добавить/Редактировать Поставщика',
-    component: AddEditBaseProvider,
-    props: true
-  },
-  {
-    path: '/',
-    name: 'Главная',
-    component: WorkTable
-  },
-  {
-    path: '/material/add/:type/:id',
-    name: 'Создать/Редактировать',
+    path: '/material/add',
+    name: 'Создание материала',
     component: AddMaterialBase,
-    props: true
+    props: true,
+    meta: { parent: '/basematerial' }
+  },
+  {
+    path: '/material/edit/:copy/:id',
+    name: 'Редактирование материала',
+    component: EditMaterialBase,
+    props: true,
+    meta: { parent: '/basematerial' },
+    beforeEnter: (to, from, next) => {
+      to.name = `${to.params.copy === 'false' ? 'Редактирование' : 'Создание'} материала`;
+      next();
+    }
   },
   {
     path: '/basedetals',
@@ -408,18 +442,8 @@ export const routes = [
   },
   {
     path: '/basetools',
-    name: 'База Инструмента',
+    name: 'База инструмента и оснастки',
     component: BaseTools
-  },
-  {
-    path: '/baseprovider',
-    name: 'База Поставщиков',
-    component: BaseProvider
-  },
-  {
-    path: '/basebuyer',
-    name: 'База Покупателей',
-    component: BaseBuyer
   },
   {
     path: '/basematerial',
@@ -432,116 +456,74 @@ export const routes = [
     component: BaseFile
   },
   {
-    path: '/settings',
-    name: 'Настройки',
-    component: settings
+    path: '/contactbase',
+    name: 'База контактов',
+    component: BaseContacts
   },
   {
-    path: '/employee/:action/:id',
-    name: 'Добавить Пользователя',
-    component: AddEditUser,
-    props: true
+    path: '/companybase',
+    name: 'Компании',
+    component: BaseCompany
   },
-  {
-    path: '/employee',
-    name: 'Пользователи',
-    component: UsersPage
-  },
-  {
-    path: '/edizm',
-    name: 'Единицы измерений',
-    component: EdizmPage
-  },
+  settingsRoute,
+  profileRoute,
+
   {
     path: '/materials/:instance',
     name: 'Материалы',
-    component: MaterialsPage
+    component: MaterialsPage,
+    beforeEnter: (to, from, next) => {
+      const instance = to.params.instance;
+      switch (instance) {
+        case '1':
+          to.meta.title = `Базы материалов; материалы для заготовок`;
+          break;
+        case '2':
+          to.meta.title = `Базы материалов; покупные детали`;
+          break;
+        case '3':
+          to.meta.title = `Базы материалов; расходные материалы`;
+          break;
+
+        default:
+          to.meta.title = `Базы материалов`;
+          break;
+      }
+      next();
+    }
   },
-  {
-    path: '/opertechproc',
-    name: 'Типы Операций',
-    component: OperationTehPage
-  },
-  {
-    path: '/instrosn',
-    name: 'Инструмент и Оснастка',
-    component: InstrOsnastPage
-  },
-  {
-    path: '/baseoborud',
-    name: 'Оборудование',
-    component: BaseOborud
-  },
-  {
-    path: '/basetech',
-    name: 'Техника и Инвентарь',
-    component: BaseTechInvPage
-  },
-  {
-    path: '/diffsklad',
-    name: 'Дефицит',
-    component: DiffSklad
-  },
-  {
-    path: '/uthetwtime',
-    name: 'Учет Времени',
-    component: UthetWorkTimePage
-  },
-  {
-    path: '/rolesuser',
-    name: 'Роли',
-    component: RoliUserPage
-  },
-  {
-    path: '/dolznuser',
-    name: 'Должности',
-    component: DolznUser
-  },
-  {
-    path: '/libbarysetting',
-    name: 'Библиотека',
-    component: LibbaryPage
-  },
-  {
-    path: '/pricehors',
-    name: 'Стоимость норма-часа',
-    component: PriceHorsPage
-  },
-  {
-    path: '/savebasedata',
-    name: 'База Данных',
-    component: SaveBaseData
-  },
+
   {
     path: '/ordercomplit',
     name: 'Отгруженные заказы',
-    component: OrderComplite
+    component: OrderComplite,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/metalloworkingsclad',
     name: 'Металлообработка склад',
-    component: MetalloworkingSclad
+    component: MetalloworkingSclad,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/assemblysclad',
     name: 'Сборка склад',
-    component: AssemblySclad
+    component: AssemblySclad,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/revision/:entityType/:entityId',
     name: 'Ревизия',
-    component: Revision
+    component: Revision,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/movement-object',
     name: 'Движение Изд, СБ, Д',
-    component: MovementObject
+    component: MovementObject,
+    meta: { parent: '/sclad' }
   },
-  {
-    path: '/actions',
-    name: 'Действия пользователей',
-    component: Actions
-  },
+
   {
     path: '/production',
     name: 'Производство',
@@ -551,12 +533,14 @@ export const routes = [
     path: '/online-board/:userIdByProductionTask?',
     name: 'Онлайн табло',
     component: () => import('@/views/OnlineBoard/OnlineBoard'),
-    props: true
+    props: true,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/production-task',
     name: 'Производственные задания',
-    component: ProductionTask
+    component: ProductionTask,
+    meta: { parent: '/production' }
   },
   {
     path: '/create-production-task/:productionType',

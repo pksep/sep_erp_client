@@ -9,50 +9,54 @@
       :isShowKitRemnants="true"
       @unmount_select_shipment="unmount_table_shipments"
     />
-    <div
-      class="container__out-btn-control"
-      data-testid="IssueShipment-Button-Container"
-    >
-      <div
-        class="btn-control out-btn-control wh_70p"
-        data-testid="IssueShipment-Button-Control"
+
+    <div class="action-btns" v-if="state.hasAcess">
+      <YButton
+        size="small"
+        type="primary"
+        class="action-btns__btn"
+        @click="router.push(`/addorder/false/false/${0}`)"
       >
-        <div
-          class="btn-sub-group"
-          v-if="state.hasAcess"
-          data-testid="IssueShipment-Button-Sub"
-        >
-          <button
-            data-testid="IssueShipment-Button-Archive"
-            class="btn-small btn-del"
-            v-if="state.selectShipments?.id"
-            @click="openDeleteShipmentPrompt"
-          >
-            В Архив</button
-          ><button
-            data-testid="IssueShipment-Button-Edit"
-            class="btn-small"
-            v-if="state.selectShipments?.id"
-            @click="edit"
-          >
-            Изменить
-          </button>
-          <button
-            data-testid="IssueShipment-Button-CreateOrder"
-            class="btn-small btn-add"
-            @click="router.push(`/addorder/false/false/${0}`)"
-          >
-            Создать заказ
-          </button>
-        </div>
-        <button
-          data-testid="IssueShipment-Button-Print"
-          class="btn-small"
-          @click="printPage"
-        >
-          Печать
-        </button>
-      </div>
+        <template v-slot:left-icon>
+          <YIcon :width="16" :height="16" name="plus16" />
+        </template>
+        Создать заказ
+      </YButton>
+
+      <YButton
+        size="small"
+        type="primary"
+        @click="
+          router.push({
+            path: `/addorder/true/false/${state.selectShipments.id}`
+          })
+        "
+        :disabled="!state.selectShipments"
+      >
+        <template v-slot:left-icon>
+          <YIcon :width="16" :height="16" name="editing" />
+        </template>
+        Редактировать
+      </YButton>
+
+      <YButton size="small" type="primary" @click="printPage">
+        <template v-slot:left-icon>
+          <YIcon :width="16" :height="16" name="printer" />
+        </template>
+        Печать
+      </YButton>
+
+      <YButton
+        size="small"
+        type="primary"
+        @click="state.banDialog = true"
+        :disabled="!state.selectShipments"
+      >
+        <template v-slot:left-icon>
+          <YIcon :width="16" :height="16" name="archive" />
+        </template>
+        Архив
+      </YButton>
     </div>
     <ModalPromptMini
       :data-testid="`IssueShipment-ModalPromptMini-Archive${state.selectShipments.id}`"
@@ -61,18 +65,26 @@
       :key="state.promtKeys"
       @unmount="unmount_promt"
     />
-    <Loader v-if="state.loader" data-testid="IssueShipment-Loader-Main" />
+
+    <BanDialog
+      :dialogOpen="state.banDialog"
+      :name="state.selectShipments?.number_order"
+      @ban="archive"
+      @cancel="() => (state.banDialog = false)"
+    />
+
+    <Loader v-if="state.loader" />
   </div>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
 import { computed, reactive } from 'vue';
-import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock';
+import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
+import BanDialog from '@/UI/BanDialog';
 
 const router = useRouter();
 const shipmentsStore = useShipmentStore();
@@ -84,7 +96,6 @@ const state = reactive({
   is_print: false,
   status_sort_key: 0,
 
-  random: random,
   promtKeys: null,
   count_pagination: 0,
   new_request_for_table: 0,
@@ -96,7 +107,7 @@ const state = reactive({
   val_search_str: null,
 
   loader: false,
-
+  banDialog: false,
   getShipments: computed(() => shipmentsStore.getShipments),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
@@ -104,12 +115,7 @@ const state = reactive({
 });
 
 const unmount_table_shipments = select_shipemnts => {
-  if (!select_shipemnts) return false;
   state.selectShipments = select_shipemnts;
-};
-
-const openDeleteShipmentPrompt = () => {
-  state.promtKeys = random(1, 999);
 };
 
 const archive = async () => {
@@ -126,12 +132,6 @@ const unmount_promt = async result => {
   state.loader = false;
 };
 
-const edit = () => {
-  if (!state.selectShipments) return showMessage('', 'Выберите задачу', 'w');
-  router.push({
-    path: `/addorder/true/false/${state.selectShipments.id}`
-  });
-};
 const printPage = () => {
   state.is_print = true;
   setTimeout(() => (state.is_print = false));
@@ -139,13 +139,27 @@ const printPage = () => {
 </script>
 
 <style scoped>
-.osob {
-  display: flex;
-  flex-direction: column;
-  flex-wrap: wrap;
+h3 {
+  margin: 10px 0 0;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 19.36px;
+  color: #181818;
 }
 
 .osob * {
-  margin: 0px;
+  margin: 0;
+}
+
+.action-btns {
+  margin-top: 10px;
+  display: flex;
+  justify-content: end;
+  gap: 10px;
+  height: 40px;
+}
+
+:deep(.action-btns__btn svg) {
+  display: flex;
 }
 </style>

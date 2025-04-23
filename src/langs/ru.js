@@ -1,9 +1,26 @@
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { MonthEnum } from '@/utils/enums';
+import {
+  ActionEntityTypes,
+  EnumRequisitesUserType
+} from '@sep-erp-server/zod-shared';
 
 export default {
   views: {
     settings: {
-      unitsOfMeasurement: 'Единицы измерения'
+      unitsOfMeasurement: 'Единицы измерения',
+      technologicalProcessOperations: 'Операции технологического процесса',
+      priceHors: 'Стоимость норма-час',
+      uthetWorkTime: 'Учёт рабочего времени'
+    },
+    profile: 'Мой профиль'
+  },
+  roles: {
+    title: {
+      base: 'Базы',
+      production: 'Произвоство',
+      storage: 'Склад',
+      others: 'Остальное',
+      settings: 'Настройки'
     }
   },
   sclad: {
@@ -62,6 +79,7 @@ export default {
     action: 'История действий'
   },
   leftMenu: {
+    generalPage: 'Главная',
     products: 'продукция НПО Автомотив',
     results: 'Результаты работы',
     library: 'Библиотека',
@@ -79,13 +97,14 @@ export default {
     warehouse: 'Склад',
     production: 'Производство',
     actions: 'Действия',
-
     scrap: 'Брак',
     waste: 'Отходы',
     writeOff: 'Списание',
     reports: 'Отчеты',
     reclamation: 'Рекламация',
-    archive: 'Архив'
+    archive: 'Архив',
+    contacts: 'База контактов',
+    companies: 'База компаний'
   },
   production: {
     metalworking: 'Металлообработка',
@@ -110,7 +129,7 @@ export default {
   typeUnits: {
     'technical units': 'Технические единицы',
     'economic units': 'Экономические единицы',
-    'volume units': 'Единицы объема',
+    'volume units': 'Единицы объёма',
     'area units': 'Единицы площади',
     'time units': 'Единицы времени',
     'length units (length l width a height b)':
@@ -128,22 +147,25 @@ export default {
     pcs: 'шт',
     l: 'л',
     m3: 'м3',
-    'square meter': 'квадратный метр',
-    day: 'день',
-    meter: 'метр',
-    millimeter: 'миллиметр',
-    kilogram: 'килограмм',
-    'kg per cubic meter': 'килограмм на кубический метр',
-    piece: 'штука',
-    liter: 'литр',
-    'cubic meter': 'кубический метр'
+    'square meter': 'Квадратный метр',
+    day: 'День',
+    meter: 'Метр',
+    millimeter: 'Миллиметр',
+    kilogram: 'Килограмм',
+    'kg per cubic meter': 'Килограмм на кубический метр',
+    piece: 'Штука',
+    liter: 'Литр',
+    'cubic meter': 'Кубический метр',
+    'full record': 'Полная запись',
+    'short record': 'Краткая запись'
   },
   entityNames: {
-    [ActionEntityTypes.product]: 'Продукт',
+    all: 'Все',
+    [ActionEntityTypes.product]: 'Изделие',
     [ActionEntityTypes.cbed]: 'Сборочная единица',
     [ActionEntityTypes.rack]: 'Стеллаж',
     [ActionEntityTypes.tools]: 'Инструменты',
-    [ActionEntityTypes.shcomplit]: 'Отгруженные Заказы',
+    [ActionEntityTypes.shcomplit]: 'Отгрузка покупателю',
     [ActionEntityTypes.detal]: 'Деталь',
     [ActionEntityTypes.equipment]: 'Оборудование',
     [ActionEntityTypes.provider]: 'Поставщик',
@@ -153,7 +175,7 @@ export default {
     [ActionEntityTypes.tech_process]: 'Технологический процесс',
     [ActionEntityTypes.buyer]: 'Покупатель',
     [ActionEntityTypes.inventary]: 'Инвентарь',
-    [ActionEntityTypes.shipment]: 'Отгрузка',
+    [ActionEntityTypes.shipment]: 'Задача на отгрузку',
     [ActionEntityTypes.metaloworking]: 'Металлообработка',
     [ActionEntityTypes.ass]: 'Сборка',
     [ActionEntityTypes.assembly_kit]: 'Комплект сборки',
@@ -168,6 +190,65 @@ export default {
     [ActionEntityTypes.waybill]: 'Приход на склад',
     [ActionEntityTypes.deliveries]: 'Поставки',
     [ActionEntityTypes.production_task]: 'Производственная задача',
-    [ActionEntityTypes.type_operation]: 'Тип операции'
+    [ActionEntityTypes.type_operation]: 'Тип операции',
+    [ActionEntityTypes.contact]: 'Контакт',
+    [ActionEntityTypes.company]: 'Компания'
+  },
+  staff: {
+    table: {
+      headers: {
+        tabel: 'Табельный номер',
+        jobTitle: 'Должность',
+        fullName: 'ФИО'
+      }
+    },
+    requisites: {
+      [EnumRequisitesUserType.addres]: 'Постоянный адрес',
+      // функция транслита работает только в нижнем регистре
+      [EnumRequisitesUserType.adressProps.toLowerCase()]: 'Адрес по прописке',
+      [EnumRequisitesUserType.email]: 'Эл. почта',
+      [EnumRequisitesUserType.phone]: 'Телефон',
+      [EnumRequisitesUserType.telegram]: 'Телеграм',
+      [EnumRequisitesUserType.other]: 'Остальное'
+    }
+  },
+  technologicalProcessOperations: {
+    table: {
+      headers: {
+        nameOperation: 'Наименование операции',
+        accounting: 'Учёт выработки сотрудником в нормо-часах',
+        others: 'Прочие параметры',
+        preparatory: 'Подготовительное',
+        auxiliary: 'Вспомогательное',
+        main: 'Основное',
+        CHPU: 'С ЧПУ',
+        cutCicrle: 'Резка круга/профиля',
+        cutList: 'Листовая резка',
+        responsible: 'Ответственные лица'
+      }
+    }
+  },
+  uthetWorkTime: {
+    table: {
+      headers: {
+        mounth: 'Месяц',
+        countWorkDay: 'Кол-во рабочих дней',
+        workHours: 'Рабочие часы'
+      }
+    }
+  },
+  months: {
+    [MonthEnum.january]: 'Январь',
+    [MonthEnum.february]: 'Февраль',
+    [MonthEnum.march]: 'Март',
+    [MonthEnum.april]: 'Апрель',
+    [MonthEnum.may]: 'Май',
+    [MonthEnum.june]: 'Июнь',
+    [MonthEnum.july]: 'Июль',
+    [MonthEnum.august]: 'Август',
+    [MonthEnum.september]: 'Сентябрь',
+    [MonthEnum.october]: 'Октябрь',
+    [MonthEnum.november]: 'Ноябрь',
+    [MonthEnum.december]: 'Декабрь'
   }
 };

@@ -1,5 +1,6 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
+import { showMessage } from '@/utils';
 import {
   GetIncludeProductDto,
   GetOneProductDto,
@@ -7,7 +8,7 @@ import {
 } from '@/stores/dto/product.dto';
 import { myQuantityForDeficit } from '@/utils/deficits';
 import { IzdType, IGetArchiveEntities } from '@sep-erp-server/zod-shared';
-import { showMessage } from '@/utils';
+import { debounce } from 'lodash';
 
 const defaultState = {
   _product: [],
@@ -20,6 +21,7 @@ const defaultState = {
   _tmpOperation: [],
   _tmpResponsible: []
 };
+let debouncedFetch = null;
 
 export const useProductStore = defineStore('product', {
   state: () => ({
@@ -78,8 +80,8 @@ export const useProductStore = defineStore('product', {
       return result;
     },
     async getAllProduct(data?) {
-      const light = data.light || false;
-      const attributes = data.attributes || '[]';
+      const light = data?.light || false;
+      const attributes = data?.attributes || '[]';
 
       const res = await Req(`api/product/all/${light}/${attributes}`);
       if (!res.ok) return false;
@@ -201,8 +203,15 @@ export const useProductStore = defineStore('product', {
       const res = await Req(`api/product/${id}`, {
         method: 'DELETE'
       });
-      if (!res.ok) return false;
-
+      if (!res.ok) {
+        showMessage(
+          'Ошибка',
+          'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
+          'e'
+        );
+        return false;
+      }
+      showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
       const result = await res.json();
       this.deleteProductById(id);
       return result;
@@ -224,7 +233,7 @@ export const useProductStore = defineStore('product', {
       return result;
     },
     /**
-     * 
+     *
      * @param {*} data = {
      * 	product_id: number;
         is_appended_materials?: boolean;
@@ -241,7 +250,7 @@ export const useProductStore = defineStore('product', {
      * @returns
      */
     async getAllChildrensListProduct(data) {
-      const res = await Reqi(`api/product/recursive-childrens`, {
+      const res = await Reqi(`api/product/graph-childrens`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -260,7 +269,7 @@ export const useProductStore = defineStore('product', {
         attributes?: string[];
         attributes_cbeds?: string[];
         attributes_detals?: string[];
-        attributes_materials?: string[];
+        attributes_materials?: string[]; 
 
         includes?: any[];
         includes_cbeds?: any[];
@@ -279,7 +288,8 @@ export const useProductStore = defineStore('product', {
       });
       return res;
     },
-    async getAllProductPagination(data) {
+
+    async _getAllProductPagination(data, deleteOlds = false) {
       const res = await Reqi(`api/product/pagination`, {
         method: 'POST',
         headers: {
@@ -289,8 +299,20 @@ export const useProductStore = defineStore('product', {
         body: JSON.stringify(data)
       });
 
-      this.addProductsPagination(res);
+      if (deleteOlds || data.page === 0) {
+        this.setProductsPagination(res);
+      } else {
+        this.addProductsPagination(res);
+      }
+
       return res;
+    },
+
+    getAllProductPagination(data, deleteOlds = false) {
+      if (!debouncedFetch) {
+        debouncedFetch = debounce(this._getAllProductPagination, 300);
+      }
+      debouncedFetch(data, deleteOlds);
     },
     /**
      * Получаем все дефицитные позиции для Изделия
@@ -321,7 +343,11 @@ export const useProductStore = defineStore('product', {
     },
     addProductsPagination(res) {
       this._product = this._product.concat(res.rows);
-      this._productCount = res.rows.length ? res.count : 0;
+      this._productCount = res.count;
+    },
+    setProductsPagination(res) {
+      this._product = res.rows;
+      this._productCount = res.count;
     },
     addAllProduct(products) {
       this._product = products;

@@ -1,63 +1,69 @@
 <template>
-  <div class="main_content" data-testid="TableInventaryList-Container">
+  <Filter @unmount="unmountFilterParams" disable-sort-by-own />
+  <div class="tables">
     <PaginationTable
-      ref="typeInventarRef"
+      :type="PaginationTableTypes.type"
       :items="state.getTypeInventary"
       :count="state.getTypeInventaryCount"
-      :subTypeId="state.subTypeId"
-      :typeId="state.typeId"
-      :title="'Тип'"
-      :isTypeTable="true"
-      :type="'typeInventary'"
-      @paginationfunction="inventaryStore.fetchInventaryTypePagination"
-      @unmount_clear_items="clearInventaryType"
-      @clickItem="clickItem"
-      data-testid="TableInventaryList-Table-Type"
+      :sub-type-id="state.selectEntities.subTypeId"
+      :type-id="state.selectEntities.typeId"
+      :item-id="state.selectEntities.itemId"
+      :filter-params="state.filterParams"
+      @pagination-function="paginationFunction.type"
+      title="Тип"
+      @unmount-clear-items="clearInventaryType"
+      @change="clickItem"
     />
     <PaginationTable
-      ref="subtypeInventaryRef"
+      :type="PaginationTableTypes.subtype"
       :items="state.getSubtypeInventary"
       :count="state.getSubtypeInventaryCount"
-      :subTypeId="state.subTypeId"
-      :typeId="state.typeId"
-      :title="'Подтип'"
-      :type="'subtypeInventary'"
-      @paginationfunction="inventaryStore.fetchInventarySubypePagination"
-      @unmount_clear_items="clearInventarySubtype"
-      @clickItem="clickItem"
-      data-testid="TableInventaryList-Table-Subtype"
+      :sub-type-id="state.selectEntities.subTypeId"
+      :type-id="state.selectEntities.typeId"
+      :item-id="state.selectEntities.itemId"
+      :filter-params="state.filterParams"
+      @pagination-function="paginationFunction.subType"
+      title="Подтип"
+      @unmount-clear-items="clearInventarySubtype"
+      @change="clickItem"
     />
-
     <PaginationTable
-      :attention="true"
-      ref="inventaryRef"
+      :type="PaginationTableTypes.item"
       :items="state.getInventary"
       :count="state.getInventaryCount"
-      :subTypeId="state.subTypeId"
-      :typeId="state.typeId"
-      :isMainTable="true"
-      :title="'Наименование (Марка / типоразмер)'"
-      :type="'inventary'"
-      @paginationfunction="inventaryStore.fetchInventaryPagination"
-      @unmount_clear_items="clearInventary"
-      @clickItem="clickItem"
-      data-testid="TableInventaryList-Table-Name"
+      :sub-type-id="state.selectEntities.subTypeId"
+      :type-id="state.selectEntities.typeId"
+      :item-id="state.selectEntities.itemId"
+      :filterParams="state.filterParams"
+      @pagination-function="paginationFunction.inventary"
+      title="Наименование (Марка/Типоразмер)"
+      @unmount-clear-items="clearInventary"
+      @change="clickItem"
+      @dbchange="dblClickItem"
     />
-
-    <Loader v-if="state.loader" data-testid="TableInventaryList-Loader" />
+    <ModalInformation
+      v-if="state.showModal"
+      :id="state.getOneInventary?.id"
+      :key="state.keyWhenModalGenerateFileOpen"
+    />
   </div>
 </template>
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue';
-import PaginationTable from '@/UI/PaginationTable';
+import { random } from 'lodash';
+import { computed, reactive, watch, onMounted } from 'vue';
+import PaginationTable from '@/UI/PaginationTable.vue';
+import ModalInformation from '@/components/Inventary/ModalInformation.vue';
 import { useInventaryStore } from '@/stores/inventary';
+import { useFilterFetch } from '@/extensions/use-filter-fetch';
+import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import Filter from '@/UI/Filter.vue';
+import { ParametrsType } from '@/UI/types/pagination-table';
 
 const inventaryStore = useInventaryStore();
 
 const state = reactive({
-  loader: false,
-  typeId: null,
-  subTypeId: null,
+  showModal: false,
+  keyWhenModalGenerateFileOpen: random(1, 999),
   getTypeInventary: computed(() => inventaryStore.getTypeInventary),
   getSubtypeInventary: computed(() => inventaryStore.getSubtypeInventary),
   getInventary: computed(() => inventaryStore.getInventary),
@@ -66,44 +72,52 @@ const state = reactive({
     () => inventaryStore.getSubtypeInventaryCount
   ),
   getInventaryCount: computed(() => inventaryStore.getInventaryCount),
-  getOneInventary: computed(() => inventaryStore.getOneInventary)
+  getOneInventary: computed(() => inventaryStore.getOneInventary),
+  filterParams: {
+    isSortedByAttention: false,
+    isSortedByDate: false,
+    isSortedByOwn: false
+  },
+  unmountPagination: {
+    type: null,
+    subType: null,
+    inventary: null
+  },
+  selectEntities: {
+    typeId: null,
+    subTypeId: null,
+    itemId: null
+  }
 });
-const inventaryRef = ref(null);
-const subtypeInventaryRef = ref(null);
-const typeInventarRef = ref(null);
 
-const clickItem = async (inventary, type) => {
-  state.loader = true;
+const emits = defineEmits(['set']);
 
-  if (type === 'typeInventary') {
-    if (state.typeId === inventary.id) {
-      state.typeId = null;
-      state.subTypeId = null;
-      inventaryRef.value.clearFilters();
-      subtypeInventaryRef.value.clearFilters();
-      state.loader = false;
-      return;
-    }
-    state.subTypeId = null;
-    state.typeId = inventary.id;
+const clickItem = async (parametrs: ParametrsType): Promise<void> => {
+  if (parametrs.type === PaginationTableTypes.type) {
+    state.selectEntities.itemId = null;
+    state.selectEntities.subTypeId = null;
+
+    state.selectEntities.typeId =
+      state.selectEntities.typeId === parametrs.id ? null : parametrs.id;
+  }
+  if (parametrs.type === PaginationTableTypes.subtype) {
+    state.selectEntities.itemId = null;
+
+    state.selectEntities.subTypeId =
+      state.selectEntities.subTypeId === parametrs.id ? null : parametrs.id;
   }
 
-  if (type === 'subtypeInventary') {
-    if (state.subTypeId === inventary.id) {
-      state.subTypeId = null;
-      inventaryRef.value.clearFilters();
-      state.loader = false;
-      return;
-    }
-    state.subTypeId = inventary.id;
+  if (parametrs.type === PaginationTableTypes.item) {
+    state.selectEntities.itemId = parametrs.id;
+    if (state.getOneInventary?.id !== parametrs.id)
+      await inventaryStore.fetchOneInventary(parametrs.id);
+    emits('set', state.getOneInventary);
   }
+};
 
-  if (type === 'inventary') {
-    if (state.getOneInventary?.id !== inventary.id)
-      await inventaryStore.fetchOneInventary(inventary.id);
-    state.loader = false;
-  }
-  state.loader = false;
+const dblClickItem = async (): Promise<void> => {
+  state.showModal = true;
+  state.keyWhenModalGenerateFileOpen = random(1, 999);
 };
 
 const clearInventaryType = () => {
@@ -115,32 +129,69 @@ const clearInventarySubtype = () => {
 const clearInventary = () => {
   inventaryStore.clearInventary();
 };
+
+const updateDataFetch = async (data, fn) =>
+  useFilterFetch(data, fn, state.filterParams);
+
+const unmountFilterParams = async filter => (state.filterParams = filter);
+
+const updateFunction = {
+  type: type =>
+    updateDataFetch(type, {
+      fetch: async parametrs =>
+        await inventaryStore.fetchInventaryTypePagination(parametrs)
+    }),
+  subType: subType =>
+    updateDataFetch(subType, {
+      fetch: async parametrs =>
+        await inventaryStore.fetchInventarySubypePagination(parametrs)
+    }),
+  inventary: inventary =>
+    updateDataFetch(inventary, {
+      fetch: async parametrs =>
+        await inventaryStore.fetchInventaryPagination(parametrs)
+    })
+};
+
+watch(
+  () => state.filterParams,
+  () => {
+    clearInventaryType();
+    clearInventarySubtype();
+    clearInventary();
+    updateFunction.type(state.unmountPagination.type);
+    updateFunction.subType(state.unmountPagination.subType);
+    updateFunction.inventary(state.unmountPagination.inventary);
+  },
+  { deep: true }
+);
+
+const paginationFunction = {
+  type: data => {
+    state.unmountPagination.type = data;
+    updateFunction.type(state.unmountPagination.type);
+  },
+  subType: data => {
+    state.unmountPagination.subType = data;
+    updateFunction.subType(state.unmountPagination.subType);
+  },
+  inventary: data => {
+    state.unmountPagination.inventary = data;
+    updateFunction.inventary(state.unmountPagination.inventary);
+  }
+};
+
+onMounted(async () => {
+  inventaryStore.clearCacheInventary();
+});
 </script>
 
 <style scoped>
-.title_span {
-  font-weight: bold;
-  font-size: 13px;
-  color: #009fff;
-}
-
-.main_content {
-  width: 1600px;
-  display: flex;
-  flex-direction: row;
-}
-
-.body_table {
-  width: 1150px;
-  display: flex;
-  flex-direction: column;
-}
-
-.right_info_block {
-  width: 450px;
-}
-
-.btn-control-tools-w {
-  width: 1100px;
+.tables {
+  display: grid;
+  margin-top: 15px;
+  grid-template-columns: repeat(3, 1fr);
+  justify-content: start;
+  gap: 10px;
 }
 </style>

@@ -11,7 +11,11 @@
           data-testid="TableOperation-Tbody-Header"
         >
           <tr data-testid="TableOperation-Header-TableRow">
-            <th id="th1" width="5%" data-testid="TableOperation-Header-Number">
+            <th
+              id="th1"
+              width="30px"
+              data-testid="TableOperation-Header-Number"
+            >
               №
               <input
                 type="checkbox"
@@ -22,7 +26,11 @@
                 @change="thToggleShow('th1')"
               />
             </th>
-            <th id="th2" data-testid="TableOperation-Header-Image" width="6%">
+            <th
+              id="th2"
+              data-testid="TableOperation-Header-Image"
+              width="130px"
+            >
               Изображение
               <input
                 type="checkbox"
@@ -36,7 +44,7 @@
             <th
               id="th3"
               data-testid="TableOperation-Header-DetalDesignation"
-              width="3%"
+              width="130px"
             >
               Обозначение
               <input
@@ -51,7 +59,7 @@
             <th
               id="th4"
               data-testid="TableOperation-Header-DetalName"
-              width="6%"
+              width="130px"
             >
               Наименование
               <input
@@ -66,7 +74,7 @@
             <th
               id="th5"
               data-testid="TableOperation-Header-Quantity"
-              width="4%"
+              width="30px"
             >
               Кол-во, шт
               <input
@@ -81,7 +89,7 @@
             <th
               id="th28"
               data-testid="TableOperation-Header-DateByUrgency"
-              width="4%"
+              width="40px"
             >
               Дата по срочности
               <input
@@ -96,7 +104,7 @@
             <th
               id="th6"
               data-testid="TableOperation-Header-DateShippingPlane"
-              width="6%"
+              width="100px"
             >
               Дата план. отгрузки
               <input
@@ -108,7 +116,7 @@
                 @change="thToggleShow('th6')"
               />
             </th>
-            <th id="th7" width="3%" data-testid="TableOperation-Header-Order">
+            <th id="th7" width="75px" data-testid="TableOperation-Header-Order">
               Заказ
               <input
                 type="checkbox"
@@ -121,8 +129,8 @@
             </th>
             <th
               id="th8"
-              width="3%"
               data-testid="TableOperation-Header-Accessory"
+              width="60px"
             >
               Принадлежность
               <input
@@ -139,7 +147,6 @@
               class="th_showZagParam"
               @click="changeShowParametrs"
               data-testid="TableOperation-Header-Empty"
-              width="1.5%"
             >
               <input
                 type="checkbox"
@@ -171,7 +178,7 @@
             <th
               id="th10"
               data-testid="TableOperation-Header-Harvesting"
-              width="5%"
+              width="60px"
             >
               Заготовка
               <input
@@ -183,11 +190,7 @@
                 @change="thToggleShow('th10')"
               />
             </th>
-            <th
-              id="th11"
-              data-testid="TableOperation-Header-Operation"
-              width="2%"
-            >
+            <th id="th11" data-testid="TableOperation-Header-Operation">
               Операции
               <input
                 type="checkbox"
@@ -202,7 +205,7 @@
               id="th12"
               class="work_operation"
               data-testid="TableOperation-Header-BeforeOperation"
-              width="10%"
+              width="70px"
             >
               Предыдущая операция
               <input
@@ -214,7 +217,11 @@
                 @change="thToggleShow('th12')"
               />
             </th>
-            <th id="th13" data-testid="TableOperation-Header-Status" width="5%">
+            <th
+              id="th13"
+              data-testid="TableOperation-Header-Status"
+              width="50px"
+            >
               Статус
               <input
                 type="checkbox"
@@ -225,7 +232,7 @@
                 @change="thToggleShow('th13')"
               />
             </th>
-            <th id="th14" data-testid="TableOperation-Header-Made" width="4%">
+            <th id="th14" data-testid="TableOperation-Header-Made" width="40px">
               Сделано, шт
               <input
                 type="checkbox"
@@ -236,7 +243,7 @@
                 @change="thToggleShow('th14')"
               />
             </th>
-            <th id="th15" data-testid="TableOperation-Header-Made" width="2%">
+            <th id="th15" data-testid="TableOperation-Header-Made" width="10px">
               Осталось, шт
               <input
                 type="checkbox"
@@ -253,7 +260,7 @@
               data-testid="TableOperation-Header-showNormTime"
               v-if="!state.showNormTime"
               @click="changeShowNormTime"
-              width="1.5%"
+              width="30px"
             >
               <input
                 type="checkbox"
@@ -280,7 +287,7 @@
               v-if="state.showNormTime"
               @click="changeShowNormTime"
               data-testid="TableOperation-Header-showNormTimePreparatoryText"
-              width="2%"
+              width="20px"
             >
               Норма времени (подготовительное), шт
               <input
@@ -313,7 +320,7 @@
               v-if="state.showNormTime"
               @click="changeShowNormTime"
               data-testid="TableOperation-Header-showNormTimeMain"
-              width="2.5%"
+              width="20px"
             >
               Норма времени (основное), шт
 
@@ -329,7 +336,7 @@
             <th
               id="th20"
               data-testid="TableOperation-Header-showNormTimeMainPart"
-              width="5%"
+              width="50px"
             >
               Норма времени
               <input
@@ -344,7 +351,7 @@
             <th
               id="th21"
               data-testid="TableOperation-Header-DateRunning"
-              width="4%"
+              width="40px"
             >
               Дата исполнения
               <input
@@ -359,7 +366,7 @@
             <th
               id="th22"
               data-testid="TableOperation-Header-DateExecutor"
-              width="4%"
+              width="40px"
             >
               Исполнитель
               <input
@@ -374,7 +381,7 @@
             <th
               id="th23"
               data-testid="TableOperation-Header-Worked"
-              width="10%"
+              class="table-operation__header_worked"
             >
               Отработано, н. ч.
               <input
@@ -390,7 +397,7 @@
               id="th24"
               class="success_operation"
               data-testid="TableOperation-Header-NextOperation"
-              width="5%"
+              width="100px"
             >
               Следующая операция
               <input
@@ -405,7 +412,7 @@
             <th
               id="th25"
               data-testid="TableOperation-Header-Documents"
-              width="2%"
+              width="20px"
             >
               Документы
               <input
@@ -417,7 +424,11 @@
                 @change="thToggleShow('th25')"
               />
             </th>
-            <th id="th26" data-testid="TableOperation-Header-Notes" width="4%">
+            <th
+              id="th26"
+              data-testid="TableOperation-Header-Notes"
+              width="40px"
+            >
               Примечание
               <input
                 type="checkbox"
@@ -428,7 +439,7 @@
                 @change="thToggleShow('th26')"
               />
             </th>
-            <th id="th27" data-testid="TableOperation-Header-Mark" width="3%">
+            <th id="th27" data-testid="TableOperation-Header-Mark" width="30px">
               Отметка
               <input
                 type="checkbox"
@@ -775,16 +786,17 @@
       </table>
     </div>
     <ModalOpenFile
-      :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
+      :parametrs="state.itemFiles"
       :key="state.keyWhenModalGenerateFileOpen"
       :data-testid="`TableOperation-OpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalDescription
-      v-if="state.descriptionKey"
-      :key="state.descriptionKey"
+      v-if="state.openDescription"
+      :open-modal="state.openDescription"
+      @close="state.openDescription = false"
       :parametrs="state.description"
-      :data-testid="`TableOperation-DescriptionKey${state.descriptionKey}`"
+      :data-testid="`TableOperation-ModalDescription`"
     />
     <ModalMark
       v-if="state.metalId"
@@ -813,8 +825,8 @@
       :data-testid="`TableOperation-Products${state.keyParentsModal}`"
     />
     <ModalDetal
-      :key="state.detalModalKey"
       v-if="state.parametrs_detal"
+      @unmount="state.parametrs_detal = null"
       :id="state.parametrs_detal"
       :data-testid="`TableOperation-Detal${state.parametrs_detal}`"
     />
@@ -852,13 +864,13 @@ import {
   MetalloworkingStatus,
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import { showMessage } from '@/utils/';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalDescription from '@/UI/ModalDescription';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import ModalProductList from '@/components/BaseProduct/ModalProductList';
-import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalDescription from '@/UI/ModalDescription.vue';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import ModalProductList from '@/components/BaseProduct/ModalProductList.vue';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import { useRouter } from 'vue-router';
 import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
 import { usePrintTable } from '@/extensions/use-print-table';
@@ -900,7 +912,7 @@ const state = reactive({
   operationId: null,
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
-  descriptionKey: null,
+  openDescription: false,
   description: '',
 
   markKey: random(1, 999),
@@ -1090,8 +1102,8 @@ const openDocuments = id => {
   });
 };
 
-const openDescription = description => {
-  state.descriptionKey = random(1, 999);
+const openDescription = (description: string) => {
+  state.openDescription = true;
   state.description = description;
 };
 
@@ -1267,17 +1279,17 @@ defineExpose({
 }
 
 #tablebody {
-  max-width: 85vw;
-  table-layout: fixed;
   height: fit-content;
+  width: 120%;
+  overflow: scroll;
 }
 
 .scroll-table {
   display: flex;
   user-select: none;
-  height: 67vh;
-  max-width: 85vw;
-  overflow-y: scroll !important;
+  height: calc(100vh - 350px);
+  min-width: calc(100vw - 280px);
+  overflow: scroll;
 }
 
 th {
@@ -1336,5 +1348,18 @@ th {
   position: sticky;
   top: 0px;
   background: #b6b6b6;
+  z-index: 1;
+}
+
+.table-operation__header_worked {
+  max-width: 40px;
+}
+
+.th_showZagParam {
+}
+
+.params_td {
+  max-width: 200px;
+  padding: 10px;
 }
 </style>

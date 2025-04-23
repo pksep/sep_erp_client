@@ -1,94 +1,71 @@
 <template>
-  <div class="header-nav" :data-testid="props.dataTestid">
-    <div class="logo-block" data-testid="HeaderNav-HeaderNav-LogoBlock">
-      <img
-        src="@/assets/logo2.png"
-        alt="logo"
-        class="logo-po"
-        data-testid="HeaderNav-LogoBlock-Image"
-      />
+  <header class="header" data-testid="Header">
+    <div class="logo header__logo" data-testid="Header-Logotype">
       <div
-        class="name_sep_conteiner"
-        data-testid="HeaderNav-LogoBlock-Container"
+        class="logo__cont"
+        @click="handleClick()"
+        data-testid="Header-Logotype-Click"
       >
-        <span class="title-logo" data-testid="HeaderNav-LogoBlock-System"
-          >Система</span
-        >
-        <span class="title-logo" data-testid="HeaderNav-LogoBlock-Effective"
-          >Эффективного</span
-        >
-        <span class="title-logo" data-testid="HeaderNav-LogoBlock-Production"
-          >Производства</span
-        >
+        <img
+          data-testid="Header-Logotype-Image"
+          class="logo__img"
+          src="@/assets/img/logo.svg"
+          alt="logo"
+        />
       </div>
     </div>
-    <div class="clock" data-testid="HeaderNav-Clock">
-      <DatePicker
-        v-model="state.date"
-        color="gray"
-        data-testid="HeaderNav-Clock-DatePicker"
+
+    <div class="header__search" data-testid="Header-Search">
+      <YSearch
+        show-history
+        placeholder="Поиск"
+        data-testid="Header-Search-Input"
+      />
+    </div>
+    <div class="header__user-menu" data-testid="Header-UserMenu">
+      <YButton
+        v-if="false"
+        class="header__btn-pro"
+        data-testid="Header-UserMenu-ButtonPro"
       >
-        <template v-slot="{ inputEvents }">
-          <span
-            class="data"
-            v-on="inputEvents"
-            data-testid="HeaderNav-Clock-Clocks"
-            >{{ state.clocks }}</span
-          >
-        </template>
-      </DatePicker>
-    </div>
-    <div class="profile" data-testid="HeaderNav-Profile">
-      <div @click="$router.push('/')" data-testid="HeaderNav-Profile-Router">
-        <unicon
-          name="user"
-          fill="white"
-          data-testid="HeaderNav-Profile-UserIcon"
-        />
-        <p
-          style="padding-right: 15px; padding-left: 10px"
-          data-testid="HeaderNav-Profile-Right"
-        >
-          <span class="initial" data-testid="HeaderNav-Profile-Initial">
-            {{ state.getAuth ? state.getAuth.login : '' }}
-            <span
-              class="status_online_circle tooltip"
-              data-testid="HeaderNav-Profile-Tooltip"
-            >
-              <span
-                class="tooltiptext"
-                data-testid="HeaderNav-Profile-TooltipText"
-                >Сотрудник в системе</span
-              >
-            </span>
-          </span>
-          <span class="role" npo-copy data-testid="HeaderNav-Auth-RoleName">
-            {{ state.getAuth?.role?.name || '' }}
-          </span>
-        </p>
+        Улучшить до PRO
+      </YButton>
+      <div
+        data-testid="Header-UserMenu-Notification"
+        v-if="false"
+        class="header__icon"
+      >
+        <YIcon name="notification" />
       </div>
-      <a @click="emits('exit')" data-testid="HeaderNav-Link-Exit">
-        <unicon
-          name="power"
-          fill="white"
-          data-testid="HeaderNav-Link-ExitIcon"
-        />
-      </a>
+      <YUserMenu
+        class="header__profile"
+        data-testid="Header-UserMenu-Block"
+        v-bind="{
+          user: {
+            name: state.getAuth ? state.getAuth.login : '',
+            role: state.getAuth?.role?.name || '',
+            avatar: state.getAuth?.role?.avatar || '/img/avatar.svg'
+          },
+          languages: {
+            items: ['en', 'ru'],
+            defaultValue: i18n.global.locale.value
+          },
+          avatar: '',
+          closeAfterClick: true
+        }"
+        @click="(val: any) => transitions(val)"
+        @languageSwitch="languageSwitch"
+      />
     </div>
-    <router-link to="/settings" data-testid="HeaderNav-Link-Settings">
-      <span class="setting-po" data-testid="HeaderNav-Link-SettingsSpan">
-        <unicon name="setting" fill="white" data-testid="HeaderNav-Link-Icon" />
-      </span>
-    </router-link>
-  </div>
+  </header>
 </template>
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import type { IDataTestidProp } from '@/utils/types/types';
+import { useRouter } from 'vue-router';
+import i18n from '@/langs/config';
 
-const props = defineProps<IDataTestidProp>();
-
+const router = useRouter();
 const authStore = useAuthStore();
 const state = reactive({
   clocks: new Date().toLocaleString('ru-RU'),
@@ -97,92 +74,109 @@ const state = reactive({
   getAuth: computed(() => authStore.getAuth)
 });
 
+const handleClick = () => {
+  router.push('/');
+};
+
 const emits = defineEmits(['exit']);
+const transitions = (options: string): void => {
+  switch (options) {
+    case 'profile':
+      router.push(`/profile/${state.getAuth.id}`);
+      break;
+    case 'options':
+      router.push('/settings');
+      break;
+    case 'exit':
+      emits('exit');
+      break;
+  }
+};
 
 const idInterval = () =>
   setInterval(() => (state.clocks = new Date().toLocaleString('ru-RU')), 1000);
 idInterval();
 
+const languageSwitch = lang => {
+  i18n.global.locale.value = lang.value;
+  document.documentElement.lang = i18n.global.locale.value;
+};
+
 onBeforeUnmount(() => clearInterval(idInterval()));
 </script>
 
-<style>
-.name_sep_conteiner {
-  justify-content: space-around;
-}
-.header-nav {
-  background-color: #262626;
-  color: #ececec;
+<style scoped>
+.header {
   width: 100vw;
-  display: flex;
+  height: 68px;
+  padding: 10px 25px;
+  display: grid;
+  grid-auto-flow: column;
   justify-content: space-between;
-  height: 40px;
-  padding: 5px;
-  align-items: 10px;
-  user-select: none;
+  align-items: center;
   position: fixed;
-  top: 0px;
-  z-index: 6;
+  top: 0;
+  box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.05);
+  z-index: 2;
+  background-color: var(--white);
 }
-.rout-nav {
-  overflow: hidden;
+
+.logo__text {
+  margin-top: 13px;
 }
-.logo-block {
+
+.logo__title {
+  font-family: 'Rubic Mono One', serif;
+  font-weight: 400;
+  font-size: 8.6px;
+  line-height: 11px;
+  text-transform: uppercase;
+  color: #9cbeff;
+  display: block;
+}
+
+.logo__cont {
   display: flex;
-  margin-left: 30px;
+  gap: 6.5px;
+  align-items: center;
+  cursor: pointer;
 }
-.logo-block > div {
-  display: flex;
-  flex-wrap: wrap;
-  font-size: 10px;
-  flex-direction: column;
+
+.header__search {
+  width: 533px;
+  & div.search-yui-kit {
+    height: 40px !important;
+  }
 }
-.logo-block > div > span {
-  margin-left: 5px;
-  padding: 0px;
-}
-.clock {
+
+.header__user-menu {
   display: flex;
   align-items: center;
-  margin-left: 500px;
+  gap: 30px;
 }
-.clock > .data {
-  text-align: center;
-}
-.setting-po {
-  margin-right: 50px;
-  cursor: pointer;
-}
-.initial {
-  font-size: 14px;
-  font-weight: bold;
-}
-.role {
+
+button.button-yui-kit.header__btn-pro {
+  background: var(--gradient1);
+  font-weight: 700;
   font-size: 12px;
-}
-.profile p {
+  color: #fff;
+  padding: 14px 16px;
   display: flex;
-  flex-direction: column;
-  margin: 0px;
-  margin-left: 5px;
-  margin-right: 5px;
+  align-items: center;
+  height: 40px;
+  border-radius: 10px;
 }
-.profile {
-  width: 250px;
-  display: flex;
-  margin-left: 500px;
-  cursor: pointer;
-  margin-right: 50px;
+
+.header__profile {
+  margin-left: -4px;
 }
-.profile > div {
-  display: flex;
+
+:deep(.switch-yui-kit-item) {
+  text-transform: capitalize;
 }
-.profile > div:hover {
-  background: #4d4d4d;
-}
-.profile a:hover {
-  background: #4d4d4d;
-  padding-left: 3px;
-  padding-right: 3px;
+
+:deep(.header__profile .menu-yui-kit__heading .menu-yui-kit__button-icon path) {
+  stroke: black;
+  stroke-width: 2px;
 }
 </style>

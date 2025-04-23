@@ -65,9 +65,10 @@
               <span data-testid="ModalShComlit-Label-ActualShipmentDate"
                 >Дата фактический отгрузки:
               </span>
-              <DatePicterCustom
-                :key="state.dateShipmentsFakt"
-                :date-start="dateToFormat(state.dateShipmentsFakt)"
+              <YCalendar
+                is-small
+                @change="val => (state.dateShipmentsFakt = val)"
+                :set-date="state.dateShipmentsFakt"
                 data-testid="ModalShComlit-DatePicter-ActualShipmentDate"
               />
             </span>
@@ -392,8 +393,10 @@
       />
       <ModalUsersList
         v-if="state.showModalUser"
-        :key="state.keyModalUser"
-        :get_one="true"
+        :get-one="true"
+        @close="state.showModalUser = false"
+        :users-list="[state.responsibleUser.id]"
+        :open-modal="state.showModalUser"
         @unmount="unmountUserModal"
         :data-testid="`ModalShComlit-ModalUsersList${state.keyModalUser}`"
       />
@@ -562,6 +565,7 @@ const unmountUserModal = data => {
 
   state.selectShippedId = null;
   state.typeOpen = '';
+  state.keyModalUser = null;
 };
 
 const unmountUserModalToShComplit = data => {

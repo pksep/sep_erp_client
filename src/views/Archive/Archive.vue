@@ -12,48 +12,16 @@
           data-testid="Archive-MiniNavigation"
         />
       </div>
-      <div class="table_content" data-testid="Archive-TableContent">
-        <TableIzd v-if="state.selectItem == 1" data-testid="Archive-TableIzd" />
-        <TableCbed
-          v-if="state.selectItem == 2"
-          data-testid="Archive-TableCbed"
-        />
-        <TableDetal
-          v-if="state.selectItem == 3"
-          data-testid="Archive-TableDetal"
-        />
-        <TableMaterial
-          v-if="state.selectItem == 4"
-          data-testid="Archive-TableMaterial"
-        />
-        <TableUser
-          v-if="state.selectItem == 5"
-          data-testid="Archive-TableUser"
-        />
-        <TableInstument
-          v-if="state.selectItem == 6"
-          data-testid="Archive-TableInstument"
-        />
-        <TableEquipment
-          v-if="state.selectItem == 7"
-          data-testid="Archive-TableEquipment"
-        />
-        <TableInventary
-          v-if="state.selectItem == 8"
-          data-testid="Archive-TableInventary"
-        />
-        <TableProvider
-          v-if="state.selectItem == 9"
-          data-testid="Archive-TableProvider"
-        />
-        <TableBuyer
-          v-if="state.selectItem == 10"
-          data-testid="Archive-TableBuyer"
-        />
-        <TableFile
-          v-if="state.selectItem == 11"
-          data-testid="Archive-TableFile"
-        />
+      <div class="table_content">
+        <TableIzd v-if="state.selectItem == 1" />
+        <TableCbed v-if="state.selectItem == 2" />
+        <TableDetal v-if="state.selectItem == 3" />
+        <TableMaterial v-if="state.selectItem == 4" />
+        <TableUser v-if="state.selectItem == 5" />
+        <TableInstument v-if="state.selectItem == 6" />
+        <TableEquipment v-if="state.selectItem == 7" />
+        <TableInventary v-if="state.selectItem == 8" />
+        <TableFile v-if="state.selectItem == 9" />
       </div>
     </div>
   </div>
@@ -65,14 +33,11 @@ import TableFile from '@/components/Archive/TableFile';
 import TableUser from '@/components/Archive/TableUser';
 import TableCbed from '@/components/Archive/TableCbed';
 import TableDetal from '@/components/Archive/TableDetal';
-import TableBuyer from '@/components/Archive/TableBuyer';
 import TableMaterial from '@/components/Archive/TableMaterial';
-import TableProvider from '@/components/Archive/TableProvider';
 import TableInstument from '@/components/Archive/TableInstument';
 import TableEquipment from '@/components/Archive/TableEquipment';
 import TableInventary from '@/components/Archive/TableInventary';
 import { reactive } from 'vue';
-import { useBuyerStore } from '@/stores/buyer';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
@@ -81,9 +46,7 @@ import { useEquipmentStore } from '@/stores/equipment';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useInventaryStore } from '@/stores/inventary';
 import { useUsersStore } from '@/stores/users';
-import { useProvidersStore } from '@/stores/providers';
 
-const providerStore = useProvidersStore();
 const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();
 const instrumentStore = useInstrumentStore();
@@ -92,7 +55,6 @@ const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const materialStore = useMaterialStore();
-const buyerStore = useBuyerStore();
 const state = reactive({
   loader: false,
   arrData: [
@@ -104,8 +66,6 @@ const state = reactive({
     'Инстумент и Оснастка',
     'Оборудование',
     'Техника и Инвентарь',
-    'Поставщики',
-    'Покупатели',
     'Файлы'
   ],
   selectItem: 0
@@ -139,12 +99,6 @@ const filterType = async number => {
       break;
     case 8:
       await inventaryStore.fetchAllNameInventaryArchive({ searchString: '' });
-      break;
-    case 9:
-      await providerStore.fetchGetProvidersArchive({ searchString: '' });
-      break;
-    case 10:
-      await buyerStore.fetchAllBuyersArchive({ searchString: '' });
       break;
   }
   state.loader = false;

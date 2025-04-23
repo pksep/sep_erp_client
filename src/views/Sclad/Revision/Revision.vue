@@ -31,7 +31,7 @@
           @unmount_dbl_click="unmountProductTable"
           @unmount_click="unmountClickTable"
           :is-type-changed="state.isTypeChanged"
-          :search-string-placeholder="'Поиск по Обозначению, Наименованию и Номеру'"
+          :search-string-placeholder="'Поиск по обозначению, наименованию и номеру'"
           :type-object="EntityTypes.product"
           :total-count="state.allProductsCount"
           :items="state.allProduct"
@@ -49,7 +49,7 @@
           @unmount_dbl_click="unmountCbedTable"
           @unmount_click="unmountClickTable"
           :is-type-changed="state.isTypeChanged"
-          :search-string-placeholder="'Поиск по Обозначению и Наименованию'"
+          :search-string-placeholder="'Поиск по обозначению и наименованию'"
           :type-object="EntityTypes.cbed"
           :total-count="state.totalCbedCount"
           :items="state.allCbed"
@@ -65,7 +65,7 @@
               detalStore.clearDetal();
             }
           "
-          :search-string-placeholder="'Поиск по Обозначению и Наименованию'"
+          :search-string-placeholder="'Поиск по обозначению и наименованию'"
           :is-type-changed="state.isTypeChanged"
           @unmount_dbl_click="unmountDetalTable"
           :type-object="EntityTypes.detal"
@@ -84,7 +84,7 @@
             }
           "
           :is-type-changed="state.isTypeChanged"
-          :search-string-placeholder="'Поиск по Наименованию'"
+          :search-string-placeholder="'Поиск по наименованию'"
           :type-object="EntityTypes.material"
           :total-count="state.getMaterialCount"
           :items="state.getAllMaterials"

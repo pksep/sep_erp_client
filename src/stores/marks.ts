@@ -1,6 +1,5 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import { IGetResultWorksPagination } from './interfaces/mark/result-work.interface';
 import {
   CreateMarkDto,
   GetMarkForModalDto,
@@ -10,10 +9,12 @@ import {
   ModelMarks,
   UpdateMarkDto
 } from '@sep-erp-server/zod-shared';
+import { IGetResultWorksPagination } from './interfaces/mark/result-work.interface';
+import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
 
 export const useMarkStore = defineStore('mark', {
   state: () => ({
-    _marks: [],
+    _marks: [] as IMarkResult[],
     _marksCount: 0
   }),
   getters: {
@@ -53,8 +54,11 @@ export const useMarkStore = defineStore('mark', {
       if (!res.ok) return null;
 
       const result = await res.json();
-      this.addMarksPagination(result);
-
+      if (data.page === 0) {
+        this.setMarksPagination(result);
+      } else {
+        this.addMarksPagination(result);
+      }
       return result;
     },
     /**
@@ -116,6 +120,10 @@ export const useMarkStore = defineStore('mark', {
     addMarksPagination(result: IPaginationReturnData<ModelMarks>): void {
       this._marks = this._marks.concat(result.rows);
       this._marksCount = result.rows.length ? result.count : 0;
+    },
+    setMarksPagination(result: IPaginationReturnData<ModelMarks>): void {
+      this._marks = result.rows;
+      this._marksCount = result.count;
     }
   }
 });

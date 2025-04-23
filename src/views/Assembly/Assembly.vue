@@ -263,7 +263,7 @@
             <tr id="search_th" data-testid="AssemblyTableHead-SearchRow">
               <th colspan="5" data-testid="Assembly-TableHead-SearchTh">
                 <Search
-                  :placeholder="'Поиск по Артиклу и Наименованию'"
+                  :placeholder="'Поиск по артиклу и наименованию'"
                   @unmount="keySearch"
                   data-testid="Assembly-TableHead-Search"
                 />
@@ -510,17 +510,17 @@
         Печать
       </button>
     </div>
-    <ModalDescription
-      v-if="state.descriptionKey"
-      :key="state.descriptionKey"
-      :parametrs="state.description"
-      :data-testid="`Assembl-Modal-Description${state.descriptionKey}`"
+    <ModalAttachFileComponent
+      v-model="state.itemFiles"
+      v-if="state.showModalFiles"
+      :data-testid="`Assembly-Modal-OpenFile`"
+      @close="state.showModalFiles = false"
     />
-    <ModalOpenFile
-      :parametrs="state.itemFiles"
-      v-if="state.itemFiles.length"
-      :key="state.keyWhenModalGenerateFileOpen"
-      :data-testid="`Assembly-Modal-OpenFile${state.descriptionKey}`"
+    <ModalDescription
+      v-if="state.showDescriptionModal"
+      :open-modal="state.showDescriptionModal"
+      :parametrs="state.description"
+      @close="state.showDescriptionModal = false"
     />
     <ModalOperationPath
       @unmount="unmount_operation_path"
@@ -546,20 +546,22 @@
 
     <ModalCbed
       :id="state.open_cbed"
-      :key="state.cbedModalKey"
       v-if="state.open_cbed"
+      @unmount="state.open_cbed = null"
       :data-testid="`Assembly-Modal-Cbed${state.open_cbed}`"
     />
     <ModalProduct
       :id="state.parametrs_product"
-      :key="state.productModalKey"
+      @unmount="state.parametrs_product = null"
       v-if="state.parametrs_product"
       :data-testid="`Assembly-Modal-Product${state.parametrs_product}`"
     />
     <ModalUsersList
-      v-if="state.keyModalUser"
-      :key="state.keyModalUser"
-      :get_one="true"
+      v-if="state.showModalUserList"
+      @close="state.showModalUserList = false"
+      :open-modal="state.showModalUserList"
+      :get-one="true"
+      :users-list="[state.responsibleUserId]"
       @unmount="unmountUser"
       :data-testid="`Assembly-Modal-UsersList${state.keyModalUser}`"
     />
@@ -577,8 +579,6 @@ import {
   moreMinusNum,
   statusWorkings
 } from '@sep-erp-server/zod-shared';
-import ModalDescription from '@/UI/ModalDescription';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import {
   computed,
@@ -609,6 +609,8 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import AvaTable from '@/UI/AvaTable';
+import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
+import ModalDescription from '@/UI/ModalDescription.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -624,10 +626,10 @@ const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
 ]);
 
 const state = reactive({
-  descriptionKey: null,
   description: '',
   itemFiles: [],
-  keyWhenModalGenerateFileOpen: random(1, 999),
+  showModalFiles: false,
+  showDescriptionModal: false,
 
   keyOperationPathModal: null,
   key_operation_m: 0,
@@ -637,6 +639,7 @@ const state = reactive({
   shipmentKey: null,
 
   assemble_props: null,
+  showModalUserList: false,
 
   loader: false,
 
@@ -711,10 +714,14 @@ const unmountUser = async (user: any): Promise<void> => {
   clearPaginationData();
   state.responsibleUserId = user.id;
   await updateData();
+  state.keyModalUser = null;
   state.loader = false;
 };
 
-const selectUser = () => (state.keyModalUser = random(1, 999));
+const selectUser = () => {
+  state.keyModalUser = random(1, 999);
+  state.showModalUserList = true;
+};
 
 const unmount_operation_path = async assemble => {
   if (assemble?.id) {
@@ -794,11 +801,12 @@ const openIzd = ass => {
 };
 
 const openDescription = description => {
-  state.descriptionKey = random(1, 999);
   state.description = description;
+  state.showDescriptionModal = true;
 };
 
 const openDocuments = async (id, type_izd) => {
+  state.showModalFiles = true;
   state.loader = true;
   const obj =
     type_izd === AssemblyTypeIzdEnum.cbed
@@ -814,7 +822,6 @@ const openDocuments = async (id, type_izd) => {
 
   if (!obj?.documents?.length) return showMessage('', 'Документов нет', 'w');
 
-  state.keyWhenModalGenerateFileOpen = random(1, 999);
   state.itemFiles = obj.documents;
 };
 

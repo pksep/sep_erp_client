@@ -56,7 +56,7 @@
                   data-testid="ShipmentsListTable-TableRow-SearchHeader"
                 >
                   <Search
-                    :placeholder="'Поиск по Номеру заказа'"
+                    :placeholder="'Поиск по номеру заказа'"
                     @unmount="keySearch"
                     data-testid="ShipmentsListTable-SearchInput"
                   />

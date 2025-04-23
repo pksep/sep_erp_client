@@ -3,13 +3,16 @@ import en from './en.js';
 import ru from './ru.js';
 
 const i18n = createI18n({
-  locale: 'ru',
   legacy: false,
+  globalInjection: true,
+  locale: 'ru',
   fallbackLocale: 'en',
   messages: {
     en,
     ru
   }
 });
+
+document.documentElement.lang = i18n.global.locale.value;
 
 export default i18n;

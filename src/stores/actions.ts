@@ -1,10 +1,13 @@
+import { IAction } from '@/components/Actions/interfaces/interfaces';
+import ActionsByParamDto from '@/stores/dto/actions/actions-by-param.dto';
+import { TPaginationActions } from '@/stores/interfaces/actions';
 import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 
 export const useActionsStore = defineStore('actions', {
   state: () => ({
-    _actions: [],
-    _actionsCount: 0
+    _actions: [] as IAction[],
+    _actionsCount: 0 as number
   }),
   getters: {
     getActions: state => state._actions,
@@ -21,7 +24,9 @@ export const useActionsStore = defineStore('actions', {
      * }
      * @returns
      */
-    async fetchActionsByObject(data) {
+    async fetchActionsByObject(
+      data: ActionsByParamDto
+    ): Promise<TPaginationActions> {
       const res = await Reqi(`api/actions/get-by-params`, {
         method: 'POST',
         headers: {
@@ -33,8 +38,9 @@ export const useActionsStore = defineStore('actions', {
       if (res) this.addActionsPagination(res);
       return res;
     },
-    addActionsPagination(result) {
+    addActionsPagination(result: TPaginationActions) {
       this._actions = this._actions.concat(result.rows);
+
       this._actionsCount = result.rows.length ? result.count : 0;
     },
     clearAllActions() {

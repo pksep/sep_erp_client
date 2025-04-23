@@ -1,533 +1,447 @@
 <template>
-  <div data-testid="UsersPage">
-    <div class="table-content" data-testid="UsersPage-EmployeesSection">
-      <h3 class="h3-title" data-testid="UsersPage-EmployeesTitle">
-        1. Сотрудники
-      </h3>
-      <UserTableList
-        @unmount_user_to_show="userShow"
-        @unmount_switch_archive="switchArchive"
-        :isLight="true"
-        data-testid="UsersPage-UserTableListComponent"
-      />
-      <div class="btn-control">
-        <button
-          @click="userBan"
-          class="btn-small"
-          data-testid="UsersPage-ArchiveButton"
-        >
-          {{ state.knowGet ? 'В архив' : 'В Активные' }}
-        </button>
-        <button
-          @click="editUser"
-          class="btn-small"
-          data-testid="UsersPage-EditButton"
-        >
-          Редактировать
-        </button>
-        <button
-          @click="addUser"
-          class="btn-small btn-add"
-          data-testid="UsersPage-AddButton"
-        >
-          Добавить
-        </button>
-      </div>
-    </div>
+  <BasePage class="users-page">
+    <template #title>{{ $t('settings.staff') }}</template>
 
-    <div class="inform-content">
-      <h3 class="initial-user" data-testid="UsersPage-Initial-User">
-        {{ state.initial }}
-        <div>
-          <span class="last_online" data-testid="UsersPage-LastOnline-User">
-            Заходил в последний раз: {{ state.last_online }}
-          </span>
-        </div>
-      </h3>
-      <div class="inform-block" data-testid="UsersPage-InformBlock">
-        <div
-          class="contact-inform"
-          data-testid="UsersPage-InformBlock-ContactInform"
-        >
-          <div
-            class="data-user-form"
-            data-testid="UsersPage-ContactInform-DataUserForm"
-          >
-            <div class="prim" data-testid="UsersPage-DataUserForm-Prim">
-              <div class="p-1" data-testid="UsersPage-Prim-P1">
-                <p data-testid="UsersPage-Prim-RoleParagraph">
-                  <span data-testid="UsersPage-Prim-RoleText">Должность: </span>
-                  <input
-                    type="text"
-                    :value="state.roles"
-                    disabled="true"
-                    data-testid="UsersPage-Role-Input"
-                  />
-                </p>
-                <p data-testid="UsersPage-Prim-TableNumberParagraph">
-                  <span data-testid="UsersPage-Prim-TableNumberText"
-                    >Табельный номер:
-                  </span>
-                  <input
-                    type="text"
-                    :value="state.tabel"
-                    disabled="true"
-                    data-testid="UsersPage-Tabel-Input"
-                  />
-                </p>
-              </div>
-              <p class="p-2" data-testid="UsersPage-DateWork-Paragraph">
-                <span data-testid="UsersPage-DateWork-Text"
-                  >Дата приема на работу:
-                </span>
-                <input
-                  data-testid="UsersPage-DateWork-Input"
-                  type="text"
-                  :value="state.dateWork"
-                  disabled="true"
-                />
-              </p>
-              <div class="p-3" data-testid="UsersPage-Prim-P3">
-                <p data-testid="UsersPage-Login-Paragraph">
-                  <span data-testid="UsersPage-Login-Text">Логин: </span>
-                  <input
-                    type="text"
-                    :value="state.login"
-                    disabled="true"
-                    data-testid="UsersPage-Login-Input"
-                  />
-                </p>
-                <p data-testid="UsersPage-Birthday-Paragraph">
-                  <span data-testid="UsersPage-Birthday-Text"
-                    >День рождения:
-                  </span>
-                  <input
-                    type="text"
-                    :value="state.birthday"
-                    disabled="true"
-                    data-testid="UsersPage-Birthday-Input"
-                  />
-                </p>
-                <p data-testid="UsersPage-RemoteWork-Paragraph">
-                  <label
-                    for="remote_work"
-                    disabled="true"
-                    data-testid="UsersPage-RemoteWork-Label"
-                  >
-                    Удаленное подключение
-                  </label>
-                  <input
-                    id="remote_work"
-                    data-testid="UsersPage-RemoteWork-Input"
-                    type="checkbox"
-                    :checked="state.remote_work"
-                    disabled="true"
-                  />
-                </p>
-              </div>
-              <h3 data-testid="UsersPage-ContactDate-Title">
-                Контактные данные
-              </h3>
-              <p class="p-4" data-testid="UsersPage-Phone-Paragraph">
-                <span data-testid="UsersPage-Phone-Text">Моб. телефон: </span>
-                <input
-                  type="text"
-                  :value="state.phone"
-                  disabled="true"
-                  data-testid="UsersPage-Phone-Input"
-                />
-              </p>
-              <p class="p-5" data-testid="UsersPage-Adress-Paragraph">
-                <span data-testid="UsersPage-Adress-Text"
-                  >Постоянный адрес проживания:
-                </span>
-                <input
-                  type="text"
-                  :value="state.adress"
-                  disabled="true"
-                  data-testid="UsersPage-Adress-Input"
-                />
-              </p>
-              <p class="p-6" data-testid="UsersPage-AdressProps-Paragraph">
-                <span data-testid="UsersPage-AdressProps-Text"
-                  >Адрес по прописке:
-                </span>
-                <input
-                  type="text"
-                  :value="state.adressProps"
-                  disabled="true"
-                  data-testid="UsersPage-AdressProps-Input"
-                />
-              </p>
-              <p class="p-6" data-testid="UsersPage-Email-Paragraph">
-                <span data-testid="UsersPage-Email-Text">Email: </span>
-                <input
-                  type="text"
-                  :value="state.email"
-                  disabled="true"
-                  data-testid="UsersPage-Email-Input"
-                />
-              </p>
-            </div>
-            <h3 data-testid="UsersPage-Note-Title">Примечание</h3>
-            <textarea
-              maxlength="250"
-              class="textarea-har"
-              cols="30"
-              rows="10"
-              v-text="state.primetch"
-              disabled="true"
-              data-testid="UsersPage-Note-Textarea"
-            ></textarea>
-          </div>
-        </div>
-        <div class="har-inform" data-testid="UsersPage-HarInform">
-          <div class="ava-block" data-testid="UsersPage-Image-Block">
-            <img
-              :src="state.image"
-              alt="аватарка"
-              data-testid="UsersPage-Image-Logo"
+    <template #default>
+      <div class="users-page__content">
+        <div class="users-page__column">
+          <div class="users-page__list-wrapper">
+            <div class="users-page__list-title">{{ $t('settings.staff') }}</div>
+            <UserTableListNew
+              :users
+              :searchStr
+              :select-id="state.selectUser?.id"
+              class="users-page__table"
+              @unmount-scroll="unmontsScrollTable"
+              @unmount-search="unmountsSearchTable"
+              @unmount-intersaction="unmountsIntersection"
+              @unmount-choose="unmountsChoose"
             />
-            <h3 data-testid="UsersPage-Role-Title">Роль пользователя</h3>
-            <h3 data-testid="UsersPage-TurnOver">Оборот ТМЦ</h3>
           </div>
-          <div class="ava-right-block" data-testid="UsersPage-AvaRight-Block">
-            <h3
-              style="margin-top: 0px"
-              data-testid="UsersPage-AvaRight-Characteristic"
+
+          <div class="users-page__buttons">
+            <YButton
+              class="users-page__button"
+              data-testid="UsersPage-Content-Buttons-Button-1"
+              :disabled="!hasAccess"
+              @click="unmountsChooseCreate"
             >
-              Характеристика
-            </h3>
-            <textarea
-              maxlength="250"
-              class="textarea-har"
-              cols="30"
-              rows="10"
-              v-text="state.haracteristic"
-              disabled="true"
-              data-testid="UsersPage-Characteistic-Textarea"
-            ></textarea>
+              <template #left-icon>
+                <YIcon
+                  :width="16"
+                  :height="16"
+                  name="plus16"
+                  class="users-page__button-icon"
+                  data-testid="UsersPage-Content-Buttons-Button-1-Icon"
+                />
+              </template>
+
+              <template #default> Добавить </template>
+            </YButton>
+
+            <YButton
+              :disabled="!isUserChoosen || !hasAccess"
+              class="users-page__button"
+              data-testid="UsersPage-Content-Buttons-Button-3"
+              @click="unmountsChooseEdit"
+            >
+              <template #left-icon>
+                <YIcon
+                  :width="16"
+                  :height="16"
+                  name="editing"
+                  data-testid="UsersPage-Content-Buttons-Button-2-Icon"
+                />
+              </template>
+
+              <template #default> Редактировать</template>
+            </YButton>
+
+            <YButton
+              :disabled="!isUserChoosen || !hasAccess"
+              class="users-page__button"
+              data-testid="UsersPage-Content-Buttons-Button-4"
+              @click="showConfirm"
+            >
+              <template #left-icon>
+                <YIcon
+                  :width="16"
+                  :height="16"
+                  name="archive"
+                  data-testid="UsersPage-Content-Buttons-Button-2-Icon"
+                />
+              </template>
+
+              <template #default> Архив</template>
+            </YButton>
           </div>
         </div>
-      </div>
-      <div class="working-block" data-testid="UsersPage-WorkingBlock">
-        <h3 data-testid="UsersPage-WorkingBlock-Title">
-          Объем выполненных работ
-        </h3>
-        <div
-          class="result-work header_block"
-          data-testid="UsersPage-DatePicterRange-Block"
-        >
-          <DatePicterRange data-testid="UsersPage-DatePicterRange" />
-        </div>
-        <div
-          class="scroll-table"
-          style="height: 190px; margin-left: 10px"
-          data-testid="UsersPage-ScrollTable"
-        >
-          <table data-testid="UsersPage-ScrollTable-Table">
-            <thead data-testid="UsersPage-Table-Thead">
-              <tr data-testid="UsersPage-Thead-TableRow">
-                <th data-testid="UsersPage-Thead-Date">Дата</th>
-                <th data-testid="UsersPage-Thead-Number">№ Заказа</th>
-                <th data-testid="UsersPage-Thead-Product">Изделие</th>
-                <th data-testid="UsersPage-Thead-Operation">Операция</th>
-                <th data-testid="UsersPage-Thead-Norm">Норма ч.</th>
-                <th data-testid="UsersPage-Thead-Quantity">Кол-во, ч.</th>
-                <th data-testid="UsersPage-Thead-All">Итого, ч.</th>
-              </tr>
-            </thead>
-            <tbody data-testid="UsersPage-Table-TBody">
-              <tr
-                v-for="iten in 6"
-                :key="iten"
-                class="td-row"
-                :data-testid="`UsersPage-Thead-TableRow${iten}`"
-              >
-                <td data-testid="UsersPage-TBodyData-Date">13.05.2021</td>
-                <td data-testid="UsersPage-TBodyData-Number">18-225</td>
-                <td data-testid="UsersPage-TBodyData-Product">
-                  Выпрессовщик сайдендблоков ВСГ25
-                </td>
-                <td data-testid="UsersPage-TBodyData-Operation">
-                  Заготовительная
-                </td>
-                <td data-testid="UsersPage-TBodyData-Norm">5</td>
-                <td data-testid="UsersPage-TBodyData-Quantity">4</td>
-                <td data-testid="UsersPage-TBodyData-All">8</td>
-              </tr>
-              <tr data-testid="UsersPage-TBody-TableRowLast">
-                <th
-                  colspan="5"
-                  scope="colgroup"
-                  style="border: none"
-                  data-testid="UsersPage-TBody-HeadEmpty"
-                ></th>
-                <th
-                  colspan="1"
-                  scope="colgroup"
-                  data-testid="UsersPage-TBody-HeadAll"
-                >
-                  Итого, ч:
-                </th>
-                <th
-                  colspan="1"
-                  scope="colgroup"
-                  data-testid="UsersPage-TBody-HeadNumber"
-                >
-                  46
-                </th>
-              </tr>
-            </tbody>
-          </table>
+        <div class="users-page__column">
+          <Transition name="profile">
+            <UsersBlock
+              v-if="state.selectUser || state.selectStatus === 'create'"
+              :type="state.selectStatus"
+              :user="state.userData"
+              @unmount-cancel="unmountsCancelUser"
+              @unmount-save="unmountsSaveUser"
+            />
+          </Transition>
         </div>
       </div>
-    </div>
-    <Loader v-if="state.loader" data-testid="UsersPage-Loader-Component" />
-  </div>
+
+      <ModalConfirm
+        v-if="state.isShowConfirm"
+        @unmount-close="hideConfirm"
+        @unmount-confirm="banUser"
+      >
+        Вы уверены, что хотите перенести сотрудника “{{
+          state.selectUser.initial
+        }}”в архив?
+      </ModalConfirm>
+
+      <Loader v-if="state.loader" />
+    </template>
+  </BasePage>
 </template>
 <script setup lang="ts">
-import { PATH_TO_FILE_CDN } from '@/utils/path';
-import DatePicterRange from '@/UI/DatePicterRange';
-import UserTableList from '@/components/Users/UserTableList';
-import { showMessage } from '@/utils';
-import { reactive } from 'vue';
-import { useRouter } from 'vue-router';
+import {
+  computed,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  reactive,
+  watch
+} from 'vue';
 import { useUsersStore } from '@/stores/users';
-import { dataFormat, timeFormat } from '@sep-erp-server/zod-shared';
+import { useAuthStore } from '@/stores/auth';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import UserTableListNew from '@/components/Users/UserTableListNew.vue';
+import useUsersTable from '@/components/Users/extensions/use-users-table';
+import { IUser, IUserData } from '@/stores/interfaces/users';
+import ModalConfirm from '@/UI/ModalConfirm';
+import { showMessage } from '@/utils';
+import UsersBlock from '@/components/Users/UsersBlock.vue';
+import {
+  IUserForm,
+  IUsersBlockFiles,
+  TUsersBlockType
+} from '@/components/Users/interfaces/interfaces';
+import getFormData from '@/utils/formData/get-form-data';
+import { useFilesStore } from '@/stores/files';
+import { IFile } from '@/stores/interfaces/files';
+import changeStyleProperties from '@/utils/changeStyleProperties';
+
+const {
+  callPagination,
+  users,
+  searchStr,
+  totalCount,
+  paginationFetch,
+  fetchUsersWithPagination
+} = useUsersTable();
 
 const usersStore = useUsersStore();
-const router = useRouter();
+const authStore = useAuthStore();
+const filesStore = useFilesStore();
 
-const state = reactive({
-  knowGet: true,
-  initial: '',
-  tabel: '',
-  adress: '',
-  adressProps: '',
-  dateUnWork: '',
-  dateWork: '',
-  email: '',
-  haracteristic: '',
-  image: '',
-  login: '',
-  password: '',
-  phone: '',
-  primetch: '',
-  birthday: '',
-  roles: '',
-  id: '',
-  documents: [],
-  last_online: '',
-  remote_work: false,
+const hasAccess = computed(() =>
+  authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
+);
+const isUserChoosen = computed(() => Boolean(state.selectUser));
 
-  span: null,
+const state = reactive<{
+  loader: boolean;
+  selectUser: IUser | null;
+  userData: IUserData | null;
+  isIntersection: boolean;
+  isShowConfirm: boolean;
+  selectStatus: TUsersBlockType;
+}>({
+  loader: false,
+  selectUser: null,
+  selectStatus: 'show',
 
-  loader: false
+  isIntersection: false,
+  isShowConfirm: false,
+  userData: null
 });
 
-const switchArchive = bools => {
-  state.knowGet = bools;
+const { pause, resume } = watch(
+  () => state.isIntersection,
+  () => {
+    if (state.isIntersection && totalCount.value > users.value.length)
+      paginationFetch();
+  }
+);
+
+const unmontsScrollTable = (e: Event): void => callPagination(e);
+
+const unmountsSearchTable = (value: string): void => {
+  searchStr.value = value;
 };
 
-const getLastDate = date => {
-  const nd = Number(date);
-  if (!nd) return 'Очень давно';
-  return `${timeFormat(new Date(nd)) + ' ' + dataFormat(new Date(nd))}`;
+const unmountsIntersection = (): void => {
+  state.isIntersection = true;
 };
 
-const userShow = async ({ id: _id }) => {
-  if (!_id) return false;
+const unmountsChoose = async (id: number | null): Promise<void> => {
+  state.loader = true;
+  state.selectStatus = 'show';
+  state.selectUser = users.value.find(user => user.id === id) || null;
+
+  if (id) {
+    state.userData = await getUserData(id);
+  }
+  state.loader = false;
+};
+
+const unmountsChooseEdit = (): void => {
+  state.selectStatus = 'edit';
+};
+
+const unmountsChooseCreate = (): void => {
+  state.selectStatus = 'create';
+
+  state.selectUser = null;
+  state.userData = null;
+};
+
+const unmountsCancelUser = (): void => {
+  state.selectStatus = 'show';
+};
+
+const unmountsSaveUser = async (
+  form: IUserForm,
+  files?: IUsersBlockFiles
+): Promise<void> => {
+  if (!hasAccess.value) {
+    showMessage('', 'У вас нет прав для данного действия', 'w');
+
+    return;
+  }
 
   state.loader = true;
-  const user = await usersStore.getUserById(_id);
-  state.loader = false;
+  const formData = getFormData({
+    birthday: form.birthday,
+    dateWork: form.dateWork,
+    haracteristic: form.haracteristic,
+    initial: form.initial,
+    login: form.login,
+    primetch: form.primetch,
+    remoteWork: JSON.stringify(form.remote_work),
+    roles: String(form.rolesId),
+    tabel: form.tabel,
+    dateUnWork: form.dateUnWork,
+    requisites: JSON.stringify(form.requisites)
+  });
 
-  state.roles = user.role ? user.role.name : '';
-  state.initial = user.initial;
-  state.tabel = user.tabel;
-  state.adress = user.adress;
-  state.adressProps = user.adressProps;
-  state.dateUnWork = user.dateUnWork;
-  state.dateWork = user.dateWork;
-  state.email = user.email;
-  state.haracteristic = user.haracteristic;
-  state.image = PATH_TO_FILE_CDN + user.image;
-  state.login = user.login;
-  state.password = user.password;
-  state.phone = user.phone;
-  state.primetch = user.primetch;
-  state.birthday = user.birthday;
-  state.id = user.id;
-  state.documents = user.documents;
-  state.last_online = getLastDate(user.last_online);
-  state.remote_work = user.remote_work;
+  if (files.avatar) {
+    const imageData = new FormData();
+    imageData.append('document', files.avatar);
+    imageData.append(
+      'docs',
+      JSON.stringify([
+        {
+          type: '',
+          version: 1,
+          description: '',
+          name: files.avatar.name,
+          newVersion: false,
+          ava: true
+        }
+      ])
+    );
+
+    const res = await saveFiles(imageData);
+
+    if (res[0]) {
+      const idImage = res[0].id;
+      formData.append('imageId', String(idImage));
+    }
+  } else {
+    if (state.selectStatus === 'create') {
+      formData.append('imageId', '0');
+    }
+  }
+
+  if (files.filebase) {
+    formData.append('documentIds', JSON.stringify(files.filebase));
+  }
+
+  if (state.selectStatus === 'edit') {
+    if (form.newPassword) {
+      formData.append('newPassword', form.newPassword);
+    }
+
+    formData.append('id', String(state.selectUser.id));
+
+    const res = await usersStore.updateUser(formData);
+
+    if (res) {
+      const newUser = await usersStore.getUserById(res.id);
+      const user = users.value.find(user => user.id === state.selectUser.id);
+      if (user) {
+        Object.assign(user, newUser);
+      }
+
+      state.userData = newUser;
+      showMessage('', 'Пользователь успешно обновлен', 's');
+    } else {
+      showMessage('', 'Ошибка обновления пользователя', 'e');
+    }
+  } else if (state.selectStatus === 'create') {
+    if (form.newPassword) {
+      formData.append('password', form.newPassword);
+    }
+    const res = await usersStore.saveUser(formData);
+    if (res.result) {
+      const newUser = await usersStore.getUserById(res.result.id);
+      users.value.push(newUser);
+      state.userData = newUser;
+      nextTick(() => {
+        state.selectUser =
+          users.value.find(user => user.id === newUser.id) || null;
+      });
+      showMessage('', 'Пользователь успешно создан', 's');
+    } else {
+      showMessage('', 'Ошибка создания пользователя', 'e');
+    }
+  }
+
+  if (files.deleteFiles) await deleteFiles(files.deleteFiles);
+
+  state.selectStatus = 'show';
+  state.loader = false;
 };
 
-const userBan = async () => {
-  if (!state.id) return showMessage('Ошибка', 'Пользователь не выбран', 'w');
+const hideConfirm = (): void => {
+  state.isShowConfirm = false;
+};
 
-  const mes = await usersStore.banUserById(state.id);
+const showConfirm = (): void => {
+  state.isShowConfirm = true;
+};
+
+const saveFiles = async (formData: FormData): Promise<IFile[]> => {
+  const res = await filesStore.pushDocuments(formData);
+  return res;
+};
+
+const deleteFiles = async (files: IFile[]): Promise<void> => {
+  const requests = [];
+  files.forEach(file => {
+    requests.push(usersStore.removeFileToUser(state.selectUser.id, file.id));
+  });
+  await Promise.all(requests);
+};
+
+const getUserData = async (id: number): Promise<IUserData> => {
+  const res = await usersStore.getUserById(id);
+  res.documents = res.documents.filter(docs => !docs.ban);
+  return res;
+};
+
+const banUser = async (): Promise<void> => {
+  if (!state.selectUser) showMessage('', 'Пользователь не выбран', 'w');
+  state.loader = true;
+
+  const mes = await usersStore.banUserById(state.selectUser.id);
   showMessage('', mes.message, mes.type);
+  authStore.removeSession(state.selectUser.id);
 
   if (mes.type == 's') {
-    state.loader = true;
-    await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
-    state.loader = false;
+    users.value = users.value.filter(user => user.id !== state.selectUser.id);
   }
+
+  state.selectUser = null;
+  state.loader = false;
+
+  hideConfirm();
 };
 
-const editUser = () => {
-  if (!state.id) return 0;
-  router.push({ path: `/employee/edit/${state.id}` });
-};
+onMounted(async () => {
+  state.loader = true;
+  pause();
+  await fetchUsersWithPagination();
+  state.isIntersection = false;
+  resume();
+  state.loader = false;
+});
 
-const addUser = () => {
-  router.push({ path: `/employee/add/0` });
-};
+onUnmounted(() => {
+  changeStyleProperties({
+    overflow: 'initial'
+  });
+});
 </script>
 
 <style scoped>
-table td:first-child {
-  text-align: center;
+:global(body) {
+  overflow-y: scroll;
 }
-.table-content {
-  width: max-content;
+::v-deep(.users-page__table) {
+  --table-body-max-height: 56vh;
 }
-.container > div {
+
+.users-page__content {
   display: flex;
-  flex-direction: row;
+  gap: 20px;
 }
-.container > div > div:last-child {
-  margin-left: 20px;
+
+.users-page__column {
+  width: 100%;
   display: flex;
   flex-direction: column;
+  gap: 10px;
+  border-radius: 5px;
 }
-.initial-user {
-  color: #057dff;
+
+.users-page__column:first-child {
+  max-width: 35.528700906%;
 }
-.initial-user > div {
+
+.users-page__list-wrapper {
+  padding: 15px 3px 12px 12px;
+
   display: flex;
+  flex-direction: column;
+  gap: 15px;
+
+  border-radius: 5px;
+  background-color: var(--white);
 }
-.p-1 input {
-  width: 70px;
+
+.users-page__list-title {
+  align-self: center;
+  color: var(--blue1);
+  font-weight: 700;
 }
-.p-1,
-.p-3 {
-  display: flex;
-  flex-wrap: wrap;
-}
-.p-1 p,
-.p-3 p {
-  margin-top: 0px;
-}
-.p-2 input {
-  width: 80px;
-}
-.p-3 input {
-  width: 85px;
-}
-.p-3 label {
-  margin: 0px;
-  margin-bottom: 0px;
-  font-size: 16px;
-  color: #000000;
-  font-weight: 400;
-}
-.p-3 input {
-  margin: 0px;
-  width: auto;
-}
-.p-4 input {
-  width: 140px;
-}
-.p-5 input {
-  width: 140px;
-}
-.p-5,
-.p-6,
-.p-4 {
-  display: flex;
-  justify-content: space-between;
-}
-.p-6 input {
-  width: 140px;
-}
-input {
-  margin-left: 4px;
-  margin-right: 4px;
-  border: 1px solid #d3d3d3;
-  border-radius: 4px;
-}
-textarea {
-  height: 90px;
-  width: 400px;
-  border: 1px solid #d3d3d3;
-  border-radius: 4px;
-}
-.inform-block {
-  display: flex;
-  flex-direction: row;
-}
-.prim {
-  border: 1px solid #d3d3d3;
-  border-radius: 4px;
-  padding: 8px;
-}
-.prim > p {
-  font-size: 14px;
-}
-.tabel-td {
-  width: 60px;
-}
-.har-inform {
-  padding: 2px;
-  display: flex;
-  flex-wrap: nowrap;
-}
-.textarea-har {
-  width: 300px;
-  height: 80px;
-}
-.ava-block {
-  width: 260px;
-}
-.ava-block > img {
-  max-width: 260px;
-}
-.har-inform > div {
-  margin-left: 10px;
-}
-.har-inform > div:last-child {
-  margin-left: 30px;
-  width: 300px;
-}
-.har-inform table {
-  width: 300px;
-}
-.har-inform button {
-  margin: 5px;
-  float: right;
-}
-.working-block {
-  width: max-content;
-}
-table {
-  margin-top: 0px;
-}
-.type-issue > span {
-  font-size: 15px;
-}
-.type-issue {
+
+.users-page__buttons {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
 }
-.h3-title {
-  float: left;
-  user-select: none;
+
+.users-page__button {
+  padding: 10.5px 13px;
+  gap: 10px;
 }
-.last_online {
-  color: #3e3e3e;
-  font-size: 11px;
+
+.users-page__button-icon {
+  display: flex;
+}
+
+.profile-enter-active,
+.profile-leave-active {
+  transition: all 0.2s ease;
+}
+.profile-enter-from,
+.profile-leave-to {
+  opacity: 0;
+}
+.profile-enter-to,
+.profile-leave-from {
+  opacity: 1;
 }
 </style>

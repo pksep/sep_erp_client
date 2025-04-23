@@ -1,332 +1,217 @@
 <template>
-  <div class="right-menu-modal" :data-testid="props.dataTestid">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalAddEditInstrument-LeftClose"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalAddEditInstrument-RightContent"
-    >
-      <div :style="hiddens" data-testid="ModalAddEditInstrument-Hiddens">
+  <ModalRight
+    class="modal-instrument"
+    :data-testid="dataTestid"
+    width="589px"
+    @unmount-close="handleCancel"
+  >
+    <template #title>
+      {{ state.labelAction }} {{ state.labelType }} инструмента или оснастки
+    </template>
+
+    <template #default>
+      <div
+        class="modal-instrument__content"
+        data-testid="ModalAddEditInstrument-Content"
+      >
         <div
-          v-if="props.parametrs.instrument === 'TYPE'"
-          data-testid="ModalAddEditInstrument-TypeSection"
-        >
-          <h3 data-testid="ModalAddEditInstrument-TypeTitle">
-            {{ state.titleapp }} типа инструмента или оснастки
-          </h3>
-          <div class="block" data-testid="ModalAddEditInstrument-TypeBlock">
-            <p
-              class="p_modal_name"
-              data-testid="ModalAddEditInstrument-TypeNameLabel"
-            >
-              <span data-testid="ModalAddEditInstrument-TypeNameSpan"
-                >Наименование:
-              </span>
-              <input
-                type="text"
-                v-model.trim="state.inputs"
-                data-testid="ModalAddEditInstrument-TypeNameInput"
-              />
-            </p>
-            <div
-              class="block_radio"
-              data-testid="ModalAddEditInstrument-TypeRadioBlock"
-            >
-              <p
-                class="p_radio"
-                data-testid="ModalAddEditInstrument-TypeRadioInstrument"
-              >
-                <label
-                  for="r1"
-                  data-testid="ModalAddEditInstrument-TypeRadioInstrumentLabel"
-                >
-                  Инструмент</label
-                >
-                <input
-                  id="r1"
-                  type="radio"
-                  value="1"
-                  v-model="state.instance_type"
-                  data-testid="ModalAddEditInstrument-TypeRadioInstrumentInput"
-                />
-              </p>
-              <p
-                class="p_radio"
-                data-testid="ModalAddEditInstrument-TypeRadioTool"
-              >
-                <label
-                  for="r2"
-                  data-testid="ModalAddEditInstrument-TypeRadioToolLabel"
-                >
-                  Оснастка</label
-                >
-                <input
-                  id="r2"
-                  type="radio"
-                  value="2"
-                  v-model="state.instance_type"
-                  data-testid="ModalAddEditInstrument-TypeRadioToolInput"
-                />
-              </p>
-              <p
-                class="p_radio"
-                data-testid="ModalAddEditInstrument-TypeRadioMeasurement"
-              >
-                <label
-                  for="r3"
-                  data-testid="ModalAddEditInstrument-TypeRadioMeasurementLabel"
-                >
-                  Мерительный инструмент</label
-                >
-                <input
-                  id="r3"
-                  type="radio"
-                  value="3"
-                  v-model="state.instance_type"
-                  data-testid="ModalAddEditInstrument-TypeRadioMeasurementInput"
-                />
-              </p>
-            </div>
-          </div>
-          <div
-            class="btn-control out-btn-control"
-            v-if="state.hasAcess"
-            data-testid="ModalAddEditInstrument-TypeButtons"
-          >
-            <button
-              class="btn-status btn-black"
-              v-if="props.parametrs.type == 'create'"
-              @click="create"
-              data-testid="ModalAddEditInstrument-TypeSaveButton"
-            >
-              Сохранить
-            </button>
-            <button
-              class="btn-status btn-black"
-              v-if="props.parametrs.type == 'edit'"
-              @click="update"
-              data-testid="ModalAddEditInstrument-TypeUpdateButton"
-            >
-              Сохранить
-            </button>
-            <button
-              class="btn-status"
-              @click="
-                () => {
-                  destroyModalF();
-                }
-              "
-              data-testid="ModalAddEditInstrument-TypeCancelButton"
-            >
-              Отменить
-            </button>
-          </div>
-        </div>
-        <p
           v-if="props.parametrs.parent"
-          data-testid="ModalAddEditInstrument-ParentType"
+          class="modal-instrument__type"
+          data-testid="ModalAddEditInstrument-Content-Type"
         >
           <span
-            style="font-weight: bold"
-            data-testid="ModalAddEditInstrument-ParentTypeLabel"
-            >Тип: </span
-          ><span npo-copy data-testid="ModalAddEditInstrument-ParentTypeName">{{
-            props.parametrs.parent_type
-          }}</span>
-        </p>
-        <div
-          v-if="props.parametrs.instrument == 'PODTYPE'"
-          data-testid="ModalAddEditInstrument-SubtypeSection"
-        >
-          <h3 data-testid="ModalAddEditInstrument-SubtypeTitle">
-            {{ state.titleapp }} подтипа инструмента или оснастки
-          </h3>
-          <div
-            class="block"
-            data-testid="ModalAddEditInstrument-SubtypeNameBlock"
+            class="modal-instrument__span"
+            data-testid="ModalAddEditInstrument-Content-Type-Span"
           >
-            <p
-              class="p_modal_name"
-              data-testid="ModalAddEditInstrument-SubtypeNameLabel"
-            >
-              <span data-testid="ModalAddEditInstrument-SubtypeNameSpan"
-                >Наименование:
-              </span>
-              <input
-                type="text"
-                v-model.trim="state.inputs"
-                data-testid="ModalAddEditInstrument-SubtypeNameInput"
-              />
-            </p>
+            Тип:
+          </span>
+          {{ props.parametrs.parent.name }}
+        </div>
+
+        <div
+          class="modal-instrument__label"
+          data-testid="ModalAddEditInstrument-Content-Label"
+        >
+          <div
+            class="modal-instrument__label-text"
+            data-testid="ModalAddEditInstrument-Content-LabelText"
+          >
+            Наименование:
           </div>
 
-          <div
-            class="btn-control out-btn-control"
-            v-if="state.hasAcess"
-            data-testid="ModalAddEditInstrument-SubtypeButtons"
-          >
-            <button
-              class="btn-status btn-black"
-              v-if="props.parametrs.type == 'create'"
-              @click="create"
-              data-testid="ModalAddEditInstrument-SubtypeSaveButton"
-            >
-              Сохранить
-            </button>
-            <button
-              class="btn-status btn-black"
-              v-if="props.parametrs.type == 'edit'"
-              @click="update"
-              data-testid="ModalAddEditInstrument-SubtypeUpdateButton"
-            >
-              Сохранить
-            </button>
-            <button
-              class="btn-status"
-              @click="
-                () => {
-                  destroyModalF();
-                }
-              "
-              data-testid="ModalAddEditInstrument-SubtypeCancelButton"
-            >
-              Отменить
-            </button>
+          <YInput
+            placeholder="Введите наименование"
+            class="minor"
+            v-model="state.nameInstrument"
+          />
+        </div>
+
+        <div v-if="!props.parametrs.parent" class="modal-instrument__row">
+          <div class="modal-instrument__label-radio">
+            <div class="modal-instrument__name">Инструмент</div>
+
+            <YRadio
+              class="modal-instrument__radio"
+              name="instance"
+              v-model="state.instanceType"
+              :value="InstansTypeInstrument.tools"
+            />
+          </div>
+
+          <div class="modal-instrument__label-radio">
+            <div class="modal-instrument__name">Оснастка</div>
+
+            <YRadio
+              name="instance"
+              class="modal-instrument__radio"
+              v-model="state.instanceType"
+              :value="InstansTypeInstrument.accessories"
+            />
+          </div>
+
+          <div class="modal-instrument__label-radio">
+            <div class="modal-instrument__name">Мерительный инструмент</div>
+
+            <YRadio
+              name="instance"
+              class="modal-instrument__radio"
+              v-model="state.instanceType"
+              :value="InstansTypeInstrument.measuringTools"
+            />
           </div>
         </div>
       </div>
-    </div>
-  </div>
+    </template>
+
+    <template #bottom>
+      <div
+        v-if="state.hasAcess"
+        class="modal-instrument__buttons"
+        data-testid="ModalAddEditInstrument-Content-Buttons"
+      >
+        <YButton
+          autofocus
+          type="outline"
+          @click="handleCancel"
+          data-testid="ModalAddEditInstrument-Content-Buttons-Button-1"
+          >Отменить</YButton
+        >
+        <YButton
+          @click="handleSave"
+          data-testid="ModalAddEditInstrument-Content-Buttons-Button-2"
+        >
+          Сохранить
+        </YButton>
+      </div>
+    </template>
+  </ModalRight>
 </template>
 
 <script setup lang="ts">
-/**
- * [TemplateDiscovery]:
- * /instrosn 7. База инструмента и оснастки (типы и подтипы)
- * [DiscoveryConditions]:
- * Кликнул на "Создать"
- */
-
-import { useModal } from '@/extensions/use-modal';
-import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { IModalAddEditInstrumentProps } from '@/components/Instrument/interfaces/interfaces';
+import { computed, ComputedRef, reactive } from 'vue';
+import {
+  IModalAddEditInstrumentProps,
+  IModalTypeEmit
+} from '@/components/Instrument/interfaces/interfaces';
+import ModalRight from '@/UI/ModalRight.vue';
+import { InstansTypeInstrument } from '@sep-erp-server/zod-shared';
+import { showMessage } from '@/utils';
 
-const emits = defineEmits(['unmount']);
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emits);
-
-const props = withDefaults(defineProps<IModalAddEditInstrumentProps>(), {});
+defineOptions({
+  name: 'ModalAddEditInstrument'
+});
 const authStore = useAuthStore();
-const state = reactive({
-  titleapp: 'Добавление',
-  inputs: '',
-  instance_type: 1,
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseTools', 'changeEverything')
-  )
+
+const props = defineProps<IModalAddEditInstrumentProps>();
+const emit = defineEmits<IModalTypeEmit>();
+
+const state = reactive<{
+  nameInstrument: string;
+  instanceType: InstansTypeInstrument;
+  labelAction: ComputedRef<string>;
+  labelType: ComputedRef<string>;
+  hasAcess: ComputedRef<boolean>;
+}>({
+  nameInstrument: props.parametrs?.data?.name || '',
+  instanceType:
+    props.parametrs?.data?.instance_type || InstansTypeInstrument.tools,
+  hasAcess: authStore.hasRoleAccess('baseTools', 'changeEverything'),
+  labelAction: computed(() => {
+    let label: 'Создание' | 'Редактирование' = 'Создание';
+    if (props.parametrs?.type !== 'create') label = 'Редактирование';
+    return label;
+  }),
+  labelType: computed(() => {
+    let label: 'типа' | 'подтипа' = 'типа';
+    if (props.parametrs.parent) label = 'подтипа';
+    return label;
+  })
 });
 
-const create = () => {
-  if (state.inputs.length < 3) return 0;
-  emits('unmount', {
-    type: props.parametrs.instrument,
-    action: 'create',
-    name: state.inputs,
-    instance_type: state.instance_type
-  });
-  destroyModalF();
+const handleCancel = (): void => {
+  emit('unmount-close');
 };
 
-const update = () => {
-  if (state.inputs.length < 3) return 0;
-  emits('unmount', {
-    type: props.parametrs.instrument,
-    action: 'edit',
-    name: state.inputs,
-    instance_type: state.instance_type
-  });
-  destroyModalF();
-};
-
-onMounted(() => {
-  if (props.parametrs.type != 'create') state.titleapp = 'Редактирование';
-  if (props.parametrs.type == 'edit') {
-    state.inputs = props.parametrs.data.name;
-    state.instance_type = props.parametrs.data.instance_type;
+const handleSave = (): void => {
+  if (state.nameInstrument.length < 3) {
+    showMessage('', 'Слишком короткое наименование', 'w');
+    return;
   }
-});
+
+  emit('unmount-action', {
+    action: props.parametrs.type,
+    instance_type: state.instanceType,
+    name: state.nameInstrument,
+    type: props.parametrs.instrument
+  });
+  emit('unmount-close');
+};
 </script>
+
 <style scoped>
-.block_radio {
-  height: 50px;
-}
-.right-menu-p > input {
-  width: 50%;
-}
-.input_znach {
+.modal-instrument__content,
+.modal-instrument__label,
+.modal-instrument__radios {
   display: flex;
-  justify-content: center;
-  align-items: flex-start;
   flex-direction: column;
 }
-.input_znach p {
-  display: flex;
-  justify-content: space-between;
-  margin-right: 5px;
-  margin-left: 5px;
-  margin: 0;
-  width: 100%;
-}
-.select-small {
-  font-size: 14px;
-  padding: 5px;
-  font-weight: bolder;
-}
-.p_radio label {
-  color: black;
-  font-size: 15px;
-}
-.p_radio {
-  width: fit-content;
-  float: left;
-}
-.block p * {
-  margin-left: 10px;
+
+.modal-instrument__content {
+  gap: 20px;
+  color: #181818;
 }
 
-.block .p_modal_name {
+.modal-instrument__label {
+  gap: 10px;
+}
+
+.modal-instrument__buttons {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 20px;
 }
-.block p input[type='radio'] {
-  width: fit-content;
+
+.modal-instrument__type {
+  font-size: 18px;
+  color: #282828;
 }
-.block p input[type='text'] {
-  width: 100%;
+
+.modal-instrument__span {
+  color: var(--blue1);
 }
-.select-small {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  border: none;
-}
-.p-types {
+
+.modal-instrument__row {
   display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  gap: 20px;
 }
-.p-types span:first-child {
-  font-weight: bold;
-}
-table {
-  user-select: none;
-}
-.p_modal_name {
+
+.modal-instrument__label-radio {
   display: flex;
+  gap: 10px;
   align-items: center;
+
+  font-size: 16px;
 }
 </style>

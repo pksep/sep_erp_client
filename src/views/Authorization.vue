@@ -1,148 +1,200 @@
 <template>
-  <div
-    class="conten main-block"
-    data-testid="Authorization-Container-MainBlock"
-  >
-    <div class="items_1" data-testid="Authorization-Items-Items1">
-      <img
-        src="@/assets/logo.png"
-        alt="logo"
-        class="logo"
-        data-testid="Authorization-Logo-Image"
-      />
-      <div data-testid="Authorization-SystemTitle-Container">
-        <h2 data-testid="Authorization-SystemTitle-System">Система</h2>
-        <h2 data-testid="Authorization-SystemTitle-Efficient">Эффективного</h2>
-        <h2 data-testid="Authorization-SystemTitle-Production">Производства</h2>
-      </div>
-    </div>
-    <div class="items_2" data-testid="Authorization-Items-Items2">
-      <div class="form-auth" data-testid="Authorization-Form-Auth">
-        <div class="item-form" data-testid="Authorization-Form-ItemForm1">
-          <h2 data-testid="Authorization-Form-Title">Вход в систему</h2>
-
-          <label for="tabel" data-testid="Authorization-Form-LabelTabel"
-            >Табельный номер</label
+  <main class="authorization" data-testid="Authorization">
+    <section class="authorization__block" data-testid="Authorization-Section">
+      <article
+        class="authorization__block-sessions"
+        data-testid="Authorization-Section-Sessions"
+        v-if="state.sessions?.length && state.isNotLogin"
+      >
+        <figure
+          class="authorization__block-session__figure"
+          data-testid="Authorization-Section-SessionsFigure"
+        >
+          <picture data-testid="Authorization-SessionsFigure-Picture">
+            <img
+              src="@/assets/icons/LogotypeWhite.png"
+              alt="логотип sep-erp"
+              data-testid="Authorization-SessionsFigure-PictureImage"
+            />
+          </picture>
+        </figure>
+        <h1
+          class="authorization__block-sessions__heading"
+          data-testid="Authorization-Sessions-Title"
+        >
+          Вход в ERP-систему
+        </h1>
+        <h2
+          class="authorization__block-sessions__subheading"
+          data-testid="Authorization-Sessions-Subtitle"
+        >
+          C возвращением!
+          <YIcon name="hand-sign-emoji" width="40" height="40" />
+        </h2>
+        <div
+          class="authorization__block-sessions__account authorization__block-sessions__account_create"
+          @click="addAccount"
+          @keyup.enter="addAccount"
+          tabindex="0"
+          data-testid="Authorization-Sessions-AccountCreate"
+        >
+          <div
+            class="authorization__block-sessions__account__create-icon"
+            data-testid="Authorization-Sessions-CreateIcon"
           >
-          <select
-            name="tabel"
-            id="tabel"
-            v-model="state.selectTabel"
-            @change="changeTabelUser"
-            data-testid="Authorization-Form-SelectTabel"
+            <YIcon
+              data-testid="Authorization-Sessions-CreateIconSvg"
+              name="plus"
+              width="32"
+              height="32"
+            />
+          </div>
+          <h3
+            class="authorization__block-sessions__account__title"
+            data-testid="Authorization-SessionsAccount-Title"
           >
-            <option
-              v-for="user in state.getUsers"
-              :key="user.id"
-              :data-testid="`Authorization-Form-OptionTabel${user.id}`"
-            >
-              {{ user.tabel }}
-            </option>
-          </select>
-
-          <label for="initial" data-testid="Authorization-Form-LabelInitial"
-            >Логин</label
-          >
-          <select
-            name="initial"
-            id="initial"
-            v-model="state.selectLogin"
-            @change="changeSelectUser"
-            data-testid="Authorization-Form-SelectInitial"
-          >
-            <option
-              v-for="user in state.getUsers"
-              :key="user.id"
-              :data-testid="`Authorization-Form-OptionInitial${user.id}`"
-            >
-              {{ user.login }}
-            </option>
-          </select>
-
-          <label for="password" data-testid="Authorization-Form-LabelPassword"
-            >Пароль</label
-          >
-          <input
-            class="input-auth"
-            type="password"
-            name="password"
-            id="password"
-            ref="inputPassword"
-            data-testid="Authorization-Form-InputPassword"
-          />
-
-          <button
-            type="submit"
-            class="btn blues"
-            @click="login"
-            data-testid="Authorization-Form-ButtonLogin"
-          >
-            Войти
-          </button>
-
-          <p
-            class="tabel-placholder"
-            v-if="state.passwordFlags"
-            data-testid="Authorization-Form-PlaceholderPassword"
-          >
-            {{
-              state.strTabels?.length
-                ? state.strTabels
-                : 'Начните вводить пароль'
-            }}
-          </p>
-          <p
-            class="tabel-placholder"
-            v-else
-            data-testid="Authorization-Form-PlaceholderTabel"
-          >
-            {{
-              state.strTabels?.length
-                ? state.strTabels
-                : 'Начните вводить табель'
-            }}
-          </p>
+            Добавить аккаунт
+          </h3>
         </div>
-        <div class="item-form" data-testid="Authorization-Form-ItemForm2">
-          <span
-            class="btn-number"
-            v-for="item in 9"
-            :key="item"
-            @click="tabelStrSplit(item)"
-            :data-testid="`Authorization-Form-ButtonNumber${item}`"
-          >
-            {{ item }}
-          </span>
-
-          <span
-            class="btn-number"
-            v-for="item in 2"
-            :key="item * 20"
-            @click="tabelStrSplit(item == 1 ? 'del' : 0)"
-            :data-testid="`Authorization-Form-ButtonNumber${item}`"
-          >
-            {{ item == 1 ? '&#8592;' : 0 }}
-          </span>
-
-          <span
-            class="btn-number"
-            @click="tabelSearch"
-            data-testid="Authorization-Form-ButtonEnter"
-          >
-            ВВОД
-          </span>
+        <div
+          class="authorization__block-sessions__account__scroll"
+          data-testid="Authorization-SessionsAccount-TitleScroll"
+        >
+          <template v-for="session of state.sessions" :key="session.id">
+            <YSelectList
+              class="authorization__block-sessions__account-info__section"
+              data-testid="Authorization-SessionsAccount-SelectList"
+              header-classes="authorization__block-sessions__account-info"
+              options-classes="authorization__block-sessions__account-info__login"
+            >
+              <template #header>
+                <picture
+                  class="authorization__block-sessions__account__picture"
+                  data-testid="Authorization-SelectListAccount-Picture"
+                >
+                  <img
+                    class="authorization__block-sessions__account__picture__image"
+                    :src="getAvatar(session.id)"
+                    alt="аватар пользователя"
+                    data-testid="Authorization-SelectListAccount-Picture"
+                  />
+                </picture>
+                <h3
+                  class="authorization__block-sessions__account__title"
+                  data-testid="Authorization-SelectList-Title"
+                >
+                  {{ session.login }}
+                </h3>
+                <p
+                  class="authorization__block-sessions__account__description"
+                  data-testid="Authorization-SelectList-Description"
+                >
+                  {{ session.tabel }}
+                </p>
+              </template>
+              <template #options>
+                <span
+                  class="authorization__block-sessions__account-info__login__overline"
+                  data-testid="Authorization-SelectList-Overline"
+                />
+                <Password
+                  v-model="state.loginData.password"
+                  @keyup.enter="
+                    login({
+                      login: session.login,
+                      password: state.loginData.password,
+                      saveSession: true
+                    })
+                  "
+                  data-testid="Authorization-SelectList-Password"
+                />
+                <YButton
+                  class="authorization-options__login"
+                  type="submit"
+                  data-testid="Authorization-SelectList-Login"
+                  :disabled="state.isDisabledLogin"
+                  size="small"
+                  @click="
+                    login({
+                      login: session.login,
+                      password: state.loginData.password,
+                      saveSession: true
+                    })
+                  "
+                  >Войти</YButton
+                >
+              </template>
+            </YSelectList>
+          </template>
         </div>
+      </article>
+      <template v-else>
+        <LoginForm
+          @unmount="login"
+          v-model="state.loginData"
+          data-testid="Authorization-LoginForm"
+        >
+          <template #header>
+            <YButton
+              class="authorization__active-btn authorization__active-exit"
+              type="ghost"
+              size="large"
+              tabindex="0"
+              @click="state.isNotLogin = true"
+              v-if="!state.isNotLogin"
+              data-testid="Authorization-Login-ButtonExit"
+            >
+              <template #left-icon>
+                <YIcon
+                  name="chevron-left"
+                  data-testid="Authorization-ButtonExit-Icon"
+                />
+              </template>
+              <span
+                class="authorization__active-btn__text"
+                data-testid="Authorization-ButtonExit-IconText"
+              >
+                Назад
+              </span>
+            </YButton>
+          </template>
+        </LoginForm>
+      </template>
+      <div
+        class="authorization__active-toolbar"
+        v-if="state.sessions?.length"
+        data-testid="Authorization-ToolbarActive"
+      >
+        <span
+          :class="[
+            `authorization__active-toolbar__circle`,
+            { active: state.isNotLogin }
+          ]"
+          data-testid="Authorization-ToolbarActive-CircleLeft"
+        ></span>
+        <span
+          :class="[
+            `authorization__active-toolbar__circle`,
+            { active: !state.isNotLogin }
+          ]"
+          data-testid="Authorization-ToolbarActive-CircleRight"
+        ></span>
       </div>
-    </div>
-  </div>
+    </section>
+  </main>
 </template>
 <script setup lang="ts">
-import { showMessage } from '@/utils/';
-import { computed, onMounted, reactive, ref } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { computed, onMounted, onBeforeMount, reactive } from 'vue';
+import { showMessage, getImageString } from '@/utils';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { type NavigationFailure, useRoute, useRouter } from 'vue-router';
+
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
-import { useSolidworksStore } from '../stores/solidworks';
+import { useSolidworksStore } from '@/stores/solidworks';
+
+import LoginForm from '@/components/Authorization/LoginForm.vue';
+import Password from '@/components/Authorization/Password.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -154,65 +206,57 @@ const route = useRoute();
 const emits = defineEmits(['exit']);
 
 const state = reactive({
-  selectTabel: null,
-  selectLogin: null,
-  strTabels: '',
-  flagsBlocingInput: false,
-  passwordFlags: false,
-
+  loginData: {
+    tabels: [],
+    logins: [],
+    profiles: [],
+    password: ''
+  },
+  image: [],
+  isNotLogin: true,
+  isDisabledLogin: false,
   getUsers: computed(() => usersStore.getUsers),
-  getAuth: computed(() => authStore.getAuth)
+  getAuth: computed(() => authStore.getAuth),
+  sessions: null
 });
 
-const inputPassword = ref(null);
+const unAuth = (): void => authStore.unAuth();
 
-const unAuth = () => authStore.unAuth();
-
-const changeTabelUser = () => {
-  state.getUsers.forEach(user => {
-    if (user.tabel == state.selectTabel) state.selectLogin = user.login;
-  });
+const getAvatar = (id: number): string => {
+  return state.image.find(item => item.id == id)?.url;
 };
 
-const changeSelectUser = () => {
-  state.getUsers.forEach(user => {
-    if (user.login == state.selectLogin) state.selectTabel = user.tabel;
-  });
+const getAvatarImages = async (): Promise<{ id?: string; url: string }[]> => {
+  const profiles = state.loginData?.profiles;
+  return await Promise.all(
+    profiles.map(async item => ({
+      id: item.id,
+      url: await getImageString(PATH_TO_FILE_CDN, item.image)
+    }))
+  );
 };
 
-const tabelStrSplit = num => {
-  if (state.flagsBlocingInput) return false;
-
-  if (num === 'del') {
-    if (state.strTabels?.length)
-      state.strTabels = state.strTabels.substring(
-        0,
-        state.strTabels.length - 1
-      );
-    return false;
-  }
-
-  state.strTabels += num;
-  if (state.passwordFlags) inputPassword.value.value = state.strTabels;
-};
-
-const login = async () => {
-  const password = inputPassword.value.value;
-  if (password < 2) return 0;
+const login = async ({
+  login,
+  password,
+  saveSession
+}): Promise<void | NavigationFailure> => {
   const res = await authStore.loginAuth({
-    login: state.selectLogin,
-    password
+    login,
+    password,
+    saveSession
   });
 
-  if (res.type != 's') return showMessage('', res.message, res.type);
+  if (res.status !== 201) {
+    showMessage('', res.message, 'e');
+    return;
+  }
 
   if (!state.getAuth?.id) {
     unAuth();
     emits('exit');
     return router.push('/');
   }
-
-  showMessage('', res.message, res.type);
 
   if (route.redirectedFrom?.path === '/solidworks-oidc') {
     solidworksStore.redirectToSolidWorks(state.getAuth.token);
@@ -224,183 +268,259 @@ const login = async () => {
   }, 1000);
 };
 
-const tabelSearch = () => {
-  let check = false;
-  if (state.passwordFlags) {
-    login();
-    inputPassword.value.value = '';
-    state.strTabels = '';
-  }
-  state.getUsers.forEach(user => {
-    if (user.tabel === state.strTabels) {
-      state.selectTabel = user.tabel;
-      state.selectLogin = user.login;
-      inputPassword.value.focus();
-      check = true;
-      state.passwordFlags = true;
-      state.strTabels = '';
-    }
-  });
-  if (!check) {
-    state.flagsBlocingInput = true;
-    setTimeout(() => {
-      state.strTabels = '';
-      state.flagsBlocingInput = false;
-    }, 1500);
-  }
+onBeforeMount(async () => {
+  state.sessions = await authStore.getSessions();
+});
+
+const addAccount = (): void => {
+  state.isNotLogin = false;
 };
 
 onMounted(async () => {
-  await usersStore.getAllUsersList();
+  const userList = await usersStore.getAllUsersList();
 
-  if (state.getUsers.length) {
-    state.selectLogin = state.getUsers[0].login;
-    state.selectTabel = state.getUsers[0].tabel;
+  state.loginData = {
+    tabels: userList.map(item => item.tabel),
+    logins: userList.map(item => item.login),
+    profiles: userList
+  };
+
+  const sessionForRemove = state.sessions.filter(
+    session => !state.loginData.profiles.some(item => item.id === session.id)
+  );
+  if (sessionForRemove[0]?.id) {
+    authStore.removeSession(sessionForRemove[0].id);
   }
+  state.image = await getAvatarImages();
 });
 </script>
-<style>
-.item_3 {
-  position: absolute;
-  right: 50px;
-  display: flex;
+
+<style scoped>
+main.authorization {
+  padding: 55px;
+  display: grid;
+  grid-template-rows: 1fr;
+  background-color: #d8e7fd;
+}
+
+section.authorization__block {
+  border-radius: 25px;
+  padding: 45px 10px;
+  padding-block: 44px;
+  min-height: calc(100vh - 2 * 55px);
+  background: var(--white);
+}
+
+section.authorization__block:has(.authorization__active-toolbar) {
+  &:deep(.authorization__block__login) {
+    margin-bottom: 70px;
+  }
+}
+
+article.authorization__block-sessions {
+  --background: rgba(255, 255, 255, 0.5);
+  --radius: 20px;
+  display: grid;
+  height: 100%;
+  margin: 0 auto;
   justify-content: center;
-  align-items: center;
-  margin: 50px;
+  justify-items: center;
+  align-content: start;
+  gap: 25px;
+  padding: 40px;
+  background: var(--gradient4);
+  width: 725px;
+  border-radius: 25px;
 }
-.item_3 > h4 {
-  margin: 0px;
-  padding: 0px;
-  color: #ececec;
+
+.authorization__block-sessions__account__scroll {
+  display: grid;
+  overflow-y: auto;
+  gap: 15px;
+  scrollbar-width: none;
 }
-.item_3 > div {
-  margin-left: 20px;
-  margin-top: 0px;
-}
-h2 {
-  color: #ffffff;
-  margin: 2px;
-  font-size: 36px;
-}
-.conten {
-  display: flex;
-  background: #2f2e33;
-  height: 100vh;
-  width: 100vw;
-  position: fixed;
-  top: 0;
-  left: 0;
-  margin-left: 0px;
-  padding-top: 20px;
-  padding-left: 10px;
-  overflow: scroll;
-}
-.items_1 {
-  display: flex;
-  height: 150px;
-}
-.items_1 > div {
-  display: flex;
-  flex-direction: column;
-}
-.form-auth div:first-child {
-  border: 1px solid aliceblue;
-  border-radius: 4px;
-  height: 450px;
-  display: flex;
-  flex-direction: column;
-  padding: 10px;
-  margin-top: 20px;
-}
-select {
-  height: 40px;
-  width: 300px;
-  margin: 6px;
-  margin-top: 0px;
-  border-radius: 5px;
-  border: none;
-  font-size: 22px;
-  padding-left: 8px;
-}
-.input-auth {
-  height: 40px;
-  width: 290px;
-  border-radius: 5px;
-  background-color: #e6e6e6;
-  border: none;
-  padding: 0px;
-  padding-left: 10px;
-  margin: 6px;
-  margin-top: 0px;
-}
-label {
-  margin: 6px;
-  margin-bottom: 3px;
-  font-size: 11px;
-  font-weight: bold;
-  color: #ececec;
-  margin-top: 25px;
-  margin-left: 8px;
-}
-.btn {
-  height: 40px;
-  width: 300px;
-  margin: 6px;
-  border: none;
-  border-radius: 5px;
-  margin-top: 25px;
-  cursor: pointer;
-}
-.blues {
-  background-color: #18a0fb;
-  font-size: 16px;
-  color: #ececec;
-}
-.form-auth div:first-child h2 {
-  font-size: 23px;
-  font-weight: normal;
-  padding-bottom: 25px;
-}
-.form-auth {
-  display: flex;
-  margin-top: 180px;
-  margin-left: 130px;
-}
-.form-auth div:last-child {
-  display: flex;
-  margin-left: 30px;
-  flex-wrap: wrap;
-  width: 400px;
-}
-.btn-number {
-  border: 1px solid aliceblue;
-  border-radius: 4px;
-  height: max-content;
-  color: #ececec;
-  font-size: 25px;
-  margin-left: 10px;
-  margin-right: 10px;
-  margin-top: 20px;
-  width: 100px;
-  height: 100px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  cursor: pointer;
-}
-.btn-number:hover {
-  background-color: #fff;
-  color: black;
-}
-.blues:hover {
-  background-color: #35aeff;
-}
-.tabel-placholder {
+
+.authorization__block-sessions__heading {
+  margin: 0;
+  font-size: 24px;
+  margin-top: -6px;
   text-align: center;
-  color: white;
-  font-weight: bolder;
+  color: var(--white);
 }
-.item-form {
+
+.authorization__block-sessions__account,
+:deep(.authorization__block-sessions__account-info) {
+  --width: 467px;
+  cursor: pointer;
+  padding: 15px 25px !important;
+  border: 0 !important;
+  background-color: var(--background);
+  border-radius: var(--radius, 20px);
+  display: grid !important;
+  backdrop-filter: blur(30px);
+  row-gap: 10px;
+  column-gap: 15px;
+  width: var(--width);
+}
+
+:deep(
+    .authorization__block-sessions__account-info__section:has(
+        ul.select-list-yui-kit__list[open='true']
+      )
+  ) {
+  & :deep(.select-list-yui-kit__current) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border: 0;
+  }
+}
+
+:deep(.authorization__block-sessions__account-info),
+.authorization__block-sessions__account:not(
+    .authorization__block-sessions__account_create
+  ) {
+  justify-content: start !important;
+  grid-template-areas:
+    'a b'
+    'a c';
+  & .authorization__block-sessions__account__title {
+    grid-area: b;
+    align-self: end;
+  }
+}
+
+.authorization__block-sessions__account_create {
+  align-items: center;
+  grid-template-columns: 0.1fr 0.9fr;
+  margin-bottom: -5px;
+  padding: 15px 25px;
+  & .authorization__block-sessions__account__title {
+    color: var(--grey5);
+    font-size: 16px;
+  }
+}
+
+.authorization__block-sessions__subheading {
+  color: var(--white);
+  font-size: 40px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+  margin-bottom: 15px;
+}
+
+.authorization__block-sessions__account__title {
+  margin: 0;
+  font-size: 18px;
+}
+
+.authorization__block-sessions__account__description {
+  color: var(--text-grey);
+  margin: 0;
+  grid-area: c;
+  align-self: start;
+}
+
+figure.authorization__block-session__figure {
+  margin: 0;
+}
+
+.authorization__block-sessions__account__create-icon {
+  display: grid;
+  place-items: center;
+  background-color: var(--white);
+  height: 60px;
+  width: 60px;
+  color: var(--grey5);
+  border-radius: 50%;
+}
+
+.authorization__block-sessions__account__picture {
+  grid-area: a;
+  margin-bottom: -3px;
+  & .authorization__block-sessions__account__picture__image {
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+  }
+}
+
+.authorization__block-sessions__account-info__section {
+  --width: 467px;
   user-select: none;
+}
+
+:deep(
+    .select-list-yui-kit__list.authorization__block-sessions__account-info__login
+  ) {
+  display: grid;
+  gap: 15px;
+  background-color: var(--background);
+  position: static;
+  margin-top: 0;
+  padding: 25px;
+  padding-top: 0px;
+  border-radius: 0 0 var(--radius) var(--radius);
+  border: 0;
+  & .authorization__block-sessions__account-info__login__overline {
+    border: 1px solid var(--blue1);
+    border-radius: 68px;
+  }
+  & fieldset.input-yui-kit {
+    margin: 0;
+    border-radius: 12px;
+    &::before {
+      border: 0;
+    }
+    & input.input-yui-kit__input {
+      padding-top: 18.5px;
+      padding-bottom: 18.5px;
+    }
+  }
+  & button.button-yui-kit.authorization-options__login {
+    padding: 16px;
+    background: var(--blue1);
+    justify-content: center;
+    font-size: 20px;
+  }
+}
+
+.authorization__active-toolbar {
+  display: grid;
+  grid-auto-flow: column;
+  column-gap: 10px;
+  place-items: center;
+  place-content: center;
+  margin-top: 25px;
+  & .authorization__active-toolbar__circle {
+    display: inline-block;
+    border-radius: 50%;
+    width: 11px;
+    height: 11px;
+    background: var(--grey1);
+    &.active {
+      background: var(--blue1);
+    }
+  }
+}
+
+.authorization__active-btn {
+  display: inline-grid;
+  justify-self: start;
+  align-items: center;
+  & :deep(span:first-child) {
+    margin-top: 2px;
+  }
+  & .authorization__active-btn__text {
+    font-size: 20px;
+    color: var(--text-black);
+  }
+}
+
+.button-yui-kit.authorization__active-exit {
+  color: var(--black2);
+  padding: 11.5px 13px;
+  gap: 10px;
 }
 </style>
