@@ -172,7 +172,7 @@ const addFiles = async (getFormData = 'pushfile') => {
     return;
   }
   if (state.arrItemsFile.some(f => f.NameDocument.length < 3)) {
-    showMessage('', 'Наименование должно быть длинее 3-символов', 'w');
+    showMessage('', 'Имя файла должно быть длинее 3-символов', 'w');
     return;
   }
   const formData = new FormData();

@@ -675,6 +675,7 @@ const getEnititiesWithOrder = (
   entities: any[]
 ): (any & { order: number })[] => {
   const result = entities.map((entity, idx) => {
+    // eslint-disable-next-line prefer-const
     let { order, ...args } = entity;
     order = idx;
     return {

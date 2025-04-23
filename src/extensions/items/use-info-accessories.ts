@@ -1,3 +1,5 @@
+import type { ModelCompany } from '@sep-erp-server/zod-shared';
+
 const parentElement = (e: Event): HTMLElement =>
   (e.target as HTMLElement).parentElement;
 
@@ -49,7 +51,8 @@ export const useAccessories = ({ entries, functions }): any => [
     name: 'Компании',
     entries: entries.companies,
     tableColumns: [{ title: 'Наименование', data: 'name' }],
-    clickFn: (e: Event): HTMLElement => functions.providers(parentElement(e))
+    clickFn: (e: Event, companies: ModelCompany[]): HTMLElement =>
+      functions.providers(parentElement(e), companies)
   },
   {
     name: 'Пользователи',

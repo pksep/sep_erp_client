@@ -112,10 +112,10 @@ import ResultWorkTable from '@/views/Production/ProductionTask/ResultWorkTable';
 import { computed, reactive, onMounted, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { StatusProductionTask } from '@/stores/enums/production-task';
 import { useRouter } from 'vue-router';
 import Loader from '@/UI/Loader';
 import { IGetProductionTaskPafination } from '@/stores/interfaces/production-task';
+import { StatusProductionTaskEnum } from '@sep-erp-server/zod-shared';
 
 const router = useRouter();
 
@@ -158,8 +158,8 @@ const getProducitonTask = async (): Promise<void> => {
   productionTaskStore.cleanProductionTask();
 
   const params: IGetProductionTaskPafination = {
-    page: 1,
-    status: StatusProductionTask.active
+    page: 0,
+    status: StatusProductionTaskEnum.active
   };
   if (state.selectUserId) params.responsibleUserIds = [state.selectUserId];
 

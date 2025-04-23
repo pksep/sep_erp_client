@@ -26,8 +26,8 @@
             :key="company.id"
           >
             <td class="table-yui-kit__td table-yui-kit__td-left">
-              {{ company.name }}
-              <span class="warning-block small" v-if="company.attention">
+              {{ company.name
+              }}<span class="warning-block small" v-if="company.attention">
                 <YIcon name="alert-triangle" width="16" height="16" />
               </span>
             </td>

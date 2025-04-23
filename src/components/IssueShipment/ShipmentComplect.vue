@@ -16,7 +16,7 @@
         <TableSpecification
           ref="refTableSpecification"
           :table-specification="state.tableSpecification"
-          :type="IzdType.cbed"
+          :type="ActionEntityTypes.cbed"
         />
       </div>
       <YButton
@@ -33,7 +33,7 @@
   </div>
   <ModalComplect
     v-if="state.showComplectModal"
-    :type="IzdType.product"
+    :type="ActionEntityTypes.product"
     :id="props.selectProduct?.id"
     @unmount="state.showComplectModal = false"
   />
@@ -50,7 +50,7 @@ import { random } from 'lodash';
 import { computed, onMounted, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { IModalComplectProps } from '@/components/IssueShipment/interfaces/interfaces';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import TableSpecification from '@/components/Specification/TableSpecification.vue';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import ModalComplect from '@/components/BaseProduct/ModalComplect.vue';

@@ -1,11 +1,13 @@
-import { StatusProductionTask } from '@/stores/enums/production-task';
 import { IDescriptionFilters } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
-import { StockOrderType } from '@sep-erp-server/zod-shared';
+import {
+  StatusProductionTaskEnum,
+  StockOrderType
+} from '@sep-erp-server/zod-shared';
 
 export interface IUpdateStatusProductionTaskData {
   productionTaskId: number;
-  status: StatusProductionTask;
+  status: StatusProductionTaskEnum;
 }
 
 export interface IUpdateProductionTaskData {
@@ -35,7 +37,7 @@ export interface ICreateProductionTaskData {
 }
 export interface IGetProductionTaskPafination {
   page: number;
-  status?: StatusProductionTask;
+  status?: StatusProductionTaskEnum;
   productionOperationType?: StockOrderType.ass | StockOrderType.metall;
   responsibleUserIds?: number[];
 }

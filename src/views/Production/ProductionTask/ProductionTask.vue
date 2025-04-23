@@ -32,6 +32,23 @@
         <h3 data-testid="ProductionTask-ContentContainer-H3">
           Таблица производственных заданий
         </h3>
+        <div>
+          Статус:
+          <select
+            class="select"
+            v-model="state.status"
+            data-testid="ProductionTask-StatusSelect"
+          >
+            <option
+              v-for="status in Object.values(StatusProductionTaskEnum)"
+              :key="status"
+              :value="status"
+              data-testid="TaskTable-Td-StatusOption"
+            >
+              {{ status }}
+            </option>
+          </select>
+        </div>
         <TaskTable
           :items="state.getProductionTask"
           @unmount-click="selectRows"
@@ -104,7 +121,7 @@
 <script setup lang="ts">
 import TaskTable from '@/views/Production/ProductionTask/TaskTable';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable';
-import { onMounted, reactive, computed } from 'vue';
+import { onMounted, reactive, computed, watch } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useUsersStore } from '@/stores/users';
 import { showMessage } from '@/utils';
@@ -113,6 +130,7 @@ import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOnePr
 import random from 'lodash';
 import {
   ModelProductionTask,
+  StatusProductionTaskEnum,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
 import { GetTOperationsListDto } from '@/stores/interfaces/production-task';
@@ -142,8 +160,17 @@ const state = reactive({
   tOperationMetallList: [],
   tOpeartionAssemblyList: [],
 
+  status: StatusProductionTaskEnum.active,
+
   keyModalProductionType: null
 });
+
+watch(
+  () => state.status,
+  async (newVal, lastVal) => {
+    if (newVal !== lastVal) await fetchTaskList();
+  }
+);
 
 const selectRows = async (item: ModelProductionTask): Promise<void> => {
   const { production_operation_pos } = item;
@@ -287,17 +314,23 @@ const selectedProductionType = (type: StockOrderType) => {
   });
 };
 
-onMounted(async () => {
+const fetchTaskList = async () => {
   productionTaskStore.cleanProductionTask();
 
+  state.loader = true;
+
   await productionTaskStore.fetchGetProductionTaskPagination({
-    page: 0
+    page: 0,
+    status: state.status
   });
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
 
   await filterByProductionTask();
-
   state.loader = false;
+};
+
+onMounted(async () => {
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  await fetchTaskList();
 });
 </script>
 

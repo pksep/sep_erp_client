@@ -60,9 +60,11 @@ import { useModal } from '@/extensions/use-modal';
 import { computed, onMounted, reactive } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import TaskTable from '@/views/Production/ProductionTask/TaskTable';
-import { StatusProductionTask } from '@/stores/enums/production-task';
 import { IGetProductionTaskPafination } from '@/stores/interfaces/production-task';
-import { StockOrderType } from '@sep-erp-server/zod-shared';
+import {
+  StatusProductionTaskEnum,
+  StockOrderType
+} from '@sep-erp-server/zod-shared';
 
 interface IModalProductionTaskProps {
   productionOperationType?: StockOrderType.ass | StockOrderType.metall;
@@ -106,8 +108,8 @@ const getProducitonTask = async (): Promise<void> => {
   productionTaskStore.cleanProductionTask();
 
   const params: IGetProductionTaskPafination = {
-    page: 1,
-    status: StatusProductionTask.active
+    page: 0,
+    status: StatusProductionTaskEnum.active
   };
 
   if (state.typeMenuInx === 2)

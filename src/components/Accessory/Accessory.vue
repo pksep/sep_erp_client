@@ -109,9 +109,9 @@
     :id="state.parametrs.eq"
     :data-testid="`${props.dataTestid}-ModalEquipment`"
   />
-  <ModalProvider
-    :default-provider="state.parametrs.provider"
-    @unmount="state.parametrs.provider = null"
+  <ModalCompany
+    :id="state.parametrs.provider.id"
+    @close="state.parametrs.provider = null"
     v-if="state.parametrs.provider"
     :data-testid="`${props.dataTestid}-ModalProvider`"
   />
@@ -132,11 +132,15 @@
 <script setup lang="ts">
 import { reactive, watch } from 'vue';
 import { random } from 'lodash';
-import { dateToFormat, eSelectSpan } from '@sep-erp-server/zod-shared';
+import {
+  dateToFormat,
+  eSelectSpan,
+  type ModelCompany
+} from '@sep-erp-server/zod-shared';
 import { useAccessories } from '@/extensions/items/use-info-accessories';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalEquipment from '@/components/Equipment/ModalInformation';
-import ModalProvider from '@/components/BaseProvider/ModalProvider';
+import ModalCompany from '@/components/Company/ModalCompany.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import type { IAccessoryProps } from './interface/interface';
@@ -167,7 +171,7 @@ const state = reactive({
       products: (e, product) => setProducts(product, e),
       cbeds: (e, cbed) => setCbeds(cbed, e),
       equipments: (e, equipment) => setEq(equipment, e),
-      providers: (e, provider) => setProvider(provider, e),
+      providers: (e, provider) => setProvider(e, provider),
       detals: (e, detal) => setDetals(detal, e),
       tr: e => setTr(e)
     }
@@ -190,9 +194,9 @@ const setEq = (eq, e) => {
   state.modalKey.eq = random(1, 999);
 };
 
-const setProvider = (provider, e) => {
+const setProvider = (e: Event, company: ModelCompany) => {
   setTr(e);
-  state.parametrs.provider = [provider];
+  state.parametrs.provider = company;
   state.modalKey.provider = random(1, 999);
 };
 

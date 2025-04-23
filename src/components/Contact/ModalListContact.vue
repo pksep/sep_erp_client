@@ -26,8 +26,8 @@
             :key="contact.id"
           >
             <td class="table-yui-kit__td table-yui-kit__td-left">
-              {{ contact.initial }}
-              <span class="warning-block small" v-if="contact.attention">
+              {{ contact.initial
+              }}<span class="warning-block small" v-if="contact.attention">
                 <YIcon name="alert-triangle" width="16" height="16" />
               </span>
             </td>
