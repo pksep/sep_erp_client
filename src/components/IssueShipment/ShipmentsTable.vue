@@ -160,7 +160,7 @@
                 link: !!shipments.base
               }"
               width="179"
-              @click.stop="openDocuments(shipments)"
+              @click="openDocuments(shipments)"
               @dblclick.stop="openDocuments(shipments)"
             >
               {{ shipments.base ? shortText(shipments.base) : '-' }}
