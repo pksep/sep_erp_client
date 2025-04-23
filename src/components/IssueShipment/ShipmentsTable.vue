@@ -161,7 +161,13 @@
               }"
               width="179"
               @click="openDocuments(shipments)"
-              @dblclick.stop="openDocuments(shipments)"
+              @dblclick="
+                e => {
+                  if (shipments.base) {
+                    e.stopPropagation();
+                  }
+                }
+              "
             >
               {{ shipments.base ? shortText(shipments.base) : '-' }}
             </td>
