@@ -244,8 +244,7 @@ const callPagination = event => {
     filesCount: state.allCompaniesCount,
     allFilesLength: state.allCompanies.length,
     state: state,
-    scrollElement: '.table-yui-kit__tbody-with-scroll',
-    el: document
+    scrollElement: '.table-yui-kit__tbody-with-scroll'
   });
 };
 

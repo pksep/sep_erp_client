@@ -118,7 +118,7 @@ const state = reactive<{
     {
       value: 'Документы',
       function: () => {
-        console.log('Документы');
+        console.debug('Документы');
       }
     }
   ],

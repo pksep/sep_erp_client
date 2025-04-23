@@ -295,10 +295,6 @@ export const useInstrumentStore = defineStore('instrument', {
 
       return res.json();
     },
-
-    sortInstrumentToParent(result) {
-      console.log(result);
-    },
     pushAllNameInstrument(data) {
       this._instrument = data;
     },

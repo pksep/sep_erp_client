@@ -691,8 +691,7 @@ const callPagination = event => {
     filesCount: state.getAllDeliveriesCount + state.getStockOrdersCount,
     allFilesLength: state.getAllDeliveries.length + state.getStockOrders.length,
     state: state,
-    scrollElement: '.scroll-table',
-    el: document
+    scrollElement: '.scroll-table'
   });
 
   state.loader = false;
