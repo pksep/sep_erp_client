@@ -130,6 +130,9 @@ const state = reactive({
 
 const selectEmployment = (userId: number): void => {
   state.selectUserIds = userId ? [userId] : [];
+
+  const { href } = router.resolve({ path: `/task-by-user/null/${userId}` });
+  window.open(href, '_blank');
 };
 
 const openOperationTablo = (userId: number): void => {
