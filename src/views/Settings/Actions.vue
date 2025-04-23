@@ -80,12 +80,10 @@ import { isEqual } from 'lodash';
 import getUTCDate from '@/utils/date/get-utc-date';
 import CategoriesFilters from '@/components/Actions/CategoriesFilters.vue';
 import TableActionNew from '@/components/Actions/TableActionNew.vue';
-import { ONE_DAY } from '@/utils';
+import { getDefaultDate, ONE_DAY } from '@/utils';
 
-const defaultDate: IRangeForDatePicker = {
-  start: new Date(2021, 0, 1),
-  end: new Date()
-};
+const defaultDate: IRangeForDatePicker = getDefaultDate();
+
 const { range, handleChange } = useCalendar({
   defaultRange: defaultDate
 });

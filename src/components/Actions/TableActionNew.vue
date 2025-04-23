@@ -73,7 +73,9 @@
           class="table-action__td table-action__cell"
           :data-testId="`TableAction-${state.id}-row-${idx}-cell-2`"
         >
-          {{ new Date(action.createdAt).toLocaleString() }}
+          {{
+            new Date(action.createdAt).toLocaleString(i18n.global.locale.value)
+          }}
         </YTableTd>
 
         <YTableTd
@@ -102,6 +104,7 @@
 
 <script setup lang="ts">
 import { ITableActionNewProps } from '@/components/Actions/interfaces/interfaces';
+import i18n from '@/langs/config';
 // import { IPopoverOption } from 'sep-yui/dist/components/Popover/interface/interface';
 import { reactive, useId } from 'vue';
 
