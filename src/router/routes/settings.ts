@@ -10,7 +10,7 @@ const settingsChildren: RouteRecordRaw[] = [
     }
   },
   {
-    path: '/materials/:instance',
+    path: 'materials/:instance',
     name: 'materials',
     component: () => import('@/views/Settings/MaterialsPage'),
     beforeEnter: (to, from, next) => {
@@ -34,7 +34,7 @@ const settingsChildren: RouteRecordRaw[] = [
     }
   },
   {
-    path: '/employee',
+    path: 'employee',
     name: 'employee',
     component: () => import('@/views/Settings/UsersPage'),
     meta: {
@@ -42,7 +42,7 @@ const settingsChildren: RouteRecordRaw[] = [
     }
   },
   {
-    path: '/edizm',
+    path: 'edizm',
     name: 'edizm',
     component: () => import('@/views/Settings/EdizmPage.vue'),
     meta: {
@@ -50,7 +50,7 @@ const settingsChildren: RouteRecordRaw[] = [
     }
   },
   {
-    path: '/rolesuser',
+    path: 'rolesuser',
     name: 'rolesuser',
     component: () => import('@/views/Settings/RoliUserPage'),
     meta: {
@@ -58,7 +58,7 @@ const settingsChildren: RouteRecordRaw[] = [
     }
   },
   {
-    path: '/basetech',
+    path: 'basetech',
     name: 'basetech',
     component: () => import('@/views/Settings/BaseTechInvPage'),
     meta: {
@@ -66,7 +66,7 @@ const settingsChildren: RouteRecordRaw[] = [
     }
   },
   {
-    path: '/baseoborud',
+    path: 'baseoborud',
     name: 'baseoborud',
     component: () => import('@/views/Settings/BaseOborud'),
     meta: {
@@ -74,7 +74,7 @@ const settingsChildren: RouteRecordRaw[] = [
     }
   },
   {
-    path: '/diffsklad',
+    path: 'diffsklad',
     name: 'diffsklad',
     component: () => import('@/views/Settings/DiffSklad'),
     meta: {
@@ -82,7 +82,7 @@ const settingsChildren: RouteRecordRaw[] = [
     }
   },
   {
-    path: '/instrosn',
+    path: 'instrosn',
     name: 'instrosn',
     component: () => import('@/views/Settings/InstrOsnastPage'),
     meta: {
@@ -91,7 +91,7 @@ const settingsChildren: RouteRecordRaw[] = [
   },
 
   {
-    path: '/opertechproc',
+    path: 'opertechproc',
     name: 'opertechproc',
     component: () => import('@/views/Settings/OperationTehPage'),
     meta: {
@@ -100,7 +100,7 @@ const settingsChildren: RouteRecordRaw[] = [
   },
 
   {
-    path: '/uthetwtime',
+    path: 'uthetwtime',
     name: 'uthetwtime',
     component: () => import('@/views/Settings/UthetWorkTimePage'),
     meta: {
@@ -109,14 +109,14 @@ const settingsChildren: RouteRecordRaw[] = [
   },
 
   {
-    path: '/dolznuser',
+    path: 'dolznuser',
     name: 'dolznuser',
     component: () => import('@/views/Settings/DolznUser'),
     meta: { title: 'Должности сотрудников' }
   },
 
   {
-    path: '/libbarysetting',
+    path: 'libbarysetting',
     name: 'libbarysetting',
     component: () => import('@/views/Settings/LibbaryPage'),
     meta: {
@@ -125,7 +125,7 @@ const settingsChildren: RouteRecordRaw[] = [
   },
 
   {
-    path: '/pricehors',
+    path: 'pricehors',
     name: 'pricehors',
     component: () => import('@/views/Settings/PriceHorsPage'),
     meta: {
@@ -134,7 +134,7 @@ const settingsChildren: RouteRecordRaw[] = [
   },
 
   {
-    path: '/savebasedata',
+    path: 'savebasedata',
     name: 'savebasedata',
     component: () => import('@/views/Settings/SaveBaseData'),
     meta: {
@@ -143,7 +143,7 @@ const settingsChildren: RouteRecordRaw[] = [
   },
 
   {
-    path: '/actions',
+    path: 'actions',
     name: 'actions',
     component: () => import('@/views/Settings/Actions'),
     meta: {

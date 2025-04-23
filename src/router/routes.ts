@@ -231,7 +231,8 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/issuetopull',
     name: 'Склад Задачи на отгрузку',
-    component: IssueToPull
+    component: IssueToPull,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/completcbed',
@@ -279,15 +280,17 @@ export const routes: RouteRecordRaw[] = [
     meta: { parent: '/production' }
   },
   {
+    path: '/addorder/false/false/0',
+    name: 'Создание заказа',
+    component: AddOrder,
+    meta: { parent: '/issueshipment' }
+  },
+  {
     path: '/addorder/:edit/:parent/:id/',
     name: 'Редактирование заказа',
     component: AddOrder,
     props: true,
-    meta: { parent: '/issueshipment' },
-    beforeEnter: (to, from, next) => {
-      to.name = `${to.params.edit === 'true' ? 'Редактирование' : 'Создание'} заказа`;
-      next();
-    }
+    meta: { parent: '/issueshipment' }
   },
   {
     path: '/issueshipment',
@@ -556,7 +559,12 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/task-by-toperation',
     name: 'Производственные задания по операции',
-    component: ProductionTaskByTOperation
+    component: ProductionTaskByTOperation,
+    meta: { parent: '/production-task' },
+    beforeEnter: (to, from, next) => {
+      // routes[routes.length - 3].meta.parent = from.path;
+      next();
+    }
   },
   {
     path: '/solidworks-oidc',
