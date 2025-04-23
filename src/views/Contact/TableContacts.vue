@@ -260,6 +260,7 @@ const keySearch = async (key: string): Promise<void> => {
   state.currentPage = 0;
   state.searchString = key;
   await updateData();
+  await checkFirstOpenTable();
 };
 
 const updateData = async (): Promise<void> => {
@@ -275,16 +276,21 @@ const updateData = async (): Promise<void> => {
 };
 
 const paginationFetch = async () => {
-  state.loader = true;
   state.currentPage += 1;
   const res = await updateData();
+  return res;
+};
+
+const paginationWithLoad = async (): Promise<any> => {
+  state.loader = true;
+  const res = await paginationFetch();
   state.loader = false;
   return res;
 };
 const callPagination = event => {
   handleScroll({
     event,
-    fetchFunction: paginationFetch,
+    fetchFunction: paginationWithLoad,
     filesCount: state.allContactsCount,
     allFilesLength: state.allContacts.length,
     state: state,

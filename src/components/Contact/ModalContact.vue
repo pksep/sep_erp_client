@@ -226,6 +226,11 @@ const saveContact = async (): Promise<void> => {
     return;
   }
 
+  if (state.obj.companies.length === 0) {
+    showMessage('', 'Необходимо прикрепить хотя бы одну компанию', 'w');
+    return;
+  }
+
   const data: CreateContactDtoZodType = {
     initial,
     position: state.obj.position || '',
