@@ -69,7 +69,7 @@
               data-testid="TaskTable-Td-StatusSelect"
             >
               <option
-                v-for="status in Object.values(StatusProductionTask)"
+                v-for="status in Object.values(StatusProductionTaskEnum)"
                 :key="status"
                 :value="status"
                 data-testid="TaskTable-Td-StatusOption"
@@ -86,8 +86,10 @@
 </template>
 
 <script setup lang="ts">
-import { StatusProductionTask } from '@/stores/enums/production-task/index';
-import { StockOrderType } from '@sep-erp-server/zod-shared';
+import {
+  StatusProductionTaskEnum,
+  StockOrderType
+} from '@sep-erp-server/zod-shared';
 import { reactive } from 'vue';
 
 interface ITaskTableProps {
