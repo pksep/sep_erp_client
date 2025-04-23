@@ -3,6 +3,7 @@
     <h3 class="modal-description__title">Примечание</h3>
     <YTextarea
       readonly
+      autofocus="off"
       class="modal-description__textarea"
       maxlength="250"
       v-model="state.description"

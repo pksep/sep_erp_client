@@ -821,6 +821,10 @@ textarea.input-yui-kit__input {
   display: flex;
 }
 
+div.content-modal-right-menu {
+  padding: 15px;
+}
+
 .content-modal-right-menu {
   animation: width-right 1s 1 ease;
   height: 100vh;
