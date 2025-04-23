@@ -43,13 +43,13 @@
 // import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
-import BaseModal from '@/layouts/BaseModal';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import BaseModal from '@/layouts/BaseModal.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { onMounted, reactive } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import TableProduct from '@/components/BaseProduct/TableProduct';
+import TableProduct from '@/components/BaseProduct/TableProduct.vue';
 import TableCbed from '@/components/CbEd/TableCbed';
 import { IModalBaseCbedProps } from '@/components/CbEd/interfaces/interfaces';
 
