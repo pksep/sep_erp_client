@@ -384,8 +384,7 @@ const callPagination = event => {
     filesCount: state.getStockOrdersCount,
     allFilesLength: state.getStockOrders.length,
     state: state,
-    scrollElement: '.scroll-table',
-    el: document
+    scrollElement: '.scroll-table'
   });
 };
 

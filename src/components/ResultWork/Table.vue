@@ -489,8 +489,7 @@ const callPagination = (event: Event) => {
     filesCount: state.getMarksCount,
     allFilesLength: state.getMarks.length,
     state: state,
-    scrollElement: '.result-work__table-scroll',
-    el: document
+    scrollElement: '.result-work__table-scroll'
   });
 };
 

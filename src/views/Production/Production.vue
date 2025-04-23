@@ -79,7 +79,7 @@
 
         <div class="result-works-table" v-if="!state.loader">
           <ResultWorkTable
-            :responsible-user-ids="state.selectUserId && [state.selectUserId]"
+            :responsible-user-ids="state.selectUserIds"
             data-testid="Production-ResultWork-TaskTable"
           />
         </div>
@@ -93,9 +93,9 @@
             >Действующие производственные задания</span
           >
           <TaskTable
-            :items="state.getProductionTask"
             @click="selectRows"
             :show-status="false"
+            :responsible-user-ids="state.selectUserIds"
             data-testid="Production-CurrentTaskTable-Component"
           />
         </div>
@@ -109,13 +109,11 @@
 import EmploymentTable from '@/views/Production/EmploymentTable';
 import TaskTable from '@/views/Production/ProductionTask/TaskTable';
 import ResultWorkTable from '@/views/Production/ProductionTask/ResultWorkTable';
-import { computed, reactive, onMounted, watch } from 'vue';
+import { computed, reactive, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useRouter } from 'vue-router';
 import Loader from '@/UI/Loader';
-import { IGetProductionTaskPafination } from '@/stores/interfaces/production-task';
-import { StatusProductionTaskEnum } from '@sep-erp-server/zod-shared';
 
 const router = useRouter();
 
@@ -123,51 +121,30 @@ const authStore = useAuthStore();
 const productionTaskStore = useProductionTaskStore();
 
 const state = reactive({
-  getProductionTask: computed(() => productionTaskStore.getProductionTask),
   hasRoleAcess: computed(() => authStore.hasRoleAccess),
   getAllTaskForAllUser: computed(
     () => productionTaskStore.getAllTaskForAllUser
   ),
-  selectUserId: null,
+  selectUserIds: [],
   loader: true
 });
-
-watch(
-  () => state.selectUserId,
-  async () => {
-    !state.loader && (await getProducitonTask());
-  }
-);
 
 const selectRows = (data: any): void => {
   console.log(data);
 };
 
 const selectEmployment = (userId: number): void => {
-  state.selectUserId = userId;
+  state.selectUserIds = userId ? [userId] : [];
 };
 
 const openOperationTablo = (userId: number): void => {
-  state.selectUserId = userId;
+  state.selectUserIds = userId ? [userId] : [];
 
   const { href } = router.resolve({ path: `/online-board/${userId}` });
   window.open(href, '_blank');
 };
 
-const getProducitonTask = async (): Promise<void> => {
-  productionTaskStore.cleanProductionTask();
-
-  const params: IGetProductionTaskPafination = {
-    page: 0,
-    status: StatusProductionTaskEnum.active
-  };
-  if (state.selectUserId) params.responsibleUserIds = [state.selectUserId];
-
-  await productionTaskStore.fetchGetProductionTaskPagination(params);
-};
-
 onMounted(async () => {
-  await getProducitonTask();
   // Получаем таски для всех пользоватлей
   await productionTaskStore.fetchGetTaskForAllUser();
   state.loader = false;

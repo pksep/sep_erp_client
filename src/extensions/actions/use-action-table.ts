@@ -59,15 +59,16 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
     data: ActionsByParamDto
   ): Promise<void> => {
     if (options.loader) options.loader = true;
+
     await handleScroll({
       event,
       fetchFunction: paginationFetch.bind(null, data),
       filesCount: getActionsCount.value,
       allFilesLength: getActions.value.length,
       state,
-      scrollElement: '.scroll-wrapper__slot',
-      el: document
+      scrollElement: '.scroll-wrapper__slot'
     });
+
     if (options.loader) options.loader = false;
   };
 

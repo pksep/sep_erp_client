@@ -401,8 +401,7 @@ const callPagination = event => {
     filesCount: state.getAllWaybillsCount,
     allFilesLength: state.getAllWaybills.length,
     state: state,
-    scrollElement: '.table-scroll',
-    el: document
+    scrollElement: '.table-scroll'
   });
 };
 

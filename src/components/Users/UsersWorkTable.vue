@@ -87,8 +87,6 @@ const handleScroll = (e: Event): void => {
   --table-body-max-height: 426px;
   color: #181818;
 }
-.users-work-table__head-row {
-}
 
 .users-work-table__th:first-child,
 .users-work-table__td:first-child,
