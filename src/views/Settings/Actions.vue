@@ -80,6 +80,7 @@ import { isEqual } from 'lodash';
 import getUTCDate from '@/utils/date/get-utc-date';
 import CategoriesFilters from '@/components/Actions/CategoriesFilters.vue';
 import TableActionNew from '@/components/Actions/TableActionNew.vue';
+import { ONE_DAY } from '@/utils';
 
 const defaultDate: IRangeForDatePicker = {
   start: new Date(2021, 0, 1),
@@ -130,7 +131,9 @@ const changeFilters = async (): Promise<void> => {
     start: range.value.start
       ? getUTCDate(range.value.start)
       : new Date(2000, 0, 1),
-    end: range.value.end ? getUTCDate(range.value.end) : new Date()
+    end: range.value.end
+      ? getUTCDate(new Date(range.value.end.getTime() + ONE_DAY))
+      : new Date(new Date().setHours(0, 0, 0, 0))
   };
 
   await fetchActions({
