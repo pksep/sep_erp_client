@@ -94,8 +94,15 @@
               { active: state.activedShipment?.id === shipments.id }
             ]"
           >
-            <td class="table-yui-kit__td" width="26">
+            <td
+              class="table-yui-kit__td"
+              width="26"
+              @click="openPopover(shipments.id)"
+              @click.stop
+            >
               <YPopover
+                :is-show="state.openPopover[shipments.id]"
+                @close="() => (state.openPopover[shipments.id] = false)"
                 :options="[
                   {
                     value: 'Комплектация',
@@ -317,6 +324,7 @@ const state = reactive({
   selectedShipment: null,
   activedShipment: null,
   tr: null,
+  openPopover: {},
   select_tr: null,
   description_show: false,
 
@@ -421,6 +429,13 @@ const updateClearPagination = async () => {
   state.loader = true;
   state.currentPage = 0;
   await updateData();
+};
+
+const openPopover = (id: number): void => {
+  if (!state.openPopover[id]) {
+    state.openPopover = {};
+  }
+  state.openPopover[id] = !state.openPopover[id];
 };
 
 const keySearch = debounce(async (str): Promise<void> => {
