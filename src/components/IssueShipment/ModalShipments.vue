@@ -225,10 +225,12 @@ const childrenSord = async id => {
   try {
     state.specificationList = [];
 
+    state.loader = true;
     const result: any = await shipmentsStore.fetchAllShipmentsById({
       id,
       light: true
     });
+    state.loader = false;
 
     if (!result) {
       state.openModal = false;
@@ -269,12 +271,10 @@ const childrenSord = async id => {
 
     if (childrens) {
       state.shComplits = childrens?.sh_complits || [];
-      const child = childrens.childrens.filter(el => el.id != result.id);
-      state.childrens = child;
+      state.childrens = childrens.childrens;
+    } else {
+      state.childrens = [result];
     }
-
-    const res = [result];
-    state.childrens.push(res[0]);
   } catch (err) {
     console.error(err, 'shipments modal beforeCreateF');
   }
