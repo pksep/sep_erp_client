@@ -4,7 +4,6 @@
     <div data-testid="OstatkiMat-Div-HeaderContainer">
       <div class="block header_block" data-testid="OstatkiMat-Div-HeaderBlock">
         <DatePicterRange
-          @unmount="changeDatePicterRange"
           data-testid="OstatkiMat-DatePicterRange-DatePicterRange"
         />
       </div>
@@ -275,10 +274,6 @@ const clickInventary = (inventary, type) => {
 
 const setCategories = type => {
   state.typeCategory = type;
-};
-
-const changeDatePicterRange = val => {
-  console.log(val);
 };
 
 const getOnlyMaterialDeficit = async () => {

@@ -45,7 +45,6 @@
           class="td-row"
           v-for="(item, index) of state.getActions"
           :key="item.id"
-          @click="showAction(item)"
           data-testid="TableAction-Tbody-TableRowAction"
         >
           <td
@@ -730,10 +729,6 @@ const keySearch = async (str: string) => {
   state.offset = 0;
   actionsStore.clearAllActions();
   await fetchActions();
-};
-
-const showAction = item => {
-  console.log(item);
 };
 
 const formatForTables = actions => {

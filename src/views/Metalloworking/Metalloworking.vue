@@ -863,7 +863,6 @@ const printPage = () => {
 
 const toSetOrders = async shipment => {
   state.loader = true;
-  console.log(shipment);
   await selectObjectRef.value.clearObject();
   await clearAllMetallworking({
     detalIds: shipment.detal_ids,

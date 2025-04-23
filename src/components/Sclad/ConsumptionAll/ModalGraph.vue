@@ -20,10 +20,7 @@
           class="block header_block"
           data-testid="ModalGraph-block-header_block"
         >
-          <DatePicterRange
-            @unmount="changeDatePicterRange"
-            data-testid="ModalGraph-DatePicterRange"
-          />
+          <DatePicterRange data-testid="ModalGraph-DatePicterRange" />
         </div>
       </div>
     </div>
@@ -47,14 +44,6 @@ const { destroyModalLeft, hiddens, destroyModalRight, destroyModalF } =
   useModal(emit);
 
 const props = defineProps<IDataTestidProp>();
-
-/**
- * @TODO функция не реализована.
- * @date 22.07.2024
- */
-const changeDatePicterRange = val => {
-  console.log(val);
-};
 </script>
 
 <style scoped>

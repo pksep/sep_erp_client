@@ -93,7 +93,6 @@
             >Действующие производственные задания</span
           >
           <TaskTable
-            @click="selectRows"
             :show-status="false"
             :responsible-user-ids="state.selectUserIds"
             data-testid="Production-CurrentTaskTable-Component"
@@ -128,10 +127,6 @@ const state = reactive({
   selectUserIds: [],
   loader: true
 });
-
-const selectRows = (data: any): void => {
-  console.log(data);
-};
 
 const selectEmployment = (userId: number): void => {
   state.selectUserIds = userId ? [userId] : [];

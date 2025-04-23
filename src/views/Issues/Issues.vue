@@ -5,10 +5,7 @@
     </h3>
     <div class="head_block" data-testid="Issues-HeadBlock">
       <div class="block" data-testid="Issues-DateRangeBlock">
-        <DatePicterRange
-          data-testid="Issues-DatePicterRange"
-          @unmount="changeDatePicterRange"
-        />
+        <DatePicterRange data-testid="Issues-DatePicterRange" />
       </div>
       <button
         v-if="state.hasAcess"
@@ -62,7 +59,7 @@
     <ModalAddIssue
       v-if="state.showAddIssue"
       :key="state.keyAddIssue"
-      @unmount="unmount_issue"
+      @unmount="unmountIssue"
       :editIssue="state.selectedIssue"
       :is_me="state.is_me"
       :data-testid="`Issues-ModalAddIssueVisible${state.keyAddIssue}`"
@@ -105,12 +102,8 @@ const addIssue = () => {
   state.selectedIssue = null;
 };
 
-const unmount_issue = () => {
+const unmountIssue = () => {
   state.selectedIssue = null;
-};
-
-const changeDatePicterRange = val => {
-  console.log(val);
 };
 
 onMounted(async () => {
