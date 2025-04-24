@@ -116,7 +116,7 @@
               </td>
               <td
                 class="center tooltip"
-                @mousemove="
+                @mouseenter="
                   event => {
                     getDetals(event, waybill);
                   }
@@ -126,8 +126,9 @@
                 <div
                   class="tooltiptext"
                   :style="{
-                    left: `${state.left}px`,
-                    top: `${state.top}px`
+                    left: `${state.left}`,
+                    top: `${state.top}`,
+                    bottom: `${state.bottom}`
                   }"
                 >
                   <table>
@@ -279,8 +280,9 @@ const state = reactive({
   range: null,
   isScrolling: false,
 
-  top: 0,
-  left: 0,
+  top: 'auto',
+  left: 'auto',
+  bottom: 'auto',
 
   detals_order: [],
   span: null,
@@ -336,8 +338,22 @@ const getDetals = (event, order) => {
     const prod = order.product;
     state.detals_order = prod;
 
-    state.top = event.currentTarget.getBoundingClientRect().top + 40;
-    state.left = event.currentTarget.getBoundingClientRect().left;
+    const target = event.target;
+    const parentTr = target.parentElement;
+    const parentTable = parentTr.parentElement;
+
+    const chilrenTr = parentTable.children;
+
+    const index = Array.prototype.indexOf.call(chilrenTr, parentTr);
+    console.log(index);
+    if (index > 4) {
+      state.top = 'auto';
+      state.bottom = '100%';
+    } else {
+      state.top = '100%';
+      state.bottom = 'auto';
+    }
+    state.left = '-5%';
   } catch (e) {
     console.error(e);
   }
@@ -431,6 +447,7 @@ onMounted(() => {
 <style scoped>
 .table-scroll {
   max-height: 660px;
+  height: calc(100vh - 300px);
   overflow: auto;
 }
 </style>
