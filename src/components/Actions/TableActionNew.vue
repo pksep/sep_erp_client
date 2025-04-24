@@ -62,7 +62,18 @@
             :data-testId="`TableAction-${state.id}-row-${idx}-cell-1-tooltip`"
           >
             <YPopover
-              :options="state.popoverOptions"
+              :options="[
+                {
+                  value: 'Документы',
+                  function: () => {
+                    if (action.document_id) {
+                      state.parametrs = { id: action.document_id };
+                    } else {
+                      showMessage('', 'Документ не существует', 'w');
+                    }
+                  }
+                }
+              ]"
               class="table-action__popover"
               :data-testId="`TableAction-${state.id}-row-${idx}-cell-1-tooltip-popover`"
             />
@@ -98,12 +109,19 @@
       </YTableRow>
     </template>
   </YTable>
+
+  <ModalOpenFile
+    v-if="!!state.parametrs"
+    :parametrs="state.parametrs"
+    @unmount="state.parametrs = null"
+  />
 </template>
 
 <script setup lang="ts">
 import { ITableActionNewProps } from '@/components/Actions/interfaces/interfaces';
-// import { IPopoverOption } from 'sep-yui/dist/components/Popover/interface/interface';
 import { reactive, useId } from 'vue';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import { showMessage } from '@/utils';
 
 defineOptions({
   name: 'TableActionNew'
@@ -111,18 +129,11 @@ defineOptions({
 defineProps<ITableActionNewProps>();
 
 const state = reactive<{
-  popoverOptions: any[];
   id: string;
+  parametrs: any;
 }>({
-  popoverOptions: [
-    {
-      value: 'Документы',
-      function: () => {
-        console.log('Документы');
-      }
-    }
-  ],
-  id: useId()
+  id: useId(),
+  parametrs: null
 });
 </script>
 

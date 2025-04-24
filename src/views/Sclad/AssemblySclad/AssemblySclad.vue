@@ -915,8 +915,7 @@ const callPagination = event => {
     filesCount: state.getAssemblesCount,
     allFilesLength: state.getAssembles.length,
     state: state,
-    scrollElement: '.scroll-table',
-    el: document
+    scrollElement: '.scroll-table'
   });
 };
 

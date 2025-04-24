@@ -145,9 +145,7 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     isSortedByDate: props.filterParams?.isSortedByDate,
     isSortedByOwn: props.filterParams?.isSortedByOwn
   };
-  state.loader = true;
   await productStore.getAllProductPagination(parametrs, deleteOlds);
-  state.loader = false;
 };
 
 onMounted(async () => {

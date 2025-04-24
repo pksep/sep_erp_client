@@ -380,7 +380,6 @@
       <ModalAddFile
         :parametrs="state.docFiles"
         v-if="state.isChangeFolderFile"
-        @unmount="unmount"
         :typeGetFile="'getfile'"
         :key="state.keyWhenModalGenerate"
         :data-testid="`ModalShComlit-ModalAddFile${state.keyWhenModalGenerate}`"
@@ -540,14 +539,6 @@ const destroyModal = (is_true = false) => {
   state.loader = false;
 
   return destroyModalF();
-};
-
-/**
- * @TODO функция не определена.
- * @date 22.07.2024
- */
-const unmount = data => {
-  console.log(data);
 };
 
 const unmountUserModal = data => {

@@ -106,27 +106,6 @@ const closeModal = () => {
   emits('close');
 };
 
-/*
-const paginationFetch = async () => {
-  state.loader = true;
-  state.offset += 1;
-  await fetchActions();
-  state.loader = false;
-};
-
-const callPagination = event => {
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    filesCount: state.getActionsCount,
-    allFilesLength: state.getActions.length,
-    state: state,
-    scrollElement: '.scroll-table',
-    el: document
-  });
-};
-*/
-
 onMounted(async () => {
   actionsStore.clearAllActions();
   await fetchActions();

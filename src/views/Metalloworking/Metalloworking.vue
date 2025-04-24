@@ -863,7 +863,6 @@ const printPage = () => {
 
 const toSetOrders = async shipment => {
   state.loader = true;
-  console.log(shipment);
   await selectObjectRef.value.clearObject();
   await clearAllMetallworking({
     detalIds: shipment.detal_ids,
@@ -1014,8 +1013,7 @@ const callPagination = event => {
     filesCount: state.getMetaloworkingsCount,
     allFilesLength: state.getMetaloworkings.length,
     state: state,
-    scrollElement: '.scroll-table',
-    el: document
+    scrollElement: '.scroll-table'
   });
 };
 

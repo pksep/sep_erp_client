@@ -71,7 +71,6 @@
           id="file_folder"
           type="file"
           hidden
-          @change="e => addDock(e.target, true)"
           disabled
           data-testid="PrintComplect-BasisFileInput"
         />
@@ -107,9 +106,6 @@
               {{ buyer.name }}
             </option>
           </select>
-          <span class="tooltiptext" data-testid="PrintComplect-Buyer-Tooltip">{{
-            returnObj()
-          }}</span>
         </span>
       </p>
     </div>
@@ -252,22 +248,6 @@ const state = reactive({
 
 const shipmentsNullOneHandle = str => {
   return shipmentsNullOne(str);
-};
-
-/**
- * @TODO не реализована функция.
- * @date 22.07.2024
- */
-const addDock = (...data) => {
-  console.log(data);
-};
-
-/**
- * @TODO не реализована функция.
- * @date 22.07.2024
- */
-const returnObj = () => {
-  console.log('reaiize me');
 };
 
 const openIzd = izd => {
