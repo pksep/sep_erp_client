@@ -345,7 +345,6 @@ const getDetals = (event, order) => {
     const chilrenTr = parentTable.children;
 
     const index = Array.prototype.indexOf.call(chilrenTr, parentTr);
-    console.log(index);
     if (index > 4) {
       state.top = 'auto';
       state.bottom = '100%';
