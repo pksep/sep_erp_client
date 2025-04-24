@@ -181,7 +181,8 @@ input[type='range'] {
 }
 
 .link_img {
-  width: 20px;
+  width: 30px;
+  cursor: pointer;
   border-radius: 4px;
   outline: none;
   cursor: pointer;

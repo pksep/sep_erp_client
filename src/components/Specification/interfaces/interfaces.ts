@@ -22,6 +22,5 @@ export interface ISpecificationEmit {
 }
 
 export interface ISpecificationTableEmit {
-  (e: 'clickFunction', inx: any, id: any): void;
   (e: 'unmount-draggable', data: specificationItemsType[]): void;
 }

@@ -221,17 +221,20 @@
               <td
                 class="table-yui-kit__td result-work__table-tbody__td-popover"
                 data-testid="ResultWork-TbodyRow-More"
+                @click="openPopover(mark.id)"
+                @click.stop
               >
-                <YTooltip hint="Примечание" position="top-left" size="small">
-                  <YPopover
-                    :options="[
-                      {
-                        value: 'Примечание',
-                        function: () => openDescription(mark.description)
-                      }
-                    ]"
-                  />
-                </YTooltip>
+                <YPopover
+                  tooltip="Примечание"
+                  :is-show="state.openPopover[mark.id]"
+                  @close="() => (state.openPopover[mark.id] = false)"
+                  :options="[
+                    {
+                      value: 'Примечание',
+                      function: () => openDescription(mark.description)
+                    }
+                  ]"
+                />
               </td>
               <td
                 class="table-yui-kit__td"
@@ -430,6 +433,7 @@ const state = reactive({
   isScrolling: false,
   description: '',
   searchData: '',
+  openPopover: {},
   dateRange: {
     start: '',
     end: ''
@@ -530,6 +534,13 @@ const paginationFetch = async () => {
   state.page += 1;
   await updateData(obj.value);
   state.loader = false;
+};
+
+const openPopover = (id: number): void => {
+  if (!state.openPopover[id]) {
+    state.openPopover = {};
+  }
+  state.openPopover[id] = !state.openPopover[id];
 };
 
 const callPagination = (event: Event) => {
