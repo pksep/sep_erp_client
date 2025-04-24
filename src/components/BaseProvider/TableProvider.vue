@@ -50,7 +50,7 @@
       <tbody data-testid="TableProvider-Tbody-Component">
         <tr
           v-for="provider in state.allProvider"
-          :key="provider"
+          :key="provider.id"
           class="td-row"
           @click="
             e => setProvider(provider, (e.target as HTMLElement).parentElement)
@@ -179,8 +179,7 @@ const callPagination = event => {
     filesCount: state.allProviderCount,
     allFilesLength: state.allProvider.length,
     state: state,
-    scrollElement: '.scroll-table',
-    el: document
+    scrollElement: '.scroll-table'
   });
 };
 onMounted(async () => {

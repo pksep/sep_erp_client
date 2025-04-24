@@ -106,14 +106,18 @@
           </td>
         </tr>
 
-        <tr v-for="ops of item.operationList" :key="ops.full_name">
+        <tr v-for="(ops, opsInx) of item.operationList" :key="ops.full_name">
           <td class="center">{{ ops.positions }}</td>
           <td class="center">{{ ops.entitiesCount }}</td>
           <td class="center">{{ ops.executionTime }}</td>
           <td>{{ ops.full_name }}</td>
-          <td data-testid="EmploymentTable-TableCell-ShowPZ" class="center">
+          <td
+            data-testid="EmploymentTable-TableCell-ShowPZ"
+            class="center"
+            :rowspan="item.operationList ? item.operationList.length + 1 : 1"
+            :style="opsInx > 0 ? 'display: none' : ''"
+          >
             <img
-              :rowspan="item.operationList ? item.operationList.length + 1 : 1"
               src="@/assets/img/link.jpg"
               @click="showProductionTask(item.userId)"
               class="link_img"

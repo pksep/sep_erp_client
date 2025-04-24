@@ -40,6 +40,10 @@
                 id="version"
                 class="initial basefile__modal-inputs__number"
                 v-model="state.arrItemsFile[index].VersionDocument"
+                :disabled="
+                  state.arrItemsFile[index].newVersion &&
+                  state.arrItemsFile[index].noUnique
+                "
                 min="1"
               />
             </span>
@@ -52,12 +56,14 @@
                 type="text"
                 placeholder="Введите наименование"
                 :class="
-                  state.arrItemsFile[index].noUnique
+                  state.arrItemsFile[index].noUnique &&
+                  !state.arrItemsFile[index].newVersion
                     ? 'warning pressed'
                     : 'initial'
                 "
                 :input-message="
-                  state.arrItemsFile[index].noUnique
+                  state.arrItemsFile[index].noUnique &&
+                  !state.arrItemsFile[index].newVersion
                     ? 'Такое наименование уже существует'
                     : 'Введите наименование'
                 "
@@ -76,6 +82,25 @@
                 @change="
                   item => (state.arrItemsFile[index].TypeDocument = item)
                 "
+              />
+            </span>
+            <span
+              class="basefile__modal-inputs__span"
+              v-if="state.arrItemsFile[index].noUnique"
+            >
+              <label for="base" class="basefile__modal-inputs__label"
+                >Новая версия
+              </label>
+              <YCheckbox
+                id="base"
+                v-model="state.arrItemsFile[index].newVersion"
+                @change="
+                  val => {
+                    state.arrItemsFile[index].newVersion = val;
+                    state.arrItemsFile = [...state.arrItemsFile];
+                  }
+                "
+                size="big"
               />
             </span>
           </div>
@@ -167,7 +192,7 @@ const checkUniqueName = debounce(async (index: number): Promise<void> => {
 }, 300);
 
 const addFiles = async (getFormData = 'pushfile') => {
-  if (state.arrItemsFile.some(f => f.noUnique)) {
+  if (state.arrItemsFile.some(f => f.noUnique && !f.newVersion)) {
     showMessage('', 'Файл с таким именем уже существует', 'w');
     return;
   }
@@ -196,6 +221,8 @@ const addFiles = async (getFormData = 'pushfile') => {
       newVersion: currentFileItem.newVersion,
       ava: currentFileItem.ava
     });
+
+    filesStore.removeFileById(currentFileItem.oldProductId);
   }
 
   formData.append('docs', JSON.stringify(dataArr));
@@ -236,7 +263,8 @@ onMounted(async () => {
   const arr = props.parametrs;
   for (const doc of arr) {
     const index = arr.indexOf(doc);
-    arr[index].noUnique = (await filesStore.checkNameUniq(doc.name)) !== 0;
+    const oldProductId = await filesStore.checkNameUniq(doc.name);
+    arr[index].noUnique = oldProductId !== 0;
     photoPreloadUrl(doc, res => {
       arr[index].VersionDocument = 1;
       arr[index].DescriptionDocument = '';
@@ -245,6 +273,7 @@ onMounted(async () => {
       const lastDotIndex = name.lastIndexOf('.');
       arr[index].NameDocument = name.substring(0, lastDotIndex);
       arr[index].extension = name.substring(lastDotIndex + 1);
+      arr[index].oldProductId = oldProductId;
 
       if (res.type == 'img') {
         arr[index].url = res.url;

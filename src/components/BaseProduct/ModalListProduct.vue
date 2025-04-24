@@ -207,8 +207,7 @@ const callPagination = event => {
     filesCount: state.allProductsCount,
     allFilesLength: state.allProducts.length,
     state: state,
-    scrollElement: '.table-yui-kit__tbody-with-scroll',
-    el: document
+    scrollElement: '.table-yui-kit__tbody-with-scroll'
   });
 };
 
