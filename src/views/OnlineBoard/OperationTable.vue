@@ -121,7 +121,7 @@
     </table>
 
     <ModalCbed
-      v-if="state.opeCbed"
+      v-if="state.openCbed"
       :id="state.selectCbed?.id"
       @unmount="state.openCbed = false"
       :data-testid="`OperationTable-ModalCbed${state.selectCbed?.id}`"
@@ -230,6 +230,7 @@ const returnUrgencyDate = productionEntity => {
 };
 
 const openModal = item => {
+  console.log(item);
   if (props.workingType === StockOrderType.metall) {
     state.openDetal = true;
     state.selectDetal = item?.entity;
