@@ -4,7 +4,7 @@
     :buyer="item.buyerName"
     ref="tooltip"
   >
-    <YTableRow
+    <YTableRowNew
       :key="item.id"
       class="order-filter-table-row"
       @mouseenter="unmountMouseEnter"
@@ -36,7 +36,7 @@
           {{ new Date(item.planeDate).toLocaleDateString() }}
         </template>
       </YTableTd>
-    </YTableRow>
+    </YTableRowNew>
   </OrderFilterTooltip>
 </template>
 

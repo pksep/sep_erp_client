@@ -197,8 +197,6 @@ const unmountSelect = (selectIds: number[] | null): void => {
 }
 
 .deficiz-izd-filter-table__table {
-  --table-body-max-height: calc(
-    var(--deificiz-izd-filter-table-height) - 120px
-  );
+  height: var(--deificiz-izd-filter-table-height, 100vh);
 }
 </style>

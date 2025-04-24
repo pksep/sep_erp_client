@@ -1,7 +1,7 @@
 <template>
-  <YTable class="order-filter-table" :is-show-vertical-scroll>
+  <YTableNew class="order-filter-table" :is-show-vertical-scroll>
     <template #head>
-      <YHeadTableRow class="order-filter-table__head-row">
+      <YHeadTableRowNew class="order-filter-table__head-row">
         <YTableTh class="order-filter-table__th order-filter-table__cell">
           <div class="order-filter-table__cell-wrapper">
             <YTooltip position="top-right" hint="Сначала нужно выбрать позицию">
@@ -33,7 +33,7 @@
         <YTableTh class="order-filter-table__th order-filter-table__cell">
           {{ $t('orderFilterTable.table.headers.planeDate') }}
         </YTableTh>
-      </YHeadTableRow>
+      </YHeadTableRowNew>
     </template>
 
     <template #search>
@@ -43,8 +43,10 @@
       />
     </template>
 
-    <template #group-body>
-      <tbody>
+    <template #body-group>
+      <tbody
+        class="order-filter-table__body order-filter-table__body_selected-table"
+      >
         <OrderFilterTableRow
           v-for="item in selectedItems"
           :key="item.id"
@@ -52,113 +54,17 @@
           @unmount-select="unmountSelect"
         />
       </tbody>
-      <YTableRow
-        v-if="selectedItems.length"
-        class="order-filter-table__row order-filter-table__row-selected"
-      >
-        <YTableTd
-          class="order-filter-table__td order-filter-table__td-selected order-filter-table__td_non-padding"
-        >
-          <div class="order-filter-table__scroll-wrapper">
-            <table class="order-filter-table__selected-table">
-              <tbody class="order-filter-table__selected-tbody">
-                <!-- <YTableRow
-                  v-for="item in selectedItems"
-                  :key="item.id"
-                  class="order-filter-table__row order-filter-table__row_selected"
-                >
-                  <YTableTd
-                    class="order-filter-table__td order-filter-table__cell order-filter-table__td_selected"
-                  >
-                    <div class="order-filter-table__cell-wrapper">
-                      <YCheckbox
-                        size="small"
-                        v-model="item.selected"
-                        class="order-filter-table__checkbox"
-                        @change="
-                          (isSelected: boolean) =>
-                            handleSelect(item, isSelected)
-                        "
-                      />
-                    </div>
-                  </YTableTd>
 
-                  <YTableTd
-                    class="order-filter-table__td order-filter-table__cell"
-                  >
-                    {{ item.name }}
-                  </YTableTd>
-
-                  <YTableTd
-                    class="order-filter-table__td order-filter-table__cell"
-                  >
-                    <template v-if="item.urgentDate">
-                      {{ new Date(item.urgentDate).toLocaleDateString() }}
-                    </template>
-                  </YTableTd>
-
-                  <YTableTd
-                    class="order-filter-table__td order-filter-table__cell"
-                  >
-                    <template v-if="item.planeDate">
-                      {{ new Date(item.planeDate).toLocaleDateString() }}
-                    </template>
-                  </YTableTd>
-                </YTableRow> -->
-
-                <OrderFilterTableRow
-                  v-for="item in selectedItems"
-                  :key="item.id"
-                  :item="item"
-                  @unmount-select="unmountSelect"
-                />
-              </tbody>
-            </table>
-          </div>
-        </YTableTd>
-      </YTableRow>
-      <!-- 
-      <YTableRow
-        v-for="item in unSelecteItems"
-        :key="item.id"
-        class="order-filter-table__row"
-      >
-        <YTableTd class="order-filter-table__td order-filter-table__cell">
-          <div class="order-filter-table__cell-wrapper">
-            <YCheckbox
-              size="small"
-              v-model="item.selected"
-              class="order-filter-table__checkbox"
-              @change="(isSelected: boolean) => handleSelect(item, isSelected)"
-            />
-          </div>
-        </YTableTd>
-
-        <YTableTd class="order-filter-table__td order-filter-table__cell">
-          {{ item.name }}
-        </YTableTd>
-
-        <YTableTd class="order-filter-table__td order-filter-table__cell">
-          <template v-if="item.urgentDate">
-            {{ new Date(item.urgentDate).toLocaleDateString() }}
-          </template>
-        </YTableTd>
-
-        <YTableTd class="order-filter-table__td order-filter-table__cell">
-          <template v-if="item.planeDate">
-            {{ new Date(item.planeDate).toLocaleDateString() }}
-          </template>
-        </YTableTd>
-      </YTableRow> -->
-
-      <OrderFilterTableRow
-        v-for="item in unSelecteItems"
-        :key="item.id"
-        :item="item"
-        @unmount-select="unmountSelect"
-      />
+      <tbody class="order-filter-table__body">
+        <OrderFilterTableRow
+          v-for="item in unSelecteItems"
+          :key="item.id"
+          :item="item"
+          @unmount-select="unmountSelect"
+        />
+      </tbody>
     </template>
-  </YTable>
+  </YTableNew>
 </template>
 
 <script setup lang="ts">
@@ -280,6 +186,12 @@ onMounted(() => {
 .order-filter-table__head-row {
 }
 
+.order-filter-table__body_selected-table {
+  overflow: hidden;
+  height: 100%;
+  max-height: 300px;
+}
+
 th.order-filter-table__th {
   line-height: normal;
   --th-vertical-padding: 7px;
@@ -325,15 +237,6 @@ th.order-filter-table__th {
   --td-horizontal-padding: 8px;
 }
 
-.order-filter-table:has(.order-filter-table__row-selected)
-  :deep(
-    .table__body
-      > .order-filter-table-row:nth-child(2)
-      .order-filter-table-row__td
-  ) {
-  border-top: none;
-}
-
 .order-filter-table__cell-wrapper {
   display: flex;
   justify-content: center;
@@ -342,11 +245,6 @@ th.order-filter-table__th {
 button.order-filter-table__button {
   padding: 5px 6px;
   min-height: auto;
-}
-
-.order-filter-table__selected-table {
-  width: 100%;
-  border: none;
 }
 
 .order-filter-table__scroll-wrapper {
