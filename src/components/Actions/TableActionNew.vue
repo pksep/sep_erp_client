@@ -83,9 +83,8 @@
         <YTableTd
           class="table-action__td table-action__cell"
           :data-testId="`TableAction-${state.id}-row-${idx}-cell-2`"
-        >
-          {{ new Date(action.createdAt).toLocaleString() }}
-        </YTableTd>
+        />
+        {{ getLocalDate(action.createdAt) }}
 
         <YTableTd
           class="table-action__td table-action__cell"
@@ -122,6 +121,7 @@ import { ITableActionNewProps } from '@/components/Actions/interfaces/interfaces
 import { reactive, useId } from 'vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import { showMessage } from '@/utils';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 defineOptions({
   name: 'TableActionNew'
