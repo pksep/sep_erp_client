@@ -159,9 +159,8 @@ export function getMaterialDeficit() {
    * TODO:
    * 	- Искать приходы по конкретной ЕИ
    */
-  const getDateComing = (item: any, inx: number): string => {
+  const getDateComing = (item: any): string => {
     if (!item?.deliveries?.length) return '-';
-    console.log(inx);
 
     const { deliveries } = item;
     const ds = new Date(deliveries[0]?.date_shipments);

@@ -1130,8 +1130,7 @@ const callPagination = event => {
     filesCount: state.getRemainsCount,
     allFilesLength: state.getRemains.length,
     state: state,
-    scrollElement: '.table-scroll',
-    el: document
+    scrollElement: '.table-scroll'
   });
 };
 

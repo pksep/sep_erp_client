@@ -36,4 +36,5 @@ export interface IMarkResult extends IDataBaseEntity, ModelMarks {
   operation?: Pick<ModelOperation, 'id' | 'description' | 'full_name'>;
   user?: Pick<ModelUser, 'id' | 'tabel' | 'login'>;
   entity?: Pick<ModelEquipment, 'id' | 'name' | 'description'>;
+  entityType?: ActionEntityTypes;
 }

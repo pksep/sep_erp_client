@@ -172,8 +172,7 @@ const callPagination = event => {
     filesCount: state.getRevisionCount,
     allFilesLength: state.getRevisions.length,
     state: state,
-    scrollElement: '.main_container__table-content-history',
-    el: document
+    scrollElement: '.main_container__table-content-history'
   });
 };
 

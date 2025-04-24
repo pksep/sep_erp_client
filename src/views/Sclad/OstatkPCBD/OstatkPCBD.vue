@@ -69,7 +69,6 @@
                 await detalStore.getDetalRemains(data);
               }
             "
-            @clickItem="setDetals"
             @clearItemData="
               () => {
                 detalStore.clearDetal();
@@ -201,10 +200,6 @@ const infoModalProduct = id => {
   if (!id) return false;
   state.parametrs_product = id;
   state.productModalKey = random(1, 999);
-};
-
-const setDetals = async ({ item }) => {
-  console.log(item);
 };
 
 const infoDetal = id => {

@@ -3,10 +3,7 @@
     <h3 data-testid="ScladTrash-Heading-Title">Склад отходов</h3>
     <div data-testid="ScladTrash-Div-DatePicterContainer">
       <div class="block header_block" data-testid="ScladTrash-Div-HeaderBlock">
-        <DatePicterRange
-          @unmount="changeDatePicterRange"
-          data-testid="ScladTrash-DatePicterRange"
-        />
+        <DatePicterRange data-testid="ScladTrash-DatePicterRange" />
       </div>
     </div>
 
@@ -73,13 +70,6 @@
 <script setup lang="ts">
 import DatePicterRange from '@/UI/DatePicterRange';
 import { onMounted } from 'vue';
-/**
- * @TODO функция не реализована.
- * @date 23.07.2024
- */
-const changeDatePicterRange = val => {
-  console.log(val);
-};
 
 onMounted(async () => {});
 </script>

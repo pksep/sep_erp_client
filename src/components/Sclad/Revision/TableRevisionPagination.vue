@@ -310,8 +310,7 @@ const callPagination = event => {
     filesCount: props.totalCount,
     allFilesLength: props.items.length,
     state: state,
-    scrollElement: '.main_container__table-content',
-    el: document
+    scrollElement: '.main_container__table-content'
   });
 };
 

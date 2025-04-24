@@ -42,9 +42,9 @@
     <Loader data-testid="IssueToPull-Loader-Loading" v-if="state.loader" />
     <ModalShComlit
       v-if="state.showShipmentModal && state.selectShipments?.id"
-      :key="state.shipmentKey"
       :shipments_id="state.selectShipments.id"
       :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.selectShipments.id}`"
+      @unmount="state.showShipmentModal = false"
     />
     <ModalShComplitList
       v-if="state.showShComplitModal && state.selectShipments?.id"
@@ -67,7 +67,6 @@ import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit';
 const authStore = useAuthStore();
 const state = reactive({
   loader: false,
-  shipmentKey: random(1, 999),
   shipmentComplitKey: random(1, 999),
   selectShipments: null,
   isPrint: false,
@@ -102,7 +101,6 @@ const openShipment = () => {
     return showMessage('', 'Для начала выберите задачу', 'w');
 
   state.showShipmentModal = true;
-  state.shipmentKey = random(1, 999);
 };
 </script>
 

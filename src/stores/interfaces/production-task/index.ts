@@ -14,6 +14,7 @@ export interface IUpdateProductionTaskData {
   productionTaskId: number;
   production_operation_pos: IProductionTaskPositions[];
   description: string;
+  dueDate: string;
 }
 
 interface IOperationPosition {

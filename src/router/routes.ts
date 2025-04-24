@@ -12,7 +12,6 @@ import Assembly from '@/views/Assembly/Assembly.vue';
 import Metalloworking from '@/views/Metalloworking/Metalloworking.vue';
 import Library from '@/views/Library/Library.vue';
 import ResultWork from '@/views/ResultWork/ResultWork.vue';
-import Issues from '@/views/Issues/Issues.vue';
 import Production from '@/views/Production/Production.vue';
 import ProductionTask from '@/views/Production/ProductionTask/ProductionTask.vue';
 import CreateProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/CreateProductionTask.vue';
@@ -250,11 +249,6 @@ export const routes: RouteRecordRaw[] = [
     name: 'Заказы у поставщиков ',
     component: OrderSuppliers,
     meta: { parent: '/sclad' }
-  },
-  {
-    path: '/issues',
-    name: 'Задачи ',
-    component: Issues
   },
   {
     path: '/resultwork',
