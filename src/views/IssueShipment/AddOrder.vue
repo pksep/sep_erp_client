@@ -634,7 +634,9 @@ onMounted(async () => {
         el => el.id !== Number(parent_id)
       );
     }
-    state.childrens.push(parentShipment);
+    if (parentShipment?.id !== childrens.id) {
+      state.childrens.unshift(childrens);
+    }
     state.parentShipment = parentShipment;
   }
   state.loader = false;
