@@ -261,7 +261,10 @@ const fetchUsersWithPagination = async (): Promise<any> => {
 const paginationFetch = async (): Promise<any> => {
   state.currentPage++;
   const res = await fetchUsersWithPagination();
-  filterUsers();
+
+  if (res.rows?.length) {
+    res.rows?.map(userRes => (state.checked[userRes.id] = false));
+  }
 
   return res;
 };
