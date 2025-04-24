@@ -497,10 +497,6 @@ table.table-yui-kit {
   }
 
   & :deep(.filter__options) {
-    max-height: 176px;
-  }
-
-  & :deep(.filter__options) {
     width: initial;
   }
 }
