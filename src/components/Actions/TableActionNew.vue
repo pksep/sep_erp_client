@@ -69,6 +69,7 @@
         >
           {{ getLocalDate(action.createdAt) }}
         </YTableTd>
+
         <YTableTd
           class="table-action__td table-action__cell"
           :data-testId="`TableAction-${state.id}-row-${idx}-cell-3`"
