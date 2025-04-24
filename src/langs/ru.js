@@ -250,5 +250,20 @@ export default {
     [MonthEnum.october]: 'Октябрь',
     [MonthEnum.november]: 'Ноябрь',
     [MonthEnum.december]: 'Декабрь'
+  },
+  orderFilterTable: {
+    table: {
+      headers: {
+        order: 'Заказ покупателя из задач на отгрузку',
+        urgentDate: 'Дата по срочности',
+        planeDate: 'Дата плановой отгрузки'
+      }
+    },
+    tooltip: {
+      headers: {
+        product: 'Изделие',
+        buyer: 'Покупатель'
+      }
+    }
   }
 };

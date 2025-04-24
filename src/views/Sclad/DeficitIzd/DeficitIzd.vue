@@ -71,6 +71,9 @@
         @update_data="clearAllProducts"
         data-testid="DeficitIzd-ShipmentList"
       />
+
+      <DeficitIzdFilterTable class="deficit-izd__filterTable" />
+
       <div class="scroll-table" data-testid="DeficitIzd-ScrollTable">
         <table id="defizd_table" data-testid="DeficitIzd-ScrollTable-Table">
           <thead
@@ -428,6 +431,7 @@
             </tr>
           </tbody>
         </table>
+
         <div
           class="container__out-btn-control"
           data-testid="`DeficitIzd-Buttons"
@@ -521,6 +525,7 @@ import {
   enumDeficit,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
+import DeficitIzdFilterTable from '@/components/Sclad/DeficitIzd/DeficitIzdFilterTable.vue';
 
 const productStore = useProductStore();
 const authStore = useAuthStore();
@@ -799,5 +804,10 @@ td {
   position: sticky;
   top: 0px;
   background: #b6b6b6;
+}
+
+.deficit-izd__filterTable {
+  width: 443px;
+  --deificiz-izd-filter-table-height: calc(100vh - 272px);
 }
 </style>
