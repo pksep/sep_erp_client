@@ -157,8 +157,8 @@ watch(
   () => {
     const date = getDefaultDate();
     if (
-      state.selectTypeOperation == 'Все' &&
-      state.userInitials == 'Все' &&
+      state.selectTypeOperation === 'Все' &&
+      state.userInitials === 'Все' &&
       areDatesEqual(state.dateRange.start, date.start) &&
       areDatesEqual(state.dateRange.end, date.end)
     ) {
@@ -181,14 +181,18 @@ const clearOneUser = (_: boolean, text: string): void => {
   state.userInitials =
     Array.isArray(state.userInitials) &&
     state.userInitials.filter(initial => initial != text);
+
   state.countUsers--;
+
   state.obj.userIds = state.obj.users
     .filter(user => user.login !== text && state.obj.userIds.includes(user.id))
     .map(user => user.id);
+
   if (state.countUsers < 0) {
     state.obj.userIds = null;
     state.userInitials = 'Все';
   }
+
   state.noOpenModal = true;
 };
 

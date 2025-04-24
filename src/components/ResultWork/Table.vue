@@ -368,7 +368,6 @@ import print from 'print-js';
 import { handleScroll } from '@/utils/pagination';
 import { OperationTime } from '@sep-erp-server/zod-shared';
 
-import { useUsersStore } from '@/stores/users';
 import { useMarkStore } from '@/stores/marks';
 
 import ModalDescription from '@/UI/ModalDescription.vue';
@@ -376,9 +375,11 @@ import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 
 import { ONE_DAY } from '@/utils';
 import type { IRangeForDatePicker } from 'sep-yui';
-import type { IResultWorkTableProps } from './interfaces/interfaces';
+import type {
+  IResultWorkModel,
+  IResultWorkTableProps
+} from './interfaces/interfaces';
 
-const usersStore = useUsersStore();
 const marksStore = useMarkStore();
 
 const props = defineProps<IResultWorkTableProps>();
@@ -395,11 +396,10 @@ const state = reactive({
   },
   openModal: false,
   getMarksCount: computed(() => marksStore.getMarksCount),
-  getMarks: computed(() => marksStore.getMarks),
-  getUsers: computed(() => usersStore.getUsers)
+  getMarks: computed(() => marksStore.getMarks)
 });
 
-const obj = defineModel();
+const obj = defineModel<IResultWorkModel>();
 
 const openDescription = description => {
   state.openModal = true;
@@ -509,14 +509,8 @@ onMounted(async () => {
   marksStore.clearMarksData();
   clearPaginationData();
 
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
-
   state.dateRange = wrapDate(props.dateRange);
   await updateData(obj.value);
-
-  obj.value = {
-    users: state.getUsers
-  };
 
   state.loader = false;
 });
