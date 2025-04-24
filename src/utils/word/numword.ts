@@ -7,7 +7,7 @@
  * @example
  * ```js
  * const days = 5;
- * console.log(`${days} ${numword(days, ['день', 'дня', 'дней'])}`);
+ * console.debug(`${days} ${numword(days, ['день', 'дня', 'дней'])}`);
  * // → 5 дней
  * ```
  */

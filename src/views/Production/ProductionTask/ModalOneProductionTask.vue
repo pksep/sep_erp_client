@@ -29,6 +29,13 @@
                 state.productionTask.details_filters.byOrder.orderId
               "
             />
+            <div
+              data-testid="ModalOneProductionTask-DataPicterContainer"
+              class="calendar-container"
+            >
+              <label>Дата заказа:</label>
+              <YCalendar @change="changeDatePicter" :set-date="state.dueDate" />
+            </div>
             <div data-testid="ModalOneProductionTask-Description-Container">
               <h3 data-testid="ModalOneProductionTask-Description-Header">
                 Примечание
@@ -142,6 +149,7 @@ const state = reactive({
   productionTask: null,
   tOpeartionList: [],
   userPositions: [],
+  dueDate: null,
   getUsers: computed(() => {
     return usersStore.getUsers;
   })
@@ -169,6 +177,7 @@ const updateProductionTask = async () => {
   const result = await productionTaskStore.fetchUpdateProductionTask({
     production_operation_pos: productionOperationPos,
     productionTaskId: props.productionTaskId,
+    dueDate: state.dueDate,
     description: state.productionTask.description
   });
   result
@@ -212,6 +221,11 @@ const printPage = async () => {
   }, 2000);
 };
 
+const changeDatePicter = (date: Date): void => {
+  state.dueDate = date;
+  console.log(date);
+};
+
 onMounted(async () => {
   state.loader = true;
   state.productionTask = await productionTaskStore.fetchProductionTaskById(
@@ -219,6 +233,8 @@ onMounted(async () => {
   );
 
   if (!state.productionTask) destroyModalF();
+
+  state.dueDate = state.productionTask.due_data;
 
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
 
@@ -341,5 +357,10 @@ onMounted(async () => {
   to {
     opacity: 0;
   }
+}
+
+:deep(.date-picker-yui-kit__header-btn) {
+  height: 44px;
+  margin-right: 20px;
 }
 </style>

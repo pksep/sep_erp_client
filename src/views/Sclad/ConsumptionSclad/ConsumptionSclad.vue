@@ -48,7 +48,6 @@
                 <td colspan="8" data-testid="ConsumptionSclad-Td-SearchField">
                   <Search
                     :placeholder="'Поиск по обозначению и наименованию'"
-                    @unmount="keySearch"
                     data-testid="ConsumptionSclad-Search-Main"
                   />
                 </td>
@@ -222,10 +221,6 @@ const renderEntityType = (val: string): any =>
 
 const unmountBasesModal = async (): Promise<void> => {
   await refreshRequst();
-};
-
-const keySearch = (src: string): void => {
-  console.log('keySearch: ', src);
 };
 
 const selectBases = (item: any, e: HTMLElement): void => {

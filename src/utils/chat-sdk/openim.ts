@@ -4,11 +4,11 @@ const OpenIM = getSDK();
 
 function setupOpenIM() {
   OpenIM.on(CbEvents.OnConnecting, () => {
-    console.log('[OpenIM] Connecting...');
+    console.debug('[OpenIM] Connecting...');
   });
 
   OpenIM.on(CbEvents.OnConnectSuccess, () => {
-    console.log('[OpenIM] Connected successfully!');
+    console.debug('[OpenIM] Connected successfully!');
   });
 
   OpenIM.on(CbEvents.OnConnectFailed, err => {

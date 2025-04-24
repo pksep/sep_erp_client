@@ -414,8 +414,7 @@ const callPagination = debounce(async event => {
     filesCount: props.count,
     allFilesLength: props.items.length,
     state: state,
-    scrollElement: '.table-scroll',
-    el: document
+    scrollElement: '.table-scroll'
   });
 }, 300);
 

@@ -43,8 +43,7 @@ const useMarkTable = () => {
       filesCount: getMarksCount.value,
       allFilesLength: getMarks.value.length,
       state: state,
-      scrollElement: '.result-work__table-scroll',
-      el: document
+      scrollElement: '.result-work__table-scroll'
     });
   };
 
