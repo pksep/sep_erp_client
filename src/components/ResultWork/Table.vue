@@ -278,7 +278,7 @@
               <td
                 class="table-yui-kit__td link"
                 data-testid="ResultWork-TbodyRow-Designation"
-                @click="openModalEntity(mark)"
+                @click.stop="openModalEntity(mark)"
                 @dblclick.stop="openModalEntity(mark)"
               >
                 <div class="table-yui-kit__wrapper">
@@ -434,13 +434,6 @@ const state = reactive({
 
 const obj = defineModel<IResultWorkModel>();
 
-// const obj = defineModel<{
-//   users: ModelUser[];
-//   typeOperation: any;
-//   userIds: number[] | null;
-//   updateData: boolean;
-// }>();
-
 const openDescription = description => {
   state.openModal = true;
   state.description = description;
@@ -553,6 +546,7 @@ const printPage = (): void => {
 
 const openModalEntity = (mark): void => {
   state.selectEntityId = mark?.entity?.id;
+  console.log(mark.entity);
   state.showModal[mark.entityType] = true;
 };
 

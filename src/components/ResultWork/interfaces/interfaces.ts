@@ -5,6 +5,7 @@ import type { ModelOperation } from '@sep-erp-server/zod-shared';
 export interface IResultWorkModel {
   typeOperation?: ModelOperation;
   userIds?: Array<number> | null;
+  updateData: boolean;
 }
 
 export interface IResultWorkTableProps {
