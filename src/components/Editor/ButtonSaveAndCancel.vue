@@ -77,7 +77,6 @@
         type="outline"
         @click="openBan"
         size="medium"
-
         :data-testid="`${props.dataTestid}-ButtonsRight-Archive`"
         class="editor-buttons__button"
       >
@@ -92,7 +91,6 @@
         size="medium"
         :data-testid="`${props.dataTestid}-ButtonsRight-CreateCopy`"
         class="editor-buttons__button"
-
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
