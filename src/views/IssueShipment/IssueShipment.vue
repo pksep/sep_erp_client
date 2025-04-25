@@ -1,5 +1,5 @@
 <template>
-  <main>
+  <main data-testid="IssueShipment">
     <h3 data-testid="IssueShipment-Title-ShippingTasks">Задачи на отгрузку</h3>
     <ShipmentsTableBlock
       data-testid="IssueShipment-ShipmentsTableBlock-Main"
