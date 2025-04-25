@@ -137,7 +137,6 @@ const openPopover = (id: number): void => {
 
 const getPopoverOptions = (documentId: number) => {
   const options = [];
-  console.log(documentId);
   if (documentId) {
     options.push({
       value: 'Документы',
