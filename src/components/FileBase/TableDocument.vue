@@ -22,7 +22,10 @@
           </tr>
         </thead>
         <tbody>
-          <template v-for="(doc, inx) in props.documents" :key="doc.id">
+          <template
+            v-for="(doc, inx) in props.documents.filter(d => !d.ban)"
+            :key="doc.id"
+          >
             <tr
               :class="[
                 `table-yui-kit__tr`,
