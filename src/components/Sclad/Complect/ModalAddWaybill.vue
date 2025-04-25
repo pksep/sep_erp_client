@@ -2296,12 +2296,6 @@ const openCbed = (cbed, typeOpen = 'information') => {
   } else return showMessage('', 'Сборка не отправлена в производство', 'w');
 };
 
-const getBuyer = buyerId => {
-  for (const item of state.allBuyer) {
-    if (item.id === buyerId) return item?.name;
-  }
-};
-
 const openShipments = _id => {
   state.keyModalShipments = random(1, 999);
   state.shipmentsId = _id;
