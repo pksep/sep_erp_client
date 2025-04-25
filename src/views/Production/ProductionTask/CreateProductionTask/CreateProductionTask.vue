@@ -28,15 +28,17 @@
       <CommonTable
         v-if="state.productionOperationType === StockOrderType.ass"
         :items="state.getProductionTaskAss"
+        :key="state.getProductionTaskAss.length"
         :type-working="StockOrderType.ass"
-        @unmount-add-position="unmountAddPosition"
+        @unmount-add-position="item => unmountPosition(item, true)"
         data-testid="CreateProductionTask-CommonTable-Ass"
       />
       <CommonTable
         v-if="state.productionOperationType === StockOrderType.metall"
         :items="state.getProductionTaskMo"
         :type-working="StockOrderType.metall"
-        @unmount-add-position="unmountAddPosition"
+        :key="state.getProductionTaskMo.length"
+        @unmount-add-position="item => unmountPosition(item, true)"
         data-testid="CreateProductionTask-CommonTable-Metall"
       />
 
@@ -177,7 +179,10 @@ const arrayByWorkType = (typeWork: StockOrderType) =>
     ? state.uniqueOperationsAss
     : state.uniqueOperationsMo;
 
-const unmountAddPosition = async ({ item, typeWorking: typeWork }) => {
+const unmountPosition = (
+  { item, typeWorking: typeWork },
+  isRemove: boolean = false
+): void => {
   state.selectedPositionPO.push(item);
   // Отображаем список операций
   if (typeWork === StockOrderType.ass) {
@@ -187,6 +192,8 @@ const unmountAddPosition = async ({ item, typeWorking: typeWork }) => {
     state.metaloworkingPositions.push(item);
     state.selectTypeForCreatePZ = StockOrderType.metall;
   }
+
+  if (isRemove) productionTaskStore.removeItemsForGoals(item, typeWork);
 };
 
 const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
@@ -201,7 +208,8 @@ const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
     workingType: filters.productionOperationType,
     childrenByProductionTaskIds: filters.childrenByProductionTaskIds,
     searchStr: filters.searchStr,
-    range: filters.range
+    range: filters.range,
+    typeOperationIds: filters.typeOperationIds
   };
 
   const detailSorting: IDescriptionFilters = {
@@ -211,7 +219,8 @@ const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
     byParents: {
       cbedIds: filters.byParents.cbedIds,
       productIds: filters.byParents.productIds
-    }
+    },
+    typeOperationIds: filters.typeOperationIds
   };
 
   state.historySearch = detailSorting;
@@ -336,6 +345,7 @@ const updateOperationList = (): void => {
 };
 
 const unmountRemovePosition = ({ item }) => {
+  productionTaskStore.addItemsForGoals(item, state.productionOperationType);
   state.selectedPositionPO = state.selectedPositionPO.filter(
     el => el.id !== item.id
   );

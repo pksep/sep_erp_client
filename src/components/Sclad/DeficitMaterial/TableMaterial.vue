@@ -167,7 +167,7 @@
             data-testid="TableMaterial-MaterialTableBody-SearchInputCell"
           >
             <Search
-              :placeholder="'Поиск по Наименованию'"
+              :placeholder="'Поиск по наименованию'"
               @unmount="keySearch"
               data-testid="TableMaterial-MaterialTableBody-SearchInput"
             />
@@ -362,10 +362,11 @@
       :data-testid="`TableMaterial-ModalShipmentsToMaterial${state.shipments_key}`"
     />
     <ModalDescription
-      v-if="state.descriptionKey"
-      :key="state.descriptionKey"
-      :data-testid="`TableMaterial-ModalDescription${state.descriptionKey}`"
+      v-if="state.showDescriptionModal"
+      :open-modal="state.showDescriptionModal"
+      :data-testid="`TableMaterial-ModalDescription`"
       :parametrs="state.description"
+      @close="state.showDescriptionModal = false"
     />
     <Loader
       v-if="state.loader"
@@ -378,16 +379,16 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import ModalShipmentsToMaterial from '@/components/Sclad/DeficitMaterial/ModalShipmentsToMaterial';
-import ModalMaterialParent from '@/components/Sclad/DeficitMaterial/ModalMaterialParent';
-import ModalDescription from '@/UI/ModalDescription';
+import ModalShipmentsToMaterial from '@/components/Sclad/DeficitMaterial/ModalShipmentsToMaterial.vue';
+import ModalMaterialParent from '@/components/Sclad/DeficitMaterial/ModalMaterialParent.vue';
+import ModalDescription from '@/UI/ModalDescription.vue';
 import { reactive, onMounted, computed } from 'vue';
 import { useDeficitStore } from '@/stores/deficit';
 import { useMaterialStore } from '@/stores/material';
 import { ITableMaterialProps } from '@/components/Sclad/DeficitMaterial/interfaces/interfaces';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
 
-const emits = defineEmits(['unmount_material']);
+const emits = defineEmits(['unmount-material']);
 const deficitStore = useDeficitStore();
 const materialStore = useMaterialStore();
 
@@ -413,7 +414,7 @@ const state = reactive({
   e_ptype_material: null,
 
   description: '',
-  descriptionKey: null,
+  showDescriptionModal: false,
 
   loader: false,
   getAllMaterials: computed(() => materialStore.getAllMaterials)
@@ -431,7 +432,7 @@ const setMaterial = (material, span) => {
 
   state.span_material = eSelectSpan(state.span_material, span);
   state.material = material;
-  emits('unmount_material', state.material);
+  emits('unmount-material', state.material);
 };
 
 const openShipmentsModal = async material => {
@@ -457,8 +458,8 @@ const keySearch = str => {
   materialStore.searchMaterialMutation(str);
 };
 
-const openDescription = description => {
-  state.descriptionKey = random(1, 999);
+const openDescription = (description: string) => {
+  state.showDescriptionModal = true;
   state.description = description;
 };
 

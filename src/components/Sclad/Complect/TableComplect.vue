@@ -460,10 +460,11 @@
         :data-testid="`TableComplect-TableComplect-ModalOperationPath${state.ass_props.id}`"
       />
       <ModalDescription
-        v-if="state.descriptionKey"
-        :key="state.descriptionKey"
+        v-if="state.modalDescription"
+        :open-modal="state.modalDescription"
         :parametrs="state.description"
-        :data-testid="`TableComplect-TableComplect-ModalDescription${state.descriptionKey}`"
+        :data-testid="`TableComplect-TableComplect-ModalDescription`"
+        @close="state.modalDescription = false"
       />
       <ModalCbed
         :id="state.parametrs_cbed"
@@ -489,7 +490,7 @@
         :key="state.actionModalKey"
         :type="ActionEntityTypes.assembly_kit"
         :object_id="state.selectedAssemblyToShowHistory?.id"
-        :name="`Скомплектованный набор`"
+        :name="[]"
         data-testid="ModalShipments-ShipmentDetails-ModalHistoryAction"
       />
       <Loader
@@ -511,15 +512,15 @@ import {
   ActionEntityTypes
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import ModalDescription from '@/UI/ModalDescription';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
-import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject';
+import ModalDescription from '@/UI/ModalDescription.vue';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill.vue';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ShipmentList from '@/components/IssueShipment/ShipmentsListTable.vue';
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
+import ModalDeficitForObject from '@/components/Sclad/Complect/ModalDeficitForObject.vue';
 
 import {
   reactive,
@@ -539,7 +540,7 @@ import {
   eSelectSpan
 } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
-import ModalHistoryAction from '@/components/ModalHistoryAction.vue';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
@@ -582,7 +583,7 @@ const state = reactive({
   keyOperationPathModal: 0,
   ass_props: null,
   description: '',
-  descriptionKey: null,
+  modalDescription: false,
 
   parametrs_cbed: null,
   informModalKey: null,
@@ -723,9 +724,9 @@ const returnStatusHandle = (status, precent = 0) => {
   return returnStatus(status, precent);
 };
 
-const openDescription = description => {
+const openDescription = (description: string) => {
+  state.modalDescription = true;
   state.description = description;
-  state.descriptionKey = random(1, 999);
 };
 
 const openHistory = assKit => {
@@ -842,8 +843,7 @@ const callPagination = event => {
     filesCount: state.getAssemblesCount,
     allFilesLength: state.getAssembles.length,
     state: state,
-    scrollElement: '.table-scroll__listener',
-    el: document
+    scrollElement: '.table-scroll__listener'
   });
 };
 

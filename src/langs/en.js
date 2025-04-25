@@ -1,12 +1,30 @@
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { MonthEnum } from '@/utils/enums';
+import {
+  ActionEntityTypes,
+  EnumRequisitesUserType
+} from '@sep-erp-server/zod-shared';
 
 export default {
   views: {
     settings: {
-      unitsOfMeasurement: 'Units of measurement'
+      unitsOfMeasurement: 'Units of measurement',
+      technologicalProcessOperations: 'Technological process operations',
+      priceHors: 'Standard hourly rate',
+      uthetWorkTime: 'Time tracking'
+    },
+    profile: 'My profile'
+  },
+  roles: {
+    title: {
+      base: 'Base',
+      production: 'Production',
+      storage: 'Storage',
+      others: 'Others',
+      settings: 'Settings'
     }
   },
   leftMenu: {
+    generalPage: 'Main',
     products: 'NPO Avtomotiv products',
     results: 'Performance results',
     library: 'Library',
@@ -29,7 +47,9 @@ export default {
     reclamation: 'Reclamation',
     archive: 'Archive',
     production: 'Production',
-    actions: 'Actions'
+    action: 'Actions',
+    contacts: 'Contacts',
+    companies: 'Companies'
   },
   production: {
     metalworking: 'Metalworking',
@@ -127,17 +147,20 @@ export default {
     pcs: 'pcs',
     l: 'l',
     m3: 'm3',
-    'square meter': 'square meter',
-    day: 'day',
-    meter: 'meter',
-    millimeter: 'millimeter',
-    kilogram: 'kilogram',
-    'kg per cubic meter': 'kg per cubic metre',
-    piece: 'piece',
-    liter: 'liter',
-    'cubic meter': 'cubic meter'
+    'square meter': 'Square meter',
+    day: 'Day',
+    meter: 'Meter',
+    millimeter: 'Millimeter',
+    kilogram: 'Kilogram',
+    'kg per cubic meter': 'Kg per cubic metre',
+    piece: 'Piece',
+    liter: 'Liter',
+    'cubic meter': 'Cubic meter',
+    'full record': 'Full record',
+    'short record': 'Short record'
   },
   entityNames: {
+    all: 'All',
     [ActionEntityTypes.product]: 'Product',
     [ActionEntityTypes.cbed]: 'Assembly Unit',
     [ActionEntityTypes.rack]: 'Rack',
@@ -168,5 +191,63 @@ export default {
     [ActionEntityTypes.deliveries]: 'Deliveries',
     [ActionEntityTypes.production_task]: 'Production Task',
     [ActionEntityTypes.type_operation]: 'Type Operation'
+  },
+  staff: {
+    table: {
+      headers: {
+        tabel: 'Tabel number',
+        jobTitle: 'Job title',
+        fullName: 'Full name'
+      }
+    },
+    requisites: {
+      [EnumRequisitesUserType.addres]: 'Permanent address',
+      // функция транслита работает только в нижнем регистре
+      [EnumRequisitesUserType.adressProps.toLowerCase()]:
+        'Address of registration',
+      [EnumRequisitesUserType.email]: 'Email',
+      [EnumRequisitesUserType.phone]: 'Phone',
+      [EnumRequisitesUserType.telegram]: 'Telegram',
+      [EnumRequisitesUserType.other]: 'Other'
+    }
+  },
+  technologicalProcessOperations: {
+    table: {
+      headers: {
+        nameOperation: 'Operation name',
+        accounting: 'Employee output accounting in standard hours',
+        others: 'Other parameters',
+        preparatory: 'Preparatory',
+        auxiliary: 'Auxiliary',
+        main: 'Main',
+        CHPU: 'CNC',
+        cutCicrle: 'Circle/profile cutting',
+        cutList: 'Sheet cutting',
+        responsible: 'Responsible persons'
+      }
+    }
+  },
+  uthetWorkTime: {
+    table: {
+      headers: {
+        mounth: 'Месяц',
+        countWorkDay: 'Number of working days',
+        workHours: 'Working hours'
+      }
+    }
+  },
+  months: {
+    [MonthEnum.january]: 'January',
+    [MonthEnum.february]: 'February',
+    [MonthEnum.march]: 'March',
+    [MonthEnum.april]: 'April',
+    [MonthEnum.may]: 'May',
+    [MonthEnum.june]: 'June',
+    [MonthEnum.july]: 'July',
+    [MonthEnum.august]: 'August',
+    [MonthEnum.september]: 'September',
+    [MonthEnum.october]: 'October',
+    [MonthEnum.november]: 'November',
+    [MonthEnum.december]: 'December'
   }
 };

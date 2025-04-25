@@ -136,8 +136,8 @@
  */
 
 import { random } from 'lodash';
-import ModalInformation from '@/components/Equipment/ModalInformation';
-import DynamicComponentTable from '@/UI/DynamicComponentTable';
+import ModalInformation from '@/components/Equipment/ModalInformation.vue';
+import DynamicComponentTable from '@/UI/DynamicComponentTable.vue';
 import { computed, onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
@@ -149,7 +149,7 @@ const usersStore = useUsersStore();
 const equipmentStore = useEquipmentStore();
 const authStore = useAuthStore();
 
-const emits = defineEmits(['unmount_eq']);
+const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 const props = withDefaults(defineProps<IModalBaseEquipmentProps>(), {});
@@ -204,7 +204,7 @@ const addEquipmentToList = () => {
 };
 const returnOneEquipment = () => {
   if (!state.equipment) return 0;
-  emits('unmount_eq', state.equipment);
+  emits('unmount', state.equipment);
   return destroyModalF();
 };
 const delEQ = id => {
@@ -213,7 +213,7 @@ const delEQ = id => {
 };
 const addEquipment = () => {
   destroyModalF();
-  emits('unmount_eq', {
+  emits('unmount', {
     equipmentListId: state.equipmentListId,
     equipmentList: state.equipmentList
   });

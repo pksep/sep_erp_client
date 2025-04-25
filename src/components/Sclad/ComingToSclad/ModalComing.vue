@@ -628,15 +628,14 @@
  * Кликнул на "создать приход"
  */
 
-import ModalKitsList from '@/components/Sclad/ComingToSclad/ModalKitsList';
+import ModalKitsList from '@/components/Sclad/ComingToSclad/ModalKitsList.vue';
 import { showMessage } from '@/utils/';
-import ModalNewPosition from '@/components/Sclad/ComingToSclad/ModalNewPosition';
+import ModalNewPosition from '@/components/Sclad/ComingToSclad/ModalNewPosition.vue';
 import { random, toNumber } from 'lodash';
-import ModalAddFile from '@/components/FileBase/ModalAddFile';
-import SelectTypeComing from '@/components/Sclad/SelectTypeComing';
-import ModalProvider from '@/components/BaseProvider/ModalProvider';
+import ModalAddFile from '@/components/FileBase/ModalAddFile.vue';
+import SelectTypeComing from '@/components/Sclad/SelectTypeComing.vue';
+import ModalProvider from '@/components/BaseProvider/ModalProvider.vue';
 import { useAssembleStore } from '@/stores/assemble';
-import { useProvidersStore } from '@/stores/providers';
 import { onMounted, reactive, computed, watch } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import { useAuthStore } from '@/stores/auth';
@@ -644,8 +643,8 @@ import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useMaterialStore } from '@/stores/material';
 import { IModalComingProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 
-import ModalComingTableMetaloworking from '@/components/Sclad/ComingToSclad/ModalComingTable';
-import ModalComingTableAssemble from '@/components/Sclad/ComingToSclad/ModalComingTable';
+import ModalComingTableMetaloworking from '@/components/Sclad/ComingToSclad/ModalComingTable.vue';
+import ModalComingTableAssemble from '@/components/Sclad/ComingToSclad/ModalComingTable.vue';
 import {
   IProductList,
   PositionItemType,
@@ -658,11 +657,14 @@ import {
   returnTypePosition,
   ActionEntityTypes
 } from '@sep-erp-server/zod-shared';
+import { useWaybillsStore } from '@/stores/waybills';
+import { useDeliveriesStore } from '@/stores/deliveries';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
-const providerStore = useProvidersStore();
+const waybillsStore = useWaybillsStore();
+const deliveriesStore = useDeliveriesStore();
 const metalWorkingStore = useMetalworkingStore();
 
 const emits = defineEmits(['unmount']);
@@ -702,7 +704,7 @@ const state = reactive({
   typeComing: '',
   kitsListKey: null,
   selectAssembly: null,
-  getAllDeliveries: computed(() => providerStore.getAllDeliveries),
+  getAllDeliveries: computed(() => deliveriesStore.getAllDeliveries),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   getMetaloworkingsCount: computed(
     () => metalWorkingStore.getMetaloworkingsCount
@@ -933,7 +935,7 @@ const pushToServer = async () => {
   state.formData.append('typeComing', state.typeComing);
 
   state.loader = true;
-  await providerStore.fetchPushWaybillCreate(state.formData);
+  await waybillsStore.fetchPushWaybillCreate(state.formData);
   state.loader = false;
 
   destroyModalF();
@@ -1078,7 +1080,7 @@ const editSum = (inx, val) => {
 
 onMounted(async () => {
   state.loader = true;
-  await providerStore.fetchGetDeliveriesComing();
+  await deliveriesStore.fetchGetDeliveriesComing();
   editVariable();
   state.loader = false;
 });

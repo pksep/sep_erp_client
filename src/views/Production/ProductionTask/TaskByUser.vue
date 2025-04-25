@@ -46,7 +46,10 @@ const productionTaskStore = useProductionTaskStore();
 
 const state = reactive({
   loader: true,
-  data: []
+  data: {
+    positions: [],
+    user: { login: '' }
+  }
 });
 
 const printPage = (): void => {
@@ -54,6 +57,7 @@ const printPage = (): void => {
     printable: 'print-content',
     type: 'html',
     targetStyles: ['*'],
+    ignoreElements: ['add-marks'],
     documentTitle: 'Производственное задание',
     font_size: '10pt'
   });

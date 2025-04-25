@@ -5,33 +5,38 @@ import { IHandleScroll } from './types/types';
  * что был до загрузки дополнительных элементов
  * @param savedScrollTop
  * @param scrollElement
- * @param el
+ * @param doc
  */
-const scrollUp = (savedScrollTop: number, scrollElement: string, el: any) => {
-  const scrollBlock = el.querySelector(scrollElement);
+const scrollUp = (
+  savedScrollTop: number,
+  scrollElement: string,
+  doc: Document | HTMLElement
+): void => {
+  const scrollBlock = doc.querySelector(scrollElement);
   scrollBlock.scrollTop = savedScrollTop;
 };
 
 /**
  * Реализация функции бесконечной пагинации
  */
-const handleScroll = async (data: IHandleScroll) => {
+const handleScroll = async (data: IHandleScroll): Promise<void> => {
   if (data.state.isScrolling) return;
 
-  const scrollBlock: any = data.event.target;
+  const scrollBlock = data.event.target as HTMLElement;
   const scrollBottom =
     scrollBlock.scrollHeight - scrollBlock.clientHeight - scrollBlock.scrollTop;
   const currentScrollTop = scrollBlock.scrollTop;
-  const shoouldFetchFiles =
+  const shouldFetchFiles =
     scrollBottom < scrollBlock.clientHeight * 0.15 &&
     data.filesCount > data.allFilesLength;
-  if (shoouldFetchFiles) {
+
+  if (shouldFetchFiles) {
     data.state.isScrolling = true;
     await data.fetchFunction();
-    scrollUp(currentScrollTop, data.scrollElement, data.el);
-    data.state.isScrolling = false;
-  } else {
-    data.state.isScrolling = false;
+    scrollUp(currentScrollTop, data.scrollElement, data.doc || document);
+    setTimeout(() => {
+      data.state.isScrolling = false;
+    }, 300);
   }
 };
 

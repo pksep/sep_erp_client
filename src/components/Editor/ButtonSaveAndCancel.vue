@@ -1,0 +1,183 @@
+<template>
+  <div class="editor-buttons">
+    <div class="editor-button__center">
+      <YButton @click="exit" type="outline" size="medium"> Отменить </YButton>
+      <YButton @click="save" size="medium"> Сохранить </YButton>
+    </div>
+    <div
+      class="editor-button__right"
+      v-if="props.type === ActionEntityTypes.shipment"
+    >
+      <YButton
+        v-if="props.action === ActionsEnum.update"
+        type="outline"
+        class="editor-buttons__button"
+        @click="emits('print')"
+        size="medium"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="printer" />
+        </template>
+        Печать
+      </YButton>
+      <YButton
+        v-if="props.action === ActionsEnum.update"
+        type="outline"
+        class="editor-buttons__button"
+        @click="openBan"
+        size="medium"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="archive" />
+        </template>
+        Архив
+      </YButton>
+      <YButton
+        v-if="props.action === ActionsEnum.update"
+        type="outline"
+        class="editor-buttons__button"
+        @click="addOrderInProduct"
+        size="medium"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="plus16" />
+        </template>
+        Добавить новое изделие к заказу
+      </YButton>
+    </div>
+    <div
+      class="editor-button__right"
+      v-if="
+        props.action === ActionsEnum.update &&
+        props.type !== ActionEntityTypes.shipment
+      "
+    >
+      <YButton
+        type="outline"
+        @click="openBan"
+        size="medium"
+        class="editor-buttons__button"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="archive" />
+        </template>
+        Архив
+      </YButton>
+
+      <YButton
+        type="outline"
+        @click="createCopy"
+        size="medium"
+        class="editor-buttons__button"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="plus" />
+        </template>
+        Создать копированием
+      </YButton>
+    </div>
+  </div>
+  <BanDialog
+    :dialogOpen="state.banDialogOpen"
+    :name="props.name"
+    @ban="banned"
+    @cancel="val => (state.banDialogOpen = val)"
+  />
+</template>
+
+<script setup lang="ts">
+import { useRoute, useRouter } from 'vue-router';
+import { reactive, ref } from 'vue';
+import { useNavigationStore } from '@/stores/navigation';
+import { ActionsEnum } from '@/layouts/enums/enums';
+import type { IButtonSaveAndCancelProps } from './interfaces/interfaces';
+import { useBanItem } from '@/extensions/use-ban-item';
+import BanDialog from '@/UI/BanDialog';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+
+const props = defineProps<IButtonSaveAndCancelProps>();
+
+const state = reactive({
+  banDialogOpen: false
+});
+
+const navigationStore = useNavigationStore();
+const router = useRouter();
+const route = useRoute();
+const id = ref(+route.params.id);
+
+const emits = defineEmits(['save', 'print']);
+
+const exit = (): void => {
+  router.push(props.exitPath);
+  navigationStore.delitPathNavigate(route.path);
+};
+
+const openBan = (): void => {
+  state.banDialogOpen = true;
+};
+
+const banned = () => {
+  useBanItem(props.type, id.value);
+  state.banDialogOpen = false;
+  exit();
+};
+
+const createCopy = async () => {
+  await router.push({ path: `/` });
+  await router.push({ path: `/${props.type}/edit/true/${id.value}` });
+};
+
+const addOrderInProduct = async () => {
+  await router.push({ path: `/` });
+  await router.push({ path: `/addorder/false/${props.parentId}/0` });
+};
+
+const save = () => emits('save');
+</script>
+
+<style>
+.editor-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-content: center;
+  padding: 15px;
+  height: 80px;
+  background: var(--white);
+  box-shadow: 0 0 22px 0 #00000012;
+  position: fixed;
+  bottom: 20px;
+  left: 250px;
+  right: 24px;
+  width: calc(100vw - 274px);
+  z-index: 2;
+  border-radius: 10px;
+
+  & > div {
+    height: 50px;
+  }
+}
+
+.editor-button__center {
+  display: grid;
+  gap: 20px;
+  grid-auto-flow: column;
+  grid-column-start: 2;
+  justify-self: center;
+}
+
+.editor-button__right {
+  display: grid;
+  grid-auto-flow: column;
+  grid-column-start: 3;
+  gap: 18px;
+  justify-self: end;
+}
+button.editor-buttons__button.button-yui-kit {
+  gap: 10px;
+}
+
+.editor-buttons__button svg {
+  display: flex;
+}
+</style>

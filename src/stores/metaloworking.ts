@@ -1,6 +1,5 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import { GetByTypeOperationDto } from '@/stores/dto/metalloworking/get-by-typeoperation.dto';
 import { GetMetaloworkingByOperationPaginationDto } from './dto/metalloworking/get-metallworking-operation-pagination.dto';
 import { UpdateMetalloWorkingMarkDto } from './dto/metalloworking/update-metalloworking-mark.dto';
 import { GetMetaloworkingComingDto } from './dto/metalloworking/metaloworking-coming.dto';
@@ -200,7 +199,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
           });
         }
       } catch (err) {
-        console.log(err);
+        console.error(err);
       }
 
       this._metaloworkings = arr;

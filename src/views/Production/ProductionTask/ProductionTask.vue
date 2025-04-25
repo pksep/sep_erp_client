@@ -32,14 +32,35 @@
         <h3 data-testid="ProductionTask-ContentContainer-H3">
           Таблица производственных заданий
         </h3>
-        <TaskTable
-          :items="state.getProductionTask"
-          @unmount-click="selectRows"
-          @unmount-dbclick="dbClickRows"
-          @change-status="changeStatus"
-          :show-status="true"
-          data-testid="ProductionTask-TaskTable"
-        />
+        <div>
+          Статус:
+          <select
+            class="select"
+            v-model="state.status"
+            data-testid="ProductionTask-StatusSelect"
+          >
+            <option
+              v-for="status in Object.values(StatusProductionTaskEnum)"
+              :key="status"
+              :value="status"
+              data-testid="TaskTable-Td-StatusOption"
+            >
+              {{ status }}
+            </option>
+          </select>
+        </div>
+        <div>
+          <TaskTable
+            @unmount-click="selectRows"
+            @unmount-dbclick="dbClickRows"
+            @change-status="changeStatus"
+            @update-data="filterByProductionTask"
+            :status="state.status"
+            :show-status="true"
+            :style="'width: 100%; height: 600px;'"
+            data-testid="ProductionTask-TaskTable"
+          />
+        </div>
       </div>
       <div
         class="right-container"
@@ -113,6 +134,7 @@ import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOnePr
 import random from 'lodash';
 import {
   ModelProductionTask,
+  StatusProductionTaskEnum,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
 import { GetTOperationsListDto } from '@/stores/interfaces/production-task';
@@ -134,13 +156,15 @@ const state = reactive({
     return usersStore.getUsers;
   }),
 
-  loader: true,
+  loader: false,
 
   selectProductionTaskId: null,
   modalProductionTaskKey: null,
 
   tOperationMetallList: [],
   tOpeartionAssemblyList: [],
+
+  status: StatusProductionTaskEnum.active,
 
   keyModalProductionType: null
 });
@@ -288,16 +312,7 @@ const selectedProductionType = (type: StockOrderType) => {
 };
 
 onMounted(async () => {
-  productionTaskStore.cleanProductionTask();
-
-  await productionTaskStore.fetchGetProductionTaskPagination({
-    page: 1
-  });
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
-
-  await filterByProductionTask();
-
-  state.loader = false;
 });
 </script>
 
@@ -317,10 +332,8 @@ onMounted(async () => {
   justify-content: space-between;
   width: 100%;
 }
-.content-container > .task-container {
-  width: 50%;
-}
+
 .right-container {
-  width: 48%;
+  width: 50%;
 }
 </style>

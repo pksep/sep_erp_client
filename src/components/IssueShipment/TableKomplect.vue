@@ -93,7 +93,7 @@
         <tr v-if="props.is_search" data-testid="TableKomplect-Header-SearchRow">
           <th colspan="4" data-testid="TableKomplect-TableRow-SearchHeader">
             <Search
-              :placeholder="'Поиск по Номеру заказа, артиклу или наименованию'"
+              :placeholder="'Поиск по номеру заказа, артиклу или наименованию'"
               @unmount="keySearch"
               data-testid="TableKomplect-TableRow-SearchInput"
             />
@@ -348,9 +348,10 @@
     </table>
     <ModalDescription
       v-if="state.showDescriptionModal"
-      :key="state.descriptionKey"
+      :open-modal="state.showDescriptionModal"
       :parametrs="state.description"
-      :data-testid="`TableKomplect-ModalDescription${state.descriptionKey}`"
+      :data-testid="`TableKomplect-ModalDescription`"
+      @close="state.showDescriptionModal = false"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"
@@ -417,7 +418,6 @@ const state = reactive({
   komplect_generate_key: random(1, 999),
 
   showDescriptionModal: false,
-  descriptionKey: random(1, 999),
   description: '',
 
   itemFiles: [],
@@ -500,9 +500,8 @@ const setShipments = (shipments, e) => {
   emit('unmount', state.selectShipments);
 };
 
-const openDescription = description => {
+const openDescription = (description: string) => {
   state.showDescriptionModal = true;
-  state.descriptionKey = random(1, 999);
   state.description = description;
 };
 

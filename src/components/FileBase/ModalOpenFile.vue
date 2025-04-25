@@ -1,335 +1,204 @@
 <template>
-  <div class="right-menu-modal" :data-testid="props.dataTestid">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="FileCard-CloseButton"
-    ></div>
-    <div :class="destroyModalRight" data-testid="FileCard-ContentContainer">
-      <div :style="hiddens" data-testid="FileCard-FileContent">
-        <h3 data-testid="FileCard-Title">Карточка файла</h3>
-        <div
-          class="block"
-          v-if="state.file.length"
-          data-testid="FileCard-FileBlock"
+  <YModal :open="state.openModal" @close="closeModal" class="file-modal">
+    <section class="file-modal__content">
+      <h3 class="file-modal__content__title">Карточка файла</h3>
+      <div class="file-modal__content__btns">
+        <YButton size="small" @click="handleOpen(state.urlImg)">
+          Открыть
+        </YButton>
+        <YButton size="small" @click="handleDownload(state.urlImg)">
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="upload-cloud" />
+          </template>
+          Скачать
+        </YButton>
+        <YButton
+          size="small"
+          @click="printDocument(state.urlImg, state.typeDocument)"
+          :disabled="!printableFormats.includes(state.typeFile.name)"
         >
-          <div data-testid="FileCard-DocumentsLibrary">
-            <h4 data-testid="FileCard-DocumentsLibrary-Title">
-              Библиотека документов
-            </h4>
-            <div data-testid="FileCard-DocumentsLibrary-Content">
-              <div
-                class="span-type-files-pdf"
-                v-if="state.docType?.typename == 'docx'"
-                data-testid="FileCard-DocumentsLibrary-DocxViewer"
-              >
-                <iframe
-                  id="viewer-frame-pdf"
-                  :src="`https://docs.google.com/viewer?url=${state.urlImg}&embedded=true`"
-                  frameborder="0"
-                  scrolling="no"
-                  data-testid="FileCard-DocumentsLibrary-DocxIframe"
-                ></iframe>
-              </div>
-              <div
-                class="span-type-files-pdf"
-                v-if="state.docType?.typename == 'pdf'"
-                data-testid="FileCard-DocumentsLibrary-PdfViewer"
-              >
-                <iframe
-                  id="viewer-frame-pdf"
-                  :src="state.urlImg"
-                  frameborder="0"
-                  scrolling="no"
-                  data-testid="FileCard-DocumentsLibrary-PdfIframe"
-                ></iframe>
-              </div>
-              <div
-                class="fb-img-block"
-                v-if="
-                  state.docType?.type == 'doc' &&
-                  state.docType?.typename != 'pdf' &&
-                  state.docType?.typename != 'docx'
-                "
-                data-testid="FileCard-DocumentsLibrary-OtherDocViewer"
-              >
-                <span
-                  class="span-type-files"
-                  data-testid="FileCard-DocumentsLibrary-OtherDocSpan"
-                >
-                  .{{ state.docType?.typename }}
-                </span>
-              </div>
-              <div
-                class="fb-img-block"
-                v-if="state.docType?.type == 'img'"
-                data-testid="FileCard-DocumentsLibrary-ImageViewer"
-              >
-                <div
-                  class="imgShow-modal-div"
-                  data-testid="FileCard-DocumentsLibrary-ImageDiv"
-                >
-                  <img
-                    class="imgShow-modal"
-                    :src="state.urlImg"
-                    alt=""
-                    data-testid="FileCard-DocumentsLibrary-Image"
-                  />
-                </div>
-              </div>
-              <div
-                class="fb-img-block"
-                v-if="state.docType?.type == 'movi'"
-                data-testid="FileCard-DocumentsLibrary-VideoViewer"
-              >
-                <div
-                  class="imgShow-modal-div"
-                  data-testid="FileCard-DocumentsLibrary-VideoDiv"
-                >
-                  <video
-                    controls="controls"
-                    data-testid="FileCard-DocumentsLibrary-Video"
-                  >
-                    <source
-                      :src="state.urlImg"
-                      data-testid="FileCard-DocumentsLibrary-VideoSource"
-                    />
-                  </video>
-                </div>
-              </div>
-              <div
-                class="slider"
-                v-if="state.file.length > 1"
-                data-testid="FileCard-Slider"
-              >
-                <span data-testid="FileCard-Slider-CurrentIndex">
-                  {{ state.file_increment }} / {{ state.file.length - 1 }}
-                </span>
-                <span
-                  class="btn-small btn-add abnf"
-                  @click="nextFile"
-                  data-testid="FileCard-Slider-NextButton"
-                >
-                  Следующий
-                </span>
-              </div>
-              <table data-testid="FileCard-FileInfoTable">
-                <thead>
-                  <tr>
-                    <th data-testid="FileCard-FileInfoTable-Header">Файл</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td data-testid="FileCard-FileInfoTable-FileName">
-                      {{
-                        state.file[state.file_increment]
-                          ? state.file[state.file_increment].name
-                          : ''
-                      }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-              <div class="btn-control" data-testid="FileCard-ButtonControl">
-                <button
-                  class="btn-small"
-                  v-if="
-                    state.hasAcess && props.parametrs.type_open_modal == 'edit'
-                  "
-                  @click="e => edit(e.target)"
-                  data-testid="FileCard-ButtonControl-EditButton"
-                >
-                  Редактировать
-                </button>
-                <button
-                  class="btn-small"
-                  v-if="
-                    state.docType?.type == 'img' ||
-                    state.docType?.typename == 'pdf'
-                  "
-                  @click="printDocument(state.urlImg, state.docType?.typename)"
-                  data-testid="FileCard-ButtonControl-PrintButton"
-                >
-                  На печать
-                </button>
-                <button
-                  class="btn-small"
-                  v-if="state.file && state.file.length > 1"
-                  @click="printAllDoc"
-                  data-testid="FileCard-ButtonControl-PrintAllButton"
-                >
-                  Печать всего
-                </button>
-                <button
-                  class="btn-small"
-                  @click="openfile(state.urlImg)"
-                  data-testid="FileCard-ButtonControl-OpenDownloadButton"
-                >
-                  Открыть / Скачать
-                </button>
-              </div>
-              <div
-                class="main-fb-modal-block"
-                v-if="!state.is_edit"
-                data-testid="FileCard-DetailsBlock"
-              >
-                <div
-                  class="left-block"
-                  data-testid="FileCard-DetailsBlock-Left"
-                >
-                  <h4 data-testid="FileCard-DetailsBlock-Left-DetailsTitle">
-                    Детальная информация
-                  </h4>
-                  <p data-testid="FileCard-DetailsBlock-Left-FileType">
-                    <b>Файл: </b><span> {{ state.docType?.typename }}</span>
-                  </p>
-                  <p data-testid="FileCard-DetailsBlock-Left-Responsible">
-                    <b>Ответственный: </b>
-                    <span>{{ state.responsible_name }}</span>
-                  </p>
-                  <p data-testid="FileCard-DetailsBlock-Left-Version">
-                    <b>Версия: </b>
-                    <span>
-                      {{
-                        state.file[state.file_increment]
-                          ? state.file[state.file_increment].version
-                          : ''
-                      }}
-                    </span>
-                  </p>
-                  <p data-testid="FileCard-DetailsBlock-Left-Type">
-                    <b>Тип: </b
-                    ><span>
-                      {{
-                        state.file[state.file_increment]
-                          ? state.file[state.file_increment].type
-                          : ''
-                      }}</span
-                    >
-                  </p>
-                  <p
-                    @click="changeAvaFile(state.file[state.file_increment])"
-                    data-testid="FileCard-DetailsBlock-Left-PrimaryCheckbox"
-                  >
-                    <label class="label">Главный: </label>
-                    <span>
-                      <input
-                        type="checkbox"
-                        v-model="state.file[state.file_increment].ava"
-                        data-testid="FileCard-DetailsBlock-Left-PrimaryInput"
-                      />
-                    </span>
-                  </p>
-                  <h4 data-testid="FileCard-DetailsBlock-Left-BelongingTitle">
-                    Принадлежность
-                  </h4>
-                  <span
-                    data-testid="FileCard-DetailsBlock-Left-Belonging"
-                  ></span>
-                </div>
-                <div
-                  class="right-block"
-                  data-testid="FileCard-DetailsBlock-Right"
-                >
-                  <h4 data-testid="FileCard-DetailsBlock-Right-NoteTitle">
-                    Примечание
-                  </h4>
-                  <textarea
-                    maxlength="250"
-                    cols="30"
-                    rows="10"
-                    :value="
-                      state.file[state.file_increment]
-                        ? state.file[state.file_increment].description
-                        : ''
-                    "
-                    data-testid="FileCard-DetailsBlock-Right-NoteTextarea"
-                  ></textarea>
-                  <h4 data-testid="FileCard-DetailsBlock-Right-HistoryTitle">
-                    История изменений
-                  </h4>
-                  <button
-                    class="btn-small"
-                    data-testid="FileCard-DetailsBlock-Right-HistoryButton"
-                  >
-                    Просмотреть другие версии документа
-                  </button>
-                </div>
-              </div>
-              <div
-                class="main-fb-modal-block"
-                v-else
-                data-testid="FileCard-EditBlock"
-              >
-                <div data-testid="FileCard-EditBlockForm">
-                  <p data-testid="FileCard-EditBlockForm-Name">
-                    <span>Наименование: </span>
-                    <input
-                      type="text"
-                      v-model="state.name"
-                      data-testid="FileCard-EditBlockForm-NameInput"
-                    />
-                  </p>
-                  <p data-testid="FileCard-EditBlockForm-Version">
-                    <span>Версия: </span>
-                    <input
-                      type="text"
-                      v-model="state.version"
-                      data-testid="FileCard-EditBlockForm-VersionInput"
-                    />
-                  </p>
-                  <p data-testid="FileCard-EditBlockForm-Type">
-                    <span>Тип:</span>
-                    <select
-                      v-model="state.type_document"
-                      class="select-small"
-                      data-testid="FileCard-EditBlockForm-TypeSelect"
-                    >
-                      <option
-                        v-for="docs of state.typeDocs"
-                        :key="docs"
-                        :data-testid="`FileCard-EditBlockForm-TypeOption${toPascalCase(docs)}`"
-                      >
-                        {{ docs }}
-                      </option>
-                    </select>
-                  </p>
-                  <p data-testid="FileCard-EditBlockForm-Responsible">
-                    <span>Ответственный: </span>
-                    <select
-                      v-model="state.responsible_user_id"
-                      class="select-small"
-                      data-testid="FileCard-EditBlockForm-ResponsibleSelect"
-                    >
-                      <option
-                        v-for="user of state.getUsers"
-                        :key="user"
-                        :value="user.id"
-                        :data-testid="`FileCard-EditBlockForm-ResponsibleOption${user.id}`"
-                      >
-                        {{ user.login }}
-                      </option>
-                    </select>
-                  </p>
-                  <h3 data-testid="FileCard-EditBlockForm-DescriptionTitle">
-                    Описание:
-                  </h3>
-                  <textarea
-                    maxlength="250"
-                    cols="30"
-                    rows="10"
-                    v-model="state.description"
-                    data-testid="FileCard-EditBlockForm-DescriptionTextarea"
-                  ></textarea>
-                </div>
-              </div>
-            </div>
+          <template v-slot:left-icon>
+            <YIcon width="16" height="16" name="printer" />
+          </template>
+          Печать
+        </YButton>
+      </div>
+
+      <YPicture
+        class="file-modal__content__picture"
+        :type="state.typeFile?.get"
+        :url="state.urlImg"
+        :alt="state.name"
+        :caption="
+          state.typeFile?.get != 'img' ? `.${state.typeFile?.name}` : null
+        "
+      />
+
+      <div class="file-modal__content__file-name">
+        <span class="file-modal__content__file-name__title">Файл: </span>
+        <span class="file-modal__content__file-name__content">
+          {{ state.name + '.' + state.typeFile.name }}
+        </span>
+      </div>
+
+      <div class="file-modal__content__btns mini-gap">
+        <YButton type="outline" size="small" @click="state.historyModal = true"
+          >История изменений</YButton
+        >
+        <YButton
+          type="outline"
+          size="small"
+          @click="state.accessoryModal = true"
+          >Принадлежность</YButton
+        >
+        <YButton disabled type="outline" size="small"
+          >Просмотреть другие версии документа
+        </YButton>
+      </div>
+
+      <div class="file-modal__info">
+        <h4 class="file-modal__info__title">Детальная информация</h4>
+        <div class="file-modal__info__block">
+          <YButton
+            type="secondary"
+            size="small"
+            class="file-modal__info__editing"
+            @click="state.isEdit = true"
+            v-if="!state.isEdit && props.editable && state.hasAccess"
+          >
+            Редактировать
+            <template v-slot:right-icon>
+              <YIcon width="16" height="16" name="editing" />
+            </template>
+          </YButton>
+          <div v-else></div>
+          <div class="file-modal__info__block__parameters first">
+            <label
+              class="file-modal__info__block__parameters__label file-modal__info__block__parameters__label_black"
+              for="description"
+              >Примечание:
+            </label>
+            <YTextarea
+              id="description"
+              class="initial"
+              :readonly="!state.isEdit"
+              :disabled="!state.isEdit"
+              maxlength="250"
+              cols="30"
+              rows="10"
+              v-model="state.description"
+              :placeholder="state.isEdit ? 'Введите примечание' : 'Отсутствует'"
+            />
+          </div>
+
+          <div class="file-modal__info__block__parameters">
+            <label class="file-modal__info__block__parameters__label" for="ava"
+              >Главный:
+            </label>
+            <span
+              v-if="!state.isEdit"
+              class="file-modal__info__block__parameters__span"
+              >{{ state.ava ? 'Да' : 'Нет' }}
+            </span>
+            <YCheckbox v-else size="big" id="ava" v-model="state.ava" />
+          </div>
+          <div class="file-modal__info__block__parameters">
+            <label class="file-modal__info__block__parameters__label"
+              >Версия:
+            </label>
+            <span v-if="!state.isEdit">{{ state.version || '-' }}</span>
+            <YInputNumber
+              v-else
+              id="version"
+              class="initial basefile__modal-inputs__number"
+              v-model="state.version"
+              :min="props.parametrs.version"
+            />
+          </div>
+          <div class="file-modal__info__block__parameters">
+            <label class="file-modal__info__block__parameters__label"
+              >Ответственный:
+            </label>
+            <span
+              class="file-modal__info__block__parameters__span"
+              v-if="!state.isEdit"
+              >{{ state.responsibleName || '-' }}</span
+            >
+            <YSelectFilter
+              v-else
+              :options="unwrapTitle(state.getUsers)"
+              :default-option="defaultOptionResponsible"
+              title="Ответственный:"
+              @change="selectUser"
+              class="file-modal__info__block__parameters__responsible"
+            />
+          </div>
+          <div class="file-modal__info__block__parameters">
+            <label class="file-modal__info__block__parameters__label">
+              Файл:
+            </label>
+
+            <span v-if="!state.isEdit">
+              {{ state.name + '.' + state.typeFile.name }}
+            </span>
+            <YInput
+              v-else
+              id="file"
+              type="text"
+              placeholder="Введите наименование"
+              class="initial"
+              v-model="state.name"
+              :class="state.noUnique ? 'warning pressed' : 'initial'"
+              :input-message="
+                state.noUnique
+                  ? 'Такое наименование уже существует'
+                  : 'Введите наименование'
+              "
+              @update:modelValue="checkUniqueName"
+              required
+            />
+          </div>
+          <div class="file-modal__info__block__parameters">
+            <label class="file-modal__info__block__parameters__label"
+              >Тип:
+            </label>
+            <span v-if="!state.isEdit">{{ state.typeDocument || '-' }}</span>
+            <YDropdown
+              class="file-modal__info__block__select-type"
+              v-else
+              id="type"
+              :options="Object.values(state.fileTypeMap)"
+              @change="item => (state.typeDocument = item)"
+              :default-option="state.typeDocument"
+            />
+          </div>
+
+          <div v-if="state.isEdit" class="file-modal__info__block__buttons">
+            <YButton type="secondary" size="little" @click="handleCancelEdit"
+              >Отмена
+            </YButton>
+            <YButton size="little" @click="update">Сохранить</YButton>
           </div>
         </div>
       </div>
-    </div>
-  </div>
+    </section>
+    <YDialog
+      width="655px"
+      height="649px"
+      class="editor__information-accessory"
+      :open="state.accessoryModal"
+      @close="state.accessoryModal = false"
+    >
+      <NodeTable :file="state.accessory" />
+    </YDialog>
+    <ModalHistoryAction
+      v-if="state.historyModal"
+      @close="state.historyModal = false"
+      :type="ActionEntityTypes.document"
+      :object-id="state.id"
+      :name="state.historyActionName"
+    />
+  </YModal>
 </template>
 <script setup lang="ts">
 /**
@@ -340,56 +209,94 @@
  */
 
 import print from 'print-js';
-import { isArray } from 'lodash';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { toPascalCase, showMessage } from '@/utils/';
-import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/use-modal';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useFilesStore } from '@/stores/files';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
+import { ActionEntityTypes, FileType } from '@sep-erp-server/zod-shared';
 import { IModalOpenFileProps } from '@/components/FileBase/interfaces/interfaces';
+import { ModelUser } from '@sep-erp-server/zod-shared/dist/user/schemas/user.schema';
 import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import { OptionsObject } from '@/utils/types/types';
+import { debounce } from 'lodash';
+import { showMessage } from '@/utils';
+import NodeTable from '@/components/FileBase/NodeTable.vue';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const filesStore = useFilesStore();
-const props = withDefaults(defineProps<IModalOpenFileProps>(), {});
-const emit = defineEmits(['unmount', 'unmount_ava']);
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emit);
-
-const state = reactive({
-  typeDocs: ['МД', 'КД', 'ЧЖ', 'СД', 'DXF'],
-  urlImg: '',
-  imgShow: false,
-  showDocType: false,
-  docType: null,
-  file: [],
-  file_increment: 0,
-  is_edit: false,
-  responsible_name: '',
-
-  description: '',
-  version: '',
-  type_document: '',
-  responsible_user_id: 0,
-  name: '',
-  id: null,
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('baseFile', 'changeEverything')
-  ),
-  getUsers: computed(() => usersStore.getUsers)
+const props = withDefaults(defineProps<IModalOpenFileProps>(), {
+  editable: false
 });
 
-const changeAvaFile = async file => {
-  file.ava = !file.ava;
-  emit('unmount_ava', { id: file.id, ava: file.ava });
-  if (!file || !file.id)
-    return showMessage('', 'Файл не передан для отправки на сервер', 'e');
-  const result = await filesStore.fetchAvaChange(file.id);
-  if (result) return showMessage('', 'Файл Изменен на основной', 's');
-  return showMessage('', 'Произошла ошибка при изменении Файла', 'e');
+const printableFormats = [
+  'jpg',
+  'png',
+  'jpeg',
+  'webp',
+  'svg',
+  'doc',
+  'docx',
+  'pdf'
+];
+const emit = defineEmits(['unmount', 'unmount_ava']);
+
+const defaultOptionResponsible = ref(null);
+
+const state = reactive({
+  fileTypeMap: {
+    ['']: 'Без типа',
+    [FileType.MD]: 'Медиа (тип МД)',
+    [FileType.KD]: 'Конструкторская документация (тип КД)',
+    [FileType.CHZ]: 'Чертежи (тип ЧЖ)',
+    [FileType.DXF]: 'DXF',
+    [FileType.SD]: 'Сопутствующие документы (тип СД)'
+  },
+  urlImg: '',
+  typeFile: null,
+  fileIncrement: 0,
+  isEdit: false,
+  responsibleName: '',
+  description: '',
+  version: '',
+  typeDocument: '',
+  responsibleUserId: 0,
+  name: '',
+  id: null,
+  hasAccess: computed(() =>
+    authStore.hasRoleAccess('baseFile', 'changeEverything')
+  ),
+  getUsers: computed(() => usersStore.getUsers),
+  openModal: false,
+  type: '',
+  ava: false,
+  noUnique: false,
+  accessoryModal: false,
+  accessory: {},
+  historyModal: false,
+  historyActionName: computed(() => [
+    {
+      key: 'Название файла:',
+      value: state.name
+    }
+  ])
+});
+
+const checkUniqueName = debounce(async (): Promise<void> => {
+  const id = await filesStore.checkNameUniq(
+    state.name + '.' + state.typeFile.name
+  );
+  state.noUnique = id !== 0 && id !== state.id;
+}, 300);
+
+const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
+  objectItems.map(item => ({ key: item.login, value: item.initial }));
+
+const selectUser = (val: string): void => {
+  state.responsibleUserId =
+    state.getUsers.find(item => item.initial === val)?.id || 0;
 };
 
 const showDocs = file => {
@@ -397,40 +304,96 @@ const showDocs = file => {
   photoPreloadUrl(
     file,
     res => {
-      state.docType = { ...res };
+      state.typeFile = { get: res.type, name: res.typename };
     },
     true
   );
   state.urlImg = PATH_TO_FILE_CDN + file.path;
 };
 
-const nextFile = () => {
-  if (state.file_increment == state.file.length - 1) state.file_increment = 0;
-  else state.file_increment++;
-
-  showDocs(state.file[state.file_increment]);
+/*
+const changeAvaFile = async file => {
+file.ava = !file.ava;
+emit('unmount_ava', { id: file.id, ava: file.ava });
+if (!file || !file.id)
+return showMessage('', 'Файл не передан для отправки на сервер', 'e');
+const result = await filesStore.fetchAvaChange(file.id);
+if (result) return showMessage('', 'Файл Изменен на основной', 's');
+return showMessage('', 'Произошла ошибка при изменении Файла', 'e');
 };
+*/
 
-const openfile = url => {
+const handleOpen = (url: string): void => {
   window.open(url, '_blank');
 };
 
-const update = async () => {
+const handleDownload = async (url: string): Promise<void> => {
+  if (!url) {
+    console.error('Invalid URL provided');
+    return;
+  }
+
+  try {
+    const response = await fetch(url);
+    if (!response.ok)
+      throw new Error(`Failed to fetch file: ${response.statusText}`);
+
+    const blob = await response.blob();
+    const blobUrl = URL.createObjectURL(blob);
+
+    const anchor = document.createElement('a');
+    anchor.href = blobUrl;
+    anchor.download = url.split('/').pop() || 'downloaded-file';
+    document.body.appendChild(anchor);
+    anchor.click();
+
+    document.body.removeChild(anchor);
+    URL.revokeObjectURL(blobUrl); // Освобождаем память
+  } catch (error) {
+    console.error('Error downloading file:', error);
+  }
+};
+
+const handleCancelEdit = () => {
+  setState();
+  state.isEdit = false;
+};
+
+const closeModal = (): void => {
+  state.openModal = false;
+  emit('unmount');
+};
+
+const update = async (): Promise<void> => {
+  if (state.noUnique) {
+    showMessage('', 'Файл с таким именем уже существует', 'w');
+    return;
+  }
+
+  if (state.name.length < 3) {
+    showMessage('', 'Имя файла должно быть длинее 3-символов', 'w');
+    return;
+  }
+
   const data = {
-    name: state.name,
+    name: state.name + '.' + state.typeFile.name,
     version: state.version,
-    type: state.type_document,
-    responsible_user_id: state.responsible_user_id,
+    responsible_user_id: state.responsibleUserId,
     id: state.id,
-    description: state.description
+    description: state.description,
+    ava: state.ava
   };
+
+  data.type = Object.keys(state.fileTypeMap).find(
+    key => state.fileTypeMap[key] === state.typeDocument
+  );
 
   const res = await filesStore.updateDataFile(data);
   if (res) {
     setTimeout(() => {
-      destroyModalF();
       emit('unmount', {
-        message: 'Документ успено обновлен',
+        status: 'OK',
+        message: 'Документ успешно обновлен',
         type: 's'
       });
     }, 1000);
@@ -439,232 +402,221 @@ const update = async () => {
       message: 'Произошла ошибка при обновлении документа',
       type: 'e'
     });
+
+  state.openModal = false;
 };
 
-const edit = e => {
-  if (state.is_edit) {
-    state.is_edit = false;
-    e.innerText = 'Редактировать';
-    update();
-  } else {
-    state.is_edit = true;
-    e.innerText = 'Сохранить';
-  }
-};
-
-const printDocument = (image, tp) => {
+const printDocument = image => {
   print({
     printable: image,
-    type: tp == 'pdf' ? 'pdf' : 'image',
+    type: state.typeFile.get !== 'img' ? 'pdf' : 'image',
     imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
   });
 };
 
-const printAllDoc = () => {
-  if (!state.file.length) return showMessage('', 'Нет документов', 'w');
-  const array_img = [];
-  for (const doc of state.file) {
-    photoPreloadUrl(
-      { name: doc.path },
-      res => {
-        if (res.type == 'img') array_img.push(`${PATH_TO_FILE_CDN}${doc.path}`);
-      },
-      true
-    );
+const setState = async () => {
+  if (!props.parametrs) {
+    return;
   }
-
-  if (!array_img.length) return showMessage('', 'Нет объектов для печати', 'w');
-  print({
-    printable: array_img,
-    type: 'image',
-    imageStyle: 'max-height: 95vh; margin-bottom: 10px;'
-  });
-};
-
-onMounted(async () => {
-  usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   let file;
+
   if (props.parametrs.type == 'create') return 0;
 
   if (props.parametrs.type_open_modal == 'edit') {
-    state.type_document = props.parametrs.type;
-    state.description = props.parametrs.description;
-    state.responsible_user_id = props.parametrs.responsible_user_id;
-    state.name = props.parametrs.name;
-    state.version = props.parametrs.version;
-    state.id = props.parametrs.id;
     file = props.parametrs;
   } else {
     file = await filesStore.fetchFileById(props.parametrs.id);
   }
-  if (props.parametrs && props.parametrs.responsible_user_id) {
-    for (const user of state.getUsers) {
-      if (user.id == props.parametrs.responsible_user_id) {
-        state.responsible_name = user.login;
-      }
-    }
+  state.typeDocument = state.fileTypeMap[file.type];
+  state.description = file.description;
+  state.responsibleUserId = file.responsible_user_id;
+  const nameParts = file.name.split('.');
+  if (nameParts.length > 1) {
+    nameParts.pop();
+  }
+  state.name = nameParts.join('.');
+  state.version = file.version;
+  state.id = file.id;
+  state.ava = file.ava;
+  state.responsibleName = props.parametrs.responible_user?.login;
+
+  state.accessory = file;
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  defaultOptionResponsible.value = state.getUsers.find(
+    val => val.id === state.responsibleUserId
+  )?.login;
+
+  if (!Array.isArray(file)) {
+    showDocs(file);
+  } else {
+    showDocs(file[0]);
   }
 
-  if (isArray(file)) state.file = file;
-  else state.file.push(file);
+  state.openModal = true;
+};
 
-  showDocs(state.file[0]);
+onMounted(() => {
+  setState();
 });
 </script>
-
 <style scoped>
-.main-fb-modal-block input {
-  margin-left: 10px;
+.file-modal {
+  min-height: 100vh;
 }
-.span-type-files-pdf {
-  height: 500px;
+section.file-modal__content {
+  padding: 30px 30px 64px 30px;
+  display: grid;
+  gap: 15px;
+  & h3.file-modal__content__title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: bold;
+  }
 }
-#viewer-frame-pdf {
-  width: 100%;
-  height: 100%;
-}
-.abnf {
-  padding: 10px;
-  cursor: pointer;
-}
-.slider {
-  margin: 5px;
-  display: flex;
-  justify-content: space-between;
-  align-content: center;
-  padding: 10px;
-  user-select: none;
-}
-.left-block {
-  width: 40%;
-}
-.left-block p {
-  margin-top: 8px;
-}
-.left-block p span {
-  padding: 2px;
-}
-.right-block {
-  width: 60%;
-  display: flex;
-  justify-content: flex-end;
-  flex-direction: column;
-}
-textarea {
-  height: 90px;
-  width: 90%;
-  border: 1px solid #d3d3d3;
-  border-radius: 4px;
-}
-h4 {
-  font-weight: inherit;
-  font-size: 20px;
-}
-.main-fb-modal-block p {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-}
-.main-fb-modal-block {
-  display: flex;
-  flex-wrap: wrap;
-  width: 100%;
-  justify-content: space-between;
-}
-.main-fb-modal-block > p * {
-  margin-left: 10px;
-}
-.fb-img-block {
-  width: 100%;
-  height: 300px;
-}
-.scroll-table {
-  width: 98%;
-  height: 78vh;
-}
-table {
-  width: 100%;
-}
-table th {
-  text-align: start;
-}
-.span-type-files {
-  width: 100%;
-  display: flex;
-  height: 100%;
-  justify-content: center;
-  align-items: center;
-  font-size: 70px;
-  color: #606060;
-  background: #a4a4a4;
-}
-.imgShow-modal {
-  height: 100%;
-  max-width: 100%;
-}
-.imgShow-modal-div {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-}
-.content-modal-right-menu-hidden {
-  animation: width-replace 1s 1 ease;
-}
-.content-modal-right-menu-hidden > div {
-  animation: hidden-content-replace 1s 1 ease;
-}
-.content-modal-right-menu {
-  animation: width 1s 1 ease;
+.file-modal__content__btns {
+  display: grid;
+  grid-auto-flow: column;
+  justify-content: start;
+  gap: 15px;
 
-  width: 40vw;
-}
-.left-block-modal {
-  width: 60vw;
-  animation: width-right 1s 1 ease;
-}
-.left-block-modal-hidden {
-  animation: width-right-replace 1s 1 ease;
-}
-.content-modal-right-menu > div {
-  animation: hidden-content 1s 1 ease;
-}
-@keyframes width {
-  from {
-    width: 1vw;
-  }
-  to {
-    width: 40vw;
+  &.mini-gap {
+    gap: 10px;
   }
 }
-@keyframes width-right {
-  from {
-    width: 0vw;
+.file-modal__content__file-name {
+  display: flex;
+  column-gap: 10px;
+  align-items: center;
+  justify-content: start;
+  & .file-modal__content__file-name__title {
+    color: var(--grey6);
+    font-size: 18px;
   }
-  to {
-    width: 60vw;
-  }
-}
-@keyframes hidden-content {
-  from {
-    opacity: 0;
-  }
-  80% {
-    opacity: 0;
-  }
-  90% {
-    opacity: 0.5;
-  }
-  to {
-    opacity: 1;
+  & .file-modal__content__file-name__content {
+    color: var(--text-black);
   }
 }
-@keyframes width-replace {
-  from {
-    width: 60vw;
+.file-modal__info {
+  & .file-modal__info__title {
+    font-size: 20px;
+    margin: 5px 0 15px;
+    font-weight: normal;
   }
-  to {
-    width: 0;
+  & .file-modal__info__block__buttons {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 3px;
+  }
+  :deep(.secondary-yui-kit) {
+    background-color: var(--white);
+  }
+}
+:deep(.file-modal__info .button-yui-kit) {
+  min-height: 30px;
+  padding: 6.5px 12.5px;
+}
+.file-modal__info__block {
+  display: grid;
+  gap: 10px;
+  padding: 10px 25px 25px 25px;
+  border-radius: 15px;
+  background-color: var(--blue9);
+  & .file-modal__info__editing {
+    justify-self: end;
+  }
+}
+.file-modal__info__block__select-type {
+  --width: 487px;
+}
+
+:deep(.file-modal__info__block__select-type) {
+  font-size: 14px;
+}
+
+:deep(.file-modal__info__block__select-type .select-list-yui-kit__current) {
+  height: 40px;
+}
+
+:deep(.select-list-yui-kit) {
+  & :deep(.filter__options) {
+    width: initial;
+    max-height: 220px;
+  }
+}
+.file-modal__info__block__parameters {
+  display: grid;
+  grid-template-columns: 0.1fr 0.9fr;
+  align-items: center;
+
+  &:not(:last-child) {
+    margin-bottom: 5px;
+  }
+
+  &.first {
+    margin-bottom: 10px;
+  }
+  & .file-modal__info__block__parameters__label {
+    width: 161px;
+    margin: 0;
+    &:not(.file-modal__info__block__parameters__label_black) {
+      color: var(--text-grey);
+    }
+    &.file-modal__info__block__parameters__label_black {
+      color: var(--text-black);
+      align-self: start;
+    }
+    font-size: 16px;
+    font-weight: normal;
+  }
+  & .file-modal__info__block__parameters__span {
+    color: var(--text-black);
+  }
+}
+.file-modal__info__editing {
+  padding-top: 6.5px;
+  padding-bottom: 6.5px;
+}
+.file-modal__content__picture,
+:deep(.picture-yui-kit__caption) {
+  width: 698px;
+  height: 496px;
+}
+.file-modal__content__picture {
+  margin: 0;
+}
+
+:deep(fieldset.input-yui-kit) {
+  width: 487px;
+  margin: 0;
+}
+
+:deep(fieldset.basefile__modal-inputs__number) {
+  width: 91px;
+}
+
+:deep(.checkbox-yui-kit) {
+  margin: 0;
+}
+
+:deep(.picture-yui-kit__picture__image) {
+  padding: 20px;
+}
+
+:deep(fieldset.input-yui-kit:disabled .input-yui-kit__input) {
+  background-color: white !important;
+}
+
+:deep(.file-modal__info__block__parameters__responsible .filter__options) {
+  max-height: 176px;
+}
+
+.editor__information-accessory {
+  --background: var(--white);
+
+  &:deep(.dialog-yui-kit__dialog-content) {
+    display: block !important;
+    padding: 0 !important;
   }
 }
 </style>

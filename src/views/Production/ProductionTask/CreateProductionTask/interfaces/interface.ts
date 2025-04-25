@@ -16,6 +16,7 @@ export interface IFilterObjectProdTask {
   searchStr: string;
   range: { start: string; end: string } | null;
   productionOperationType: StockOrderType;
+  typeOperationIds: number[];
 }
 
 export interface IProdTaskState {
@@ -23,6 +24,8 @@ export interface IProdTaskState {
   shipmentsModalKey: string | null;
   productionTaskModalKey: string | null;
   keyDataPickter: number;
+  getTypeOperations: any;
+  operationFilterOptions: any[];
 }
 
 export interface IDescriptionFilters {
@@ -36,4 +39,5 @@ export interface IDescriptionFilters {
     cbedIds: number[];
     productIds: number[];
   };
+  typeOperationIds: number[];
 }

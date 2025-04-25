@@ -291,7 +291,7 @@
           <tr id="search_th" data-testid="TableOperation-SearchRow">
             <th colspan="7" data-testid="TableOperation-Thead-Search">
               <Search
-                :placeholder="'Поиск по Артиклу и Наименованию'"
+                :placeholder="'Поиск по артиклу и наименованию'"
                 @unmount="keySearch"
                 data-testid="TableOperation-SearchInput"
               />
@@ -571,12 +571,13 @@
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
-      :key="state.keyWhenModalGenerateFileOpen"
+      @unmount="state.itemFiles = []"
       :data-testid="`TableOperation-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalDescription
-      v-if="state.descriptionKey"
-      :key="state.descriptionKey"
+      v-if="state.showDescription"
+      :open-modal="state.showDescription"
+      @close="state.showDescription = false"
       :parametrs="state.description"
       :data-testid="`TableOperation-ModalDescription-${state.description}`"
     />
@@ -612,14 +613,14 @@
     />
     <ModalProduct
       :id="state.parametrsObj"
-      :key="state.modalProductKey"
-      v-if="state.modalProductKey"
+      v-if="state.showProduct"
+      @unmount="state.showProduct = false"
       :data-testid="`TableOperation-ModalProduct${state.parametrsObj}`"
     />
     <ModalCbed
       :id="state.parametrsObj"
-      :key="state.modalCbedKey"
-      v-if="state.modalCbedKey"
+      @unmount="state.showCbed = false"
+      v-if="state.showCbed"
       :data-testid="`TableOperation-ModalCbed${state.parametrsObj}`"
     />
     <ModalOperationPath
@@ -700,8 +701,10 @@ const state = reactive({
   assembleTOId: null,
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
-  descriptionKey: null,
   description: '',
+  showProduct: false,
+  showCbed: false,
+  showDescription: false,
 
   markKey: random(1, 999),
   shipmentKey: null,
@@ -822,12 +825,15 @@ const openObject = (cbed, type) => {
   if (!cbed || !cbed.id) return showMessage('', 'Нет детали!', 'w');
 
   state.parametrsObj = cbed.id;
-  if (type === 'cbed') state.modalCbedKey = random(1, 999);
-  else state.modalProductKey = random(1, 999);
+  if (type === 'cbed') {
+    state.showCbed = true;
+  } else {
+    state.showProduct = true;
+  }
 };
 
-const openDescription = description => {
-  state.descriptionKey = random(1, 999);
+const openDescription = (description: string) => {
+  state.showDescription = true;
   state.description = description;
 };
 
@@ -969,8 +975,7 @@ const callPagination = event => {
     filesCount: state.getAssemblesCount,
     allFilesLength: state.getAssembles.length,
     state: state,
-    scrollElement: '.scroll-table',
-    el: document
+    scrollElement: '.scroll-table'
   });
 };
 

@@ -121,21 +121,21 @@
     </table>
 
     <ModalCbed
+      v-if="state.openCbed"
       :id="state.selectCbed?.id"
-      :key="state.cbedModalKey"
-      v-if="state.selectCbed?.id"
+      @unmount="state.openCbed = false"
       :data-testid="`OperationTable-ModalCbed${state.selectCbed?.id}`"
     />
     <ModalProduct
+      v-if="state.openProduct"
       :id="state.selectProduct?.id"
-      :key="state.productModalKey"
-      v-if="state.selectProduct?.id"
+      @unmount="state.openProduct = false"
       :data-testid="`OperationTable-ModalProduct${state.selectProduct?.id}`"
     />
     <ModalDetal
+      v-if="state.openDetal"
       :id="state.selectDetal?.id"
-      :key="state.detalModalKey"
-      v-if="state.selectDetal?.id"
+      @unmount="state.openDetal = false"
       :data-testid="`OperationTable-ModalDetal${state.selectDetal?.id}`"
     />
 
@@ -185,7 +185,9 @@ const state = reactive({
   pathCDN: computed(() => PATH_TO_FILE_CDN),
 
   tdSelect: null,
-
+  openProduct: false,
+  openDetal: false,
+  openCbed: false,
   shipmentKey: null,
   entityTypeForShipment: null,
   entityIdForShipment: null
@@ -228,18 +230,22 @@ const returnUrgencyDate = productionEntity => {
 };
 
 const openModal = item => {
+  console.log(item);
   if (props.workingType === StockOrderType.metall) {
+    state.openDetal = true;
     state.selectDetal = item?.entity;
     state.detalModalKey = random(1, 999);
     return;
   }
 
   if (item?.type_izd === ActionEntityTypes.cbed) {
+    state.openCbed = true;
     state.selectCbed = item?.entity;
     state.cbedModalKey = random(1, 999);
   }
 
   if (item?.type_izd === ActionEntityTypes.product) {
+    state.openProduct = true;
     state.selectProduct = item?.entity;
     state.productModalKey = random(1, 999);
   }

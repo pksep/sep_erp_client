@@ -147,8 +147,8 @@
             "
             data-testid="TableRevisionPagination-TableData-Name"
           >
-            {{ item.name }}
-            <span
+            {{ item.name
+            }}<span
               class="exclamation_item"
               v-if="item.attention"
               data-testid="TableRevisionPagination-span-Attention"
@@ -189,7 +189,7 @@
 </template>
 <script setup lang="ts">
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
-import ModalPromptMini from '@/UI/ModalPromptMini';
+import ModalPromptMini from '@/UI/ModalPromptMini.vue';
 import useRevisionTable from '@/extensions/use-revision-table';
 import { reactive, onMounted, computed, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
@@ -310,8 +310,7 @@ const callPagination = event => {
     filesCount: props.totalCount,
     allFilesLength: props.items.length,
     state: state,
-    scrollElement: '.main_container__table-content',
-    el: document
+    scrollElement: '.main_container__table-content'
   });
 };
 

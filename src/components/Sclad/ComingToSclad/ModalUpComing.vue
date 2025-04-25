@@ -265,20 +265,20 @@
 
 import { showMessage } from '@/utils/';
 import { random } from 'lodash';
-import ModalAddFile from '@/components/FileBase/ModalAddFile';
-import MediaSlider from '@/components/FileBase/MediaSlider';
-import ModalProvider from '@/components/BaseProvider/ModalProvider';
+import ModalAddFile from '@/components/FileBase/ModalAddFile.vue';
+import MediaSlider from '@/components/FileBase/MediaSlider.vue';
+import ModalProvider from '@/components/BaseProvider/ModalProvider.vue';
 import { onMounted, reactive } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useProvidersStore } from '@/stores/providers';
 import { IModalUpComingProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import {
   returnEzName,
   compareShipmentWorkingDate,
   returnTypePosition
 } from '@sep-erp-server/zod-shared';
+import { useWaybillsStore } from '@/stores/waybills';
 
-const providerStore = useProvidersStore();
+const waybillsStore = useWaybillsStore();
 const emits = defineEmits(['unmount']);
 
 const props = withDefaults(defineProps<IModalUpComingProps>(), {});
@@ -351,7 +351,7 @@ onMounted(async () => {
 
   if (props.order) state.waybill = props.order;
   else if (props.waybill_id) {
-    const waybill = await providerStore.fetchWaybillById(props.waybill_id);
+    const waybill = await waybillsStore.fetchWaybillById(props.waybill_id);
     state.loader = false;
 
     if (!waybill) destroyModalF();

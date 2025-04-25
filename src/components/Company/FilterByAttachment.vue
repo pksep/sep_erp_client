@@ -1,0 +1,241 @@
+<template>
+  <div class="filters_by_company">
+    <div>
+      <p v-if="props.label">{{ props.label }}</p>
+      <YButton
+        type="outline"
+        @click="() => (state.showDialog = true)"
+        size="small"
+        pill
+        class="filters_by_company__button"
+      >
+        Выбрать
+      </YButton>
+    </div>
+    <template v-for="attachment in state.attachmentDialogElements">
+      <YAccordion
+        :key="attachment.is"
+        class="filters_by_company__accordion"
+        v-if="state.obj[attachment.is].length"
+        open
+      >
+        <template v-slot:summary>
+          <p>{{ attachment.title }}</p>
+        </template>
+        <div class="filters_by_company__accordion__content">
+          <div v-for="(item, i) in state.obj[attachment.is]" :key="item.id">
+            <YIcon
+              name="exit-small"
+              @click="deleteAttachment(i, attachment.is)"
+            />
+            <p>{{ item.name }}</p>
+          </div>
+        </div>
+      </YAccordion>
+    </template>
+    <YDialog
+      :open="state.showDialog"
+      class="attachment-dialog"
+      width="540px"
+      height="420px"
+      @close="state.showDialog = false"
+    >
+      <div class="attachment-dialog__wrapper">
+        <template
+          v-for="element in state.attachmentDialogElements"
+          :key="element.title"
+        >
+          <YCard
+            class="attachment-dialog__card"
+            @click="() => handleClickCard(element)"
+          >
+            <YIcon
+              class="attachment-dialog__icon"
+              :name="element.icon"
+              color="#77A6FF"
+            />
+            <span class="attachment-dialog__span">
+              {{ element.title }}
+            </span>
+          </YCard>
+        </template>
+      </div>
+    </YDialog>
+  </div>
+
+  <SelectAttachmentModal
+    v-if="state.showAttachmentModal"
+    :list="state.obj[state.is]"
+    @response="setAttachment"
+    @unmount="state.showAttachmentModal = false"
+    :is="state.is"
+  />
+</template>
+
+<script setup lang="ts">
+import { reactive } from 'vue';
+import { IFilterProps } from '@/UI/interfaces/interfaces';
+import SelectAttachmentModal from '@/components/Company/SelectAttachmentModal.vue';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+
+const emits = defineEmits(['unmount']);
+
+const state = reactive({
+  showDialog: false,
+  showAttachmentModal: false,
+  is: null as ActionEntityTypes | null,
+  obj: {
+    [ActionEntityTypes.material]: [],
+    [ActionEntityTypes.equipment]: [],
+    [ActionEntityTypes.instrument]: [],
+    [ActionEntityTypes.inventary]: []
+  },
+  attachmentDialogElements: [
+    {
+      title: 'Материалы',
+      icon: 'theDatabaseOfMaterials',
+      is: ActionEntityTypes.material
+    },
+    {
+      title: 'Оборудование',
+      icon: 'equipmentBase',
+      is: ActionEntityTypes.equipment
+    },
+    {
+      title: 'Инструменты и оснастка',
+      icon: 'theBaseOfTheTool',
+      is: ActionEntityTypes.instrument
+    },
+    {
+      title: 'Техника и инвентарь',
+      icon: 'baseOfEquipmentAndInventory',
+      is: ActionEntityTypes.inventary
+    }
+  ]
+});
+
+const deleteAttachment = (index: number, is: ActionEntityTypes) => {
+  state.obj[is] = state.obj[is].filter((_, i) => i !== index);
+  emits('unmount', state.obj);
+};
+
+const handleClickCard = (element: any) => {
+  state.showAttachmentModal = true;
+  state.is = element.is;
+};
+
+const setAttachment = (res: any): void => {
+  state.obj[state.is] = res;
+
+  emits('unmount', state.obj);
+  state.showDialog = false;
+};
+
+const props = withDefaults(defineProps<IFilterProps>(), {});
+</script>
+
+<style scoped>
+p {
+  margin: 0;
+}
+
+.filters_by_company {
+  & > div {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  & .filters_by_company__button {
+    height: 40px;
+  }
+
+  & .filters_by_company__accordion {
+    --background: transparent;
+    --padding: 0;
+    margin-top: 10px;
+
+    &:deep(summary.accordion-yui-kit__summary) {
+      display: flex;
+      align-items: center;
+      justify-content: start;
+      flex-direction: row-reverse;
+      gap: 4px;
+
+      &:hover {
+        background-color: transparent;
+
+        > svg {
+          padding: 4px;
+          color: inherit;
+        }
+      }
+
+      & p {
+        font-weight: 700;
+      }
+
+      & > svg {
+        padding: 4px;
+        color: black;
+      }
+    }
+
+    & .filters_by_company__accordion__content {
+      margin-top: 7px;
+      display: grid;
+      gap: 5px;
+
+      & > div {
+        height: 28px;
+        border-radius: 3px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px;
+
+        &:hover {
+          background-color: var(--blue18);
+        }
+
+        & svg {
+          color: var(--grey4);
+          flex-shrink: 0;
+
+          &:hover {
+            cursor: pointer;
+            color: var(--blue1);
+          }
+        }
+      }
+    }
+  }
+
+  & .attachment-dialog {
+    padding: 0;
+    .attachment-dialog__wrapper {
+      display: grid;
+      grid-template-areas:
+        '. .'
+        '. .';
+      gap: 20px;
+    }
+
+    .attachment-dialog__card {
+      width: 220px;
+      height: 140px;
+      padding: 20px;
+    }
+
+    .attachment-dialog__icon {
+      width: 40px;
+      height: 40px;
+      margin-right: 5px;
+    }
+
+    .attachment-dialog__span {
+      width: min-content;
+    }
+  }
+}
+</style>

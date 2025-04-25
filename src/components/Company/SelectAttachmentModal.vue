@@ -1,0 +1,268 @@
+<template>
+  <YModal :open="state.openModal" @close="closeModal" class="base-modal">
+    <section class="base-modal__section">
+      <h3 class="base-modal__section-heading">{{ titles[props.is] }}</h3>
+      <div
+        :class="[
+          'base-modal__section__tables',
+          {
+            instrument: props.is === ActionEntityTypes.instrument
+          }
+        ]"
+      >
+        <MaterialTableList
+          v-if="props.is === ActionEntityTypes.material"
+          @set="unmountSetAttachment"
+        />
+        <TableEquipmentList
+          v-if="props.is === ActionEntityTypes.equipment"
+          @set="unmountSetAttachment"
+        />
+        <TableInstrumentList
+          v-if="props.is === ActionEntityTypes.instrument"
+          @set="unmountSetAttachment"
+          :instance-type-index="props.filterInstanceTypeIndex"
+          no-filter
+        />
+        <TableInventaryList
+          v-if="props.is === ActionEntityTypes.inventary"
+          @set="unmountSetAttachment"
+        />
+      </div>
+      <YButton
+        class="base-modal__section-select__button"
+        size="small"
+        :disabled="!state.selectedItem"
+        @click="addItem"
+      >
+        Выбрать
+      </YButton>
+      <div class="table-yui-kit__border" v-if="state.list.length > 0">
+        <table class="table-yui-kit">
+          <thead class="table-yui-kit__thead">
+            <tr class="table-yui-kit__tr">
+              <th class="table-yui-kit__th colored" width="765">
+                Наименование
+              </th>
+              <th class="table-yui-kit__th colored" width="50"></th>
+            </tr>
+          </thead>
+          <tbody class="table-yui-kit__tbody">
+            <tr
+              class="table-yui-kit__tr"
+              v-for="item of state.list"
+              :key="item.id"
+            >
+              <td class="table-yui-kit__td">{{ item.name }}</td>
+              <td class="table-yui-kit__td">
+                <YButton
+                  type="ghost"
+                  @click="deleteItem(item.id)"
+                  size="small"
+                  class="delete-button"
+                >
+                  <YIcon name="delete-small" />
+                </YButton>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <div class="base-modal__section-button-return">
+      <YButton @click="closeModal" type="outline"> Отменить </YButton>
+      <YButton @click="returnList"> Добавить </YButton>
+    </div>
+  </YModal>
+</template>
+<script setup lang="ts">
+import { onMounted, reactive, ref, watch } from 'vue';
+import { ISelectAttachmentModal } from '@/components/Company/interfaces/interface';
+import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import TableInstrumentList from '@/components/Instrument/TableInstrumentList.vue';
+import TableEquipmentList from '@/components/Equipment/TableEquipmentList.vue';
+import TableInventaryList from '@/components/Inventary/TableInventaryList.vue';
+
+const emits = defineEmits(['unmount', 'response']);
+
+const props = withDefaults(defineProps<ISelectAttachmentModal>(), {
+  list: () => [],
+  filterInstanceTypeIndex: 0
+});
+
+interface IStateType {
+  isDisabled: boolean;
+  isDelete: boolean;
+  list: any[];
+  openModal: boolean;
+  selectedItem: any;
+}
+
+const state = reactive<IStateType>({
+  isDisabled: true,
+  isDelete: false,
+  list: [],
+  openModal: false,
+  selectedItem: null
+});
+
+const titles = ref({
+  [ActionEntityTypes.material]: 'Фильтр по материалу',
+  [ActionEntityTypes.equipment]: 'Фильтр по оборудованию',
+  [ActionEntityTypes.instrument]: 'Добавление инструмента',
+  [ActionEntityTypes.inventary]: 'Фильтр по технике и инвентарю'
+});
+
+const addItem = () => {
+  if (!state.list.some(attachment => attachment.id === state.selectedItem.id)) {
+    state.list.push(state.selectedItem);
+    state.selectedItem = false;
+  }
+};
+
+const returnList = () => {
+  emits('response', state.list);
+  closeModal();
+};
+
+const deleteItem = (id: number): void => {
+  state.list = state.list.filter(cb => cb.id != id);
+  state.isDelete = true;
+};
+
+const closeModal = () => {
+  state.openModal = false;
+
+  setTimeout(() => {
+    emits('unmount');
+  }, 100);
+};
+
+const unmountSetAttachment = (res: any) => {
+  if (res.id) {
+    state.selectedItem = res;
+  }
+};
+
+onMounted(() => {
+  state.openModal = true;
+  state.list = props.list;
+});
+
+watch(
+  () => props.list,
+  () => {
+    state.list = props.list;
+  }
+);
+</script>
+
+<style scoped>
+.base-modal {
+  height: 100vh;
+  width: min-content;
+
+  & > :deep(.modal-yui-kit__modal-content) {
+    padding: 15px 0 15px 15px;
+  }
+}
+
+.base-modal__section {
+  display: grid;
+  padding: 0 15px 0 0;
+  gap: 10px;
+  height: calc(100vh - 140px);
+  margin-bottom: 25px;
+  overflow-y: scroll;
+  align-content: start;
+}
+
+.base-modal__section-heading {
+  font-size: 20px;
+  font-weight: bold;
+  margin-top: 0;
+  margin-bottom: 5px;
+}
+
+.base-modal__section__tables {
+  & :deep(.data-items) {
+    --primary: #f8f9fd;
+  }
+  & :deep(div.table-yui-kit__border) {
+    --width: inherit;
+  }
+  & :deep(.base-pagination-table) {
+    --background: #f8f9fd;
+  }
+  & :deep(.table-yui-kit__tr) {
+    --background: var(--white);
+  }
+}
+
+.base-modal__section-select__button {
+  justify-self: end;
+}
+
+.base-modal__section-button-return {
+  display: grid;
+  place-content: center;
+  grid-auto-flow: column;
+  background: var(--white);
+  box-shadow: 0 0 22px 0 #00000012;
+  padding: 15px;
+  gap: 20px;
+  position: sticky;
+  bottom: 30px;
+  height: 80px;
+}
+
+.table-yui-kit__border {
+  justify-self: start;
+
+  & table.table-yui-kit {
+    & th.table-yui-kit__th {
+      padding: 10px;
+    }
+
+    & td.table-yui-kit__td {
+      padding: 6px 8px;
+      text-align: start;
+
+      & .delete-button {
+        min-height: min-content;
+        margin-left: 2px;
+      }
+    }
+  }
+}
+
+:global(input) {
+  border-radius: 0;
+  padding: 0;
+  border: none;
+}
+
+table.table-yui-kit {
+  font-size: 14px;
+  border: none;
+  width: 100%;
+}
+
+table.table-yui-kit td.table-yui-kit__td {
+  & button.button-yui-kit {
+    padding: 2px;
+    & .icon-yui-kit {
+      color: var(--color, var(--red5));
+    }
+  }
+}
+
+.base-modal__section__tables.instrument :deep(.switch) {
+  margin-top: 0;
+}
+
+:deep(ul.switch-yui-kit-list.switch__block) {
+  background-color: #f8f9fd;
+}
+</style>

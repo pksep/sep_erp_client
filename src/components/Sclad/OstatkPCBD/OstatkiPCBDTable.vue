@@ -231,8 +231,7 @@ const callPagination = event => {
     filesCount: props.itemsCount,
     allFilesLength: props.items.length,
     state: state,
-    scrollElement: `.${props.type}`,
-    el: document
+    scrollElement: `.${props.type}`
   });
 };
 
@@ -252,6 +251,10 @@ table {
   width: 100%;
   font-size: 14px;
   table-layout: fixed;
+}
+
+.fixed_table_10 {
+  top: 0;
 }
 
 th {

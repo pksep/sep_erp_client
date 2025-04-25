@@ -1,21 +1,26 @@
+import { CreateRoleDto } from '@/stores/dto/roles/create-role.dto';
+import EditRoleByIdDto from '@/stores/dto/roles/edit-role-by-id.dto';
+import { FetchUpdateAccessesRoleDto } from '@/stores/dto/roles/fetch-update-accesses-role.dto';
+import { IRole } from '@/stores/interfaces/roles/interface';
 import Req, { Reqi } from '@/utils/req';
+import { ModelRole } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useRolesStore = defineStore('roles', {
   state: () => ({
-    _roles: []
+    _roles: [] as IRole[]
   }),
   getters: {
-    allRoles: state => state._roles
+    allRoles: (state): IRole[] => state._roles
   },
   actions: {
-    async fetchRoles() {
+    async fetchRoles(): Promise<ModelRole[]> {
       const res = await Req(`api/roles/`);
-      if (!res.ok) return false;
+      if (!res.ok) return;
 
       const result = await res.json();
       this.updateRoles(result);
-      return true;
+      return result;
     },
     async getRoleByPk(id: number) {
       const res = await Req(`api/roles/one/${id}`);
@@ -23,15 +28,17 @@ export const useRolesStore = defineStore('roles', {
       const result = await res.json();
       return result;
     },
-    async removeRole(data) {
-      const res = await Req(`api/roles/${data.id}`, {
+    async removeRole(id: number): Promise<boolean> {
+      const res = await Req(`api/roles/${id}`, {
         method: 'delete'
       });
 
-      if (res.status != 200) return 'error';
-      this.filterById(data.id);
+      if (res.status != 200) return false;
+      this.filterById(id);
+
+      return true;
     },
-    async createRole(param) {
+    async createRole(param: CreateRoleDto): Promise<IRole | null> {
       const res = await Req(`api/roles/`, {
         method: 'post',
         headers: {
@@ -39,15 +46,18 @@ export const useRolesStore = defineStore('roles', {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          name: param.dolzn,
+          name: param.name,
           description: param.description
         })
       });
 
-      if (res.status != 201) return 'error';
-      this.fetchRoles();
+      const result = await res.json();
+      if (res.status != 201) return null;
+      this.addRole(result);
+
+      return result;
     },
-    async editRoleById(param) {
+    async editRoleById(param: EditRoleByIdDto): Promise<IRole | null> {
       const res = await Req(`api/roles/update`, {
         method: 'post',
         headers: {
@@ -57,15 +67,19 @@ export const useRolesStore = defineStore('roles', {
         body: JSON.stringify({
           id: param.id,
           description: param.description,
-          name: param.dolzn
+          name: param.name
         })
       });
 
-      if (res.status != 201) return false;
+      if (res.status != 201) return null;
 
-      this.changeRole(await res.json());
+      const result = await res.json();
+
+      this.changeRole(result);
+
+      return result;
     },
-    async fetchUpdateAccessesRole(data) {
+    async fetchUpdateAccessesRole(data: FetchUpdateAccessesRoleDto) {
       const res = await Reqi(`api/roles/accesses`, {
         method: 'post',
         headers: {
@@ -79,7 +93,7 @@ export const useRolesStore = defineStore('roles', {
       this.fetchRoles();
       return true;
     },
-    changeRole(role) {
+    changeRole(role: IRole): void {
       this._roles = this._roles.map(currentRole =>
         currentRole.id === role.id ? role : currentRole
       );
@@ -89,6 +103,9 @@ export const useRolesStore = defineStore('roles', {
     },
     filterById(id) {
       this._roles = this._roles.filter(el => el.id != id);
+    },
+    addRole(role: IRole): void {
+      this._roles.push(role);
     }
   }
 });

@@ -1,0 +1,470 @@
+<template>
+  <div class="editor__specification-characteristic__table">
+    <h3 class="editor__specification-headings">{{ props.title }}</h3>
+    <div class="table-yui-kit__border">
+      <table class="table-yui-kit">
+        <thead>
+          <tr class="table-yui-kit__tr">
+            <th class="table-yui-kit__th colored" width="45%">Наименование</th>
+            <th class="table-yui-kit__th colored" width="20%">ЕИ</th>
+            <th class="table-yui-kit__th colored" width="25%">Значение</th>
+            <th class="table-yui-kit__th colored" width="10%"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="table-yui-kit__tr">
+            <td class="table-yui-kit__td left">Материал заготовки</td>
+            <td class="table-yui-kit__td">шт</td>
+            <td class="table-yui-kit__td">
+              <span
+                v-if="state.selectedMaterial"
+                class="characteristic__table-span"
+                @click="openInformationModal(state.selectedMaterial)"
+              >
+                {{ state.selectedMaterial?.name }}
+              </span>
+              <YButton
+                v-else
+                type="secondary"
+                size="small"
+                class="characteristic__table-td__button"
+                @click="state.showMaterialListModal = true"
+              >
+                Задать
+              </YButton>
+            </td>
+            <td class="table-yui-kit__td">
+              <YButton
+                size="small"
+                class="characteristic__button-choose-modal"
+                type="secondary"
+                @click="getClearMaterial"
+                :disabled="!state.selectedMaterial"
+              >
+                <YIcon name="reset" />
+              </YButton>
+            </td>
+          </tr>
+          <tr class="table-yui-kit__tr">
+            <td class="table-yui-kit__td left">
+              {{ 'Материал заготовки(Заменитель)' }}
+            </td>
+            <td class="table-yui-kit__td">шт</td>
+            <td class="table-yui-kit__td">
+              <span
+                v-if="state.selectedZamMaterial"
+                class="characteristic__table-span"
+                @click="openInformationModal(state.selectedZamMaterial)"
+              >
+                {{ state.selectedZamMaterial?.name }}
+              </span>
+              <YButton
+                v-else
+                type="secondary"
+                size="small"
+                class="characteristic__table-td__button"
+                @click="state.showZamMaterialListModal = true"
+              >
+                Задать
+              </YButton>
+            </td>
+            <td class="table-yui-kit__td">
+              <YButton
+                size="small"
+                class="characteristic__button-choose-modal"
+                type="secondary"
+                @click="state.showZamMaterialListModal = true"
+                :disabled="!state.selectedZamMaterial"
+              >
+                <YIcon name="reset" />
+              </YButton>
+            </td>
+          </tr>
+          <tr
+            class="table-yui-kit__tr"
+            v-for="(har, inx) in state.workpieceCharacterization"
+            :key="inx"
+          >
+            <td class="table-yui-kit__td left">
+              <span>
+                {{ har.name }}
+              </span>
+            </td>
+            <td class="table-yui-kit__td">
+              <span>{{ har.ez }}</span>
+            </td>
+            <td class="table-yui-kit__td">
+              <template v-if="!har.editable">
+                {{ har.znach }}
+              </template>
+              <template v-else>
+                <YInputNumber
+                  size="small"
+                  class="initial table-input input-number"
+                  v-model="har.znach"
+                  @update:modelValue="updateCharacteristic()"
+                  :min="0"
+                />
+              </template>
+            </td>
+            <td :class="['table-yui-kit__td', 'table-yui-kit__td_button']">
+              <YButton
+                size="small"
+                class="characteristic__button-choose-modal"
+                :disabled="!har.znach?.name"
+                type="secondary"
+                @click="har.znach?.openChooseModal"
+              >
+                <YIcon name="reset" />
+              </YButton>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <ModalBaseMaterial
+    v-if="state.showMaterialListModal"
+    @respons-material="unmountMaterial"
+    @unmount="state.showMaterialListModal = false"
+    :instan-material="1"
+    get-one-material
+  />
+
+  <ModalBaseMaterial
+    v-if="state.showZamMaterialListModal"
+    @respons-material="unmountZamMaterial"
+    @unmount="state.showZamMaterialListModal = false"
+    :instan-material="1"
+    get-one-material
+  />
+
+  <ModalMaterialInformation
+    v-if="state.selectedMaterialShow"
+    :open-modal="state.selectedMaterialShow"
+    :id="state.selectedMaterialIdForInfo"
+    @close="closeMaterialInformation"
+  />
+  <BanDialog
+    data-testid="BaseDetals-Dialog-Clear-Material"
+    v-if="state.openBanDialog"
+    :dialog-open="state.openBanDialog"
+    action-word="сбросить материал"
+    :name="state.selectedMaterial?.name"
+    @ban="clearMaterial"
+    @cancel="state.openBanDialog = false"
+  />
+</template>
+
+<script setup lang="ts">
+import { reactive, watch, computed, onMounted } from 'vue';
+import {
+  type ModelMaterial,
+  moreMinusNum,
+  UnitsEnum
+} from '@sep-erp-server/zod-shared';
+import { useDetalStore } from '@/stores/detal';
+import { useWorkpieceCharacterizationItems } from '@/extensions/items/use-workpiece-characterization';
+
+import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial.vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import BanDialog from '@/UI/BanDialog.vue';
+
+import type { ICharacteristicBlanksTableProps } from './interfaces/interfaces';
+
+const props = defineProps<ICharacteristicBlanksTableProps>();
+
+const model = defineModel();
+
+const state = reactive({
+  characteristic: model.value,
+  units: Object.values(UnitsEnum),
+  selectedMaterial: props.matZag,
+  selectedZamMaterial: props.matZagZam,
+  selectedMaterialShow: false,
+  showMaterialListModal: false,
+  showZamMaterialListModal: false,
+  selectedMaterialIdForInfo: null,
+  workpieceCharacterization: [],
+  openBanDialog: false,
+  getOneSelectalDetal: computed(() => detalStore.getOneSelectDetal)
+});
+
+const emits = defineEmits([
+  'change',
+  'change-mat-zag',
+  'change-mat-zag-zam',
+  'check-variables-records'
+]);
+
+const detalStore = useDetalStore();
+
+const isAllVariableRecord = (checkedValues): boolean => {
+  if (!state.selectedMaterial?.characteristics) return true;
+  const keys = Object.keys(checkedValues);
+
+  for (const key of keys) {
+    const value = Number(checkedValues[key]?.znach);
+    if (
+      checkedValues[key].key === 'trash' ||
+      checkedValues[key].key === 'mass'
+    ) {
+      return true;
+    }
+    if (
+      (value === 0 || !checkedValues[key].znach) &&
+      checkedValues[key].editable
+    ) {
+      return false;
+    }
+  }
+
+  return true;
+};
+
+const checkedValuesEmit = (value): void => {
+  emits('check-variables-records', !isAllVariableRecord(value));
+};
+
+const updateCharacteristic = (): void => {
+  if (!state.workpieceCharacterization?.length) return;
+  const densityZnach =
+    state.workpieceCharacterization.find(ch => ch.key === 'density')?.znach ||
+    1;
+
+  const areaCrossSectionalZnach =
+    state.workpieceCharacterization.find(ch => ch.key === 'areaCrossSectional')
+      ?.znach || 1;
+
+  const lengthZnach =
+    state.workpieceCharacterization.find(ch => ch.key === 'length')?.znach || 0;
+  state.workpieceCharacterization.find(ch => ch.key === 'mass').znach =
+    densityZnach * (areaCrossSectionalZnach * lengthZnach);
+
+  const massZnach = state.workpieceCharacterization.find(
+    ch => ch.key === 'mass'
+  ).znach;
+
+  state.workpieceCharacterization.find(ch => ch.key === 'trash').znach =
+    moreMinusNum(massZnach - props.massDetal);
+
+  model.value = state.workpieceCharacterization;
+  emits('change', state.workpieceCharacterization);
+  checkedValuesEmit(state.workpieceCharacterization);
+};
+
+watch(
+  () => props.matZag,
+  () => {
+    state.selectedMaterial = props.matZag;
+
+    state.workpieceCharacterization = useWorkpieceCharacterizationItems(
+      state.selectedMaterial,
+      state.getOneSelectalDetal?.workpiece_characterization
+    );
+    updateCharacteristic();
+  },
+  { immediate: true }
+);
+
+watch(
+  () => props.matZagZam,
+  () => {
+    state.selectedZamMaterial = props.matZagZam;
+  }
+);
+
+watch(
+  () => props.massDetal,
+  () => {
+    updateCharacteristic();
+  }
+);
+
+const openInformationModal = (material): void => {
+  state.selectedMaterialIdForInfo = material.id;
+  state.selectedMaterialShow = true;
+};
+
+const unmountMaterial = (materials: ModelMaterial[] | null): void => {
+  state.selectedMaterial = materials[0];
+  emits('change-mat-zag', state.selectedMaterial);
+  if (state.selectedMaterial?.characteristics) {
+    state.workpieceCharacterization = useWorkpieceCharacterizationItems(
+      state.selectedMaterial,
+      null
+    );
+    emits('change', state.workpieceCharacterization);
+  }
+  state.showMaterialListModal = false;
+};
+
+const unmountZamMaterial = (materials: ModelMaterial[]): void => {
+  state.showZamMaterialListModal = false;
+  state.selectedZamMaterial = materials[0];
+
+  emits('change-mat-zag-zam', state.selectedZamMaterial);
+};
+
+const getClearMaterial = (): void => {
+  state.openBanDialog = true;
+};
+
+const closeMaterialInformation = (): void => {
+  state.selectedMaterialShow = false;
+  state.selectedMaterialIdForInfo = null;
+};
+
+const clearMaterial = (): void => {
+  state.openBanDialog = false;
+  state.selectedMaterial = null;
+  detalStore.resetWorkpiceCharacterization();
+  state.workpieceCharacterization = useWorkpieceCharacterizationItems(
+    state.selectedMaterial,
+    state.getOneSelectalDetal?.workpiece_characterization
+  );
+  state.showMaterialListModal = true;
+};
+
+onMounted(async () => {
+  state.selectedMaterial = props.matZag;
+
+  if (!state.getOneSelectalDetal) {
+    detalStore.resetWorkpiceCharacterization();
+  }
+  state.workpieceCharacterization = useWorkpieceCharacterizationItems(
+    state.selectedMaterial,
+    state.getOneSelectalDetal?.workpiece_characterization
+  );
+  updateCharacteristic();
+});
+</script>
+
+<style scoped>
+div.table-yui-kit__border {
+  margin-top: 15px;
+}
+
+table.table-yui-kit {
+  margin: 0;
+  border: none;
+  font-size: 14px;
+  table-layout: fixed;
+  width: 100%;
+}
+
+table.table-yui-kit th.table-yui-kit__th {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  padding: 0 8px;
+}
+
+table.table-yui-kit td.table-yui-kit__td {
+  padding: 3px 8px;
+  &:has(.characteristic__table-span) {
+    color: var(--text-blue);
+  }
+  &.left {
+    text-align: left;
+  }
+  & button.button-yui-kit {
+    padding: 2px;
+    & .icon-yui-kit {
+      color: var(--color, var(--red5));
+    }
+  }
+  & .disabled-yui-kit {
+    background-color: transparent;
+    & .icon-yui-kit {
+      --color: #d5d5d6;
+    }
+  }
+}
+
+.table-input {
+  width: 100%;
+  font-size: 14px;
+  height: 32px !important;
+  margin-left: 0;
+  --white: var(--blue15);
+
+  & :deep(.input-yui-kit__input) {
+    font-size: 14px !important;
+    padding: 6.5px 30px 6.5px 6.5px !important;
+  }
+
+  &.input-number {
+    --white: var(--blue9);
+
+    & :deep(.input-yui-kit__input) {
+      padding: 3px 6px !important;
+    }
+  }
+}
+
+:global(input) {
+  border-radius: 0;
+  padding: 0;
+  border: none;
+}
+
+table.table-yui-kit tr.table-yui-kit__tr:hover {
+  --background: var(--white);
+  cursor: default;
+}
+
+table.table-yui-kit thead tr.table-yui-kit__tr {
+  height: 40px;
+}
+
+tr.table-yui-kit__tr:hover:has(td.table-yui-kit__td_buttons) {
+  --background: var(--white);
+}
+
+.table-yui-kit__td_buttons {
+  border: none;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.editor__specification-characteristic__table {
+  & h3 {
+    margin: 0 0 15px;
+    font-size: 18px;
+  }
+}
+
+.characteristic__table-td__button {
+  width: 75px;
+  justify-content: center;
+  margin: 0 auto;
+  min-height: 30px;
+  padding: 0;
+}
+
+span.characteristic__table-span {
+  color: var(--text-blue);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.characteristic__button-choose-modal {
+  padding: 4px !important;
+  min-height: 30px !important;
+  & .icon-yui-kit {
+    --color: var(--blue1);
+  }
+  &.disabled-yui-kit {
+    background-color: #f5f5f5 !important;
+    & .icon-yui-kit {
+      --color: var(--grey6) !important;
+    }
+  }
+}
+
+.delete-button {
+  min-height: 30px;
+}
+</style>

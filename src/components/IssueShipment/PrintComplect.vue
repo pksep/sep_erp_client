@@ -71,7 +71,6 @@
           id="file_folder"
           type="file"
           hidden
-          @change="e => addDock(e.target, true)"
           disabled
           data-testid="PrintComplect-BasisFileInput"
         />
@@ -83,13 +82,13 @@
         >
 
         <span class="hover" data-testid="PrintComplect-Buyer-Id">
-          Покупатель: {{ state.getOneShipments?.buyerId }}
+          Покупатель: {{ state.getOneShipments?.company?.name }}
         </span>
         <span
           npo-copy
           v-if="state.getOneShipments?.buyer?.name"
           data-testid="PrintComplect-Buyer-Name"
-          >{{ state.getOneShipments?.buyer?.name }}</span
+          >{{ state.getOneShipments?.company?.name }}</span
         >
         <span class="tooltip" v-else data-testid="PrintComplect-Buyer-Select">
           <select
@@ -100,16 +99,13 @@
           >
             <option
               v-for="buyer in state.allBuyer"
-              :key="buyer"
+              :key="buyer.id"
               :value="buyer.id"
               :data-testid="`PrintComplect-Buyer-Option${buyer.id}`"
             >
               {{ buyer.name }}
             </option>
           </select>
-          <span class="tooltiptext" data-testid="PrintComplect-Buyer-Tooltip">{{
-            returnObj()
-          }}</span>
         </span>
       </p>
     </div>
@@ -218,7 +214,6 @@ import TableShipments from '@/components/IssueShipment/TableKomplect';
 import { computed, onMounted, reactive } from 'vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { useModal } from '@/extensions/use-modal';
-import { useBuyerStore } from '@/stores/buyer';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
 import { IPrintComplectProps } from '@/components/IssueShipment/interfaces/interfaces';
@@ -228,10 +223,11 @@ import {
   dateToFormat,
   ActionEntityTypes
 } from '@sep-erp-server/zod-shared';
+import { useCompanyStore } from '@/stores/company';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
-const buyerStore = useBuyerStore();
+const companyStore = useCompanyStore();
 
 const props = withDefaults(defineProps<IPrintComplectProps>(), {});
 const emit = defineEmits(['unmount_print']);
@@ -247,27 +243,11 @@ const state = reactive({
   childrens: [],
   buyer: null,
   getOneShipments: computed(() => shipmentsStore.getOneShipments),
-  allBuyer: computed(() => buyerStore.allBuyer)
+  allBuyer: computed(() => companyStore.allCompanies)
 });
 
 const shipmentsNullOneHandle = str => {
   return shipmentsNullOne(str);
-};
-
-/**
- * @TODO не реализована функция.
- * @date 22.07.2024
- */
-const addDock = (...data) => {
-  console.log(data);
-};
-
-/**
- * @TODO не реализована функция.
- * @date 22.07.2024
- */
-const returnObj = () => {
-  console.log('reaiize me');
 };
 
 const openIzd = izd => {

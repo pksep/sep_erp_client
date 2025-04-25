@@ -1,148 +1,122 @@
 <template>
-  <div class="right-menu-modal informat" :data-testid="props.dataTestid">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalMaterialInformation-LeftCloseButton"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalMaterialInformation-RightContent"
+  <YModal
+    :open="state.openModal"
+    @close="closeModal"
+    class="short-information__modal"
+  >
+    <section
+      class="short-information"
+      v-if="state.getOneMaterial && state.getOneMaterial?.name"
     >
-      <div :style="hiddens" data-testid="ModalMaterialInformation-Hiddens">
-        <div
-          class="right_info_block"
-          v-if="state.getOneMaterial && state.getOneMaterial.name"
-          data-testid="ModalMaterialInformation-Block"
-        >
-          <div class="block">
-            <h3 data-testid="ModalMaterialInformation-Title">
-              Краткая Информация об Материале
-            </h3>
-            <p data-testid="ModalMaterialInformation-NameParagraph">
-              <span
-                class="title_span"
-                data-testid="ModalMaterialInformation-NameLabel"
-                >Наименование: </span
-              ><span
-                npo-copy
-                data-testid="ModalMaterialInformation-NameValue"
-                >{{ state.getOneMaterial.name }}</span
-              >
-            </p>
-            <MediaSlider
-              :width="'width: 93%;'"
-              v-if="state.getOneMaterial.documents?.length"
-              :data="state.getOneMaterial?.documents"
-              :key="state.getOneMaterial?.documents"
-              data-testid="ModalMaterialInformation-MediaSlider"
-            />
-            <button
-              style="width: 98%"
-              v-if="state.getOneMaterial"
-              @click="
-                router.push({
-                  path: `/material/add/edit/${state.getOneMaterial.id}`
-                })
-              "
-              class="btn"
-              data-testid="ModalMaterialInformation-FullInfoButton"
-            >
-              Полная Информация
-            </button>
-            <div data-testid="ModalMaterialInformation-DescriptionTextarea">
-              <span data-testid="ModalMaterialInformation-Description"
-                >Описание / Примечание</span
-              >
-              <textarea
-                maxlength="250"
-                style="width: 90%; height: 120px"
-                cols="30"
-                rows="10"
-                :value="state.getOneMaterial.description"
-                data-testid="ModalMaterialInformation-DescriptionTextarea"
-              ></textarea>
-            </div>
-            <div
-              v-if="state.getOneMaterial.documents?.length > 0"
-              data-testid="ModalMaterialInformation-Documents"
-            >
-              <h3 data-testid="ModalMaterialInformation-DocumentsTitle">
-                Документы
-              </h3>
-              <table
-                style="width: 100%"
-                data-testid="ModalMaterialInformation-DocumentsTable"
-              >
-                <thead
-                  data-testid="ModalMaterialInformation-DocumentsTableHeader"
-                >
-                  <tr
-                    data-testid="ModalMaterialInformation-DocumentsTable-TableRow"
-                  >
-                    <th
-                      data-testid="ModalMaterialInformation-DocumentsTableHeaderFile"
-                    >
-                      Файл
-                    </th>
-                  </tr>
-                </thead>
-                <tbody
-                  data-testid="ModalMaterialInformation-DocumentsTableBody"
-                >
-                  <tr
-                    class="td-row"
-                    v-for="doc in state.getOneMaterial.documents"
-                    :key="doc"
-                    @click="setDocs(doc)"
-                    :data-testid="`ModalMaterialInformation-DocumentsTableRow${doc.id}`"
-                  >
-                    <td
-                      :data-testid="`ModalMaterialInformation-DocumentsTableRowFileName${doc.id}`"
-                    >
-                      {{ doc.name }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-              <div
-                class="btn-control"
-                data-testid="ModalMaterialInformation-Button-Control"
-              >
-                <button
-                  class="btn-small"
-                  @click="openDock"
-                  data-testid="ModalMaterialInformation-OpenButton"
-                >
-                  Открыть
-                </button>
-              </div>
-              <ModalOpenFile
-                :parametrs="state.itemFiles"
-                v-if="state.showFile"
-                :key="state.keyWhenModalGenerateFileOpen"
-                :data-testid="`ModalMaterialInformation-OpenFile${state.keyWhenModalGenerateFileOpen}`"
-              />
-            </div>
-            <h3
-              @click="providershow"
-              v-if="state.getOneMaterial?.providers?.length"
-              style="cursor: pointer"
-              data-testid="ModalMaterialInformation-ProvidersTitle"
-            >
-              Поставищики {{ state.getOneMaterial.providers.length }}
-            </h3>
-            <ModalProvider
-              :allProvider="state.getOneMaterial.providers"
-              :key="state.keyProvidersModalEq"
-              v-if="state.showProvidersEq"
-              :data-testid="`ModalMaterialInformation-ModalProvider${state.keyProvidersModalEq}`"
-            />
-          </div>
+      <h3 class="short-information__headings">
+        Краткая информация об материале
+      </h3>
+      <div class="short-information__information">
+        <span class="short-information__information-title">
+          Наименование:
+        </span>
+        <div class="short-information__information-text">
+          <span>
+            {{ state.getOneMaterial.name }}
+          </span>
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.getOneMaterial.name" />
+          </YTooltip>
         </div>
       </div>
-    </div>
-  </div>
+
+      <div class="short-information__information">
+        <span class="short-information__information-title"> Тип: </span>
+        <div class="short-information__information-text">
+          <span>
+            {{ state.getOneMaterial.typeMaterial.name }}
+          </span>
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.getOneMaterial.typeMaterial.name" />
+          </YTooltip>
+        </div>
+      </div>
+      <div class="short-information__information">
+        <span class="short-information__information-title"> Подтип: </span>
+        <div class="short-information__information-text">
+          <span>
+            {{ state.getOneMaterial.subtypeMaterial.name }}
+          </span>
+          <YTooltip
+            hint="Копировать"
+            size="small"
+            type="black"
+            position="top-right"
+          >
+            <YCopyIcon :content="state.getOneMaterial.subtypeMaterial.name" />
+          </YTooltip>
+        </div>
+      </div>
+      <h4 class="short-information__category-title short-information__media">
+        Медиа файлы
+      </h4>
+      <div class="short-information__btns" v-if="state.getOneMaterial">
+        <YButton
+          @click="
+            router.push({
+              path: `/material/edit/false/${state.getOneMaterial.id}`
+            })
+          "
+          type="outline"
+        >
+          Полная информация
+        </YButton>
+      </div>
+      <MediaSlider
+        class="short-information__slider"
+        :data="state.getOneMaterial.documents || []"
+        ref="mediaSliderRef"
+      />
+      <TableDocument
+        v-if="state.getOneMaterial.documents?.length"
+        :documents="state.getOneMaterial.documents"
+        :change-slide="changeSlide"
+        class="short-information__document"
+      />
+      <div
+        class="short-information__category"
+        v-if="state.getOneMaterial.companies?.length"
+      >
+        <h4 class="short-information__category-title">Поставщики</h4>
+        <GeneralTableProvider :all-provider="state.getOneMaterial.companies" />
+      </div>
+      <div class="short-information__category">
+        <h4 class="short-information__category-title">Описание / Примечание</h4>
+        <YTextarea
+          class="short-information__textarea"
+          maxlength="250"
+          title="Описание"
+          readonly
+          placeholder="Отсутствует"
+          v-model="state.getOneMaterial.description"
+        />
+      </div>
+      <Accessory
+        :items="state.getAccessoryFields"
+        v-if="checkIsArrayExist(Object.values(state.getAccessoryFields))"
+      />
+      <ModalOpenFile
+        :parametrs="state.itemFiles"
+        v-if="state.showFile"
+        :key="state.keyWhenModalGenerateFileOpen"
+      />
+    </section>
+  </YModal>
 </template>
 <script setup lang="ts">
 /**
@@ -152,52 +126,74 @@
  * Кликнул на ячейку со сборочной единицей в модальном окне на кнопку -> "Полная спецификация" - "Наименование в Материалы для деталей"
  */
 
-import { isEmpty, random } from 'lodash';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import MediaSlider from '@/components/FileBase/MediaSlider';
-import ModalProvider from '@/components/BaseProvider/ModalProvider';
-import { computed, onMounted, reactive } from 'vue';
-import { useModal } from '@/extensions/use-modal';
+import { random } from 'lodash';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import MediaSlider from '@/components/FileBase/MediaSlider.vue';
+import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider.vue';
+import TableDocument from '@/components/FileBase/TableDocument.vue';
+import { computed, onMounted, reactive, ref, watchEffect, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
-import { IModalMaterialInformationProps } from '@/components/Materials/interfaces/interfaces';
+import Accessory from '@/components/Accessory/Accessory.vue';
+import type {
+  IModalMaterialInformationProps,
+  IModalMaterialInformationEmits
+} from '@/components/Materials/interfaces/interfaces';
+import { checkIsArrayExist } from '@/utils';
 
 const materialStore = useMaterialStore();
 const router = useRouter();
 
-const emits = defineEmits(['unmount']);
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emits);
+const emits = defineEmits<IModalMaterialInformationEmits>();
+
 const props = withDefaults(defineProps<IModalMaterialInformationProps>(), {});
 
 const state = reactive({
   itemFiles: null,
   showFile: false,
+  openModal: false,
   showProvidersEq: false,
   keyProvidersModalEq: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
-  getOneMaterial: computed(() => materialStore.getOneMaterial)
+  getOneMaterial: computed(() => materialStore.getOneMaterial),
+  getAccessoryFields: null
 });
-const setDocs = dc => {
-  state.itemFiles = dc;
-};
-const openDock = () => {
-  if (isEmpty(state.itemFiles)) return 0;
 
-  state.showFile = true;
-  state.keyWhenModalGenerateFileOpen = random(10, 999);
+const mediaSliderRef = ref(null);
+
+watchEffect(() => {
+  if (!state.getOneMaterial) return;
+  const { cbeds, detals, products } = state.getOneMaterial;
+  state.getAccessoryFields = { cbeds, detals, products };
+});
+
+const changeSlide = (id: number): void => {
+  mediaSliderRef.value.changeSlide(id);
 };
-const providershow = () => {
-  if (state.getOneMaterial.providers.length > 0) {
-    state.keyProvidersModalEq = random(1, 999);
-    state.showProvidersEq = true;
+
+const closeModal = (): void => {
+  state.openModal = false;
+  setTimeout(() => {
+    emits('close');
+  }, 100);
+};
+
+watch(
+  () => props.openModal,
+  () => {
+    state.openModal = props.openModal;
   }
-};
+);
 
 onMounted(async () => {
-  if (!props.id) return destroyModalF();
+  if (!props.id) return setTimeout(() => closeModal(), 1000);
 
-  await materialStore.fetchGetOneMaterial({ id: props.id, light: false });
+  state.openModal = props.openModal || true;
+
+  await materialStore.fetchGetOneMaterial({
+    id: props.id,
+    light: false
+  });
 
   const { documents } = await materialStore.getIncludeForMaterial({
     id: props.id,
@@ -209,59 +205,5 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.informat {
-  z-index: 99999999;
-}
-.right-menu-p > input {
-  width: 70%;
-}
-.input_znach {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  flex-direction: column;
-}
-.input_znach p {
-  display: flex;
-  justify-content: space-between;
-  margin-right: 5px;
-  margin-left: 5px;
-  margin: 0;
-  width: 100%;
-}
-.select-small {
-  font-size: 14px;
-  padding: 5px;
-  font-weight: bolder;
-}
-.block p * {
-  margin-left: 10px;
-}
-.block p {
-  display: flex;
-  justify-content: flex-start;
-}
-.block p input {
-  width: 76%;
-}
-.select-small {
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  border: none;
-}
-.out-btn-control {
-  margin-top: 10px;
-}
-.p-types {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-}
-.p-types span:first-child {
-  font-weight: bold;
-}
-table {
-  user-select: none;
-}
+@import url('@/assets/style/short-information.css');
 </style>

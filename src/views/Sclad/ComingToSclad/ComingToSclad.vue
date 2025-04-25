@@ -116,7 +116,7 @@
               </td>
               <td
                 class="center tooltip"
-                @mousemove="
+                @mouseenter="
                   event => {
                     getDetals(event, waybill);
                   }
@@ -126,8 +126,9 @@
                 <div
                   class="tooltiptext"
                   :style="{
-                    left: `${state.left}px`,
-                    top: `${state.top}px`
+                    left: `${state.left}`,
+                    top: `${state.top}`,
+                    bottom: `${state.bottom}`
                   }"
                 >
                   <table>
@@ -268,19 +269,20 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { handleScroll } from '@/utils/pagination';
 import { reactive, computed, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { useProvidersStore } from '@/stores/providers';
+import { useWaybillsStore } from '@/stores/waybills';
 
-const providerStore = useProvidersStore();
+const waybillsStore = useWaybillsStore();
 const authStore = useAuthStore();
 
 const state = reactive({
   searchStr: '',
-  currentPage: 1,
+  currentPage: 0,
   range: null,
   isScrolling: false,
 
-  top: 0,
-  left: 0,
+  top: 'auto',
+  left: 'auto',
+  bottom: 'auto',
 
   detals_order: [],
   span: null,
@@ -297,8 +299,8 @@ const state = reactive({
   loader: false,
   parametrs: 0,
   key_up_coming: null,
-  getAllWaybills: computed(() => providerStore.getAllWaybills),
-  getAllWaybillsCount: computed(() => providerStore.getAllWaybillsCount),
+  getAllWaybills: computed(() => waybillsStore.getAllWaybills),
+  getAllWaybillsCount: computed(() => waybillsStore.getAllWaybillsCount),
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'sclad',
@@ -312,7 +314,7 @@ const state = reactive({
 const unmount_waybill = async res => {
   state.loader = true;
   if (res && res?.action_type && res.action_type == 'del')
-    providerStore.removeWaybillById(res.id);
+    waybillsStore.removeWaybillById(res.id);
   state.loader = false;
 };
 
@@ -322,9 +324,9 @@ const unmount_description = () => {
 
 const keySearch = str => {
   state.loader = true;
-  providerStore.clearWaybill();
+  waybillsStore.clearWaybill();
   state.searchStr = str;
-  state.currentPage = 1;
+  state.currentPage = 0;
   getWaybills();
   state.loader = false;
 };
@@ -336,8 +338,21 @@ const getDetals = (event, order) => {
     const prod = order.product;
     state.detals_order = prod;
 
-    state.top = event.currentTarget.getBoundingClientRect().top + 40;
-    state.left = event.currentTarget.getBoundingClientRect().left;
+    const target = event.target;
+    const parentTr = target.parentElement;
+    const parentTable = parentTr.parentElement;
+
+    const chilrenTr = parentTable.children;
+
+    const index = Array.prototype.indexOf.call(chilrenTr, parentTr);
+    if (index > 4) {
+      state.top = 'auto';
+      state.bottom = '100%';
+    } else {
+      state.top = '100%';
+      state.bottom = 'auto';
+    }
+    state.left = '-5%';
   } catch (e) {
     console.error(e);
   }
@@ -370,17 +385,17 @@ const changeDatePicterRange = range => {
     range.start.toString() !== state.range?.start.toString()
   ) {
     state.loader = true;
-    providerStore.clearWaybill();
+    waybillsStore.clearWaybill();
     state.range = range;
     state.searchStr = '';
-    state.currentPage = 1;
+    state.currentPage = 0;
     getWaybills();
     state.loader = false;
   }
 };
 
 const getWaybills = async () => {
-  await providerStore.fetchWaybill({
+  await waybillsStore.fetchWaybill({
     searchString: state.searchStr,
     currentPage: state.currentPage,
     start: state.range.end,
@@ -401,8 +416,7 @@ const callPagination = event => {
     filesCount: state.getAllWaybillsCount,
     allFilesLength: state.getAllWaybills.length,
     state: state,
-    scrollElement: '.table-scroll',
-    el: document
+    scrollElement: '.table-scroll'
   });
 };
 
@@ -424,37 +438,14 @@ const startComing = () => {
 };
 
 onMounted(() => {
-  providerStore.clearWaybill();
+  waybillsStore.clearWaybill();
 });
 </script>
 
 <style scoped>
 .table-scroll {
   max-height: 660px;
-  overflow-y: scroll;
-}
-
-.tooltip {
-  position: relative;
-}
-
-.tooltip .tooltiptext {
-  visibility: hidden;
-  background-color: #464646;
-  color: #fff;
-  text-align: center;
-  border-radius: 3px;
-  padding: 5px 5px;
-  position: fixed;
-  z-index: 999;
-  border-left: 3px solid rgba(61, 150, 34, 0.788);
-}
-
-.tooltip:hover .tooltiptext {
-  visibility: visible;
-}
-
-.archived {
-  background-color: rgba(130, 35, 35, 0.618);
+  height: calc(100vh - 300px);
+  overflow: auto;
 }
 </style>

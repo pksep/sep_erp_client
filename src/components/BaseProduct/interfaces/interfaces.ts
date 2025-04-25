@@ -1,4 +1,6 @@
+import { IFilterBaseDetal } from '@/components/BaseDetal/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
 export interface IModalBaseProductAllProps extends IDataTestidProp {
   enum: string;
@@ -7,10 +9,8 @@ export interface IModalBaseProductAllProps extends IDataTestidProp {
 }
 
 export interface IModalComplectProps extends IDataTestidProp {
-  parametrs: {
-    type: 'cbed' | 'izd';
-    obj: any;
-  };
+  type: ActionEntityTypes;
+  id: number;
 }
 
 export interface IModalProductProps extends IDataTestidProp {
@@ -24,6 +24,10 @@ export interface IModalProductListProps extends IDataTestidProp {
   childId?: number;
 }
 
-export interface ITableProductProps {
+export interface ITableProductProps extends IDataTestidProp {
   width?: string;
+  light?: boolean;
+  filterParams?: IStateFilterProduct;
 }
+
+export interface IStateFilterProduct extends IFilterBaseDetal {}

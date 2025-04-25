@@ -1,102 +1,134 @@
 <template>
-  <Loader v-if="state.loader" data-testid="TableCbed-Loader-Component" />
-  <BasePaginationTable
-    :width="props.width"
-    type="cbed"
-    @paginationFetch="
-      data => {
-        if (props.idsToIgnore?.length) {
-          data.idsToIgnore = props.idsToIgnore;
-        }
-        if (props.relativeId) {
-          data.relativeId = props.relativeId;
-        }
-
-        cbedStore.getAllCbedPagination(data);
-      }
-    "
-    :isShowResponsibleFilter="false"
-    :itemsLength="state.allCbed?.length || 0"
-    @clearAllItemsMutation="
-      () => {
-        cbedStore.clearAllCbed();
-      }
-    "
-    :totalItemsCount="cbedStore.totalCbedCount"
-    :withOperationsItemsCount="state.withOperationsCbedCount.length"
-    :listCbed="props.listCbed"
-    data-testid="TableCbed-BasePaginationTable-Component"
-  >
-    <template v-slot:header>
-      <tr>
-        <th colspan="3" scope="col" data-testid="TableCbed-Header-Cbed">
-          Сборочная единица (Тип СБ)
-        </th>
-      </tr>
-      <tr>
-        <th data-testid="TableCbed-Header-Described">Обозначение</th>
-        <th data-testid="TableCbed-Header-Name">Наименование</th>
-        <th
-          style="width: 50px"
-          data-testid="TableCbed-Header-CountCbedOfProduct"
+  <div>
+    <BasePaginationTable
+      ref="basePaginationTable"
+      title="Сборочная единица (Тип СБ)"
+      type="cbed"
+      @unmount-pagination="unmountPagination"
+      :is-show-responsibleFilter="false"
+      :items-length="state.allCbed?.length || 0"
+      @clear-all-items-mutation="cbedStore.clearAllCbed()"
+      :total-items-count="cbedStore.totalCbedCount"
+      :with-operations-items-count="state.withOperationsCbedCount.length"
+      :list-cbed="props.listCbed"
+      :loader="state.loader"
+      :light="props.light"
+    >
+      <template v-slot:header>
+        <tr
+          class="table-yui-kit__tr"
+          data-testid="TableCbed-TableHead-TableRow"
         >
-          Кол-во СБ на Изделие
-        </th>
-      </tr>
-    </template>
-    <template v-slot:table-body>
-      <tr
-        v-for="cb in state.allCbed"
-        :key="cb"
-        class="td-row"
-        @click="
-          e =>
-            emit('unmount_set_cbed', {
-              cbed: cb,
-              e: (e.target as HTMLElement).parentElement
-            })
-        "
-        @dblclick="
-          () => {
-            emit('unmount_db_set_cbed', { cb });
-          }
-        "
-        data-testid="TableCbed-Row-Cbed"
-      >
-        <td data-testid="TableCbed-Row-DesignationTd">{{ cb.designation }}</td>
-        <td data-testid="TableCbed-Row-Name">
-          {{ cb.name }}
-          <span
-            data-testid="TableCbed-Row-Attention"
-            class="exclamation_item"
-            v-if="cb.attention"
-            >!</span
+          <th
+            class="table-yui-kit__th colored"
+            data-testid="TableCbed-TableHead-Designation"
+            width="36%"
           >
-        </td>
-        <td class="center" data-testid="TableCbed-KolvoForProduct">
-          {{ cb.kolvo_for_product ? cb.kolvo_for_product : '' }}
-        </td>
-      </tr>
-    </template>
-  </BasePaginationTable>
+            Обозначение
+          </th>
+          <th
+            class="table-yui-kit__th colored"
+            width="66%"
+            data-testid="TableCbed-TableHead-Name"
+          >
+            Наименование
+          </th>
+        </tr>
+      </template>
+      <template v-slot:table-body>
+        <tr
+          v-for="cb in state.allCbed"
+          :key="cb"
+          class="table-yui-kit__tr"
+          @click="
+            e =>
+              emit('unmount_set_cbed', {
+                cbed: cb,
+                e: (e.target as HTMLElement).parentElement
+              })
+          "
+          @dblclick="
+            () => {
+              emit('unmount_db_set_cbed', { cb });
+            }
+          "
+          data-testid="TableCbed-TableBody-TableRow"
+        >
+          <td
+            class="table-yui-kit__td"
+            width="36%"
+            data-testid="TableCbed-TableBody-Designation"
+          >
+            {{ cb.designation }}
+          </td>
+          <td
+            class="table-yui-kit__td"
+            width="66%"
+            data-testid="TableCbed-TableBody-Name"
+          >
+            {{ cb.name
+            }}<span
+              class="warning-block"
+              v-if="cb.attention"
+              data-testid="TableCbed-TableBody-Attention"
+            >
+              <YIcon name="alert-triangle" width="20" height="20" />
+            </span>
+          </td>
+        </tr>
+      </template>
+    </BasePaginationTable>
+  </div>
 </template>
 <script setup lang="ts">
 import BasePaginationTable from '@/UI/BasePaginationTable';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { ITableCbedProps } from '@/components/CbEd/interfaces/interfaces';
+import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 
 const cbedStore = useCbedStore();
 
 const props = withDefaults(defineProps<ITableCbedProps>(), {
-  width: '470px'
+  width: '540px'
 });
+
 const emit = defineEmits(['unmount_set_cbed', 'unmount_db_set_cbed']);
+
+const basePaginationTable = ref(null);
+
 const state = reactive({
-  loader: false,
   withOperationsCbedCount: [],
-  allCbed: computed(() => cbedStore.allCbed)
+  allCbed: computed(() => cbedStore.allCbed),
+  unmountPaginationData: null,
+  loader: false
 });
+
+watch(
+  () => props.filterParams,
+  async () => {
+    basePaginationTable.value.clearFilters();
+    state.unmountPaginationData.page = 0;
+    await updateDataFetch(true);
+  },
+  { deep: true }
+);
+
+const unmountPagination = async (data: IUnmountPagination): Promise<void> => {
+  state.unmountPaginationData = data;
+  await updateDataFetch();
+};
+
+const updateDataFetch = async (deleteOlds = false): Promise<void> => {
+  const parametrs = {
+    ...state.unmountPaginationData,
+    isSortedByAttention: props.filterParams?.isSortedByAttention,
+    isSortedByDate: props.filterParams?.isSortedByDate,
+    isSortedByOwn: props.filterParams?.isSortedByOwn,
+    idsToIgnore: props.idsToIgnore || []
+  };
+  await cbedStore.getAllCbedPagination(parametrs, deleteOlds);
+};
 
 onMounted(async () => {
   state.loader = true;
@@ -104,3 +136,7 @@ onMounted(async () => {
   state.loader = false;
 });
 </script>
+
+<style scoped>
+@import url('@/assets/style/base-pagination-table-globals.css');
+</style>

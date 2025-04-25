@@ -29,6 +29,13 @@
                 state.productionTask.details_filters.byOrder.orderId
               "
             />
+            <div
+              data-testid="ModalOneProductionTask-DataPicterContainer"
+              class="calendar-container"
+            >
+              <label>Дата выполнения:</label>
+              <YCalendar @change="changeDatePicter" :set-date="state.dueDate" />
+            </div>
             <div data-testid="ModalOneProductionTask-Description-Container">
               <h3 data-testid="ModalOneProductionTask-Description-Header">
                 Примечание
@@ -45,6 +52,7 @@
             Выбранные позиции
           </h3>
           <CommonTable
+            ref="commonTableRef"
             v-if="state.productionTask.workingPosition.length"
             :items="state.productionTask.workingPosition"
             :key="state.productionTask.workingPosition.length"
@@ -120,7 +128,7 @@ import print from 'print-js';
 import { showMessage } from '@/utils';
 import { useUsersStore } from '@/stores/users';
 import { useModal } from '@/extensions/use-modal';
-import { computed, nextTick, onMounted, reactive } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { IModalProductionTaskOneProps } from './interfaces/production-task';
 import TOperationList from '@/views/Production/ProductionTask/TOpearationList';
@@ -141,10 +149,13 @@ const state = reactive({
   productionTask: null,
   tOpeartionList: [],
   userPositions: [],
+  dueDate: null,
   getUsers: computed(() => {
     return usersStore.getUsers;
   })
 });
+
+const commonTableRef = ref(null);
 
 const updateProductionTask = async () => {
   state.loader = true;
@@ -166,6 +177,7 @@ const updateProductionTask = async () => {
   const result = await productionTaskStore.fetchUpdateProductionTask({
     production_operation_pos: productionOperationPos,
     productionTaskId: props.productionTaskId,
+    dueDate: state.dueDate,
     description: state.productionTask.description
   });
   result
@@ -183,6 +195,13 @@ const unmountChangePosition = ({ items: deliteItems }) => {
 };
 
 const printPage = async () => {
+  const tableElement = commonTableRef.value?.$refs?.rootElement;
+
+  const originalHeight = tableElement.style.height;
+  if (tableElement) {
+    tableElement.style.maxHeight = 'none';
+  }
+
   await nextTick();
 
   print({
@@ -194,6 +213,17 @@ const printPage = async () => {
     font_size: '10pt',
     maxWidth: '10%'
   } as any);
+
+  setTimeout(() => {
+    if (tableElement) {
+      tableElement.style.maxHeight = originalHeight || '700px';
+    }
+  }, 2000);
+};
+
+const changeDatePicter = (date: Date): void => {
+  state.dueDate = date;
+  console.log(date);
 };
 
 onMounted(async () => {
@@ -203,6 +233,8 @@ onMounted(async () => {
   );
 
   if (!state.productionTask) destroyModalF();
+
+  state.dueDate = state.productionTask.due_data;
 
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
 
@@ -246,6 +278,7 @@ onMounted(async () => {
   display: flex;
   justify-content: space-between;
   align-content: center;
+  margin-top: 50px;
 }
 
 .footer-content > div:last-child {
@@ -324,5 +357,10 @@ onMounted(async () => {
   to {
     opacity: 0;
   }
+}
+
+:deep(.date-picker-yui-kit__header-btn) {
+  height: 44px;
+  margin-right: 20px;
 }
 </style>

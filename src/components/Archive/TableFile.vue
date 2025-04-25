@@ -109,7 +109,7 @@ const setObject = (file, e) => {
 const keySearch = async str => {
   if (str === state.searchData) return;
   state.loader = true;
-  filesStore.cleaerAllFiles();
+  filesStore.clearAllFiles();
   state.searchData = str;
   await fetchFiles();
   state.loader = false;
@@ -131,8 +131,7 @@ const callPagination = event => {
       filesCount: filesStore.filesByParamsCount,
       allFilesLength: filesStore.filesByParams.length,
       state: state,
-      scrollElement: '.scroll-table',
-      el: document
+      scrollElement: '.scroll-table'
     });
   }
 };

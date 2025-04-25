@@ -1,0 +1,151 @@
+<template>
+  <div class="categories-filters">
+    <div
+      v-for="(option, idx) in state.options"
+      :key="idx"
+      class="categories-filters__category"
+      :class="getActiveClass(option.key)"
+      @click="unmountsChoose(option.key)"
+    >
+      {{ option.value }}
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import {
+  ICategoriesFiltersEmit,
+  TChooseActionEntityTypes
+} from '@/components/Actions/interfaces/interfaces';
+import { IOption } from '@/components/interface';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import {
+  ComponentInternalInstance,
+  computed,
+  ComputedRef,
+  getCurrentInstance,
+  reactive
+} from 'vue';
+
+defineOptions({
+  name: 'CategoriesFilters'
+});
+
+const emit = defineEmits<ICategoriesFiltersEmit>();
+
+const state = reactive<{
+  instance: ComponentInternalInstance;
+  options: ComputedRef<IOption<TChooseActionEntityTypes>[]>;
+}>({
+  instance: getCurrentInstance(),
+  options: computed(() => {
+    const result: IOption<TChooseActionEntityTypes>[] = [];
+    const availeble: ActionEntityTypes[] = [
+      ActionEntityTypes.product,
+      ActionEntityTypes.cbed,
+      ActionEntityTypes.rack,
+      ActionEntityTypes.shcomplit,
+      ActionEntityTypes.detal,
+      ActionEntityTypes.equipment,
+      ActionEntityTypes.provider,
+      ActionEntityTypes.document,
+      ActionEntityTypes.material,
+      ActionEntityTypes.instrument,
+      ActionEntityTypes.shipment,
+      ActionEntityTypes.tech_process,
+      ActionEntityTypes.buyer,
+      ActionEntityTypes.inventary,
+      ActionEntityTypes.metaloworking,
+      ActionEntityTypes.ass,
+      ActionEntityTypes.assembly_kit,
+      ActionEntityTypes.stock_order,
+      ActionEntityTypes.stock_order_item,
+      ActionEntityTypes.operation,
+      ActionEntityTypes.mark,
+      ActionEntityTypes.user,
+      ActionEntityTypes.role,
+      ActionEntityTypes.issue,
+      ActionEntityTypes.movement_object,
+      ActionEntityTypes.waybill,
+      ActionEntityTypes.deliveries,
+      ActionEntityTypes.production_task,
+      ActionEntityTypes.type_operation
+    ];
+
+    result.push({
+      key: 'all',
+      value: $tt('entityNames.all')
+    });
+    for (const key of Object.keys(ActionEntityTypes)) {
+      const i18nValue = $tt('entityNames', key);
+
+      if (i18nValue === key || !availeble.includes(ActionEntityTypes[key]))
+        continue;
+
+      result.push({
+        key: ActionEntityTypes[key],
+        value: $tt('entityNames', key)
+      });
+    }
+
+    return result;
+  })
+});
+
+const model = defineModel<TChooseActionEntityTypes>({ default: 'all' });
+
+const $tt = state.instance.appContext.config.globalProperties.$tt;
+
+const unmountsChoose = (value: TChooseActionEntityTypes): void => {
+  model.value = value;
+  emit('unmount-choose', value);
+};
+
+const getActiveClass = (
+  idx: TChooseActionEntityTypes
+): Record<string, boolean> => {
+  return {
+    'categories-filters__category_active': idx === model.value
+  };
+};
+</script>
+
+<style scoped>
+.categories-filters {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  border-radius: 5px;
+
+  background-color: var(--white);
+  overflow: auto;
+  --scrollbar-thumb-color-base: rgba(0, 0, 0, 0);
+}
+
+.categories-filters:hover {
+  --scrollbar-thumb-color-base: inherit;
+}
+.categories-filters__category {
+  padding: 8px 10px;
+
+  width: 100%;
+  border-radius: 5px;
+
+  transition: all 0.2s ease;
+  cursor: pointer;
+
+  color: #181818;
+  font-size: 14px;
+}
+
+.categories-filters__category:hover,
+.categories-filters__category.categories-filters__category_active {
+  background-color: var(--blue9);
+}
+
+.categories-filters__category:active {
+  background-color: var(--blue10);
+}
+</style>

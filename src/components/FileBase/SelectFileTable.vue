@@ -1,0 +1,302 @@
+<template>
+  <div class="select_file_table">
+    <div class="table-yui-kit__border table-yui-kit-with-scroll">
+      <table ref="tableRef" class="table-yui-kit">
+        <thead class="table-yui-kit__thead table-file-head">
+          <tr class="table-yui-kit__tr">
+            <th
+              class="table-yui-kit__th colored table-yui-kit__center"
+              width="52px"
+            >
+              <div class="table-yui-kit__warpper">
+                <YCheckbox
+                  size="small"
+                  @update:modelValue="checked => checkFileAll(checked)"
+                  :modelValue="isCheckedAll()"
+                />
+              </div>
+            </th>
+
+            <th class="table-yui-kit__th colored" width="68px">№</th>
+
+            <th class="table-yui-kit__th colored" width="104px">Тип</th>
+
+            <th class="table-yui-kit__th colored" width="395px">
+              Наименование
+            </th>
+
+            <th class="table-yui-kit__th colored" width="104px">Дата</th>
+
+            <th class="table-yui-kit__th colored" width="206px">Примечание</th>
+          </tr>
+          <tr class="table-yui-kit__tr">
+            <td colspan="6" class="table-yui-kit__td table-yui-kit__td-search">
+              <YSearch
+                placeholder="Поиск по наименованию"
+                v-model="state.searchData"
+                show-history
+              />
+            </td>
+          </tr>
+        </thead>
+
+        <tbody
+          class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
+          ref="tbodyRef"
+          @scroll="e => nextTick(() => callPagination(e))"
+        >
+          <tr
+            v-for="(file, inx) in state.documents"
+            :key="file.id"
+            class="table-yui-kit__tr"
+            @dblclick="dbEvent(file)"
+            @click="
+              () =>
+                checkFile(
+                  file,
+                  !state.checkedDocuments.some(p => p.id === file.id)
+                )
+            "
+            :class="{
+              ban: file.ban,
+              ava: file.ava
+            }"
+          >
+            <td
+              class="table-yui-kit__td center"
+              width="52px"
+              @dblclick.stop
+              @click.stop
+            >
+              <div class="table-yui-kit__warpper">
+                <YCheckbox
+                  size="small"
+                  @update:modelValue="checked => checkFile(file, checked)"
+                  :modelValue="
+                    state.checkedDocuments.some(p => p.id === file.id)
+                  "
+                />
+              </div>
+            </td>
+
+            <td class="table-yui-kit__td center" width="68px">{{ inx + 1 }}</td>
+
+            <td class="table-yui-kit__td" width="104px">{{ file.type }}</td>
+
+            <td class="table-yui-kit__td table-yui-kit__td-left" width="395px">
+              {{ file.name }}
+            </td>
+
+            <td class="table-yui-kit__td" width="104px">
+              {{ file.updatedAt ? getDateRevers(file.updatedAt) : '...' }}
+            </td>
+
+            <td class="table-yui-kit__td table-yui-kit__td-left" width="206px">
+              {{ file.description }}
+            </td>
+          </tr>
+          <tr class="table-yui-kit__empty"></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</template>
+<script setup lang="ts">
+import { getReversDate, ModelDocuments } from '@sep-erp-server/zod-shared';
+import { reactive, ref, nextTick, watch, onMounted } from 'vue';
+import { ITableDocumentProps } from '@/components/FileBase/interfaces/interfaces';
+
+const props = withDefaults(defineProps<ITableDocumentProps>(), {
+  documents: () => []
+});
+const emit = defineEmits(['dbPushFile', 'keySearch', 'pagination', 'select']);
+
+const state = reactive({
+  td: null,
+  searchData: '',
+  checkedDocuments: [],
+  documents: []
+});
+
+const tableRef = ref<HTMLTableElement | null>(null);
+const tbodyRef = ref<HTMLTableSectionElement | null>(null);
+
+const getDateRevers = date => {
+  return getReversDate(date).date;
+};
+
+const dbEvent = file => {
+  emit('dbPushFile', file);
+};
+
+const getScrollValue = () => {
+  if (!tbodyRef.value) return;
+  return tbodyRef.value.scrollTop;
+};
+
+const callPagination = (event: Event): void => {
+  if (getScrollValue() > 100) {
+    emit('pagination', event);
+  }
+};
+
+const checkFile = (file: ModelDocuments, checked: boolean) => {
+  if (checked) {
+    state.checkedDocuments = [...state.checkedDocuments, file];
+  } else {
+    state.checkedDocuments = [
+      ...state.checkedDocuments.filter(p => p.id !== file.id)
+    ];
+  }
+
+  emit('select', state.checkedDocuments);
+};
+
+const isCheckedAll = () => {
+  return (
+    state.checkedDocuments.length === state.documents.length &&
+    state.documents.length > 0
+  );
+};
+
+const checkFileAll = (checked: boolean) => {
+  if (checked) {
+    state.checkedDocuments = [...state.documents];
+  } else {
+    state.checkedDocuments = [];
+  }
+
+  emit('select', state.checkedDocuments);
+};
+
+const scrollToTop = (): void => {
+  if (!tbodyRef.value) return;
+  tbodyRef.value.scrollTop = 1;
+};
+
+watch(
+  () => state.searchData,
+  str => {
+    emit('keySearch', String(str));
+  }
+);
+
+watch(
+  () => props.documents,
+  () => {
+    state.documents = props.documents;
+    state.checkedDocuments = [];
+  }
+);
+
+onMounted(() => {
+  state.documents = props.documents;
+});
+
+defineExpose({
+  scrollToTop
+});
+</script>
+
+<style scoped>
+@import url('@/assets/style/base-pagination-table-globals.css');
+
+.select_file_table {
+  background-color: #f8f9fd;
+  border-radius: 5px;
+}
+
+table.table-yui-kit {
+  table-layout: fixed;
+  border: none;
+  width: 100%;
+}
+
+div.table-yui-kit__border {
+  margin: 15px;
+  box-sizing: content-box;
+  overflow-x: unset;
+}
+
+table.table-yui-kit td.table-yui-kit__td {
+  padding: 11px 8px;
+}
+
+table.table-yui-kit td.table-yui-kit__td.center {
+  text-align: center;
+}
+
+table.table-yui-kit th.table-yui-kit__th {
+  font-size: 14px;
+  color: #1d2433;
+  padding: 13px 8px;
+  height: 66px;
+}
+
+table.table-yui-kit tbody {
+  tr.table-yui-kit__tr:last-child td.table-yui-kit__td {
+    border-bottom: 0.5px solid #e0e0e0;
+  }
+}
+
+table.table-yui-kit tr.table-yui-kit__tr {
+  & td.table-yui-kit__td-search {
+    border-bottom: 0.5px solid #e0e0e0 !important;
+  }
+  &:hover,
+  &.active {
+    cursor: pointer;
+    background-color: #eaf2ff !important;
+  }
+}
+
+table.table-yui-kit tr.table-yui-kit__tr {
+  &.ava:hover {
+    background-color: #ffebc1 !important;
+  }
+  &.ava.active {
+    background-color: #ffebc1 !important;
+  }
+  &.ban:hover {
+    background-color: #ffd3ca !important;
+  }
+  &.ban.active {
+    background-color: #ffd3ca !important;
+  }
+}
+
+.table-yui-kit__td-search {
+  padding: 5px !important;
+  overflow: initial !important;
+}
+
+table.table-yui-kit {
+  background: var(--white);
+
+  & tr.table-yui-kit__tr:has(td.table-yui-kit__td-search):hover {
+    --background: var(--white);
+    background: var(--background) !important;
+  }
+}
+
+:deep(table.table-yui-kit tbody.table-yui-kit__tbody) {
+  --width: 930px;
+}
+
+:deep(.checkbox-yui-kit) {
+  cursor: pointer;
+}
+
+.table-yui-kit__center {
+  vertical-align: center;
+  & .checkbox-yui-kit {
+    margin-top: 7px;
+  }
+}
+
+.table-yui-kit__warpper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+</style>

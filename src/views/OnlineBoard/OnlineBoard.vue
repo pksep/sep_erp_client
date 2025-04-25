@@ -1,10 +1,16 @@
 <template>
-  <div data-testid="OnlineBoard-main" class="main">
+  <div data-testid="OnlineBoard-main" class="main" id="online-tablo">
     <h3 data-testid="OnlineBoard-title">Онлайн табло</h3>
-    <BoardFilters
-      data-testid="OnlineBoard-boardFilters"
-      @unmount="unmountRefreshFilter"
-    />
+    <div class="header-block">
+      <BoardFilters
+        data-testid="OnlineBoard-boardFilters"
+        @unmount="unmountRefreshFilter"
+      />
+      <InformationBlocks
+        v-if="state.historySearch?.byOrder?.orderId"
+        :shipment-ids="state.historySearch.byOrder.orderId"
+      />
+    </div>
     <OperationTable
       data-testid="OnlineBoard-operationTable"
       :items="state.getOnlineBoardItems"
@@ -15,6 +21,7 @@
     <div
       data-testid="OnlineBoard-btnControlContainer"
       class="container__out-btn-control"
+      id="btn-container"
     >
       <div
         data-testid="OnlineBoard-btnControl"
@@ -29,9 +36,8 @@
         </button>
       </div>
     </div>
-
-    <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
   </div>
+  <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
 </template>
 
 <script setup lang="ts">
@@ -43,17 +49,20 @@ import OperationTable from '@/views/OnlineBoard/OperationTable';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { IFilterObject } from './interfaces/interface';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
+import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
 
 const productionTaskStore = useProductionTaskStore();
 const state = reactive({
   keyOperationTable: uuidv4(),
   getOnlineBoardItems: computed(() => productionTaskStore.getOnlineBoardItems),
   workingType: StockOrderType.metall,
+  historySearch: null,
   loader: false
 });
 
 const unmountRefreshFilter = async (filters: IFilterObject) => {
   state.loader = true;
+  state.historySearch = null;
 
   state.workingType = filters?.productionWorkType || StockOrderType.metall;
 
@@ -67,6 +76,14 @@ const unmountRefreshFilter = async (filters: IFilterObject) => {
     userByProductioinTask: filters?.userByProductioinTask
   };
 
+  if (filters?.byOrder?.orderId) {
+    state.historySearch = {
+      byOrder: {
+        orderId: [filters?.byOrder.orderId]
+      }
+    };
+  }
+
   await productionTaskStore.fetchOnlineBoardItems(parametrs);
 
   state.loader = false;
@@ -78,11 +95,11 @@ const printPage = () => {
 
   nextTick(() => {
     print({
-      printable: 'tablebody',
+      printable: 'online-tablo',
       type: 'html',
       targetStyles: ['*'],
       documentTitle: 'Онлайн табло',
-      ignoreElements: ['checbox_th', 'search_th'],
+      ignoreElements: ['checbox_th', 'search_th', 'btn-container'],
       font_size: '10pt'
     });
 
@@ -94,5 +111,14 @@ const printPage = () => {
 <style scoped>
 .main {
   width: 1400px;
+}
+.header-block {
+  display: flex;
+  justify-content: space-between;
+}
+
+.header-block > div:first-child {
+  flex: 1;
+  margin-right: 10px;
 }
 </style>

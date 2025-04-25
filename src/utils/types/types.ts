@@ -5,9 +5,24 @@ export type IHandleScroll = {
   allFilesLength: number;
   state: any;
   scrollElement: string;
-  el: any;
+  doc?: Document;
+};
+
+export type OptionsObject = {
+  key: string;
+  value: string;
 };
 
 export interface IDataTestidProp {
   dataTestid?: string;
+}
+
+export interface IDataBaseEntity {
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IPagination<T> {
+  count: number;
+  rows: T[];
 }

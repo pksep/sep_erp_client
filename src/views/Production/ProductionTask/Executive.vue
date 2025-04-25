@@ -11,13 +11,20 @@
             Сотрудник: <span class="bold">{{ props.task?.user?.login }}</span>
           </p>
         </div>
+        <div
+          data-testid="Executive-DataPicterContainer"
+          class="calendar-container"
+        >
+          <label>Дата выполнения:</label>
+          <YCalendar :set-date="props.task?.due_data" />
+        </div>
         <div>
           <textarea
             maxlength="250"
             cols="30"
             rows="10"
             placeholder="Примечание"
-            v-model="state.description"
+            :value="props.task?.description"
             data-testid="TableOperation-Note-Textarea"
           ></textarea>
         </div>
@@ -27,7 +34,8 @@
         <thead data-testid="Executive-PlanTable-Header">
           <tr class="th_black">
             <th rowspan="2">№</th>
-            <th rowspan="2">Тип сущности</th>
+            <th rowspan="2">Тип</th>
+            <th rowspan="2">Изображение</th>
             <th rowspan="2">Обозначение</th>
             <th rowspan="2">Наименование</th>
             <th rowspan="2">Дата план. отгрузки</th>
@@ -40,7 +48,7 @@
             <th colspan="4">Отметки о выполнении</th>
           </tr>
           <tr>
-            <th>Добавить отметку</th>
+            <th id="add-marks">Добавить отметку</th>
             <th>Дата исполнения</th>
             <th>Время выполнения</th>
             <th>Кол-во</th>
@@ -166,6 +174,7 @@
             <td
               class="center"
               :rowspan="getRowspan(item)"
+              id="add-marks"
               data-testid="Executive-PlanTable-AddMark"
             >
               <img
@@ -180,6 +189,7 @@
           <tr
             v-for="emPosition of marksByProductionTask(item) || []"
             :key="emPosition.id"
+            :class="{ ava: emPosition.production_task_id === props.task.id }"
             data-testid="Executive-PlanTable-SubRow"
           >
             <td
@@ -304,9 +314,7 @@ const getRowspan = (item: any): number =>
 
 const marksByProductionTask = (item: any): ModelMarks[] => {
   const marks = item?.userOperations?.current?.marks;
-  if (!marks) return [];
-
-  return marks.filter((el: any) => el.production_task_id === props.task.id);
+  return marks || [];
 };
 
 const addNewMark = (item: any): void => {
@@ -371,5 +379,13 @@ const openModal = (item: any): void => {
   width: 340px;
   height: 100px;
   margin-top: 40px;
+}
+
+:deep(.date-picker-yui-kit__header-btn) {
+  height: 44px;
+}
+
+.ava {
+  background: var(--orange10);
 }
 </style>

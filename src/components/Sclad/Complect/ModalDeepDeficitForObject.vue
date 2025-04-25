@@ -1381,7 +1381,8 @@ import {
   precentWorksAsOperation,
   IzdType,
   ActionEntityTypes,
-  openInNewTab
+  openInNewTab,
+  EnumCompanyType
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
@@ -1395,7 +1396,6 @@ import { reactive, onMounted, computed } from 'vue';
 import { useModal } from '@/extensions/use-modal';
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { useAuthStore } from '@/stores/auth';
-import { useBuyerStore } from '@/stores/buyer';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
@@ -1403,12 +1403,13 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalDeepDeficitForObjectProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import AssemblyKitByParent from '@/components/Assembly/AssemblyKitByParent';
+import { useCompanyStore } from '@/stores/company';
 
 const stockOrderStore = useStockOrderStore();
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
-const buyerStore = useBuyerStore();
+const companyStore = useCompanyStore();
 const metalWorkingStore = useMetalworkingStore();
 const assembleStore = useAssembleStore();
 
@@ -1467,7 +1468,7 @@ const state = reactive({
   allKolvo: 0,
   allKolvoSclad: 0,
   allKolvoLeftToDo: 0,
-  allBuyer: computed(() => buyerStore.allBuyer),
+  allBuyer: computed(() => companyStore.allCompanies),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
   ),
@@ -1697,7 +1698,10 @@ const initFetch = async () => {
   try {
     state.loader = true;
     await pushingComplect();
-    await buyerStore.fetchAllBuyers(true);
+    await companyStore.fetchAllCompaniesPagination({
+      /* eslint-disable-next-line no-undef */
+      filterByTypes: [EnumCompanyType.buyer]
+    });
     await stockOrderStore.fetchAllStockOrders();
 
     const { shipments } =

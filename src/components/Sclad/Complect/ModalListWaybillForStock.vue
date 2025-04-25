@@ -68,10 +68,10 @@
 
 import { reactive, onMounted } from 'vue';
 import { useModal } from '@/extensions/use-modal';
-import { useProvidersStore } from '@/stores/providers';
 import { IModalListWaybillForStockProps } from '@/components/Sclad/Complect/interfaces/interfaces';
+import { useWaybillsStore } from '@/stores/waybills';
 
-const providerStore = useProvidersStore();
+const providerStore = useWaybillsStore();
 
 const emit = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
@@ -92,7 +92,7 @@ onMounted(async () => {
   state.loader = false;
   try {
     for (const wb of wbls) {
-      const products = wb.product ? JSON.parse(wb.product) : [];
+      const products = wb.product ? wb.product : [];
       wb.count = 0;
 
       for (const pr of products) {

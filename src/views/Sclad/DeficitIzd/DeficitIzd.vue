@@ -457,9 +457,10 @@
     </div>
     <ModalDescription
       v-if="state.showDescriptionModal"
-      :key="state.descriptionKey"
+      @close="state.showDescriptionModal = false"
+      :open-modal="state.showDescriptionModal"
       :parametrs="state.description"
-      :data-testid="`DeficitIzd-ModalDescription${state.descriptionKey}`"
+      :data-testid="`DeficitIzd-ModalDescription`"
     />
     <ModalNormTimeOperation
       v-if="state.showNormTimeOperation"
@@ -530,7 +531,6 @@ const state = reactive({
   shipmentId: null,
 
   showDescriptionModal: false,
-  descriptionKey: random(1, 999),
   description: '',
 
   shipmentKey: null,
@@ -608,7 +608,6 @@ const unmount_start_production = data => {
 };
 
 const keySearch = async (str: string) => {
-  clearPaginationData();
   productStore.clearProduct();
   state.toProductionArr = [];
   state.searchString = str;
@@ -631,16 +630,14 @@ const toSetOrders = async shipment => {
 };
 
 const toSetOrdersAss = async work => {
-  clearPaginationData();
   productStore.clearProduct();
   state.shipmentId = null;
   state.productIds = work.product_ids;
   await updateData();
 };
 
-const openDescription = description => {
+const openDescription = (description: string) => {
   state.showDescriptionModal = true;
-  state.descriptionKey = random(1, 999);
   state.description = description;
 };
 

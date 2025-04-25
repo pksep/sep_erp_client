@@ -24,6 +24,7 @@ export interface IFilterObject {
 export interface IStateBoardFilter {
   operationModalKey: string | null;
   keyModalUser: string | null;
+  showModalUser: boolean;
 
   filterObject: IFilterObject;
 

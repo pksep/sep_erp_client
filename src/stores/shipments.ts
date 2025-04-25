@@ -122,6 +122,7 @@ export const useShipmentStore = defineStore('shipments', {
       this.setOneShipment(result);
       return result;
     },
+
     /**
      *
      * @param {*} data {
@@ -139,21 +140,21 @@ export const useShipmentStore = defineStore('shipments', {
       const formattedData = {
         ...data
       };
-      if (data.date_range?.start && data.date_range?.end) {
-        const startDate = new Date(data.date_range.start);
-        const endDate = new Date(data.date_range.end);
 
-        const localStart = new Date(
-          startDate.getTime() - startDate.getTimezoneOffset() * 60000
-        );
-        const localEnd = new Date(
-          endDate.getTime() - endDate.getTimezoneOffset() * 60000
-        );
-        formattedData.date_range = {
-          start: localStart.toISOString().slice(0, -1),
-          end: localEnd.toISOString().slice(0, -1)
-        };
-      }
+      const startDate = new Date(data.date_range?.start || '1970-01-01');
+      const endDate = new Date(data.date_range?.end || '2100-12-31');
+
+      const localStart = new Date(
+        startDate.getTime() - startDate.getTimezoneOffset() * 60000
+      );
+      const localEnd = new Date(
+        endDate.getTime() - endDate.getTimezoneOffset() * 60000
+      );
+
+      formattedData.date_range = {
+        start: localStart.toISOString().slice(0, -1),
+        end: localEnd.toISOString().slice(0, -1)
+      };
 
       const res = await Req(`api/shipments/pagination`, {
         method: 'post',

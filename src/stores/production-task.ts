@@ -31,6 +31,7 @@ export const useProductionTaskStore = defineStore('production_task', {
     getProductionTaskMo: state => state._planProductionTaskMo,
     getProductionTaskAss: state => state._planProductionTaskAss,
     getProductionTask: state => state._productionTask,
+    getProductionTaskCount: state => state._countProductionTask,
     getPlanSelected: state => state._planSelected,
     getAllTaskForAllUser: state => state._allTaskForAllUser
   },
@@ -212,6 +213,27 @@ export const useProductionTaskStore = defineStore('production_task', {
     },
     refreshAllTaskForAllUser(result: any) {
       this._allTaskForAllUser = result;
+    },
+    addItemsForGoals(newItem: any, type: StockOrderType) {
+      const items =
+        type === StockOrderType.ass
+          ? this._planProductionTaskAss
+          : this._planProductionTaskMo;
+
+      items.push(newItem);
+    },
+    removeItemsForGoals(removeItem: any, type: StockOrderType) {
+      if (type === StockOrderType.ass) {
+        this._planProductionTaskAss = this._planProductionTaskAss.filter(
+          el => el.id !== removeItem.id
+        );
+      }
+
+      if (type === StockOrderType.metall) {
+        this._planProductionTaskMo = this._planProductionTaskMo.filter(
+          el => el.id !== removeItem.id
+        );
+      }
     }
   }
 });

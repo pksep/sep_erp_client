@@ -177,15 +177,15 @@
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
-import DynamicComponentTable from '@/UI/DynamicComponentTable';
-import ModalInstrumentInformation from '@/components/Instrument/ModalInformation';
+import DynamicComponentTable from '@/UI/DynamicComponentTable.vue';
+import ModalInstrumentInformation from '@/components/Instrument/ModalInstrumentInformation.vue';
 import { useModal } from '@/extensions/use-modal';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useAuthStore } from '@/stores/auth';
 import { IModalBaseToolProps } from '@/components/Instrument/interfaces/interfaces';
 
-const emits = defineEmits(['unmount', 'unmount_instrument']);
+const emits = defineEmits(['unmount']);
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);
 
@@ -250,9 +250,9 @@ const addInstrumentToList = () => {
     state.instrumentList.push(state.PPTInstrument);
   }
 };
-const returnOneInstrument = () => {
+const returnOneInstrument = async () => {
   if (!state.PPTInstrument) return 0;
-  emits('unmount_instrument', state.PPTInstrument);
+  emits('unmount', state.PPTInstrument);
   return destroyModalF();
 };
 const delInstr = id => {
@@ -261,7 +261,7 @@ const delInstr = id => {
 };
 const addInstruement = () => {
   destroyModalF();
-  emits('unmount_instrument', {
+  emits('unmount', {
     instrumentListId: state.instrumentListId,
     instrumentList: state.instrumentList
   });

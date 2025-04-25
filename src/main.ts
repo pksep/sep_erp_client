@@ -9,14 +9,19 @@ import Pagination from '@/UI/Pagination.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
 import FileLoader from '@/UI/DragDropFile.vue';
 import QuickFilter from '@/UI/QuickFilter.vue';
-import InformFolder from '@/UI/InformFolder.vue';
 import Multiselect from '@vueform/multiselect';
 import MiniNavigation from '@/UI/MiniNavigation.vue';
-import { setupCalendar, Calendar, DatePicker } from 'v-calendar';
+import { Calendar, DatePicker } from 'v-calendar';
+import setupCalendar from 'v-calendar';
 import { createPinia } from 'pinia';
 import Unicon from '@/utils/unicons';
+import Ylibrary from 'sep-yui';
+import 'sep-yui/styles';
+import '@fontsource-variable/inter';
+
 import 'v-calendar/style.css';
 
+// @ts-ignore
 const app = createApp(App);
 const piniaStore = createPinia();
 
@@ -28,7 +33,6 @@ app.config.globalProperties.$tt = (mainKey, subKey = '') => {
   if (translite === fullKey && subKey) {
     return subKey;
   }
-
   return translite;
 };
 
@@ -46,20 +50,28 @@ app
   .use(i18n)
   .use(router)
   .use(setupCalendar, {})
+  .use(Ylibrary)
   // @ts-ignore
   .use(Unicon, {
     height: 32,
     width: 32
   })
+  // @ts-ignore
   .component('Loader', Loader)
+  // @ts-ignore
   .component('Search', Search)
+  // @ts-ignore
   .component('MiniLoader', MiniLoader)
+  // @ts-ignore
   .component('Calendar', Calendar)
   .component('DatePicker', DatePicker)
+  // @ts-ignore
   .component('FileLoader', FileLoader)
+  // @ts-ignore
   .component('QuickFilter', QuickFilter)
-  .component('InformFolder', InformFolder)
+  // @ts-ignore
   .component('MiniNavigation', MiniNavigation)
   .component('Multiselect', Multiselect)
+  // @ts-ignore
   .component('Pagination', Pagination)
   .mount('#app');

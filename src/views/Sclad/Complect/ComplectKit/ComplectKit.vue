@@ -202,7 +202,7 @@
             <tr data-testid="ComplectKit-TableHead-SearchRow">
               <th data-testid="ComplectKit-TableHeader-Search" colspan="7">
                 <Search
-                  :placeholder="'Поиск по Артиклу и Наименованию'"
+                  :placeholder="'Поиск по артиклу и наименованию'"
                   @unmount="keySearch"
                 />
               </th>
@@ -213,7 +213,6 @@
             <template v-for="(ass, inx) of state.getAssembles" :key="ass.id">
               <tr
                 :data-testid="`ComplectKit-TableBody-Row${ass.id}`"
-                @click="selectObject(ass)"
                 class="td-row"
               >
                 <td
@@ -465,15 +464,16 @@
       :data-testid="`ComplectKit-Modal-ShipmentsToProduct${state.idForSchipment}`"
     />
     <ModalDescription
-      v-if="state.description"
-      :key="state.descriptionKey"
+      v-if="state.showDescription"
+      :open-modal="state.showDescription"
       :parametrs="state.description"
-      :data-testid="`ComplectKit-Modal-Description${state.descriptionKey}`"
+      @close="state.showDescription = false"
+      :data-testid="`ComplectKit-Modal-Description`"
     />
     <ModalCbed
       :id="state.parametrs_cbed"
-      :key="state.cbedModalKey"
       v-if="state.parametrs_cbed"
+      @unmount="state.parametrs_cbed = null"
       :data-testid="`ComplectKit-Modal-Cbed${state.parametrs_cbed}`"
     />
     <ModalProduct
@@ -490,9 +490,11 @@
       :select-kit="state.selectedAssembly"
     />
     <ModalUsersList
-      v-if="state.keyModalUser"
-      :key="state.keyModalUser"
-      :get_one="true"
+      v-if="state.showModalUser"
+      :open-modal="state.showModalUser"
+      @close="state.showModalUser = false"
+      :users-list="[state.selectUserIndex]"
+      :get-one="true"
       @unmount="unmount_user"
       data-testid="ComplectKit-Modal-UsersList"
     />
@@ -556,7 +558,7 @@ const route = useRoute();
 const scrollRef = ref(null);
 
 const state = reactive({
-  currentPage: 1,
+  currentPage: 0,
   isAssembleScroll: false,
   cbedsIds: [],
   shipmentId: null,
@@ -570,13 +572,14 @@ const state = reactive({
   loader: false,
   keyWhenModalGenerateFileOpen: random(1, 999),
   itemFiles: [],
+  showModalUser: false,
 
   span: null,
   type_open: 'open',
 
   description: '',
-  descriptionKey: random(1, 999),
 
+  showDescription: false,
   parametrs_cbed: null,
   cbedModalKey: null,
   parametrs_product: null,
@@ -619,7 +622,7 @@ watch(
       state.loader = true;
       assembleStore.clearAssemble();
       state.val_search_str = '';
-      state.currentPage = 1;
+      state.currentPage = 0;
       state.cbedsIds = [];
       state.shipmentId = null;
       state.productIds = [];
@@ -637,7 +640,7 @@ watch(
     state.responsible_user = null;
     state.sort_kit_count = 'all';
     state.val_search_str = '';
-    state.currentPage = 1;
+    state.currentPage = 0;
     state.cbedsIds = [];
     state.shipmentId = null;
     state.productIds = [];
@@ -656,7 +659,7 @@ const clearAssembleFilters = async () => {
   state.sort_kit_count = 'all';
   state.val_search_str = '';
   state.shipmentId = null;
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.isShowDeactivate = false;
   state.cbedsIds = [];
   state.productIds = [];
@@ -672,7 +675,7 @@ const toSetOrdersAss = async work => {
   state.productIds = work.product_ids;
   state.cbedsIds = work.cbed_ids;
   assembleStore.clearAssemble();
-  state.currentPage = 1;
+  state.currentPage = 0;
   await updateData();
   state.loader = false;
 };
@@ -687,7 +690,7 @@ const toSetOrders = async shipment => {
   state.productIds = [shipment.product_id];
 
   assembleStore.clearAssemble();
-  state.currentPage = 1;
+  state.currentPage = 0;
   await updateData();
   state.loader = false;
 };
@@ -732,7 +735,7 @@ const unmount_user = async user => {
   if (state.type_open_user === 'filter_responsible') {
     state.loader = true;
     assembleStore.clearAssemble();
-    state.currentPage = 1;
+    state.currentPage = 0;
     state.sort_kit_count = 'all';
     state.val_search_str = '';
     state.cbedsIds = [];
@@ -742,6 +745,7 @@ const unmount_user = async user => {
     await updateData();
     state.loader = false;
   }
+  state.keyModalUser = null;
 };
 
 const toProduction = (ass, e = null) => {
@@ -792,6 +796,7 @@ const selectUser = (type_open = 'set_for_kits', inx = null) => {
   if (type_open === 'set_for_kits') state.selectUserIndex = inx;
 
   state.type_open_user = type_open;
+  state.showModalUser = true;
   state.keyModalUser = random(1, 999);
 };
 
@@ -801,9 +806,9 @@ const returnFirstDate = (ass, key: string): string => {
     : '-';
 };
 
-const openDescription = description => {
+const openDescription = (description: string) => {
+  state.showDescription = true;
   state.description = description;
-  state.descriptionKey = random(1, 999);
 };
 
 const showInformIzdel = ass => {
@@ -824,14 +829,14 @@ const showInformIzdel = ass => {
 const keySearch = async str => {
   state.loader = true;
   state.val_search_str = str;
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.sort_kit_count = 'all';
   state.shipmentId = null;
   state.cbedsIds = [];
   state.productIds = [];
   state.responsible_user = null;
   assembleStore.clearAssemble();
-  state.currentPage = 1;
+  state.currentPage = 0;
   await updateData();
   state.loader = false;
 };
@@ -881,10 +886,6 @@ const updateData = async () => {
   state.loader = false;
 };
 
-const selectObject = ass => {
-  console.log(ass);
-};
-
 const needCollect = ({ collected, kolvo_shipments, kolvo_create }): number =>
   moreMinusNum(kolvo_shipments - kolvo_create - collected);
 
@@ -912,9 +913,11 @@ const openListWaybillForStock = assembly => {
 };
 
 const paginationAssembleFetch = async () => {
-  state.currentPage++;
-  const res = await updateData();
-  return res;
+  if (state.getAssembles?.length) {
+    state.currentPage++;
+    const res = await updateData();
+    return res;
+  }
 };
 
 const callPaginationAssmeble = event => {
@@ -924,8 +927,7 @@ const callPaginationAssmeble = event => {
     filesCount: state.getAssemblesCount,
     allFilesLength: state.getAssembles.length,
     state: state,
-    scrollElement: '.table-scroll__listener',
-    el: document
+    scrollElement: '.table-scroll__listener'
   });
 };
 
@@ -933,7 +935,7 @@ const clearAllKomplect = async () => {
   state.loader = true;
   state.val_search_str = '';
   assembleStore.clearAssemble();
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.isShowDeactivate = false;
   await updateData();
 
@@ -950,7 +952,7 @@ const showDesactiveKits = async (): Promise<void> => {
   state.loader = true;
   state.val_search_str = '';
   assembleStore.clearAssemble();
-  state.currentPage = 1;
+  state.currentPage = 0;
   state.isShowDeactivate = true;
   await updateData();
   state.loader = false;
@@ -961,7 +963,7 @@ onMounted(async () => {
   state.disactiveCount = await assembleStore.fetchСountDisactiveKits('all');
 
   assembleStore.clearAssemble();
-  state.currentPage = 1;
+  state.currentPage = 0;
   await updateData();
 
   await usersStore.getAllUsers({

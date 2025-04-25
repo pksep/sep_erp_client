@@ -684,36 +684,39 @@
 import { showMessage } from '@/utils/';
 import { useModal } from '@/extensions/use-modal';
 import { random, toNumber } from 'lodash';
-import SelectTypeObject from '@/components/Sclad/OrderSuppliers/SelectTypeObject';
-import ModalAddFile from '@/components/FileBase/ModalAddFile';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import DatePicterCustom from '@/UI/DatePicter';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
-import ModalProvider from '@/components/BaseProvider/ModalProvider';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
-import ModalNewPosition from '@/components/Sclad/ComingToSclad/ModalNewPosition';
-import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter';
+import SelectTypeObject from '@/components/Sclad/OrderSuppliers/SelectTypeObject.vue';
+import ModalAddFile from '@/components/FileBase/ModalAddFile.vue';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import DatePicterCustom from '@/UI/DatePicter.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
+import TableObjects from '@/components/Sclad/MatEqInstrTechTable.vue';
+import ModalProvider from '@/components/BaseProvider/ModalProvider.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
+import ModalNewPosition from '@/components/Sclad/ComingToSclad/ModalNewPosition.vue';
+import TableMaterialFilter from '@/components/BaseProvider/TableMaterialFilter.vue';
 import { reactive, onMounted, computed, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { useScladStore } from '@/stores/sclad';
 import { useDeficitStore } from '@/stores/deficit';
-import { useProvidersStore } from '@/stores/providers';
+import { useCompanyStore } from '@/stores/company';
 import { IModalAddOrderProps } from '@/components/Sclad/OrderSuppliers/interfaces/interfaces';
 import {
   returnEzName,
   posToDeliveries,
   returnTypePosition,
   dateToTimestampFormat,
-  IzdType
+  IzdType,
+  EnumCompanyType
 } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
+import { useDeliveriesStore } from '@/stores/deliveries';
 
-const providerStore = useProvidersStore();
+const companiesStore = useCompanyStore();
+const deliveriesStore = useDeliveriesStore();
 const deficitStore = useDeficitStore();
 const materialStore = useMaterialStore();
 const scladStore = useScladStore();
@@ -902,7 +905,9 @@ const addDock = val => {
 };
 
 const addProvider = async () => {
-  const res = await providerStore.fetchGetProviders();
+  const res = await companiesStore.fetchAllCompaniesPagination({
+    filterByTypes: [EnumCompanyType.provider]
+  });
   state.allProvider = res;
   state.keyProviderModal = random(1, 999);
 };
@@ -1035,11 +1040,11 @@ const save = async () => {
   let res = null;
   if (props.orderParametr) {
     state.formData.append('id', props.orderParametr.id);
-    res = await providerStore.updateDeliveries(state.formData);
+    res = await deliveriesStore.updateDeliveries(state.formData);
     if (!res)
       return showMessage('', 'Произошла ошибка при обновлении поставки', 'e');
   } else {
-    res = await providerStore.fetchNewDeliveries(state.formData);
+    res = await deliveriesStore.fetchNewDeliveries(state.formData);
     if (!res)
       return showMessage('', 'Произошла ошибка при создании поставки', 'e');
   }
@@ -1125,8 +1130,7 @@ const callPagination = event => {
     filesCount: state.getRemainsCount,
     allFilesLength: state.getRemains.length,
     state: state,
-    scrollElement: '.table-scroll',
-    el: document
+    scrollElement: '.table-scroll'
   });
 };
 

@@ -1,5 +1,7 @@
 import { v4 } from 'uuid';
 import { useNotificationsStore } from '@/stores/notifications';
+import type { ModelUser } from '@sep-erp-server/zod-shared';
+import type { OptionsObject, IRangeForDatePicker } from 'sep-yui';
 
 const showMessage = (
   title: string,
@@ -10,7 +12,7 @@ const showMessage = (
   const notificationStore = useNotificationsStore();
 
   if (message) {
-    let messageType;
+    let messageType: string;
     switch (type) {
       case 'w':
         messageType = 'Предупреждение';
@@ -36,6 +38,30 @@ const showMessage = (
   }
 };
 
+const checkIsArrayExist = (arr: any[]): boolean =>
+  arr.map(el => el?.length).reduce((acc, a) => acc + a, 0) > 0;
+
+const getImageString = async (cdnURL: string, img: string): Promise<string> => {
+  const baseUrl = '/img';
+  if (!(!img && img === 'ava_defolt.png')) {
+    return `${baseUrl}/avatar.svg`;
+  }
+  const serverPath = `${cdnURL}${img}`;
+  const getImageFromCDN = await fetch(serverPath, { method: 'HEAD' });
+  if (img && img != 'ava_defolt.png' && getImageFromCDN.ok) {
+    return serverPath;
+  }
+  return `${baseUrl}/avatar.svg`;
+};
+
+const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
+  objectItems.map(item => ({ key: item.login, value: item.initial }));
+
+const getDefaultDate = (year: number = 2020): IRangeForDatePicker => ({
+  start: new Date(year, 0, 1),
+  end: new Date(new Date().setHours(0, 0, 0, 0))
+});
+
 const toPascalCase = (input: string): string => {
   return input
     .split(/[^a-zA-Z0-9]+/)
@@ -48,4 +74,19 @@ const toPascalCase = (input: string): string => {
     .join('');
 };
 
-export { showMessage, toPascalCase };
+const areDatesEqual = (date1: Date, date2: Date): boolean => {
+  return date1.getTime() === date2.getTime();
+};
+
+const ONE_DAY = 24 * 60 * 60 * 1000;
+
+export {
+  showMessage,
+  checkIsArrayExist,
+  getImageString,
+  unwrapTitle,
+  ONE_DAY,
+  getDefaultDate,
+  areDatesEqual,
+  toPascalCase
+};

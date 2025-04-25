@@ -7,8 +7,8 @@ export const useEdizmStore = defineStore('edizm', {
     _edizm: []
   }),
   getters: {
-    allEdizm: state => state._edizm.reverse(),
-    allTypeEdizm: state => state._typeEdizm.reverse()
+    allEdizm: state => state._edizm,
+    allTypeEdizm: state => state._typeEdizm
   },
   actions: {
     async getAllEdizm() {

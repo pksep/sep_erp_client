@@ -1,0 +1,299 @@
+<template>
+  <div
+    class="table-yui-kit__border"
+    data-testid="Specification-TableSpecification"
+  >
+    <table class="table-yui-kit" :data-testid="props.dataTestid">
+      <thead
+        class="table-yui-kit__thead"
+        data-testid="Specification-TableSpecification-Thead"
+      >
+        <tr
+          class="table-yui-kit__tr"
+          data-testid="TableSpecification-Thead-TableRow"
+        >
+          <th
+            class="table-yui-kit__th colored"
+            width="10%"
+            data-testid="TableSpecification-Thead-TableRow"
+          >
+            №
+          </th>
+          <th
+            class="table-yui-kit__th colored"
+            width="25%"
+            data-testid="TableSpecification-Thead-Designation"
+          >
+            Обозначение
+          </th>
+          <th
+            class="table-yui-kit__th colored"
+            width="40%"
+            data-testid="TableSpecification-Thead-Name"
+          >
+            Наименование
+          </th>
+          <th
+            class="table-yui-kit__th colored"
+            width="10%"
+            data-testid="TableSpecification-Thead-Ez"
+          >
+            Ед.
+          </th>
+          <th
+            class="table-yui-kit__th colored"
+            width="15%"
+            data-testid="TableSpecification-Thead-Quantity"
+          >
+            Кол-во
+          </th>
+        </tr>
+      </thead>
+
+      <tbody
+        class="table-yui-kit__tbody"
+        data-testid="TableSpecification-Tbody"
+      >
+        <template
+          v-for="(specification, idy) in state.tableSpecification"
+          :key="idy"
+        >
+          <template v-if="specification.entities">
+            <tr
+              class="table-yui-kit__tr"
+              :data-testid="`TableSpecification-Tbody-TableRowHead${idy}`"
+            >
+              <td
+                class="table-yui-kit__td table-specification__colored-th"
+                :data-testid="`TableSpecification-TableRowHead${idy}-Title`"
+                colspan="5"
+              >
+                {{ specification.title }}
+              </td>
+            </tr>
+            <tr
+              class="draggable-table__tr"
+              :data-testid="`TableSpecification-DraggableTableRow${idy}`"
+            >
+              <td
+                class="draggable-table__td"
+                colspan="5"
+                :data-testid="`TableSpecification-DraggableTableRow${idy}-TableCell`"
+              >
+                <table
+                  class="draggable-table"
+                  :data-testid="`TableSpecification-DraggableTable${idy}`"
+                >
+                  <Draggable
+                    :list="specification.entities"
+                    :group="{ name: `entities`, pull: false, put: false }"
+                    :disabled
+                    item-key="order"
+                    tag="tbody"
+                    handle=".table-yui-kit__draggable"
+                    :data-testid="`TableSpecification-DraggableTable-Body${idy}`"
+                    @change="unmountChangeDraggable"
+                  >
+                    <template #item="{ element: entity, index: index }">
+                      <template v-if="entity">
+                        <tr
+                          class="table-yui-kit__tr table-yui-kit__draggable"
+                          :key="entity.id"
+                          @click="clickFn(idy, entity.id)"
+                          :data-testid="`TableSpecification-TableRowEntity${entity.id}`"
+                        >
+                          <td
+                            class="table-yui-kit__td"
+                            :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataIndex`"
+                            width="10%"
+                          >
+                            {{ index + 1 }}
+                          </td>
+                          <td
+                            :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataDesignation`"
+                            class="table-yui-kit__td"
+                            width="25%"
+                          >
+                            {{ entity.designation }}
+                          </td>
+                          <td
+                            class="table-yui-kit__td table-yui-kit__td_text-start"
+                            :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataName`"
+                            width="40%"
+                          >
+                            {{ entity.name }}
+                          </td>
+                          <td
+                            class="table-yui-kit__td"
+                            :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataUnit`"
+                            width="10%"
+                          >
+                            <template
+                              v-for="(unit, index) in units"
+                              :key="unit"
+                            >
+                              <span
+                                v-if="entity.units - 1 === index"
+                                :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataUnit`"
+                              >
+                                {{ unit }}
+                              </span>
+                            </template>
+                            <span
+                              v-if="!entity.units"
+                              :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataUnit`"
+                            >
+                              {{ 'шт' }}
+                            </span>
+                          </td>
+                          <td
+                            class="table-yui-kit__td table-yui-kit__td-center"
+                            :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataQuantity`"
+                            width="15%"
+                          >
+                            {{ entity.quantity }}
+                          </td>
+                        </tr>
+                      </template>
+                    </template>
+                  </Draggable>
+                </table>
+              </td>
+            </tr>
+          </template>
+        </template>
+      </tbody>
+    </table>
+  </div>
+
+  <ModalCbed
+    :data-testid="`Spectification-ModalCbed${state.parametrs.cbedId}`"
+    v-if="!!state.parametrs.cbedId"
+    :id="state.parametrs.cbedId"
+    @unmount="state.parametrs.cbedId = null"
+  />
+  <ModalDetal
+    :data-testid="`Spectification-ModalDetal${state.parametrs.detalId}`"
+    v-if="!!state.parametrs.detalId"
+    :id="state.parametrs.detalId"
+    @unmount="state.parametrs.detalId = null"
+  />
+  <ModalMaterialInformation
+    :data-testid="`Spectification-ModalMaterialInformation${state.parametrs.materialId}`"
+    v-if="!!state.parametrs.materialId"
+    :id="state.parametrs.materialId"
+    @close="state.parametrs.materialId = null"
+  />
+</template>
+<script setup lang="ts">
+import { reactive, watchEffect } from 'vue';
+import type {
+  ISpecificationProps,
+  ISpecificationTableEmit
+} from '@/components/Specification/interfaces/interfaces';
+import Draggable from 'vuedraggable';
+import { specificationItemsType } from '@/extensions/interface/interface';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+
+const emits = defineEmits<ISpecificationTableEmit>();
+
+const props = withDefaults(defineProps<ISpecificationProps>(), {
+  tableSpecification: () => [],
+  disabled: true
+});
+
+const state = reactive<{
+  tableSpecification: specificationItemsType[];
+  parametrs: {
+    materialId: number | null;
+    detalId: number | null;
+    cbedId: number | null;
+  };
+}>({
+  tableSpecification: [],
+  parametrs: {
+    materialId: null,
+    detalId: null,
+    cbedId: null
+  }
+});
+
+const units = ['шт', 'л', 'кг', 'м', 'м.куб'];
+
+const clickFn = (inx: number, id: number): void => {
+  if (inx === 0) {
+    state.parametrs.cbedId = id;
+  } else if (inx === 1) {
+    state.parametrs.detalId = id;
+  } else {
+    state.parametrs.materialId = id;
+  }
+};
+
+const unmountChangeDraggable = (): void => {
+  emits('unmount-draggable', state.tableSpecification);
+};
+
+watchEffect(() => (state.tableSpecification = props.tableSpecification));
+</script>
+
+<style scoped>
+.table-specification__colored-th {
+  color: var(--text-blue);
+  font-weight: bold;
+  padding: 14.5px 0 !important;
+  font-size: 16px;
+
+  &:hover {
+    background-color: var(--white);
+  }
+}
+
+div.table-yui-kit__border {
+  --margin-bottom: 0px;
+  width: var(--width, inherit);
+}
+
+table.table-yui-kit {
+  border: initial;
+  margin-top: 0;
+  font-size: 14px;
+  width: 100%;
+  table-layout: fixed;
+  background-color: var(--white);
+}
+
+table.table-yui-kit th.table-yui-kit__th.colored {
+  --font-color: #1d2433;
+  height: 66px;
+  font-size: 14px;
+  color: var(--font-color);
+}
+
+table.table-yui-kit th.table-yui-kit__th.colored {
+  padding: 13px 0;
+}
+
+td.table-yui-kit__td_text-start {
+  text-align: start;
+}
+
+table.table-yui-kit tbody {
+  tr.table-yui-kit__tr:last-child td.table-yui-kit__td {
+    border-bottom: 0.5px solid #e2e2e2;
+  }
+}
+
+table.draggable-table {
+  width: 100%;
+  border: 0;
+  font-size: inherit;
+}
+
+td.draggable-table__td {
+  padding: 0;
+  border: 0;
+}
+</style>

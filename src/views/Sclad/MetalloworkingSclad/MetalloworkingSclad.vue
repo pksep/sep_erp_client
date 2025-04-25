@@ -22,7 +22,7 @@
       >
       <img
         src="@/assets/img/link.jpg"
-        @click="selectUser()"
+        @click="selectUser"
         class="link_img"
         atl="Показать"
         data-testid="MetalloworkingSclad-FiltersSection-SelectUserImage"
@@ -282,7 +282,7 @@
                 data-testid="MetalloworkingSclad-DetailsTableHeader-SearchLabelCell"
               >
                 <Search
-                  :placeholder="'Поиск по Артиклу, Наименованию и Заготовки'"
+                  :placeholder="'Поиск по артиклу, наименованию и заготовки'"
                   @unmount="keySearch"
                   data-testid="MetalloworkingSclad-DetailsTableHeader-SearchInput"
                 />
@@ -511,13 +511,6 @@
       </div>
     </div>
 
-    <ModalDescription
-      v-if="state.description"
-      :key="state.descriptionKey"
-      :parametrs="state.description"
-      :data-testid="`MetalloworkingSclad-PrintControls-ModalDescription${state.descriptionKey}`"
-    />
-
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
@@ -558,9 +551,11 @@
     />
 
     <ModalUsersList
-      v-if="state.keyModalUser"
-      :key="state.keyModalUser"
-      :get_one="true"
+      v-if="state.showUserModal"
+      :get-one="true"
+      @close="state.showUserModal = false"
+      :users-list="[state.responsibleUserId]"
+      :open-modal="state.showUserModal"
       @unmount="unmount_user"
       :data-testid="`MetalloworkingSclad-PrintControls-ModalUsersList${state.keyModalUser}`"
     />
@@ -601,7 +596,6 @@ import SelectObject from '@/UI/SelectObject';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalDescription from '@/UI/ModalDescription';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
@@ -623,8 +617,6 @@ import AvaTable from '@/UI/AvaTable';
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const state = reactive({
-  descriptionKey: random(1, 999),
-  description: '',
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
 
@@ -655,6 +647,7 @@ const state = reactive({
   keyOperationPathModal: random(1, 999),
   showOperationPathModal: false,
   currentPage: 0,
+  showUserModal: false,
   isScrolling: false,
   isArchive: false,
   detalIds: [],
@@ -707,6 +700,8 @@ const unmount_user = async user => {
     await updateData();
     state.loader = false;
   }
+  state.showUserModal = true;
+  state.keyModalUser = null;
 };
 
 const unmountSelectObject = async data => {
@@ -956,8 +951,7 @@ const callPagination = event => {
     filesCount: state.getMetaloworkingsCount,
     allFilesLength: state.getMetaloworkings.length,
     state: state,
-    scrollElement: '.scroll-table',
-    el: document
+    scrollElement: '.scroll-table'
   });
 };
 

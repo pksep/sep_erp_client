@@ -45,7 +45,6 @@
           class="td-row"
           v-for="(item, index) of state.getActions"
           :key="item.id"
-          @click="showAction(item)"
           data-testid="TableAction-Tbody-TableRowAction"
         >
           <td
@@ -676,13 +675,13 @@ const checkModalType = item => {
       state.entityId = item.product_id;
       break;
     case ActionEntityTypes.material:
-      openInNewTab(`/material/add/edit/${item.material_id}`);
+      openInNewTab(`/material/edit/false/${item.material_id}`);
       break;
     case ActionEntityTypes.instrument:
       openInNewTab(`/instrument/edit/false/${item.instrument_id}`);
       break;
     case ActionEntityTypes.inventary:
-      openInNewTab(`/inventary/edit/${item.inventary_id}`);
+      openInNewTab(`/inventary/edit/false/${item.inventary_id}`);
       break;
     case ActionEntityTypes.equipment:
       openInNewTab(`/equipment/edit/false/${item.equipment_id}`);
@@ -732,10 +731,6 @@ const keySearch = async (str: string) => {
   await fetchActions();
 };
 
-const showAction = item => {
-  console.log(item);
-};
-
 const formatForTables = actions => {
   return formatForTable(actions);
 };
@@ -777,8 +772,7 @@ const callPagination = event => {
       filesCount: state.getActionsCount,
       allFilesLength: state.getActions.length,
       state: state,
-      scrollElement: '.scroll-table',
-      el: document
+      scrollElement: '.scroll-table'
     });
   }
 };
