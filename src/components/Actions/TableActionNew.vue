@@ -54,11 +54,15 @@
         <YTableTd
           class="table-action__td table-action__cell"
           :data-testId="`TableAction-${state.id}-row-${idx}-cell-1`"
+          @click="openPopover(action.id)"
+          @click.stop
         >
           <YPopover
-            :options="getPopoverOptions(action.document_id)"
-            class="table-action__popover"
             :data-testId="`TableAction-${state.id}-row-${idx}-cell-1-tooltip-popover`"
+            :options="getPopoverOptions(action.document_id)"
+            :is-show="state.openPopover[action.id]"
+            @close="() => (state.openPopover[action.id] = false)"
+            class="table-action__popover"
             tooltip="Документы"
           />
         </YTableTd>
@@ -69,6 +73,7 @@
         >
           {{ getLocalDate(action.createdAt) }}
         </YTableTd>
+
         <YTableTd
           class="table-action__td table-action__cell"
           :data-testId="`TableAction-${state.id}-row-${idx}-cell-3`"
@@ -114,10 +119,21 @@ defineProps<ITableActionNewProps>();
 const state = reactive<{
   id: string;
   parametrs: any;
+  openPopover: {
+    [key: number]: boolean;
+  };
 }>({
   id: useId(),
-  parametrs: null
+  parametrs: null,
+  openPopover: {}
 });
+
+const openPopover = (id: number): void => {
+  if (!state.openPopover[id]) {
+    state.openPopover = {};
+  }
+  state.openPopover[id] = !state.openPopover[id];
+};
 
 const getPopoverOptions = (documentId: number) => {
   const options = [];
