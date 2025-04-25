@@ -258,7 +258,7 @@
                 class="table-yui-kit__td"
                 data-testid="ResultWork-TbodyRow-Date"
               >
-                {{ mark.date_build }}
+                {{ getLocalDate(mark.date_build) }}
               </td>
               <td
                 class="table-yui-kit__td"
@@ -393,7 +393,7 @@
 import { computed, onDeactivated, onMounted, reactive, watch } from 'vue';
 import print from 'print-js';
 import { handleScroll } from '@/utils/pagination';
-import { ActionEntityTypes, OperationTime } from '@sep-erp-server/zod-shared';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 import { useMarkStore } from '@/stores/marks';
 
@@ -401,6 +401,7 @@ import ModalDescription from '@/UI/ModalDescription.vue';
 import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 
 import { ONE_DAY } from '@/utils';
+import { ActionEntityTypes, OperationTime } from '@sep-erp-server/zod-shared';
 import type { IRangeForDatePicker } from 'sep-yui';
 import type {
   IResultWorkModel,
