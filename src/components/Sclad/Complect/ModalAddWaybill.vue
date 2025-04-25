@@ -276,7 +276,7 @@
                       @click="openShipments(item.id)"
                       :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-CustomerCell`"
                     >
-                      {{ getBuyer(item?.buyerId) }}
+                      {{ item?.buyer?.name }}
                     </td>
                     <td
                       class="center"
