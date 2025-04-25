@@ -254,16 +254,10 @@
               >
                 {{ mark?.user?.login || '-' }}
               </td>
-              <td
-                class="table-yui-kit__td"
-                data-testid="ResultWork-TbodyRow-Date"
-              >
-                {{ mark.date_build }}
+              <td data-testid="ResultWork-td-date">
+                {{ dateToFormat(mark.date_build) }}
               </td>
-              <td
-                class="table-yui-kit__td"
-                data-testid="ResultWork-TbodyRow-FullName"
-              >
+              <td data-testid="ResultWork-td-actionDescription">
                 {{ mark.operation?.full_name }}
               </td>
 
@@ -405,6 +399,7 @@ import print from 'print-js';
 import { handleScroll } from '@/utils/pagination';
 import {
   ActionEntityTypes,
+  dateToFormat,
   ModelUser,
   OperationTime
 } from '@sep-erp-server/zod-shared';

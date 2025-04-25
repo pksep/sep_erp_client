@@ -523,7 +523,7 @@
               id="th17"
               data-testid="TableOperation-MarkExecutionDate-DateBuild"
             >
-              {{ mark.date_build }}
+              {{ dateToFormat(mark.date_build) }}
             </td>
             <!-- Дата исполнения -->
             <td

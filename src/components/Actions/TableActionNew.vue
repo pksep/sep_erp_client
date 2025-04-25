@@ -54,30 +54,17 @@
         <YTableTd
           class="table-action__td table-action__cell"
           :data-testId="`TableAction-${state.id}-row-${idx}-cell-1`"
+          @click="openPopover(action.id)"
+          @click.stop
         >
-          <YTooltip
-            class="table-action__tooltip"
-            hint="Документы"
-            :position="idx ? 'top-left' : 'left-center'"
-            :data-testId="`TableAction-${state.id}-row-${idx}-cell-1-tooltip`"
-          >
-            <YPopover
-              :options="[
-                {
-                  value: 'Документы',
-                  function: () => {
-                    if (action.document_id) {
-                      state.parametrs = { id: action.document_id };
-                    } else {
-                      showMessage('', 'Документ не существует', 'w');
-                    }
-                  }
-                }
-              ]"
-              class="table-action__popover"
-              :data-testId="`TableAction-${state.id}-row-${idx}-cell-1-tooltip-popover`"
-            />
-          </YTooltip>
+          <YPopover
+            :data-testId="`TableAction-${state.id}-row-${idx}-cell-1-tooltip-popover`"
+            :options="getPopoverOptions(action.document_id)"
+            :is-show="state.openPopover[action.id]"
+            @close="() => (state.openPopover[action.id] = false)"
+            class="table-action__popover"
+            tooltip="Документы"
+          />
         </YTableTd>
 
         <YTableTd
@@ -132,10 +119,38 @@ defineProps<ITableActionNewProps>();
 const state = reactive<{
   id: string;
   parametrs: any;
+  openPopover: {
+    [key: number]: boolean;
+  };
 }>({
   id: useId(),
-  parametrs: null
+  parametrs: null,
+  openPopover: {}
 });
+
+const openPopover = (id: number): void => {
+  if (!state.openPopover[id]) {
+    state.openPopover = {};
+  }
+  state.openPopover[id] = !state.openPopover[id];
+};
+
+const getPopoverOptions = (documentId: number) => {
+  const options = [];
+  if (documentId) {
+    options.push({
+      value: 'Документы',
+      function: () => {
+        if (documentId) {
+          state.parametrs = { id: documentId };
+        } else {
+          showMessage('', 'Документ не существует', 'w');
+        }
+      }
+    });
+  }
+  return options;
+};
 </script>
 
 <style scoped>
@@ -220,6 +235,10 @@ const state = reactive<{
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.table-action__popover {
+  margin: 0 6px;
 }
 
 :deep(.tooltip-yui-kit__hint_top-left) {
