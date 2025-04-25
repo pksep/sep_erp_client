@@ -14,65 +14,16 @@
         @change="changeDatePicker"
       />
 
-      <YButton
-        :class="[
-          'result-work__responsible-select-employee',
-          { active: state.openModal }
-        ]"
-        type="outline"
-        size="large"
-        data-testid="ResultWork-ResponsibleBlock-SelectEmployee"
+      <YBaseFilter
+        class="result-work__select"
+        title="Сотрудники:"
+        is-show-mini-options
+        is-posible-to-clear
+        v-model="state.choosenUsers"
+        :options="state.userInitials"
+        default-option="Все"
         @click="selectUser"
-      >
-        Сотрудники:
-        <div class="result-work__responsible-select-employee-popover">
-          <YBadges
-            class="result-work__responsible-select-employee__badge"
-            disabled
-            :type="state.userInitials != 'Все' ? 'blue' : 'default'"
-            :text="
-              state.userInitials != 'Все'
-                ? state.userInitials[0]
-                : state.userInitials
-            "
-          />
-          <YPopoverHover v-if="state.userInitials != 'Все'">
-            <YBadges
-              :text="state.userInitials[0]"
-              type="blue"
-              choosed
-              @choose="clearOneUser"
-            />
-          </YPopoverHover>
-        </div>
-        <div
-          class="result-work__responsible-select-employee-counter"
-          v-if="state.countUsers > 0"
-        >
-          <span> +{{ state.countUsers }}</span>
-          <YPopoverHover
-            class="result-work__responsible-select-employee__popover"
-          >
-            <template v-for="(item, inx) in state.userInitials" :key="inx">
-              <YBadges
-                v-if="inx > 0"
-                :text="item"
-                type="blue"
-                choosed
-                @choose="clearOneUser"
-              />
-            </template>
-          </YPopoverHover>
-        </div>
-        <YButton
-          v-if="state.userInitials != 'Все'"
-          size="small"
-          type="ghost"
-          @click="clearUsers"
-        >
-          <YIcon name="cross-large" width="16" height="16" />
-        </YButton>
-      </YButton>
+      />
       <YSelectFilter
         title="Вид операции:"
         data-testid="ResultWork-ResponsibleBlock-SelectOperation"
@@ -102,6 +53,7 @@
       v-show="state.openModal"
       :open-modal="state.openModal"
       :users-list="state.obj.userIds"
+      @unmount="unmountUser"
       :data-testid="`ResultWork-ModalUsersList${random(1, 999)}`"
       @close="state.openModal = false"
     />
@@ -118,9 +70,11 @@ import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import { useOperationStore } from '@/stores/operation';
 import { getDefaultDate, areDatesEqual } from '@/utils';
 
-import type { IRangeForDatePicker } from 'sep-yui';
 import { useRoute } from 'vue-router';
 import { useUsersStore } from '@/stores/users';
+
+import type { TCroppedUser } from '@/stores/interfaces/users';
+import type { IRangeForDatePicker } from 'sep-yui';
 
 const operationStore = useOperationStore();
 const userStore = useUsersStore();
@@ -128,12 +82,12 @@ const route = useRoute();
 
 const state = reactive({
   obj: {
-    users: [],
     typeOperation: null,
     userIds: null,
     updateData: false
   },
-  userInitials: 'Все' as Array<string> | string,
+  userInitials: [],
+  choosenUsers: [],
   selectTypeOperation: 'Все',
   noOpenModal: false,
   countUsers: 0,
@@ -147,18 +101,13 @@ const state = reactive({
   keyModalUser: 0
 });
 
-const selectUser = (): void => {
-  setTimeout(() => (state.noOpenModal = false), 100);
-  if (!state.noOpenModal) state.openModal = true;
-};
-
 watch(
   () => [state.selectTypeOperation, state.userInitials, state.dateRange],
   () => {
     const date = getDefaultDate();
     if (
       state.selectTypeOperation === 'Все' &&
-      state.userInitials === 'Все' &&
+      state.userInitials.length === 0 &&
       areDatesEqual(state.dateRange.start, date.start) &&
       areDatesEqual(state.dateRange.end, date.end)
     ) {
@@ -170,37 +119,15 @@ watch(
   }
 );
 
-const clearUsers = (): void => {
-  state.userInitials = 'Все';
-  state.obj.userIds = null;
-  state.countUsers = 0;
-  state.noOpenModal = true;
-};
-
-const clearOneUser = (_: boolean, text: string): void => {
-  state.userInitials =
-    Array.isArray(state.userInitials) &&
-    state.userInitials.filter(initial => initial != text);
-
-  state.countUsers--;
-
-  state.obj.userIds = state.obj.users
-    .filter(user => user.login !== text && state.obj.userIds.includes(user.id))
-    .map(user => user.id);
-
-  if (state.countUsers < 0) {
-    state.obj.userIds = null;
-    state.userInitials = 'Все';
-  }
-
-  state.noOpenModal = true;
+const selectUser = (): void => {
+  state.openModal = true;
 };
 
 const clearResponsibleUser = (): void => {
-  state.userInitials = 'Все';
+  state.userInitials = [];
   state.selectTypeOperation = 'Все';
-  state.countUsers = 0;
   state.obj.userIds = null;
+  state.choosenUsers = [];
   state.obj.typeOperation = null;
   state.dateRange = getDefaultDate();
   state.isClearDisabled = true;
@@ -214,10 +141,13 @@ const selectOperation = (val: string): void => {
   state.isClearFilter = true;
 };
 
-const unmountUser = (user: any): void => {
-  state.userInitials = user.length > 0 ? user.map(item => item.login) : 'Все';
+const unmountUser = (user: TCroppedUser[]): void => {
+  state.userInitials = user.map(value => ({
+    key: String(value.id),
+    value: value.login
+  }));
+  state.choosenUsers = user.map(item => String(item.id));
   state.obj.userIds = user.map(item => item.id);
-  state.countUsers = Math.max(0, user.length - 1);
 };
 
 const changeDatePicker = async (val: IRangeForDatePicker): Promise<void> => {
@@ -295,6 +225,15 @@ button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {
   }
 }
 
+.result-work .result-work__select {
+  --filter-padding: 11px 10px;
+  width: auto;
+}
+
+.result-work .result-work__select :deep(.filter__options) {
+  display: none;
+}
+
 .result-work__responsible-select-list {
   & :deep(.filter__header) {
     padding-block: 11px;
@@ -307,50 +246,11 @@ button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {
   }
 }
 
-:deep(button.date-picker-yui-kit__header-btn),
-button.result-work__responsible-select-employee {
+:deep(button.date-picker-yui-kit__header-btn) {
   & button.ghost-yui-kit {
     padding: 0;
     margin: 0;
     min-height: 24px;
-  }
-}
-
-button.result-work__responsible-select-employee {
-  & button.ghost-yui-kit {
-    padding: 2px;
-    min-height: 20px;
-    & :deep(svg.icon-yui-kit) > g > path {
-      stroke-width: 1.5;
-    }
-  }
-}
-.result-work__responsible-select-list :deep(button.ghost-yui-kit) {
-  min-height: auto;
-}
-
-.result-work__responsible-select-employee-popover,
-.result-work__responsible-select-employee-counter {
-  position: relative;
-  &:hover,
-  &:focus {
-    & .popover-hover-yui-kit {
-      display: grid;
-      gap: 5px;
-    }
-  }
-  & .popover-hover-yui-kit {
-    display: none;
-    max-height: 225px;
-    overflow-y: auto;
-  }
-}
-
-.result-work__responsible-select-employee-counter {
-  color: var(--grey6);
-  &:hover,
-  &:focus {
-    color: var(--border-blue);
   }
 }
 </style>
