@@ -121,7 +121,6 @@ const state = reactive<{
 
 const getPopoverOptions = (documentId: number) => {
   const options = [];
-  console.log(documentId);
   if (documentId) {
     options.push({
       value: 'Документы',
