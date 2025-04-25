@@ -116,7 +116,7 @@
                     function: () => openDescription(shipments.description)
                   },
                   {
-                    value: 'Накладной на комплектация',
+                    value: 'Накладной на комплектацию',
                     function: () => openWaybillModal(shipments)
                   }
                 ]"
