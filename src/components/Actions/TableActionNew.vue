@@ -64,6 +64,7 @@
             @close="() => (state.openPopover[action.id] = false)"
             class="table-action__popover"
             tooltip="Документы"
+            :tooltip-position="idx ? 'top-left' : 'bottom-left'"
           />
         </YTableTd>
 
