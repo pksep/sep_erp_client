@@ -11,10 +11,7 @@
         v-if="false"
         data-testid="OrderToWay-ScrollTable-MaterialTable"
       >
-        <TableObjects
-          @unmount="unmount_table"
-          data-testid="OrderToWay-TableObjects-TableObjects"
-        />
+        <TableObjects data-testid="OrderToWay-TableObjects-TableObjects" />
 
         <table data-testid="OrderToWay-Table-MaterialTable">
           <thead>
@@ -130,11 +127,7 @@
             :key="works.id"
             :data-testid="`OrderToWay-Tbody${works.id}`"
           >
-            <tr
-              class="td-row"
-              @click="setWorkers(works)"
-              data-testid="OrderToWay-Tr-StockOrderRow"
-            >
+            <tr class="td-row" data-testid="OrderToWay-Tr-StockOrderRow">
               <td class="center" data-testid="OrderToWay-Td-Number">
                 {{ (state.inxWork = inx + 1 + state.inxMet) }}
               </td>
@@ -289,22 +282,6 @@ const state = reactive({
 
 const { hide_ths_print } = usePrintTable(['th9']);
 
-/**
- * @TODO функция не реализована.
- * @date 23.07.2024
- */
-const setWorkers = workers => {
-  console.log(workers);
-};
-
-/**
- * @TODO функция не реализована.
- * @date 23.07.2024
- */
-const unmount_table = data => {
-  console.log(data);
-};
-
 const setMaterial = (material, span) => {
   if (
     state.material &&
@@ -384,8 +361,7 @@ const callPagination = event => {
     filesCount: state.getStockOrdersCount,
     allFilesLength: state.getStockOrders.length,
     state: state,
-    scrollElement: '.scroll-table',
-    el: document
+    scrollElement: '.scroll-table'
   });
 };
 

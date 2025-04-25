@@ -155,7 +155,7 @@ const createCopy = async () => {
 
 const addOrderInProduct = async () => {
   await router.push({ path: `/` });
-  await router.push({ path: `/addorder/false/${id.value}/0` });
+  await router.push({ path: `/addorder/false/${props.parentId}/0` });
 };
 
 const save = () => emits('save');

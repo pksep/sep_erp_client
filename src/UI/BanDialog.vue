@@ -55,7 +55,6 @@ const state = reactive({
 watch(
   () => props.dialogOpen,
   () => {
-    console.log('dialog-open');
     state.banDialogOpen = props.dialogOpen;
   }
 );

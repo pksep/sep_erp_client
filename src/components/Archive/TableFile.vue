@@ -131,8 +131,7 @@ const callPagination = event => {
       filesCount: filesStore.filesByParamsCount,
       allFilesLength: filesStore.filesByParams.length,
       state: state,
-      scrollElement: '.scroll-table',
-      el: document
+      scrollElement: '.scroll-table'
     });
   }
 };

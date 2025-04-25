@@ -5,7 +5,7 @@ export type IHandleScroll = {
   allFilesLength: number;
   state: any;
   scrollElement: string;
-  el: any;
+  doc?: Document;
 };
 
 export type OptionsObject = {

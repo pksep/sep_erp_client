@@ -94,7 +94,10 @@
           "
         >
           <h4>Позиции по Счету:</h4>
-          <ShipmentsTable :shipments="state.childrens" in-modal />
+          <ShipmentsTable
+            :shipments="[state.getOneShipments, ...state.childrens]"
+            in-modal
+          />
         </div>
       </div>
 
@@ -225,10 +228,12 @@ const childrenSord = async id => {
   try {
     state.specificationList = [];
 
+    state.loader = true;
     const result: any = await shipmentsStore.fetchAllShipmentsById({
       id,
       light: true
     });
+    state.loader = false;
 
     if (!result) {
       state.openModal = false;
@@ -269,12 +274,13 @@ const childrenSord = async id => {
 
     if (childrens) {
       state.shComplits = childrens?.sh_complits || [];
-      const child = childrens.childrens.filter(el => el.id != result.id);
-      state.childrens = child;
+      state.childrens = childrens.childrens;
+    } else {
+      state.childrens = [result];
     }
-
-    const res = [result];
-    state.childrens.push(res[0]);
+    if (result.id !== childrens.id) {
+      state.childrens.unshift(childrens);
+    }
   } catch (err) {
     console.error(err, 'shipments modal beforeCreateF');
   }

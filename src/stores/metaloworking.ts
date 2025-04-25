@@ -199,7 +199,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
           });
         }
       } catch (err) {
-        console.log(err);
+        console.error(err);
       }
 
       this._metaloworkings = arr;

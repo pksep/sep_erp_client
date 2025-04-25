@@ -211,8 +211,7 @@ const callPagination = (event: Event): void => {
     filesCount: state.filesByParamsCount,
     allFilesLength: state.filesByParams.length,
     state: state,
-    scrollElement: '.file-window__table',
-    el: document
+    scrollElement: '.file-window__table'
   });
   state.loader = false;
 };
