@@ -10,18 +10,18 @@
       >
         <tr class="order-filter-tooltip__row order-filter-tooltip__row_header">
           <th class="order-filter-tooltip__cell">
-            {{ $t('orderFilterTable.tooltip.headers.product') }}
+            {{ $t('orderFilterTable.tooltip.table.headers.product') }}
           </th>
 
           <th class="order-filter-tooltip__cell">
-            {{ $t('orderFilterTable.tooltip.headers.buyer') }}
+            {{ $t('orderFilterTable.tooltip.table.headers.buyer') }}
           </th>
         </tr>
 
         <tr class="order-filter-tooltip__row">
-          <td class="order-filter-tooltip__cell">lorelrem</td>
+          <td class="order-filter-tooltip__cell">{{ buyer }}</td>
 
-          <td class="order-filter-tooltip__cell">lorelrem</td>
+          <td class="order-filter-tooltip__cell">{{ product }}</td>
         </tr>
       </table>
     </Transition>
@@ -32,7 +32,7 @@
 import {
   IOrderFilterTooltipProps,
   IOrderFilterTooltipState
-} from '@/UI/OrderFilterTable/interface';
+} from '@/UI/OrderFilter/interface';
 import changeStyleProperties from '@/utils/changeStyleProperties';
 import { reactive, useTemplateRef } from 'vue';
 
@@ -116,7 +116,7 @@ defineExpose({
 <style scoped>
 .order-filter-tooltip {
   position: absolute;
-  z-index: 10;
+  z-index: 20;
   left: var(--tooltip-left);
   top: var(--tooltip-top);
   font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
@@ -158,6 +158,7 @@ defineExpose({
 }
 
 .order-filter-tooltip__cell {
+  max-width: 400px;
   padding: 11.5px 8px;
   text-align: center;
   border: none;

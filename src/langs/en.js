@@ -259,9 +259,12 @@ export default {
       }
     },
     tooltip: {
-      headers: {
-        product: 'Product',
-        buyer: 'Buyer'
+      resetLabel: 'First you need to choose a position',
+      table: {
+        headers: {
+          product: 'Product',
+          buyer: 'Buyer'
+        }
       }
     }
   }

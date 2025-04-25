@@ -9,6 +9,7 @@
       class="order-filter-table-row"
       @mouseenter="unmountMouseEnter"
       @mouseleave="unmountMouseLeave"
+      v-bind="$attrs"
     >
       <YTableTd class="order-filter-table-row__td order-filter-table-row__cell">
         <div class="order-filter-table-row__cell-wrapper">
@@ -45,12 +46,13 @@ import {
   IOrderFilterTableItemWithSelect,
   IOrderFilterTableRowEmit,
   IOrderFilterTableRowProps
-} from '@/UI/OrderFilterTable/interface';
-import OrderFilterTooltip from '@/UI/OrderFilterTable/OrderFilterTooltip.vue';
+} from '@/UI/OrderFilter/interface';
+import OrderFilterTooltip from '@/UI/OrderFilter/OrderFilterTooltip.vue';
 import { useTemplateRef } from 'vue';
 
 defineOptions({
-  name: 'OrderFilterTableRow'
+  name: 'OrderFilterTableRow',
+  inheritAttrs: false
 });
 
 const tooltipRef =

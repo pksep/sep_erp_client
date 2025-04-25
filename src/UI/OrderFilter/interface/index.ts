@@ -1,8 +1,8 @@
 export interface IOrderFilterTableItem {
   id: number;
   name: string;
-  urgentDate: string;
-  planeDate: string;
+  urgentDate: string | Date;
+  planeDate: string | Date;
   productName?: string;
   buyerName?: string;
 }
@@ -20,6 +20,7 @@ export interface IOrderFilterTableEmit {
   (e: 'unmount-select', ids: number[] | null): void;
   (e: 'unmount-search', search: string): void;
   (e: 'unmount-click', id: number): void;
+  (e: 'unmount-scroll', event: Event): void;
 }
 
 export interface IOrderFilterTableRowProps {
@@ -44,4 +45,25 @@ export interface IOrderFilterTooltipState {
   isMouseEnter: boolean;
   timeout: ReturnType<typeof setTimeout> | null;
   element: HTMLElement | null;
+}
+
+export interface IUseOrderShipments {
+  isLight?: boolean;
+  scrollSelector?: string;
+}
+
+export interface IOrderFilterSettingsProps {
+  isShowVerticalScroll?: boolean;
+}
+
+export interface IOrderFilterSettingsEmit {
+  (e: 'unmount-select', ids: number[]): void;
+}
+
+export interface IOrderFilterProps {
+  isShowVerticalScroll?: boolean;
+}
+
+export interface IOrderFilterEmit {
+  (e: 'unmount-select', ids: number[]): void;
 }

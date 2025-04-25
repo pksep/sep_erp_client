@@ -72,7 +72,11 @@
         data-testid="DeficitIzd-ShipmentList"
       />
 
-      <DeficitIzdFilterTable class="deficit-izd__filterTable" />
+      <OrderFilter
+        is-show-vertical-scroll
+        class="deficit-izd__filterTable"
+        @unmount-select="ids => console.log(ids)"
+      />
 
       <div class="scroll-table" data-testid="DeficitIzd-ScrollTable">
         <table id="defizd_table" data-testid="DeficitIzd-ScrollTable-Table">
@@ -525,7 +529,7 @@ import {
   enumDeficit,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
-import DeficitIzdFilterTable from '@/components/Sclad/DeficitIzd/DeficitIzdFilterTable.vue';
+import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 
 const productStore = useProductStore();
 const authStore = useAuthStore();
@@ -807,7 +811,8 @@ td {
 }
 
 .deficit-izd__filterTable {
-  width: 443px;
-  --deificiz-izd-filter-table-height: calc(100vh - 272px);
+  width: 463px;
+  flex-shrink: 0;
+  --order-filter-table-height: calc(100vh - 324px);
 }
 </style>

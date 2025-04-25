@@ -1,10 +1,20 @@
 <template>
-  <YTableNew class="order-filter-table" :is-show-vertical-scroll>
+  <YTableNew
+    v-bind="$attrs"
+    ref="table"
+    class="order-filter-table"
+    :is-show-vertical-scroll
+    @unmount-scroll="unmountScroll"
+  >
     <template #head>
       <YHeadTableRowNew class="order-filter-table__head-row">
         <YTableTh class="order-filter-table__th order-filter-table__cell">
           <div class="order-filter-table__cell-wrapper">
-            <YTooltip position="top-right" hint="Сначала нужно выбрать позицию">
+            <YTooltip
+              position="top-right"
+              :is-can-show="disabledReset"
+              :hint="resetHintLabel"
+            >
               <YButton
                 type="minor"
                 :disabled="disabledReset"
@@ -43,111 +53,37 @@
       />
     </template>
 
-    <template #body-group>
-      <YTableRow
+    <template #body>
+      <YTableRowNew
         v-if="selectedItems.length"
         class="order-filter-table__row order-filter-table__row-selected"
       >
         <YTableTd
+          colspan="4"
           class="order-filter-table__td order-filter-table__td-selected order-filter-table__td_non-padding"
         >
           <div class="order-filter-table__scroll-wrapper">
             <table class="order-filter-table__selected-table">
               <tbody class="order-filter-table__selected-tbody">
-                <!-- <YTableRow
-                  v-for="item in selectedItems"
-                  :key="item.id"
-                  class="order-filter-table__row order-filter-table__row_selected"
-                >
-                  <YTableTd
-                    class="order-filter-table__td order-filter-table__cell order-filter-table__td_selected"
-                  >
-                    <div class="order-filter-table__cell-wrapper">
-                      <YCheckbox
-                        size="small"
-                        v-model="item.selected"
-                        class="order-filter-table__checkbox"
-                        @change="
-                          (isSelected: boolean) =>
-                            handleSelect(item, isSelected)
-                        "
-                      />
-                    </div>
-                  </YTableTd>
-
-                  <YTableTd
-                    class="order-filter-table__td order-filter-table__cell"
-                  >
-                    {{ item.name }}
-                  </YTableTd>
-
-                  <YTableTd
-                    class="order-filter-table__td order-filter-table__cell"
-                  >
-                    <template v-if="item.urgentDate">
-                      {{ new Date(item.urgentDate).toLocaleDateString() }}
-                    </template>
-                  </YTableTd>
-
-                  <YTableTd
-                    class="order-filter-table__td order-filter-table__cell"
-                  >
-                    <template v-if="item.planeDate">
-                      {{ new Date(item.planeDate).toLocaleDateString() }}
-                    </template>
-                  </YTableTd>
-                </YTableRow> -->
-
                 <OrderFilterTableRow
                   v-for="item in selectedItems"
                   :key="item.id"
                   :item="item"
                   @unmount-select="unmountSelect"
+                  @click="unmountClick"
                 />
               </tbody>
             </table>
           </div>
         </YTableTd>
-      </YTableRow>
-      <!-- 
-      <YTableRow
-        v-for="item in unSelecteItems"
-        :key="item.id"
-        class="order-filter-table__row"
-      >
-        <YTableTd class="order-filter-table__td order-filter-table__cell">
-          <div class="order-filter-table__cell-wrapper">
-            <YCheckbox
-              size="small"
-              v-model="item.selected"
-              class="order-filter-table__checkbox"
-              @change="(isSelected: boolean) => handleSelect(item, isSelected)"
-            />
-          </div>
-        </YTableTd>
-
-        <YTableTd class="order-filter-table__td order-filter-table__cell">
-          {{ item.name }}
-        </YTableTd>
-
-        <YTableTd class="order-filter-table__td order-filter-table__cell">
-          <template v-if="item.urgentDate">
-            {{ new Date(item.urgentDate).toLocaleDateString() }}
-          </template>
-        </YTableTd>
-
-        <YTableTd class="order-filter-table__td order-filter-table__cell">
-          <template v-if="item.planeDate">
-            {{ new Date(item.planeDate).toLocaleDateString() }}
-          </template>
-        </YTableTd>
-      </YTableRow> -->
+      </YTableRowNew>
 
       <OrderFilterTableRow
         v-for="item in unSelecteItems"
         :key="item.id"
         :item="item"
         @unmount-select="unmountSelect"
+        @click="unmountClick"
       />
     </template>
   </YTableNew>
@@ -159,20 +95,37 @@ import {
   IOrderFilterTableItem,
   IOrderFilterTableItemWithSelect,
   IOrderFilterTableProps
-} from '@/UI/OrderFilterTable/interface';
-import OrderFilterTableRow from '@/UI/OrderFilterTable/OrderFilterTableRow.vue';
+} from '@/UI/OrderFilter/interface';
+import OrderFilterTableRow from '@/UI/OrderFilter/OrderFilterTableRow.vue';
+import changeStyleProperties from '@/utils/changeStyleProperties';
+/**
+ * ! импорт нужно поменять при публикации sep-yui
+ */
+import { TableNew } from 'local-packages/sep-yui/dist';
 import { debounce } from 'lodash';
-import { computed, onMounted, reactive, toRaw, watch } from 'vue';
+import {
+  ComponentInternalInstance,
+  computed,
+  getCurrentInstance,
+  onMounted,
+  onUnmounted,
+  reactive,
+  toRaw,
+  useTemplateRef,
+  watch
+} from 'vue';
 
 defineOptions({
-  name: 'OrderFilterTable'
+  name: 'OrderFilterTable',
+  inheritAttrs: false
 });
 
 const props = withDefaults(defineProps<IOrderFilterTableProps>(), {
   isShowVerticalScroll: false
 });
-
 const emit = defineEmits<IOrderFilterTableEmit>();
+
+const tableRef = useTemplateRef<InstanceType<typeof TableNew>>('table');
 
 const disabledReset = computed(() => {
   if (state.selectedIds) {
@@ -185,41 +138,25 @@ const selectedItems = computed(() => state.items.filter(item => item.selected));
 const unSelecteItems = computed(() =>
   state.items.filter(item => !item.selected)
 );
+const resetHintLabel = computed(() =>
+  $tt('orderFilterTable.tooltip.resetLabel')
+);
 
 const state = reactive<{
   selectedIds: number[];
   items: IOrderFilterTableItemWithSelect[];
   searchString: string;
+  instance: ComponentInternalInstance;
 }>({
   selectedIds: props.selectedIds || [],
   items: [],
-  searchString: ''
+  searchString: '',
+  instance: getCurrentInstance()
 });
 
 const unmountSearch = debounce(() => {
   emit('unmount-search', state.searchString.trim());
 }, 300);
-
-watch(
-  () => props.items,
-  newItems => {
-    setItems(newItems);
-  }
-);
-
-watch(
-  () => props.selectedIds,
-  newSelectedIds => {
-    setSelectedIds(newSelectedIds);
-  }
-);
-
-watch(
-  () => state.searchString,
-  () => {
-    unmountSearch();
-  }
-);
 
 const unmountSelect = (
   item: IOrderFilterTableItemWithSelect,
@@ -248,6 +185,37 @@ const handleResetSelected = (): void => {
   emit('unmount-select', []);
 };
 
+const unmountClick = (id: number): void => {
+  emit('unmount-click', id);
+};
+
+const unmountScroll = (event: Event): void => {
+  emit('unmount-scroll', event);
+};
+
+watch(
+  () => props.items,
+  newItems => {
+    setItems(newItems);
+  }
+);
+
+watch(
+  () => props.selectedIds,
+  newSelectedIds => {
+    setSelectedIds(newSelectedIds);
+  }
+);
+
+watch(
+  () => state.searchString,
+  () => {
+    unmountSearch();
+  }
+);
+
+const $tt = state.instance.appContext.app.config.globalProperties.$tt;
+
 const setItems = (items: IOrderFilterTableItem[]): void => {
   state.items = items.map(item => ({
     ...item,
@@ -256,11 +224,57 @@ const setItems = (items: IOrderFilterTableItem[]): void => {
 };
 const setSelectedIds = (ids?: number[]): void => {
   state.selectedIds = ids || [];
+
+  state.items = state.items.map(item => {
+    item.selected = state.selectedIds.includes(item.id);
+
+    return item;
+  });
+};
+
+const setTheadHeight = (): void => {
+  if (tableRef.value) {
+    const thead = tableRef.value.theadRef;
+
+    if (thead) {
+      const height = thead.getBoundingClientRect().height;
+      changeStyleProperties(
+        {
+          '--table-head-height': `${height}px`
+        },
+        tableRef.value.$el
+      );
+    }
+  }
+};
+
+const setTableHieght = (): void => {
+  requestAnimationFrame(() => {
+    if (tableRef.value) {
+      const table = tableRef.value.$el;
+      const height = table.getBoundingClientRect().height;
+
+      changeStyleProperties(
+        {
+          '--table-height': `${height}px`
+        },
+        table
+      );
+    }
+  });
 };
 
 onMounted(() => {
   setSelectedIds(props.selectedIds);
   setItems(props.items);
+  setTableHieght();
+  setTheadHeight();
+
+  window.addEventListener('resize', setTableHieght);
+});
+
+onUnmounted(() => {
+  window.removeEventListener('resize', setTableHieght);
 });
 </script>
 
@@ -273,8 +287,8 @@ onMounted(() => {
 }
 
 th.order-filter-table__th {
-  line-height: normal;
-  --th-vertical-padding: 7px;
+  line-height: 17px;
+  --th-vertical-padding: 7.5px;
   --th-horizontal-padding: 7.5px;
 }
 
@@ -302,7 +316,7 @@ th.order-filter-table__th {
 }
 .order-filter-table__row-selected {
   position: sticky;
-  top: 0;
+  top: var(--table-head-height, 120px);
 
   background-color: var(--white);
 }
@@ -339,13 +353,25 @@ button.order-filter-table__button {
 .order-filter-table__selected-table {
   width: 100%;
   border: none;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
 .order-filter-table__scroll-wrapper {
-  max-height: max(calc(var(--table-body-max-height) / 100 * 30), 80px);
+  max-height: max(
+    calc(
+      (var(--table-height, 100%) - var(--table-head-height, 120px)) / 100 * 30
+    ),
+    80px
+  );
 
   overflow: auto;
-  border-bottom: 1px solid var(--border-grey);
+  border-bottom: 0.5px solid var(--border-grey);
+}
+
+.order-filter-table__scroll-wrapper
+  :deep(.order-filter-table-row:last-child .order-filter-table-row__td) {
+  border-bottom: none;
 }
 .order-filter-table__scroll-wrapper::-webkit-scrollbar {
   display: none; /* Chrome, Safari, Opera */

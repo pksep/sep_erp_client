@@ -260,9 +260,12 @@ export default {
       }
     },
     tooltip: {
-      headers: {
-        product: 'Изделие',
-        buyer: 'Покупатель'
+      resetLabel: 'Сначала нужно выбрать позицию',
+      table: {
+        headers: {
+          product: 'Изделие',
+          buyer: 'Покупатель'
+        }
       }
     }
   }

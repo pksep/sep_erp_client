@@ -1,0 +1,100 @@
+import { IShortShipment } from '@/stores/interfaces/shipment';
+import { useShipmentStore } from '@/stores/shipments';
+import { IUseOrderShipments } from '@/UI/OrderFilter/interface';
+import { handleScroll } from '@/utils/pagination';
+import { storeToRefs } from 'pinia';
+import { computed, watch } from 'vue';
+import { ref } from 'vue';
+
+const useOrderShipments = (
+  options: IUseOrderShipments = {
+    isLight: true,
+    scrollSelector: '.scroll-wrapper__slot'
+  }
+) => {
+  const useShipment = useShipmentStore();
+  const { getShipmentsCount } = storeToRefs(useShipment);
+
+  const getShipments = computed(
+    () => useShipment.getShipments as IShortShipment[]
+  );
+
+  const searchString = ref<string>('');
+  const page = ref<number>(1);
+  const attributes = ref<string[]>(['buyerName', 'productName']);
+  const modelsInclude = ref<string>();
+
+  const state = ref<{
+    isScrolling: boolean;
+  }>({
+    isScrolling: false
+  });
+
+  watch(
+    () => searchString.value,
+    async newSearchString => {
+      searchString.value = newSearchString;
+      page.value = 1;
+      useShipment.clearShipments();
+      await fetchShipmentPagination();
+    }
+  );
+
+  const fetchShipmentPagination = async (): Promise<
+    IShortShipment[] | null
+  > => {
+    const res = await useShipment.fetchAllShipmentsListPagination(
+      {
+        searchString: searchString.value,
+        page: page.value,
+        attributes: attributes.value,
+        modelsInclude: modelsInclude.value
+      },
+      options.isLight
+    );
+
+    return res;
+  };
+
+  const paginationFetch = async (): Promise<void> => {
+    page.value++;
+    await fetchShipmentPagination();
+  };
+
+  const callPagination = (event: Event): void => {
+    handleScroll({
+      event,
+      fetchFunction: paginationFetch,
+      filesCount: getShipmentsCount.value,
+      allFilesLength: getShipments.value.length,
+      state: state,
+      scrollElement: options.scrollSelector,
+      el: document
+    });
+  };
+
+  const resetFilter = (): void => {
+    page.value = 1;
+    attributes.value = ['buyerName', 'productName'];
+    modelsInclude.value = undefined;
+    searchString.value = '';
+    useShipment.clearShipments();
+  };
+
+  return {
+    searchString,
+    page,
+    attributes,
+    modelsInclude,
+
+    getShipments,
+    getShipmentsCount,
+
+    fetchShipmentPagination,
+    callPagination,
+    paginationFetch,
+    resetFilter
+  };
+};
+
+export default useOrderShipments;
