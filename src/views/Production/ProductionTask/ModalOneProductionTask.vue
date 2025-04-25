@@ -33,7 +33,7 @@
               data-testid="ModalOneProductionTask-DataPicterContainer"
               class="calendar-container"
             >
-              <label>Дата заказа:</label>
+              <label>Дата выполнения:</label>
               <YCalendar @change="changeDatePicter" :set-date="state.dueDate" />
             </div>
             <div data-testid="ModalOneProductionTask-Description-Container">
