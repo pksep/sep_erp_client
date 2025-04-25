@@ -276,7 +276,7 @@
                       @click="openShipments(item.id)"
                       :data-testid="`ModalAddWaybill-ShipmentDetailsTable-Row${item.id}-CustomerCell`"
                     >
-                      {{ getBuyer(item?.buyerId) }}
+                      {{ item?.buyer?.name }}
                     </td>
                     <td
                       class="center"
@@ -2294,12 +2294,6 @@ const openCbed = (cbed, typeOpen = 'information') => {
 
     state.keyAddWaybill = random(1, 999);
   } else return showMessage('', 'Сборка не отправлена в производство', 'w');
-};
-
-const getBuyer = buyerId => {
-  for (const item of state.allBuyer) {
-    if (item.id === buyerId) return item?.name;
-  }
 };
 
 const openShipments = _id => {
