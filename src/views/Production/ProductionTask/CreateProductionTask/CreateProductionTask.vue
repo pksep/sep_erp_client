@@ -208,7 +208,8 @@ const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
     workingType: filters.productionOperationType,
     childrenByProductionTaskIds: filters.childrenByProductionTaskIds,
     searchStr: filters.searchStr,
-    range: filters.range
+    range: filters.range,
+    typeOperationIds: filters.typeOperationIds
   };
 
   const detailSorting: IDescriptionFilters = {
@@ -218,7 +219,8 @@ const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
     byParents: {
       cbedIds: filters.byParents.cbedIds,
       productIds: filters.byParents.productIds
-    }
+    },
+    typeOperationIds: filters.typeOperationIds
   };
 
   state.historySearch = detailSorting;

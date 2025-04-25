@@ -213,7 +213,6 @@
             <template v-for="(ass, inx) of state.getAssembles" :key="ass.id">
               <tr
                 :data-testid="`ComplectKit-TableBody-Row${ass.id}`"
-                @click="selectObject(ass)"
                 class="td-row"
               >
                 <td
@@ -887,10 +886,6 @@ const updateData = async () => {
   state.loader = false;
 };
 
-const selectObject = ass => {
-  console.log(ass);
-};
-
 const needCollect = ({ collected, kolvo_shipments, kolvo_create }): number =>
   moreMinusNum(kolvo_shipments - kolvo_create - collected);
 
@@ -932,8 +927,7 @@ const callPaginationAssmeble = event => {
     filesCount: state.getAssemblesCount,
     allFilesLength: state.getAssembles.length,
     state: state,
-    scrollElement: '.table-scroll__listener',
-    el: document
+    scrollElement: '.table-scroll__listener'
   });
 };
 

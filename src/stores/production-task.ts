@@ -31,6 +31,7 @@ export const useProductionTaskStore = defineStore('production_task', {
     getProductionTaskMo: state => state._planProductionTaskMo,
     getProductionTaskAss: state => state._planProductionTaskAss,
     getProductionTask: state => state._productionTask,
+    getProductionTaskCount: state => state._countProductionTask,
     getPlanSelected: state => state._planSelected,
     getAllTaskForAllUser: state => state._allTaskForAllUser
   },

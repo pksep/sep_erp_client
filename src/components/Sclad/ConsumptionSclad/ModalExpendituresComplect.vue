@@ -204,7 +204,6 @@ const state = reactive({
 
 onMounted(async () => {
   state.loader = true;
-  console.log(props);
   try {
     switch (props.parentType) {
       case EntityTypes.detal:
@@ -230,7 +229,6 @@ onMounted(async () => {
     console.error(err);
   }
 
-  console.log('entity: ', state.entity);
   state.loader = false;
 });
 </script>

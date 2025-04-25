@@ -30,12 +30,24 @@
           <h4 data-testid="HeadFilter-Filter-Title-SortByParents">
             Сортировка по родителям:
           </h4>
-          <SelectObject
-            :is-show-detal="false"
-            :select-is-many="true"
-            @unmount="unmountSelectObjects"
-            data-testid="HeadFilter-Filter-SelectObject"
-          />
+          <div class="operation-object-filter">
+            <SelectObject
+              :is-show-detal="false"
+              :select-is-many="true"
+              @unmount="unmountSelectObjects"
+              data-testid="HeadFilter-Filter-SelectObject"
+            />
+            <YBaseFilter
+              v-model="state.filterObject.typeOperationIds"
+              default-option="Не выбран"
+              title="Опреации:"
+              :options="state.operationFilterOptions"
+              is-search
+              is-posible-to-clear
+              data-testId="ModalOperationTeh-Content-Block-3-Filter"
+              class="modal-operation-teh__filter"
+            />
+          </div>
         </div>
 
         <Search
@@ -66,7 +78,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { v4 as uuidv4 } from 'uuid';
 import SelectObject from '@/UI/SelectObject';
 import MiniNavigation from '@/UI/MiniNavigation';
@@ -78,9 +90,12 @@ import DatePicterRange from '@/UI/DatePicterRange';
 import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask';
 import random from 'lodash';
 import { useRoute } from 'vue-router';
+import { useOperationStore } from '@/stores/operation';
 
 const route = useRoute();
 const emit = defineEmits(['unmount']);
+const operationStore = useOperationStore();
+
 const state = reactive<IProdTaskState>({
   filterObject: {
     byParents: {
@@ -96,13 +111,24 @@ const state = reactive<IProdTaskState>({
     productionOperationType: route.params.productionType as StockOrderType,
     childrenByProductionTaskIds: null,
     searchStr: '',
-    range: null
+    range: null,
+    typeOperationIds: []
   },
 
   shipmentsModalKey: null,
   productionTaskModalKey: null,
-  keyDataPickter: 1
+  keyDataPickter: 1,
+
+  getTypeOperations: computed(() => operationStore.getTypeOperations),
+  operationFilterOptions: []
 });
+
+watch(
+  () => state.filterObject.typeOperationIds,
+  () => {
+    emit('unmount', state.filterObject);
+  }
+);
 
 const randomUUID = () => uuidv4();
 
@@ -162,6 +188,16 @@ const unmountDatepicterRange = async range => {
   emit('unmount', state.filterObject);
 };
 
+onMounted(async () => {
+  await operationStore.getAllTypeOperations(true);
+
+  state.operationFilterOptions = state.getTypeOperations.map(tOperation => ({
+    hint: tOperation.name,
+    key: String(tOperation.id),
+    value: tOperation.name
+  }));
+});
+
 emit('unmount', state.filterObject);
 </script>
 
@@ -176,5 +212,11 @@ emit('unmount', state.filterObject);
   align-items: center;
   width: 100%;
   margin-top: 10px;
+}
+.operation-object-filter {
+  display: flex;
+}
+.operation-object-filter > div:last-child {
+  margin-left: 10px;
 }
 </style>

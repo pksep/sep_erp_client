@@ -221,17 +221,20 @@
               <td
                 class="table-yui-kit__td result-work__table-tbody__td-popover"
                 data-testid="ResultWork-TbodyRow-More"
+                @click="openPopover(mark.id)"
+                @click.stop
               >
-                <YTooltip hint="Примечание" position="top-left" size="small">
-                  <YPopover
-                    :options="[
-                      {
-                        value: 'Примечание',
-                        function: () => openDescription(mark.description)
-                      }
-                    ]"
-                  />
-                </YTooltip>
+                <YPopover
+                  tooltip="Примечание"
+                  :is-show="state.openPopover[mark.id]"
+                  @close="() => (state.openPopover[mark.id] = false)"
+                  :options="[
+                    {
+                      value: 'Примечание',
+                      function: () => openDescription(mark.description)
+                    }
+                  ]"
+                />
               </td>
               <td
                 class="table-yui-kit__td"
@@ -268,13 +271,19 @@
                 class="table-yui-kit__td"
                 data-testid="ResultWork-TbodyRow-Type"
               >
-                {{ mark?.assemble ? 'Сборка' : 'Деталь' }}
+                {{
+                  mark.entityType ? $tt(`entityNames.${mark.entityType}`) : '-'
+                }}
               </td>
               <td
-                class="table-yui-kit__td"
+                class="table-yui-kit__td link"
                 data-testid="ResultWork-TbodyRow-Designation"
+                @click="openModalEntity(mark)"
+                @dblclick.stop="openModalEntity(mark)"
               >
-                {{ mark?.entity?.designation }}
+                <div class="table-yui-kit__wrapper">
+                  {{ mark.entity?.designation || mark.entity?.articl }}
+                </div>
               </td>
               <td
                 class="table-yui-kit__td"
@@ -351,22 +360,40 @@
       Печать
     </YButton>
     <ModalDescription
-      :data-testid="`ResultWork-ModalDescription${random(1, 999)}`"
       v-if="state.openModal"
       @close="state.openModal = false"
       :open-modal="state.openModal"
       :parametrs="state.description"
+      :data-testid="`ResultWork-ModalDescription`"
+    />
+
+    <ModalProduct
+      v-if="state.showModal[ActionEntityTypes.product]"
+      :id="state.selectEntityId"
+      :data-testid="`TableDetal-Modal${ActionEntityTypes.product}`"
+      @unmount="unmountEntityModal"
+    />
+    <ModalCbed
+      v-if="state.showModal[ActionEntityTypes.cbed]"
+      :id="state.selectEntityId"
+      :data-testid="`TableDetal-Modal${ActionEntityTypes.cbed}`"
+      @unmount="unmountEntityModal"
+    />
+    <ModalDetal
+      v-if="state.showModal[ActionEntityTypes.detal]"
+      :id="state.selectEntityId"
+      :data-testid="`TableDetal-Modal${ActionEntityTypes.detal}`"
+      @unmount="unmountEntityModal"
     />
     <Loader v-if="state.loader" data-testid="ResultWork-Loader" />
   </section>
 </template>
 
 <script setup lang="ts">
-import { random } from 'lodash';
 import { computed, onDeactivated, onMounted, reactive, watch } from 'vue';
 import print from 'print-js';
 import { handleScroll } from '@/utils/pagination';
-import { OperationTime } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, OperationTime } from '@sep-erp-server/zod-shared';
 
 import { useMarkStore } from '@/stores/marks';
 
@@ -379,6 +406,9 @@ import type {
   IResultWorkModel,
   IResultWorkTableProps
 } from './interfaces/interfaces';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 
 const marksStore = useMarkStore();
 
@@ -390,16 +420,26 @@ const state = reactive({
   isScrolling: false,
   description: '',
   searchData: '',
+  openPopover: {},
   dateRange: {
     start: '',
     end: ''
   },
   openModal: false,
   getMarksCount: computed(() => marksStore.getMarksCount),
-  getMarks: computed(() => marksStore.getMarks)
+  getMarks: computed(() => marksStore.getMarks),
+  selectEntityId: null,
+  showModal: {}
 });
 
 const obj = defineModel<IResultWorkModel>();
+
+// const obj = defineModel<{
+//   users: ModelUser[];
+//   typeOperation: any;
+//   userIds: number[] | null;
+//   updateData: boolean;
+// }>();
 
 const openDescription = description => {
   state.openModal = true;
@@ -452,6 +492,7 @@ watch(
     });
     clearPaginationData();
     await updateData(obj.value);
+
     state.loader = false;
   }
 );
@@ -482,6 +523,13 @@ const paginationFetch = async () => {
   state.loader = false;
 };
 
+const openPopover = (id: number): void => {
+  if (!state.openPopover[id]) {
+    state.openPopover = {};
+  }
+  state.openPopover[id] = !state.openPopover[id];
+};
+
 const callPagination = (event: Event) => {
   handleScroll({
     event,
@@ -489,8 +537,7 @@ const callPagination = (event: Event) => {
     filesCount: state.getMarksCount,
     allFilesLength: state.getMarks.length,
     state: state,
-    scrollElement: '.result-work__table-scroll',
-    el: document
+    scrollElement: '.result-work__table-scroll'
   });
 };
 
@@ -502,6 +549,20 @@ const printPage = (): void => {
     documentTitle: 'Результаты работы',
     font_size: '10pt'
   });
+};
+
+const openModalEntity = (mark): void => {
+  state.selectEntityId = mark?.entity?.id;
+  state.showModal[mark.entityType] = true;
+};
+
+const unmountEntityModal = (): void => {
+  state.selectEntityId = null;
+  state.showModal = {
+    [ActionEntityTypes.product]: false,
+    [ActionEntityTypes.cbed]: false,
+    [ActionEntityTypes.detal]: false
+  };
 };
 
 onMounted(async () => {
@@ -659,6 +720,13 @@ col.result-work__table-tr2__col-name {
 
 col.result-work__table-tr2__col-count {
   width: 70px;
+}
+
+.link {
+  cursor: pointer;
+  color: var(--blue1);
+  text-decoration: underline;
+  user-select: none;
 }
 
 .tooltip-yui-kit {

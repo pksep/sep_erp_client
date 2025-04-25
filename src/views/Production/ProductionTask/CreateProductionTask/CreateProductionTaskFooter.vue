@@ -6,7 +6,7 @@
       </span>
       <DatePicterCustom
         @unmount="changeDatePicter"
-        :no-fo1rmat="true"
+        :no-format="true"
         :date-start="dateToFormat(dateToTimestampFormat(`${new Date()}`))"
         data-testid="CreateProductionTaskFooter-DatePicter"
       />

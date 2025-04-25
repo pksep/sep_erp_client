@@ -49,14 +49,18 @@
             </option>
           </select>
         </div>
-        <TaskTable
-          :items="state.getProductionTask"
-          @unmount-click="selectRows"
-          @unmount-dbclick="dbClickRows"
-          @change-status="changeStatus"
-          :show-status="true"
-          data-testid="ProductionTask-TaskTable"
-        />
+        <div>
+          <TaskTable
+            @unmount-click="selectRows"
+            @unmount-dbclick="dbClickRows"
+            @change-status="changeStatus"
+            @update-data="filterByProductionTask"
+            :status="state.status"
+            :show-status="true"
+            :style="'width: 100%; height: 600px;'"
+            data-testid="ProductionTask-TaskTable"
+          />
+        </div>
       </div>
       <div
         class="right-container"
@@ -121,7 +125,7 @@
 <script setup lang="ts">
 import TaskTable from '@/views/Production/ProductionTask/TaskTable';
 import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable';
-import { onMounted, reactive, computed, watch } from 'vue';
+import { onMounted, reactive, computed } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { useUsersStore } from '@/stores/users';
 import { showMessage } from '@/utils';
@@ -152,7 +156,7 @@ const state = reactive({
     return usersStore.getUsers;
   }),
 
-  loader: true,
+  loader: false,
 
   selectProductionTaskId: null,
   modalProductionTaskKey: null,
@@ -164,13 +168,6 @@ const state = reactive({
 
   keyModalProductionType: null
 });
-
-watch(
-  () => state.status,
-  async (newVal, lastVal) => {
-    if (newVal !== lastVal) await fetchTaskList();
-  }
-);
 
 const selectRows = async (item: ModelProductionTask): Promise<void> => {
   const { production_operation_pos } = item;
@@ -314,23 +311,8 @@ const selectedProductionType = (type: StockOrderType) => {
   });
 };
 
-const fetchTaskList = async () => {
-  productionTaskStore.cleanProductionTask();
-
-  state.loader = true;
-
-  await productionTaskStore.fetchGetProductionTaskPagination({
-    page: 0,
-    status: state.status
-  });
-
-  await filterByProductionTask();
-  state.loader = false;
-};
-
 onMounted(async () => {
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
-  await fetchTaskList();
 });
 </script>
 
@@ -350,10 +332,8 @@ onMounted(async () => {
   justify-content: space-between;
   width: 100%;
 }
-.content-container > .task-container {
-  width: 50%;
-}
+
 .right-container {
-  width: 48%;
+  width: 50%;
 }
 </style>

@@ -104,7 +104,6 @@
       :users-list="state.obj.userIds"
       :data-testid="`ResultWork-ModalUsersList${random(1, 999)}`"
       @close="state.openModal = false"
-      @unmount="unmountUser"
     />
   </main>
   <YLoader data-testid="ResultWork-Loader" v-if="state.loader" />
@@ -112,17 +111,19 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import { computed, onBeforeMount, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 
-import TableResultWorkers from '@/components/ResultWork/Table';
-import ModalUsersList from '@/components/Users/ModalListUser';
+import TableResultWorkers from '@/components/ResultWork/Table.vue';
+import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import { useOperationStore } from '@/stores/operation';
 import { getDefaultDate, areDatesEqual } from '@/utils';
 
 import type { IRangeForDatePicker } from 'sep-yui';
 import { useRoute } from 'vue-router';
+import { useUsersStore } from '@/stores/users';
 
 const operationStore = useOperationStore();
+const userStore = useUsersStore();
 const route = useRoute();
 
 const state = reactive({
@@ -136,14 +137,13 @@ const state = reactive({
   selectTypeOperation: 'Все',
   noOpenModal: false,
   countUsers: 0,
-  loader: false,
+  loader: true,
   dateRange: getDefaultDate(),
   isClearDisabled: true,
   isClearFilter: false,
   openModal: false,
   getTypeOperations: computed(() => operationStore.getTypeOperations),
   allTypeOperations: [],
-  responsibleUserId: computed(() => Number(route.query?.userId) || null),
   keyModalUser: 0
 });
 
@@ -236,11 +236,20 @@ const changeDatePicker = async (val: IRangeForDatePicker): Promise<void> => {
   state.dateRange = val;
 };
 
-onBeforeMount(async () => {
+onMounted(async () => {
   await operationStore.getAllTypeOperations(true);
   state.allTypeOperations = state.getTypeOperations.map(
     operation => operation.name
   );
+
+  const responsibleUserId = Number(route.query?.userId);
+  if (responsibleUserId) {
+    const user = await userStore.getUserById(responsibleUserId);
+
+    user && unmountUser([user]);
+  }
+
+  state.loader = false;
 });
 </script>
 
