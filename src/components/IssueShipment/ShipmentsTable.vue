@@ -1,55 +1,138 @@
 <template>
-  <div class="shipments-content">
+  <div class="shipments-content" :data-testid="props.dataTestid">
     <div
       :class="{
         'table-yui-kit__border': true,
         'table-yui-kit-with-scroll': true,
         'in-modal': props.inModal
       }"
+      :data-testid="`${props.dataTestid}-Table-Wrapper`"
       @scroll="e => nextTick(() => !props.inModal && callPagination(e))"
     >
-      <table class="table-yui-kit" id="tableshipments">
-        <thead class="table-yui-kit__thead table-file-head">
-          <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" id="check" width="26">
+      <table
+        class="table-yui-kit"
+        id="tableshipments"
+        :data-testid="`${props.dataTestid}-Table`"
+      >
+        <thead
+          class="table-yui-kit__thead table-file-head"
+          :data-testid="`${props.dataTestid}-Table-Thead`"
+        >
+          <tr
+            class="table-yui-kit__tr"
+            :data-testid="`${props.dataTestid}-Thead-TableRow`"
+          >
+            <th
+              class="table-yui-kit__th colored"
+              id="check"
+              width="26"
+              :data-testid="`${props.dataTestid}-Thead-Empty`"
+            >
               {{ ' ' }}
             </th>
-            <th class="table-yui-kit__th colored" width="64">№</th>
-            <th class="table-yui-kit__th colored" width="116">Заказ</th>
-            <th class="table-yui-kit__th colored" width="119">
+            <th
+              class="table-yui-kit__th colored"
+              width="64"
+              :data-testid="`${props.dataTestid}-Thead-Number`"
+            >
+              №
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="116"
+              :data-testid="`${props.dataTestid}-Thead-Order`"
+            >
+              Заказ
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="119"
+              :data-testid="`${props.dataTestid}-Thead-Article`"
+            >
               Артикул изделия
             </th>
             <th
               class="table-yui-kit__th colored"
               :width="props.inModal ? '190' : '251'"
+              :data-testid="`${props.dataTestid}-Thead-Name`"
             >
               Наименование изделия
             </th>
-            <th class="table-yui-kit__th colored" width="69">Кол-во, шт</th>
-            <th class="table-yui-kit__th colored" width="69">Кол-во, дней</th>
-            <th class="table-yui-kit__th colored" width="84">Осталось дней</th>
-            <th class="table-yui-kit__th colored" width="179">Основание</th>
-            <th class="table-yui-kit__th colored" width="179">Покупатель</th>
-            <th class="table-yui-kit__th colored" width="122">
+            <th
+              class="table-yui-kit__th colored"
+              width="69"
+              :data-testid="`${props.dataTestid}-Thead-QuanityPies`"
+            >
+              Кол-во, шт
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="69"
+              :data-testid="`${props.dataTestid}-Thead-QuanityDays`"
+            >
+              Кол-во, дней
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="84"
+              :data-testid="`${props.dataTestid}-Thead-RemainDays`"
+            >
+              Осталось дней
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="179"
+              :data-testid="`${props.dataTestid}-Thead-Main`"
+            >
+              Основание
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="179"
+              :data-testid="`${props.dataTestid}-Thead-Buyer`"
+            >
+              Покупатель
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="122"
+              :data-testid="`${props.dataTestid}-Thead-LevelComplectation`"
+            >
               Уровень комплектации
             </th>
-            <th class="table-yui-kit__th colored" width="101">Статус</th>
+            <th
+              class="table-yui-kit__th colored"
+              width="101"
+              :data-testid="`${props.dataTestid}-Thead-Status`"
+            >
+              Статус
+            </th>
             <th
               class="table-yui-kit__th colored"
               :width="props.inModal ? '157' : '181'"
+              :data-testid="`${props.dataTestid}-Thead-DateByUrgency`"
             >
               Дата по срочности
             </th>
-            <th class="table-yui-kit__th colored" width="119">
+            <th
+              class="table-yui-kit__th colored"
+              width="119"
+              :data-testid="`${props.dataTestid}-Thead-DatePlannedLoad`"
+            >
               Дата плановой отгрузки
             </th>
-            <th class="table-yui-kit__th colored" width="119">
+            <th
+              class="table-yui-kit__th colored"
+              width="119"
+              :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
+            >
               Дата фактической отгрузки
             </th>
             <th
               v-if="props.inModal"
               width="120"
               class="table-yui-kit__th colored"
+              :data-testid="`${props.dataTestid}-Thead-StartRequired`"
             >
               Н/Ч требуется
             </th>
@@ -57,6 +140,7 @@
               v-if="props.inModal"
               width="120"
               class="table-yui-kit__th colored"
+              :data-testid="`${props.dataTestid}-Thead-StartComplete`"
             >
               Н/Ч выполнено
             </th>
@@ -64,11 +148,15 @@
               v-if="props.inModal"
               width="120"
               class="table-yui-kit__th colored"
+              :data-testid="`${props.dataTestid}-Thead-StartPutIt`"
             >
               Н/Ч осталось
             </th>
           </tr>
-          <tr class="table-yui-kit__tr">
+          <tr
+            class="table-yui-kit__tr"
+            :data-testid="`${props.dataTestid}-TableRow`"
+          >
             <th class="table-yui-kit__th" colspan="100">
               <div class="search">
                 <YSearch

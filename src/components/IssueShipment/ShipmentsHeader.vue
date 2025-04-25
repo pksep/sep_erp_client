@@ -1,20 +1,34 @@
 <template>
-  <div class="shipments_header_component">
-    <div class="shipments_header_component__content">
-      <div class="shipments_header_component__content__info">
-        <div>
-          <span class="shipments_header_component__content__info__title"
+  <div class="shipments_header_component" :data-testid="props.dataTestid">
+    <div
+      class="shipments_header_component__content"
+      :data-testid="`${props.dataTestid}-Content`"
+    >
+      <div
+        class="shipments_header_component__content__info"
+        :data-testid="`${props.dataTestid}-Content-Info`"
+      >
+        <div :data-testid="`${props.dataTestid}-ContentInfo-Wrapper`">
+          <span
+            class="shipments_header_component__content__info__title"
+            :data-testid="`${props.dataTestid}-ContentInfo-Title`"
             >Количество:</span
           >
-          <span>{{ state.getOneShipments.kol }}</span>
+          <span :data-testid="`${props.dataTestid}-ContentInfo-Count`">{{
+            state.getOneShipments.kol
+          }}</span>
         </div>
-        <div>
-          <span class="shipments_header_component__content__info__title"
+        <div :data-testid="`${props.dataTestid}-StatusOrder`">
+          <span
+            class="shipments_header_component__content__info__title"
+            :data-testid="`${props.dataTestid}-StatusOrder-Title`"
+          >
             >Статус заказа:</span
           >
           <YBadges
             class="badge"
             v-if="!!state.getOneShipments.status"
+            :data-testid="`${props.dataTestid}-StatusOrder-Badges`"
             :text="state.getOneShipments.status"
             :type="
               {
@@ -30,34 +44,55 @@
         </div>
       </div>
 
-      <div class="divider" />
+      <div
+        class="divider"
+        :data-testid="`${props.dataTestid}-Badges-Divider`"
+      />
 
-      <div class="shipments_header_component__content__additional">
-        <div>
-          <span class="shipments_header_component__content__additional__title"
+      <div
+        class="shipments_header_component__content__additional"
+        :data-testid="`${props.dataTestid}-Content-Additional`"
+      >
+        <div :data-testid="`${props.dataTestid}-ContentAdditional-Wrapper`">
+          <span
+            class="shipments_header_component__content__additional__title"
+            :data-testid="`${props.dataTestid}-ContentAdditional-Title`"
             >Дата заказа:</span
           >
-          <span>{{ dateToFormat(state.getOneShipments?.createdAt) }}</span>
+          <span :data-testid="`${props.dataTestid}-OneShipments-Date`">{{
+            dateToFormat(state.getOneShipments?.createdAt)
+          }}</span>
         </div>
-        <div>
-          <span class="shipments_header_component__content__additional__title"
+        <div :data-testid="`${props.dataTestid}-DateShipments-Wrapper`">
+          <span
+            class="shipments_header_component__content__additional__title"
+            :data-testid="`${props.dataTestid}-DateShipments-Title`"
             >Дата плановой отгрузки:</span
           >
-          <span>{{ dateToFormat(state.getOneShipments?.date_shipments) }}</span>
+          <span :data-testid="`${props.dataTestid}-DateShipments-Date`">{{
+            dateToFormat(state.getOneShipments?.date_shipments)
+          }}</span>
         </div>
-        <div>
-          <span class="shipments_header_component__content__additional__title"
+        <div :data-testid="`${props.dataTestid}-DateByUrgency-Wrapper`">
+          <span
+            :data-testid="`${props.dataTestid}-DateByUrgency-Title`"
+            class="shipments_header_component__content__additional__title"
             >Дата по срочности:</span
           >
-          <span>{{
+          <span :data-testid="`${props.dataTestid}-DateByUrgency-Date`">{{
             dateToFormat(state.getOneShipments?.date_by_urgency)
           }}</span>
         </div>
-        <div>
-          <span class="shipments_header_component__content__additional__title"
+        <div :data-testid="`${props.dataTestid}-DateShipments-Wrapper`">
+          <span
+            class="shipments_header_component__content__additional__title"
+            :data-testid="`${props.dataTestid}-DateShipments-DateComplits`"
             >Дата фактической отгрузки:</span
           >
-          <span style="width: 100px; display: inline-block">
+          <span
+            style="width: 100px; display: inline-block"
+            :data-testid="`${props.dataTestid}-DateShipments-Date`"
+          >
             {{
               state.getOneShipments.sh_complits?.[0]?.date_shipments_fakt
                 ? dateToFormat(
@@ -79,6 +114,12 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
 import { useCompanyStore } from '@/stores/company';
+
+import type { IShipmentsHeaderProps } from './interfaces/interfaces';
+
+const props = withDefaults(defineProps<IShipmentsHeaderProps>(), {
+  dataTestid: 'ShipmentsHeader'
+});
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
