@@ -3,29 +3,60 @@
     :open="state.openModal"
     @close="state.openModal = false"
     class="right-menu-modal"
+    :data-testid="props.dataTestid"
   >
-    <div class="modal-shipments-component" v-if="state.getOneShipments">
-      <h3>
+    <div
+      class="modal-shipments-component"
+      v-if="state.getOneShipments"
+      :data-testid="`${props.dataTestid}-Component`"
+    >
+      <h3 :data-testid="`${props.dataTestid}-Title`">
         Заказ {{ state.pretterNumberOrder }}
-        <span class="warning-block">
+        <span
+          class="warning-block"
+          :data-testid="`${props.dataTestid}-Warning-Block`"
+        >
           <YIcon name="alert-triangle" width="24" height="24" />
         </span>
       </h3>
-      <div class="modal-shipments-component__info">
-        <div class="modal-shipments-component__info__left">
-          <ShipmentsHeader />
+      <div
+        class="modal-shipments-component__info"
+        :data-testid="`${props.dataTestid}-Shipments-Info`"
+      >
+        <div
+          class="modal-shipments-component__info__left"
+          :data-testid="`${props.dataTestid}-ShipmentsInfo-Left`"
+        >
+          <ShipmentsHeader
+            :data-testid="`${props.dataTestid}-ShipmentsHeader`"
+          />
 
-          <div class="modal-shipments-component__info__left__content">
-            <div class="complectaion_block">
+          <div
+            class="modal-shipments-component__info__left__content"
+            :data-testid="`${props.dataTestid}-ShipmentsInfoLeft-Content`"
+          >
+            <div
+              class="complectaion_block"
+              :data-testid="`${props.dataTestid}-Content-ComplectationKit`"
+            >
               <ShipmentComplect
                 :select-product="state.selectProduct"
                 in-editor
                 :kol="state.getOneShipments.kol"
+                :data-testid="`${props.dataTestid}-ShipmentCompect`"
               />
             </div>
-            <div class="file_content">
-              <h3>Медиа файлы</h3>
-              <AttachFileComponent v-model="state.getOneShipments.documents" />
+            <div
+              class="file_content"
+              :data-testid="`${props.dataTestid}-FileContent`"
+            >
+              <h3 :data-testid="`${props.dataTestid}-AttachFile-Title`">
+                Медиа файлы
+              </h3>
+              <AttachFileComponent
+                v-model="state.getOneShipments.documents"
+                :data-testid="`${props.dataTestid}-AttachFile-Title`"
+              />
             </div>
           </div>
           <ModalHistoryAction
@@ -37,66 +68,121 @@
             :type="'shipment'"
             :object-id="state.getOneShipments?.id"
             :name="state.historyActionName"
+            :data-testid="`${props.dataTestid}-ModalHistoryAction`"
           />
-          <Loader v-if="state.loader" :description="'Загрузка Заказов'" />
+          <Loader
+            v-if="state.loader"
+            :description="'Загрузка Заказов'"
+            :data-testid="`${props.dataTestid}-Loader`"
+          />
         </div>
 
-        <div class="modal-shipments-component__info__right">
-          <div class="attachments-section">
+        <div
+          class="modal-shipments-component__info__right"
+          :data-testid="`${props.dataTestid}-ComponentInfo-Right`"
+        >
+          <div
+            class="attachments-section"
+            :data-testid="`${props.dataTestid}-Attachments-Section`"
+          >
             <div>
-              <span class="title">Изделие:</span>
+              <span
+                class="title"
+                :data-testid="`${props.dataTestid}-Attachments-Product`"
+                >Изделие:</span
+              >
               <YTooltip
                 position="top-center"
                 hint="Кастомное изделие"
                 v-if="state.selectProduct?.is_custom"
+                :data-testid="`${props.dataTestid}-Attachments-Tooltip`"
               >
-                <div class="custom-icon">КИ</div>
+                <div
+                  class="custom-icon"
+                  :data-testid="`${props.dataTestid}-Attachments-Icon`"
+                >
+                  КИ
+                </div>
               </YTooltip>
-              <span class="link" @click="state.openModalProduct = true">{{
-                state.getOneShipments.product?.name
-              }}</span>
+              <span
+                class="link"
+                @click="state.openModalProduct = true"
+                :data-testid="`${props.dataTestid}-Product-Name`"
+                >{{ state.getOneShipments.product?.name }}</span
+              >
             </div>
-            <div>
-              <span class="title">Покупатель:</span>
-              <span class="link" @click="state.openModalBuyer = true">{{
-                state.getOneShipments.company?.name
-              }}</span>
+            <div :data-testid="`${props.dataTestid}-Company`">
+              <span
+                class="title"
+                :data-testid="`${props.dataTestid}-Company-Title`"
+                >Покупатель:</span
+              >
+              <span
+                class="link"
+                @click="state.openModalBuyer = true"
+                :data-testid="`${props.dataTestid}-Company-Name`"
+                >{{ state.getOneShipments.company?.name }}</span
+              >
             </div>
-            <div>
-              <span class="title">Основание:</span>
-              <span class="link" @click="handleOpenModalDocument">{{
-                state.getOneShipments.base
-              }}</span>
+            <div :data-testid="`${props.dataTestid}-Base`">
+              <span
+                class="title"
+                :data-testid="`${props.dataTestid}-Base-Title`"
+                >Основание:</span
+              >
+              <span
+                class="link"
+                @click="handleOpenModalDocument"
+                :data-testid="`${props.dataTestid}-Base-Link`"
+                >{{ state.getOneShipments.base }}</span
+              >
             </div>
           </div>
-          <div class="description-section">
-            <h3>Примечание</h3>
+          <div
+            class="description-section"
+            :data-testid="`${props.dataTestid}-Description`"
+          >
+            <h3 :data-testid="`${props.dataTestid}-Description-Title`">
+              Примечание
+            </h3>
             <YTextarea
               readonly
               maxlength="250"
               class="description-section__textearea"
+              :data-testid="`${props.dataTestid}-Description-Textarea`"
               v-model="state.getOneShipments.description"
               placeholder="Отсутсвует"
             />
           </div>
-          <YButton class="history-btn" type="outline" @click="historyAction()"
+          <YButton
+            class="history-btn"
+            type="outline"
+            @click="historyAction()"
+            :data-testid="`${props.dataTestid}-HistoryAction`"
             >История изменений</YButton
           >
         </div>
       </div>
 
-      <div class="table-section">
+      <div
+        class="table-section"
+        :data-testid="`${props.dataTestid}-TableSection`"
+      >
         <div
           v-if="
             state.childrens &&
             state.childrens.length &&
             state.getOneShipments?.id
           "
+          :data-testid="`${props.dataTestid}-Childrens`"
         >
-          <h4>Позиции по Счету:</h4>
+          <h4 :data-testid="`${props.dataTestid}-Childrens-Title`">
+            Позиции по Счету:
+          </h4>
           <ShipmentsTable
             :shipments="[state.getOneShipments, ...state.childrens]"
             in-modal
+            :data-testid="`${props.dataTestid}-ShipmentsTable`"
           />
         </div>
       </div>
@@ -105,6 +191,7 @@
         v-if="state.openModalProduct"
         :id="state.getOneShipments.product?.id"
         @unmount="state.openModalProduct = false"
+        :data-testid="`${props.dataTestid}-ModalProduct`"
       />
 
       <ModalCompany
@@ -112,12 +199,14 @@
         :id="state.getOneShipments.company?.id"
         @close="state.openModalBuyer = false"
         view-only
+        :data-testid="`${props.dataTestid}-ModalCompany`"
       />
 
       <ModalOpenFile
         v-if="state.openModalBase"
         :parametrs="state.baseFile"
         @unmount="handleCloseModalDocument"
+        :data-testid="`${props.dataTestid}-ModalOpenFile`"
       />
     </div>
   </YModal>
