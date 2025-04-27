@@ -1,41 +1,46 @@
 import { ModelCompany } from '@sep-erp-server/zod-shared/dist/company';
 import {
-  ActionEntityTypes,
-  ModelEquipment,
-  ModelInstrument,
-  ModelInventary,
-  ModelMaterial
+    ActionEntityTypes,
+    ModelEquipment,
+    ModelInstrument,
+    ModelInventary,
+    ModelMaterial
 } from '@sep-erp-server/zod-shared';
+import type { IDataTestidProp } from '@/utils/types/types';
 
-export interface IModalCompany {
-  id?: number;
-  viewOnly?: boolean;
+export interface IModalCompany extends IDataTestidProp {
+    id?: number;
+    viewOnly?: boolean;
 }
 
-export interface IAttachCompanyComponent {
-  editable?: boolean;
+export interface IAttachCompanyComponent extends IDataTestidProp {
+    editable?: boolean;
 }
 
-export interface ISelectCompanyTableProps {
-  selectedCompanies: ModelCompany[];
+export interface ISelectCompanyTableProps extends IDataTestidProp {
+    selectedCompanies: ModelCompany[];
 }
 
-export interface IAttachmentList {
-  materials: ModelMaterial[];
-  equipments: ModelEquipment[];
-  instruments: ModelInstrument[];
-  inventary: ModelInventary[];
+export interface IAttachmentList extends IDataTestidProp {
+    materials: ModelMaterial[];
+    equipments: ModelEquipment[];
+    instruments: ModelInstrument[];
+    inventary: ModelInventary[];
 }
 
 export interface IFilterAttachmentList {
-  [ActionEntityTypes.material]: ModelMaterial[];
-  [ActionEntityTypes.equipment]: ModelEquipment[];
-  [ActionEntityTypes.instrument]: ModelInstrument[];
-  [ActionEntityTypes.inventary]: ModelInventary[];
+    [ActionEntityTypes.material]: ModelMaterial[];
+    [ActionEntityTypes.equipment]: ModelEquipment[];
+    [ActionEntityTypes.instrument]: ModelInstrument[];
+    [ActionEntityTypes.inventary]: ModelInventary[];
 }
 
-export interface ISelectAttachmentModal {
-  is: ActionEntityTypes;
-  list: any[];
-  filterInstanceTypeIndex?: number;
+export interface ISelectAttachmentModal extends IDataTestidProp {
+    is: ActionEntityTypes;
+    list: any[];
+    filterInstanceTypeIndex?: number;
+}
+
+export interface IModalListCompanyProps extends IDataTestidProp {
+    defaultCompanies: ModelCompany[];
 }

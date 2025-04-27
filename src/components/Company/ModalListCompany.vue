@@ -3,36 +3,80 @@
     :open="state.openModal"
     @close="closeModal"
     class="modal-companies right-menu-modal"
+    :data-testid="props.dataTestid"
   >
-    <div class="modal-companies-content">
-      <h3>Компании</h3>
+    <div
+      class="modal-companies-content"
+      :data-testid="`${props.dataTestid}-Content`"
+    >
+      <h3 :data-testid="`${props.dataTestid}-Content-Title`">Компании</h3>
 
       <SelectCompanyTable
         @select="selectCompany"
         :selected-companies="state.selectedCompanies"
+        :data-testid="`${props.dataTestid}-SelectCompanyTable`"
       />
 
-      <table class="table-yui-kit" v-if="state.selectedCompanies.length > 0">
-        <thead class="table-yui-kit__thead">
-          <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="765">Наименование</th>
-            <th class="table-yui-kit__th colored" width="50"></th>
+      <table
+        class="table-yui-kit"
+        v-if="state.selectedCompanies.length > 0"
+        :data-testid="`${props.dataTestid}-Table`"
+      >
+        <thead
+          class="table-yui-kit__thead"
+          :data-testid="`${props.dataTestid}-Table-Thead`"
+        >
+          <tr
+            class="table-yui-kit__tr"
+            :data-testid="`${props.dataTestid}-Thead-TableRow`"
+          >
+            <th
+              class="table-yui-kit__th colored"
+              width="765"
+              :data-testid="`${props.dataTestid}-Thead-Name`"
+            >
+              Наименование
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="50"
+              :data-testid="`${props.dataTestid}-Thead-CompanyId`"
+            ></th>
           </tr>
         </thead>
-        <tbody class="table-yui-kit__tbody">
+        <tbody
+          class="table-yui-kit__tbody"
+          :data-testid="`${props.dataTestid}-Tbody`"
+        >
           <tr
             class="table-yui-kit__tr"
             v-for="company of state.selectedCompanies"
             :key="company.id"
+            :data-testid="`${props.dataTestid}-Tbody-TableRow${company.id}`"
           >
-            <td class="table-yui-kit__td table-yui-kit__td-left">
+            <td
+              class="table-yui-kit__td table-yui-kit__td-left"
+              :data-testid="`${props.dataTestid}-Tbody-Name${company.id}`"
+            >
               {{ company.name
-              }}<span class="warning-block small" v-if="company.attention">
+              }}<span
+                class="warning-block small"
+                v-if="company.attention"
+                :data-testid="`${props.dataTestid}-Tbody-NameAttention${company.id}`"
+              >
                 <YIcon name="alert-triangle" width="16" height="16" />
               </span>
             </td>
-            <td class="table-yui-kit__td center" @click="unselect(company.id)">
-              <YButton type="ghost" size="small">
+            <td
+              class="table-yui-kit__td center"
+              @click="unselect(company.id)"
+              :data-testid="`${props.dataTestid}-Tbody-Company${company.id}`"
+            >
+              <YButton
+                type="ghost"
+                size="small"
+                :data-testid="`${props.dataTestid}-Company-Button${company.id}`"
+              >
                 <YIcon name="delete-small" />
               </YButton>
             </td>
@@ -40,10 +84,27 @@
         </tbody>
       </table>
 
-      <div class="base-modal__footer">
-        <div class="base-modal__section-button-return">
-          <YButton @click="closeModal" type="outline"> Отменить </YButton>
-          <YButton @click="unmountCompanies"> Добавить </YButton>
+      <div
+        class="base-modal__footer"
+        :data-testid="`${props.dataTestid}-Footer`"
+      >
+        <div
+          class="base-modal__section-button-return"
+          :data-testid="`${props.dataTestid}-Footer-ButtonReturn`"
+        >
+          <YButton
+            @click="closeModal"
+            type="outline"
+            :data-testid="`${props.dataTestid}-Button-Cancel`"
+          >
+            Отменить
+          </YButton>
+          <YButton
+            @click="unmountCompanies"
+            :data-testid="`${props.dataTestid}-Button-Add`"
+          >
+            Добавить
+          </YButton>
         </div>
       </div>
     </div>
@@ -61,13 +122,11 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { ModelCompany } from '@sep-erp-server/zod-shared/dist/company';
 import SelectCompanyTable from '@/components/Company/SelectCompanyTable.vue';
+import type { IModalListCompanyProps } from './interfaces/interface.ts';
 
-type ModalListCompany = {
-  defaultCompanies: ModelCompany[];
-};
-
-const props = withDefaults(defineProps<ModalListCompany>(), {
-  defaultCompanies: () => []
+const props = withDefaults(defineProps<IModalListCompanyProps>(), {
+  defaultCompanies: () => [],
+  dataTestid: 'ModalListCompany'
 });
 
 const emits = defineEmits(['unmount', 'change']);
