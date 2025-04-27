@@ -293,17 +293,6 @@ const callPagination = (event: Event): void => {
   });
 };
 
-watch(
-  () => Object.values(state.checked),
-  async (value: boolean[]): Promise<void> => {
-    if (getCheckAll(value)) {
-      state.loader = true;
-      state.selectUsers = [...state.getUsersPaginate];
-      state.loader = false;
-    }
-  }
-);
-
 const filterUsers = (): void => {
   const userIds = state.selectUsers.map(user => user.id);
   state.getUsers = state.getUsersPaginate.filter(
@@ -315,6 +304,25 @@ const filterUsers = (): void => {
 };
 
 const returnUsers = (): void => {
+  const userIds = Object.entries(state.checked).map(
+    ([key, val]) => val && Number(key)
+  );
+
+  const selectUserIds = state.selectUsers.map(user => user.id);
+
+  const paginateItems = state.getUsersPaginate
+    .filter(
+      userRef =>
+        userIds.includes(userRef.id) || selectUserIds.includes(userRef.id)
+    )
+    .map(userRef => ({
+      id: userRef.id,
+      tabel: userRef.tabel,
+      login: userRef.login
+    }));
+
+  state.selectUsers = paginateItems;
+
   filterUsers();
 
   emits('unmountUserToShow', state.selectUsers);

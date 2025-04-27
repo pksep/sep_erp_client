@@ -217,6 +217,7 @@ onMounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   state.loader = false;
+
   state.openModal = props.openModal;
 
   getUsersFromProps();
