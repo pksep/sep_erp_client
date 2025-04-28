@@ -103,8 +103,6 @@ export const useContactsStore = defineStore('contacts', {
       if (resCompanies) {
         const companies = resCompanies.companies;
 
-        console.log(companies);
-
         if (companies.length !== 0) {
           result.companies = companies;
           result.type = companies[0].type;
