@@ -175,7 +175,7 @@
                     <YButton
                       type="ghost"
                       size="small"
-                      @click="unselectProvider(provider.id)"
+                      @click="removeProvider(provider.id)"
                     >
                       <YIcon name="delete-small" />
                     </YButton>
@@ -229,6 +229,7 @@
       @close="closeFileModal"
       :search="state.obj.designation"
     />
+    {{ console.error(state.obj.providers) }}
 
     <ModalListProvider
       v-if="state.modals.showProvider"
@@ -391,6 +392,12 @@ const unmountProviderModal = (res): void => {
   state.obj.providers = res;
 };
 
+const removeProvider = (providerId: number): void => {
+  state.obj.providers = state.obj.providers.filter(
+    provider => provider.id !== providerId
+  );
+};
+
 const clickMaterialType = (type: ModelTypeMaterial): void => {
   if (state.obj.rootParentId === type.id) {
     state.typeMaterial = null;
@@ -457,6 +464,23 @@ const checkNameUniq = async () => {
   }
 };
 
+const isCharactersticsFilled = (): boolean => {
+  for (const characteristicKey of Object.keys(state.characteristics)) {
+    if (
+      state.characteristics[characteristicKey].used &&
+      state.characteristics[characteristicKey].znach <= 0
+    ) {
+      showMessage(
+        '',
+        'Перед сохранением материала необходимо заполнить значения характеристик.',
+        'w'
+      );
+      return false;
+    }
+  }
+  return true;
+};
+
 const save = async (): Promise<void> => {
   if (!state.obj.parentId) return showMessage('', 'Выберите Подтип', 'w');
 
@@ -469,6 +493,9 @@ const save = async (): Promise<void> => {
       props.action !== ActionsEnum.update)
   )
     return showMessage('', 'Объект с таким наименованием уже существует', 'w');
+
+  if (!isCharactersticsFilled()) return;
+
   if (!state.formData) state.formData = new FormData();
 
   if (props.action === ActionsEnum.update) {
