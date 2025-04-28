@@ -2,7 +2,7 @@
   <section class="attach-file-component" :data-testid="props.dataTestid">
     <template v-if="state.obj.documents?.length">
       <MediaSlider
-        :data="state.obj.documents.filter(d => d.ban)"
+        :data="state.obj.documents.filter(d => !d.ban)"
         ref="mediaSliderRef"
         :data-testid="`${props.dataTestid}-MediaSlider`"
       />
