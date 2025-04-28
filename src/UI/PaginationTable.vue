@@ -64,8 +64,8 @@
                 class="table-yui-kit__td"
                 :data-testid="`${props.dataTestid}-Tbody-Title`"
               >
-                {{ mat.name }}
-                <span
+                {{ mat.name
+                }}<span
                   class="warning-block"
                   v-if="mat.attention"
                   :data-testid="`${props.dataTestid}-Tbody-Attention`"
@@ -233,8 +233,7 @@ const callPagination = (event: Event): void => {
       filesCount: count.value,
       allFilesLength: items.value.length,
       state: state,
-      scrollElement: `.${type.value}`,
-      el: document
+      scrollElement: `.${type.value}`
     });
 
     state.loader = false;

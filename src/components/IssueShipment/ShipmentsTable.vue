@@ -94,8 +94,15 @@
               { active: state.activedShipment?.id === shipments.id }
             ]"
           >
-            <td class="table-yui-kit__td" width="26">
+            <td
+              class="table-yui-kit__td"
+              width="26"
+              @click="openPopover(shipments.id)"
+              @click.stop
+            >
               <YPopover
+                :is-show="state.openPopover[shipments.id]"
+                @close="() => (state.openPopover[shipments.id] = false)"
                 :options="[
                   {
                     value: 'Комплектация',
@@ -107,28 +114,38 @@
                   {
                     value: 'Примечание',
                     function: () => openDescription(shipments.description)
+                  },
+                  {
+                    value: 'Накладной на комплектацию',
+                    function: () => openWaybillModal(shipments)
                   }
                 ]"
                 tooltip="Комплектация, примечание и др."
               />
             </td>
+
             <td class="table-yui-kit__td" width="64">{{ index + 1 }}</td>
+
             <td class="table-yui-kit__td left" width="116">
               {{ shipments.number_order }}
             </td>
+
             <td class="table-yui-kit__td left" width="119">
               {{ shipments.product ? shipments.product.articl : 'Нет Изделия' }}
             </td>
+
             <td
               class="table-yui-kit__td left link"
               :width="props.inModal ? '190' : '251'"
               @click.stop="state.selectedProductId = shipments.product?.id"
               @dblclick.stop="state.selectedProductId = shipments.product?.id"
             >
-              {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
-              <span class="warning-block" v-if="shipments.bron">
-                <YIcon name="alert-triangle" width="20" height="20" />
-              </span>
+              <div class="table-yui-kit__wrapper">
+                {{ shipments.product ? shipments.product.name : 'Нет Изделия'
+                }}<span class="warning-block" v-if="shipments.bron">
+                  <YIcon name="alert-triangle" width="20" height="20" />
+                </span>
+              </div>
             </td>
             <td class="table-yui-kit__td" width="69">
               {{ shipments.kol }}
@@ -150,8 +167,14 @@
                 link: !!shipments.base
               }"
               width="179"
-              @click.stop="openDocuments(shipments)"
-              @dblclick.stop="openDocuments(shipments)"
+              @click="openDocuments(shipments)"
+              @dblclick="
+                e => {
+                  if (shipments.base) {
+                    e.stopPropagation();
+                  }
+                }
+              "
             >
               {{ shipments.base ? shortText(shipments.base) : '-' }}
             </td>
@@ -168,8 +191,10 @@
             </td>
             <td class="table-yui-kit__td" width="122">
               <div class="td-flex">
-                <YCircularProgress :percent="shipments?.lvl_complectation" />
-                {{ shipments?.lvl_complectation + '%' }}
+                <YCircularProgress
+                  :percent="shipments?.lvl_complectation || 0"
+                />
+                {{ (shipments?.lvl_complectation || 0) + '%' }}
               </div>
             </td>
             <td class="table-yui-kit__td left" width="100">
@@ -250,11 +275,6 @@
         :key="state.keyAddWaybill"
         :type_open="'open'"
         :assemblyId="state.selectedAss?.id"
-        @unmount="
-          () => {
-            keySearch('');
-          }
-        "
       />
       <ModalProduct
         v-if="!!state.selectedProductId"
@@ -273,7 +293,11 @@
 import print from 'print-js';
 import { debounce, random } from 'lodash';
 import { showMessage } from '@/utils/';
-import { dateToFormat, ModelShipments } from '@sep-erp-server/zod-shared';
+import {
+  dateToFormat,
+  IzdType,
+  ModelShipments
+} from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalDescription from '@/UI/ModalDescription';
@@ -288,8 +312,10 @@ import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentCompl
 import UrgencyCalendar from '@/components/IssueShipment/UrgencyCalendar.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import Loader from '@/UI/Loader.vue';
+import { useAssembleStore } from '@/stores/assemble';
 
 const shipmentsStore = useShipmentStore();
+const assembleStore = useAssembleStore();
 
 const emit = defineEmits(['unmount', 'unmount_search']);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
@@ -300,6 +326,7 @@ const state = reactive({
   selectedShipment: null,
   activedShipment: null,
   tr: null,
+  openPopover: {},
   select_tr: null,
   description_show: false,
 
@@ -346,6 +373,7 @@ watch([() => props.range?.start, () => props.range?.end], async () => {
   await updateData();
   state.loader = false;
 });
+
 watch(
   () => props.is_print,
   val => {
@@ -380,6 +408,7 @@ watch(
     }
   }
 );
+
 watch(
   () => props.buyer_id,
   async newValue => {
@@ -404,6 +433,13 @@ const updateClearPagination = async () => {
   await updateData();
 };
 
+const openPopover = (id: number): void => {
+  if (!state.openPopover[id]) {
+    state.openPopover = {};
+  }
+  state.openPopover[id] = !state.openPopover[id];
+};
+
 const keySearch = debounce(async (str): Promise<void> => {
   shipmentsStore.clearShipments();
   state.currentPage = 0;
@@ -411,12 +447,17 @@ const keySearch = debounce(async (str): Promise<void> => {
   await updateData();
 }, 1000);
 
-const handleActiveShipment = (shipment: ModelShipments) => {
-  state.activedShipment = shipment;
-  emit('unmount', shipment);
+const handleActiveShipment = (shipment: ModelShipments): void => {
+  if (state.activedShipment === shipment) {
+    state.activedShipment = null;
+    emit('unmount', null);
+  } else {
+    state.activedShipment = shipment;
+    emit('unmount', shipment);
+  }
 };
 
-const openShipmentModal = (shipment: ModelShipments) => {
+const openShipmentModal = (shipment: ModelShipments): void => {
   if (!props.inModal) {
     state.selectedShipment = shipment;
     state.arrShipmentsState = state.getShipments;
@@ -510,8 +551,7 @@ const callPagination = event => {
     filesCount: state.getShipmentsCount,
     allFilesLength: state.getShipments.length,
     state: state,
-    scrollElement: '.table-yui-kit-with-scroll',
-    el: document
+    scrollElement: '.table-yui-kit-with-scroll'
   });
 };
 
@@ -522,12 +562,28 @@ const shortText = (str: string) => {
 
   return str;
 };
+
+const openWaybillModal = async shipments => {
+  state.loader = true;
+  const { productId } = shipments;
+  const assembly = await assembleStore.fetchAsseblyByIzdId({
+    id: productId,
+    type_izd: IzdType.product
+  });
+  state.loader = false;
+  if (!assembly)
+    return showMessage('', 'У данного изделия нет запущенной сборки', 'w');
+  state.keyAddWaybill = random(1, 999);
+  state.selectedAss = assembly;
+};
+
 onMounted(async () => {
   if (!props.shipments) {
     shipmentsStore.clearShipments();
     await updateData();
   }
 });
+
 defineExpose({
   clearAllFilters,
   updateClearPagination
@@ -610,13 +666,6 @@ div.table-yui-kit__border {
               color: var(--blue1);
               text-decoration: underline;
               position: relative;
-
-              & .warning-block {
-                position: absolute;
-                right: 5px;
-                top: 50%;
-                transform: translateY(-50%);
-              }
             }
           }
 
@@ -675,5 +724,10 @@ div.date-picker-yui-kit {
 }
 span.vc-popover-caret {
   display: none;
+}
+
+.table-yui-kit__wrapper {
+  display: flex;
+  align-items: center;
 }
 </style>

@@ -33,6 +33,7 @@ export interface IButtonSaveAndCancelProps {
   type?: ActionEntityTypes;
   name?: string;
   action?: ActionsEnum;
+  parentId?: number;
 }
 
 export interface IModalHistoryActionName {

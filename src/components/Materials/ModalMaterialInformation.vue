@@ -146,9 +146,7 @@ const router = useRouter();
 
 const emits = defineEmits<IModalMaterialInformationEmits>();
 
-const props = withDefaults(defineProps<IModalMaterialInformationProps>(), {
-  openModal: false
-});
+const props = withDefaults(defineProps<IModalMaterialInformationProps>(), {});
 
 const state = reactive({
   itemFiles: null,
@@ -190,9 +188,8 @@ watch(
 onMounted(async () => {
   if (!props.id) return setTimeout(() => closeModal(), 1000);
 
-  if (props.openModal) {
-    setTimeout(() => (state.openModal = true), 500);
-  }
+  state.openModal = props.openModal || true;
+
   await materialStore.fetchGetOneMaterial({
     id: props.id,
     light: false

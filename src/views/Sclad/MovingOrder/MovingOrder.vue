@@ -8,10 +8,7 @@
         class="block header_block"
         data-testid="MovingOrder-HeaderBlock-Wrapper"
       >
-        <DatePicterRange
-          data-testid="MovingOrder-DatePicterRange-DateRange"
-          @unmount="changeDatePicterRange"
-        />
+        <DatePicterRange data-testid="MovingOrder-DatePicterRange-DateRange" />
       </div>
     </div>
 
@@ -51,9 +48,6 @@
             <tr
               class="td-row"
               v-for="order of state.getAllDeliveries"
-              @click="
-                e => selectOrder(order, (e.target as HTMLElement).parentElement)
-              "
               :key="order.id"
               :data-testid="`MovingOrder-TableRow-Delivery${order.id}`"
             >
@@ -81,7 +75,6 @@
               <td data-testid="MovingOrder-TableCell-Status">Заказано</td>
               <td
                 class="center tooltip"
-                @mousemove="getDetals(order)"
                 data-testid="MovingOrder-TableCell-Details"
               >
                 <div class="tooltiptext">
@@ -151,11 +144,7 @@
         </table>
       </div>
       <div class="btn-control">
-        <button
-          data-testid="MovingOrder-Button-Print"
-          class="btn-small"
-          @click="editOrder"
-        >
+        <button data-testid="MovingOrder-Button-Print" class="btn-small">
           Печать
         </button>
         <button
@@ -202,36 +191,6 @@ const state = reactive({
 const newMoving = () => {
   state.showAddMoving = true;
   state.keyAddMovind = random(1, 999);
-};
-/**
- * @TODO функция не реализована.
- * @date 23.07.2024
- */
-const changeDatePicterRange = val => {
-  console.log(val);
-};
-/**
- * @TODO функция не реализована.
- * @date 23.07.2024
- */
-const editOrder = val => {
-  console.log(val);
-};
-
-/**
- * @TODO функция не реализована.
- * @date 23.07.2024
- */
-const getDetals = val => {
-  console.log(val);
-};
-
-/**
- * @TODO функция не реализована.
- * @date 23.07.2024
- */
-const selectOrder = (...val) => {
-  console.log(val);
 };
 
 onMounted(async () => {});

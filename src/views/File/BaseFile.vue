@@ -126,9 +126,10 @@ const state = reactive({
 });
 
 const unmount = (res): void => {
+  state.showModalOpenFile = false;
+
   if (!res) {
     state.docFiles = [];
-    state.showModalOpenFile = false;
     return;
   }
 
@@ -219,7 +220,7 @@ div.base-file-page__dnd {
 div.base-file-page__btns {
   display: flex;
   justify-content: flex-end;
-  align-items: center;
+  height: 40px;
   margin-top: 10px;
   gap: 10px;
   & button.button-yui-kit {

@@ -497,10 +497,6 @@ table.table-yui-kit {
   }
 
   & :deep(.filter__options) {
-    max-height: 176px;
-  }
-
-  & :deep(.filter__options) {
     width: initial;
   }
 }
@@ -512,7 +508,8 @@ table.table-yui-kit {
 }
 
 .base-modal__footer {
-  position: sticky;
+  position: fixed;
+  width: calc(62% - 66px);
   bottom: 30px;
   z-index: 10;
   background-color: var(--white);

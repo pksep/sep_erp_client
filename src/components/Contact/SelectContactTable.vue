@@ -68,8 +68,8 @@
                 />
               </td>
               <td class="table-yui-kit__td" width="677">
-                {{ contact.initial }}
-                <span class="warning-block small" v-if="contact.attention">
+                {{ contact.initial
+                }}<span class="warning-block small" v-if="contact.attention">
                   <YIcon name="alert-triangle" width="16" height="16" />
                 </span>
               </td>
@@ -243,8 +243,7 @@ const callPagination = event => {
     filesCount: state.allContactsCount,
     allFilesLength: state.allContacts.length,
     state: state,
-    scrollElement: '.table-yui-kit__tbody-with-scroll',
-    el: document
+    scrollElement: '.table-yui-kit__tbody-with-scroll'
   });
 };
 

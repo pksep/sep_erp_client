@@ -87,11 +87,12 @@
                 <div class="attachments-buttons">
                   <YButton @click="openProductsModal">Выбрать</YButton>
                   <YButton
+                    class="attachments-buttons__button"
                     @click="copyProduct"
                     :disabled="!state.selectedProduct"
                   >
                     <template #left-icon>
-                      <YIcon width="24" height="24" name="plus-small" />
+                      <YIcon width="16" height="16" name="plus16" />
                     </template>
                     Создать копированием</YButton
                   >
@@ -136,7 +137,7 @@
             <YTextarea
               maxlength="250"
               v-model="state.description"
-              class="initial"
+              class="initial description-section__textarea"
               placeholder="Введите Примечание"
             />
           </div>
@@ -171,6 +172,7 @@
         "
         :name="state.numberOrder"
         @print="printPage"
+        :parent-id="state.shipIdForChildren"
       />
 
       <ModalProduct
@@ -245,16 +247,16 @@ import {
   IzdType
 } from '@sep-erp-server/zod-shared';
 import { useCompanyStore } from '@/stores/company';
-import ModalCompany from '@/components/Company/ModalCompany';
-import AttachFileComponent from '@/components/FileBase/AttachFileComponent';
-import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable';
-import ShipmentComplect from '@/components/IssueShipment/ShipmentComplect';
-import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
+import ModalCompany from '@/components/Company/ModalCompany.vue';
+import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
+import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
+import ShipmentComplect from '@/components/IssueShipment/ShipmentComplect.vue';
+import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import ModalListProduct from '@/components/BaseProduct/ModalListProduct';
-import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import PrintComplect from '@/components/IssueShipment/PrintComplect';
+import ModalListProduct from '@/components/BaseProduct/ModalListProduct.vue';
+import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import PrintComplect from '@/components/IssueShipment/PrintComplect.vue';
 import Loader from '@/UI/Loader.vue';
 
 const shipmentsStore = useShipmentStore();
@@ -304,7 +306,8 @@ const state = reactive({
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
   ),
   getOneShipments: computed(() => shipmentsStore.getOneShipments),
-  parentShipment: null
+  parentShipment: null,
+  shipIdForChildren: null
 });
 
 const printPage = () => {
@@ -465,15 +468,17 @@ const updateData = async (id = Number(route.params.id)) => {
 
   state.selectProductId = shipments.productId;
 
-  const shipIdForChildren = shipments.parent_id || shipments.id;
+  state.shipIdForChildren = shipments.parent_id || shipments.id;
 
   const childrens = await shipmentsStore.fetchIncludesFolderSh({
-    id: shipIdForChildren,
+    id: state.shipIdForChildren,
     includes: ['childrens']
   });
-  if (childrens)
-    state.childrens = childrens.childrens.filter(el => el.id != shipments.id);
-  state.childrens.push(shipments);
+  if (childrens) {
+    state.childrens = [childrens, ...childrens.childrens];
+  } else {
+    state.childrens = [shipments];
+  }
 };
 
 const changeDatePicter = date => {
@@ -572,7 +577,7 @@ const saveOrder = async () => {
     }
 
     if (Number(route.params.parent))
-      data['parent_id'] = Number(route.params.parent);
+      data['parent_id'] = state.shipIdForChildren;
 
     state.formData.append('data', JSON.stringify(data));
 
@@ -621,16 +626,16 @@ onMounted(async () => {
       id: Number(parent_id),
       light: true
     });
+    state.shipIdForChildren = parentShipment.parent_id || parentShipment.id;
     const childrens = await shipmentsStore.fetchIncludesFolderSh({
       id: Number(parent_id),
       includes: ['childrens']
     });
     if (childrens) {
-      state.childrens = childrens.childrens.filter(
-        el => el.id !== Number(parent_id)
-      );
+      state.childrens = [childrens, ...childrens.childrens];
+    } else {
+      state.childrens = [parentShipment];
     }
-    state.childrens.push(parentShipment);
     state.parentShipment = parentShipment;
   }
   state.loader = false;
@@ -842,5 +847,14 @@ onMounted(async () => {
 
 :deep(fieldset.input-yui-kit:disabled .input-yui-kit__input) {
   background-color: transparent;
+}
+
+:deep(.attachments-buttons__button svg) {
+  display: flex;
+}
+:deep(
+    fieldset.input-yui-kit.description-section__textarea .input-yui-kit__input
+  ) {
+  height: 137px;
 }
 </style>

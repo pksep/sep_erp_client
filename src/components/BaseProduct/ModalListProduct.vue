@@ -83,8 +83,8 @@
                   {{ product.articl }}
                 </td>
                 <td class="table-yui-kit__td" width="398">
-                  {{ product.name }}
-                  <span class="warning-block" v-if="product.attention">
+                  {{ product.name
+                  }}<span class="warning-block" v-if="product.attention">
                     <YIcon name="alert-triangle" width="17" height="17" />
                   </span>
                 </td>
@@ -207,8 +207,7 @@ const callPagination = event => {
     filesCount: state.allProductsCount,
     allFilesLength: state.allProducts.length,
     state: state,
-    scrollElement: '.table-yui-kit__tbody-with-scroll',
-    el: document
+    scrollElement: '.table-yui-kit__tbody-with-scroll'
   });
 };
 

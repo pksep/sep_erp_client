@@ -176,9 +176,10 @@
     </div>
     <ModalDescription
       v-if="state.showDescriptionModal"
-      :key="state.descriptionKey"
+      :open-modal="state.showDescriptionModal"
       :parametrs="state.description"
-      :data-testid="`OrderComplit-ModalDescription-DescriptionModal${state.descriptionKey}`"
+      :data-testid="`OrderComplit-ModalDescription-DescriptionModal`"
+      @close="state.showDescriptionModal = false"
     />
 
     <ModalKomplect
@@ -226,7 +227,6 @@ const state = reactive({
   searchString: '',
   dateRange: { start: dateToFormat(new Date()), end: dateToFormat(new Date()) },
   showDescriptionModal: false,
-  descriptionKey: random(1, 999),
   description: '',
 
   komplect_generate_key: random(1, 999),
@@ -251,9 +251,8 @@ const keySearch = async str => {
   state.loader = false;
 };
 
-const openDescription = description => {
+const openDescription = (description: string) => {
   state.showDescriptionModal = true;
-  state.descriptionKey = random(1, 999);
   state.description = description;
 };
 
@@ -317,8 +316,7 @@ const callPagination = event => {
     filesCount: state.getShComplitsCount,
     allFilesLength: state.getShComplits.length,
     state: state,
-    scrollElement: '.scroll-table',
-    el: document
+    scrollElement: '.scroll-table'
   });
 };
 </script>

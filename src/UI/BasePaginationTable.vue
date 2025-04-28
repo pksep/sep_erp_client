@@ -189,8 +189,7 @@ const callPagination = (event: Event): void => {
       filesCount: props.totalItemsCount,
       allFilesLength: props.itemsLength,
       state: state,
-      scrollElement: `.${props.type}`,
-      el: document
+      scrollElement: `.${props.type}`
     });
 
     state.loader = false;

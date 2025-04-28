@@ -31,8 +31,8 @@
               @click="() => handleClick(mat)"
             >
               <td class="table-yui-kit__td">
-                {{ mat.name }}
-                <span class="warning-block" v-if="mat.attention">
+                {{ mat.name
+                }}<span class="warning-block" v-if="mat.attention">
                   <YIcon name="alert-triangle" width="20" height="20" />
                 </span>
               </td>
@@ -85,15 +85,15 @@ const state = reactive({
 });
 
 const items = computed(() =>
-  state.defaultSelected
-    ? [state.defaultSelected]
+  props.defaultSelected
+    ? [props.defaultSelected]
     : props.type === PaginationTableTypes.type
       ? state.allTypeMaterials
       : state.allSubTypeMaterial
 );
 
 const count = computed(() =>
-  state.defaultSelected
+  props.defaultSelected
     ? 1
     : props.type === PaginationTableTypes.type
       ? state.getMaterialTypesCount
@@ -153,8 +153,7 @@ const callPagination = (event: Event): void => {
       filesCount: count.value,
       allFilesLength: items.value.length,
       state: state,
-      scrollElement: `.${type.value}`,
-      el: document
+      scrollElement: `.${type.value}`
     });
   }
 };

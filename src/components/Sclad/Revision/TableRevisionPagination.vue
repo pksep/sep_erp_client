@@ -147,8 +147,8 @@
             "
             data-testid="TableRevisionPagination-TableData-Name"
           >
-            {{ item.name }}
-            <span
+            {{ item.name
+            }}<span
               class="exclamation_item"
               v-if="item.attention"
               data-testid="TableRevisionPagination-span-Attention"
@@ -310,8 +310,7 @@ const callPagination = event => {
     filesCount: props.totalCount,
     allFilesLength: props.items.length,
     state: state,
-    scrollElement: '.main_container__table-content',
-    el: document
+    scrollElement: '.main_container__table-content'
   });
 };
 

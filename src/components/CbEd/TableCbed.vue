@@ -66,8 +66,8 @@
             width="66%"
             data-testid="TableCbed-TableBody-Name"
           >
-            {{ cb.name }}
-            <span
+            {{ cb.name
+            }}<span
               class="warning-block"
               v-if="cb.attention"
               data-testid="TableCbed-TableBody-Attention"

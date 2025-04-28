@@ -796,7 +796,7 @@
       :open-modal="state.openDescription"
       @close="state.openDescription = false"
       :parametrs="state.description"
-      :data-testid="`TableOperation-DescriptionKey${state.descriptionKey}`"
+      :data-testid="`TableOperation-ModalDescription`"
     />
     <ModalMark
       v-if="state.metalId"
@@ -912,7 +912,6 @@ const state = reactive({
   operationId: null,
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
-  descriptionKey: null,
   openDescription: false,
   description: '',
 
@@ -1103,10 +1102,9 @@ const openDocuments = id => {
   });
 };
 
-const openDescription = description => {
+const openDescription = (description: string) => {
   state.openDescription = true;
   state.description = description;
-  state.descriptionKey = random(1, 999);
 };
 
 const manyIzdTime = (operation, kol_create_detal) => {
@@ -1162,7 +1160,7 @@ const returnDateExist = metal => {
   const mark = findMarks(metal.operation_id, metal.marks);
   if (!mark) return '-';
 
-  return mark.date_build;
+  return dateToFormat(mark.date_build);
 };
 
 const responsible = metal => {
@@ -1235,8 +1233,7 @@ const callPagination = event => {
     filesCount: state.getMetaloworkingsCount,
     allFilesLength: state.getMetaloworkings.length,
     state: state,
-    scrollElement: '.scroll-table',
-    el: document
+    scrollElement: '.scroll-table'
   });
 };
 

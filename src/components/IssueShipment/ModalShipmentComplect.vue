@@ -4,41 +4,38 @@
   <YModal
     :open="state.openModal"
     @close="closeModal"
-    class="short-information__modal right-menu-modal modal-yui-kit"
+    class="short-information__modal right-menu-modal modal-yui-kit shipment-short-information"
   >
     <div>
       <div>
         <h3>Комплектация заказа {{ props.shipment.number_order }}</h3>
 
-        <p v-if="!state.tableSpecification?.length">Компектациа отсутсвует</p>
-        <template v-else>
-          <YButton
-            class="specification__btns-full"
-            size="small"
-            type="outline"
-            @click="openModalComplect"
-          >
-            Полная спецификация
-          </YButton>
-          <div id="table">
-            <TableSpecification
-              ref="refTableSpecification"
-              :table-specification="state.tableSpecification"
-              :type="IzdType.cbed"
-            />
-          </div>
-          <YButton class="print-btn small" @click="printComplit">
-            <template #left-icon>
-              <YIcon width="16" height="16" name="printer" />
-            </template>
-            Печать
-          </YButton>
-        </template>
+        <YButton
+          class="specification__btns-full"
+          size="small"
+          type="outline"
+          @click="openModalComplect"
+        >
+          Полная спецификация
+        </YButton>
+        <div id="table">
+          <TableSpecification
+            ref="refTableSpecification"
+            :table-specification="state.tableSpecification"
+            :type="ActionEntityTypes.cbed"
+          />
+        </div>
+        <YButton class="print-btn small" @click="printComplit">
+          <template #left-icon>
+            <YIcon width="16" height="16" name="printer" />
+          </template>
+          Печать
+        </YButton>
       </div>
     </div>
     <ModalComplect
       v-if="state.showComplectModal"
-      :type="IzdType.product"
+      :type="ActionEntityTypes.product"
       :id="props.shipment.productId"
       @unmount="state.showComplectModal = false"
     />
@@ -56,14 +53,15 @@ import { random } from 'lodash';
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { IModalComplectProps } from '@/components/IssueShipment/interfaces/interfaces';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import TableSpecification from '@/components/Specification/TableSpecification.vue';
-import { useAssembleStore } from '@/stores/assemble';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import ModalComplect from '@/components/BaseProduct/ModalComplect.vue';
 import print from 'print-js';
+import { useProductStore } from '@/stores/product';
 
 const authStore = useAuthStore();
+const producStore = useProductStore();
 const emits = defineEmits(['close']);
 const props = withDefaults(defineProps<IModalComplectProps>(), {});
 
@@ -81,42 +79,33 @@ const state = reactive({
   loader: false
 });
 
-const assembleStore = useAssembleStore();
-
 onMounted(async () => {
   state.loader = true;
-  const assembly = await assembleStore.fetchAsseblyByIzdId({
-    id: props.shipment?.productId,
-    type_izd: IzdType.product
+
+  const product = await producStore.getAllProductById({
+    id: props.shipment?.productId
   });
-
-  if (!assembly) {
-    state.loader = false;
-    state.openModal = true;
-    return;
-  }
-
-  const result = await assembleStore.fetchAssembleWaybil(assembly.id);
   state.openModal = true;
-  if (!result) {
-    state.loader = false;
-    return;
-  }
 
-  const getQuantity = (data: any[]) =>
-    data
-      .filter(item => item.quantity)
-      .map(item => ({
-        ...item,
-        quantity: item.kolForIzd * props.shipment.kol
-      }));
+  const getQuantity = (data: any[]) => {
+    const result = data
+      .map(item => {
+        return {
+          ...item,
+          quantity: item.quantity * props.shipment.kol
+        };
+      })
+      .filter(item => item.quantity);
+
+    return result;
+  };
 
   state.tableSpecification = useSpecificationItems({
     entity: {
-      cbed: getQuantity(result.cbeds),
-      detal: getQuantity(result.detal),
-      pokDet: getQuantity(result.materialPok),
-      material: getQuantity(result.material)
+      cbed: getQuantity(product.listCbed),
+      detal: getQuantity(product.listDetal),
+      pokDet: getQuantity(product.listPokDet),
+      material: getQuantity(product.materialList)
     }
   });
 
@@ -147,7 +136,7 @@ const closeModal = () => {
 </script>
 
 <style scoped>
-.right-menu-modal.modal-yui-kit {
+.right-menu-modal.modal-yui-kit.shipment-short-information {
   min-height: 100vh;
   width: 758px;
   padding: 30px;

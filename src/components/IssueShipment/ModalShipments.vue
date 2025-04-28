@@ -20,7 +20,7 @@
               <ShipmentComplect
                 :select-product="state.selectProduct"
                 in-editor
-                :kol="1"
+                :kol="state.getOneShipments.kol"
               />
             </div>
             <div class="file_content">
@@ -30,6 +30,9 @@
           </div>
           <ModalHistoryAction
             v-if="state.action_modal_key && state.getOneShipments?.number_order"
+            :open="
+              state.action_modal_key && state.getOneShipments?.number_order
+            "
             :key="state.action_modal_key"
             :type="'shipment'"
             :object-id="state.getOneShipments?.id"
@@ -71,7 +74,9 @@
             <YTextarea
               readonly
               maxlength="250"
+              class="description-section__textearea"
               v-model="state.getOneShipments.description"
+              placeholder="Отсутсвует"
             />
           </div>
           <YButton class="history-btn" type="outline" @click="historyAction()"
@@ -123,18 +128,18 @@
  */
 
 import { random } from 'lodash';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
-import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
+import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader.vue';
 import { computed, onBeforeMount, onMounted, onUnmounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import { IModalShipmentsProps } from '@/components/IssueShipment/interfaces/interfaces';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import ModalCompany from '@/components/Company/ModalCompany';
-import ShipmentComplect from '@/components/IssueShipment/ShipmentComplect';
-import AttachFileComponent from '@/components/FileBase/AttachFileComponent';
-import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalCompany from '@/components/Company/ModalCompany.vue';
+import ShipmentComplect from '@/components/IssueShipment/ShipmentComplect.vue';
+import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
+import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
 const shipmentsStore = useShipmentStore();
@@ -220,10 +225,12 @@ const childrenSord = async id => {
   try {
     state.specificationList = [];
 
+    state.loader = true;
     const result: any = await shipmentsStore.fetchAllShipmentsById({
       id,
       light: true
     });
+    state.loader = false;
 
     if (!result) {
       state.openModal = false;
@@ -264,12 +271,12 @@ const childrenSord = async id => {
 
     if (childrens) {
       state.shComplits = childrens?.sh_complits || [];
-      const child = childrens.childrens.filter(el => el.id != result.id);
-      state.childrens = child;
+      state.childrens = [childrens, ...childrens.childrens];
+    } else {
+      state.childrens = [result];
     }
-
-    const res = [result];
-    state.childrens.push(res[0]);
+    console.log(result);
+    console.log(childrens);
   } catch (err) {
     console.error(err, 'shipments modal beforeCreateF');
   }
@@ -450,5 +457,15 @@ onUnmounted(() => {
   :deep(.description-section .input-yui-kit) {
     --white: var(--blue15);
   }
+}
+
+.description-section__textearea {
+  color: #09101d;
+}
+
+:deep(
+    fieldset.input-yui-kit.description-section__textearea .input-yui-kit__input
+  ) {
+  height: 137px;
 }
 </style>

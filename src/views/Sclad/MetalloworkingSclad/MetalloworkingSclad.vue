@@ -511,13 +511,6 @@
       </div>
     </div>
 
-    <ModalDescription
-      v-if="state.description"
-      :key="state.descriptionKey"
-      :parametrs="state.description"
-      :data-testid="`MetalloworkingSclad-PrintControls-ModalDescription${state.descriptionKey}`"
-    />
-
     <ModalOpenFile
       :parametrs="state.itemFiles"
       v-if="state.itemFiles.length"
@@ -603,7 +596,6 @@ import SelectObject from '@/UI/SelectObject';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalPromptMini from '@/UI/ModalPromptMini';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalDescription from '@/UI/ModalDescription';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
@@ -625,8 +617,6 @@ import AvaTable from '@/UI/AvaTable';
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const state = reactive({
-  descriptionKey: random(1, 999),
-  description: '',
   itemFiles: [],
   keyWhenModalGenerateFileOpen: random(1, 999),
 
@@ -961,8 +951,7 @@ const callPagination = event => {
     filesCount: state.getMetaloworkingsCount,
     allFilesLength: state.getMetaloworkings.length,
     state: state,
-    scrollElement: '.scroll-table',
-    el: document
+    scrollElement: '.scroll-table'
   });
 };
 

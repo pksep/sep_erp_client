@@ -1,7 +1,7 @@
 <template>
   <div class="attach-company-component">
-    <div class="table-yui-kit__border">
-      <table class="table-yui-kit" v-if="state.obj.companies?.length">
+    <div class="table-yui-kit__border" v-if="state.obj.companies?.length">
+      <table class="table-yui-kit">
         <thead class="table-yui-kit__thead">
           <tr class="table-yui-kit__tr">
             <th class="table-yui-kit__th colored" width="13.1%">№</th>
@@ -21,8 +21,8 @@
           >
             <td class="table-yui-kit__td center">{{ i + 1 }}</td>
             <td class="table-yui-kit__td">
-              {{ company.name }}
-              <span class="warning-block" v-if="company.attention">
+              {{ company.name
+              }}<span class="warning-block" v-if="company.attention">
                 <YIcon name="alert-triangle" width="20" height="20" />
               </span>
             </td>

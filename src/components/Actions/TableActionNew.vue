@@ -54,26 +54,25 @@
         <YTableTd
           class="table-action__td table-action__cell"
           :data-testId="`TableAction-${state.id}-row-${idx}-cell-1`"
+          @click="openPopover(action.id)"
+          @click.stop
         >
-          <YTooltip
-            class="table-action__tooltip"
-            hint="Документы"
-            :position="idx ? 'top-left' : 'left-center'"
-            :data-testId="`TableAction-${state.id}-row-${idx}-cell-1-tooltip`"
-          >
-            <YPopover
-              :options="state.popoverOptions"
-              class="table-action__popover"
-              :data-testId="`TableAction-${state.id}-row-${idx}-cell-1-tooltip-popover`"
-            />
-          </YTooltip>
+          <YPopover
+            :data-testId="`TableAction-${state.id}-row-${idx}-cell-1-tooltip-popover`"
+            :options="getPopoverOptions(action.document_id)"
+            :is-show="state.openPopover[action.id]"
+            @close="() => (state.openPopover[action.id] = false)"
+            class="table-action__popover"
+            tooltip="Документы"
+            :tooltip-position="idx ? 'top-left' : 'bottom-left'"
+          />
         </YTableTd>
 
         <YTableTd
           class="table-action__td table-action__cell"
           :data-testId="`TableAction-${state.id}-row-${idx}-cell-2`"
         >
-          {{ new Date(action.createdAt).toLocaleString() }}
+          {{ getLocalDate(action.createdAt) }}
         </YTableTd>
 
         <YTableTd
@@ -98,12 +97,20 @@
       </YTableRow>
     </template>
   </YTable>
+
+  <ModalOpenFile
+    v-if="!!state.parametrs"
+    :parametrs="state.parametrs"
+    @unmount="state.parametrs = null"
+  />
 </template>
 
 <script setup lang="ts">
 import { ITableActionNewProps } from '@/components/Actions/interfaces/interfaces';
-// import { IPopoverOption } from 'sep-yui/dist/components/Popover/interface/interface';
 import { reactive, useId } from 'vue';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import { showMessage } from '@/utils';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 defineOptions({
   name: 'TableActionNew'
@@ -111,19 +118,40 @@ defineOptions({
 defineProps<ITableActionNewProps>();
 
 const state = reactive<{
-  popoverOptions: any[];
   id: string;
+  parametrs: any;
+  openPopover: {
+    [key: number]: boolean;
+  };
 }>({
-  popoverOptions: [
-    {
+  id: useId(),
+  parametrs: null,
+  openPopover: {}
+});
+
+const openPopover = (id: number): void => {
+  if (!state.openPopover[id]) {
+    state.openPopover = {};
+  }
+  state.openPopover[id] = !state.openPopover[id];
+};
+
+const getPopoverOptions = (documentId: number) => {
+  const options = [];
+  if (documentId) {
+    options.push({
       value: 'Документы',
       function: () => {
-        console.log('Документы');
+        if (documentId) {
+          state.parametrs = { id: documentId };
+        } else {
+          showMessage('', 'Документ не существует', 'w');
+        }
       }
-    }
-  ],
-  id: useId()
-});
+    });
+  }
+  return options;
+};
 </script>
 
 <style scoped>
@@ -208,6 +236,10 @@ const state = reactive<{
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.table-action__popover {
+  margin: 0 6px;
 }
 
 :deep(.tooltip-yui-kit__hint_top-left) {

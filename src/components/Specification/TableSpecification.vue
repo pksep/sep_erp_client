@@ -99,7 +99,7 @@
                         <tr
                           class="table-yui-kit__tr table-yui-kit__draggable"
                           :key="entity.id"
-                          @click="clickFn(index, entity.id)"
+                          @click="clickFn(idy, entity.id)"
                           :data-testid="`TableSpecification-TableRowEntity${entity.id}`"
                         >
                           <td
@@ -165,6 +165,25 @@
       </tbody>
     </table>
   </div>
+
+  <ModalCbed
+    :data-testid="`Spectification-ModalCbed${state.parametrs.cbedId}`"
+    v-if="!!state.parametrs.cbedId"
+    :id="state.parametrs.cbedId"
+    @unmount="state.parametrs.cbedId = null"
+  />
+  <ModalDetal
+    :data-testid="`Spectification-ModalDetal${state.parametrs.detalId}`"
+    v-if="!!state.parametrs.detalId"
+    :id="state.parametrs.detalId"
+    @unmount="state.parametrs.detalId = null"
+  />
+  <ModalMaterialInformation
+    :data-testid="`Spectification-ModalMaterialInformation${state.parametrs.materialId}`"
+    v-if="!!state.parametrs.materialId"
+    :id="state.parametrs.materialId"
+    @close="state.parametrs.materialId = null"
+  />
 </template>
 <script setup lang="ts">
 import { reactive, watchEffect } from 'vue';
@@ -174,6 +193,9 @@ import type {
 } from '@/components/Specification/interfaces/interfaces';
 import Draggable from 'vuedraggable';
 import { specificationItemsType } from '@/extensions/interface/interface';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 
 const emits = defineEmits<ISpecificationTableEmit>();
 
@@ -184,13 +206,31 @@ const props = withDefaults(defineProps<ISpecificationProps>(), {
 
 const state = reactive<{
   tableSpecification: specificationItemsType[];
+  parametrs: {
+    materialId: number | null;
+    detalId: number | null;
+    cbedId: number | null;
+  };
 }>({
-  tableSpecification: []
+  tableSpecification: [],
+  parametrs: {
+    materialId: null,
+    detalId: null,
+    cbedId: null
+  }
 });
 
 const units = ['шт', 'л', 'кг', 'м', 'м.куб'];
 
-const clickFn = (inx, id) => emits('clickFunction', inx, id);
+const clickFn = (inx: number, id: number): void => {
+  if (inx === 0) {
+    state.parametrs.cbedId = id;
+  } else if (inx === 1) {
+    state.parametrs.detalId = id;
+  } else {
+    state.parametrs.materialId = id;
+  }
+};
 
 const unmountChangeDraggable = (): void => {
   emits('unmount-draggable', state.tableSpecification);

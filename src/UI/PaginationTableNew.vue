@@ -36,8 +36,8 @@
           @dblclick="dbHandle"
         >
           <YTableTd class="table-yui-kit__td">
-            {{ mat.name }}
-            <span class="warning-block" v-if="mat.attention">
+            {{ mat.name
+            }}<span class="warning-block" v-if="mat.attention">
               <YIcon name="alert-triangle" width="20" height="20" />
             </span>
           </YTableTd>
@@ -189,8 +189,7 @@ const callPagination = (event: Event): void => {
     filesCount: count.value,
     allFilesLength: items.value.length,
     state: state,
-    scrollElement: `.${type.value}`,
-    el: document
+    scrollElement: `.${type.value}`
   });
 
   state.loader = false;
