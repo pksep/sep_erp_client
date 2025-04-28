@@ -77,6 +77,14 @@ import settingsRoute from '@/router/routes/settings';
 import { RouteRecordRaw } from 'vue-router';
 import profileRoute from '@/router/routes/profile';
 
+const changeMeta = (to: any, from: any, next: any): void => {
+  const index = routes.findIndex(route => route.name === to.name);
+  if (from.path !== '/' && routes[index]) {
+    routes[index].meta.parent = from.path;
+  }
+  next();
+};
+
 /**
  * Объект со всеми роутами
  * значения name/path должны быть уникальны, иначе будет кидать на страницу "NotFound"
@@ -537,7 +545,8 @@ export const routes: RouteRecordRaw[] = [
     name: 'Онлайн табло',
     component: () => import('@/views/OnlineBoard/OnlineBoard'),
     props: true,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad' },
+    beforeEnter: changeMeta
   },
   {
     path: '/production-task',
@@ -561,10 +570,7 @@ export const routes: RouteRecordRaw[] = [
     name: 'Производственные задания по операции',
     component: ProductionTaskByTOperation,
     meta: { parent: '/production-task' },
-    beforeEnter: (to, from, next) => {
-      // routes[routes.length - 3].meta.parent = from.path;
-      next();
-    }
+    beforeEnter: changeMeta
   },
   {
     path: '/solidworks-oidc',
