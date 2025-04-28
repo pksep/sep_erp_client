@@ -74,8 +74,6 @@ const getBreadCrumbs = (route: RouteLocation, answer = []): BreadcrumbsType => {
   }
 
   if (route.matched[0].path !== route.path) {
-    console.log(route);
-    console.log(route.matched);
     const parentRoute = routes.find(r => r.path === route.matched[0].path);
 
     if (route.matched[0].path) {
