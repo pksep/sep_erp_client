@@ -639,7 +639,7 @@ textarea {
 .out-btn-control {
   position: fixed;
   bottom: 10px;
-  width: 28%;
+  width: 590px;
 }
 
 input[type='number'] {
