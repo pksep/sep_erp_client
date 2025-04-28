@@ -172,6 +172,7 @@
         "
         :name="state.numberOrder"
         @print="printPage"
+        :parent-id="state.shipIdForChildren"
       />
 
       <ModalProduct
@@ -305,7 +306,8 @@ const state = reactive({
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
   ),
   getOneShipments: computed(() => shipmentsStore.getOneShipments),
-  parentShipment: null
+  parentShipment: null,
+  shipIdForChildren: null
 });
 
 const printPage = () => {
@@ -466,15 +468,17 @@ const updateData = async (id = Number(route.params.id)) => {
 
   state.selectProductId = shipments.productId;
 
-  const shipIdForChildren = shipments.parent_id || shipments.id;
+  state.shipIdForChildren = shipments.parent_id || shipments.id;
 
   const childrens = await shipmentsStore.fetchIncludesFolderSh({
-    id: shipIdForChildren,
+    id: state.shipIdForChildren,
     includes: ['childrens']
   });
-  if (childrens)
-    state.childrens = childrens.childrens.filter(el => el.id != shipments.id);
-  state.childrens.push(shipments);
+  if (childrens) {
+    state.childrens = [childrens, ...childrens.childrens];
+  } else {
+    state.childrens = [shipments];
+  }
 };
 
 const changeDatePicter = date => {
@@ -573,7 +577,7 @@ const saveOrder = async () => {
     }
 
     if (Number(route.params.parent))
-      data['parent_id'] = Number(route.params.parent);
+      data['parent_id'] = state.shipIdForChildren;
 
     state.formData.append('data', JSON.stringify(data));
 
@@ -622,16 +626,16 @@ onMounted(async () => {
       id: Number(parent_id),
       light: true
     });
+    state.shipIdForChildren = parentShipment.parent_id || parentShipment.id;
     const childrens = await shipmentsStore.fetchIncludesFolderSh({
       id: Number(parent_id),
       includes: ['childrens']
     });
     if (childrens) {
-      state.childrens = childrens.childrens.filter(
-        el => el.id !== Number(parent_id)
-      );
+      state.childrens = [childrens, ...childrens.childrens];
+    } else {
+      state.childrens = [parentShipment];
     }
-    state.childrens.push(parentShipment);
     state.parentShipment = parentShipment;
   }
   state.loader = false;

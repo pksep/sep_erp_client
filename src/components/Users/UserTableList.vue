@@ -286,8 +286,7 @@ const callPagination = (event: Event): void => {
     filesCount: state.getUsersCount,
     allFilesLength: state.getUsersPaginate.length,
     state: state,
-    scrollElement: '.user-table-list__scroll-table',
-    el: document
+    scrollElement: '.user-table-list__scroll-table'
   });
 };
 

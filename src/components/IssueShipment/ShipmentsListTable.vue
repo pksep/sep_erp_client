@@ -518,8 +518,7 @@ const callPagination = (event: any): void => {
     filesCount: state.getShipmentsCount + state.getStockOrdersCount,
     allFilesLength: state.getShipments.length + state.getStockOrders.length,
     state: state,
-    scrollElement: '.shipment_container',
-    el: document
+    scrollElement: '.shipment_container'
   });
 };
 

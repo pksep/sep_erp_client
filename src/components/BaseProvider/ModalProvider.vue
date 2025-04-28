@@ -234,7 +234,6 @@
           <ModalOpenFile
             :parametrs="state.itemFiles"
             v-if="state.itemFiles != null"
-            @unmount="openFile"
             :key="state.keyWhenModalGenerateFileOpen"
             :data-testid="`ModalProvider-ModalOpenFile-Component${state.keyWhenModalGenerateFileOpen}`"
           />
@@ -282,14 +281,6 @@ const state = reactive({
   keyWhenModalGenerateFileOpen: random(10, 999),
   tr: null
 });
-
-/**
- * @TODO функция не была инициализирована
- * @date 19.07.2024
- */
-const openFile = data => {
-  console.log(data);
-};
 
 const setProvider = (provider, e?) => {
   if (!provider) {

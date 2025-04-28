@@ -22,7 +22,10 @@
           </tr>
         </thead>
         <tbody>
-          <template v-for="(doc, inx) in props.documents" :key="doc.id">
+          <template
+            v-for="(doc, inx) in props.documents.filter(d => !d.ban)"
+            :key="doc.id"
+          >
             <tr
               :class="[
                 `table-yui-kit__tr`,
@@ -61,6 +64,7 @@
       editable
       v-if="state.showModalFiles"
       @unmount="state.showModalFiles = false"
+      @change="updateFile"
     />
     <div class="table-document__btns">
       <YButton
@@ -132,6 +136,13 @@ const checkFileExists = async (url: string): Promise<boolean> => {
   } catch {
     return false;
   }
+};
+
+const updateFile = (document: ModelDocuments) => {
+  const documents = props.documents.map(file =>
+    file.id === document.id ? document : file
+  );
+  emit('unmount', [...documents]);
 };
 
 const printDocuments = async (): Promise<void> => {

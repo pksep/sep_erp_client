@@ -1,22 +1,25 @@
 <template>
-  <div class="table-container" data-testid="TaskTable-Container">
+  <div
+    class="table-container scroll-table"
+    data-testid="TaskTable-Container"
+    @scroll="callPagination"
+    :style="`${props.style}`"
+  >
     <table data-testid="TaskTable-Table">
       <thead class="fixed_table" data-testid="TaskTable-Header">
         <tr data-testid="TaskTable-Tr">
           <th data-testid="TaskTable-Th-Number">№</th>
           <th data-testid="TaskTable-Th-NumberPZ">Номер ПЗ</th>
           <th data-testid="TaskTable-Th-DateCreate">Дата создания</th>
-          <th data-testid="TaskTable-Th-TypePZ">
-            ПЗ на сборку/металлообработку
-          </th>
+          <th data-testid="TaskTable-Th-TypePZ">ПЗ на Сборку/МО</th>
           <th data-testid="TaskTable-Th-TimeExecution">
-            Общее время выполнения ПЗ, мин./часы
+            Время выполнения, мин./ч
           </th>
           <th data-testid="TaskTable-Th-PrecentExecution">
-            Общий % выполнения ПЗ
+            Общий % выполнения
           </th>
           <th data-testid="TaskTable-Th-DateDone">Дата выполнения</th>
-          <!-- Действующее не действующее  -->
+          <th data-testid="TaskTable-Th-Description">Описание</th>
           <th v-if="props.showStatus" data-testid="TaskTable-Th-Status">
             Статус
           </th>
@@ -24,7 +27,7 @@
       </thead>
       <tbody data-testid="TaskTable-Body">
         <tr
-          v-for="(item, inx) of props.items"
+          v-for="(item, inx) of state.getProductionTask"
           :key="inx"
           :class="{
             'td-row': true,
@@ -57,8 +60,9 @@
           <td class="center" data-testid="TaskTable-Td-DueDate">
             {{ new Date(item.due_data).toLocaleDateString('ru-RU') }}
           </td>
+          <td class="center">{{ item.description }}</td>
           <td
-            class="center tooltip"
+            class="center"
             v-if="props.showStatus"
             data-testid="TaskTable-Td-Status"
           >
@@ -69,7 +73,7 @@
               data-testid="TaskTable-Td-StatusSelect"
             >
               <option
-                v-for="status in Object.values(StatusProductionTask)"
+                v-for="status in Object.values(StatusProductionTaskEnum)"
                 :key="status"
                 :value="status"
                 data-testid="TaskTable-Td-StatusOption"
@@ -77,7 +81,6 @@
                 {{ status }}
               </option>
             </select>
-            <span class="tooltiptext">Примечание: {{ item.description }}</span>
           </td>
         </tr>
       </tbody>
@@ -86,27 +89,78 @@
 </template>
 
 <script setup lang="ts">
-import { StatusProductionTask } from '@/stores/enums/production-task/index';
-import { StockOrderType } from '@sep-erp-server/zod-shared';
-import { reactive } from 'vue';
+import {
+  StatusProductionTaskEnum,
+  StockOrderType
+} from '@sep-erp-server/zod-shared';
+import { computed, onMounted, reactive, watch } from 'vue';
+import { handleScroll } from '@/utils/pagination';
+import { useProductionTaskStore } from '@/stores/production-task';
+import { isArray } from 'lodash';
+import { IGetProductionTaskPafination } from '@/stores/interfaces/production-task';
 
 interface ITaskTableProps {
-  items: any[];
   showStatus: boolean;
+  status?: StatusProductionTaskEnum;
+  style?: string;
+  responsibleUserIds?: number | number[];
+  productionOperationType?: StockOrderType;
 }
+
+const productionTaskStore = useProductionTaskStore();
+
 const props = withDefaults(defineProps<ITaskTableProps>(), {
-  showStatus: true
+  showStatus: true,
+  status: StatusProductionTaskEnum.active
 });
 
 const state = reactive({
-  selectItem: null
+  selectItem: null,
+  currentPage: 0,
+  getProductionTask: computed(() => productionTaskStore.getProductionTask),
+  getProductTaskCount: computed(
+    () => productionTaskStore.getProductionTaskCount
+  )
 });
 
 const emits = defineEmits([
   'unmount-click',
   'change-status',
-  'unmount-dbclick'
+  'unmount-dbclick',
+  'update-data'
 ]);
+
+watch(
+  () => props.status,
+  async (lastVal, newVal) => {
+    if (lastVal !== newVal) {
+      state.currentPage = 0;
+      productionTaskStore.cleanProductionTask();
+      await fetchTaskList();
+    }
+  }
+);
+
+watch(
+  () => props.productionOperationType,
+  async (lastVal, newVal) => {
+    if (lastVal !== newVal) {
+      state.currentPage = 0;
+      productionTaskStore.cleanProductionTask();
+      await fetchTaskList();
+    }
+  }
+);
+
+watch(
+  () => props.responsibleUserIds,
+  async () => {
+    state.currentPage = 0;
+    productionTaskStore.cleanProductionTask();
+    await fetchTaskList();
+  },
+  { deep: true }
+);
 
 const changeStatus = item => emits('change-status', item);
 
@@ -121,6 +175,44 @@ const click = (item: any): void => {
 
   emits('unmount-click', item);
 };
+
+const paginationFetch = async () => {
+  state.currentPage += 1;
+  await fetchTaskList();
+};
+
+const callPagination = event => {
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    filesCount: state.getProductTaskCount,
+    allFilesLength: state.getProductionTask.length,
+    state: state,
+    scrollElement: '.table-container'
+  });
+};
+
+const fetchTaskList = async () => {
+  const params: IGetProductionTaskPafination = {
+    page: state.currentPage,
+    status: props.status
+  };
+
+  if (isArray(props.responsibleUserIds) && props.responsibleUserIds.length)
+    params.responsibleUserIds = props.responsibleUserIds;
+
+  if (props.productionOperationType)
+    params.productionOperationType = props.productionOperationType;
+
+  await productionTaskStore.fetchGetProductionTaskPagination(params);
+
+  emits('update-data');
+};
+
+onMounted(async () => {
+  productionTaskStore.cleanProductionTask();
+  await fetchTaskList();
+});
 </script>
 
 <style soped>

@@ -40,8 +40,6 @@ const props = defineProps<
     details_filters: string;
   } & IDataTestidProp
 >();
-
-console.log('props/details_filters', props.details_filters);
 </script>
 
 <style scoped>

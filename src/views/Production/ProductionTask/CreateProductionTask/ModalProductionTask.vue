@@ -22,9 +22,10 @@
           />
 
           <TaskTable
-            :items="state.getProductionTask"
             @unmount-click="selectRows"
-            :show-status="false"
+            :show-status="true"
+            :style="'height: 500px; width: 100%;'"
+            :production-operation-type="state.productionOperationType"
             data-testid="ModalProductionTask-TaskTable"
           />
 
@@ -43,7 +44,6 @@
             </button>
           </div>
         </div>
-        <Loader v-if="state.loader" data-testid="ModalProductionTask-Loader" />
       </div>
     </div>
   </div>
@@ -57,11 +57,9 @@
  */
 import MiniNavigation from '@/UI/MiniNavigation';
 import { useModal } from '@/extensions/use-modal';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import TaskTable from '@/views/Production/ProductionTask/TaskTable';
-import { StatusProductionTask } from '@/stores/enums/production-task';
-import { IGetProductionTaskPafination } from '@/stores/interfaces/production-task';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
 
 interface IModalProductionTaskProps {
@@ -79,8 +77,7 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 const state = reactive({
   getProductionTask: computed(() => productionTaskStore.getProductionTask),
   selectProductionTask: null,
-  loader: true,
-  typeMenuInx: 1
+  productionOperationType: props.productionOperationType
 });
 
 const selectRows = (item): void => {
@@ -94,35 +91,10 @@ const selectProductionTask = (): void => {
 };
 
 const unmountNavOrder = async (inx: number): Promise<void> => {
-  if (state.typeMenuInx === inx) return;
-  state.typeMenuInx = inx;
-
-  state.loader = true;
-  await getProducitonTask();
-  state.loader = false;
+  if (inx === 2) state.productionOperationType = StockOrderType.ass;
+  else if (inx === 3) state.productionOperationType = StockOrderType.metall;
+  else state.productionOperationType = null;
 };
-
-const getProducitonTask = async (): Promise<void> => {
-  productionTaskStore.cleanProductionTask();
-
-  const params: IGetProductionTaskPafination = {
-    page: 0,
-    status: StatusProductionTask.active
-  };
-
-  if (state.typeMenuInx === 2)
-    params.productionOperationType = StockOrderType.ass;
-  if (state.typeMenuInx === 3)
-    params.productionOperationType = StockOrderType.metall;
-
-  await productionTaskStore.fetchGetProductionTaskPagination(params);
-};
-
-onMounted(async () => {
-  await getProducitonTask();
-
-  state.loader = false;
-});
 </script>
 
 <style scoped>

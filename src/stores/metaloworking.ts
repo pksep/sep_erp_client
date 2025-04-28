@@ -199,7 +199,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
           });
         }
       } catch (err) {
-        console.log(err);
+        console.error(err);
       }
 
       this._metaloworkings = arr;
@@ -270,29 +270,6 @@ export const useMetalworkingStore = defineStore('metalworking', {
             .toLowerCase()
             ?.indexOf(str.toLowerCase(), 0) != -1
       );
-    },
-    // Сортировка результат работ по дате
-    filterRangeResultM(range) {
-      if (!this._middlewareDate.length)
-        this._middlewareDate = this._metaloworkings;
-
-      const start = new Date(range.start).toLocaleDateString('ru-RU');
-      const end = new Date(range.end).toLocaleDateString('ru-RU');
-      this._metaloworkings = this._middlewareDate.filter(el => {
-        if (
-          comparison(start, el.mark.date_build, '<=') &&
-          comparison(end, el.mark.date_build, '>=')
-        )
-          return el;
-      });
-    },
-    filterResultDateBuild() {
-      this._metaloworkings = this._metaloworkings.sort((a, b) => {
-        return (
-          new Date(toFormatString(b?.mark.date_build)).getTime() -
-          new Date(toFormatString(a?.mark.date_build)).getTime()
-        );
-      });
     }
   }
 });

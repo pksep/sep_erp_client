@@ -181,10 +181,9 @@ input[type='range'] {
 }
 
 .link_img {
-  width: 15px;
+  width: 30px;
   cursor: pointer;
   border-radius: 4px;
-  padding-bottom: 20px;
   outline: none;
   cursor: pointer;
   padding: 5px;
@@ -209,6 +208,11 @@ input[type='range'] {
   border-top: 1px solid #959595;
   background: #e3e3e3;
   box-shadow: inset 0 1px 2px #b9b9b9;
+}
+
+.icon-li {
+  width: 30px;
+  height: 30px;
 }
 
 .checkbox_block,
@@ -819,6 +823,10 @@ textarea.input-yui-kit__input {
   z-index: 15;
   width: 100%;
   display: flex;
+}
+
+div.content-modal-right-menu {
+  padding: 15px;
 }
 
 .content-modal-right-menu {

@@ -52,7 +52,6 @@
 </template>
 
 <script setup>
-import { onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
@@ -66,6 +65,4 @@ const props = defineProps({
     type: Number
   }
 });
-
-onMounted(() => console.log('props.employees: ', props.userPositions));
 </script>
