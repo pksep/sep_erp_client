@@ -12,7 +12,23 @@ export default {
       priceHors: 'Стоимость норма-час',
       uthetWorkTime: 'Учёт рабочего времени'
     },
-    profile: 'Мой профиль'
+    profile: 'Мой профиль',
+    deficits: {
+      designation: 'Обозначение',
+      name: 'Наименование',
+      dueDate: 'Дата срочности',
+      plannedDeliveryDate: 'Дата планируемой отгрузки',
+      deficit: 'Дефицит',
+      potentialStock: 'Пот. по зак. скл.',
+      stock: 'Остаток',
+      status: 'Статус',
+      qwq: 'СВОЕ',
+      minStock: 'Мин. остаток',
+      recommendedStock: 'Рек. остаток',
+      timeNormPerUnit: 'Норма времени на одну единицу',
+      orderedForProduction: 'Заказано на производстве',
+      actualStock: 'Реальный остаток'
+    }
   },
   roles: {
     title: {

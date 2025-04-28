@@ -4,8 +4,6 @@ import { GetMetaloworkingByOperationPaginationDto } from './dto/metalloworking/g
 import { UpdateMetalloWorkingMarkDto } from './dto/metalloworking/update-metalloworking-mark.dto';
 import { GetMetaloworkingComingDto } from './dto/metalloworking/metaloworking-coming.dto';
 import {
-  comparison,
-  toFormatString,
   returnKolvoCreateWorking,
   precentWorksAsOperation
 } from '@sep-erp-server/zod-shared';
