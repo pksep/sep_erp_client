@@ -229,7 +229,6 @@
       @close="closeFileModal"
       :search="state.obj.designation"
     />
-    {{ console.error(state.obj.providers) }}
 
     <ModalListProvider
       v-if="state.modals.showProvider"
