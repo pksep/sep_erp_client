@@ -22,7 +22,9 @@
 
     <OrderFilterSettings
       v-show="state.isOpen"
+      :selected-ids
       :is-show-vertical-scroll
+      v-model="state.typeEnity"
       class="order-filter__settings"
       @unmount-select="unmountSelect"
     />
@@ -35,13 +37,16 @@ import {
   IOrderFilterProps
 } from '@/UI/OrderFilter/interface';
 import OrderFilterSettings from '@/UI/OrderFilter/OrderFilterSettings.vue';
-import { computed, reactive } from 'vue';
+import { OrderTypeEnum } from '@sep-erp-server/zod-shared';
+import { computed, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'OrderFilter'
 });
 
-defineProps<IOrderFilterProps>();
+const props = withDefaults(defineProps<IOrderFilterProps>(), {
+  isShowVerticalScroll: true
+});
 const emit = defineEmits<IOrderFilterEmit>();
 
 const filterClass = computed(() => [
@@ -52,8 +57,10 @@ const filterClass = computed(() => [
 
 const state = reactive<{
   isOpen: boolean;
+  typeEnity: OrderTypeEnum;
 }>({
-  isOpen: false
+  isOpen: false,
+  typeEnity: props.typeEntity || OrderTypeEnum.buyer
 });
 
 const unmountSelect = (ids: number[]): void => {
@@ -63,15 +70,23 @@ const unmountSelect = (ids: number[]): void => {
 const handleClick = (): void => {
   state.isOpen = !state.isOpen;
 };
+
+watch(
+  () => state.typeEnity,
+  newValue => {
+    emit('unmount-type', newValue);
+  }
+);
 </script>
 
 <style scoped>
 .order-filter {
-  padding: 10px;
   display: flex;
   flex-direction: column;
   gap: 10px;
   align-self: flex-start;
+
+  padding: 10px 0;
 
   background-color: var(--white);
 
@@ -87,6 +102,7 @@ const handleClick = (): void => {
 }
 
 .order-filter__header {
+  padding: 0 10px;
   width: 100%;
   display: flex;
   gap: 5px;
@@ -119,8 +135,13 @@ const handleClick = (): void => {
 }
 
 .order-filter__delimitr {
+  margin: 0 10px;
   height: 1px;
   background-color: var(--grey13);
+}
+
+.order-filter__settings {
+  padding: 0 1px 0 10px;
 }
 
 :deep(.order-filter__arrow g) {

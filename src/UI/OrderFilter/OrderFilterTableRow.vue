@@ -17,6 +17,7 @@
             size="small"
             v-model="item.selected"
             class="order-filter-table-row__checkbox"
+            @click.stop
             @change="(isSelected: boolean) => handleSelect(item, isSelected)"
           />
         </div>

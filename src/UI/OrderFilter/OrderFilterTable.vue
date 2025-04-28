@@ -264,6 +264,11 @@ const setTableHieght = (): void => {
   });
 };
 
+const resizeObserver = new ResizeObserver(() => {
+  setTableHieght();
+  setTheadHeight();
+});
+
 onMounted(() => {
   setSelectedIds(props.selectedIds);
   setItems(props.items);
@@ -271,6 +276,10 @@ onMounted(() => {
   setTheadHeight();
 
   window.addEventListener('resize', setTableHieght);
+
+  if (tableRef.value) {
+    resizeObserver.observe(tableRef.value.$el);
+  }
 });
 
 onUnmounted(() => {

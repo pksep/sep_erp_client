@@ -140,7 +140,7 @@
       <ModalType
         :type-material="state.selectInstance"
         :instance="Number(route.params.instance)"
-        v-if="state.keyModals"
+        :open="Boolean(state.keyModals)"
         @unmount-close="closeModal"
         @unmount="unmount"
       >
@@ -151,7 +151,7 @@
         :subtype-material="state.selectInstance"
         :type-material="state.type"
         :instance="Number(route.params.instance)"
-        v-if="state.keyModalSubtype"
+        :open="Boolean(state.keyModalSubtype)"
         @unmount-close="closeModal"
         @unmount="unmount"
       >
@@ -159,7 +159,7 @@
       </ModalSubtype>
 
       <ModalConfirm
-        v-if="state.isShowConfirm"
+        :open="state.isShowConfirm"
         @unmount-confirm="removeItem"
         @unmount-close="closeModal"
       >

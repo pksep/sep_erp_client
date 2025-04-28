@@ -139,7 +139,7 @@
 
       <ModalAddEdit
         :key="state.keyModalInventary"
-        v-if="state.showModalInventary"
+        :open="state.showModalInventary"
         :parametrs="state.parametrs"
         @unmount-action="unmount"
         @unmount-close="unmountsModal"
@@ -147,7 +147,7 @@
       />
 
       <ModalConfirm
-        v-if="state.isShowConfirm"
+        :open="state.isShowConfirm"
         @unmount-confirm="remove"
         @unmount-close="unmountsModal"
       >

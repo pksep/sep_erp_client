@@ -136,13 +136,13 @@
         @unmount-action="unmount"
         @unmount-close="unmountsModal"
         :parametrs="state.parametrs"
-        v-if="state.showIs"
+        :open="state.showIs"
         :key="state.keyModals"
         :data-testid="`BaseOborud-ModalAddEditEquipment${state.keyModals}`"
       />
 
       <ModalConfirm
-        v-if="state.isShowConfirm"
+        :open="state.isShowConfirm"
         @unmount-confirm="remove"
         @unmount-close="unmountsModal"
       >

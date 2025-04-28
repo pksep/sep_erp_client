@@ -1,5 +1,10 @@
 <template>
-  <ModalRight class="modal-roles" width="587px" @unmount-close="handleCancel">
+  <ModalRight
+    class="modal-roles"
+    width="587px"
+    :open
+    @unmount-close="handleCancel"
+  >
     <template #title>{{ titleLabel }} должности</template>
 
     <template #default>
@@ -62,7 +67,7 @@ import {
 } from '@/components/DolznUser/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import { showMessage } from '@/utils';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 
 const props = defineProps<IModalAddRolesProps>();
 const emit = defineEmits<IModalAddRolesEmit>();
@@ -97,15 +102,18 @@ const handleAction = (): void => {
   emit('unmount-cancel');
 };
 
-onMounted(() => {
-  if (props.parametrs.role && props.parametrs.type === 'edit') {
-    const role = props.parametrs.role;
-    state.form = {
-      description: role.description,
-      name: role.name
-    };
+watch(
+  () => props.open,
+  () => {
+    if (props.parametrs.role && props.parametrs.type === 'edit') {
+      const role = props.parametrs.role;
+      state.form = {
+        description: role.description,
+        name: role.name
+      };
+    }
   }
-});
+);
 </script>
 
 <style scoped>

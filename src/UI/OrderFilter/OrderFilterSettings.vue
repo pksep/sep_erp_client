@@ -32,6 +32,12 @@
       @unmount-search="unmountSearch"
       @unmount-scroll="unmountScroll"
     />
+
+    <OrderModal
+      :type="state.typeModal"
+      :open="state.isShowShipemntModal"
+      @unmount-close="closeShipmentsModal"
+    />
   </div>
 </template>
 
@@ -40,11 +46,13 @@ import Chip from '@/UI/Chips/Chip.vue';
 import useOrderShipments from '@/UI/OrderFilter/extension/use-order-shipments';
 import useOrderStorage from '@/UI/OrderFilter/extension/use-order-storage';
 import {
+  IOrderFilterProps,
   IOrderFilterSettingsEmit,
-  IOrderFilterSettingsProps,
-  IOrderFilterTableItem
+  IOrderFilterTableItem,
+  TOrderModalType
 } from '@/UI/OrderFilter/interface';
 import OrderFilterTable from '@/UI/OrderFilter/OrderFilterTable.vue';
+import OrderModal from '@/UI/OrderFilter/OrderModal.vue';
 import { OrderTypeEnum } from '@sep-erp-server/zod-shared';
 import { useTemplateRef } from 'vue';
 import { computed, onMounted, reactive, watch } from 'vue';
@@ -54,7 +62,7 @@ defineOptions({
   inheritAttrs: false
 });
 
-defineProps<IOrderFilterSettingsProps>();
+const props = defineProps<IOrderFilterProps>();
 const emit = defineEmits<IOrderFilterSettingsEmit>();
 
 const {
@@ -101,6 +109,7 @@ const state = reactive<{
   shipmentsId: number | null;
 
   isShowShipemntModal: boolean;
+  typeModal: TOrderModalType;
 }>({
   orders: [
     {
@@ -136,9 +145,10 @@ const state = reactive<{
       planeDate: '2023-10-09'
     }
   ],
-  selectedIds: [],
+  selectedIds: props.selectedIds || [],
   shipmentsId: null,
-  isShowShipemntModal: false
+  isShowShipemntModal: false,
+  typeModal: 'show'
 });
 
 const orderType = defineModel<OrderTypeEnum>({
@@ -175,6 +185,10 @@ const showShipmentsModal = (): void => {
   state.isShowShipemntModal = true;
 };
 
+const closeShipmentsModal = (): void => {
+  state.isShowShipemntModal = false;
+};
+
 watch(orderType, async () => {
   state.selectedIds = [];
   resetShipmentFilter();
@@ -182,6 +196,13 @@ watch(orderType, async () => {
 
   loadDate();
 });
+
+watch(
+  () => props.selectedIds,
+  () => {
+    state.selectedIds = props.selectedIds || [];
+  }
+);
 
 const loadDate = async (): Promise<void> => {
   if (orderType.value === OrderTypeEnum.buyer) {

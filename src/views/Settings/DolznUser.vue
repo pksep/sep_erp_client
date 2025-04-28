@@ -52,14 +52,14 @@
       </div>
 
       <ModalRoles
-        v-if="state.isShowModal"
+        :open="state.isShowModal"
         :parametrs="state.paramters"
         @unmount-cancel="hideModal"
         @unmount-action="handleAction"
       />
 
       <ModalConfirm
-        v-if="state.isShowConfirm"
+        :open="state.isShowConfirm"
         @unmount-close="hideModal"
         @unmount-confirm="deleteRole"
       >

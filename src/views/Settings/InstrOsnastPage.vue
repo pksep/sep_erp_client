@@ -127,13 +127,13 @@
 
       <ModalAddEditInstrument
         :parametrs="state.parametrs"
-        v-if="state.showIs"
+        :open="state.showIs"
         @unmount-close="unmountsModal"
         @unmount-action="unmount"
       />
 
       <ModalConfirm
-        v-if="state.isShowConfirm"
+        :open="state.isShowConfirm"
         @unmount-confirm="remove"
         @unmount-close="unmountsModal"
       >
@@ -159,7 +159,7 @@ import { useInstrumentStore } from '@/stores/instrument';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import PaginationTableNew from '@/UI/PaginationTableNew.vue';
-import ModalConfirm from '@/UI/ModalConfirm';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { InstrumentTypeEnity } from '@/components/Instrument/enum';
 import { IModalInstrumentActionDto } from '@/components/Instrument/interfaces/interfaces';
 import ModalAddEditInstrument from '@/components/Instrument/ModalAddEditInstrument.vue';

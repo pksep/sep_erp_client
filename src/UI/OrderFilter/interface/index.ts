@@ -1,3 +1,6 @@
+import { IYModal } from '@/UI/interfaces/interfaces';
+import { OrderTypeEnum } from '@sep-erp-server/zod-shared';
+
 export interface IOrderFilterTableItem {
   id: number;
   name: string;
@@ -52,18 +55,27 @@ export interface IUseOrderShipments {
   scrollSelector?: string;
 }
 
-export interface IOrderFilterSettingsProps {
-  isShowVerticalScroll?: boolean;
-}
-
 export interface IOrderFilterSettingsEmit {
   (e: 'unmount-select', ids: number[]): void;
 }
 
 export interface IOrderFilterProps {
+  typeEntity?: OrderTypeEnum;
+  selectedIds?: number[];
   isShowVerticalScroll?: boolean;
 }
 
 export interface IOrderFilterEmit {
   (e: 'unmount-select', ids: number[]): void;
+  (e: 'unmount-type', typeEntity: OrderTypeEnum): void;
+}
+
+export type TOrderModalType = 'show' | 'edit';
+
+export interface IOrderModalProps extends IYModal {
+  type?: TOrderModalType;
+}
+
+export interface IOrderModalEmit {
+  (e: 'unmount-close'): void;
 }
