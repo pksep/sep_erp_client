@@ -94,10 +94,7 @@
           "
         >
           <h4>Позиции по Счету:</h4>
-          <ShipmentsTable
-            :shipments="[state.getOneShipments, ...state.childrens]"
-            in-modal
-          />
+          <ShipmentsTable :shipments="state.childrens" in-modal />
         </div>
       </div>
 
@@ -274,13 +271,12 @@ const childrenSord = async id => {
 
     if (childrens) {
       state.shComplits = childrens?.sh_complits || [];
-      state.childrens = childrens.childrens;
+      state.childrens = [childrens, ...childrens.childrens];
     } else {
       state.childrens = [result];
     }
-    if (result.id !== childrens.id) {
-      state.childrens.unshift(childrens);
-    }
+    console.log(result);
+    console.log(childrens);
   } catch (err) {
     console.error(err, 'shipments modal beforeCreateF');
   }

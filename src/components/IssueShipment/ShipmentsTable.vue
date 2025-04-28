@@ -116,7 +116,7 @@
                     function: () => openDescription(shipments.description)
                   },
                   {
-                    value: 'Накладной на комплектация',
+                    value: 'Накладной на комплектацию',
                     function: () => openWaybillModal(shipments)
                   }
                 ]"
@@ -191,8 +191,10 @@
             </td>
             <td class="table-yui-kit__td" width="122">
               <div class="td-flex">
-                <YCircularProgress :percent="shipments?.lvl_complectation" />
-                {{ shipments?.lvl_complectation + '%' }}
+                <YCircularProgress
+                  :percent="shipments?.lvl_complectation || 0"
+                />
+                {{ (shipments?.lvl_complectation || 0) + '%' }}
               </div>
             </td>
             <td class="table-yui-kit__td left" width="100">

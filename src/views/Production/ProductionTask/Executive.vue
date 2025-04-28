@@ -11,6 +11,13 @@
             Сотрудник: <span class="bold">{{ props.task?.user?.login }}</span>
           </p>
         </div>
+        <div
+          data-testid="Executive-DataPicterContainer"
+          class="calendar-container"
+        >
+          <label>Дата выполнения:</label>
+          <YCalendar :set-date="props.task?.due_data" />
+        </div>
         <div>
           <textarea
             maxlength="250"
@@ -182,13 +189,14 @@
           <tr
             v-for="emPosition of marksByProductionTask(item) || []"
             :key="emPosition.id"
+            :class="{ ava: emPosition.production_task_id === props.task.id }"
             data-testid="Executive-PlanTable-SubRow"
           >
             <td
               class="center"
               data-testid="Executive-PlanTable-SubRow-DateBuild"
             >
-              {{ emPosition.date_build }}
+              {{ dateToFormat(emPosition.date_build) }}
             </td>
             <td
               class="center"
@@ -273,7 +281,7 @@ const props = withDefaults(defineProps<IExecutiveProps>(), {});
 
 const state = reactive({
   getPlanSelected: computed(() => props.task.workingPosition),
-
+  description: '',
   markModalKey: null,
   selectOperation: null,
   selectProductionOperation: null,
@@ -306,9 +314,7 @@ const getRowspan = (item: any): number =>
 
 const marksByProductionTask = (item: any): ModelMarks[] => {
   const marks = item?.userOperations?.current?.marks;
-  if (!marks) return [];
-
-  return marks.filter((el: any) => el.production_task_id === props.task.id);
+  return marks || [];
 };
 
 const addNewMark = (item: any): void => {
@@ -373,5 +379,13 @@ const openModal = (item: any): void => {
   width: 340px;
   height: 100px;
   margin-top: 40px;
+}
+
+:deep(.date-picker-yui-kit__header-btn) {
+  height: 44px;
+}
+
+.ava {
+  background: var(--orange10);
 }
 </style>

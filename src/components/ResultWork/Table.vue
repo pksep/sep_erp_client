@@ -260,10 +260,7 @@
               >
                 {{ getLocalDate(mark.date_build) }}
               </td>
-              <td
-                class="table-yui-kit__td"
-                data-testid="ResultWork-TbodyRow-FullName"
-              >
+              <td data-testid="ResultWork-td-actionDescription">
                 {{ mark.operation?.full_name }}
               </td>
 
@@ -394,6 +391,13 @@ import { computed, onDeactivated, onMounted, reactive, watch } from 'vue';
 import print from 'print-js';
 import { handleScroll } from '@/utils/pagination';
 import { getLocalDate } from '@/utils/date/date-to-locale';
+
+import {
+  ActionEntityTypes,
+  dateToFormat,
+  ModelUser,
+  OperationTime
+} from '@sep-erp-server/zod-shared';
 
 import { useMarkStore } from '@/stores/marks';
 
