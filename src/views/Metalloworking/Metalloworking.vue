@@ -1,5 +1,5 @@
 <template>
-  <div data-testid="Metalloworking">
+  <div data-testid="Metalloworking" class="metalloworking">
     <h3 data-testid="Metalloworking-Title">Металлообработка</h3>
 
     <div
@@ -33,41 +33,17 @@
         />
       </div>
     </div>
-    <div>
-      <div
-        style="margin-top: 20px; display: flex; gap: 10px"
-        data-testid="Metalloworking-Shipments-Off"
-      >
-        <button
-          style="width: 162px; font-size: 11px"
-          @click="state.isShowShipments = !state.isShowShipments"
-          data-testid="Metalloworking-Shipments-ShipmentsHide"
-        >
-          {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
-        </button>
-        <button
-          style="width: 162px; font-size: 11px"
-          @click="cleanSelectedShipments"
-          data-testid="Metalloworking-Shipments-ShipmentsButtonClean"
-        >
-          Сбросить все фильтры
-        </button>
-      </div>
+    <div class="metalloworking__main">
+      <OrderFilter
+        :access-type-entity="[OrderTypeEnum.buyer]"
+        class="metalloworking__filter"
+        @unmount-select="unmountSelectShipments"
+      />
+
       <div
         class="table_block_relative"
         data-testid="Metalloworking-TableBlockRelative"
       >
-        <div class="filters" data-testid="Metalloworking-Filters">
-          <ShipmentList
-            v-if="state.isShowShipments"
-            ref="shipmentListRef"
-            :models-include="[IzdType.detal]"
-            @unmount_set="toSetOrders"
-            @unmount_set_work="toSetOrdersMetal"
-            @update_data="clearAllMetallworking"
-            data-testid="Metalloworking-ShipmentList"
-          />
-        </div>
         <div
           class="table_block scroll-table"
           @scroll="callPagination"
@@ -636,9 +612,9 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import {
   dateToFormat,
-  IzdType,
   ModelDetal,
   moreMinusNum,
+  OrderTypeEnum,
   statusWorkings
 } from '@sep-erp-server/zod-shared';
 import SelectObject from '@/UI/SelectObject';
@@ -657,7 +633,6 @@ import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
 import { usePrintTable } from '@/extensions/use-print-table';
-import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking';
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';
@@ -670,6 +645,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import AvaTable from '@/UI/AvaTable';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
+import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
@@ -721,7 +697,6 @@ const state = reactive({
   isShowShipments: false
 });
 const selectObjectRef = ref(null);
-const shipmentListRef = ref(null);
 
 const { hide_ths_print, showOrHiddenTh, thToggleShow } = usePrintTable([
   'th7',
@@ -752,22 +727,12 @@ const unmount_operation_path_metal = async metall => {
   }
 };
 
-const unmountSelectObject = async data => {
-  if (!data?.obj?.id) {
-    state.loader = true;
-    await clearAllMetallworking();
-    state.loader = false;
-    return null;
-  }
-  const { select_type, obj } = data;
-
+const unmountSelectObject = async (ids: number[]) => {
   state.loader = true;
-  shipmentListRef.value?.clearFilter();
   clearPaginationData();
   metalWorkingStore.clearAllMetallworkingData();
 
-  state.parentData.parentType = select_type;
-  state.parentData.parentId = obj.id;
+  state.parentData.parentId = ids;
   await updateData();
   state.loader = false;
 };
@@ -776,9 +741,6 @@ const keySearch = async str => {
   state.loader = true;
   state.responsibleUserId = null;
   metalWorkingStore.clearAllMetallworkingData();
-  if (state.detalIds.length) {
-    shipmentListRef.value?.clearFilter();
-  }
 
   if (state.parentData.parentType) {
     selectObjectRef.value.clear();
@@ -859,23 +821,6 @@ const printPage = () => {
     });
     state.starting_print = false;
   });
-};
-
-const toSetOrders = async shipment => {
-  state.loader = true;
-  await selectObjectRef.value.clearObject();
-  await clearAllMetallworking({
-    detalIds: shipment.detal_ids,
-    shipmentId: shipment.id
-  });
-  state.loader = false;
-};
-
-const toSetOrdersMetal = async work => {
-  state.loader = true;
-  await selectObjectRef.value.clearObject();
-  await clearAllMetallworking({ detalIds: work.detal_ids });
-  state.loader = false;
 };
 
 const openOperationPath = metalowork => {
@@ -979,19 +924,15 @@ const clearPaginationData = () => {
   state.searchString = '';
 };
 
-const clearAllMetallworking = async (data?: {
-  shipmentId?: number;
-  detalIds?: number[];
-}) => {
+const unmountSelectShipments = async (ids: number[]) => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
   state.parentData = {
     parentType: null,
     parentId: null
   };
-  state.selectShipmentId = data?.shipmentId ? data?.shipmentId : null;
+  state.selectShipmentId = ids;
   state.responsibleUserId = null;
-  state.detalIds = data?.detalIds?.length ? data.detalIds : [];
   clearPaginationData();
   await updateData();
   state.loader = false;
@@ -1030,17 +971,13 @@ onBeforeUnmount(async () => {
   metalWorkingStore.clearAllMetallworkingData();
   state.loader = false;
 });
-
-const cleanSelectedShipments = async (): Promise<void> => {
-  await shipmentListRef.value?.clearFilter();
-  await clearAllMetallworking();
-};
 </script>
 <style scoped>
 .table_block {
   display: flex;
   justify-content: start;
   align-items: start;
+  width: 100%;
 }
 
 .table_block > div:first-child {
@@ -1091,14 +1028,46 @@ td {
   padding: 0px;
 }
 
+.metalloworking {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.metalloworking__main {
+  display: grid;
+  grid-template-columns: 454px auto;
+  grid-template-rows: 46px auto;
+  gap: 10px;
+
+  grid-template-areas:
+    'filter filtres'
+    'table table'
+    'footer footer';
+}
+
+.table_block_btn-control {
+  display: flex;
+  grid-area: footer;
+  width: 100%;
+}
+
 .table_block_relative {
   display: flex;
   gap: 5px;
   padding-top: 5px;
+  grid-area: table;
 }
 
-.table_block_btn-control {
-  margin: 15px 0px 0px 70%;
-  display: flex;
+.metalloworking__filter {
+  --order-filter-table-height: calc(100vh - 450px);
+  grid-area: filter;
+}
+
+.metalloworking__main:has(.order-filter_open) {
+  grid-template-areas:
+    'filter .'
+    'filter table'
+    '. footer';
 }
 </style>

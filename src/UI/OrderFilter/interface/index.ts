@@ -63,6 +63,7 @@ export interface IOrderFilterProps {
   typeEntity?: OrderTypeEnum;
   selectedIds?: number[];
   isShowVerticalScroll?: boolean;
+  accessTypeEntity?: OrderTypeEnum[];
 }
 
 export interface IOrderFilterEmit {

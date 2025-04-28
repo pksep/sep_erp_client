@@ -8,7 +8,7 @@
         class="order-filter__icon"
       />
 
-      <div class="order-filter__label">фильтр по заказу</div>
+      <div class="order-filter__label">Фильтр по заказу</div>
 
       <YIcon
         name="chevronDown"
@@ -24,6 +24,7 @@
       v-show="state.isOpen"
       :selected-ids
       :is-show-vertical-scroll
+      :access-type-entity
       v-model="state.typeEnity"
       class="order-filter__settings"
       @unmount-select="unmountSelect"
@@ -45,7 +46,8 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<IOrderFilterProps>(), {
-  isShowVerticalScroll: true
+  isShowVerticalScroll: true,
+  accessTypeEntity: () => [OrderTypeEnum.buyer, OrderTypeEnum.sclad]
 });
 const emit = defineEmits<IOrderFilterEmit>();
 

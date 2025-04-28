@@ -2,6 +2,7 @@
   <div ref="settingsRef" v-bind="$attrs" class="order-filter-settings">
     <div class="order-filter-settings__types">
       <Chip
+        v-if="isBuyerActive"
         name="order"
         type="radio"
         v-model="orderType"
@@ -12,6 +13,7 @@
       </Chip>
 
       <Chip
+        v-if="isStorageActive"
         name="order"
         type="radio"
         v-model="orderType"
@@ -101,6 +103,14 @@ const items = computed<IOrderFilterTableItem[]>(() => {
   }
 });
 
+const isBuyerActive = computed(() =>
+  props.accessTypeEntity.includes(OrderTypeEnum.buyer)
+);
+
+const isStorageActive = computed(() =>
+  props.accessTypeEntity.includes(OrderTypeEnum.sclad)
+);
+
 const settingsRef = useTemplateRef<HTMLElement | null>('settingsRef');
 
 const state = reactive<{
@@ -157,7 +167,7 @@ const orderType = defineModel<OrderTypeEnum>({
 
 const unmountClick = (id: number): void => {
   state.shipmentsId = id;
-  showShipmentsModal();
+  // showShipmentsModal();
 };
 
 const unmountSelect = (ids: number[]): void => {
@@ -181,9 +191,9 @@ const unmountSearch = (value: string): void => {
   }
 };
 
-const showShipmentsModal = (): void => {
-  state.isShowShipemntModal = true;
-};
+// const showShipmentsModal = (): void => {
+//   state.isShowShipemntModal = true;
+// };
 
 const closeShipmentsModal = (): void => {
   state.isShowShipemntModal = false;
