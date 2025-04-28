@@ -72,14 +72,15 @@ export const useMarkStore = defineStore('mark', {
       const result = await res.json();
       return result;
     },
-    async fetchCreateMarks(data: CreateMarkDto) {
+    async fetchCreateMarks(data: CreateMarkDto & { date_build: Date }) {
+      console.log('get-a-data', data);
       const res = await Req(`api/marks/mark`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ ...data })
+        body: JSON.stringify({ ...data, date_build: new Date(data.date_build) })
       });
       if (res.ok) return await res.json();
       return false;

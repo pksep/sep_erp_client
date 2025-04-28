@@ -90,9 +90,9 @@
           >Дата исполнения:</span
         >
         <DatePicterCustom
-          :ket="state.date"
+          :date-start="state.date.toLocaleDateString('ru-RU')"
+          :key="state.date"
           @unmount="changeDatePicter"
-          :dateStart="state.date"
           :classs="'select_big'"
           data-testid="ModalMark-DatePicterCustom"
         />
@@ -277,7 +277,7 @@
       :key="state.actionModalKey"
       :type="'mark'"
       :object-id="props.markId"
-      :name="`Отметка о выполнении от ${state.date}`"
+      :name="`Отметка о выполнении от ${state.date.toLocaleString('ru')}`"
       :data-testid="`ModalMark-ModalHistoryAction${props.markId}`"
     />
   </YModal>
@@ -290,7 +290,7 @@
  * Кликнул на ячейку "Иконка ручки"
  */
 import { random } from 'lodash';
-import { showMessage } from '@/utils';
+import { getDefaultDate, showMessage } from '@/utils';
 import DatePicterCustom from '@/UI/DatePicter.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { computed, onBeforeMount, onMounted, reactive } from 'vue';
@@ -319,6 +319,8 @@ const props = withDefaults(defineProps<IModalMarkProps>(), {
 });
 const emit = defineEmits(['unmount', 'close']);
 
+const defaultDate = getDefaultDate();
+
 const state = reactive({
   loader: false,
   currentMark: null,
@@ -340,7 +342,7 @@ const state = reactive({
   quantityShipped: 0,
   brak: false,
   executionTime: 0,
-  date: new Date().toLocaleDateString('ru-RU'),
+  date: defaultDate.end,
   operationId: null,
   userOptaions: [],
   objDesignation: '',
@@ -402,7 +404,7 @@ const openChangeEntityPage = (): void => {
 };
 
 const changeDatePicter = (date): void => {
-  state.date = date;
+  state.date = new Date(date);
 };
 
 const historyActions = (): void => {
