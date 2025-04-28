@@ -260,7 +260,10 @@
               >
                 {{ getLocalDate(mark.date_build) }}
               </td>
-              <td data-testid="ResultWork-td-actionDescription">
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-actionDescription"
+              >
                 {{ mark.operation?.full_name }}
               </td>
 
@@ -392,13 +395,6 @@ import print from 'print-js';
 import { handleScroll } from '@/utils/pagination';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 
-import {
-  ActionEntityTypes,
-  dateToFormat,
-  ModelUser,
-  OperationTime
-} from '@sep-erp-server/zod-shared';
-
 import { useMarkStore } from '@/stores/marks';
 
 import ModalDescription from '@/UI/ModalDescription.vue';
@@ -427,8 +423,8 @@ const state = reactive({
   searchData: '',
   openPopover: {},
   dateRange: {
-    start: '',
-    end: ''
+    start: null,
+    end: null
   },
   openModal: false,
   getMarksCount: computed(() => marksStore.getMarksCount),
@@ -473,11 +469,11 @@ watch(
 
 const wrapDate = (
   dateRange: IRangeForDatePicker
-): { start: string; end: string } => ({
+): { start: Date; end: Date } => ({
   start: dateRange?.start
-    ? new Date(dateRange?.start?.getTime() + ONE_DAY).toString()
-    : new Date(1985, 1, 1).toString(),
-  end: dateRange?.end?.toString() || new Date().toString()
+    ? new Date(dateRange?.start?.getTime() + ONE_DAY)
+    : new Date(1985, 1, 1),
+  end: dateRange?.end || new Date()
 });
 
 watch(
