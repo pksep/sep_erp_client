@@ -230,6 +230,7 @@ const paginationFunction = {
  */
 
 const change = async (parametrs: ParametrsType): Promise<void> => {
+  emits('set', null, PaginationTableTypes.item);
   if (parametrs.type === PaginationTableTypes.type) {
     if (
       state.selectEntities.typeId === parametrs.id &&

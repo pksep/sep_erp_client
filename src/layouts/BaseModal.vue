@@ -170,6 +170,7 @@
       <YButton
         @click="returnList"
         :data-testid="`${props.dataTestid}-Add-Button`"
+        :disabled="state.isDisabled && props.getOne"
       >
         Добавить
       </YButton>
