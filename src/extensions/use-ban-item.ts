@@ -8,6 +8,7 @@ import { useMaterialStore } from '@/stores/material';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useInventaryStore } from '@/stores/inventary';
+import { useShipmentStore } from '@/stores/shipments';
 
 const stores = {
   product: computed(() => useProductStore()),
@@ -16,7 +17,8 @@ const stores = {
   instrument: computed(() => useInstrumentStore()),
   material: computed(() => useMaterialStore()),
   equipment: computed(() => useEquipmentStore()),
-  inventary: computed(() => useInventaryStore())
+  inventary: computed(() => useInventaryStore()),
+  shipment: computed(() => useShipmentStore())
 };
 
 export const useBanItem = async (type: ActionEntityTypes, id: number) => {
@@ -39,8 +41,10 @@ export const useBanItem = async (type: ActionEntityTypes, id: number) => {
     case ActionEntityTypes.inventary:
       await stores.inventary.value.banInventary(id);
       break;
+    case ActionEntityTypes.shipment:
+      await stores.shipment.value.fetchDeleteShipments(id);
+      break;
     case ActionEntityTypes.detal:
-    default:
       await stores.detal.value.deleteDetelyId(id);
       break;
   }

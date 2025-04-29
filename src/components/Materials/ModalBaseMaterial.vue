@@ -32,6 +32,7 @@ import { useMaterialStore } from '@/stores/material';
 import BaseModal from '@/layouts/BaseModal.vue';
 import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
 import type { IModalBaseMaterialProps } from '@/components/Materials/interfaces/interfaces';
+import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
@@ -53,9 +54,14 @@ const state = reactive({
   )
 });
 
-const unmountSetMaterial = (newMaterial): void => {
-  state.material = newMaterial;
-  state.isDisabled = !(typeof state.material === 'object');
+const unmountSetMaterial = (
+  newMaterial: any,
+  type: PaginationTableTypes
+): void => {
+  if (type === PaginationTableTypes.item) {
+    state.material = newMaterial;
+    state.isDisabled = !state.material;
+  }
 };
 
 const response = (list): void => emits('respons-material', list);
