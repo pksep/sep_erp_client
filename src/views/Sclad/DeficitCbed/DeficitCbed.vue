@@ -10,14 +10,14 @@
           title="Статус: "
           :options="state.statusWorkings"
           :selected-values="[state.selectEnumStatus]"
-          @change="value => selectFilter(state.selectEnumDeficit, value)"
+          @change="value => selectFilter('selectEnumStatus', value)"
         />
         <YFilterTag
           data-testid="DeficitCbed-Filters-Deficits"
           title="Дефициты: "
           :options="state.deficits"
           :selected-values="[state.selectEnumDeficit]"
-          @change="value => selectFilter(state.selectEnumDeficit, value)"
+          @change="value => selectFilter('selectEnumDeficit', value)"
         />
       </div>
       <!--
@@ -398,24 +398,6 @@ const state = reactive({
 });
 
 watch(
-  () => state.selectEnumStatus,
-  async () => {
-    clearPaginationData();
-    cbedStore.clearAllCbed();
-    await updateData();
-  }
-);
-
-watch(
-  () => state.selectEnumDeficit,
-  async () => {
-    clearPaginationData();
-    cbedStore.clearAllCbed();
-    await updateData();
-  }
-);
-
-watch(
   () => state.searchString,
   async (str: string): Promise<void> => {
     clearPaginationData();
@@ -534,10 +516,15 @@ const setIzdels = izd => {
 };
 
 const selectFilter = (
-  select: statusWorkingsDeficit | enumDeficit,
+  select: string,
   value: statusWorkingsDeficit | enumDeficit
 ): void => {
-  select = value;
+  state[select] = value[0];
+  clearPaginationData();
+  cbedStore.clearAllCbed();
+  updateData().catch(error => {
+    console.error(error);
+  });
 };
 
 const formulaOfOrdered = (cbed: ModelCbed): boolean => {
@@ -555,10 +542,18 @@ const openNeedsShipmentsToSclad = izd => {
   state.modalNeedShipKey = random(1, 999);
 };
 
-const fetchDeficit = async (): Promise<void> => {
+const fetchDeficit = async (
+  status: {
+    working: statusWorkingsDeficit;
+    deficit: enumDeficit;
+  } = {
+    working: state.selectEnumStatus,
+    deficit: state.selectEnumDeficit
+  }
+): Promise<void> => {
   await cbedStore.fetchDeficit({
-    stautsWorking: state.selectEnumStatus,
-    statusDeficit: state.selectEnumDeficit,
+    stautsWorking: status.working,
+    statusDeficit: status.deficit,
     cbedIds: state.cbedIds,
     shipmentId: state.shipmentId,
     searchString: state.searchString
@@ -567,7 +562,10 @@ const fetchDeficit = async (): Promise<void> => {
 
 const updateData = async () => {
   state.loader = true;
-  await fetchDeficit();
+  await fetchDeficit({
+    working: state.selectEnumStatus,
+    deficit: state.selectEnumDeficit
+  });
   state.loader = false;
 };
 
@@ -582,12 +580,10 @@ const paginationFetch = async (): Promise<any> => {
     .slice(50 * (state.currentPage - 1), 2 * 50 * state.currentPage)
     .map(cbed => (state.checked[cbed.id] = false));
   await fetchDeficit();
-  console.log(state.checked);
   state.loader = false;
 };
 
 const callPagination = (event: Event): void => {
-  // console.log(state.allCbedCount);
   handleScroll({
     event,
     fetchFunction: paginationFetch,
