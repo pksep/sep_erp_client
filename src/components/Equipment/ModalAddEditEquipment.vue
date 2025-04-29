@@ -42,6 +42,7 @@
           <YInput
             placeholder="Введите наименование"
             class="minor"
+            @change="checkNameExistingHandle"
             v-model="state.nameEquipment"
           />
         </div>
@@ -81,25 +82,30 @@
 
 import { computed, ComputedRef, reactive } from 'vue';
 import { showMessage } from '@/utils';
+import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import {
   IModalAddEditEquipmentEmit,
   IModalAddEditEquipmentProps
 } from '@/components/Equipment/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
-import { EquipmentTypeEnity } from '@/components/Equipment/enum';
+import { sha256 } from 'js-sha256';
+import { useEquipmentStore } from '@/stores/equipment';
 
 const authStore = useAuthStore();
+const equipmentStore = useEquipmentStore();
 
 const emit = defineEmits<IModalAddEditEquipmentEmit>();
 const props = withDefaults(defineProps<IModalAddEditEquipmentProps>(), {});
 
 const state = reactive<{
   nameEquipment: string;
+  hashObjet: any;
   hasAcess: ComputedRef<boolean>;
   labelAction: ComputedRef<string>;
   labelType: ComputedRef<string>;
 }>({
+  hashObjet: {},
   nameEquipment: props.parametrs?.data?.name || '',
   hasAcess: authStore.hasRoleAccess('baseEquipment', 'changeEverything'),
   labelAction: computed(() => {
@@ -109,7 +115,7 @@ const state = reactive<{
   }),
   labelType: computed(() => {
     let label: 'типа' | 'подтипа' = 'типа';
-    if (props.parametrs.equipment === EquipmentTypeEnity.PODTYPE)
+    if (props.parametrs.equipment === TypeSubTypeEntities.type)
       label = 'подтипа';
     return label;
   })
@@ -119,18 +125,44 @@ const handleCancel = (): void => {
   emit('unmount-close');
 };
 
-const handleSave = (): void => {
+const checkNameExistingHandle = async (): Promise<boolean> => {
+  const hash = sha256(state.nameEquipment);
+  let instrumentThisSameNameId;
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    instrumentThisSameNameId = state.hashObjet[hash];
+  } else {
+    instrumentThisSameNameId = await equipmentStore.checkNameExisting({
+      name: state.nameEquipment,
+      type: props.parametrs.equipment
+    });
+    state.hashObjet[hash] = instrumentThisSameNameId;
+  }
+  if (
+    (props.parametrs?.data?.id !== instrumentThisSameNameId ||
+      !props.parametrs?.data?.id) &&
+    instrumentThisSameNameId
+  ) {
+    showMessage('', 'Сущность с данным наименованием уже существует', 'w');
+    return false;
+  }
+  return true;
+};
+
+const handleSave = async (): Promise<void> => {
   if (state.nameEquipment.length < 3) {
     showMessage('', 'Слишком короткое наименование', 'w');
     return;
   }
 
-  emit('unmount-action', {
-    action: props.parametrs.type,
-    name: state.nameEquipment,
-    type: props.parametrs.equipment
-  });
-  emit('unmount-close');
+  const result = await checkNameExistingHandle();
+  if (result) {
+    emit('unmount-action', {
+      action: props.parametrs.type,
+      name: state.nameEquipment,
+      type: props.parametrs.equipment
+    });
+    emit('unmount-close');
+  }
 };
 </script>
 

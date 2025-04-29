@@ -55,7 +55,7 @@
           <YButton
             class="base-oborud__button"
             data-testid="BaseOborud-Content-Buttons-Button-1"
-            @click="create(EquipmentTypeEnity.TYPE)"
+            @click="create(TypeSubTypeEntities.type)"
           >
             <template #left-icon>
               <YIcon
@@ -78,7 +78,7 @@
             <YButton
               class="base-oborud__button"
               :disabled="!state.typeId"
-              @click="create(EquipmentTypeEnity.PODTYPE)"
+              @click="create(TypeSubTypeEntities.subtype)"
               data-testid="BaseOborud-Content-Buttons-Button-2"
             >
               <template #left-icon>
@@ -168,7 +168,7 @@ import { useEquipmentStore } from '@/stores/equipment';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import PaginationTableNew from '@/UI/PaginationTableNew.vue';
-import { EquipmentTypeEnity } from '@/components/Equipment/enum';
+import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { IModalEquipmentActionDto } from '@/components/Equipment/interfaces/interfaces';
 
@@ -208,7 +208,7 @@ const unmountsModal = (): void => {
 const unmount = async (res: IModalEquipmentActionDto): Promise<void> => {
   state.loader = true;
 
-  if (res.type === EquipmentTypeEnity.TYPE) {
+  if (res.type === TypeSubTypeEntities.type) {
     if (res.action == 'edit') {
       await equipmentStore.updateEquipmentType({
         id: state.typeId,
@@ -223,7 +223,7 @@ const unmount = async (res: IModalEquipmentActionDto): Promise<void> => {
       await equipmentStore.addEquipmentType({ name: res.name });
   }
 
-  if (res.type === EquipmentTypeEnity.PODTYPE) {
+  if (res.type === TypeSubTypeEntities.subtype) {
     if (res.action == 'create') {
       await equipmentStore.createEquipmentPT({
         name: res.name,
@@ -289,14 +289,14 @@ const unmountsClearEquipmentSubtype = () => {
   equipmentStore.clearEquipmentSubtype();
 };
 
-const create = (equipment: EquipmentTypeEnity): void => {
+const create = (equipment: TypeSubTypeEntities): void => {
   const type = 'create';
-  if (equipment === EquipmentTypeEnity.PODTYPE) {
+  if (equipment === TypeSubTypeEntities.subtype) {
     if (!state.equipmentType) return;
     state.parametrs = { equipment, type, parent: state.equipmentType };
   }
 
-  if (equipment === EquipmentTypeEnity.TYPE)
+  if (equipment === TypeSubTypeEntities.type)
     state.parametrs = { equipment, type };
 
   state.keyModals = random(1, 999);
@@ -304,26 +304,26 @@ const create = (equipment: EquipmentTypeEnity): void => {
 };
 
 const edit = (): void => {
-  let equipment: EquipmentTypeEnity = EquipmentTypeEnity.TYPE;
-  if (state.subTypeId) equipment = EquipmentTypeEnity.PODTYPE;
+  let equipment: TypeSubTypeEntities = TypeSubTypeEntities.type;
+  if (state.subTypeId) equipment = TypeSubTypeEntities.subtype;
   const type = 'edit';
 
-  if (equipment === EquipmentTypeEnity.TYPE) {
+  if (equipment === TypeSubTypeEntities.type) {
     if (!state.equipmentType) return;
     state.parametrs = {
       equipment,
       type,
-      data: { name: state.equipmentType.name }
+      data: { name: state.equipmentType.name, id: state.equipmentType.id }
     };
   }
 
-  if (equipment === EquipmentTypeEnity.PODTYPE) {
+  if (equipment === TypeSubTypeEntities.subtype) {
     if (!state.equipmentSubtype) return;
     state.parametrs = {
       equipment,
       type,
       parent: state.equipmentType || state.equipmentSubtype.equipmentTypes[0],
-      data: { name: state.equipmentSubtype.name }
+      data: { name: state.equipmentSubtype.name, id: state.equipmentSubtype.id }
     };
   }
 
@@ -334,10 +334,10 @@ const edit = (): void => {
 const remove = async (): Promise<void> => {
   state.loader = true;
   const type = state.subTypeId
-    ? EquipmentTypeEnity.PODTYPE
-    : EquipmentTypeEnity.TYPE;
+    ? TypeSubTypeEntities.subtype
+    : TypeSubTypeEntities.type;
 
-  if (type === EquipmentTypeEnity.TYPE && state.typeId) {
+  if (type === TypeSubTypeEntities.type && state.typeId) {
     const res = await equipmentStore.banEquipmentType(state.typeId);
     if (res) {
       state.typeId = null;
@@ -345,7 +345,7 @@ const remove = async (): Promise<void> => {
     }
   }
 
-  if (type === EquipmentTypeEnity.PODTYPE && state.subTypeId) {
+  if (type === TypeSubTypeEntities.subtype && state.subTypeId) {
     const res = await equipmentStore.banEquipmentPType(state.subTypeId);
     if (res) {
       state.subTypeId = null;

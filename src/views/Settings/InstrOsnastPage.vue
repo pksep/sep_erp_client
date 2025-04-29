@@ -48,7 +48,7 @@
           <YButton
             class="instr-osnast-page__button"
             data-testid="InstOsnastPage-Content-Buttons-Button-1"
-            @click="create(InstrumentTypeEnity.TYPE)"
+            @click="create(TypeSubTypeEntities.type)"
           >
             <template #left-icon>
               <YIcon
@@ -71,7 +71,7 @@
             <YButton
               class="instr-osnast-page__button"
               :disabled="!state.typeId"
-              @click="create(InstrumentTypeEnity.PODTYPE)"
+              @click="create(TypeSubTypeEntities.subtype)"
               data-testid="InstOsnastPage-Content-Buttons-Button-2"
             >
               <template #left-icon>
@@ -160,9 +160,9 @@ import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import PaginationTableNew from '@/UI/PaginationTableNew.vue';
 import ModalConfirm from '@/UI/ModalConfirm';
-import { InstrumentTypeEnity } from '@/components/Instrument/enum';
 import { IModalInstrumentActionDto } from '@/components/Instrument/interfaces/interfaces';
 import ModalAddEditInstrument from '@/components/Instrument/ModalAddEditInstrument.vue';
+import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 
 const instrumentStore = useInstrumentStore();
 const authStore = useAuthStore();
@@ -208,7 +208,7 @@ const unmountsDebounceSubtypeFetch = debounce(
 );
 
 const unmount = async (res: IModalInstrumentActionDto): Promise<void> => {
-  if (res.type === InstrumentTypeEnity.TYPE) {
+  if (res.type === TypeSubTypeEntities.type) {
     if (res.action == 'edit') {
       await instrumentStore.updateTInstrument({
         id: state.typeId,
@@ -228,7 +228,7 @@ const unmount = async (res: IModalInstrumentActionDto): Promise<void> => {
       });
   }
 
-  if (res.type === InstrumentTypeEnity.PODTYPE) {
+  if (res.type === TypeSubTypeEntities.subtype) {
     if (res.action == 'create')
       await instrumentStore.addNewPTInstrument({
         name: res.name,
@@ -296,11 +296,15 @@ const clickItem = async (parametrs: {
 
 const create = (instrument): void => {
   const type = 'create';
-  if (instrument === InstrumentTypeEnity.PODTYPE) {
+  if (instrument === TypeSubTypeEntities.subtype) {
     if (!state.instrumentType) return;
-    state.parametrs = { instrument, type, parent: state.instrumentType };
+    state.parametrs = {
+      instrument,
+      type,
+      parent: state.instrumentType
+    };
   }
-  if (instrument === InstrumentTypeEnity.TYPE)
+  if (instrument === TypeSubTypeEntities.type)
     state.parametrs = { instrument, type };
 
   state.keyModals = random(2, 999);
@@ -308,29 +312,30 @@ const create = (instrument): void => {
 };
 
 const edit = (): void => {
-  let instrument: InstrumentTypeEnity = InstrumentTypeEnity.TYPE;
-  if (state.subTypeId) instrument = InstrumentTypeEnity.PODTYPE;
+  let instrument: TypeSubTypeEntities = TypeSubTypeEntities.type;
+  if (state.subTypeId) instrument = TypeSubTypeEntities.subtype;
 
   const type = 'edit';
-  if (instrument === InstrumentTypeEnity.TYPE) {
+  if (instrument === TypeSubTypeEntities.type) {
     if (!state.instrumentType) return;
     state.parametrs = {
       instrument,
       type,
       data: {
         name: state.instrumentType.name,
+        id: state.typeId,
         instance_type: state.instrumentType.instance_type
       }
     };
   }
 
-  if (instrument === InstrumentTypeEnity.PODTYPE) {
+  if (instrument === TypeSubTypeEntities.subtype) {
     if (!state.instrumentSubtype) return;
     state.parametrs = {
       instrument,
       type,
       parent: state.instrumentType || state.instrumentSubtype.instruments[0],
-      data: { name: state.instrumentSubtype.name }
+      data: { name: state.instrumentSubtype.name, id: state.subTypeId }
     };
   }
 
@@ -340,10 +345,10 @@ const edit = (): void => {
 
 const remove = async (): Promise<void> => {
   const type = state.subTypeId
-    ? InstrumentTypeEnity.PODTYPE
-    : InstrumentTypeEnity.TYPE;
+    ? TypeSubTypeEntities.subtype
+    : TypeSubTypeEntities.type;
 
-  if (type === InstrumentTypeEnity.TYPE && state.typeId) {
+  if (type === TypeSubTypeEntities.type && state.typeId) {
     const res = await instrumentStore.banTInstrumen(state.typeId);
 
     if (res) {
@@ -351,7 +356,7 @@ const remove = async (): Promise<void> => {
       state.instrumentType = null;
     }
   }
-  if (type === InstrumentTypeEnity.PODTYPE && state.subTypeId) {
+  if (type === TypeSubTypeEntities.subtype && state.subTypeId) {
     const res = await instrumentStore.banPTInstrumen(state.subTypeId);
 
     if (res) {

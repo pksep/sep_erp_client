@@ -1,14 +1,15 @@
-import { InventoryTypeEnity } from '@/components/Inventary/enums/enums';
 import { IInvertoryType } from '@/stores/interfaces/inventory';
 import type { IDataTestidProp } from '@/utils/types/types';
+import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 
 export interface IModalAddEditProps extends IDataTestidProp {
   parametrs: {
     type: 'create' | 'edit';
-    inventary: InventoryTypeEnity;
+    inventary: TypeSubTypeEntities;
     parent: IInvertoryType;
     data?: {
       name?: string;
+      id?: number;
       instance_type?: number;
     };
   };
@@ -21,7 +22,7 @@ export interface IModalBaseInventaryProps extends IDataTestidProp {
 export interface IModalInventoryActionDto {
   action: 'create' | 'edit';
   name: string;
-  type: InventoryTypeEnity;
+  type: TypeSubTypeEntities;
 }
 
 export interface IModalInventoryEmit {

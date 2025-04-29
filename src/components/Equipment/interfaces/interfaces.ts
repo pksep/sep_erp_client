@@ -1,11 +1,11 @@
-import { EquipmentTypeEnity } from '@/components/Equipment/enum';
 import type { IDataTestidProp } from '@/utils/types/types';
+import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 
 export interface IModalAddEditEquipmentProps extends IDataTestidProp {
   parametrs: {
     type: 'create' | 'edit';
     parent: any;
-    equipment: EquipmentTypeEnity;
+    equipment: TypeSubTypeEntities;
     data: any;
   };
 }
@@ -20,7 +20,7 @@ export interface IModalInformationProps extends IDataTestidProp {
 }
 
 export interface IModalEquipmentActionDto {
-  type: EquipmentTypeEnity;
+  type: TypeSubTypeEntities;
   action: 'create' | 'edit';
   name: string;
 }

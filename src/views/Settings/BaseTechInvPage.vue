@@ -60,7 +60,7 @@
           <YButton
             class="base-tech-inv-page__button"
             data-testId="BaseTechInvPage-Content-Buttons-Button-1"
-            @click="create(InventoryTypeEnity.TYPE)"
+            @click="create(TypeSubTypeEntities.type)"
           >
             <template #left-icon>
               <YIcon
@@ -83,7 +83,7 @@
             <YButton
               class="base-tech-inv-page__button"
               :disabled="!state.typeId"
-              @click="create(InventoryTypeEnity.PODTYPE)"
+              @click="create(TypeSubTypeEntities.subtype)"
               data-testId="BaseTechInvPage-Content-Buttons-Button-2"
             >
               <template #left-icon>
@@ -173,9 +173,9 @@ import { useInventaryStore } from '@/stores/inventary';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import PaginationTableNew from '@/UI/PaginationTableNew.vue';
-import { InventoryTypeEnity } from '@/components/Inventary/enums/enums';
 import { IModalInventoryActionDto } from '@/components/Inventary/interfaces/interfaces';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 
 const inventaryStore = useInventaryStore();
 const authStore = useAuthStore();
@@ -218,7 +218,7 @@ const debounceSubtypeFetch = debounce(
 );
 
 const unmount = async (res: IModalInventoryActionDto): Promise<void> => {
-  if (res.type === InventoryTypeEnity.TYPE) {
+  if (res.type === TypeSubTypeEntities.type) {
     if (res.action == 'edit')
       await inventaryStore.updateNewTInventary({
         id: state.typeId,
@@ -229,7 +229,7 @@ const unmount = async (res: IModalInventoryActionDto): Promise<void> => {
         name: res.name
       });
   }
-  if (res.type === InventoryTypeEnity.PODTYPE) {
+  if (res.type === TypeSubTypeEntities.subtype) {
     if (res.action == 'create') {
       await inventaryStore.addNewPTInventary({
         name: res.name,
@@ -280,13 +280,13 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
   }
 };
 
-const create = (inventary: InventoryTypeEnity): void => {
+const create = (inventary: TypeSubTypeEntities): void => {
   const type = 'create';
-  if (inventary === InventoryTypeEnity.PODTYPE) {
+  if (inventary === TypeSubTypeEntities.subtype) {
     if (!state.inventaryType) return;
     state.parametrs = { inventary, type, parent: state.inventaryType };
   }
-  if (inventary === InventoryTypeEnity.TYPE)
+  if (inventary === TypeSubTypeEntities.type)
     state.parametrs = { inventary, type };
 
   state.keyModalInventary = random(2, 999);
@@ -294,26 +294,26 @@ const create = (inventary: InventoryTypeEnity): void => {
 };
 
 const edit = (): void => {
-  let inventary: InventoryTypeEnity = InventoryTypeEnity.TYPE;
-  if (state.subTypeId) inventary = InventoryTypeEnity.PODTYPE;
+  let inventary: TypeSubTypeEntities = TypeSubTypeEntities.type;
+  if (state.subTypeId) inventary = TypeSubTypeEntities.subtype;
   const type = 'edit';
 
-  if (inventary === InventoryTypeEnity.TYPE) {
+  if (inventary === TypeSubTypeEntities.type) {
     if (!state.inventaryType) return;
     state.parametrs = {
       inventary,
       type,
-      data: { name: state.inventaryType.name }
+      data: { name: state.inventaryType.name, id: state.inventaryType.id }
     };
   }
 
-  if (inventary === InventoryTypeEnity.PODTYPE) {
+  if (inventary === TypeSubTypeEntities.subtype) {
     if (!state.inventarySubtype) return;
     state.parametrs = {
       inventary,
       type,
       parent: state.inventaryType || state.inventarySubtype.parent,
-      data: { name: state.inventarySubtype.name }
+      data: { name: state.inventarySubtype.name, id: state.inventarySubtype.id }
     };
   }
   state.keyModalInventary = random(2, 999);
@@ -329,17 +329,17 @@ const remove = async (): Promise<void> => {
   state.loader = true;
 
   const type = state.subTypeId
-    ? InventoryTypeEnity.PODTYPE
-    : InventoryTypeEnity.TYPE;
+    ? TypeSubTypeEntities.subtype
+    : TypeSubTypeEntities.type;
 
-  if (type === InventoryTypeEnity.TYPE && state.typeId) {
+  if (type === TypeSubTypeEntities.type && state.typeId) {
     const res = await inventaryStore.removeTInventary(state.typeId);
     if (res) {
       state.typeId = null;
       state.inventaryType = null;
     }
   }
-  if (type === InventoryTypeEnity.PODTYPE && state.subTypeId) {
+  if (type === TypeSubTypeEntities.subtype && state.subTypeId) {
     const res = await inventaryStore.removePTInventary(state.subTypeId);
     if (res) {
       state.subTypeId = null;

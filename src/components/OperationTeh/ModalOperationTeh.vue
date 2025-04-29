@@ -25,6 +25,7 @@
           <YInput
             class="minor modal-operation-teh__input"
             data-testId="ModalOperationTeh-Content-Block-1-Input"
+            @change="checkNameExistingHandle"
             v-model="state.form.name"
             hide-clear-button
           />
@@ -228,17 +229,20 @@ import {
   IModalOperationTehProps,
   IModalOperationTehForm
 } from '@/components/OperationTeh/interface';
+import { useOperationStore } from '@/stores/operation';
 import ModalRight from '@/UI/ModalRight.vue';
 import { showMessage } from '@/utils';
 import {
   operationTehCutType,
   OperationTehTypeEntity
 } from '@/views/Settings/enum';
+import { sha256 } from 'js-sha256';
 import { computed, reactive, watchEffect } from 'vue';
 
 defineOptions({
   name: 'ModalOperationTeh'
 });
+const operationStore = useOperationStore();
 
 const props = defineProps<IModalOperationTehProps>();
 const emit = defineEmits<IModalOperationTehEmit>();
@@ -253,8 +257,10 @@ const usersOptions = computed<IOptionWithHint[]>(() =>
 );
 
 const state = reactive<{
+  hashObjet: any;
   form: IModalOperationTehForm;
 }>({
+  hashObjet: {},
   form: {
     auxiliary: false,
     CNC: false,
@@ -293,17 +299,43 @@ watchEffect(() => {
   }
 });
 
+const checkNameExistingHandle = async (): Promise<boolean> => {
+  const hash = sha256(state.form.name);
+
+  let operationThisSameNameId;
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    operationThisSameNameId = state.hashObjet[hash];
+  } else {
+    operationThisSameNameId = await operationStore.checkNameExisting({
+      name: state.form.name
+    });
+    state.hashObjet[hash] = operationThisSameNameId;
+  }
+
+  const isNotUniq =
+    (props.typeOperation?.id !== operationThisSameNameId ||
+      !props.typeOperation?.id) &&
+    operationThisSameNameId;
+
+  if (isNotUniq) {
+    showMessage('', 'Сущность с данным наименованием уже существует', 'w');
+    return false;
+  }
+
+  return true;
+};
+
 const handleCancel = (): void => {
   emit('unmount-close');
 };
 
-const handleSave = (): void => {
+const handleSave = async (): Promise<void> => {
   if (state.form.name.length < 2) {
     showMessage('', 'Слишком короткое наименование', 'i');
     return;
   }
-
-  emit('unmount-save', state.form);
+  const result = await checkNameExistingHandle();
+  if (result) emit('unmount-save', state.form);
 };
 </script>
 

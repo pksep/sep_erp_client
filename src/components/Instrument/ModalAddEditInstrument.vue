@@ -42,6 +42,7 @@
           <YInput
             placeholder="Введите наименование"
             class="minor"
+            @change="checkNameExistingHandle"
             v-model="state.nameInstrument"
           />
         </div>
@@ -117,22 +118,27 @@ import {
 import ModalRight from '@/UI/ModalRight.vue';
 import { InstansTypeInstrument } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
+import { sha256 } from 'js-sha256';
+import { useInstrumentStore } from '@/stores/instrument';
 
 defineOptions({
   name: 'ModalAddEditInstrument'
 });
 const authStore = useAuthStore();
+const instrumentStore = useInstrumentStore();
 
 const props = defineProps<IModalAddEditInstrumentProps>();
 const emit = defineEmits<IModalTypeEmit>();
 
 const state = reactive<{
+  hashObjet: any;
   nameInstrument: string;
   instanceType: InstansTypeInstrument;
   labelAction: ComputedRef<string>;
   labelType: ComputedRef<string>;
   hasAcess: ComputedRef<boolean>;
 }>({
+  hashObjet: {},
   nameInstrument: props.parametrs?.data?.name || '',
   instanceType:
     props.parametrs?.data?.instance_type || InstansTypeInstrument.tools,
@@ -149,23 +155,48 @@ const state = reactive<{
   })
 });
 
+const checkNameExistingHandle = async (): Promise<boolean> => {
+  const hash = sha256(state.nameInstrument);
+  let instrumentThisSameNameId;
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    instrumentThisSameNameId = state.hashObjet[hash];
+  } else {
+    instrumentThisSameNameId = await instrumentStore.checkNameExisting({
+      name: state.nameInstrument,
+      type: props.parametrs.instrument
+    });
+    state.hashObjet[hash] = instrumentThisSameNameId;
+  }
+  if (
+    (props.parametrs?.data?.id !== instrumentThisSameNameId ||
+      !props.parametrs?.data?.id) &&
+    instrumentThisSameNameId
+  ) {
+    showMessage('', 'Сущность с данным наименованием уже существует', 'w');
+    return false;
+  }
+  return true;
+};
+
 const handleCancel = (): void => {
   emit('unmount-close');
 };
 
-const handleSave = (): void => {
+const handleSave = async (): Promise<void> => {
   if (state.nameInstrument.length < 3) {
     showMessage('', 'Слишком короткое наименование', 'w');
     return;
   }
-
-  emit('unmount-action', {
-    action: props.parametrs.type,
-    instance_type: state.instanceType,
-    name: state.nameInstrument,
-    type: props.parametrs.instrument
-  });
-  emit('unmount-close');
+  const result = await checkNameExistingHandle();
+  if (result) {
+    emit('unmount-action', {
+      action: props.parametrs.type,
+      instance_type: state.instanceType,
+      name: state.nameInstrument,
+      type: props.parametrs.instrument
+    });
+    emit('unmount-close');
+  }
 };
 </script>
 

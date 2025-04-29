@@ -445,6 +445,7 @@ const showModal = (): void => {
 };
 
 const showCreate = (): void => {
+  state.currentOperation = null;
   state.titleModal = 'Создание типа операции';
   state.typeEntity = OperationTehTypeEntity.create;
   showModal();
@@ -479,7 +480,10 @@ const selectOperation = (id: number): void => {
   state.currentOperation = operation || null;
 };
 
-const handleClose = (): void => closeModal();
+const handleClose = (): void => {
+  state.currentOperation = null;
+  closeModal();
+};
 
 const handleSave = async (form: IModalOperationTehForm): Promise<void> => {
   if (state.hasAcess) {

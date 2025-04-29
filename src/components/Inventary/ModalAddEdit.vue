@@ -43,6 +43,7 @@
           <YInput
             placeholder="Введите наименование"
             class="minor"
+            @change="checkNameExistingHandle"
             v-model="state.nameInventary"
           />
         </div>
@@ -87,20 +88,25 @@ import {
   IModalAddEditProps,
   IModalInventoryEmit
 } from '@/components/Inventary/interfaces/interfaces';
-import { InventoryTypeEnity } from '@/components/Inventary/enums/enums';
 import ModalRight from '@/UI/ModalRight.vue';
+import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
+import { useInventaryStore } from '@/stores/inventary';
+import { sha256 } from 'js-sha256';
+
+const authStore = useAuthStore();
+const inventaryStore = useInventaryStore();
 
 const emit = defineEmits<IModalInventoryEmit>();
-const authStore = useAuthStore();
-
 const props = withDefaults(defineProps<IModalAddEditProps>(), {});
 
 const state = reactive<{
   hasAcess: ComputedRef<boolean>;
   nameInventary: string;
+  hashObjet: any;
   labelAction: ComputedRef<string>;
   labelType: ComputedRef<string>;
 }>({
+  hashObjet: {},
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'settings',
@@ -116,7 +122,7 @@ const state = reactive<{
   }),
   labelType: computed(() => {
     let label: 'типа' | 'подтипа' = 'типа';
-    if (props.parametrs.inventary === InventoryTypeEnity.PODTYPE)
+    if (props.parametrs.inventary === TypeSubTypeEntities.subtype)
       label = 'подтипа';
     return label;
   }),
@@ -127,18 +133,45 @@ const unmountsCancel = (): void => {
   emit('unmount-close');
 };
 
-const unmountsSave = (): void => {
+const checkNameExistingHandle = async (): Promise<boolean> => {
+  const hash = sha256(state.nameInventary);
+  let inventaryThisSameNameId;
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    inventaryThisSameNameId = state.hashObjet[hash];
+  } else {
+    inventaryThisSameNameId = await inventaryStore.checkNameExisting({
+      name: state.nameInventary,
+      type: props.parametrs.inventary
+    });
+    state.hashObjet[hash] = inventaryThisSameNameId;
+  }
+
+  if (
+    (props.parametrs?.data?.id !== inventaryThisSameNameId ||
+      !props.parametrs?.data?.id) &&
+    inventaryThisSameNameId
+  ) {
+    showMessage('', 'Сущность с данным наименованием уже существует', 'w');
+    return false;
+  }
+  return true;
+};
+
+const unmountsSave = async (): Promise<void> => {
   if (state.nameInventary.length < 3) {
     showMessage('', 'Слишком короткое наименование', 'w');
     return;
   }
+  const result = await checkNameExistingHandle();
 
-  emit('unmount-action', {
-    action: props.parametrs.type,
-    name: state.nameInventary,
-    type: props.parametrs.inventary
-  });
-  emit('unmount-close');
+  if (result) {
+    emit('unmount-action', {
+      action: props.parametrs.type,
+      name: state.nameInventary,
+      type: props.parametrs.inventary
+    });
+    emit('unmount-close');
+  }
 };
 </script>
 
