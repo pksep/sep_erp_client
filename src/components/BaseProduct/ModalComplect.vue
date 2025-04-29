@@ -127,7 +127,7 @@
                   <td class="table-yui-kit__td left">
                     {{ cbed.name }}
                   </td>
-                  <td class="table-yui-kit__td">{{ cbed.count_to_needs }}</td>
+                  <td class="table-yui-kit__td">{{ cbed.needs }}</td>
                   <td
                     class="table-yui-kit__td"
                     v-show="
@@ -242,7 +242,7 @@
                     />
                   </td>
                   <td class="table-yui-kit__td center">
-                    {{ detal.count_to_needs }}
+                    {{ detal.needs }}
                   </td>
                   <td
                     class="table-yui-kit__td center"
@@ -292,7 +292,7 @@
                 >
                   <td class="table-yui-kit__td">{{ inx + 1 }}</td>
                   <td class="table-yui-kit__td left">{{ material?.name }}</td>
-                  <td class="table-yui-kit__td">{{ material.count_to_obj }}</td>
+                  <td class="table-yui-kit__td">{{ material.needs }}</td>
                 </tr>
               </tbody>
             </table>
@@ -381,7 +381,7 @@
                 >
                   <td class="table-yui-kit__td">{{ inx + 1 }}</td>
                   <td class="table-yui-kit__td left">{{ material?.name }}</td>
-                  <td class="table-yui-kit__td">{{ material.count_to_obj }}</td>
+                  <td class="table-yui-kit__td">{{ material.needs }}</td>
                 </tr>
               </tbody>
             </table>
