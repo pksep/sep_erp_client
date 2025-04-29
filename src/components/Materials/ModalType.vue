@@ -16,9 +16,11 @@
           >
             Наименование:
           </div>
+
           <YInput
             placeholder="Введите наименование"
             class="minor"
+            @change="checkNameExistingHandle"
             v-model="state.nameType"
           />
         </div>
@@ -225,8 +227,12 @@ import type {
   TCharacter,
   TItemCharacteristics
 } from '@/components/Materials/interfaces/interfaces';
+import { sha256 } from 'js-sha256';
+import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
+import { useMaterialStore } from '@/stores/material';
 
 const authStore = useAuthStore();
+const materialStore = useMaterialStore();
 
 const props = defineProps<IModalTypeProps>();
 const emit = defineEmits<IModalTypeEmit>();
@@ -238,8 +244,10 @@ const hasAcess = computed(() =>
 const state = reactive<{
   nameType: string;
   density: any;
+  hashObjet: any;
   characters: Record<TCharacter, IMaterialCharacter>;
 }>({
+  hashObjet: {},
   nameType: '',
   density: null,
   characters: {
@@ -319,6 +327,33 @@ const setCharacters = () => {
   }
 };
 
+const checkNameExistingHandle = async (): Promise<boolean> => {
+  const hash = sha256(state.nameType);
+
+  let materialThisSameNameId;
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    materialThisSameNameId = state.hashObjet[hash];
+  } else {
+    materialThisSameNameId = await materialStore.checkNameExisting({
+      name: state.nameType,
+      type: TypeSubTypeEntities.type
+    });
+    state.hashObjet[hash] = materialThisSameNameId;
+  }
+
+  const isNotUniq =
+    (props.typeMaterial?.id !== materialThisSameNameId ||
+      !props.typeMaterial?.id) &&
+    materialThisSameNameId;
+
+  if (isNotUniq) {
+    showMessage('', 'Сущность с данным наименованием уже существует', 'w');
+    return false;
+  }
+
+  return true;
+};
+
 const getCharacteries = (): Partial<TItemCharacteristics> => {
   const result: Partial<TItemCharacteristics> = {};
 
@@ -333,19 +368,22 @@ const getCharacteries = (): Partial<TItemCharacteristics> => {
   return result;
 };
 
-const create = () => {
+const create = async (): Promise<void> => {
   if (state.nameType.length < 2) {
     showMessage('', 'Слишком короткое наименование', 'i');
     return;
   }
-  emit('unmount', {
-    name: state.nameType,
-    density: state.density,
-    characteristics: getCharacteries(),
-    typeMaterial: props.typeMaterial
-  });
+  const result = await checkNameExistingHandle();
+  if (result) {
+    emit('unmount', {
+      name: state.nameType,
+      density: state.density,
+      characteristics: getCharacteries(),
+      typeMaterial: props.typeMaterial
+    });
 
-  emit('unmount-close');
+    emit('unmount-close');
+  }
 };
 
 onMounted(() => {
@@ -354,9 +392,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.modal-type {
-}
-
 .modal-type__content,
 .modal-type__label,
 .modal-type__radios {
@@ -395,8 +430,6 @@ onMounted(() => {
 }
 .modal-type__th {
   --th-vertical-padding: 18px;
-}
-.modal-type__label-text {
 }
 
 .modal-type__characters {

@@ -1,4 +1,5 @@
 import { ITypeOperation } from '@/stores/interfaces/operation';
+import { showMessage } from '@/utils';
 import Req, { Reqi } from '@/utils/req';
 import {
   CreateTypeOperationDto,
@@ -28,10 +29,29 @@ export const useOperationStore = defineStore('operation', {
         body: JSON.stringify({ ...data })
       });
       const result = await res.json();
+
+      if (!res.ok) {
+        this.getAllTypeOperations();
+        return showMessage('', result.message, 'e');
+      }
+
       this.addNewTypeOperation(result);
     },
+    async checkNameExisting(data): Promise<number> {
+      const res = await Req(`api/operation/name/unique`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      const result = await res.json();
+
+      return result;
+    },
     async updateTypeOperation(data: UpdateTypeOperationDto) {
-      await Req(`api/operation/typeoperation/update`, {
+      const res = await Req(`api/operation/typeoperation/update`, {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
@@ -40,7 +60,12 @@ export const useOperationStore = defineStore('operation', {
         body: JSON.stringify({ ...data })
       });
 
-      await this.getAllTypeOperations();
+      const result = await res.json();
+
+      if (!res.ok) {
+        this.getAllTypeOperations();
+        return showMessage('', result.message, 'e');
+      }
     },
     async getAllTypeOperations(light = false) {
       const res = await Req(`api/operation/typeoperation/${light}`);

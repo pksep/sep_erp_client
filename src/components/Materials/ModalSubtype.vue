@@ -38,6 +38,7 @@
             data-testid="ModalSubtype-Content-NameInput"
             placeholder="Введите наименование"
             class="minor"
+            @change="checkNameExistingHandle"
             v-model="state.nameType"
           />
         </div>
@@ -166,8 +167,11 @@ import {
   IModalSubtypeProps
 } from '@/components/Materials/interfaces/interfaces';
 import { useAuthStore } from '@/stores/auth';
+import { useMaterialStore } from '@/stores/material';
 import ModalRight from '@/UI/ModalRight.vue';
 import { showMessage } from '@/utils';
+import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
+import { sha256 } from 'js-sha256';
 import { computed, onMounted, reactive } from 'vue';
 
 defineOptions({
@@ -175,6 +179,7 @@ defineOptions({
 });
 
 const authStore = useAuthStore();
+const materialStore = useMaterialStore();
 
 const props = defineProps<IModalSubtypeProps>();
 const emit = defineEmits<IModalSubtypeEmit>();
@@ -188,7 +193,9 @@ const state = reactive<{
   density: number;
   nameType: string;
   typesName: string[];
+  hashObjet: any;
 }>({
+  hashObjet: {},
   density: 0,
   nameType: '',
   typesName: []
@@ -197,19 +204,48 @@ const handleCancel = () => {
   emit('unmount-close');
 };
 
-const create = () => {
+const create = async (): Promise<void> => {
   if (state.nameType.length < 2) {
     showMessage('', 'Слишком короткое наименование', 'i');
     return;
   }
+  const result = await checkNameExistingHandle();
 
-  emit('unmount-close');
+  if (result) {
+    emit('unmount-close');
 
-  emit('unmount', {
-    name: state.nameType,
-    density: state.density,
-    typeMaterial: props.subtypeMaterial
-  });
+    emit('unmount', {
+      name: state.nameType,
+      density: state.density,
+      typeMaterial: props.subtypeMaterial
+    });
+  }
+};
+
+const checkNameExistingHandle = async (): Promise<boolean> => {
+  const hash = sha256(state.nameType);
+
+  let materialThisSameNameId;
+  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
+    materialThisSameNameId = state.hashObjet[hash];
+  } else {
+    materialThisSameNameId = await materialStore.checkNameExisting({
+      name: state.nameType,
+      type: TypeSubTypeEntities.subtype
+    });
+    state.hashObjet[hash] = materialThisSameNameId;
+  }
+  const isNotUniq =
+    (props.typeMaterial?.id !== materialThisSameNameId ||
+      !props.typeMaterial?.id) &&
+    materialThisSameNameId;
+
+  if (isNotUniq) {
+    showMessage('', 'Сущность с данным наименованием уже существует', 'w');
+    return false;
+  }
+
+  return true;
 };
 
 const setData = () => {
@@ -307,9 +343,6 @@ onMounted(() => {
   gap: 14px;
 
   cursor: pointer;
-}
-
-.modal-subtype__radio-text {
 }
 
 .modal-subtype__type {
