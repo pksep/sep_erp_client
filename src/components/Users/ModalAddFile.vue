@@ -194,6 +194,15 @@ const addFiles = async (): Promise<void> => {
     showMessage('', 'Имя файла должно быть длинее 3-символов', 'w');
     return;
   }
+  const invalidChars = new RegExp('[/:*?"<>|+]');
+  if (state.arrItemsFile.some(f => invalidChars.test(f.NameDocument))) {
+    showMessage(
+      '',
+      'Имя файла содержит недопустимые символы: / : * ? " < > | +',
+      'w'
+    );
+    return;
+  }
   const formData = new FormData();
   const dataArr = [];
 
