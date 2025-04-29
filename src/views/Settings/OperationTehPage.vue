@@ -430,7 +430,7 @@ const computedOptions = computed((): IOperationTehOption[] =>
       main: operation.mainTime,
       name: operation.name,
       preparatory: operation.preTime,
-      usersId: operation.users.map(user => user.id)
+      usersId: operation?.users?.map(user => user.id) || []
     };
   })
 );
