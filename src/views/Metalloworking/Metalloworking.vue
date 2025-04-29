@@ -1077,6 +1077,8 @@ td {
 }
 
 .metalloworking__filter {
+  max-height: calc(100vh - 150px);
+  overflow: hidden;
   --order-filter-table-height: calc(100vh - 450px);
   grid-area: filter;
 }
