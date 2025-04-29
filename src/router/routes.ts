@@ -80,6 +80,10 @@ import profileRoute from '@/router/routes/profile';
 const changeMeta = (to: any, from: any, next: any): void => {
   const index = routes.findIndex(route => route.name === to.name);
   if (from.path !== '/' && routes[index]) {
+    if (!routes[index].meta) {
+      routes[index].meta = {};
+    }
+
     routes[index].meta.parent = from.path;
   }
   next();

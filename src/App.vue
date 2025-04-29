@@ -78,10 +78,11 @@ const getBreadCrumbs = (route: RouteLocation, answer = []): BreadcrumbsType => {
     route.matched[0].name !== route.name
   ) {
     const parentRoute = routes.find(r => r.path === route.matched[0].path);
-
     if (route.matched[0].path) {
       const location = router.resolve(parentRoute);
-      return getBreadCrumbs(location, answer);
+      if (location.matched[0].path !== '/:catchAll(.*)') {
+        return getBreadCrumbs(location, answer);
+      }
     }
   }
 
