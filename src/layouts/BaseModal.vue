@@ -182,7 +182,6 @@
 import { onBeforeMount, reactive, watchEffect } from 'vue';
 import { IBaseModalProps, IListType } from './interfaces/interfaces';
 import { UnitsEnum } from '@sep-erp-server/zod-shared';
-import { showMessage } from '@/utils';
 
 const emits = defineEmits(['unmount', 'response', 'setIgnoreIds']);
 const selected = defineModel();
@@ -251,9 +250,6 @@ const returnList = (): void => {
     if (add && props.getOne) state.list = [selected.value];
   }
   emits('response', state.list);
-  if (state.list.some(item => item.quantity === 0)) {
-    return showMessage('', 'Количество не может быть равно нулю.', 'w');
-  }
   closeModal();
 };
 
