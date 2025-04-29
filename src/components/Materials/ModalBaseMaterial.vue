@@ -16,6 +16,7 @@
       :default-instans="props.instanMaterial"
       no-filter
       data-testid="ModalBaseMaterial-TableList"
+      :light="props.light"
     />
   </BaseModal>
 </template>
@@ -37,7 +38,7 @@ import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
 const props = withDefaults(defineProps<IModalBaseMaterialProps>(), {
-  matLightList: false
+  light: false
 });
 
 const emits = defineEmits(['respons-material', 'unmount']);
