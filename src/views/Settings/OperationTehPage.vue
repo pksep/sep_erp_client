@@ -509,11 +509,11 @@ const handleDelete = async (): Promise<void> => {
   if (state.hasAcess) {
     state.loader = true;
     if (state.currentOperation) {
+      state.operations = state.operations.filter(
+        operation => operation?.id !== state.currentOperation.id
+      );
       await operationStore.deleteTypeOperation(state.currentOperation.id);
 
-      state.operations = state.operations.filter(
-        operation => operation.id !== state.currentOperation.id
-      );
       state.currentOperation = null;
     }
     state.loader = false;
