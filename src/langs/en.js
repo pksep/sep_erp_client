@@ -249,5 +249,40 @@ export default {
     [MonthEnum.october]: 'October',
     [MonthEnum.november]: 'November',
     [MonthEnum.december]: 'December'
+  },
+  orderFilterTable: {
+    table: {
+      headers: {
+        order: 'Customer order from the shipment task',
+        urgentDate: 'Date by urgency',
+        planeDate: 'Scheduled Shipment Date'
+      },
+      placeholder: {
+        search: 'Поиск по номеру заказа'
+      }
+    },
+    tooltip: {
+      resetLabel: 'First you need to choose a position',
+      table: {
+        headers: {
+          product: 'Product',
+          buyer: 'Buyer'
+        }
+      }
+    }
+  },
+  stockOrder: {
+    modal: {
+      complectTable: {
+        headers: {
+          number: '№ order',
+          designation: 'Designation',
+          name: 'Name',
+          status: 'Status',
+          numberInOrder: 'Number in task',
+          numberDone: 'Number of done'
+        }
+      }
+    }
   }
 };

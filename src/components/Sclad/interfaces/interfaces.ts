@@ -5,6 +5,8 @@ import {
 } from '@sep-erp-server/zod-shared';
 
 import type { IDataTestidProp } from '@/utils/types/types';
+import { IYModal } from '@/UI/interfaces/interfaces';
+import { IModelStockOrderItem } from '@/stores/interfaces/stock-order';
 
 export enum TypeComing {
   metalloworking = 'Металлообработка',
@@ -63,10 +65,14 @@ export interface IModalStartProductionProps extends IDataTestidProp {
     type: IzdType;
   };
 }
+export type TModalStockOrderType = 'show' | 'edit';
+export interface IModalStockOrderProps extends IDataTestidProp, IYModal {
+  selectStockOrderId: number | null;
+  type?: TModalStockOrderType;
+}
 
-export interface IModalStockOrderProps extends IDataTestidProp {
-  selectStockOrderId: number;
-  typeOpen?: string;
+export interface IModalStockOrderEmit {
+  (e: 'unmount-close'): void;
 }
 
 export interface IModalWorkersForIzdProps extends IDataTestidProp {
@@ -89,4 +95,10 @@ export interface IOperationPathInfoProps extends IDataTestidProp {
 
 export interface ISelectTypeComingProps extends IDataTestidProp {
   typeComing: TypeComing;
+}
+
+export interface ITableStockOrderItemsPros {
+  isEdit?: boolean;
+  items: IModelStockOrderItem[];
+  numberOrder: string;
 }

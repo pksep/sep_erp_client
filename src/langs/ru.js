@@ -250,5 +250,40 @@ export default {
     [MonthEnum.october]: 'Октябрь',
     [MonthEnum.november]: 'Ноябрь',
     [MonthEnum.december]: 'Декабрь'
+  },
+  orderFilterTable: {
+    table: {
+      headers: {
+        order: 'Заказ покупателя из задач на отгрузку',
+        urgentDate: 'Дата по срочности',
+        planeDate: 'Дата плановой отгрузки'
+      },
+      placeholder: {
+        search: 'Поиск по номеру заказа'
+      }
+    },
+    tooltip: {
+      resetLabel: 'Сначала нужно выбрать позицию',
+      table: {
+        headers: {
+          product: 'Изделие',
+          buyer: 'Покупатель'
+        }
+      }
+    }
+  },
+  stockOrder: {
+    modal: {
+      complectTable: {
+        headers: {
+          number: '№ заказа',
+          designation: 'Обозначение',
+          name: 'Наименование',
+          status: 'Статус',
+          numberInOrder: 'Кол-во в задании',
+          numberDone: 'Кол-во сделанных'
+        }
+      }
+    }
   }
 };

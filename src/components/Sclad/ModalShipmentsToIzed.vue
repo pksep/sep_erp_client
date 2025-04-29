@@ -228,13 +228,10 @@
     />
     <ModalWorker
       :select-stock-order-id="state.selectScladOrderId"
-      v-if="state.selectScladOrderId"
-      :key="state.keyScladOrder"
+      :open="state.isShowModalScladOrder"
       :acess="props.acess"
       :data-testid="`ModalShipmentsToIzed-ModalWorker${state.shipmentsId}`"
-      @unmount-update-treatment="unmountUpdateTreatment"
-      @unmount-delete-treatment="unmountDeleteTreatment"
-      @unmount-delete-stock-order="unmountDeleteStockOrder"
+      @unmount-close="unmountCloseScladShipments"
     />
     <ModalNeedShipmentsToSclad
       :id="props.id"
@@ -282,6 +279,7 @@ const state = reactive({
   allKolvoLeftToDo: 0,
 
   selectScladOrderId: null,
+  isShowModalScladOrder: false,
   keyScladOrder: random(1, 999),
   loader: true,
 
@@ -329,6 +327,11 @@ const openScladShipments = (work: any): void => {
   if (!work?.stock_order?.id) return;
   state.selectScladOrderId = work.stock_order.id;
   state.keyScladOrder = random(1, 999);
+  state.isShowModalScladOrder = true;
+};
+
+const unmountCloseScladShipments = (): void => {
+  state.isShowModalScladOrder = false;
 };
 
 const computedShipments = async (): Promise<void> => {
