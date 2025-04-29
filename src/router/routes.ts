@@ -127,13 +127,15 @@ export const routes: RouteRecordRaw[] = [
     path: '/metalloworking/operation-metall/:operation/:name_operation',
     name: 'Операции Металлообработки',
     component: OparationDetalMetalloworking,
-    props: true
+    props: true,
+    beforeEnter: changeMeta
   },
   {
     path: '/assembly/operation-assemble/:operation/:name_operation',
     name: 'Операции сборки',
     component: OparationDetalAssembly,
-    props: true
+    props: true,
+    beforeEnter: changeMeta
   },
   {
     path: '/scladtrash',
