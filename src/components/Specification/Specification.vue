@@ -70,6 +70,9 @@
       @respons-cbed="responsCbed"
       :get-list-cbed="true"
       :list-cbed="state.listCbed"
+      :relative-cbed-id="
+        props.type === ActionEntityTypes.cbed ? Number(route.params?.id) : null
+      "
       @unmount="state.show.createCbed = false"
     />
     <ModalBaseDetal
@@ -113,6 +116,9 @@ import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { toPascalCase } from '@/utils';
 import { ISpecificationEmit } from './interfaces/interfaces';
 import { specificationItemsType } from '@/extensions/interface/interface';
+import { useRoute } from 'vue-router';
+
+const route = useRoute();
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
