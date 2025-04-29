@@ -182,6 +182,7 @@
 import { onBeforeMount, reactive, watchEffect } from 'vue';
 import { IBaseModalProps, IListType } from './interfaces/interfaces';
 import { UnitsEnum } from '@sep-erp-server/zod-shared';
+import { showMessage } from '@/utils';
 
 const emits = defineEmits(['unmount', 'response', 'setIgnoreIds']);
 const selected = defineModel();

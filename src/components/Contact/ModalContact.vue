@@ -25,6 +25,7 @@
             </div>
           </div>
         </div>
+
         <div class="contact-modal-content__inputs" v-if="state.isEdit">
           <div class="contact-modal-content__inputs__attention">
             <label
@@ -32,7 +33,8 @@
               for="attention"
               >Выделить в поиске
             </label>
-            <YCheckbox size="big" v-model="state.obj.attention" />
+
+            <YCheckbox v-model="state.obj.attention" />
           </div>
 
           <h4>ФИО</h4>
@@ -50,15 +52,16 @@
           />
         </div>
 
-        <h4>Реквизиты</h4>
+        <h4>Контактные данные</h4>
         <RequisiteTable
           :editable="state.isEdit"
           v-model="state.obj.requisites"
         />
-        <h4>Примечание</h4>
+        <h4>Описание/Примечание</h4>
         <YTextarea
           class="contact-modal-content__textarea initial"
           v-model="state.obj.description"
+          :placeholder="primetchPlaceholder"
           :readonly="!state.isEdit"
         />
 
@@ -68,17 +71,30 @@
           v-model="state.obj.companies"
         />
       </div>
-      <div class="contact-modal__buttons" v-if="!state.isEdit">
-        <YButton type="outline" @click="closeModal">Отменить</YButton>
-        <YButton @click="state.isEdit = true">Редактировать</YButton>
-        <YButton v-if="false">Добавить</YButton>
-      </div>
 
-      <div class="contact-modal__buttons" v-else>
-        <YButton type="outline" @click="cancelEdit">Отменить</YButton>
-        <YButton @click="saveContact">{{
-          state.action === ActionsEnum.create ? 'Создать' : 'Сохранить'
-        }}</YButton>
+      <div class="contact-modal__buttons">
+        <template v-if="!state.isEdit">
+          <YButton type="outline" autofocus @click="closeModal"
+            >Отменить</YButton
+          >
+
+          <YButton @click="state.isEdit = true">
+            <template #left-icon>
+              <YIcon :width="16" :height="16" name="editing" />
+            </template>
+
+            <template #default> Редактировать </template>
+          </YButton>
+
+          <YButton v-if="false">Добавить</YButton>
+        </template>
+
+        <template v-else>
+          <YButton type="outline" @click="cancelEdit">Отменить</YButton>
+          <YButton @click="saveContact">{{
+            state.action === ActionsEnum.create ? 'Создать' : 'Сохранить'
+          }}</YButton>
+        </template>
       </div>
     </div>
 
@@ -101,10 +117,15 @@ import RequisiteTable from '@/components/Contact/RequisiteTable.vue';
 import AttachCompanyComponent from '@/components/Company/AttachCompanyComponent.vue';
 import { CreateContactDtoZodType } from '@sep-erp-server/zod-shared/dist/contact';
 import { UpdateCompanyDtoZodType } from '@sep-erp-server/zod-shared/dist/company';
+import { showMessage } from '@/utils';
 
 const props = withDefaults(defineProps<IModalContact>(), {});
 
 const contactStore = useContactsStore();
+
+const primetchPlaceholder = computed(() =>
+  state.isEdit ? 'Введите примечание' : 'Отсутствует'
+);
 
 const state = reactive({
   openModal: false,
@@ -120,6 +141,7 @@ onMounted(async () => {
     await contactStore.fetchOneContact(props.id);
     await contactStore.fetchIncludesContact(props.id, ['companies']);
     state.obj = JSON.parse(JSON.stringify(state.contact));
+    sortFirstRequisites();
   } else {
     state.action = ActionsEnum.create;
     state.isEdit = true;
@@ -131,19 +153,13 @@ onMounted(async () => {
       requisites: [
         {
           title: {
+            type: 'address'
+          },
+          value: ''
+        },
+        {
+          title: {
             type: 'phone'
-          },
-          value: ''
-        },
-        {
-          title: {
-            type: 'email'
-          },
-          value: ''
-        },
-        {
-          title: {
-            type: 'telegram'
           },
           value: ''
         },
@@ -155,7 +171,7 @@ onMounted(async () => {
         },
         {
           title: {
-            type: 'address'
+            type: 'email'
           },
           value: ''
         }
@@ -180,9 +196,38 @@ const closeModal = () => {
   }, 100);
 };
 
+const sortFirstRequisites = (): void => {
+  const firstSort = ['address', 'phone', 'website', 'email', 'telegram'];
+
+  if (state.obj?.requisites) {
+    const sortedRequisites = state.obj.requisites.sort((a, b) => {
+      const indexA = firstSort.indexOf(a.title.type);
+      const indexB = firstSort.indexOf(b.title.type);
+
+      // Если элемент не найден, отправляем его в конец
+      const safeIndexA = indexA === -1 ? Infinity : indexA;
+      const safeIndexB = indexB === -1 ? Infinity : indexB;
+
+      return safeIndexA - safeIndexB;
+    });
+
+    state.obj.requisites = sortedRequisites;
+  }
+};
+
 const saveContact = async (): Promise<void> => {
+  const initial = state.obj.initial.trim();
+  if (initial === '') {
+    showMessage('', 'ФИО не может быть пустым', 'w');
+    return;
+  }
+  if (initial.length <= 2) {
+    showMessage('', 'ФИО должно содержать минимум 3 символа', 'w');
+    return;
+  }
+
   const data: CreateContactDtoZodType = {
-    initial: state.obj.initial,
+    initial,
     position: state.obj.position || '',
     description: state.obj.description || '',
     attention: state.obj.attention,
@@ -231,28 +276,27 @@ const cancelEdit = (): void => {
 .right-menu-modal {
   width: 587px;
   height: 100%;
-  display: grid;
+  position: relative;
 
   & .contact-modal {
     width: 100%;
     height: 100%;
-    padding: 30px 0 30px 30px;
+    padding: 30px 30px 30px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    justify-content: space-between;
 
     & .contact-modal-content {
-      outline: none;
-      padding: 0 30px 0 0;
       width: 100%;
       display: grid;
-      height: calc(100vh - 180px);
       align-content: start;
-      overflow: scroll;
-
       & .contact-modal-content__inputs {
         & .contact-modal-content__inputs__attention {
           display: inline-grid;
           grid-auto-flow: column;
           align-items: center;
-          gap: 5px;
+          gap: 10px;
           height: 30px;
           margin-top: 12px;
           margin-bottom: 2px;
@@ -302,6 +346,7 @@ const cancelEdit = (): void => {
 
         & .short-information__information {
           margin: 0;
+          gap: 5px;
         }
       }
 
@@ -319,10 +364,11 @@ const cancelEdit = (): void => {
     }
 
     & .contact-modal__buttons {
-      margin-top: 30px;
-      margin-right: 35px;
+      position: sticky;
+      bottom: 30px;
       box-shadow: 0 0 22px 0 #00000012;
       padding: 15px;
+      background-color: var(--white);
       border-radius: 10px;
       display: flex;
       justify-content: center;
@@ -359,5 +405,10 @@ const cancelEdit = (): void => {
 
 :deep(.table-yui-kit__tbody .select-list-yui-kit__current) {
   height: 30px;
+}
+:deep(
+    fieldset.input-yui-kit.contact-modal-content__textarea .input-yui-kit__input
+  ) {
+  height: 118px;
 }
 </style>

@@ -134,24 +134,33 @@ p {
       gap: 5px;
 
       & > div {
-        height: 28px;
         border-radius: 3px;
         display: flex;
         align-items: center;
         gap: 5px;
         padding: 3px;
 
-        &:hover {
-          background-color: var(--blue18);
-        }
+        font-size: 14px;
 
         & svg {
           color: var(--grey4);
           flex-shrink: 0;
 
+          opacity: 0;
+
+          transition: all 0.2s ease-in-out;
+
           &:hover {
             cursor: pointer;
             color: var(--blue1);
+          }
+        }
+
+        &:hover {
+          background-color: var(--blue18);
+
+          & svg {
+            opacity: 1;
           }
         }
       }
