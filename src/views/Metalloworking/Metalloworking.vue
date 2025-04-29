@@ -35,10 +35,11 @@
     </div>
     <div class="metalloworking__main">
       <OrderFilter
-        :access-type-entity="[OrderTypeEnum.buyer]"
         is-single
+        :type-entity="state.typeOrder"
         class="metalloworking__filter"
         @unmount-select="unmountSelectShipments"
+        @unmount-type="unmountChangeTypeOrder"
       />
 
       <div
@@ -648,11 +649,13 @@ import AvaTable from '@/UI/AvaTable';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import { useShipmentStore } from '@/stores/shipments';
+import { useStockOrderStore } from '@/stores/stock-order';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
 const shipmentsStore = useShipmentStore();
+const stockOrderStore = useStockOrderStore();
 const state = reactive({
   currentPage: 0,
   detalIds: [],
@@ -664,6 +667,7 @@ const state = reactive({
   key_operation_m: null,
   shipmentKey: null,
   selectShipmentId: null,
+  typeOrder: OrderTypeEnum.buyer,
   keyOperationPathModal: null,
   metaloworking_props: null,
 
@@ -927,6 +931,10 @@ const clearPaginationData = () => {
   state.searchString = '';
 };
 
+const unmountChangeTypeOrder = (type: OrderTypeEnum): void => {
+  state.typeOrder = type;
+};
+
 const unmountSelectShipments = async (id: number | null) => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
@@ -934,10 +942,19 @@ const unmountSelectShipments = async (id: number | null) => {
     parentType: null,
     parentId: null
   };
-  state.selectShipmentId = id;
   state.responsibleUserId = null;
-
-  state.detalIds = await getIdsDetalsShipments(id);
+  if (id) {
+    if (state.typeOrder === OrderTypeEnum.buyer) {
+      state.selectShipmentId = id;
+      state.detalIds = await getIdsDetalsShipments(id);
+    } else {
+      state.selectShipmentId = null;
+      state.detalIds = await getIdsDetalsStockOrder(id);
+    }
+  } else {
+    state.detalIds = [];
+    state.selectShipmentId = null;
+  }
   clearPaginationData();
   await updateData();
   state.loader = false;
@@ -950,6 +967,20 @@ const getIdsDetalsShipments = async (idShipment: number): Promise<number[]> => {
 
   if (res.detals) {
     ids = res.detals.map(detal => detal.id);
+  }
+
+  return ids;
+};
+
+const getIdsDetalsStockOrder = async (
+  idStockOrder: number
+): Promise<number[]> => {
+  let ids: number[] = [];
+
+  const res = await stockOrderStore.fetchOneStockOrder(idStockOrder);
+
+  if (res.items) {
+    ids = res.items.map(item => item.detal.id);
   }
 
   return ids;

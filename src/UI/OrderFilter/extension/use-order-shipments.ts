@@ -22,7 +22,7 @@ const useOrderShipments = (
   const searchString = ref<string>('');
   const page = ref<number>(1);
   const attributes = ref<string[]>(['buyerName', 'productName']);
-  const modelsInclude = ref<string>();
+  const modelsInclude = ref<string>(`['detal']`);
 
   const state = ref<{
     isScrolling: boolean;
@@ -69,7 +69,7 @@ const useOrderShipments = (
       allFilesLength: getShipments.value.length,
       state: state,
       scrollElement: options.scrollSelector,
-      el: document
+      doc: document
     });
   };
 

@@ -21,6 +21,7 @@ const useOrderStorage = (
 
   const searchString = ref<string>('');
   const page = ref<number>(1);
+  const modelsInclude = ref<string>(`["detal"]`);
 
   const state = ref<{
     isScrolling: boolean;
@@ -39,9 +40,11 @@ const useOrderStorage = (
   );
 
   const fetchAllStockOrdersWithPagination = async (): Promise<any> => {
-    const res = await useStorage.fetchAllStockOrdersWithPagination({
+    const res = await useStorage.fetchAllStockOrdersPagination({
+      archive: false,
+      currentPage: page.value,
       searchString: searchString.value,
-      page: page.value
+      modelsInclude: modelsInclude.value
     });
 
     return res;
@@ -60,7 +63,7 @@ const useOrderStorage = (
       allFilesLength: getStockOrders.value.length,
       state: state,
       scrollElement: options.scrollSelector,
-      el: document
+      doc: document
     });
   };
 
