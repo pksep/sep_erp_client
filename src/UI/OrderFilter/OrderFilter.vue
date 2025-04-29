@@ -124,6 +124,8 @@ watch(
   cursor: pointer;
 
   transition: all 0.2s ease;
+
+  user-select: none;
 }
 .order-filter_open .order-filter__header {
   color: var(--blue1);
