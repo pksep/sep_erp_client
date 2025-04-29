@@ -543,7 +543,7 @@ const callPagination = (event: Event) => {
     event,
     fetchFunction: paginationFetch,
     filesCount: state.getMarksCount,
-    allFilesLength: state.getMarks.length,
+    itemsLength: state.getMarks.length,
     state: state,
     scrollElement: '.result-work__table-scroll'
   });

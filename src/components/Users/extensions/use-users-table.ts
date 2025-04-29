@@ -61,8 +61,8 @@ const useUsersTable = () => {
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      filesCount: getUsersCount.value,
-      allFilesLength: getUsersPaginate.value.length,
+      itemsCount: getUsersCount.value,
+      itemsLength: getUsersPaginate.value.length,
       state: state,
       scrollElement: '.scroll-wrapper__slot'
     });

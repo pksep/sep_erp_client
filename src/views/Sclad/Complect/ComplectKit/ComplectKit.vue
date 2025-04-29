@@ -924,8 +924,8 @@ const callPaginationAssmeble = event => {
   handleScroll({
     event,
     fetchFunction: paginationAssembleFetch,
-    filesCount: state.getAssemblesCount,
-    allFilesLength: state.getAssembles.length,
+    itemsCount: state.getAssemblesCount,
+    itemsLength: state.getAssembles.length,
     state: state,
     scrollElement: '.table-scroll__listener'
   });

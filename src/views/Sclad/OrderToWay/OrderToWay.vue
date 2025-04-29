@@ -358,8 +358,8 @@ const callPagination = event => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.getStockOrdersCount,
-    allFilesLength: state.getStockOrders.length,
+    itemsCount: state.getStockOrdersCount,
+    itemsLength: state.getStockOrders.length,
     state: state,
     scrollElement: '.scroll-table'
   });

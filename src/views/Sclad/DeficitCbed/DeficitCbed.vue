@@ -587,8 +587,8 @@ const callPagination = (event: Event): void => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
-    filesCount: state.allCbedCount,
-    allFilesLength: state.allCbed.length,
+    itemsCount: state.allCbedCount,
+    itemsLength: state.allCbed.length,
     state: state,
     scrollElement: '.deficit-cbed__scroll-table'
   });
