@@ -21,11 +21,13 @@
           <thead class="table-yui-kit__thead table-file-head">
             <tr class="table-yui-kit__tr">
               <th class="table-yui-kit__th colored center" width="52">
-                <YCheckbox
-                  size="small"
-                  @update:modelValue="checked => checkFileAll(checked)"
-                  :modelValue="isCheckedAll()"
-                />
+                <div class="table-yui-kit__wrapp">
+                  <YCheckbox
+                    size="small"
+                    @update:modelValue="checked => checkFileAll(checked)"
+                    :modelValue="isCheckedAll()"
+                  />
+                </div>
               </th>
               <th class="table-yui-kit__th colored" width="677">
                 Наименование
@@ -61,11 +63,13 @@
               @click="checkCompany(company)"
             >
               <td class="table-yui-kit__td center" width="52" @click.stop>
-                <YCheckbox
-                  size="small"
-                  @update:modelValue="checkCompany(company)"
-                  :modelValue="isChecked(company.id)"
-                />
+                <div class="table-yui-kit__wrapper">
+                  <YCheckbox
+                    size="small"
+                    @update:modelValue="checkCompany(company)"
+                    :modelValue="isChecked(company.id)"
+                  />
+                </div>
               </td>
               <td class="table-yui-kit__td" width="677">
                 {{ company.name
@@ -342,5 +346,11 @@ table.table-yui-kit td.table-yui-kit__td {
 
 table.table-yui-kit td.table-yui-kit__td div.badges > div {
   margin: 0;
+}
+
+.table-yui-kit__wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 </style>
