@@ -286,7 +286,7 @@ const state = reactive({
   izdels: null,
   modalNeedShipKey: null
 });
-const { sortedShipmentsAndWorkings, counAllKolvoIzd, recalculateScladOrders } =
+const { sortedShipmentsAndWorkings, counAllKolvoIzd } =
   useShipmentsForIzd(state);
 
 const destroyModalF = (): void => {
