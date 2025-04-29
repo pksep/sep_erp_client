@@ -98,11 +98,8 @@ import {
 } from '@/UI/OrderFilter/interface';
 import OrderFilterTableRow from '@/UI/OrderFilter/OrderFilterTableRow.vue';
 import changeStyleProperties from '@/utils/changeStyleProperties';
-/**
- * ! импорт нужно поменять при публикации sep-yui
- */
-import { TableNew } from 'local-packages/sep-yui/dist';
 import { debounce } from 'lodash';
+import { TableNew } from 'sep-yui';
 import {
   ComponentInternalInstance,
   computed,
@@ -164,7 +161,11 @@ const unmountSelect = (
 ): void => {
   if (state.selectedIds) {
     if (isSelected) {
-      state.selectedIds.push(item.id);
+      if (props.isSingle) {
+        state.selectedIds = [item.id];
+      } else {
+        state.selectedIds.push(item.id);
+      }
     } else {
       state.selectedIds = state.selectedIds.filter(id => id !== item.id);
     }

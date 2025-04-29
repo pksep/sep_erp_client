@@ -29,6 +29,7 @@
       :selected-ids="state.selectedIds"
       :is-show-vertical-scroll
       :items
+      :is-single
       @unmount-click="unmountClick"
       @unmount-select="unmountSelect"
       @unmount-search="unmountSearch"

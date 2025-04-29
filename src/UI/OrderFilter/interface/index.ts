@@ -16,6 +16,7 @@ export interface IOrderFilterTableItemWithSelect extends IOrderFilterTableItem {
 export interface IOrderFilterTableProps {
   items: IOrderFilterTableItem[];
   selectedIds?: number[];
+  isSingle?: boolean;
   isShowVerticalScroll?: boolean;
 }
 
@@ -64,10 +65,11 @@ export interface IOrderFilterProps {
   selectedIds?: number[];
   isShowVerticalScroll?: boolean;
   accessTypeEntity?: OrderTypeEnum[];
+  isSingle?: boolean;
 }
 
 export interface IOrderFilterEmit {
-  (e: 'unmount-select', ids: number[]): void;
+  (e: 'unmount-select', ids: number[] | number | null): void;
   (e: 'unmount-type', typeEntity: OrderTypeEnum): void;
 }
 

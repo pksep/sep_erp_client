@@ -25,6 +25,7 @@
       :selected-ids
       :is-show-vertical-scroll
       :access-type-entity
+      :is-single
       v-model="state.typeEnity"
       class="order-filter__settings"
       @unmount-select="unmountSelect"
@@ -66,7 +67,15 @@ const state = reactive<{
 });
 
 const unmountSelect = (ids: number[]): void => {
-  emit('unmount-select', ids);
+  if (!props.isSingle) {
+    emit('unmount-select', ids);
+  } else {
+    if (ids[0]) {
+      emit('unmount-select', ids[0]);
+    } else {
+      emit('unmount-select', null);
+    }
+  }
 };
 
 const handleClick = (): void => {

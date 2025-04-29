@@ -36,6 +36,7 @@
     <div class="metalloworking__main">
       <OrderFilter
         :access-type-entity="[OrderTypeEnum.buyer]"
+        is-single
         class="metalloworking__filter"
         @unmount-select="unmountSelectShipments"
       />
@@ -646,10 +647,12 @@ import {
 import AvaTable from '@/UI/AvaTable';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
+import { useShipmentStore } from '@/stores/shipments';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();
+const shipmentsStore = useShipmentStore();
 const state = reactive({
   currentPage: 0,
   detalIds: [],
@@ -924,18 +927,32 @@ const clearPaginationData = () => {
   state.searchString = '';
 };
 
-const unmountSelectShipments = async (ids: number[]) => {
+const unmountSelectShipments = async (id: number | null) => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
   state.parentData = {
     parentType: null,
     parentId: null
   };
-  state.selectShipmentId = ids;
+  state.selectShipmentId = id;
   state.responsibleUserId = null;
+
+  state.detalIds = await getIdsDetalsShipments(id);
   clearPaginationData();
   await updateData();
   state.loader = false;
+};
+
+const getIdsDetalsShipments = async (idShipment: number): Promise<number[]> => {
+  const res = await shipmentsStore.fetchAllIzdToShipments(idShipment);
+
+  let ids: number[] = [];
+
+  if (res.detals) {
+    ids = res.detals.map(detal => detal.id);
+  }
+
+  return ids;
 };
 
 const paginationFetch = async () => {
