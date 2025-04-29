@@ -196,7 +196,7 @@
               class="center"
               data-testid="Executive-PlanTable-SubRow-DateBuild"
             >
-              {{ emPosition.date_build }}
+              {{ dateToFormat(emPosition.date_build) }}
             </td>
             <td
               class="center"
@@ -281,7 +281,7 @@ const props = withDefaults(defineProps<IExecutiveProps>(), {});
 
 const state = reactive({
   getPlanSelected: computed(() => props.task.workingPosition),
-
+  description: '',
   markModalKey: null,
   selectOperation: null,
   selectProductionOperation: null,

@@ -184,7 +184,6 @@ onMounted(async () => {
     display: grid;
     justify-items: left;
     gap: 15px;
-    padding: 30px;
 
     & > h3 {
       margin: 0;
@@ -200,12 +199,15 @@ onMounted(async () => {
       line-height: 21.78px;
     }
   }
+}
 
-  & .modal-companies-content:after {
-    content: '';
-    display: block;
-    height: 97px;
-  }
+.modal-companies__content {
+  position: relative;
+  padding: 30px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
 }
 
 table.table-yui-kit {
@@ -244,14 +246,17 @@ table.table-yui-kit {
 }
 
 .base-modal__section-button-return {
+  position: sticky;
+  bottom: 30px;
   display: grid;
   place-content: center;
   grid-auto-flow: column;
   background: var(--white);
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
+  border-radius: 10px;
   gap: 20px;
-  width: 1056px;
+  width: 100%;
 }
 
 .center {

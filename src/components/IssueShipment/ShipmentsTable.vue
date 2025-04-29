@@ -216,7 +216,7 @@
                     function: () => openDescription(shipments.description)
                   },
                   {
-                    value: 'Накладной на комплектация',
+                    value: 'Накладной на комплектацию',
                     function: () => openWaybillModal(shipments)
                   }
                 ]"
@@ -335,10 +335,10 @@
                 :data-testid="`${props.dataTestid}-CircleProgress-Wrapper`"
               >
                 <YCircularProgress
-                  :percent="shipments?.lvl_complectation"
+                  :percent="shipments?.lvl_complectation || 0"
                   :data-testid="`${props.dataTestid}-CircleProgress`"
                 />
-                {{ shipments?.lvl_complectation + '%' }}
+                {{ (shipments?.lvl_complectation || 0) + '%' }}
               </div>
             </td>
             <td

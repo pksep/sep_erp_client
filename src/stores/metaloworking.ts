@@ -4,8 +4,6 @@ import { GetMetaloworkingByOperationPaginationDto } from './dto/metalloworking/g
 import { UpdateMetalloWorkingMarkDto } from './dto/metalloworking/update-metalloworking-mark.dto';
 import { GetMetaloworkingComingDto } from './dto/metalloworking/metaloworking-coming.dto';
 import {
-  comparison,
-  toFormatString,
   returnKolvoCreateWorking,
   precentWorksAsOperation
 } from '@sep-erp-server/zod-shared';
@@ -270,29 +268,6 @@ export const useMetalworkingStore = defineStore('metalworking', {
             .toLowerCase()
             ?.indexOf(str.toLowerCase(), 0) != -1
       );
-    },
-    // Сортировка результат работ по дате
-    filterRangeResultM(range) {
-      if (!this._middlewareDate.length)
-        this._middlewareDate = this._metaloworkings;
-
-      const start = new Date(range.start).toLocaleDateString('ru-RU');
-      const end = new Date(range.end).toLocaleDateString('ru-RU');
-      this._metaloworkings = this._middlewareDate.filter(el => {
-        if (
-          comparison(start, el.mark.date_build, '<=') &&
-          comparison(end, el.mark.date_build, '>=')
-        )
-          return el;
-      });
-    },
-    filterResultDateBuild() {
-      this._metaloworkings = this._metaloworkings.sort((a, b) => {
-        return (
-          new Date(toFormatString(b?.mark.date_build)).getTime() -
-          new Date(toFormatString(a?.mark.date_build)).getTime()
-        );
-      });
     }
   }
 });

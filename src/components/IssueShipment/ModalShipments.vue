@@ -180,7 +180,7 @@
             Позиции по Счету:
           </h4>
           <ShipmentsTable
-            :shipments="[state.getOneShipments, ...state.childrens]"
+            :shipments="state.childrens"
             in-modal
             :data-testid="`${props.dataTestid}-ShipmentsTable`"
           />
@@ -363,13 +363,12 @@ const childrenSord = async id => {
 
     if (childrens) {
       state.shComplits = childrens?.sh_complits || [];
-      state.childrens = childrens.childrens;
+      state.childrens = [childrens, ...childrens.childrens];
     } else {
       state.childrens = [result];
     }
-    if (result.id !== childrens.id) {
-      state.childrens.unshift(childrens);
-    }
+    console.log(result);
+    console.log(childrens);
   } catch (err) {
     console.error(err, 'shipments modal beforeCreateF');
   }

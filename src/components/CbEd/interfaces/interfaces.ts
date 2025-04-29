@@ -8,7 +8,7 @@ export interface IModalBaseCbedProps extends IDataTestidProp {
   getListCbed?: boolean;
   listCbed?: IListCbedType[];
   get_one?: boolean;
-  relativeCbedId?: number;
+  relativeCbedId: number;
 }
 
 export interface IModalCbedProps extends IDataTestidProp {

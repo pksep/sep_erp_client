@@ -226,6 +226,7 @@
     :instan-material="1"
     get-one-material
     :data-testid="`${props.dataTestid}-ModalBaseMaterial`"
+    light
   />
 
   <ModalBaseMaterial

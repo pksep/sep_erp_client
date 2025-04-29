@@ -12,6 +12,10 @@ export interface IModalCompany extends IDataTestidProp {
     id?: number;
     viewOnly?: boolean;
 }
+export interface IModalCompanyEmit {
+  (e: 'close'): void;
+  (e: 'unmount-update', id: number): void;
+}
 
 export interface IAttachCompanyComponent extends IDataTestidProp {
     editable?: boolean;

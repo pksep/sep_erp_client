@@ -612,9 +612,11 @@ const updateData = async (id = Number(route.params.id)) => {
     id: state.shipIdForChildren,
     includes: ['childrens']
   });
-  if (childrens)
-    state.childrens = childrens.childrens.filter(el => el.id != shipments.id);
-  state.childrens.push(shipments);
+  if (childrens) {
+    state.childrens = [childrens, ...childrens.childrens];
+  } else {
+    state.childrens = [shipments];
+  }
 };
 
 const changeDatePicter = date => {
@@ -768,12 +770,9 @@ onMounted(async () => {
       includes: ['childrens']
     });
     if (childrens) {
-      state.childrens = childrens.childrens.filter(
-        el => el.id !== Number(parent_id)
-      );
-    }
-    if (parentShipment?.id !== childrens.id) {
-      state.childrens.unshift(childrens);
+      state.childrens = [childrens, ...childrens.childrens];
+    } else {
+      state.childrens = [parentShipment];
     }
     state.parentShipment = parentShipment;
   }
