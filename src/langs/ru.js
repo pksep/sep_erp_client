@@ -1,270 +1,270 @@
 import { MonthEnum } from '@/utils/enums';
 import {
-  ActionEntityTypes,
-  EnumRequisitesUserType
+    ActionEntityTypes,
+    EnumRequisitesUserType
 } from '@sep-erp-server/zod-shared';
 
 export default {
-  views: {
+    views: {
+        settings: {
+            unitsOfMeasurement: 'Единицы измерения',
+            technologicalProcessOperations: 'Операции технологического процесса',
+            priceHors: 'Стоимость норма-час',
+            uthetWorkTime: 'Учёт рабочего времени'
+        },
+        profile: 'Мой профиль',
+        deficits: {
+            designation: 'Обозначение',
+            name: 'Наименование',
+            dueDate: 'Дата срочности',
+            plannedDeliveryDate: 'Дата плановой отгрузки',
+            deficit: 'Дефицит',
+            potentialStock: 'Пот. по зак. скл.',
+            stock: 'Остаток',
+            status: 'Статус',
+            qwq: 'СВОЕ',
+            minStock: 'Мин. остаток',
+            recommendedStock: 'Рек. остаток',
+            timeNormPerUnit: 'Норма времени на одну единицу',
+            orderedForProduction: 'Заказано на производстве',
+            actualStock: 'Реальный остаток'
+        }
+    },
+    roles: {
+        title: {
+            base: 'Базы',
+            production: 'Произвоство',
+            storage: 'Склад',
+            others: 'Остальное',
+            settings: 'Настройки'
+        }
+    },
+    sclad: {
+        deficit: 'Дефицит Продукции',
+        assemblies: 'Дефицит сборочных единиц',
+        partsDeficit: 'Дефицит Деталей',
+        balances: 'Остатки продукции, сборок и деталей на складе',
+        revision: 'Ревизия',
+        movement: 'Движение Изд, СБ, Д',
+        materialdeficit: 'Дефицит материалов',
+        balancesInStock: 'Остатки материалов на складе',
+        suppliers: 'Заказаны у поставщиков',
+        transit: 'Заказано / в пути',
+        shipped: 'Отгруженные заказы',
+        metalworking: 'Заказ склада на Металлообработку',
+        stockOrder: 'Заказ склада на Сборку',
+        consumption: 'Среднестатистическое потребление / Расход ВСЕГО',
+        racks: 'Стеллажи',
+        warehouse: 'Приход на склад от поставщиков и производства',
+        consumptionFromWarehouse: 'Расход со склада',
+        office: 'Перемещение: склад / производство / офис',
+        wasteWarehouse: 'Склад отходов',
+        shipmentTasks: 'Задачи на отгрузку',
+        shortageOnPlan: 'Дефицит материалов на план (металлообработка)',
+        deficitPerPlan: 'Дефицит материалов на план (сборка)',
+        profileCutting: 'Резка круга / профиля',
+        sheetCutting: 'Резка листа',
+        assemblyMetalworking: 'Комплектация Металлообработки',
+        kittingPerPlan: 'Комплектация сборок на план',
+        kittingToPlan: 'Комплектация Изделей на план',
+        sets: 'Скомплектованные наборы',
+        productWarehouse: 'Склад продукции',
+        materialsWarehouse: 'Склад Материалы',
+        planRequirements: 'Потребности на план',
+        metalworkingEquipment: 'Комплектация Металлообработки',
+        assemblyAndProduct: 'Комплектация Сборок и Изделий',
+        onlineBoard: 'Онлайн табло'
+    },
     settings: {
-      unitsOfMeasurement: 'Единицы измерения',
-      technologicalProcessOperations: 'Операции технологического процесса',
-      priceHors: 'Стоимость норма-час',
-      uthetWorkTime: 'Учёт рабочего времени'
+        staff: 'Сотрудники',
+        measurement: 'Eдиницы измерения',
+        blanks: 'Базы материалов. мат. для заготовок',
+        purchased: 'База материалов. покупные детали',
+        consumables: 'Базы материалов. расходные материалы',
+        processOperations: 'Операции технологического процесса',
+        equipment: 'База инструмента и оснастки',
+        equipmentBase: 'База оборудования',
+        nonProduction: 'База непроизв. техники и инвентаря',
+        shortage: 'Дефицит на складе',
+        workingTime: 'Учет рабочего времени',
+        roles: 'Роли пользователей',
+        positions: 'Должности сотрудников',
+        library: 'Разделы библиотеки',
+        hourlyRate: 'Стоимость норма-часа',
+        settings: 'Сохранение баз данных, настроек, истории действий',
+        action: 'История действий'
     },
-    profile: 'Мой профиль',
-    deficits: {
-      designation: 'Обозначение',
-      name: 'Наименование',
-      dueDate: 'Дата срочности',
-      plannedDeliveryDate: 'Дата плановой отгрузки',
-      deficit: 'Дефицит',
-      potentialStock: 'Пот. по зак. скл.',
-      stock: 'Остаток',
-      status: 'Статус',
-      qwq: 'СВОЕ',
-      minStock: 'Мин. остаток',
-      recommendedStock: 'Рек. остаток',
-      timeNormPerUnit: 'Норма времени на одну единицу',
-      orderedForProduction: 'Заказано на производстве',
-      actualStock: 'Реальный остаток'
-    }
-  },
-  roles: {
-    title: {
-      base: 'Базы',
-      production: 'Произвоство',
-      storage: 'Склад',
-      others: 'Остальное',
-      settings: 'Настройки'
-    }
-  },
-  sclad: {
-    deficit: 'Дефицит Продукции',
-    assemblies: 'Дефицит Сборочных Единиц',
-    partsDeficit: 'Дефицит Деталей',
-    balances: 'Остатки продукции, сборок и деталей на складе',
-    revision: 'Ревизия',
-    movement: 'Движение Изд, СБ, Д',
-    materialdeficit: 'Дефицит материалов',
-    balancesInStock: 'Остатки материалов на складе',
-    suppliers: 'Заказаны у поставщиков',
-    transit: 'Заказано / в пути',
-    shipped: 'Отгруженные заказы',
-    metalworking: 'Заказ склада на Металлообработку',
-    stockOrder: 'Заказ склада на Сборку',
-    consumption: 'Среднестатистическое потребление / Расход ВСЕГО',
-    racks: 'Стеллажи',
-    warehouse: 'Приход на склад от поставщиков и производства',
-    consumptionFromWarehouse: 'Расход со склада',
-    office: 'Перемещение: склад / производство / офис',
-    wasteWarehouse: 'Склад отходов',
-    shipmentTasks: 'Задачи на отгрузку',
-    shortageOnPlan: 'Дефицит материалов на план (металлообработка)',
-    deficitPerPlan: 'Дефицит материалов на план (сборка)',
-    profileCutting: 'Резка круга / профиля',
-    sheetCutting: 'Резка листа',
-    assemblyMetalworking: 'Комплектация Металлообработки',
-    kittingPerPlan: 'Комплектация сборок на план',
-    kittingToPlan: 'Комплектация Изделей на план',
-    sets: 'Скомплектованные наборы',
-    productWarehouse: 'Склад продукции',
-    materialsWarehouse: 'Склад Материалы',
-    planRequirements: 'Потребности на план',
-    metalworkingEquipment: 'Комплектация Металлообработки',
-    assemblyAndProduct: 'Комплектация Сборок и Изделий',
-    onlineBoard: 'Онлайн табло'
-  },
-  settings: {
-    staff: 'Сотрудники',
-    measurement: 'Eдиницы измерения',
-    blanks: 'Базы материалов. мат. для заготовок',
-    purchased: 'База материалов. покупные детали',
-    consumables: 'Базы материалов. расходные материалы',
-    processOperations: 'Операции технологического процесса',
-    equipment: 'База инструмента и оснастки',
-    equipmentBase: 'База оборудования',
-    nonProduction: 'База непроизв. техники и инвентаря',
-    shortage: 'Дефицит на складе',
-    workingTime: 'Учет рабочего времени',
-    roles: 'Роли пользователей',
-    positions: 'Должности сотрудников',
-    library: 'Разделы библиотеки',
-    hourlyRate: 'Стоимость норма-часа',
-    settings: 'Сохранение баз данных, настроек, истории действий',
-    action: 'История действий'
-  },
-  leftMenu: {
-    generalPage: 'Главная',
-    products: 'продукция НПО Автомотив',
-    results: 'Результаты работы',
-    library: 'Библиотека',
-    tasks: 'Задачи',
-    unitDatabase: 'База сборочных единиц',
-    partsDatabase: 'База деталей',
-    material: 'База материалов',
-    equipment: 'База инструмента и оснастки',
-    base: 'База оборудования',
-    machinery: 'База техники и инвентаря',
-    supplier: 'База поставщиков',
-    buyer: 'База покупателей',
-    file: 'База файлов',
-    issueShipments: 'Задачи на отгрузку',
-    warehouse: 'Склад',
-    production: 'Производство',
-    actions: 'Действия',
-    scrap: 'Брак',
-    waste: 'Отходы',
-    writeOff: 'Списание',
-    reports: 'Отчеты',
-    reclamation: 'Рекламация',
-    archive: 'Архив',
-    contacts: 'База контактов',
-    companies: 'База компаний'
-  },
-  production: {
-    metalworking: 'Металлообработка',
-    assembly: 'Сборка'
-  },
-  workType: {
-    objectives: 'Задачи',
-    tasksForMe: 'Задачи для меня',
-    tasksFromMe: 'Задачи от меня',
-    followUp: 'Контроль выполнения',
-    companyWideTasks: 'Общецеховые задачи'
-  },
-  workStatus: {
-    data: 'Дата задачи',
-    daysLeft: 'Осталось дней',
-    Source: 'Источник',
-    Controller: 'Контролер',
-    Note: 'Примечание',
-    ExecuteTo: 'Выполнить до',
-    Status: 'Статус'
-  },
-  typeUnits: {
-    'technical units': 'Технические единицы',
-    'economic units': 'Экономические единицы',
-    'volume units': 'Единицы объёма',
-    'area units': 'Единицы площади',
-    'time units': 'Единицы времени',
-    'length units (length l width a height b)':
-      'Единицы длины (Длина L Ширина A Высота B)',
-    'mass units': 'Единицы массы',
-    'quantitative units': 'Количественные единицы'
-  },
-  unitDefignation: {
-    m2: 'м2',
-    d: 'д',
-    m: 'м',
-    mm: 'мм',
-    kg: 'кг',
-    'kg/m3': 'кг/м3',
-    pcs: 'шт',
-    l: 'л',
-    m3: 'м3',
-    'square meter': 'Квадратный метр',
-    day: 'День',
-    meter: 'Метр',
-    millimeter: 'Миллиметр',
-    kilogram: 'Килограмм',
-    'kg per cubic meter': 'Килограмм на кубический метр',
-    piece: 'Штука',
-    liter: 'Литр',
-    'cubic meter': 'Кубический метр',
-    'full record': 'Полная запись',
-    'short record': 'Краткая запись'
-  },
-  entityNames: {
-    all: 'Все',
-    [ActionEntityTypes.product]: 'Изделие',
-    [ActionEntityTypes.cbed]: 'Сборочная единица',
-    [ActionEntityTypes.rack]: 'Стеллаж',
-    [ActionEntityTypes.tools]: 'Инструменты',
-    [ActionEntityTypes.shcomplit]: 'Отгрузка покупателю',
-    [ActionEntityTypes.detal]: 'Деталь',
-    [ActionEntityTypes.equipment]: 'Оборудование',
-    [ActionEntityTypes.provider]: 'Поставщик',
-    [ActionEntityTypes.document]: 'Документ',
-    [ActionEntityTypes.material]: 'Материал',
-    [ActionEntityTypes.instrument]: 'Инструмент',
-    [ActionEntityTypes.tech_process]: 'Технологический процесс',
-    [ActionEntityTypes.buyer]: 'Покупатель',
-    [ActionEntityTypes.inventary]: 'Инвентарь',
-    [ActionEntityTypes.shipment]: 'Задача на отгрузку',
-    [ActionEntityTypes.metaloworking]: 'Металлообработка',
-    [ActionEntityTypes.ass]: 'Сборка',
-    [ActionEntityTypes.assembly_kit]: 'Комплект сборки',
-    [ActionEntityTypes.stock_order]: 'Заказ на склад',
-    [ActionEntityTypes.stock_order_item]: 'Элемент заказа на склад',
-    [ActionEntityTypes.operation]: 'Операция',
-    [ActionEntityTypes.mark]: 'Отметка о выполнении',
-    [ActionEntityTypes.user]: 'Пользователь',
-    [ActionEntityTypes.role]: 'Роль',
-    [ActionEntityTypes.issue]: 'Задача',
-    [ActionEntityTypes.movement_object]: 'Объект перемещения',
-    [ActionEntityTypes.waybill]: 'Приход на склад',
-    [ActionEntityTypes.deliveries]: 'Поставки',
-    [ActionEntityTypes.production_task]: 'Производственная задача',
-    [ActionEntityTypes.type_operation]: 'Тип операции',
-    [ActionEntityTypes.contact]: 'Контакт',
-    [ActionEntityTypes.company]: 'Компания'
-  },
-  staff: {
-    table: {
-      headers: {
-        tabel: 'Табельный номер',
-        jobTitle: 'Должность',
-        fullName: 'ФИО'
-      }
+    leftMenu: {
+        generalPage: 'Главная',
+        products: 'продукция НПО Автомотив',
+        results: 'Результаты работы',
+        library: 'Библиотека',
+        tasks: 'Задачи',
+        unitDatabase: 'База сборочных единиц',
+        partsDatabase: 'База деталей',
+        material: 'База материалов',
+        equipment: 'База инструмента и оснастки',
+        base: 'База оборудования',
+        machinery: 'База техники и инвентаря',
+        supplier: 'База поставщиков',
+        buyer: 'База покупателей',
+        file: 'База файлов',
+        issueShipments: 'Задачи на отгрузку',
+        warehouse: 'Склад',
+        production: 'Производство',
+        actions: 'Действия',
+        scrap: 'Брак',
+        waste: 'Отходы',
+        writeOff: 'Списание',
+        reports: 'Отчеты',
+        reclamation: 'Рекламация',
+        archive: 'Архив',
+        contacts: 'База контактов',
+        companies: 'База компаний'
     },
-    requisites: {
-      [EnumRequisitesUserType.addres]: 'Постоянный адрес',
-      // функция транслита работает только в нижнем регистре
-      [EnumRequisitesUserType.adressProps.toLowerCase()]: 'Адрес по прописке',
-      [EnumRequisitesUserType.email]: 'Эл. почта',
-      [EnumRequisitesUserType.phone]: 'Телефон',
-      [EnumRequisitesUserType.telegram]: 'Телеграм',
-      [EnumRequisitesUserType.other]: 'Остальное'
+    production: {
+        metalworking: 'Металлообработка',
+        assembly: 'Сборка'
+    },
+    workType: {
+        objectives: 'Задачи',
+        tasksForMe: 'Задачи для меня',
+        tasksFromMe: 'Задачи от меня',
+        followUp: 'Контроль выполнения',
+        companyWideTasks: 'Общецеховые задачи'
+    },
+    workStatus: {
+        data: 'Дата задачи',
+        daysLeft: 'Осталось дней',
+        Source: 'Источник',
+        Controller: 'Контролер',
+        Note: 'Примечание',
+        ExecuteTo: 'Выполнить до',
+        Status: 'Статус'
+    },
+    typeUnits: {
+        'technical units': 'Технические единицы',
+        'economic units': 'Экономические единицы',
+        'volume units': 'Единицы объёма',
+        'area units': 'Единицы площади',
+        'time units': 'Единицы времени',
+        'length units (length l width a height b)':
+            'Единицы длины (Длина L Ширина A Высота B)',
+        'mass units': 'Единицы массы',
+        'quantitative units': 'Количественные единицы'
+    },
+    unitDefignation: {
+        m2: 'м2',
+        d: 'д',
+        m: 'м',
+        mm: 'мм',
+        kg: 'кг',
+        'kg/m3': 'кг/м3',
+        pcs: 'шт',
+        l: 'л',
+        m3: 'м3',
+        'square meter': 'Квадратный метр',
+        day: 'День',
+        meter: 'Метр',
+        millimeter: 'Миллиметр',
+        kilogram: 'Килограмм',
+        'kg per cubic meter': 'Килограмм на кубический метр',
+        piece: 'Штука',
+        liter: 'Литр',
+        'cubic meter': 'Кубический метр',
+        'full record': 'Полная запись',
+        'short record': 'Краткая запись'
+    },
+    entityNames: {
+        all: 'Все',
+        [ActionEntityTypes.product]: 'Изделие',
+        [ActionEntityTypes.cbed]: 'Сборочная единица',
+        [ActionEntityTypes.rack]: 'Стеллаж',
+        [ActionEntityTypes.tools]: 'Инструменты',
+        [ActionEntityTypes.shcomplit]: 'Отгрузка покупателю',
+        [ActionEntityTypes.detal]: 'Деталь',
+        [ActionEntityTypes.equipment]: 'Оборудование',
+        [ActionEntityTypes.provider]: 'Поставщик',
+        [ActionEntityTypes.document]: 'Документ',
+        [ActionEntityTypes.material]: 'Материал',
+        [ActionEntityTypes.instrument]: 'Инструмент',
+        [ActionEntityTypes.tech_process]: 'Технологический процесс',
+        [ActionEntityTypes.buyer]: 'Покупатель',
+        [ActionEntityTypes.inventary]: 'Инвентарь',
+        [ActionEntityTypes.shipment]: 'Задача на отгрузку',
+        [ActionEntityTypes.metaloworking]: 'Металлообработка',
+        [ActionEntityTypes.ass]: 'Сборка',
+        [ActionEntityTypes.assembly_kit]: 'Комплект сборки',
+        [ActionEntityTypes.stock_order]: 'Заказ на склад',
+        [ActionEntityTypes.stock_order_item]: 'Элемент заказа на склад',
+        [ActionEntityTypes.operation]: 'Операция',
+        [ActionEntityTypes.mark]: 'Отметка о выполнении',
+        [ActionEntityTypes.user]: 'Пользователь',
+        [ActionEntityTypes.role]: 'Роль',
+        [ActionEntityTypes.issue]: 'Задача',
+        [ActionEntityTypes.movement_object]: 'Объект перемещения',
+        [ActionEntityTypes.waybill]: 'Приход на склад',
+        [ActionEntityTypes.deliveries]: 'Поставки',
+        [ActionEntityTypes.production_task]: 'Производственная задача',
+        [ActionEntityTypes.type_operation]: 'Тип операции',
+        [ActionEntityTypes.contact]: 'Контакт',
+        [ActionEntityTypes.company]: 'Компания'
+    },
+    staff: {
+        table: {
+            headers: {
+                tabel: 'Табельный номер',
+                jobTitle: 'Должность',
+                fullName: 'ФИО'
+            }
+        },
+        requisites: {
+            [EnumRequisitesUserType.addres]: 'Постоянный адрес',
+            // функция транслита работает только в нижнем регистре
+            [EnumRequisitesUserType.adressProps.toLowerCase()]: 'Адрес по прописке',
+            [EnumRequisitesUserType.email]: 'Эл. почта',
+            [EnumRequisitesUserType.phone]: 'Телефон',
+            [EnumRequisitesUserType.telegram]: 'Телеграм',
+            [EnumRequisitesUserType.other]: 'Остальное'
+        }
+    },
+    technologicalProcessOperations: {
+        table: {
+            headers: {
+                nameOperation: 'Наименование операции',
+                accounting: 'Учёт выработки сотрудником в нормо-часах',
+                others: 'Прочие параметры',
+                preparatory: 'Подготовительное',
+                auxiliary: 'Вспомогательное',
+                main: 'Основное',
+                CHPU: 'С ЧПУ',
+                cutCicrle: 'Резка круга/профиля',
+                cutList: 'Листовая резка',
+                responsible: 'Ответственные лица'
+            }
+        }
+    },
+    uthetWorkTime: {
+        table: {
+            headers: {
+                mounth: 'Месяц',
+                countWorkDay: 'Кол-во рабочих дней',
+                workHours: 'Рабочие часы'
+            }
+        }
+    },
+    months: {
+        [MonthEnum.january]: 'Январь',
+        [MonthEnum.february]: 'Февраль',
+        [MonthEnum.march]: 'Март',
+        [MonthEnum.april]: 'Апрель',
+        [MonthEnum.may]: 'Май',
+        [MonthEnum.june]: 'Июнь',
+        [MonthEnum.july]: 'Июль',
+        [MonthEnum.august]: 'Август',
+        [MonthEnum.september]: 'Сентябрь',
+        [MonthEnum.october]: 'Октябрь',
+        [MonthEnum.november]: 'Ноябрь',
+        [MonthEnum.december]: 'Декабрь'
     }
-  },
-  technologicalProcessOperations: {
-    table: {
-      headers: {
-        nameOperation: 'Наименование операции',
-        accounting: 'Учёт выработки сотрудником в нормо-часах',
-        others: 'Прочие параметры',
-        preparatory: 'Подготовительное',
-        auxiliary: 'Вспомогательное',
-        main: 'Основное',
-        CHPU: 'С ЧПУ',
-        cutCicrle: 'Резка круга/профиля',
-        cutList: 'Листовая резка',
-        responsible: 'Ответственные лица'
-      }
-    }
-  },
-  uthetWorkTime: {
-    table: {
-      headers: {
-        mounth: 'Месяц',
-        countWorkDay: 'Кол-во рабочих дней',
-        workHours: 'Рабочие часы'
-      }
-    }
-  },
-  months: {
-    [MonthEnum.january]: 'Январь',
-    [MonthEnum.february]: 'Февраль',
-    [MonthEnum.march]: 'Март',
-    [MonthEnum.april]: 'Апрель',
-    [MonthEnum.may]: 'Май',
-    [MonthEnum.june]: 'Июнь',
-    [MonthEnum.july]: 'Июль',
-    [MonthEnum.august]: 'Август',
-    [MonthEnum.september]: 'Сентябрь',
-    [MonthEnum.october]: 'Октябрь',
-    [MonthEnum.november]: 'Ноябрь',
-    [MonthEnum.december]: 'Декабрь'
-  }
 };

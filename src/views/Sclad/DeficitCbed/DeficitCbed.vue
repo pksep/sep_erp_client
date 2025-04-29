@@ -20,35 +20,6 @@
           @change="value => selectFilter('selectEnumDeficit', value)"
         />
       </div>
-      <!--
-          <div
-      style="margin-top: 20px; display: flex; gap: 10px"
-      data-testid="ComplectKit-ShipmentList-Shipments"
-    >
-      <button
-        style="width: 162px; font-size: 11px"
-        @click="state.isShowShipments = !state.isShowShipments"
-        data-testid="ComplectKit-ShipmentList-ShipmentsShow"
-      >
-        {{ state.isShowShipments ? 'Скрыть' : 'Показать' }} Задачи на отгрузку
-      </button>
-    </div>
-    <div class="table_block" data-testid="ComplectKit-ShipmentList-TableBlock">
-      <div
-        style="width: auto"
-        data-testid="ComplectKit-ShipmentList-TableBlock-Wrapper"
-      >
-        <ShipmentList
-          v-if="state.isShowShipments"
-          ref="shipmentListRef"
-          :modelsInclude="[IzdType.cbed]"
-          @unmount_set="toSetOrders"
-          @update_data="clearAllCbed"
-          @unmount_set_work="toSetOrdersAss"
-          data-testid="DeficitCbed-ShipmentList-Table"
-        />
-      </div>
--->
       <section class="deficit-cbed__section">
         <div
           data-testid="DeficitCbed-ScrollTable"
@@ -109,6 +80,7 @@
                   class="table-yui-kit__th table-yui-kit__td-search"
                 >
                   <YSearch
+                    class="table-yui-kit__td-search__input"
                     placeholder="Поиск СБ по артиклу и наименованию"
                     show-history
                     v-model="state.searchString"
@@ -117,12 +89,12 @@
                 </th>
               </tr>
             </thead>
-            <tbody class="deficit-cbed__tbody">
+            <tbody class="deficit-cbed__tbody table-yui-kit__tbody">
               <tr
                 v-for="(cbed, inx) of state.allCbed"
                 :key="cbed.id"
                 class="table-yui-kit__tr"
-                @click="setIzdels(cbed)"
+                @click="getCheck(!state.checked[cbed.id], cbed)"
                 :data-testid="`DeficitCbed-TableRow${cbed.id}`"
               >
                 <td
@@ -175,6 +147,7 @@
                   class="table-yui-kit__td deficit-cbed__td-clickable"
                   data-testid="DeficitCbed-TableBody-Name"
                   @dblclick="showInformIzdel(cbed.id)"
+                  @click.stop
                 >
                   {{ cbed.name }}
                 </td>
@@ -198,7 +171,7 @@
                 </td>
                 <td
                   class="table-yui-kit__td deficit-cbed__td-clickable deficit-cbed__td-clickable_blue"
-                  @click="openNeedsShipmentsToSclad(cbed)"
+                  @click.stop="openNeedsShipmentsToSclad(cbed)"
                   data-testid="DeficitCbed-TableBody-NeedSclad"
                 >
                   {{ cbed.deficit_by_sclad }}
@@ -215,10 +188,11 @@
                 >
                   <YBadges
                     v-if="formulaOfOrdered(cbed)"
+                    disabled
                     text="Заказано"
                     type="green"
                   />
-                  <YBadges v-else text="Не заказано" type="red" />
+                  <YBadges v-else text="Не заказано" type="red" disabled />
                 </td>
                 <td
                   class="table-yui-kit__td"
@@ -244,7 +218,9 @@
                 >
                   <YInputNumber
                     :min="0"
+                    @click.stop
                     :model-value="cbed?.my_kolvo || cbed.min_remaining * 3"
+                    @update:modelValue="changeQwQ"
                     size="small"
                     class="table-input active"
                   />
@@ -354,7 +330,6 @@ const authStore = useAuthStore();
 const state = reactive({
   searchString: '',
   cbedIds: [],
-  myKolvo: {},
   shipmentId: null,
 
   parametrs: null,
@@ -390,8 +365,8 @@ const state = reactive({
   modalNeedShipKey: null,
   isShowShipments: false,
   showCbedModal: false,
-  allCbed: computed(() => cbedStore.allCbed),
-  allCbedCount: computed(() => cbedStore.totalCbedCount),
+  allCbed: computed(() => cbedStore.getDeficitPaginate),
+  allCbedCount: computed(() => cbedStore.getDeficitsCount),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
   )
@@ -417,6 +392,7 @@ const checkAll = (val: boolean | null): void => {
 };
 
 const getCheck = (val: boolean, entity: ModelCbed): void => {
+  state.selectIzd = entity;
   state.checked[entity.id] = val;
 
   const itemParent = !state.toProductionArr.some(item => item.id === entity.id);
@@ -467,6 +443,16 @@ const filterCbeds = (): void => {
   );
 };
 
+const changeQwQ = (value: string): void => {
+  if (!state.selectIzd)
+    return showMessage(
+      '',
+      'Для начала выберите Изделие, иначе данные не сохранятся!',
+      'w'
+    );
+  state.selectIzd.my_kolvo = value;
+};
+
 const start = (): void => {
   const entityIds = Object.entries(state.checked).map(
     ([key, val]) => val && Number(key)
@@ -511,15 +497,19 @@ const returnShipmentsDateModal = async izd => {
   state.shipmentKey = random(1, 999);
 };
 
-const setIzdels = izd => {
-  state.selectIzd = izd;
-};
-
 const selectFilter = (
   select: string,
   value: statusWorkingsDeficit | enumDeficit
 ): void => {
-  state[select] = value[0];
+  if (value.length > 0) {
+    state[select] = value[0];
+  } else {
+    if (Object.values(enumDeficit).some(val => val === value)) {
+      state[select] = enumDeficit.all;
+    } else {
+      state[select] = statusWorkingsDeficit.all;
+    }
+  }
   clearPaginationData();
   cbedStore.clearAllCbed();
   updateData().catch(error => {
@@ -550,9 +540,10 @@ const fetchDeficit = async (
     working: state.selectEnumStatus,
     deficit: state.selectEnumDeficit
   }
-): Promise<void> => {
-  await cbedStore.fetchDeficit({
-    stautsWorking: status.working,
+) => {
+  return await cbedStore.fetchPaginateDeficit({
+    page: state.currentPage,
+    statusWorking: status.working,
     statusDeficit: status.deficit,
     cbedIds: state.cbedIds,
     shipmentId: state.shipmentId,
@@ -562,11 +553,12 @@ const fetchDeficit = async (
 
 const updateData = async () => {
   state.loader = true;
-  await fetchDeficit({
+  const res = await fetchDeficit({
     working: state.selectEnumStatus,
     deficit: state.selectEnumDeficit
   });
   state.loader = false;
+  return res;
 };
 
 const clearPaginationData = () => {
@@ -576,11 +568,12 @@ const clearPaginationData = () => {
 const paginationFetch = async (): Promise<any> => {
   state.currentPage++;
   state.loader = true;
-  state.allCbed
-    .slice(50 * (state.currentPage - 1), 2 * 50 * state.currentPage)
-    .map(cbed => (state.checked[cbed.id] = false));
-  await fetchDeficit();
+  const res = await fetchDeficit();
+  if (res.rows?.length) {
+    res.rows?.map(cbed => (state.checked[cbed.id] = false));
+  }
   state.loader = false;
+  return res;
 };
 
 const callPagination = (event: Event): void => {
@@ -597,8 +590,11 @@ const callPagination = (event: Event): void => {
 onBeforeMount(async () => {
   state.loader = true;
   cbedStore.clearAllCbed();
-  await updateData();
-  state.allCbed.slice(0, 50).map(cbed => (state.checked[cbed.id] = false));
+  state.currentPage = 1;
+  const res = await updateData();
+  if (res.rows?.length) {
+    res.rows?.map(cbed => (state.checked[cbed.id] = false));
+  }
   state.loader = false;
 
   state.statusWorkings = [
@@ -610,7 +606,7 @@ onBeforeMount(async () => {
     {
       label: 'Не заказано',
       value: statusWorkingsDeficit.notOrder,
-      type: 'pink'
+      type: 'red'
     }
   ];
 
@@ -641,6 +637,7 @@ onBeforeUnmount(() => {
 .deficit-cbed {
   display: grid;
   gap: 10px;
+  --base-page-font-size: 16px;
   & .deficit-cbed__start-button {
     justify-self: end;
   }
@@ -650,6 +647,7 @@ onBeforeUnmount(() => {
   display: grid;
   grid-auto-flow: column;
   justify-content: start;
+  margin-top: -10px;
   gap: 10px;
 }
 
@@ -663,7 +661,7 @@ onBeforeUnmount(() => {
 
 div.table-yui-kit__border {
   --table-background: var(--white);
-  max-height: calc(100vh - 305px);
+  height: calc(100vh - 305px);
   display: grid;
   overflow: scroll;
   align-content: start;
@@ -779,5 +777,15 @@ table.table-yui-kit td.deficit-cbed__td-clickable {
 
 .deficit-cbed__td-clickable_blue {
   --color: var(--text-blue);
+}
+
+table.table-yui-kit tr.table-yui-kit__tr:has(th.table-yui-kit__td-search) {
+  --background: var(--white);
+}
+
+table.table-yui-kit th.table-yui-kit__td-search {
+  div.search-yui-kit.table-yui-kit__td-search__input {
+    width: 590px !important;
+  }
 }
 </style>

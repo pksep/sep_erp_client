@@ -1,28 +1,28 @@
 export type IHandleScroll = {
-    event: any;
-    fetchFunction: () => Promise<void>;
-    itemsCount: number;
-    itemsLength: number;
-    state: any;
-    scrollElement: string;
-    doc?: Document;
+  event: any;
+  fetchFunction: () => Promise<void>;
+  itemsCount: number;
+  itemsLength: number;
+  state: any;
+  scrollElement: string;
+  doc?: Document;
 };
 
 export type OptionsObject = {
-    key: string;
-    value: string;
+  key: string;
+  value: string;
 };
 
 export interface IDataTestidProp {
-    dataTestid?: string;
+  dataTestid?: string;
 }
 
 export interface IDataBaseEntity {
-    createdAt: string;
-    updatedAt: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface IPagination<T> {
-    count: number;
-    rows: T[];
+  count: number;
+  rows: T[];
 }
