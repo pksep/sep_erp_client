@@ -52,7 +52,8 @@
       <section class="deficit-cbed__section">
         <div
           data-testid="DeficitCbed-ScrollTable"
-          class="table-yui-kit__border"
+          class="table-yui-kit__border deficit-cbed__scroll-table"
+          @scroll="callPagination"
         >
           <table
             id="defcb_table"
@@ -65,30 +66,33 @@
             >
               <tr class="table-yui-kit__tr">
                 <th
-                  class="table-yui-kit__th colored"
+                  data-testid="DeficitCbed-TableHeader-SelectAll"
+                  class="table-yui-kit__th colored deficit-cbed__th-checkbox"
+                >
+                  <YCheckbox
+                    size="small"
+                    @change="checkAll"
+                    :modelValue="getCheckAll(Object.values(state.checked))"
+                    data-testid="DeficitCbed-TableHeader-CheckboxSelectAll"
+                  />
+                </th>
+                <th
+                  class="table-yui-kit__th colored deficit-cbed__th-popover"
+                  data-testid="DeficitCbed-TableHeader-More"
+                ></th>
+                <th
+                  class="table-yui-kit__th colored deficit-cbed__th-number"
                   data-testid="DeficitCbed-TableHeader-Number"
                 >
                   №
                 </th>
-                <th
-                  data-testid="DeficitCbed-TableHeader-SelectAll"
-                  class="table-yui-kit__th colored"
-                >
-                  <!--
-                @click="selectAllItem
-                -->
-                  <YCheckbox size="small" />
-                </th>
-                <th
-                  class="table-yui-kit__th colored"
-                  data-testid="DeficitCbed-TableHeader-More"
-                ></th>
+
                 <template
                   v-for="item of state.deficitItems.header"
                   :key="item.label"
                 >
                   <th
-                    class="table-yui-kit__th colored"
+                    :class="`table-yui-kit__th colored ${transformToClasses(item.label)}`"
                     :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
                   >
                     {{ $tt(item.label) }}
@@ -122,19 +126,15 @@
                 :data-testid="`DeficitCbed-TableRow${cbed.id}`"
               >
                 <td
-                  class="table-yui-kit__td center"
-                  data-testid="DeficitCbed-TableBody-Number"
-                >
-                  {{ inx + 1 }}
-                </td>
-                <td
                   class="table-yui-kit__td"
                   data-testid="DeficitCbed-TableBody-Select"
                 >
-                  <!--
-                @click="e => toProduction(cbed, e.target)"
-                -->
-                  <YCheckbox size="small" />
+                  <YCheckbox
+                    size="small"
+                    :modelValue="state.checked[cbed.id]"
+                    @update:modelValue="val => getCheck(val, cbed)"
+                    @click.stop
+                  />
                 </td>
                 <td
                   class="table-yui-kit__td td-popover"
@@ -159,19 +159,22 @@
                   />
                 </td>
                 <td
+                  class="table-yui-kit__td center"
+                  data-testid="DeficitCbed-TableBody-Number"
+                >
+                  {{ inx + 1 }}
+                </td>
+
+                <td
                   class="table-yui-kit__td"
-                  npo-copy
-                  npo-copy-content
                   data-testid="DeficitCbed-TableBody-Designation"
                 >
                   {{ cbed.designation }}
                 </td>
                 <td
-                  class="table-yui-kit__td"
+                  class="table-yui-kit__td deficit-cbed__td-clickable"
                   data-testid="DeficitCbed-TableBody-Name"
                   @dblclick="showInformIzdel(cbed.id)"
-                  npo-copy
-                  npo-copy-content
                 >
                   {{ cbed.name }}
                 </td>
@@ -188,17 +191,17 @@
                   {{ returnFirstDate(cbed?.shipment, 'date_shipments') }}
                 </td>
                 <td
-                  class="table-yui-kit__td"
+                  class="table-yui-kit__td deficit-cbed__td-deficit"
                   data-testid="DeficitCbed-TableBody-Deficit"
                 >
                   {{ cbed.deficit }}
                 </td>
                 <td
-                  class="table-yui-kit__td"
+                  class="table-yui-kit__td deficit-cbed__td-clickable deficit-cbed__td-clickable_blue"
                   @click="openNeedsShipmentsToSclad(cbed)"
                   data-testid="DeficitCbed-TableBody-NeedSclad"
                 >
-                  <a class="href">{{ cbed.deficit_by_sclad }} </a>
+                  {{ cbed.deficit_by_sclad }}
                 </td>
                 <td
                   class="table-yui-kit__td"
@@ -215,7 +218,7 @@
                     text="Заказано"
                     type="green"
                   />
-                  <YBadges v-else text="Просрочено" type="red" />
+                  <YBadges v-else text="Не заказано" type="red" />
                 </td>
                 <td
                   class="table-yui-kit__td"
@@ -241,7 +244,7 @@
                 >
                   <YInputNumber
                     :min="0"
-                    :modelValue="cbed?.my_kolvo || cbed.min_remaining * 3"
+                    :model-value="cbed?.my_kolvo || cbed.min_remaining * 3"
                     size="small"
                     class="table-input active"
                   />
@@ -253,14 +256,15 @@
                   {{ cbed.production_ordered }}
                 </td>
                 <td
-                  class="table-yui-kit__td"
+                  :class="[
+                    `table-yui-kit__td`,
+                    {
+                      'deficit-cbed__td-deficit': calcRealStock(cbed) < 0
+                    }
+                  ]"
                   data-testid="DeficitCbed-TableBody-RealStock"
                 >
-                  {{
-                    cbed.production_ordered +
-                    cbed.quantity -
-                    cbed.deficit_by_sclad
-                  }}
+                  {{ calcRealStock(cbed) }}
                 </td>
               </tr>
             </tbody>
@@ -271,8 +275,8 @@
       <YButton
         class="deficit-cbed__start-button"
         size="small"
-        disabled
         @click="start"
+        :disabled="!Object.values(state.checked).includes(true)"
         data-testid="DeficitCbed-StartButton"
       >
         Запустить в производство
@@ -282,7 +286,7 @@
         :key="state.startProductionModalKey"
         :parametrs="state.parametrs"
         :acess="state.hasAcess"
-        @unmount="unmount_start_production"
+        @unmount="unmountStartProduction"
         :data-testid="`DeficitCbed-StartProductionModal${state.startProductionModalKey}`"
       />
       <ModalDescription
@@ -292,16 +296,10 @@
         :data-testid="`DeficitCbed-DescriptionModal`"
         @close="state.showDescriptionModal = false"
       />
-      <ModalNormTimeOperation
-        v-if="state.showNormTimeOperation"
-        :key="state.normTimeOperationKey"
-        :izdelie="state.selectIzd"
-        :type="ActionEntityTypes.cbed"
-        :data-testid="`DeficitCbed-NormTimeOperationModal${state.normTimeOperationKey}`"
-      />
       <ModalCbed
+        v-if="state.showCbedModal"
         :id="state.parametrsCbed"
-        v-if="state.parametrsCbed"
+        @unmount="state.showCbedModal = false"
         :data-testid="`DeficitCbed-CbedModal${state.parametrsCbed}`"
       />
       <ModalShipmentsToIzed
@@ -326,13 +324,13 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
+import { handleScroll } from '@/utils/pagination';
+
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
-//import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
-import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import { reactive, watch, computed, onBeforeMount, onBeforeUnmount } from 'vue';
 import { useAuthStore } from '@/stores/auth';
@@ -343,6 +341,7 @@ import {
   EntityTypes,
   enumDeficit,
   IzdType,
+  ModelCbed,
   ModelShipments,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
@@ -371,7 +370,6 @@ const state = reactive({
   showNormTimeOperation: false,
   normTimeOperationKey: random(1, 999),
 
-  openPopover: {},
   parametrsCbed: null,
 
   selectIzd: null,
@@ -386,12 +384,17 @@ const state = reactive({
   selectEnumDeficit: enumDeficit.all,
   statusWorkings: [],
   deficits: [],
+  currentPage: 1,
+  openPopover: {},
+  checked: {},
   modalNeedShipKey: null,
+  isShowShipments: false,
+  showCbedModal: false,
   allCbed: computed(() => cbedStore.allCbed),
+  allCbedCount: computed(() => cbedStore.totalCbedCount),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitCbed', true)
-  ),
-  isShowShipments: false
+  )
 });
 
 watch(
@@ -412,25 +415,6 @@ watch(
   }
 );
 
-// const shipmentListRef = ref(null);
-
-const openPopover = (id: number): void => {
-  if (!state.openPopover[id]) {
-    state.openPopover = {};
-  }
-  state.openPopover[id] = !state.openPopover[id];
-};
-
-const unmount_start_production = data => {
-  if (!data) return;
-  state.toProductionArr.forEach(el => {
-    el.production_ordered += Number(el?.my_kolvo) || 0;
-  });
-};
-
-const returnFirstDate = (shipment: ModelShipments, key: string): string =>
-  shipment?.[key] ? dateToFormat(shipment?.[key]) : '-';
-
 watch(
   () => state.searchString,
   async (str: string): Promise<void> => {
@@ -442,13 +426,87 @@ watch(
   }
 );
 
-const start = () => {
+const getCheckAll = (arr: boolean[]): boolean =>
+  arr.length > 0 && arr.every(val => val);
+
+const checkAll = (val: boolean | null): void => {
+  if (val === null) return;
+  Object.keys(state.checked).map(key => (state.checked[key] = val));
+};
+
+const getCheck = (val: boolean, entity: ModelCbed): void => {
+  state.checked[entity.id] = val;
+
+  const itemParent = !state.toProductionArr.some(item => item.id === entity.id);
+
+  if (state.checked[entity.id] && itemParent) {
+    state.toProductionArr = [...state.toProductionArr, entity];
+    return;
+  }
+  if (!state.checked[entity.id]) {
+    state.toProductionArr = state.toProductionArr.filter(
+      iz => iz.id != entity.id
+    );
+    return;
+  }
+};
+
+const transformToClasses = (str: string): string => {
+  const parts = str.split('.');
+  if (parts.length < 3) return str;
+  parts[0] = 'deficit';
+  parts[1] = 'cbed';
+  return `${parts[0]}-${parts[1]}__th-${parts[2]}`;
+};
+
+const openPopover = (id: number): void => {
+  if (!state.openPopover[id]) {
+    state.openPopover = {};
+  }
+  state.openPopover[id] = !state.openPopover[id];
+};
+
+const calcRealStock = (cbed: ModelCbed): number =>
+  cbed.production_ordered + cbed.quantity - cbed.deficit_by_sclad;
+
+const unmountStartProduction = data => {
+  if (!data) return;
+  state.toProductionArr.forEach(el => {
+    el.production_ordered += Number(el?.my_kolvo) || 0;
+  });
+};
+
+const returnFirstDate = (shipment: ModelShipments, key: string): string =>
+  shipment?.[key] ? dateToFormat(shipment?.[key]) : '-';
+
+const filterCbeds = (): void => {
+  state.checked = Object.fromEntries(
+    Object.entries(state.checked).map(([key]) => [key, false])
+  );
+};
+
+const start = (): void => {
+  const entityIds = Object.entries(state.checked).map(
+    ([key, val]) => val && Number(key)
+  );
+  const toProductionArrIds = state.toProductionArr.map(item => item.id);
+
+  state.loader = true;
+  const paginateItems = state.allCbed.filter(
+    itemRef =>
+      entityIds.includes(itemRef.id) || toProductionArrIds.includes(itemRef.id)
+  );
+  state.loader = false;
+
+  state.toProductionArr = paginateItems;
+
   if (!state.toProductionArr.length)
     return showMessage('', 'Для начала выберите СБ и заказ', 'w');
   state.parametrs = {
     izd: state.toProductionArr,
     type: IzdType.cbed
   };
+  filterCbeds();
   state.startProductionModalKey = random(1, 999);
 };
 
@@ -457,15 +515,11 @@ const openDescription = (description: string): void => {
   state.description = description;
 };
 
-/*
-const normTimeOperation = () => {
-  if (!state.selectIzd || !state.selectIzd?.id)
-    return showMessage('', 'Для начала выберите СБ', 'w');
-
-  state.showNormTimeOperation = true;
-  state.normTimeOperationKey = random(1, 999);
+const showInformIzdel = (id: number): void => {
+  if (!id) return;
+  state.showCbedModal = true;
+  state.parametrsCbed = id;
 };
-*/
 
 const returnShipmentsDateModal = async izd => {
   if (!izd.id) return false;
@@ -475,35 +529,9 @@ const returnShipmentsDateModal = async izd => {
   state.shipmentKey = random(1, 999);
 };
 
-/*
-const toProduction = (izd, e) => {
-  e.classList.toggle('checkbox_block_select');
-  let check = true;
-  for (const izdd of state.toProductionArr) {
-    if (izdd.id === izd.id) {
-      state.toProductionArr = state.toProductionArr.filter(
-        iz => iz.id != izd.id
-      );
-      check = false;
-    }
-  }
-  if (check) state.toProductionArr.push(izd);
-};
-*/
-
 const setIzdels = izd => {
   state.selectIzd = izd;
 };
-
-// const alt = e => {
-//   if (!state.selectIzd)
-//     return showMessage(
-//       '',
-//       'Для начала выберите Изделие, иначе данные не сохранятся!',
-//       'w'
-//     );
-//   state.selectIzd.my_kolvo = e.innerText;
-// };
 
 const selectFilter = (
   select: statusWorkingsDeficit | enumDeficit,
@@ -512,38 +540,12 @@ const selectFilter = (
   select = value;
 };
 
-const formulaOfOrdered = (cbed): boolean => {
+const formulaOfOrdered = (cbed: ModelCbed): boolean => {
   return (
     cbed.production_ordered > 0 &&
     cbed.production_ordered + cbed.quantity - cbed.deficit_by_sclad >=
       cbed.min_remaining
   );
-};
-
-/*
-const selectAllItem = async () => {
-  if (state.toProductionArr.length < state.allCbed.length) {
-    state.toProductionArr = [];
-
-    cbedStore.clearAllCbed();
-    await updateData();
-
-    state.toProductionArr = state.allCbed;
-    document
-      .querySelectorAll('#defcb_table .checkbox_block')
-      .forEach(el => el.classList.add('checkbox_block_select'));
-  } else {
-    state.toProductionArr = [];
-    document
-      .querySelectorAll('#defcb_table .checkbox_block')
-      .forEach(el => el.classList.remove('checkbox_block_select'));
-  }
-};
-*/
-
-const showInformIzdel = id => {
-  if (!id) return false;
-  state.parametrsCbed = id;
 };
 
 const openNeedsShipmentsToSclad = izd => {
@@ -552,25 +554,6 @@ const openNeedsShipmentsToSclad = izd => {
 
   state.modalNeedShipKey = random(1, 999);
 };
-
-/*
-const toSetOrders = async shipment => {
-  clearPaginationData();
-  state.cbedIds = shipment.cbed_ids;
-  state.shipmentId = shipment.id;
-  cbedStore.clearAllCbed();
-  await updateData();
-  state.loader = false;
-};
-
-const toSetOrdersAss = async work => {
-  clearPaginationData();
-  cbedStore.clearAllCbed();
-  state.cbedIds = work.cbed_ids;
-  state.shipmentId = null;
-  await updateData();
-};
-*/
 
 const fetchDeficit = async (): Promise<void> => {
   await cbedStore.fetchDeficit({
@@ -592,36 +575,44 @@ const clearPaginationData = () => {
   state.searchString = '';
 };
 
-/*
-const clearAllCbed = async () => {
+const paginationFetch = async (): Promise<any> => {
+  state.currentPage++;
   state.loader = true;
-  clearPaginationData();
-  state.cbedIds = [];
-  state.shipmentId = null;
-  cbedStore.clearAllCbed();
-  await updateData();
+  state.allCbed
+    .slice(50 * (state.currentPage - 1), 2 * 50 * state.currentPage)
+    .map(cbed => (state.checked[cbed.id] = false));
+  await fetchDeficit();
+  console.log(state.checked);
   state.loader = false;
 };
 
-const cleanSelectedShipments = async (): Promise<void> => {
-  await shipmentListRef.value?.clearFilter();
-  await clearAllCbed();
+const callPagination = (event: Event): void => {
+  // console.log(state.allCbedCount);
+  handleScroll({
+    event,
+    fetchFunction: paginationFetch,
+    filesCount: state.allCbedCount,
+    allFilesLength: state.allCbed.length,
+    state: state,
+    scrollElement: '.deficit-cbed__scroll-table'
+  });
 };
-*/
 
 onBeforeMount(async () => {
   state.loader = true;
   cbedStore.clearAllCbed();
   await updateData();
+  state.allCbed.slice(0, 50).map(cbed => (state.checked[cbed.id] = false));
+  state.loader = false;
 
   state.statusWorkings = [
     {
-      label: 'Отгружено',
+      label: 'Заказано',
       value: statusWorkingsDeficit.order,
       type: 'green'
     },
     {
-      label: 'Удалено',
+      label: 'Не заказано',
       value: statusWorkingsDeficit.notOrder,
       type: 'pink'
     }
@@ -639,8 +630,6 @@ onBeforeMount(async () => {
       type: 'green'
     }
   ];
-
-  state.loader = false;
 });
 
 onBeforeUnmount(() => {
@@ -689,7 +678,6 @@ table.table-yui-kit {
   margin-top: 0;
   font-size: 14px;
   table-layout: fixed;
-  width: 100%;
   background: var(--table-background);
 }
 
@@ -714,6 +702,7 @@ table.table-yui-kit
 
 table.table-yui-kit td.td-popover {
   overflow: visible;
+  padding-inline: 4px;
   & :deep(.popover-yui-kit__wrapper) {
     color: var(--grey4);
     &:hover,
@@ -732,5 +721,67 @@ table.table-yui-kit td.td-popover {
     font-size: 14px !important;
     padding-block: 5px;
   }
+}
+
+table.table-yui-kit {
+  width: 100%;
+  & th.deficit-cbed__th-checkbox {
+    width: 50px;
+  }
+  & th.deficit-cbed__th-popover {
+    width: 28px;
+  }
+  & th.deficit-cbed__th-number {
+    width: 68px;
+  }
+  & th.deficit-cbed__th-designation {
+    width: 140px;
+  }
+  & th.deficit-cbed__th-name {
+    width: 260px;
+  }
+  & th.deficit-cbed__th-dueDate,
+  th.deficit-cbed__th-plannedDeliveryDate {
+    width: 100px;
+  }
+  & th.deficit-cbed__th-deficit {
+    width: 90px;
+  }
+  & th.deficit-cbed__th-potentialStock,
+  th.deficit-cbed__th-stock,
+  th.deficit-cbed__th-minStock,
+  th.deficit-cbed__th-recommendedStock {
+    width: 85px;
+  }
+  & th.deficit-cbed__th-status {
+    width: 101px;
+  }
+  & th.deficit-cbed__th-timeNormPerUnit {
+    width: 145px;
+  }
+  & th.deficit-cbed__th-qwq {
+    width: 80px;
+  }
+  & th.deficit-cbed__th-orderedForProduction,
+  th.deficit-cbed__th-actualStock {
+    width: 125px;
+  }
+}
+
+table.table-yui-kit td.deficit-cbed__td-deficit {
+  color: var(--red6);
+}
+
+table.table-yui-kit td.deficit-cbed__td-clickable {
+  /* Remove after lib publish */
+  --text-link: #2563ed;
+
+  user-select: none;
+  color: var(--color, var(--text-link));
+  text-decoration: underline;
+}
+
+.deficit-cbed__td-clickable_blue {
+  --color: var(--text-blue);
 }
 </style>

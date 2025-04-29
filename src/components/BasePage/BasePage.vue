@@ -1,5 +1,5 @@
 <template>
-  <div class="base-page" data-testid="BasePage">
+  <main class="base-page" data-testid="BasePage">
     <h3
       v-if="$slots.title"
       class="base-page__title"
@@ -8,7 +8,7 @@
       <slot name="title" />
     </h3>
     <slot />
-  </div>
+  </main>
 </template>
 
 <script setup lang="ts">

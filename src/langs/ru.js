@@ -17,7 +17,7 @@ export default {
       designation: 'Обозначение',
       name: 'Наименование',
       dueDate: 'Дата срочности',
-      plannedDeliveryDate: 'Дата планируемой отгрузки',
+      plannedDeliveryDate: 'Дата плановой отгрузки',
       deficit: 'Дефицит',
       potentialStock: 'Пот. по зак. скл.',
       stock: 'Остаток',
