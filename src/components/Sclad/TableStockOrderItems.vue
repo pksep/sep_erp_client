@@ -93,7 +93,7 @@
           </template>
         </YTableTd>
 
-        <YTableTd class="table-stock-order-items__td"></YTableTd>
+        <YTableTd class="table-stock-order-items__td" />
 
         <YTableTd
           class="table-stock-order-items__td table-stock-order-items__td_center"

@@ -293,27 +293,27 @@ const destroyModalF = (): void => {
   state.openModal = false;
 };
 
-const unmountUpdateTreatment = (treatment: any): void => {
-  state.stockOrders.forEach(item => {
-    if (item.id === treatment?.id) {
-      item.count_shipments = treatment.count_shipments;
-      sortedShipmentsAndWorkings({ izd: state.izdels, type: props.type });
-    }
-  });
-};
+// const unmountUpdateTreatment = (treatment: any): void => {
+//   state.stockOrders.forEach(item => {
+//     if (item.id === treatment?.id) {
+//       item.count_shipments = treatment.count_shipments;
+//       sortedShipmentsAndWorkings({ izd: state.izdels, type: props.type });
+//     }
+//   });
+// };
 
-const unmountDeleteTreatment = (treatmentId: number): void => {
-  state.stockOrders = state.stockOrders.filter(item => item.id !== treatmentId);
-  sortedShipmentsAndWorkings({ izd: state.izdels, type: props.type });
-};
+// const unmountDeleteTreatment = (treatmentId: number): void => {
+//   state.stockOrders = state.stockOrders.filter(item => item.id !== treatmentId);
+//   sortedShipmentsAndWorkings({ izd: state.izdels, type: props.type });
+// };
 
-const unmountDeleteStockOrder = (stockOrderId: number): void => {
-  state.stockOrders = state.stockOrders.filter(
-    item => item.stock_order_id !== stockOrderId
-  );
+// const unmountDeleteStockOrder = (stockOrderId: number): void => {
+//   state.stockOrders = state.stockOrders.filter(
+//     item => item.stock_order_id !== stockOrderId
+//   );
 
-  recalculateScladOrders(state.stockOrders);
-};
+//   recalculateScladOrders(state.stockOrders);
+// };
 
 const openNeedsShipmentsToSclad = (): void =>
   (state.modalNeedShipKey = random(1, 999));
