@@ -256,6 +256,9 @@ export default {
         order: 'Customer order from the shipment task',
         urgentDate: 'Date by urgency',
         planeDate: 'Scheduled Shipment Date'
+      },
+      placeholder: {
+        search: 'Поиск по номеру заказа'
       }
     },
     tooltip: {

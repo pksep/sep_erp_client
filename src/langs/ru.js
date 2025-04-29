@@ -257,6 +257,9 @@ export default {
         order: 'Заказ покупателя из задач на отгрузку',
         urgentDate: 'Дата по срочности',
         planeDate: 'Дата плановой отгрузки'
+      },
+      placeholder: {
+        search: 'Поиск по номеру заказа'
       }
     },
     tooltip: {

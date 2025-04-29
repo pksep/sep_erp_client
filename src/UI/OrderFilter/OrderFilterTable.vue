@@ -49,6 +49,7 @@
     <template #search>
       <YSearch
         v-model="state.searchString"
+        :placeholder="placeholderSearch"
         class="order-filter-table__search"
       />
     </template>
@@ -137,6 +138,9 @@ const unSelecteItems = computed(() =>
 );
 const resetHintLabel = computed(() =>
   $tt('orderFilterTable.tooltip.resetLabel')
+);
+const placeholderSearch = computed(() =>
+  $tt('orderFilterTable.table.placeholder.search')
 );
 
 const state = reactive<{
