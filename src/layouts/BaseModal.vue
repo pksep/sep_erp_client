@@ -32,6 +32,7 @@
         <YIcon name="plus16" width="16" height="16" />
         Добавить
       </YButton>
+
       <div
         class="table-yui-kit__border"
         v-if="state.list.length > 0 && !props.getOne"
@@ -217,6 +218,10 @@ watchEffect(() => {
 
 watchEffect(() => {
   state.openModal = props.openModal;
+});
+
+watchEffect(() => {
+  state.list = JSON.parse(JSON.stringify(props.list));
 });
 
 const respons = (): void => {
