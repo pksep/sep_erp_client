@@ -133,7 +133,7 @@
                 <YInputNumber
                   size="small"
                   :modelValue="item.quantity"
-                  @input="event => changeKolvo(event, item)"
+                  @update:modelValue="event => changeKolvo(event, item)"
                   class="table-input active"
                   :min="1"
                   :data-testid="`${props.dataTestid}-Quantity-Input`"
@@ -271,7 +271,7 @@ const closeModal = (): void => {
 };
 
 const changeKolvo = (event, item): void => {
-  const newValue = Number(event.target.value);
+  const newValue = Number(event);
   if (!newValue || newValue < 1 || !Number.isInteger(newValue)) {
     showMessage(
       '',
