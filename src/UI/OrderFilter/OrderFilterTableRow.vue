@@ -31,12 +31,16 @@
         <template v-if="item.urgentDate">
           {{ new Date(item.urgentDate).toLocaleDateString() }}
         </template>
+
+        <template v-else> - </template>
       </YTableTd>
 
       <YTableTd class="order-filter-table-row__td order-filter-table-row__cell">
         <template v-if="item.planeDate">
           {{ new Date(item.planeDate).toLocaleDateString() }}
         </template>
+
+        <template v-else> - </template>
       </YTableTd>
     </YTableRowNew>
   </OrderFilterTooltip>

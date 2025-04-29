@@ -935,7 +935,7 @@ const unmountChangeTypeOrder = (type: OrderTypeEnum): void => {
   state.typeOrder = type;
 };
 
-const unmountSelectShipments = async (id: number | null) => {
+const unmountSelectShipments = async (ids: number[]) => {
   state.loader = true;
   metalWorkingStore.clearAllMetallworkingData();
   state.parentData = {
@@ -943,6 +943,7 @@ const unmountSelectShipments = async (id: number | null) => {
     parentId: null
   };
   state.responsibleUserId = null;
+  const id = ids[0];
   if (id) {
     if (state.typeOrder === OrderTypeEnum.buyer) {
       state.selectShipmentId = id;
@@ -1110,7 +1111,7 @@ td {
 .metalloworking__filter {
   max-height: calc(100vh - 150px);
   overflow: hidden;
-  --order-filter-table-height: calc(100vh - 450px);
+  --order-filter-table-height: calc(100vh - 390px);
   grid-area: filter;
 }
 
@@ -1118,6 +1119,6 @@ td {
   grid-template-areas:
     'filter .'
     'filter table'
-    '. footer';
+    'filter footer';
 }
 </style>

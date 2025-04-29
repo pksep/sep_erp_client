@@ -67,15 +67,7 @@ const state = reactive<{
 });
 
 const unmountSelect = (ids: number[]): void => {
-  if (!props.isSingle) {
-    emit('unmount-select', ids);
-  } else {
-    if (ids[0]) {
-      emit('unmount-select', ids[0]);
-    } else {
-      emit('unmount-select', null);
-    }
-  }
+  emit('unmount-select', ids);
 };
 
 const handleClick = (): void => {
@@ -126,6 +118,8 @@ watch(
   transition: all 0.2s ease;
 
   user-select: none;
+
+  font-size: 14px;
 }
 .order-filter_open .order-filter__header {
   color: var(--blue1);

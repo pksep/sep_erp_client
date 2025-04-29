@@ -69,7 +69,7 @@ export interface IOrderFilterProps {
 }
 
 export interface IOrderFilterEmit {
-  (e: 'unmount-select', ids: number[] | number | null): void;
+  (e: 'unmount-select', ids: number[]): void;
   (e: 'unmount-type', typeEntity: OrderTypeEnum): void;
 }
 
