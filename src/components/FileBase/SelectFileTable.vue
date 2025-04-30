@@ -328,6 +328,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
   & td.table-yui-kit__td-search {
     border-bottom: 0.5px solid #e0e0e0 !important;
   }
+
   &:hover,
   &.active {
     cursor: pointer;
@@ -339,12 +340,15 @@ table.table-yui-kit tr.table-yui-kit__tr {
   &.ava:hover {
     background-color: #ffebc1 !important;
   }
+
   &.ava.active {
     background-color: #ffebc1 !important;
   }
+
   &.ban:hover {
     background-color: #ffd3ca !important;
   }
+
   &.ban.active {
     background-color: #ffd3ca !important;
   }
@@ -374,6 +378,7 @@ table.table-yui-kit {
 
 .table-yui-kit__center {
   vertical-align: center;
+
   & .checkbox-yui-kit {
     margin-top: 7px;
   }

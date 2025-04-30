@@ -1,6 +1,14 @@
 <template>
-  <YModal :open="state.openModal" @close="closeModal" class="file-modal">
-    <section class="file-modal__content">
+  <YModal
+    :open="state.openModal"
+    @close="closeModal"
+    class="file-modal"
+    :data-testid="props.dataTestid"
+  >
+    <section
+      class="file-modal__content"
+      :data-testid="`${props.dataTestid}-Content`"
+    >
       <h3 class="file-modal__content__title">Карточка файла</h3>
       <div class="file-modal__content__btns">
         <YButton size="small" @click="handleOpen(state.urlImg)">
@@ -228,7 +236,8 @@ const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const filesStore = useFilesStore();
 const props = withDefaults(defineProps<IModalOpenFileProps>(), {
-  editable: false
+  editable: false,
+  dataTestid: 'ModalOpenFile'
 });
 
 const printableFormats = [
@@ -451,16 +460,19 @@ onMounted(() => {
 .file-modal {
   min-height: 100vh;
 }
+
 section.file-modal__content {
   padding: 30px 30px 64px 30px;
   display: grid;
   gap: 15px;
+
   & h3.file-modal__content__title {
     margin: 0;
     font-size: 20px;
     font-weight: bold;
   }
 }
+
 .file-modal__content__btns {
   display: grid;
   grid-auto-flow: column;
@@ -471,14 +483,17 @@ section.file-modal__content {
     gap: 10px;
   }
 }
+
 .file-modal__content__file-name {
   display: flex;
   column-gap: 10px;
   justify-content: start;
+
   & .file-modal__content__file-name__title {
     color: var(--grey6);
     font-size: 18px;
   }
+
   & .file-modal__content__file-name__content {
     color: var(--text-black);
     width: 630px;
@@ -487,26 +502,31 @@ section.file-modal__content {
     text-overflow: ellipsis;
   }
 }
+
 .file-modal__info {
   & .file-modal__info__title {
     font-size: 20px;
     margin: 5px 0 15px;
     font-weight: normal;
   }
+
   & .file-modal__info__block__buttons {
     display: flex;
     justify-content: center;
     gap: 7px;
     margin-top: 3px;
   }
+
   :deep(.secondary-yui-kit) {
     background-color: var(--white);
   }
 }
+
 :deep(.file-modal__info .button-yui-kit) {
   min-height: 30px;
   padding: 6.5px 12.5px;
 }
+
 .file-modal__info__block {
   width: 698px;
   display: grid;
@@ -514,10 +534,12 @@ section.file-modal__content {
   padding: 10px 25px 25px 25px;
   border-radius: 15px;
   background-color: var(--blue9);
+
   & .file-modal__info__editing {
     justify-self: end;
   }
 }
+
 .file-modal__info__block__select-type {
   --width: 487px;
 }
@@ -536,6 +558,7 @@ section.file-modal__content {
     max-height: 220px;
   }
 }
+
 .file-modal__info__block__parameters {
   display: grid;
   grid-template-columns: 0.1fr 0.9fr;
@@ -548,32 +571,40 @@ section.file-modal__content {
   &.first {
     margin-bottom: 10px;
   }
+
   & .file-modal__info__block__parameters__label {
     width: 161px;
     margin: 0;
+
     &:not(.file-modal__info__block__parameters__label_black) {
       color: var(--text-grey);
     }
+
     &.file-modal__info__block__parameters__label_black {
       color: var(--text-black);
       align-self: start;
     }
+
     font-size: 16px;
     font-weight: normal;
   }
+
   & .file-modal__info__block__parameters__span {
     color: var(--text-black);
   }
 }
+
 .file-modal__info__editing {
   padding-top: 6.5px;
   padding-bottom: 6.5px;
 }
+
 .file-modal__content__picture,
 :deep(.picture-yui-kit__caption) {
   width: 698px;
   height: 496px;
 }
+
 .file-modal__content__picture {
   margin: 0;
 }
