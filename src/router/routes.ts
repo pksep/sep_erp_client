@@ -586,6 +586,14 @@ export const routes: RouteRecordRaw[] = [
     component: SuccessAuthorizationSolidWorks
   },
   {
+    path: '/actions',
+    name: 'actions',
+    component: () => import('@/views/Settings/Actions'),
+    meta: {
+      title: 'История действий'
+    }
+  },
+  {
     path: '/:catchAll(.*)',
     name: 'Страница не найдена',
     component: NotFound

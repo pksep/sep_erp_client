@@ -140,15 +140,6 @@ const settingsChildren: RouteRecordRaw[] = [
     meta: {
       title: 'Сохранение баз данных'
     }
-  },
-
-  {
-    path: 'actions',
-    name: 'actions',
-    component: () => import('@/views/Settings/Actions'),
-    meta: {
-      title: 'История действий'
-    }
   }
 ];
 
