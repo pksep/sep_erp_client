@@ -97,6 +97,20 @@ export interface ISelectTypeComingProps extends IDataTestidProp {
   typeComing: TypeComing;
 }
 
+export type TTableStockOrderItemType = 'archive' | 'ready' | 'ordered';
+
+export type TTableStockOrderItemBadgesType = 'green' | 'orange' | 'pink';
+
+export interface ITableStockOrderItem extends IModelStockOrderItem {
+  isSelected: boolean;
+  status: TTableStockOrderItemType;
+}
+
+export interface IComputedTableStockOrderItem extends ITableStockOrderItem {
+  statusLabel: string;
+  statusBadgesType: TTableStockOrderItemBadgesType;
+}
+
 export interface ITableStockOrderItemsPros {
   isEdit?: boolean;
   items: IModelStockOrderItem[];

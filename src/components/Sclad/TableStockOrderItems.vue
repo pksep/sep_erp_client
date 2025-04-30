@@ -19,7 +19,12 @@
       <YHeadTableRowNew class="table-stock-order-items__head-row">
         <YTableTh v-if="isEdit" class="table-stock-order-items__th">
           <div class="table-stock-order-items__wrapper">
-            <YCheckbox size="small" class="table-stock-order-items__checkbox" />
+            <YCheckbox
+              size="small"
+              v-model="state.isAllSelected"
+              class="table-stock-order-items__checkbox"
+              @change="isSelected => unmountAllSelect(isSelected)"
+            />
           </div>
         </YTableTh>
 
@@ -57,7 +62,13 @@
       >
         <YTableTd v-if="isEdit" class="table-stock-order-items__td">
           <div class="table-stock-order-items__wrapper">
-            <YCheckbox size="small" class="table-stock-order-items__checkbox" />
+            <YCheckbox
+              :disabled="item.ban"
+              v-model="item.isSelected"
+              size="small"
+              class="table-stock-order-items__checkbox"
+              @change="isSelected => unmountSelect(item.id, isSelected)"
+            />
           </div>
         </YTableTd>
 
@@ -93,7 +104,13 @@
           </template>
         </YTableTd>
 
-        <YTableTd class="table-stock-order-items__td" />
+        <YTableTd class="table-stock-order-items__td">
+          <YBadges
+            class="table-stock-order-items__badges"
+            :text="item.statusLabel"
+            :type="item.statusBadgesType"
+          />
+        </YTableTd>
 
         <YTableTd
           class="table-stock-order-items__td table-stock-order-items__td_center"
@@ -112,14 +129,136 @@
 </template>
 
 <script setup lang="ts">
-import { ITableStockOrderItemsPros } from '@/components/Sclad/interfaces/interfaces';
+import {
+  IComputedTableStockOrderItem,
+  ITableStockOrderItemsPros,
+  TTableStockOrderItemBadgesType,
+  TTableStockOrderItemType
+} from '@/components/Sclad/interfaces/interfaces';
+import { computed, onMounted, reactive, toRaw, watch } from 'vue';
+import { ITableStockOrderItem } from '@/components/Sclad/interfaces/interfaces';
 
 defineOptions({
   name: 'TableStockOrderItems'
 });
 
-withDefaults(defineProps<ITableStockOrderItemsPros>(), {
+const props = withDefaults(defineProps<ITableStockOrderItemsPros>(), {
   isEdit: false
+});
+
+const items = computed<IComputedTableStockOrderItem[]>(() =>
+  state.items.map<IComputedTableStockOrderItem>(item => {
+    let statusLabel: 'Готово' | 'Заказано' | 'В архиве' = 'Заказано';
+    let statusBadgesType: TTableStockOrderItemBadgesType = 'orange';
+
+    switch (item.status) {
+      case 'archive':
+        statusLabel = 'В архиве';
+        statusBadgesType = 'pink';
+        break;
+
+      case 'ready':
+        statusLabel = 'Готово';
+        statusBadgesType = 'green';
+        break;
+
+      case 'ordered':
+        statusLabel = 'Заказано';
+        statusBadgesType = 'orange';
+    }
+
+    return {
+      statusLabel,
+      statusBadgesType,
+      ...item
+    };
+  })
+);
+
+const state = reactive<{
+  items: ITableStockOrderItem[];
+  isAllSelected: boolean;
+}>({
+  items: [],
+  isAllSelected: false
+});
+
+const unmountSelect = (id: number, isSelected: boolean): void => {
+  const item = state.items.find(item => item.id === id);
+
+  if (item) {
+    item.isSelected = isSelected;
+
+    setIsAllSelected();
+  }
+};
+
+const unmountAllSelect = (isSelected: boolean): void => {
+  state.isAllSelected = isSelected;
+
+  setAllItemsSelected(isSelected);
+};
+
+watch(
+  () => props.items,
+  () => setItems()
+);
+
+watch(
+  () => props.isEdit,
+  () => {
+    if (!props.isEdit) reset();
+  }
+);
+
+const setItems = (): void => {
+  let cloned = structuredClone(toRaw(props.items));
+
+  cloned = cloned.sort((a, b) => {
+    const aBan = a.ban ?? false;
+    const bBan = b.ban ?? false;
+
+    if (aBan === bBan) return 0;
+    return aBan ? 1 : -1;
+  });
+
+  state.items = cloned.map<ITableStockOrderItem>(item => {
+    let type: TTableStockOrderItemType = 'ordered';
+
+    type = item.count_shipments <= item.count_create ? 'ready' : type;
+
+    type = item.ban ? 'archive' : type;
+    return {
+      isSelected: false,
+      status: type,
+      ...item
+    };
+  });
+};
+
+const setAllItemsSelected = (isSelected: boolean): void => {
+  state.items.forEach(item => {
+    if (!item.ban) {
+      item.isSelected = isSelected;
+    }
+  });
+};
+
+const reset = (): void => {
+  setItems();
+};
+
+const setIsAllSelected = (): void => {
+  const isAllSelected = state.items.every(item => {
+    if (item.ban) return true;
+    return item.isSelected;
+  });
+
+  state.isAllSelected = isAllSelected;
+};
+
+onMounted(() => {
+  setItems();
 });
 </script>
 
@@ -149,7 +288,11 @@ withDefaults(defineProps<ITableStockOrderItemsPros>(), {
 }
 
 .table-stock-order-items__td:nth-child(1),
-.table-stock-order-items__td:nth-child(2) {
+.table-stock-order-items__td:nth-child(2),
+.table-stock-order-items__clogroup:has(.table-stock-order-items__col_edit)
+  .table-stock-order-items__col:nth-child(2),
+.table-stock-order-items__clogroup:has(.table-stock-order-items__col_edit)
+  .table-stock-order-items__col:nth-child(3) {
   word-break: break-all;
 }
 .table-stock-order-items__td_center {
