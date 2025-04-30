@@ -189,7 +189,26 @@
             :number-order="state.numberOrder"
             :is-edit
             class="modal-worker__table"
+            @unmount-select="unmountSelectedItems"
           />
+
+          <YButton
+            v-if="isEdit"
+            :disabled="!isSelctedItems"
+            class="modal-worker__button"
+            @click="handleArchiveItems"
+          >
+            <template #left-icon>
+              <YIcon
+                class="modal-worker__icon"
+                :width="16"
+                :height="16"
+                name="archive"
+              />
+            </template>
+
+            <template #default> Архив</template>
+          </YButton>
         </div>
 
         <div class="modal-worker__block">
@@ -248,7 +267,9 @@
             Отменить
           </YButton>
 
-          <YButton class="modal-worker__button"> Сохранить </YButton>
+          <YButton class="modal-worker__button" @click="handleSave">
+            Сохранить
+          </YButton>
         </template>
 
         <Loader
@@ -278,6 +299,7 @@ import { useStockOrderStore } from '@/stores/stock-order';
 import { IStockOrderWithItems } from '@/stores/interfaces/stock-order';
 import { dateToFormat, ModelStockOrderItem } from '@sep-erp-server/zod-shared';
 import TableStockOrderItems from '@/components/Sclad/TableStockOrderItems.vue';
+import { showMessage } from '@/utils';
 
 const stockOrderStore = useStockOrderStore();
 
@@ -295,6 +317,7 @@ const textareaPlaceholder = computed(() =>
 );
 
 const isEdit = computed(() => state.type === 'edit');
+const isSelctedItems = computed(() => state.selectedItemIds.length !== 0);
 
 const state = reactive<{
   type: TModalStockOrderType;
@@ -304,6 +327,8 @@ const state = reactive<{
   numberOrder: string;
   description: string;
   komplect: ModelStockOrderItem[];
+  selectedItemIds: number[];
+  unstageArchiveIds: number[];
 }>({
   type: props.type,
   loader: false,
@@ -311,11 +336,26 @@ const state = reactive<{
   dateOrder: '',
   description: '',
   komplect: [],
-  numberOrder: ''
+  numberOrder: '',
+  selectedItemIds: [],
+  unstageArchiveIds: []
 });
 
 const unmountClose = (): void => {
   emit('unmount-close');
+};
+
+const unmountSelectedItems = (ids: number[]): void => {
+  state.selectedItemIds = ids;
+};
+
+const handleArchiveItems = async (): Promise<void> => {
+  state.komplect.forEach(item => {
+    if (state.selectedItemIds.includes(item.id)) {
+      state.unstageArchiveIds.push(item.id);
+      state.komplect = state.komplect.filter(el => el.id !== item.id);
+    }
+  });
 };
 
 const handleClickEdit = (): void => {
@@ -323,6 +363,14 @@ const handleClickEdit = (): void => {
 };
 
 const handleCancelEdit = (): void => {
+  reset();
+  state.type = 'show';
+};
+
+const handleSave = async (): Promise<void> => {
+  await arhciveStockOrderItems();
+
+  reset();
   state.type = 'show';
 };
 
@@ -340,17 +388,43 @@ const handleCancelEdit = (): void => {
 //   state.openModal = false;
 // };
 
-// const archiveStockOrderItem = async (stockOrderItem: any): Promise<void> => {
-//   const res = await stockOrderStore.fetchStockOrderItemDelete(
-//     stockOrderItem.id
-//   );
+const archiveStockOrderItem = async (
+  item: ModelStockOrderItem
+): Promise<void> => {
+  try {
+    const res = await stockOrderStore.fetchStockOrderItemDelete(item.id);
 
-//   if (!res) return showMessage('', 'Произошла ошибка', 'e');
+    if (res) {
+      state.stockOrder.items = state.stockOrder.items.filter(
+        el => el.id !== item.id
+      );
+    } else {
+      throw new Error('Произошла ошибка');
+    }
+  } catch (error) {
+    throw new Error('Произошла ошибка');
+  }
+};
 
-//   state.komplect = state.komplect.filter(el => el.id !== stockOrderItem.id);
-//   emits('unmountDeleteTreatment', stockOrderItem.id);
-//   return showMessage('', 'Закакз склада перенесен в архив', 's');
-// };
+const arhciveStockOrderItems = async (): Promise<void> => {
+  const promises = [];
+
+  state.stockOrder.items.forEach(item => {
+    if (state.unstageArchiveIds.includes(item.id)) {
+      promises.push(archiveStockOrderItem(item));
+    }
+  });
+
+  try {
+    await Promise.all(promises);
+  } catch (error) {
+    showMessage(
+      '',
+      'Произошла ошибка при переносе элементов сборки в архив',
+      'e'
+    );
+  }
+};
 
 // const editWorksType = (work: any): void => {
 //   state.treatment = work;
@@ -363,6 +437,12 @@ const init = (): void => {
   state.numberOrder = state.stockOrder.number_order;
   state.description = state.stockOrder.description;
 
+  state.komplect = state.stockOrder.items;
+};
+
+const reset = (): void => {
+  state.selectedItemIds = [];
+  state.unstageArchiveIds = [];
   state.komplect = state.stockOrder.items;
 };
 
@@ -409,7 +489,8 @@ watch(
       if (!props.selectStockOrderId) return unmountClose();
       state.loader = true;
       const stokOrder = await stockOrderStore.fetchOneStockOrder(
-        props.selectStockOrderId
+        props.selectStockOrderId,
+        false
       );
       state.loader = false;
       if (!stokOrder) return unmountClose();
@@ -478,5 +559,10 @@ button.modal-worker__button {
 
 .modal-worker__table {
   height: 476px;
+}
+
+.modal-worker__block button.modal-worker__button {
+  padding: 12px 13px;
+  align-self: flex-end;
 }
 </style>

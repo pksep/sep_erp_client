@@ -116,3 +116,7 @@ export interface ITableStockOrderItemsPros {
   items: IModelStockOrderItem[];
   numberOrder: string;
 }
+
+export interface ITableStockOrderItemsEmit {
+  (e: 'unmount-select', ids: number[]): void;
+}

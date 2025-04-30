@@ -23,7 +23,7 @@
               size="small"
               v-model="state.isAllSelected"
               class="table-stock-order-items__checkbox"
-              @change="isSelected => unmountAllSelect(isSelected)"
+              @change="isSelected => handleAllSelect(isSelected)"
             />
           </div>
         </YTableTh>
@@ -67,7 +67,7 @@
               v-model="item.isSelected"
               size="small"
               class="table-stock-order-items__checkbox"
-              @change="isSelected => unmountSelect(item.id, isSelected)"
+              @change="isSelected => handleSelect(item.id, isSelected)"
             />
           </div>
         </YTableTd>
@@ -131,11 +131,12 @@
 <script setup lang="ts">
 import {
   IComputedTableStockOrderItem,
+  ITableStockOrderItemsEmit,
   ITableStockOrderItemsPros,
   TTableStockOrderItemBadgesType,
   TTableStockOrderItemType
 } from '@/components/Sclad/interfaces/interfaces';
-import { computed, onMounted, reactive, toRaw, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { ITableStockOrderItem } from '@/components/Sclad/interfaces/interfaces';
 
 defineOptions({
@@ -145,6 +146,8 @@ defineOptions({
 const props = withDefaults(defineProps<ITableStockOrderItemsPros>(), {
   isEdit: false
 });
+
+const emit = defineEmits<ITableStockOrderItemsEmit>();
 
 const items = computed<IComputedTableStockOrderItem[]>(() =>
   state.items.map<IComputedTableStockOrderItem>(item => {
@@ -183,20 +186,30 @@ const state = reactive<{
   isAllSelected: false
 });
 
-const unmountSelect = (id: number, isSelected: boolean): void => {
+const unmountSelect = (): void => {
+  const selectedItemIds = state.items
+    .filter(item => item.isSelected)
+    .map(item => item.id);
+
+  emit('unmount-select', selectedItemIds);
+};
+
+const handleSelect = (id: number, isSelected: boolean): void => {
   const item = state.items.find(item => item.id === id);
 
   if (item) {
     item.isSelected = isSelected;
 
     setIsAllSelected();
+    unmountSelect();
   }
 };
 
-const unmountAllSelect = (isSelected: boolean): void => {
+const handleAllSelect = (isSelected: boolean): void => {
   state.isAllSelected = isSelected;
 
   setAllItemsSelected(isSelected);
+  unmountSelect();
 };
 
 watch(
@@ -212,7 +225,7 @@ watch(
 );
 
 const setItems = (): void => {
-  let cloned = structuredClone(toRaw(props.items));
+  let cloned = props.items;
 
   cloned = cloned.sort((a, b) => {
     const aBan = a.ban ?? false;
