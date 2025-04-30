@@ -232,6 +232,7 @@
       :acess="props.acess"
       :data-testid="`ModalShipmentsToIzed-ModalWorker${state.shipmentsId}`"
       @unmount-close="unmountCloseScladShipments"
+      @unmount-delete-stock-order="unmountDeleteStockOrder"
     />
     <ModalNeedShipmentsToSclad
       :id="props.id"
@@ -286,34 +287,21 @@ const state = reactive({
   izdels: null,
   modalNeedShipKey: null
 });
-const { sortedShipmentsAndWorkings, counAllKolvoIzd } =
+const { sortedShipmentsAndWorkings, counAllKolvoIzd, recalculateScladOrders } =
   useShipmentsForIzd(state);
 
 const destroyModalF = (): void => {
   state.openModal = false;
 };
 
-// const unmountUpdateTreatment = (treatment: any): void => {
-//   state.stockOrders.forEach(item => {
-//     if (item.id === treatment?.id) {
-//       item.count_shipments = treatment.count_shipments;
-//       sortedShipmentsAndWorkings({ izd: state.izdels, type: props.type });
-//     }
-//   });
-// };
+const unmountDeleteStockOrder = (stockOrderId: number): void => {
+  state.stockOrders = state.stockOrders.filter(
+    item => item.stock_order_id !== stockOrderId
+  );
 
-// const unmountDeleteTreatment = (treatmentId: number): void => {
-//   state.stockOrders = state.stockOrders.filter(item => item.id !== treatmentId);
-//   sortedShipmentsAndWorkings({ izd: state.izdels, type: props.type });
-// };
-
-// const unmountDeleteStockOrder = (stockOrderId: number): void => {
-//   state.stockOrders = state.stockOrders.filter(
-//     item => item.stock_order_id !== stockOrderId
-//   );
-
-//   recalculateScladOrders(state.stockOrders);
-// };
+  recalculateScladOrders(state.stockOrders);
+  unmountCloseScladShipments();
+};
 
 const openNeedsShipmentsToSclad = (): void =>
   (state.modalNeedShipKey = random(1, 999));

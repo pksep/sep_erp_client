@@ -273,17 +273,16 @@ export default {
     }
   },
   stockOrder: {
-    modal: {
-      complectTable: {
-        headers: {
-          number: '№ заказа',
-          designation: 'Обозначение',
-          name: 'Наименование',
-          status: 'Статус',
-          numberInOrder: 'Кол-во в задании',
-          numberDone: 'Кол-во сделанных'
-        }
-      }
+    complectTable: {
+      headers: {
+        number: '№ заказа',
+        designation: 'Обозначение',
+        name: 'Наименование',
+        status: 'Статус',
+        numberInOrder: 'Кол-во в задании',
+        numberDone: 'Кол-во сделанных'
+      },
+      selectDiabled: 'Эта позиция уже в архиве'
     }
   }
 };

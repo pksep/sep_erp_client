@@ -1,167 +1,4 @@
 <template>
-  <!-- <YModal :open="state.openModal" @close="destroyModalF()" class="old-modals">
-    <h3 data-testid="ModalWorker-StockOrderModal-Heading">Заказ</h3>
-    <div class="block" data-testid="ModalWorker-StockOrderModal-Block">
-      <p
-        class="tooltip"
-        data-testid="ModalWorker-StockOrderModal-TooltipOrderDate"
-      >
-        <span data-testid="ModalWorker-StockOrderModal-OrderDate">
-          Дата заказа:
-          <span style="font-weight: bold">{{ state.dateOrder }}</span>
-        </span>
-      </p>
-      <p
-        class="tooltip"
-        data-testid="ModalWorker-StockOrderModal-TooltipOrderNumber"
-      >
-        <span data-testid="ModalWorker-StockOrderModal-OrderNumber">
-          № Заказа:
-          <span style="font-weight: bold">{{ state.numberOrder }}</span>
-        </span>
-      </p>
-    </div>
-    <div data-testid="ModalWorker-StockOrderModal-Note">
-      <h3>Примечание</h3>
-      <textarea
-        maxlength="250"
-        v-model="state.description"
-        data-testid="ModalWorker-StockOrderModal-NoteTextarea"
-      ></textarea>
-    </div>
-    <div data-testid="ModalWorker-StockOrderModal-Complectation">
-      <h3 data-testid="ModalWorker-StockOrderModal-ComplectationHeading">
-        Комплектация ({{
-          state.stockOrder?.type === 'metall' ? 'Металлообработки' : 'Сборки'
-        }})
-      </h3>
-      <table data-testid="ModalWorker-StockOrderModal-Table">
-        <tbody
-          class="fixed_table_85"
-          data-testid="ModalWorker-StockOrderModal-TableBody"
-        >
-          <tr data-testid="ModalWorker-StockOrderModal-TableHeaderRow">
-            <th data-testid="ModalWorker-StockOrderModal-OrderNumberColumn">
-              № Заказа
-            </th>
-            <th data-testid="ModalWorker-StockOrderModal-DesignationColumn">
-              Обозначение
-            </th>
-            <th data-testid="ModalWorker-StockOrderModal-NameColumn">
-              Наименование
-            </th>
-            <th data-testid="ModalWorker-StockOrderModal-TaskQuantityColumn">
-              Кол-во в задании
-            </th>
-            <th
-              data-testid="ModalWorker-StockOrderModal-CompletedQuantityColumn"
-            >
-              Кол-во сделанных
-            </th>
-            <th data-testid="ModalWorker-StockOrderModal-ArchiveColumn">
-              В архив
-            </th>
-          </tr>
-        </tbody>
-        <thead data-testid="ModalWorker-StockOrderModal-SearchRow">
-          <tr data-testid="ModalWorker-StockOrderModal-SearchCell">
-            <th colspan="6">
-              <Search
-                :placeholder="'Поиск по артиклу и наименованию'"
-                @unmount="keySearch"
-                data-testid="ModalWorker-StockOrderModal-SearchInput"
-              />
-            </th>
-          </tr>
-        </thead>
-        <tbody data-testid="ModalWorker-StockOrderModal-TableBodyRows">
-          <tr
-            v-for="item of state.komplect"
-            :key="item.id"
-            class="td-row"
-            @dblclick="editWorksType(item)"
-            data-testid="ModalWorker-StockOrderModal-TableRow-{item.id}"
-          >
-            <td
-              class="center"
-              data-testid="ModalWorker-StockOrderModal-TableRowOrderNumberCell"
-            >
-              {{ state.numberOrder + '_' + item.id }}
-            </td>
-            <td v-if="item.detal">{{ item.detal?.designation }}</td>
-            <td v-if="item.cbed">{{ item.cbed?.designation }}</td>
-            <td v-if="item.product">{{ item.product?.designation }}</td>
-            <td v-if="item.detal">{{ item.detal?.name }}</td>
-            <td v-if="item.cbed">{{ item.cbed?.name }}</td>
-            <td v-if="item.product">{{ item.product?.name }}</td>
-            <td
-              class="center"
-              data-testid="ModalWorker-StockOrderModal-TableRowTaskQuantityCell"
-            >
-              {{ item.count_shipments }}
-            </td>
-            <td
-              class="center"
-              data-testid="ModalWorker-StockOrderModal-TableRowCompletedQuantityCell"
-            >
-              {{ item.count_create }}
-            </td>
-            <td
-              class="checkbox_parent"
-              style="border: none; border-bottom: 1px solid #e4e4e4ce"
-              data-testid="ModalWorker-StockOrderModal-TableRowArchiveCell"
-            >
-              <p
-                class="checkbox_block_del"
-                @click="archiveStockOrderItem(item)"
-                data-testid="ModalWorker-StockOrderModal-TableRowArchiveCheckbox"
-              ></p>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div
-      class="container__out-btn-control"
-      data-testid="ModalWorker-StockOrderModal-ButtonControl"
-    >
-      <div
-        class="btn-control out-btn-control wh_20p"
-        v-if="props.typeOpen != 'read'"
-        data-testid="ModalWorker-StockOrderModal-ButtonContainer"
-      >
-        <button
-          class="btn-status"
-          @click="
-            () => {
-              destroyModalF();
-            }
-          "
-          data-testid="ModalWorker-StockOrderModal-CancelButton"
-        >
-          Отмена
-        </button>
-        <button
-          v-if="!state.stockOrder?.ban"
-          class="btn-status btn-black"
-          @click="archeves"
-          data-testid="ModalWorker-StockOrderModal-ArchiveButton"
-        >
-          В Архив
-        </button>
-      </div>
-    </div>
-    <ModalEditTreatment
-      v-if="state.treatment"
-      :type_treatment="state.typeTreatment"
-      :treatment="state.treatment"
-      :key="state.treatmentKey"
-      @unmount_treatment="unmountTreatment"
-      :data-testid="`ModalWorker-StockOrderModal-ModalEditTreatment${state.treatment}`"
-    />
-    
-  </YModal> -->
-
   <ModalRight class="modal-worker" v-bind="props" @unmount-close="unmountClose">
     <template #title> {{ titleLabel }} </template>
 
@@ -237,7 +74,7 @@
             Отменить
           </YButton>
 
-          <YButton class="modal-worker__button">
+          <YButton class="modal-worker__button" @click="handleArchiveOrder">
             <template #left-icon>
               <YIcon name="archive" :width="16" :height="16" />
             </template>
@@ -276,6 +113,19 @@
           v-if="state.loader"
           data-testid="ModalWorker-StockOrderModal-Loader"
         />
+
+        <ModalConfirm
+          v-if="state.isShowConfirm"
+          :open="state.isShowConfirm"
+          @unmount-close="hideConfirm"
+          @unmount-confirm="state.confirmFunction"
+        >
+          <template #title>Архив</template>
+
+          <template #default>
+            {{ state.confirmLabel }}
+          </template>
+        </ModalConfirm>
       </div>
     </template>
   </ModalRight>
@@ -300,6 +150,7 @@ import { IStockOrderWithItems } from '@/stores/interfaces/stock-order';
 import { dateToFormat, ModelStockOrderItem } from '@sep-erp-server/zod-shared';
 import TableStockOrderItems from '@/components/Sclad/TableStockOrderItems.vue';
 import { showMessage } from '@/utils';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 const stockOrderStore = useStockOrderStore();
 
@@ -329,6 +180,9 @@ const state = reactive<{
   komplect: ModelStockOrderItem[];
   selectedItemIds: number[];
   unstageArchiveIds: number[];
+  confirmLabel: string;
+  isShowConfirm: boolean;
+  confirmFunction: () => Promise<void> | null;
 }>({
   type: props.type,
   loader: false,
@@ -338,7 +192,10 @@ const state = reactive<{
   komplect: [],
   numberOrder: '',
   selectedItemIds: [],
-  unstageArchiveIds: []
+  unstageArchiveIds: [],
+  confirmLabel: '',
+  isShowConfirm: false,
+  confirmFunction: null
 });
 
 const unmountClose = (): void => {
@@ -349,13 +206,29 @@ const unmountSelectedItems = (ids: number[]): void => {
   state.selectedItemIds = ids;
 };
 
-const handleArchiveItems = async (): Promise<void> => {
+const handleArchiveItems = (): void => {
+  state.confirmLabel = 'Вы уверены, что хотите перенести выбранное в архив?';
+  state.confirmFunction = handleConfirmArchiveItems;
+  showConfirm();
+};
+
+const handleArchiveOrder = (): void => {
+  state.confirmLabel = 'Вы уверены, что хотите перенести в архив весь заказ?';
+  state.confirmFunction = handleArcheveStockOrder;
+  showConfirm();
+};
+
+const handleConfirmArchiveItems = async (): Promise<void> => {
   state.komplect.forEach(item => {
     if (state.selectedItemIds.includes(item.id)) {
       state.unstageArchiveIds.push(item.id);
       state.komplect = state.komplect.filter(el => el.id !== item.id);
     }
   });
+
+  state.selectedItemIds = [];
+
+  hideConfirm();
 };
 
 const handleClickEdit = (): void => {
@@ -368,25 +241,21 @@ const handleCancelEdit = (): void => {
 };
 
 const handleSave = async (): Promise<void> => {
-  await arhciveStockOrderItems();
+  state.loader = true;
+  await Promise.allSettled([arhciveStockOrderItems(), updateStockOrder()]);
+  state.loader = false;
 
   reset();
   state.type = 'show';
 };
 
-// const unmountTreatment = (treatment: any): void => {
-//   if (treatment && state.treatment) {
-//     state.treatment.count_shipments =
-//       treatment.count_shipments || state.treatment.count_shipments;
-//   }
+const showConfirm = (): void => {
+  state.isShowConfirm = true;
+};
 
-//   state.treatment = null;
-//   state.typeTreatment = null;
-// };
-
-// const destroyModalF = (): void => {
-//   state.openModal = false;
-// };
+const hideConfirm = (): void => {
+  state.isShowConfirm = false;
+};
 
 const archiveStockOrderItem = async (
   item: ModelStockOrderItem
@@ -404,6 +273,24 @@ const archiveStockOrderItem = async (
   } catch (error) {
     throw new Error('Произошла ошибка');
   }
+};
+
+const handleArcheveStockOrder = async (): Promise<void> => {
+  if (!state.stockOrder.id) return;
+
+  state.loader = true;
+  const res = await stockOrderStore.fetchBannedStockOrder(state.stockOrder.id);
+  state.loader = false;
+
+  if (!res) showMessage('', 'Произошла ошибка...', 'e');
+  if (!state.stockOrder.ban) {
+    stockOrderStore.deleteOneStockOrder(state.stockOrder.id);
+  }
+
+  showMessage('', 'Заказ склада перенесен в архив', 's');
+
+  emit('unmount-delete-stock-order', state.stockOrder.id);
+  hideConfirm();
 };
 
 const arhciveStockOrderItems = async (): Promise<void> => {
@@ -426,61 +313,34 @@ const arhciveStockOrderItems = async (): Promise<void> => {
   }
 };
 
-// const editWorksType = (work: any): void => {
-//   state.treatment = work;
-//   state.typeTreatment = work.type;
-//   state.treatmentKey = random(1, 999);
-// };
+const updateStockOrder = async (): Promise<void> => {
+  const res = await stockOrderStore.fetchUpdateStockOrder(
+    props.selectStockOrderId,
+    {
+      description: state.description
+    }
+  );
+
+  if (res) {
+    state.stockOrder.description = res.description;
+  }
+};
 
 const init = (): void => {
   state.dateOrder = dateToFormat(state.stockOrder.date_order);
   state.numberOrder = state.stockOrder.number_order;
-  state.description = state.stockOrder.description;
 
   state.komplect = state.stockOrder.items;
+
+  reset();
 };
 
 const reset = (): void => {
   state.selectedItemIds = [];
   state.unstageArchiveIds = [];
   state.komplect = state.stockOrder.items;
+  state.description = state.stockOrder.description;
 };
-
-// const archeves = async (): Promise<void> => {
-//   if (!state.stockOrder.id) return;
-
-//   state.loader = true;
-//   const res = await stockOrderStore.fetchBannedStockOrder(state.stockOrder.id);
-//   state.loader = false;
-
-//   if (!res) showMessage('', 'Произошла ошибка...', 'e');
-//   if (!state.stockOrder.ban) {
-//     stockOrderStore.deleteOneStockOrder(state.stockOrder.id);
-//   }
-
-//   showMessage('', 'Заказ склада перенесен в архив', 's');
-
-//   emits('unmountDeleteStockOrder', state.stockOrder.id);
-//   destroyModalF();
-// };
-
-// const keySearch = (str: string): void => {
-//   if (!str) state.komplect = state.middewareKomplect;
-//   if (state.middewareKomplect.length == 0)
-//     state.middewareKomplect = state.komplect;
-
-//   state.komplect = state.middewareKomplect.filter(stockOrder => {
-//     const entity = stockOrder?.product || stockOrder?.cbed || stockOrder?.detal;
-
-//     if (!entity) return false;
-
-//     return (
-//       entity.designation.slice(0, str.length).toLowerCase() ==
-//         str.toLowerCase() ||
-//       entity.name.toLowerCase().indexOf(str.toLowerCase(), 0) != -1
-//     );
-//   });
-// };
 
 watch(
   () => props.open,

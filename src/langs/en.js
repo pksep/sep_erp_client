@@ -272,17 +272,16 @@ export default {
     }
   },
   stockOrder: {
-    modal: {
-      complectTable: {
-        headers: {
-          number: '№ order',
-          designation: 'Designation',
-          name: 'Name',
-          status: 'Status',
-          numberInOrder: 'Number in task',
-          numberDone: 'Number of done'
-        }
-      }
+    complectTable: {
+      headers: {
+        number: '№ order',
+        designation: 'Designation',
+        name: 'Name',
+        status: 'Status',
+        numberInOrder: 'Number in task',
+        numberDone: 'Number of done'
+      },
+      selectDiabled: 'This item is already archived'
     }
   }
 };

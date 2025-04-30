@@ -73,6 +73,7 @@ export interface IModalStockOrderProps extends IDataTestidProp, IYModal {
 
 export interface IModalStockOrderEmit {
   (e: 'unmount-close'): void;
+  (e: 'unmount-delete-stock-order', id: number): void;
 }
 
 export interface IModalWorkersForIzdProps extends IDataTestidProp {

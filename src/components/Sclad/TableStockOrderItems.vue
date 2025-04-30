@@ -22,6 +22,7 @@
             <YCheckbox
               size="small"
               v-model="state.isAllSelected"
+              :disabled="isAllSelectedDisable"
               class="table-stock-order-items__checkbox"
               @change="isSelected => handleAllSelect(isSelected)"
             />
@@ -29,27 +30,27 @@
         </YTableTh>
 
         <YTableTh class="table-stock-order-items__th">
-          {{ $t('stockOrder.modal.complectTable.headers.number') }}
+          {{ $t('stockOrder.complectTable.headers.number') }}
         </YTableTh>
 
         <YTableTh class="table-stock-order-items__th">
-          {{ $t('stockOrder.modal.complectTable.headers.designation') }}
+          {{ $t('stockOrder.complectTable.headers.designation') }}
         </YTableTh>
 
         <YTableTh class="table-stock-order-items__th">
-          {{ $t('stockOrder.modal.complectTable.headers.name') }}
+          {{ $t('stockOrder.complectTable.headers.name') }}
         </YTableTh>
 
         <YTableTh class="table-stock-order-items__th">
-          {{ $t('stockOrder.modal.complectTable.headers.status') }}
+          {{ $t('stockOrder.complectTable.headers.status') }}
         </YTableTh>
 
         <YTableTh class="table-stock-order-items__th">
-          {{ $t('stockOrder.modal.complectTable.headers.numberInOrder') }}
+          {{ $t('stockOrder.complectTable.headers.numberInOrder') }}
         </YTableTh>
 
         <YTableTh class="table-stock-order-items__th">
-          {{ $t('stockOrder.modal.complectTable.headers.numberDone') }}
+          {{ $t('stockOrder.complectTable.headers.numberDone') }}
         </YTableTh>
       </YHeadTableRowNew>
     </template>
@@ -62,13 +63,20 @@
       >
         <YTableTd v-if="isEdit" class="table-stock-order-items__td">
           <div class="table-stock-order-items__wrapper">
-            <YCheckbox
-              :disabled="item.ban"
-              v-model="item.isSelected"
-              size="small"
-              class="table-stock-order-items__checkbox"
-              @change="isSelected => handleSelect(item.id, isSelected)"
-            />
+            <YTooltip
+              :is-can-show="item.ban"
+              class="table-stock-order-items__tooltip"
+              position="top-left"
+              :hint="selectTooltipHint"
+            >
+              <YCheckbox
+                :disabled="item.ban"
+                v-model="item.isSelected"
+                size="small"
+                class="table-stock-order-items__checkbox"
+                @change="isSelected => handleSelect(item.id, isSelected)"
+              />
+            </YTooltip>
           </div>
         </YTableTd>
 
@@ -136,7 +144,15 @@ import {
   TTableStockOrderItemBadgesType,
   TTableStockOrderItemType
 } from '@/components/Sclad/interfaces/interfaces';
-import { computed, onMounted, reactive, watch } from 'vue';
+import {
+  ComponentInternalInstance,
+  computed,
+  getCurrentInstance,
+  nextTick,
+  onMounted,
+  reactive,
+  watch
+} from 'vue';
 import { ITableStockOrderItem } from '@/components/Sclad/interfaces/interfaces';
 
 defineOptions({
@@ -178,12 +194,25 @@ const items = computed<IComputedTableStockOrderItem[]>(() =>
   })
 );
 
+const isAllSelectedDisable = computed(() => {
+  if (items.value.length === 0) return true;
+  const isAllBanItems = items.value.every(item => item.ban);
+
+  return isAllBanItems;
+});
+
+const selectTooltipHint = computed(() =>
+  $tt('stockOrder.complectTable.selectDiabled')
+);
+
 const state = reactive<{
   items: ITableStockOrderItem[];
   isAllSelected: boolean;
+  instance: ComponentInternalInstance;
 }>({
   items: [],
-  isAllSelected: false
+  isAllSelected: false,
+  instance: getCurrentInstance()
 });
 
 const unmountSelect = (): void => {
@@ -224,6 +253,8 @@ watch(
   }
 );
 
+const $tt = state.instance.appContext.config.globalProperties.$tt;
+
 const setItems = (): void => {
   let cloned = props.items;
 
@@ -241,6 +272,7 @@ const setItems = (): void => {
     type = item.count_shipments <= item.count_create ? 'ready' : type;
 
     type = item.ban ? 'archive' : type;
+    setIsAllSelected();
     return {
       isSelected: false,
       status: type,
@@ -262,12 +294,20 @@ const reset = (): void => {
 };
 
 const setIsAllSelected = (): void => {
-  const isAllSelected = state.items.every(item => {
-    if (item.ban) return true;
-    return item.isSelected;
-  });
+  nextTick(() => {
+    const isAllSelected = state.items.every(item => {
+      if (item.ban) return true;
+      return item.isSelected;
+    });
 
-  state.isAllSelected = isAllSelected;
+    const isExistNotBanElement = state.items.some(item => item.ban === false);
+
+    if (isExistNotBanElement) {
+      state.isAllSelected = isAllSelected;
+    } else {
+      state.isAllSelected = false;
+    }
+  });
 };
 
 onMounted(() => {

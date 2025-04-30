@@ -1,6 +1,9 @@
 import { IStockOrderWithItems } from '@/stores/interfaces/stock-order';
 import Req, { Reqi } from '@/utils/req';
-import { differencesShipments } from '@sep-erp-server/zod-shared';
+import {
+  differencesShipments,
+  ModelStockOrder
+} from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 const defaultState = {
@@ -170,6 +173,23 @@ export const useStockOrderStore = defineStore('stock-order', {
         body: JSON.stringify(data)
       });
     },
+
+    async fetchUpdateStockOrder(
+      id: number,
+      data: {
+        description: string;
+      }
+    ): Promise<ModelStockOrder | null> {
+      return await Reqi(`api/stock-order/update/${id}`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'PUT',
+        body: JSON.stringify(data)
+      });
+    },
+
     clearStockOrders() {
       this._stockOrdersCount = 0;
       this._stockOrders = [];
