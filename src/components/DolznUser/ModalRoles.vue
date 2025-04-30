@@ -65,6 +65,7 @@ import {
   IModalAddRolesEmit,
   IModalAddRolesProps
 } from '@/components/DolznUser/interfaces/interfaces';
+import { ActionsEnum } from '@/layouts/enums/enums';
 import ModalRight from '@/UI/ModalRight.vue';
 import { showMessage } from '@/utils';
 import { computed, reactive, watch } from 'vue';
@@ -73,7 +74,7 @@ const props = defineProps<IModalAddRolesProps>();
 const emit = defineEmits<IModalAddRolesEmit>();
 
 const titleLabel = computed(() =>
-  props.parametrs.type === 'create' ? 'Добавление' : 'Редактирование'
+  props.parametrs.type === ActionsEnum.create ? 'Добавление' : 'Редактирование'
 );
 
 const state = reactive<{
@@ -105,7 +106,9 @@ const handleAction = (): void => {
 watch(
   () => props.open,
   () => {
-    if (props.parametrs.role && props.parametrs.type === 'edit') {
+    console.log(props.parametrs.type);
+
+    if (props.parametrs.role && props.parametrs.type === ActionsEnum.update) {
       const role = props.parametrs.role;
       state.form = {
         description: role.description,
@@ -122,9 +125,6 @@ watch(
   flex-direction: column;
   gap: 10px;
   color: #181818;
-}
-
-.modal-roles__label {
 }
 
 .modal-roles__sub-title {

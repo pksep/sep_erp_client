@@ -115,47 +115,12 @@ const isStorageActive = computed(() =>
 const settingsRef = useTemplateRef<HTMLElement | null>('settingsRef');
 
 const state = reactive<{
-  orders: IOrderFilterTableItem[];
   selectedIds: number[];
   shipmentsId: number | null;
 
   isShowShipemntModal: boolean;
   typeModal: TOrderModalType;
 }>({
-  orders: [
-    {
-      id: 1,
-      name: 'Заказ 1',
-      urgentDate: '2023-10-01',
-      planeDate: '2023-10-05',
-      buyerName: 'Покупатель 1',
-      productName: 'Товар 1'
-    },
-    {
-      id: 2,
-      name: 'Заказ 2',
-      urgentDate: '2023-10-02',
-      planeDate: '2023-10-06'
-    },
-    {
-      id: 3,
-      name: 'Заказ 3',
-      urgentDate: '2023-10-03',
-      planeDate: '2023-10-07'
-    },
-    {
-      id: 4,
-      name: 'Заказ 4',
-      urgentDate: '2023-10-04',
-      planeDate: '2023-10-08'
-    },
-    {
-      id: 5,
-      name: 'Заказ 5',
-      urgentDate: '2023-10-05',
-      planeDate: '2023-10-09'
-    }
-  ],
   selectedIds: props.selectedIds || [],
   shipmentsId: null,
   isShowShipemntModal: false,
@@ -168,7 +133,6 @@ const orderType = defineModel<OrderTypeEnum>({
 
 const unmountClick = (id: number): void => {
   state.shipmentsId = id;
-  // showShipmentsModal();
 };
 
 const unmountSelect = (ids: number[]): void => {
@@ -191,10 +155,6 @@ const unmountSearch = (value: string): void => {
     seartchStorage.value = value;
   }
 };
-
-// const showShipmentsModal = (): void => {
-//   state.isShowShipemntModal = true;
-// };
 
 const closeShipmentsModal = (): void => {
   state.isShowShipemntModal = false;

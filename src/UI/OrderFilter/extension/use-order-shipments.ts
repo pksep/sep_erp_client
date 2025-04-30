@@ -86,10 +86,8 @@ const useOrderShipments = (
     page,
     attributes,
     modelsInclude,
-
     getShipments,
     getShipmentsCount,
-
     fetchShipmentPagination,
     callPagination,
     paginationFetch,

@@ -1,4 +1,5 @@
 import { InstrumentTypeEnity } from '@/components/Instrument/enum';
+import { ActionsEnum } from '@/layouts/enums/enums';
 import { ITypeInstrument } from '@/stores/interfaces/instrument';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
@@ -6,7 +7,7 @@ import { InstansTypeInstrument } from '@sep-erp-server/zod-shared';
 
 export interface IModalAddEditInstrumentProps extends IDataTestidProp, IYModal {
   parametrs?: {
-    type: 'create' | 'edit';
+    type: ActionsEnum.create | ActionsEnum.update;
     instrument: InstrumentTypeEnity;
     parent?: ITypeInstrument | null;
     data?: {
@@ -33,7 +34,7 @@ export interface ITableInstrumentList extends IDataTestidProp {
 
 export interface IModalInstrumentActionDto {
   type: InstrumentTypeEnity;
-  action: 'create' | 'edit';
+  action: ActionsEnum.create | ActionsEnum.update;
   name: string;
   instance_type: InstansTypeInstrument;
 }

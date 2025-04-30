@@ -1,10 +1,11 @@
 import { EquipmentTypeEnity } from '@/components/Equipment/enum';
+import { ActionsEnum } from '@/layouts/enums/enums';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface IModalAddEditEquipmentProps extends IDataTestidProp, IYModal {
   parametrs: {
-    type: 'create' | 'edit';
+    type: ActionsEnum.create | ActionsEnum.update;
     parent: any;
     equipment: EquipmentTypeEnity;
     data: any;
@@ -22,7 +23,7 @@ export interface IModalInformationProps extends IDataTestidProp, IYModal {
 
 export interface IModalEquipmentActionDto {
   type: EquipmentTypeEnity;
-  action: 'create' | 'edit';
+  action: ActionsEnum.create | ActionsEnum.update;
   name: string;
 }
 

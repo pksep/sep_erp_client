@@ -118,6 +118,7 @@ import {
 import ModalRight from '@/UI/ModalRight.vue';
 import { InstansTypeInstrument } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
+import { ActionsEnum } from '@/layouts/enums/enums';
 
 defineOptions({
   name: 'ModalAddEditInstrument'
@@ -140,7 +141,7 @@ const state = reactive<{
   hasAcess: authStore.hasRoleAccess('baseTools', 'changeEverything'),
   labelAction: computed(() => {
     let label: 'Создание' | 'Редактирование' = 'Создание';
-    if (props.parametrs?.type !== 'create') label = 'Редактирование';
+    if (props.parametrs?.type !== ActionsEnum.create) label = 'Редактирование';
     return label;
   }),
   labelType: computed(() => {

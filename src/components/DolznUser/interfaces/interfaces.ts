@@ -1,10 +1,11 @@
+import { ActionsEnum } from '@/layouts/enums/enums';
 import { IRole } from '@/stores/interfaces/roles/interface';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface IModalAddRolesProps extends IDataTestidProp, IYModal {
   parametrs: {
-    type: 'create' | 'edit';
+    type: ActionsEnum.create | ActionsEnum.update;
     role: IRole | null;
     id: number;
     name: string;

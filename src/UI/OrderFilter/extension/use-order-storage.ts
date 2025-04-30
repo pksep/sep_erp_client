@@ -76,9 +76,7 @@ const useOrderStorage = (
   return {
     page,
     searchString,
-
     getStockOrders,
-
     fetchAllStockOrdersWithPagination,
     callPagination,
     paginationFetch,

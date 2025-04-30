@@ -270,7 +270,7 @@ export const useShipmentStore = defineStore('shipments', {
       data: ShipmentsListPaginationDto,
       isLight: boolean
     ): Promise<IShortShipment[] | null> {
-      const res = await Req(
+      const res = await Reqi(
         `api/shipments/shipments-list/pagination/${isLight}`,
         {
           method: 'post',
@@ -286,11 +286,9 @@ export const useShipmentStore = defineStore('shipments', {
           })
         }
       );
-      if (!res.ok) return null;
 
-      const result = await res.json();
-      this.allShipmentsPagination(result);
-      return result;
+      this.allShipmentsPagination(res);
+      return res;
     },
     async fetchUpdateDateUrgency(data: ChangeDateUrgencyDto) {
       const res = await Req(`api/shipments/urgency`, {

@@ -91,6 +91,7 @@ import { IRole } from '@/stores/interfaces/roles/interface';
 import { IModalRoleActionDto } from '@/components/DolznUser/interfaces/interfaces';
 import changeStyleProperties from '@/utils/changeStyleProperties';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import { ActionsEnum } from '@/layouts/enums/enums';
 
 const authStore = useAuthStore();
 const {
@@ -107,9 +108,9 @@ const state = reactive<{
   isShowModal: boolean;
   isShowConfirm: boolean;
   loader: boolean;
-  type: 'create' | 'edit';
+  type: ActionsEnum.create | ActionsEnum.update;
   paramters: ComputedRef<{
-    type: 'create' | 'edit';
+    type: ActionsEnum.create | ActionsEnum.update;
     role: IRole | null;
   }>;
   hasAcess: ComputedRef<boolean>;
@@ -118,7 +119,7 @@ const state = reactive<{
   isShowConfirm: false,
   isShowModal: false,
   loader: false,
-  type: 'create',
+  type: ActionsEnum.create,
   paramters: computed(() => ({
     type: state.type,
     role: choosedRole.value
@@ -154,7 +155,7 @@ const handleChoose = (role: IRole | null): void => {
 };
 
 const handleCreate = (): void => {
-  (state.type = 'create'), showModalRoles();
+  (state.type = ActionsEnum.create), showModalRoles();
 };
 
 const handleDelete = (): void => {
@@ -162,19 +163,19 @@ const handleDelete = (): void => {
 };
 
 const handleEdit = (): void => {
-  state.type = 'edit';
+  state.type = ActionsEnum.update;
   showModalRoles();
 };
 
 const handleAction = async (data: IModalRoleActionDto): Promise<void> => {
   state.loader = true;
 
-  if (state.type === 'create') {
+  if (state.type === ActionsEnum.create) {
     await createRole({
       description: data.description,
       name: data.name
     });
-  } else if (state.type === 'edit') {
+  } else if (state.type === ActionsEnum.update) {
     await updateRole(data.name, data.description);
   }
 
