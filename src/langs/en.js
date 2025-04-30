@@ -223,14 +223,18 @@ export default {
         CHPU: 'CNC',
         cutCicrle: 'Circle/profile cutting',
         cutList: 'Sheet cutting',
-        responsible: 'Responsible persons'
+        responsible: 'Responsible persons',
+        usedInSections: 'Used in sections',
+        metalworking: 'Metalworking',
+        assembly: 'Assembly',
+        stock: 'Stock'
       }
     }
   },
   uthetWorkTime: {
     table: {
       headers: {
-        mounth: 'Месяц',
+        mounth: 'Mounth',
         countWorkDay: 'Number of working days',
         workHours: 'Working hours'
       }

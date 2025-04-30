@@ -235,7 +235,7 @@
                     v-model="operation.cut"
                     :name="`patametr-${operation.name}`"
                     disabled
-                    :value="operationTehCutType.square"
+                    :value="OperationTehCutType.square"
                     :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-7-radio`"
                   />
                 </div>
@@ -253,7 +253,7 @@
                     v-model="operation.cut"
                     :name="`patametr-${operation.name}`"
                     disabled
-                    :value="operationTehCutType.list"
+                    :value="OperationTehCutType.list"
                     :data-testId="`OperationTeh-Content-Table-Row-${idx}-td-8-radio`"
                   />
                 </div>
@@ -384,7 +384,7 @@ import ModalOperationTeh from '@/components/OperationTeh/ModalOperationTeh.vue';
 import { ITypeOperation } from '@/stores/interfaces/operation';
 import { IUser } from '@/stores/interfaces/users';
 import {
-  operationTehCutType,
+  OperationTehCutType,
   OperationTehTypeEntity
 } from '@/views/Settings/enum';
 import { IOperationTehOption } from '@/views/Settings/interface';
@@ -415,12 +415,13 @@ const state = reactive({
   currentOperation: null,
   typeEntity: OperationTehTypeEntity.create
 });
+
 const isChoosenOperation = computed(() => Boolean(state.currentOperation));
 const computedOptions = computed((): IOperationTehOption[] =>
   state.operations.map(operation => {
-    const cut: operationTehCutType = operation.list
-      ? operationTehCutType.list
-      : operationTehCutType.square;
+    const cut: OperationTehCutType = operation.list
+      ? OperationTehCutType.list
+      : OperationTehCutType.square;
 
     return {
       id: operation.id,
@@ -430,7 +431,10 @@ const computedOptions = computed((): IOperationTehOption[] =>
       main: operation.mainTime,
       name: operation.name,
       preparatory: operation.preTime,
-      usersId: operation.users.map(user => user.id)
+      usersId: operation.users.map(user => user.id),
+      metaloworking: operation.metaloworking,
+      assembly: operation.assembly,
+      sclad: operation.sclad
     };
   })
 );
@@ -525,10 +529,13 @@ const createTypeOperation = async (
     helperTime: form.auxiliary,
     mainTime: form.main,
     preTime: form.preparatory,
-    list: form.cut === operationTehCutType.list,
-    square: form.cut === operationTehCutType.square,
+    list: form.cut === OperationTehCutType.list,
+    square: form.cut === OperationTehCutType.square,
     name: form.name,
-    users: form.usersId.map(id => Number(id))
+    users: form.usersId.map(id => Number(id)),
+    metaloworking: form.metaloworking,
+    assembly: form.assembly,
+    sclad: form.sclad
   });
 };
 
@@ -541,10 +548,13 @@ const editTypeOperation = async (
     helperTime: form.auxiliary,
     mainTime: form.main,
     preTime: form.preparatory,
-    list: form.cut === operationTehCutType.list,
-    square: form.cut === operationTehCutType.square,
+    list: form.cut === OperationTehCutType.list,
+    square: form.cut === OperationTehCutType.square,
     name: form.name,
-    users: form.usersId.map(id => Number(id))
+    users: form.usersId.map(id => Number(id)),
+    metaloworking: form.metaloworking,
+    assembly: form.assembly,
+    sclad: form.sclad
   });
 };
 
@@ -678,9 +688,6 @@ onMounted(async () => {
 .operation-teh-page__td:nth-child(9) {
   min-width: 220px;
   width: 13.488657265%;
-}
-
-.operation-teh-page__th {
 }
 
 .operation-teh-page__row {

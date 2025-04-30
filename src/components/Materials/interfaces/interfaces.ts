@@ -6,6 +6,7 @@ import { IYModal } from '@/UI/interfaces/interfaces';
 export interface IMaterialTableListProps extends IDataTestidProp {
   defaultInstans?: InstansMaterial;
   noFilter?: boolean;
+  light?: boolean;
 }
 
 export type TTypeMaterial = 'TYPE' | 'SUBTYPE';
@@ -92,9 +93,9 @@ export interface IModalAddEditMatProps extends IDataTestidProp {
 
 export interface IModalBaseMaterialProps extends IDataTestidProp {
   getOneMaterial?: boolean;
-  matLightList?: boolean;
   instanMaterial?: InstansMaterial;
   listMaterial?: any[];
+  light?: boolean;
 }
 
 export interface IModalMaterialInformationProps extends IDataTestidProp {
