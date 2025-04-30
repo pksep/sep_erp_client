@@ -130,6 +130,7 @@
     @unmount="state.showMaterialListModal = false"
     :instan-material="1"
     get-one-material
+    light
   />
 
   <ModalBaseMaterial
