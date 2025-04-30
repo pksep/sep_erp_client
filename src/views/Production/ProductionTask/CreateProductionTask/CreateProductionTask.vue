@@ -97,6 +97,7 @@
             :title="'Операции Металлообркботки'"
             :operations="state.uniqueOperationsMo"
             :key="state.keyOperationsTableMo"
+            @remove-item="removeUniqueOperation"
             data-testid="CreateProductionTask-OperationTable-Metall"
           />
           <CreateProductionTaskFooter
@@ -344,11 +345,21 @@ const updateOperationList = (): void => {
   }
 };
 
-const unmountRemovePosition = ({ item }) => {
+const unmountRemovePosition = ({ item }): void => {
   productionTaskStore.addItemsForGoals(item, state.productionOperationType);
   state.selectedPositionPO = state.selectedPositionPO.filter(
     el => el.id !== item.id
   );
+
+  if (state.selectTypeForCreatePZ === StockOrderType.ass) {
+    state.assemblyPositions = state.assemblyPositions.filter(
+      el => el.id !== item.id
+    );
+  } else {
+    state.metaloworkingPositions = state.metaloworkingPositions.filter(
+      el => el.id !== item.id
+    );
+  }
 };
 
 const clearAllState = (): void => {
@@ -360,6 +371,18 @@ const clearAllState = (): void => {
   state.selectedPositionPO.length = 0;
 
   state.selectTypeForCreatePZ = null;
+};
+
+const removeUniqueOperation = (tOperationId: number): void => {
+  if (state.selectTypeForCreatePZ === StockOrderType.ass) {
+    state.uniqueOperationsAss = state.uniqueOperationsAss.filter(
+      el => el.tOperationId !== tOperationId
+    );
+  } else {
+    state.uniqueOperationsMo = state.uniqueOperationsMo.filter(
+      el => el.tOperationId !== tOperationId
+    );
+  }
 };
 </script>
 
