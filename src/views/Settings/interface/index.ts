@@ -1,4 +1,4 @@
-import { operationTehCutType } from '@/views/Settings/enum';
+import { OperationTehCutType } from '@/views/Settings/enum';
 export type TRoleCategoryKey =
   | 'base'
   | 'settings'
@@ -20,6 +20,9 @@ export interface IOperationTehOption {
   auxiliary: boolean;
   main: boolean;
   CNC: boolean;
-  cut: operationTehCutType;
+  cut: OperationTehCutType;
   usersId: number[];
+  metaloworking: boolean;
+  assembly: boolean;
+  sclad: boolean;
 }

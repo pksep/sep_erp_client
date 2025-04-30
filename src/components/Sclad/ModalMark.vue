@@ -301,6 +301,7 @@ import * as _ from 'lodash';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
 import {
   ActionEntityTypes,
+  DateMethods,
   leftToDoByMarks,
   moreMinusNum,
   openInNewTab,
@@ -318,6 +319,7 @@ const props = withDefaults(defineProps<IModalMarkProps>(), {
   isHideComplet: false
 });
 const emit = defineEmits(['unmount', 'close']);
+const dateMethods = new DateMethods();
 
 const state = reactive({
   loader: false,
@@ -422,7 +424,9 @@ const save = async (): Promise<void> => {
   const data = {
     kol: state.actualKol,
     brak: state.brak,
-    date_build: state.date,
+    date_build: dateMethods.formatToPostgresTimeFromat(
+      dateMethods.toJsDateFormat(state.date)
+    ),
     user_id: state.userId,
     oper_id: state.operationId,
     assemble_id: state.assembleId,

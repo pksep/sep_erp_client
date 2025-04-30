@@ -47,7 +47,7 @@
       size="small"
     >
       <template v-slot:left-icon>
-        <YIcon width="16" height="16" name="plus" />
+        <YIcon width="16" height="16" name="plus16" />
       </template>
       Добавить из базы
     </YButton>
@@ -123,12 +123,14 @@ const closeModal = () => {
 .attach-company-component {
   width: 100%;
   margin-top: 15px;
+  display: grid;
 
   & table {
     overflow: hidden;
 
     & tr {
       --cursor: default;
+      color: #1d2433;
 
       & .table-yui-kit__td {
         height: 40px;
@@ -144,7 +146,7 @@ const closeModal = () => {
           color: var(--grey4);
         }
 
-        &:hover .icon-yui-kit {
+        & .icon-yui-kit {
           color: var(--red6);
         }
 
@@ -176,16 +178,14 @@ const closeModal = () => {
         font-size: 14px;
         font-weight: 700;
         line-height: 16.94px;
-        color: #1d2433;
         text-align: center;
       }
 
       & td {
-        font-size: 16px;
+        font-size: 14px;
         font-weight: 400;
         line-height: 19.36px;
         text-align: left;
-        color: #181818;
 
         &.center {
           text-align: center;
@@ -196,8 +196,11 @@ const closeModal = () => {
 }
 
 .attach-company-component__btn {
+  justify-self: flex-end;
+  & svg {
+    display: flex;
+  }
   &.no-empty {
-    justify-self: end;
     margin-top: 15px;
   }
 }

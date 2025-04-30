@@ -32,6 +32,7 @@
         <YIcon name="plus16" width="16" height="16" />
         Добавить
       </YButton>
+
       <div
         class="table-yui-kit__border"
         v-if="state.list.length > 0 && !props.getOne"
@@ -131,9 +132,10 @@
               >
                 <YInputNumber
                   size="small"
-                  v-model="item.quantity"
+                  :modelValue="item.quantity"
+                  @update:modelValue="event => changeKolvo(event, item)"
                   class="table-input active"
-                  :min="0"
+                  :min="1"
                   :data-testid="`${props.dataTestid}-Quantity-Input`"
                 />
               </td>
@@ -170,6 +172,7 @@
       <YButton
         @click="returnList"
         :data-testid="`${props.dataTestid}-Add-Button`"
+        :disabled="state.isDisabled && props.getOne"
       >
         Добавить
       </YButton>
@@ -182,7 +185,8 @@ import { IBaseModalProps, IListType } from './interfaces/interfaces';
 import { UnitsEnum } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 
-const emits = defineEmits(['unmount', 'response']);
+const emits = defineEmits(['unmount', 'response', 'setIgnoreIds']);
+const selected = defineModel();
 
 const props = withDefaults(defineProps<IBaseModalProps>(), {
   list: () => [],
@@ -192,6 +196,7 @@ const props = withDefaults(defineProps<IBaseModalProps>(), {
 
 interface IStateType {
   isDisabled: boolean;
+  idsToIgnore: number[];
   isDelete: boolean;
   units: UnitsEnum[];
   list: IListType[];
@@ -201,12 +206,23 @@ interface IStateType {
 const state = reactive<IStateType>({
   isDisabled: true,
   isDelete: false,
+  idsToIgnore: [],
   units: Object.values(UnitsEnum),
   list: [],
   openModal: props.openModal
 });
 
-const selected = defineModel();
+watchEffect(() => {
+  state.isDisabled = props.isDisabled;
+});
+
+watchEffect(() => {
+  state.openModal = props.openModal;
+});
+
+watchEffect(() => {
+  state.list = JSON.parse(JSON.stringify(props.list));
+});
 
 const respons = (): void => {
   if (!selected.value) return;
@@ -222,9 +238,13 @@ const respons = (): void => {
   };
   if (add && !props.getOne) {
     state.list = [...state.list, defaultList];
+
+    setIgnoreIdsList();
     return;
   } else if (add && props.getOne) {
     state.list = [defaultList];
+
+    setIgnoreIdsList();
     return;
   }
 };
@@ -236,22 +256,12 @@ const returnList = (): void => {
     if (add && props.getOne) state.list = [selected.value];
   }
   emits('response', state.list);
-  if (state.list.some(item => item.quantity === 0)) {
-    return showMessage('', 'Количество не может быть равно нулю.', 'w');
-  }
   closeModal();
 };
 
-watchEffect(() => {
-  state.isDisabled = props.isDisabled;
-});
-
-watchEffect(() => {
-  state.openModal = props.openModal;
-});
-
 const deleteItem = id => {
   state.list = state.list.filter(cb => cb.id != id);
+  setIgnoreIdsList();
   state.isDelete = true;
 };
 
@@ -260,17 +270,32 @@ const closeModal = (): void => {
   emits('unmount');
 };
 
-onBeforeMount(async () => {
-  state.idsToIgnore = [Number(props?.relativeCbedId)]
-    .concat(props.list.map(currentCbed => currentCbed.id))
-    .filter(Boolean);
+const changeKolvo = (event, item): void => {
+  const newValue = Number(event);
+  if (!newValue || newValue < 1 || !Number.isInteger(newValue)) {
+    showMessage(
+      '',
+      'Запрещено вводить числа меньше единицы или не целые.',
+      'w'
+    );
+    event.target.value = item.quantity;
+  } else {
+    item.quantity = newValue;
+  }
+};
 
-  if (props.list) state.list = JSON.parse(JSON.stringify(props.list));
-  state.openModal = props.openModal;
+const setIgnoreIdsList = (): void => {
+  emits(
+    'setIgnoreIds',
+    [Number(props.relativeCbedId)]
+      .concat(state.list.map(currentCbed => currentCbed.id))
+      .filter(Boolean)
+  );
+};
 
-  watchEffect(() => {
-    state.list = props.list;
-  });
+onBeforeMount(() => {
+  state.list = JSON.parse(JSON.stringify(props.list));
+  setIgnoreIdsList();
 });
 </script>
 

@@ -2,12 +2,16 @@
   <div class="contact-modal-content__requisites table-yui-kit__border">
     <table class="table-yui-kit">
       <tbody class="table-yui-kit__tbody">
-        <template v-for="(requisite, i) in state.obj.requisites" :key="i">
+        <template
+          v-for="(requisite, i) in state.requisitesWithDisabled"
+          :key="i"
+        >
           <tr class="table-yui-kit__tr">
             <th class="table-yui-kit__th colored" width="175">
               <YDropdown
-                v-if="!requisite.title.type"
+                v-if="!requisite.disabled && editable"
                 :options="Object.values(requisiteLabel)"
+                :default-option="requisiteLabel[requisite.title.type]"
                 @change="item => selectTypeRequisite(item, i)"
               />
               <span v-else>{{ requisiteLabel[requisite.title.type] }}</span>
@@ -19,27 +23,40 @@
                 :placeholder="requisitePlaceholders[requisite.title.type]"
                 class="initial"
               />
-              <span v-else>{{ requisite.title.value }}</span>
+              <span v-else>{{ state.obj.requisites[i].value }}</span>
             </td>
             <td class="table-yui-kit__td" v-if="state.isEdit" width="50">
-              <YButton
-                class="table-yui-kit__td__delete-button"
-                type="ghost"
-                size="small"
-                :disabled="i < 5"
-                @click="deleteRequisite(i)"
+              <YTooltip
+                :is-can-show="requisite.disabled"
+                position="top-right"
+                type="white"
+                class="contact-modal-content__tooltip"
+                hint="Обязательное поле, удаление невозможно"
               >
-                <YIcon name="delete-small" />
-              </YButton>
+                <YButton
+                  class="table-yui-kit__td__delete-button"
+                  type="ghost"
+                  size="small"
+                  :disabled="requisite.disabled"
+                  @click="deleteRequisite(i)"
+                >
+                  <YIcon name="delete-small" />
+                </YButton>
+              </YTooltip>
             </td>
           </tr>
         </template>
         <tr class="table-yui-kit__tr" v-if="state.isEdit">
           <td class="table-yui-kit__td__add-button" colspan="3">
             <div>
-              <YButton type="ghost" @click="addRequisite" size="small">
+              <YButton
+                class="table-yui-kit__button"
+                type="ghost"
+                @click="addRequisite"
+                size="small"
+              >
                 <template v-slot:left-icon>
-                  <YIcon width="16" height="16" name="plus" />
+                  <YIcon width="16" height="16" name="plus16" />
                 </template>
                 Добавить
               </YButton>
@@ -52,34 +69,36 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref, watch } from 'vue';
+import { onMounted, reactive, ref, shallowReactive, watch } from 'vue';
 import { IRequisiteTable } from '@/components/Contact/interfaces/interface';
 
 const props = withDefaults(defineProps<IRequisiteTable>(), {
-  editable: false
+  editable: false,
+  requiredCountRequisites: 4
 });
 
 const requisiteLabel = ref({
+  address: 'Юр. адрес',
   phone: 'Телефон',
-  email: 'Эл. почта',
-  telegram: 'Telegram',
   website: 'Сайт',
-  address: 'Юр. адрес'
+  email: 'Эл. почта',
+  telegram: 'Telegram'
 });
 
 const requisitePlaceholders = ref({
+  address: 'Введите юр. адрес',
   phone: 'Введите номер',
-  email: 'Введите адрес эл. почты',
-  telegram: 'Введите ник телеграма',
   website: 'Введите сайт',
-  address: 'Введите юр. адрес'
+  email: 'Введите адрес эл. почты',
+  telegram: 'Введите ник телеграма'
 });
 
 const state = reactive({
   isEdit: props.editable,
   obj: {
-    requisites: []
-  }
+    requisites: shallowReactive([])
+  },
+  requisitesWithDisabled: []
 });
 
 const obj = defineModel();
@@ -91,10 +110,38 @@ watch(
   }
 );
 
+watch(
+  () => state.obj.requisites,
+  () => {
+    const requiredRequisites = ['address', 'phone', 'website', 'email'];
+    const existingRequisitesType = [];
+
+    state.requisitesWithDisabled = state.obj.requisites.map(requisite => {
+      let disabled: boolean = true;
+
+      if (!existingRequisitesType.includes(requisite.title.type)) {
+        existingRequisitesType.push(requisite.title.type);
+
+        if (!requiredRequisites.includes(requisite.title.type)) {
+          disabled = false;
+        }
+      } else {
+        disabled = false;
+      }
+
+      return {
+        ...requisite,
+        disabled
+      };
+    });
+  },
+  { deep: true }
+);
+
 const addRequisite = (): void => {
   state.obj.requisites.push({
     title: {
-      type: ''
+      type: 'address'
     },
     value: ''
   });
@@ -128,9 +175,10 @@ onMounted(async () => {
 .contact-modal-content__requisites {
   margin-top: 15px;
   width: 100%;
+  overflow: visible;
 
   & table.table-yui-kit {
-    overflow: hidden;
+    overflow: visible;
     border: 0;
     font-size: 14px;
 
@@ -140,6 +188,7 @@ onMounted(async () => {
       & .table-yui-kit__td {
         height: 40px;
         padding: 3px 8px;
+        overflow: visible;
       }
 
       & .table-yui-kit__td__delete-button {
@@ -151,7 +200,7 @@ onMounted(async () => {
           color: var(--grey4);
         }
 
-        &:hover .icon-yui-kit {
+        & .icon-yui-kit {
           color: var(--red6);
         }
 
@@ -218,6 +267,24 @@ table.table-yui-kit
     table.table-yui-kit tr.table-yui-kit__tr.active
   ) {
   background-color: transparent;
+  --background: var(--white);
+}
+
+:deep(tr.table-yui-kit__tr .dropdown-yui-kit) {
+  font-weight: 400;
+}
+:deep(tr.table-yui-kit__tr .dropdown-yui-kit .select-list-yui-kit__current) {
+  padding: 0 8px;
+}
+
+:deep(.table-yui-kit__td .input-yui-kit__input) {
+  line-height: 100%;
+}
+
+:deep(table.table-yui-kit tr.table-yui-kit__tr .dropdown-yui-kit svg) {
+  flex-shrink: 0;
+  stroke-width: 1.8px;
+  width: 16px;
 }
 
 :deep(button.medium.outline-you-kit) {
@@ -240,5 +307,37 @@ table.table-yui-kit
 
 :deep(.table-yui-kit__tbody .select-list-yui-kit__current) {
   height: 30px;
+}
+
+:deep(.table-yui-kit__button span:first-child) {
+  display: flex;
+  align-items: center;
+}
+
+:deep(.contact-modal-content__tooltip .tooltip-yui-kit__hint) {
+  width: 187px;
+  white-space: normal;
+}
+
+:deep(.contact-modal-content__tooltip .tooltip-yui-kit__hint_top-right) {
+  transform: translate(9%);
+}
+.contact-modal-content__tooltip {
+  display: inline-flex;
+}
+.contact-modal-content__requisites
+  table.table-yui-kit
+  .table-yui-kit__tr:first-child
+  .table-yui-kit__th:first-child {
+  overflow: hidden;
+  border-top-left-radius: 15px;
+}
+
+.contact-modal-content__requisites
+  table.table-yui-kit
+  .table-yui-kit__tr:last-child
+  .table-yui-kit__th:first-child {
+  overflow: hidden;
+  border-bottom-left-radius: 15px;
 }
 </style>
