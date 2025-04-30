@@ -85,6 +85,8 @@ const changeMeta = (to: any, from: any, next: any): void => {
     }
 
     routes[index].meta.parent = from.path;
+  } else {
+    routes[index].meta = { parent: null };
   }
   next();
 };
