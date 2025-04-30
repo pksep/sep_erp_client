@@ -1,16 +1,16 @@
 import { ModelCompany } from '@sep-erp-server/zod-shared/dist/company';
 import {
-    ActionEntityTypes,
-    ModelEquipment,
-    ModelInstrument,
-    ModelInventary,
-    ModelMaterial
+  ActionEntityTypes,
+  ModelEquipment,
+  ModelInstrument,
+  ModelInventary,
+  ModelMaterial
 } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface IModalCompany extends IDataTestidProp {
-    id?: number;
-    viewOnly?: boolean;
+  id?: number;
+  viewOnly?: boolean;
 }
 export interface IModalCompanyEmit {
   (e: 'close'): void;
@@ -18,33 +18,33 @@ export interface IModalCompanyEmit {
 }
 
 export interface IAttachCompanyComponent extends IDataTestidProp {
-    editable?: boolean;
+  editable?: boolean;
 }
 
 export interface ISelectCompanyTableProps extends IDataTestidProp {
-    selectedCompanies: ModelCompany[];
+  selectedCompanies: ModelCompany[];
 }
 
 export interface IAttachmentList extends IDataTestidProp {
-    materials: ModelMaterial[];
-    equipments: ModelEquipment[];
-    instruments: ModelInstrument[];
-    inventary: ModelInventary[];
+  materials: ModelMaterial[];
+  equipments: ModelEquipment[];
+  instruments: ModelInstrument[];
+  inventary: ModelInventary[];
 }
 
 export interface IFilterAttachmentList {
-    [ActionEntityTypes.material]: ModelMaterial[];
-    [ActionEntityTypes.equipment]: ModelEquipment[];
-    [ActionEntityTypes.instrument]: ModelInstrument[];
-    [ActionEntityTypes.inventary]: ModelInventary[];
+  [ActionEntityTypes.material]: ModelMaterial[];
+  [ActionEntityTypes.equipment]: ModelEquipment[];
+  [ActionEntityTypes.instrument]: ModelInstrument[];
+  [ActionEntityTypes.inventary]: ModelInventary[];
 }
 
 export interface ISelectAttachmentModal extends IDataTestidProp {
-    is: ActionEntityTypes;
-    list: any[];
-    filterInstanceTypeIndex?: number;
+  is: ActionEntityTypes;
+  list: any[];
+  filterInstanceTypeIndex?: number;
 }
 
 export interface IModalListCompanyProps extends IDataTestidProp {
-    defaultCompanies: ModelCompany[];
+  defaultCompanies: ModelCompany[];
 }
