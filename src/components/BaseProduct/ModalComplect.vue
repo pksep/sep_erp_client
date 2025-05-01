@@ -3,57 +3,101 @@
     :open="state.openModal"
     class="modal right-menu-modal"
     @close="closeModal"
+    :data-testid="props.dataTestid"
   >
-    <ModalLoader v-if="state.loader" />
-    <div v-else>
-      <div id="modal_complect">
-        <h3 class="modal-complect__title">Полная спецификация</h3>
+    <ModalLoader
+      v-if="state.loader"
+      :data-testid="`${props.dataTestid}-Loader`"
+    />
+    <div v-else :data-testid="`${props.dataTestid}-Content`">
+      <div
+        id="modal_complect"
+        :data-testid="`${props.dataTestid}-ModalComplect`"
+      >
+        <h3
+          class="modal-complect__title"
+          :data-testid="`${props.dataTestid}-ModalComplect-Title`"
+        >
+          Полная спецификация
+        </h3>
 
-        <div class="head_block">
+        <div class="head_block" :data-testid="`${props.dataTestid}-HeadBlock`">
           <img
             class="img_main"
             v-if="state.deepSpetification?.ava_path"
             :src="PATH_TO_FILE_CDN + state.deepSpetification?.ava_path"
+            :data-testid="`${props.dataTestid}-HeadBlock-Image`"
           />
-          <img class="img_main" v-else src="@/assets/img/no-content.png" />
-          <div class="description_main_block">
-            <div>
-              <span class="short-information__information-title"
+          <img
+            class="img_main"
+            v-else
+            src="@/assets/img/no-content.png"
+            :data-testid="`${props.dataTestid}-Image-NoContent`"
+          />
+          <div
+            class="description_main_block"
+            :data-testid="`${props.dataTestid}-Description-MainBlock`"
+          >
+            <div :data-testid="`${props.dataTestid}-MainBlock-Name`">
+              <span
+                class="short-information__information-title"
+                :data-testid="`${props.dataTestid}-MainBlockName-Title`"
                 >Наименование:
               </span>
-              <h3>
-                <span>{{ state.deepSpetification.name }}</span>
+              <h3
+                :data-testid="`${props.dataTestid}-MainBlockName-DeepSpetification`"
+              >
+                <span
+                  :data-testid="`${props.dataTestid}-MainBlockName-DeepSpetificationName`"
+                  >{{ state.deepSpetification.name }}</span
+                >
                 <YTooltip
                   size="small"
                   type="black"
                   position="top-right"
                   hint="Копировать"
+                  :data-testid="`${props.dataTestid}-Tooltip-Copy`"
                 >
                   <YCopyIcon
                     v-if="state.deepSpetification.name"
                     :content="state.deepSpetification.name"
                     class="no-print"
+                    :data-testid="`${props.dataTestid}-Tooltip-CopyIcon`"
                   />
                 </YTooltip>
               </h3>
             </div>
 
-            <div v-if="!!state.deepSpetification.designation">
-              <span class="short-information__information-title">
+            <div
+              v-if="!!state.deepSpetification.designation"
+              :data-testid="`${props.dataTestid}-Tooltip-Designation`"
+            >
+              <span
+                class="short-information__information-title"
+                :data-testid="`${props.dataTestid}-Designation-Title`"
+              >
                 Обозначение:
               </span>
-              <h3>
-                <span> {{ state.deepSpetification.designation }}</span>
+              <h3
+                :data-testid="`${props.dataTestid}-Designation-DeepSpetification`"
+              >
+                <span
+                  :data-testid="`${props.dataTestid}-DesignationDeepSpetification-Title`"
+                >
+                  {{ state.deepSpetification.designation }}</span
+                >
                 <YTooltip
                   size="small"
                   type="black"
                   position="top-right"
                   hint="Копировать"
+                  :data-testid="`${props.dataTestid}-DesignationDeepSpetification-Tooltip`"
                 >
                   <YCopyIcon
                     v-if="state.deepSpetification.designation"
                     :content="state.deepSpetification.designation"
                     class="no-print"
+                    :data-testid="`${props.dataTestid}-DesignationDeepSpetification-CopyIcon`"
                   />
                 </YTooltip>
               </h3>
@@ -63,6 +107,7 @@
               @click="handlePrint"
               type="primary"
               class="no-print print-button"
+              :data-testid="`${props.dataTestid}-HandlePrint`"
             >
               <template #left-icon>
                 <YIcon width="16" height="16" name="printer" />
@@ -78,56 +123,129 @@
             modal_complect_accordion: true,
             disabled: !state.cbeds.length
           }"
+          :data-testid="`${props.dataTestid}-Accordion`"
         >
           <template v-slot:summary>
-            <h3>Сборочная единица ({{ state.cbeds.length }})</h3>
+            <h3 :data-testid="`${props.dataTestid}-Accordion-Title`">
+              Сборочная единица ({{ state.cbeds.length }})
+            </h3>
           </template>
 
-          <div class="modal_complect_accordion__content">
-            <table class="table-yui-kit">
-              <thead class="table-yui-kit__thead">
-                <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th colored" width="66px">№</th>
-                  <th class="table-yui-kit__th colored" width="325px">Фото</th>
-                  <th class="table-yui-kit__th colored" width="240px">
+          <div
+            class="modal_complect_accordion__content"
+            :data-testid="`${props.dataTestid}-Accordion-Content`"
+          >
+            <table
+              class="table-yui-kit"
+              :data-testid="`${props.dataTestid}-Accordion-Table`"
+            >
+              <thead
+                class="table-yui-kit__thead"
+                :data-testid="`${props.dataTestid}-Table-Thead`"
+              >
+                <tr
+                  class="table-yui-kit__tr"
+                  :data-testid="`${props.dataTestid}-Thead-TableRow`"
+                >
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="66px"
+                    :data-testid="`${props.dataTestid}-Thead-Number`"
+                  >
+                    №
+                  </th>
+                  <th
+                    class="table-yui-kit__th colored"
+                    :data-testid="`${props.dataTestid}-Thead-Photo`"
+                    width="325px"
+                  >
+                    Фото
+                  </th>
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="240px"
+                    :data-testid="`${props.dataTestid}-Thead-Designation`"
+                  >
                     Обозначение
                   </th>
-                  <th class="table-yui-kit__th colored" width="475px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="475px"
+                    :data-testid="`${props.dataTestid}-Thead-Name`"
+                  >
                     Наименование СБ
                   </th>
-                  <th class="table-yui-kit__th colored" width="150px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="150px"
+                    :data-testid="`${props.dataTestid}-Thead-Counts`"
+                  >
                     Кол-во
                   </th>
-                  <th class="table-yui-kit__th colored">Потребность</th>
+                  <th
+                    class="table-yui-kit__th colored"
+                    :data-testid="`${props.dataTestid}-Thead-Needs`"
+                  >
+                    Потребность
+                  </th>
                 </tr>
               </thead>
-              <tbody class="table-yui-kit__tbody">
+              <tbody
+                class="table-yui-kit__tbody"
+                :data-testid="`${props.dataTestid}-Tbody`"
+              >
                 <tr
                   class="table-yui-kit__tr"
                   v-for="(cbed, inx) of state.cbeds"
                   :key="cbed.id"
                   @click="showInformIzdel(cbed.id, ActionEntityTypes.cbed)"
+                  :data-testid="`${props.dataTestid}-Tbody-TableRow${cbed.id}`"
                 >
-                  <td class="table-yui-kit__td">{{ inx + 1 }}</td>
-                  <td class="table-yui-kit__td extra-small-padding">
-                    <div>
+                  <td
+                    class="table-yui-kit__td"
+                    :data-testid="`${props.dataTestid}-Tbody-Number${cbed.id}`"
+                  >
+                    {{ inx + 1 }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td extra-small-padding"
+                    :data-testid="`${props.dataTestid}-Tbody-Photo${cbed.id}`"
+                  >
+                    <div
+                      :data-testid="`${props.dataTestid}-Photo-Wrapper${cbed.id}`"
+                    >
                       <img
                         class="img_preload"
+                        :data-testid="`${props.dataTestid}-Photo-Image${cbed.id}`"
                         v-if="isImage(cbed?.ava_path)"
                         :src="PATH_TO_FILE_CDN + cbed.ava_path"
                       />
                       <img
                         class="img_preload"
+                        :data-testid="`${props.dataTestid}-Photo-ImagePreload${cbed.id}`"
                         v-else
                         src="@/assets/img/not_fount_img.jpg"
                       />
                     </div>
                   </td>
-                  <td class="table-yui-kit__td left">{{ cbed.designation }}</td>
-                  <td class="table-yui-kit__td left">
+                  <td
+                    class="table-yui-kit__td left"
+                    :data-testid="`${props.dataTestid}-Tbody-Designation${cbed.id}`"
+                  >
+                    {{ cbed.designation }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td left"
+                    :data-testid="`${props.dataTestid}-Tbody-Name${cbed.id}`"
+                  >
                     {{ cbed.name }}
                   </td>
-                  <td class="table-yui-kit__td">{{ cbed.count_to_needs }}</td>
+                  <td
+                    class="table-yui-kit__td"
+                    :data-testid="`${props.dataTestid}-Tbody-CountToNeeds${cbed.id}`"
+                  >
+                    {{ cbed.count_to_needs }}
+                  </td>
                   <td
                     class="table-yui-kit__td"
                     v-show="
@@ -135,7 +253,7 @@
                       !(state.cbeds[inx - 1]?.rowColumn >= 2)
                     "
                     :rowspan="cbed?.rowColumn"
-                    :data-testid="`ModalComplect-CbedsTableBody-commonNeeds${cbed.id}`"
+                    :data-testid="`${props.dataTestid}-Tbody-CommonNeeds${cbed.id}`"
                   >
                     {{ cbed.commonNeeds }}
                   </td>
@@ -151,35 +269,80 @@
             modal_complect_accordion: true,
             disabled: !state.detals.length
           }"
+          :data-testid="`ModalComplect-Accordion`"
         >
           <template v-slot:summary>
-            <h3>Детали ({{ state.detals.length }})</h3>
+            <h3 :data-testid="`ModalComplect-Accordion-Title`">
+              Детали ({{ state.detals.length }})
+            </h3>
           </template>
 
-          <div class="modal_complect_accordion__content">
-            <table class="table-yui-kit">
-              <thead class="table-yui-kit__thead">
-                <tr>
-                  <th class="table-yui-kit__th colored" width="66px">№</th>
-                  <th class="table-yui-kit__th colored" width="170px">
+          <div
+            class="modal_complect_accordion__content"
+            :data-testid="`ModalComplect-Accordion-Content`"
+          >
+            <table
+              class="table-yui-kit"
+              :data-testid="`ModalComplect-AccordionContent-Table`"
+            >
+              <thead
+                class="table-yui-kit__thead"
+                :data-testid="`ModalComplect-AccordionContentTable-Thead`"
+              >
+                <tr :data-testid="`ModalComplect-AccordionThead-TableRow`">
+                  <th
+                    :data-testid="`ModalComplect-AccordionThead-Number`"
+                    class="table-yui-kit__th colored"
+                    width="66px"
+                  >
+                    №
+                  </th>
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="170px"
+                    :data-testid="`ModalComplect-AccordionThead-Image`"
+                  >
                     Изображение СБ
                   </th>
-                  <th class="table-yui-kit__th colored" width="140px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="140px"
+                    :data-testid="`ModalComplect-AccordionThead-Designation`"
+                  >
                     Обозначение СБ
                   </th>
-                  <th class="table-yui-kit__th colored" width="170px">Фото</th>
-                  <th class="table-yui-kit__th colored" width="120px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="170px"
+                    :data-testid="`ModalComplect-AccordionThead-Photo`"
+                  >
+                    Фото
+                  </th>
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="120px"
+                    :data-testid="`ModalComplect-AccordionThead-Designation`"
+                  >
                     Обозначение
                   </th>
-                  <th class="table-yui-kit__th colored" width="205px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="205px"
+                    :data-testid="`ModalComplect-AccordionThead-NameDetal`"
+                  >
                     Наименование детали
                   </th>
-                  <th class="table-yui-kit__th colored" width="220px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="220px"
+                    :data-testid="`ModalComplect-AccordionThead-Material`"
+                  >
                     Материал заготовки
                   </th>
                   <th
                     class="table-yui-kit__th colored table-in-column"
                     width="270px"
+                    :data-testid="`ModalComplect-AccordionThead-Size`"
                   >
                     Размер заготовки
                   </th>

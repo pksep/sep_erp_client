@@ -1,31 +1,43 @@
 <template>
-  <Loader v-if="state.loader" />
+  <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
 
   <YModal
     :open="state.openModal"
     @close="closeModal"
     class="short-information__modal right-menu-modal modal-yui-kit shipment-short-information"
+    :data-testid="props.dataTestid"
   >
-    <div>
-      <div>
-        <h3>Комплектация заказа {{ props.shipment.number_order }}</h3>
+    <div :data-testid="`${props.dataTestid}-WrapperComplect1`">
+      <div :data-testid="`${props.dataTestid}-WrapperComplect2`">
+        <h3 :data-testid="`${props.dataTestid}-Complectation-Title`">
+          Комплектация заказа {{ props.shipment.number_order }}
+        </h3>
 
         <YButton
           class="specification__btns-full"
           size="small"
           type="outline"
+          :data-testid="`${props.dataTestid}-Complectation-FullSpecification`"
           @click="openModalComplect"
         >
           Полная спецификация
         </YButton>
-        <div id="table">
+        <div
+          id="table"
+          :data-testid="`${props.dataTestid}-Complectation-TableModal`"
+        >
           <TableSpecification
             ref="refTableSpecification"
             :table-specification="state.tableSpecification"
             :type="ActionEntityTypes.cbed"
+            :data-testid="`${props.dataTestid}-TableSpecification`"
           />
         </div>
-        <YButton class="print-btn small" @click="printComplit">
+        <YButton
+          class="print-btn small"
+          @click="printComplit"
+          :data-testid="`${props.dataTestid}-PrintComplit`"
+        >
           <template #left-icon>
             <YIcon width="16" height="16" name="printer" />
           </template>
@@ -38,6 +50,7 @@
       :type="ActionEntityTypes.product"
       :id="props.shipment.productId"
       @unmount="state.showComplectModal = false"
+      :data-testid="`${props.dataTestid}-ModalComplect`"
     />
   </YModal>
 </template>
@@ -63,7 +76,9 @@ import { useProductStore } from '@/stores/product';
 const authStore = useAuthStore();
 const producStore = useProductStore();
 const emits = defineEmits(['close']);
-const props = withDefaults(defineProps<IModalComplectProps>(), {});
+const props = withDefaults(defineProps<IModalComplectProps>(), {
+  dataTestid: 'ModalShipmentComplect'
+});
 
 const state = reactive({
   openModal: false,
