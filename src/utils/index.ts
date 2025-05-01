@@ -2,6 +2,7 @@ import { v4 } from 'uuid';
 import { useNotificationsStore } from '@/stores/notifications';
 import type { ModelUser } from '@sep-erp-server/zod-shared';
 import type { OptionsObject, IRangeForDatePicker } from 'sep-yui';
+import getUTCDate from './date/get-utc-date';
 
 const showMessage = (
   title: string,
@@ -58,8 +59,8 @@ const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
 const getDefaultDate = (year: number = 2020): IRangeForDatePicker => ({
-  start: new Date(year, 0, 1),
-  end: new Date(new Date().setHours(0, 0, 0, 0))
+  start: getUTCDate(new Date(year, 0, 1)),
+  end: getUTCDate(new Date(new Date().setHours(0, 0, 0, 0)))
 });
 
 const toPascalCase = (input: string): string => {

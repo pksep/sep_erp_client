@@ -399,7 +399,7 @@ import { useMarkStore } from '@/stores/marks';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 
-import { ONE_DAY } from '@/utils';
+import { ONE_DAY, getDefaultDate } from '@/utils';
 import {
   ActionEntityTypes,
   dateToFormat,
@@ -472,12 +472,15 @@ watch(
 
 const wrapDate = (
   dateRange: IRangeForDatePicker
-): { start: Date; end: Date } => ({
-  start: dateRange?.start
-    ? new Date(dateRange?.start?.getTime() + ONE_DAY)
-    : new Date(1985, 1, 1),
-  end: dateRange?.end || new Date()
-});
+): { start: Date; end: Date } => {
+  const defaultDate = getDefaultDate();
+  return {
+    start: dateRange?.start
+      ? new Date(dateRange?.start?.getTime() + ONE_DAY)
+      : defaultDate.start,
+    end: dateRange?.end || defaultDate.end
+  };
+};
 
 watch(
   [() => props.dateRange.start, () => props.dateRange.end],
@@ -509,7 +512,7 @@ const updateData = async (dataObject?: any): Promise<void> => {
     searchString: state.searchData,
     responsibleUserIds: dataObject?.userIds || [],
     selectTypeOperation: dataObject?.typeOperation,
-    dateRange: state.dateRange
+    dateRange: { ...state.dateRange }
   });
 };
 
@@ -564,11 +567,12 @@ const unmountEntityModal = (): void => {
 };
 
 onMounted(async () => {
-  state.loader = true;
   marksStore.clearMarksData();
   clearPaginationData();
 
   state.dateRange = wrapDate(props.dateRange);
+
+  state.loader = true;
   await updateData(obj.value);
 
   state.loader = false;
@@ -584,15 +588,18 @@ table.table-yui-kit {
   border: none;
   margin-top: 0;
   table-layout: fixed;
+
   & th.table-yui-kit__th,
   td.table-yui-kit__td {
     font-size: 14px;
   }
+
   & th.table-yui-kit__th {
     padding: 6px;
     word-wrap: break-word;
     overflow: visible;
   }
+
   & tr.table-yui-kit__tr.table-yui-kit__tr-search:hover {
     --background: var(--white);
   }
@@ -600,6 +607,7 @@ table.table-yui-kit {
   & td.table-yui-kit__td:not(:nth-child(-n + 2)) {
     text-align: left;
   }
+
   & td.table-yui-kit__td:nth-child(n + 10) {
     text-align: center;
   }
@@ -607,28 +615,36 @@ table.table-yui-kit {
 
 table.table-yui-kit {
   width: 100%;
+
   & th.table-yui-kit__th:first-child {
     width: 33px;
   }
+
   & th.table-yui-kit__th:nth-child(2) {
     width: 68px;
   }
+
   & th.table-yui-kit__th:nth-child(3) {
     width: 110px;
   }
+
   & th.table-yui-kit__th:nth-child(4) {
     width: 170px;
   }
+
   & th.table-yui-kit__th:nth-child(5) {
     width: 100px;
   }
+
   & th.table-yui-kit__th:nth-child(6) {
     width: 190px;
   }
+
   & th.table-yui-kit__th:nth-child(8),
   th.table-yui-kit__th:nth-child(9) {
     width: 240px;
   }
+
   & th.table-yui-kit__th:last-child {
     width: 60px;
   }
@@ -637,6 +653,7 @@ table.table-yui-kit {
 table.table-yui-kit
   tr.table-yui-kit__tr.result-work__table-tbody__tr:nth-child(2n) {
   --background: var(--blue15);
+
   &:hover {
     --background: var(--blue11);
   }
@@ -649,6 +666,7 @@ table.table-yui-kit thead.table-yui-kit__thead {
 table.table-yui-kit th.table-yui-kit__th.table-yui-kit__th_no-rounded {
   border-top-left-radius: 0;
   border-top-right-radius: 0;
+
   &:last-child {
     border-right: 0.5px solid var(--grey13);
   }
@@ -679,9 +697,11 @@ table.table-yui-kit th.table-yui-kit__th.table-yui-kit__th_no-rounded {
   padding: 0;
   margin: 0;
 }
+
 table.table-yui-kit td.result-work__table-tbody__td-popover {
   & :deep(.popover-yui-kit__wrapper) {
     color: var(--grey4);
+
     &:hover,
     &.active-yui-kit {
       color: var(--border-blue);
