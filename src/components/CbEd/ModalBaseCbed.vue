@@ -1,6 +1,5 @@
 <template>
   <BaseModal
-    :openModal="state.openModal"
     title="База сборочных единиц"
     :is-disabled="state.isDisabled"
     :list="props.listCbed"
@@ -12,12 +11,14 @@
     @unmount="closeModal"
   >
     <TableProduct
+      :data-testid="`${props.dataTestid}-TableProduct`"
       @unmount_set_product="setProduct"
       @unmount_db_set_product="infoModalProduct"
       light
     />
 
     <TableCbed
+      :data-testid="`${props.dataTestid}-TableCbed`"
       @unmount_set_cbed="setCbed"
       @unmount_db_set_cbed="infoModalCbed"
       :list-cbed="state.oneProductListCbed"
@@ -28,11 +29,13 @@
   <ModalCbed
     :id="state.parametrs_cbed"
     :key="state.cbedModalKey"
+    :data-testid="`${props.dataTestid}-ModalCbed`"
     v-if="state.parametrs_cbed"
   />
   <ModalProduct
     :id="state.parametrs_product"
     :key="state.productModalKey"
+    :data-testid="`${props.dataTestid}-ModalProduct`"
     v-if="state.parametrs_product"
   />
 </template>

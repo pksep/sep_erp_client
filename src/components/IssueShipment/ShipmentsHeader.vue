@@ -23,7 +23,7 @@
             class="shipments_header_component__content__info__title"
             :data-testid="`${props.dataTestid}-StatusOrder-Title`"
           >
-            >Статус заказа:</span
+            Статус заказа:</span
           >
           <YBadges
             class="badge"

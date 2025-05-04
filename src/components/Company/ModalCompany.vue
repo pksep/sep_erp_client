@@ -134,7 +134,7 @@
               </div>
               <div :data-testid="`${props.dataTestid}-Diler`">
                 <p :data-testid="`${props.dataTestid}-Diler-Paragraph`">
-                  >Дилер
+                  Дилер
                 </p>
                 <YCheckbox
                   :model-value="state.obj.type.includes(EnumCompanyType.dealer)"
