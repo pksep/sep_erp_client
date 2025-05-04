@@ -95,6 +95,14 @@
             <button
               class="btn-status btn-black"
               style="height: 0px"
+              @click="openProductionTaskModal"
+              data-testid="ModalOneProductionTask-UpdateButton"
+            >
+              Добавить позиции
+            </button>
+            <button
+              class="btn-status btn-black"
+              style="height: 0px"
               @click="updateProductionTask"
               data-testid="ModalOneProductionTask-UpdateButton"
             >
@@ -114,6 +122,12 @@
       </div>
     </div>
     <Loader v-if="state.loader" data-testid="ModalOneProductionTask-Loader" />
+    <ModalPTSort
+      :key="state.modalPTSortKey"
+      v-if="state.modalPTSortKey"
+      :production-operation-type="state.productionTask.working_type"
+      @unmoun="unmountSelectPosition"
+    />
   </div>
 </template>
 
@@ -131,10 +145,12 @@ import { useModal } from '@/extensions/use-modal';
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { IModalProductionTaskOneProps } from './interfaces/production-task';
-import TOperationList from '@/views/Production/ProductionTask/TOpearationList';
-import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable';
-import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable';
-import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
+import TOperationList from '@/views/Production/ProductionTask/TOpearationList.vue';
+import TaskByUsersTable from '@/views/Production/ProductionTask/TaskByUsersTable.vue';
+import CommonTable from '@/views/Production/ProductionTask/CreateProductionTask/CommonTable.vue';
+import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks.vue';
+import ModalPTSort from '@/views/Production/ProductionTask/ModalPTSort.vue';
+import random from 'lodash';
 
 const productionTaskStore = useProductionTaskStore();
 const usersStore = useUsersStore();
@@ -152,7 +168,8 @@ const state = reactive({
   dueDate: null,
   getUsers: computed(() => {
     return usersStore.getUsers;
-  })
+  }),
+  modalPTSortKey: null
 });
 
 const commonTableRef = ref(null);
@@ -223,7 +240,14 @@ const printPage = async () => {
 
 const changeDatePicter = (date: Date): void => {
   state.dueDate = date;
-  console.log(date);
+};
+
+const openProductionTaskModal = () => {
+  state.modalPTSortKey = random(1, 999);
+};
+
+const unmountSelectPosition = items => {
+  console.log('unmountSelectPosition', items);
 };
 
 onMounted(async () => {
