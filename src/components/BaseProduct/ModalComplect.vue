@@ -122,7 +122,7 @@
                   >
                     <td
                       v-if="parentIndex === 0"
-                      :rowspan="cbed.parents.length"
+                      :rowspan="cbed?.rowColumn"
                       class="table-yui-kit__td"
                     >
                       {{ inx + 1 }}
@@ -158,7 +158,7 @@
                     <template v-if="parentIndex === 0">
                       <td
                         class="table-yui-kit__td extra-small-padding"
-                        :rowspan="cbed.parents.length"
+                        :rowspan="cbed?.rowColumn"
                       >
                         <div>
                           <img
@@ -176,14 +176,14 @@
 
                       <td
                         class="table-yui-kit__td left"
-                        :rowspan="cbed.parents.length"
+                        :rowspan="cbed?.rowColumn"
                       >
                         {{ cbed.designation }}
                       </td>
 
                       <td
                         class="table-yui-kit__td left"
-                        :rowspan="cbed.parents.length"
+                        :rowspan="cbed?.rowColumn"
                       >
                         {{ cbed.name }}
                       </td>
@@ -273,7 +273,7 @@
                   >
                     <td
                       v-if="parentIndex === 0"
-                      :rowspan="detal.parents.length"
+                      :rowspan="detal.rowColumn"
                       class="table-yui-kit__td"
                     >
                       {{ inx + 1 }}
@@ -306,7 +306,7 @@
                     <template v-if="parentIndex === 0">
                       <td
                         class="table-yui-kit__td extra-small-padding"
-                        :rowspan="detal.parents.length"
+                        :rowspan="detal.rowColumn"
                       >
                         <div>
                           <img
@@ -322,25 +322,25 @@
                         </div>
                       </td>
                       <td
-                        :rowspan="detal.parents.length"
+                        :rowspan="detal.rowColumn"
                         class="table-yui-kit__td left"
                       >
                         {{ detal.designation }}
                       </td>
                       <td
-                        :rowspan="detal.parents.length"
+                        :rowspan="detal.rowColumn"
                         class="table-yui-kit__td left"
                       >
                         {{ detal.name }}
                       </td>
                       <td
-                        :rowspan="detal.parents.length"
+                        :rowspan="detal.rowColumn"
                         class="table-yui-kit__td left"
                       >
                         {{ detal?.zag?.name }}
                       </td>
                       <td
-                        :rowspan="detal.parents.length"
+                        :rowspan="detal.rowColumn"
                         class="table-yui-kit__td center small-padding"
                       >
                         <TableZag
@@ -350,7 +350,7 @@
                         />
                       </td>
                       <td
-                        :rowspan="detal.parents.length"
+                        :rowspan="detal.rowColumn"
                         class="table-yui-kit__td center"
                       >
                         {{ detal.commonNeeds || 1 }}
@@ -609,13 +609,14 @@ const openMaterial = (id: number): void => {
   state.materialId = id;
 };
 
-const appendNeeds = (goalArray: any[], targetArray: any[]) => {
+const appendNeeds = (targetArray: any[]): any[] => {
   const resultArray = [];
-  const idArray = new Set();
+  const alreadyInIdsArray = new Set<number[]>();
+
   for (const item of targetArray) {
-    if (idArray.has(item.id)) continue;
+    if (alreadyInIdsArray.has(item.id)) continue;
     const updatedItem = Object.assign({}, item);
-    idArray.add(updatedItem.id);
+    alreadyInIdsArray.add(updatedItem.id);
 
     const duplicateItems = targetArray.filter(
       targetArrayItem => targetArrayItem.id === updatedItem.id
@@ -770,14 +771,8 @@ onMounted(async () => {
     return detal;
   });
 
-  state.detals = appendNeeds(
-    state.deepSpetification.unicalDetalNeeds,
-    state.detals
-  );
-  state.cbeds = appendNeeds(
-    state.deepSpetification.unicalCbedNeeds,
-    state.cbeds
-  );
+  state.detals = appendNeeds(state.detals);
+  state.cbeds = appendNeeds(state.cbeds);
 
   state.materials.one = filterMaterials(state.deepSpetification, 1);
   state.materials.two = filterMaterials(state.deepSpetification, 2);
