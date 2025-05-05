@@ -1,7 +1,10 @@
 <template>
-  <YTable class="price-hors-table" :date-testId="`PriceHorsTable-${state.id}`">
+  <YTableNew
+    class="price-hors-table"
+    :date-testId="`PriceHorsTable-${state.id}`"
+  >
     <template #head>
-      <YHeadTableRow
+      <YHeadTableRowNew
         class="price-hors-table__head-row"
         :date-testId="`PriceHorsTable-${state.id}-HeadRow`"
       >
@@ -22,11 +25,11 @@
           :date-testId="`PriceHorsTable-${state.id}-HeadRow-Th-3`"
           >Значение</YTableTh
         >
-      </YHeadTableRow>
+      </YHeadTableRowNew>
     </template>
 
     <template #body>
-      <YTableRow
+      <YTableRowNew
         class="price-hors-table__row"
         :date-testId="`PriceHorsTable-${state.id}-Row`"
       >
@@ -56,9 +59,9 @@
             :date-testId="`PriceHorsTable-${state.id}-Row-Td-3-Input`"
           />
         </YTableTd>
-      </YTableRow>
+      </YTableRowNew>
     </template>
-  </YTable>
+  </YTableNew>
 </template>
 
 <script setup lang="ts">
@@ -88,7 +91,7 @@ const model = defineModel<ModelNormHours | null>({
 }
 
 .price-hors-table__th {
-  --th-vertical-padding: 5px;
+  --th-vertical-padding: 5.5px;
 }
 
 .price-hors-table__row {
@@ -97,7 +100,7 @@ const model = defineModel<ModelNormHours | null>({
 }
 
 .price-hors-table__td {
-  --td-vertical-padding: 5px;
+  --td-vertical-padding: 4.5px;
 }
 
 .price-hors-table__cell:first-child {

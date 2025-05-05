@@ -81,7 +81,7 @@ onMounted(async () => {
 }
 
 .edizm-page__table {
-  max-height: 100vh;
+  max-height: calc(100vh - 189px);
 }
 
 .edizm-table th {

@@ -1,5 +1,5 @@
 <template>
-  <YTable
+  <YTableNew
     class="user-table-list-new"
     :class="$attrs.class"
     @unmount-scroll="unmountsScroll"
@@ -7,7 +7,7 @@
     is-show-vertical-scroll
   >
     <template #head>
-      <YHeadTableRow class="user-table-list-new__head-row">
+      <YHeadTableRowNew class="user-table-list-new__head-row">
         <YTableTh class="user-table-list-new__th user-table-list-new__cell">
           {{ $t('staff.table.headers.tabel') }}
         </YTableTh>
@@ -19,7 +19,7 @@
         <YTableTh class="user-table-list-new__th user-table-list-new__cell">
           {{ $t('staff.table.headers.fullName') }}
         </YTableTh>
-      </YHeadTableRow>
+      </YHeadTableRowNew>
     </template>
 
     <template #search>
@@ -31,7 +31,7 @@
     </template>
 
     <template #body>
-      <YTableRow
+      <YTableRowNew
         v-for="user in users"
         :key="user.id"
         class="user-table-list-new__row"
@@ -51,9 +51,9 @@
         <YTableTd class="user-table-list-new__td user-table-list-new__cell">
           {{ user.initial }}
         </YTableTd>
-      </YTableRow>
+      </YTableRowNew>
     </template>
-  </YTable>
+  </YTableNew>
 </template>
 
 <script setup lang="ts">
@@ -127,6 +127,7 @@ watch(
 .user-table-list-new .user-table-list-new__th {
   line-height: 100%;
   word-wrap: break-word;
+  --th-vertical-padding: 26px;
   --th-horizontal-padding: 2px;
 }
 
@@ -143,6 +144,11 @@ watch(
 }
 
 .user-table-list-new__search {
+  max-height: 40px;
+}
+
+:deep(.table__search-th) {
+  --th-vertical-padding: 4.5px;
 }
 
 .user-table-list-new__row {

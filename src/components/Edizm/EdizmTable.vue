@@ -47,31 +47,6 @@
           </YTableRowNew>
         </template>
       </template>
-
-      <template v-for="(section, idx) in sections" :key="idx">
-        <YTableRowNew
-          v-if="section.title"
-          colspan="2"
-          :data-testid="`EdizmTable-SectionRow-${idx}`"
-        >
-          <YTableTd class="edizm-table__td edizm-table__td_title" colspan="2">
-            {{ section.title }}
-          </YTableTd>
-        </YTableRowNew>
-
-        <template v-for="(row, idz) in section.values" :key="row.id">
-          <YTableRowNew :data-testid="`EdizmTable-BaseRow-${idx}-${idz}`">
-            <YTableTd
-              v-for="(column, idy) in row"
-              :key="idy"
-              class="edizm-table__td edizm-table__column"
-              :data-testid="`EdizmTable-BaseRow-BaseTd-${idx}-${idz}-${idy}`"
-            >
-              {{ column }}
-            </YTableTd>
-          </YTableRowNew>
-        </template>
-      </template>
     </template>
   </YTableNew>
 </template>
@@ -88,8 +63,8 @@ defineProps<IEdizmTable>();
 
 <style scoped>
 .edizm-table {
+  --th-vertical-padding: 18.5px;
   width: 100%;
-  max-height: calc(100vh - 200px);
 }
 .edizm-table__column:first-child {
   width: 319px;

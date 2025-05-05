@@ -379,8 +379,8 @@ onUnmounted(() => {
 :global(body) {
   overflow-y: scroll;
 }
-::v-deep(.users-page__table) {
-  --table-body-max-height: 56vh;
+.users-page__table {
+  height: 56vh;
 }
 
 .users-page__content {
@@ -398,6 +398,7 @@ onUnmounted(() => {
 
 .users-page__column:first-child {
   max-width: 35.528700906%;
+  flex-shrink: 0;
 }
 
 .users-page__list-wrapper {
