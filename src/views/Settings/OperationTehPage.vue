@@ -358,7 +358,7 @@
       </ModalOperationTeh>
 
       <ModalConfirm
-        v-if="state.isShowConfirm"
+        :open="state.isShowConfirm"
         @unmount-confirm="handleDelete"
         @unmount-close="handleClose"
       >

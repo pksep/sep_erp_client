@@ -159,7 +159,7 @@
       </ModalSubtype>
 
       <ModalConfirm
-        v-if="state.isShowConfirm"
+        :open="state.isShowConfirm"
         @unmount-confirm="removeItem"
         @unmount-close="closeModal"
       >

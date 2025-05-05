@@ -2,7 +2,6 @@
   <YModal
     class="modal-confirm"
     v-bind="props"
-    :open="state.openModal"
     data-testid="ModalConfirm"
     @close="closeModal"
   >
@@ -55,14 +54,15 @@ import { IModalConfirm } from '@/UI/interfaces/interfaces';
 import { onMounted, onUnmounted, reactive } from 'vue';
 
 defineOptions({
-  name: 'ModalRight'
+  name: 'ModalConfirm'
 });
 
 const props = withDefaults(defineProps<IModalConfirm>(), {
   width: '492px',
   height: 'auto',
   cancelLabel: 'Нет',
-  confirmLabel: 'Да'
+  confirmLabel: 'Да',
+  animateType: 'fade'
 });
 const emit = defineEmits<{
   (e: 'unmount-close'): void;

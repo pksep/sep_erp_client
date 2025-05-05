@@ -59,7 +59,7 @@
       />
 
       <ModalConfirm
-        v-if="state.isShowConfirm"
+        :open="state.isShowConfirm"
         @unmount-close="hideModal"
         @unmount-confirm="deleteRole"
       >

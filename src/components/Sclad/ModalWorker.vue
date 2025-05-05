@@ -115,7 +115,6 @@
         />
 
         <ModalConfirm
-          v-if="state.isShowConfirm"
           :open="state.isShowConfirm"
           @unmount-close="hideConfirm"
           @unmount-confirm="state.confirmFunction"
