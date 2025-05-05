@@ -53,8 +53,8 @@ importers:
         specifier: ^3.6.0
         version: 3.6.0(vue@3.5.13(typescript@5.6.3))
       sep-yui:
-        specifier: ^0.1.7
-        version: 0.1.7(storybook@8.6.12(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3))
+        specifier: ^0.1.10
+        version: 0.1.10(storybook@8.6.12(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3))
       socket.io-client:
         specifier: ^4.8.1
         version: 4.8.1
@@ -5515,11 +5515,8 @@ packages:
     engines: { node: '>=10' }
     hasBin: true
 
-  sep-yui@0.1.7:
-    resolution:
-      {
-        integrity: sha512-EeuIlWyxKnYtavFxuHHG/3dX9cS0PPl6RqBukKGOo/U3+NwuK3bIcVIjDTdOtvb2/WHH5f+/u9cGSMymSCDNWA==
-      }
+  sep-yui@0.1.10:
+    resolution: {integrity: sha512-pvTrdpLgq7zxN3o/Lbnj0jb274UnDij5YW1sxC5UyI5Xy1o7AZKdOQW+ie8Qexc8/ZovRzWfy9sOVs0P2V22+Q==}
     peerDependencies:
       vue: '>=3'
 
@@ -10067,7 +10064,7 @@ snapshots:
 
   semver@7.7.1: {}
 
-  sep-yui@0.1.7(storybook@8.6.12(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3)):
+  sep-yui@0.1.10(storybook@8.6.12(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3)):
     dependencies:
       '@angelblanco/v-calendar': 3.1.3(@popperjs/core@2.11.8)(vue@3.5.13(typescript@5.6.3))
       '@fontsource-variable/inter': 5.2.5
