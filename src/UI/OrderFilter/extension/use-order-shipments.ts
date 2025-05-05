@@ -1,7 +1,7 @@
-import { IShortShipment } from '@/stores/interfaces/shipment';
 import { useShipmentStore } from '@/stores/shipments';
 import { IUseOrderShipments } from '@/UI/OrderFilter/interface';
 import { handleScroll } from '@/utils/pagination';
+import { ModelShipmentListItem } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { computed, watch } from 'vue';
 import { ref } from 'vue';
@@ -16,7 +16,7 @@ const useOrderShipments = (
   const { getShipmentsCount } = storeToRefs(useShipment);
 
   const getShipments = computed(
-    () => useShipment.getShipments as IShortShipment[]
+    () => useShipment.getShipments as ModelShipmentListItem[]
   );
 
   const searchString = ref<string>('');
@@ -41,7 +41,7 @@ const useOrderShipments = (
   );
 
   const fetchShipmentPagination = async (): Promise<
-    IShortShipment[] | null
+    ModelShipmentListItem[] | null
   > => {
     const res = await useShipment.fetchAllShipmentsListPagination(
       {

@@ -1,3 +1,4 @@
+import { ActionsEnum } from '@/layouts/enums/enums';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import { OrderTypeEnum } from '@sep-erp-server/zod-shared';
 
@@ -73,7 +74,7 @@ export interface IOrderFilterEmit {
   (e: 'unmount-type', typeEntity: OrderTypeEnum): void;
 }
 
-export type TOrderModalType = 'show' | 'edit';
+export type TOrderModalType = ActionsEnum.show | ActionsEnum.update;
 
 export interface IOrderModalProps extends IYModal {
   type?: TOrderModalType;

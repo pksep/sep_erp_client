@@ -91,6 +91,7 @@
 </template>
 
 <script setup lang="ts">
+import useTransate from '@/extensions/use-translate';
 import {
   IOrderFilterTableEmit,
   IOrderFilterTableItem,
@@ -102,9 +103,7 @@ import changeStyleProperties from '@/utils/changeStyleProperties';
 import { debounce } from 'lodash';
 import { TableNew } from 'sep-yui';
 import {
-  ComponentInternalInstance,
   computed,
-  getCurrentInstance,
   onMounted,
   onUnmounted,
   reactive,
@@ -117,6 +116,8 @@ defineOptions({
   name: 'OrderFilterTable',
   inheritAttrs: false
 });
+
+const { $tt } = useTransate();
 
 const props = withDefaults(defineProps<IOrderFilterTableProps>(), {
   isShowVerticalScroll: false
@@ -147,12 +148,10 @@ const state = reactive<{
   selectedIds: number[];
   items: IOrderFilterTableItemWithSelect[];
   searchString: string;
-  instance: ComponentInternalInstance;
 }>({
   selectedIds: props.selectedIds || [],
   items: [],
-  searchString: '',
-  instance: getCurrentInstance()
+  searchString: ''
 });
 
 const unmountSearch = debounce(() => {
@@ -219,14 +218,13 @@ watch(
   }
 );
 
-const $tt = state.instance.appContext.app.config.globalProperties.$tt;
-
 const setItems = (items: IOrderFilterTableItem[]): void => {
   state.items = items.map(item => ({
     ...item,
     selected: state.selectedIds.includes(item.id)
   }));
 };
+
 const setSelectedIds = (ids?: number[]): void => {
   state.selectedIds = ids || [];
 

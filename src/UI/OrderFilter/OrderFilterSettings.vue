@@ -45,6 +45,7 @@
 </template>
 
 <script setup lang="ts">
+import { ActionsEnum } from '@/layouts/enums/enums';
 import Chip from '@/UI/Chips/Chip.vue';
 import useOrderShipments from '@/UI/OrderFilter/extension/use-order-shipments';
 import useOrderStorage from '@/UI/OrderFilter/extension/use-order-storage';
@@ -124,7 +125,7 @@ const state = reactive<{
   selectedIds: props.selectedIds || [],
   shipmentsId: null,
   isShowShipemntModal: false,
-  typeModal: 'show'
+  typeModal: ActionsEnum.show
 });
 
 const orderType = defineModel<OrderTypeEnum>({

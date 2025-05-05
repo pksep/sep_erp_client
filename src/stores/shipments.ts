@@ -14,9 +14,9 @@ import {
   shipmentsNull,
   dateToFormat,
   ChangeDateUrgencyDto,
-  ModelShipments
+  ModelShipments,
+  ModelShipmentListItem
 } from '@sep-erp-server/zod-shared';
-import { IShortShipment } from '@/stores/interfaces/shipment';
 
 export const useShipmentStore = defineStore('shipments', {
   state: () => ({
@@ -269,7 +269,7 @@ export const useShipmentStore = defineStore('shipments', {
     async fetchAllShipmentsListPagination(
       data: ShipmentsListPaginationDto,
       isLight: boolean
-    ): Promise<IShortShipment[] | null> {
+    ): Promise<ModelShipmentListItem[] | null> {
       const res = await Reqi(
         `api/shipments/shipments-list/pagination/${isLight}`,
         {

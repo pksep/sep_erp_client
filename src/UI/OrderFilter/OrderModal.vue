@@ -50,6 +50,7 @@
 </template>
 
 <script setup lang="ts">
+import { ActionsEnum } from '@/layouts/enums/enums';
 import ModalRight from '@/UI/ModalRight.vue';
 import {
   IOrderModalProps,
@@ -63,16 +64,16 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<IOrderModalProps>(), {
-  type: 'show',
+  type: ActionsEnum.show,
   width: '758px'
 });
 const emit = defineEmits<IOrderModalEmit>();
 
 const titleLabel = computed(() =>
-  state.type === 'show' ? 'Заказ' : 'Редактирование заказа'
+  state.type === ActionsEnum.show ? 'Заказ' : 'Редактирование заказа'
 );
 
-const isEdit = computed(() => state.type === 'edit');
+const isEdit = computed(() => state.type === ActionsEnum.update);
 
 const state = reactive<{
   type: TOrderModalType;
@@ -85,17 +86,15 @@ const unmountClose = (): void => {
 };
 
 const handleClickEdit = (): void => {
-  state.type = 'edit';
+  state.type = ActionsEnum.update;
 };
 
 const handleCancelEdit = (): void => {
-  state.type = 'show';
+  state.type = ActionsEnum.show;
 };
 </script>
 
 <style scoped>
-.order-modal {
-}
 .order-modal__buttons {
   position: relative;
   display: flex;

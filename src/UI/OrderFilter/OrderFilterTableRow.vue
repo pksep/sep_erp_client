@@ -29,7 +29,7 @@
 
       <YTableTd class="order-filter-table-row__td order-filter-table-row__cell">
         <template v-if="item.urgentDate">
-          {{ new Date(item.urgentDate).toLocaleDateString() }}
+          {{ dateToFormat(item.urgentDate) }}
         </template>
 
         <template v-else> - </template>
@@ -37,7 +37,7 @@
 
       <YTableTd class="order-filter-table-row__td order-filter-table-row__cell">
         <template v-if="item.planeDate">
-          {{ new Date(item.planeDate).toLocaleDateString() }}
+          {{ dateToFormat(item.planeDate) }}
         </template>
 
         <template v-else> - </template>
@@ -53,6 +53,7 @@ import {
   IOrderFilterTableRowProps
 } from '@/UI/OrderFilter/interface';
 import OrderFilterTooltip from '@/UI/OrderFilter/OrderFilterTooltip.vue';
+import { dateToFormat } from '@sep-erp-server/zod-shared';
 import { useTemplateRef } from 'vue';
 
 defineOptions({
@@ -70,6 +71,7 @@ const unmountMouseEnter = (event: MouseEvent) => {
   const target = event.target as HTMLElement;
   if (target && tooltipRef.value) tooltipRef.value?.handleMouseEnter(target);
 };
+
 const unmountMouseLeave = () => {
   tooltipRef.value.handleMouseLeave();
 };

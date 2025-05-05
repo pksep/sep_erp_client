@@ -8,21 +8,25 @@
         ref="hint"
         class="order-filter-tooltip table-yui-kit"
       >
-        <tr class="order-filter-tooltip__row order-filter-tooltip__row_header">
-          <th class="order-filter-tooltip__cell">
-            {{ $t('orderFilterTable.tooltip.table.headers.product') }}
-          </th>
+        <tbody class="order-filter-tooltip__body">
+          <tr
+            class="order-filter-tooltip__row order-filter-tooltip__row_header"
+          >
+            <th class="order-filter-tooltip__cell">
+              {{ $t('orderFilterTable.tooltip.table.headers.product') }}
+            </th>
 
-          <th class="order-filter-tooltip__cell">
-            {{ $t('orderFilterTable.tooltip.table.headers.buyer') }}
-          </th>
-        </tr>
+            <th class="order-filter-tooltip__cell">
+              {{ $t('orderFilterTable.tooltip.table.headers.buyer') }}
+            </th>
+          </tr>
 
-        <tr class="order-filter-tooltip__row">
-          <td class="order-filter-tooltip__cell">{{ buyer }}</td>
+          <tr class="order-filter-tooltip__row">
+            <td class="order-filter-tooltip__cell">{{ buyer }}</td>
 
-          <td class="order-filter-tooltip__cell">{{ product }}</td>
-        </tr>
+            <td class="order-filter-tooltip__cell">{{ product }}</td>
+          </tr>
+        </tbody>
       </table>
     </Transition>
   </Teleport>
