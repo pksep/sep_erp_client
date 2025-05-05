@@ -117,17 +117,8 @@
                   <YPopover
                     tooltip="Заказы, Примечание"
                     :is-show="state.openPopover[cbed.id]"
-                    @close="() => (state.openPopover[cbed.id] = false)"
-                    :options="[
-                      {
-                        value: 'Примечание',
-                        function: () => openDescription(cbed.description)
-                      },
-                      {
-                        value: 'Заказы',
-                        function: () => returnShipmentsDateModal(cbed)
-                      }
-                    ]"
+                    @close="closePopover(cbed.id)"
+                    :options="getOptionsPopover(cbed)"
                   />
                 </td>
                 <td
@@ -359,7 +350,7 @@ const state = reactive({
   selectEnumDeficit: enumDeficit.all,
   statusWorkings: [],
   deficits: [],
-  currentPage: 1,
+  currentPage: 0,
   openPopover: {},
   checked: {},
   modalNeedShipKey: null,
@@ -390,6 +381,19 @@ const checkAll = (val: boolean | null): void => {
   if (val === null) return;
   Object.keys(state.checked).map(key => (state.checked[key] = val));
 };
+
+const getOptionsPopover = computed(() => {
+  return (cbed: ModelCbed) => [
+    {
+      value: 'Примечание',
+      function: () => openDescription(cbed.description)
+    },
+    {
+      value: 'Заказы',
+      function: () => returnShipmentsDateModal(cbed)
+    }
+  ]
+})
 
 const getCheck = (val: boolean, entity: ModelCbed): void => {
   state.selectIzd = entity;
@@ -423,6 +427,10 @@ const openPopover = (id: number): void => {
   }
   state.openPopover[id] = !state.openPopover[id];
 };
+
+const closePopover = (id: number): void => {
+    state.openPopover[id] = false
+}
 
 const calcRealStock = (cbed: ModelCbed): number =>
   cbed.production_ordered + cbed.quantity - cbed.deficit_by_sclad;
@@ -590,7 +598,7 @@ const callPagination = (event: Event): void => {
 onBeforeMount(async () => {
   state.loader = true;
   cbedStore.clearAllCbed();
-  state.currentPage = 1;
+  state.currentPage = 0;
   const res = await updateData();
   if (res.rows?.length) {
     res.rows?.map(cbed => (state.checked[cbed.id] = false));

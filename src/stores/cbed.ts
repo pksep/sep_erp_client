@@ -378,7 +378,7 @@ export const useCbedStore = defineStore('cbed', {
         },
         body: JSON.stringify(data)
       });
-      if (data.page === 1) {
+      if (data.page === 0) {
         this.setDeficitPagination(result);
       } else {
         this.addDeficitPagination(result);
