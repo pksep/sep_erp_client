@@ -76,7 +76,7 @@ const useOrderShipments = (
   const resetFilter = (): void => {
     page.value = 1;
     attributes.value = ['buyerName', 'productName'];
-    modelsInclude.value = undefined;
+    modelsInclude.value = `["detal"]`;
     searchString.value = '';
     useShipment.clearShipments();
   };
