@@ -104,6 +104,77 @@
 
         <div
           class="modal-operation-teh__block"
+          data-testId="ModalOperationTeh-Content-Block-UseSection"
+        >
+          <div
+            class="modal-operation-teh__block-title"
+            data-testId="ModalOperationTeh-Content-Block-UseSection-Title"
+          >
+            Используется в секциях
+          </div>
+
+          <div
+            class="modal-operation-teh__box"
+            data-testId="ModalOperationTeh-Content-Block-UseSection-box"
+          >
+            <label
+              class="modal-operation-teh__label"
+              data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-1"
+            >
+              <div
+                class="modal-operation-teh__label-text"
+                data-testId="ModalOperationTeh-Content-Block-UseSection-box-Lable-1-text"
+              >
+                Металлообработка
+              </div>
+
+              <YCheckbox
+                v-model="state.form.metaloworking"
+                data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-1-checkbox"
+                class="modal-operation-teh__checkbox"
+              />
+            </label>
+
+            <label
+              class="modal-operation-teh__label"
+              data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-2"
+            >
+              <div
+                class="modal-operation-teh__label-text"
+                data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-2-text"
+              >
+                Сборка
+              </div>
+
+              <YCheckbox
+                v-model="state.form.assembly"
+                class="modal-operation-teh__checkbox"
+                data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-2-checkbox"
+              />
+            </label>
+
+            <label
+              class="modal-operation-teh__label"
+              data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-3"
+            >
+              <div
+                class="modal-operation-teh__label-text"
+                data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-3-text"
+              >
+                Склад
+              </div>
+
+              <YCheckbox
+                v-model="state.form.sclad"
+                data-testId="ModalOperationTeh-Content-Block-UseSection-box-Label-3-checkbox"
+                class="modal-operation-teh__checkbox"
+              />
+            </label>
+          </div>
+        </div>
+
+        <div
+          class="modal-operation-teh__block"
           data-testId="ModalOperationTeh-Content-Block-3"
         >
           <div
@@ -155,7 +226,8 @@
                   name="cat"
                   class="modal-operation-teh__radio"
                   data-testId="ModalOperationTeh-Content-Block-3-Box-row-label-1-radio"
-                  :value="operationTehCutType.square"
+                  :value="OperationTehCutType.square"
+                  @click="handleClickRadio(OperationTehCutType.square)"
                 />
               </label>
 
@@ -175,7 +247,8 @@
                   name="cat"
                   class="modal-operation-teh__radio"
                   data-testId="ModalOperationTeh-Content-Block-3-Box-row-label-2-radio"
-                  :value="operationTehCutType.list"
+                  :value="OperationTehCutType.list"
+                  @click="handleClickRadio(OperationTehCutType.list)"
                 />
               </label>
             </div>
@@ -232,12 +305,9 @@ import {
 import { useOperationStore } from '@/stores/operation';
 import ModalRight from '@/UI/ModalRight.vue';
 import { showMessage } from '@/utils';
-import {
-  operationTehCutType,
-  OperationTehTypeEntity
-} from '@/views/Settings/enum';
+import { OperationTehCutType } from '@/views/Settings/enum';
 import { sha256 } from 'js-sha256';
-import { computed, reactive, watchEffect } from 'vue';
+import { computed, reactive } from 'vue';
 
 defineOptions({
   name: 'ModalOperationTeh'
@@ -262,40 +332,20 @@ const state = reactive<{
 }>({
   hashObjet: {},
   form: {
-    auxiliary: false,
-    CNC: false,
-    main: false,
-    name: '',
-    preparatory: false,
-    cut: operationTehCutType.square,
-    usersId: []
-  }
-});
-
-watchEffect(() => {
-  if (props.typeOperation && props.typeEntity === OperationTehTypeEntity.edit) {
-    const cut: operationTehCutType = props.typeOperation.list
-      ? operationTehCutType.list
-      : operationTehCutType.square;
-    state.form = {
-      auxiliary: Boolean(props.typeOperation.helperTime),
-      CNC: Boolean(props.typeOperation.cpu),
-      cut: cut,
-      main: Boolean(props.typeOperation.mainTime),
-      name: props.typeOperation.name,
-      preparatory: Boolean(props.typeOperation.preTime),
-      usersId: props.typeOperation.users.map(user => String(user.id))
-    };
-  } else {
-    state.form = {
-      auxiliary: false,
-      CNC: false,
-      main: false,
-      name: '',
-      preparatory: false,
-      cut: operationTehCutType.square,
-      usersId: []
-    };
+    auxiliary: Boolean(props.typeOperation?.helperTime),
+    CNC: Boolean(props.typeOperation?.cpu),
+    main: Boolean(props.typeOperation?.mainTime),
+    name: props.typeOperation?.name || '',
+    preparatory: Boolean(props.typeOperation?.preTime),
+    cut: props.typeOperation?.list
+      ? OperationTehCutType.list
+      : props.typeOperation?.square
+        ? OperationTehCutType.square
+        : null,
+    usersId: props.typeOperation?.users.map(user => String(user.id)) || [],
+    metaloworking: Boolean(props.typeOperation?.metaloworking),
+    assembly: Boolean(props.typeOperation?.assembly),
+    sclad: Boolean(props.typeOperation?.sclad)
   }
 });
 
@@ -337,11 +387,13 @@ const handleSave = async (): Promise<void> => {
   const result = await checkNameExistingHandle();
   if (result) emit('unmount-save', state.form);
 };
+
+const handleClickRadio = (value: OperationTehCutType): void => {
+  if (state.form.cut === value) state.form.cut = null;
+};
 </script>
 
 <style scoped>
-.modal-operation-teh {
-}
 .modal-operation-teh__content,
 .modal-operation-teh__block,
 .modal-operation-teh__box {
@@ -355,9 +407,6 @@ const handleSave = async (): Promise<void> => {
 
 .modal-operation-teh__block {
   gap: 10px;
-}
-
-.modal-operation-teh__input-title {
 }
 
 .modal-operation-teh__block-title {

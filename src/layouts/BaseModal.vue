@@ -32,6 +32,7 @@
         <YIcon name="plus16" width="16" height="16" />
         Добавить
       </YButton>
+
       <div
         class="table-yui-kit__border"
         v-if="state.list.length > 0 && !props.getOne"
@@ -132,7 +133,7 @@
                 <YInputNumber
                   size="small"
                   :modelValue="item.quantity"
-                  @input="event => changeKolvo(event, item)"
+                  @update:modelValue="event => changeKolvo(event, item)"
                   class="table-input active"
                   :min="1"
                   :data-testid="`${props.dataTestid}-Quantity-Input`"
@@ -219,6 +220,10 @@ watchEffect(() => {
   state.openModal = props.openModal;
 });
 
+watchEffect(() => {
+  state.list = JSON.parse(JSON.stringify(props.list));
+});
+
 const respons = (): void => {
   if (!selected.value) return;
   const add = !state.list.some(item => item.id === selected.value.id);
@@ -266,7 +271,7 @@ const closeModal = (): void => {
 };
 
 const changeKolvo = (event, item): void => {
-  const newValue = Number(event.target.value);
+  const newValue = Number(event);
   if (!newValue || newValue < 1 || !Number.isInteger(newValue)) {
     showMessage(
       '',

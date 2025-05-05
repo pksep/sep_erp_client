@@ -294,6 +294,10 @@ table th {
   user-select: none;
 }
 
+.break-word {
+  word-wrap: break-word;
+}
+
 .href {
   color: #0006a7ce !important;
 }

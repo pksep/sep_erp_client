@@ -115,8 +115,11 @@ export const useInstrumentStore = defineStore('instrument', {
         },
         body: JSON.stringify(data)
       });
-
-      this.pushAllTypeInstrumentPagination(res);
+      if (data.page === 0) {
+        this.setAllTypeInstrumentPagination(res);
+      } else {
+        this.pushAllTypeInstrumentPagination(res);
+      }
     },
     async fetchAllSubtypeInstrumentPagination(data) {
       data.instance_type = data.instans || 0;
@@ -322,12 +325,7 @@ export const useInstrumentStore = defineStore('instrument', {
       this._instrument = this._instrument.concat(data.rows);
     },
     pushAllTypeInstrumentPagination(data) {
-      if (this._InstrumentType.length) {
-        this._InstrumentType = this._InstrumentType.concat(data.rows);
-      } else {
-        this._InstrumentType = data.rows;
-      }
-      this._InstrumentTypeCount = this._InstrumentType.length;
+      this._InstrumentType = this._InstrumentType.concat(data.rows);
     },
     pushAllSubtypeInstrumentPagination(data) {
       this._subtypeIntstrument = this._subtypeIntstrument.concat(data.rows);
