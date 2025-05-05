@@ -76,6 +76,20 @@ import settingsRoute from '@/router/routes/settings';
 import { RouteRecordRaw } from 'vue-router';
 import profileRoute from '@/router/routes/profile';
 
+const changeMeta = (to: any, from: any, next: any): void => {
+  const index = routes.findIndex(route => route.name === to.name);
+  if (from.path !== '/' && routes[index]) {
+    if (!routes[index].meta) {
+      routes[index].meta = {};
+    }
+
+    routes[index].meta.parent = from.path;
+  } else {
+    routes[index].meta = { parent: null };
+  }
+  next();
+};
+
 /**
  * Объект со всеми роутами
  * значения name/path должны быть уникальны, иначе будет кидать на страницу "NotFound"
@@ -118,13 +132,15 @@ export const routes: RouteRecordRaw[] = [
     path: '/metalloworking/operation-metall/:operation/:name_operation',
     name: 'Операции Металлообработки',
     component: OparationDetalMetalloworking,
-    props: true
+    props: true,
+    beforeEnter: changeMeta
   },
   {
     path: '/assembly/operation-assemble/:operation/:name_operation',
     name: 'Операции сборки',
     component: OparationDetalAssembly,
-    props: true
+    props: true,
+    beforeEnter: changeMeta
   },
   {
     path: '/scladtrash',
@@ -230,7 +246,8 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/issuetopull',
     name: 'Склад Задачи на отгрузку',
-    component: IssueToPull
+    component: IssueToPull,
+    meta: { parent: '/sclad' }
   },
   {
     path: '/completcbed',
@@ -273,15 +290,17 @@ export const routes: RouteRecordRaw[] = [
     meta: { parent: '/production' }
   },
   {
+    path: '/addorder/false/false/0',
+    name: 'Создание заказа',
+    component: AddOrder,
+    meta: { parent: '/issueshipment' }
+  },
+  {
     path: '/addorder/:edit/:parent/:id/',
     name: 'Редактирование заказа',
     component: AddOrder,
     props: true,
-    meta: { parent: '/issueshipment' },
-    beforeEnter: (to, from, next) => {
-      to.name = `${to.params.edit === 'true' ? 'Редактирование' : 'Создание'} заказа`;
-      next();
-    }
+    meta: { parent: '/issueshipment' }
   },
   {
     path: '/issueshipment',
@@ -528,7 +547,8 @@ export const routes: RouteRecordRaw[] = [
     name: 'Онлайн табло',
     component: () => import('@/views/OnlineBoard/OnlineBoard'),
     props: true,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad' },
+    beforeEnter: changeMeta
   },
   {
     path: '/production-task',
@@ -550,12 +570,22 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/task-by-toperation',
     name: 'Производственные задания по операции',
-    component: ProductionTaskByTOperation
+    component: ProductionTaskByTOperation,
+    meta: { parent: '/production-task' },
+    beforeEnter: changeMeta
   },
   {
     path: '/solidworks-oidc',
     name: 'SolidWorks Синхронизация',
     component: SuccessAuthorizationSolidWorks
+  },
+  {
+    path: '/actions',
+    name: 'actions',
+    component: () => import('@/views/Settings/Actions'),
+    meta: {
+      title: 'История действий'
+    }
   },
   {
     path: '/:catchAll(.*)',
