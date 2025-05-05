@@ -1,5 +1,7 @@
-import { MaterialCharacterTypeEnum } from '@/components/Materials/enums/enums';
-import { ModelMaterial } from '@sep-erp-server/zod-shared';
+import {
+  ModelMaterial,
+  TypeMaterialCharZnachEnum
+} from '@sep-erp-server/zod-shared';
 
 export const useWorkpieceCharacterizationItems = (
   material: ModelMaterial,
@@ -16,7 +18,7 @@ export const useWorkpieceCharacterizationItems = (
         defaultValue?.['length'] || material.characteristics['length'].znach,
       editable:
         material?.typeMaterial?.characteristics['length'].znach !==
-        MaterialCharacterTypeEnum.permanent
+        TypeMaterialCharZnachEnum.permanent
     });
   }
 
@@ -28,7 +30,7 @@ export const useWorkpieceCharacterizationItems = (
       znach: defaultValue?.['width'] || material.characteristics['width'].znach,
       editable:
         material?.typeMaterial?.characteristics['width'].znach !==
-        MaterialCharacterTypeEnum.permanent
+        TypeMaterialCharZnachEnum.permanent
     });
   }
 
@@ -41,7 +43,7 @@ export const useWorkpieceCharacterizationItems = (
         defaultValue?.['height'] || material.characteristics['height'].znach,
       editable:
         material?.typeMaterial?.characteristics['height'].znach !==
-        MaterialCharacterTypeEnum.permanent
+        TypeMaterialCharZnachEnum.permanent
     });
   }
 
@@ -55,7 +57,7 @@ export const useWorkpieceCharacterizationItems = (
         material.characteristics['wallThickness'].znach,
       editable:
         material?.typeMaterial?.characteristics['wallThickness'].znach !==
-        MaterialCharacterTypeEnum.permanent
+        TypeMaterialCharZnachEnum.permanent
     });
   }
 
@@ -69,7 +71,7 @@ export const useWorkpieceCharacterizationItems = (
         material.characteristics['outsideDiameter'].znach,
       editable:
         material?.typeMaterial?.characteristics['outsideDiameter'].znach !==
-        MaterialCharacterTypeEnum.permanent
+        TypeMaterialCharZnachEnum.permanent
     });
   }
 
@@ -83,7 +85,7 @@ export const useWorkpieceCharacterizationItems = (
         material.characteristics['thickness'].znach,
       editable:
         material?.typeMaterial?.characteristics['thickness'].znach !==
-        MaterialCharacterTypeEnum.permanent
+        TypeMaterialCharZnachEnum.permanent
     });
   }
 
@@ -97,7 +99,7 @@ export const useWorkpieceCharacterizationItems = (
         material.characteristics['areaCrossSectional'].znach,
       editable:
         material?.typeMaterial?.characteristics['areaCrossSectional'].znach !==
-        MaterialCharacterTypeEnum.permanent
+        TypeMaterialCharZnachEnum.permanent
     });
   }
 

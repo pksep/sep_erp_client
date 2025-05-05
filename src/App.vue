@@ -48,21 +48,13 @@ const activeMenu = computed<string>(() =>
 );
 
 const getBreadCrumbs = (route: RouteLocation, answer = []): BreadcrumbsType => {
-  const firsItem = {
+  const firstItem = {
     title: 'Главная',
     path: '/'
   };
   if (route.path === '/') {
-    return [firsItem];
+    return [firstItem];
   }
-  const fullPath: string = route.fullPath;
-
-  if (fullPath.startsWith('/settings')) {
-    firsItem.title = 'Настройки';
-    firsItem.path = '/settings';
-  }
-
-  if (route.name === 'settings') return [firsItem];
 
   const title = route.meta?.title || route.name;
   answer.unshift({
@@ -81,7 +73,20 @@ const getBreadCrumbs = (route: RouteLocation, answer = []): BreadcrumbsType => {
     }
   }
 
-  return [firsItem, ...answer];
+  if (
+    route.matched[0].path !== route.path &&
+    route.matched[0].name !== route.name
+  ) {
+    const parentRoute = routes.find(r => r.path === route.matched[0].path);
+    if (route.matched[0].path) {
+      const location = router.resolve(parentRoute);
+      if (location.matched[0].path !== '/:catchAll(.*)') {
+        return getBreadCrumbs(location, answer);
+      }
+    }
+  }
+
+  return [firstItem, ...answer];
 };
 
 const routesSelect = item => {
