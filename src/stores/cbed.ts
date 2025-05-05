@@ -183,7 +183,6 @@ export const useCbedStore = defineStore('cbed', {
     },
 
     /**
-     *
      * @param {*} data
      * @example {includes: ['documents'], id}
      * @returns
@@ -288,22 +287,23 @@ export const useCbedStore = defineStore('cbed', {
       if (!res.ok) return [];
       return await res.json();
     },
+
     /**
-                                                                                                         *
-                                                                                                         * @param {*} data : {
-                                                                                                            cbed_id: number;
-                                                                                                            is_appended_materials?: boolean;
+    *
+    * @param {*} data : {
+    cbed_id: number;
+    is_appended_materials?: boolean;
 
-                                                                                                            attributes?: string[];
-                                                                                                            attributes_detals?: string[];
-                                                                                                            attributes_materials?: string[];
+    attributes?: string[];
+    attributes_detals?: string[];
+    attributes_materials?: string[];
 
-                                                                                                            includes?: any[];
-                                                                                                            includes_detals?: any[];
-                                                                                                            includes_materials?: any[];
-                                                                                                          }
-                                                                                                         * @returns
-                                                                                                         */
+    includes?: any[];
+    includes_detals?: any[];
+    includes_materials?: any[];
+    }
+    * @returns
+    */
     async getAllChildrensListCbed(data) {
       const res = await Reqi(`api/cbed/graph-childrens`, {
         method: 'POST',
@@ -317,21 +317,21 @@ export const useCbedStore = defineStore('cbed', {
     },
 
     /**
-                                                                                                         *
-                                                                                                         * @param {*} data : {
-                                                                                                            cbed_id: number;
-                                                                                                            is_appended_materials?: boolean;
+    *
+    * @param {*} data : {
+    cbed_id: number;
+    is_appended_materials?: boolean;
 
-                                                                                                            attributes?: string[];
-                                                                                                            attributes_detals?: string[];
-                                                                                                            attributes_materials?: string[];
+    attributes?: string[];
+    attributes_detals?: string[];
+    attributes_materials?: string[];
 
-                                                                                                            includes?: any[];
-                                                                                                            includes_detals?: any[];
-                                                                                                            includes_materials?: any[];
-                                                                                                          }
-                                                                                                         * @returns
-                                                                                                         */
+    includes?: any[];
+    includes_detals?: any[];
+    includes_materials?: any[];
+    }
+    * @returns
+    */
     async getAllChildrensListCbedGraph(data) {
       const res = await Reqi(`api/cbed/graph-childrens`, {
         method: 'POST',
@@ -458,7 +458,9 @@ export const useCbedStore = defineStore('cbed', {
       );
     },
     getAllCbEdByProduct(product) {
-      if (!this._middleware_state.length) this._middleware_state = this._cbed;
+      if (!this._middleware_state.length) {
+        this._middleware_state = this._cbed;
+      }
 
       this._cbed = this._middleware_state;
 
@@ -475,7 +477,9 @@ export const useCbedStore = defineStore('cbed', {
             const cbed_new = cb;
             if (pars) {
               for (const uu of pars) {
-                if (uu.id == cb.id) cbed_new['kolvo_for_product'] = uu.quantity;
+                if (uu.id == cb.id) {
+                  cbed_new['kolvo_for_product'] = uu.quantity;
+                }
               }
             }
             newCB.push(cbed_new);
@@ -491,8 +495,9 @@ export const useCbedStore = defineStore('cbed', {
       });
     },
     changeStatusDeficitCbed(status) {
-      if (this._middleware_state.length < 1)
+      if (this._middleware_state.length < 1) {
         this._middleware_state = this._cbed;
+      }
 
       this._cbed = this._middleware_state;
       if (status == 'Все') return false;
@@ -510,16 +515,18 @@ export const useCbedStore = defineStore('cbed', {
       }
     },
     changeDeficitCbed(props) {
-      if (this._middleware_state.length < 1)
+      if (this._middleware_state.length < 1) {
         this._middleware_state = this._cbed;
+      }
 
       this._cbed = this._middleware_state;
       if (props.status == 'Все') return false;
 
       this._cbed = this._cbed.filter(el => {
         if (props.status == 'Общий' && el.deficit < 0) return el;
-        if (props.status == 'По заказам покупателя' && el.shipments_kolvo > 0)
+        if (props.status == 'По заказам покупателя' && el.shipments_kolvo > 0) {
           return el;
+        }
       });
 
       this._cbed = this._cbed.sort((a, b) => a - b);
