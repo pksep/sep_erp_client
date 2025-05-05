@@ -30,12 +30,12 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { reactive, defineAsyncComponent } from 'vue';
-import type { IDataTestidProp } from './interfaces/interfaces'
+import type { IDataTestidProp } from './interfaces/interfaces';
 import ModalComplect from '@/components/BaseProduct/ModalComplect';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation';
 
 const props = withDefaults(defineProps<IDataTestidProp>, {
-    dataTestid: 'EditModals'
+  dataTestid: 'EditModals'
 });
 
 const state = reactive({
