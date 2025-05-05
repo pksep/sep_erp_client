@@ -1,108 +1,110 @@
 <template>
-  <YTable
-    class="table-action"
-    is-show-vertical-scroll
-    :data-testId="`TableAction-${state.id}`"
-  >
-    <template #head>
-      <YHeadTableRow
-        class="table-action__head-row"
-        :data-testId="`TableAction-${state.id}-head-row`"
-      >
-        <YTableTh
-          class="table-action__th table-action__cell"
-          :data-testId="`TableAction-${state.id}-th-1`"
-        />
-
-        <YTableTh
-          class="table-action__th table-action__cell"
-          :data-testId="`TableAction-${state.id}-th-2`"
+  <div class="table-action">
+    <YTableNew
+      class="table-action__table"
+      is-show-vertical-scroll
+      :data-testId="`TableAction-${state.id}`"
+    >
+      <template #head>
+        <YHeadTableRowNew
+          class="table-action__head-row"
+          :data-testId="`TableAction-${state.id}-head-row`"
         >
-          Дата и время
-        </YTableTh>
-
-        <YTableTh
-          class="table-action__th table-action__cell"
-          :data-testId="`TableAction-${state.id}-th-1`"
-        >
-          Инициатор
-        </YTableTh>
-
-        <YTableTh
-          class="table-action__th table-action__cell"
-          :data-testId="`TableAction-${state.id}-th-1`"
-        >
-          Тип объекта
-        </YTableTh>
-
-        <YTableTh
-          class="table-action__th table-action__cell"
-          :data-testId="`TableAction-${state.id}-th-1`"
-        >
-          Действие
-        </YTableTh>
-      </YHeadTableRow>
-    </template>
-
-    <template #body>
-      <YTableRow
-        v-for="(action, idx) in actions"
-        :key="action.id"
-        class="table-action__row"
-        :data-testId="`TableAction-${state.id}-row-${idx}`"
-      >
-        <YTableTd
-          class="table-action__td table-action__cell"
-          :data-testId="`TableAction-${state.id}-row-${idx}-cell-1`"
-          @click="openPopover(action.id)"
-          @click.stop
-        >
-          <YPopover
-            :data-testId="`TableAction-${state.id}-row-${idx}-cell-1-tooltip-popover`"
-            :options="getPopoverOptions(action.document_id)"
-            :is-show="state.openPopover[action.id]"
-            @close="() => (state.openPopover[action.id] = false)"
-            class="table-action__popover"
-            tooltip="Документы"
-            :tooltip-position="idx ? 'top-left' : 'bottom-left'"
+          <YTableTh
+            class="table-action__th table-action__cell"
+            :data-testId="`TableAction-${state.id}-th-1`"
           />
-        </YTableTd>
 
-        <YTableTd
-          class="table-action__td table-action__cell"
-          :data-testId="`TableAction-${state.id}-row-${idx}-cell-2`"
+          <YTableTh
+            class="table-action__th table-action__cell"
+            :data-testId="`TableAction-${state.id}-th-2`"
+          >
+            Дата и время
+          </YTableTh>
+
+          <YTableTh
+            class="table-action__th table-action__cell"
+            :data-testId="`TableAction-${state.id}-th-1`"
+          >
+            Инициатор
+          </YTableTh>
+
+          <YTableTh
+            class="table-action__th table-action__cell"
+            :data-testId="`TableAction-${state.id}-th-1`"
+          >
+            Тип объекта
+          </YTableTh>
+
+          <YTableTh
+            class="table-action__th table-action__cell"
+            :data-testId="`TableAction-${state.id}-th-1`"
+          >
+            Действие
+          </YTableTh>
+        </YHeadTableRowNew>
+      </template>
+
+      <template #body>
+        <YTableRowNew
+          v-for="(action, idx) in actions"
+          :key="action.id"
+          class="table-action__row"
+          :data-testId="`TableAction-${state.id}-row-${idx}`"
         >
-          {{ getLocalDate(action.createdAt) }}
-        </YTableTd>
+          <YTableTd
+            class="table-action__td table-action__cell"
+            :data-testId="`TableAction-${state.id}-row-${idx}-cell-1`"
+            @click="openPopover(action.id)"
+            @click.stop
+          >
+            <YPopover
+              :data-testId="`TableAction-${state.id}-row-${idx}-cell-1-tooltip-popover`"
+              :options="getPopoverOptions(action.document_id)"
+              :is-show="state.openPopover[action.id]"
+              @close="() => (state.openPopover[action.id] = false)"
+              class="table-action__popover"
+              tooltip="Документы"
+              :tooltip-position="idx ? 'top-left' : 'bottom-left'"
+            />
+          </YTableTd>
 
-        <YTableTd
-          class="table-action__td table-action__cell"
-          :data-testId="`TableAction-${state.id}-row-${idx}-cell-3`"
-          >{{ action?.user?.login }}</YTableTd
-        >
+          <YTableTd
+            class="table-action__td table-action__cell"
+            :data-testId="`TableAction-${state.id}-row-${idx}-cell-2`"
+          >
+            {{ getLocalDate(action.createdAt) }}
+          </YTableTd>
 
-        <YTableTd
-          class="table-action__td table-action__cell"
-          :data-testId="`TableAction-${state.id}-row-${idx}-cell-4`"
-        >
-          {{ $tt('entityNames', action?.type_object) }}
-        </YTableTd>
+          <YTableTd
+            class="table-action__td table-action__cell"
+            :data-testId="`TableAction-${state.id}-row-${idx}-cell-3`"
+            >{{ action?.user?.login }}</YTableTd
+          >
 
-        <YTableTd
-          class="table-action__td table-action__cell"
-          :data-testId="`TableAction-${state.id}-row-${idx}-cell-5`"
-        >
-          {{ action?.action?.join(', \n') }}
-        </YTableTd>
-      </YTableRow>
-    </template>
-  </YTable>
+          <YTableTd
+            class="table-action__td table-action__cell"
+            :data-testId="`TableAction-${state.id}-row-${idx}-cell-4`"
+          >
+            {{ $tt('entityNames', action?.type_object) }}
+          </YTableTd>
 
-  <ModalOpenFile
-    v-if="!!state.parametrs"
-    :parametrs="state.parametrs"
-    @unmount="state.parametrs = null"
-  />
+          <YTableTd
+            class="table-action__td table-action__cell"
+            :data-testId="`TableAction-${state.id}-row-${idx}-cell-5`"
+          >
+            {{ action?.action?.join(', \n') }}
+          </YTableTd>
+        </YTableRowNew>
+      </template>
+    </YTableNew>
+
+    <ModalOpenFile
+      v-if="!!state.parametrs"
+      :parametrs="state.parametrs"
+      @unmount="state.parametrs = null"
+    />
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -159,20 +161,16 @@ const getPopoverOptions = (documentId: number) => {
   padding: 15px 6px 15px 15px;
   border-radius: 5px;
   color: #181818;
+  background-color: white;
+  align-self: flex-start;
 }
 
-.table-action :deep(.table__header) {
-  display: block;
-}
-
-.table-action__head-row {
-  display: table;
-  width: 100%;
-  border: none;
+.table-action__table {
+  height: var(--table-action-height, 80vh);
 }
 
 .table-action__th {
-  --th-vertical-padding: 25px;
+  --th-vertical-padding: 25.5px;
   --th-horizontal-padding: 0px;
 }
 :deep(.table-action__th.table-th) {

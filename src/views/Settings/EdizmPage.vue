@@ -5,7 +5,11 @@
     <template #default>
       <div class="edizm-page__row" data-testid="EdizmPage-Row">
         <div class="edizm-page__section" data-testid="EdzimPage-section">
-          <EdizmTable :headers="state.headers" :sections="state.sections" />
+          <EdizmTable
+            class="edizm-page__table"
+            :headers="state.headers"
+            :sections="state.sections"
+          />
         </div>
       </div>
 
@@ -69,9 +73,17 @@ onMounted(async () => {
 }
 
 .edizm-page__section {
+  padding: 15px 6px 15px 15px;
+  border-radius: 5px;
   width: 100%;
   max-width: 550px;
+  background-color: var(--white);
 }
+
+.edizm-page__table {
+  max-height: 100vh;
+}
+
 .edizm-table th {
   text-align: start;
 }
