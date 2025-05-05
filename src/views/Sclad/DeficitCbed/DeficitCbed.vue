@@ -367,7 +367,6 @@ watch(
   () => state.searchString,
   async (str: string): Promise<void> => {
     clearPaginationData();
-    cbedStore.clearAllCbed();
     state.searchString = str;
     state.toProductionArr = [];
     await fetchDeficit();
@@ -392,8 +391,8 @@ const getOptionsPopover = computed(() => {
       value: 'Заказы',
       function: () => returnShipmentsDateModal(cbed)
     }
-  ]
-})
+  ];
+});
 
 const getCheck = (val: boolean, entity: ModelCbed): void => {
   state.selectIzd = entity;
@@ -429,8 +428,8 @@ const openPopover = (id: number): void => {
 };
 
 const closePopover = (id: number): void => {
-    state.openPopover[id] = false
-}
+  state.openPopover[id] = false;
+};
 
 const calcRealStock = (cbed: ModelCbed): number =>
   cbed.production_ordered + cbed.quantity - cbed.deficit_by_sclad;
@@ -519,7 +518,6 @@ const selectFilter = (
     }
   }
   clearPaginationData();
-  cbedStore.clearAllCbed();
   updateData().catch(error => {
     console.error(error);
   });
@@ -571,6 +569,7 @@ const updateData = async () => {
 
 const clearPaginationData = () => {
   state.searchString = '';
+  cbedStore.clearAllDeficits();
 };
 
 const paginationFetch = async (): Promise<any> => {

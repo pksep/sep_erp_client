@@ -418,13 +418,17 @@ export const useCbedStore = defineStore('cbed', {
       this._cbedCount = 0;
       this._cbed = [];
     },
+    clearAllDeficits() {
+      this._deficitsCount = 0;
+      this._deficits = [];
+    },
     addAllCbedPagination(cbed: IPaginationReturnData) {
       this._cbed = this._cbed.concat(cbed.rows);
       this._cbedCount = cbed.count;
     },
     addDeficitPagination(cbed: IPaginationReturnData) {
       this._deficits = this._deficits.concat(cbed.rows);
-      this._deficitsCount = cbed.count;
+      this._deficitsCount = cbed.rows.length ? cbed.count : 0;
     },
     setDeficitPagination(res: IPaginationReturnData) {
       this._deficits = res.rows;
