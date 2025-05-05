@@ -14,7 +14,7 @@
         placeholder="Тип:"
         is="companyType"
         @change="unmountFilterTypes"
-        :selected-values="[DtoEnumCompanyType.buyer]"
+        :selected-values="[EnumCompanyType.buyer]"
         label="По типу:"
         show-clear-button
         :data-testid="`${props.dataTestid}-FilterType`"
@@ -236,11 +236,8 @@ import { handleScroll } from '@/utils/pagination';
 import FilterType from '@/UI/FilterType.vue';
 import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
 
-import type {
-  DtoEnumCompanyType,
-  EnumCompanyType
-} from '@sep-erp-server/zod-shared';
 import type { IModalListBuyerProps } from './interfaces/interfaces';
+import { EnumCompanyType } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<IModalListBuyerProps>(), {
   defaultBuyer: null,

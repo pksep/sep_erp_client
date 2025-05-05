@@ -165,7 +165,7 @@ export interface IFilterTypeProps {
   showClearButton?: boolean;
 }
 
-export interface IFilterSelectProps {
+export interface IFilterSelectProps extends IDataTestidProp {
   title: string;
   selectedLabel: string | null;
   isOpenModal?: boolean;
