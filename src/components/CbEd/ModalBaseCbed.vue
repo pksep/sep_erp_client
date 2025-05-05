@@ -1,6 +1,7 @@
 <template>
   <BaseModal
     title="База сборочных единиц"
+    :open-modal="state.openModal"
     :is-disabled="state.isDisabled"
     :list="props.listCbed"
     :data-testid="props.dataTestid"
