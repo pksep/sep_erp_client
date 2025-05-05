@@ -1,4 +1,3 @@
-import { StockOrderType } from '@sep-erp-server/zod-shared';
 import { OrderTypeEnum } from '../../enums/enum';
 
 export interface IFilterObjectProdTask {
@@ -15,7 +14,6 @@ export interface IFilterObjectProdTask {
   onlyDeficit: boolean;
   searchStr: string;
   range: { start: string; end: string } | null;
-  productionOperationType: StockOrderType;
   typeOperationIds: number[];
 }
 

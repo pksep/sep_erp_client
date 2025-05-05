@@ -233,7 +233,11 @@ export default {
         CHPU: 'С ЧПУ',
         cutCicrle: 'Резка круга/профиля',
         cutList: 'Листовая резка',
-        responsible: 'Ответственные лица'
+        responsible: 'Ответственные лица',
+        usedInSections: 'Используется в секциях',
+        metalworking: 'Металлообработка',
+        assembly: 'Сборка',
+        stock: 'Склад'
       }
     }
   },
