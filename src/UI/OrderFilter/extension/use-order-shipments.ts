@@ -22,7 +22,7 @@ const useOrderShipments = (
   const searchString = ref<string>('');
   const page = ref<number>(1);
   const attributes = ref<string[]>(['buyerName', 'productName']);
-  const modelsInclude = ref<string>(`['detal']`);
+  const modelsInclude = ref<string>(`["detal"]`);
 
   const state = ref<{
     isScrolling: boolean;

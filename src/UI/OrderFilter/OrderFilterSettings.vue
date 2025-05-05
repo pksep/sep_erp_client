@@ -20,7 +20,7 @@
         :value="OrderTypeEnum.sclad"
         class="order-filter-settings__chip"
       >
-        Задачи на отгрузку
+        Задачи склада
       </Chip>
     </div>
 
