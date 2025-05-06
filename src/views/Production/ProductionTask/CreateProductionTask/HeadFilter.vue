@@ -85,14 +85,11 @@ import MiniNavigation from '@/UI/MiniNavigation';
 import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
 import { OrderTypeEnum } from '../enums/enum';
 import { IProdTaskState } from './interfaces/interface';
-import { StockOrderType } from '@sep-erp-server/zod-shared';
 import DatePicterRange from '@/UI/DatePicterRange';
 import ModalProductionTask from '@/views/Production/ProductionTask/CreateProductionTask/ModalProductionTask';
 import random from 'lodash';
-import { useRoute } from 'vue-router';
 import { useOperationStore } from '@/stores/operation';
 
-const route = useRoute();
 const emit = defineEmits(['unmount']);
 const operationStore = useOperationStore();
 
@@ -108,7 +105,6 @@ const state = reactive<IProdTaskState>({
       orderId: []
     },
     onlyDeficit: false,
-    productionOperationType: route.params.productionType as StockOrderType,
     childrenByProductionTaskIds: null,
     searchStr: '',
     range: null,
@@ -159,10 +155,7 @@ const unmountNavOrder = (inx: number): void => {
   };
   state.filterObject.onlyDeficit = false;
 
-  if (inx < 2) {
-    state.filterObject.productionOperationType = route.params
-      .productionType as StockOrderType;
-  } else if (inx === 2) {
+  if (inx === 2) {
     return (state.shipmentsModalKey = randomUUID());
   } else if (inx === 3) {
     return (state.productionTaskModalKey = randomUUID());

@@ -309,28 +309,8 @@
           ></textarea>
         </div>
 
-        <div class="wh_50p" data-testid="ModalShComlit-TableDocumentSection">
-          <TableDocument
-            v-if="state.documentsData.length"
-            :title="''"
-            :key="state.tableDocumentKey"
-            :documents="state.documentsData"
-            data-testid="ModalShComlit-TableDocument"
-          />
-        </div>
-        <div data-testid="ModalShComlit-FilesSection">
-          <h3 data-testid="ModalShComlit-Title-Files">Файлы</h3>
-          <div
-            style="height: 50px"
-            data-testid="ModalShComlit-FileLoaderContainer"
-          >
-            <FileLoader
-              :typeGetFile="'getfile'"
-              @unmount="fileUnmount"
-              data-testid="ModalShComlit-FileLoader"
-            />
-          </div>
-        </div>
+        <AttachFileComponent v-model="state.documentsData" editable />
+
         <div
           class="container__out-btn-control"
           data-testid="ModalShComlit-ButtonControlSection"
@@ -427,7 +407,6 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalUsersListToShComplit from '@/components/Users/ModalListUser';
-import TableDocument from '@/components/FileBase/TableDocument';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import { showMessage } from '@/utils';
 import { reactive, onMounted, computed } from 'vue';
@@ -439,6 +418,7 @@ import {
   organiseListToFormat
 } from '@sep-erp-server/zod-shared';
 import { IModalShComlitProps } from './interfaces/interfaces';
+import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -568,18 +548,6 @@ const unmountUserModalToShComplit = data => {
   state.typeOpen = '';
 };
 
-const fileUnmount = e => {
-  if (!e) return 0;
-  state.formData = e.formData;
-  state.nameCheck = '';
-  state.lastFormData = state.formData;
-  state.tableDocumentKey = random(1, 999);
-  for (const fd of state.formData.getAll('document')) {
-    state.documentsData.push(fd);
-    state.nameCheck += ` ${fd.name}`;
-  }
-};
-
 const update = () => {
   state.dateOrder = state.shipments.date_order;
   state.numberOrder = state.shipments.number_order;
@@ -692,7 +660,7 @@ onMounted(async () => {
     }
 
     if (props.selected_sh?.length) {
-      state.childrens = state.childrens.concat(props.selected_sh);
+      state.childrens = props.selected_sh;
     }
 
     state.childrens = state.childrens.map(children => {

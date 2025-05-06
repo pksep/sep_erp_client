@@ -465,9 +465,11 @@ const state = reactive({
 const isChoosenOperation = computed(() => Boolean(state.currentOperation));
 const computedOptions = computed((): IOperationTehOption[] =>
   state.operations.map(operation => {
-    const cut: OperationTehCutType = operation.list
+    const cut: OperationTehCutType | null = operation.list
       ? OperationTehCutType.list
-      : OperationTehCutType.square;
+      : operation.square
+        ? OperationTehCutType.square
+        : null;
 
     return {
       id: operation.id,
@@ -497,6 +499,7 @@ const showModal = (): void => {
 const showCreate = (): void => {
   state.titleModal = 'Создание типа операции';
   state.typeEntity = OperationTehTypeEntity.create;
+  state.currentOperation = null;
   showModal();
 };
 
