@@ -22,9 +22,9 @@
           </tr>
 
           <tr class="order-filter-tooltip__row">
-            <td class="order-filter-tooltip__cell">{{ buyer }}</td>
-
             <td class="order-filter-tooltip__cell">{{ product }}</td>
+
+            <td class="order-filter-tooltip__cell">{{ buyer }}</td>
           </tr>
         </tbody>
       </table>

@@ -93,7 +93,7 @@ const items = computed<IOrderFilterTableItem[]>(() => {
       name: order.number_order,
       urgentDate: order.date_by_urgency,
       planeDate: order.date_shipments,
-      buyerName: order.buyer?.name,
+      buyerName: order.company?.name,
       productName: order.product?.name
     }));
   } else {
