@@ -48,6 +48,7 @@
         :shipmentStatus="state.status"
         :shipment_sclad="true"
         :buyer_id="state.selectedBuyer?.id"
+        :is-sclad="props.isSclad"
         @unmount="unmountTableShipments"
       />
     </div>
@@ -78,7 +79,8 @@ const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
   isSclad: false,
   is_print: false,
   isShowKitRemnants: false,
-  isShowPlus: false
+  isShowPlus: false,
+  enableSelecting: false
 });
 const state = reactive({
   showShipmentModal: false,

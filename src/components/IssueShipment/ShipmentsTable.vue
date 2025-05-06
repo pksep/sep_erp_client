@@ -23,10 +23,16 @@
             :data-testid="`${props.dataTestid}-Thead-TableRow`"
           >
             <th
+              v-if="props.enableSelecting"
               class="table-yui-kit__th colored"
               id="check"
-              width="26"
+              width="50"
               :data-testid="`${props.dataTestid}-Thead-Popover`"
+            >
+              {{ ' ' }}
+            </th>
+            <th class="table-yui-kit__th colored" id="check" width="26"
+              :data-testid="`${props.dataTestid}-Thead-CheckNoSetting`"
             >
               {{ ' ' }}
             </th>
@@ -192,6 +198,21 @@
             ]"
             :data-testid="`${props.dataTestid}-Tbody-TableRow${shipments.id}`"
           >
+            <td
+              class="table-yui-kit__td"
+              width="50"
+              @click.stop="checkShipments(shipments)"
+              v-if="props.enableSelecting"
+            >
+              <YIcon v-if="props.deleteIcon" name="delete-small" class="red5" />
+              <YCheckbox
+                v-else
+                type="checkbox"
+                :modelValue="isChecked(shipments.id)"
+                @update:modelValue="checkShipments(shipments)"
+                @click.stop
+              />
+            </td>
             <td
               class="table-yui-kit__td"
               width="26"
@@ -444,7 +465,7 @@
         :key="state.key_modal_shipments"
         v-if="state.show_modal_shipments"
         :id_shipments="state.selectedShipment.id"
-        :shipment_sclad="props.shipment_sclad"
+        :shipment_sclad="props.isSclad"
         @unmount_shpment="unmount_shpment"
         :data-testid="`${props.dataTestid}-ModalShipment`"
       />
@@ -498,9 +519,11 @@ import { useAssembleStore } from '@/stores/assemble';
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
 
-const emit = defineEmits(['unmount', 'unmount_search']);
+const emit = defineEmits(['unmount', 'select', 'delete']);
 const props = withDefaults(defineProps<IShipmentsTableProps>(), {
-  shipmentStatus: () => [statusShipment.done, statusShipment.overbue]
+  shipmentStatus: () => [statusShipment.done, statusShipment.overbue],
+  enableSelecting: false,
+  deleteIcon: false
 });
 
 const state = reactive({
@@ -542,7 +565,8 @@ const state = reactive({
   getShipments: computed(() => props.shipments || shipmentsStore.getShipments),
   selectedProductId: null,
   modalBuyerId: null,
-  showModalBuyer: false
+  showModalBuyer: false,
+  selectedShipments: []
 });
 
 watch([() => props.range?.start, () => props.range?.end], async () => {
@@ -601,6 +625,11 @@ watch(
     await updateData();
     state.loader = false;
   }
+);
+
+watch(
+  () => props.shipments,
+  () => (state.selectedShipments = [])
 );
 
 const unmount_shpment = async () => {
@@ -758,6 +787,26 @@ const openWaybillModal = async shipments => {
   state.selectedAss = assembly;
 };
 
+const isChecked = (id: number) =>
+  state.selectedShipments.some(p => p.id === id);
+
+const checkShipments = (shipment: ModelShipments) => {
+  if (props.deleteIcon) {
+    emit('delete', shipment);
+    return;
+  }
+
+  if (!isChecked(shipment.id)) {
+    state.selectedShipments = [...state.selectedShipments, shipment];
+  } else {
+    state.selectedShipments = [
+      ...state.selectedShipments.filter(p => p.id !== shipment.id)
+    ];
+  }
+
+  emit('select', state.selectedShipments);
+};
+
 onMounted(async () => {
   if (!props.shipments) {
     shipmentsStore.clearShipments();
@@ -859,6 +908,10 @@ div.table-yui-kit__border {
               margin: 0;
             }
           }
+
+          & .icon-yui-kit {
+            color: var(--color, var(--red5));
+          }
         }
       }
     }
@@ -891,6 +944,18 @@ table.table-yui-kit th.table-yui-kit__th {
   & :deep(.icon-yui-kit) {
     color: var(--grey4);
   }
+}
+
+.table-yui-kit__td input[type='checkbox'] {
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+}
+
+.table-yui-kit__th input[type='checkbox'] {
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
 }
 </style>
 

@@ -177,12 +177,37 @@
           :data-testid="`${props.dataTestid}-Childrens`"
         >
           <h4 :data-testid="`${props.dataTestid}-Childrens-Title`">
-            Позиции по Счету:
+            {{
+              !props.shipment_sclad
+                ? 'Позиции по Счету:'
+                : 'Остальные позиции по заказу'
+            }}
           </h4>
+        </div>
+      </div>
+
+      <YButton
+        size="small"
+        class="add-button"
+        :disabled="!state.selectedShipments.length"
+        @click="handleAddShipment"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="plus" />
+        </template>
+        Добавить
+      </YButton>
+
+      <div v-if="state.addedShipments.length" class="table-section selected">
+        <div>
+          <h4>Выбранные на отгрузку</h4>
           <ShipmentsTable
-            :shipments="state.childrens"
-            in-modal
+            :shipments="state.addedShipments"
             :data-testid="`${props.dataTestid}-ShipmentsTable`"
+            in-modal
+            enable-selecting
+            delete-icon
+            @delete="handleDeleteShipment"
           />
         </div>
       </div>
@@ -208,6 +233,22 @@
         @unmount="handleCloseModalDocument"
         :data-testid="`${props.dataTestid}-ModalOpenFile`"
       />
+
+      <ModalShComlit
+        v-if="state.showShipModal"
+        :shipments_id="state.getOneShipments.id"
+        :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.getOneShipments.id}`"
+        @unmount="state.showShipModal = false"
+        :selected_sh="state.addedShipments"
+      />
+    </div>
+    <div v-if="props.shipment_sclad" class="base-modal__section-button-return">
+      <YButton type="outline" @click="state.openModal = false"
+        >Отменить</YButton
+      >
+      <YButton :disabled="!state.addedShipments.length" @click="handleShip"
+        >Отгрузить</YButton
+      >
     </div>
   </YModal>
 </template>
@@ -232,7 +273,8 @@ import ModalCompany from '@/components/Company/ModalCompany.vue';
 import ShipmentComplect from '@/components/IssueShipment/ShipmentComplect.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, ModelShipments } from '@sep-erp-server/zod-shared';
+import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -284,6 +326,9 @@ const state = reactive({
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
   ),
   getOneShipments: computed(() => shipmentsStore.getOneShipments),
+  showShipModal: false,
+  selectedShipments: [],
+  addedShipments: [],
   pretterNumberOrder: computed(() => {
     if (!state.getOneShipments || !state.getOneShipments?.number_order)
       return '';
@@ -367,8 +412,6 @@ const childrenSord = async id => {
     } else {
       state.childrens = [result];
     }
-    console.log(result);
-    console.log(childrens);
   } catch (err) {
     console.error(err, 'shipments modal beforeCreateF');
   }
@@ -376,6 +419,23 @@ const childrenSord = async id => {
 
 const historyAction = () => {
   state.action_modal_key = random(1, 888);
+};
+
+const handleAddShipment = () => {
+  state.addedShipments = [...state.addedShipments, ...state.selectedShipments];
+  state.childrens = state.childrens.filter(
+    sh => !state.addedShipments.some(a => a.id === sh.id)
+  );
+  state.selectedShipments = [];
+};
+
+const handleDeleteShipment = (shipment: ModelShipments) => {
+  state.addedShipments = state.addedShipments.filter(a => a.id !== shipment.id);
+  state.childrens.push(shipment);
+};
+
+const handleShip = () => {
+  state.showShipModal = true;
 };
 
 onBeforeMount(async () => {
@@ -407,6 +467,7 @@ onUnmounted(() => {
   padding: 30px;
   min-height: 100vh;
   width: 1728px;
+  margin-bottom: 30px;
 
   & h3 {
     margin: 0;
@@ -532,6 +593,10 @@ onUnmounted(() => {
     border-radius: 5px;
     padding: 15px;
 
+    &.selected {
+      margin-top: 15px;
+    }
+
     & h4 {
       margin: 0 0 10px;
       font-weight: 400;
@@ -546,11 +611,31 @@ onUnmounted(() => {
     }
   }
 
+  & .add-button {
+    margin-top: 10px;
+    margin-left: auto;
+  }
+
   :deep(.description-section .input-yui-kit) {
     --white: var(--blue15);
   }
 }
 
+.base-modal__section-button-return {
+  display: grid;
+  place-content: center;
+  grid-auto-flow: column;
+  background: var(--white);
+  box-shadow: 0 0 22px 0 #00000012;
+  padding: 15px;
+  gap: 20px;
+  position: sticky;
+  bottom: 30px;
+  height: 80px;
+  margin-inline: 30px;
+  border-radius: 10px;
+  z-index: 9;
+}
 .description-section__textearea {
   color: #09101d;
 }
