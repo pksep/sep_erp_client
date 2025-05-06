@@ -11,6 +11,10 @@ export interface IModalCompany {
   id?: number;
   viewOnly?: boolean;
 }
+export interface IModalCompanyEmit {
+  (e: 'close'): void;
+  (e: 'unmount-update', id: number): void;
+}
 
 export interface IAttachCompanyComponent {
   editable?: boolean;

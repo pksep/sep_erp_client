@@ -6,7 +6,9 @@
     :list="props.listCbed"
     :data-testid="props.dataTestid"
     v-model="state.selected.cbed"
+    :relative-cbed-id="props.relativeCbedId"
     @response="response"
+    @setIgnoreIds="setIgnoreIds"
     @unmount="closeModal"
   >
     <TableProduct
@@ -19,6 +21,7 @@
       @unmount_set_cbed="setCbed"
       @unmount_db_set_cbed="infoModalCbed"
       :list-cbed="state.oneProductListCbed"
+      :ids-to-ignore="state.idsToIgnore"
       light
     />
   </BaseModal>
@@ -86,11 +89,15 @@ const state = reactive({
     name: null,
     type: null
   },
-
+  idsToIgnore: [],
   selecteProductId: null,
   cbedList: [],
   openModal: false
 });
+
+const setIgnoreIds = (newIdsToIgnore: number[]): void => {
+  state.idsToIgnore = newIdsToIgnore?.slice(0) || [];
+};
 
 const setCbed = async ({ cbed, e }) => {
   if (state.selected.cbed !== null) {

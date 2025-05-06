@@ -23,6 +23,7 @@ export interface IBaseModalProps extends IDataTestidProp {
   list?: IListType[];
   getOne?: boolean;
   isDisabled?: boolean;
+  relativeCbedId?: number;
   title: string;
   isDesignationPossibleToEdit?: boolean;
 }

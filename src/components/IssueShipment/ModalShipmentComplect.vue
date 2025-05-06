@@ -4,7 +4,7 @@
   <YModal
     :open="state.openModal"
     @close="closeModal"
-    class="short-information__modal right-menu-modal modal-yui-kit"
+    class="short-information__modal right-menu-modal modal-yui-kit shipment-short-information"
   >
     <div>
       <div>
@@ -136,7 +136,7 @@ const closeModal = () => {
 </script>
 
 <style scoped>
-.right-menu-modal.modal-yui-kit {
+.right-menu-modal.modal-yui-kit.shipment-short-information {
   min-height: 100vh;
   width: 758px;
   padding: 30px;

@@ -10,37 +10,35 @@
         class="base-modal__section"
         :data-testid="`${props.dataTestid}-Section`"
       >
-        <h3
-          class="base-modal__section-heading"
-          :data-testid="`${props.dataTestid}-Title`"
-        >
-          {{ props.title }}
-        </h3>
-        <div
-          class="base-modal__section__tables"
-          :data-testid="`${props.dataTestid}-Tables`"
-        >
-          <slot />
-        </div>
-        <YButton
-          class="base-modal__section-select__button"
-          size="small"
-          :disabled="state.isDisabled"
-          v-if="!props.getOne"
-          @click="respons"
-          :data-testid="`${props.dataTestid}-Select-Button`"
-        >
-          <YIcon name="plus16" width="16" height="16" />
-          Добавить
-        </YButton>
-        <div
-          class="table-yui-kit__border"
-          v-if="state.list.length > 0 && !props.getOne"
-          :data-testid="`${props.dataTestid}-Table-Box`"
-        >
-          <table
-            class="table-yui-kit"
-            :data-testid="`${props.dataTestid}-Table`"
+        {{ props.title }}
+      </h3>
+      <div
+        class="base-modal__section__tables"
+        :data-testid="`${props.dataTestid}-Tables`"
+      >
+        <slot />
+      </div>
+      <YButton
+        class="base-modal__section-select__button"
+        size="small"
+        :disabled="state.isDisabled"
+        v-if="!props.getOne"
+        @click="respons"
+        :data-testid="`${props.dataTestid}-Select-Button`"
+      >
+        <YIcon name="plus16" width="16" height="16" />
+        Добавить
+      </YButton>
+
+      <div
+        class="table-yui-kit__border"
+        v-if="state.list.length > 0 && !props.getOne"
+        :data-testid="`${props.dataTestid}-Table-Box`"
+      >
+        <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
+          <thead
+            class="table-yui-kit__thead"
+            :data-testid="`${props.dataTestid}-Thead`"
           >
             <thead
               class="table-yui-kit__thead"
@@ -50,10 +48,102 @@
                 class="table-yui-kit__tr"
                 :data-testid="`${props.dataTestid}-Thead-TableRow`"
               >
-                <th
-                  class="table-yui-kit__th colored"
-                  width="260px"
-                  :data-testid="`${props.dataTestid}-Thead-Designation`"
+                Обозначение
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                width="280px"
+                :data-testid="`${props.dataTestid}-Thead-Name`"
+              >
+                Наименование
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                width="65px"
+                :data-testid="`${props.dataTestid}-Thead-Ez`"
+              >
+                ЕИ
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                width="160px"
+                :data-testid="`${props.dataTestid}-Thead-Count`"
+              >
+                Количество
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                width="40px"
+                :data-testid="`${props.dataTestid}-Thead-Remove`"
+              ></th>
+            </tr>
+          </thead>
+          <tbody class="table-yui-kit__tbody">
+            <tr
+              class="table-yui-kit__tr"
+              v-for="item of state.list"
+              :key="item.id"
+              :data-testid="`${props.dataTestid}-TableRow-${item.id}`"
+            >
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`${props.dataTestid}-Tbody-Designation`"
+              >
+                <template v-if="!props.isDesignationPossibleToEdit">
+                  {{ item.designation }}
+                </template>
+
+                <YInput
+                  v-if="props.isDesignationPossibleToEdit"
+                  type="text"
+                  v-model="item.designation"
+                  class="table-input initial"
+                  :data-testid="`${props.dataTestid}-Designation-Input`"
+                  placeholder="Введите обозначение"
+                />
+              </td>
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`${props.dataTestid}-Tbody-Name`"
+              >
+                {{ item.name }}
+              </td>
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`${props.dataTestid}-Tbody-Unit`"
+              >
+                <YDropdown
+                  v-if="false"
+                  class="base-modal__dropdown"
+                  :options="state.units"
+                  @change="val => (item.units = state.units.indexOf(val) + 1)"
+                  :defaultOption="state.units[item.units - 1]"
+                  :data-testid="`${props.dataTestid}-Unit-Dropdown`"
+                />
+                {{ state.units[item.units - 1] }}
+              </td>
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`${props.dataTestid}-Tbody-Number`"
+              >
+                <YInputNumber
+                  size="small"
+                  :modelValue="item.quantity"
+                  @update:modelValue="event => changeKolvo(event, item)"
+                  class="table-input active"
+                  :min="1"
+                  :data-testid="`${props.dataTestid}-Quantity-Input`"
+                />
+              </td>
+              <td
+                class="table-yui-kit__td"
+                :data-testid="`${props.dataTestid}-Tbody-Remove`"
+              >
+                <YButton
+                  type="ghost"
+                  @click="deleteItem(item.id)"
+                  size="small"
+                  :data-testid="`${props.dataTestid}-Remove-Button`"
                 >
                   Обозначение
                 </th>
@@ -100,68 +190,10 @@
                     {{ item.designation }}
                   </template>
 
-                  <YInput
-                    v-if="props.isDesignationPossibleToEdit"
-                    type="text"
-                    v-model="item.designation"
-                    class="table-input initial"
-                    :data-testid="`${props.dataTestid}-Designation-Input`"
-                    placeholder="Введите обозначение"
-                  />
-                </td>
-                <td
-                  class="table-yui-kit__td"
-                  :data-testid="`${props.dataTestid}-Tbody-Name`"
-                >
-                  {{ item.name }}
-                </td>
-                <td
-                  class="table-yui-kit__td"
-                  :data-testid="`${props.dataTestid}-Tbody-Unit`"
-                >
-                  <YDropdown
-                    v-if="false"
-                    class="base-modal__dropdown"
-                    :options="state.units"
-                    @change="val => (item.units = state.units.indexOf(val) + 1)"
-                    :defaultOption="state.units[item.units - 1]"
-                    :data-testid="`${props.dataTestid}-Unit-Dropdown`"
-                  />
-                  {{ state.units[item.units - 1] }}
-                </td>
-                <td
-                  class="table-yui-kit__td"
-                  :data-testid="`${props.dataTestid}-Tbody-Number`"
-                >
-                  <YInputNumber
-                    size="small"
-                    v-model="item.quantity"
-                    class="table-input active"
-                    :min="0"
-                    :data-testid="`${props.dataTestid}-Quantity-Input`"
-                  />
-                </td>
-                <td
-                  class="table-yui-kit__td"
-                  :data-testid="`${props.dataTestid}-Tbody-Remove`"
-                >
-                  <YButton
-                    type="ghost"
-                    @click="deleteItem(item.id)"
-                    size="small"
-                    :data-testid="`${props.dataTestid}-Remove-Button`"
-                  >
-                    <YIcon name="delete-small" />
-                  </YButton>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-      <div
-        class="base-modal__section-button-return"
-        :data-testid="`${props.dataTestid}-Buttons-Return`"
+      <YButton
+        @click="returnList"
+        :data-testid="`${props.dataTestid}-Add-Button`"
+        :disabled="state.isDisabled && props.getOne"
       >
         <YButton
           @click="closeModal"
@@ -187,7 +219,8 @@ import { IBaseModalProps, IListType } from './interfaces/interfaces';
 import { UnitsEnum } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 
-const emits = defineEmits(['unmount', 'response']);
+const emits = defineEmits(['unmount', 'response', 'setIgnoreIds']);
+const selected = defineModel();
 
 const props = withDefaults(defineProps<IBaseModalProps>(), {
   list: () => [],
@@ -197,6 +230,7 @@ const props = withDefaults(defineProps<IBaseModalProps>(), {
 
 interface IStateType {
   isDisabled: boolean;
+  idsToIgnore: number[];
   isDelete: boolean;
   units: UnitsEnum[];
   list: IListType[];
@@ -206,12 +240,23 @@ interface IStateType {
 const state = reactive<IStateType>({
   isDisabled: true,
   isDelete: false,
+  idsToIgnore: [],
   units: Object.values(UnitsEnum),
   list: [],
   openModal: props.openModal
 });
 
-const selected = defineModel();
+watchEffect(() => {
+  state.isDisabled = props.isDisabled;
+});
+
+watchEffect(() => {
+  state.openModal = props.openModal;
+});
+
+watchEffect(() => {
+  state.list = JSON.parse(JSON.stringify(props.list));
+});
 
 const respons = (): void => {
   if (!selected.value) return;
@@ -227,9 +272,13 @@ const respons = (): void => {
   };
   if (add && !props.getOne) {
     state.list = [...state.list, defaultList];
+
+    setIgnoreIdsList();
     return;
   } else if (add && props.getOne) {
     state.list = [defaultList];
+
+    setIgnoreIdsList();
     return;
   }
 };
@@ -241,22 +290,12 @@ const returnList = (): void => {
     if (add && props.getOne) state.list = [selected.value];
   }
   emits('response', state.list);
-  if (state.list.some(item => item.quantity === 0)) {
-    return showMessage('', 'Количество не может быть равно нулю.', 'w');
-  }
   closeModal();
 };
 
-watchEffect(() => {
-  state.isDisabled = props.isDisabled;
-});
-
-watchEffect(() => {
-  state.openModal = props.openModal;
-});
-
 const deleteItem = id => {
   state.list = state.list.filter(cb => cb.id != id);
+  setIgnoreIdsList();
   state.isDelete = true;
 };
 
@@ -265,17 +304,32 @@ const closeModal = (): void => {
   emits('unmount');
 };
 
-onBeforeMount(async () => {
-  state.idsToIgnore = [Number(props?.relativeCbedId)]
-    .concat(props.list.map(currentCbed => currentCbed.id))
-    .filter(Boolean);
+const changeKolvo = (event, item): void => {
+  const newValue = Number(event);
+  if (!newValue || newValue < 1 || !Number.isInteger(newValue)) {
+    showMessage(
+      '',
+      'Запрещено вводить числа меньше единицы или не целые.',
+      'w'
+    );
+    event.target.value = item.quantity;
+  } else {
+    item.quantity = newValue;
+  }
+};
 
-  if (props.list) state.list = JSON.parse(JSON.stringify(props.list));
-  state.openModal = props.openModal;
+const setIgnoreIdsList = (): void => {
+  emits(
+    'setIgnoreIds',
+    [Number(props.relativeCbedId)]
+      .concat(state.list.map(currentCbed => currentCbed.id))
+      .filter(Boolean)
+  );
+};
 
-  watchEffect(() => {
-    state.list = props.list;
-  });
+onBeforeMount(() => {
+  state.list = JSON.parse(JSON.stringify(props.list));
+  setIgnoreIdsList();
 });
 </script>
 
@@ -409,7 +463,7 @@ table.table-yui-kit td.table-yui-kit__td {
   vertical-align: middle;
   & button.button-yui-kit {
     padding: 2px;
-    margin-left: 3.5px;
+    margin-left: -2px;
     min-height: 34px;
     & .icon-yui-kit {
       color: var(--color, var(--red5));

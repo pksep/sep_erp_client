@@ -45,7 +45,6 @@
           class="td-row"
           v-for="(item, index) of state.getActions"
           :key="item.id"
-          @click="showAction(item)"
           data-testid="TableAction-Tbody-TableRowAction"
         >
           <td
@@ -732,10 +731,6 @@ const keySearch = async (str: string) => {
   await fetchActions();
 };
 
-const showAction = item => {
-  console.log(item);
-};
-
 const formatForTables = actions => {
   return formatForTable(actions);
 };
@@ -777,8 +772,7 @@ const callPagination = event => {
       filesCount: state.getActionsCount,
       allFilesLength: state.getActions.length,
       state: state,
-      scrollElement: '.scroll-table',
-      el: document
+      scrollElement: '.scroll-table'
     });
   }
 };

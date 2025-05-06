@@ -241,7 +241,7 @@ const printableFormats = [
   'docx',
   'pdf'
 ];
-const emit = defineEmits(['unmount', 'unmount_ava']);
+const emit = defineEmits(['unmount', 'change']);
 
 const defaultOptionResponsible = ref(null);
 
@@ -311,18 +311,6 @@ const showDocs = file => {
   state.urlImg = PATH_TO_FILE_CDN + file.path;
 };
 
-/*
-const changeAvaFile = async file => {
-file.ava = !file.ava;
-emit('unmount_ava', { id: file.id, ava: file.ava });
-if (!file || !file.id)
-return showMessage('', 'Файл не передан для отправки на сервер', 'e');
-const result = await filesStore.fetchAvaChange(file.id);
-if (result) return showMessage('', 'Файл Изменен на основной', 's');
-return showMessage('', 'Произошла ошибка при изменении Файла', 'e');
-};
-*/
-
 const handleOpen = (url: string): void => {
   window.open(url, '_blank');
 };
@@ -381,15 +369,15 @@ const update = async (): Promise<void> => {
     responsible_user_id: state.responsibleUserId,
     id: state.id,
     description: state.description,
-    ava: state.ava
+    ava: state.ava,
+    type: Object.keys(state.fileTypeMap).find(
+      key => state.fileTypeMap[key] === state.typeDocument
+    )
   };
-
-  data.type = Object.keys(state.fileTypeMap).find(
-    key => state.fileTypeMap[key] === state.typeDocument
-  );
 
   const res = await filesStore.updateDataFile(data);
   if (res) {
+    emit('change', res);
     setTimeout(() => {
       emit('unmount', {
         status: 'OK',
@@ -407,7 +395,6 @@ const update = async (): Promise<void> => {
 };
 
 const printDocument = image => {
-  console.log('PRINTING START...'); // no delete!
   print({
     printable: image,
     type: state.typeFile.get !== 'img' ? 'pdf' : 'image',
@@ -487,7 +474,6 @@ section.file-modal__content {
 .file-modal__content__file-name {
   display: flex;
   column-gap: 10px;
-  align-items: center;
   justify-content: start;
   & .file-modal__content__file-name__title {
     color: var(--grey6);
@@ -495,6 +481,10 @@ section.file-modal__content {
   }
   & .file-modal__content__file-name__content {
     color: var(--text-black);
+    width: 630px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 }
 .file-modal__info {
@@ -518,6 +508,7 @@ section.file-modal__content {
   padding: 6.5px 12.5px;
 }
 .file-modal__info__block {
+  width: 698px;
   display: grid;
   gap: 10px;
   padding: 10px 25px 25px 25px;

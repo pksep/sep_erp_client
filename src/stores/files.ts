@@ -141,7 +141,7 @@ export const useFilesStore = defineStore('files', {
       if (index !== -1) {
         this._filesByParams[index] = updatedFile;
       }
-      return true;
+      return updatedFile;
     },
 
     async setDetalForFile(data) {

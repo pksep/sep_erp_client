@@ -32,7 +32,6 @@
       :type="props.type"
       :disabled
       :data-testid="`Spectification-TableSpecification-${toPascalCase(props.type)}`"
-      @click-function="(inx, id) => openFns[inx](id)"
       @unmount-draggable="unmountDraggable"
     />
     <YDialog
@@ -71,6 +70,9 @@
       @respons-cbed="responsCbed"
       :get-list-cbed="true"
       :list-cbed="state.listCbed"
+      :relative-cbed-id="
+        props.type === ActionEntityTypes.cbed ? Number(route.params?.id) : null
+      "
       @unmount="state.show.createCbed = false"
     />
     <ModalBaseDetal
@@ -90,30 +92,12 @@
       :list-material="state.listMaterial"
       @unmount="state.show.createMaterial = false"
     />
-    <ModalCbed
-      :data-testid="`Spectification-ModalCbed${state.parametrs.cbedId}`"
-      v-if="!!state.parametrs.cbedId"
-      :id="state.parametrs.cbedId"
-      @unmount="state.parametrs.cbedId = null"
-    />
     <ModalComplect
       v-if="state.showComplectModal && props.izd"
       :data-testid="`Spectification-ModalCbed${props.izd.id}`"
       :type="props.type"
       :id="props.izd.id"
       @unmount="state.showComplectModal = false"
-    />
-    <ModalDetal
-      :data-testid="`Spectification-ModalDetal${state.parametrs.detalId}`"
-      v-if="!!state.parametrs.detalId"
-      :id="state.parametrs.detalId"
-      @unmount="state.parametrs.detalId = null"
-    />
-    <ModalMaterialInformation
-      :data-testid="`Spectification-ModalMaterialInformation${state.parametrs.materialId}`"
-      v-if="!!state.parametrs.materialId"
-      :id="state.parametrs.materialId"
-      @close="state.parametrs.materialId = null"
     />
   </div>
 </template>
@@ -123,9 +107,6 @@ import { random } from 'lodash';
 import { reactive, ref, watchEffect } from 'vue';
 import TableSpecification from '@/components/Specification/TableSpecification.vue';
 import ModalComplect from '@/components/BaseProduct/ModalComplect.vue';
-import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
-import ModalCbed from '@/components/CbEd/ModalCbed.vue';
-import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalBaseDetal from '@/components/BaseDetal/ModalBaseDetal.vue';
 import ModalBaseCbed from '@/components/CbEd/ModalBaseCbed.vue';
 import ModalBaseMaterial from '@/components/Materials/ModalBaseMaterial.vue';
@@ -135,6 +116,9 @@ import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { toPascalCase } from '@/utils';
 import { ISpecificationEmit } from './interfaces/interfaces';
 import { specificationItemsType } from '@/extensions/interface/interface';
+import { useRoute } from 'vue-router';
+
+const route = useRoute();
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
@@ -158,14 +142,8 @@ const state = reactive({
   listMaterial: [],
   instanMaterial: 0,
   parametrs: {
-    materialId: null,
-    materialKey: random(1, 999),
     createMaterialKey: random(1, 999),
-    detalId: null,
     createDetalKey: random(1, 999),
-    detalKey: random(1, 999),
-    cbedId: null,
-    cbedKey: random(1, 999),
     createCbedKey: random(1, 999)
   },
   show: {
@@ -256,19 +234,6 @@ const openModalComplect = (): void => {
   state.showComplectModal = true;
 };
 
-const openMaterial = (id: number): void => {
-  state.parametrs.materialId = id;
-};
-
-const openCbed = (id: number): void => {
-  state.parametrs.cbedId = id;
-  state.parametrs.cbedKey = random(1, 999);
-};
-
-const openDetal = (id: number): void => {
-  state.parametrs.detalId = id;
-};
-
 const handleClickAddButton = (): void => {
   if (props.type === ActionEntityTypes.detal) {
     createMaterial(3);
@@ -276,13 +241,6 @@ const handleClickAddButton = (): void => {
     state.specificationDialog = true;
   }
 };
-
-const openFns = [
-  (id: number): void => openCbed(id),
-  (id: number): void => openDetal(id),
-  (id: number): void => openMaterial(id),
-  (id: number): void => openMaterial(id)
-];
 
 watchEffect(() => {
   if (props.tableSpecification?.length) {

@@ -64,8 +64,7 @@ const useUsersTable = () => {
       filesCount: getUsersCount.value,
       allFilesLength: getUsersPaginate.value.length,
       state: state,
-      scrollElement: '.scroll-wrapper__slot',
-      el: document
+      scrollElement: '.scroll-wrapper__slot'
     });
   };
 

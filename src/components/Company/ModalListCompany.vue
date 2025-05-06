@@ -4,47 +4,52 @@
     @close="closeModal"
     class="modal-companies right-menu-modal"
   >
-    <div class="modal-companies-content">
-      <h3>Компании</h3>
+    <div class="modal-companies__content">
+      <div class="modal-companies-content">
+        <h3>Компании</h3>
 
-      <SelectCompanyTable
-        @select="selectCompany"
-        :selected-companies="state.selectedCompanies"
-      />
+        <SelectCompanyTable
+          @select="selectCompany"
+          :selected-companies="state.selectedCompanies"
+        />
 
-      <table class="table-yui-kit" v-if="state.selectedCompanies.length > 0">
-        <thead class="table-yui-kit__thead">
-          <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="765">Наименование</th>
-            <th class="table-yui-kit__th colored" width="50"></th>
-          </tr>
-        </thead>
-        <tbody class="table-yui-kit__tbody">
-          <tr
-            class="table-yui-kit__tr"
-            v-for="company of state.selectedCompanies"
-            :key="company.id"
-          >
-            <td class="table-yui-kit__td table-yui-kit__td-left">
-              {{ company.name
-              }}<span class="warning-block small" v-if="company.attention">
-                <YIcon name="alert-triangle" width="16" height="16" />
-              </span>
-            </td>
-            <td class="table-yui-kit__td center" @click="unselect(company.id)">
-              <YButton type="ghost" size="small">
-                <YIcon name="delete-small" />
-              </YButton>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+        <table class="table-yui-kit" v-if="state.selectedCompanies.length > 0">
+          <thead class="table-yui-kit__thead">
+            <tr class="table-yui-kit__tr">
+              <th class="table-yui-kit__th colored" width="765">
+                Наименование
+              </th>
+              <th class="table-yui-kit__th colored" width="50"></th>
+            </tr>
+          </thead>
+          <tbody class="table-yui-kit__tbody">
+            <tr
+              class="table-yui-kit__tr"
+              v-for="company of state.selectedCompanies"
+              :key="company.id"
+            >
+              <td class="table-yui-kit__td table-yui-kit__td-left">
+                {{ company.name }}
+                <span class="warning-block small" v-if="company.attention">
+                  <YIcon name="alert-triangle" width="16" height="16" />
+                </span>
+              </td>
+              <td
+                class="table-yui-kit__td center"
+                @click="unselect(company.id)"
+              >
+                <YButton type="ghost" size="small">
+                  <YIcon name="delete-small" />
+                </YButton>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-      <div class="base-modal__footer">
-        <div class="base-modal__section-button-return">
-          <YButton @click="closeModal" type="outline"> Отменить </YButton>
-          <YButton @click="unmountCompanies"> Добавить </YButton>
-        </div>
+      <div class="base-modal__section-button-return">
+        <YButton @click="closeModal" type="outline"> Отменить </YButton>
+        <YButton @click="unmountCompanies"> Добавить </YButton>
       </div>
     </div>
   </YModal>
@@ -125,7 +130,6 @@ onMounted(async () => {
     display: grid;
     justify-items: left;
     gap: 15px;
-    padding: 30px;
 
     & > h3 {
       margin: 0;
@@ -141,12 +145,15 @@ onMounted(async () => {
       line-height: 21.78px;
     }
   }
+}
 
-  & .modal-companies-content:after {
-    content: '';
-    display: block;
-    height: 97px;
-  }
+.modal-companies__content {
+  position: relative;
+  padding: 30px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
 }
 
 table.table-yui-kit {
@@ -185,14 +192,17 @@ table.table-yui-kit {
 }
 
 .base-modal__section-button-return {
+  position: sticky;
+  bottom: 30px;
   display: grid;
   place-content: center;
   grid-auto-flow: column;
   background: var(--white);
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
+  border-radius: 10px;
   gap: 20px;
-  width: 1056px;
+  width: 100%;
 }
 
 .center {

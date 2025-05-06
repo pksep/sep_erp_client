@@ -316,8 +316,7 @@ const callPagination = event => {
     filesCount: state.getShComplitsCount,
     allFilesLength: state.getShComplits.length,
     state: state,
-    scrollElement: '.scroll-table',
-    el: document
+    scrollElement: '.scroll-table'
   });
 };
 </script>

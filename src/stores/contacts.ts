@@ -1,20 +1,26 @@
 import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
-import { ModelContact } from '@sep-erp-server/zod-shared';
-import { CreateContactDtoZodType } from '@sep-erp-server/zod-shared/dist/contact';
-import { UpdateContactDtoZodType } from '../../local-packages/zod-shared';
+import {
+  CreateContactDtoZodType,
+  UpdateContactDtoZodType
+} from '@sep-erp-server/zod-shared/dist/contact';
+import { isArray } from 'lodash';
+import { IContactWithCompany } from '@/stores/interfaces/contacts';
+import { IShortCompany } from '@/stores/interfaces/company';
+import { IOneContactDto } from '@/stores/dto/contacts/one-contact-dto';
+import { EnumCompanyType } from '@sep-erp-server/zod-shared';
 
 export const useContactsStore = defineStore('contacts', {
   state: () => ({
-    _contacts: [] as ModelContact[],
+    _contacts: [] as IContactWithCompany[],
     _contactsCount: 0,
-    _oneContact: null as ModelContact | null
+    _oneContact: null as IContactWithCompany | null
   }),
   getters: {
-    allContacts: (state): ModelContact[] => state._contacts,
+    allContacts: (state): IContactWithCompany[] => state._contacts,
     allContactsCount: (state): number => state._contactsCount,
-    getOneContact: (state): ModelContact => state._oneContact
+    getOneContact: (state): IContactWithCompany => state._oneContact
   },
   actions: {
     async fetchAllContactsPagination(data) {
@@ -37,14 +43,19 @@ export const useContactsStore = defineStore('contacts', {
       this._contactsCount = result.count;
       return true;
     },
-    async fetchOneContact(id: number) {
+    async fetchOneContact(id: number): Promise<IOneContactDto | null> {
       const res = await Req(`api/contacts/${id}`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
-      this._oneContact = await res.json();
-      return true;
+      const result = await res.json();
+
+      this._oneContact = result;
+      return result;
     },
-    async fetchIncludesContact(id: number, includes: string[]) {
+    async fetchIncludesContact(
+      id: number,
+      includes: string[]
+    ): Promise<IShortCompany[] | null> {
       const res = await Req(`api/contacts/include`, {
         method: 'post',
         headers: {
@@ -56,7 +67,7 @@ export const useContactsStore = defineStore('contacts', {
           includes
         })
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this._oneContact = {
@@ -64,11 +75,11 @@ export const useContactsStore = defineStore('contacts', {
         ...result
       };
 
-      return true;
+      return result;
     },
     async addContact(
       contact: CreateContactDtoZodType
-    ): Promise<ModelContact | false> {
+    ): Promise<IContactWithCompany | false> {
       const res = await Req(`api/contacts`, {
         method: 'post',
         body: JSON.stringify(contact),
@@ -84,13 +95,29 @@ export const useContactsStore = defineStore('contacts', {
 
       showMessage('Успешно', 'Контакт успешно создан', 's');
       const result = await res.json();
+
+      const resCompanies = await this.fetchIncludesContact(result.id, [
+        'companies'
+      ]);
+
+      if (resCompanies) {
+        const companies = resCompanies.companies;
+
+        if (companies.length !== 0) {
+          result.companies = companies;
+          result.type = companies[0].type;
+        } else {
+          result.companies = [];
+          result.type = EnumCompanyType.buyer;
+        }
+      }
       this._contacts.push(result);
 
       return result;
     },
     async updateContact(
       contact: UpdateContactDtoZodType
-    ): Promise<ModelContact | false> {
+    ): Promise<IContactWithCompany | false> {
       const res = await Req(`api/contacts`, {
         method: 'put',
         body: JSON.stringify(contact),
@@ -123,7 +150,7 @@ export const useContactsStore = defineStore('contacts', {
         return false;
       }
 
-      showMessage('Успешно', 'Контакт успешно удалён', 's');
+      showMessage('Успешно', 'Контакт успешно перенесен в архив', 's');
 
       this._contacts = this._contacts.filter(c => c.id !== id);
       this._oneContact = null;
@@ -138,11 +165,45 @@ export const useContactsStore = defineStore('contacts', {
         return false;
       }
 
-      showMessage('Успешно', 'Контакты успешно удалены', 's');
+      const label =
+        ids.length > 1
+          ? 'Контакты успешно перенесены в архив'
+          : 'Контакт успешно перенесен в архив';
+
+      showMessage('Успешно', label, 's');
 
       this._contacts = this._contacts.filter(c => !ids.includes(c.id));
       this._oneContact = null;
       return true;
+    },
+
+    /**
+     * Функция для обновления в лайв режиме элементов в уже скаченном массиве
+     * @param {number} id
+     */
+    async updateContactInList(id: number[] | number): Promise<void> {
+      const existingContacts = this._contacts.filter(contact => {
+        if (isArray(id)) {
+          return id.includes(contact.id);
+        }
+        return contact.id === id;
+      });
+
+      const requests = [];
+
+      existingContacts.forEach(contact => {
+        requests.push(
+          (async () => {
+            const newData = await this.fetchOneContact(contact.id);
+
+            if (newData) {
+              Object.assign(contact, newData);
+            }
+          })()
+        );
+      });
+
+      await Promise.all(requests);
     }
   }
 });

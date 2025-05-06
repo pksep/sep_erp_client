@@ -523,7 +523,7 @@
               id="th17"
               data-testid="TableOperation-MarkExecutionDate-DateBuild"
             >
-              {{ mark.date_build }}
+              {{ dateToFormat(mark.date_build) }}
             </td>
             <!-- Дата исполнения -->
             <td
@@ -975,8 +975,7 @@ const callPagination = event => {
     filesCount: state.getAssemblesCount,
     allFilesLength: state.getAssembles.length,
     state: state,
-    scrollElement: '.scroll-table',
-    el: document
+    scrollElement: '.scroll-table'
   });
 };
 

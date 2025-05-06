@@ -221,17 +221,20 @@
               <td
                 class="table-yui-kit__td result-work__table-tbody__td-popover"
                 data-testid="ResultWork-TbodyRow-More"
+                @click="openPopover(mark.id)"
+                @click.stop
               >
-                <YTooltip hint="Примечание" position="top-left" size="small">
-                  <YPopover
-                    :options="[
-                      {
-                        value: 'Примечание',
-                        function: () => openDescription(mark.description)
-                      }
-                    ]"
-                  />
-                </YTooltip>
+                <YPopover
+                  tooltip="Примечание"
+                  :is-show="state.openPopover[mark.id]"
+                  @close="() => (state.openPopover[mark.id] = false)"
+                  :options="[
+                    {
+                      value: 'Примечание',
+                      function: () => openDescription(mark.description)
+                    }
+                  ]"
+                />
               </td>
               <td
                 class="table-yui-kit__td"
@@ -251,16 +254,10 @@
               >
                 {{ mark?.user?.login || '-' }}
               </td>
-              <td
-                class="table-yui-kit__td"
-                data-testid="ResultWork-TbodyRow-Date"
-              >
-                {{ mark.date_build }}
+              <td data-testid="ResultWork-td-date">
+                {{ dateToFormat(mark.date_build) }}
               </td>
-              <td
-                class="table-yui-kit__td"
-                data-testid="ResultWork-TbodyRow-FullName"
-              >
+              <td data-testid="ResultWork-td-actionDescription">
                 {{ mark.operation?.full_name }}
               </td>
 
@@ -268,13 +265,19 @@
                 class="table-yui-kit__td"
                 data-testid="ResultWork-TbodyRow-Type"
               >
-                {{ mark?.assemble ? 'Сборка' : 'Деталь' }}
+                {{
+                  mark.entityType ? $tt(`entityNames.${mark.entityType}`) : '-'
+                }}
               </td>
               <td
-                class="table-yui-kit__td"
+                class="table-yui-kit__td link"
                 data-testid="ResultWork-TbodyRow-Designation"
+                @click.stop="openModalEntity(mark)"
+                @dblclick.stop="openModalEntity(mark)"
               >
-                {{ mark?.entity?.designation }}
+                <div class="table-yui-kit__wrapper">
+                  {{ mark.entity?.designation || mark.entity?.articl }}
+                </div>
               </td>
               <td
                 class="table-yui-kit__td"
@@ -357,6 +360,34 @@
       :open-modal="state.openModal"
       :parametrs="state.description"
     />
+
+    <ModalProduct
+      v-if="
+        state.selectEntityId &&
+        state.selectEntityType === ActionEntityTypes.product
+      "
+      :id="state.selectEntityId"
+      :data-testid="`TableDetal-Modal${state.selectEntityType}`"
+      @unmount="unmountEntityModal"
+    />
+    <ModalCbed
+      v-if="
+        state.selectEntityId &&
+        state.selectEntityType === ActionEntityTypes.cbed
+      "
+      :id="state.selectEntityId"
+      :data-testid="`TableDetal-Modal${state.selectEntityType}`"
+      @unmount="unmountEntityModal"
+    />
+    <ModalDetal
+      v-if="
+        state.selectEntityId &&
+        state.selectEntityType === ActionEntityTypes.detal
+      "
+      :id="state.selectEntityId"
+      :data-testid="`TableDetal-Modal${state.selectEntityType}`"
+      @unmount="unmountEntityModal"
+    />
     <Loader v-if="state.loader" data-testid="ResultWork-Loader" />
   </section>
 </template>
@@ -366,7 +397,12 @@ import { random } from 'lodash';
 import { computed, onDeactivated, onMounted, reactive, watch } from 'vue';
 import print from 'print-js';
 import { handleScroll } from '@/utils/pagination';
-import { OperationTime } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  dateToFormat,
+  ModelUser,
+  OperationTime
+} from '@sep-erp-server/zod-shared';
 
 import { useUsersStore } from '@/stores/users';
 import { useMarkStore } from '@/stores/marks';
@@ -377,6 +413,9 @@ import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 import { ONE_DAY } from '@/utils';
 import type { IRangeForDatePicker } from 'sep-yui';
 import type { IResultWorkTableProps } from './interfaces/interfaces';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 
 const usersStore = useUsersStore();
 const marksStore = useMarkStore();
@@ -389,6 +428,7 @@ const state = reactive({
   isScrolling: false,
   description: '',
   searchData: '',
+  openPopover: {},
   dateRange: {
     start: '',
     end: ''
@@ -396,10 +436,18 @@ const state = reactive({
   openModal: false,
   getMarksCount: computed(() => marksStore.getMarksCount),
   getMarks: computed(() => marksStore.getMarks),
-  getUsers: computed(() => usersStore.getUsers)
+  getUsers: computed(() => usersStore.getUsers),
+
+  selectEntityType: null,
+  selectEntityId: null
 });
 
-const obj = defineModel();
+const obj = defineModel<{
+  users: ModelUser[];
+  typeOperation: any;
+  userIds: number[] | null;
+  updateData: boolean;
+}>();
 
 const openDescription = description => {
   state.openModal = true;
@@ -452,6 +500,7 @@ watch(
     });
     clearPaginationData();
     await updateData(obj.value);
+
     state.loader = false;
   }
 );
@@ -482,6 +531,13 @@ const paginationFetch = async () => {
   state.loader = false;
 };
 
+const openPopover = (id: number): void => {
+  if (!state.openPopover[id]) {
+    state.openPopover = {};
+  }
+  state.openPopover[id] = !state.openPopover[id];
+};
+
 const callPagination = (event: Event) => {
   handleScroll({
     event,
@@ -489,8 +545,7 @@ const callPagination = (event: Event) => {
     filesCount: state.getMarksCount,
     allFilesLength: state.getMarks.length,
     state: state,
-    scrollElement: '.result-work__table-scroll',
-    el: document
+    scrollElement: '.result-work__table-scroll'
   });
 };
 
@@ -504,6 +559,16 @@ const printPage = (): void => {
   });
 };
 
+const openModalEntity = (mark): void => {
+  state.selectEntityId = mark?.entity?.id;
+  state.selectEntityType = mark.entityType;
+};
+
+const unmountEntityModal = () => {
+  state.selectEntityId = null;
+  state.selectEntityType = null;
+};
+
 onMounted(async () => {
   state.loader = true;
   marksStore.clearMarksData();
@@ -514,9 +579,7 @@ onMounted(async () => {
   state.dateRange = wrapDate(props.dateRange);
   await updateData(obj.value);
 
-  obj.value = {
-    users: state.getUsers
-  };
+  obj.value.users = state.getUsers;
 
   state.loader = false;
 });
@@ -665,6 +728,13 @@ col.result-work__table-tr2__col-name {
 
 col.result-work__table-tr2__col-count {
   width: 70px;
+}
+
+.link {
+  cursor: pointer;
+  color: var(--blue1);
+  text-decoration: underline;
+  user-select: none;
 }
 
 .tooltip-yui-kit {

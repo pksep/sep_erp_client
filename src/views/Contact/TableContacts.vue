@@ -3,24 +3,26 @@
     <table class="table-yui-kit">
       <thead class="table-yui-kit__thead table-file-head">
         <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored" width="52">
-            <YCheckbox
-              size="small"
-              @update:modelValue="checked => checkContactsAll(checked)"
-              :modelValue="isCheckedAll()"
-            />
+          <th class="table-yui-kit__th colored" width="52px">
+            <div class="table-yui-kit__wrapper">
+              <YCheckbox
+                size="small"
+                @update:modelValue="checked => checkContactsAll(checked)"
+                :modelValue="isCheckedAll()"
+              />
+            </div>
           </th>
-          <th class="table-yui-kit__th colored" width="20%">ФИО</th>
-          <th class="table-yui-kit__th colored" width="25%">Компания</th>
-          <th class="table-yui-kit__th colored" width="14%">E-mail</th>
-          <th class="table-yui-kit__th colored" width="19%">Тип</th>
-          <th class="table-yui-kit__th colored" width="130">Дата создания</th>
+          <th class="table-yui-kit__th colored" width="250px">ФИО</th>
+          <th class="table-yui-kit__th colored" width="285px">Компания</th>
+          <th class="table-yui-kit__th colored" width="158px">E-mail</th>
+          <th class="table-yui-kit__th colored" width="248px">Тип</th>
+          <th class="table-yui-kit__th colored" width="134px">Дата создания</th>
         </tr>
         <tr class="table-yui-kit__tr">
           <td class="table-yui-kit__td table-yui-kit__td-search" colspan="6">
             <YSearch
               v-model="state.searchString"
-              :placeholder="`Поиск по ИНН и наименованию`"
+              :placeholder="`Поиск по ФИО`"
               @input="keySearch"
               show-history
             />
@@ -36,40 +38,71 @@
           v-for="contact in state.allContacts"
           :key="contact.id"
           class="table-yui-kit__tr"
-          @dblclick="openContactInfo(contact.id)"
           @click="checkContact(contact.id)"
         >
-          <td class="table-yui-kit__td center" width="52" @click.stop>
-            <YCheckbox
-              size="small"
-              @update:modelValue="checkContact(contact.id)"
-              :modelValue="isChecked(contact.id)"
-            />
+          <td class="table-yui-kit__td center" width="52px" @click.stop>
+            <div class="table-yui-kit__wrapper">
+              <YCheckbox
+                size="small"
+                @update:modelValue="checkContact(contact.id)"
+                :modelValue="isChecked(contact.id)"
+              />
+            </div>
           </td>
-          <td class="table-yui-kit__td" width="20%">{{ contact.initial }}</td>
-          <td class="table-yui-kit__td" width="25%">
+
+          <td class="table-yui-kit__td link" width="255px">
+            <div class="table-yui-kit__flex">
+              <span @click.stop="openContactInfo(contact.id)">
+                {{ contact.initial }}
+              </span>
+
+              <span class="warning-block">
+                <YIcon
+                  v-if="contact.attention"
+                  name="alert-triangle"
+                  width="16"
+                  height="16"
+                />
+              </span>
+            </div>
+          </td>
+
+          <td class="table-yui-kit__td" width="290px">
             <ol v-if="contact.companies.length > 1">
               <li
-                class="company"
+                class="link"
                 v-for="company in contact.companies"
                 :key="company.id"
-                @click="viewCompany(company.id)"
+                @click.stop="viewCompany(company.id)"
               >
-                {{ company.name }}
+                <div class="company">
+                  {{ company.name }}
+                  <span class="warning-block small" v-if="company.attention">
+                    <YIcon name="alert-triangle" width="16" height="16" />
+                  </span>
+                </div>
               </li>
             </ol>
             <p
-              v-else
-              class="company"
-              @click="viewCompany(contact.companies[0].id)"
+              v-else-if="contact.companies.length"
+              class="company link"
+              @click.stop="viewCompany(contact.companies[0].id)"
             >
               {{ contact.companies[0].name }}
+              <span
+                class="warning-block small"
+                v-if="contact.companies[0].attention"
+              >
+                <YIcon name="alert-triangle" width="16" height="16" />
+              </span>
             </p>
           </td>
-          <td class="table-yui-kit__td" width="14%">
+
+          <td class="table-yui-kit__td" width="160px">
             {{ getEmails(contact.requisites) }}
           </td>
-          <td class="table-yui-kit__td" width="19%">
+
+          <td class="table-yui-kit__td" width="252px">
             <div class="badges">
               <YBadges
                 v-if="contact.type?.includes(EnumCompanyType.buyer)"
@@ -100,7 +133,7 @@
               />
             </div>
           </td>
-          <td class="table-yui-kit__td" width="130">
+          <td class="table-yui-kit__td" width="130px">
             {{ new Date(contact.createdAt).toLocaleDateString('ru-RU') }}
           </td>
         </tr>
@@ -111,12 +144,14 @@
       v-if="state.showModal"
       :id="state.selectedContactId"
       @close="closeModal"
+      @update="unmountUpdateContact"
     />
 
     <ModalCompany
       v-if="state.showCompanyModal"
       :id="state.selectedCompanyId"
       @close="closeCompanyModal"
+      @unmount-update="unmountSaveCompany"
     />
     <Loader v-if="state.loader" />
   </div>
@@ -130,6 +165,7 @@ import { ITableContactProps } from '@/views/Contact/interfaces/interface';
 import { getEmails } from '@/utils/requisites';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { EnumCompanyType } from '@sep-erp-server/zod-shared';
+import { IContactWithCompany } from '@/stores/interfaces/contacts';
 
 const contactStore = useContactsStore();
 
@@ -173,6 +209,21 @@ const checkContact = (id: number) => {
   emit('select', state.checkedIds);
 };
 
+const unmountSaveCompany = async (companyId: number): Promise<void> => {
+  const contactIds = state.allContacts
+    .filter(c => c.companies.some(company => company.id === companyId))
+    .map(c => c.id);
+
+  await contactStore.updateContactInList(contactIds);
+};
+
+const unmountUpdateContact = async (
+  contact: IContactWithCompany
+): Promise<void> => {
+  const id = contact.id;
+  await contactStore.updateContactInList(id);
+};
+
 const isCheckedAll = () => {
   return (
     state.allContacts.length === state.checkedIds.length &&
@@ -209,6 +260,7 @@ const keySearch = async (key: string): Promise<void> => {
   state.currentPage = 0;
   state.searchString = key;
   await updateData();
+  await checkFirstOpenTable();
 };
 
 const updateData = async (): Promise<void> => {
@@ -224,21 +276,25 @@ const updateData = async (): Promise<void> => {
 };
 
 const paginationFetch = async () => {
-  state.loader = true;
   state.currentPage += 1;
   const res = await updateData();
+  return res;
+};
+
+const paginationWithLoad = async (): Promise<any> => {
+  state.loader = true;
+  const res = await paginationFetch();
   state.loader = false;
   return res;
 };
 const callPagination = event => {
   handleScroll({
     event,
-    fetchFunction: paginationFetch,
+    fetchFunction: paginationWithLoad,
     filesCount: state.allContactsCount,
     allFilesLength: state.allContacts.length,
     state: state,
-    scrollElement: '.table-yui-kit__tbody-with-scroll',
-    el: document
+    scrollElement: '.table-yui-kit__tbody-with-scroll'
   });
 };
 
@@ -247,19 +303,39 @@ const openContactInfo = (id: number) => {
   state.showModal = true;
 };
 
+const checkFirstOpenTable = async (): Promise<void> => {
+  if (tbodyRef.value) {
+    const clientHeight = tbodyRef.value.clientHeight;
+
+    const children = tbodyRef.value.children;
+    const tr = children[0];
+
+    if (tr) {
+      const rect = tr.getBoundingClientRect();
+
+      const totalHeight = rect.height * children.length;
+      if (totalHeight < clientHeight) {
+        await paginationFetch();
+      }
+    }
+  }
+};
+
 onMounted(async () => {
   state.loader = true;
   await updateData();
+  await checkFirstOpenTable();
   state.loader = false;
   state.params = JSON.parse(JSON.stringify(props.params));
 });
 
 watch(
   () => props.params,
-  () => {
+  async () => {
     state.params = JSON.parse(JSON.stringify(props.params));
     state.currentPage = 0;
-    updateData();
+    await updateData();
+    await checkFirstOpenTable();
   },
   { deep: true }
 );
@@ -302,9 +378,19 @@ table.table-yui-kit td.table-yui-kit__td {
 
 .company {
   margin: 0;
+
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  word-break: break-all;
+}
+
+.link {
   cursor: pointer;
   color: var(--blue1);
   text-decoration: underline;
+  text-decoration-skip-ink: none;
 }
 
 .badges {
@@ -316,5 +402,16 @@ table.table-yui-kit td.table-yui-kit__td {
 
 table.table-yui-kit td.table-yui-kit__td div.badges > div {
   margin: 0;
+}
+
+.table-yui-kit__wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.table-yui-kit__flex {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
 }
 </style>
