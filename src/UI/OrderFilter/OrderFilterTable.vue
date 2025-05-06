@@ -33,15 +33,21 @@
         </YTableTh>
 
         <YTableTh class="order-filter-table__th order-filter-table__cell">
-          {{ $t('orderFilterTable.table.headers.order') }}
+          <template v-if="props.typeEntity === OrderTypeEnum.buyer">
+            {{ $t('orderFilter.table.headers.order') }}
+          </template>
+
+          <template v-else-if="props.typeEntity === OrderTypeEnum.sclad">
+            {{ $t('orderFilter.table.headers.storage') }}
+          </template>
         </YTableTh>
 
         <YTableTh class="order-filter-table__th order-filter-table__cell">
-          {{ $t('orderFilterTable.table.headers.urgentDate') }}
+          {{ $t('orderFilter.table.headers.urgentDate') }}
         </YTableTh>
 
         <YTableTh class="order-filter-table__th order-filter-table__cell">
-          {{ $t('orderFilterTable.table.headers.planeDate') }}
+          {{ $t('orderFilter.table.headers.planeDate') }}
         </YTableTh>
       </YHeadTableRowNew>
     </template>
@@ -100,6 +106,7 @@ import {
 } from '@/UI/OrderFilter/interface';
 import OrderFilterTableRow from '@/UI/OrderFilter/OrderFilterTableRow.vue';
 import changeStyleProperties from '@/utils/changeStyleProperties';
+import { OrderTypeEnum } from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
 import { TableNew } from 'sep-yui';
 import {
@@ -120,7 +127,8 @@ defineOptions({
 const { $tt } = useTransate();
 
 const props = withDefaults(defineProps<IOrderFilterTableProps>(), {
-  isShowVerticalScroll: false
+  isShowVerticalScroll: false,
+  typeEntity: OrderTypeEnum.buyer
 });
 const emit = defineEmits<IOrderFilterTableEmit>();
 
@@ -137,11 +145,9 @@ const selectedItems = computed(() => state.items.filter(item => item.selected));
 const unSelecteItems = computed(() =>
   state.items.filter(item => !item.selected)
 );
-const resetHintLabel = computed(() =>
-  $tt('orderFilterTable.tooltip.resetLabel')
-);
+const resetHintLabel = computed(() => $tt('orderFilter.tooltip.resetLabel'));
 const placeholderSearch = computed(() =>
-  $tt('orderFilterTable.table.placeholder.search')
+  $tt('orderFilter.table.placeholder.search')
 );
 
 const state = reactive<{
@@ -295,9 +301,6 @@ onUnmounted(() => {
   color: var(--black3);
 }
 
-.order-filter-table__head-row {
-}
-
 th.order-filter-table__th {
   line-height: 17px;
   --th-vertical-padding: 7.5px;
@@ -305,18 +308,18 @@ th.order-filter-table__th {
 }
 
 .order-filter-table__cell:first-child {
-  min-width: 50px;
-  width: 50px;
+  min-width: 40px;
+  width: 40px;
 }
 
 .order-filter-table__cell:nth-child(2) {
-  width: 160px;
+  width: 158px;
 }
 .order-filter-table__cell:nth-child(3) {
-  width: 120px;
+  width: 80px;
 }
 .order-filter-table__cell:nth-child(4) {
-  width: 100px;
+  width: 80px;
 }
 
 .order-filter-table__search {

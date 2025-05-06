@@ -29,7 +29,7 @@
 
       <YTableTd class="order-filter-table-row__td order-filter-table-row__cell">
         <template v-if="item.urgentDate">
-          {{ dateToFormat(item.urgentDate) }}
+          {{ item.urgentDate }}
         </template>
 
         <template v-else> - </template>
@@ -37,7 +37,7 @@
 
       <YTableTd class="order-filter-table-row__td order-filter-table-row__cell">
         <template v-if="item.planeDate">
-          {{ dateToFormat(item.planeDate) }}
+          {{ item.planeDate }}
         </template>
 
         <template v-else> - </template>
@@ -54,17 +54,28 @@ import {
 } from '@/UI/OrderFilter/interface';
 import OrderFilterTooltip from '@/UI/OrderFilter/OrderFilterTooltip.vue';
 import { dateToFormat } from '@sep-erp-server/zod-shared';
-import { useTemplateRef } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 
 defineOptions({
-  name: 'OrderFilterTableRow',
+  name: 'orderFilterRow',
   inheritAttrs: false
 });
 
 const tooltipRef =
   useTemplateRef<InstanceType<typeof OrderFilterTooltip>>('tooltip');
 
-defineProps<IOrderFilterTableRowProps>();
+const item = computed(() => {
+  const urgentDate = formatedDate(dateToFormat(props.item.urgentDate));
+  const planeDate = formatedDate(dateToFormat(props.item.planeDate));
+
+  return {
+    ...props.item,
+    planeDate,
+    urgentDate
+  };
+});
+
+const props = defineProps<IOrderFilterTableRowProps>();
 const emit = defineEmits<IOrderFilterTableRowEmit>();
 
 const unmountMouseEnter = (event: MouseEvent) => {
@@ -80,6 +91,20 @@ const handleSelect = (
   item: IOrderFilterTableItemWithSelect,
   isSelected: boolean
 ) => emit('unmount-select', item, isSelected);
+
+const formatedDate = (dateFormat: string): string => {
+  let result = '';
+  const urgentDateSplits = dateFormat.split('.');
+  if (urgentDateSplits.length === 3) {
+    const year = urgentDateSplits[2];
+    if (year.length === 4) {
+      urgentDateSplits[2] = year.slice(2, 4);
+      result = urgentDateSplits.join('.');
+    }
+  }
+
+  return result;
+};
 </script>
 
 <style scoped>
@@ -91,19 +116,23 @@ const handleSelect = (
   background-color: var(--blue11);
 }
 
+.order-filter-table-row__td {
+  /* --td-horizontal-padding: 0px; */
+}
+
 .order-filter-table-row__cell:first-child {
-  min-width: 50px;
-  width: 50px;
+  min-width: 40px;
+  width: 40px;
 }
 
 .order-filter-table-row__cell:nth-child(2) {
-  width: 160px;
+  width: 158px;
 }
 .order-filter-table-row__cell:nth-child(3) {
-  width: 120px;
+  width: 80px;
 }
 .order-filter-table-row__cell:nth-child(4) {
-  width: 100px;
+  width: 80px;
 }
 
 .order-filter-table-row__cell-wrapper {

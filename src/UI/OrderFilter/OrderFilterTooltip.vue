@@ -13,11 +13,11 @@
             class="order-filter-tooltip__row order-filter-tooltip__row_header"
           >
             <th class="order-filter-tooltip__cell">
-              {{ $t('orderFilterTable.tooltip.table.headers.product') }}
+              {{ $t('orderFilter.tooltip.table.headers.product') }}
             </th>
 
             <th class="order-filter-tooltip__cell">
-              {{ $t('orderFilterTable.tooltip.table.headers.buyer') }}
+              {{ $t('orderFilter.tooltip.table.headers.buyer') }}
             </th>
           </tr>
 

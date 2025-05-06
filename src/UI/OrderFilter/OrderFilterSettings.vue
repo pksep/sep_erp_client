@@ -9,7 +9,7 @@
         :value="OrderTypeEnum.buyer"
         class="order-filter-settings__chip"
       >
-        Задачи на отгрузку
+        {{ $t('orderFilter.chips.shipment') }}
       </Chip>
 
       <Chip
@@ -20,7 +20,7 @@
         :value="OrderTypeEnum.sclad"
         class="order-filter-settings__chip"
       >
-        Задачи склада
+        {{ $t('orderFilter.chips.storage') }}
       </Chip>
     </div>
 
@@ -30,6 +30,7 @@
       :is-show-vertical-scroll
       :items
       :is-single
+      :type-entity="orderType"
       @unmount-click="unmountClick"
       @unmount-select="unmountSelect"
       @unmount-search="unmountSearch"

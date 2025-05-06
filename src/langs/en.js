@@ -254,12 +254,18 @@ export default {
     [MonthEnum.november]: 'November',
     [MonthEnum.december]: 'December'
   },
-  orderFilterTable: {
+  orderFilter: {
+    title: 'Orders filter',
+    chips: {
+      shipment: 'Shipment tasks',
+      storage: 'Warehouse orders'
+    },
     table: {
       headers: {
         order: 'Customer order from the shipment task',
         urgentDate: 'Date by urgency',
-        planeDate: 'Scheduled Shipment Date'
+        storage: 'Warehouse order',
+        planeDate: 'Scheduled shipment date'
       },
       placeholder: {
         search: 'Поиск по номеру заказа'

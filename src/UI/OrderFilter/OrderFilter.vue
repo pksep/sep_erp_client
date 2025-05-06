@@ -8,7 +8,7 @@
         class="order-filter__icon"
       />
 
-      <div class="order-filter__label">Фильтр по заказу</div>
+      <div class="order-filter__label">{{ $t('orderFilter.title') }}</div>
 
       <YIcon
         name="chevronDown"

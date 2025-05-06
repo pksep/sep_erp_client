@@ -19,6 +19,7 @@ export interface IOrderFilterTableProps {
   selectedIds?: number[];
   isSingle?: boolean;
   isShowVerticalScroll?: boolean;
+  typeEntity?: OrderTypeEnum;
 }
 
 export interface IOrderFilterTableEmit {
