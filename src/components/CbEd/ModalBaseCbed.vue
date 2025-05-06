@@ -23,7 +23,6 @@
       @unmount_set_cbed="setCbed"
       @unmount_db_set_cbed="infoModalCbed"
       :list-cbed="state.oneProductListCbed"
-      :ids-to-ignore="state.idsToIgnore"
       light
     />
   </BaseModal>
