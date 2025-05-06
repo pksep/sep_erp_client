@@ -99,14 +99,15 @@ const saveDetal = async (formData: FormData): Promise<void> => {
         path: `/detal/edit/false/${res.id}`
       });
     }, 1000);
+
+    await getDetal(res.id);
+    await updateForEditDetal();
   }
 };
 
-onBeforeMount(async () => {
-  if (!route.params?.id) return router.back();
-  state.loader = true;
+const getDetal = async (id: number): Promise<void> => {
   const res = await detalStore.getOneDetal({
-    id: Number(route.params.id),
+    id: id,
     modelsInclude: [
       ModuleInclude.user,
       ModuleInclude.document,
@@ -117,6 +118,12 @@ onBeforeMount(async () => {
   });
 
   detalStore.addOneSelectDetal(res);
+};
+
+onBeforeMount(async () => {
+  if (!route.params?.id) return router.back();
+  state.loader = true;
+  await getDetal(Number(route.params.id));
   await updateForEditDetal();
   state.loader = false;
 });

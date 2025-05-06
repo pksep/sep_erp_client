@@ -11,13 +11,15 @@
               class="table-yui-kit__th colored table-yui-kit__no-right-border"
               width="4%"
             >
-              <YCheckbox
-                class="table-document__checkbox"
-                :disabled="!Object.values(state.checked).length"
-                @change="checkAll"
-                :modelValue="getCheckAll(Object.values(state.checked))"
-                size="small"
-              />
+              <div class="table-document__wrapper">
+                <YCheckbox
+                  class="table-document__checkbox"
+                  :disabled="!Object.values(state.checked).length"
+                  @change="checkAll"
+                  :modelValue="getCheckAll(Object.values(state.checked))"
+                  size="small"
+                />
+              </div>
             </th>
           </tr>
         </thead>
@@ -47,12 +49,14 @@
                 {{ doc.name }}
               </td>
               <td class="table-yui-kit__td table-yui-kit__no-right-border">
-                <YCheckbox
-                  size="small"
-                  v-model="state.checked[doc.id]"
-                  :disabled="!props.enableChange && checkExtenstion(doc.name)"
-                  class="table-document__checkbox"
-                />
+                <div class="table-document__wrapper">
+                  <YCheckbox
+                    size="small"
+                    v-model="state.checked[doc.id]"
+                    :disabled="!props.enableChange && checkExtenstion(doc.name)"
+                    class="table-document__checkbox"
+                  />
+                </div>
               </td>
             </tr>
           </template>
@@ -305,5 +309,9 @@ td.table-yui-kit__td {
   grid-auto-flow: column;
   justify-self: end;
   gap: 10px;
+}
+.table-document__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>

@@ -71,7 +71,7 @@
         class="editor-buttons__button"
       >
         <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="plus" />
+          <YIcon width="16" height="16" name="plus16" />
         </template>
         Создать копированием
       </YButton>

@@ -90,6 +90,7 @@
       :instan-material="state.instanMaterial"
       :get-one-material="false"
       :list-material="state.listMaterial"
+      title="Расходные материалы"
       @unmount="state.show.createMaterial = false"
     />
     <ModalComplect

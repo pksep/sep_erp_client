@@ -5,10 +5,13 @@
     class="base-modal"
     :data-testid="props.dataTestid"
   >
-    <div class="base-modal__content">
-      <section
-        class="base-modal__section"
-        :data-testid="`${props.dataTestid}-Section`"
+    <section
+      class="base-modal__section"
+      :data-testid="`${props.dataTestid}-Section`"
+    >
+      <h3
+        class="base-modal__section-heading"
+        :data-testid="`${props.dataTestid}-Title`"
       >
         {{ props.title }}
       </h3>
@@ -40,13 +43,14 @@
             class="table-yui-kit__thead"
             :data-testid="`${props.dataTestid}-Thead`"
           >
-            <thead
-              class="table-yui-kit__thead"
-              :data-testid="`${props.dataTestid}-Thead`"
+            <tr
+              class="table-yui-kit__tr"
+              :data-testid="`${props.dataTestid}-Thead-TableRow`"
             >
-              <tr
-                class="table-yui-kit__tr"
-                :data-testid="`${props.dataTestid}-Thead-TableRow`"
+              <th
+                class="table-yui-kit__th colored"
+                width="260px"
+                :data-testid="`${props.dataTestid}-Thead-Designation`"
               >
                 Обозначение
               </th>
@@ -145,71 +149,33 @@
                   size="small"
                   :data-testid="`${props.dataTestid}-Remove-Button`"
                 >
-                  Обозначение
-                </th>
-                <th
-                  class="table-yui-kit__th colored"
-                  width="280px"
-                  :data-testid="`${props.dataTestid}-Thead-Name`"
-                >
-                  Наименование
-                </th>
-                <th
-                  class="table-yui-kit__th colored"
-                  width="65px"
-                  :data-testid="`${props.dataTestid}-Thead-Ez`"
-                >
-                  ЕИ
-                </th>
-                <th
-                  class="table-yui-kit__th colored"
-                  width="160px"
-                  :data-testid="`${props.dataTestid}-Thead-Count`"
-                >
-                  Количество
-                </th>
-                <th
-                  class="table-yui-kit__th colored"
-                  width="50px"
-                  :data-testid="`${props.dataTestid}-Thead-Remove`"
-                ></th>
-              </tr>
-            </thead>
-            <tbody class="table-yui-kit__tbody">
-              <tr
-                class="table-yui-kit__tr"
-                v-for="item of state.list"
-                :key="item.id"
-                :data-testid="`${props.dataTestid}-TableRow-${item.id}`"
-              >
-                <td
-                  class="table-yui-kit__td"
-                  :data-testid="`${props.dataTestid}-Tbody-Designation`"
-                >
-                  <template v-if="!props.isDesignationPossibleToEdit">
-                    {{ item.designation }}
-                  </template>
+                  <YIcon name="delete-small" />
+                </YButton>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <div
+      class="base-modal__section-button-return"
+      :data-testid="`${props.dataTestid}-Buttons-Return`"
+    >
+      <YButton
+        @click="closeModal"
+        type="outline"
+        :data-testid="`${props.dataTestid}-Cancel-Button`"
+      >
+        Отменить
+      </YButton>
 
       <YButton
         @click="returnList"
         :data-testid="`${props.dataTestid}-Add-Button`"
         :disabled="state.isDisabled && props.getOne"
       >
-        <YButton
-          @click="closeModal"
-          type="outline"
-          :data-testid="`${props.dataTestid}-Cancel-Button`"
-        >
-          Отменить
-        </YButton>
-
-        <YButton
-          @click="returnList"
-          :data-testid="`${props.dataTestid}-Add-Button`"
-        >
-          Добавить
-        </YButton>
-      </div>
+        Добавить
+      </YButton>
     </div>
   </YModal>
 </template>
@@ -335,24 +301,14 @@ onBeforeMount(() => {
 
 <style scoped>
 .base-modal {
-  position: relative;
   min-height: 100vh;
   overflow-y: scroll;
   overflow-x: hidden;
 }
 
-.base-modal__content {
-  position: relative;
-  height: 100%;
-  padding: 30px;
-  gap: 30px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
 .base-modal__section {
   display: grid;
+  padding: 30px;
   gap: 10px;
 }
 
@@ -361,13 +317,6 @@ onBeforeMount(() => {
   font-weight: bold;
   margin-top: 0;
   margin-bottom: 5px;
-}
-
-:deep(.modal-yui-kit__modal-content) {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 20px;
 }
 
 .base-modal__section__tables {
@@ -405,14 +354,14 @@ onBeforeMount(() => {
 }
 
 .base-modal__section-button-return {
-  position: sticky;
-  bottom: 30px;
   display: grid;
   place-content: center;
   grid-auto-flow: column;
   background: var(--white);
   box-shadow: 0px 0px 22px 0px #00000012;
   padding: 15px;
+  margin-inline: 30px;
+  margin-bottom: 30px;
   gap: 20px;
 }
 
