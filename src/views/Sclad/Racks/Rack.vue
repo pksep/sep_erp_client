@@ -10,9 +10,10 @@
         :count="state.allRacksCount"
         :title="'Стеллажи'"
         :type="'rack'"
+        :item-id="state.selectedRackId"
         @pagination-function="unmountPaginationFetch"
         @unmount-clear-items="clearAllRacks"
-        @click="clickItem"
+        @change="clickItem"
         data-testid="Rack-PaginationTable-AllRacks"
       />
       <div class="btn-control" data-testid="Rack-Div-BtnControl">
@@ -47,7 +48,7 @@
 </template>
 <script setup lang="ts">
 import { useRackStore } from '@/stores/rack';
-import PaginationTable from '@/UI/PaginationTable';
+import PaginationTable from '@/UI/PaginationTable.vue';
 import { showMessage } from '@/utils';
 import { openInNewTab } from '@sep-erp-server/zod-shared';
 import { reactive, computed, ref } from 'vue';

@@ -14,7 +14,7 @@
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import ModalAddFile from '@/components/FileBase/ModalAddFile';
+import ModalAddFile from '@/components/FileBase/ModalAddFile.vue';
 import { reactive, watch } from 'vue';
 import { IDragDropFileProps } from '@/UI/interfaces/interfaces';
 

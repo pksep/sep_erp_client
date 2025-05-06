@@ -71,15 +71,16 @@
               :documents="state.documentsData"
               data-testid="ModalShComlitUpdate-TableDocument"
             />
-          </div>
-        </div>
 
-        <div class="file_div">
-          <FileLoader
-            :typeGetFile="'getfile'"
-            @unmount="file_unmount"
-            data-testid="ModalShComlitUpdate-FileLoader"
-          />
+            <div class="file_div">
+              <FileLoader
+                :typeGetFile="'getfile'"
+                class="file-loader"
+                @unmount="file_unmount"
+                data-testid="ModalShComlitUpdate-FileLoader"
+              />
+            </div>
+          </div>
         </div>
 
         <div>
@@ -390,13 +391,13 @@ const changeDatePicter = val => {
   state.date_shipments_fakt = val;
 };
 
-const file_unmount = e => {
-  if (!e) return 0;
-  state.formData = e.formData;
+const file_unmount = (e): void => {
+  if (!e) return;
+  const files = e.files;
   state.nameCheck = '';
   state.lastFormData = state.formData;
   state.table_document_key = random(1, 999);
-  for (const fd of state.formData.getAll('document')) {
+  for (const fd of files) {
     state.documentsData.push(fd);
     state.nameCheck += ` ${fd.name}`;
   }
@@ -463,6 +464,10 @@ const fetchUpdate = async () => {
     dm.formatToPostgresTimeFromat(dm.toJsDateFormat(state.date_shipments_fakt))
   );
 
+  const filesIds = state.documentsData.map(document => document.id);
+
+  state.formData.append('docs', JSON.stringify(filesIds));
+
   const updateResult = await shipmentsStore.fetchCreateShUpdate(state.formData);
   if (updateResult)
     showMessage('', 'Обновление произошло успешно ' + state.numberComplit, 's');
@@ -502,9 +507,20 @@ onMounted(async () => {
 .head_block input {
   width: 90px;
 }
-.file_div > div {
-  margin: 0px;
+.wh_50p {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
+.file_div {
+  margin-top: 10px;
+}
+
+:deep(.file_div label) {
+  padding: 15px;
+  border: 1px solid transparent;
+}
+
 table {
   width: 100%;
   font-size: 14px;
