@@ -57,7 +57,7 @@ import { dateToFormat } from '@sep-erp-server/zod-shared';
 import { computed, useTemplateRef } from 'vue';
 
 defineOptions({
-  name: 'orderFilterRow',
+  name: 'OrderFilterRow',
   inheritAttrs: false
 });
 
@@ -114,10 +114,6 @@ const formatedDate = (dateFormat: string): string => {
 }
 .order-filter-table-row:hover {
   background-color: var(--blue11);
-}
-
-.order-filter-table-row__td {
-  /* --td-horizontal-padding: 0px; */
 }
 
 .order-filter-table-row__cell:first-child {
