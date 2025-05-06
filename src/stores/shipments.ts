@@ -231,7 +231,7 @@ export const useShipmentStore = defineStore('shipments', {
     async fetchAllShipmentsById(obj: {
       id: number;
       light: boolean;
-    }): Promise<ModelShipments | boolean> {
+    }): Promise<ModelShipments | false> {
       const res = await Req(`api/shipments/light/${obj.id}/${obj.light}`);
       if (!res.ok) return false;
 
