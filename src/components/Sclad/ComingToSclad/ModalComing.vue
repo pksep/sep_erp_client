@@ -742,10 +742,6 @@ const unmountChangeKolMetallworking = (data: {
 
   if (!newVal || newVal > data.maxValue) {
     target.value = `${data.maxValue}`;
-    showMessage(
-      '',
-      `Максимальное количество к оприходыванию - ${data.maxValue}`
-    );
   } else {
     state.getMetaloworkings[data.index].kol = newVal;
   }
