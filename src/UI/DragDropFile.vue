@@ -3,12 +3,14 @@
     @file-dropped="fileDropped"
     :title="props.title || undefined"
     class="drag-and-drop"
+    :data-testid="props.dataTestid"
   />
   <ModalAddFile
     v-if="state.keyWhenModalGenerate"
     :parametrs="state.docFiles"
     @unmount="unmount"
     :key="state.keyWhenModalGenerate"
+    :data-testid="`${props.dataTestid}-ModalAddFile-${state.keyWhenModalGenerate}`"
   />
 </template>
 

@@ -31,7 +31,10 @@
             >
               {{ ' ' }}
             </th>
-            <th class="table-yui-kit__th colored" id="check" width="26"
+            <th
+              class="table-yui-kit__th colored"
+              id="check"
+              width="26"
               :data-testid="`${props.dataTestid}-Thead-CheckNoSetting`"
             >
               {{ ' ' }}
