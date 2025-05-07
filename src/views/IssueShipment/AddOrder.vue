@@ -351,6 +351,13 @@ watch(
   }
 );
 
+watch(
+  () => state.documentsData,
+  () => {
+    state.base = state.documentsData.find(doc => doc.ava)?.name || '';
+  }
+);
+
 const organiseListCbedDetal = (obj: any, type: IzdType) => {
   return {
     type: type,
