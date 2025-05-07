@@ -480,7 +480,9 @@ const wrapDate = (
     start: dateRange?.start
       ? getUTCDate(new Date(dateRange?.start?.getTime() + ONE_DAY))
       : defaultDate.start,
-    end: getUTCDate(new Date(dateRange?.end.setHours(0, 0, 0, 0)))
+    end: dateRange.end
+      ? getUTCDate(new Date(dateRange?.end.setHours(0, 0, 0, 0)))
+      : defaultDate.end
   };
 };
 
