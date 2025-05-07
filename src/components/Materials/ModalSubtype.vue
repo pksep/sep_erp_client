@@ -169,9 +169,8 @@ import {
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import ModalRight from '@/UI/ModalRight.vue';
-import { showMessage } from '@/utils';
+import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
-import { sha256 } from 'js-sha256';
 import { computed, onMounted, reactive } from 'vue';
 
 defineOptions({
@@ -223,29 +222,18 @@ const create = async (): Promise<void> => {
 };
 
 const checkNameExistingHandle = async (): Promise<boolean> => {
-  const hash = sha256(state.nameType);
+  const result = await checkNameExistingHandleUtilit(
+    state.nameType,
+    state.hashObjet,
+    () =>
+      materialStore.checkNameExisting({
+        name: state.nameType,
+        type: TypeSubTypeEntities.subtype
+      }),
+    props.subtypeMaterial?.id
+  );
 
-  let materialThisSameNameId;
-  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
-    materialThisSameNameId = state.hashObjet[hash];
-  } else {
-    materialThisSameNameId = await materialStore.checkNameExisting({
-      name: state.nameType,
-      type: TypeSubTypeEntities.subtype
-    });
-    state.hashObjet[hash] = materialThisSameNameId;
-  }
-  const isNotUniq =
-    (props.typeMaterial?.id !== materialThisSameNameId ||
-      !props.typeMaterial?.id) &&
-    materialThisSameNameId;
-
-  if (isNotUniq) {
-    showMessage('', 'Сущность с данным наименованием уже существует', 'w');
-    return false;
-  }
-
-  return true;
+  return result;
 };
 
 const setData = () => {

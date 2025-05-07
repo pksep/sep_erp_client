@@ -304,9 +304,8 @@ import {
 } from '@/components/OperationTeh/interface';
 import { useOperationStore } from '@/stores/operation';
 import ModalRight from '@/UI/ModalRight.vue';
-import { showMessage } from '@/utils';
+import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { OperationTehCutType } from '@/views/Settings/enum';
-import { sha256 } from 'js-sha256';
 import { computed, reactive } from 'vue';
 
 defineOptions({
@@ -350,29 +349,17 @@ const state = reactive<{
 });
 
 const checkNameExistingHandle = async (): Promise<boolean> => {
-  const hash = sha256(state.form.name);
+  const result = await checkNameExistingHandleUtilit(
+    state.form.name,
+    state.hashObjet,
+    () =>
+      operationStore.checkNameExisting({
+        name: state.form.name
+      }),
+    props.typeOperation?.id
+  );
 
-  let operationThisSameNameId;
-  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
-    operationThisSameNameId = state.hashObjet[hash];
-  } else {
-    operationThisSameNameId = await operationStore.checkNameExisting({
-      name: state.form.name
-    });
-    state.hashObjet[hash] = operationThisSameNameId;
-  }
-
-  const isNotUniq =
-    (props.typeOperation?.id !== operationThisSameNameId ||
-      !props.typeOperation?.id) &&
-    operationThisSameNameId;
-
-  if (isNotUniq) {
-    showMessage('', 'Сущность с данным наименованием уже существует', 'w');
-    return false;
-  }
-
-  return true;
+  return result;
 };
 
 const handleCancel = (): void => {

@@ -81,7 +81,7 @@
  */
 
 import { computed, ComputedRef, reactive } from 'vue';
-import { showMessage } from '@/utils';
+import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
 import {
@@ -89,7 +89,6 @@ import {
   IModalAddEditEquipmentProps
 } from '@/components/Equipment/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
-import { sha256 } from 'js-sha256';
 import { useEquipmentStore } from '@/stores/equipment';
 
 const authStore = useAuthStore();
@@ -126,26 +125,18 @@ const handleCancel = (): void => {
 };
 
 const checkNameExistingHandle = async (): Promise<boolean> => {
-  const hash = sha256(state.nameEquipment);
-  let instrumentThisSameNameId;
-  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
-    instrumentThisSameNameId = state.hashObjet[hash];
-  } else {
-    instrumentThisSameNameId = await equipmentStore.checkNameExisting({
-      name: state.nameEquipment,
-      type: props.parametrs.equipment
-    });
-    state.hashObjet[hash] = instrumentThisSameNameId;
-  }
-  if (
-    (props.parametrs?.data?.id !== instrumentThisSameNameId ||
-      !props.parametrs?.data?.id) &&
-    instrumentThisSameNameId
-  ) {
-    showMessage('', 'Сущность с данным наименованием уже существует', 'w');
-    return false;
-  }
-  return true;
+  const result = await checkNameExistingHandleUtilit(
+    state.nameEquipment,
+    state.hashObjet,
+    () =>
+      equipmentStore.checkNameExisting({
+        name: state.nameEquipment,
+        type: props.parametrs.equipment
+      }),
+    props.parametrs?.data?.id
+  );
+
+  return result;
 };
 
 const handleSave = async (): Promise<void> => {

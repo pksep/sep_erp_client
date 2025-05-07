@@ -63,8 +63,8 @@ import {
 } from '@/components/DolznUser/interfaces/interfaces';
 import { useRolesStore } from '@/stores/roles';
 import ModalRight from '@/UI/ModalRight.vue';
-import { showMessage } from '@/utils';
-import { sha256 } from 'js-sha256';
+import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
+
 import { computed, onMounted, reactive } from 'vue';
 
 const roleStore = useRolesStore();
@@ -91,24 +91,17 @@ const state = reactive<{
 });
 
 const checkNameExistingHandle = async (): Promise<boolean> => {
-  const hash = sha256(state.form.name);
-  let roleThisSameNameId;
-  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
-    roleThisSameNameId = state.hashObjet[hash];
-  } else {
-    roleThisSameNameId = await roleStore.checkNameExisting({
-      name: state.form.name
-    });
-    state.hashObjet[hash] = roleThisSameNameId;
-  }
-  if (
-    (props.parametrs?.id !== roleThisSameNameId || !props.parametrs?.id) &&
-    roleThisSameNameId
-  ) {
-    showMessage('', 'Сущность с данным наименованием уже существует', 'w');
-    return false;
-  }
-  return true;
+  const result = await checkNameExistingHandleUtilit(
+    state.form.name,
+    state.hashObjet,
+    () =>
+      roleStore.checkNameExisting({
+        name: state.form.name
+      }),
+    props.parametrs?.id
+  );
+
+  return result;
 };
 
 const handleCancel = (): void => {

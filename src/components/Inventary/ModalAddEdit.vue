@@ -82,7 +82,7 @@
  */
 
 import { computed, ComputedRef, reactive } from 'vue';
-import { showMessage } from '@/utils';
+import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import {
   IModalAddEditProps,
@@ -91,7 +91,6 @@ import {
 import ModalRight from '@/UI/ModalRight.vue';
 import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 import { useInventaryStore } from '@/stores/inventary';
-import { sha256 } from 'js-sha256';
 
 const authStore = useAuthStore();
 const inventaryStore = useInventaryStore();
@@ -134,27 +133,18 @@ const unmountsCancel = (): void => {
 };
 
 const checkNameExistingHandle = async (): Promise<boolean> => {
-  const hash = sha256(state.nameInventary);
-  let inventaryThisSameNameId;
-  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
-    inventaryThisSameNameId = state.hashObjet[hash];
-  } else {
-    inventaryThisSameNameId = await inventaryStore.checkNameExisting({
-      name: state.nameInventary,
-      type: props.parametrs.inventary
-    });
-    state.hashObjet[hash] = inventaryThisSameNameId;
-  }
+  const result = await checkNameExistingHandleUtilit(
+    state.nameInventary,
+    state.hashObjet,
+    () =>
+      inventaryStore.checkNameExisting({
+        name: state.nameInventary,
+        type: props.parametrs.inventary
+      }),
+    props.parametrs?.data?.id
+  );
 
-  if (
-    (props.parametrs?.data?.id !== inventaryThisSameNameId ||
-      !props.parametrs?.data?.id) &&
-    inventaryThisSameNameId
-  ) {
-    showMessage('', 'Сущность с данным наименованием уже существует', 'w');
-    return false;
-  }
-  return true;
+  return result;
 };
 
 const unmountsSave = async (): Promise<void> => {

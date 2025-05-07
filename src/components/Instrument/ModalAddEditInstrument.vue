@@ -117,8 +117,7 @@ import {
 } from '@/components/Instrument/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import { InstansTypeInstrument } from '@sep-erp-server/zod-shared';
-import { showMessage } from '@/utils';
-import { sha256 } from 'js-sha256';
+import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { useInstrumentStore } from '@/stores/instrument';
 
 defineOptions({
@@ -156,26 +155,18 @@ const state = reactive<{
 });
 
 const checkNameExistingHandle = async (): Promise<boolean> => {
-  const hash = sha256(state.nameInstrument);
-  let instrumentThisSameNameId;
-  if (Object.prototype.hasOwnProperty.call(state.hashObjet, hash)) {
-    instrumentThisSameNameId = state.hashObjet[hash];
-  } else {
-    instrumentThisSameNameId = await instrumentStore.checkNameExisting({
-      name: state.nameInstrument,
-      type: props.parametrs.instrument
-    });
-    state.hashObjet[hash] = instrumentThisSameNameId;
-  }
-  if (
-    (props.parametrs?.data?.id !== instrumentThisSameNameId ||
-      !props.parametrs?.data?.id) &&
-    instrumentThisSameNameId
-  ) {
-    showMessage('', 'Сущность с данным наименованием уже существует', 'w');
-    return false;
-  }
-  return true;
+  const result = await checkNameExistingHandleUtilit(
+    state.nameInstrument,
+    state.hashObjet,
+    () =>
+      instrumentStore.checkNameExisting({
+        name: state.nameInstrument,
+        type: props.parametrs.instrument
+      }),
+    props.parametrs?.data?.id
+  );
+
+  return result;
 };
 
 const handleCancel = (): void => {
