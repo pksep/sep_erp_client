@@ -52,17 +52,23 @@
           </p>
         </div>
 
-        <AttachFileComponent v-model="state.documentsData" editable />
-
-        <div class="flex_direction">
-          <div>
-            <h3 data-testid="ModalShComlitUpdate-NoteTitle">Примечание</h3>
-            <textarea
-              maxlength="250"
-              v-model="state.description"
-              data-testid="ModalShComlitUpdate-NoteTextarea"
-            ></textarea>
+        <div class="flex">
+          <div class="flex_direction">
+            <div>
+              <h3 data-testid="ModalShComlitUpdate-NoteTitle">Примечание</h3>
+              <textarea
+                maxlength="250"
+                v-model="state.description"
+                data-testid="ModalShComlitUpdate-NoteTextarea"
+              ></textarea>
+            </div>
           </div>
+
+          <AttachFileComponent
+            v-model="state.documentsData"
+            editable
+            class="attachment"
+          />
         </div>
 
         <div>
@@ -463,8 +469,11 @@ onMounted(async () => {
   display: flex;
 }
 .flex_direction > div {
-  width: 40%;
-  margin: 10px;
+  width: 300px;
+  margin-right: 30px;
+}
+.attachment {
+  width: 500px;
 }
 .head_block * {
   margin: 5px;
