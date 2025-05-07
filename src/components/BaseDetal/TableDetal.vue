@@ -72,7 +72,7 @@
               v-if="detal.attention"
               data-testid="TableDetal-TableBody-Attention"
             >
-              <YIcon name="alert-triangle" width="17" height="17" />
+              <YIcon name="alert-triangle" width="20" height="20" />
             </span>
           </td>
         </tr>

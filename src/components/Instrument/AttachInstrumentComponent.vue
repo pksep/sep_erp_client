@@ -187,7 +187,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
 .attach-company-component__btn {
   &.no-empty {
     justify-self: end;
-    margin-top: 15px;
+    margin-top: 10px;
   }
 }
 

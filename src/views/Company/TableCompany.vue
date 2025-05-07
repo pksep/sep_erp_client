@@ -49,7 +49,6 @@
         v-for="company in state.allCompanies"
         :key="company.id"
         class="table-company__tr"
-        @dblclick="openCompanyInfo(company.id)"
         @click="checkCompany(company.id)"
       >
         <YTableTd class="table-company__td">
@@ -67,8 +66,10 @@
         </YTableTd>
 
         <YTableTd class="table-company__td">
-          {{ company.name
-          }}<span class="warning-block small" v-if="company.attention">
+          <span class="link" @click.stop="openCompanyInfo(company.id)">
+            {{ company.name }}
+          </span>
+          <span class="warning-block small" v-if="company.attention">
             <YIcon name="alert-triangle" width="16" height="16" />
           </span>
         </YTableTd>
@@ -270,6 +271,17 @@ watch(
 .table-company__wrapper {
   display: flex;
   justify-content: center;
+}
+
+.link {
+  cursor: pointer;
+  color: var(--blue1);
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+}
+
+.table-company__tr:nth-child(2n) {
+  background-color: var(--blue15);
 }
 
 .table-company__th {
