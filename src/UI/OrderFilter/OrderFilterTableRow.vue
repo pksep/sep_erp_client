@@ -64,7 +64,7 @@ defineOptions({
 const tooltipRef =
   useTemplateRef<InstanceType<typeof OrderFilterTooltip>>('tooltip');
 
-const item = computed(() => {
+const item = computed<IOrderFilterTableItemWithSelect>(() => {
   const urgentDate = formatedDate(dateToFormat(props.item.urgentDate));
   const planeDate = formatedDate(dateToFormat(props.item.planeDate));
 
@@ -78,19 +78,19 @@ const item = computed(() => {
 const props = defineProps<IOrderFilterTableRowProps>();
 const emit = defineEmits<IOrderFilterTableRowEmit>();
 
-const unmountMouseEnter = (event: MouseEvent) => {
+const unmountMouseEnter = (event: MouseEvent): void => {
   const target = event.target as HTMLElement;
   if (target && tooltipRef.value) tooltipRef.value?.handleMouseEnter(target);
 };
 
-const unmountMouseLeave = () => {
+const unmountMouseLeave = (): void => {
   tooltipRef.value.handleMouseLeave();
 };
 
 const handleSelect = (
   item: IOrderFilterTableItemWithSelect,
   isSelected: boolean
-) => emit('unmount-select', item, isSelected);
+): void => emit('unmount-select', item, isSelected);
 
 const formatedDate = (dateFormat: string): string => {
   let result = '';

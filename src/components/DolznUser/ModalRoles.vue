@@ -106,8 +106,6 @@ const handleAction = (): void => {
 watch(
   () => props.open,
   () => {
-    console.log(props.parametrs.type);
-
     if (props.parametrs.role && props.parametrs.type === ActionsEnum.update) {
       const role = props.parametrs.role;
       state.form = {

@@ -13,7 +13,7 @@
             <YTooltip
               position="top-right"
               :is-can-show="disabledReset"
-              :hint="resetHintLabel"
+              :hint="$t('orderFilter.tooltip.resetLabel')"
             >
               <YButton
                 type="minor"
@@ -55,7 +55,7 @@
     <template #search>
       <YSearch
         v-model="state.searchString"
-        :placeholder="placeholderSearch"
+        :placeholder="$t('orderFilter.table.placeholder.search')"
         class="order-filter-table__search"
       />
     </template>
@@ -97,7 +97,6 @@
 </template>
 
 <script setup lang="ts">
-import useTransate from '@/extensions/use-translate';
 import {
   IOrderFilterTableEmit,
   IOrderFilterTableItem,
@@ -124,8 +123,6 @@ defineOptions({
   inheritAttrs: false
 });
 
-const { $tt } = useTransate();
-
 const props = withDefaults(defineProps<IOrderFilterTableProps>(), {
   isShowVerticalScroll: false,
   typeEntity: OrderTypeEnum.buyer
@@ -134,20 +131,18 @@ const emit = defineEmits<IOrderFilterTableEmit>();
 
 const tableRef = useTemplateRef<InstanceType<typeof TableNew>>('table');
 
-const disabledReset = computed(() => {
+const disabledReset = computed<boolean>(() => {
   if (state.selectedIds) {
     return state.selectedIds.length === 0;
   }
   return true;
 });
 
-const selectedItems = computed(() => state.items.filter(item => item.selected));
-const unSelecteItems = computed(() =>
-  state.items.filter(item => !item.selected)
+const selectedItems = computed<IOrderFilterTableItemWithSelect[]>(() =>
+  state.items.filter(item => item.selected)
 );
-const resetHintLabel = computed(() => $tt('orderFilter.tooltip.resetLabel'));
-const placeholderSearch = computed(() =>
-  $tt('orderFilter.table.placeholder.search')
+const unSelecteItems = computed<IOrderFilterTableItemWithSelect[]>(() =>
+  state.items.filter(item => !item.selected)
 );
 
 const state = reactive<{
