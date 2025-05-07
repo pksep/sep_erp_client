@@ -2,8 +2,8 @@ import { useShipmentStore } from '@/stores/shipments';
 import { IUseOrderShipments } from '@/UI/OrderFilter/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
-  IShipmentsListPaginationResponse,
-  ModelShipmentListItem
+  ModelShipmentListItem,
+  ShipmentsListPaginationResponseDto
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { computed, watch } from 'vue';
@@ -44,7 +44,7 @@ const useOrderShipments = (
   );
 
   const fetchShipmentPagination =
-    async (): Promise<IShipmentsListPaginationResponse | null> => {
+    async (): Promise<ShipmentsListPaginationResponseDto | null> => {
       const res = await useShipment.fetchAllShipmentsListPagination(
         {
           searchString: searchString.value,
