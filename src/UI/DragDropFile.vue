@@ -10,7 +10,7 @@
     :parametrs="state.docFiles"
     @unmount="unmount"
     :key="state.keyWhenModalGenerate"
-    :data-testid="`${props.dataTestid}-ModalAddFile-${state.keyWhenModalGenerate}`"
+    :data-testid="`${props.dataTestid}-ModalAddFile`"
   />
 </template>
 
