@@ -300,17 +300,22 @@
           </p>
         </div>
 
-        <div data-testid="ModalShComlit-NoteSection">
-          <h3 data-testid="ModalShComlit-Title-Note">Примечание</h3>
-          <textarea
-            maxlength="250"
-            v-model="state.description"
-            data-testid="ModalShComlit-Input-Note"
-          ></textarea>
+        <div class="flex">
+          <div data-testid="ModalShComlit-NoteSection" class="width-300">
+            <h3 data-testid="ModalShComlit-Title-Note">Примечание</h3>
+            <textarea
+              maxlength="250"
+              v-model="state.description"
+              data-testid="ModalShComlit-Input-Note"
+            ></textarea>
+          </div>
+
+          <AttachFileComponent
+            class="attachment"
+            v-model="state.documentsData"
+            editable
+          />
         </div>
-
-        <AttachFileComponent v-model="state.documentsData" editable />
-
         <div
           class="container__out-btn-control"
           data-testid="ModalShComlit-ButtonControlSection"
@@ -680,6 +685,15 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.modal-sh-comlit-content {
+  padding: 0 30px;
+}
+
+.attachment {
+  width: 500px;
+  margin-left: 20px;
+}
+
 .modal-sh-comlit {
   width: 75vw;
 }
