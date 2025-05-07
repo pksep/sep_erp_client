@@ -155,6 +155,202 @@
     />
     <Loader v-if="state.loader" />
   </div>
+
+  <YTableNew ref="table" class="table-company" @unmount-scroll="callPagination">
+    <template #colspan>
+      <col width="52" />
+
+      <col width="162" />
+
+      <col width="515" />
+
+      <col width="280" />
+
+      <col width="130" />
+    </template>
+
+    <template #head>
+      <YHeadTableRowNew>
+        <YTableTh class="table-company__th">
+          <div class="table-company__wrapper">
+            <YCheckbox
+              size="small"
+              @update:modelValue="checked => checkContactsAll(checked)"
+              :modelValue="isCheckedAll()"
+            />
+          </div>
+        </YTableTh>
+
+        <YTableTh class="table-company__th">ФИО</YTableTh>
+
+        <YTableTh class="table-company__th">Компания</YTableTh>
+
+        <YTableTh class="table-company__th">E-mail</YTableTh>
+
+        <YTableTh class="table-company__th">Тип</YTableTh>
+
+        <YTableTh class="table-company__th">Дата создания</YTableTh>
+      </YHeadTableRowNew>
+    </template>
+
+    <template #search>
+      <YSearch
+        v-model="state.searchString"
+        class="table-company__search"
+        :placeholder="`Поиск по ИНН и наименованию`"
+        @input="keySearch"
+        show-history
+      />
+    </template>
+
+    <template #body>
+      <YTableRowNew
+        v-for="contact in state.allContacts"
+        :key="contact.id"
+        class="table-yui-kit__tr"
+        @click="checkContact(contact.id)"
+      >
+        <YTableTd class="table-company__td">
+          <div class="table-company__wrapper">
+            <YCheckbox
+              size="small"
+              @update:modelValue="checkContact(contact.id)"
+              :modelValue="isChecked(contact.id)"
+            />
+          </div>
+        </YTableTd>
+
+        <YTableTd class="table-company__td">
+          <span @click.stop="openContactInfo(contact.id)">
+            {{ contact.initial }}
+          </span>
+
+          <span class="warning-block">
+            <YIcon
+              v-if="contact.attention"
+              name="alert-triangle"
+              width="16"
+              height="16"
+            />
+          </span>
+        </YTableTd>
+
+        <YTableTd class="table-company__td">
+          <ol v-if="contact.companies.length > 1">
+            <li
+              class="link"
+              v-for="company in contact.companies"
+              :key="company.id"
+              @click.stop="viewCompany(company.id)"
+            >
+              <div class="company">
+                {{ company.name }}
+                <span class="warning-block small" v-if="company.attention">
+                  <YIcon name="alert-triangle" width="16" height="16" />
+                </span>
+              </div>
+            </li>
+          </ol>
+
+          <p
+            v-else-if="contact.companies.length"
+            class="company link"
+            @click.stop="viewCompany(contact.companies[0].id)"
+          >
+            {{ contact.companies[0].name }}
+            <span
+              class="warning-block small"
+              v-if="contact.companies[0].attention"
+            >
+              <YIcon name="alert-triangle" width="16" height="16" />
+            </span>
+          </p>
+        </YTableTd>
+
+        <YTableTd class="table-company__td">
+          {{ getEmails(contact.requisites) }}
+        </YTableTd>
+
+        <YTableTd class="table-company__td">
+          <div class="badges">
+            <YBadges
+              v-if="contact.type?.includes(EnumCompanyType.buyer)"
+              text="Покупатель"
+              type="green"
+              readonly
+              disabled
+            />
+            <YBadges
+              v-if="contact.type?.includes(EnumCompanyType.provider)"
+              text="Поставщик"
+              type="blue"
+              readonly
+              disabled
+            />
+            <YBadges
+              v-if="contact.type?.includes(EnumCompanyType.dealer)"
+              text="Дилер"
+              type="violet"
+              readonly
+              disabled
+            />
+            <YBadges
+              v-if="!contact.type || contact.type?.length === 0"
+              text="Не выбрано"
+              type="orange"
+              readonly
+            />
+          </div>
+        </YTableTd>
+
+        <YTableTd class="table-company__td">
+          {{ dateToFormat(contact.createdAt) }}
+        </YTableTd>
+      </YTableRowNew>
+
+      <tr
+        v-for="contact in state.allContacts"
+        :key="contact.id"
+        class="table-yui-kit__tr"
+        @click="checkContact(contact.id)"
+      >
+        <td class="table-yui-kit__td" width="252px">
+          <div class="badges">
+            <YBadges
+              v-if="contact.type?.includes(EnumCompanyType.buyer)"
+              text="Покупатель"
+              type="green"
+              readonly
+              disabled
+            />
+            <YBadges
+              v-if="contact.type?.includes(EnumCompanyType.provider)"
+              text="Поставщик"
+              type="blue"
+              readonly
+              disabled
+            />
+            <YBadges
+              v-if="contact.type?.includes(EnumCompanyType.dealer)"
+              text="Дилер"
+              type="violet"
+              readonly
+              disabled
+            />
+            <YBadges
+              v-if="!contact.type || contact.type?.length === 0"
+              text="Не выбрано"
+              type="orange"
+              readonly
+            />
+          </div>
+        </td>
+        <td class="table-yui-kit__td" width="130px">
+          {{ new Date(contact.createdAt).toLocaleDateString('ru-RU') }}
+        </td>
+      </tr>
+    </template>
+  </YTableNew>
 </template>
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
@@ -164,7 +360,7 @@ import ModalContact from '@/components/Contact/ModalContact.vue';
 import { ITableContactProps } from '@/views/Contact/interfaces/interface';
 import { getEmails } from '@/utils/requisites';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared';
+import { dateToFormat, EnumCompanyType } from '@sep-erp-server/zod-shared';
 import { IContactWithCompany } from '@/stores/interfaces/contacts';
 
 const contactStore = useContactsStore();

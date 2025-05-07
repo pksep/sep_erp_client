@@ -1,5 +1,5 @@
 <template>
-  <YTableNew class="table-company" @unmount-scroll="callPagination">
+  <YTableNew ref="table" class="table-company" @unmount-scroll="callPagination">
     <template #colspan>
       <col width="52" />
 
@@ -15,7 +15,7 @@
     <template #head>
       <YHeadTableRowNew>
         <YTableTh class="table-company__th">
-          <div class="table-yui-kit__wrapper">
+          <div class="table-company__wrapper">
             <YCheckbox
               size="small"
               @update:modelValue="checked => checkCompaniesAll(checked)"
@@ -48,12 +48,12 @@
       <YTableRowNew
         v-for="company in state.allCompanies"
         :key="company.id"
-        class="table-yui-kit__tr"
+        class="table-company__tr"
         @dblclick="openCompanyInfo(company.id)"
         @click="checkCompany(company.id)"
       >
-        <YTableTd>
-          <div class="table-yui-kit__wrapper">
+        <YTableTd class="table-company__td">
+          <div class="table-company__wrapper">
             <YCheckbox
               size="small"
               @update:modelValue="checkCompany(company.id)"
@@ -62,18 +62,18 @@
           </div>
         </YTableTd>
 
-        <YTableTd>
+        <YTableTd class="table-company__td">
           {{ company.inn }}
         </YTableTd>
 
-        <YTableTd>
+        <YTableTd class="table-company__td">
           {{ company.name
           }}<span class="warning-block small" v-if="company.attention">
             <YIcon name="alert-triangle" width="16" height="16" />
           </span>
         </YTableTd>
 
-        <YTableTd>
+        <YTableTd class="table-company__td">
           <div class="badges">
             <YBadges
               v-if="company.type.includes(EnumCompanyType.buyer)"
@@ -105,7 +105,7 @@
           </div>
         </YTableTd>
 
-        <YTableTd>
+        <YTableTd class="table-company__td">
           {{ dateToFormat(company.createdAt) }}
         </YTableTd>
       </YTableRowNew>
@@ -121,11 +121,12 @@
 </template>
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { useCompanyStore } from '@/stores/company';
 import { dateToFormat, EnumCompanyType } from '@sep-erp-server/zod-shared';
 import { ITableCompanyProps } from '@/views/Company/interfaces/interface';
+import { TableNew } from 'sep-yui';
 
 const companyStore = useCompanyStore();
 
@@ -151,7 +152,7 @@ const state = reactive({
   params: null
 });
 
-const tbodyRef = ref<HTMLTableSectionElement | null>(null);
+const tableRef = useTemplateRef<InstanceType<typeof TableNew> | null>('table');
 
 const isChecked = (id: number) => state.checkedIds.includes(id);
 
@@ -224,9 +225,28 @@ const openCompanyInfo = (id: number) => {
   state.showModal = true;
 };
 
+const checkFirstOpenTable = async (): Promise<void> => {
+  if (tableRef.value) {
+    const clientHeight = tableRef.value.$el.clientHeight;
+
+    const children = tableRef.value.$el.querySelectorAll('.table-company__tr');
+    const tr = children[0];
+
+    if (tr) {
+      const rect = tr.getBoundingClientRect();
+
+      const totalHeight = rect.height * children.length;
+      if (totalHeight < clientHeight) {
+        await paginationFetch();
+      }
+    }
+  }
+};
+
 onMounted(async () => {
   state.loader = true;
   await updateData();
+  await checkFirstOpenTable();
   state.loader = false;
   state.params = JSON.parse(JSON.stringify(props.params));
 });
@@ -244,12 +264,19 @@ watch(
 <style scoped>
 @import url('@/assets/style/base-pagination-table-globals.css');
 
-.table-yui-kit__wrapper {
+.table-company {
+  color: #1d2433;
+}
+.table-company__wrapper {
   display: flex;
   justify-content: center;
 }
 
 .table-company__th {
   --th-vertical-padding: 19px;
+}
+
+.table-company__td {
+  --td-vertical-padding: 10px;
 }
 </style>
