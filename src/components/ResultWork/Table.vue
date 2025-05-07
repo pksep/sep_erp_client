@@ -279,7 +279,20 @@
                 class="table-yui-kit__td"
                 data-testid="ResultWork-TbodyRow-Image"
               >
-                <YPicture />
+                <div>
+                  <img
+                    class="result-work-table__image"
+                    v-if="isImage(getAvatar(mark)?.path)"
+                    :src="PATH_TO_FILE_CDN + getAvatar(mark)?.path"
+                    :alt="getAvatar(mark)?.alt || 'Enitity Image'"
+                  />
+                  <img
+                    class="result-work-table__image"
+                    v-else
+                    src="@/assets/img/no-content-middle.png"
+                    alt="No content"
+                  />
+                </div>
               </td>
               <td
                 class="table-yui-kit__td"
@@ -295,7 +308,7 @@
                 @click.stop="openModalEntity(mark)"
                 @dblclick.stop="openModalEntity(mark)"
               >
-                <div class="table-yui-kit__wrapper">
+                <div class="result-work__table-designation">
                   {{ mark.entity?.designation || mark.entity?.articl }}
                 </div>
               </td>
@@ -416,12 +429,14 @@ import ModalDescription from '@/UI/ModalDescription.vue';
 import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 
 import { ONE_DAY, getDefaultDate } from '@/utils';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import getUTCDate from '@/utils/date/get-utc-date';
 
 import {
   ActionEntityTypes,
   dateToFormat,
-  OperationTime,
+  isImage,
+  OperationTime
 } from '@sep-erp-server/zod-shared';
 import type { IRangeForDatePicker } from 'sep-yui';
 import type {
@@ -431,8 +446,14 @@ import type {
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import { useCbedStore } from '@/stores/cbed';
+import { useDetalStore } from '@/stores/detal';
+import { useProductStore } from '@/stores/product';
 
 const marksStore = useMarkStore();
+const cbedStore = useCbedStore();
+const detalStore = useDetalStore();
+const productStore = useProductStore();
 
 const props = defineProps<IResultWorkTableProps>();
 
@@ -443,6 +464,11 @@ const state = reactive({
   description: '',
   searchData: '',
   openPopover: {},
+  avas: {
+    [ActionEntityTypes.cbed]: [],
+    [ActionEntityTypes.detal]: [],
+    [ActionEntityTypes.product]: []
+  },
   dateRange: {
     start: null,
     end: null
@@ -534,6 +560,7 @@ const updateData = async (dataObject?: any): Promise<void> => {
     selectTypeOperation: dataObject?.typeOperation,
     dateRange: { ...state.dateRange }
   });
+  await fullAvatarsImage();
 };
 
 const paginationFetch = async () => {
@@ -583,6 +610,66 @@ const unmountEntityModal = (): void => {
     [ActionEntityTypes.cbed]: false,
     [ActionEntityTypes.detal]: false
   };
+};
+
+const getAvatar = (mark): { path: string; alt: string } | null => {
+  if (!mark.entity || !mark.entityType) return null;
+  const entity = state.avas[mark.entityType]?.find(
+    item => item.id === mark.entity?.id
+  );
+  if (entity) {
+    return {
+      path: entity.path,
+      alt: entity.alt
+    };
+  }
+  return null;
+};
+
+const fullAvatarsImage = async (): Promise<void> => {
+  for (const mark of state.getMarks) {
+    switch (mark.entityType) {
+      case ActionEntityTypes.cbed: {
+        const cbed = await cbedStore.getOneCbEdById({ id: mark?.entity?.id });
+        if (cbed) {
+          state.avas[mark.entityType].push({
+            id: cbed.id,
+            path: cbed.ava_path,
+            alt: cbed.name
+          });
+        }
+        break;
+      }
+      case ActionEntityTypes.detal: {
+        const detal = await detalStore.getOneDetal({
+          id: mark?.entity?.id
+        });
+        if (detal) {
+          state.avas[mark.entityType].push({
+            id: detal.id,
+            path: detal.ava_path,
+            alt: detal.name
+          });
+        }
+        break;
+      }
+      case ActionEntityTypes.product: {
+        const product = await productStore.getAllProductByIdLight(
+          mark?.entity?.id
+        );
+        if (product) {
+          state.avas[mark.entityType].push({
+            id: product.id,
+            path: product.ava_path,
+            alt: product.name
+          });
+        }
+        break;
+      }
+      default:
+        break;
+    }
+  }
 };
 
 onMounted(async () => {
@@ -752,7 +839,7 @@ col.result-work__table-tr2__col-type {
 }
 
 col.result-work__table-tr2__col-designation {
-  width: 110px;
+  width: 120px;
 }
 
 col.result-work__table-tr2__col-name {
@@ -761,6 +848,15 @@ col.result-work__table-tr2__col-name {
 
 col.result-work__table-tr2__col-count {
   width: 70px;
+}
+
+img.result-work-table__image {
+  object-fit: contain;
+  max-width: 100%;
+}
+
+.result-work__table-designation {
+  text-align: center;
 }
 
 .link {

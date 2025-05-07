@@ -123,7 +123,6 @@ const selectUser = (): void => {
   state.openModal = true;
 };
 
-
 watch(
   () => state.choosenUsers,
   newValue => {
