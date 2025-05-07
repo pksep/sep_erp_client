@@ -509,7 +509,6 @@ watch(
 );
 
 const updateData = async (dataObject?: any): Promise<void> => {
-        console.log(state.dateRange)
   await marksStore.fetchResultWorkMarks({
     page: state.page,
     searchString: state.searchData,
