@@ -3,7 +3,6 @@
     class="user-table-list-new"
     :class="$attrs.class"
     @unmount-scroll="unmountsScroll"
-    @unmount-intersection="unmountsIntersection"
     is-show-vertical-scroll
   >
     <template #head>
@@ -83,10 +82,6 @@ const state = reactive<{
 
 const unmountsScroll = (e: Event): void => {
   emit('unmount-scroll', e);
-};
-
-const unmountsIntersection = (): void => {
-  emit('unmount-intersaction');
 };
 
 const unmountsChooseUser = (id: number): void => {
