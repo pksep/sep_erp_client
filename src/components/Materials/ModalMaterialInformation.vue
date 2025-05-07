@@ -4,9 +4,10 @@
     @close="closeModal"
     class="short-information__modal"
   >
+    <ModalLoader v-if="state.loader" />
     <section
       class="short-information"
-      v-if="state.getOneMaterial && state.getOneMaterial?.name"
+      v-else-if="state.getOneMaterial && state.getOneMaterial?.name"
     >
       <h3 class="short-information__headings">
         Краткая информация об материале
@@ -131,7 +132,7 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
 import GeneralTableProvider from '@/components/BaseProvider/GeneralTableProvider.vue';
 import TableDocument from '@/components/FileBase/TableDocument.vue';
-import { computed, onMounted, reactive, ref, watchEffect, watch } from 'vue';
+import { onMounted, reactive, ref, watchEffect, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
 import Accessory from '@/components/Accessory/Accessory.vue';
@@ -140,6 +141,7 @@ import type {
   IModalMaterialInformationEmits
 } from '@/components/Materials/interfaces/interfaces';
 import { checkIsArrayExist } from '@/utils';
+import ModalLoader from '@/UI/ModalLoader.vue';
 
 const materialStore = useMaterialStore();
 const router = useRouter();
@@ -155,8 +157,9 @@ const state = reactive({
   showProvidersEq: false,
   keyProvidersModalEq: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
-  getOneMaterial: computed(() => materialStore.getOneMaterial),
-  getAccessoryFields: null
+  getOneMaterial: null,
+  getAccessoryFields: null,
+  loader: false
 });
 
 const mediaSliderRef = ref(null);
@@ -190,17 +193,25 @@ onMounted(async () => {
 
   state.openModal = props.openModal || true;
 
-  await materialStore.fetchGetOneMaterial({
+  state.loader = true;
+
+  const material = await materialStore.fetchGetOneMaterial({
     id: props.id,
     light: false
   });
 
-  const { documents } = await materialStore.getIncludeForMaterial({
-    id: props.id,
-    includes: ['documents']
-  });
+  if (material) {
+    const { documents } = await materialStore.getIncludeForMaterial({
+      id: props.id,
+      includes: ['documents']
+    });
 
-  state.getOneMaterial.documents = documents ? documents : [];
+    state.getOneMaterial = material;
+    state.getOneMaterial.documents = documents ? documents : [];
+  } else {
+    closeModal();
+  }
+  state.loader = false;
 });
 </script>
 
