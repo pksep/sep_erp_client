@@ -643,7 +643,14 @@ onMounted(async () => {
     } else {
       state.childrens = [parentShipment];
     }
-    state.parentShipment = parentShipment;
+    if (parentShipment) {
+      state.parentShipment = parentShipment;
+      state.date_order = parentShipment.date_order;
+      state.date_shipments = parentShipment.date_shipments;
+      state.date_by_urgency = parentShipment.date_by_urgency;
+      state.selectedCompany = parentShipment.company;
+      state.description = parentShipment.description;
+    }
   }
   state.loader = false;
 });
