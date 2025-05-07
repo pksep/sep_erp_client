@@ -603,7 +603,10 @@ const fetchSave = async (child = [], shId = state.shipments.id) => {
   state.formData.append('responsible_user_id', state.responsibleUser?.id || '');
   state.formData.append('creater_user_id', state.createrUser?.id || '');
   state.formData.append('childrens', JSON.stringify(child));
-  state.formData.append('docs', JSON.stringify(state.documentsData));
+  state.formData.append(
+    'docs',
+    JSON.stringify(state.documentsData.map(d => d.id))
+  );
 
   state.loader = true;
   const saveResult = await shipmentsStore.fetchCreateShComplit(state.formData);
