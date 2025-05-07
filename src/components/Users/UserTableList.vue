@@ -16,9 +16,8 @@
             data-testid="UserTableList-Thead-TableRow"
           >
             <th
-              class="table-yui-kit__th colored user-table-list__th"
+              class="table-yui-kit__th colored user-table-list__th user-table-list__checkbox"
               data-testid="UserTableList-Thead-Checkbox"
-              width="8%"
             >
               <YCheckbox
                 v-if="!props.getOne"
@@ -29,22 +28,19 @@
               />
             </th>
             <th
-              class="table-yui-kit__th colored"
-              width="17%"
+              class="table-yui-kit__th colored user-table-list__table_number"
               data-testid="UserTableList-Thead-TabelNumber"
             >
               Табельный номер
             </th>
             <th
-              class="table-yui-kit__th colored"
-              width="35%"
+              class="table-yui-kit__th colored user-table-list__table_job-title"
               data-testid="UserTableList-Thead-JobTitle"
             >
               Должность
             </th>
             <th
-              class="table-yui-kit__th colored"
-              width="45%"
+              class="table-yui-kit__th colored user-table-list__table_job-full-name"
               data-testid="UserTableList-Thead-FullName"
             >
               ФИО
@@ -231,7 +227,8 @@ const getCheckUser = (val: boolean, user): void => {
       {
         id: user.id,
         tabel: user.tabel,
-        login: user.login
+        login: user.login,
+        initial: user.initial
       }
     ];
     return;
@@ -318,7 +315,8 @@ const returnUsers = (): void => {
     .map(userRef => ({
       id: userRef.id,
       tabel: userRef.tabel,
-      login: userRef.login
+      login: userRef.login,
+      initial: userRef.initial
     }));
 
   state.selectUsers = paginateItems;
@@ -360,8 +358,8 @@ onMounted(async () => {
 }
 
 .user-table-list__scroll-table {
-  height: calc(100vh - 445px);
-  overflow-y: auto;
+  height: calc(100vh - 380px);
+  overflow: auto;
   background: var(--white);
 }
 
@@ -412,5 +410,20 @@ input {
 
 .modal-list-user__section-button-add {
   margin-top: -5px;
+}
+
+table.table-yui-kit {
+  th.user-table-list__checkbox {
+    width: 52px;
+  }
+  th.user-table-list__table_number {
+    width: 120px;
+  }
+  th.user-table-list__table_job-title {
+    width: 250px;
+  }
+  th.user-table-list__table_job-full-name {
+    width: 285px;
+  }
 }
 </style>

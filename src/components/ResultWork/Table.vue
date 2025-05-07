@@ -15,6 +15,7 @@
             <template v-for="i in 6" :key="i">
               <col />
             </template>
+            <col class="result-work__table-tr2__col-image" />
             <col class="result-work__table-tr2__col-type" />
             <col class="result-work__table-tr2__col-designation" />
             <col class="result-work__table-tr2__col-name" />
@@ -71,7 +72,7 @@
               <th
                 class="table-yui-kit__th colored table-yui-kit__th_essense"
                 data-testid="ResultWork-TheadRow1-Essence"
-                colspan="4"
+                colspan="5"
               >
                 Сущность
               </th>
@@ -102,6 +103,13 @@
               class="table-yui-kit__tr result-work__table-tr2"
               data-testid="ResultWork-Thead-Row2"
             >
+              <th
+                class="table-yui-kit__th table-yui-kit__th_no-rounded colored"
+                data-testid="ResultWork-TheadRow2-Image"
+                scope="col"
+              >
+                Изображение
+              </th>
               <th
                 class="table-yui-kit__th table-yui-kit__th_no-rounded colored"
                 data-testid="ResultWork-TheadRow2-Type"
@@ -168,6 +176,7 @@
                 <AbbreviatedText
                   short="Подг. вр., Н.Ч."
                   full="Подготовительное время Н.Ч."
+                  position="bottom-right"
                 />
               </th>
               <th
@@ -196,7 +205,7 @@
             <tr class="table-yui-kit__tr table-yui-kit__tr-search">
               <th
                 class="table-yui-kit__th table-yui-kit__td-search"
-                colspan="17"
+                colspan="18"
               >
                 <YSearch
                   class="table-yui-kit__td-search__input"
@@ -266,7 +275,12 @@
               >
                 {{ mark.operation?.full_name }}
               </td>
-
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-Image"
+              >
+                <YPicture />
+              </td>
               <td
                 class="table-yui-kit__td"
                 data-testid="ResultWork-TbodyRow-Type"
@@ -286,8 +300,10 @@
                 </div>
               </td>
               <td
-                class="table-yui-kit__td"
+                class="table-yui-kit__td link"
                 data-testid="ResultWork-TbodyRow-Name"
+                @click.stop="openModalEntity(mark)"
+                @dblclick.stop="openModalEntity(mark)"
               >
                 {{ mark?.entity?.name }}
               </td>
@@ -405,7 +421,7 @@ import getUTCDate from '@/utils/date/get-utc-date';
 import {
   ActionEntityTypes,
   dateToFormat,
-  OperationTime
+  OperationTime,
 } from '@sep-erp-server/zod-shared';
 import type { IRangeForDatePicker } from 'sep-yui';
 import type {
@@ -725,6 +741,10 @@ table.table-yui-kit th.table-yui-kit__td-search {
 
 table.table-yui-kit td.table-yui-kit__td:first-child {
   overflow: visible;
+}
+
+col.result-work__table-tr2__col-image {
+  width: 117px;
 }
 
 col.result-work__table-tr2__col-type {

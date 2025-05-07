@@ -123,6 +123,17 @@ const selectUser = (): void => {
   state.openModal = true;
 };
 
+
+watch(
+  () => state.choosenUsers,
+  newValue => {
+    const valueNumbers = newValue.map(item => Number(item));
+    if (valueNumbers.length > 0 && state.obj.userIds != valueNumbers) {
+      state.obj.userIds = valueNumbers;
+    }
+  }
+);
+
 const clearResponsibleUser = (): void => {
   state.userInitials = [];
   state.selectTypeOperation = 'Все';
@@ -144,7 +155,8 @@ const selectOperation = (val: string): void => {
 const unmountUser = (user: TCroppedUser[]): void => {
   state.userInitials = user.map(value => ({
     key: String(value.id),
-    value: value.login
+    value: value.login,
+    hint: value.initial
   }));
   state.choosenUsers = user.map(item => String(item.id));
   state.obj.userIds = user.map(item => item.id);
