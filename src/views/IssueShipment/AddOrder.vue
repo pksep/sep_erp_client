@@ -128,7 +128,7 @@
               <span class="title">Основание:</span>
               <span class="title" v-if="!state.base">-</span>
               <span v-else class="link" @click="handleOpenModalDocument">{{
-                state.base
+                toShortText(state.base)
               }}</span>
             </div>
           </div>
@@ -237,7 +237,7 @@ import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { showMessage } from '@/utils';
+import { showMessage, toShortText } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
@@ -348,6 +348,13 @@ watch(
   () => state.getOneShipments,
   val => {
     if (!val) return false;
+  }
+);
+
+watch(
+  () => state.documentsData,
+  () => {
+    state.base = state.documentsData.find(doc => doc.ava)?.name || '';
   }
 );
 

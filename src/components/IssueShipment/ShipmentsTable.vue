@@ -17,7 +17,12 @@
               id="check"
               width="50"
             >
-              {{ ' ' }}
+              <YCheckbox
+                size="small"
+                :disabled="isDisableCheckedAll()"
+                @update:model-value="checked => handleCheckAll(checked)"
+                :model-value="isCheckedAll()"
+              />
             </th>
             <th class="table-yui-kit__th colored" id="check" width="26">
               {{ ' ' }}
@@ -112,9 +117,10 @@
               <YCheckbox
                 v-else
                 type="checkbox"
-                :modelValue="isChecked(shipments.id)"
-                @update:modelValue="checkShipments(shipments)"
+                :model-value="isChecked(shipments.id)"
+                @update:model-value="checkShipments(shipments)"
                 @click.stop
+                :disabled="shipments.status === 'Отгружено'"
               />
             </td>
             <td
@@ -623,6 +629,31 @@ const checkShipments = (shipment: ModelShipments) => {
     state.selectedShipments = [
       ...state.selectedShipments.filter(p => p.id !== shipment.id)
     ];
+  }
+
+  emit('select', state.selectedShipments);
+};
+
+const isDisableCheckedAll = () => {
+  return (
+    state.getShipments.filter(sh => sh.status !== 'Отгружено').length === 0
+  );
+};
+
+const isCheckedAll = () => {
+  return (
+    state.getShipments.filter(sh => sh.status !== 'Отгружено').length ===
+      state.selectedShipments.length && state.selectedShipments.length > 0
+  );
+};
+
+const handleCheckAll = (checked: boolean) => {
+  if (checked) {
+    state.selectedShipments = state.getShipments.filter(
+      sh => sh.status !== 'Отгружено'
+    );
+  } else {
+    state.selectedShipments = [];
   }
 
   emit('select', state.selectedShipments);

@@ -1345,9 +1345,9 @@
     />
     <ModalShipments
       :key="state.key_modal_shipments"
-      v-if="state.shipments_id"
-      :id_shipments="state.shipments_id"
-      :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalShipments${state.shipments_id}`"
+      v-if="state.shipmentsId"
+      :id_shipments="state.shipmentsId"
+      :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalShipments${state.shipmentsId}`"
     />
     <ModalWorker
       :select-stock-order-id="state.select_worker_id"
@@ -1457,7 +1457,7 @@ const state = reactive({
   keyOperationPathAssembly: null,
 
   key_modal_shipments: null,
-  shipments_id: null,
+  shipmentsId: null,
 
   select_worker_id: null,
   key_worker: null,
@@ -1674,7 +1674,7 @@ const getPrecentDone = (item: any, type: ActionEntityTypes): string => {
 
 const openShipments = (_id: number): void => {
   state.key_modal_shipments = random(1, 999);
-  state.shipments_id = _id;
+  state.shipmentsId = _id;
 };
 
 const getBuyer = (buyerId: number): string => {
