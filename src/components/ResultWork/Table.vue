@@ -400,6 +400,8 @@ import ModalDescription from '@/UI/ModalDescription.vue';
 import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 
 import { ONE_DAY, getDefaultDate } from '@/utils';
+import getUTCDate from '@/utils/date/get-utc-date';
+
 import {
   ActionEntityTypes,
   dateToFormat,
@@ -476,9 +478,9 @@ const wrapDate = (
   const defaultDate = getDefaultDate();
   return {
     start: dateRange?.start
-      ? new Date(dateRange?.start?.getTime() + ONE_DAY)
+      ? getUTCDate(new Date(dateRange?.start?.getTime() + ONE_DAY))
       : defaultDate.start,
-    end: dateRange?.end || defaultDate.end
+    end: getUTCDate(new Date(dateRange?.end.setHours(0, 0, 0, 0)))
   };
 };
 
@@ -507,6 +509,7 @@ watch(
 );
 
 const updateData = async (dataObject?: any): Promise<void> => {
+        console.log(state.dateRange)
   await marksStore.fetchResultWorkMarks({
     page: state.page,
     searchString: state.searchData,
@@ -553,7 +556,6 @@ const printPage = (): void => {
 
 const openModalEntity = (mark): void => {
   state.selectEntityId = mark?.entity?.id;
-  console.log(mark.entity);
   state.showModal[mark.entityType] = true;
 };
 

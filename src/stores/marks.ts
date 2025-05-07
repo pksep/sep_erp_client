@@ -11,6 +11,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { IGetResultWorksPagination } from './interfaces/mark/result-work.interface';
 import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
+import getUTCDate from '@/utils/date/get-utc-date';
 
 export const useMarkStore = defineStore('mark', {
   state: () => ({
@@ -70,7 +71,7 @@ export const useMarkStore = defineStore('mark', {
       const result = await res.json();
       return result;
     },
-    async fetchCreateMarks(data: CreateMarkDto & { date_build: Date }) {
+    async fetchCreateMarks(data: CreateMarkDto) {
       console.log('get-a-data', data);
       const res = await Req(`api/marks/mark`, {
         method: 'post',
@@ -78,7 +79,10 @@ export const useMarkStore = defineStore('mark', {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ ...data, date_build: new Date(data.date_build) })
+        body: JSON.stringify({
+          ...data,
+          date_build: getUTCDate(new Date(data.date_build))
+        })
       });
       if (res.ok) return await res.json();
       return false;
