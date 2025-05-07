@@ -233,4 +233,8 @@ onUnmounted(() => {
 .dolzn-user__button:first-child :deep(svg) {
   display: flex;
 }
+
+.dolzn-user__table {
+  max-height: calc(100vh - 207px);
+}
 </style>

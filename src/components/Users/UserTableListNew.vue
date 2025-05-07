@@ -132,15 +132,15 @@ watch(
 }
 
 .user-table-list-new__cell:first-child {
-  width: 19.858156028%;
+  width: 80px;
 }
 
 .user-table-list-new__cell:nth-child(2) {
-  width: 33.687943262%;
+  width: 135px;
 }
 
 .user-table-list-new__cell:nth-child(3) {
-  width: 46.453900709%;
+  width: 186px;
 }
 
 .user-table-list-new__search {
