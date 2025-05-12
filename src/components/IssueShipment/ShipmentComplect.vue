@@ -1,8 +1,16 @@
 <template>
   <div :data-testid="props.dataTestid">
     <div :data-testid="`${props.dataTestid}-Block`">
-      <h3 :data-testid="`${props.dataTestid}-Header-Editor`" v-if="props.inEditor" class="in-editor">Комплектация</h3>
-      <h3 :data-testid="`${props.dataTestid}-Header-Order`" v-else>Комплектация заказа {{ props.selectProduct?.articl }}</h3>
+      <h3
+        :data-testid="`${props.dataTestid}-Header-Editor`"
+        v-if="props.inEditor"
+        class="in-editor"
+      >
+        Комплектация
+      </h3>
+      <h3 :data-testid="`${props.dataTestid}-Header-Order`" v-else>
+        Комплектация заказа {{ props.selectProduct?.articl }}
+      </h3>
       <YButton
         :data-testid="`${props.dataTestid}-Button-Full`"
         class="specification__btns-full"
@@ -27,17 +35,22 @@
         v-if="!props.inEditor"
       >
         <template #left-icon>
-          <YIcon :data-testid="`${props.dataTestid}-Printer-Icon`" width="16" height="16" name="printer" />
+          <YIcon
+            :data-testid="`${props.dataTestid}-Printer-Icon`"
+            width="16"
+            height="16"
+            name="printer"
+          />
         </template>
         Печать
       </YButton>
     </div>
   </div>
-    <ModalComplect
-      :data-testid="`${props.dataTestid}-Modal-Complect`"
-      v-if="state.showComplectModal"
-      :type="ActionEntityTypes.product"
-      :id="props.selectProduct?.id"
+  <ModalComplect
+    :data-testid="`${props.dataTestid}-Modal-Complect`"
+    v-if="state.showComplectModal"
+    :type="ActionEntityTypes.product"
+    :id="props.selectProduct?.id"
     @unmount="state.showComplectModal = false"
   />
 </template>

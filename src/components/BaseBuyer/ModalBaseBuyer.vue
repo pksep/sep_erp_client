@@ -64,7 +64,9 @@ import type { IModalBaseBuyerProps } from './interfaces/interfaces';
 
 const emits = defineEmits(['unmount']);
 
-const props = defineProps<IModalBaseBuyerProps>();
+const props = withDefaults(defineProps<IModalBaseBuyerProps>(),{
+    dataTestid: 'ModalBaseBuyer'
+});
 
 const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
   useModal(emits);

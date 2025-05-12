@@ -472,7 +472,9 @@
           :data-testid="`${props.dataTestid}-Accordion-BuyersMaterial`"
         >
           <template v-slot:summary>
-            <h3 :data-testid="`${props.dataTestid}-AccordionBuyersMaterial-Title`">
+            <h3
+              :data-testid="`${props.dataTestid}-AccordionBuyersMaterial-Title`"
+            >
               Покупные материалы ({{ state.materials.two.length }})
             </h3>
           </template>
