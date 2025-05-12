@@ -37,27 +37,33 @@
       @unmount-scroll="unmountScroll"
     />
 
-    <OrderModal
-      :type="state.typeModal"
+    <ModalWorker
+      :select-stock-order-id="state.enityId"
+      :open="state.isShowStorageModal"
+      :data-testid="`ModalShipmentsToIzed-ModalWorker${state.enityId}`"
+      @unmount-close="unmountCloseStorageModal"
+    />
+
+    <ModalShipments
       :open="state.isShowShipemntModal"
-      @unmount-close="closeShipmentsModal"
+      :id_shipments="state.enityId"
+      @close="unmountCloseShipemntModal"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ActionsEnum } from '@/layouts/enums/enums';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
+import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import Chip from '@/UI/Chips/Chip.vue';
 import useOrderShipments from '@/UI/OrderFilter/extension/use-order-shipments';
 import useOrderStorage from '@/UI/OrderFilter/extension/use-order-storage';
 import {
   IOrderFilterProps,
   IOrderFilterSettingsEmit,
-  IOrderFilterTableItem,
-  TOrderModalType
+  IOrderFilterTableItem
 } from '@/UI/OrderFilter/interface';
 import OrderFilterTable from '@/UI/OrderFilter/OrderFilterTable.vue';
-import OrderModal from '@/UI/OrderFilter/OrderModal.vue';
 import { OrderTypeEnum } from '@sep-erp-server/zod-shared';
 import { useTemplateRef } from 'vue';
 import { computed, onMounted, reactive, watch } from 'vue';
@@ -118,15 +124,14 @@ const settingsRef = useTemplateRef<HTMLElement | null>('settingsRef');
 
 const state = reactive<{
   selectedIds: number[];
-  shipmentsId: number | null;
-
+  enityId: number | null;
   isShowShipemntModal: boolean;
-  typeModal: TOrderModalType;
+  isShowStorageModal: boolean;
 }>({
   selectedIds: props.selectedIds || [],
-  shipmentsId: null,
+  enityId: null,
   isShowShipemntModal: false,
-  typeModal: ActionsEnum.show
+  isShowStorageModal: false
 });
 
 const orderType = defineModel<OrderTypeEnum>({
@@ -134,7 +139,16 @@ const orderType = defineModel<OrderTypeEnum>({
 });
 
 const unmountClick = (id: number): void => {
-  state.shipmentsId = id;
+  state.enityId = id;
+  console.log(id);
+
+  if (orderType.value === OrderTypeEnum.buyer) {
+    showShipmentModal();
+  }
+
+  if (orderType.value === OrderTypeEnum.sclad) {
+    showStorageModal();
+  }
 };
 
 const unmountSelect = (ids: number[]): void => {
@@ -158,8 +172,20 @@ const unmountSearch = (value: string): void => {
   }
 };
 
-const closeShipmentsModal = (): void => {
+const unmountCloseStorageModal = (): void => {
+  state.isShowStorageModal = false;
+};
+
+const unmountCloseShipemntModal = (): void => {
   state.isShowShipemntModal = false;
+};
+
+const showStorageModal = (): void => {
+  if (state.enityId) state.isShowStorageModal = true;
+};
+
+const showShipmentModal = (): void => {
+  if (state.enityId) state.isShowShipemntModal = true;
 };
 
 watch(orderType, async () => {

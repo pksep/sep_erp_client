@@ -181,7 +181,14 @@
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader.vue';
-import { computed, onBeforeMount, onMounted, onUnmounted, reactive } from 'vue';
+import {
+  computed,
+  onBeforeMount,
+  onMounted,
+  onUnmounted,
+  reactive,
+  watch
+} from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import { IModalShipmentsProps } from '@/components/IssueShipment/interfaces/interfaces';
@@ -242,10 +249,6 @@ const state = reactive({
 
     return str;
   })
-});
-
-onMounted(() => {
-  state.openModal = true;
 });
 
 const handleOpenModalDocument = () => {
@@ -350,7 +353,7 @@ const handleShip = () => {
   state.showShipModal = true;
 };
 
-onBeforeMount(async () => {
+const loadData = async () => {
   state.loader = true;
   try {
     if (!props.id_shipments) {
@@ -363,6 +366,22 @@ onBeforeMount(async () => {
   }
 
   state.loader = false;
+};
+
+watch(
+  () => props.open,
+  async () => {
+    if (props.open) await loadData();
+    state.openModal = props.open;
+  }
+);
+
+onBeforeMount(async () => {
+  await loadData();
+});
+
+onMounted(() => {
+  state.openModal = true;
 });
 
 onUnmounted(() => {
