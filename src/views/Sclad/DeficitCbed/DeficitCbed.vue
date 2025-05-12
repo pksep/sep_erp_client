@@ -4,6 +4,8 @@
       {{ $tt('sclad.assemblies') }}
     </template>
     <template #default>
+      <OrderFilter @unmount-select="orderFiltering" />
+      <!-- @unmount-type="" -->
       <div class="deficit-cbed__filters" data-testid="DeficitCbed-Filters">
         <YFilterTag
           data-testid="DeficitCbed-Filters-Status"
@@ -294,6 +296,7 @@ import { showMessage } from '@/utils/';
 import { handleScroll } from '@/utils/pagination';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
+import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
@@ -410,6 +413,14 @@ const getCheck = (val: boolean, entity: ModelCbed): void => {
     );
     return;
   }
+};
+
+const orderFiltering = (ids: number[]): void => {
+  state.shipmentId = ids[0];
+  clearPaginationData()
+  fetchDeficit().catch(error => {
+    console.error(error);
+  });
 };
 
 const transformToClasses = (str: string): string => {
@@ -547,6 +558,7 @@ const fetchDeficit = async (
     deficit: state.selectEnumDeficit
   }
 ) => {
+    console.log(state.shipmentId)
   return await cbedStore.fetchPaginateDeficit({
     page: state.currentPage,
     statusWorking: status.working,
@@ -645,6 +657,7 @@ onBeforeUnmount(() => {
   display: grid;
   gap: 10px;
   --base-page-font-size: 16px;
+
   & .deficit-cbed__start-button {
     justify-self: end;
   }
@@ -696,6 +709,7 @@ table.table-yui-kit
   > tbody.deficit-cbed__tbody
   > tr.table-yui-kit__tr:nth-child(2n) {
   --background: var(--blue15);
+
   &:hover {
     --background: var(--blue11);
   }
@@ -704,8 +718,10 @@ table.table-yui-kit
 table.table-yui-kit td.td-popover {
   overflow: visible;
   padding-inline: 4px;
+
   & :deep(.popover-yui-kit__wrapper) {
     color: var(--grey4);
+
     &:hover,
     &.active-yui-kit {
       color: var(--border-blue);
@@ -718,6 +734,7 @@ table.table-yui-kit td.td-popover {
   font-size: 14px;
   max-height: 30px;
   --background: var(--blue15);
+
   & :deep(.input-yui-kit__input) {
     font-size: 14px !important;
     padding-block: 5px;
@@ -726,43 +743,55 @@ table.table-yui-kit td.td-popover {
 
 table.table-yui-kit {
   width: 100%;
+
   & th.deficit-cbed__th-checkbox {
     width: 50px;
   }
+
   & th.deficit-cbed__th-popover {
     width: 28px;
   }
+
   & th.deficit-cbed__th-number {
     width: 68px;
   }
+
   & th.deficit-cbed__th-designation {
     width: 140px;
   }
+
   & th.deficit-cbed__th-name {
     width: 260px;
   }
+
   & th.deficit-cbed__th-dueDate,
   th.deficit-cbed__th-plannedDeliveryDate {
     width: 100px;
   }
+
   & th.deficit-cbed__th-deficit {
     width: 90px;
   }
+
   & th.deficit-cbed__th-potentialStock,
   th.deficit-cbed__th-stock,
   th.deficit-cbed__th-minStock,
   th.deficit-cbed__th-recommendedStock {
     width: 85px;
   }
+
   & th.deficit-cbed__th-status {
     width: 101px;
   }
+
   & th.deficit-cbed__th-timeNormPerUnit {
     width: 145px;
   }
+
   & th.deficit-cbed__th-qwq {
     width: 80px;
   }
+
   & th.deficit-cbed__th-orderedForProduction,
   th.deficit-cbed__th-actualStock {
     width: 125px;
