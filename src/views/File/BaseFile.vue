@@ -73,7 +73,7 @@
       />
     </div>
     <ModalOpenFile
-      v-if="state.showModalOpenFile"
+      v-if="state.itemFiles && state.showModalOpenFile"
       :parametrs="state.itemFiles"
       editable
       @unmount="unmount"
@@ -154,6 +154,7 @@ const changeBannedFilterType = (val: FileCategory | null): void =>
 const getFilesToClick = (file): void => {
   state.isDisabled = false;
   if (file.id !== state.itemFiles?.id) {
+    state.itemFiles = null;
     filesStore.fetchFileById(file.id).then(res => {
       state.itemFiles = { ...res, type_open_modal: 'edit' };
       state.nodeTableKey = random(5, 999);

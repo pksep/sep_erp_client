@@ -2,6 +2,7 @@
   <ModalRight
     class="modal-equipment"
     :data-testid="dataTestid"
+    :open
     width="589px"
     @unmount-close="handleCancel"
   >

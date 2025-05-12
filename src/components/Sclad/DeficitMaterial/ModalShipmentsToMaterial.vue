@@ -96,9 +96,9 @@
   </div>
   <ModalShipments
     :key="state.key_modal_shipments"
-    v-if="state.shipments_id"
-    :id_shipments="state.shipments_id"
-    :data-testid="`ModalShipmentsToMaterial-ModalShipments${state.shipments_id}`"
+    v-if="state.shipmentsId"
+    :id_shipments="state.shipmentsId"
+    :data-testid="`ModalShipmentsToMaterial-ModalShipments${state.shipmentsId}`"
   />
   <ModalWorker
     :select-stock-order-id="state.select_worker_id"
@@ -126,7 +126,7 @@ const props = withDefaults(defineProps<IModalShipmentsToMaterialProps>(), {});
 
 const state = reactive({
   key_modal_shipments: random(1, 999),
-  shipments_id: null,
+  shipmentsId: null,
 
   select_worker_id: null,
   key_worker: random(1, 999),
@@ -145,7 +145,7 @@ const state = reactive({
 
 const openShipments = id => {
   state.key_modal_shipments = random(1, 999);
-  state.shipments_id = id;
+  state.shipmentsId = id;
 };
 
 onMounted(async () => {
