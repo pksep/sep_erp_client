@@ -2,7 +2,6 @@
   <YModal
     class="modal-right right-menu-modal"
     v-bind="props"
-    :open="state.openModal"
     @close="$emit('unmount-close')"
   >
     <div class="modal-right__content">

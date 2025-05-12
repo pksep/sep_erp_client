@@ -350,7 +350,7 @@
         :users="state.getUsers"
         :type-entity="state.typeEntity"
         :type-operation="state.currentOperation"
-        v-if="state.isShowModal"
+        :open="state.isShowModal"
         @unmount-close="handleClose"
         @unmount-save="handleSave"
       >
@@ -358,7 +358,7 @@
       </ModalOperationTeh>
 
       <ModalConfirm
-        v-if="state.isShowConfirm"
+        :open="state.isShowConfirm"
         @unmount-confirm="handleDelete"
         @unmount-close="handleClose"
       >
@@ -419,9 +419,11 @@ const state = reactive({
 const isChoosenOperation = computed(() => Boolean(state.currentOperation));
 const computedOptions = computed((): IOperationTehOption[] =>
   state.operations.map(operation => {
-    const cut: OperationTehCutType = operation.list
+    const cut: OperationTehCutType | null = operation.list
       ? OperationTehCutType.list
-      : OperationTehCutType.square;
+      : operation.square
+        ? OperationTehCutType.square
+        : null;
 
     return {
       id: operation.id,
@@ -451,6 +453,7 @@ const showModal = (): void => {
 const showCreate = (): void => {
   state.titleModal = 'Создание типа операции';
   state.typeEntity = OperationTehTypeEntity.create;
+  state.currentOperation = null;
   showModal();
 };
 

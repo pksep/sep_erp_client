@@ -200,6 +200,7 @@ const addFiles = async (getFormData = 'pushfile') => {
     showMessage('', 'Имя файла должно быть длинее 3-символов', 'w');
     return;
   }
+
   const formData = new FormData();
   const dataArr = [];
 

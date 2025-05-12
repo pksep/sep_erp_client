@@ -14,7 +14,8 @@ import {
   shipmentsNull,
   dateToFormat,
   ChangeDateUrgencyDto,
-  ModelShipments
+  ModelShipments,
+  ShipmentsListPaginationResponseDto
 } from '@sep-erp-server/zod-shared';
 
 export const useShipmentStore = defineStore('shipments', {
@@ -231,7 +232,7 @@ export const useShipmentStore = defineStore('shipments', {
     async fetchAllShipmentsById(obj: {
       id: number;
       light: boolean;
-    }): Promise<ModelShipments | boolean> {
+    }): Promise<ModelShipments | false> {
       const res = await Req(`api/shipments/light/${obj.id}/${obj.light}`);
       if (!res.ok) return false;
 
@@ -268,8 +269,8 @@ export const useShipmentStore = defineStore('shipments', {
     async fetchAllShipmentsListPagination(
       data: ShipmentsListPaginationDto,
       isLight: boolean
-    ) {
-      const res = await Req(
+    ): Promise<ShipmentsListPaginationResponseDto | null> {
+      const res = (await Reqi(
         `api/shipments/shipments-list/pagination/${isLight}`,
         {
           method: 'post',
@@ -284,12 +285,10 @@ export const useShipmentStore = defineStore('shipments', {
             attributes: data.attributes
           })
         }
-      );
-      if (!res.ok) return false;
+      )) as ShipmentsListPaginationResponseDto | null;
 
-      const result = await res.json();
-      this.allShipmentsPagination(result);
-      return result;
+      this.allShipmentsPagination(res);
+      return res;
     },
     async fetchUpdateDateUrgency(data: ChangeDateUrgencyDto) {
       const res = await Req(`api/shipments/urgency`, {

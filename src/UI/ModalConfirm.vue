@@ -2,7 +2,6 @@
   <YModal
     class="modal-confirm"
     v-bind="props"
-    :open="state.openModal"
     data-testid="ModalConfirm"
     @close="closeModal"
   >

@@ -2,6 +2,7 @@
   <ModalRight
     class="modal-operation-teh"
     width="587px"
+    :open
     data-testId="ModalOperationTeh"
     @unmount-close="handleCancel"
   >
@@ -226,6 +227,7 @@
                   class="modal-operation-teh__radio"
                   data-testId="ModalOperationTeh-Content-Block-3-Box-row-label-1-radio"
                   :value="OperationTehCutType.square"
+                  @click="handleClickRadio(OperationTehCutType.square)"
                 />
               </label>
 
@@ -246,6 +248,7 @@
                   class="modal-operation-teh__radio"
                   data-testId="ModalOperationTeh-Content-Block-3-Box-row-label-2-radio"
                   :value="OperationTehCutType.list"
+                  @click="handleClickRadio(OperationTehCutType.list)"
                 />
               </label>
             </div>
@@ -301,11 +304,8 @@ import {
 } from '@/components/OperationTeh/interface';
 import ModalRight from '@/UI/ModalRight.vue';
 import { showMessage } from '@/utils';
-import {
-  OperationTehCutType,
-  OperationTehTypeEntity
-} from '@/views/Settings/enum';
-import { computed, reactive, watchEffect } from 'vue';
+import { OperationTehCutType } from '@/views/Settings/enum';
+import { computed, reactive } from 'vue';
 
 defineOptions({
   name: 'ModalOperationTeh'
@@ -327,37 +327,20 @@ const state = reactive<{
   form: IModalOperationTehForm;
 }>({
   form: {
-    auxiliary: false,
-    CNC: false,
-    main: false,
-    name: '',
-    preparatory: false,
-    cut: OperationTehCutType.square,
-    usersId: [],
-    metaloworking: false,
-    assembly: false,
-    sclad: false
-  }
-});
-
-watchEffect(() => {
-  if (props.typeOperation && props.typeEntity === OperationTehTypeEntity.edit) {
-    const cut: OperationTehCutType = props.typeOperation.list
+    auxiliary: Boolean(props.typeOperation?.helperTime),
+    CNC: Boolean(props.typeOperation?.cpu),
+    main: Boolean(props.typeOperation?.mainTime),
+    name: props.typeOperation?.name || '',
+    preparatory: Boolean(props.typeOperation?.preTime),
+    cut: props.typeOperation?.list
       ? OperationTehCutType.list
-      : OperationTehCutType.square;
-
-    state.form = {
-      auxiliary: Boolean(props.typeOperation.helperTime),
-      CNC: Boolean(props.typeOperation.cpu),
-      cut: cut,
-      main: Boolean(props.typeOperation.mainTime),
-      name: props.typeOperation.name,
-      preparatory: Boolean(props.typeOperation.preTime),
-      usersId: props.typeOperation.users.map(user => String(user.id)),
-      metaloworking: Boolean(props.typeOperation.metaloworking),
-      assembly: Boolean(props.typeOperation.assembly),
-      sclad: Boolean(props.typeOperation.sclad)
-    };
+      : props.typeOperation?.square
+        ? OperationTehCutType.square
+        : null,
+    usersId: props.typeOperation?.users.map(user => String(user.id)) || [],
+    metaloworking: Boolean(props.typeOperation?.metaloworking),
+    assembly: Boolean(props.typeOperation?.assembly),
+    sclad: Boolean(props.typeOperation?.sclad)
   }
 });
 
@@ -372,6 +355,10 @@ const handleSave = (): void => {
   }
 
   emit('unmount-save', state.form);
+};
+
+const handleClickRadio = (value: OperationTehCutType): void => {
+  if (state.form.cut === value) state.form.cut = null;
 };
 </script>
 

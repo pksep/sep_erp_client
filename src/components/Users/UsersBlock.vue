@@ -318,7 +318,7 @@
     />
 
     <ModalCroppedAvatar
-      v-if="state.isShowCroppedAvatarModal"
+      :open="state.isShowCroppedAvatarModal"
       :image="state.imageFile"
       @unmount-close="unmountsModal"
       @unmount-save="unmountsCroppedImage"

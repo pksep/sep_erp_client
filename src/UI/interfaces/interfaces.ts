@@ -12,7 +12,7 @@ type listItem = {
 };
 
 export interface IYModal {
-  open?: boolean;
+  open: boolean;
   width?: string;
   height?: string;
 }
