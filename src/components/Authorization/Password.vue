@@ -47,7 +47,7 @@ import { reactive } from 'vue';
 import type { IDataTestIdProp } from './interfaces/interfaces';
 
 const props = withDefaults(defineProps<IDataTestIdProp>(), {
-    dataTestid: "Password"
+  dataTestid: 'Password'
 });
 
 const emits = defineEmits(['blur']);

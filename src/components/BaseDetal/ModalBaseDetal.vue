@@ -70,7 +70,7 @@ const detalStore = useDetalStore();
 const authStore = useAuthStore();
 
 const props = withDefaults(defineProps<IModalBaseDetalProps>(), {
-    dataTestid: 'ModalBaseDetal'
+  dataTestid: 'ModalBaseDetal'
 });
 const emits = defineEmits(['unmount-response-detal', 'unmount']);
 

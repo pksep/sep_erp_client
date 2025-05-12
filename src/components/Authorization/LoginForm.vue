@@ -118,7 +118,7 @@ import type { IDataTestIdProp } from './interfaces/interfaces';
 import { showMessage } from '@/utils/';
 
 const props = withDefaults(defineProps<IDataTestIdProp>(), {
-    dataTestid: 'LoginForm'
+  dataTestid: 'LoginForm'
 });
 
 const emits = defineEmits(['unmount']);

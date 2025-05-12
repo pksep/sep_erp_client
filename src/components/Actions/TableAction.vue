@@ -493,7 +493,7 @@ import StockOrderTooltip from '@/components/Actions/Tooltips/StockOrderTooltip';
 const actionsStore = useActionsStore();
 const operationStore = useOperationStore();
 const props = withDefaults(defineProps<ITableActionProps>(), {
-    dataTestid: 'TableAction'
+  dataTestid: 'TableAction'
 });
 
 const state = reactive({
