@@ -67,17 +67,22 @@ const styleObject = {
   }
 };
 
-const saveDetal = async (formData: FormData): Promise<void> => {
+const saveDetal = async (
+  formData: FormData,
+  done: () => void
+): Promise<void> => {
   const detalFormData = formData;
   if (state.zag.general) detalFormData.append('mat_zag', state.zag.general.id);
   if (state.zag.zam) detalFormData.append('mat_zag_zam', state.zag.zam.id);
   const res = await detalStore.createNewDetal(detalFormData);
-
-  setTimeout(() => {
-    router.push({
-      path: `/detal/edit/false/${res.id}`
-    });
-  }, 1000);
+  if (res) {
+    done();
+    setTimeout(() => {
+      router.push({
+        path: `/detal/edit/false/${res.id}`
+      });
+    }, 1000);
+  }
 };
 
 onBeforeMount(() => {
