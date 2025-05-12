@@ -71,6 +71,7 @@
         @update_data="clearAllProducts"
         data-testid="DeficitIzd-ShipmentList"
       />
+
       <div class="scroll-table" data-testid="DeficitIzd-ScrollTable">
         <table id="defizd_table" data-testid="DeficitIzd-ScrollTable-Table">
           <thead
@@ -428,6 +429,7 @@
             </tr>
           </tbody>
         </table>
+
         <div
           class="container__out-btn-control"
           data-testid="`DeficitIzd-Buttons"
@@ -799,5 +801,11 @@ td {
   position: sticky;
   top: 0px;
   background: #b6b6b6;
+}
+
+.deficit-izd__filterTable {
+  width: 463px;
+  flex-shrink: 0;
+  --order-filter-table-height: calc(100vh - 384px);
 }
 </style>
