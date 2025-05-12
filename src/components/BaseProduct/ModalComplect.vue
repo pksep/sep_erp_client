@@ -249,10 +249,7 @@
                   <th class="table-yui-kit__th colored" width="220px">
                     Материал заготовки
                   </th>
-                  <th
-                    class="table-yui-kit__th colored table-in-column"
-                    width="270px"
-                  >
+                  <th class="table-yui-kit__th colored table-in-column">
                     Размер заготовки
                   </th>
 
@@ -942,13 +939,14 @@ onMounted(async () => {
   border-radius: 2px;
 }
 
+.table-in-column {
+  max-width: auto;
+  min-width: 250px;
+}
+
 @media print {
   .no-print {
     display: none !important;
-  }
-
-  .table-in-column {
-    min-width: 250px;
   }
 }
 </style>
