@@ -90,6 +90,10 @@ input[type='range'] {
   width: 300px;
 }
 
+.w-full {
+  width: 100%;
+}
+
 .btn-change-type {
   font-size: 14px;
   cursor: pointer;
@@ -292,6 +296,10 @@ table th {
   border-radius: 5px;
   cursor: pointer;
   user-select: none;
+}
+
+.break-word {
+  word-wrap: break-word;
 }
 
 .href {

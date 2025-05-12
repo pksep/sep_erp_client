@@ -69,7 +69,7 @@
             {{ product.designation }}
           </td>
           <td
-            class="table-yui-kit__td"
+            class="table-yui-kit__td break-word"
             width="20%"
             :data-testid="`TableProduct-TableBody-Designation${product.id}`"
           >

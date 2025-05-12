@@ -224,7 +224,11 @@ export default {
         CHPU: 'С ЧПУ',
         cutCicrle: 'Резка круга/профиля',
         cutList: 'Листовая резка',
-        responsible: 'Ответственные лица'
+        responsible: 'Ответственные лица',
+        usedInSections: 'Используется в секциях',
+        metalworking: 'Металлообработка',
+        assembly: 'Сборка',
+        stock: 'Склад'
       }
     }
   },
@@ -251,11 +255,17 @@ export default {
     [MonthEnum.november]: 'Ноябрь',
     [MonthEnum.december]: 'Декабрь'
   },
-  orderFilterTable: {
+  orderFilter: {
+    title: 'Фильтр по заказу',
+    chips: {
+      shipment: 'Задачи на отгрузку',
+      storage: 'Заказы склада'
+    },
     table: {
       headers: {
         order: 'Заказ покупателя из задач на отгрузку',
-        urgentDate: 'Дата по срочности',
+        storage: 'Заказ склада',
+        urgentDate: 'Дата по сроч-ти',
         planeDate: 'Дата плановой отгрузки'
       },
       placeholder: {
@@ -270,19 +280,6 @@ export default {
           buyer: 'Покупатель'
         }
       }
-    }
-  },
-  stockOrder: {
-    complectTable: {
-      headers: {
-        number: '№ заказа',
-        designation: 'Обозначение',
-        name: 'Наименование',
-        status: 'Статус',
-        numberInOrder: 'Кол-во в задании',
-        numberDone: 'Кол-во сделанных'
-      },
-      selectDiabled: 'Эта позиция уже в архиве'
     }
   }
 };

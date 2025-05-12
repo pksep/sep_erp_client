@@ -5,10 +5,11 @@
     class="short-information__modal"
     :data-testid="props.dataTestid"
   >
+    <ModalLoader v-if="state.loader" data-testid="ModalDetal-Loader" />
     <section
       class="short-information"
       :data-testid="`${props.dataTestid}-SectionInformation`"
-      v-if="!isEmptyF(state.getOneSelectDetal)"
+      v-else-if="!isEmptyF(state.getOneSelectDetal)"
     >
       <h3
         class="short-information__headings"
@@ -268,7 +269,6 @@
     :tech-process-id="state.techProcess?.id"
     :data-testid="`${props.dataTestid}-ModalTechProcess${state.techProcessKey}`"
   />
-  <Loader v-if="state.loader" data-testid="ModalDetal-Loader" />
 </template>
 <script setup lang="ts">
 /**
@@ -293,6 +293,7 @@ import { useDetalStore } from '@/stores/detal';
 import { IModalDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
 import Accessory from '@/components/Accessory/Accessory.vue';
 import { checkIsArrayExist } from '@/utils';
+import ModalLoader from '@/UI/ModalLoader.vue';
 
 const detalStore = useDetalStore();
 
@@ -401,10 +402,11 @@ watchEffect(() => {
 });
 
 onMounted(async () => {
+  state.loader = true;
   if (!props.id) {
     return (state.openModal = false);
   }
-
+  detalStore.addOneSelectDetal(null);
   state.openModal = true;
 
   await setDetal(props.id);
@@ -418,8 +420,6 @@ onMounted(async () => {
     Number(prs.helperTime.znach) +
     Number(prs.mainTime.znach)
   ).toPrecision(4);
-
-  state.loader = true;
 
   const { techProcesses } = await detalStore.getOneDetalTechProcess(props.id);
   if (techProcesses) state.techProcess = techProcesses;

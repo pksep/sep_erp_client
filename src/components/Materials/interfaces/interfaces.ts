@@ -1,10 +1,12 @@
 import { MaterialCharacterTypeEnum } from '@/components/Materials/enums/enums';
 import { InstansMaterial } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
+import { IYModal } from '@/UI/interfaces/interfaces';
 
 export interface IMaterialTableListProps extends IDataTestidProp {
   defaultInstans?: InstansMaterial;
   noFilter?: boolean;
+  light?: boolean;
 }
 
 export type TTypeMaterial = 'TYPE' | 'SUBTYPE';
@@ -40,7 +42,7 @@ export interface ISubtypeMaterial {
   density: number;
   typeMaterials: ITypeMaterial[];
 }
-export interface IModalTypeProps {
+export interface IModalTypeProps extends IYModal {
   typeMaterial: ITypeMaterial | null;
   instance: number;
 }
@@ -58,7 +60,7 @@ export interface IModalTypeEmit {
   );
 }
 
-export interface IModalSubtypeProps {
+export interface IModalSubtypeProps extends IYModal {
   subtypeMaterial: ISubtypeMaterial | null;
   typeMaterial: ITypeMaterial | null;
   instance: number;
@@ -91,9 +93,9 @@ export interface IModalAddEditMatProps extends IDataTestidProp {
 
 export interface IModalBaseMaterialProps extends IDataTestidProp {
   getOneMaterial?: boolean;
-  matLightList?: boolean;
   instanMaterial?: InstansMaterial;
   listMaterial?: any[];
+  light?: boolean;
 }
 
 export interface IModalMaterialInformationProps extends IDataTestidProp {

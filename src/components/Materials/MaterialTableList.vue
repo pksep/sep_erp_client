@@ -73,13 +73,12 @@
       v-if="state.showModal"
       :open-modal="state.showModal"
       @close="closeMaterialInformation"
-      :id="Number(state.material?.id)"
-      :data-testid="`${props.dataTestid}-Table-Modal${state.material?.id}`"
+      :id="Number(state.selectEntities.materialId)"
+      :data-testid="`${props.dataTestid}-Table-Modal${state.selectEntities.materialId}`"
     />
   </div>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
 import { useMaterialStore } from '@/stores/material';
 import { IMaterialTableListProps } from '@/components/Materials/interfaces/interfaces';
 import { InstansMaterial } from '@sep-erp-server/zod-shared';
@@ -95,7 +94,8 @@ const materialStore = useMaterialStore();
 
 const props = withDefaults(defineProps<IMaterialTableListProps>(), {
   defaultInstans: 0,
-  dataTestid: 'MaterialTableList'
+  dataTestid: 'MaterialTableList',
+  light: false
 });
 
 const emits = defineEmits(['set', 'unmountDbClick', 'click']);
@@ -106,7 +106,6 @@ const state = reactive({
   loader: false,
   material: null,
   itemFiles: null,
-  keyModal: random(10, 999),
   filterParams: {
     isSortedByAttention: false,
     isSortedByDate: false,
@@ -261,27 +260,29 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
     if (state.material?.id !== parametrs.id) {
       const materialData = await materialStore.fetchGetOneMaterial({
         id: parametrs.id,
-        light: false
+        light: props.light
       });
-      const includes = await materialStore.getIncludeForMaterial({
-        id: materialData.id,
-        includes: ['documents', 'detals', 'cbeds', 'products', 'companies']
-      });
+
       state.material = materialData;
 
-      if (includes) {
-        state.material.documents = includes.documents;
-        state.material.detals = includes.detals;
-        state.material.cbeds = includes.cbeds;
-        state.material.products = includes.products;
-        state.material.providers = includes.providers;
+      if (!props.light) {
+        const includes = await materialStore.getIncludeForMaterial({
+          id: materialData.id,
+          includes: ['documents', 'detals', 'cbeds', 'products', 'companies']
+        });
+
+        if (includes) {
+          state.material.documents = includes.documents;
+          state.material.detals = includes.detals;
+          state.material.cbeds = includes.cbeds;
+          state.material.products = includes.products;
+          state.material.providers = includes.providers;
+        }
       }
 
       if (state.material.documents && state.material.documents.length > 0) {
         state.itemFiles = state.material.documents;
       }
-      state.keyModal = random(10, 999);
-      state.showModal = false;
       emits('set', state.material, PaginationTableTypes.item);
     }
   }
@@ -289,7 +290,6 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
 
 const dbChange = (): void => {
   state.showModal = true;
-  state.keyModal = random(10, 999);
 };
 
 const closeMaterialInformation = (): void => {

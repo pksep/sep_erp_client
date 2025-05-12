@@ -219,6 +219,85 @@
           </p>
         </div>
       </div>
+
+      <div
+        v-if="!props.only_byer_order"
+        data-testid="ModalShipmentsToIzed-ProductionTask"
+      >
+        <p data-testid="ModalShipmentsToIzed-ProductionTask-Title">
+          Производственные задания:
+        </p>
+        <div
+          class="block"
+          data-testid="ModalShipmentsToIzed-ProductionTask-Block"
+        >
+          <table
+            v-if="state.stockOrders.length"
+            data-testid="ModalShipmentsToIzed-ProductionTask-Table"
+          >
+            <thead data-testid="ModalShipmentsToIzed-ProductionTask-Thead">
+              <tr data-testid="ModalShipmentsToIzed-ProductionTask-Row">
+                <th
+                  data-testid="ModalShipmentsToIzed-ProductionTask-Row-Number"
+                >
+                  № Заказа
+                </th>
+                <th data-testid="ModalShipmentsToIzed-ProductionTask-Row-Date">
+                  Дата создания
+                </th>
+                <th data-testid="ModalShipmentsToIzed-ProductionTask-Row-Colvo">
+                  Кол-во на Заказ
+                </th>
+                <th
+                  data-testid="ModalShipmentsToIzed-ProductionTask-Row-Capitalized"
+                >
+                  Оприходовано по заказу
+                </th>
+              </tr>
+            </thead>
+            <tbody data-testid="ModalShipmentsToIzed-ProductionTask-Tbody">
+              <tr
+                v-for="task of state.productionTasks"
+                :key="task.id"
+                class="td-row"
+                @click="openProductionTask(task.id)"
+                :data-testid="`ModalShipmentsToIzed-TbodyProductionTask-ProductionTask${task.id}`"
+              >
+                <td
+                  class="center"
+                  data-testid="ModalShipmentsToIzed-TbodyProductionTask-Number"
+                >
+                  {{ task.id }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalShipmentsToIzed-TbodyProductionTask-DateOrder"
+                >
+                  {{ new Date(task.due_data).toLocaleDateString('ru-RU') }}
+                </td>
+
+                <td
+                  class="center"
+                  data-testid="ModalShipmentsToIzed-TbodyProductionTask-CountShipments"
+                >
+                  {{ task.quantity }}
+                </td>
+                <td
+                  class="center"
+                  data-testid="ModalShipmentsToIzed-TbodyProductionTask-CountCreate"
+                >
+                  {{ 0 }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <span
+            v-else
+            data-testid="ModalShipmentsToIzed-ProductionTask-NoOrders"
+            >Производственных заданий нет
+          </span>
+        </div>
+      </div>
     </section>
     <ModalShipments
       :key="state.keyModalShipments"
@@ -241,6 +320,12 @@
       :data-testid="`ModalShipmentsToIzed-ModalNeedShipmentsToSclad${state.shipmentsId}`"
       v-if="state.modalNeedShipKey && props.id"
     />
+    <ModalOneProductionTask
+      :production-task-id="state.selectProductionTaskId"
+      v-if="state.selectProductionTaskId && state.modalProductionTaskKey"
+      :key="state.modalProductionTaskKey"
+      :data-testid="`ModalShipmentsToIzed-ModalOneProductionTask${state.selectProductionTaskId}`"
+    />
   </YModal>
 </template>
 <script setup lang="ts">
@@ -262,12 +347,16 @@ import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSc
 import useShipmentsForIzd from '@/extensions/use-shipments-for-Izd';
 import { IModalShipmentsToIzedProps } from '@/components/Sclad/interfaces/interfaces';
 import { EntityTypes, dateToFormat } from '@sep-erp-server/zod-shared';
+import { useProductionTaskStore } from '@/stores/production-task';
+import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 
 const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {});
+
+const productionTaskStore = useProductionTaskStore();
 
 const state = reactive({
   keyModalShipments: random(1, 999),
@@ -285,7 +374,10 @@ const state = reactive({
   loader: true,
 
   izdels: null,
-  modalNeedShipKey: null
+  modalNeedShipKey: null,
+  productionTasks: [],
+  selectProductionTaskId: null,
+  modalProductionTaskKey: null
 });
 const { sortedShipmentsAndWorkings, counAllKolvoIzd, recalculateScladOrders } =
   useShipmentsForIzd(state);
@@ -365,7 +457,20 @@ const computedShipments = async (): Promise<void> => {
 
   counAllKolvoIzd({ izd: state.izdels, type: props.type });
   sortedShipmentsAndWorkings({ izd: state.izdels, type: props.type }, WI);
+
+  const resultProductionTask = await productionTaskStore.fetchByEntity({
+    entityId: props.id,
+    entityType: props.type
+  });
+
+  if (resultProductionTask) state.productionTasks = resultProductionTask;
+
   state.loader = false;
+};
+
+const openProductionTask = (taskId: number): void => {
+  state.selectProductionTaskId = taskId;
+  state.modalProductionTaskKey = random(1, 999);
 };
 
 onMounted(() => {

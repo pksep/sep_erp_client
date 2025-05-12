@@ -223,14 +223,18 @@ export default {
         CHPU: 'CNC',
         cutCicrle: 'Circle/profile cutting',
         cutList: 'Sheet cutting',
-        responsible: 'Responsible persons'
+        responsible: 'Responsible persons',
+        usedInSections: 'Used in sections',
+        metalworking: 'Metalworking',
+        assembly: 'Assembly',
+        stock: 'Stock'
       }
     }
   },
   uthetWorkTime: {
     table: {
       headers: {
-        mounth: 'Месяц',
+        mounth: 'Mounth',
         countWorkDay: 'Number of working days',
         workHours: 'Working hours'
       }
@@ -250,12 +254,18 @@ export default {
     [MonthEnum.november]: 'November',
     [MonthEnum.december]: 'December'
   },
-  orderFilterTable: {
+  orderFilter: {
+    title: 'Orders filter',
+    chips: {
+      shipment: 'Shipment tasks',
+      storage: 'Warehouse orders'
+    },
     table: {
       headers: {
         order: 'Customer order from the shipment task',
         urgentDate: 'Date by urgency',
-        planeDate: 'Scheduled Shipment Date'
+        storage: 'Warehouse order',
+        planeDate: 'Scheduled shipment date'
       },
       placeholder: {
         search: 'Поиск по номеру заказа'
@@ -269,19 +279,6 @@ export default {
           buyer: 'Buyer'
         }
       }
-    }
-  },
-  stockOrder: {
-    complectTable: {
-      headers: {
-        number: '№ order',
-        designation: 'Designation',
-        name: 'Name',
-        status: 'Status',
-        numberInOrder: 'Number in task',
-        numberDone: 'Number of done'
-      },
-      selectDiabled: 'This item is already archived'
     }
   }
 };

@@ -1,6 +1,7 @@
 import { IDescriptionFilters } from '@/views/Production/ProductionTask/CreateProductionTask/interfaces/interface';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import {
+  EntityTypes,
   StatusProductionTaskEnum,
   StockOrderType
 } from '@sep-erp-server/zod-shared';
@@ -105,6 +106,11 @@ export class ProductionTaskByTypeOperatoinDto {
   productionTaskIds?: number[];
   productionOperationType: StockOrderType;
   tOperationId: number;
+}
+
+export class ProductionTaskByEntityDto {
+  entityType: EntityTypes;
+  entityId: number;
 }
 
 export class GetResultWorksDto {

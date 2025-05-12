@@ -2,6 +2,7 @@
   <ModalRight
     class="modal-subtype"
     width="639px"
+    :open
     data-testid="ModalSubtype"
     @unmount-close="handleCancel"
   >
@@ -168,7 +169,7 @@ import {
 import { useAuthStore } from '@/stores/auth';
 import ModalRight from '@/UI/ModalRight.vue';
 import { showMessage } from '@/utils';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'ModalType'
@@ -229,9 +230,12 @@ const setData = () => {
   }
 };
 
-onMounted(() => {
-  setData();
-});
+watch(
+  () => props.open,
+  () => {
+    setData();
+  }
+);
 </script>
 
 <style scoped>
