@@ -234,22 +234,6 @@ const isTypeMaterialId = computed<boolean>(() =>
 );
 const isSubtypeId = computed<boolean>(() => Boolean(!state.subtypeId));
 
-const unmountUpdate = async (): Promise<void> => {
-  state.isShowConfirmEdit = false;
-  if (state.typeEntity === MaterialTypeEnity.TYPE) {
-    await materialStore.updateTypeMaterial(state.dataToUpdate);
-    const newValue = state.allTypeMaterials.find(
-      type => type.name === state.dataToUpdate.name
-    );
-
-    state.type = newValue ? newValue : state.selectInstance;
-  } else if (state.typeEntity === MaterialTypeEnity.SUBTYPE) {
-    await materialStore.updateSubtypeMaterial(state.dataToUpdate);
-    state.subtype = await materialStore.getOneSubType(state.subtypeId);
-  }
-  state.dataToUpdate = null;
-};
-
 const unmount = async (res): Promise<void> => {
   if (!res) return;
 
@@ -363,10 +347,6 @@ const closeModal = (): void => {
   state.keyModals = null;
   state.keyModalSubtype = null;
   state.isShowConfirm = false;
-};
-
-const closeModalEdit = (): void => {
-  state.isShowConfirmEdit = false;
 };
 
 const clickMat = async (parametrs: {
