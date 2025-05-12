@@ -280,5 +280,18 @@ export default {
         }
       }
     }
+  },
+  stockOrder: {
+    complectTable: {
+      headers: {
+        number: '№ order',
+        designation: 'Designation',
+        name: 'Name',
+        status: 'Status',
+        numberInOrder: 'Number in task',
+        numberDone: 'Number of done'
+      },
+      selectDiabled: 'This item is already archived'
+    }
   }
 };
