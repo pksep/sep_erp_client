@@ -1,7 +1,7 @@
 <template>
-  <YTable class="base-table">
+  <YTableNew class="base-table">
     <template #head>
-      <YHeadTableRow class="base-table__head-row">
+      <YHeadTableRowNew class="base-table__head-row">
         <YTableTh class="base-table__th base-table__cell">№</YTableTh>
         <YTableTh class="base-table__th base-table__cell"
           >Дата и время</YTableTh
@@ -10,11 +10,11 @@
           >Полное название</YTableTh
         >
         <YTableTh class="base-table__th base-table__cell">Размер</YTableTh>
-      </YHeadTableRow>
+      </YHeadTableRowNew>
     </template>
 
     <template #body>
-      <YTableRow
+      <YTableRowNew
         v-for="(attr, idx) in attrs"
         :key="idx"
         class="base-table__row"
@@ -37,9 +37,9 @@
         <YTableTd class="base-table__cell base-table__td">
           {{ (attr.size / 1000000).toFixed(2) }}МБ
         </YTableTd>
-      </YTableRow>
+      </YTableRowNew>
     </template>
-  </YTable>
+  </YTableNew>
 </template>
 
 <script setup lang="ts">
@@ -89,12 +89,12 @@ const unmountsChoose = (attr: IAttrFile): void => {
   }
 }
 .base-table__head-row {
-  --th-vertical-padding: 18px;
+  --th-vertical-padding: 18.5px;
   --th-horizontal-padding: 0;
 }
 
 .base-table__row {
-  --td-vertical-padding: 11.5px;
+  --td-vertical-padding: 11px;
   transition: background-color 0.2s ease;
   cursor: pointer;
 }

@@ -54,7 +54,7 @@
           >
             Характеристики
           </div>
-          <YTable
+          <YTableNew
             class="modal-subtype__table"
             data-testid="ModalSubtype-Content-Characters-Table"
           >
@@ -74,7 +74,7 @@
             </template>
 
             <template #head>
-              <YHeadTableRow
+              <YHeadTableRowNew
                 data-testid="ModalSubtype-Content-Characters-HeadRow"
               >
                 <YTableTh
@@ -97,11 +97,11 @@
                 >
                   Значение
                 </YTableTh>
-              </YHeadTableRow>
+              </YHeadTableRowNew>
             </template>
 
             <template #body>
-              <YTableRow data-testid="ModalSubtype-Content-Characters-Row">
+              <YTableRowNew data-testid="ModalSubtype-Content-Characters-Row">
                 <YTableTd
                   class="modal-subtype__col"
                   data-testid="ModalSubtype-Content-Characters-Row-Td-1"
@@ -125,9 +125,9 @@
                     size="small"
                   />
                 </YTableTd>
-              </YTableRow>
+              </YTableRowNew>
             </template>
-          </YTable>
+          </YTableNew>
         </div>
       </div>
     </template>
@@ -269,15 +269,19 @@ watch(
 }
 .modal-subtype .modal-subtype__th {
   --th-horizontal-padding: 8px;
-  --th-vertical-padding: 10.5px;
+  --th-vertical-padding: 11px;
   line-height: 17px;
 }
 
 .modal-subtype__td_input {
-  --td-vertical-padding: 5px;
+  --td-vertical-padding: 4.5px;
 }
 .modal-subtype__row_disabled .modal-subtype__radio-label {
   cursor: default;
+}
+
+.modal-subtype .modal-subtype__col {
+  --td-vertical-padding: 4.5px;
 }
 .modal-subtype__td {
   color: var(--text-color);

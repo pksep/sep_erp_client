@@ -34,7 +34,6 @@ export interface IUserTableListEmit {
   (e: 'unmount-choose', id: number | null): void;
   (e: 'unmount-scroll', event: Event): void;
   (e: 'unmount-search', value: string): void;
-  (e: 'unmount-intersaction'): void;
 }
 export interface IUserForm
   extends Omit<
