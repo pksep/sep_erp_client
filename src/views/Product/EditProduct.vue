@@ -14,6 +14,7 @@
 
   <ModalConfirm
     v-if="state.isOpenConfirm"
+    :open="state.isOpenConfirm"
     @unmount-close="unmountCloseConfirm"
     @unmount-confirm="updateProduct"
   >
@@ -21,7 +22,7 @@
 
     <template #default>
       При сохранении изделия с отличной спецификацией скомплектованные наборы
-      будут дезактивированы. Продолжить?
+      будут деактивированы. Продолжить?
     </template>
   </ModalConfirm>
 </template>

@@ -1974,7 +1974,8 @@ import {
   EntityTypes,
   dataFormat,
   dateToFormat,
-  EnumCompanyType
+  EnumCompanyType,
+  compressJson
 } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
@@ -2007,6 +2008,9 @@ const state = reactive({
   materialPok: [],
   material: [],
   loader: true,
+
+  initListDetal: [],
+  initListCbed: [],
 
   detalKolIzd: [],
 
@@ -2261,7 +2265,9 @@ const createComplectKit = async () => {
   const res = await assembleStore.fetchCreateAssembleKit({
     kolvo_collected: state.myCount,
     assemble_id: state.ass.id,
-    shipments_ids: state.hasShipmentsIds
+    shipments_ids: state.hasShipmentsIds,
+    listCbed: compressJson(JSON.stringify(state.initListCbed)),
+    listDetal: compressJson(JSON.stringify(state.initListDetal))
   });
   state.loader = false;
 
@@ -2373,6 +2379,10 @@ const initFetch = async () => {
   state.loader = true;
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
   state.loader = false;
+  console.log(state.ass);
+
+  state.initListCbed = state.ass.cbed.listCbed.slice(0);
+  state.initListDetal = state.ass.cbed.listDetal.slice(0);
 
   state.shipmentsList = state.ass.assembleShipments;
 

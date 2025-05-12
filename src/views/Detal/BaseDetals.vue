@@ -85,6 +85,7 @@
 
   <ModalConfirm
     v-if="state.banDialogOpen"
+    :open="state.banDialogOpen"
     @unmount-confirm="banned"
     @unmount-close="unmountCloseConfirm"
   >
@@ -157,7 +158,6 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IStateFilterDetal } from '@/components/BaseDetal/interfaces/interfaces';
 import { ModuleInclude, ActionEntityTypes } from '@sep-erp-server/zod-shared';
-import BanDialog from '@/UI/BanDialog';
 import Loader from '@/UI/Loader.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 

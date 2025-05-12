@@ -13,6 +13,7 @@
   />
   <ModalConfirm
     v-if="state.isOpenConfirm"
+    :open="state.isOpenConfirm"
     @unmount-close="unmountCloseConfirm"
     @unmount-confirm="updateCbed"
   >
@@ -20,7 +21,7 @@
 
     <template #default>
       При сохранении сборочной единицы с отличной спецификацией скомплектованные
-      наборы будут дезактивированы. Продолжить?
+      наборы будут деактивированы. Продолжить?
     </template>
   </ModalConfirm>
 </template>
