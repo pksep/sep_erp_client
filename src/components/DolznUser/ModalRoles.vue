@@ -1,5 +1,10 @@
 <template>
-  <ModalRight class="modal-roles" width="587px" @unmount-close="handleCancel">
+  <ModalRight
+    class="modal-roles"
+    width="587px"
+    :open
+    @unmount-close="handleCancel"
+  >
     <template #title>{{ titleLabel }} должности</template>
 
     <template #default>
@@ -62,10 +67,10 @@ import {
   IModalAddRolesProps
 } from '@/components/DolznUser/interfaces/interfaces';
 import { useRolesStore } from '@/stores/roles';
+import { ActionsEnum } from '@/layouts/enums/enums';
 import ModalRight from '@/UI/ModalRight.vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
-
-import { computed, onMounted, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 
 const roleStore = useRolesStore();
 
@@ -73,7 +78,7 @@ const props = defineProps<IModalAddRolesProps>();
 const emit = defineEmits<IModalAddRolesEmit>();
 
 const titleLabel = computed(() =>
-  props.parametrs.type === 'create' ? 'Добавление' : 'Редактирование'
+  props.parametrs.type === ActionsEnum.create ? 'Добавление' : 'Редактирование'
 );
 
 const state = reactive<{
@@ -121,15 +126,18 @@ const handleAction = async (): Promise<void> => {
   }
 };
 
-onMounted(() => {
-  if (props.parametrs.role && props.parametrs.type === 'edit') {
-    const role = props.parametrs.role;
-    state.form = {
-      description: role.description,
-      name: role.name
-    };
+watch(
+  () => props.open,
+  () => {
+    if (props.parametrs.role && props.parametrs.type === ActionsEnum.update) {
+      const role = props.parametrs.role;
+      state.form = {
+        description: role.description,
+        name: role.name
+      };
+    }
   }
-});
+);
 </script>
 
 <style scoped>
@@ -138,9 +146,6 @@ onMounted(() => {
   flex-direction: column;
   gap: 10px;
   color: #181818;
-}
-
-.modal-roles__label {
 }
 
 .modal-roles__sub-title {

@@ -136,13 +136,12 @@
         @unmount-action="unmount"
         @unmount-close="unmountsModal"
         :parametrs="state.parametrs"
-        v-if="state.showIs"
-        :key="state.keyModals"
+        :open="state.showIs"
         :data-testid="`BaseOborud-ModalAddEditEquipment${state.keyModals}`"
       />
 
       <ModalConfirm
-        v-if="state.isShowConfirm"
+        :open="state.isShowConfirm"
         @unmount-confirm="remove"
         @unmount-close="unmountsModal"
       >
@@ -171,6 +170,7 @@ import PaginationTableNew from '@/UI/PaginationTableNew.vue';
 import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { IModalEquipmentActionDto } from '@/components/Equipment/interfaces/interfaces';
+import { ActionsEnum } from '@/layouts/enums/enums';
 
 const equipmentStore = useEquipmentStore();
 const authStore = useAuthStore();
@@ -209,7 +209,7 @@ const unmount = async (res: IModalEquipmentActionDto): Promise<void> => {
   state.loader = true;
 
   if (res.type === TypeSubTypeEntities.type) {
-    if (res.action == 'edit') {
+    if (res.action == ActionsEnum.update) {
       await equipmentStore.updateEquipmentType({
         id: state.typeId,
         name: res.name
@@ -219,18 +219,18 @@ const unmount = async (res: IModalEquipmentActionDto): Promise<void> => {
         state.typeId
       );
     }
-    if (res.action == 'create')
+    if (res.action == ActionsEnum.create)
       await equipmentStore.addEquipmentType({ name: res.name });
   }
 
   if (res.type === TypeSubTypeEntities.subtype) {
-    if (res.action == 'create') {
+    if (res.action == ActionsEnum.create) {
       await equipmentStore.createEquipmentPT({
         name: res.name,
         parentId: state.typeId
       });
     }
-    if (res.action == 'edit') {
+    if (res.action == ActionsEnum.update) {
       await equipmentStore.updateEquipmentPType({
         id: state.subTypeId,
         name: res.name
@@ -290,7 +290,7 @@ const unmountsClearEquipmentSubtype = () => {
 };
 
 const create = (equipment: TypeSubTypeEntities): void => {
-  const type = 'create';
+  const type = ActionsEnum.create;
   if (equipment === TypeSubTypeEntities.subtype) {
     if (!state.equipmentType) return;
     state.parametrs = { equipment, type, parent: state.equipmentType };
@@ -306,7 +306,7 @@ const create = (equipment: TypeSubTypeEntities): void => {
 const edit = (): void => {
   let equipment: TypeSubTypeEntities = TypeSubTypeEntities.type;
   if (state.subTypeId) equipment = TypeSubTypeEntities.subtype;
-  const type = 'edit';
+  const type = ActionsEnum.update;
 
   if (equipment === TypeSubTypeEntities.type) {
     if (!state.equipmentType) return;

@@ -2,6 +2,7 @@
   <ModalRight
     class="modal-operation-teh"
     width="587px"
+    :open
     data-testId="ModalOperationTeh"
     @unmount-close="handleCancel"
   >

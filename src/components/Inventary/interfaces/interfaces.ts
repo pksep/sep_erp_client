@@ -1,8 +1,9 @@
 import { IInvertoryType } from '@/stores/interfaces/inventory';
+import { IYModal } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 
-export interface IModalAddEditProps extends IDataTestidProp {
+export interface IModalAddEditProps extends IDataTestidProp, IYModal {
   parametrs: {
     type: 'create' | 'edit';
     inventary: TypeSubTypeEntities;
@@ -15,7 +16,7 @@ export interface IModalAddEditProps extends IDataTestidProp {
   };
 }
 
-export interface IModalBaseInventaryProps extends IDataTestidProp {
+export interface IModalBaseInventaryProps extends IDataTestidProp, IYModal {
   get_one?: boolean;
 }
 

@@ -12,6 +12,7 @@ import {
   IUpdateMarks,
   IUpdateProductionTaskData,
   IUpdateStatusProductionTaskData,
+  ProductionTaskByEntityDto,
   ProductionTaskByTypeOperatoinDto
 } from '@/stores/interfaces/production-task';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
@@ -183,6 +184,12 @@ export const useProductionTaskStore = defineStore('production_task', {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         }
+      });
+      return result;
+    },
+    async fetchByEntity(data: ProductionTaskByEntityDto) {
+      const result = await Reqi(`api/production-task/by-entity`, {
+        query: data
       });
       return result;
     },

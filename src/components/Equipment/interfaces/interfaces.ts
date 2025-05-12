@@ -1,27 +1,29 @@
+import { ActionsEnum } from '@/layouts/enums/enums';
+import { IYModal } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 
-export interface IModalAddEditEquipmentProps extends IDataTestidProp {
+export interface IModalAddEditEquipmentProps extends IDataTestidProp, IYModal {
   parametrs: {
-    type: 'create' | 'edit';
+    type: ActionsEnum.create | ActionsEnum.update;
     parent: any;
     equipment: TypeSubTypeEntities;
     data: any;
   };
 }
 
-export interface IModalBaseEquipmentProps extends IDataTestidProp {
+export interface IModalBaseEquipmentProps extends IDataTestidProp, IYModal {
   listEquipment?: any[];
   get_one: boolean;
 }
 
-export interface IModalInformationProps extends IDataTestidProp {
+export interface IModalInformationProps extends IDataTestidProp, IYModal {
   id?: number;
 }
 
 export interface IModalEquipmentActionDto {
   type: TypeSubTypeEntities;
-  action: 'create' | 'edit';
+  action: ActionsEnum.create | ActionsEnum.update;
   name: string;
 }
 
