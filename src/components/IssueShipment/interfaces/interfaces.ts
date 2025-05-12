@@ -64,6 +64,8 @@ export interface IShipmentsTableProps extends IDataTestidProp {
   buyer_id?: number | null;
   shipments?: ModelShipments[];
   inModal?: boolean;
+  enableSelecting?: boolean;
+  deleteIcon?: boolean;
 }
 
 export interface IShipmentsTableBlockProps extends IDataTestidProp {
@@ -71,6 +73,7 @@ export interface IShipmentsTableBlockProps extends IDataTestidProp {
   is_print?: boolean;
   isShowKitRemnants?: boolean;
   isShowPlus?: boolean;
+  enableSelecting?: boolean;
 }
 
 export interface ISortStatusProps extends IDataTestidProp {

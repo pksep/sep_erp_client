@@ -2,6 +2,7 @@
   <ModalRight
     class="modal-type"
     data-testid="ModalType"
+    :open
     width="639px"
     @unmount-close="handleCancel"
   >
@@ -210,7 +211,7 @@
  * Кликнул на "Создать тип" или "Редактировать"
  */
 
-import { computed, onMounted, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 
 import { showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
@@ -348,9 +349,12 @@ const create = () => {
   emit('unmount-close');
 };
 
-onMounted(() => {
-  setCharacters();
-});
+watch(
+  () => props.open,
+  () => {
+    setCharacters();
+  }
+);
 </script>
 
 <style scoped>

@@ -29,14 +29,12 @@
             </div>
           </div>
           <ModalHistoryAction
-            v-if="state.action_modal_key && state.getOneShipments?.number_order"
-            :open="
-              state.action_modal_key && state.getOneShipments?.number_order
-            "
-            :key="state.action_modal_key"
+            v-if="state.actionModal && state.getOneShipments?.number_order"
+            :open="state.actionModal && state.getOneShipments?.number_order"
             :type="'shipment'"
             :object-id="state.getOneShipments?.id"
             :name="state.historyActionName"
+            @close="state.actionModal = false"
           />
           <Loader v-if="state.loader" :description="'Загрузка Заказов'" />
         </div>
@@ -65,7 +63,7 @@
             <div>
               <span class="title">Основание:</span>
               <span class="link" @click="handleOpenModalDocument">{{
-                state.getOneShipments.base
+                toShortText(state.getOneShipments.base)
               }}</span>
             </div>
           </div>
@@ -93,8 +91,45 @@
             state.getOneShipments?.id
           "
         >
-          <h4>Позиции по Счету:</h4>
-          <ShipmentsTable :shipments="state.childrens" in-modal />
+          <h4>
+            {{
+              !props.shipment_sclad
+                ? 'Позиции по Счету:'
+                : 'Остальные позиции по заказу'
+            }}
+          </h4>
+          <ShipmentsTable
+            :shipments="state.childrens"
+            in-modal
+            :enable-selecting="props.shipment_sclad"
+            @select="shipments => (state.selectedShipments = shipments)"
+          />
+        </div>
+      </div>
+
+      <YButton
+        v-if="props.shipment_sclad && state.childrens.length"
+        size="small"
+        class="add-button"
+        :disabled="!state.selectedShipments.length"
+        @click="handleAddShipment"
+      >
+        <template v-slot:left-icon>
+          <YIcon width="16" height="16" name="plus" />
+        </template>
+        Добавить
+      </YButton>
+
+      <div v-if="state.addedShipments.length" class="table-section selected">
+        <div>
+          <h4>Выбранные на отгрузку</h4>
+          <ShipmentsTable
+            :shipments="state.addedShipments"
+            in-modal
+            enable-selecting
+            delete-icon
+            @delete="handleDeleteShipment"
+          />
         </div>
       </div>
 
@@ -116,6 +151,22 @@
         :parametrs="state.baseFile"
         @unmount="handleCloseModalDocument"
       />
+
+      <ModalShComlit
+        v-if="state.showShipModal"
+        :shipments-id="state.getOneShipments.id"
+        :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.getOneShipments.id}`"
+        @unmount="unmountShipModal"
+        :selected-sh="state.addedShipments"
+      />
+    </div>
+    <div v-if="props.shipment_sclad" class="base-modal__section-button-return">
+      <YButton type="outline" @click="state.openModal = false"
+        >Отменить</YButton
+      >
+      <YButton :disabled="!state.addedShipments.length" @click="handleShip"
+        >Отгрузить</YButton
+      >
     </div>
   </YModal>
 </template>
@@ -127,7 +178,6 @@
  * Кликнул на номер заказа в левой колонке "Заказ покупателя на задач на отгрузку"
  */
 
-import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader.vue';
@@ -140,7 +190,9 @@ import ModalCompany from '@/components/Company/ModalCompany.vue';
 import ShipmentComplect from '@/components/IssueShipment/ShipmentComplect.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, ModelShipments } from '@sep-erp-server/zod-shared';
+import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
+import { toShortText } from '@/utils';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -148,20 +200,16 @@ const props = withDefaults(defineProps<IModalShipmentsProps>(), {});
 
 const state = reactive({
   openModal: false,
-  keyWhenModalGenerate: random(1, 999),
-  keyWhenModalGenerateFileOpen: random(1, 999),
   shComplits: [],
   select_tr_inx: null,
   tr: null,
   formData: new FormData(),
   baseFormData: new FormData(),
   itemFiles: null,
-
   openModalProduct: false,
   openModalBuyer: false,
   openModalBase: false,
   baseFile: null,
-
   historyActionName: computed(() => [
     {
       key: 'Номер заказа:',
@@ -169,29 +217,22 @@ const state = reactive({
     }
   ]),
   documentsData: [],
-
-  is_not_product: false,
-
-  shipmentKey: random(1, 999),
-
-  selectedBaseProvesses: false,
-
   listCbed: [],
   listDetal: [],
   materialList: [],
   listPokDet: [],
   selectProduct: null,
-
   loader: false,
-  selected_sh: [],
-  list_cbed_detal: [],
   childrens: [],
   buyer: null,
-  action_modal_key: null,
+  actionModal: false,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
   ),
   getOneShipments: computed(() => shipmentsStore.getOneShipments),
+  showShipModal: false,
+  selectedShipments: [],
+  addedShipments: [],
   pretterNumberOrder: computed(() => {
     if (!state.getOneShipments || !state.getOneShipments?.number_order)
       return '';
@@ -277,8 +318,33 @@ const childrenSord = async id => {
   }
 };
 
+const unmountShipModal = (changed: boolean): void => {
+  if (changed) {
+    state.childrens = [];
+    state.openModal = false;
+  }
+  state.showShipModal = false;
+};
+
 const historyAction = () => {
-  state.action_modal_key = random(1, 888);
+  state.actionModal = true;
+};
+
+const handleAddShipment = () => {
+  state.addedShipments = [...state.addedShipments, ...state.selectedShipments];
+  state.childrens = state.childrens.filter(
+    sh => !state.addedShipments.some(a => a.id === sh.id)
+  );
+  state.selectedShipments = [];
+};
+
+const handleDeleteShipment = (shipment: ModelShipments) => {
+  state.addedShipments = state.addedShipments.filter(a => a.id !== shipment.id);
+  state.childrens.push(shipment);
+};
+
+const handleShip = () => {
+  state.showShipModal = true;
 };
 
 onBeforeMount(async () => {
@@ -310,6 +376,7 @@ onUnmounted(() => {
   padding: 30px;
   min-height: 100vh;
   width: 1728px;
+  margin-bottom: 30px;
 
   & h3 {
     margin: 0;
@@ -435,6 +502,10 @@ onUnmounted(() => {
     border-radius: 5px;
     padding: 15px;
 
+    &.selected {
+      margin-top: 15px;
+    }
+
     & h4 {
       margin: 0 0 10px;
       font-weight: 400;
@@ -449,11 +520,31 @@ onUnmounted(() => {
     }
   }
 
+  & .add-button {
+    margin-top: 10px;
+    margin-left: auto;
+  }
+
   :deep(.description-section .input-yui-kit) {
     --white: var(--blue15);
   }
 }
 
+.base-modal__section-button-return {
+  display: grid;
+  place-content: center;
+  grid-auto-flow: column;
+  background: var(--white);
+  box-shadow: 0 0 22px 0 #00000012;
+  padding: 15px;
+  gap: 20px;
+  position: sticky;
+  bottom: 30px;
+  height: 80px;
+  margin-inline: 30px;
+  border-radius: 10px;
+  z-index: 9;
+}
 .description-section__textearea {
   color: #09101d;
 }

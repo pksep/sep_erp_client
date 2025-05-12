@@ -92,6 +92,7 @@
       :list-material="state.listMaterial"
       title="Расходные материалы"
       @unmount="state.show.createMaterial = false"
+      light
     />
     <ModalComplect
       v-if="state.showComplectModal && props.izd"

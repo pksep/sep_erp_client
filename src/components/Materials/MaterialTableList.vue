@@ -73,8 +73,8 @@
       v-if="state.showModal"
       :open-modal="state.showModal"
       @close="closeMaterialInformation"
-      :id="Number(state.material?.id)"
-      :data-testid="`${props.dataTestid}-Table-Modal${state.material?.id}`"
+      :id="Number(state.selectEntities.materialId)"
+      :data-testid="`${props.dataTestid}-Table-Modal${state.selectEntities.materialId}`"
     />
   </div>
 </template>
@@ -283,7 +283,6 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
       if (state.material.documents && state.material.documents.length > 0) {
         state.itemFiles = state.material.documents;
       }
-      state.showModal = false;
       emits('set', state.material, PaginationTableTypes.item);
     }
   }

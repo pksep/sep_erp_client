@@ -90,7 +90,7 @@
       </div>
 
       <ModalConfirm
-        v-if="state.isShowConfirm"
+        :open="state.isShowConfirm"
         @unmount-close="hideConfirm"
         @unmount-confirm="banUser"
       >
@@ -118,7 +118,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import UserTableListNew from '@/components/Users/UserTableListNew.vue';
 import useUsersTable from '@/components/Users/extensions/use-users-table';
 import { IUser, IUserData } from '@/stores/interfaces/users';
-import ModalConfirm from '@/UI/ModalConfirm';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { showMessage } from '@/utils';
 import UsersBlock from '@/components/Users/UsersBlock.vue';
 import {

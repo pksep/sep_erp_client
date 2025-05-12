@@ -49,7 +49,7 @@
           "
           @dblclick="
             () => {
-              emit('unmount_db_set_detal');
+              emit('unmount_db_set_detal', detal);
             }
           "
           data-testid="TableDetal-TableBody"

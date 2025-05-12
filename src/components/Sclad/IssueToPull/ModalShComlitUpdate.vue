@@ -52,35 +52,23 @@
           </p>
         </div>
 
-        <div class="flex_direction">
-          <div>
-            <h3 data-testid="ModalShComlitUpdate-NoteTitle">Примечание</h3>
-            <textarea
-              maxlength="250"
-              v-model="state.description"
-              data-testid="ModalShComlitUpdate-NoteTextarea"
-            ></textarea>
-          </div>
-
-          <div class="wh_50p">
-            <h3 data-testid="ModalShComlitUpdate-FilesTitle">Файлы</h3>
-            <TableDocument
-              v-if="state.documentsData?.length"
-              :title="''"
-              :key="state.table_document_key"
-              :documents="state.documentsData"
-              data-testid="ModalShComlitUpdate-TableDocument"
-            />
-
-            <div class="file_div">
-              <FileLoader
-                :typeGetFile="'getfile'"
-                class="file-loader"
-                @unmount="file_unmount"
-                data-testid="ModalShComlitUpdate-FileLoader"
-              />
+        <div class="flex">
+          <div class="flex_direction">
+            <div>
+              <h3 data-testid="ModalShComlitUpdate-NoteTitle">Примечание</h3>
+              <textarea
+                maxlength="250"
+                v-model="state.description"
+                data-testid="ModalShComlitUpdate-NoteTextarea"
+              ></textarea>
             </div>
           </div>
+
+          <AttachFileComponent
+            v-model="state.documentsData"
+            editable
+            class="attachment"
+          />
         </div>
 
         <div>
@@ -308,7 +296,6 @@ import { showMessage } from '@/utils/';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
-import TableDocument from '@/components/FileBase/TableDocument';
 import { useModal } from '@/extensions/use-modal';
 import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
@@ -321,6 +308,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import { useCompanyStore } from '@/stores/company';
+import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -391,18 +379,6 @@ const changeDatePicter = val => {
   state.date_shipments_fakt = val;
 };
 
-const file_unmount = (e): void => {
-  if (!e) return;
-  const files = e.files;
-  state.nameCheck = '';
-  state.lastFormData = state.formData;
-  state.table_document_key = random(1, 999);
-  for (const fd of files) {
-    state.documentsData.push(fd);
-    state.nameCheck += ` ${fd.name}`;
-  }
-};
-
 const openModalShipment = (shipmentId: number): void => {
   state.modalShipmentKey = random(1, 999);
   state.selectShipmentId = shipmentId;
@@ -463,11 +439,10 @@ const fetchUpdate = async () => {
     'date_shipments_fakt',
     dm.formatToPostgresTimeFromat(dm.toJsDateFormat(state.date_shipments_fakt))
   );
-
-  const filesIds = state.documentsData.map(document => document.id);
-
-  state.formData.append('docs', JSON.stringify(filesIds));
-
+  state.formData.append(
+    'docs',
+    JSON.stringify(state.documentsData.map(d => d.id))
+  );
   const updateResult = await shipmentsStore.fetchCreateShUpdate(state.formData);
   if (updateResult)
     showMessage('', 'Обновление произошло успешно ' + state.numberComplit, 's');
@@ -494,8 +469,11 @@ onMounted(async () => {
   display: flex;
 }
 .flex_direction > div {
-  width: 40%;
-  margin: 10px;
+  width: 300px;
+  margin-right: 30px;
+}
+.attachment {
+  width: 500px;
 }
 .head_block * {
   margin: 5px;
