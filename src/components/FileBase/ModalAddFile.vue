@@ -201,15 +201,6 @@ const addFiles = async (getFormData = 'pushfile') => {
     return;
   }
 
-  const invalidChars = new RegExp('[/:*?"<>|+]');
-  if (state.arrItemsFile.some(f => invalidChars.test(f.NameDocument))) {
-    showMessage(
-      '',
-      'Имя файла содержит недопустимые символы: / : * ? " < > | +',
-      'w'
-    );
-    return;
-  }
   const formData = new FormData();
   const dataArr = [];
 

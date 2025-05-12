@@ -396,7 +396,7 @@
         :users="state.getUsers"
         :type-entity="state.typeEntity"
         :type-operation="state.currentOperation"
-        v-if="state.isShowModal"
+        :open="state.isShowModal"
         @unmount-close="handleClose"
         @unmount-save="handleSave"
       >
@@ -404,7 +404,7 @@
       </ModalOperationTeh>
 
       <ModalConfirm
-        v-if="state.isShowConfirm"
+        :open="state.isShowConfirm"
         @unmount-confirm="handleDelete"
         @unmount-close="handleClose"
       >

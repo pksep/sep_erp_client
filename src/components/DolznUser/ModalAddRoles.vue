@@ -71,6 +71,7 @@
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { IModalAddRolesProps } from '@/components/DolznUser/interfaces/interfaces';
+import { ActionsEnum } from '@/layouts/enums/enums';
 
 const authStore = useAuthStore();
 const emits = defineEmits(['unmount']);
@@ -97,13 +98,13 @@ const destroyModalF = (): void => {
 
 const addEditRole = () => {
   if (state.inputs.length > 3 && state.description.length < 1000) {
-    if (props.parametrs.type == 'create') {
+    if (props.parametrs.type === ActionsEnum.create) {
       emits('unmount', {
         type: 'create',
         dolzn: state.inputs,
         description: state.description
       });
-    } else if (props.parametrs.type == 'edit') {
+    } else if (props.parametrs.type === ActionsEnum.update) {
       emits('unmount', {
         type: 'edit',
         id: props.parametrs.id,
@@ -121,7 +122,7 @@ const addEditRole = () => {
 };
 
 onMounted(() => {
-  if (props.parametrs.type == 'create') return 0;
+  if (props.parametrs.type === ActionsEnum.create) return 0;
 
   state.titleapp = 'Редактирование';
   state.inputs = props.parametrs.name;
