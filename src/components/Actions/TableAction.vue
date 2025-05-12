@@ -396,10 +396,10 @@
     />
 
     <ModalShipments
-      :key="state.modalShipmentKey"
-      v-if="state.modalShipmentKey"
+      :open="state.modalShipmentKey"
       :id_shipments="state.entityId"
       :data-testid="`TableAction-Modal-Shipments${state.entityId}`"
+      @unmount-close="unmountCloseShipmentModal"
     />
 
     <ModalUpComing
@@ -456,7 +456,7 @@ import { ITableActionProps } from '@/components/Actions/interfaces/interfaces';
 import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import ModalShipments from '@/components/IssueShipment/ModalShipments';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
 import { showMessage } from '@/utils';
 import { handleScroll } from '@/utils/pagination';
@@ -775,6 +775,10 @@ const callPagination = event => {
       scrollElement: '.scroll-table'
     });
   }
+};
+
+const unmountCloseShipmentModal = (): void => {
+  state.modalShipmentKey = false;
 };
 
 onMounted(async () => {

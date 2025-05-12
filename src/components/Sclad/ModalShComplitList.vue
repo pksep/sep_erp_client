@@ -128,10 +128,10 @@
       </div>
     </div>
     <ModalShipments
-      :key="state.modalShipmentKey"
-      v-if="state.modalShipmentKey"
+      :open="state.modalShipmentKey"
       :id_shipments="state.selectShipmentId"
       :data-testid="`ModalShComplitList-modal-Shipments${state.selectShComplitId}`"
+      @unmount-close="unmountCloseShipmentModal"
     />
     <div v-if="state.selectShComplitId">
       <ModalShComlitUpdate
@@ -181,8 +181,12 @@ const openShComplit = (shComplitId: number): void => {
 };
 
 const openShipmentModal = (shipmentId: number): void => {
-  state.modalShipmentKey = random(1, 999);
+  state.modalShipmentKey = true;
   state.selectShipmentId = shipmentId;
+};
+
+const unmountCloseShipmentModal = (): void => {
+  state.modalShipmentKey = false;
 };
 
 onBeforeMount(async () => {

@@ -30,6 +30,10 @@ export interface IModalShipmentsProps extends IDataTestidProp, IYModal {
   shipment_sclad?: boolean;
 }
 
+export interface IModalShipmentsEmit {
+  (e: 'unmount-close'): void;
+}
+
 export interface IModalShipmentsListProps
   extends IShipmentsListTableProps,
     IDataTestidProp {}

@@ -157,10 +157,10 @@
     :data-testid="`ConsumptionSclad-Modal-ShComlitUpdate${state.shComplitKey}`"
   />
   <ModalShipments
-    v-if="state.keyModalShipments && state.selectSh.id"
-    :key="state.keyModalShipments"
+    :open="state.isShowShipmentModal"
     :id_shipments="state.selectSh.id"
     :data-testid="`ConsumptionSclad-Modal-Shipments${state.selectSh.id}`"
+    @unmount-close="unmountCloseShipmentModal"
   />
   <ModalUpComing
     :key="state.waybillKey"
@@ -177,7 +177,7 @@ import ModalExpendituresComplect from '@/components/Sclad/ConsumptionSclad/Modal
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate';
 import { onMounted, reactive } from 'vue';
-import ModalShipments from '@/components/IssueShipment/ModalShipments';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
 import HeadFilter from '@/components/Sclad/ConsumptionSclad/HeadFilter';
 import { useExpenditureStore } from '@/stores/expenditure';
@@ -193,7 +193,7 @@ const state = reactive({
   loader: false,
 
   selectSh: null,
-  keyModalShipments: null,
+  isShowShipmentModal: false,
 
   selectedShComplit: null,
   shComplitKey: null,
@@ -241,7 +241,11 @@ const openPositioin = (exp: any, position: any): void => {
   if (!exp?.sh_complit) return;
 
   state.selectSh = position;
-  state.keyModalShipments = random(1, 999);
+  state.isShowShipmentModal = true;
+};
+
+const unmountCloseShipmentModal = (): void => {
+  state.isShowShipmentModal = false;
 };
 
 const openComplect = (position: any): void => {

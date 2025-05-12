@@ -1,3 +1,4 @@
+import { StatusStockOrderEnum } from '@/stores/enums/sclad';
 import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
@@ -293,6 +294,11 @@ export default {
         numberDone: 'Кол-во сделанных'
       },
       selectDiabled: 'Эта позиция уже в архиве'
+    },
+    status: {
+      [StatusStockOrderEnum.ready]: 'Готово',
+      [StatusStockOrderEnum.ordered]: 'Заказано',
+      [StatusStockOrderEnum.archive]: 'В архиве'
     }
   }
 };

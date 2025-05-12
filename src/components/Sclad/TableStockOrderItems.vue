@@ -70,7 +70,7 @@
               :hint="selectTooltipHint"
             >
               <YCheckbox
-                :disabled="item.ban"
+                :disabled="item.ban || item.status === 'ready'"
                 v-model="item.isSelected"
                 size="small"
                 class="table-stock-order-items__checkbox"
@@ -90,11 +90,11 @@
           </template>
 
           <template v-else-if="item.product">
-            {{ item.detal?.designation }}
+            {{ item.product?.designation }}
           </template>
 
           <template v-else-if="item.cbed">
-            {{ item.detal?.designation }}
+            {{ item.cbed?.designation }}
           </template>
         </YTableTd>
 
@@ -104,19 +104,20 @@
           </template>
 
           <template v-else-if="item.product">
-            {{ item.detal?.name }}
+            {{ item.product?.name }}
           </template>
 
           <template v-else-if="item.cbed">
-            {{ item.detal?.name }}
+            {{ item.cbed?.name }}
           </template>
         </YTableTd>
 
         <YTableTd class="table-stock-order-items__td">
           <YBadges
             class="table-stock-order-items__badges"
-            :text="item.statusLabel"
+            :text="$t(`stockOrder.status.${item.statusLabel}`)"
             :type="item.statusBadgesType"
+            disabled
           />
         </YTableTd>
 
@@ -141,8 +142,7 @@ import {
   IComputedTableStockOrderItem,
   ITableStockOrderItemsEmit,
   ITableStockOrderItemsPros,
-  TTableStockOrderItemBadgesType,
-  TTableStockOrderItemType
+  TTableStockOrderItemBadgesType
 } from '@/components/Sclad/interfaces/interfaces';
 import {
   ComponentInternalInstance,
@@ -154,6 +154,7 @@ import {
   watch
 } from 'vue';
 import { ITableStockOrderItem } from '@/components/Sclad/interfaces/interfaces';
+import { StatusStockOrderEnum } from '@/stores/enums/sclad';
 
 defineOptions({
   name: 'TableStockOrderItems'
@@ -167,23 +168,28 @@ const emit = defineEmits<ITableStockOrderItemsEmit>();
 
 const items = computed<IComputedTableStockOrderItem[]>(() =>
   state.items.map<IComputedTableStockOrderItem>(item => {
-    let statusLabel: 'Готово' | 'Заказано' | 'В архиве' = 'Заказано';
-    let statusBadgesType: TTableStockOrderItemBadgesType = 'orange';
+    let statusLabel: StatusStockOrderEnum = StatusStockOrderEnum.ordered;
+    let statusBadgesType: TTableStockOrderItemBadgesType = 'blue';
 
     switch (item.status) {
-      case 'archive':
-        statusLabel = 'В архиве';
+      case StatusStockOrderEnum.archive:
+        statusLabel = StatusStockOrderEnum.archive;
         statusBadgesType = 'pink';
         break;
 
-      case 'ready':
-        statusLabel = 'Готово';
+      case StatusStockOrderEnum.ready:
+        statusLabel = StatusStockOrderEnum.ready;
         statusBadgesType = 'green';
         break;
 
-      case 'ordered':
-        statusLabel = 'Заказано';
-        statusBadgesType = 'orange';
+      case StatusStockOrderEnum.ordered:
+        statusLabel = StatusStockOrderEnum.ordered;
+        statusBadgesType = 'blue';
+        break;
+
+      default:
+        statusLabel = StatusStockOrderEnum.ordered;
+        statusBadgesType = 'blue';
     }
 
     return {
@@ -196,7 +202,11 @@ const items = computed<IComputedTableStockOrderItem[]>(() =>
 
 const isAllSelectedDisable = computed(() => {
   if (items.value.length === 0) return true;
-  const isAllBanItems = items.value.every(item => item.ban);
+  const isAllBanItems = items.value.every(item => {
+    if (item.ban) return item.ban;
+
+    return item.status === 'ready';
+  });
 
   return isAllBanItems;
 });
@@ -267,11 +277,14 @@ const setItems = (): void => {
   });
 
   state.items = cloned.map<ITableStockOrderItem>(item => {
-    let type: TTableStockOrderItemType = 'ordered';
+    let type: StatusStockOrderEnum = StatusStockOrderEnum.ordered;
 
-    type = item.count_shipments <= item.count_create ? 'ready' : type;
+    type =
+      item.count_shipments <= item.count_create
+        ? StatusStockOrderEnum.ready
+        : type;
 
-    type = item.ban ? 'archive' : type;
+    type = item.ban ? StatusStockOrderEnum.archive : type;
     setIsAllSelected();
     return {
       isSelected: false,
@@ -319,42 +332,30 @@ onMounted(() => {
 .table-stock-order-items {
   width: 100%;
 }
-.table-stock-order-items__head-row {
-}
 
 .table-stock-order-items .table-stock-order-items__th {
   line-height: 100%;
-  --th-vertical-padding: 7.5px;
+  height: 66px;
   --th-horizontal-padding: 8px;
-  word-break: break-all;
 }
 
-.table-stock-order-items__wrapper {
+.table-stock-order-items__wrapper,
+.table-stock-order-items .table-stock-order-items__tooltip {
   display: flex;
   justify-content: center;
 }
 
-.table-stock-order-items__checkbox {
+.table-stock-order-items__td,
+.table-stock-order-items__th {
+  hyphens: auto;
 }
 
-.table-stock-order-items__row {
+.table-stock-order-items__td {
+  overflow-wrap: anywhere;
 }
 
-.table-stock-order-items__td:nth-child(1),
-.table-stock-order-items__td:nth-child(2),
-.table-stock-order-items__clogroup:has(.table-stock-order-items__col_edit)
-  .table-stock-order-items__col:nth-child(2),
-.table-stock-order-items__clogroup:has(.table-stock-order-items__col_edit)
-  .table-stock-order-items__col:nth-child(3) {
-  word-break: break-all;
-}
 .table-stock-order-items__td_center {
   text-align: center;
-}
-
-.table-stock-order-items {
-}
-.table-stock-order-items__clogroup {
 }
 
 .table-stock-order-items__col:nth-child(1) {

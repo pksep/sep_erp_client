@@ -355,15 +355,14 @@ watch(
       if (!stokOrder) return unmountClose();
       state.stockOrder = stokOrder;
       init();
+    } else {
+      reset();
     }
   }
 );
 </script>
 
 <style scoped>
-.modal-worker {
-}
-
 .modal-worker__content,
 .modal-worker__block,
 .modal-worker__headers {
@@ -391,11 +390,8 @@ watch(
 .modal-worker__block {
   gap: 10px;
 }
-
 .modal-worker__block-title {
-}
-
-.modal-worker__textarea {
+  font-size: 18px;
 }
 
 .modal-worker__buttons {
@@ -417,7 +413,7 @@ button.modal-worker__button {
 }
 
 .modal-worker__table {
-  height: 476px;
+  max-height: calc(100vh - 520px);
 }
 
 .modal-worker__block button.modal-worker__button {

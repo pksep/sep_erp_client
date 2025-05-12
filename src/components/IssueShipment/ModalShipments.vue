@@ -1,9 +1,5 @@
 <template>
-  <YModal
-    :open="state.openModal"
-    @close="state.openModal = false"
-    class="right-menu-modal"
-  >
+  <YModal :open @close="handleCloseModal" class="right-menu-modal">
     <div class="modal-shipments-component" v-if="state.getOneShipments">
       <h3>
         Заказ {{ state.pretterNumberOrder }}
@@ -181,14 +177,7 @@
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader.vue';
-import {
-  computed,
-  onBeforeMount,
-  onMounted,
-  onUnmounted,
-  reactive,
-  watch
-} from 'vue';
+import { computed, onBeforeMount, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import { IModalShipmentsProps } from '@/components/IssueShipment/interfaces/interfaces';
@@ -200,13 +189,13 @@ import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
 import { ActionEntityTypes, ModelShipments } from '@sep-erp-server/zod-shared';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import { toShortText } from '@/utils';
+import { IModalShipmentsEmit } from '@/components/IssueShipment/interfaces/interfaces';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
 const props = withDefaults(defineProps<IModalShipmentsProps>(), {});
-
+const emit = defineEmits<IModalShipmentsEmit>();
 const state = reactive({
-  openModal: false,
   shComplits: [],
   select_tr_inx: null,
   tr: null,
@@ -263,6 +252,10 @@ const handleOpenModalDocument = () => {
 const handleCloseModalDocument = () => {
   state.baseFile = null;
   state.openModalBase = false;
+};
+
+const handleCloseModal = () => {
+  emit('unmount-close');
 };
 
 const childrenSord = async id => {
@@ -327,7 +320,6 @@ const childrenSord = async id => {
 const unmountShipModal = (changed: boolean): void => {
   if (changed) {
     state.childrens = [];
-    state.openModal = false;
   }
   state.showShipModal = false;
 };
@@ -378,14 +370,6 @@ watch(
 
 onBeforeMount(async () => {
   await loadData();
-});
-
-onMounted(() => {
-  state.openModal = true;
-});
-
-onUnmounted(() => {
-  state.openModal = false;
 });
 </script>
 

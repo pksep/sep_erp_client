@@ -367,10 +367,11 @@
       :data-testid="`TableKomplect-ModalKomplect${state.selectShipments?.id}`"
     />
     <ModalShipments
-      v-if="state.show_modal_shipments && state.selectShipments.id"
-      :key="state.key_modal_shipments"
+      v-if="state.selectShipments?.id"
+      :open="state.show_modal_shipments"
       :id_shipments="state.selectShipments.id"
       :data-testid="`TableKomplect-ModalShipments${state.selectShipments.id}`"
+      @unmount-close="unmountShipmentModalClose"
     />
   </div>
 </template>
@@ -389,7 +390,7 @@ import {
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { reactive, computed, watch } from 'vue';
-import ModalShipments from '@/components/IssueShipment/ModalShipments';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import { useShipmentStore } from '@/stores/shipments';
 import { ITableKomplectProps } from '@/components/IssueShipment/interfaces/interfaces';
@@ -478,6 +479,10 @@ const openShipmentsModal = sh => {
 
   state.key_modal_shipments = random(1, 999);
   state.show_modal_shipments = true;
+};
+
+const unmountShipmentModalClose = (): void => {
+  state.show_modal_shipments = false;
 };
 
 const responseShipments = sh => {

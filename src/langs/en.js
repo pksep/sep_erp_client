@@ -1,3 +1,4 @@
+import { StatusStockOrderEnum } from '@/stores/enums/sclad';
 import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
@@ -292,6 +293,11 @@ export default {
         numberDone: 'Number of done'
       },
       selectDiabled: 'This item is already archived'
+    },
+    status: {
+      [StatusStockOrderEnum.ready]: 'Ready',
+      [StatusStockOrderEnum.ordered]: 'Ordered',
+      [StatusStockOrderEnum.archive]: 'In archive'
     }
   }
 };

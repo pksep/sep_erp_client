@@ -271,12 +271,13 @@
       :data-testid="`TableComplectSclad-Modal-Komplect${state.selectShipments?.id}`"
     />
     <ModalShipments
-      :key="state.keyModalShipments"
-      v-if="state.showModalShipments && state.selectShipments.id"
+      v-if="state.selectShipments?.id"
+      :open="state.showModalShipments"
       :id_shipments="state.selectShipments.id"
       :shipment_sclad="props.shipment_sclad"
       @unmount_sh_complit="unmount_sh_complit"
       @unmount_shpment="unmount_shpment"
+      @unmount-close="unmountCloseShipmentsModal"
       :data-testid="`TableComplectSclad-Modal-Shipments${state.selectShipments.id}`"
     />
     <ModalAddWaybill
@@ -307,7 +308,7 @@ import {
   organiseListToFormat
 } from '@sep-erp-server/zod-shared';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
-import ModalShipments from '@/components/IssueShipment/ModalShipments';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
@@ -402,6 +403,10 @@ const shipmentsModal = () => {
     state.keyModalShipments = random(1, 999);
     state.showModalShipments = true;
   }
+};
+
+const unmountCloseShipmentsModal = (): void => {
+  state.showModalShipments = false;
 };
 
 const shipmentsNullOneHandle = sh => {

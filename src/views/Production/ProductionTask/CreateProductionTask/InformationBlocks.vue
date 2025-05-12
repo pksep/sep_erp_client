@@ -48,10 +48,10 @@
       </tbody>
     </table>
     <ModalShipments
-      :key="state.keyModalShipments"
-      v-if="state.shipId && state.keyModalShipments"
+      :open="state.isShowShipmentModal"
       :id_shipments="state.shipId"
       :data-testid="`PZInformationBlock-ModalShipments${state.shipId}`"
+      @unmount-close="unmountCloseShipmentsModal"
     />
   </div>
 </template>
@@ -59,9 +59,8 @@
 <script lang="ts" setup>
 import { useShipmentStore } from '@/stores/shipments';
 import { dateToFormat } from '@sep-erp-server/zod-shared';
-import { random } from 'lodash';
 import { onMounted, reactive, watch } from 'vue';
-import ModalShipments from '@/components/IssueShipment/ModalShipments';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 
 export interface IPropsInformationBlocks {
   shipmentIds: number[];
@@ -76,7 +75,7 @@ const props = withDefaults(defineProps<IPropsInformationBlocks>(), {
 const state = reactive({
   shipments: [],
   shipId: null,
-  keyModalShipments: null
+  isShowShipmentModal: false
 });
 
 watch(
@@ -88,7 +87,11 @@ watch(
 
 const openShipments = (_id: number): void => {
   state.shipId = _id;
-  state.keyModalShipments = random(1, 999);
+  state.isShowShipmentModal = true;
+};
+
+const unmountCloseShipmentsModal = (): void => {
+  state.isShowShipmentModal = false;
 };
 
 const fetchData = async (shipmentIds: number[]): Promise<void> => {

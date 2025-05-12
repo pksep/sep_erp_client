@@ -7,6 +7,7 @@ import {
 import type { IDataTestidProp } from '@/utils/types/types';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import { IModelStockOrderItem } from '@/stores/interfaces/stock-order';
+import { StatusStockOrderEnum } from '@/stores/enums/sclad';
 
 export enum TypeComing {
   metalloworking = 'Металлообработка',
@@ -98,13 +99,11 @@ export interface ISelectTypeComingProps extends IDataTestidProp {
   typeComing: TypeComing;
 }
 
-export type TTableStockOrderItemType = 'archive' | 'ready' | 'ordered';
-
-export type TTableStockOrderItemBadgesType = 'green' | 'orange' | 'pink';
+export type TTableStockOrderItemBadgesType = 'green' | 'pink' | 'blue';
 
 export interface ITableStockOrderItem extends IModelStockOrderItem {
   isSelected: boolean;
-  status: TTableStockOrderItemType;
+  status: StatusStockOrderEnum;
 }
 
 export interface IComputedTableStockOrderItem extends ITableStockOrderItem {

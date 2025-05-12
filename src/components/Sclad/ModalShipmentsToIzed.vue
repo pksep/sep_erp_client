@@ -300,10 +300,10 @@
       </div>
     </section>
     <ModalShipments
-      :key="state.keyModalShipments"
-      v-if="state.shipmentsId"
+      :open="state.isShowModalShipemnts"
       :id_shipments="state.shipmentsId"
       :data-testid="`ModalShipmentsToIzed-ModalShipments${state.shipmentsId}`"
+      @unmount-close="unmountCloseShipmentsModal"
     />
     <ModalWorker
       :select-stock-order-id="state.selectScladOrderId"
@@ -359,7 +359,6 @@ const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {});
 const productionTaskStore = useProductionTaskStore();
 
 const state = reactive({
-  keyModalShipments: random(1, 999),
   shipmentsId: null,
   stockOrders: [],
   shipmentsList: [],
@@ -370,6 +369,7 @@ const state = reactive({
 
   selectScladOrderId: null,
   isShowModalScladOrder: false,
+  isShowModalShipemnts: false,
   keyScladOrder: random(1, 999),
   loader: true,
 
@@ -399,8 +399,12 @@ const openNeedsShipmentsToSclad = (): void =>
   (state.modalNeedShipKey = random(1, 999));
 
 const openShipments = (id: number): void => {
-  state.keyModalShipments = random(1, 999);
+  state.isShowModalShipemnts = true;
   state.shipmentsId = id;
+};
+
+const unmountCloseShipmentsModal = (): void => {
+  state.isShowModalShipemnts = false;
 };
 
 const openScladShipments = (work: any): void => {

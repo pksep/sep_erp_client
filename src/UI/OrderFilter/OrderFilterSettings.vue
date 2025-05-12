@@ -47,7 +47,7 @@
     <ModalShipments
       :open="state.isShowShipemntModal"
       :id_shipments="state.enityId"
-      @close="unmountCloseShipemntModal"
+      @unmount-close="unmountCloseShipemntModal"
     />
   </div>
 </template>
@@ -140,7 +140,6 @@ const orderType = defineModel<OrderTypeEnum>({
 
 const unmountClick = (id: number): void => {
   state.enityId = id;
-  console.log(id);
 
   if (orderType.value === OrderTypeEnum.buyer) {
     showShipmentModal();

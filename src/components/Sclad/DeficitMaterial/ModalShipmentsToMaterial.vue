@@ -95,21 +95,20 @@
     </div>
   </div>
   <ModalShipments
-    :key="state.key_modal_shipments"
-    v-if="state.shipmentsId"
+    :open="state.isShowShipmentModal"
     :id_shipments="state.shipmentsId"
     :data-testid="`ModalShipmentsToMaterial-ModalShipments${state.shipmentsId}`"
+    @unmount-close="unmountCloseShipmentModal"
   />
   <ModalWorker
     :select-stock-order-id="state.select_worker_id"
-    v-if="state.select_worker_id"
-    :key="state.key_worker"
+    :open="state.isShowWorkerModal"
     :acess="state.hasAcess"
     :data-testid="`ModalShipmentsToMaterial-ModalWorker${state.select_worker_id}`"
+    @unmount-close="unmountCloseWorkerModal"
   />
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
 import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import { useModal } from '@/extensions/use-modal';
@@ -125,11 +124,11 @@ const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
 const props = withDefaults(defineProps<IModalShipmentsToMaterialProps>(), {});
 
 const state = reactive({
-  key_modal_shipments: random(1, 999),
+  isShowShipmentModal: false,
   shipmentsId: null,
 
   select_worker_id: null,
-  key_worker: random(1, 999),
+  isShowWorkerModal: false,
 
   shipmentsList: [],
   allKolvo: 0,
@@ -144,8 +143,16 @@ const state = reactive({
 });
 
 const openShipments = id => {
-  state.key_modal_shipments = random(1, 999);
+  state.isShowShipmentModal = true;
   state.shipmentsId = id;
+};
+
+const unmountCloseShipmentModal = (): void => {
+  state.isShowShipmentModal = false;
+};
+
+const unmountCloseWorkerModal = (): void => {
+  state.isShowWorkerModal = false;
 };
 
 onMounted(async () => {

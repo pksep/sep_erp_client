@@ -293,11 +293,12 @@
         @close="state.showShipmentComplectModal = false"
       />
       <ModalShipments
-        :key="state.key_modal_shipments"
-        v-if="state.show_modal_shipments"
+        v-if="state.selectedShipment?.id"
+        :open="state.show_modal_shipments"
         :id_shipments="state.selectedShipment.id"
         :shipment_sclad="props.isSclad"
         @unmount_shpment="unmount_shpment"
+        @unmount-close="unmountCloseShipmentModal"
       />
       <ModalAddWaybill
         v-if="state.keyAddWaybill && state.selectedAss?.id"
@@ -327,7 +328,7 @@ import {
   IzdType,
   ModelShipments
 } from '@sep-erp-server/zod-shared';
-import ModalShipments from '@/components/IssueShipment/ModalShipments';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
@@ -501,6 +502,10 @@ const openShipmentModal = (shipment: ModelShipments): void => {
     state.key_modal_shipments = random(1, 999);
     state.show_modal_shipments = true;
   }
+};
+
+const unmountCloseShipmentModal = (): void => {
+  state.show_modal_shipments = false;
 };
 
 const openDescription = description => {
