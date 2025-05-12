@@ -140,7 +140,7 @@
       <ModalType
         :type-material="state.selectInstance"
         :instance="Number(route.params.instance)"
-        v-if="state.keyModals"
+        :open="Boolean(state.keyModals)"
         @unmount-close="closeModal"
         @unmount="unmount"
       >
@@ -151,15 +151,26 @@
         :subtype-material="state.selectInstance"
         :type-material="state.type"
         :instance="Number(route.params.instance)"
-        v-if="state.keyModalSubtype"
+        :open="Boolean(state.keyModalSubtype)"
         @unmount-close="closeModal"
         @unmount="unmount"
       >
         <template #title> {{ state.modalTitle }}</template>
       </ModalSubtype>
-
       <ModalConfirm
-        v-if="state.isShowConfirm"
+        v-if="state.isShowConfirmEdit"
+        @unmount-confirm="unmountUpdate"
+        @unmount-close="closeModalEdit"
+      >
+        <template #title>Изменение характеристик</template>
+
+        <template #default>
+          Все измененные характеристики будут изменены и в прикрепленных
+          материалах. Вы уверены, что готовы продолжить?
+        </template>
+      </ModalConfirm>
+      <ModalConfirm
+        :open="state.isShowConfirm"
         @unmount-confirm="removeItem"
         @unmount-close="closeModal"
       >
@@ -202,6 +213,7 @@ const state = reactive({
   keyModals: null,
   keyModalSubtype: null,
   isShowConfirm: false,
+  isShowConfirmEdit: false,
   typeOpenModal: null,
   subtypeId: null,
   type: null,
@@ -210,6 +222,7 @@ const state = reactive({
     type: null,
     subType: null
   },
+  dataToUpdate: null,
   nameDeleteElement: '',
   typeEntity: MaterialTypeEnity.TYPE, // SUBTYPE
   selectInstance: null,
@@ -233,29 +246,39 @@ const isTypeMaterialId = computed<boolean>(() =>
 );
 const isSubtypeId = computed<boolean>(() => Boolean(!state.subtypeId));
 
+const unmountUpdate = async (): Promise<void> => {
+  state.isShowConfirmEdit = false;
+  if (state.typeEntity === MaterialTypeEnity.TYPE) {
+    await materialStore.updateTypeMaterial(state.dataToUpdate);
+    const newValue = state.allTypeMaterials.find(
+      type => type.name === state.dataToUpdate.name
+    );
+
+    state.type = newValue ? newValue : state.selectInstance;
+  } else if (state.typeEntity === MaterialTypeEnity.SUBTYPE) {
+    await materialStore.updateSubtypeMaterial(state.dataToUpdate);
+    state.subtype = await materialStore.getOneSubType(state.subtypeId);
+  }
+  state.dataToUpdate = null;
+};
+
 const unmount = async (res): Promise<void> => {
   if (!res) return;
 
-  const data: any = {
+  state.dataToUpdate = {
     name: res.name
   };
 
   state.loader = true;
   // Сохраняем/Обновляем ТИП
   if (state.typeEntity === MaterialTypeEnity.TYPE) {
-    data.characteristics = res?.characteristics;
+    state.dataToUpdate.characteristics = res?.characteristics;
 
-    data.instance_type = state.instance;
+    state.dataToUpdate.instance_type = state.instance;
     if (res?.typeMaterial) {
-      data.id = res.typeMaterial?.id;
-
-      await materialStore.updateTypeMaterial(data);
-      const newValue = state.allTypeMaterials.find(
-        type => type.name === res.name
-      );
-
-      state.type = newValue ? newValue : state.selectInstance;
-    } else await materialStore.createMaterialType(data);
+      state.dataToUpdate.id = res.typeMaterial?.id;
+      state.isShowConfirmEdit = true;
+    } else await materialStore.createMaterialType(state.dataToUpdate);
   }
 
   // Сохраняем/Обновляем ПОДТИП
@@ -265,17 +288,16 @@ const unmount = async (res): Promise<void> => {
       return showMessage('', 'Тип не выбран или произошла ошибка', 'w');
     }
 
-    data.density = res.density;
-    data.instance_type = state.instance;
-    data.parentMaterialId = state.typeMaterialId || res.typeMaterial?.id;
+    state.dataToUpdate.density = res.density;
+    state.dataToUpdate.instance_type = state.instance;
+    state.dataToUpdate.parentMaterialId =
+      state.typeMaterialId || res.typeMaterial?.id;
 
     if (res?.typeMaterial) {
-      data.parentMaterialId = null;
-      data.id = res.typeMaterial?.id;
-
-      await materialStore.updateSubtypeMaterial(data);
-      state.subtype = await materialStore.getOneSubType(state.subtypeId);
-    } else await materialStore.createSubType(data);
+      state.dataToUpdate.parentMaterialId = null;
+      state.dataToUpdate.id = res.typeMaterial?.id;
+      state.isShowConfirmEdit = true;
+    } else await materialStore.createSubType(state.dataToUpdate);
   }
 
   state.loader = false;
@@ -354,6 +376,11 @@ const closeModal = (): void => {
   state.keyModalSubtype = null;
   state.isShowConfirm = false;
 };
+
+const closeModalEdit = (): void => {
+  state.isShowConfirmEdit = false;
+};
+
 const clickMat = async (parametrs: {
   id: number;
   type: string;
@@ -432,7 +459,7 @@ onMounted(async () => {
   gap: 10px;
 }
 .materials-page__table {
-  --table-body-max-height: calc(100vh - 361px);
+  --base-pagination-table-height: calc(100vh - 239px);
   height: 100%;
   width: 100%;
   padding: 15px 5px 15px 15px;

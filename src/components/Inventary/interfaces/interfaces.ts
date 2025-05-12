@@ -1,8 +1,9 @@
 import { InventoryTypeEnity } from '@/components/Inventary/enums/enums';
 import { IInvertoryType } from '@/stores/interfaces/inventory';
+import { IYModal } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 
-export interface IModalAddEditProps extends IDataTestidProp {
+export interface IModalAddEditProps extends IDataTestidProp, IYModal {
   parametrs: {
     type: 'create' | 'edit';
     inventary: InventoryTypeEnity;
@@ -14,7 +15,7 @@ export interface IModalAddEditProps extends IDataTestidProp {
   };
 }
 
-export interface IModalBaseInventaryProps extends IDataTestidProp {
+export interface IModalBaseInventaryProps extends IDataTestidProp, IYModal {
   get_one?: boolean;
 }
 

@@ -42,7 +42,7 @@
     <Loader data-testid="IssueToPull-Loader-Loading" v-if="state.loader" />
     <ModalShComlit
       v-if="state.showShipmentModal && state.selectShipments?.id"
-      :shipments_id="state.selectShipments.id"
+      :shipments-id="state.selectShipments.id"
       :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.selectShipments.id}`"
       @unmount="state.showShipmentModal = false"
     />

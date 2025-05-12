@@ -6,7 +6,7 @@ import { storeToRefs } from 'pinia';
 import { onMounted } from 'vue';
 import { ref, watch } from 'vue';
 
-const useUsersTable = () => {
+const useUsersTable = (callbacks: { search?: () => Promise<void> } = {}) => {
   const usersStore = useUsersStore();
 
   const { getUsersPaginate, getUserBan, getUsersCount } =
@@ -30,6 +30,7 @@ const useUsersTable = () => {
       currentPage.value = 1;
       usersStore.clearUsersFromPagination();
       await fetchUsersWithPagination();
+      await callbacks.search?.();
     }
   );
 

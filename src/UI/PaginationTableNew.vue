@@ -1,16 +1,20 @@
 <template>
   <div :class="`base-pagination-table ${type}`">
     <MiniLoader v-if="state.loader" />
-    <YTable
+    <YTableNew
       ref="table"
       class="base-pagination-table__table table-yui-kit"
       is-show-vertical-scroll
       @unmount-scroll="callPagination"
     >
       <template #head>
-        <YHeadTableRow class="table-yui-kit__tr">
-          <YTableTh class="table-yui-kit__th">{{ title }}</YTableTh>
-        </YHeadTableRow>
+        <YHeadTableRowNew
+          class="table-yui-kit__tr base-pagination-table__head-row"
+        >
+          <YTableTh class="table-yui-kit__th base-pagination-table__th">{{
+            title
+          }}</YTableTh>
+        </YHeadTableRowNew>
       </template>
 
       <template #search>
@@ -23,7 +27,7 @@
       </template>
 
       <template #body>
-        <YTableRow
+        <YTableRowNew
           v-for="mat in items"
           :key="mat.id"
           class="base-pagination-table__row"
@@ -41,9 +45,9 @@
               <YIcon name="alert-triangle" width="20" height="20" />
             </span>
           </YTableTd>
-        </YTableRow>
+        </YTableRowNew>
       </template>
-    </YTable>
+    </YTableNew>
   </div>
 </template>
 <script setup lang="ts">
@@ -262,6 +266,9 @@ defineExpose({
   background: var(--background, var(--white));
   border-radius: 10px;
   align-content: start;
+  color: #1d2433;
+
+  --th-vertical-padding: 19px;
 }
 
 .base-pagination-table__heading {
@@ -272,8 +279,9 @@ defineExpose({
   z-index: 1;
 }
 
-.base-pagination-table {
-  color: #1d2433;
+.base-pagination-table__table {
+  height: var(--base-pagination-table-height);
+  max-height: var(--base-pagination-table-max-height);
 }
 .base-pagination-table__row {
   transition: all 0.2 ease;

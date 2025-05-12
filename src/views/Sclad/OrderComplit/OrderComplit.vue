@@ -20,52 +20,29 @@
           <tbody class="fixed_table_85">
             <tr data-testid="OrderComplit-TableHeader-TableHeader">
               <th
-                class="fix_size"
                 style="width: 20px"
                 data-testid="OrderComplit-TableCell-Number"
               >
                 №
               </th>
-              <th
-                class="fix_size"
-                data-testid="OrderComplit-TableCell-ActualShipmentDate"
-              >
+              <th data-testid="OrderComplit-TableCell-ActualShipmentDate">
                 Дата факт. отгрузки
               </th>
-              <th
-                class="fix_size"
-                data-testid="OrderComplit-TableCell-ShipmentNumber"
-              >
+              <th data-testid="OrderComplit-TableCell-ShipmentNumber">
                 Номер Отгрузки
               </th>
-              <th class="fix_size" data-testid="OrderComplit-TableCell-Note">
-                Примечание
-              </th>
-              <th class="fix_size" data-testid="OrderComplit-TableCell-Buyer">
-                Покупатель
-              </th>
-              <th
-                class="fix_size"
-                data-testid="OrderComplit-TableCell-OrderNumberAndDate"
-              >
+              <th data-testid="OrderComplit-TableCell-Note">Примечание</th>
+              <th data-testid="OrderComplit-TableCell-Buyer">Покупатель</th>
+              <th data-testid="OrderComplit-TableCell-OrderNumberAndDate">
                 Номер и дата заказа
               </th>
-              <th
-                class="fix_size"
-                data-testid="OrderComplit-TableCell-ProductArticle"
-              >
+              <th data-testid="OrderComplit-TableCell-ProductArticle">
                 Артикул Изделия
               </th>
-              <th
-                class="fix_size"
-                data-testid="OrderComplit-TableCell-ProductName"
-              >
+              <th data-testid="OrderComplit-TableCell-ProductName">
                 Наименование Изделия
               </th>
-              <th
-                class="fix_size"
-                data-testid="OrderComplit-TableCell-Complectation"
-              >
+              <th data-testid="OrderComplit-TableCell-Complectation">
                 Комплектация
               </th>
             </tr>
@@ -132,32 +109,29 @@
               v-for="shippedShipment of shComplit.shipments"
               :key="shippedShipment"
             >
-              <td
-                class="center fix_size"
-                data-testid="OrderComplit-TableCell-Buyer"
-              >
+              <td class="center" data-testid="OrderComplit-TableCell-Buyer">
                 {{ shippedShipment?.buyer?.name || 'На склад' }}
               </td>
               <td
-                class="center fix_size"
+                class="center"
                 data-testid="OrderComplit-TableCell-OrderNumberAndDate"
               >
                 {{ shippedShipment?.number_order || 'Нет номера' }}
               </td>
               <td
-                class="center fix_size"
+                class="center"
                 data-testid="OrderComplit-TableCell-ProductArticle"
               >
                 {{ shippedShipment?.product?.articl }}
               </td>
               <td
-                class="center fix_size"
+                class="center"
                 data-testid="OrderComplit-TableCell-ProductName"
               >
                 {{ shippedShipment?.product?.name }}
               </td>
               <td
-                class="center fix_size"
+                class="center"
                 data-testid="OrderComplit-TableCell-Complectation"
                 @click="openComplectation(shippedShipment)"
               >

@@ -240,7 +240,11 @@ export default {
         CHPU: 'С ЧПУ',
         cutCicrle: 'Резка круга/профиля',
         cutList: 'Листовая резка',
-        responsible: 'Ответственные лица'
+        responsible: 'Ответственные лица',
+        usedInSections: 'Используется в секциях',
+        metalworking: 'Металлообработка',
+        assembly: 'Сборка',
+        stock: 'Склад'
       }
     }
   },
@@ -266,5 +270,32 @@ export default {
     [MonthEnum.october]: 'Октябрь',
     [MonthEnum.november]: 'Ноябрь',
     [MonthEnum.december]: 'Декабрь'
+  },
+  orderFilter: {
+    title: 'Фильтр по заказу',
+    chips: {
+      shipment: 'Задачи на отгрузку',
+      storage: 'Заказы склада'
+    },
+    table: {
+      headers: {
+        order: 'Заказ покупателя из задач на отгрузку',
+        storage: 'Заказ склада',
+        urgentDate: 'Дата по сроч-ти',
+        planeDate: 'Дата плановой отгрузки'
+      },
+      placeholder: {
+        search: 'Поиск по номеру заказа'
+      }
+    },
+    tooltip: {
+      resetLabel: 'Сначала нужно выбрать позицию',
+      table: {
+        headers: {
+          product: 'Изделие',
+          buyer: 'Покупатель'
+        }
+      }
+    }
   }
 };
