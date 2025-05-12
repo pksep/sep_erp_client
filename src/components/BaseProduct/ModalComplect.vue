@@ -123,25 +123,25 @@
             modal_complect_accordion: true,
             disabled: !state.cbeds.length
           }"
-          :data-testid="`${props.dataTestid}-Accordion`"
+          :data-testid="`${props.dataTestid}-Accordion-Cbed`"
         >
           <template v-slot:summary>
-            <h3 :data-testid="`${props.dataTestid}-Accordion-Title`">
+            <h3 :data-testid="`${props.dataTestid}-AccordionCbed-Title`">
               Сборочная единица ({{ state.cbeds.length }})
             </h3>
           </template>
 
           <div
             class="modal_complect_accordion__content"
-            :data-testid="`${props.dataTestid}-Accordion-Content`"
+            :data-testid="`${props.dataTestid}-AccordionCbed-Content`"
           >
             <table
               class="table-yui-kit"
-              :data-testid="`${props.dataTestid}-Accordion-Table`"
+              :data-testid="`${props.dataTestid}-AccordionCbed-Table`"
             >
               <thead
                 class="table-yui-kit__thead"
-                :data-testid="`${props.dataTestid}-Table-Thead`"
+                :data-testid="`${props.dataTestid}-TableCbed-Thead`"
               >
                 <tr
                   class="table-yui-kit__tr"
@@ -269,25 +269,25 @@
             modal_complect_accordion: true,
             disabled: !state.detals.length
           }"
-          :data-testid="`${props.dataTestid}-Accordion`"
+          :data-testid="`${props.dataTestid}-Accordion-Detal`"
         >
           <template v-slot:summary>
-            <h3 :data-testid="`${props.dataTestid}-Accordion-Title`">
+            <h3 :data-testid="`${props.dataTestid}-AccordionDetal-Title`">
               Детали ({{ state.detals.length }})
             </h3>
           </template>
 
           <div
             class="modal_complect_accordion__content"
-            :data-testid="`${props.dataTestid}-Accordion-Content`"
+            :data-testid="`${props.dataTestid}-AccordionDetal-Content`"
           >
             <table
               class="table-yui-kit"
-              :data-testid="`${props.dataTestid}-AccordionContent-Table`"
+              :data-testid="`${props.dataTestid}-AccordionDetalContent-Table`"
             >
               <thead
                 class="table-yui-kit__thead"
-                :data-testid="`${props.dataTestid}-AccordionContentTable-Thead`"
+                :data-testid="`${props.dataTestid}-AccordionDetalTable-Thead`"
               >
                 <tr
                   :data-testid="`${props.dataTestid}-AccordionThead-TableRow`"
@@ -472,18 +472,18 @@
           :data-testid="`${props.dataTestid}-Accordion-BuyersMaterial`"
         >
           <template v-slot:summary>
-            <h3 :data-testid="`${props.dataTestid}-Accordion-Title`">
+            <h3 :data-testid="`${props.dataTestid}-AccordionBuyersMaterial-Title`">
               Покупные материалы ({{ state.materials.two.length }})
             </h3>
           </template>
 
           <div
             class="modal_complect_accordion__content"
-            :data-testid="`${props.dataTestid}-Accordion-Content`"
+            :data-testid="`${props.dataTestid}-AccordionBuyersMaterial-Content`"
           >
             <table
               class="table-yui-kit"
-              :data-testid="`${props.dataTestid}-Accordion-Table`"
+              :data-testid="`${props.dataTestid}-AccordionBuyersMaterial-Table`"
             >
               <thead
                 class="table-yui-kit__thead"
@@ -558,7 +558,7 @@
             modal_complect_accordion: true,
             disabled: !state.materials.one.length
           }"
-          :data-testid="`${props.dataTestid}-MaterialDetal`"
+          :data-testid="`${props.dataTestid}-Accordion-MaterialDetal`"
         >
           <template v-slot:summary>
             <h3 :data-testid="`${props.dataTestid}-MaterialDetal-Title`">
@@ -568,7 +568,7 @@
 
           <div
             class="modal_complect_accordion__content"
-            :data-testid="`${props.dataTestid}-ModalComplect-Content`"
+            :data-testid="`${props.dataTestid}-MaterialDetal-Content`"
           >
             <table
               class="table-yui-kit"
