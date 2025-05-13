@@ -142,7 +142,7 @@ export interface IPushNotificationProps {
   isNotApp?: boolean;
 }
 
-export interface IFilterOrders {
+export interface IFilterOrders extends IDataTestidProp {
   type?: EnumCompanyType[];
   label?: string;
 }

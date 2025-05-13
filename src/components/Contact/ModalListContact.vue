@@ -3,6 +3,7 @@
     :open="state.openModal"
     @close="closeModal"
     class="modal-contacts right-menu-modal"
+    :data-testid="`${props.dataTestid}-Modal`"
   >
     <div class="modal-contacts-content">
       <h3>Компании</h3>
@@ -10,9 +11,10 @@
       <SelectContactTable
         @select="selectContact"
         :selected-contacts="state.selectedContacts"
+        :data-testid="`${props.dataTestid}-SelectContactTable`"
       />
 
-      <table class="table-yui-kit" v-if="state.selectedContacts.length > 0">
+      <table class="table-yui-kit" v-if="state.selectedContacts.length > 0" :data-testid="`${props.dataTestid}-Table`">
         <thead class="table-yui-kit__thead">
           <tr class="table-yui-kit__tr">
             <th class="table-yui-kit__th colored" width="765">Наименование</th>
@@ -20,30 +22,31 @@
           </tr>
         </thead>
         <tbody class="table-yui-kit__tbody">
-          <tr
-            class="table-yui-kit__tr"
-            v-for="contact of state.selectedContacts"
-            :key="contact.id"
-          >
+        <tr
+          class="table-yui-kit__tr"
+          v-for="contact of state.selectedContacts"
+          :key="contact.id"
+          :data-testid="`${props.dataTestid}-TableRow`"
+        >
             <td class="table-yui-kit__td table-yui-kit__td-left">
               {{ contact.initial
               }}<span class="warning-block small" v-if="contact.attention">
                 <YIcon name="alert-triangle" width="16" height="16" />
               </span>
             </td>
-            <td class="table-yui-kit__td center" @click="unselect(contact.id)">
-              <YButton type="ghost" size="small">
-                <YIcon name="delete-small" />
-              </YButton>
-            </td>
+          <td class="table-yui-kit__td center" @click="unselect(contact.id)" :data-testid="`${props.dataTestid}-Button-Delete`">
+            <YButton type="ghost" size="small">
+              <YIcon name="delete-small" />
+            </YButton>
+          </td>
           </tr>
         </tbody>
       </table>
 
       <div class="base-modal__footer">
         <div class="base-modal__section-button-return">
-          <YButton @click="closeModal" type="outline"> Отменить </YButton>
-          <YButton @click="unmountContacts"> Добавить </YButton>
+          <YButton @click="closeModal" type="outline" :data-testid="`${props.dataTestid}-Button-Cancel`"> Отменить </YButton>
+          <YButton @click="unmountContacts" :data-testid="`${props.dataTestid}-Button-Add`"> Добавить </YButton>
         </div>
       </div>
     </div>
@@ -64,10 +67,12 @@ import { ModelContact } from '@sep-erp-server/zod-shared';
 
 type ModalListContact = {
   defaultContacts: ModelContact[];
+  dataTestid: string;
 };
 
 const props = withDefaults(defineProps<ModalListContact>(), {
-  defaultContacts: () => []
+  defaultContacts: () => [],
+  dataTestid: 'ModalListContact'
 });
 
 const emits = defineEmits(['unmount', 'change']);
