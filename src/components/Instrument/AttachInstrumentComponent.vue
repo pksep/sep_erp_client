@@ -57,7 +57,7 @@
     </YButton>
 
     <SelectAttachmentModal
-      v-if="state.showSelectCompanyModal"
+      :open="state.showSelectCompanyModal"
       :list="state.obj.companies"
       @response="unmountCompaniesModal"
       @unmount="state.showSelectCompanyModal = false"

@@ -64,7 +64,7 @@
   </div>
 
   <SelectAttachmentModal
-    v-if="state.showAttachmentModal"
+    :open="state.showAttachmentModal"
     :list="state.obj[state.is]"
     @response="setAttachment"
     @unmount="state.showAttachmentModal = false"

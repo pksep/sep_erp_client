@@ -248,7 +248,7 @@
     </div>
 
     <SelectAttachmentModal
-      v-if="Boolean(state.attachmentType)"
+      :open="Boolean(state.attachmentType)"
       :list="tableData"
       @response="setAttachment"
       @unmount="state.attachmentType = null"

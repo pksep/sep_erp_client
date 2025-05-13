@@ -1,5 +1,5 @@
 <template>
-  <YModal :open="state.openModal" @close="closeModal" class="base-modal">
+  <YModal :open @close="closeModal" class="base-modal">
     <section class="base-modal__section">
       <h3 class="base-modal__section-heading">{{ titles[props.is] }}</h3>
       <div
@@ -75,7 +75,7 @@
   </YModal>
 </template>
 <script setup lang="ts">
-import { onMounted, reactive, ref, watch } from 'vue';
+import { reactive, ref, watch } from 'vue';
 import { ISelectAttachmentModal } from '@/components/Company/interfaces/interface';
 import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
@@ -94,7 +94,6 @@ interface IStateType {
   isDisabled: boolean;
   isDelete: boolean;
   list: any[];
-  openModal: boolean;
   selectedItem: any;
 }
 
@@ -102,7 +101,6 @@ const state = reactive<IStateType>({
   isDisabled: true,
   isDelete: false,
   list: [],
-  openModal: false,
   selectedItem: null
 });
 
@@ -131,11 +129,7 @@ const deleteItem = (id: number): void => {
 };
 
 const closeModal = () => {
-  state.openModal = false;
-
-  setTimeout(() => {
-    emits('unmount');
-  }, 100);
+  emits('unmount');
 };
 
 const unmountSetAttachment = (res: any) => {
@@ -144,17 +138,9 @@ const unmountSetAttachment = (res: any) => {
   }
 };
 
-onMounted(() => {
-  state.openModal = true;
+watch([() => props.list, () => props.open], () => {
   state.list = props.list;
 });
-
-watch(
-  () => props.list,
-  () => {
-    state.list = props.list;
-  }
-);
 </script>
 
 <style scoped>
