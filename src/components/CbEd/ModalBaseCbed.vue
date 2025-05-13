@@ -180,9 +180,8 @@ onMounted(() => {
 
 const closeModal = (): void => {
   state.openModal = false;
-  setTimeout(() => {
-    emits('unmount');
-  }, 100);
+
+  emits('unmount');
 };
 </script>
 
@@ -190,6 +189,7 @@ const closeModal = (): void => {
 .base-modal {
   width: 64%;
   max-width: min-content;
+  --offset-height: -45px;
 }
 
 :deep(.table-yui-kit__border) {

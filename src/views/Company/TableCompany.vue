@@ -55,8 +55,10 @@
           <div class="table-company__wrapper">
             <YCheckbox
               size="small"
-              @update:modelValue="checkCompany(company.id)"
+              class="table-company__checkbox"
               :modelValue="isChecked(company.id)"
+              @update:modelValue="checkCompany(company.id)"
+              @click.stop
             />
           </div>
         </YTableTd>
@@ -282,6 +284,15 @@ watch(
 
 .table-company__tr:nth-child(2n) {
   background-color: var(--blue15);
+}
+
+.table-company__tr:hover {
+  background-color: var(--blue9);
+}
+
+.table-company:not(:has(.table-company__checkbox:active))
+  .table-company__tr:active {
+  background-color: var(--blue12);
 }
 
 .table-company__th {

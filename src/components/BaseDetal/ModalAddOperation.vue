@@ -449,9 +449,7 @@ onUnmounted(() => {
 const closeModal = () => {
   state.openModal = false;
 
-  setTimeout(() => {
-    emits('close');
-  }, 100);
+  emits('close');
 };
 
 onMounted(async () => {
@@ -595,6 +593,8 @@ table.table-yui-kit {
 .base-modal__footer {
   position: sticky;
 
+  bottom: 0;
+
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -622,5 +622,13 @@ table.table-yui-kit {
 
 .base-modal__section-button :deep(.button-yui-kit span) {
   display: flex;
+}
+
+.base-modal__section-button {
+  flex: 1 1 0;
+}
+.base-modal__section-button:last-child {
+  display: flex;
+  justify-content: flex-end;
 }
 </style>

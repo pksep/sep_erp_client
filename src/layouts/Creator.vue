@@ -648,7 +648,21 @@ const updateArrayObjects = (
   isCharacteristic: boolean
 ) => {
   if (targetObj?.length) {
-    const disableItemsCount = ActionEntityTypes.product ? 2 : 1;
+    let disableItemsCount = 2;
+
+    switch (props.is) {
+      case ActionEntityTypes.detal:
+        disableItemsCount = 1;
+        break;
+
+      case ActionEntityTypes.cbed:
+        disableItemsCount = 1;
+        break;
+
+      default:
+        disableItemsCount = 2;
+        break;
+    }
 
     targetObj = targetObj.map((item, index) => {
       if ((index < disableItemsCount && isCharacteristic) || index === 0) {
@@ -799,7 +813,7 @@ onMounted(async () => {
   }
 });
 
-onBeforeRouteUpdate(() => {
+onBeforeRouteUpdate(async () => {
   fillCharacteriticWithUpdate();
 });
 </script>

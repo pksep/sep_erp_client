@@ -90,7 +90,7 @@
       :instan-material="state.instanMaterial"
       :get-one-material="false"
       :list-material="state.listMaterial"
-      title="Расходные материалы"
+      :title="state.modalLabel"
       @unmount="state.show.createMaterial = false"
       light
     />
@@ -153,6 +153,7 @@ const state = reactive({
     createCbed: false,
     createMaterial: false
   },
+  modalLabel: 'Добавление материала',
   specificationDialogElements: [
     {
       text: 'Сборочную единицу',
@@ -194,6 +195,11 @@ const createDetal = (): void => {
 };
 
 const createMaterial = (id: number): void => {
+  if (id === 3) {
+    state.modalLabel = 'Расходные материалы';
+  } else {
+    state.modalLabel = 'Добавление материала';
+  }
   state.instanMaterial = id;
   state.parametrs.createMaterialKey = random(1, 999);
   state.show.createMaterial = true;

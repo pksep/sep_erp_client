@@ -97,9 +97,7 @@ const unmountContacts = () => {
 const closeModal = () => {
   state.openModal = false;
 
-  setTimeout(() => {
-    emits('unmount');
-  }, 100);
+  emits('unmount');
 };
 
 onMounted(async () => {

@@ -121,10 +121,6 @@ const closeModal = (): void => {
   grid-template-columns: initial;
 }
 
-:deep(table.table-yui-kit tbody.table-yui-kit__tbody) {
-  min-height: 62vh;
-}
-
 :deep(div.tables) {
   gap: 15px;
 }

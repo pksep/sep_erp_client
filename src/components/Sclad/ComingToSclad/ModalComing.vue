@@ -931,7 +931,12 @@ const pushToServer = async () => {
   state.formData.append('typeComing', state.typeComing);
 
   state.loader = true;
-  await waybillsStore.fetchPushWaybillCreate(state.formData);
+  const res = await waybillsStore.fetchPushWaybillCreate(state.formData);
+
+  if (res) {
+    showMessage('', 'Приход создан', 's');
+  }
+
   state.loader = false;
 
   destroyModalF();

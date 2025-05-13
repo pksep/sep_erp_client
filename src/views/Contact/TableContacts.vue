@@ -62,6 +62,7 @@
           <div class="table-contacts__wrapper">
             <YCheckbox
               size="small"
+              class="table-contacts__checkbox"
               :modelValue="isChecked(contact.id)"
               @update:modelValue="checkContact(contact.id)"
               @click.stop
@@ -403,7 +404,9 @@ watch(
 .table-contacts__tr:hover {
   background-color: var(--blue9);
 }
-.table-contacts__tr:active {
+
+.table-contacts:not(:has(.table-contacts__checkbox:active))
+  .table-contacts__tr:active {
   background-color: var(--blue12);
 }
 

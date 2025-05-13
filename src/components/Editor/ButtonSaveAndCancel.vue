@@ -86,7 +86,7 @@
 </template>
 
 <script setup lang="ts">
-import { useRoute, useRouter } from 'vue-router';
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { reactive, ref } from 'vue';
 import { useNavigationStore } from '@/stores/navigation';
 import { ActionsEnum } from '@/layouts/enums/enums';
@@ -134,6 +134,10 @@ const addOrderInProduct = async () => {
 };
 
 const save = () => emits('save');
+
+onBeforeRouteUpdate(to => {
+  id.value = +to.params.id;
+});
 </script>
 
 <style>

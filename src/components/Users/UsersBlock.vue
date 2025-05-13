@@ -1014,7 +1014,7 @@ onMounted(async () => {
   bottom: 30px;
   margin-top: 10px;
   padding: 15px;
-  z-index: 1;
+  z-index: 10;
   display: flex;
   justify-content: center;
   gap: 20px;

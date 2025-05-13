@@ -308,7 +308,6 @@ onBeforeMount(() => {
 
 .base-modal__section {
   display: grid;
-  padding: 30px;
   gap: 10px;
 }
 
@@ -360,8 +359,6 @@ onBeforeMount(() => {
   background: var(--white);
   box-shadow: 0px 0px 22px 0px #00000012;
   padding: 15px;
-  margin-inline: 30px;
-  margin-bottom: 30px;
   gap: 20px;
 }
 
@@ -424,5 +421,15 @@ table.table-yui-kit td.table-yui-kit__td {
       --color: #d5d5d6;
     }
   }
+}
+
+:deep(.modal-yui-kit__modal-content) {
+  padding: 30px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  gap: 30px;
 }
 </style>

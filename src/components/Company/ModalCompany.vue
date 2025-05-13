@@ -318,9 +318,7 @@ const emits = defineEmits(['close']);
 const closeModal = () => {
   state.openModal = false;
 
-  setTimeout(() => {
-    emits('close');
-  }, 100);
+  emits('close');
 };
 
 const unmountAttachment = async (obj: IAttachmentList): Promise<void> => {
