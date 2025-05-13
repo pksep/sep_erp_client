@@ -70,6 +70,7 @@ import TableResultWorkers from '@/components/ResultWork/Table.vue';
 import ModalUsersList from '@/components/Users/ModalListUser.vue';
 import { useOperationStore } from '@/stores/operation';
 import { getDefaultDate, areDatesEqual } from '@/utils';
+import getUTCDate from '@/utils/date/get-utc-date';
 
 import { useRoute } from 'vue-router';
 import { useUsersStore } from '@/stores/users';
@@ -108,9 +109,12 @@ watch(
     const date = getDefaultDate();
     if (
       state.selectTypeOperation === 'Все' &&
-      state.userInitials.length === 0 &&
       areDatesEqual(state.dateRange.start, date.start) &&
-      areDatesEqual(state.dateRange.end, date.end)
+      areDatesEqual(
+        getUTCDate(new Date(state.dateRange.end.setHours(0, 0, 0, 0))),
+        date.end
+      ) &&
+      state.userInitials.length === 0
     ) {
       state.isClearDisabled = true;
       state.isClearFilter = false;
@@ -148,7 +152,6 @@ const clearBaseFilter = (value: []): void => {
   if (Array.isArray(value)) {
     state.choosenUsers = [];
     state.userInitials = [];
-    state.isClearDisabled = true;
     state.obj.userIds = null;
   }
 };
