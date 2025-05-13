@@ -9,7 +9,7 @@
         :items="state.allRacks"
         :count="state.allRacksCount"
         :title="'Стеллажи'"
-        :type="'rack'"
+        type="item"
         :item-id="state.selectedRackId"
         @pagination-function="unmountPaginationFetch"
         @unmount-clear-items="clearAllRacks"

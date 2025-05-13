@@ -62,8 +62,9 @@
           <div class="table-contacts__wrapper">
             <YCheckbox
               size="small"
-              @update:modelValue="checkContact(contact.id)"
               :modelValue="isChecked(contact.id)"
+              @update:modelValue="checkContact(contact.id)"
+              @click.stop
             />
           </div>
         </YTableTd>
@@ -397,7 +398,13 @@ watch(
 
 .table-contacts__tr:nth-child(2n) {
   background-color: var(--blue15);
-  cursor: pointer;
+}
+
+.table-contacts__tr:hover {
+  background-color: var(--blue9);
+}
+.table-contacts__tr:active {
+  background-color: var(--blue12);
 }
 
 .table-contacts__th {

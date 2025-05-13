@@ -288,6 +288,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { OptionsObject } from '@/utils/types/types';
 import printJS from 'print-js';
+import { showMessage } from '@/utils';
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
 const props = withDefaults(defineProps<IModalAddOperationProps>(), {});
@@ -313,7 +314,7 @@ const state = reactive({
   helperTime: 0,
   mainTime: 0,
   generalCountTime: 0,
-  name: 1,
+  name: null,
   description: '',
   id: null,
   hasAcess: computed(() =>
@@ -392,6 +393,11 @@ const setAttachment = (res: any) => {
 
 const saveOperation = () => {
   if (!state.formData) state.formData = new FormData();
+
+  if (state.name === null) {
+    showMessage('', 'Выберите вид операции', 'w');
+    return;
+  }
 
   state.formData.append('name', state.name);
   state.formData.append('preTime', state.preTime);
@@ -515,7 +521,7 @@ onMounted(async () => {
 }
 
 h3 {
-  margin: 0 0 10px;
+  margin: 0 0 14px;
   font-weight: 400;
   font-size: 18px;
   line-height: 100%;
