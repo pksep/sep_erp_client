@@ -235,11 +235,7 @@ onUnmounted(() => {
   display: flex;
 }
 
-.dolzn-user__table :deep(.table__table) {
-  height: auto;
-}
-.dolzn-user__table :deep(.table__body) {
-  height: auto;
-  max-height: var(--table-body-max-height);
+.dolzn-user__table {
+  max-height: calc(100vh - 207px);
 }
 </style>

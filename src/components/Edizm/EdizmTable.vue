@@ -1,12 +1,16 @@
 <template>
-  <YTable class="edizm-table" data-testid="EdizmTable">
+  <YTableNew
+    class="edizm-table"
+    data-testid="EdizmTable"
+    is-show-vertical-scroll
+  >
     <template #colgroup>
       <col class="edizm-table__column" data-testid="EdizmTable-Col-1" />
       <col class="edizm-table__column" data-testid="EdizmTable-Col-2" />
     </template>
 
     <template #head>
-      <YHeadTableRow data-testid="EdizmTable-HeadRow">
+      <YHeadTableRowNew data-testid="EdizmTable-HeadRow">
         <YTableTh
           v-for="(header, idh) in headers"
           :key="idh"
@@ -15,21 +19,23 @@
         >
           {{ header }}
         </YTableTh>
-      </YHeadTableRow>
+      </YHeadTableRowNew>
     </template>
 
-    <template #body="{ countColumn }">
+    <template #body>
       <template v-for="(section, idx) in sections" :key="idx">
-        <YSectionTableRow
+        <YTableRowNew
           v-if="section.title"
-          :colspan="countColumn"
+          colspan="2"
           :data-testid="`EdizmTable-SectionRow-${idx}`"
         >
-          {{ section.title }}
-        </YSectionTableRow>
+          <YTableTd class="edizm-table__td edizm-table__td_title" colspan="2">
+            {{ section.title }}
+          </YTableTd>
+        </YTableRowNew>
 
         <template v-for="(row, idz) in section.values" :key="row.id">
-          <YTableRow :data-testid="`EdizmTable-BaseRow-${idx}-${idz}`">
+          <YTableRowNew :data-testid="`EdizmTable-BaseRow-${idx}-${idz}`">
             <YTableTd
               v-for="(column, idy) in row"
               :key="idy"
@@ -38,11 +44,11 @@
             >
               {{ column }}
             </YTableTd>
-          </YTableRow>
+          </YTableRowNew>
         </template>
       </template>
     </template>
-  </YTable>
+  </YTableNew>
 </template>
 
 <script setup lang="ts">
@@ -57,8 +63,8 @@ defineProps<IEdizmTable>();
 
 <style scoped>
 .edizm-table {
-  padding: 15px;
-  border-radius: 15px;
+  --th-vertical-padding: 18.5px;
+  width: 100%;
 }
 .edizm-table__column:first-child {
   width: 319px;
@@ -67,7 +73,20 @@ defineProps<IEdizmTable>();
 .edizm-table__column:last-child {
   width: 199px;
 }
+
+.edizm-table__td {
+  --td-vertical-padding: 11px;
+}
 .edizm-table__td:nth-child(2) {
   text-align: center;
+}
+
+.edizm-table__td_title {
+  --td-vertical-padding: 10px;
+
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--blue1);
 }
 </style>
