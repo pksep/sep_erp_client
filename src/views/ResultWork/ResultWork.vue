@@ -249,6 +249,9 @@ button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {
 .result-work .result-work__select {
   --filter-padding: 11px 10px;
   width: auto;
+  & :deep(.filter__header) {
+    max-width: inherit;
+  }
 }
 
 .result-work .result-work__select :deep(.filter__options) {
