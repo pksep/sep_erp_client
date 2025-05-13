@@ -22,6 +22,7 @@
         v-model="state.choosenUsers"
         :options="state.userInitials"
         default-option="Все"
+        @change="clearBaseFilter"
         @click="selectUser"
       />
       <YSelectFilter
@@ -141,6 +142,15 @@ const clearResponsibleUser = (): void => {
   state.obj.typeOperation = null;
   state.dateRange = getDefaultDate();
   state.isClearDisabled = true;
+};
+
+const clearBaseFilter = (value: []): void => {
+  if (Array.isArray(value)) {
+    state.choosenUsers = [];
+    state.userInitials = [];
+    state.isClearDisabled = true;
+    state.obj.userIds = null;
+  }
 };
 
 const selectOperation = (val: string): void => {
