@@ -2,6 +2,7 @@ import { IStockOrderWithItems } from '@/stores/interfaces/stock-order';
 import Req, { Reqi } from '@/utils/req';
 import {
   differencesShipments,
+  GetOneStockOrderDto,
   ModelStockOrder
 } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
@@ -127,10 +128,17 @@ export const useStockOrderStore = defineStore('stock-order', {
       return true;
     },
     async fetchOneStockOrder(
-      _id: number,
+      dto: GetOneStockOrderDto,
       light = false
     ): Promise<IStockOrderWithItems | null> {
-      return await Reqi(`api/stock-order/one/${light}/${_id}`);
+      return await Reqi(`api/stock-order/one/${light}`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(dto)
+      });
     },
     /**
      *

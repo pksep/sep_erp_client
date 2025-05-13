@@ -53,6 +53,18 @@
           {{ $t('stockOrder.complectTable.headers.numberDone') }}
         </YTableTh>
       </YHeadTableRowNew>
+
+      <YHeadTableRowNew class="table-stock-order-items__head-row">
+        <YTableTh
+          class="table-stock-order-items__th table-stock-order-items__th_search"
+          :colspan="countColspan"
+        >
+          <YSearch
+            v-model="state.searchString"
+            placeholder="Поиск по номеру заказа"
+          />
+        </YTableTh>
+      </YHeadTableRowNew>
     </template>
 
     <template #body>
@@ -67,7 +79,7 @@
               :is-can-show="item.ban"
               class="table-stock-order-items__tooltip"
               position="top-left"
-              :hint="selectTooltipHint"
+              :hint="$t('stockOrder.complectTable.selectDiabled')"
             >
               <YCheckbox
                 :disabled="item.ban || item.status === 'ready'"
@@ -144,17 +156,10 @@ import {
   ITableStockOrderItemsPros,
   TTableStockOrderItemBadgesType
 } from '@/components/Sclad/interfaces/interfaces';
-import {
-  ComponentInternalInstance,
-  computed,
-  getCurrentInstance,
-  nextTick,
-  onMounted,
-  reactive,
-  watch
-} from 'vue';
+import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { ITableStockOrderItem } from '@/components/Sclad/interfaces/interfaces';
 import { StatusStockOrderEnum } from '@/stores/enums/sclad';
+import { debounce } from 'lodash';
 
 defineOptions({
   name: 'TableStockOrderItems'
@@ -211,18 +216,16 @@ const isAllSelectedDisable = computed(() => {
   return isAllBanItems;
 });
 
-const selectTooltipHint = computed(() =>
-  $tt('stockOrder.complectTable.selectDiabled')
-);
+const countColspan = computed(() => (props.isEdit ? 7 : 6));
 
 const state = reactive<{
   items: ITableStockOrderItem[];
   isAllSelected: boolean;
-  instance: ComponentInternalInstance;
+  searchString: string;
 }>({
   items: [],
   isAllSelected: false,
-  instance: getCurrentInstance()
+  searchString: ''
 });
 
 const unmountSelect = (): void => {
@@ -232,6 +235,10 @@ const unmountSelect = (): void => {
 
   emit('unmount-select', selectedItemIds);
 };
+
+const handleSearch = debounce(() => {
+  emit('unmount-search', state.searchString);
+}, 300);
 
 const handleSelect = (id: number, isSelected: boolean): void => {
   const item = state.items.find(item => item.id === id);
@@ -263,18 +270,15 @@ watch(
   }
 );
 
-const $tt = state.instance.appContext.config.globalProperties.$tt;
+watch(
+  () => state.searchString,
+  () => {
+    handleSearch();
+  }
+);
 
 const setItems = (): void => {
-  let cloned = props.items;
-
-  cloned = cloned.sort((a, b) => {
-    const aBan = a.ban ?? false;
-    const bBan = b.ban ?? false;
-
-    if (aBan === bBan) return 0;
-    return aBan ? 1 : -1;
-  });
+  const cloned = props.items;
 
   state.items = cloned.map<ITableStockOrderItem>(item => {
     let type: StatusStockOrderEnum = StatusStockOrderEnum.ordered;
@@ -284,13 +288,23 @@ const setItems = (): void => {
         ? StatusStockOrderEnum.ready
         : type;
 
-    type = item.ban ? StatusStockOrderEnum.archive : type;
+    if (type !== StatusStockOrderEnum.ready)
+      type = item.ban ? StatusStockOrderEnum.archive : type;
     setIsAllSelected();
     return {
       isSelected: false,
       status: type,
       ...item
     };
+  });
+
+  state.items = state.items.sort((a, b) => {
+    const aBan =
+      a.status === StatusStockOrderEnum.ready ? false : a.ban ?? false;
+    const bBan = b.ban ?? false;
+
+    if (aBan === bBan) return 0;
+    return aBan ? 1 : -1;
   });
 };
 
@@ -339,6 +353,18 @@ onMounted(() => {
   --th-horizontal-padding: 8px;
 }
 
+.table-stock-order-items__th.table-stock-order-items__th_search {
+  background-color: var(--white);
+  height: 50px;
+  --th-vertical-padding: 0px;
+}
+
+:deep(
+    .table-stock-order-items__th.table-stock-order-items__th_search
+      .search-yui-kit
+  ) {
+  height: 40px !important;
+}
 .table-stock-order-items__wrapper,
 .table-stock-order-items .table-stock-order-items__tooltip {
   display: flex;

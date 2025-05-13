@@ -978,7 +978,7 @@ const getIdsDetalsStockOrder = async (
 ): Promise<number[]> => {
   let ids: number[] = [];
 
-  const res = await stockOrderStore.fetchOneStockOrder(idStockOrder);
+  const res = await stockOrderStore.fetchOneStockOrder({ id: idStockOrder });
 
   if (res.items) {
     ids = res.items.map(item => item.detal.id);

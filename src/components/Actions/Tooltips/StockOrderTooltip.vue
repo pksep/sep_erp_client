@@ -59,7 +59,10 @@ const getWorkingInfo = async (workingId: number): Promise<void | boolean> => {
   if (!workingId) return false;
   try {
     state.loader = true;
-    state.entity = await stockOrderStore.fetchOneStockOrder(workingId, true);
+    state.entity = await stockOrderStore.fetchOneStockOrder(
+      { id: workingId },
+      true
+    );
 
     state.loader = false;
   } catch (e) {

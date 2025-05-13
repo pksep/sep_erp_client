@@ -27,6 +27,7 @@
             :is-edit
             class="modal-worker__table"
             @unmount-select="unmountSelectedItems"
+            @unmount-search="unmountSearchItems"
           />
 
           <YButton
@@ -182,6 +183,7 @@ const state = reactive<{
   confirmLabel: string;
   isShowConfirm: boolean;
   confirmFunction: () => Promise<void> | null;
+  searchString: string;
 }>({
   type: props.type,
   loader: false,
@@ -194,7 +196,8 @@ const state = reactive<{
   unstageArchiveIds: [],
   confirmLabel: '',
   isShowConfirm: false,
-  confirmFunction: null
+  confirmFunction: null,
+  searchString: ''
 });
 
 const unmountClose = (): void => {
@@ -203,6 +206,14 @@ const unmountClose = (): void => {
 
 const unmountSelectedItems = (ids: number[]): void => {
   state.selectedItemIds = ids;
+};
+
+const unmountSearchItems = async (search: string): Promise<void> => {
+  state.searchString = search;
+
+  state.stockOrder = await getStockOrder();
+
+  init();
 };
 
 const handleArchiveItems = (): void => {
@@ -325,6 +336,15 @@ const updateStockOrder = async (): Promise<void> => {
   }
 };
 
+const getStockOrder = async (): Promise<IStockOrderWithItems> => {
+  const stokOrder = await stockOrderStore.fetchOneStockOrder(
+    { id: props.selectStockOrderId, itemsSearchString: state.searchString },
+    false
+  );
+
+  return stokOrder;
+};
+
 const init = (): void => {
   state.dateOrder = dateToFormat(state.stockOrder.date_order);
   state.numberOrder = state.stockOrder.number_order;
@@ -339,6 +359,7 @@ const reset = (): void => {
   state.unstageArchiveIds = [];
   state.komplect = state.stockOrder.items;
   state.description = state.stockOrder.description;
+  state.searchString = '';
 };
 
 watch(
@@ -347,10 +368,7 @@ watch(
     if (props.open) {
       if (!props.selectStockOrderId) return unmountClose();
       state.loader = true;
-      const stokOrder = await stockOrderStore.fetchOneStockOrder(
-        props.selectStockOrderId,
-        false
-      );
+      const stokOrder = await getStockOrder();
       state.loader = false;
       if (!stokOrder) return unmountClose();
       state.stockOrder = stokOrder;
