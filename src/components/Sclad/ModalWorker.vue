@@ -232,7 +232,8 @@ const handleConfirmArchiveItems = async (): Promise<void> => {
   state.komplect.forEach(item => {
     if (state.selectedItemIds.includes(item.id)) {
       state.unstageArchiveIds.push(item.id);
-      state.komplect = state.komplect.filter(el => el.id !== item.id);
+
+      item.ban = true;
     }
   });
 
@@ -253,6 +254,8 @@ const handleCancelEdit = (): void => {
 const handleSave = async (): Promise<void> => {
   state.loader = true;
   await Promise.allSettled([arhciveStockOrderItems(), updateStockOrder()]);
+
+  state.stockOrder = await getStockOrder();
   state.loader = false;
 
   reset();
@@ -271,15 +274,7 @@ const archiveStockOrderItem = async (
   item: ModelStockOrderItem
 ): Promise<void> => {
   try {
-    const res = await stockOrderStore.fetchStockOrderItemDelete(item.id);
-
-    if (res) {
-      state.stockOrder.items = state.stockOrder.items.filter(
-        el => el.id !== item.id
-      );
-    } else {
-      throw new Error('Произошла ошибка');
-    }
+    await stockOrderStore.fetchStockOrderItemDelete(item.id);
   } catch (error) {
     throw new Error('Произошла ошибка');
   }
@@ -314,6 +309,8 @@ const arhciveStockOrderItems = async (): Promise<void> => {
 
   try {
     await Promise.all(promises);
+
+    init();
   } catch (error) {
     showMessage(
       '',
@@ -345,20 +342,35 @@ const getStockOrder = async (): Promise<IStockOrderWithItems> => {
   return stokOrder;
 };
 
+const setUnstageArcgive = (): void => {
+  state.komplect.forEach(item => {
+    if (state.unstageArchiveIds.includes(item.id)) item.ban = true;
+  });
+};
+
 const init = (): void => {
   state.dateOrder = dateToFormat(state.stockOrder.date_order);
   state.numberOrder = state.stockOrder.number_order;
 
   state.komplect = state.stockOrder.items;
 
-  reset();
+  setUnstageArcgive();
+};
+
+const resetUnstageArchive = (): void => {
+  state.komplect.forEach(item => {
+    if (state.unstageArchiveIds.includes(item.id)) item.ban = false;
+  });
 };
 
 const reset = (): void => {
   state.selectedItemIds = [];
+
+  resetUnstageArchive();
   state.unstageArchiveIds = [];
-  state.komplect = state.stockOrder.items;
-  state.description = state.stockOrder.description;
+
+  state.komplect = state.stockOrder?.items || [];
+  state.description = state.stockOrder?.description || '';
   state.searchString = '';
 };
 
@@ -372,6 +384,7 @@ watch(
       state.loader = false;
       if (!stokOrder) return unmountClose();
       state.stockOrder = stokOrder;
+      reset();
       init();
     } else {
       reset();

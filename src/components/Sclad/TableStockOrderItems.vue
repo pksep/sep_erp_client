@@ -260,7 +260,10 @@ const handleAllSelect = (isSelected: boolean): void => {
 
 watch(
   () => props.items,
-  () => setItems()
+  () => setItems(),
+  {
+    deep: true
+  }
 );
 
 watch(
