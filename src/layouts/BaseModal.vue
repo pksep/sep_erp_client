@@ -353,6 +353,8 @@ onBeforeMount(() => {
 }
 
 .base-modal__section-button-return {
+  position: sticky;
+  bottom: 30px;
   display: grid;
   place-content: center;
   grid-auto-flow: column;
