@@ -11,10 +11,10 @@
               :users
               :searchStr
               :select-id="state.selectUser?.id"
+              ref="table"
               class="users-page__table"
               @unmount-scroll="unmontsScrollTable"
               @unmount-search="unmountsSearchTable"
-              @unmount-intersaction="unmountsIntersection"
               @unmount-choose="unmountsChoose"
             />
           </div>
@@ -90,7 +90,7 @@
       </div>
 
       <ModalConfirm
-        v-if="state.isShowConfirm"
+        :open="state.isShowConfirm"
         @unmount-close="hideConfirm"
         @unmount-confirm="banUser"
       >
@@ -110,7 +110,7 @@ import {
   onMounted,
   onUnmounted,
   reactive,
-  watch
+  useTemplateRef
 } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { useAuthStore } from '@/stores/auth';
@@ -118,7 +118,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import UserTableListNew from '@/components/Users/UserTableListNew.vue';
 import useUsersTable from '@/components/Users/extensions/use-users-table';
 import { IUser, IUserData } from '@/stores/interfaces/users';
-import ModalConfirm from '@/UI/ModalConfirm';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { showMessage } from '@/utils';
 import UsersBlock from '@/components/Users/UsersBlock.vue';
 import {
@@ -130,15 +130,6 @@ import getFormData from '@/utils/formData/get-form-data';
 import { useFilesStore } from '@/stores/files';
 import { IFile } from '@/stores/interfaces/files';
 import changeStyleProperties from '@/utils/changeStyleProperties';
-
-const {
-  callPagination,
-  users,
-  searchStr,
-  totalCount,
-  paginationFetch,
-  fetchUsersWithPagination
-} = useUsersTable();
 
 const usersStore = useUsersStore();
 const authStore = useAuthStore();
@@ -153,7 +144,6 @@ const state = reactive<{
   loader: boolean;
   selectUser: IUser | null;
   userData: IUserData | null;
-  isIntersection: boolean;
   isShowConfirm: boolean;
   selectStatus: TUsersBlockType;
 }>({
@@ -161,27 +151,46 @@ const state = reactive<{
   selectUser: null,
   selectStatus: 'show',
 
-  isIntersection: false,
   isShowConfirm: false,
   userData: null
 });
 
-const { pause, resume } = watch(
-  () => state.isIntersection,
-  () => {
-    if (state.isIntersection && totalCount.value > users.value.length)
-      paginationFetch();
+const checkFirstOpenTable = async (): Promise<void> => {
+  if (tableRef.value) {
+    const clientHeight = tableRef.value.$el.clientHeight;
+
+    const children = tableRef.value.$el.querySelectorAll(
+      '.user-table-list-new__row'
+    );
+    const tr = children[0];
+
+    if (tr) {
+      const rect = tr.getBoundingClientRect();
+
+      const totalHeight = rect.height * children.length;
+      if (totalHeight < clientHeight) {
+        await paginationFetch();
+      }
+    }
   }
-);
+};
+
+const {
+  callPagination,
+  users,
+  searchStr,
+  paginationFetch,
+  fetchUsersWithPagination
+} = useUsersTable({
+  search: checkFirstOpenTable
+});
+
+const tableRef = useTemplateRef<InstanceType<typeof UserTableListNew>>('table');
 
 const unmontsScrollTable = (e: Event): void => callPagination(e);
 
 const unmountsSearchTable = (value: string): void => {
   searchStr.value = value;
-};
-
-const unmountsIntersection = (): void => {
-  state.isIntersection = true;
 };
 
 const unmountsChoose = async (id: number | null): Promise<void> => {
@@ -361,10 +370,8 @@ const banUser = async (): Promise<void> => {
 
 onMounted(async () => {
   state.loader = true;
-  pause();
   await fetchUsersWithPagination();
-  state.isIntersection = false;
-  resume();
+  await checkFirstOpenTable();
   state.loader = false;
 });
 
@@ -379,11 +386,12 @@ onUnmounted(() => {
 :global(body) {
   overflow-y: scroll;
 }
-::v-deep(.users-page__table) {
-  --table-body-max-height: 56vh;
+.users-page__table {
+  height: calc(100vh - 271px);
 }
 
 .users-page__content {
+  position: relative;
   display: flex;
   gap: 20px;
 }
@@ -397,7 +405,11 @@ onUnmounted(() => {
 }
 
 .users-page__column:first-child {
-  max-width: 35.528700906%;
+  position: sticky;
+  top: 83px;
+  max-width: 35.5%;
+  height: 100%;
+  flex-shrink: 0;
 }
 
 .users-page__list-wrapper {

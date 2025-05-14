@@ -18,7 +18,7 @@
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router';
 import { onMounted, reactive } from 'vue';
-import TableOperationBody from '@/components/Metalloworking/TableOperationBody';
+import TableOperationBody from '@/components/Metalloworking/TableOperationBody.vue';
 
 const route = useRoute();
 const router = useRouter();
