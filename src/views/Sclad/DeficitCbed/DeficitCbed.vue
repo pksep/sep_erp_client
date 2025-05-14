@@ -107,7 +107,7 @@
                   @click="getCheck(!state.checked[cbed.id], cbed)"
                   :data-testid="`DeficitCbed-TableRow${cbed.id}`"
                 >
-                         <td
+                  <td
                     class="table-yui-kit__td"
                     data-testid="DeficitCbed-TableBody-Select"
                   >
@@ -696,14 +696,15 @@ onBeforeUnmount(() => {
 }
 
 .deficit-cbed__with-filters {
+  --order-filter-size: 450px;
   display: grid;
-  grid-template-columns: 382px auto;
+  grid-template-columns: var(--order-filter-size) auto;
   gap: 10px;
   margin-top: -10px;
   grid-template-areas:
     'filter filters'
     'table table'
-    '. footer';
+    'footer footer';
 }
 
 .deficit-cbed__filters {
@@ -720,7 +721,7 @@ onBeforeUnmount(() => {
   border-radius: 10px;
   overflow-x: hidden;
   grid-area: table;
-  min-width: calc(100vw - 265px - 380px);
+  max-width: calc(100vw - 265px);
 }
 
 .deficit-cbed__with-filters:has(.order-filter_open) {
