@@ -108,6 +108,7 @@
       <YSearch
         :placeholder="$t('deficit.izd.table.search.placeholder')"
         class="dificit-izd-table__search"
+        v-model="state.seartchString"
       />
     </template>
 
@@ -154,9 +155,32 @@
 </template>
 
 <script setup lang="ts">
+import { IDeficitIzdTableEmit } from '@/components/Sclad/DeficitIzd/interface/interface';
+import { debounce } from 'lodash';
+import { reactive, watch } from 'vue';
+
 defineOptions({
   name: 'DeficitIzdTable'
 });
+
+const emit = defineEmits<IDeficitIzdTableEmit>();
+
+const state = reactive<{
+  seartchString: string;
+}>({
+  seartchString: ''
+});
+
+watch(
+  () => state.seartchString,
+  () => {
+    handleSearch();
+  }
+);
+
+const handleSearch = debounce(() => {
+  emit('unmount-search', state.seartchString);
+}, 300);
 </script>
 
 <style scoped>
