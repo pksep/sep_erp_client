@@ -280,5 +280,51 @@ export default {
         }
       }
     }
+  },
+  deficit: {
+    izd: {
+      filters: {
+        titles: {
+          status: 'Status',
+          deficit: 'Deficit'
+        }
+      },
+      table: {
+        headers: {
+          designation: 'Designation',
+          article: 'Article',
+          name: 'Name',
+          dateUrgency: 'Date by urgency',
+          datePlane: 'Sheduled shipment date',
+          deficit: 'Deficit',
+          orderDemand: 'Customer order demand',
+          balance: 'Balance',
+          status: 'Status',
+          minBalance: 'Min. balance',
+          recommendedBalance: 'Rec. balance',
+          standartTimePerUnit: 'Time standart per unit',
+          count: 'СВОЕ',
+          orderFromProduction: 'Order from production',
+          realBalance:
+            'Actual balance taking into account planned shipments and planned production'
+        },
+        search: {
+          placeholder: 'Search by order number, article or name'
+        },
+        tooltip: {
+          orderDemand: 'Customer order demand',
+          minBalance: 'Minimum balance',
+          recommendedBalance: 'Recommended balance',
+          count: 'Quantity (def.=recommended quantity)',
+          realBalance:
+            'Actual balance taking into account planned shipments and planned production'
+        },
+        status: {
+          removed: 'Removed',
+          shipped: 'Shipped',
+          overdue: 'Overdue'
+        }
+      }
+    }
   }
 };

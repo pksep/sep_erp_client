@@ -4,11 +4,21 @@
 
     <template #default>
       <div class="deficit-izd__content">
-        <OrderFilter />
+        <OrderFilter class="deficit-izd__order-filter" />
 
-        <YFilterTag title="Статус:" />
+        <div class="deficit-izd__filters">
+          <YFilterTag
+            class="deficit-izd__filter-tag"
+            :title="`${$t('deficit.izd.filters.titles.status')}:`"
+          />
 
-        <YFilterTag title="Дефициты:" />
+          <YFilterTag
+            class="deficit-izd__filter-tag"
+            :title="`${$t('deficit.izd.filters.titles.deficit')}:`"
+          />
+        </div>
+
+        <DeficitIzdTable class="deficit-izd__table" />
       </div>
     </template>
   </BasePage>
@@ -538,6 +548,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
+import DeficitIzdTable from '@/components/Sclad/DeficitIzd/DeficitIzdTable.vue';
 
 const productStore = useProductStore();
 const authStore = useAuthStore();
@@ -822,5 +833,51 @@ td {
   width: 463px;
   flex-shrink: 0;
   --order-filter-table-height: calc(100vh - 384px);
+}
+
+/*  */
+
+.deficit-izd {
+  width: 100%;
+}
+.deficit-izd__content {
+  width: 100%;
+  display: grid;
+  gap: 15px 10px;
+  grid-template-columns: 380px auto;
+  grid-template-rows: 44px auto;
+  grid-template-areas:
+    'order filter'
+    'table table'
+    'footer footer';
+}
+
+.deficit-izd:has(.order-filter_open) .deficit-izd__content {
+  grid-template-areas:
+    'order filter'
+    'order table'
+    'footer footer';
+}
+
+.deficit-izd__order-filter {
+  grid-area: order;
+  --order-filter-table-height: calc(100vh - 350px);
+}
+
+.deficit-izd__filters {
+  display: flex;
+  gap: 10px;
+}
+
+.deficit-izd__filter-tag {
+  grid-area: filter;
+}
+
+.deficit-izd__table {
+  width: 100%;
+  padding: 10px;
+  overflow: auto;
+  grid-area: table;
+  background-color: var(--white);
 }
 </style>

@@ -282,8 +282,14 @@ export default {
       }
     }
   },
-  dificit: {
+  deficit: {
     izd: {
+      filters: {
+        titles: {
+          status: 'Статус',
+          deficit: 'Дефицит'
+        }
+      },
       table: {
         headers: {
           designation: 'Обозначение',
@@ -302,6 +308,9 @@ export default {
           orderFromProduction: 'Заказано на производстве',
           realBalance: 'Реальный остаток...'
         },
+        search: {
+          placeholder: 'Поиск по номеру заказа, артиклу или наименованию'
+        },
         tooltip: {
           orderDemand: 'Потребность по заказам покупателя',
           minBalance: 'Минимальный остаток',
@@ -309,6 +318,11 @@ export default {
           count: 'Кол-во (по ум.=рекомендуемому кол-ву)',
           realBalance:
             'Реальный остаток с учетом планируемых отгрузок и планируемого производства'
+        },
+        status: {
+          removed: 'Удалено',
+          shipped: 'Отгруженно',
+          overdue: 'Просрочено'
         }
       }
     }
