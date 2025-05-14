@@ -12,6 +12,7 @@
           class="deficit-cbed__order-filter"
           data-testid="DeficitCbed-Filters-OrderFilter"
           @unmount-select="orderFiltering"
+          @unmount-type="typeOrderFiltering"
         />
         <div class="deficit-cbed__filters" data-testid="DeficitCbed-Filters">
           <YFilterTag
@@ -29,6 +30,7 @@
             @change="value => selectFilter('selectEnumDeficit', value)"
           />
         </div>
+                <div class="deficit-cbed__section__wrapper">
         <section class="deficit-cbed__section">
           <div
             data-testid="DeficitCbed-ScrollTable"
@@ -247,7 +249,6 @@
             </table>
           </div>
         </section>
-
         <YButton
           class="deficit-cbed__start-button"
           size="small"
@@ -257,6 +258,7 @@
         >
           Запустить в производство
         </YButton>
+                </div>
       </div>
       <ModalStartProduction
         v-if="state.parametrs"
@@ -322,6 +324,7 @@ import {
   IzdType,
   ModelCbed,
   ModelShipments,
+  OrderTypeEnum,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 import { deficitTableItems } from './deficit-table-items';
@@ -335,7 +338,7 @@ const shipmentsStore = useShipmentStore();
 const state = reactive({
   searchString: '',
   cbedIds: [],
-  shipmentId: null,
+  shipmentIds: [],
 
   parametrs: null,
   startProductionModalKey: random(1, 888),
@@ -349,6 +352,7 @@ const state = reactive({
 
   showNormTimeOperation: false,
   normTimeOperationKey: random(1, 999),
+  filteringType: OrderTypeEnum.buyer,
 
   parametrsCbed: null,
 
@@ -427,20 +431,21 @@ const getCheck = (val: boolean, entity: ModelCbed): void => {
 };
 
 const getShipments = async shipmentsId => {
-  state.loader = true;
   const res = await shipmentsStore.fetchAllIzdToShipments(shipmentsId);
-  state.loader = false;
 
   res.cbedIds = res.cbeds.map(cbed => cbed?.id).filter(Boolean);
-  res.detalIds = res.detals.map(detal => detal?.id).filter(Boolean);
   return res;
 };
 
+const typeOrderFiltering = (filter: OrderTypeEnum): void => {
+  state.filteringType = filter;
+};
+
 const orderFiltering = async (ids: number[]): Promise<void> => {
-  state.shipmentId = ids;
+  state.shipmentIds = ids
   state.loader = true;
-  state.cbedIds = []
-  for (const id of state.shipmentId) {
+  state.cbedIds = [];
+  for (const id of state.shipmentIds) {
     const res = await getShipments(id);
     state.cbedIds = [...state.cbedIds, ...res.cbedIds];
   }
@@ -589,7 +594,8 @@ const fetchDeficit = async (
     statusWorking: status.working,
     statusDeficit: status.deficit,
     cbedIds: state.cbedIds,
-    shipmentIds: state.shipmentId,
+    shipmentIds:
+      state.filteringType === OrderTypeEnum.buyer ? state.shipmentIds : [],
     searchString: state.searchString
   });
 };
@@ -683,21 +689,21 @@ onBeforeUnmount(() => {
   gap: 10px;
   --base-page-font-size: 16px;
   & .deficit-cbed__start-button {
-    grid-area: footer;
     justify-self: end;
   }
 }
 
 .deficit-cbed__with-filters {
   display: grid;
-  grid-template-columns: 382px auto;
-  /* grid-template-rows: 46px auto; */
+  grid-template-columns: 450px auto;
+  grid-template-rows: 45px min-content;
+  align-items: start;
+  align-content: start;
   gap: 10px;
   margin-top: -10px;
   grid-template-areas:
     'filter filters'
-    'table table'
-    'footer footer';
+    'table table';
 }
 
 .deficit-cbed__filters {
@@ -708,25 +714,29 @@ onBeforeUnmount(() => {
   gap: 10px;
 }
 
+.deficit-cbed__section__wrapper {
+  display: grid;
+  gap: 10px;
+  grid-area: table;
+}
+
 .deficit-cbed__section {
   padding: 15px;
   background: var(--white);
   border-radius: 10px;
+  min-width: calc(100vw - 265px - 450px);
   overflow-x: hidden;
-  grid-area: table;
-  min-width: calc(100vw - 265px - 380px);
 }
 
 .deficit-cbed__with-filters:has(.order-filter_open) {
   grid-template-areas:
     'filter filters'
-    'filter table'
-    'filter footer';
+    'filter table';
 }
 
 div.table-yui-kit__border {
   --table-background: var(--white);
-  height: calc(100vh - 305px);
+  max-height: calc(100vh - 305px);
   display: grid;
   overflow: scroll;
   align-content: start;
@@ -874,6 +884,6 @@ table.table-yui-kit th.table-yui-kit__td-search {
   overflow: hidden;
   padding-block: 9px;
   grid-area: filter;
-  --order-filter-table-height: calc(100vh - 305px);
+  --order-filter-table-height: calc(100vh - 330px);
 }
 </style>
