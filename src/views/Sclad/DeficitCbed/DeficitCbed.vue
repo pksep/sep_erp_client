@@ -313,6 +313,7 @@ import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSc
 import { reactive, watch, computed, onBeforeMount, onBeforeUnmount } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
+import { useShipmentStore } from '@/stores/shipments';
 import {
   ActionEntityTypes,
   dateToFormat,
@@ -328,6 +329,8 @@ import { toPascalCase } from '@/utils';
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
+
+const shipmentsStore = useShipmentStore();
 
 const state = reactive({
   searchString: '',
@@ -423,12 +426,27 @@ const getCheck = (val: boolean, entity: ModelCbed): void => {
   }
 };
 
-const orderFiltering = (ids: number[]): void => {
-  state.shipmentId = ids[0];
+const getShipments = async shipmentsId => {
+  state.loader = true;
+  const res = await shipmentsStore.fetchAllIzdToShipments(shipmentsId);
+  state.loader = false;
+
+  res.cbedIds = res.cbeds.map(cbed => cbed?.id).filter(Boolean);
+  res.detalIds = res.detals.map(detal => detal?.id).filter(Boolean);
+  return res;
+};
+
+const orderFiltering = async (ids: number[]): Promise<void> => {
+  state.shipmentId = ids;
+  state.loader = true;
+  state.cbedIds = []
+  for (const id of state.shipmentId) {
+    const res = await getShipments(id);
+    state.cbedIds = [...state.cbedIds, ...res.cbedIds];
+  }
   clearPaginationData();
-  fetchDeficit().catch(error => {
-    console.error(error);
-  });
+  await fetchDeficit();
+  state.loader = false;
 };
 
 const transformToClasses = (str: string): string => {
@@ -566,13 +584,12 @@ const fetchDeficit = async (
     deficit: state.selectEnumDeficit
   }
 ) => {
-  console.log(state.shipmentId);
   return await cbedStore.fetchPaginateDeficit({
     page: state.currentPage,
     statusWorking: status.working,
     statusDeficit: status.deficit,
     cbedIds: state.cbedIds,
-    shipmentId: state.shipmentId,
+    shipmentIds: state.shipmentId,
     searchString: state.searchString
   });
 };
