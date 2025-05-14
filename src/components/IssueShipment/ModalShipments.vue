@@ -240,6 +240,21 @@ const state = reactive({
   })
 });
 
+const unmountShipModal = (changed: boolean): void => {
+  if (changed) {
+    state.childrens = [];
+  }
+  state.showShipModal = false;
+};
+
+watch(
+  () => props.open,
+  async () => {
+    if (props.open) await loadData();
+    state.openModal = props.open;
+  }
+);
+
 const handleOpenModalDocument = () => {
   state.baseFile = state.getOneShipments.documents.find(
     sh => sh.name === state.getOneShipments.base
@@ -256,6 +271,27 @@ const handleCloseModalDocument = () => {
 
 const handleCloseModal = () => {
   emit('unmount-close');
+};
+
+const historyAction = () => {
+  state.actionModal = true;
+};
+
+const handleAddShipment = () => {
+  state.addedShipments = [...state.addedShipments, ...state.selectedShipments];
+  state.childrens = state.childrens.filter(
+    sh => !state.addedShipments.some(a => a.id === sh.id)
+  );
+  state.selectedShipments = [];
+};
+
+const handleDeleteShipment = (shipment: ModelShipments) => {
+  state.addedShipments = state.addedShipments.filter(a => a.id !== shipment.id);
+  state.childrens.push(shipment);
+};
+
+const handleShip = () => {
+  state.showShipModal = true;
 };
 
 const childrenSord = async id => {
@@ -317,34 +353,6 @@ const childrenSord = async id => {
   }
 };
 
-const unmountShipModal = (changed: boolean): void => {
-  if (changed) {
-    state.childrens = [];
-  }
-  state.showShipModal = false;
-};
-
-const historyAction = () => {
-  state.actionModal = true;
-};
-
-const handleAddShipment = () => {
-  state.addedShipments = [...state.addedShipments, ...state.selectedShipments];
-  state.childrens = state.childrens.filter(
-    sh => !state.addedShipments.some(a => a.id === sh.id)
-  );
-  state.selectedShipments = [];
-};
-
-const handleDeleteShipment = (shipment: ModelShipments) => {
-  state.addedShipments = state.addedShipments.filter(a => a.id !== shipment.id);
-  state.childrens.push(shipment);
-};
-
-const handleShip = () => {
-  state.showShipModal = true;
-};
-
 const loadData = async () => {
   state.loader = true;
   try {
@@ -359,14 +367,6 @@ const loadData = async () => {
 
   state.loader = false;
 };
-
-watch(
-  () => props.open,
-  async () => {
-    if (props.open) await loadData();
-    state.openModal = props.open;
-  }
-);
 
 onBeforeMount(async () => {
   await loadData();
