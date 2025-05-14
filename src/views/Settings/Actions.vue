@@ -217,11 +217,7 @@ onMounted(async () => {
 }
 
 .actions__table {
-  --table-body-max-height: calc(100vh - 313px);
-}
-
-:deep(.actions__table .table__body) {
-  min-height: 300px;
+  --table-action-height: calc(100vh - 246px);
 }
 
 .actions__row {

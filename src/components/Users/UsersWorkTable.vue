@@ -1,7 +1,23 @@
 <template>
-  <YTable class="users-work-table" @unmount-scroll="handleScroll">
+  <YTableNew class="users-work-table" @unmount-scroll="handleScroll">
+    <template #colspan>
+      <col class="users-work-table__col" />
+
+      <col class="users-work-table__col" />
+
+      <col class="users-work-table__col" />
+
+      <col class="users-work-table__col" />
+
+      <col class="users-work-table__col" />
+
+      <col class="users-work-table__col" />
+
+      <col class="users-work-table__col" />
+    </template>
+
     <template #head>
-      <YHeadTableRow class="users-work-table__head-row">
+      <YHeadTableRowNew class="users-work-table__head-row">
         <YTableTh class="users-work-table__th">Дата</YTableTh>
 
         <YTableTh class="users-work-table__th">№ заказа</YTableTh>
@@ -15,17 +31,17 @@
         <YTableTh class="users-work-table__th">Кол-во, ч.</YTableTh>
 
         <YTableTh class="users-work-table__th">Итого, ч.</YTableTh>
-      </YHeadTableRow>
+      </YHeadTableRowNew>
     </template>
 
     <template #body>
-      <YTableRow
+      <YTableRowNew
         v-for="result in results"
         :key="result.id"
         class="users-work-table__row"
       >
         <YTableTd class="users-work-table__td">
-          {{ result.date_build }}
+          {{ dateToFormat(result.date_build) }}
         </YTableTd>
 
         <YTableTd class="users-work-table__td">
@@ -51,9 +67,9 @@
         <YTableTd class="users-work-table__td">
           {{ getNormalHourse(result) + result.quantity_shipped }}
         </YTableTd>
-      </YTableRow>
+      </YTableRowNew>
     </template>
-  </YTable>
+  </YTableNew>
 </template>
 
 <script setup lang="ts">
@@ -62,6 +78,7 @@ import {
   IUsersWorkTableProps
 } from '@/components/Users/interfaces/interfaces';
 import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
+import { dateToFormat } from '@sep-erp-server/zod-shared';
 
 defineOptions({
   name: 'UsersWorkTable'
@@ -84,59 +101,32 @@ const handleScroll = (e: Event): void => {
 
 <style scoped>
 .users-work-table {
-  --table-body-max-height: 426px;
+  height: 426px;
   color: #181818;
 }
 
-.users-work-table__th:first-child,
-.users-work-table__td:first-child,
-.users-work-table__th:nth-child(2),
-.users-work-table__td:nth-child(2) {
-  width: 12.192741117%;
+.users-work-table__col:first-child,
+.users-work-table__col:nth-child(2) {
+  width: 120px;
 }
 
-.users-work-table__th:nth-child(3),
-.users-work-table__td:nth-child(3) {
-  width: 28.934010152%;
+.users-work-table__col:nth-child(3) {
+  width: 285px;
 }
 
-.users-work-table__th:nth-child(4),
-.users-work-table__td:nth-child(4) {
-  width: 19.259340102%;
+.users-work-table__col:nth-child(4) {
+  width: 190px;
 }
 
-.users-work-table__th:nth-child(5),
-.users-work-table__td:nth-child(5),
-.users-work-table__th:nth-child(6),
-.users-work-table__td:nth-child(6),
-.users-work-table__th:nth-child(7),
-.users-work-table__td:nth-child(7) {
-  width: 9.157055838%;
+.users-work-table__col:nth-child(5),
+.users-work-table__col:nth-child(6),
+.users-work-table__col:nth-child(7) {
+  width: 90px;
 }
 
 .users-work-table__th {
   --th-horizontal-padding: 2px;
   --th-vertical-padding: 26px;
-}
-
-@media (max-width: 2280px) {
-  .users-work-table__th:nth-child(5),
-  .users-work-table__td:nth-child(5),
-  .users-work-table__th:nth-child(6),
-  .users-work-table__td:nth-child(6),
-  .users-work-table__th:nth-child(7),
-  .users-work-table__td:nth-child(7) {
-    width: 9.117055838%;
-  }
-}
-
-@media (max-width: 1670px) {
-  .users-work-table__th:first-child,
-  .users-work-table__td:first-child,
-  .users-work-table__th:nth-child(2),
-  .users-work-table__td:nth-child(2) {
-    width: 12.252741117%;
-  }
 }
 
 :deep(.users-work-table__th.table-th) {

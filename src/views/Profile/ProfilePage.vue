@@ -177,6 +177,6 @@ onMounted(async () => {
 
 <style scoped>
 .profile-page__user-block {
-  max-width: 64.471299094%;
+  max-width: 64.4%;
 }
 </style>

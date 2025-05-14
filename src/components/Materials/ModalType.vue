@@ -38,8 +38,8 @@
             Характеристики
           </div>
 
-          <YTable data-testid="ModalType-Content-Characters-Table">
-            <template #colgroup>
+          <YTableNew data-testid="ModalType-Content-Characters-Table">
+            <template #colspan>
               <col
                 class="modal-type__col"
                 data-testid="ModalType-Content-Characters-col-1"
@@ -59,7 +59,7 @@
             </template>
 
             <template #head>
-              <YHeadTableRow
+              <YHeadTableRowNew
                 data-testid="ModalType-Content-Characters-Table-HeadRow"
               >
                 <YTableTh
@@ -84,11 +84,11 @@
                   data-testid="ModalType-Content-Characters-Table-HeadRow-th-4"
                   >Значение</YTableTh
                 >
-              </YHeadTableRow>
+              </YHeadTableRowNew>
             </template>
 
             <template #body>
-              <YTableRow
+              <YTableRowNew
                 v-for="(row, idx) in state.characters"
                 :key="idx"
                 class="modal-type__row"
@@ -175,9 +175,9 @@
                     </label>
                   </div>
                 </YTableTd>
-              </YTableRow>
+              </YTableRowNew>
             </template>
-          </YTable>
+          </YTableNew>
         </div>
       </div>
     </template>
@@ -440,19 +440,19 @@ watch(
 }
 
 .modal-type__col:first-child {
-  width: 8.981001727%;
+  width: 52px;
 }
 
 .modal-type__col:nth-child(2) {
-  width: 53.540587219%;
+  width: 300px;
 }
 
 .modal-type__col:nth-child(3) {
-  width: 12.435233161%;
+  width: 72px;
 }
 
 .modal-type__col:nth-child(4) {
-  width: 25.043177893%;
+  width: 140px;
 }
 
 .modal-type__radios {
