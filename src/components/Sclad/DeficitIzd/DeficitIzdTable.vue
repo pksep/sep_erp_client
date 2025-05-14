@@ -114,41 +114,41 @@
 
     <template #body>
       <YTableRowNew class="dificit-izd-table__row">
-        <YTableTd class="dificit-izd-table__td"></YTableTd>
+        <YTableTd class="dificit-izd-table__td" />
 
-        <YTableTd class="dificit-izd-table__td"></YTableTd>
+        <YTableTd class="dificit-izd-table__td" />
 
-        <YTableTd class="dificit-izd-table__td"></YTableTd>
+        <YTableTd class="dificit-izd-table__td" />
 
-        <YTableTd class="dificit-izd-table__td"></YTableTd>
+        <YTableTd class="dificit-izd-table__td" />
 
-        <YTableTd class="dificit-izd-table__td"></YTableTd>
+        <YTableTd class="dificit-izd-table__td" />
 
-        <YTableTd class="dificit-izd-table__td"></YTableTd>
+        <YTableTd class="dificit-izd-table__td" />
 
-        <YTableTd class="dificit-izd-table__td"></YTableTd>
+        <YTableTd class="dificit-izd-table__td" />
 
-        <YTableTd class="dificit-izd-table__td"></YTableTd>
+        <YTableTd class="dificit-izd-table__td" />
 
-        <YTableTd class="dificit-izd-table__td"></YTableTd>
+        <YTableTd class="dificit-izd-table__td" />
 
-        <YTableTd class="dificit-izd-table__td"></YTableTd>
+        <YTableTd class="dificit-izd-table__td" />
 
-        <YTableTd class="dificit-izd-table__td"></YTableTd>
+        <YTableTd class="dificit-izd-table__td" />
 
-        <YTableTd class="dificit-izd-table__td"></YTableTd>
+        <YTableTd class="dificit-izd-table__td" />
 
-        <YTableTd class="dificit-izd-table__td"></YTableTd>
+        <YTableTd class="dificit-izd-table__td" />
 
-        <YTableTd class="dificit-izd-table__td"></YTableTd>
+        <YTableTd class="dificit-izd-table__td" />
 
-        <YTableTd class="dificit-izd-table__td"></YTableTd>
+        <YTableTd class="dificit-izd-table__td" />
 
-        <YTableTd class="dificit-izd-table__td"></YTableTd>
+        <YTableTd class="dificit-izd-table__td" />
 
-        <YTableTd class="dificit-izd-table__td"></YTableTd>
+        <YTableTd class="dificit-izd-table__td" />
 
-        <YTableTd class="dificit-izd-table__td"></YTableTd>
+        <YTableTd class="dificit-izd-table__td" />
       </YTableRowNew>
     </template>
   </YTableNew>
