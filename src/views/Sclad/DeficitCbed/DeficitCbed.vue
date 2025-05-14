@@ -30,235 +30,233 @@
             @change="value => selectFilter('selectEnumDeficit', value)"
           />
         </div>
-        <div class="deficit-cbed__section__wrapper">
-          <section class="deficit-cbed__section">
-            <div
-              data-testid="DeficitCbed-ScrollTable"
-              class="table-yui-kit__border deficit-cbed__scroll-table"
-              @scroll="callPagination"
-            >
-              <table
-                id="defcb_table"
-                data-testid="DeficitCbed-Table"
-                class="table-yui-kit"
-              >
-                <thead
-                  data-testid="DeficitCbed-TableHeader"
-                  class="table-yui-kit__thead"
-                >
-                  <tr class="table-yui-kit__tr">
-                    <th
-                      data-testid="DeficitCbed-TableHeader-SelectAll"
-                      class="table-yui-kit__th colored deficit-cbed__th-checkbox"
-                    >
-                      <YCheckbox
-                        size="small"
-                        @change="checkAll"
-                        :modelValue="getCheckAll(Object.values(state.checked))"
-                        data-testid="DeficitCbed-TableHeader-CheckboxSelectAll"
-                      />
-                    </th>
-                    <th
-                      class="table-yui-kit__th colored deficit-cbed__th-popover"
-                      data-testid="DeficitCbed-TableHeader-More"
-                    ></th>
-                    <th
-                      class="table-yui-kit__th colored deficit-cbed__th-number"
-                      data-testid="DeficitCbed-TableHeader-Number"
-                    >
-                      №
-                    </th>
-
-                    <template
-                      v-for="item of state.deficitItems.header"
-                      :key="item.label"
-                    >
-                      <th
-                        :class="`table-yui-kit__th colored ${transformToClasses(item.label)}`"
-                        :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
-                      >
-                        {{ $tt(item.label) }}
-                      </th>
-                    </template>
-                  </tr>
-                  <tr
-                    data-testid="DeficitCbed-TableHeader-SearchRow"
-                    class="table-yui-kit__tr"
-                  >
-                    <th
-                      :colspan="state.deficitItems.header.length + 3"
-                      data-testid="DeficitCbed-TableHeader-SearchInput"
-                      class="table-yui-kit__th table-yui-kit__td-search"
-                    >
-                      <YSearch
-                        class="table-yui-kit__td-search__input"
-                        placeholder="Поиск СБ по артиклу и наименованию"
-                        show-history
-                        v-model="state.searchString"
-                        data-testid="DeficitCbed-SearchInput"
-                      />
-                    </th>
-                  </tr>
-                </thead>
-                <tbody class="deficit-cbed__tbody table-yui-kit__tbody">
-                  <tr
-                    v-for="(cbed, inx) of state.allCbed"
-                    :key="cbed.id"
-                    class="table-yui-kit__tr"
-                    @click="getCheck(!state.checked[cbed.id], cbed)"
-                    :data-testid="`DeficitCbed-TableRow${cbed.id}`"
-                  >
-                    <td
-                      class="table-yui-kit__td"
-                      data-testid="DeficitCbed-TableBody-Select"
-                    >
-                      <YCheckbox
-                        size="small"
-                        :modelValue="state.checked[cbed.id]"
-                        @update:modelValue="val => getCheck(val, cbed)"
-                        @click.stop
-                      />
-                    </td>
-                    <td
-                      class="table-yui-kit__td td-popover"
-                      data-testid="DeficitCbed-TableBody-More"
-                      @click="openPopover(cbed.id)"
-                      @click.stop
-                    >
-                      <YPopover
-                        tooltip="Заказы, Примечание"
-                        :is-show="state.openPopover[cbed.id]"
-                        @close="closePopover(cbed.id)"
-                        :options="getOptionsPopover(cbed)"
-                      />
-                    </td>
-                    <td
-                      class="table-yui-kit__td center"
-                      data-testid="DeficitCbed-TableBody-Number"
-                    >
-                      {{ inx + 1 }}
-                    </td>
-
-                    <td
-                      class="table-yui-kit__td"
-                      data-testid="DeficitCbed-TableBody-Designation"
-                    >
-                      {{ cbed.designation }}
-                    </td>
-                    <td
-                      class="table-yui-kit__td deficit-cbed__td-clickable"
-                      data-testid="DeficitCbed-TableBody-Name"
-                      @dblclick="showInformIzdel(cbed.id)"
-                      @click.stop
-                    >
-                      {{ cbed.name }}
-                    </td>
-                    <td
-                      class="table-yui-kit__td"
-                      data-testid="DeficitCbed-TableBody-UrgencyDate"
-                    >
-                      {{ returnFirstDate(cbed?.shipment, 'date_by_urgency') }}
-                    </td>
-                    <td
-                      class="table-yui-kit__td"
-                      data-testid="DeficitCbed-TableBody-PlanDate"
-                    >
-                      {{ returnFirstDate(cbed?.shipment, 'date_shipments') }}
-                    </td>
-                    <td
-                      class="table-yui-kit__td deficit-cbed__td-deficit"
-                      data-testid="DeficitCbed-TableBody-Deficit"
-                    >
-                      {{ cbed.deficit }}
-                    </td>
-                    <td
-                      class="table-yui-kit__td deficit-cbed__td-clickable deficit-cbed__td-clickable_blue"
-                      @click.stop="openNeedsShipmentsToSclad(cbed)"
-                      data-testid="DeficitCbed-TableBody-NeedSclad"
-                    >
-                      {{ cbed.deficit_by_sclad }}
-                    </td>
-                    <td
-                      class="table-yui-kit__td"
-                      data-testid="DeficitCbed-TableBody-Stock"
-                    >
-                      {{ cbed.quantity }}
-                    </td>
-                    <td
-                      class="table-yui-kit__td"
-                      data-testid="DeficitCbed-TableBody-OrderedStatus"
-                    >
-                      <YBadges
-                        v-if="formulaOfOrdered(cbed)"
-                        disabled
-                        text="Заказано"
-                        type="green"
-                      />
-                      <YBadges v-else text="Не заказано" type="red" disabled />
-                    </td>
-                    <td
-                      class="table-yui-kit__td"
-                      data-testid="DeficitCbed-TableBody-MinStock"
-                    >
-                      {{ cbed.min_remaining }}
-                    </td>
-                    <td
-                      class="table-yui-kit__td"
-                      data-testid="DeficitCbed-TableBody-RecStock"
-                    >
-                      {{ cbed?.min_remaining * 3 }}
-                    </td>
-                    <td
-                      class="table-yui-kit__td"
-                      data-testid="DeficitCbed-TableBody-NormTime"
-                    >
-                      {{ cbed.parametrs[0].znach || 0 }}
-                    </td>
-                    <td
-                      class="table-yui-kit__td"
-                      data-testid="DeficitCbed-TableBody-OwnQty"
-                    >
-                      <YInputNumber
-                        :min="0"
-                        @click.stop
-                        :model-value="cbed?.my_kolvo || cbed.min_remaining * 3"
-                        @update:modelValue="changeQwQ"
-                        size="small"
-                        class="table-input active"
-                      />
-                    </td>
-                    <td
-                      class="table-yui-kit__td"
-                      data-testid="DeficitCbed-TableBody-Ordered"
-                    >
-                      {{ cbed.production_ordered }}
-                    </td>
-                    <td
-                      :class="[
-                        `table-yui-kit__td`,
-                        {
-                          'deficit-cbed__td-deficit': calcRealStock(cbed) < 0
-                        }
-                      ]"
-                      data-testid="DeficitCbed-TableBody-RealStock"
-                    >
-                      {{ calcRealStock(cbed) }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-          <YButton
-            class="deficit-cbed__start-button"
-            size="small"
-            @click="start"
-            :disabled="!Object.values(state.checked).includes(true)"
-            data-testid="DeficitCbed-StartButton"
+        <section class="deficit-cbed__section">
+          <div
+            data-testid="DeficitCbed-ScrollTable"
+            class="table-yui-kit__border deficit-cbed__scroll-table"
+            @scroll="callPagination"
           >
-            Запустить в производство
-          </YButton>
-        </div>
+            <table
+              id="defcb_table"
+              data-testid="DeficitCbed-Table"
+              class="table-yui-kit"
+            >
+              <thead
+                data-testid="DeficitCbed-TableHeader"
+                class="table-yui-kit__thead"
+              >
+                <tr class="table-yui-kit__tr">
+                  <th
+                    data-testid="DeficitCbed-TableHeader-SelectAll"
+                    class="table-yui-kit__th colored deficit-cbed__th-checkbox"
+                  >
+                    <YCheckbox
+                      size="small"
+                      @change="checkAll"
+                      :modelValue="getCheckAll(Object.values(state.checked))"
+                      data-testid="DeficitCbed-TableHeader-CheckboxSelectAll"
+                    />
+                  </th>
+                  <th
+                    class="table-yui-kit__th colored deficit-cbed__th-popover"
+                    data-testid="DeficitCbed-TableHeader-More"
+                  ></th>
+                  <th
+                    class="table-yui-kit__th colored deficit-cbed__th-number"
+                    data-testid="DeficitCbed-TableHeader-Number"
+                  >
+                    №
+                  </th>
+
+                  <template
+                    v-for="item of state.deficitItems.header"
+                    :key="item.label"
+                  >
+                    <th
+                      :class="`table-yui-kit__th colored ${transformToClasses(item.label)}`"
+                      :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
+                    >
+                      {{ $tt(item.label) }}
+                    </th>
+                  </template>
+                </tr>
+                <tr
+                  data-testid="DeficitCbed-TableHeader-SearchRow"
+                  class="table-yui-kit__tr"
+                >
+                  <th
+                    :colspan="state.deficitItems.header.length + 3"
+                    data-testid="DeficitCbed-TableHeader-SearchInput"
+                    class="table-yui-kit__th table-yui-kit__td-search"
+                  >
+                    <YSearch
+                      class="table-yui-kit__td-search__input"
+                      placeholder="Поиск СБ по артиклу и наименованию"
+                      show-history
+                      v-model="state.searchString"
+                      data-testid="DeficitCbed-SearchInput"
+                    />
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="deficit-cbed__tbody table-yui-kit__tbody">
+                <tr
+                  v-for="(cbed, inx) of state.allCbed"
+                  :key="cbed.id"
+                  class="table-yui-kit__tr"
+                  @click="getCheck(!state.checked[cbed.id], cbed)"
+                  :data-testid="`DeficitCbed-TableRow${cbed.id}`"
+                >
+                         <td
+                    class="table-yui-kit__td"
+                    data-testid="DeficitCbed-TableBody-Select"
+                  >
+                    <YCheckbox
+                      size="small"
+                      :modelValue="state.checked[cbed.id]"
+                      @update:modelValue="val => getCheck(val, cbed)"
+                      @click.stop
+                    />
+                  </td>
+                  <td
+                    class="table-yui-kit__td td-popover"
+                    data-testid="DeficitCbed-TableBody-More"
+                    @click="openPopover(cbed.id)"
+                    @click.stop
+                  >
+                    <YPopover
+                      tooltip="Заказы, Примечание"
+                      :is-show="state.openPopover[cbed.id]"
+                      @close="closePopover(cbed.id)"
+                      :options="getOptionsPopover(cbed)"
+                    />
+                  </td>
+                  <td
+                    class="table-yui-kit__td center"
+                    data-testid="DeficitCbed-TableBody-Number"
+                  >
+                    {{ inx + 1 }}
+                  </td>
+
+                  <td
+                    class="table-yui-kit__td"
+                    data-testid="DeficitCbed-TableBody-Designation"
+                  >
+                    {{ cbed.designation }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td deficit-cbed__td-clickable"
+                    data-testid="DeficitCbed-TableBody-Name"
+                    @dblclick="showInformIzdel(cbed.id)"
+                    @click.stop
+                  >
+                    {{ cbed.name }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td"
+                    data-testid="DeficitCbed-TableBody-UrgencyDate"
+                  >
+                    {{ returnFirstDate(cbed?.shipment, 'date_by_urgency') }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td"
+                    data-testid="DeficitCbed-TableBody-PlanDate"
+                  >
+                    {{ returnFirstDate(cbed?.shipment, 'date_shipments') }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td deficit-cbed__td-deficit"
+                    data-testid="DeficitCbed-TableBody-Deficit"
+                  >
+                    {{ cbed.deficit }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td deficit-cbed__td-clickable deficit-cbed__td-clickable_blue"
+                    @click.stop="openNeedsShipmentsToSclad(cbed)"
+                    data-testid="DeficitCbed-TableBody-NeedSclad"
+                  >
+                    {{ cbed.deficit_by_sclad }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td"
+                    data-testid="DeficitCbed-TableBody-Stock"
+                  >
+                    {{ cbed.quantity }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td"
+                    data-testid="DeficitCbed-TableBody-OrderedStatus"
+                  >
+                    <YBadges
+                      v-if="formulaOfOrdered(cbed)"
+                      disabled
+                      text="Заказано"
+                      type="green"
+                    />
+                    <YBadges v-else text="Не заказано" type="red" disabled />
+                  </td>
+                  <td
+                    class="table-yui-kit__td"
+                    data-testid="DeficitCbed-TableBody-MinStock"
+                  >
+                    {{ cbed.min_remaining }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td"
+                    data-testid="DeficitCbed-TableBody-RecStock"
+                  >
+                    {{ cbed?.min_remaining * 3 }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td"
+                    data-testid="DeficitCbed-TableBody-NormTime"
+                  >
+                    {{ cbed.parametrs[0].znach || 0 }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td"
+                    data-testid="DeficitCbed-TableBody-OwnQty"
+                  >
+                    <YInputNumber
+                      :min="0"
+                      @click.stop
+                      :model-value="cbed?.my_kolvo || cbed.min_remaining * 3"
+                      @update:modelValue="changeQwQ"
+                      size="small"
+                      class="table-input active"
+                    />
+                  </td>
+                  <td
+                    class="table-yui-kit__td"
+                    data-testid="DeficitCbed-TableBody-Ordered"
+                  >
+                    {{ cbed.production_ordered }}
+                  </td>
+                  <td
+                    :class="[
+                      `table-yui-kit__td`,
+                      {
+                        'deficit-cbed__td-deficit': calcRealStock(cbed) < 0
+                      }
+                    ]"
+                    data-testid="DeficitCbed-TableBody-RealStock"
+                  >
+                    {{ calcRealStock(cbed) }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <YButton
+          class="deficit-cbed__start-button"
+          size="small"
+          @click="start"
+          :disabled="!Object.values(state.checked).includes(true)"
+          data-testid="DeficitCbed-StartButton"
+        >
+          Запустить в производство
+        </YButton>
       </div>
       <ModalStartProduction
         v-if="state.parametrs"
@@ -322,9 +320,9 @@ import {
   EntityTypes,
   enumDeficit,
   IzdType,
+  OrderTypeEnum,
   ModelCbed,
   ModelShipments,
-  OrderTypeEnum,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 import { deficitTableItems } from './deficit-table-items';
@@ -430,15 +428,18 @@ const getCheck = (val: boolean, entity: ModelCbed): void => {
   }
 };
 
-const getShipments = async shipmentsId => {
-  const res = await shipmentsStore.fetchAllIzdToShipments(shipmentsId);
-
-  res.cbedIds = res.cbeds.map(cbed => cbed?.id).filter(Boolean);
-  return res;
-};
-
 const typeOrderFiltering = (filter: OrderTypeEnum): void => {
   state.filteringType = filter;
+};
+
+const getShipments = async shipmentsId => {
+  state.loader = true;
+  const res = await shipmentsStore.fetchAllIzdToShipments(shipmentsId);
+  state.loader = false;
+
+  res.cbedIds = res.cbeds.map(cbed => cbed?.id).filter(Boolean);
+  res.detalIds = res.detals.map(detal => detal?.id).filter(Boolean);
+  return res;
 };
 
 const orderFiltering = async (ids: number[]): Promise<void> => {
@@ -689,21 +690,20 @@ onBeforeUnmount(() => {
   gap: 10px;
   --base-page-font-size: 16px;
   & .deficit-cbed__start-button {
+    grid-area: footer;
     justify-self: end;
   }
 }
 
 .deficit-cbed__with-filters {
   display: grid;
-  grid-template-columns: 450px auto;
-  grid-template-rows: 45px min-content;
-  align-items: start;
-  align-content: start;
+  grid-template-columns: 382px auto;
   gap: 10px;
   margin-top: -10px;
   grid-template-areas:
     'filter filters'
-    'table table';
+    'table table'
+    '. footer';
 }
 
 .deficit-cbed__filters {
@@ -714,29 +714,25 @@ onBeforeUnmount(() => {
   gap: 10px;
 }
 
-.deficit-cbed__section__wrapper {
-  display: grid;
-  gap: 10px;
-  grid-area: table;
-}
-
 .deficit-cbed__section {
   padding: 15px;
   background: var(--white);
   border-radius: 10px;
-  min-width: calc(100vw - 265px - 450px);
   overflow-x: hidden;
+  grid-area: table;
+  min-width: calc(100vw - 265px - 380px);
 }
 
 .deficit-cbed__with-filters:has(.order-filter_open) {
   grid-template-areas:
     'filter filters'
-    'filter table';
+    'filter table'
+    'filter footer';
 }
 
 div.table-yui-kit__border {
   --table-background: var(--white);
-  max-height: calc(100vh - 305px);
+  height: calc(100vh - 305px);
   display: grid;
   overflow: scroll;
   align-content: start;
