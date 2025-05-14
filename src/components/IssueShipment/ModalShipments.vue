@@ -191,6 +191,7 @@
         class="add-button"
         :disabled="!state.selectedShipments.length"
         @click="handleAddShipment"
+        :data-testid="`${props.dataTestid}-AddButton`"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
@@ -198,9 +199,15 @@
         Добавить
       </YButton>
 
-      <div v-if="state.addedShipments.length" class="table-section selected">
-        <div>
-          <h4>Выбранные на отгрузку</h4>
+      <div
+        v-if="state.addedShipments.length"
+        class="table-section selected"
+        :data-testid="`${props.dataTestid}-SelectFromOrder`"
+      >
+        <div :data-testid="`${props.dataTestid}-SelectFromOrder-Wrapper`">
+          <h4 :data-testid="`${props.dataTestid}-SelectFromOrder-Title`">
+            Выбранные на отгрузку
+          </h4>
           <ShipmentsTable
             :shipments="state.addedShipments"
             :data-testid="`${props.dataTestid}-ShipmentsTable`"
@@ -242,11 +249,22 @@
         :selected_sh="state.addedShipments"
       />
     </div>
-    <div v-if="props.shipment_sclad" class="base-modal__section-button-return">
-      <YButton type="outline" @click="state.openModal = false"
-        >Отменить</YButton
+    <div
+      v-if="props.shipment_sclad"
+      class="base-modal__section-button-return"
+      :data-testid="`${props.dataTestid}-ReturnButton`"
+    >
+      <YButton
+        type="outline"
+        @click="state.openModal = false"
+        :data-testid="`${props.dataTestid}-ReturnButton-Cancel`"
       >
-      <YButton :disabled="!state.addedShipments.length" @click="handleShip"
+        Отменить</YButton
+      >
+      <YButton
+        :disabled="!state.addedShipments.length"
+        @click="handleShip"
+        :data-testid="`${props.dataTestid}-ReturnButton-AddedShipment`"
         >Отгрузить</YButton
       >
     </div>
@@ -278,7 +296,9 @@ import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
-const props = withDefaults(defineProps<IModalShipmentsProps>(), {});
+const props = withDefaults(defineProps<IModalShipmentsProps>(), {
+  dataTestid: 'ModalShipments'
+});
 
 const state = reactive({
   openModal: false,
@@ -636,6 +656,7 @@ onUnmounted(() => {
   border-radius: 10px;
   z-index: 9;
 }
+
 .description-section__textearea {
   color: #09101d;
 }
