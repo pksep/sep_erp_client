@@ -3,23 +3,39 @@
     <template #title>{{ $t('sclad.deficit') }}</template>
 
     <template #default>
-      <div class="deficit-izd__content">
+      <main class="deficit-izd__content">
         <OrderFilter class="deficit-izd__order-filter" />
 
         <div class="deficit-izd__filters">
           <YFilterTag
             class="deficit-izd__filter-tag"
+            :options="state.statusWorkings"
+            :selected-values="[state.selectEnumStatus]"
             :title="`${$t('deficit.izd.filters.titles.status')}:`"
+            @change="value => selectFilter('selectEnumStatus', value)"
           />
 
           <YFilterTag
             class="deficit-izd__filter-tag"
+            :options="state.enumDeficit"
+            :selected-values="[state.selectEnumDeficit]"
             :title="`${$t('deficit.izd.filters.titles.deficit')}:`"
+            @change="value => selectFilter('selectEnumDeficit', value)"
           />
         </div>
 
-        <DeficitIzdTable class="deficit-izd__table" />
-      </div>
+        <DeficitIzdTable
+          :products="state.allProduct"
+          class="deficit-izd__table"
+          @unmount-select="unmountSelect"
+        />
+
+        <div class="deficit-izd__footer">
+          <YButton class="deficit-izd__button">
+            Запустить в производство
+          </YButton>
+        </div>
+      </main>
     </template>
   </BasePage>
   <div data-testid="DeficitIzd">
@@ -263,7 +279,7 @@
           <tbody data-testid="DeficitIzd-TableBody">
             <tr
               v-for="(product, inx) of state.allProduct"
-              :key="product"
+              :key="product.id"
               class="td-row"
               @click="setIzdels(product)"
               :data-testid="`DeficitIzd-TableCell-TableRow${product.id}`"
@@ -385,7 +401,7 @@
                 @keyup="e => alt(e.target)"
                 :data-testid="`DeficitIzd-TableCell-NormForOne${product.id}`"
               >
-                {{ product?.my_kolvo || product.min_remaining * 3 }}
+                {{ product.min_remaining * 3 }}
               </td>
               <!-- свое кол-во -->
               <td
@@ -534,13 +550,15 @@ import {
   onBeforeMount,
   onBeforeUnmount,
   nextTick,
-  ref
+  ref,
+  onUnmounted
 } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
 import {
   EntityTypes,
   IzdType,
+  ModelProductDeficit,
   ModelShipments,
   dateToFormat,
   enumDeficit,
@@ -580,18 +598,32 @@ const state = reactive({
   selectEnumStatus: statusWorkingsDeficit.all,
   selectEnumDeficit: enumDeficit.all,
   statusWorkings: [
-    statusWorkingsDeficit.all,
-    statusWorkingsDeficit.order,
-    statusWorkingsDeficit.notOrder
+    {
+      label: 'Заказано',
+      value: statusWorkingsDeficit.order,
+      type: 'green'
+    },
+    {
+      label: 'Не заказано',
+      value: statusWorkingsDeficit.notOrder,
+      type: 'red'
+    }
   ],
   enumDeficit: [
-    enumDeficit.all,
-    enumDeficit.common,
-    enumDeficit.customerOrders
+    {
+      label: 'Общие',
+      value: enumDeficit.common,
+      type: 'green'
+    },
+    {
+      label: 'Заказы покупателя',
+      value: enumDeficit.customerOrders,
+      type: 'green'
+    }
   ],
   parametrsProduct: null,
   productModalKey: random(1, 999),
-  allProduct: computed(() => productStore.allProduct),
+  allProduct: computed<ModelProductDeficit[]>(() => productStore.allProduct),
 
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
@@ -605,6 +637,10 @@ const state = reactive({
 });
 
 const shipmentListRef = ref(null);
+
+const unmountSelect = (ids: number[]): void => {
+  console.log(ids);
+};
 
 watch(
   () => state.selectEnumStatus,
@@ -775,6 +811,25 @@ const cleanSelectedShipments = async (): Promise<void> => {
   await shipmentListRef.value?.clearFilter();
   await clearAllProducts();
 };
+// //////
+const selectFilter = (
+  select: string,
+  value: statusWorkingsDeficit | enumDeficit
+): void => {
+  if (value.length > 0) {
+    state[select] = value[0];
+  } else {
+    if (Object.values(enumDeficit).some(val => val === value)) {
+      state[select] = enumDeficit.all;
+    } else {
+      state[select] = statusWorkingsDeficit.all;
+    }
+  }
+  clearPaginationData();
+  updateData().catch(error => {
+    console.error(error);
+  });
+};
 
 onBeforeMount(async () => {
   state.loader = true;
@@ -786,6 +841,34 @@ onBeforeMount(async () => {
 
 onBeforeUnmount(() => {
   productStore.clearProduct();
+});
+
+onUnmounted(() => {
+  state.statusWorkings = [
+    {
+      label: 'Заказано',
+      value: statusWorkingsDeficit.order,
+      type: 'green'
+    },
+    {
+      label: 'Не заказано',
+      value: statusWorkingsDeficit.notOrder,
+      type: 'red'
+    }
+  ];
+
+  state.enumDeficit = [
+    {
+      label: 'Общие',
+      value: enumDeficit.common,
+      type: 'green'
+    },
+    {
+      label: 'Заказы покупателя',
+      value: enumDeficit.customerOrders,
+      type: 'green'
+    }
+  ];
 });
 </script>
 <style scoped>
@@ -844,7 +927,7 @@ td {
   width: 100%;
   display: grid;
   gap: 15px 10px;
-  grid-template-columns: 380px auto;
+  grid-template-columns: 382px auto;
   grid-template-rows: 44px auto;
   grid-template-areas:
     'order filter'
@@ -875,9 +958,20 @@ td {
 
 .deficit-izd__table {
   width: 100%;
+  height: calc(100vh - 300px);
   padding: 10px;
   overflow: auto;
   grid-area: table;
   background-color: var(--white);
+}
+
+.deficit-izd__footer {
+  grid-area: footer;
+  display: flex;
+  justify-content: flex-end;
+}
+
+button.deficit-izd__button {
+  padding: 11.5px 13px;
 }
 </style>

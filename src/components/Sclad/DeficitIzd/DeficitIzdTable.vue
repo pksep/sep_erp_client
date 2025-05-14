@@ -1,44 +1,49 @@
 <template>
-  <YTableNew class="dificit-izd-table">
+  <YTableNew class="deficit-izd-table" @unmount-scroll="unmountScroll">
     <template #head>
-      <YHeadTableRowNew class="dificit-izd-table__head-row">
-        <YTableTh class="dificit-izd-table__th">
-          <div class="dificit-izd-table__wrapper">
-            <YCheckbox size="small" class="dificit-izd-table__checkbox" />
+      <YHeadTableRowNew class="deficit-izd-table__head-row">
+        <YTableTh class="deficit-izd-table__th">
+          <div class="deficit-izd-table__wrapper">
+            <YCheckbox
+              size="small"
+              v-model="state.isAllSelect"
+              class="deficit-izd-table__checkbox"
+              @change="handleChangeAllSelect"
+            />
           </div>
         </YTableTh>
 
-        <YTableTh class="dificit-izd-table__th" />
+        <YTableTh class="deficit-izd-table__th" />
 
-        <YTableTh class="dificit-izd-table__th">№</YTableTh>
+        <YTableTh class="deficit-izd-table__th">№</YTableTh>
 
-        <YTableTh class="dificit-izd-table__th">{{
+        <YTableTh class="deficit-izd-table__th">{{
           $t('deficit.izd.table.headers.designation')
         }}</YTableTh>
 
-        <YTableTh class="dificit-izd-table__th">{{
+        <YTableTh class="deficit-izd-table__th">{{
           $t('deficit.izd.table.headers.article')
         }}</YTableTh>
 
-        <YTableTh class="dificit-izd-table__th">
+        <YTableTh class="deficit-izd-table__th">
           {{ $t('deficit.izd.table.headers.name') }}
         </YTableTh>
 
-        <YTableTh class="dificit-izd-table__th">
+        <YTableTh class="deficit-izd-table__th">
           {{ $t('deficit.izd.table.headers.dateUrgency') }}
         </YTableTh>
 
-        <YTableTh class="dificit-izd-table__th">
+        <YTableTh class="deficit-izd-table__th">
           {{ $t('deficit.izd.table.headers.datePlane') }}
         </YTableTh>
 
-        <YTableTh class="dificit-izd-table__th">
+        <YTableTh class="deficit-izd-table__th">
           {{ $t('deficit.izd.table.headers.deficit') }}
         </YTableTh>
 
-        <YTableTh class="dificit-izd-table__th">
+        <YTableTh class="deficit-izd-table__th">
           <YTooltip
-            class="dificit-izd-table__tooltip"
+            class="deficit-izd-table__tooltip"
             position="top-left"
             :hint="$t('deficit.izd.table.tooltip.orderDemand')"
           >
@@ -46,17 +51,17 @@
           </YTooltip>
         </YTableTh>
 
-        <YTableTh class="dificit-izd-table__th">
+        <YTableTh class="deficit-izd-table__th">
           {{ $t('deficit.izd.table.headers.balance') }}
         </YTableTh>
 
-        <YTableTh class="dificit-izd-table__th">
+        <YTableTh class="deficit-izd-table__th">
           {{ $t('deficit.izd.table.headers.status') }}
         </YTableTh>
 
-        <YTableTh class="dificit-izd-table__th">
+        <YTableTh class="deficit-izd-table__th">
           <YTooltip
-            class="dificit-izd-table__tooltip"
+            class="deficit-izd-table__tooltip"
             position="top-left"
             :hint="$t('deficit.izd.table.tooltip.minBalance')"
           >
@@ -64,9 +69,9 @@
           </YTooltip>
         </YTableTh>
 
-        <YTableTh class="dificit-izd-table__th">
+        <YTableTh class="deficit-izd-table__th">
           <YTooltip
-            class="dificit-izd-table__tooltip"
+            class="deficit-izd-table__tooltip"
             position="top-left"
             :hint="$t('deficit.izd.table.tooltip.recommendedBalance')"
           >
@@ -74,13 +79,13 @@
           </YTooltip>
         </YTableTh>
 
-        <YTableTh class="dificit-izd-table__th">
+        <YTableTh class="deficit-izd-table__th">
           {{ $t('deficit.izd.table.headers.standartTimePerUnit') }}
         </YTableTh>
 
-        <YTableTh class="dificit-izd-table__th">
+        <YTableTh class="deficit-izd-table__th">
           <YTooltip
-            class="dificit-izd-table__tooltip"
+            class="deficit-izd-table__tooltip"
             position="top-left"
             :hint="$t('deficit.izd.table.tooltip.count')"
           >
@@ -88,13 +93,13 @@
           </YTooltip>
         </YTableTh>
 
-        <YTableTh class="dificit-izd-table__th">
+        <YTableTh class="deficit-izd-table__th">
           {{ $t('deficit.izd.table.headers.orderFromProduction') }}
         </YTableTh>
 
-        <YTableTh class="dificit-izd-table__th">
+        <YTableTh class="deficit-izd-table__th">
           <YTooltip
-            class="dificit-izd-table__tooltip"
+            class="deficit-izd-table__tooltip"
             position="top-right"
             :hint="$t('deficit.izd.table.tooltip.realBalance')"
           >
@@ -107,69 +112,165 @@
     <template #search>
       <YSearch
         :placeholder="$t('deficit.izd.table.search.placeholder')"
-        class="dificit-izd-table__search"
+        class="deficit-izd-table__search"
         v-model="state.seartchString"
       />
     </template>
 
     <template #body>
-      <YTableRowNew class="dificit-izd-table__row">
-        <YTableTd class="dificit-izd-table__td" />
+      <YTableRowNew
+        v-for="(product, idx) in state.products"
+        :key="product.id"
+        class="deficit-izd-table__row"
+        @click="handleChangeSelectProduct(!product.isSelect, product)"
+      >
+        <YTableTd class="deficit-izd-table__td">
+          <div class="deficit-izd-table__wrapper">
+            <YCheckbox
+              size="small"
+              v-model="product.isSelect"
+              class="deficit-izd-table__chekbox"
+              @change="isSelect => handleChangeSelectProduct(isSelect, product)"
+              @click.stop
+            />
+          </div>
+        </YTableTd>
 
-        <YTableTd class="dificit-izd-table__td" />
+        <YTableTd class="deficit-izd-table__td" />
 
-        <YTableTd class="dificit-izd-table__td" />
+        <YTableTd class="deficit-izd-table__td deficit-izd-table__td_center">
+          {{ idx + 1 }}
+        </YTableTd>
 
-        <YTableTd class="dificit-izd-table__td" />
+        <!-- Обозначение -->
+        <YTableTd class="deficit-izd-table__td">
+          {{ product.designation }}
+        </YTableTd>
 
-        <YTableTd class="dificit-izd-table__td" />
+        <!-- Артикул -->
+        <YTableTd class="deficit-izd-table__td">
+          {{ product.articl }}
+        </YTableTd>
 
-        <YTableTd class="dificit-izd-table__td" />
+        <!-- Наименование -->
+        <YTableTd class="deficit-izd-table__td">
+          {{ product.name }}
+        </YTableTd>
 
-        <YTableTd class="dificit-izd-table__td" />
+        <!-- Дата по срочности -->
+        <YTableTd class="deficit-izd-table__td">
+          {{ dateToFormat(product.shipment.date_by_urgency) }}
+        </YTableTd>
 
-        <YTableTd class="dificit-izd-table__td" />
+        <!-- Дата плановой отгрузки -->
+        <YTableTd class="deficit-izd-table__td">
+          {{ dateToFormat(product.shipment.date_shipments) }}
+        </YTableTd>
 
-        <YTableTd class="dificit-izd-table__td" />
+        <!-- Дефицит -->
+        <YTableTd
+          class="deficit-izd-table__td deficit-izd-table__td_center"
+          :class="{ 'deficit-izd-table__td_deficit': product.isDeficit }"
+        >
+          {{ product.deficit }}
+        </YTableTd>
 
-        <YTableTd class="dificit-izd-table__td" />
+        <!-- Потребность по заказам покупателя -->
+        <YTableTd class="deficit-izd-table__td deficit-izd-table__td_center">
+          {{ product.shipments_kolvo }}
+        </YTableTd>
 
-        <YTableTd class="dificit-izd-table__td" />
+        <!-- Остаток -->
+        <YTableTd class="deficit-izd-table__td deficit-izd-table__td_center">
+          {{ product.quantity }}
+        </YTableTd>
 
-        <YTableTd class="dificit-izd-table__td" />
+        <!-- Статус -->
+        <YTableTd class="deficit-izd-table__td">
+          <YBadges
+            v-if="product.shipment.status"
+            class="deficit-izd-table__badges"
+            :type="product.status"
+            :text="product.shipment.status"
+          />
+        </YTableTd>
 
-        <YTableTd class="dificit-izd-table__td" />
+        <!-- Мин. остаток -->
+        <YTableTd class="deficit-izd-table__td deficit-izd-table__td_center">
+          {{ product.min_remaining }}
+        </YTableTd>
 
-        <YTableTd class="dificit-izd-table__td" />
+        <!-- Рек. остаток -->
+        <YTableTd class="deficit-izd-table__td deficit-izd-table__td_center">
+          {{ product.min_remaining * 3 }}
+        </YTableTd>
 
-        <YTableTd class="dificit-izd-table__td" />
+        <!-- Норма времени на одну единицу -->
+        <YTableTd class="deficit-izd-table__td deficit-izd-table__td_center">
+          {{ product.parametrs?.[0]?.znach }}
+        </YTableTd>
 
-        <YTableTd class="dificit-izd-table__td" />
+        <!-- СВОЕ -->
+        <YTableTd class="deficit-izd-table__td">
+          <div class="deficit-izd-table__wrapper">
+            <YInputNumber size="small" class="deficit-izd-table__input minor" />
+          </div>
+        </YTableTd>
 
-        <YTableTd class="dificit-izd-table__td" />
+        <!-- Заказано на производстве -->
+        <YTableTd class="deficit-izd-table__td deficit-izd-table__td_center">
+          {{ product.production_ordered }}
+        </YTableTd>
 
-        <YTableTd class="dificit-izd-table__td" />
+        <!-- Реальный остаток с учетом планируемых отгрузок и планируемого производства -->
+        <YTableTd
+          class="deficit-izd-table__td deficit-izd-table__td_center"
+          :class="{ 'deficit-izd-table__td_deficit': product.isActualDeficit }"
+        >
+          {{
+            product.production_ordered +
+            product.quantity -
+            product.shipments_kolvo
+          }}
+        </YTableTd>
       </YTableRowNew>
     </template>
   </YTableNew>
 </template>
 
 <script setup lang="ts">
-import { IDeficitIzdTableEmit } from '@/components/Sclad/DeficitIzd/interface/interface';
+import {
+  IDeficitIzdTableEmit,
+  IDeficitIzdTableProps,
+  IProductDeficitWithProps,
+  IProductDeficitWithSelect,
+  TProductDeficitStatus
+} from '@/components/Sclad/DeficitIzd/interface/interface';
+import { dateToFormat, statusShipment } from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
-import { reactive, watch } from 'vue';
+import { onMounted, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'DeficitIzdTable'
 });
 
+const props = defineProps<IDeficitIzdTableProps>();
 const emit = defineEmits<IDeficitIzdTableEmit>();
 
 const state = reactive<{
   seartchString: string;
+  products: IProductDeficitWithProps[];
+  selectedIds: number[];
+  isAllSelect: boolean;
 }>({
-  seartchString: ''
+  seartchString: '',
+  products: [],
+  selectedIds: [],
+  isAllSelect: false
 });
+const unmountScroll = (event: Event): void => {
+  emit('unmount-scroll', event);
+};
 
 watch(
   () => state.seartchString,
@@ -178,90 +279,170 @@ watch(
   }
 );
 
+watch(
+  () => props.products,
+  () => {
+    setProducts();
+  }
+);
+
 const handleSearch = debounce(() => {
   emit('unmount-search', state.seartchString);
 }, 300);
+
+const handleChangeSelectProduct = (
+  isSelected: boolean,
+  product: IProductDeficitWithSelect
+): void => {
+  product.isSelect = isSelected;
+
+  setSelectedIds();
+
+  emit('unmount-select', state.selectedIds);
+
+  setAllSelect();
+};
+
+const handleChangeAllSelect = (isSelect: boolean): void => {
+  state.products.forEach(product => {
+    product.isSelect = isSelect;
+  });
+
+  setSelectedIds();
+
+  emit('unmount-select', state.selectedIds);
+};
+
+const setSelectedIds = (): void => {
+  state.selectedIds = state.products
+    .filter(product => product.isSelect)
+    .map(product => product.id);
+};
+
+const setAllSelect = (): void => {
+  state.isAllSelect = state.products.every(product => product.isSelect);
+};
+
+const setProducts = (): void => {
+  state.products = props.products.map(product => {
+    const isDeficit = product.deficit < 0;
+    const isActualDeficit =
+      product.production_ordered + product.quantity - product.shipments_kolvo <
+      0;
+
+    let status: TProductDeficitStatus = 'pink';
+
+    switch (product.shipment.status) {
+      case statusShipment.ban:
+        status = 'pink';
+        break;
+
+      case statusShipment.done:
+        status = 'green';
+        break;
+
+      case statusShipment.overbue:
+        status = 'red';
+        break;
+
+      default:
+        status = 'pink';
+        break;
+    }
+    return {
+      isSelect: false,
+      isDeficit,
+      isActualDeficit,
+      status,
+      ...product
+    };
+  });
+};
+
+onMounted(() => {
+  setProducts();
+});
 </script>
 
 <style scoped>
-.dificit-izd-table {
+.deficit-izd-table {
 }
-.dificit-izd-table__th:nth-child(1) {
+.deficit-izd-table__th:nth-child(1) {
   width: 50px;
 }
 
-.dificit-izd-table__th:nth-child(2) {
+.deficit-izd-table__th:nth-child(2) {
   width: 28px;
 }
 
-.dificit-izd-table__th:nth-child(3) {
+.deficit-izd-table__th:nth-child(3) {
   width: 68px;
 }
 
-.dificit-izd-table__th:nth-child(4) {
+.deficit-izd-table__th:nth-child(4) {
   width: 140px;
 }
 
-.dificit-izd-table__th:nth-child(5) {
+.deficit-izd-table__th:nth-child(5) {
   width: 101px;
 }
 
-.dificit-izd-table__th:nth-child(6) {
+.deficit-izd-table__th:nth-child(6) {
   width: 260px;
 }
 
-.dificit-izd-table__th:nth-child(7),
-.dificit-izd-table__th:nth-child(8) {
+.deficit-izd-table__th:nth-child(7),
+.deficit-izd-table__th:nth-child(8) {
   width: 100px;
 }
 
-.dificit-izd-table__th:nth-child(9) {
+.deficit-izd-table__th:nth-child(9) {
   width: 90px;
 }
 
-.dificit-izd-table__th:nth-child(10) {
+.deficit-izd-table__th:nth-child(10) {
   width: 88px;
 }
 
-.dificit-izd-table__th:nth-child(11) {
+.deficit-izd-table__th:nth-child(11) {
   width: 85px;
 }
 
-.dificit-izd-table__th:nth-child(12) {
-  width: 101px;
+.deficit-izd-table__th:nth-child(12) {
+  width: 104px;
 }
 
-.dificit-izd-table__th:nth-child(13),
-.dificit-izd-table__th:nth-child(14) {
+.deficit-izd-table__th:nth-child(13),
+.deficit-izd-table__th:nth-child(14) {
   width: 85px;
 }
 
-.dificit-izd-table__th:nth-child(15) {
+.deficit-izd-table__th:nth-child(15) {
   width: 145px;
 }
 
-.dificit-izd-table__th:nth-child(16) {
+.deficit-izd-table__th:nth-child(16) {
   width: 80px;
 }
 
-.dificit-izd-table__th:nth-child(17),
-.dificit-izd-table__th:nth-child(18) {
+.deficit-izd-table__th:nth-child(17),
+.deficit-izd-table__th:nth-child(18) {
   width: 125px;
 }
 
-.dificit-izd-table__head-row {
+.deficit-izd-table__head-row {
 }
 
-th.dificit-izd-table__th {
+th.deficit-izd-table__th {
   line-height: 100%;
   height: 66px;
   --th-horizontal-padding: 8px;
 }
 
-th.dificit-izd-table__th:nth-child(10) {
+th.deficit-izd-table__th:nth-child(10) {
 }
 
-div.dificit-izd-table__tooltip {
+div.deficit-izd-table__tooltip {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -271,20 +452,44 @@ div.dificit-izd-table__tooltip {
   hyphens: auto;
 }
 
-.dificit-izd-table__wrapper {
+.deficit-izd-table__wrapper {
   display: flex;
   justify-content: center;
 }
 
-.dificit-izd-table__checkbox {
+.deficit-izd-table__checkbox {
 }
 
-.dificit-izd-table__search {
+.deficit-izd-table__search {
+  transition: all 0.2s ease;
 }
 
-.dificit-izd-table__row {
+.deficit-izd-table__row:nth-child(2n) {
+  background-color: var(--blue15);
 }
 
-.dificit-izd-table__td {
+.deficit-izd-table__row:hover {
+  background-color: var(--blue11);
+}
+
+.deficit-izd-table__td {
+  hyphens: auto;
+}
+
+.deficit-izd-table__td:nth-child(5) {
+  overflow-wrap: break-word;
+}
+
+.deficit-izd-table__td_center {
+  text-align: center;
+}
+
+.deficit-izd-table__td_deficit {
+  color: var(--red6);
+}
+
+fieldset.deficit-izd-table__input.input-yui-kit {
+  width: 100%;
+  background-color: var(--blue9);
 }
 </style>
