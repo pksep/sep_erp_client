@@ -220,7 +220,7 @@
                     <YInputNumber
                       :min="0"
                       @click.stop
-                      :model-value="cbed?.my_kolvo || cbed.min_remaining * 3"
+                      :model-value="cbed?.myQuantity"
                       @update:modelValue="changeQwQ"
                       size="small"
                       class="table-input active"
@@ -480,7 +480,7 @@ const calcRealStock = (cbed: ModelCbed): number =>
 const unmountStartProduction = data => {
   if (!data) return;
   state.toProductionArr.forEach(el => {
-    el.production_ordered += Number(el?.my_kolvo) || 0;
+    el.production_ordered += Number(el?.myQuantity) || 0;
   });
 };
 
@@ -500,7 +500,7 @@ const changeQwQ = (value: string): void => {
       'Для начала выберите Изделие, иначе данные не сохранятся!',
       'w'
     );
-  state.selectIzd.my_kolvo = value;
+  state.selectIzd.myQuantity = value;
 };
 
 const start = (): void => {
