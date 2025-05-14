@@ -620,6 +620,10 @@ table.table-yui-kit {
   margin-bottom: 30px;
 }
 
+.desctiption_block h3 {
+  margin: 0 0 10px;
+}
+
 .base-modal__section-button :deep(.button-yui-kit span) {
   display: flex;
 }
