@@ -281,5 +281,36 @@ export default {
         }
       }
     }
+  },
+  dificit: {
+    izd: {
+      table: {
+        headers: {
+          designation: 'Обозначение',
+          article: 'Артикул',
+          name: 'Наименование',
+          dateUrgency: 'Дата по срочности',
+          datePlane: 'Дата плановой отгрузки',
+          deficit: 'Дефицит',
+          orderDemand: 'Потребность...',
+          balance: 'Остаток',
+          status: 'Статус',
+          minBalance: 'Мин. остаток',
+          recommendedBalance: 'Рек. остаток',
+          standartTimePerUnit: 'Норма времени на одну единицу',
+          count: 'СВОЕ',
+          orderFromProduction: 'Заказано на производстве',
+          realBalance: 'Реальный остаток...'
+        },
+        tooltip: {
+          orderDemand: 'Потребность по заказам покупателя',
+          minBalance: 'Минимальный остаток',
+          recommendedBalance: 'Рекомендуемый остаток',
+          count: 'Кол-во (по ум.=рекомендуемому кол-ву)',
+          realBalance:
+            'Реальный остаток с учетом планируемых отгрузок и планируемого производства'
+        }
+      }
+    }
   }
 };

@@ -1,4 +1,17 @@
 <template>
+  <BasePage class="deficit-izd">
+    <template #title>{{ $t('sclad.deficit') }}</template>
+
+    <template #default>
+      <div class="deficit-izd__content">
+        <OrderFilter />
+
+        <YFilterTag title="Статус:" />
+
+        <YFilterTag title="Дефициты:" />
+      </div>
+    </template>
+  </BasePage>
   <div data-testid="DeficitIzd">
     <h3 data-testid="DeficitIzd-Title">Дефицит Продукции</h3>
     <div data-testid="DeficitIzd-MainBlock">
@@ -523,6 +536,8 @@ import {
   enumDeficit,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 
 const productStore = useProductStore();
 const authStore = useAuthStore();
