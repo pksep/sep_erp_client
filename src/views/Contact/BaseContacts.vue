@@ -61,6 +61,7 @@
 
       <ModalConfirm
         v-if="state.banDialogOpen"
+        :open="state.banDialogOpen"
         @unmount-close="() => (state.banDialogOpen = false)"
         @unmount-confirm="banContact"
       >
