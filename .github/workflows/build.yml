@@ -1,9 +1,9 @@
-name: Build
+name: Build and Auto Update Dependency
 
 on:
   push:
     branches:
-      - canary
+      - test-build
 
 jobs:
   update-packages:
@@ -11,26 +11,43 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Checkout
+      - name: Checkout repo
         uses: actions/checkout@v4
-      - name: Install pnpm
+
+      - name: Setup pnpm
         uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: '20.x'
-          registry-url: 'https://registry.npmjs.org'
+          registry-url: 'https://registry.npmjs.org '
           cache: 'pnpm'
-      - name: Install @sep-erp-server/zod-shared@canary
-        run: pnpm i @sep-erp-server/zod-shared@canary
-      - uses: stefanzweifel/git-auto-commit-action@v5
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Upgrade zod-shared to canary
+        id: upgrade
+        run: |
+          pnpm add @sep-erp-server/zod-shared@canary
+
+          if git diff --exit-code package.json pnpm-lock.yaml; then
+            echo "No changes detected." 
+            echo "::set-output name=changes::false"
+          else
+            echo "Changes detected."
+            echo "::set-output name=changes::true"
+          fi
+
+      - name: Commit and Push Changes
+        if: steps.upgrade.outputs.changes == 'true'
+        uses: stefanzweifel/git-auto-commit-action@v5
         with:
           branch: ${{ github.event.repository.default_branch }}
+          file_pattern: .
+          commit_message: 'chore: auto-update @sep-erp-server/zod-shared@canary'
 
-  deploy:
-    runs-on: self-hosted
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
       - name: Deploy code
         run: |
           cd /home/npo/sep_erp_client
