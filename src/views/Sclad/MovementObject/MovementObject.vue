@@ -152,12 +152,11 @@ const unmount_select_object = async data => {
 };
 
 const fetchHistory = async () => {
-  console.log(state.range);
   if (!state.obj) return;
   state.loader = true;
   await movementObjectStore.fetchOneObjectHistory({
     type: state.type,
-    object_id: state.obj.id,
+    id: state.obj.id,
     range: state.range
   });
   state.loader = false;
