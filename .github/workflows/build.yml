@@ -3,7 +3,7 @@ name: Build and Auto Update Dependency
 on:
   push:
     branches:
-      - test-build
+      - canary
 
 jobs:
   update-packages:
@@ -44,7 +44,7 @@ jobs:
         if: steps.upgrade.outputs.changes == 'true'
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          branch: test-build
+          branch: canary
           file_pattern: .
           commit_message: 'chore: auto-update @sep-erp-server/zod-shared@canary'
 
