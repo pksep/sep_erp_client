@@ -324,7 +324,6 @@ const checkFirstOpenTable = async (): Promise<void> => {
     const clientHeight = tableRef.value.$el.clientHeight;
 
     const children = tableRef.value.$el.querySelectorAll('.table-contacts__tr');
-    console.log(children, tableRef.value.$el);
 
     const tr = children[0];
     if (tr) {

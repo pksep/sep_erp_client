@@ -75,7 +75,7 @@
   </YModal>
 </template>
 <script setup lang="ts">
-import { reactive, ref, watch } from 'vue';
+import { reactive, ref, toRaw, watch } from 'vue';
 import { ISelectAttachmentModal } from '@/components/Company/interfaces/interface';
 import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
@@ -139,7 +139,7 @@ const unmountSetAttachment = (res: any) => {
 };
 
 watch([() => props.list, () => props.open], () => {
-  state.list = props.list;
+  state.list = structuredClone(toRaw(props.list));
 });
 </script>
 

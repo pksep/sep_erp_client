@@ -140,6 +140,7 @@ onMounted(async () => {
   padding: 30px;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 30px;
 }
 

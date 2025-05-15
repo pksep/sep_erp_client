@@ -152,7 +152,8 @@ const state = reactive({
   selectedCompanyId: null,
   showModal: false,
   checkedIds: [],
-  params: null
+  params: null,
+  isFirstLoad: true
 });
 
 const tableRef = useTemplateRef<InstanceType<typeof TableNew> | null>('table');
@@ -194,6 +195,7 @@ const closeModal = () => {
 const keySearch = async (key: string): Promise<void> => {
   state.currentPage = 0;
   state.searchString = key;
+  state.isFirstLoad = true;
   await updateData();
 };
 
@@ -203,6 +205,11 @@ const updateData = async (): Promise<void> => {
     searchString: state.searchString,
     ...state.params
   });
+
+  if (state.isFirstLoad) {
+    state.isFirstLoad = false;
+    checkFirstOpenTable();
+  }
 };
 
 const paginationFetch = async () => {
@@ -249,7 +256,6 @@ const checkFirstOpenTable = async (): Promise<void> => {
 onMounted(async () => {
   state.loader = true;
   await updateData();
-  await checkFirstOpenTable();
   state.loader = false;
   state.params = JSON.parse(JSON.stringify(props.params));
 });
@@ -259,6 +265,7 @@ watch(
   () => {
     state.params = JSON.parse(JSON.stringify(props.params));
     state.currentPage = 0;
+    state.isFirstLoad = true;
     updateData();
   },
   { deep: true }
