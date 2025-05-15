@@ -428,12 +428,12 @@ export const useCbedStore = defineStore('cbed', {
     },
     addDeficitPagination(cbed: IPaginationReturnData) {
       this._deficits = this._deficits.concat(cbed.rows);
-      this._deficits = this.addDeficit(this._deficits)
+      this._deficits = this.addDeficit(this._deficits);
       this._deficitsCount = cbed.rows.length ? cbed.count : 0;
     },
     setDeficitPagination(res: IPaginationReturnData) {
       this._deficits = res.rows;
-      this._deficits = this.addDeficit(this._deficits)
+      this._deficits = this.addDeficit(this._deficits);
       this._deficitsCount = res.count;
     },
     setCbedPagination(res: IPaginationReturnData) {
@@ -552,7 +552,7 @@ export const useCbedStore = defineStore('cbed', {
       });
 
       this.addAllCbed(updatedRows);
-      return updatedRows
+      return updatedRows;
     },
     /**
      * Очищаем польностью стор
