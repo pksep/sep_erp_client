@@ -1922,8 +1922,9 @@
     <ModalHistoryAction
       v-if="state.actionModalKey"
       :key="state.actionModalKey"
+      :open="Boolean(state.actionModalKey)"
       :type="ActionEntityTypes.ass"
-      :object_id="state.ass.id"
+      :object-id="state.ass.id"
       :name="`Наименование: ${state.ass?.cbed?.name} \n Обозначение:  ${state.ass?.cbed?.designation}`"
       data-testid="ModalAddWaybill-modalHistoryAction"
     />
@@ -2379,7 +2380,6 @@ const initFetch = async () => {
   state.loader = true;
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
   state.loader = false;
-  console.log(state.ass);
 
   state.initListCbed = state.ass.cbed.listCbed.slice(0);
   state.initListDetal = state.ass.cbed.listDetal.slice(0);

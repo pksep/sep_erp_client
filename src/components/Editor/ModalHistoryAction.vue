@@ -5,18 +5,12 @@
     class="modal-history-action"
   >
     <h3 class="modal-history-action__title">История изменений</h3>
-    <div
-      class="modal-history-action__information"
-      v-for="name of props.name"
-      :key="name.key"
-    >
+    <div class="modal-history-action__information">
       <span class="modal-history-action__information-title">
-        {{ name.key }}
-      </span>
-      <span class="modal-history-action__information-text">
-        {{ name.value }}
+        {{ props.name }}
       </span>
     </div>
+
     <div v-if="state.getActions.length" class="table-yui-kit__border">
       <table class="table-yui-kit">
         <thead>
@@ -106,13 +100,6 @@ const closeModal = () => {
   emits('close');
 };
 
-onMounted(async () => {
-  actionsStore.clearAllActions();
-  await fetchActions();
-  fetchActions();
-  state.openModal = true;
-});
-
 const parseDateHandle = str => {
   return str && parseDate(new Date(str));
 };
@@ -120,6 +107,13 @@ const parseDateHandle = str => {
 const formatForTableHandle = actions => {
   return formatForTable(actions);
 };
+
+onMounted(async () => {
+  actionsStore.clearAllActions();
+  await fetchActions();
+
+  state.openModal = true;
+});
 </script>
 
 <style scoped>

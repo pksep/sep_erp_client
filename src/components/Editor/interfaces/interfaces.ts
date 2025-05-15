@@ -42,7 +42,7 @@ export interface IModalHistoryActionName {
 }
 
 export interface IModalHistoryActionProps {
-  type: string;
+  type: ActionEntityTypes;
   open: boolean;
   objectId: number;
   name: Array<IModalHistoryActionName> | string;
