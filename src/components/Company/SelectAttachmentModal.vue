@@ -133,7 +133,7 @@ const closeModal = () => {
 };
 
 const unmountSetAttachment = (res: any) => {
-  if (res.id) {
+  if (res?.id) {
     state.selectedItem = res;
   }
 };
