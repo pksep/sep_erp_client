@@ -154,7 +154,7 @@
                 data-testid="ResultWork-TheadRow2-AuxTime"
               >
                 <AbbreviatedText
-                  short="Всп. вр., Н.Ч."
+                  short="Всп.&nbsp;&nbsp;&nbsp; вр., Н.Ч."
                   full="Вспомогательное время Н.Ч."
                 />
               </th>
@@ -164,7 +164,7 @@
                 data-testid="ResultWork-TheadRow2-MachTime"
               >
                 <AbbreviatedText
-                  short="Маш. вр., Н.Ч."
+                  short="Маш.&nbsp;&nbsp;&nbsp; вр., Н.Ч."
                   full="Машинное время Н.Ч."
                 />
               </th>
@@ -185,7 +185,7 @@
                 scope="col"
               >
                 <AbbreviatedText
-                  short="Всп. вр., Н.Ч."
+                  short="Всп.&nbsp;&nbsp;&nbsp; вр., Н.Ч."
                   full="Вспомогательное время Н.Ч."
                   position="bottom-right"
                 />
@@ -196,7 +196,7 @@
                 scope="col"
               >
                 <AbbreviatedText
-                  short="Маш. вр., Н.Ч."
+                  short="Маш.&nbsp;&nbsp;&nbsp; вр., Н.Ч."
                   full="Машинное время Н.Ч."
                   position="bottom-right"
                 />
@@ -853,6 +853,10 @@ col.result-work__table-tr2__col-count {
 img.result-work-table__image {
   object-fit: contain;
   max-width: 100%;
+}
+
+td.result-work__table-helper-time {
+    width: 81px;
 }
 
 .result-work__table-designation {
