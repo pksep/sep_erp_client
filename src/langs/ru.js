@@ -1,7 +1,8 @@
 import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
-  EnumRequisitesUserType
+  EnumRequisitesUserType,
+  IzdType
 } from '@sep-erp-server/zod-shared';
 
 export default {
@@ -371,6 +372,37 @@ export default {
           overdue: 'Просрочено'
         }
       }
+    }
+  },
+  startProduction: {
+    title: 'Запустить в производство',
+    info: {
+      dateOrder: 'Дата заказа',
+      numberOrder: '№ заказа'
+    },
+    table: {
+      headers: {
+        type: 'Тип',
+        designation: 'Обозначение',
+        name: 'Наименование',
+        quantityByCustomerOrders: 'Кол-во по заказам покупателя',
+        recommendationForOrdering: 'Рекомендации к заказу',
+        myQuantity: 'Свое кол-во'
+      },
+      placeholder: 'Поиск по номеру заказа',
+      types: {
+        [IzdType.cbed]: 'Сборка',
+        [IzdType.detal]: 'Деталь',
+        [IzdType.product]: 'Изделие'
+      }
+    },
+    blockTitle: {
+      complectation: 'Комплектация',
+      description: 'Описание/Примечание'
+    },
+    buttons: {
+      cancel: 'Отменить',
+      intoProduction: 'В произвоство'
     }
   }
 };

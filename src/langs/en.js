@@ -1,7 +1,8 @@
 import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
-  EnumRequisitesUserType
+  EnumRequisitesUserType,
+  IzdType
 } from '@sep-erp-server/zod-shared';
 
 export default {
@@ -344,7 +345,7 @@ export default {
           minBalance: 'Min. balance',
           recommendedBalance: 'Rec. balance',
           standartTimePerUnit: 'Time standart per unit',
-          count: 'СВОЕ',
+          count: 'My Quantity',
           orderFromProduction: 'Order from production',
           realBalance:
             'Actual balance taking into account planned shipments and planned production'
@@ -371,6 +372,33 @@ export default {
           overdue: 'Overdue'
         }
       }
+    }
+  },
+  startProduction: {
+    title: 'Put into productin',
+    table: {
+      headers: {
+        type: 'Type',
+        designation: 'Designation',
+        name: 'Name',
+        quantityByCustomerOrders: 'Quantity by customer orders',
+        recommendationForOrdering: 'Recommendation for ordering',
+        myQuantity: 'My quantity'
+      },
+      placeholder: 'Search by number order',
+      types: {
+        [IzdType.cbed]: 'Assembly',
+        [IzdType.detal]: 'Detal',
+        [IzdType.product]: 'Product'
+      }
+    },
+    blockTitle: {
+      complectation: 'Complectation',
+      description: 'Description/Designation'
+    },
+    buttons: {
+      cancel: 'Cancel',
+      intoProduction: 'Into production'
     }
   }
 };

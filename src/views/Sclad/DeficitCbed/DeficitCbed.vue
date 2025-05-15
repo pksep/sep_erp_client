@@ -440,12 +440,12 @@
       </div>
     </div>
     <ModalStartProduction
-      v-if="state.parametrs"
-      :key="state.startProductionModalKey"
+      :open="state.isShowStartModal"
       :parametrs="state.parametrs"
       :acess="state.hasAcess"
+      :data-testid="`DeficitCbed-StartProductionModal`"
       @unmount="unmount_start_production"
-      :data-testid="`DeficitCbed-StartProductionModal${state.startProductionModalKey}`"
+      @unmount-close="unmountCloseStartModal"
     />
     <ModalDescription
       :open="state.showDescriptionModal"
@@ -490,7 +490,7 @@ import { showMessage } from '@/utils/';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
+import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
@@ -523,7 +523,7 @@ const state = reactive({
   shipmentId: null,
 
   parametrs: null,
-  startProductionModalKey: random(1, 888),
+  isShowStartModal: false,
 
   showDescriptionModal: false,
   description: '',
@@ -565,6 +565,10 @@ const state = reactive({
   ),
   isShowShipments: false
 });
+
+const unmountCloseStartModal = (): void => {
+  state.isShowStartModal = false;
+};
 
 watch(
   () => state.selectEnumStatus,
@@ -611,7 +615,7 @@ const start = () => {
     izd: state.toProductionArr,
     type: IzdType.cbed
   };
-  state.startProductionModalKey = random(1, 999);
+  state.isShowStartModal = true;
 };
 
 const openDescription = (description: string) => {

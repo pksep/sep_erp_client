@@ -11,9 +11,10 @@ import { reactive, watch } from 'vue';
 
 export const useDeficitIzdTable = (options?: {
   decorators?: {
-    fetch: <T extends (...args: any[]) => Promise<any>>(
+    fetch?: <T extends (...args: any[]) => Promise<any>>(
       calle: T
     ) => (...args: Parameters<T>) => Promise<ReturnType<T>>;
+    clearPagination?: <T extends () => any>(calle: T) => () => void;
   };
 }) => {
   const productStore = useProductStore();
@@ -82,7 +83,7 @@ export const useDeficitIzdTable = (options?: {
     await fetchProductDeficit();
   };
 
-  const callPagination = event => {
+  const callPagination = (event: Event) => {
     handleScroll({
       event,
       fetchFunction: paginationFetch,
@@ -94,8 +95,18 @@ export const useDeficitIzdTable = (options?: {
   };
 
   const clearPagination = (): void => {
-    state.page = 0;
-    productStore.clearProduct();
+    const func = () => {
+      state.page = 0;
+      productStore.clearProduct();
+    };
+
+    // если передан декоратор, то оборачиваем функию запрос в нее
+    // в основном для сброса других данных
+    if (options?.decorators?.clearPagination) {
+      return options?.decorators?.clearPagination(func)();
+    }
+
+    return func();
   };
 
   return {
