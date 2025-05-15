@@ -317,7 +317,12 @@ export default {
           recommendedBalance: 'Recommended balance',
           count: 'Quantity (def.=recommended quantity)',
           realBalance:
-            'Actual balance taking into account planned shipments and planned production'
+            'Actual balance taking into account planned shipments and planned production',
+          orderNote: 'Order, note'
+        },
+        actions: {
+          order: 'Order',
+          note: 'Note'
         },
         status: {
           removed: 'Removed',

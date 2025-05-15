@@ -448,8 +448,7 @@
       :data-testid="`DeficitCbed-StartProductionModal${state.startProductionModalKey}`"
     />
     <ModalDescription
-      v-if="state.showDescriptionModal"
-      :open-modal="state.showDescriptionModal"
+      :open="state.showDescriptionModal"
       :parametrs="state.description"
       :data-testid="`DeficitCbed-DescriptionModal`"
       @close="state.showDescriptionModal = false"
@@ -489,7 +488,7 @@
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalDescription from '@/UI/ModalDescription';
+import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';

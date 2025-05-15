@@ -136,7 +136,13 @@
           </div>
         </YTableTd>
 
-        <YTableTd class="deficit-izd-table__td" />
+        <YTableTd class="deficit-izd-table__td" @click.stop>
+          <YPopover
+            class="deficit-izd-table__popover"
+            :tooltip="$t('deficit.izd.table.tooltip.orderNote')"
+            :options="product.popoverOptions"
+          />
+        </YTableTd>
 
         <YTableTd class="deficit-izd-table__td deficit-izd-table__td_center">
           {{ idx + 1 }}
@@ -154,7 +160,9 @@
 
         <!-- Наименование -->
         <YTableTd class="deficit-izd-table__td">
-          {{ product.name }}
+          <span class="deficit-izd-table__link" @click.stop>
+            {{ product.name }}
+          </span>
         </YTableTd>
 
         <!-- Дата по срочности -->
@@ -243,11 +251,16 @@ import {
   IDeficitIzdTableEmit,
   IDeficitIzdTableProps,
   IProductDeficitWithProps,
-  IProductDeficitWithSelect,
   TProductDeficitStatus
 } from '@/components/Sclad/DeficitIzd/interface/interface';
-import { dateToFormat, statusShipment } from '@sep-erp-server/zod-shared';
+import useTransate from '@/extensions/use-translate';
+import {
+  dateToFormat,
+  ModelProductDeficit,
+  statusShipment
+} from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
+import { IPopoverOption } from 'sep-yui/dist/components/Popover/interface/interface';
 import { onMounted, reactive, watch } from 'vue';
 
 defineOptions({
@@ -256,6 +269,8 @@ defineOptions({
 
 const props = defineProps<IDeficitIzdTableProps>();
 const emit = defineEmits<IDeficitIzdTableEmit>();
+
+const { $tt } = useTransate();
 
 const state = reactive<{
   seartchString: string;
@@ -283,6 +298,9 @@ watch(
   () => props.products,
   () => {
     setProducts();
+  },
+  {
+    deep: true
   }
 );
 
@@ -292,7 +310,7 @@ const handleSearch = debounce(() => {
 
 const handleChangeSelectProduct = (
   isSelected: boolean,
-  product: IProductDeficitWithSelect
+  product: IProductDeficitWithProps
 ): void => {
   product.isSelect = isSelected;
 
@@ -323,12 +341,33 @@ const setAllSelect = (): void => {
   state.isAllSelect = state.products.every(product => product.isSelect);
 };
 
+const getPopoverOption = (product: ModelProductDeficit): IPopoverOption[] => {
+  const options: IPopoverOption[] = [
+    {
+      value: $tt('deficit.izd.table.actions.order'),
+      function: () => {
+        emit('unmount-open-order', product.id);
+      }
+    },
+
+    {
+      value: $tt('deficit.izd.table.actions.note'),
+      function: () => {
+        emit('unmount-open-description', product.description);
+      }
+    }
+  ];
+
+  return options;
+};
+
 const setProducts = (): void => {
   state.products = props.products.map(product => {
     const isDeficit = product.deficit < 0;
     const isActualDeficit =
       product.production_ordered + product.quantity - product.shipments_kolvo <
       0;
+    const popoverOptions = getPopoverOption(product);
 
     let status: TProductDeficitStatus = 'pink';
 
@@ -354,6 +393,7 @@ const setProducts = (): void => {
       isDeficit,
       isActualDeficit,
       status,
+      popoverOptions,
       ...product
     };
   });
@@ -366,6 +406,7 @@ onMounted(() => {
 
 <style scoped>
 .deficit-izd-table {
+  color: var(--black3);
 }
 .deficit-izd-table__th:nth-child(1) {
   width: 50px;
@@ -430,16 +471,10 @@ onMounted(() => {
   width: 125px;
 }
 
-.deficit-izd-table__head-row {
-}
-
 th.deficit-izd-table__th {
   line-height: 100%;
   height: 66px;
   --th-horizontal-padding: 8px;
-}
-
-th.deficit-izd-table__th:nth-child(10) {
 }
 
 div.deficit-izd-table__tooltip {
@@ -455,9 +490,6 @@ div.deficit-izd-table__tooltip {
 .deficit-izd-table__wrapper {
   display: flex;
   justify-content: center;
-}
-
-.deficit-izd-table__checkbox {
 }
 
 .deficit-izd-table__search {
@@ -488,8 +520,21 @@ div.deficit-izd-table__tooltip {
   color: var(--red6);
 }
 
+.deficit-izd-table__link {
+  color: var(--blue1);
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+
+  cursor: pointer;
+}
+
 fieldset.deficit-izd-table__input.input-yui-kit {
   width: 100%;
   background-color: var(--blue9);
+}
+
+:deep(.popover-yui-kit__options__item) {
+  min-width: 110px;
 }
 </style>

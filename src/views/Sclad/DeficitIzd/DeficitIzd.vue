@@ -28,6 +28,9 @@
           :products="state.allProduct"
           class="deficit-izd__table"
           @unmount-select="unmountSelect"
+          @unmount-scroll="unmountScroll"
+          @unmount-search="unmountSearch"
+          @unmount-open-description="unmountOpenDescription"
         />
 
         <div class="deficit-izd__footer">
@@ -497,9 +500,8 @@
       </div>
     </div>
     <ModalDescription
-      v-if="state.showDescriptionModal"
       @close="state.showDescriptionModal = false"
-      :open-modal="state.showDescriptionModal"
+      :open="state.showDescriptionModal"
       :parametrs="state.description"
       :data-testid="`DeficitIzd-ModalDescription`"
     />
@@ -537,7 +539,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
-import ModalDescription from '@/UI/ModalDescription';
+import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
@@ -567,9 +569,16 @@ import {
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import DeficitIzdTable from '@/components/Sclad/DeficitIzd/DeficitIzdTable.vue';
+import { useDeficitIzdTable } from '@/components/Sclad/DeficitIzd/extension/use-deficit-izd-table';
 
 const productStore = useProductStore();
 const authStore = useAuthStore();
+
+const {
+  fetchProductDeficit,
+  callPagination,
+  state: stateDeficitIzdTable
+} = useDeficitIzdTable();
 
 const state = reactive({
   searchString: '',
@@ -640,6 +649,19 @@ const shipmentListRef = ref(null);
 
 const unmountSelect = (ids: number[]): void => {
   console.log(ids);
+};
+
+const unmountScroll = async (event: Event): Promise<void> => {
+  callPagination(event);
+};
+
+const unmountSearch = async (value: string): Promise<void> => {
+  stateDeficitIzdTable.searchString = value;
+};
+
+const unmountOpenDescription = (description: string): void => {
+  state.showDescriptionModal = true;
+  state.description = description;
 };
 
 watch(
@@ -782,13 +804,7 @@ const selectAllItem = async (): Promise<void> => {
 
 const updateData = async () => {
   state.loader = true;
-  await productStore.fetchDeficit({
-    stautsWorking: state.selectEnumStatus,
-    statusDeficit: state.selectEnumDeficit,
-    shipmentId: state.shipmentId,
-    productIds: state.productIds,
-    searchString: state.searchString
-  });
+  await fetchProductDeficit();
   await nextTick();
   state.loader = false;
 };

@@ -182,8 +182,7 @@
       </tbody>
     </table>
     <ModalDescription
-      v-if="state.show_des"
-      :open-modal="state.show_des"
+      :open="state.show_des"
       :parametrs="state.description"
       :data-testid="`OperationPathInfo-Modal-Description${state.description.id}`"
       @close="state.show_des = false"

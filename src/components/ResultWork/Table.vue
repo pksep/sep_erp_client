@@ -355,10 +355,9 @@
     </YButton>
     <ModalDescription
       :data-testid="`ResultWork-ModalDescription${random(1, 999)}`"
-      v-if="state.openModal"
-      @close="state.openModal = false"
-      :open-modal="state.openModal"
+      :open="state.openModal"
       :parametrs="state.description"
+      @close="state.openModal = false"
     />
 
     <ModalProduct

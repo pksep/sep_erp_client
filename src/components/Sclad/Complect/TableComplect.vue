@@ -460,8 +460,7 @@
         :data-testid="`TableComplect-TableComplect-ModalOperationPath${state.ass_props.id}`"
       />
       <ModalDescription
-        v-if="state.modalDescription"
-        :open-modal="state.modalDescription"
+        :open="state.modalDescription"
         :parametrs="state.description"
         :data-testid="`TableComplect-TableComplect-ModalDescription`"
         @close="state.modalDescription = false"

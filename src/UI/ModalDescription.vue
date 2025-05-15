@@ -1,5 +1,5 @@
 <template>
-  <YModal :open="state.openModal" @close="closeModal" class="modal-description">
+  <YModal v-bind="props" @close="closeModal" class="modal-description">
     <h3 class="modal-description__title">Примечание</h3>
     <YTextarea
       readonly
@@ -25,19 +25,15 @@ const emits = defineEmits(['close']);
 
 const props = withDefaults(defineProps<IModalDescriptionProps>(), {});
 const state = reactive({
-  description: 'Нет Примечания',
-  openModal: false
+  description: 'Нет примечания'
 });
 
 const closeModal = () => {
-  state.openModal = false;
-  setTimeout(() => emits('close'), 100);
+  emits('close');
 };
 
 onMounted(() => {
-  state.openModal = true;
   if (props.parametrs) state.description = props.parametrs;
-  state.openModal = props.openModal ?? true;
 });
 </script>
 

@@ -537,8 +537,7 @@
       :data-testid="`DeficitDetal-ModalStartProduction${state.startProductionModalKey}`"
     />
     <ModalDescription
-      v-if="state.showDescriptionModal"
-      :open-modal="state.showDescriptionModal"
+      :open="state.showDescriptionModal"
       @close="state.showDescriptionModal = false"
       :parametrs="state.description"
       :data-testid="`DeficitDetal-ModalDescription`"
@@ -581,7 +580,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
-import ModalDescription from '@/UI/ModalDescription';
+import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';

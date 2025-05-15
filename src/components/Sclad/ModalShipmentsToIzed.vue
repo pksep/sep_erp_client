@@ -319,6 +319,7 @@
       :id="props.id"
       :key="state.modalNeedShipKey"
       :type="props.type"
+      acess
       :data-testid="`ModalShipmentsToIzed-ModalNeedShipmentsToSclad${state.shipmentsId}`"
       v-if="state.modalNeedShipKey && props.id"
     />
@@ -409,8 +410,9 @@ const unmountDeleteStockOrder = (stockOrderId: number): void => {
   recalculateScladOrders(state.stockOrders);
 };
 
-const openNeedsShipmentsToSclad = (): void =>
-  (state.modalNeedShipKey = random(1, 999));
+const openNeedsShipmentsToSclad = (): void => {
+  state.modalNeedShipKey = random(1, 999);
+};
 
 const openShipments = (id: number): void => {
   state.keyModalShipments = random(1, 999);
