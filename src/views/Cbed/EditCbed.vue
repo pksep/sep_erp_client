@@ -127,7 +127,10 @@ const updateForEdit = async () => {
   }
 };
 
-const saveCbed = async (formData: FormData): Promise<void> => {
+const saveCbed = async (
+  formData: FormData,
+  done: () => void
+): Promise<void> => {
   if (route.params.copy === 'false') {
     const count = await assembleStore.fetchСountActiveKitsById(
       Number(route.params.id),
@@ -171,17 +174,22 @@ const saveCbed = async (formData: FormData): Promise<void> => {
         await cbedStore.updateCbed(formData);
       }
     } else {
-      await cbedStore.updateCbed(formData);
+      const res = await cbedStore.updateCbed(formData);
+      if (res) {
+        done();
+      }
     }
   } else {
     state.loader = true;
     const res = await cbedStore.createNewCbEd(formData);
-
-    setTimeout(() => {
-      router.push({
-        path: `/cbed/edit/false/${res.id}`
-      });
-    }, 1000);
+    if (res) {
+      done();
+      setTimeout(() => {
+        router.push({
+          path: `/cbed/edit/false/${res.id}`
+        });
+      }, 1000);
+    }
     state.loader = false;
   }
 };

@@ -123,7 +123,10 @@ const updateForEdit = async (): Promise<void> => {
   }
 };
 
-const saveProduct = async (formData: FormData): Promise<void> => {
+const saveProduct = async (
+  formData: FormData,
+  done: () => void
+): Promise<void> => {
   if (route.params.copy === 'false') {
     const count = await assembleStore.fetchСountActiveKitsById(
       Number(route.params.id),
@@ -167,16 +170,21 @@ const saveProduct = async (formData: FormData): Promise<void> => {
         await productStore.updateProduct(formData);
       }
     } else {
-      await productStore.updateProduct(formData);
+      const res = await productStore.updateProduct(formData);
+      if (res) {
+        done();
+      }
     }
   } else {
     const res = await productStore.createNewProduct(formData);
-
-    setTimeout(() => {
-      router.push({
-        path: `/product/edit/false/${res.id}`
-      });
-    }, 1000);
+    if (res) {
+      done();
+      setTimeout(() => {
+        router.push({
+          path: `/product/edit/false/${res.id}`
+        });
+      }, 1000);
+    }
   }
 };
 
