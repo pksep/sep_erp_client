@@ -281,6 +281,47 @@ export default {
       }
     }
   },
+  orderList: {
+    title: 'Order list',
+    table: {
+      headers: {
+        number: '№ Order',
+        dateOrder: 'Order date',
+        dateUrgency: 'Date by urgency',
+        datePlane: 'Scheduled shipment date',
+        countProduct: 'Number of items per order',
+        countTask: 'Number per order',
+        deficit: 'Deficit per order',
+        arrivedOnOrder: 'Arrived on order',
+        pz: 'made in PZ',
+        dateCreate: 'Create date'
+      }
+    },
+    info: {
+      cbed: 'For assembly',
+      detal: 'For detal',
+      product: 'For product',
+      material: 'For material',
+      designation: 'Designation',
+      demandByStorageOrder: 'Storage order demand',
+      quantityInStock: 'Quantity in storage'
+    },
+    blockTitle: {
+      customerOrder: 'Customer order',
+      storageOrder: 'Storage order',
+      productionTasks: 'Production tasks'
+    },
+    totals: {
+      total: 'Total',
+      totalByOrders: 'Total by orders',
+      remaining: 'Remaining to do'
+    },
+
+    empty: {
+      order: 'Заказов нет',
+      tasks: 'Производственных заданий нет'
+    }
+  },
   deficit: {
     izd: {
       filters: {

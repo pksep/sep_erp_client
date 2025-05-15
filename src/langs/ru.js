@@ -282,6 +282,47 @@ export default {
       }
     }
   },
+  orderList: {
+    title: 'Список заказов',
+    table: {
+      headers: {
+        number: '№ Заказа',
+        dateOrder: 'Дата заказа',
+        dateUrgency: 'Дата по срочности',
+        datePlane: 'Дата плановой отгрузки',
+        countProduct: 'Кол-во изделий на заказ',
+        countTask: 'Кол-во на заказ',
+        deficit: 'Дефицит на заказ',
+        arrivedOnOrder: 'Оприходавано по заказу',
+        pz: 'Сделано в ПЗ',
+        dateCreate: 'Дата создания'
+      }
+    },
+    info: {
+      cbed: 'Для сборки',
+      detal: 'Для Детали',
+      product: 'Для изделия',
+      material: 'Для материала',
+      designation: 'Обозначение',
+      demandByStorageOrder: 'Потребность по заказам склада',
+      quantityInStock: 'Количество на складе'
+    },
+    blockTitle: {
+      customerOrder: 'Заказы покупателей',
+      storageOrder: 'Заказы склада',
+      productionTasks: 'Производственные задания'
+    },
+    totals: {
+      total: 'Всего',
+      totalByOrders: 'Всего по заказам',
+      remaining: 'Осталось сделать'
+    },
+
+    empty: {
+      order: 'Заказов нет',
+      tasks: 'Производственных заданий нет'
+    }
+  },
   deficit: {
     izd: {
       filters: {

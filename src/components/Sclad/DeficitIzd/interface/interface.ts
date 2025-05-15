@@ -12,6 +12,7 @@ export interface IDeficitIzdTableEmit {
   (e: 'unmount-select', ids: number[]): void;
   (e: 'unmount-open-description', description: string): void;
   (e: 'unmount-open-order', id: number): void;
+  (e: 'unmount-open-product', id: number): void;
 }
 
 export type TProductDeficitStatus = 'pink' | 'green' | 'red';

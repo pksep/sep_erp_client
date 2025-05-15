@@ -31,6 +31,8 @@
           @unmount-scroll="unmountScroll"
           @unmount-search="unmountSearch"
           @unmount-open-description="unmountOpenDescription"
+          @unmount-open-order="unmountOpenOrder"
+          @unmount-open-product="unmountOpenProduct"
         />
 
         <div class="deficit-izd__footer">
@@ -578,7 +580,21 @@ const {
   fetchProductDeficit,
   callPagination,
   state: stateDeficitIzdTable
-} = useDeficitIzdTable();
+} = useDeficitIzdTable({
+  decorators: {
+    fetch: <T extends (...args: any[]) => Promise<any>>(func: T) => {
+      return async (...args: Parameters<T>): Promise<ReturnType<T>> => {
+        state.loader = true;
+        try {
+          const res = await func(...args);
+          return res;
+        } finally {
+          state.loader = false;
+        }
+      };
+    }
+  }
+});
 
 const state = reactive({
   searchString: '',
@@ -661,7 +677,19 @@ const unmountSearch = async (value: string): Promise<void> => {
 
 const unmountOpenDescription = (description: string): void => {
   state.showDescriptionModal = true;
+
   state.description = description;
+};
+
+const unmountOpenOrder = (id: number): void => {
+  state.typeForShipment = EntityTypes.product;
+  state.idForSchipment = id;
+  state.shipmentKey = random(1, 999);
+};
+
+const unmountOpenProduct = (id: number): void => {
+  state.parametrsProduct = id;
+  state.productModalKey = random(1, 999);
 };
 
 watch(

@@ -160,7 +160,10 @@
 
         <!-- Наименование -->
         <YTableTd class="deficit-izd-table__td">
-          <span class="deficit-izd-table__link" @click.stop>
+          <span
+            class="deficit-izd-table__link"
+            @click.stop="handleClickOnName(product.id)"
+          >
             {{ product.name }}
           </span>
         </YTableTd>
@@ -185,7 +188,12 @@
 
         <!-- Потребность по заказам покупателя -->
         <YTableTd class="deficit-izd-table__td deficit-izd-table__td_center">
-          {{ product.shipments_kolvo }}
+          <span
+            class="deficit-izd-table__link"
+            @click.stop="handleClickOnDemand(product)"
+          >
+            {{ product.shipments_kolvo }}
+          </span>
         </YTableTd>
 
         <!-- Остаток -->
@@ -331,6 +339,16 @@ const handleChangeAllSelect = (isSelect: boolean): void => {
   emit('unmount-select', state.selectedIds);
 };
 
+const handleClickOnDemand = (product: IProductDeficitWithProps): void =>
+  emitOpenOrder(product);
+
+const handleClickOnName = (id: number): void => {
+  emit('unmount-open-product', id);
+};
+
+const emitOpenOrder = (product: ModelProductDeficit): void =>
+  emit('unmount-open-order', product.id);
+
 const setSelectedIds = (): void => {
   state.selectedIds = state.products
     .filter(product => product.isSelect)
@@ -345,9 +363,7 @@ const getPopoverOption = (product: ModelProductDeficit): IPopoverOption[] => {
   const options: IPopoverOption[] = [
     {
       value: $tt('deficit.izd.table.actions.order'),
-      function: () => {
-        emit('unmount-open-order', product.id);
-      }
+      function: () => emitOpenOrder(product)
     },
 
     {

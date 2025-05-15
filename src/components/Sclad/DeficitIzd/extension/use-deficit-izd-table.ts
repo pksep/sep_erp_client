@@ -9,7 +9,13 @@ import {
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 
-export const useDeficitIzdTable = () => {
+export const useDeficitIzdTable = (options?: {
+  decorators?: {
+    fetch: <T extends (...args: any[]) => Promise<any>>(
+      calle: T
+    ) => (...args: Parameters<T>) => Promise<ReturnType<T>>;
+  };
+}) => {
   const productStore = useProductStore();
 
   const state = reactive<{
@@ -42,14 +48,30 @@ export const useDeficitIzdTable = () => {
 
   const fetchProductDeficit =
     async (): Promise<IResponseRowsPagination<ModelProductDeficit> | null> => {
-      const res = await productStore.fetchDeficit({
-        stautsWorking: state.selectEnumStatus,
-        statusDeficit: state.selectEnumDeficit,
-        shipmentId: state.shipmentId,
-        productIds: state.productIds,
-        searchString: state.searchString,
-        page: state.page
-      });
+      // функция запроса данных
+      const func =
+        async (): Promise<IResponseRowsPagination<ModelProductDeficit> | null> => {
+          const res = await productStore.fetchDeficit({
+            stautsWorking: state.selectEnumStatus,
+            statusDeficit: state.selectEnumDeficit,
+            shipmentId: state.shipmentId,
+            productIds: state.productIds,
+            searchString: state.searchString,
+            page: state.page
+          });
+
+          return res;
+        };
+
+      // если передан декоратор, то оборачиваем функию запрос в нее
+      // в основном для loder
+      if (options?.decorators?.fetch) {
+        const res = await options.decorators.fetch(func)();
+
+        return res;
+      }
+
+      const res = await func();
 
       return res;
     };
