@@ -675,7 +675,7 @@
       :parametrs="state.paremetrsForStartProduction"
       :open="state.isShowStartModal"
       :data-testid="`ModalAddOrder-Modals-ModalStartProduction${state.isShowStartModal}`"
-      @unmount="unmountStartProduction"
+      @unmount-save="unmountStartProduction"
       @unmount-close="unmountCloseStartModal"
     />
   </div>

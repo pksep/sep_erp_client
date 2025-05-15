@@ -533,7 +533,7 @@
       :open="state.isShowStartModal"
       :parametrs="state.parametrs"
       :data-testid="`DeficitDetal-ModalStartProduction$`"
-      @unmount="unmount_start_production"
+      @unmount-save="unmount_start_production"
       @unmount-close="unmountCloseStartModal"
     />
     <ModalDescription

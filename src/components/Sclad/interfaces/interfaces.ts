@@ -62,12 +62,13 @@ export interface IModalStartProductionProps extends IDataTestidProp, IYModal {
   parametrs: {
     izd: any;
     type: IzdType;
-  };
+  } | null;
   acess?: boolean;
 }
 
 export interface IModalStartProductionEmit {
   (e: 'unmount-close'): void;
+  (e: 'unmount-save', res: any): void;
 }
 
 export interface IModalStockOrderProps extends IDataTestidProp {

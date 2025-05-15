@@ -319,8 +319,8 @@
           <YBadges
             v-if="product.shipment.status"
             class="deficit-izd-table__badges"
-            :type="product.status"
-            :text="product.shipment.status"
+            :type="product.statusColor"
+            :text="product.status"
             data-testid="DeficitIzdTable-Row-Status-Badges"
           />
         </YTableTd>
@@ -400,7 +400,7 @@ import useTransate from '@/extensions/use-translate';
 import {
   dateToFormat,
   ModelProductDeficit,
-  statusShipment
+  statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
 import { IPopoverOption } from 'sep-yui/dist/components/Popover/interface/interface';
@@ -527,29 +527,26 @@ const setProducts = (): void => {
       0;
     const popoverOptions = getPopoverOption(product);
 
-    let status: TProductDeficitStatus = 'pink';
+    let statusColor: TProductDeficitStatus = 'red';
+    let status = statusWorkingsDeficit.notOrder;
 
-    switch (product.shipment.status) {
-      case statusShipment.ban:
-        status = 'pink';
-        break;
-
-      case statusShipment.done:
-        status = 'green';
-        break;
-
-      case statusShipment.overbue:
-        status = 'red';
-        break;
-
-      default:
-        status = 'pink';
-        break;
+    if (
+      product.production_ordered > 0 &&
+      product.quantity + product.production_ordered - product.shipments_kolvo >=
+        product.min_remaining
+    ) {
+      status = statusWorkingsDeficit.order;
+      statusColor = 'green';
+    } else {
+      status = statusWorkingsDeficit.notOrder;
+      statusColor = 'red';
     }
+
     return {
       isSelect: false,
       isDeficit,
       isActualDeficit,
+      statusColor,
       status,
       popoverOptions,
       ...product

@@ -246,13 +246,12 @@ const unmountCloseStartModal = (): void => {
 };
 
 // Меняем параметры с учетом заказа
-const unmountStartProduction = data => {
+const unmountStartProduction = (data: ModelProductDeficit) => {
   if (!data) return;
   state.toProductionArr.forEach(el => {
     el.production_ordered += Number(el?.my_kolvo) || 0;
   });
 };
-
 watch(
   () => state.selectEnumStatus,
   async (newValue, oldValue) => {

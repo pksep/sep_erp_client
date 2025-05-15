@@ -273,8 +273,6 @@ watch(
       ...parametr
     }));
     for (const item of state.komplect) {
-      console.log(item);
-
       if (!item.myQuantity || item.myQuantity < 1) {
         item.myQuantity = item.min_remaining * 3;
       }
@@ -337,6 +335,7 @@ const endResult = async res => {
   if (!res) return showMessage('', 'Произошла ошибка...', 'e');
   showMessage('', `Заказ №${state.number_order} отправлен в производство`, 's');
 
+  emit('unmount-save', res);
   unmountCloseModal();
 };
 </script>

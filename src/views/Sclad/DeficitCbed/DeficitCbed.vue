@@ -444,7 +444,7 @@
       :parametrs="state.parametrs"
       :acess="state.hasAcess"
       :data-testid="`DeficitCbed-StartProductionModal`"
-      @unmount="unmount_start_production"
+      @unmount-save="unmount_start_production"
       @unmount-close="unmountCloseStartModal"
     />
     <ModalDescription

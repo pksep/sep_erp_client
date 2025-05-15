@@ -2,7 +2,8 @@ import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
   EnumRequisitesUserType,
-  IzdType
+  IzdType,
+  statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 
 export default {
@@ -367,9 +368,8 @@ export default {
           note: 'Причение'
         },
         status: {
-          removed: 'Удалено',
-          shipped: 'Отгруженно',
-          overdue: 'Просрочено'
+          [statusWorkingsDeficit.notOrder]: 'Не заказано',
+          [statusWorkingsDeficit.order]: 'Заказано'
         }
       }
     }

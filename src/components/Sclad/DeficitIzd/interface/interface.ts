@@ -1,4 +1,7 @@
-import { ModelProductDeficit } from '@sep-erp-server/zod-shared';
+import {
+  ModelProductDeficit,
+  statusWorkingsDeficit
+} from '@sep-erp-server/zod-shared';
 import { IPopoverOption } from 'sep-yui/dist/components/Popover/interface/interface';
 
 export interface IDeficitIzdTableProps {
@@ -15,12 +18,13 @@ export interface IDeficitIzdTableEmit {
   (e: 'unmount-open-product', id: number): void;
 }
 
-export type TProductDeficitStatus = 'pink' | 'green' | 'red';
+export type TProductDeficitStatus = 'green' | 'red';
 
 export interface IProductDeficitWithProps extends ModelProductDeficit {
   isSelect: boolean;
   isDeficit: boolean;
   isActualDeficit: boolean;
-  status: TProductDeficitStatus;
+  status: statusWorkingsDeficit.notOrder | statusWorkingsDeficit.order;
+  statusColor: TProductDeficitStatus;
   popoverOptions: IPopoverOption[];
 }
