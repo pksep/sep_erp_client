@@ -282,10 +282,10 @@
                 <div>
                   <img
                     class="result-work-table__image"
-                    v-if="isImage(mark.entity?.ava_path.path)"
-                    :src="PATH_TO_FILE_CDN + mark.entity?.ava_path.path"
+                    v-if="isImage(mark.entity?.ava.path)"
+                    :src="PATH_TO_FILE_CDN + mark.entity?.ava.path"
+                    :alt="mark.entity?.ava.alt || 'Enitity Image'"
                   />
-                  <!-- :alt="getAvatar(mark)?.alt || 'Enitity Image'" -->
                   <img
                     class="result-work-table__image"
                     v-else
@@ -458,11 +458,6 @@ const state = reactive({
   description: '',
   searchData: '',
   openPopover: {},
-  avas: {
-    [ActionEntityTypes.cbed]: [],
-    [ActionEntityTypes.detal]: [],
-    [ActionEntityTypes.product]: []
-  },
   dateRange: {
     start: null,
     end: null
@@ -789,7 +784,7 @@ img.result-work-table__image {
 }
 
 td.result-work__table-helper-time {
-    width: 81px;
+  width: 81px;
 }
 
 .result-work__table-designation {
