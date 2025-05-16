@@ -82,12 +82,21 @@ export const useDeficitIzdTable = (options?: {
 
         shipmentsIds = state.entityIds;
       } else if (state.typeEntity === OrderTypeEnum.sclad) {
+        console.log(stockStore.getStockOrders);
         productIds = stockStore.getStockOrders
           .filter(
             stock =>
-              state.entityIds.includes(stock.id) && stock.items.product_id
+              state.entityIds.includes(stock.id) &&
+              stock.items.some(item => item.product_id)
           )
-          .map(stock => stock.items.product_id);
+          .map(stock => {
+            const items = stock.items;
+
+            const ids = items.map(item => item.product_id);
+            return ids;
+          });
+
+        productIds = productIds.flat();
       }
       // функция запроса данных
       const func =
