@@ -48,6 +48,7 @@
           <YButton
             class="deficit-izd__button"
             data-testid="DeficitIzd-Main-Footer-Button-IntoProduction"
+            @click="handlePutIntoProduction"
           >
             Запустить в производство
           </YButton>
@@ -103,8 +104,9 @@
         :key="state.techProcessKey"
         :entity-id="state.select_izd?.id"
         :entity-type="IzdType.detal"
+        :documents="state.detalDocuments"
         @unmount="unmount_tech_process"
-        :techProcessID="state.techProcessID"
+        :tech-process-id="state.techProcessID"
         :data-testid="`DeficitDetal-ModalTechProcess${state.techProcessID}`"
       />
       <ModalNeedShipmentsToSclad
@@ -646,53 +648,6 @@
         </div>
       </div>
     </div>
-    <ModalStartProduction
-      v-if="state.parametrs"
-      :key="state.startProductionModalKey"
-      :acess="state.hasAcess"
-      :parametrs="state.parametrs"
-      @unmount="unmount_start_production"
-      :data-testid="`DeficitDetal-ModalStartProduction${state.startProductionModalKey}`"
-    />
-    <ModalDescription
-      v-if="state.showDescriptionModal"
-      :open-modal="state.showDescriptionModal"
-      @close="state.showDescriptionModal = false"
-      :parametrs="state.description"
-      :data-testid="`DeficitDetal-ModalDescription`"
-    />
-    <ModalDetal
-      v-if="state.parametrs_detal"
-      @unmount="state.parametrs_detal = null"
-      :id="state.parametrs_detal"
-      :data-testid="`DeficitDetal-ModalDetal${state.parametrs_detal}`"
-    />
-    <ModalShipmentsToIzed
-      :id="state.idForSchipment"
-      :type="state.typeForShipment"
-      v-if="state.shipmentKey"
-      :key="state.shipmentKey"
-      :acess="state.hasAcess"
-      :data-testid="`DeficitDetal-ModalShipmentsToIzed${state.shipmentKey}`"
-    />
-    <ModalTechProcess
-      v-if="state.techProcessID"
-      :key="state.techProcessKey"
-      :entity-id="state.select_izd?.id"
-      :entity-type="IzdType.detal"
-      @unmount="unmount_tech_process"
-      :techProcessID="state.techProcessID"
-      :data-testid="`DeficitDetal-ModalTechProcess${state.techProcessID}`"
-    />
-    <ModalNeedShipmentsToSclad
-      :id="state.select_izd.id"
-      :key="state.modal_need_ship_key"
-      :type="IzdType.detal"
-      v-if="state.modal_need_ship_key && state.select_izd"
-      :data-testid="`DeficitDetal-ModalTechProcess${state.select_izd.id}`"
-    />
-
-    <Loader v-if="state.loader" data-testid="DeficitDetal-Loader" />
   </div>
 </template>
 
@@ -702,7 +657,7 @@ import { showMessage } from '@/utils';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess.vue';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
@@ -719,6 +674,7 @@ import { useDetalStore } from '@/stores/detal';
 import {
   enumDeficit,
   IzdType,
+  ModelDetal,
   ModelShipments,
   OrderTypeEnum,
   statusWorkingsDeficit
@@ -752,6 +708,7 @@ const state = reactive({
   toProductionArr: [],
 
   select_izd: null,
+  detalDocuments: [],
 
   detalModalKey: random(1, 999),
   parametrs_detal: false,
@@ -842,6 +799,16 @@ const unmountSelectFilter = (
   value: statusWorkingsDeficit | enumDeficit
 ): void => {
   console.log(select, value);
+};
+
+const handlePutIntoProduction = (): void => {
+  if (!state.toProductionArr.length)
+    return showMessage('', 'Для начала выберите Д и заказ', 'w');
+  state.parametrs = {
+    izd: state.toProductionArr,
+    type: IzdType.detal
+  };
+  state.startProductionModalKey = random(1, 999);
 };
 
 watch(
@@ -981,9 +948,13 @@ const showInformIzdel = id => {
   state.detalModalKey = random(1, 999);
 };
 
-const showTechProcess = detal => {
+const showTechProcess = (detal: ModelDetal) => {
   if (!detal.techProcesses)
     return showMessage('', 'Нет Технологического процесса', 'w');
+  console.log(detal);
+
+  state.select_izd = detal.id;
+  state.detalDocuments = detal.documents;
   state.techProcessID = detal.techProcesses.id;
   state.techProcessKey = random(1, 999);
 };
