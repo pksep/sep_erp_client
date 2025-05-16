@@ -221,7 +221,7 @@
       </div>
 
       <div
-        v-if="!props.only_byer_order"
+        v-if="state.productionTasks.length"
         data-testid="ModalShipmentsToIzed-ProductionTask"
       >
         <p data-testid="ModalShipmentsToIzed-ProductionTask-Title">
@@ -232,7 +232,7 @@
           data-testid="ModalShipmentsToIzed-ProductionTask-Block"
         >
           <table
-            v-if="state.stockOrders.length"
+            v-if="state.productionTasks.length"
             data-testid="ModalShipmentsToIzed-ProductionTask-Table"
           >
             <thead data-testid="ModalShipmentsToIzed-ProductionTask-Thead">
@@ -251,7 +251,7 @@
                 <th
                   data-testid="ModalShipmentsToIzed-ProductionTask-Row-Capitalized"
                 >
-                  Оприходовано по заказу
+                  Сделано в ПЗ
                 </th>
               </tr>
             </thead>

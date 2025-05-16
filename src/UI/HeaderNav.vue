@@ -117,7 +117,7 @@ onBeforeUnmount(() => clearInterval(idInterval()));
   position: fixed;
   top: 0;
   box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.05);
-  z-index: 2;
+  z-index: 5;
   background-color: var(--white);
 }
 

@@ -13,6 +13,7 @@
     >
       <DatePicterRange
         data-testid="MovementObject-MovementObject-DatePicterRange"
+        @unmount="unmountDate"
       />
     </div>
     <table
@@ -129,8 +130,38 @@ const state = reactive({
   key_up_coming: null,
   movementObjectsHistory: computed(
     () => movementObjectStore.movementObjectsHistory
-  )
+  ),
+  type: null,
+  obj: null,
+  range: null
 });
+
+const unmountDate = async range => {
+  state.range = range;
+  if (state.obj) {
+    await fetchHistory();
+  }
+};
+
+const unmount_select_object = async data => {
+  if (!data) return false;
+  const { select_type, obj } = data;
+  state.type = select_type;
+  state.obj = obj;
+  await fetchHistory();
+};
+
+const fetchHistory = async () => {
+  console.log(state.range);
+  if (!state.obj) return;
+  state.loader = true;
+  await movementObjectStore.fetchOneObjectHistory({
+    type: state.type,
+    object_id: state.obj.id,
+    range: state.range
+  });
+  state.loader = false;
+};
 
 const openComing = hist => {
   const { waybill_id } = hist;
@@ -138,18 +169,6 @@ const openComing = hist => {
 
   state.waybill_id = waybill_id;
   state.key_up_coming = random(1, 999);
-};
-
-const unmount_select_object = async data => {
-  if (!data) return false;
-  const { select_type, obj } = data;
-
-  state.loader = true;
-  await movementObjectStore.fetchOneObjectHistory({
-    type: select_type,
-    object_id: obj.id
-  });
-  state.loader = false;
 };
 </script>
 

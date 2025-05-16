@@ -1,7 +1,7 @@
 <template>
-  <YTable class="users-file-table">
+  <YTableNew class="users-file-table">
     <template #head>
-      <YHeadTableRow class="users-file-table__head-row">
+      <YHeadTableRowNew class="users-file-table__head-row">
         <YTableTh class="users-file-table__th users-file-table__cell">
           <div class="users-file-table__cell-wrapper">№</div>
         </YTableTh>
@@ -20,11 +20,11 @@
             />
           </div>
         </YTableTh>
-      </YHeadTableRow>
+      </YHeadTableRowNew>
     </template>
 
     <template #body>
-      <YTableRow
+      <YTableRowNew
         v-for="(file, idx) in state.files"
         :key="file.id"
         class="users-file-table__row"
@@ -53,9 +53,9 @@
             />
           </div>
         </YTableTd>
-      </YTableRow>
+      </YTableRowNew>
     </template>
-  </YTable>
+  </YTableNew>
 </template>
 
 <script setup lang="ts">
@@ -125,14 +125,11 @@ watchEffect(() => {
 .users-file-table {
   color: #181818;
 }
-:deep(.table__body) {
-  max-height: 215px;
-}
+
 .users-file-table__head-row {
-  display: table;
   width: 100%;
   min-height: 40px;
-  --th-vertical-padding: 5px;
+  --th-vertical-padding: 11.5px;
   --th-horizontal-padding: 0px;
 
   background-color: var(--blue9);
@@ -141,23 +138,17 @@ watchEffect(() => {
 .users-file-table__th {
   line-height: 100%;
 }
-.users-file-table__row {
-  min-height: 40px;
-}
 
 .users-file-table__cell:first-child {
-  min-width: 68px;
-  width: 14.020618557%;
+  width: 68px;
 }
 
 .users-file-table__cell:nth-child(2) {
-  min-width: 200px;
-  width: 75.257731959%;
+  width: 200px;
 }
 
 .users-file-table__cell:nth-child(3) {
-  min-width: 52px;
-  width: 10.721649485%;
+  width: 52px;
 }
 
 :deep(.head-table-row) {
@@ -177,7 +168,7 @@ watchEffect(() => {
 }
 
 .users-file-table__td {
-  --td-vertical-padding: 8px;
+  --td-vertical-padding: 11.5px;
 }
 
 .users-file-table__td:nth-last-child(2) {

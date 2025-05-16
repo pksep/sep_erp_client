@@ -1,17 +1,17 @@
 <template>
-  <YTable class="table-dolzn">
+  <YTableNew class="table-dolzn">
     <template #head>
-      <YHeadTableRow class="table-dolzn__head-row">
+      <YHeadTableRowNew class="table-dolzn__head-row">
         <YTableTh class="table-dolzn__th table-dolzn__cell">№</YTableTh>
 
         <YTableTh class="table-dolzn__th table-dolzn__cell"
           >Название должности</YTableTh
         >
-      </YHeadTableRow>
+      </YHeadTableRowNew>
     </template>
 
     <template #body>
-      <YTableRow
+      <YTableRowNew
         v-for="(role, idx) in roles"
         :key="role.id"
         class="table-dolzn__row"
@@ -25,9 +25,9 @@
         <YTableTd class="table-dolzn__td table-dolzn__cell">
           {{ role.name }}
         </YTableTd>
-      </YTableRow>
+      </YTableRowNew>
     </template>
-  </YTable>
+  </YTableNew>
 </template>
 
 <script setup lang="ts">
@@ -105,6 +105,6 @@ watch(props, () => setChoosedRole(), {
 }
 
 .table-dolzn__cell:last-child {
-  width: 700px;
+  width: 698px;
 }
 </style>

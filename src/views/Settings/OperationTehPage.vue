@@ -9,13 +9,60 @@
         class="operation-teh-page__content"
         data-testId="OperationTeh-Content"
       >
-        <YTable
+        <YTableNew
           class="operation-teh-page__table"
           :is-show-vertical-scroll="true"
           data-testId="OperationTeh-Content-Table"
         >
+          <template #colspan>
+            <col
+              class="operation-teh-page__col"
+              data-testId="OperationTeh-Content-Table-col-1"
+            />
+
+            <col
+              class="operation-teh-page__col"
+              data-testId="OperationTeh-Content-Table-col-2"
+            />
+
+            <col
+              class="operation-teh-page__col"
+              data-testId="OperationTeh-Content-Table-col-3"
+            />
+
+            <col
+              class="operation-teh-page__col"
+              data-testId="OperationTeh-Content-Table-col-4"
+            />
+
+            <col
+              class="operation-teh-page__col"
+              data-testId="OperationTeh-Content-Table-col-5"
+            />
+
+            <col
+              class="operation-teh-page__col"
+              data-testId="OperationTeh-Content-Table-col-6"
+            />
+
+            <col
+              class="operation-teh-page__col"
+              data-testId="OperationTeh-Content-Table-col-7"
+            />
+
+            <col
+              class="operation-teh-page__col"
+              data-testId="OperationTeh-Content-Table-col-8"
+            />
+
+            <col
+              class="operation-teh-page__col"
+              data-testId="OperationTeh-Content-Table-col-9"
+            />
+          </template>
+
           <template #head>
-            <YHeadTableRow
+            <YHeadTableRowNew
               class="operation-teh-page__head-row"
               data-testId="OperationTeh-Content-Table-HeadRow-1"
             >
@@ -56,9 +103,9 @@
               >
                 {{ $tt('technologicalProcessOperations.table.headers.others') }}
               </YTableTh>
-            </YHeadTableRow>
+            </YHeadTableRowNew>
 
-            <YHeadTableRow
+            <YHeadTableRowNew
               class="operation-teh-page__head-row"
               data-testId="OperationTeh-Content-Table-HeadRow-2"
             >
@@ -124,11 +171,11 @@
                   )
                 }}
               </YTableTh>
-            </YHeadTableRow>
+            </YHeadTableRowNew>
           </template>
 
           <template #body>
-            <YTableRow
+            <YTableRowNew
               v-for="(operation, idx) in computedOptions"
               :key="idx"
               class="operation-teh-page__row"
@@ -277,9 +324,9 @@
                   />
                 </div>
               </YTableTd>
-            </YTableRow>
+            </YTableRowNew>
           </template>
-        </YTable>
+        </YTableNew>
 
         <div
           class="operation-teh-page__buttons"
@@ -345,7 +392,6 @@
         </div>
       </div>
 
-      <!-- <ModalRight v-if="true" /> -->
       <ModalOperationTeh
         :users="state.getUsers"
         :type-entity="state.typeEntity"
@@ -586,10 +632,7 @@ onMounted(async () => {
 .operation-teh-page__table {
   padding: 12px;
   padding-right: 3px;
-}
-
-:deep(.operation-teh-page__table .table__body) {
-  min-height: 300px;
+  height: calc(100vh - 232px);
 }
 
 .operation-teh-page__head-row:nth-child(1) .operation-teh-page__th:nth-child(1),
@@ -598,17 +641,8 @@ onMounted(async () => {
   border-bottom: 1px solid var(--border-grey);
 }
 
-:deep(.operation-teh-page__table .table__header) {
-  display: block;
-  min-width: fit-content;
-  width: 100%;
-  border-radius: 0;
-  border-top-left-radius: var(--border-radius);
-  border-top-right-radius: var(--border-radius);
-}
-
 .operation-teh-page__head-row:nth-child(1) .operation-teh-page__th {
-  --th-vertical-padding: 10.5px;
+  --th-vertical-padding: 11px;
 }
 
 .operation-teh-page__head-row:nth-child(2) .operation-teh-page__th {
@@ -617,84 +651,47 @@ onMounted(async () => {
   --th-vertical-padding: 10px;
   line-height: 100%;
 }
+
 .operation-teh-page__head-row:nth-child(2) .operation-teh-page__th:first-child {
   border-left: 1px solid var(--border-grey);
 }
-
-.operation-teh-page__head-row:nth-child(1) .operation-teh-page__th:nth-child(1),
-.operation-teh-page__td:nth-child(1) {
-  min-width: 68px;
-  width: 4.169221337%;
-}
-
-.operation-teh-page__head-row:nth-child(1) .operation-teh-page__th:nth-child(2),
-.operation-teh-page__td:nth-child(2) {
-  min-width: 696px;
-  width: 42.918454936%;
-}
-
-@media (max-width: 1925px) {
-  .operation-teh-page__td:nth-child(2) {
-    width: 43.918454936%;
-  }
-}
-
-.operation-teh-page__head-row:nth-child(2) .operation-teh-page__th:nth-child(1),
-.operation-teh-page__td:nth-child(3) {
-  min-width: 153px;
-  width: 9.380748007%;
-}
-
-@media (max-width: 1925px) {
-  .operation-teh-page__td:nth-child(3) {
-    width: 9.680748007%;
-  }
-}
-
-.operation-teh-page__head-row:nth-child(2) .operation-teh-page__th:nth-child(2),
-.operation-teh-page__td:nth-child(4) {
-  min-width: 143px;
-  width: 8.767627223%;
-}
-
-.operation-teh-page__head-row:nth-child(2) .operation-teh-page__th:nth-child(3),
-.operation-teh-page__td:nth-child(5) {
-  min-width: 86px;
-  width: 5.272838749%;
-}
-
-@media (max-width: 1925px) {
-  .operation-teh-page__td:nth-child(5) {
-    width: 5.372838749%;
-  }
-}
-
-.operation-teh-page__head-row:nth-child(2) .operation-teh-page__th:nth-child(4),
-.operation-teh-page__td:nth-child(6) {
-  min-width: 70px;
-  width: 4.291845494%;
-}
-
-.operation-teh-page__head-row:nth-child(2) .operation-teh-page__th:nth-child(5),
-.operation-teh-page__td:nth-child(7) {
-  min-width: 106px;
-  width: 6.499080319%;
-}
-
-.operation-teh-page__head-row:nth-child(2) .operation-teh-page__th:nth-child(6),
-.operation-teh-page__td:nth-child(8) {
-  min-width: 85px;
-  width: 5.211526671%;
-}
-
-.operation-teh-page__head-row:nth-child(2) .operation-teh-page__th:nth-child(7),
-.operation-teh-page__td:nth-child(9) {
-  min-width: 220px;
-  width: 13.488657265%;
-}
-
 .operation-teh-page__row {
   cursor: pointer;
+}
+
+.operation-teh-page__col:nth-child(1) {
+  width: 68px;
+}
+
+.operation-teh-page__col:nth-child(2) {
+  width: 693px;
+}
+
+.operation-teh-page__col:nth-child(3) {
+  width: 153px;
+}
+
+.operation-teh-page__col:nth-child(4) {
+  width: 143px;
+}
+
+.operation-teh-page__col:nth-child(5) {
+  width: 86px;
+}
+
+.operation-teh-page__col:nth-child(6) {
+  width: 70px;
+}
+
+.operation-teh-page__col:nth-child(7) {
+  width: 106px;
+}
+.operation-teh-page__col:nth-child(8) {
+  width: 85px;
+}
+
+.operation-teh-page__col:nth-child(9) {
+  width: 220px;
 }
 
 .operation-teh-page__row:hover,
