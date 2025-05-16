@@ -67,7 +67,7 @@ defineOptions({
   inheritAttrs: false
 });
 
-const props = withDefaults(defineProps<IOrderFilterProps>(), {});
+const props = defineProps<IOrderFilterProps>();
 const emit = defineEmits<IOrderFilterSettingsEmit>();
 
 const {

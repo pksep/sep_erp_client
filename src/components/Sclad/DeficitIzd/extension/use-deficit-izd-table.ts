@@ -70,7 +70,7 @@ export const useDeficitIzdTable = (options?: {
   const fetchProductDeficit =
     async (): Promise<IResponseRowsPagination<ModelProductDeficit> | null> => {
       let productIds = [];
-      let shipmentsIds = [];
+      let shipmentsIds = null;
 
       if (state.typeEntity === OrderTypeEnum.buyer) {
         productIds = shipmentStore.getShipments
@@ -82,7 +82,6 @@ export const useDeficitIzdTable = (options?: {
 
         shipmentsIds = state.entityIds;
       } else if (state.typeEntity === OrderTypeEnum.sclad) {
-        console.log(stockStore.getStockOrders);
         productIds = stockStore.getStockOrders
           .filter(
             stock =>
@@ -97,6 +96,11 @@ export const useDeficitIzdTable = (options?: {
           });
 
         productIds = productIds.flat();
+
+        if (state.entityIds.length && !productIds.length) {
+          clearPagination();
+          return null;
+        }
       }
       // функция запроса данных
       const func =
