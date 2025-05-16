@@ -223,7 +223,9 @@ const addFiles = async (getFormData = 'pushfile') => {
       ava: currentFileItem.ava
     });
 
-    filesStore.removeFileById(currentFileItem.oldProductId);
+    if (currentFileItem.newVersion) {
+      filesStore.banOneSelectedFileById(currentFileItem.oldProductId);
+    }
   }
 
   formData.append('docs', JSON.stringify(dataArr));
@@ -243,6 +245,7 @@ const addFiles = async (getFormData = 'pushfile') => {
     type: 'w',
     message: 'Файлы переданы на сервер для обработки'
   });
+  filesStore.addFileByParam(res);
   state.openModal = false;
 };
 
