@@ -81,6 +81,14 @@ const areDatesEqual = (date1: Date, date2: Date): boolean => {
 
 const ONE_DAY = 24 * 60 * 60 * 1000;
 
+const toShortText = (str: string, length = 100) => {
+  if (str?.length > length) {
+    return str.slice(0, length - 3) + '...';
+  }
+
+  return str;
+};
+
 export {
   showMessage,
   checkIsArrayExist,
@@ -89,5 +97,6 @@ export {
   ONE_DAY,
   getDefaultDate,
   areDatesEqual,
-  toPascalCase
+  toPascalCase,
+  toShortText
 };

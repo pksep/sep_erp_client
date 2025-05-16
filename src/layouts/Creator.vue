@@ -631,12 +631,14 @@ const save = async (): Promise<void> => {
 
   if (props.action === ActionsEnum.update) {
     state.formData.append('id', route.params.id);
-    emits('save', state.formData);
-    showMessage('', `${getTypeObject(props.is)} успешно Обновлена.`, 's');
-  } else {
-    emits('save', state.formData);
-    showMessage('', `${getTypeObject(props.is)} успешно Создана.`, 's');
   }
+  emits('save', state.formData, () => {
+    showMessage(
+      '',
+      `${getTypeObject(props.is)} успешно ${props.action === ActionsEnum.update ? 'Обновлена' : 'Создана'}.`,
+      's'
+    );
+  });
   state.formData = null;
 };
 

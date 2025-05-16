@@ -127,13 +127,13 @@
 
       <ModalAddEditInstrument
         :parametrs="state.parametrs"
-        v-if="state.showIs"
+        :open="state.showIs"
         @unmount-close="unmountsModal"
         @unmount-action="unmount"
       />
 
       <ModalConfirm
-        v-if="state.isShowConfirm"
+        :open="state.isShowConfirm"
         @unmount-confirm="remove"
         @unmount-close="unmountsModal"
       >
@@ -159,10 +159,11 @@ import { useInstrumentStore } from '@/stores/instrument';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import PaginationTableNew from '@/UI/PaginationTableNew.vue';
-import ModalConfirm from '@/UI/ModalConfirm';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { InstrumentTypeEnity } from '@/components/Instrument/enum';
 import { IModalInstrumentActionDto } from '@/components/Instrument/interfaces/interfaces';
 import ModalAddEditInstrument from '@/components/Instrument/ModalAddEditInstrument.vue';
+import { ActionsEnum } from '@/layouts/enums/enums';
 
 const instrumentStore = useInstrumentStore();
 const authStore = useAuthStore();
@@ -209,7 +210,7 @@ const unmountsDebounceSubtypeFetch = debounce(
 
 const unmount = async (res: IModalInstrumentActionDto): Promise<void> => {
   if (res.type === InstrumentTypeEnity.TYPE) {
-    if (res.action == 'edit') {
+    if (res.action == ActionsEnum.update) {
       await instrumentStore.updateTInstrument({
         id: state.typeId,
         name: res.name,
@@ -221,7 +222,7 @@ const unmount = async (res: IModalInstrumentActionDto): Promise<void> => {
       );
     }
 
-    if (res.action == 'create')
+    if (res.action == ActionsEnum.create)
       await instrumentStore.addNewTInstrument({
         name: res.name,
         instance_type: res.instance_type
@@ -229,13 +230,13 @@ const unmount = async (res: IModalInstrumentActionDto): Promise<void> => {
   }
 
   if (res.type === InstrumentTypeEnity.PODTYPE) {
-    if (res.action == 'create')
+    if (res.action == ActionsEnum.create)
       await instrumentStore.addNewPTInstrument({
         name: res.name,
         parentId: state.typeId
       });
 
-    if (res.action == 'edit') {
+    if (res.action == ActionsEnum.update) {
       await instrumentStore.updatePTInstryment({
         id: state.subTypeId,
         name: res.name
@@ -295,7 +296,7 @@ const clickItem = async (parametrs: {
 };
 
 const create = (instrument): void => {
-  const type = 'create';
+  const type = ActionsEnum.create;
   if (instrument === InstrumentTypeEnity.PODTYPE) {
     if (!state.instrumentType) return;
     state.parametrs = { instrument, type, parent: state.instrumentType };
@@ -311,7 +312,7 @@ const edit = (): void => {
   let instrument: InstrumentTypeEnity = InstrumentTypeEnity.TYPE;
   if (state.subTypeId) instrument = InstrumentTypeEnity.PODTYPE;
 
-  const type = 'edit';
+  const type = ActionsEnum.update;
   if (instrument === InstrumentTypeEnity.TYPE) {
     if (!state.instrumentType) return;
     state.parametrs = {
@@ -392,7 +393,7 @@ onMounted(async () => {
 }
 
 .instr-osnast-page__table {
-  --table-body-max-height: calc(100vh - 361px);
+  --base-pagination-table-height: calc(100vh - 239px);
   height: 100%;
   width: 100%;
   padding: 15px 5px 15px 15px;
