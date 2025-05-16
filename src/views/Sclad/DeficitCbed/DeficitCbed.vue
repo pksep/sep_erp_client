@@ -18,6 +18,7 @@
           <YFilterTag
             data-testid="DeficitCbed-Filters-Status"
             title="Статус: "
+            :multiply="false"
             :options="state.statusWorkings"
             :selected-values="[state.selectEnumStatus]"
             @change="value => selectFilter('selectEnumStatus', value)"
@@ -26,6 +27,7 @@
             data-testid="DeficitCbed-Filters-Deficits"
             title="Дефициты: "
             :options="state.deficits"
+            :multiply="false"
             :selected-values="[state.selectEnumDeficit]"
             @change="value => selectFilter('selectEnumDeficit', value)"
           />
@@ -147,8 +149,7 @@
                   <td
                     class="table-yui-kit__td deficit-cbed__td-clickable"
                     data-testid="DeficitCbed-TableBody-Name"
-                    @dblclick="showInformIzdel(cbed.id)"
-                    @click.stop
+                    @click.stop="showInformIzdel(cbed.id)"
                   >
                     {{ cbed.name }}
                   </td>

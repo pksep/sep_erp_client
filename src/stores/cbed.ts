@@ -9,10 +9,8 @@ import {
 } from '@/stores/dto/cbed.dto';
 import {
   IGetArchiveEntities,
-  IPaginationReturnData,
-  IzdType
+  IPaginationReturnData
 } from '@sep-erp-server/zod-shared';
-import { myQuantityForDeficit } from '@/utils/deficits';
 import { debounce } from 'lodash';
 
 const defaultState = {
@@ -428,12 +426,10 @@ export const useCbedStore = defineStore('cbed', {
     },
     addDeficitPagination(cbed: IPaginationReturnData) {
       this._deficits = this._deficits.concat(cbed.rows);
-      this._deficits = this.addDeficit(this._deficits);
       this._deficitsCount = cbed.rows.length ? cbed.count : 0;
     },
     setDeficitPagination(res: IPaginationReturnData) {
       this._deficits = res.rows;
-      this._deficits = this.addDeficit(this._deficits);
       this._deficitsCount = res.count;
     },
     setCbedPagination(res: IPaginationReturnData) {
@@ -544,15 +540,8 @@ export const useCbedStore = defineStore('cbed', {
       });
     },
     addDeficit(result) {
-      const updatedRows = result.map(cbed => {
-        return {
-          ...cbed,
-          myQuantity: myQuantityForDeficit(cbed, IzdType.cbed)
-        };
-      });
-
-      this.addAllCbed(updatedRows);
-      return updatedRows;
+      this.addAllCbed(result);
+      return result;
     },
     /**
      * Очищаем польностью стор

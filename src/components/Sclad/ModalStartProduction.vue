@@ -144,7 +144,7 @@
                 >
                   <input
                     type="number"
-                    v-model="izd.my_kolvo"
+                    v-model="izd.myQuantity"
                     data-testid="ModalStartProduction-ComplectationTable-ShipmentsCenterInput"
                     @change="
                       e =>
@@ -234,7 +234,7 @@ const changeKolvo = (idx, value) => {
       'Указанное количество неверно, для запуска в производство',
       'w'
     );
-  state.komplect[idx].my_kolvo = value;
+  state.komplect[idx].myQuantity = value;
 };
 
 const start = async () => {
@@ -285,8 +285,8 @@ onMounted(async () => {
 
   state.komplect = props.parametrs.izd;
   for (const item of state.komplect) {
-    if (!item.my_kolvo || item.my_kolvo < 1) {
-      item.my_kolvo = item.min_remaining * 3;
+    if (!item.myQuantity || item.myQuantity < 1) {
+      item.myQuantity = item.min_remaining * 3;
     }
   }
   const count =
