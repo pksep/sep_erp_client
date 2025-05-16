@@ -93,7 +93,7 @@
                   >
                     <YSearch
                       class="table-yui-kit__td-search__input"
-                      placeholder="Поиск СБ по артиклу и наименованию"
+                      :placeholder="$tt(state.deficitItems.searchPlaceholder)"
                       show-history
                       v-model="state.searchString"
                       data-testid="DeficitCbed-SearchInput"
@@ -110,7 +110,7 @@
                   :data-testid="`DeficitCbed-TableRow${cbed.id}`"
                 >
                   <td
-                    class="table-yui-kit__td"
+                    class="table-yui-kit__td deficit-cbed__checkbox"
                     data-testid="DeficitCbed-TableBody-Select"
                   >
                     <YCheckbox
@@ -185,7 +185,7 @@
                     {{ cbed.quantity }}
                   </td>
                   <td
-                    class="table-yui-kit__td"
+                    class="table-yui-kit__td deficit-cbed__status"
                     data-testid="DeficitCbed-TableBody-OrderedStatus"
                   >
                     <YBadges
@@ -300,34 +300,34 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import { handleScroll } from '@/utils/pagination';
+import { random } from 'lodash';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
-import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalDescription from '@/UI/ModalDescription';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
-import { reactive, watch, computed, onBeforeMount, onBeforeUnmount } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useCbedStore } from '@/stores/cbed';
 import { useShipmentStore } from '@/stores/shipments';
+import ModalDescription from '@/UI/ModalDescription';
+import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
+import { toPascalCase } from '@/utils';
 import {
   ActionEntityTypes,
   dateToFormat,
   EntityTypes,
   enumDeficit,
   IzdType,
-  OrderTypeEnum,
   ModelCbed,
   ModelShipments,
+  OrderTypeEnum,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
+import { computed, onBeforeMount, onBeforeUnmount, reactive, watch } from 'vue';
 import { deficitTableItems } from './deficit-table-items';
-import { toPascalCase } from '@/utils';
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
@@ -799,6 +799,11 @@ table.table-yui-kit {
 
   & th.deficit-cbed__th-checkbox {
     width: 50px;
+    vertical-align: middle;
+    & .checkbox-yui-kit {
+      margin-top: 5px;
+      margin-left: 0.5px;
+    }
   }
 
   & th.deficit-cbed__th-popover {
@@ -853,6 +858,16 @@ table.table-yui-kit {
 
 table.table-yui-kit td.deficit-cbed__td-deficit {
   color: var(--red6);
+}
+
+table.table-yui-kit td.deficit-cbed__checkbox {
+  & .checkbox-yui-kit {
+    margin-top: 4px;
+    margin-left: 0.5px;
+  }
+}
+table.table-yui-kit td.deficit-cbed__status {
+  padding-inline: 0;
 }
 
 table.table-yui-kit td.deficit-cbed__td-clickable {

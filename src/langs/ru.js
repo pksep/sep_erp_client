@@ -19,6 +19,7 @@ export default {
       dueDate: 'Дата срочности',
       plannedDeliveryDate: 'Дата плановой отгрузки',
       deficit: 'Дефицит',
+      searchPlaceholder: 'Поиск по номеру заказа, артиклу или наименованию',
       potentialStock: 'Пот. по зак. скл.',
       stock: 'Остаток',
       status: 'Статус',
