@@ -152,7 +152,7 @@
                   class="modal-start-production__td modal-start-production__td_input"
                   data-testid="ModalStartProduction-ComplectationTable-ShipmentsCenter"
                 >
-                 <YInputNumber
+                  <YInputNumber
                     size="small"
                     class="modal-start-production__input minor"
                     v-model="izd.myQuantity"

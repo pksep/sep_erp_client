@@ -419,7 +419,7 @@ export default {
     },
     buttons: {
       cancel: 'Отменить',
-      intoProduction: 'В произвоство'
+      intoProduction: 'В производство'
     }
   }
 };
