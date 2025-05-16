@@ -612,10 +612,6 @@ watch(
   }
 );
 
-// const moreMinNull = num => {
-//   return moreMinusNum(num);
-// };
-
 const unmount_operation_path = async assemble => {
   if (assemble?.id) {
     assembleStore.updateProcessAssemble(assemble);
