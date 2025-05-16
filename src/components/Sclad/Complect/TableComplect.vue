@@ -211,7 +211,7 @@
                 "
                 data-testid="TableComplect-TableComplect-RowOrderedCell"
               >
-                {{ moreMinNull(ass.kolvo_shipments - ass.kolvo_create) }}
+                {{ ass.cbed.production_ordered }}
               </td>
               <!-- Заказано -->
               <td
@@ -612,9 +612,9 @@ watch(
   }
 );
 
-const moreMinNull = num => {
-  return moreMinusNum(num);
-};
+// const moreMinNull = num => {
+//   return moreMinusNum(num);
+// };
 
 const unmount_operation_path = async assemble => {
   if (assemble?.id) {
