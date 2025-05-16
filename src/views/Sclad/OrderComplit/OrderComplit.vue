@@ -149,8 +149,7 @@
       </div>
     </div>
     <ModalDescription
-      v-if="state.showDescriptionModal"
-      :open-modal="state.showDescriptionModal"
+      :open="state.showDescriptionModal"
       :parametrs="state.description"
       :data-testid="`OrderComplit-ModalDescription-DescriptionModal`"
       @close="state.showDescriptionModal = false"
@@ -179,7 +178,7 @@ import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import DatePicterRange from '@/UI/DatePicterRange';
-import ModalDescription from '@/UI/ModalDescription';
+import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate';
 import { reactive, computed } from 'vue';

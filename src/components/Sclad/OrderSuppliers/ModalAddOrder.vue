@@ -672,11 +672,11 @@
 
     <ModalStartProduction
       :acess="state.hasAcess"
-      v-if="state.paremetrsForStartProduction"
       :parametrs="state.paremetrsForStartProduction"
-      :key="state.productionModalKey"
-      @unmount="unmountStartProduction"
-      :data-testid="`ModalAddOrder-Modals-ModalStartProduction${state.productionModalKey}`"
+      :open="state.isShowStartModal"
+      :data-testid="`ModalAddOrder-Modals-ModalStartProduction${state.isShowStartModal}`"
+      @unmount-save="unmountStartProduction"
+      @unmount-close="unmountCloseStartModal"
     />
   </div>
 </template>
@@ -772,7 +772,7 @@ const state = reactive({
   selectScladObject: [],
 
   paremetrsForStartProduction: null,
-  productionModalKey: null,
+  isShowStartModal: false,
 
   loader: false,
   getAllMaterials: computed(() => materialStore.getAllMaterials),
@@ -789,17 +789,9 @@ const state = reactive({
   )
 });
 
-watch(
-  () => state.typeComing,
-  async () => {
-    state.loader = true;
-    scladStore.clearRemains();
-    clearPaginationData();
-    state.entityType = getRypeObject();
-    await updateData();
-    state.loader = false;
-  }
-);
+const unmountCloseStartModal = (): void => {
+  state.isShowStartModal = false;
+};
 
 const unmount_table = obj => {
   state.selectedMaterial = obj.obj;
@@ -838,6 +830,18 @@ const unmount_provider = provider => {
 const unmount_date_picters = val => {
   state.date_shipments = val;
 };
+
+watch(
+  () => state.typeComing,
+  async () => {
+    state.loader = true;
+    scladStore.clearRemains();
+    clearPaginationData();
+    state.entityType = getRypeObject();
+    await updateData();
+    state.loader = false;
+  }
+);
 
 const returnEzNames = ez => {
   return returnEzName(ez);
@@ -1012,7 +1016,7 @@ const save = async () => {
       type: getRypeObject()
     };
 
-    state.productionModalKey = random(1, 999);
+    state.isShowStartModal = true;
     return 0;
   }
 

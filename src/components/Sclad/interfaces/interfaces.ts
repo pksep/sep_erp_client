@@ -5,6 +5,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 
 import type { IDataTestidProp } from '@/utils/types/types';
+import { IYModal } from '@/UI/interfaces/interfaces';
 
 export enum TypeComing {
   metalloworking = 'Металлообработка',
@@ -57,11 +58,17 @@ export interface IModalShipmentsToIzedProps extends IDataTestidProp {
   acess?: boolean;
 }
 
-export interface IModalStartProductionProps extends IDataTestidProp {
+export interface IModalStartProductionProps extends IDataTestidProp, IYModal {
   parametrs: {
     izd: any;
     type: IzdType;
-  };
+  } | null;
+  acess?: boolean;
+}
+
+export interface IModalStartProductionEmit {
+  (e: 'unmount-close'): void;
+  (e: 'unmount-save', res: any): void;
 }
 
 export interface IModalStockOrderProps extends IDataTestidProp {
