@@ -1,6 +1,6 @@
 <template>
   <div data-testid="OnlineBoard-main" class="main" id="online-tablo">
-    <h3 data-testid="OnlineBoard-title">Онлайн табло</h3>
+    <h3 data-testid="OnlineBoard-title">Онлайн табло по ПЗ</h3>
     <div class="header-block">
       <BoardFilters
         :models-include="
