@@ -88,16 +88,26 @@ const updateForEditDetal = async () => {
   if (techProcesses) state.obj.techProcesses = techProcesses;
 };
 
-const saveDetal = async (formData: FormData): Promise<void> => {
+const saveDetal = async (
+  formData: FormData,
+  done: () => void
+): Promise<void> => {
   const detalFormData = formData;
   if (route.params.copy === 'false') {
-    await detalStore.fetchUpdateDetal(detalFormData);
+    const res = await detalStore.fetchUpdateDetal(detalFormData);
+    if (res) {
+      done();
+    }
   } else {
     const res = await detalStore.createNewDetal(formData);
-
-    router.push({
-      path: `/detal/edit/false/${res.id}`
-    });
+    if (res) {
+      done();
+      setTimeout(() => {
+        router.push({
+          path: `/detal/edit/false/${res.id}`
+        });
+      }, 1000);
+    }
   }
 };
 
