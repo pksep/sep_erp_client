@@ -54,8 +54,8 @@ importers:
         specifier: ^3.6.0
         version: 3.6.0(vue@3.5.13(typescript@5.6.3))
       sep-yui:
-        specifier: ^0.1.12
-        version: 0.1.16(storybook@8.6.12(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3))
+        specifier: ^0.1.17
+        version: 0.1.17(storybook@8.6.12(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3))
       socket.io-client:
         specifier: ^4.8.1
         version: 4.8.1
@@ -808,15 +808,15 @@ packages:
   '@socket.io/component-emitter@3.1.2':
     resolution: {integrity: sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA==}
 
-  '@storybook/addon-a11y@8.6.12':
-    resolution: {integrity: sha512-H28zHiL8uuv29XsVNf9VjNWsCeht/l66GPYHT7aom1jh+f3fS9+sutrCGEBC/T7cnRpy8ZyuHCtihUqS+RI4pg==}
+  '@storybook/addon-a11y@8.6.13':
+    resolution: {integrity: sha512-xyDQSaF1XUbsxgJ3N8W7/Autch+xgsG1LKCGUaQd13OI5+fRIqQWT4tGT+UQzSXp/GEgEqWzqv5SNN7QX1abcw==}
     peerDependencies:
-      storybook: ^8.6.12
+      storybook: ^8.6.13
 
-  '@storybook/addon-highlight@8.6.12':
-    resolution: {integrity: sha512-9FITVxdoycZ+eXuAZL9ElWyML/0fPPn9UgnnAkrU7zkMi+Segq/Tx7y+WWanC5zfWZrXAuG6WTOYEXeWQdm//w==}
+  '@storybook/addon-highlight@8.6.13':
+    resolution: {integrity: sha512-XDf3l/1Cg53UkbOpWTtWm1LIim2lFpwmz7WDHsTkdckWGh8Z7wLNXZAhe2C0a5YekVlKIKFiuZpWasfsMVcikQ==}
     peerDependencies:
-      storybook: ^8.6.12
+      storybook: ^8.6.13
 
   '@storybook/core@8.6.12':
     resolution: {integrity: sha512-t+ZuDzAlsXKa6tLxNZT81gEAt4GNwsKP/Id2wluhmUWD/lwYW0uum1JiPUuanw8xD6TdakCW/7ULZc7aQUBLCQ==}
@@ -829,15 +829,15 @@ packages:
   '@storybook/global@5.0.0':
     resolution: {integrity: sha512-FcOqPAXACP0I3oJ/ws6/rrPT9WGhu915Cg8D02a9YxLo0DE9zI+a9A5gRGvmQ09fiWPukqI8ZAEoQEdWUKMQdQ==}
 
-  '@storybook/instrumenter@8.6.12':
-    resolution: {integrity: sha512-VK5fYAF8jMwWP/u3YsmSwKGh+FeSY8WZn78flzRUwirp2Eg1WWjsqPRubAk7yTpcqcC/km9YMF3KbqfzRv2s/A==}
+  '@storybook/instrumenter@8.6.13':
+    resolution: {integrity: sha512-xCmrBB2tIYkpjCn9OhIJapiJUSRfA9XfbfBUgaEPov6336k/TApMTN98Zh08tng2TCGk4YuTeMrfDOoIZW8Z4g==}
     peerDependencies:
-      storybook: ^8.6.12
+      storybook: ^8.6.13
 
-  '@storybook/test@8.6.12':
-    resolution: {integrity: sha512-0BK1Eg+VD0lNMB1BtxqHE3tP9FdkUmohtvWG7cq6lWvMrbCmAmh3VWai3RMCCDOukPFpjabOr8BBRLVvhNpv2w==}
+  '@storybook/test@8.6.13':
+    resolution: {integrity: sha512-qPLlS6LV2seEQzNPV3rDlFT2HIjsSM4NGbkEpDqbfnVZy4OIyEWyek4zcAN+l3i6+vKnRuz/OKI8mjODtaM3/g==}
     peerDependencies:
-      storybook: ^8.6.12
+      storybook: ^8.6.13
 
   '@storybook/theming@8.6.12':
     resolution: {integrity: sha512-6VjZg8HJ2Op7+KV7ihJpYrDnFtd9D1jrQnUS8LckcpuBXrIEbaut5+34ObY8ssQnSqkk2GwIZBBBQYQBCVvkOw==}
@@ -1642,6 +1642,15 @@ packages:
       supports-color:
         optional: true
 
+  debug@4.4.1:
+    resolution: {integrity: sha512-KcKCqiftBJcZr++7ykoDIEwSa3XWowTfNPo92BYxjXiyYEVrUQh2aLyhxBCwww+heortUFxEJYcRzosstTEBYQ==}
+    engines: {node: '>=6.0'}
+    peerDependencies:
+      supports-color: '*'
+    peerDependenciesMeta:
+      supports-color:
+        optional: true
+
   deep-eql@5.0.2:
     resolution: {integrity: sha512-h5k/5U50IJJFpzfL6nO9jaaumfjO/f2NjK/oYB2Djzm4p9L+3T9qWpZqZ2hAbLPuuYq9wrU08WQyBTL5GbPk5Q==}
     engines: {node: '>=6'}
@@ -1736,8 +1745,8 @@ packages:
   ecc-jsbn@0.1.2:
     resolution: {integrity: sha512-eh9O+hwRHNbG4BLTjEl3nw044CkGm5X6LoaCf7LPp7UU8Qrt47JYNi6nPX8xjW97TKGKm1ouctg0QSpZe9qrnw==}
 
-  electron-to-chromium@1.5.152:
-    resolution: {integrity: sha512-xBOfg/EBaIlVsHipHl2VdTPJRSvErNUaqW8ejTq5OlOlIYx1wOllCHsAvAIrr55jD1IYEfdR86miUEt8H5IeJg==}
+  electron-to-chromium@1.5.155:
+    resolution: {integrity: sha512-ps5KcGGmwL8VaeJlvlDlu4fORQpv3+GIcF5I3f9tUKUlJ/wsysh6HU8P5L1XWRYeXfA0oJd4PyM8ds8zTFf6Ng==}
 
   emoji-regex@10.4.0:
     resolution: {integrity: sha512-EC+0oUMY1Rqm4O6LLrgjtYDvcVYTy7chDnM4Q7030tP4Kwj3u/pR6gP9ygnp2CJMK5Gq+9Q2oqmrFJAz01DXjw==}
@@ -3260,8 +3269,8 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
-  sep-yui@0.1.16:
-    resolution: {integrity: sha512-eNSz3+WtL/WITzV2f+XPprCBVuYSD5rNlwdHsFnUZAfGrMQGJVshKF6L/E9kvFc09PewP00Xt2KU5uPYXv8uEg==}
+  sep-yui@0.1.17:
+    resolution: {integrity: sha512-/w0YfOlApT6tx9BiA6evtqJ6mgHgdcR0MdHlkF1I4SnYC0huGdvZ7YX05mZlqqpDicpFOPg3ms74XhntFhgq8w==}
     peerDependencies:
       vue: '>=3'
 
@@ -3925,7 +3934,7 @@ snapshots:
       '@babel/traverse': 7.27.1
       '@babel/types': 7.27.1
       convert-source-map: 2.0.0
-      debug: 4.4.0(supports-color@8.1.1)
+      debug: 4.4.1
       gensync: 1.0.0-beta.2
       json5: 2.2.3
       semver: 6.3.1
@@ -4094,7 +4103,7 @@ snapshots:
       '@babel/parser': 7.27.2
       '@babel/template': 7.27.2
       '@babel/types': 7.27.1
-      debug: 4.4.0(supports-color@8.1.1)
+      debug: 4.4.1
       globals: 11.12.0
     transitivePeerDependencies:
       - supports-color
@@ -4469,15 +4478,15 @@ snapshots:
 
   '@socket.io/component-emitter@3.1.2': {}
 
-  '@storybook/addon-a11y@8.6.12(storybook@8.6.12(prettier@3.2.4))':
+  '@storybook/addon-a11y@8.6.13(storybook@8.6.12(prettier@3.2.4))':
     dependencies:
-      '@storybook/addon-highlight': 8.6.12(storybook@8.6.12(prettier@3.2.4))
+      '@storybook/addon-highlight': 8.6.13(storybook@8.6.12(prettier@3.2.4))
       '@storybook/global': 5.0.0
-      '@storybook/test': 8.6.12(storybook@8.6.12(prettier@3.2.4))
+      '@storybook/test': 8.6.13(storybook@8.6.12(prettier@3.2.4))
       axe-core: 4.10.3
       storybook: 8.6.12(prettier@3.2.4)
 
-  '@storybook/addon-highlight@8.6.12(storybook@8.6.12(prettier@3.2.4))':
+  '@storybook/addon-highlight@8.6.13(storybook@8.6.12(prettier@3.2.4))':
     dependencies:
       '@storybook/global': 5.0.0
       storybook: 8.6.12(prettier@3.2.4)
@@ -4505,16 +4514,16 @@ snapshots:
 
   '@storybook/global@5.0.0': {}
 
-  '@storybook/instrumenter@8.6.12(storybook@8.6.12(prettier@3.2.4))':
+  '@storybook/instrumenter@8.6.13(storybook@8.6.12(prettier@3.2.4))':
     dependencies:
       '@storybook/global': 5.0.0
       '@vitest/utils': 2.1.9
       storybook: 8.6.12(prettier@3.2.4)
 
-  '@storybook/test@8.6.12(storybook@8.6.12(prettier@3.2.4))':
+  '@storybook/test@8.6.13(storybook@8.6.12(prettier@3.2.4))':
     dependencies:
       '@storybook/global': 5.0.0
-      '@storybook/instrumenter': 8.6.12(storybook@8.6.12(prettier@3.2.4))
+      '@storybook/instrumenter': 8.6.13(storybook@8.6.12(prettier@3.2.4))
       '@testing-library/dom': 10.4.0
       '@testing-library/jest-dom': 6.5.0
       '@testing-library/user-event': 14.5.2(@testing-library/dom@10.4.0)
@@ -5110,7 +5119,7 @@ snapshots:
   browserslist@4.24.5:
     dependencies:
       caniuse-lite: 1.0.30001718
-      electron-to-chromium: 1.5.152
+      electron-to-chromium: 1.5.155
       node-releases: 2.0.19
       update-browserslist-db: 1.1.3(browserslist@4.24.5)
 
@@ -5509,6 +5518,10 @@ snapshots:
     optionalDependencies:
       supports-color: 8.1.1
 
+  debug@4.4.1:
+    dependencies:
+      ms: 2.1.3
+
   deep-eql@5.0.2: {}
 
   deep-equal@2.2.3:
@@ -5631,7 +5644,7 @@ snapshots:
       jsbn: 0.1.1
       safer-buffer: 2.1.2
 
-  electron-to-chromium@1.5.152: {}
+  electron-to-chromium@1.5.155: {}
 
   emoji-regex@10.4.0: {}
 
@@ -5801,7 +5814,7 @@ snapshots:
 
   esbuild-register@3.6.0(esbuild@0.25.4):
     dependencies:
-      debug: 4.4.0(supports-color@8.1.1)
+      debug: 4.4.1
       esbuild: 0.25.4
     transitivePeerDependencies:
       - supports-color
@@ -7391,13 +7404,13 @@ snapshots:
 
   semver@7.7.2: {}
 
-  sep-yui@0.1.16(storybook@8.6.12(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3)):
+  sep-yui@0.1.17(storybook@8.6.12(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3)):
     dependencies:
       '@angelblanco/v-calendar': 3.1.3(@popperjs/core@2.11.8)(vue@3.5.13(typescript@5.6.3))
       '@fontsource-variable/inter': 5.2.5
       '@fontsource/source-sans-pro': 5.2.5
       '@popperjs/core': 2.11.8
-      '@storybook/addon-a11y': 8.6.12(storybook@8.6.12(prettier@3.2.4))
+      '@storybook/addon-a11y': 8.6.13(storybook@8.6.12(prettier@3.2.4))
       '@vueuse/components': 11.3.0(vue@3.5.13(typescript@5.6.3))
       '@vueuse/core': 11.3.0(vue@3.5.13(typescript@5.6.3))
       pinia: 2.3.1(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3))
