@@ -403,7 +403,7 @@ import {
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
-import { IPopoverOption } from 'sep-yui/dist/components/Popover/interface/interface';
+
 import { onMounted, reactive, watch } from 'vue';
 
 defineOptions({
@@ -501,8 +501,8 @@ const setAllSelect = (): void => {
   state.isAllSelect = state.products.every(product => product.isSelect);
 };
 
-const getPopoverOption = (product: ModelProductDeficit): IPopoverOption[] => {
-  const options: IPopoverOption[] = [
+const getPopoverOption = (product: ModelProductDeficit) => {
+  const options = [
     {
       value: $tt('deficit.izd.table.actions.order'),
       function: () => emitOpenOrder(product)
