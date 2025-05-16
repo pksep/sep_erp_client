@@ -187,7 +187,7 @@
     </div>
 
     <BanDialog
-      :dialogOpen="state.banDialogOpen"
+      :dialog-open="state.banDialogOpen"
       name="Компания"
       @ban="banCompany"
       @cancel="() => (state.banDialogOpen = false)"

@@ -12,7 +12,7 @@
           <div class="base-file-page__dnd">
             <FileLoader @unmount="unmount" />
           </div>
-          <div class="base-file-page__btns" v-if="state.hasAcess">
+          <div class="base-file-page__btns" v-if="state.hasAccess">
             <YButton
               @click="editFile"
               :disabled="state.isDisabled"
@@ -31,7 +31,7 @@
             >
               Присвоить
             </YButton>
-            <template v-if="state.hasAcess">
+            <template v-if="state.hasAccess">
               <YButton
                 size="small"
                 :disabled="state.isDisabled"
@@ -79,7 +79,7 @@
       @unmount="unmount"
     />
     <BanDialog
-      :dialogOpen="state.banDialogOpen"
+      :dialog-open="state.banDialogOpen"
       :name="state.itemFiles?.name"
       :actionWord="state.actionWord"
       @ban="banned"
@@ -97,30 +97,22 @@ import NodeTable from '@/components/FileBase/NodeTable';
 import FileWindow from '@/components/FileBase/FileWindow';
 import { useFilesStore } from '@/stores/files';
 import { useAuthStore } from '@/stores/auth';
-import { FileCategory } from '@sep-erp-server/zod-shared';
+import { FileCategory, ModelDocuments } from '@sep-erp-server/zod-shared';
 import BanDialog from '@/UI/BanDialog';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
 const state = reactive({
   itemFiles: null,
-  changeType: 'Изменить тип',
-  typeDocs: ['МД', 'КД', 'ЧЖ', 'СД', 'DXF', 'PDF'],
-  targetLink: null,
-  docFiles: [],
   isBanCategory: '',
-  keyWhenModalGenerate: random(10, 999),
-  keyWhenModalGenerateFileOpen: random(10, 999),
   showModalOpenFile: false,
-
   nodeTableKey: random(10, 999),
   isDisabled: true,
   showMiniModal: false,
   banDialogOpen: false,
   isUnpin: false,
   actionWord: '',
-
-  hasAcess: computed(() =>
+  hasAccess: computed(() =>
     authStore.hasRoleAccess('baseFile', 'changeEverything')
   )
 });
@@ -129,7 +121,6 @@ const unmount = (res): void => {
   state.showModalOpenFile = false;
 
   if (!res) {
-    state.docFiles = [];
     return;
   }
 
@@ -148,10 +139,11 @@ const banned = async (): Promise<void> => {
   state.banDialogOpen = false;
 };
 
-const changeBannedFilterType = (val: FileCategory | null): void =>
-  (state.isBanCategory = val);
+const changeBannedFilterType = (val: FileCategory | null): void => {
+  state.isBanCategory = val;
+};
 
-const getFilesToClick = (file): void => {
+const getFilesToClick = (file: ModelDocuments): void => {
   state.isDisabled = false;
   if (file.id !== state.itemFiles?.id) {
     state.itemFiles = null;

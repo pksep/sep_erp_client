@@ -574,7 +574,7 @@ onMounted(async () => {
   marksStore.clearMarksData();
   clearPaginationData();
 
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCache: false });
 
   state.dateRange = wrapDate(props.dateRange);
   await updateData(obj.value);

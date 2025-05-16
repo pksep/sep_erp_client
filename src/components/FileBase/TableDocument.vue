@@ -15,7 +15,7 @@
                 class="table-document__checkbox"
                 :disabled="!Object.values(state.checked).length"
                 @change="checkAll"
-                :modelValue="getCheckAll(Object.values(state.checked))"
+                :model-value="getCheckAll(Object.values(state.checked))"
                 size="small"
               />
             </th>

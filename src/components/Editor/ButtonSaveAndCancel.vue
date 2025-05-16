@@ -78,7 +78,7 @@
     </div>
   </div>
   <BanDialog
-    :dialogOpen="state.banDialogOpen"
+    :dialog-open="state.banDialogOpen"
     :name="props.name"
     @ban="banned"
     @cancel="val => (state.banDialogOpen = val)"

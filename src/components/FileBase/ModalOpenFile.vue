@@ -154,7 +154,7 @@
                   ? 'Такое наименование уже существует'
                   : 'Введите наименование'
               "
-              @update:modelValue="checkUniqueName"
+              @update:model-value="checkUniqueName"
               required
             />
           </div>
@@ -429,7 +429,7 @@ const setState = async () => {
   state.responsibleName = props.parametrs.responible_user?.login;
 
   state.accessory = file;
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCache: false });
   defaultOptionResponsible.value = state.getUsers.find(
     val => val.id === state.responsibleUserId
   )?.login;

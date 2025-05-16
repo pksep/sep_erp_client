@@ -25,7 +25,7 @@
                 size="small"
                 @change="checkAll"
                 data-testid="UserTableList-Thead-InputCheckbox"
-                :modelValue="getCheckAll(Object.values(state.checked))"
+                :model-value="getCheckAll(Object.values(state.checked))"
               />
             </th>
             <th
@@ -83,8 +83,8 @@
               <YCheckbox
                 size="small"
                 data-testid="UserTableList-Tbody-CheckboxInput"
-                :modelValue="state.checked[user.id]"
-                @update:modelValue="val => getCheckUser(val, user)"
+                :model-value="state.checked[user.id]"
+                @update:model-value="val => getCheckUser(val, user)"
                 @click.stop
               />
             </td>

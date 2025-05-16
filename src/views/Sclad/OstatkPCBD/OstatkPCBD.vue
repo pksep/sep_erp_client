@@ -38,7 +38,7 @@
             :isShowInKit="true"
             :itemsCount="state.totalCbedCount"
             title="Сборочная единица (Тип СБ)"
-            :listCbedIdsProps="state.listCbedIds"
+            :list-cbed-ids-props="state.listCbedIds"
             keySearchText="Поиск по артиклу и наименованию"
             @paginationFetch="
               async data => {

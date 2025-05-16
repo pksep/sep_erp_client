@@ -88,7 +88,6 @@
 
 <script setup lang="ts">
 import { reactive, watch } from 'vue';
-import { random } from 'lodash';
 import {
   dateToFormat,
   eSelectSpan,
@@ -106,13 +105,6 @@ const props = withDefaults(defineProps<IAccessoryProps>(), {});
 
 const state = reactive({
   tr: null,
-  modalKey: {
-    eq: random(1, 999),
-    product: random(1, 999),
-    detal: random(1, 999),
-    cbed: random(1, 999),
-    provider: random(1, 999)
-  },
   parametrs: {
     detal: null,
     product: null,
@@ -140,31 +132,26 @@ const setTr = e => {
 const setDetals = (detal, e) => {
   setTr(e);
   state.parametrs.detal = detal.id;
-  state.modalKey.detal = random(1, 999);
 };
 
 const setEq = (eq, e) => {
   setTr(e);
   state.parametrs.eq = eq.id;
-  state.modalKey.eq = random(1, 999);
 };
 
 const setProvider = (e: Event, company: ModelCompany) => {
   setTr(e);
   state.parametrs.provider = company;
-  state.modalKey.provider = random(1, 999);
 };
 
 const setProducts = (product, e) => {
   setTr(e);
   state.parametrs.product = product.id;
-  state.modalKey.product = random(1, 999);
 };
 
 const setCbeds = (cbed, e) => {
   setTr(e);
   state.parametrs.cbed = cbed.id;
-  state.modalKey.cbed = random(1, 999);
 };
 
 watch(

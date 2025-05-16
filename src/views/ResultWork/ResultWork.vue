@@ -147,11 +147,6 @@ const state = reactive({
   keyModalUser: 0
 });
 
-const selectUser = (): void => {
-  setTimeout(() => (state.noOpenModal = false), 100);
-  if (!state.noOpenModal) state.openModal = true;
-};
-
 watch(
   () => [state.selectTypeOperation, state.userInitials, state.dateRange],
   () => {
@@ -169,6 +164,11 @@ watch(
     }
   }
 );
+
+const selectUser = (): void => {
+  setTimeout(() => (state.noOpenModal = false), 100);
+  if (!state.noOpenModal) state.openModal = true;
+};
 
 const clearUsers = (): void => {
   state.userInitials = 'Все';

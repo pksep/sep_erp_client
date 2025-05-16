@@ -99,7 +99,7 @@
     </div>
 
     <BanDialog
-      :dialogOpen="state.banDialogOpen"
+      :dialog-open="state.banDialogOpen"
       name="Контакт"
       @ban="banContact"
       @cancel="() => (state.banDialogOpen = false)"

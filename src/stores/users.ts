@@ -92,9 +92,9 @@ export const useUsersStore = defineStore('users', {
       data: GetAllUsersDto
     ): Promise<IUser[] | IFullUser[] | null> {
       // Если пользователи уже есть - возвращаем созраненный результат
-      const { light = false, checkedCaсhе = false, includeRole = false } = data;
+      const { light = false, checkedCache = false, includeRole = false } = data;
 
-      if (checkedCaсhе && this._users.length) return this._users;
+      if (checkedCache && this._users.length) return this._users;
 
       const result = await Reqi(`api/users/list/${light}/${includeRole}`);
       if (!result) return null;
@@ -118,7 +118,7 @@ export const useUsersStore = defineStore('users', {
  
      * @param {*} data : {
      *  light: boolean
-     *  checkedCaсhе boolean,
+     *  checkedCache boolean,
      *  searchSring: string,
      *  page: number,
      *  ids: number[]

@@ -9,17 +9,7 @@ import { onBeforeUnmount, onMounted, onUnmounted, reactive, watch } from 'vue';
 
 const state = reactive({
   time: 0,
-  id_interval: null
-});
-
-onBeforeUnmount(() => {
-  if (state.id_interval) clearInterval(state.id_interval);
-});
-
-onUnmounted(() => setTimeout(() => checlMinusTd(), 1000));
-
-onMounted(() => {
-  state.id_interval = setInterval(() => state.time++, 1000);
+  intervalId: null
 });
 
 watch(
@@ -38,4 +28,14 @@ watch(
     }
   }
 );
+
+onBeforeUnmount(() => {
+  if (state.intervalId) clearInterval(state.intervalId);
+});
+
+onUnmounted(() => setTimeout(() => checlMinusTd(), 1000));
+
+onMounted(() => {
+  state.intervalId = setInterval(() => state.time++, 1000);
+});
 </script>

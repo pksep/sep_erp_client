@@ -268,10 +268,6 @@ const login = async ({
   }, 1000);
 };
 
-onBeforeMount(async () => {
-  state.sessions = await authStore.getSessions();
-});
-
 const addAccount = (): void => {
   state.isNotLogin = false;
 };
@@ -292,6 +288,10 @@ onMounted(async () => {
     authStore.removeSession(sessionForRemove[0].id);
   }
   state.image = await getAvatarImages();
+});
+
+onBeforeMount(async () => {
+  state.sessions = await authStore.getSessions();
 });
 </script>
 

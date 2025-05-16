@@ -2,7 +2,7 @@
   <Loader v-if="state.loader" />
   <CreatorMaterial
     v-else
-    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создать копирвание'} материала`"
+    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создать копирование'} материала`"
     v-model="state.obj"
     :is="ActionEntityTypes.material"
     :action="
@@ -20,6 +20,7 @@ import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import CreatorMaterial from '@/views/Materials/CreatorMaterial.vue';
 import { showMessage } from '@/utils';
+import Loader from '@/UI/Loader.vue';
 
 const authStore = useAuthStore();
 const route = useRoute();
@@ -28,11 +29,7 @@ const materialStore = useMaterialStore();
 
 const state = reactive({
   formData: null,
-  itemFiles: null,
-  showProvider: false,
-  arrFileGet: [],
   isEditTypeSubtype: false,
-  idWithThisName: 0,
   attention: false,
   loader: false,
   obj: {

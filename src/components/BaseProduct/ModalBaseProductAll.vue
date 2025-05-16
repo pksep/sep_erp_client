@@ -34,7 +34,7 @@
         <TableCbed
           @unmount_set_cbed="setCbed"
           @unmount_db_set_cbed="infoModalCbed"
-          :listCbed="state.oneProductListCbed"
+          :list-cbed="state.oneProductListCbed"
           data-testid="ModalBaseProductAll-TableCbed"
         />
         <p
@@ -66,6 +66,7 @@
           <YButton
             @click="selectElement(IzdType.detal)"
             data-testid="ModalBaseProductAll-SelectDetal-button"
+            :disabled="state.isDisabledDetal"
           >
             Выбрать
           </YButton>
@@ -298,6 +299,7 @@ const state = reactive({
   productModalKey: random(1, 999),
   isDisabledCbed: true,
   isDisabledProduct: true,
+  isDisabledDetal: true,
 
   selectedElements: {
     products: [],
@@ -321,8 +323,6 @@ const setDetals = async ({ detal, e }) => {
     id: detal.id,
     modelsInclude: [ModuleInclude.material, ModuleInclude.document]
   });
-  state.selectedElements.detals = res;
-
   detalStore.addOneSelectDetal(res);
 
   state.tr = eSelectSpan(state.tr, e, 'active');
@@ -330,6 +330,7 @@ const setDetals = async ({ detal, e }) => {
     state.tr_cb.classList.replace('active', 'passive');
   }
   state.tr = eSelectSpan(state.tr, e);
+  state.isDisabledDetal = false;
 };
 
 const infoDetal = () => {
@@ -340,6 +341,7 @@ const infoDetal = () => {
 };
 
 const setCbed = async ({ cbed, e }) => {
+  state.isDisabledDetal = true;
   if (state.selectedCbEd !== null) {
     state.tr_cb?.classList.remove('passive');
   }
@@ -373,6 +375,8 @@ const infoModalCbed = cb => {
 };
 
 const setProduct = async ({ product, e }) => {
+  state.isDisabledDetal = true;
+  state.isDisabledCbed = true;
   if (state.selecteProduct !== null) {
     state.tr_product.classList.remove('passive');
   }

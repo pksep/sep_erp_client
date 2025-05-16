@@ -26,7 +26,7 @@
         @unmount_set_cbed="setCbed"
         @unmount_db_set_cbed="infoModalCbed"
         :filter-params="state.filterParams"
-        :listCbed="state.oneProductListCbed"
+        :list-cbed="state.oneProductListCbed"
       />
       <TableDetal
         data-testid="BaseDetals-Table-Detal"
@@ -84,7 +84,7 @@
   </main>
   <BanDialog
     data-testid="BaseDetals-Dialog-Ban"
-    :dialogOpen="state.banDialogOpen"
+    :dialog-open="state.banDialogOpen"
     :name="state.selectedItem.name"
     @ban="banned"
     @cancel="val => (state.banDialogOpen = val)"

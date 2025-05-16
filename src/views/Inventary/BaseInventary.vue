@@ -2,7 +2,7 @@
   <main>
     <h3>База техники и инвентаря</h3>
     <TableInventaryList />
-    <div class="action-btns" v-if="state.hasAcess">
+    <div class="action-btns" v-if="state.hasAccess">
       <YButton
         size="small"
         type="primary"
@@ -58,7 +58,7 @@
     <Loader v-if="state.loader" />
   </main>
   <BanDialog
-    :dialogOpen="state.banDialogOpen"
+    :dialog-open="state.banDialogOpen"
     :name="state.getOneInventary?.name"
     @ban="banned"
   />
@@ -76,16 +76,10 @@ const authStore = useAuthStore();
 const inventaryStore = useInventaryStore();
 
 const state = reactive({
-  itemFiles: null,
-  showFile: false,
-  showProviders: false,
   banDialogOpen: false,
   loader: false,
-
   getOneInventary: computed(() => inventaryStore.getOneInventary),
-  hasRoleAcess: computed(() => authStore.hasRoleAccess),
-
-  hasAcess: computed(() =>
+  hasAccess: computed(() =>
     authStore.hasRoleAccess('baseTech', 'changeEverything')
   )
 });
@@ -94,8 +88,8 @@ const openBan = (): void => {
   state.banDialogOpen = !state.banDialogOpen;
 };
 
-const banned = async () => {
-  if (!state.getOneInventary) return 0;
+const banned = async (): Promise<void> => {
+  if (!state.getOneInventary) return;
   await inventaryStore.banInventary(state.getOneInventary.id);
   state.banDialogOpen = false;
 };

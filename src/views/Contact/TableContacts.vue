@@ -7,8 +7,8 @@
             <div class="table-yui-kit__wrapper">
               <YCheckbox
                 size="small"
-                @update:modelValue="checked => checkContactsAll(checked)"
-                :modelValue="isCheckedAll()"
+                @update:model-value="checked => checkContactsAll(checked)"
+                :model-value="isCheckedAll()"
               />
             </div>
           </th>
@@ -44,8 +44,8 @@
             <div class="table-yui-kit__wrapper">
               <YCheckbox
                 size="small"
-                @update:modelValue="checkContact(contact.id)"
-                :modelValue="isChecked(contact.id)"
+                @update:model-value="checkContact(contact.id)"
+                :model-value="isChecked(contact.id)"
               />
             </div>
           </td>

@@ -11,8 +11,8 @@
               <div class="table-yui-kit__warpper">
                 <YCheckbox
                   size="small"
-                  @update:modelValue="checked => checkFileAll(checked)"
-                  :modelValue="isCheckedAll()"
+                  @update:model-value="checked => checkFileAll(checked)"
+                  :model-value="isCheckedAll()"
                 />
               </div>
             </th>
@@ -71,8 +71,8 @@
               <div class="table-yui-kit__warpper">
                 <YCheckbox
                   size="small"
-                  @update:modelValue="checked => checkFile(file, checked)"
-                  :modelValue="
+                  @update:model-value="checked => checkFile(file, checked)"
+                  :model-value="
                     state.checkedDocuments.some(p => p.id === file.id)
                   "
                 />

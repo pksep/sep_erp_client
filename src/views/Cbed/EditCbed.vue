@@ -19,22 +19,18 @@ import { ActionsEnum } from '@/layouts/enums/enums';
 import { useCbedStore } from '@/stores/cbed';
 import { useRoute, useRouter } from 'vue-router';
 import { ActionEntityTypes, ModuleInclude } from '@sep-erp-server/zod-shared';
-import { PATH_TO_FILE_CDN } from '@/utils/path';
 import Creator from '@/layouts/Creator';
 import Loader from '@/UI/Loader.vue';
-
-const state = reactive({
-  id: null,
-  loader: false,
-  obj: {},
-  dataMedia: [],
-  getOneSelectCbEd: computed(() => cbedStore.getOneSelectCbEd),
-  techProcesses: {}
-});
 
 const router = useRouter();
 const route = useRoute();
 const cbedStore = useCbedStore();
+
+const state = reactive({
+  loader: false,
+  obj: {},
+  getOneSelectCbEd: computed(() => cbedStore.getOneSelectCbEd)
+});
 
 const updateForEdit = async () => {
   state.obj = {
@@ -59,37 +55,32 @@ const updateForEdit = async () => {
     },
     documents: state.getOneSelectCbEd.documents
   };
-
-  if (route.params.copy == 'false') {
-    state.documentsData = state.getOneSelectCbEd.documents;
-
-    state.documentsData.forEach(file =>
-      state.dataMedia.push({ ...file, path: PATH_TO_FILE_CDN + file.path })
-    );
-    if (route.params.copy == 'false') state.id = state.getOneSelectCbEd.id;
-
-    const { techProcesses } = await cbedStore.getOneCbedTechProcess(
-      state.getOneSelectCbEd.id
-    );
-    if (techProcesses) state.obj.techProcesses = techProcesses;
-  }
 };
 
-const saveCbed = async (formData: FormData): Promise<void> => {
+const saveCbed = async (
+  formData: FormData,
+  done: () => void
+): Promise<void> => {
   if (route.params.copy === 'false') {
-    await cbedStore.updateCbed(formData);
+    const res = await cbedStore.updateCbed(formData);
+    if (res) {
+      done();
+    }
   } else {
     state.loader = true;
     const res = await cbedStore.createNewCbEd(formData);
-
-    setTimeout(() => {
-      router.push({
-        path: `/cbed/edit/false/${res.id}`
-      });
-    }, 1000);
+    if (res) {
+      done();
+      setTimeout(() => {
+        router.push({
+          path: `/cbed/edit/false/${res.id}`
+        });
+      }, 1000);
+    }
     state.loader = false;
   }
 };
+
 onMounted(async () => {
   if (!route.params?.id) return router.back();
 

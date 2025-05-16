@@ -152,10 +152,26 @@
             <!-- Время на изготовление мин./ч. -->
             <td
               :rowspan="getRowspan(item)"
-              class="center"
+              :class="{
+                center: true,
+                hover: true,
+                work_operation: true,
+                'operation-item': true,
+                success_operation:
+                  item.userOperations?.before?.createCount >= item.myQuantity
+              }"
               data-testid="Executive-PlanTable-PreviousOperation"
             >
-              {{ item.userOperations.before?.full_name || '-' }}
+              <p :data-testid="`Executive-TableCell-ParagraphTextOperation`">
+                {{ item.userOperations.before?.full_name || '-' }}
+              </p>
+              <p
+                v-if="item.userOperations.before"
+                :data-testid="`TableOperation-TableCell-ParagraphTextOperationComplete`"
+              >
+                Готово:
+                {{ item.userOperations.before?.createCount || item.myQuantity }}
+              </p>
             </td>
             <!-- Предыдущая операция -->
             <td
@@ -166,8 +182,28 @@
               {{ item.userOperations.current?.full_name }}
             </td>
             <!-- Текущая операция -->
-            <td :rowspan="getRowspan(item)" class="center">
-              {{ item.userOperations.after?.full_name || '-' }}
+            <td
+              :rowspan="getRowspan(item)"
+              :class="{
+                center: true,
+                hover: true,
+                work_operation: true,
+                'operation-item': true,
+                success_operation:
+                  item.userOperations.after?.createCount >= item.myQuantity
+              }"
+              data-testid="Executive-PlanTable-PreviousOperation"
+            >
+              <p :data-testid="`Executive-TableCell-ParagraphTextOperation`">
+                {{ item.userOperations.after?.full_name || '-' }}
+              </p>
+              <p
+                v-if="item.userOperations.after"
+                :data-testid="`TableOperation-TableCell-ParagraphTextOperationComplete`"
+              >
+                Готово:
+                {{ item.userOperations.after?.createCount || item.myQuantity }}
+              </p>
             </td>
             <!-- Следующая операция -->
 
@@ -387,5 +423,12 @@ const openModal = (item: any): void => {
 
 .ava {
   background: var(--orange10);
+}
+
+.operation-item > p:last-child {
+  font-weight: bold;
+  font-size: 12px;
+  padding: 0px;
+  margin: 0px;
 }
 </style>

@@ -132,8 +132,8 @@
               >
                 <YInputNumber
                   size="small"
-                  :modelValue="item.quantity"
-                  @update:modelValue="event => changeKolvo(event, item)"
+                  :model-value="item.quantity"
+                  @update:model-value="event => changeKolvo(event, item)"
                   class="table-input active"
                   :min="1"
                   :data-testid="`${props.dataTestid}-Quantity-Input`"

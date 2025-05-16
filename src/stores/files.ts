@@ -161,12 +161,20 @@ export const useFilesStore = defineStore('files', {
       this._filesByParams = this._filesByParams.concat(files.rows);
       this._filesByParamCount = files.count;
     },
+    addFileByParam(files) {
+      this._filesByParams = [...files, ...this._filesByParams];
+    },
     removeFileById(id) {
       this._filesByParams = this._filesByParams.filter(file => file.id !== id);
       this._filesByParamCount = this._filesByParams.length;
     },
     setOneSelectedFile(file) {
       this._oneSelectedFile = file;
+    },
+    banOneSelectedFileById(id) {
+      this._filesByParams = this._filesByParams.map(file =>
+        file.id === id ? { ...file, ban: true } : file
+      );
     }
   }
 });

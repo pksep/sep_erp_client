@@ -631,12 +631,14 @@ const save = async (): Promise<void> => {
 
   if (props.action === ActionsEnum.update) {
     state.formData.append('id', route.params.id);
-    emits('save', state.formData);
-    showMessage('', `${getTypeObject(props.is)} успешно Обновлена.`, 's');
-  } else {
-    emits('save', state.formData);
-    showMessage('', `${getTypeObject(props.is)} успешно Создана.`, 's');
   }
+  emits('save', state.formData, () => {
+    showMessage(
+      '',
+      `${getTypeObject(props.is)} успешно ${props.action === ActionsEnum.update ? 'Обновлена' : 'Создана'}.`,
+      's'
+    );
+  });
   state.formData = null;
 };
 
@@ -773,7 +775,7 @@ const fillCharacterestic = (): void => {
 onBeforeMount(async () => {
   fillCharacteriticWithUpdate();
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCache: false });
   defaultOptionResponsible.value = state.getUsers.find(
     val => val.id === state.obj.responsible
   )?.login;

@@ -55,7 +55,7 @@
       <ModalCompany v-if="state.showModal" @close="state.showModal = false" />
 
       <BanDialog
-        :dialogOpen="state.banDialogOpen"
+        :dialog-open="state.banDialogOpen"
         name="компании"
         @ban="banCompanies"
         @cancel="() => (state.banDialogOpen = false)"
@@ -79,6 +79,8 @@ import { IFilterAttachmentList } from '@/components/Company/interfaces/interface
 import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
 
 const authStore = useAuthStore();
+const companyStore = useCompanyStore();
+
 const state = reactive({
   hasAccess: computed(() =>
     authStore.hasRoleAccess('companyBase', 'changeEverything')
@@ -100,8 +102,6 @@ const state = reactive({
     }
   }
 });
-
-const companyStore = useCompanyStore();
 
 const unmountFilterParams = async (params): Promise<void> => {
   state.params = {

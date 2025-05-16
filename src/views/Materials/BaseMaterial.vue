@@ -2,7 +2,7 @@
   <main>
     <h3>База материалов</h3>
     <MaterialTableList light />
-    <div class="action-btns" v-if="state.hasAcess">
+    <div class="action-btns" v-if="state.hasAccess">
       <YButton
         size="small"
         type="primary"
@@ -58,7 +58,7 @@
     <Loader v-if="state.loader" />
   </main>
   <BanDialog
-    :dialogOpen="state.banDialogOpen"
+    :dialog-open="state.banDialogOpen"
     :name="state.selectedMaterial?.name"
     @ban="banMaterial"
   />
@@ -71,6 +71,7 @@ import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
 import BanDialog from '@/UI/BanDialog';
+import Loader from '@/UI/Loader.vue';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
@@ -79,8 +80,7 @@ const router = useRouter();
 const state = reactive({
   loader: false,
   banDialogOpen: false,
-  keyModals: 0,
-  hasAcess: computed(() =>
+  hasAccess: computed(() =>
     authStore.hasRoleAccess('baseMaterial', 'changeEverything')
   ),
   selectedMaterial: computed(() => materialStore.getOneMaterial)

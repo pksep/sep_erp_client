@@ -10,7 +10,7 @@
       @unmount_select_shipment="unmount_table_shipments"
     />
 
-    <div class="action-btns" v-if="state.hasAcess">
+    <div class="action-btns" v-if="state.hasAccess">
       <YButton
         size="small"
         type="primary"
@@ -67,7 +67,7 @@
     />
 
     <BanDialog
-      :dialogOpen="state.banDialog"
+      :dialog-open="state.banDialog"
       :name="state.selectShipments?.number_order"
       @ban="archive"
       @cancel="() => (state.banDialog = false)"
@@ -85,31 +85,18 @@ import ModalPromptMini from '@/UI/ModalPromptMini';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BanDialog from '@/UI/BanDialog';
+import Loader from '@/UI/Loader.vue';
 
 const router = useRouter();
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
 const state = reactive({
   selectShipments: null,
-  tr: null,
-  sort_buyer_key: 0,
   is_print: false,
-  status_sort_key: 0,
-
   promtKeys: null,
-  count_pagination: 0,
-  new_request_for_table: 0,
-  key_data_pickter: 0,
-  range: null,
-  val_sort_status: 'Просрочено,Заказано',
-  val_change_offset: 0,
-  val_sort_buyer_id: 0,
-  val_search_str: null,
-
   loader: false,
   banDialog: false,
-  getShipments: computed(() => shipmentsStore.getShipments),
-  hasAcess: computed(() =>
+  hasAccess: computed(() =>
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
   )
 });

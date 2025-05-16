@@ -2,7 +2,7 @@
   <main>
     <h3>База Оборудования</h3>
     <TableEquipmentList />
-    <div class="action-btns" v-if="state.hasAcess">
+    <div class="action-btns" v-if="state.hasAccess">
       <YButton size="small" @click="$router.push({ path: '/equipment/add' })">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
@@ -42,7 +42,7 @@
     </div>
   </main>
   <BanDialog
-    :dialogOpen="state.banDialogOpen"
+    :dialog-open="state.banDialogOpen"
     :name="state.equipment?.name"
     @ban="banned"
   />
@@ -58,18 +58,11 @@ import BanDialog from '@/UI/BanDialog';
 const authStore = useAuthStore();
 const equipmentStore = useEquipmentStore();
 const state = reactive({
-  loader: false,
-  itemFiles: null,
-  showFile: false,
-  showProviders: false,
   banDialogOpen: false,
-
-  hasAcess: computed(() =>
+  hasAccess: computed(() =>
     authStore.hasRoleAccess('baseEquipment', 'changeEverything')
   ),
-
-  equipment: computed(() => equipmentStore.equipment),
-  getAuth: computed(() => authStore.getAuth)
+  equipment: computed(() => equipmentStore.equipment)
 });
 
 const openBan = (): void => {

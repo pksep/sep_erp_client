@@ -66,8 +66,8 @@
                 <td class="table-yui-kit__td center" width="52" @click.stop>
                   <YCheckbox
                     size="small"
-                    :modelValue="state.selectedBuyer?.id === buyer.id"
-                    @update:modelValue="
+                    :model-value="state.selectedBuyer?.id === buyer.id"
+                    @update:model-value="
                       () =>
                         (state.selectedBuyer =
                           state.selectedBuyer?.id !== buyer.id ? buyer : null)

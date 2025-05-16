@@ -24,8 +24,8 @@
                 <div class="table-yui-kit__wrapp">
                   <YCheckbox
                     size="small"
-                    @update:modelValue="checked => checkFileAll(checked)"
-                    :modelValue="isCheckedAll()"
+                    @update:model-value="checked => checkFileAll(checked)"
+                    :model-value="isCheckedAll()"
                   />
                 </div>
               </th>
@@ -66,8 +66,8 @@
                 <div class="table-yui-kit__wrapper">
                   <YCheckbox
                     size="small"
-                    @update:modelValue="checkCompany(company)"
-                    :modelValue="isChecked(company.id)"
+                    @update:model-value="checkCompany(company)"
+                    :model-value="isChecked(company.id)"
                   />
                 </div>
               </td>

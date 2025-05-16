@@ -102,7 +102,7 @@
                   size="small"
                   class="initial table-input input-number"
                   v-model="har.znach"
-                  @update:modelValue="updateCharacteristic()"
+                  @update:model-value="updateCharacteristic()"
                   :min="0"
                 />
               </template>

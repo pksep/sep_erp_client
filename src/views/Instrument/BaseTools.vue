@@ -2,7 +2,7 @@
   <main>
     <h3>База инструмента и оснастки</h3>
     <TableInstrumentList />
-    <div class="action-btns" v-if="state.hasAcess">
+    <div class="action-btns" v-if="state.hasAccess">
       <YButton
         size="small"
         @click="$router.push({ path: '/instrument/add/create/' })"
@@ -53,7 +53,7 @@
     </div>
   </main>
   <BanDialog
-    :dialogOpen="state.banDialogOpen"
+    :dialog-open="state.banDialogOpen"
     :name="state.getOneNameInstrument?.name"
     @ban="banned"
   />
@@ -65,21 +65,17 @@ import { useInstrumentStore } from '@/stores/instrument';
 import { useAuthStore } from '@/stores/auth';
 import BanDialog from '@/UI/BanDialog';
 import TableInstrumentList from '@/components/Instrument/TableInstrumentList';
+import Loader from '@/UI/Loader.vue';
 
 const instrumentStore = useInstrumentStore();
 const authStore = useAuthStore();
 const state = reactive({
-  itemFiles: null,
-  showFile: false,
-  showIs: false,
-  parametrs: null,
   banDialogOpen: false,
   showProviders: false,
   span: null,
   loader: false,
-
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument),
-  hasAcess: computed(() =>
+  hasAccess: computed(() =>
     authStore.hasRoleAccess('baseTools', 'changeEverything')
   )
 });

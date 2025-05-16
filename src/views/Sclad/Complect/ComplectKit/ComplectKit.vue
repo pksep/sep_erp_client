@@ -968,7 +968,7 @@ onMounted(async () => {
 
   await usersStore.getAllUsers({
     light: true,
-    checkedCaсhе: false,
+    checkedCache: false,
     includeRole: false
   });
 

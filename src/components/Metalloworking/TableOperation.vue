@@ -1250,7 +1250,7 @@ onUnmounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({
     light: true,
-    checkedCaсhе: false,
+    checkedCache: false,
     includeRole: false
   });
   metalWorkingStore.clearMetallworking();

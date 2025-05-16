@@ -18,19 +18,16 @@ const instrumentStore = useInstrumentStore();
 const router = useRouter();
 
 const state = reactive({
-  loader: false,
   getLinkIdInstrument: computed(() => instrumentStore.getLinkIdInstrument)
 });
 
 onMounted(async () => {
-  state.loader = true;
   await instrumentStore.fetchAllInstrumentsType();
   instrumentStore.getInstansTools(state.getLinkIdInstrument || 0);
   if (!state.getLinkIdInstrument) {
     await instrumentStore.fetchAllInstrumentsType();
     await instrumentStore.fetchAllInstrumentsSubtype();
   }
-  state.loader = false;
 });
 
 const saveInstrument = async (formData: FormData): Promise<void> => {

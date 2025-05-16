@@ -615,7 +615,7 @@ const setTypeOperation = async (): Promise<void> => {
 onMounted(async () => {
   state.loader = true;
   await Promise.all([
-    usersStore.getAllUsers({ light: true, checkedCaсhе: false }),
+    usersStore.getAllUsers({ light: true, checkedCache: false }),
     setTypeOperation()
   ]);
 

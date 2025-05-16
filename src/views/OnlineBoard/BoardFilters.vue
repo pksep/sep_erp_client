@@ -122,6 +122,9 @@ const route = useRoute();
 const userStore = useUsersStore();
 
 const emit = defineEmits(['unmount']);
+
+const randomUUID = () => uuidv4();
+
 const state = reactive<IStateBoardFilter>({
   operationModalKey: null,
   keyModalUser: null,
@@ -153,8 +156,6 @@ const state = reactive<IStateBoardFilter>({
   shipmentsCustomer: [OrderTypeEnum.sclad, OrderTypeEnum.buyer],
   userInformation: null
 });
-
-const randomUUID = () => uuidv4();
 
 const unmountWorkingOperation = oper => {
   state.filterObject.typeOperationId = oper?.id || null;

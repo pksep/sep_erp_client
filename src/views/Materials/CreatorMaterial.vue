@@ -82,7 +82,7 @@
           </div>
         </section>
         <section class="editor__additional">
-          <div class="editor__characteristic">
+          <div class="editor__characteristic" v-if="state.showCharacteristics">
             <h3 class="editor__headings">Характеристики</h3>
             <CharacteristicsMaterial v-model="state.characteristics" />
           </div>
@@ -344,6 +344,7 @@ const state = reactive({
       shortName: 'm2'
     }
   },
+  showCharacteristics: false,
   hashObjet: {},
   idWithThisName: -1,
   getLinkId: computed(() => materialStore.getLinkId),
@@ -391,6 +392,18 @@ const unmountProviderModal = (res): void => {
   state.obj.providers = res;
 };
 
+watch(
+  () => state.obj?.unitsMeasurement,
+  () => {
+    if (state.obj?.unitsMeasurement.every(u => !u.used)) {
+      setTimeout(() => {
+        state.obj.unitsMeasurement[0].used = true;
+      }, 100);
+    }
+  },
+  { deep: true }
+);
+
 const removeProvider = (providerId: number): void => {
   state.obj.providers = state.obj.providers.filter(
     provider => provider.id !== providerId
@@ -423,6 +436,7 @@ const clickMaterialSubtype = (
   subtype: ModelSubtypeMaterial & { type: any }
 ) => {
   if (!state.editedParent && props.action !== ActionsEnum.create) return;
+  state.showCharacteristics = subtype.instance_type === 1;
   state.subtypeMaterial = subtype;
   state.typeMaterial = subtype.type;
   state.obj.parentId = subtype.id;
@@ -441,6 +455,7 @@ const handleChangeParent = () => {
 
   if (state.editedParent) {
     state.obj.name = state.getOneMaterial.name;
+    setDefaultCharacteristics();
   }
 
   state.typeMaterial = null;
@@ -450,6 +465,7 @@ const handleChangeParent = () => {
   }
 
   state.editedParent = !state.editedParent;
+  state.showCharacteristics = state.obj.typeMaterial?.instance_type === 1;
 };
 
 const checkNameUniq = async () => {
@@ -466,6 +482,7 @@ const checkNameUniq = async () => {
 const isCharactersticsFilled = (): boolean => {
   for (const characteristicKey of Object.keys(state.characteristics)) {
     if (
+      state.showCharacteristics &&
       state.characteristics[characteristicKey].used &&
       state.characteristics[characteristicKey].znach <= 0
     ) {
@@ -530,23 +547,7 @@ const save = async (): Promise<void> => {
   state.formData = null;
 };
 
-const addProvider = () => {
-  state.modals.showProvider = true;
-};
-
-watch(
-  () => state.obj?.unitsMeasurement,
-  () => {
-    if (state.obj?.unitsMeasurement.every(u => !u.used)) {
-      setTimeout(() => {
-        state.obj.unitsMeasurement[0].used = true;
-      }, 100);
-    }
-  },
-  { deep: true }
-);
-
-onMounted(async () => {
+const setDefaultCharacteristics = () => {
   state.obj = Object.assign(obj.value, {});
   if (obj.value['characteristics']) {
     state.characteristics = obj.value['characteristics'];
@@ -556,7 +557,19 @@ onMounted(async () => {
       if (state.obj.typeMaterial.characteristics[key]?.znach === 'permanent')
         state.characteristics[key].used = true;
     });
+
+    if (state.obj.typeMaterial?.instance_type === 1) {
+      state.showCharacteristics = true;
+    }
   }
+};
+
+const addProvider = (): void => {
+  state.modals.showProvider = true;
+};
+
+onMounted(async () => {
+  setDefaultCharacteristics();
 });
 </script>
 
