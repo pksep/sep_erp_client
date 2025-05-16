@@ -82,42 +82,42 @@
                   data-testid="ModalShipmentsToIzed-Thead-RowBuyers"
                 >
                   <YTableTh
-                    class="modal-shipments-to-ized__th"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
                     data-testid="ModalShipmentsToIzed-Thead-Order"
                   >
                     {{ $t('orderList.table.headers.number') }}
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
                     data-testid="ModalShipmentsToIzed-Thead-DateOrder"
                   >
                     {{ $t('orderList.table.headers.dateOrder') }}
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
                     data-testid="ModalShipmentsToIzed-Thead-DateByShipments"
                   >
                     {{ $t('orderList.table.headers.dateUrgency') }}
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
                     data-testid="ModalShipmentsToIzed-Thead-DatePlanShipping"
                   >
                     {{ $t('orderList.table.headers.datePlane') }}
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
                     data-testid="ModalShipmentsToIzed-Thead-ColvoOrder"
                   >
                     {{ $t('orderList.table.headers.countProduct') }}
                   </YTableTh>
 
                   <YTableTh
-                    class="modal-shipments-to-ized__th"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_customer"
                     data-testid="ModalShipmentsToIzed-Thead-DeficitOrder"
                   >
                     {{ $t('orderList.table.headers.deficit') }}
@@ -211,25 +211,25 @@
                   data-testid="ModalShipmentsToIzed-Thead-RowSclad"
                 >
                   <YTableTh
-                    class="modal-shipments-to-ized__th"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
                     data-testid="ModalShipmentsToIzed-TheadSclad-Number"
                   >
                     {{ $t('orderList.table.headers.number') }}
                   </YTableTh>
                   <YTableTh
-                    class="modal-shipments-to-ized__th"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
                     data-testid="ModalShipmentsToIzed-TheadSclad-Date"
                   >
                     {{ $t('orderList.table.headers.dateOrder') }}
                   </YTableTh>
                   <YTableTh
-                    class="modal-shipments-to-ized__th"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
                     data-testid="ModalShipmentsToIzed-TheadSclad-Colvo"
                   >
                     {{ $t('orderList.table.headers.countProduct') }}
                   </YTableTh>
                   <YTableTh
-                    class="modal-shipments-to-ized__th"
+                    class="modal-shipments-to-ized__th modal-shipments-to-ized__th_storage"
                     data-testid="ModalShipmentsToIzed-TheadSclad-Capitalized"
                   >
                     {{ $t('orderList.table.headers.arrivedOnOrder') }}
@@ -303,7 +303,7 @@
             v-else
             data-testid="ModalShipmentsToIzed-noOrdersSclad"
           >
-            {{ $t('orderList.empty.orderd') }}
+            {{ $t('orderList.empty.order') }}
           </span>
         </div>
 
@@ -328,25 +328,25 @@
                 data-testid="ModalShipmentsToIzed-ProductionTask-Row"
               >
                 <YTableTh
-                  class="modal-shipments-to-ized__th"
+                  class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                   data-testid="ModalShipmentsToIzed-ProductionTask-Row-Number"
                 >
                   {{ $t('orderList.table.headers.number') }}
                 </YTableTh>
                 <YTableTh
-                  class="modal-shipments-to-ized__th"
+                  class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                   data-testid="ModalShipmentsToIzed-ProductionTask-Row-Date"
                 >
                   {{ $t('orderList.table.headers.dateCreate') }}
                 </YTableTh>
                 <YTableTh
-                  class="modal-shipments-to-ized__th"
+                  class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                   data-testid="ModalShipmentsToIzed-ProductionTask-Row-Colvo"
                 >
                   {{ $t('orderList.table.headers.countTask') }}
                 </YTableTh>
                 <YTableTh
-                  class="modal-shipments-to-ized__th"
+                  class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                   data-testid="ModalShipmentsToIzed-ProductionTask-Row-Capitalized"
                 >
                   {{ $t('orderList.table.headers.pz') }}
@@ -661,5 +661,48 @@ th.modal-shipments-to-ized__th {
   height: 66px;
 
   --th-horizontal-padding: 8px;
+}
+
+.modal-shipments-to-ized__th_customer {
+  width: 110px;
+}
+.modal-shipments-to-ized__th_customer:nth-child(1) {
+  width: 148px;
+}
+
+.modal-shipments-to-ized__th_customer:last-child {
+  width: 108px;
+}
+
+.modal-shipments-to-ized__th_storage:nth-child(1) {
+  width: 170px;
+}
+
+.modal-shipments-to-ized__th_storage:nth-child(1) {
+  width: 110px;
+}
+
+.modal-shipments-to-ized__th_storage:nth-child(1) {
+  width: 213px;
+}
+
+.modal-shipments-to-ized__th_storage:nth-child(1) {
+  width: 205px;
+}
+
+.modal-shipments-to-ized__th_task:nth-child(1) {
+  width: 178px;
+}
+
+.modal-shipments-to-ized__th_task:nth-child(2) {
+  width: 130px;
+}
+
+.modal-shipments-to-ized__th_task:nth-child(3) {
+  width: 190px;
+}
+
+.modal-shipments-to-ized__th_task:nth-child(4) {
+  width: 198px;
 }
 </style>

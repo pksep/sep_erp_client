@@ -7,6 +7,8 @@
         <OrderFilter
           class="deficit-izd__order-filter"
           data-testid="DeficitIzd-Main-OrderFilter"
+          @unmount-select="unmountSelectOrderFilter"
+          @unmount-type="unmountChangeTypeOrderFilter"
         />
 
         <div class="deficit-izd__filters" data-testid="DeficitIzd-Main-Filters">
@@ -16,7 +18,7 @@
             :selected-values="[state.selectEnumStatus]"
             :title="`${$t('deficit.izd.filters.titles.status')}:`"
             data-testid="DeficitIzd-Main-Filters-Status"
-            @change="value => selectFilter('selectEnumStatus', value)"
+            @change="value => unmountSelectFilter('selectEnumStatus', value)"
           />
 
           <YFilterTag
@@ -25,7 +27,7 @@
             :selected-values="[state.selectEnumDeficit]"
             :title="`${$t('deficit.izd.filters.titles.deficit')}:`"
             data-testid="DeficitIzd-Main-Filters-Deficit"
-            @change="value => selectFilter('selectEnumDeficit', value)"
+            @change="value => unmountSelectFilter('selectEnumDeficit', value)"
           />
         </div>
 
@@ -99,13 +101,14 @@ import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation.vue';
-import { reactive, watch, computed, onBeforeMount, onBeforeUnmount } from 'vue';
+import { reactive, computed, onBeforeMount, onBeforeUnmount } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
 import {
   EntityTypes,
   IzdType,
   ModelProductDeficit,
+  OrderTypeEnum,
   enumDeficit,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
@@ -120,8 +123,7 @@ const authStore = useAuthStore();
 const {
   fetchProductDeficit,
   callPagination,
-  state: stateDeficitIzdTable,
-  clearPagination
+  state: stateDeficitIzdTable
 } = useDeficitIzdTable({
   decorators: {
     fetch: <T extends (...args: any[]) => Promise<any>>(func: T) => {
@@ -213,36 +215,52 @@ const state = reactive({
   isShowShipments: false
 });
 
-const unmountSelect = (ids: ModelProductDeficit[]): void => {
-  state.toProductionArr = ids;
+// Выбор дефицита
+const unmountSelect = (products: ModelProductDeficit[]): void => {
+  state.toProductionArr = products;
 };
 
+// Скролл таблицы
 const unmountScroll = async (event: Event): Promise<void> => {
   callPagination(event);
 };
 
+// Ввод поиска
 const unmountSearch = async (value: string): Promise<void> => {
   stateDeficitIzdTable.searchString = value;
 };
 
+// Открытие модального окна примечания
 const unmountOpenDescription = (description: string): void => {
   state.showDescriptionModal = true;
   state.description = description;
 };
 
+// Открытия модального окна списка заказов
 const unmountOpenOrder = (id: number): void => {
   state.typeForShipment = EntityTypes.product;
   state.idForSchipment = id;
   state.shipmentKey = random(1, 999);
 };
 
+// Откытие модального окна изделия
 const unmountOpenProduct = (id: number): void => {
   state.parametrsProduct = id;
   state.productModalKey = random(1, 999);
 };
 
+// Закрытие модально окна "Запустить в производство"
 const unmountCloseStartModal = (): void => {
   state.isShowStartModal = false;
+};
+
+// Получение id выбранных заказов в фильтре заказа
+const unmountSelectOrderFilter = (ids: number[]): void => {
+  stateDeficitIzdTable.entityIds = ids;
+};
+// Смена типа в фильтре заказов
+const unmountChangeTypeOrderFilter = (type: OrderTypeEnum): void => {
+  stateDeficitIzdTable.typeEntity = type;
 };
 
 // Меняем параметры с учетом заказа
@@ -252,25 +270,22 @@ const unmountStartProduction = (data: ModelProductDeficit) => {
     el.production_ordered += Number(el?.my_kolvo) || 0;
   });
 };
-watch(
-  () => state.selectEnumStatus,
-  async (newValue, oldValue) => {
-    if (newValue !== oldValue) {
-      clearPagination();
-      await fetchProductDeficit();
-    }
-  }
-);
 
-watch(
-  () => state.selectEnumDeficit,
-  async (newValue, oldValue) => {
-    if (newValue !== oldValue) {
-      clearPagination();
-      await fetchProductDeficit();
+// выбор в фильтре тега
+const unmountSelectFilter = (
+  select: string,
+  value: statusWorkingsDeficit | enumDeficit
+): void => {
+  if (value.length > 0) {
+    stateDeficitIzdTable[select] = value[0];
+  } else {
+    if (Object.values(enumDeficit).some(val => val === value)) {
+      stateDeficitIzdTable[select] = enumDeficit.all;
+    } else {
+      stateDeficitIzdTable[select] = statusWorkingsDeficit.all;
     }
   }
-);
+};
 
 const handlePutIntoProduction = () => {
   if (!state.toProductionArr.length)
@@ -281,24 +296,6 @@ const handlePutIntoProduction = () => {
   };
 
   state.isShowStartModal = true;
-};
-const selectFilter = (
-  select: string,
-  value: statusWorkingsDeficit | enumDeficit
-): void => {
-  if (value.length > 0) {
-    state[select] = value[0];
-  } else {
-    if (Object.values(enumDeficit).some(val => val === value)) {
-      state[select] = enumDeficit.all;
-    } else {
-      state[select] = statusWorkingsDeficit.all;
-    }
-  }
-  clearPagination();
-  fetchProductDeficit().catch(error => {
-    console.error(error);
-  });
 };
 
 onBeforeMount(async () => {
@@ -311,54 +308,9 @@ onBeforeUnmount(() => {
 });
 </script>
 <style scoped>
-.table_block {
-  display: flex;
-  gap: 4px;
+:global(body) {
+  overflow-x: hidden;
 }
-.block {
-  padding: 5px;
-}
-.block .btn {
-  margin: 0px;
-}
-.header_block {
-  display: flex;
-  align-items: center;
-}
-th {
-  font-size: 11px;
-}
-td {
-  padding: 0px;
-}
-
-.min_width-120 {
-  word-break: normal;
-  hyphens: auto;
-  width: 120px;
-}
-
-.scroll-table {
-  user-select: none;
-  width: 100%;
-  height: 67vh;
-  overflow: scroll;
-}
-
-.fixed_table_85 {
-  position: sticky;
-  top: 0px;
-  background: #b6b6b6;
-}
-
-.deficit-izd__filterTable {
-  width: 463px;
-  flex-shrink: 0;
-  --order-filter-table-height: calc(100vh - 384px);
-}
-
-/*  */
-
 .deficit-izd {
   width: 100%;
 }

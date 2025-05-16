@@ -647,8 +647,9 @@ div.deficit-izd-table__tooltip {
   justify-content: center;
 }
 
-.deficit-izd-table__search {
-  transition: all 0.2s ease;
+div.deficit-izd-table__search {
+  max-width: 590px;
+  height: 40px !important;
 }
 
 .deficit-izd-table__row:nth-child(2n) {

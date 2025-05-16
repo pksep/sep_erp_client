@@ -1,9 +1,12 @@
 import { useProductStore } from '@/stores/product';
+import { useShipmentStore } from '@/stores/shipments';
+import { useStockOrderStore } from '@/stores/stock-order';
 import { handleScroll } from '@/utils/pagination';
 import {
   enumDeficit,
   IResponseRowsPagination,
   ModelProductDeficit,
+  OrderTypeEnum,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
@@ -18,45 +21,82 @@ export const useDeficitIzdTable = (options?: {
   };
 }) => {
   const productStore = useProductStore();
+  const shipmentStore = useShipmentStore();
+  const stockStore = useStockOrderStore();
 
   const state = reactive<{
     isScrolling: boolean;
     selectEnumDeficit: enumDeficit;
     selectEnumStatus: statusWorkingsDeficit;
-    shipmentId: null | number;
-    productIds: [];
+    entityIds: number[];
     searchString: string;
     page: number;
+    typeEntity: OrderTypeEnum;
   }>({
     isScrolling: false,
     page: 0,
-    productIds: [],
     searchString: '',
     selectEnumDeficit: enumDeficit.all,
     selectEnumStatus: statusWorkingsDeficit.all,
-    shipmentId: null
+    entityIds: [],
+    typeEntity: OrderTypeEnum.buyer
   });
 
   const { allProductsCount, allProduct } = storeToRefs(productStore);
 
   watch(
-    () => state.searchString,
+    [
+      () => state.searchString,
+      () => state.typeEntity,
+      () => state.selectEnumDeficit,
+      () => state.selectEnumStatus,
+      () => state.entityIds
+    ],
     async () => {
       clearPagination();
       await fetchProductDeficit();
     }
   );
 
+  watch(
+    () => state.typeEntity,
+    async () => {
+      clearPagination();
+      state.entityIds = [];
+      await fetchProductDeficit();
+    }
+  );
+
   const fetchProductDeficit =
     async (): Promise<IResponseRowsPagination<ModelProductDeficit> | null> => {
+      let productIds = [];
+      let shipmentsIds = [];
+
+      if (state.typeEntity === OrderTypeEnum.buyer) {
+        productIds = shipmentStore.getShipments
+          .filter(
+            shipment =>
+              state.entityIds.includes(shipment.id) && shipment.product
+          )
+          .map(shipment => shipment.product.id);
+
+        shipmentsIds = state.entityIds;
+      } else if (state.typeEntity === OrderTypeEnum.sclad) {
+        productIds = stockStore.getStockOrders
+          .filter(
+            stock =>
+              state.entityIds.includes(stock.id) && stock.items.product_id
+          )
+          .map(stock => stock.items.product_id);
+      }
       // функция запроса данных
       const func =
         async (): Promise<IResponseRowsPagination<ModelProductDeficit> | null> => {
           const res = await productStore.fetchDeficit({
             stautsWorking: state.selectEnumStatus,
             statusDeficit: state.selectEnumDeficit,
-            shipmentId: state.shipmentId,
-            productIds: state.productIds,
+            shipmentIds: shipmentsIds,
+            productIds: productIds,
             searchString: state.searchString,
             page: state.page
           });
@@ -109,10 +149,19 @@ export const useDeficitIzdTable = (options?: {
     return func();
   };
 
+  const resetFilters = (): void => {
+    clearPagination();
+    state.searchString = '';
+    state.selectEnumDeficit = enumDeficit.all;
+    state.selectEnumStatus = statusWorkingsDeficit.all;
+    state.entityIds = [];
+  };
+
   return {
     state,
     fetchProductDeficit,
     callPagination,
-    clearPagination
+    clearPagination,
+    resetFilters
   };
 };
