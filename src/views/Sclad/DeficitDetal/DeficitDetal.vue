@@ -1,4 +1,122 @@
 <template>
+  <BasePage class="deficit-izd" data-testid="DeficitIzd">
+    <template #title>{{ $t('sclad.partsDeficit') }}</template>
+
+    <template #default>
+      <main class="deficit-izd__content" data-testid="DeficitIzd-Main">
+        <OrderFilter
+          class="deficit-izd__order-filter"
+          data-testid="DeficitIzd-Main-OrderFilter"
+          :subtype-entity="[IzdType.detal]"
+          @unmount-select="unmountSelectOrderFilter"
+          @unmount-type="unmountChangeTypeOrderFilter"
+        />
+
+        <div class="deficit-izd__filters" data-testid="DeficitIzd-Main-Filters">
+          <YFilterTag
+            class="deficit-izd__filter-tag"
+            :options="state.statusWorkings"
+            :selected-values="[state.selectEnumStatus]"
+            :title="`${$t('deficit.izd.filters.titles.status')}:`"
+            data-testid="DeficitIzd-Main-Filters-Status"
+            @change="value => unmountSelectFilter('selectEnumStatus', value)"
+          />
+
+          <YFilterTag
+            class="deficit-izd__filter-tag"
+            :options="state.enumDeficit"
+            :selected-values="[state.selectEnumDeficit]"
+            :title="`${$t('deficit.izd.filters.titles.deficit')}:`"
+            data-testid="DeficitIzd-Main-Filters-Deficit"
+            @change="value => unmountSelectFilter('selectEnumDeficit', value)"
+          />
+        </div>
+
+        <DeficitDetalTable
+          :detals="state.allDetal"
+          class="deficit-izd__table"
+          data-testid="DeficitIzd-Main-Table"
+          @unmount-select="unmountSelect"
+          @unmount-scroll="unmountScroll"
+          @unmount-search="unmountSearch"
+          @unmount-open-description="unmountOpenDescription"
+          @unmount-open-order="unmountOpenOrder"
+          @unmount-open-product="unmountOpenProduct"
+        />
+
+        <div class="deficit-izd__footer" data-testid="DeficitIzd-Main-Footer">
+          <YButton
+            class="deficit-izd__button"
+            data-testid="DeficitIzd-Main-Footer-Button-IntoProduction"
+          >
+            Запустить в производство
+          </YButton>
+        </div>
+      </main>
+
+      <ModalDescription
+        @close="state.showDescriptionModal = false"
+        :open="state.showDescriptionModal"
+        :parametrs="state.description"
+        :data-testid="`DeficitIzd-ModalDescription`"
+      />
+      <ModalShipmentsToIzed
+        :id="state.idForSchipment"
+        :type="state.typeForShipment"
+        v-if="state.shipmentKey"
+        :key="state.shipmentKey"
+        :acess="state.hasAcess"
+        :data-testid="`DeficitIzd-ModalShipmentsToIzed${state.idForSchipment}`"
+      />
+      <ModalStartProduction
+        :open="state.isShowStartModal"
+        :parametrs="state.parametrs"
+        :data-testid="`DeficitIzd-ModalStartProduction`"
+        @unmount="unmountStartProduction"
+        @unmount-close="unmountCloseStartModal"
+      />
+
+      <ModalStartProduction
+        v-if="state.parametrs"
+        :key="state.startProductionModalKey"
+        :acess="state.hasAcess"
+        :parametrs="state.parametrs"
+        @unmount="unmount_start_production"
+        :data-testid="`DeficitDetal-ModalStartProduction${state.startProductionModalKey}`"
+      />
+      <ModalDetal
+        v-if="state.parametrs_detal"
+        @unmount="state.parametrs_detal = null"
+        :id="state.parametrs_detal"
+        :data-testid="`DeficitDetal-ModalDetal${state.parametrs_detal}`"
+      />
+      <ModalShipmentsToIzed
+        :id="state.idForSchipment"
+        :type="state.typeForShipment"
+        v-if="state.shipmentKey"
+        :key="state.shipmentKey"
+        :acess="state.hasAcess"
+        :data-testid="`DeficitDetal-ModalShipmentsToIzed${state.shipmentKey}`"
+      />
+      <ModalTechProcess
+        v-if="state.techProcessID"
+        :key="state.techProcessKey"
+        :entity-id="state.select_izd?.id"
+        :entity-type="IzdType.detal"
+        @unmount="unmount_tech_process"
+        :techProcessID="state.techProcessID"
+        :data-testid="`DeficitDetal-ModalTechProcess${state.techProcessID}`"
+      />
+      <ModalNeedShipmentsToSclad
+        :id="state.select_izd.id"
+        :key="state.modal_need_ship_key"
+        :type="IzdType.detal"
+        v-if="state.modal_need_ship_key && state.select_izd"
+        :data-testid="`DeficitDetal-ModalTechProcess${state.select_izd.id}`"
+      />
+      <Loader v-if="state.loader" data-testid="DeficitIzd-Loader" />
+    </template>
+  </BasePage>
   <div data-testid="DeficitDetal">
     <h3 data-testid="DeficitDetal-Title">Дефицит Деталей</h3>
     <div data-testid="DeficitDetal-Block-Header">
@@ -602,6 +720,7 @@ import {
   enumDeficit,
   IzdType,
   ModelShipments,
+  OrderTypeEnum,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 import {
@@ -609,6 +728,9 @@ import {
   EntityTypes,
   lessPlusNum
 } from '@sep-erp-server/zod-shared';
+import DeficitDetalTable from '@/components/Sclad/DeficitDetal/DeficitDetalTable.vue';
+import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
@@ -623,7 +745,7 @@ const state = reactive({
   showDescriptionModal: false,
 
   parametrs: null,
-
+  isShowStartModal: false,
   description: '',
 
   selectShipment: [],
@@ -665,6 +787,62 @@ const state = reactive({
 });
 
 const shipmentListRef = ref(null);
+
+// Выбор дефицита
+const unmountSelect = (products: any[]): void => {
+  console.log(products);
+};
+
+// Скролл таблицы
+const unmountScroll = async (event: Event): Promise<void> => {
+  console.log(event);
+};
+
+// Ввод поиска
+const unmountSearch = async (value: string): Promise<void> => {
+  console.log(value);
+};
+
+// Открытие модального окна примечания
+const unmountOpenDescription = (description: string): void => {
+  state.showDescriptionModal = true;
+  state.description = description;
+};
+
+// Открытия модального окна списка заказов
+const unmountOpenOrder = (id: number): void => {
+  console.log(id);
+};
+
+// Откытие модального окна изделия
+const unmountOpenProduct = (id: number): void => {
+  console.log(id);
+};
+
+// Закрытие модально окна "Запустить в производство"
+const unmountCloseStartModal = (): void => {};
+
+// Получение id выбранных заказов в фильтре заказа
+const unmountSelectOrderFilter = (ids: number[]): void => {
+  console.log(ids);
+};
+// Смена типа в фильтре заказов
+const unmountChangeTypeOrderFilter = (type: OrderTypeEnum): void => {
+  console.log(type);
+};
+
+// Меняем параметры с учетом заказа
+const unmountStartProduction = (data: any) => {
+  console.log(data);
+};
+
+// выбор в фильтре тега
+const unmountSelectFilter = (
+  select: string,
+  value: statusWorkingsDeficit | enumDeficit
+): void => {
+  console.log(select, value);
+};
 
 watch(
   () => state.selectEnumStatus,
@@ -926,5 +1104,63 @@ th {
   position: sticky;
   top: 0px;
   background: #b6b6b6;
+}
+
+:global(body) {
+  overflow-x: hidden;
+}
+.deficit-izd {
+  width: 100%;
+}
+.deficit-izd__content {
+  width: 100%;
+  display: grid;
+  gap: 15px 10px;
+  grid-template-columns: 382px auto;
+  grid-template-rows: 44px auto;
+  grid-template-areas:
+    'order filter'
+    'table table'
+    'footer footer';
+}
+
+.deficit-izd:has(.order-filter_open) .deficit-izd__content {
+  grid-template-areas:
+    'order filter'
+    'order table'
+    'footer footer';
+}
+
+.deficit-izd__order-filter {
+  grid-area: order;
+  --order-filter-table-height: calc(100vh - 326px);
+}
+
+.deficit-izd__filters {
+  display: flex;
+  gap: 10px;
+}
+
+.deficit-izd__filter-tag {
+  grid-area: filter;
+}
+
+.deficit-izd__table {
+  width: 100%;
+  height: calc(100vh - 273px);
+  padding: 10px;
+  overflow: auto;
+  grid-area: table;
+  background-color: var(--white);
+}
+
+.deficit-izd__footer {
+  grid-area: footer;
+  display: flex;
+  justify-content: flex-end;
+}
+
+button.deficit-izd__button {
+  padding: 11.5px 13px;
 }
 </style>

@@ -1,7 +1,8 @@
 import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
-  EnumRequisitesUserType
+  EnumRequisitesUserType,
+  IzdType
 } from '@sep-erp-server/zod-shared';
 
 export default {
@@ -279,6 +280,125 @@ export default {
           buyer: 'Buyer'
         }
       }
+    }
+  },
+  orderList: {
+    title: 'Order list',
+    table: {
+      headers: {
+        number: '№ Order',
+        dateOrder: 'Order date',
+        dateUrgency: 'Date by urgency',
+        datePlane: 'Scheduled shipment date',
+        countProduct: 'Number of items per order',
+        countTask: 'Number per order',
+        deficit: 'Deficit per order',
+        arrivedOnOrder: 'Arrived on order',
+        pz: 'made in PZ',
+        dateCreate: 'Create date'
+      }
+    },
+    info: {
+      cbed: 'For assembly',
+      detal: 'For detal',
+      product: 'For product',
+      material: 'For material',
+      designation: 'Designation',
+      demandByStorageOrder: 'Storage order demand',
+      quantityInStock: 'Quantity in storage'
+    },
+    blockTitle: {
+      customerOrder: 'Customer order',
+      storageOrder: 'Storage order',
+      productionTasks: 'Production tasks'
+    },
+    totals: {
+      total: 'Total',
+      totalByOrders: 'Total by orders',
+      remaining: 'Remaining to do'
+    },
+
+    empty: {
+      order: 'Заказов нет',
+      tasks: 'Производственных заданий нет'
+    }
+  },
+  deficit: {
+    izd: {
+      filters: {
+        titles: {
+          status: 'Status',
+          deficit: 'Deficit'
+        }
+      },
+      table: {
+        headers: {
+          designation: 'Designation',
+          article: 'Article',
+          name: 'Name',
+          dateUrgency: 'Date by urgency',
+          datePlane: 'Sheduled shipment date',
+          deficit: 'Deficit',
+          orderDemand: 'Customer order demand',
+          balance: 'Balance',
+          status: 'Status',
+          minBalance: 'Min. balance',
+          recommendedBalance: 'Rec. balance',
+          standartTimePerUnit: 'Time standart per unit',
+          count: 'My Quantity',
+          orderFromProduction: 'Order from production',
+          realBalance:
+            'Actual balance taking into account planned shipments and planned production'
+        },
+        search: {
+          placeholder: 'Search by order number, article or name'
+        },
+        tooltip: {
+          orderDemand: 'Customer order demand',
+          minBalance: 'Minimum balance',
+          recommendedBalance: 'Recommended balance',
+          count: 'Quantity (def.=recommended quantity)',
+          realBalance:
+            'Actual balance taking into account planned shipments and planned production',
+          orderNote: 'Order, note'
+        },
+        actions: {
+          order: 'Order',
+          note: 'Note'
+        },
+        status: {
+          removed: 'Removed',
+          shipped: 'Shipped',
+          overdue: 'Overdue'
+        }
+      }
+    }
+  },
+  startProduction: {
+    title: 'Put into productin',
+    table: {
+      headers: {
+        type: 'Type',
+        designation: 'Designation',
+        name: 'Name',
+        quantityByCustomerOrders: 'Quantity by customer orders',
+        recommendationForOrdering: 'Recommendation for ordering',
+        myQuantity: 'My quantity'
+      },
+      placeholder: 'Search by number order',
+      types: {
+        [IzdType.cbed]: 'Assembly',
+        [IzdType.detal]: 'Detal',
+        [IzdType.product]: 'Product'
+      }
+    },
+    blockTitle: {
+      complectation: 'Complectation',
+      description: 'Description/Designation'
+    },
+    buttons: {
+      cancel: 'Cancel',
+      intoProduction: 'Into production'
     }
   }
 };

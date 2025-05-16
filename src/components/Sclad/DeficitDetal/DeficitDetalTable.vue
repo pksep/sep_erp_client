@@ -1,0 +1,770 @@
+<template>
+  <YTableNew class="deficit-detal-table" @unmount-scroll="unmountScroll">
+    <template #head>
+      <YHeadTableRowNew
+        class="deficit-detal-table__head-row"
+        data-testid="DeficitIzdTable-HeadRow"
+      >
+        <YTableTh
+          class="deficit-detal-table__th"
+          data-testid="DeficitIzdTable-HeadRow-TotalCheckbox"
+        >
+          <div
+            class="deficit-detal-table__wrapper"
+            data-testid="DeficitIzdTable-HeadRow-TotalCheckbox-Wrapper"
+          >
+            <YCheckbox
+              size="small"
+              v-model="state.isAllSelect"
+              class="deficit-detal-table__checkbox"
+              data-testid="DeficitIzdTable-HeadRow-TotalCheckbox-Wrapper-Checkbox"
+              @change="handleChangeAllSelect"
+            />
+          </div>
+        </YTableTh>
+
+        <YTableTh
+          class="deficit-detal-table__th"
+          data-testid="DeficitIzdTable-HeadRow-Actions"
+        />
+
+        <YTableTh
+          class="deficit-detal-table__th"
+          data-testid="DeficitIzdTable-HeadRow-Number"
+          >№</YTableTh
+        >
+
+        <YTableTh
+          class="deficit-detal-table__th"
+          data-testid="DeficitIzdTable-HeadRow-Designation"
+        >
+          {{ $t('deficit.detal.table.headers.designation') }}
+        </YTableTh>
+
+        <YTableTh
+          class="deficit-detal-table__th"
+          data-testid="DeficitIzdTable-HeadRow-Name"
+        >
+          {{ $t('deficit.detal.table.headers.name') }}
+        </YTableTh>
+
+        <YTableTh
+          class="deficit-detal-table__th"
+          data-testid="DeficitIzdTable-HeadRow-DateUrgency"
+        >
+          {{ $t('deficit.detal.table.headers.dateUrgency') }}
+        </YTableTh>
+
+        <YTableTh
+          class="deficit-detal-table__th"
+          data-testid="DeficitIzdTable-HeadRow-datePlane"
+        >
+          {{ $t('deficit.detal.table.headers.datePlane') }}
+        </YTableTh>
+
+        <YTableTh
+          class="deficit-detal-table__th"
+          data-testid="DeficitIzdTable-HeadRow-Deficit"
+        >
+          {{ $t('deficit.detal.table.headers.deficit') }}
+        </YTableTh>
+
+        <YTableTh
+          class="deficit-detal-table__th"
+          data-testid="DeficitIzdTable-HeadRow-OrderDemand"
+        >
+          <YTooltip
+            class="deficit-detal-table__tooltip"
+            position="top-left"
+            :hint="$t('deficit.detal.table.tooltip.orderDemand')"
+            data-testid="DeficitIzdTable-HeadRow-OrderDemand-Tooltip"
+          >
+            {{ $t('deficit.detal.table.headers.orderDemand') }}
+          </YTooltip>
+        </YTableTh>
+
+        <YTableTh
+          class="deficit-detal-table__th"
+          data-testid="DeficitIzdTable-HeadRow-Balance"
+        >
+          {{ $t('deficit.detal.table.headers.balance') }}
+        </YTableTh>
+
+        <YTableTh
+          class="deficit-detal-table__th"
+          data-testid="DeficitIzdTable-HeadRow-takingIntoAccountCbedAndProduct"
+        >
+          {{
+            $t('deficit.detal.table.headers.takingIntoAccountCbedAndProduct')
+          }}
+        </YTableTh>
+
+        <YTableTh
+          class="deficit-detal-table__th"
+          data-testid="DeficitIzdTable-HeadRow-Status"
+        >
+          {{ $t('deficit.detal.table.headers.status') }}
+        </YTableTh>
+
+        <YTableTh
+          class="deficit-detal-table__th"
+          data-testid="DeficitIzdTable-HeadRow-MinBalance"
+        >
+          <YTooltip
+            class="deficit-detal-table__tooltip"
+            position="top-left"
+            :hint="$t('deficit.detal.table.tooltip.minBalance')"
+            data-testid="DeficitIzdTable-HeadRow-MinBalance-Tooltip"
+          >
+            {{ $t('deficit.detal.table.headers.minBalance') }}
+          </YTooltip>
+        </YTableTh>
+
+        <YTableTh
+          class="deficit-detal-table__th"
+          data-testid="DeficitIzdTable-HeadRow-ReccomendendBalance"
+        >
+          <YTooltip
+            class="deficit-detal-table__tooltip"
+            position="top-left"
+            :hint="$t('deficit.detal.table.tooltip.recommendedBalance')"
+            data-testid="DeficitIzdTable-HeadRow-recommendendBalance-Tooltip"
+          >
+            {{ $t('deficit.detal.table.headers.recommendedBalance') }}
+          </YTooltip>
+        </YTableTh>
+
+        <YTableTh
+          class="deficit-detal-table__th"
+          data-testid="DeficitIzdTable-HeadRow-CNC"
+        >
+          {{ $t('deficit.detal.table.headers.CNC') }}
+        </YTableTh>
+
+        <YTableTh
+          class="deficit-detal-table__th"
+          data-testid="DeficitIzdTable-HeadRow-StandartTimePerUnit"
+        >
+          {{ $t('deficit.detal.table.headers.standartTimePerUnit') }}
+        </YTableTh>
+
+        <YTableTh
+          class="deficit-detal-table__th"
+          data-testid="DeficitIzdTable-HeadRow-Count"
+        >
+          <YTooltip
+            class="deficit-detal-table__tooltip"
+            position="top-left"
+            :hint="$t('deficit.detal.table.tooltip.count')"
+            data-testid="DeficitIzdTable-HeadRow-Count-Tooltip"
+          >
+            {{ $t('deficit.detal.table.headers.count') }}
+          </YTooltip>
+        </YTableTh>
+
+        <YTableTh
+          class="deficit-detal-table__th"
+          data-testid="DeficitIzdTable-HeadRow-OrderFromProduction"
+        >
+          {{ $t('deficit.detal.table.headers.orderFromProduction') }}
+        </YTableTh>
+
+        <YTableTh
+          class="deficit-detal-table__th"
+          data-testid="DeficitIzdTable-HeadRow-deficitTakingIntoAccount"
+        >
+          {{ $t('deficit.detal.table.headers.deficitTakingIntoAccount') }}
+        </YTableTh>
+
+        <YTableTh
+          class="deficit-detal-table__th"
+          data-testid="DeficitIzdTable-HeadRow-RealBalance"
+        >
+          <YTooltip
+            class="deficit-detal-table__tooltip"
+            position="top-right"
+            :hint="$t('deficit.detal.table.tooltip.realBalance')"
+            data-testid="DeficitIzdTable-HeadRow-RealBalance-Tooltip"
+          >
+            {{ $t('deficit.detal.table.headers.realBalance') }}
+          </YTooltip>
+        </YTableTh>
+      </YHeadTableRowNew>
+    </template>
+
+    <template #search>
+      <YSearch
+        :placeholder="$t('deficit.detal.table.search.placeholder')"
+        class="deficit-detal-table__search"
+        v-model="state.seartchString"
+        data-testid="DeficitIzdTable-Search"
+      />
+    </template>
+
+    <template #body>
+      <YTableRowNew
+        v-for="(detal, idx) in state.detals"
+        :key="detal.id"
+        class="deficit-detal-table__row"
+        data-testid="DeficitIzdTable-Row"
+        @mousedown="handleChangeSelectProduct(!detal.isSelect, detal)"
+      >
+        <YTableTd
+          class="deficit-detal-table__td"
+          data-testid="DeficitIzdTable-Row-Checkbox"
+        >
+          <div
+            class="deficit-detal-table__wrapper"
+            data-testid="DeficitIzdTable-Row-Checkbox-Wrapper"
+          >
+            <YCheckbox
+              size="small"
+              v-model="detal.isSelect"
+              class="deficit-detal-table__chekbox"
+              data-testid="DeficitIzdTable-Row-Checkbox-Wrapper-Checkbox"
+              @change="isSelect => handleChangeSelectProduct(isSelect, detal)"
+              @mousedown.stop
+            />
+          </div>
+        </YTableTd>
+
+        <YTableTd
+          class="deficit-detal-table__td"
+          data-testid="DeficitIzdTable-Row-Actions"
+          @mousedown.stop
+        >
+          <YPopover
+            class="deficit-detal-table__popover"
+            :tooltip="$t('deficit.detal.table.tooltip.orderNote')"
+            :options="detal.popoverOptions"
+            data-testid="DeficitIzdTable-Row-Actions-Popover"
+          />
+        </YTableTd>
+
+        <YTableTd
+          class="deficit-detal-table__td deficit-detal-table__td_center"
+          data-testid="DeficitIzdTable-Row-Number"
+        >
+          {{ idx + 1 }}
+        </YTableTd>
+
+        <!-- Обозначение -->
+        <YTableTd
+          class="deficit-detal-table__td"
+          data-testid="DeficitIzdTable-Row-Designation"
+        >
+          {{ detal.designation }}
+        </YTableTd>
+
+        <!-- Наименование -->
+        <YTableTd
+          class="deficit-detal-table__td"
+          data-testid="DeficitIzdTable-Row-Name"
+        >
+          <span
+            class="deficit-detal-table__link"
+            data-testid="DeficitIzdTable-Row-Name-Link"
+            @click="handleClickOnName(detal.id)"
+            @mousedown.stop
+          >
+            {{ detal.name }}
+          </span>
+        </YTableTd>
+
+        <!-- Дата по срочности -->
+        <YTableTd
+          class="deficit-detal-table__td"
+          data-testid="DeficitIzdTable-Row-DateUrgency"
+        >
+          {{ detal.dateUrgency }}
+        </YTableTd>
+
+        <!-- Дата плановой отгрузки -->
+        <YTableTd
+          class="deficit-detal-table__td"
+          data-testid="DeficitIzdTable-Row-DateShipments"
+        >
+          {{ detal.datePlane }}
+        </YTableTd>
+
+        <!-- Дефицит -->
+        <YTableTd
+          class="deficit-detal-table__td deficit-detal-table__td_center"
+          :class="{ 'deficit-detal-table__td_deficit': detal.isDeficit }"
+          data-testid="DeficitIzdTable-Row-Deficit"
+        >
+          {{ detal.deficit }}
+        </YTableTd>
+
+        <!-- Потребность по заказам покупателя -->
+        <YTableTd
+          class="deficit-detal-table__td deficit-detal-table__td_center"
+          data-testid="DeficitIzdTable-Row-Demand"
+        >
+          <span
+            class="deficit-detal-table__link"
+            data-testid="DeficitIzdTable-Row-Demand-Link"
+            @click="handleClickOnDemand(detal)"
+            @mousedown.stop
+          >
+            {{ detal.shipments_kolvo }}
+          </span>
+        </YTableTd>
+
+        <!-- Остаток -->
+        <YTableTd
+          class="deficit-detal-table__td deficit-detal-table__td_center"
+          data-testid="DeficitIzdTable-Row-Quantity"
+        >
+          {{ detal.quantity }}
+        </YTableTd>
+
+        <!-- С учетом прихода Сб. и Изд. -->
+        <YTableTd
+          class="deficit-detal-table__td deficit-detal-table__td_center"
+          data-testid="DeficitIzdTable-Row-Quantity"
+        >
+          {{ detal.remainder_after_coming - detal.min_remaining }}
+        </YTableTd>
+
+        <!-- Статус -->
+        <YTableTd
+          class="deficit-detal-table__td"
+          data-testid="DeficitIzdTable-Row-Status"
+        >
+          <YBadges
+            v-if="detal.status"
+            class="deficit-detal-table__badges"
+            :type="detal.statusColor"
+            :text="detal.status"
+            data-testid="DeficitIzdTable-Row-Status-Badges"
+          />
+        </YTableTd>
+
+        <!-- Мин. остаток -->
+        <YTableTd
+          class="deficit-detal-table__td deficit-detal-table__td_center"
+          data-testid="DeficitIzdTable-Row-MinBalance"
+        >
+          {{ detal.min_remaining }}
+        </YTableTd>
+
+        <!-- Рек. остаток -->
+        <YTableTd
+          class="deficit-detal-table__td deficit-detal-table__td_center"
+          data-testid="DeficitIzdTable-Row-RecBalance"
+        >
+          {{ detal.min_remaining * 3 }}
+        </YTableTd>
+
+        <!-- ЧПУ -->
+        <YTableTd
+          class="deficit-detal-table__td deficit-detal-table__td_center"
+          data-testid="DeficitIzdTable-Row-RecBalance"
+        >
+          {{ $t(`deficit.detal.table.cnc.${detal.cnc}`) }}
+        </YTableTd>
+
+        <!-- Норма времени на одну единицу -->
+        <YTableTd
+          class="deficit-detal-table__td deficit-detal-table__td_center"
+          data-testid="DeficitIzdTable-Row-Norm"
+        >
+          {{ detal.normalTime }}
+        </YTableTd>
+
+        <!-- СВОЕ -->
+        <YTableTd
+          class="deficit-detal-table__td"
+          data-testid="DeficitIzdTable-Row-MyQuantity"
+        >
+          <YInputNumber
+            v-model="detal.myQuantity"
+            size="small"
+            class="deficit-detal-table__input minor"
+            data-testid="DeficitIzdTable-Row-MyQuantity-Input"
+            @mousedown.stop
+            @update:modelValue="value => handleInputCount(detal, value)"
+          />
+        </YTableTd>
+
+        <!-- Заказано на производстве -->
+        <YTableTd
+          class="deficit-detal-table__td deficit-detal-table__td_center"
+          data-testid="DeficitIzdTable-Row-ProductionOrdered"
+        >
+          {{ detal.production_ordered }}
+        </YTableTd>
+
+        <!-- Дефицит с учетом произв. -->
+        <YTableTd
+          class="deficit-detal-table__td deficit-detal-table__td_center"
+          data-testid="DeficitIzdTable-Row-ProductionOrdered"
+        >
+          {{ detal.deficitTakeIntoAccount }}
+        </YTableTd>
+
+        <!-- Реальный остаток с учетом планируемых отгрузок и планируемого производства -->
+        <YTableTd
+          class="deficit-detal-table__td deficit-detal-table__td_center"
+          :class="{
+            'deficit-detal-table__td_deficit': detal.isActualDeficit
+          }"
+          data-testid="DeficitIzdTable-Row-RealBalance"
+        >
+          {{
+            detal.production_ordered + detal.quantity - detal.shipments_kolvo
+          }}
+        </YTableTd>
+      </YTableRowNew>
+    </template>
+  </YTableNew>
+</template>
+
+<script setup lang="ts">
+import {
+  IDeficitDetalTableEmit,
+  IDeficitDetalTableProps,
+  IDetalDeficitWithProps,
+  TDetalDeficitStatus
+} from '@/components/Sclad/DeficitDetal/interface/interface';
+import useTransate from '@/extensions/use-translate';
+import {
+  dateToFormat,
+  lessPlusNum,
+  ModelDetal,
+  statusWorkingsDeficit
+} from '@sep-erp-server/zod-shared';
+import { debounce } from 'lodash';
+
+import { onMounted, reactive, watch } from 'vue';
+
+defineOptions({
+  name: 'DeficitIzdTable'
+});
+
+const props = defineProps<IDeficitDetalTableProps>();
+const emit = defineEmits<IDeficitDetalTableEmit>();
+
+const { $tt } = useTransate();
+
+const state = reactive<{
+  seartchString: string;
+  detals: IDetalDeficitWithProps[];
+  selectedItems: IDetalDeficitWithProps[];
+  isAllSelect: boolean;
+}>({
+  seartchString: '',
+  detals: [],
+  selectedItems: [],
+  isAllSelect: false
+});
+const unmountScroll = (event: Event): void => {
+  emit('unmount-scroll', event);
+};
+
+watch(
+  () => state.seartchString,
+  () => {
+    handleSearch();
+  }
+);
+
+watch(
+  () => props.detals,
+  () => {
+    setDetals();
+  },
+  {
+    deep: true
+  }
+);
+
+const handleSearch = debounce(() => {
+  emit('unmount-search', state.seartchString);
+}, 300);
+
+const handleChangeSelectProduct = (
+  isSelected: boolean,
+  detal: IDetalDeficitWithProps
+): void => {
+  detal.isSelect = isSelected;
+
+  setSelectedItems();
+
+  emit('unmount-select', state.selectedItems);
+
+  setAllSelect();
+};
+
+const handleChangeAllSelect = (isSelect: boolean): void => {
+  state.detals.forEach(detal => {
+    detal.isSelect = isSelect;
+  });
+
+  setSelectedItems();
+
+  emit('unmount-select', state.selectedItems);
+};
+
+const handleClickOnDemand = (detal: IDetalDeficitWithProps): void =>
+  emitOpenOrder(detal);
+
+const handleClickOnName = (id: number): void => {
+  emit('unmount-open-detal', id);
+};
+
+const handleInputCount = (
+  detal: IDetalDeficitWithProps,
+  value: string | number
+): void => {
+  detal.myQuantity = Number(value);
+
+  if (detal.isSelect) emit('unmount-select', state.selectedItems);
+};
+
+const emitOpenOrder = (detal: ModelDetal): void =>
+  emit('unmount-open-order', detal.id);
+
+const setSelectedItems = (): void => {
+  state.selectedItems = state.detals.filter(detal => detal.isSelect);
+};
+
+const setAllSelect = (): void => {
+  state.isAllSelect = state.detals.every(detal => detal.isSelect);
+};
+
+const getPopoverOption = (detal: ModelDetal) => {
+  const options = [
+    {
+      value: $tt('deficit.detal.table.actions.order'),
+      function: () => emitOpenOrder(detal)
+    },
+
+    {
+      value: $tt('deficit.detal.table.actions.note'),
+      function: () => {
+        emit('unmount-open-description', detal.description);
+      }
+    }
+  ];
+
+  return options;
+};
+
+const isCnc = (detal: ModelDetal): boolean => {
+  if (!detal?.techProcesses?.operations?.length) return false;
+  const op = detal.techProcesses.operations;
+  for (const item of op) {
+    if (item?.typeOperation?.cpu) return true;
+  }
+  return false;
+};
+
+const getNormalTime = (detal: ModelDetal): string => {
+  if (!detal.parametrs) return '0';
+  try {
+    const calculate = (
+      Number(detal.parametrs.preTime.znach) +
+      (Number(detal.parametrs.helperTime.znach) +
+        Number(detal.parametrs.mainTime.znach)) *
+        detal.shipments_kolvo
+    ).toFixed(2);
+    return calculate;
+  } catch (e) {
+    console.error(e);
+  }
+};
+
+const setDetals = (): void => {
+  state.detals = props.detals.map(detal => {
+    const isDeficit = detal.deficit < 0;
+    const isActualDeficit =
+      detal.production_ordered + detal.quantity - detal.shipments_kolvo < 0;
+    const popoverOptions = getPopoverOption(detal);
+
+    let statusColor: TDetalDeficitStatus = 'red';
+    let status = statusWorkingsDeficit.notOrder;
+
+    const cnc = isCnc(detal) ? 'yes' : 'no';
+
+    const normalTime = getNormalTime(detal);
+
+    const deficitTakeIntoAccount = lessPlusNum(
+      detal.deficit + detal.production_ordered
+    );
+
+    const dateUrgency = detal.shipment?.date_by_urgency
+      ? dateToFormat(detal.shipment.date_by_urgency)
+      : '-';
+
+    const datePlane = detal.shipment?.date_shipments
+      ? dateToFormat(detal.shipment.date_shipments)
+      : '-';
+
+    if (
+      detal.production_ordered > 0 &&
+      detal.quantity + detal.production_ordered - detal.shipments_kolvo >=
+        detal.min_remaining
+    ) {
+      status = statusWorkingsDeficit.order;
+      statusColor = 'green';
+    } else {
+      status = statusWorkingsDeficit.notOrder;
+      statusColor = 'red';
+    }
+
+    return {
+      isSelect: false,
+      isDeficit,
+      isActualDeficit,
+      statusColor,
+      status,
+      cnc,
+      popoverOptions,
+      normalTime,
+      dateUrgency,
+      datePlane,
+      deficitTakeIntoAccount,
+      ...detal
+    };
+  });
+};
+
+onMounted(() => {
+  setDetals();
+});
+</script>
+
+<style scoped>
+.deficit-detal-table {
+  color: var(--black3);
+}
+.deficit-detal-table__th:nth-child(1) {
+  width: 50px;
+}
+
+.deficit-detal-table__th:nth-child(2) {
+  width: 28px;
+}
+
+.deficit-detal-table__th:nth-child(3) {
+  width: 68px;
+}
+
+.deficit-detal-table__th:nth-child(4) {
+  width: 140px;
+}
+
+.deficit-detal-table__th:nth-child(5) {
+  width: 260px;
+}
+
+.deficit-detal-table__th:nth-child(6),
+.deficit-detal-table__th:nth-child(7),
+.deficit-detal-table__th:nth-child(11) {
+  width: 100px;
+}
+
+.deficit-detal-table__th:nth-child(8) {
+  width: 90px;
+}
+
+.deficit-detal-table__th:nth-child(9) {
+  width: 88px;
+}
+
+.deficit-detal-table__th:nth-child(10),
+.deficit-detal-table__th:nth-child(13),
+.deficit-detal-table__th:nth-child(14),
+.deficit-detal-table__th:nth-child(17) {
+  width: 85px;
+}
+
+.deficit-detal-table__th:nth-child(12) {
+  width: 101px;
+}
+
+.deficit-detal-table__th:nth-child(15) {
+  width: 70px;
+}
+
+.deficit-detal-table__th:nth-child(16) {
+  width: 140px;
+}
+
+.deficit-detal-table__th:nth-child(18),
+.deficit-detal-table__th:nth-child(19),
+.deficit-detal-table__th:nth-child(20) {
+  width: 125px;
+}
+
+th.deficit-detal-table__th {
+  line-height: 100%;
+  height: 66px;
+  --th-horizontal-padding: 8px;
+  hyphens: auto;
+}
+
+div.deficit-detal-table__tooltip {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+
+  width: 100%;
+  hyphens: auto;
+}
+
+.deficit-detal-table__wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+div.deficit-detal-table__search {
+  max-width: 590px;
+  height: 40px !important;
+}
+
+.deficit-detal-table__row:nth-child(2n) {
+  background-color: var(--blue15);
+}
+
+.deficit-detal-table__row:hover {
+  background-color: var(--blue11);
+}
+
+.deficit-detal-table__td {
+  hyphens: auto;
+}
+
+.deficit-detal-table__td:nth-child(5) {
+  overflow-wrap: break-word;
+}
+
+.deficit-detal-table__td_center {
+  text-align: center;
+}
+
+.deficit-detal-table__td_deficit {
+  color: var(--red6);
+}
+
+.deficit-detal-table__link {
+  color: var(--blue1);
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+
+  cursor: pointer;
+}
+
+fieldset.deficit-detal-table__input.input-yui-kit {
+  width: 100%;
+  background-color: var(--blue9);
+}
+
+:deep(.popover-yui-kit__options__item) {
+  min-width: 110px;
+}
+</style>
