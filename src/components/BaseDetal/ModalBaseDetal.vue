@@ -25,14 +25,14 @@
     />
   </BaseModal>
   <ModalProduct
-    :id="state.parametrs_product"
-    :key="state.productModalKey"
-    v-if="state.parametrs_product"
+    :id="state.parametrs.product"
+    :key="state.parametrs.productKey"
+    v-if="state.parametrs.product"
   />
   <ModalCbed
-    :id="state.parametrs_cbed"
-    :key="state.cbedModalKey"
-    v-if="state.parametrs_cbed"
+    :id="state.parametrs.cbed"
+    :key="state.parametrs.cbedKey"
+    v-if="state.parametrs.cbed"
   />
   <ModalDetal
     :id="state.parametrs.detal"
