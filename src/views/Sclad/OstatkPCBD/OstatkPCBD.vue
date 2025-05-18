@@ -79,6 +79,7 @@
       />
       <ModalCbed
         :open="state.show.cbed"
+        :id="state.parameters.cbed"
         @unmount="state.show.cbed = false"
         :data-testid="`OstatkPCBD-ModalCbed${state.parameters.cbed}`"
       />
@@ -159,6 +160,7 @@ const infoModalProduct = (id: number): false | void => {
 };
 
 const infoDetal = (id: number): false | void => {
+  if (!id) return false;
   state.parameters.detal = id;
   state.show.detal = true;
 };

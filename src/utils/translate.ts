@@ -9,4 +9,3 @@ export const $tt = (mainKey, subKey = ''): string => {
   }
   return translite;
 };
-

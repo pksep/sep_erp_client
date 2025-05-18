@@ -25,7 +25,7 @@ const app = createApp(App);
 const piniaStore = createPinia();
 
 // Modificate Translit
-app.config.globalProperties.$tt = $tt
+app.config.globalProperties.$tt = $tt;
 
 document.documentElement.setAttribute('lang', i18n.global.locale.value);
 

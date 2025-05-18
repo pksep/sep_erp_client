@@ -13,8 +13,8 @@ export default {
       uthetWorkTime: 'Учёт рабочего времени'
     },
     ostatkiPCBD: {
-        title: "Остатки продукции, сборок и деталей",
-        additionToTitle: 'на складе'
+      title: 'Остатки продукции, сборок и деталей',
+      additionToTitle: 'на складе'
     },
     profile: 'Мой профиль'
   },

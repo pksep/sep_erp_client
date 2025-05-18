@@ -4,6 +4,7 @@
     @close="closeModal"
     class="short-information__modal"
   >
+    <ModalLoader v-if="state.loader" data-testid="ModalDetal-Loader" />
     <section class="short-information" v-if="state.selectedProduct">
       <h3 class="short-information__headings">Краткая информация о изделии</h3>
       <div class="short-information__information">
@@ -158,7 +159,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import Specification from '@/components/Specification/Specification';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
-import { onMounted, reactive, ref, watchEffect } from 'vue';
+import { onMounted, reactive, ref, watchEffect, watch } from 'vue';
 import { useProductStore } from '@/stores/product';
 import {
   IzdType,
@@ -175,6 +176,7 @@ const props = withDefaults(defineProps<IModalProductProps>(), {});
 
 const state = reactive({
   inputs: '',
+  loader: false,
   showProviders: false,
   keyProvidersModal: random(1, 999),
   selectedProduct: null,
@@ -228,12 +230,8 @@ watchEffect(() => {
   });
 });
 
-onMounted(async () => {
-  if (!props.id) {
-    return (state.openModal = false);
-  }
-
-  state.openModal = true;
+const updateProductForModal = async (): Promise<void> => {
+  state.loader = true;
   state.selectedProduct = await productStore.getAllProductById({
     id: props.id,
     modelsInclude: [ModuleInclude.document]
@@ -246,7 +244,6 @@ onMounted(async () => {
     state.selectedProduct.techProcesses = techProcesses;
   }
 
-  if (isEmpty(state.selectedProduct)) return (state.openModal = false);
 
   if (state.selectedProduct.materialList)
     state.materialList = state.selectedProduct.materialList;
@@ -256,6 +253,29 @@ onMounted(async () => {
     state.listDetal = state.selectedProduct.listDetal;
   if (state.selectedProduct.listCbed)
     state.listCbed = state.selectedProduct.listCbed;
+  state.loader = false;
+};
+
+watch(() => props.open,async () => {
+  if (!props.id) {
+    return (state.openModal = false);
+  }
+
+  state.openModal = props.open;
+  await updateProductForModal();
+});
+
+onMounted(async () => {
+  if (!props.id) {
+    return (state.openModal = false);
+  }
+
+  if (!props.open) {
+    state.openModal = true;
+  }
+  await updateProductForModal();
+
+  if (isEmpty(state.selectedProduct)) return (state.openModal = false);
 });
 
 const changeSlide = (id: number): void => {

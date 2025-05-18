@@ -172,7 +172,7 @@ import TableDocument from '@/components/FileBase/TableDocument';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import Specification from '@/components/Specification/Specification';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
-import { onMounted, reactive, ref, watchEffect } from 'vue';
+import { onMounted, reactive, ref, watchEffect, watch } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import {
   IzdType,
@@ -256,16 +256,7 @@ watchEffect(() => {
   });
 });
 
-watchEffect(() => {
-  if (!state.selectedCbEd) return;
-  const { cbed, products } = state.selectedCbEd;
-  state.getAccessoryFields = { cbeds: cbed, products };
-});
-
-onMounted(async () => {
-  if (!props.id) return (state.openModal = false);
-
-  state.openModal = true;
+const updateCbedForModal = async (): Promise<void> => {
   state.loader = true;
   state.selectedCbEd = await cbedStore.getOneCbEdById({
     id: props.id,
@@ -288,6 +279,27 @@ onMounted(async () => {
   if (state.selectedCbEd.listDetal)
     state.listDetal = state.selectedCbEd.listDetal;
   if (state.selectedCbEd.listCbed) state.listCbed = state.selectedCbEd.listCbed;
+};
+
+watch(() => props.open,async () => {
+  if (!props.id) return (state.openModal = false);
+  state.openModal = props.open;
+  await updateCbedForModal();
+});
+
+watchEffect(() => {
+  if (!state.selectedCbEd) return;
+  const { cbed, products } = state.selectedCbEd;
+  state.getAccessoryFields = { cbeds: cbed, products };
+});
+
+onMounted(async () => {
+  if (!props.id) return (state.openModal = false);
+
+  if (!props.open) {
+    state.openModal = true;
+  }
+  await updateCbedForModal();
 });
 
 const changeSlide = (id: number): void => {

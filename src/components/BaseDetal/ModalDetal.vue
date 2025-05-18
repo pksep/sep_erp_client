@@ -283,7 +283,7 @@ import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import TableZag from '@/components/Metalloworking/TableZag';
 import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
-import { computed, onMounted, reactive, ref, watchEffect } from 'vue';
+import { computed, onMounted, reactive, ref, watchEffect, watch } from 'vue';
 import {
   IzdType,
   ModuleInclude,
@@ -401,14 +401,9 @@ watchEffect(() => {
   state.getAccessoryFields = { cbeds: cbed, products };
 });
 
-onMounted(async () => {
+const updateDetalForModal = async (): Promise<void> => {
   state.loader = true;
-  if (!props.id) {
-    return (state.openModal = false);
-  }
   detalStore.addOneSelectDetal(null);
-  state.openModal = true;
-
   await setDetal(props.id);
 
   state.getOneSelectDetal.materials.forEach(element => {
@@ -425,6 +420,28 @@ onMounted(async () => {
   if (techProcesses) state.techProcess = techProcesses;
 
   state.loader = false;
+};
+
+watch(
+  () => props.open,
+  async () => {
+    if (!props.id) {
+      return (state.openModal = false);
+    }
+    state.openModal = props.open;
+    await updateDetalForModal();
+  }
+);
+
+onMounted(async () => {
+  if (!props.id) {
+    return (state.openModal = false);
+  }
+  if (!props.open) {
+    state.openModal = true;
+  }
+
+  await updateDetalForModal();
 });
 
 const changeSlide = (id: number): void => {

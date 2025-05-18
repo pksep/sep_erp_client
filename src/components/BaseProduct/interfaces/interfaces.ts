@@ -15,6 +15,7 @@ export interface IModalComplectProps extends IDataTestidProp {
 
 export interface IModalProductProps extends IDataTestidProp {
   id?: number;
+  open?: boolean;
 }
 
 export interface IModalProductListProps extends IDataTestidProp {
