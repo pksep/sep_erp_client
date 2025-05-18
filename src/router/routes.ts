@@ -77,6 +77,8 @@ import { RouteRecordRaw } from 'vue-router';
 import profileRoute from '@/router/routes/profile';
 import OnlineBoardProduction from '@/views/OnlineBoard/OnlineBoardProduction.vue';
 
+import { $tt } from '@/utils/translate'
+
 const changeMeta = (to: any, from: any, next: any): void => {
   const index = routes.findIndex(route => route.name === to.name);
   if (from.path !== '/' && routes[index]) {
@@ -222,7 +224,7 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/ostatokprod',
-    name: 'Остаток продукции',
+    name: $tt('views.ostatkiPCBD.title'),
     component: OstatolProdCbDet,
     meta: { parent: '/sclad' }
   },

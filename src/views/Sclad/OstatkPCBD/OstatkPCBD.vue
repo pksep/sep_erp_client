@@ -1,164 +1,138 @@
 <template>
-  <div data-testid="OstatkPCBD-Div-Container">
-    <h3 data-testid="OstatkPCBD-Heading-Title">
-      Остатки продукции, сборок и деталей на складе
-    </h3>
-    <div class="main" data-testid="OstatkPCBD-Div-Main">
-      <div
-        class="main_table_control"
-        data-testid="OstatkPCBD-Div-MainTableControl"
-      >
-        <div data-testid="OstatkPCBD-Div-ProductTable">
-          <OstatkiPCBDTable
-            type="product"
-            :items="state.allProduct"
-            :itemsCount="state.allProductsCount"
-            :isShowInKit="false"
-            title="Изделие"
-            keySearchText="Поиск по артиклу, наименованию и номеру"
-            @paginationFetch="
-              async data => {
-                await productStore.getProductRemains(data);
-              }
-            "
-            @clickItem="setProduct"
-            @clearItemData="
-              () => {
-                productStore.clearProduct();
-              }
-            "
-            @dblclickItem="infoModalProduct"
-            data-testid="OstatkPCBD-Product"
-          />
-        </div>
-        <div data-testid="OstatkPCBD-Div-Cbed">
-          <OstatkiPCBDTable
-            type="cbed"
-            :items="state.allCbed"
-            :isShowInKit="true"
-            :itemsCount="state.totalCbedCount"
-            title="Сборочная единица (Тип СБ)"
-            :listCbedIdsProps="state.listCbedIds"
-            keySearchText="Поиск по артиклу и наименованию"
-            @paginationFetch="
-              async data => {
-                await cbedStore.getCbedRemains(data);
-              }
-            "
-            @clickItem="setCbed"
-            @clearItemData="
-              () => {
-                cbedStore.clearAllCbed();
-              }
-            "
-            @dblclickItem="infoModalCbed"
-            data-testid="OstatkPCBD-Cbed"
-          />
-        </div>
-        <div data-testid="OstatkPCBD-Div-Detal">
-          <OstatkiPCBDTable
-            type="detal"
-            :items="state.allDetal"
-            :itemsCount="state.allDetalCount"
-            :isShowInKit="true"
-            title="Деталь (Тип Д)"
-            :listDetalIdsProps="state.listDetalIds"
-            keySearchText="Поиск по артиклу и наименованию"
-            @paginationFetch="
-              async data => {
-                await detalStore.getDetalRemains(data);
-              }
-            "
-            @clearItemData="
-              () => {
-                detalStore.clearDetal();
-              }
-            "
-            @dblclickItem="infoDetal"
-            data-testid="OstatkPCBD-Detal"
-          />
-        </div>
-      </div>
-
-      <div class="btn-control" data-testid="OstatkPCBD-Div-BtnControl">
-        <button
-          class="btn-small btn-del"
-          @click="confirmResetInSets"
-          v-if="state.hasAcess"
-          data-testid="OstatkPCBD-Button-ResetInSets"
-        >
-          Акутализировать "В наборах"
-        </button>
-      </div>
-    </div>
-    <ModalDetal
-      v-if="state.parametrs_detal"
-      @unmount="state.parametrs_detal = null"
-      :id="state.parametrs_detal"
-      :data-testid="`OstatkPCBD-ModalDetal${state.parametrs_detal}`"
-    />
-    <ModalCbed
-      :id="state.parametrs_cbed"
-      @unmount="state.parametrs_cbed = null"
-      v-if="state.parametrs_cbed"
-      :data-testid="`OstatkPCBD-ModalCbed${state.parametrs_cbed}`"
-    />
-    <ModalProduct
-      v-if="state.parametrs_product"
-      :id="state.parametrs_product"
-      @unmount="state.parametrs_product = null"
-      :data-testid="`OstatkPCBD-ModalProduct${state.parametrs_product}`"
-    />
-    <ModalPromptMini
-      :text="'Акутализировать В наборах для всего ?'"
-      v-if="state.key_show_confirm_modal"
-      :key="state.key_show_confirm_modal"
-      @unmount="resetInSets"
-      :data-testid="`OstatkPCBD-ModalPromptMini${state.key_show_confirm_modal}`"
-    />
-    <Loader v-if="state.loader" data-testid="OstatkPCBD-Loader" />
-  </div>
+  <BasePage data-testid="OstatkPCBD-Div-Container" class="ostatki-pcbd">
+    <template #title>
+      {{ $tt('views.ostatkiPCBD.title') }}
+      {{ $tt('views.ostatkiPCBD.additionToTitle') }}
+    </template>
+    <template #default>
+      <section data-testid="OstatkPCBD-Section" class="ostatki-pcbd__section">
+        <OstatkiPCBDTable
+          type="product"
+          :items="state.allProduct"
+          :itemsCount="state.allProductsCount"
+          :isShowInKit="false"
+          title="Изделие"
+          keySearchText="Поиск по артиклу, наименованию и номеру"
+          @paginationFetch="
+            async data => {
+              await productStore.getProductRemains(data);
+            }
+          "
+          @clickItem="setProduct"
+          @clearItemData="
+            () => {
+              productStore.clearProduct();
+            }
+          "
+          @dblclickItem="infoModalProduct"
+          data-testid="OstatkPCBD-Product"
+        />
+        <OstatkiPCBDTable
+          type="cbed"
+          :items="state.allCbed"
+          :isShowInKit="true"
+          :itemsCount="state.totalCbedCount"
+          title="Сборочная единица (Тип СБ)"
+          :listCbedIdsProps="state.listCbedIds"
+          keySearchText="Поиск по артиклу и наименованию"
+          @paginationFetch="
+            async data => {
+              await cbedStore.getCbedRemains(data);
+            }
+          "
+          @clickItem="setCbed"
+          @clearItemData="
+            () => {
+              cbedStore.clearAllCbed();
+            }
+          "
+          @dblclickItem="infoModalCbed"
+          data-testid="OstatkPCBD-Cbed"
+        />
+        <OstatkiPCBDTable
+          type="detal"
+          :items="state.allDetal"
+          :itemsCount="state.allDetalCount"
+          :isShowInKit="true"
+          title="Деталь (Тип Д)"
+          :listDetalIdsProps="state.listDetalIds"
+          keySearchText="Поиск по артиклу и наименованию"
+          @paginationFetch="
+            async data => {
+              await detalStore.getDetalRemains(data);
+            }
+          "
+          @clearItemData="
+            () => {
+              detalStore.clearDetal();
+            }
+          "
+          @dblclickItem="infoDetal"
+          data-testid="OstatkPCBD-Detal"
+        />
+      </section>
+      <ModalDetal
+        :open="state.show.detal"
+        @unmount="state.show.detal = false"
+        :id="state.parameters.detal"
+        :data-testid="`OstatkPCBD-ModalDetal${state.parameters.detal}`"
+      />
+      <ModalCbed
+        :open="state.show.cbed"
+        @unmount="state.show.cbed = false"
+        :data-testid="`OstatkPCBD-ModalCbed${state.parameters.cbed}`"
+      />
+      <ModalProduct
+        :open="state.show.product"
+        :id="state.parameters.product"
+        @unmount="state.show.product = false"
+        :data-testid="`OstatkPCBD-ModalProduct${state.parameters.product}`"
+      />
+      <Loader v-if="state.loader" data-testid="OstatkPCBD-Loader" />
+    </template>
+  </BasePage>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalPromptMini from '@/UI/ModalPromptMini';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { showMessage } from '@/utils';
 import { reactive, computed } from 'vue';
+
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
+
 import OstatkiPCBDTable from '@/components/Sclad/OstatkPCBD/OstatkiPCBDTable';
-import { useAssembleStore } from '@/stores/assemble';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
 
 const cbedStore = useCbedStore();
 const productStore = useProductStore();
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
-const assembleStore = useAssembleStore();
 
 const state = reactive({
   listDetalIds: [],
   listCbedIds: [],
 
-  selectedCbEd: null,
-  selecteProduct: null,
+  tr: null,
   tr_cb: null,
   tr_product: null,
 
+  selectedCbEd: null,
+  selecteProduct: null,
   selectedDetal: null,
-  tr: null,
-  detalModalKey: random(1, 999),
-  cbedModalKey: random(1, 999),
-  parametrs_cbed: null,
-  parametrs_detal: null,
-  parametrs_product: null,
-  productModalKey: random(1, 999),
-
-  key_show_confirm_modal: 0,
+  parameters: {
+    cbed: null,
+    detal: null,
+    product: null
+  },
+  show: {
+    cbed: false,
+    detal: false,
+    product: false,
+    confirmModal: false
+  },
 
   loader: false,
   allDetal: computed(() => detalStore.allDetal),
@@ -172,39 +146,21 @@ const state = reactive({
   )
 });
 
-const confirmResetInSets = () => {
-  state.key_show_confirm_modal = random(1, 999);
-};
-
-const resetInSets = async is_confirm => {
-  state.key_show_confirm_modal = 0;
-
-  if (!is_confirm) return;
-
-  state.loader = true;
-  const result = await assembleStore.fethcActualInKit();
-  if (!result) showMessage('', 'Не удалось актуализировать "в наборах"', 'e');
-  else {
-    showMessage('', 'В наборах успешно актуализировано', 's');
-  }
-  state.loader = false;
-};
-
-const infoModalCbed = id => {
+const infoModalCbed = (id: number): false | void => {
   if (!id) return false;
-  state.parametrs_cbed = id;
-  state.cbedModalKey = random(1, 999);
+  state.parameters.cbed = id;
+  state.show.cbed = true;
 };
 
-const infoModalProduct = id => {
+const infoModalProduct = (id: number): false | void => {
   if (!id) return false;
-  state.parametrs_product = id;
-  state.productModalKey = random(1, 999);
+  state.parameters.product = id;
+  state.show.product = true;
 };
 
-const infoDetal = id => {
-  state.detalModalKey = random(1, 999);
-  state.parametrs_detal = id;
+const infoDetal = (id: number): false | void => {
+  state.parameters.detal = id;
+  state.show.detal = true;
 };
 
 const setCbed = async ({ item }) => {
@@ -223,32 +179,4 @@ const setProduct = async ({ item }) => {
 };
 </script>
 
-<style scoped>
-.table-base-detal {
-  float: left;
-  width: 470px;
-}
-.main {
-  display: grid;
-}
-td {
-  height: 10px;
-}
-
-.tb-title {
-  text-align: center;
-}
-.btn-control {
-  flex-direction: column;
-  align-items: flex-end;
-}
-.btn-control button {
-  margin: 2px;
-}
-
-.main_table_control {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  justify-items: start;
-}
-</style>
+<style scoped></style>

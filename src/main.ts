@@ -4,6 +4,7 @@ import { createApp } from 'vue';
 import Loader from '@/UI/Loader.vue';
 import Search from '@/UI/Search.vue';
 import i18n from '@/langs/config';
+import { $tt } from './utils/translate';
 import '@/workers';
 import Pagination from '@/UI/Pagination.vue';
 import MiniLoader from '@/UI/MiniLoader.vue';
@@ -19,22 +20,12 @@ import Ylibrary from 'sep-yui';
 import 'sep-yui/styles';
 import '@fontsource-variable/inter';
 
-import 'v-calendar/style.css';
-
 // @ts-ignore
 const app = createApp(App);
 const piniaStore = createPinia();
 
 // Modificate Translit
-app.config.globalProperties.$tt = (mainKey, subKey = '') => {
-  const fullKey = subKey ? `${mainKey}.${subKey.toLowerCase()}` : mainKey;
-  const translite = i18n.global.t(fullKey);
-  // ЧТОбы избежать дублежа слов для английского
-  if (translite === fullKey && subKey) {
-    return subKey;
-  }
-  return translite;
-};
+app.config.globalProperties.$tt = $tt
 
 document.documentElement.setAttribute('lang', i18n.global.locale.value);
 

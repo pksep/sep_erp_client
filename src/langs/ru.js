@@ -12,6 +12,10 @@ export default {
       priceHors: 'Стоимость норма-час',
       uthetWorkTime: 'Учёт рабочего времени'
     },
+    ostatkiPCBD: {
+        title: "Остатки продукции, сборок и деталей",
+        additionToTitle: 'на складе'
+    },
     profile: 'Мой профиль'
   },
   roles: {
