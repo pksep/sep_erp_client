@@ -32,7 +32,7 @@
               data-testid="OstatkiPCBDTable-Search-Data"
             >
               <YSearch
-                                v-model="state.searchString"
+                v-model="state.searchString"
                 :placeholder="props.keySearchText"
                 show-history
                 data-testid="OstatkiPCBDTable-SearchInput"
@@ -47,12 +47,18 @@
           <tr
             v-for="item in props.items"
             :key="item.id"
-            @click="
-              e => setItem({ item, e: (e.target as HTMLElement).parentElement })
-            "
-            @dblclick="emit('dblclickItem', item.id)"
+            @click="setItem({ item })"
+            @dblclick="emits('dblclickItem', item.id)"
             :data-testid="`OstatkiPCBDTable-Row${item.id}`"
-            class="table-yui-kit__tr"
+            :class="[
+              'table-yui-kit__tr',
+              {
+                active: props.entity?.id === item.id && props.entity?.isActive
+              },
+              {
+                passive: props.entity?.id === item.id && props.entity?.isPassive
+              }
+            ]"
           >
             <td
               v-if="!props.isShowInKit"
@@ -108,19 +114,16 @@
 </template>
 <script setup lang="ts">
 import { reactive, onMounted, watch } from 'vue';
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
-import { IOstatkiPCBDTableProps } from '@/components/Sclad/OstatkPCBD/interfaces/interfaces';
 import { toPascalCase } from '@/utils';
 import { transformToClasses } from '@/utils/translate';
 import { ostatkiTableItems } from './ostatki-pcbd-data';
+import type {
+  IOstatkiPCBDTableProps,
+  IOstatkiPCBDTableEmits
+} from '@/components/Sclad/OstatkPCBD/interfaces/interfaces';
 
-const emit = defineEmits([
-  'paginationFetch',
-  'clearItemData',
-  'clickItem',
-  'dblclickItem'
-]);
+const emits = defineEmits<IOstatkiPCBDTableEmits>();
 
 const props = withDefaults(defineProps<IOstatkiPCBDTableProps>(), {
   items: () => [],
@@ -132,11 +135,14 @@ const props = withDefaults(defineProps<IOstatkiPCBDTableProps>(), {
 });
 
 const state = reactive({
-  activeElementId: null,
   page: 0,
+  activeElement: {
+    id: null,
+    isActive: false,
+    isPassive: false
+  },
   searchString: '',
   loader: false,
-  element: null,
   isScrolling: false,
   listDetalIds: [] as number[],
   listCbedIds: [] as number[],
@@ -170,27 +176,23 @@ watch(
 );
 
 const clearPaginationData = () => {
-  emit('clearItemData');
+  emits('clearItemData');
   state.page = 0;
   state.searchString = '';
 };
-const setItem = async ({ item, e }) => {
+
+const setItem = ({ item }) => {
   state.loader = true;
 
-  state.loader = false;
-  if (item.id === state.activeElementId) {
-    await emit('clickItem', {
-      item: { ...item, listCbed: [], listDetal: [] },
-      e
+  if (item.id === props.entity?.id) {
+    emits('clickItem', {
+      item: { id: null, listCbed: [], listDetal: [] },
+      isActive: false
     });
-    e.classList.remove('td-row-all');
-    state.element = null;
-    state.activeElementId = null;
   } else {
-    await emit('clickItem', { item, e });
-    state.activeElementId = item.id;
-    state.element = eSelectSpan(state.element, e);
+    emits('clickItem', { item, isActive: true });
   }
+  state.loader = false;
 };
 
 watch(
@@ -208,7 +210,7 @@ watch(
 
 const updateData = async () => {
   state.loader = true;
-  await emit('paginationFetch', {
+  emits('paginationFetch', {
     page: state.page,
     searchString: state.searchString,
     listCbedIds: state.listCbedIds,
@@ -231,7 +233,7 @@ const callPagination = event => {
     filesCount: props.itemsCount,
     allFilesLength: props.items.length,
     state: state,
-    scrollElement: `.${props.type}`
+    scrollElement: `.table-yui-kit__border`
   });
 };
 

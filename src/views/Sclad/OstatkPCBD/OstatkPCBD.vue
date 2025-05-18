@@ -9,65 +9,67 @@
         <OstatkiPCBDTable
           type="product"
           :items="state.allProduct"
-          :itemsCount="state.allProductsCount"
-          :isShowInKit="false"
+          :items-count="state.allProductsCount"
+          :is-show-in-kit="false"
+          :entity="state.activeEntity['product']"
           title="Изделие"
-          keySearchText="Поиск по артиклу, наименованию и номеру"
-          @paginationFetch="
+          key-search-text="Поиск по артиклу, наименованию и номеру"
+          @pagination-fetch="
             async data => {
               await productStore.getProductRemains(data);
             }
           "
-          @clickItem="setProduct"
-          @clearItemData="
+          @click-item="setProduct"
+          @clear-item-data="
             () => {
               productStore.clearProduct();
             }
           "
-          @dblclickItem="infoModalProduct"
+          @dblclick-item="infoModalProduct"
           data-testid="OstatkPCBD-Product"
         />
         <OstatkiPCBDTable
           type="cbed"
           :items="state.allCbed"
-          :isShowInKit="true"
-          :itemsCount="state.totalCbedCount"
+          :is-show-in-kit="true"
+          :items-count="state.totalCbedCount"
+          :entity="state.activeEntity['cbed']"
           title="Сборочная единица (Тип СБ)"
-          :listCbedIdsProps="state.listCbedIds"
-          keySearchText="Поиск по артиклу и наименованию"
-          @paginationFetch="
+          :list-cbedids-props="state.listCbedIds"
+          key-search-text="Поиск по артиклу и наименованию"
+          @pagination-fetch="
             async data => {
               await cbedStore.getCbedRemains(data);
             }
           "
-          @clickItem="setCbed"
-          @clearItemData="
+          @click-item="setCbed"
+          @clear-item-data="
             () => {
               cbedStore.clearAllCbed();
             }
           "
-          @dblclickItem="infoModalCbed"
+          @dblclick-item="infoModalCbed"
           data-testid="OstatkPCBD-Cbed"
         />
         <OstatkiPCBDTable
           type="detal"
           :items="state.allDetal"
-          :itemsCount="state.allDetalCount"
-          :isShowInKit="true"
+          :items-count="state.allDetalCount"
+          :is-show-in-kit="true"
           title="Деталь (Тип Д)"
-          :listDetalIdsProps="state.listDetalIds"
+          :list-detal-ids-props="state.listDetalIds"
           keySearchText="Поиск по артиклу и наименованию"
-          @paginationFetch="
+          @pagination-fetch="
             async data => {
               await detalStore.getDetalRemains(data);
             }
           "
-          @clearItemData="
+          @clear-item-data="
             () => {
               detalStore.clearDetal();
             }
           "
-          @dblclickItem="infoDetal"
+          @dblclick-item="infoDetal"
           data-testid="OstatkPCBD-Detal"
         />
       </section>
@@ -115,14 +117,11 @@ const authStore = useAuthStore();
 const state = reactive({
   listDetalIds: [],
   listCbedIds: [],
-
-  tr: null,
-  tr_cb: null,
-  tr_product: null,
-
-  selectedCbEd: null,
-  selecteProduct: null,
-  selectedDetal: null,
+  activeEntity: {
+    product: null,
+    cbed: null,
+    detal: null
+  },
   parameters: {
     cbed: null,
     detal: null,
@@ -165,13 +164,37 @@ const infoDetal = (id: number): false | void => {
   state.show.detal = true;
 };
 
-const setCbed = async ({ item }) => {
+const setCbed = async ({ item, isActive }) => {
+  state.activeEntity['cbed'] = {
+    id: item.id,
+    isActive,
+    isPassive: false
+  };
+  if (state.activeEntity['product']?.isActive) {
+    state.activeEntity['product'].isPassive = true;
+    state.activeEntity['product'].isActive = false;
+  } else if (!state.activeEntity['product']?.isActive) {
+    state.activeEntity['product'].isPassive = false;
+    state.activeEntity['product'].isActive = true;
+  }
   if (Array.isArray(item.listDetal)) {
     state.listDetalIds = item.listDetal.map(listDetalItem => listDetalItem.id);
   }
 };
 
-const setProduct = async ({ item }) => {
+const setProduct = async ({ item, isActive }) => {
+  if (
+    state.activeEntity['cbed']?.isActive ||
+    state.activeEntity['cbed']?.isPassive
+  ) {
+    state.activeEntity['cbed'].isActive = false;
+    state.activeEntity['cbed'].isPassive = false;
+  }
+  state.activeEntity['product'] = {
+    id: item.id,
+    isActive,
+    isPassive: false
+  };
   if (Array.isArray(item.listCbed)) {
     state.listCbedIds = item.listCbed.map(listCbedItem => listCbedItem.id);
   }

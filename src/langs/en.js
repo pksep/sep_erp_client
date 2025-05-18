@@ -12,7 +12,7 @@ export default {
       priceHors: 'Standard hourly rate',
       uthetWorkTime: 'Time tracking'
     },
-   profile: 'My profile'
+    profile: 'My profile'
   },
   roles: {
     title: {
