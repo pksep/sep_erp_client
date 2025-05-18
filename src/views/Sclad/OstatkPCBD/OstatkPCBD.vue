@@ -181,4 +181,10 @@ const setProduct = async ({ item }) => {
 };
 </script>
 
-<style scoped></style>
+<style scoped>
+.ostatki-pcbd__section {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+</style>

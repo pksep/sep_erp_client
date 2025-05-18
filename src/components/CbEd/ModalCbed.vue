@@ -281,11 +281,14 @@ const updateCbedForModal = async (): Promise<void> => {
   if (state.selectedCbEd.listCbed) state.listCbed = state.selectedCbEd.listCbed;
 };
 
-watch(() => props.open,async () => {
-  if (!props.id) return (state.openModal = false);
-  state.openModal = props.open;
-  await updateCbedForModal();
-});
+watch(
+  () => props.open,
+  async () => {
+    if (!props.id) return (state.openModal = false);
+    state.openModal = props.open;
+    await updateCbedForModal();
+  }
+);
 
 watchEffect(() => {
   if (!state.selectedCbEd) return;

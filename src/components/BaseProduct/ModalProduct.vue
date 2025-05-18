@@ -244,7 +244,6 @@ const updateProductForModal = async (): Promise<void> => {
     state.selectedProduct.techProcesses = techProcesses;
   }
 
-
   if (state.selectedProduct.materialList)
     state.materialList = state.selectedProduct.materialList;
   if (state.selectedProduct.listPokDet)
@@ -256,14 +255,17 @@ const updateProductForModal = async (): Promise<void> => {
   state.loader = false;
 };
 
-watch(() => props.open,async () => {
-  if (!props.id) {
-    return (state.openModal = false);
-  }
+watch(
+  () => props.open,
+  async () => {
+    if (!props.id) {
+      return (state.openModal = false);
+    }
 
-  state.openModal = props.open;
-  await updateProductForModal();
-});
+    state.openModal = props.open;
+    await updateProductForModal();
+  }
+);
 
 onMounted(async () => {
   if (!props.id) {

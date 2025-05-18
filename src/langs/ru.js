@@ -259,6 +259,16 @@ export default {
     [MonthEnum.november]: 'Ноябрь',
     [MonthEnum.december]: 'Декабрь'
   },
+  ostatki: {
+    table: {
+      designation: 'Обозначение',
+      articl: 'Артикул',
+      name: 'Наименование',
+      stock: 'Остаток на складе',
+      plannedArrival: 'План. приход',
+      inKits: 'В наборах'
+    }
+  },
   orderFilter: {
     title: 'Фильтр по заказу',
     chips: {

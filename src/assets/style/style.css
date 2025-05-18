@@ -1329,9 +1329,16 @@ button.button-yui-kit.small {
   padding: 10.5px 13px;
 }
 
-.table-yui-kit__td-search {
+td.table-yui-kit__td-search {
   padding: 5px !important;
   overflow: visible !important;
+    border-bottom: 0.5px solid #e0e0e0;
+}
+
+table.table-yui-kit
+  tr.table-yui-kit__tr:has(td.table-yui-kit__td-search):hover {
+  --background: var(--white);
+  background: var(--background) !important;
 }
 
 .button-yui-kit.small {
@@ -1408,4 +1415,23 @@ details.accordion-yui-kit summary.accordion-yui-kit__summary {
   .modal-yui-kit__modal-content {
     padding: 15px;
   }
+}
+
+table.table-yui-kit th.table-yui-kit__th {
+  height: 66px;
+  color: #1d2433;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+table.table-yui-kit {
+  border: none;
+  margin-top: 0;
+  font-size: 14px;
+}
+
+table.table-yui-kit td {
+  border: initial;
+  text-align: left;
 }

@@ -9,3 +9,11 @@ export const $tt = (mainKey, subKey = ''): string => {
   }
   return translite;
 };
+
+export const transformToClasses = (str: string, part: Array<string>): string => {
+  const parts = str.split('.');
+  if (parts.length < 3) return str;
+  parts[0] = part[0];
+  parts[1] = part[1];
+  return `${parts[0]}-${parts[1]}__th-${parts[2]}`;
+};
