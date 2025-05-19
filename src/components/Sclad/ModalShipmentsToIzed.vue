@@ -16,55 +16,100 @@
         :data-testid="props.dataTestid"
       >
         <div class="modal-shipments-to-ized__block">
-          <p
+          <div
             class="modal-shipments-to-ized__info"
             v-if="state.izdels"
             data-testid="ModalShipmentsToIzed-Type-Name"
           >
-            {{ $t(`orderList.info.${props.type}`) }}:
+            <span class="modal-shipments-to-ized__info-designation">
+              {{ $t(`orderList.info.${props.type}`) }}:
+            </span>
 
             <span
               class="modal-shipments-to-ized__info-value"
               data-testid="ModalShipmentsToIzed-Name"
             >
-              &nbsp;{{ state.izdels?.name }}
+              {{ state.izdels?.name }}
             </span>
-          </p>
+
+            <YIcon
+              class="modal-shipments-to-ized__copy"
+              name="copy"
+              width="24"
+              height="24"
+              @click="copyToClipboard(state.izdels?.name)"
+            />
+          </div>
 
           <p class="modal-shipments-to-ized__info">
-            {{ $t('orderList.info.designation') }}:
+            <span class="modal-shipments-to-ized__info-designation">
+              {{ $t('orderList.info.designation') }}:
+            </span>
+
             <span
               class="modal-shipments-to-ized__info-value"
               data-testid="ModalShipmentsToIzed-Designation"
-              >{{ state.izdels?.designation }}</span
             >
+              {{ state.izdels?.designation }}
+            </span>
+
+            <YIcon
+              v-if="state.izdels?.designation"
+              class="modal-shipments-to-ized__copy"
+              name="copy"
+              width="24"
+              height="24"
+              @click="copyToClipboard(state.izdels?.designation)"
+            />
           </p>
 
-          <p
+          <div
             class="modal-shipments-to-ized__info"
             v-if="props.type !== EntityTypes.product"
           >
-            {{ $t('orderList.info.demandByStorageOrder') }}:
+            <span class="modal-shipments-to-ized__info-designation">
+              {{ $t('orderList.info.demandByStorageOrder') }}:
+            </span>
+
             <span
               class="modal-shipments-to-ized__info-value"
               @click="openNeedsShipmentsToSclad"
             >
               {{ state.izdels?.deficit_by_sclad }}
             </span>
-          </p>
 
-          <p
+            <YIcon
+              class="modal-shipments-to-ized__copy"
+              name="copy"
+              width="24"
+              height="24"
+              @click="copyToClipboard(state.izdels?.deficit_by_sclad)"
+            />
+          </div>
+
+          <div
             class="modal-shipments-to-ized__info"
             data-testid="ModalShipmentsToIzed-CountOfSclad"
           >
-            {{ $t('orderList.info.quantityInStock') }}:
+            <span class="modal-shipments-to-ized__info-designation">
+              {{ $t('orderList.info.quantityInStock') }}:
+            </span>
+
             <span
               class="modal-shipments-to-ized__info-value"
               data-testid="ModalShipmentsToIzed-CountOfSclad-Quantity"
             >
               {{ state.izdels?.quantity }}
             </span>
-          </p>
+
+            <YIcon
+              class="modal-shipments-to-ized__copy"
+              name="copy"
+              width="24"
+              height="24"
+              @click="copyToClipboard(state.izdels?.quantity)"
+            />
+          </div>
         </div>
 
         <div class="modal-shipments-to-ized__block">
@@ -142,31 +187,31 @@
                     {{ shipment.number_order }}
                   </YTableTd>
                   <YTableTd
-                    class="center"
+                    class="modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-Tbody-DateOrder"
                   >
                     {{ dateToFormat(shipment.date_order) }}
                   </YTableTd>
                   <YTableTd
-                    class="center"
+                    class="modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-Tbody-DateByUrgency"
                   >
                     {{ dateToFormat(shipment?.date_by_urgency) }}
                   </YTableTd>
                   <YTableTd
-                    class="center"
+                    class="modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-Tbody-DateShipments"
                   >
                     {{ dateToFormat(shipment?.date_shipments) }}
                   </YTableTd>
                   <YTableTd
-                    class="center"
+                    class="modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-Tbody-CountPerShipment"
                   >
                     {{ shipment?.countPerShipment }}
                   </YTableTd>
                   <YTableTd
-                    class="center"
+                    class="modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-Tbody-DeficitByShipments"
                   >
                     {{ shipment?.deficitByShipments }}
@@ -250,7 +295,7 @@
                     {{ work?.stock_order?.number_order + '_' + work.id }}
                   </YTableTd>
                   <YTableTd
-                    class="center"
+                    class="modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodySclad-DateOrder"
                   >
                     {{
@@ -261,13 +306,13 @@
                   </YTableTd>
 
                   <YTableTd
-                    class="center"
+                    class="modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodySclad-CountShipments"
                   >
                     {{ work.count_shipments }}
                   </YTableTd>
                   <YTableTd
-                    class="center"
+                    class="modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodySclad-CountCreate"
                   >
                     {{ work.count_create }}
@@ -362,26 +407,26 @@
                 :data-testid="`ModalShipmentsToIzed-TbodyProductionTask-ProductionTask${task.id}`"
               >
                 <YTableTd
-                  class="center"
+                  class="modal-shipments-to-ized__td_center"
                   data-testid="ModalShipmentsToIzed-TbodyProductionTask-Number"
                 >
                   {{ task.id }}
                 </YTableTd>
                 <YTableTd
-                  class="center"
+                  class="modal-shipments-to-ized__td_center"
                   data-testid="ModalShipmentsToIzed-TbodyProductionTask-DateOrder"
                 >
                   {{ new Date(task.due_data).toLocaleDateString('ru-RU') }}
                 </YTableTd>
 
                 <YTableTd
-                  class="center"
+                  class="modal-shipments-to-ized__td_center"
                   data-testid="ModalShipmentsToIzed-TbodyProductionTask-CountShipments"
                 >
                   {{ task.quantity }}
                 </YTableTd>
                 <YTableTd
-                  class="center"
+                  class="modal-shipments-to-ized__td_center"
                   data-testid="ModalShipmentsToIzed-TbodyProductionTask-CountCreate"
                 >
                   {{ 0 }}
@@ -453,6 +498,7 @@ import { EntityTypes, dateToFormat } from '@sep-erp-server/zod-shared';
 import { useProductionTaskStore } from '@/stores/production-task';
 import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask.vue';
 import ModalRight from '@/UI/ModalRight.vue';
+import { copyToClipboard } from '@/utils/copy-to-clipboard';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -600,8 +646,7 @@ onBeforeMount(async () => {
 p {
   margin: 0;
 }
-.modal-shipments-to-ized {
-}
+
 .modal-shipments-to-ized__title {
   margin: 0;
 }
@@ -622,8 +667,21 @@ p {
 }
 
 .modal-shipments-to-ized__info {
+  display: flex;
+  gap: 10px;
+
   font-size: 18px;
   color: var(--blue1);
+}
+
+.modal-shipments-to-ized__info-designation,
+.modal-shipments-to-ized__copy {
+  flex-shrink: 0;
+}
+
+.modal-shipments-to-ized__copy {
+  cursor: pointer;
+  margin-left: 3px;
 }
 
 .modal-shipments-to-ized__info-value {
@@ -704,5 +762,9 @@ th.modal-shipments-to-ized__th {
 
 .modal-shipments-to-ized__th_task:nth-child(4) {
   width: 198px;
+}
+
+.modal-shipments-to-ized__td_center {
+  text-align: center;
 }
 </style>

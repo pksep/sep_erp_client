@@ -294,7 +294,7 @@
           data-testid="DeficitIzdTable-Row-Demand"
         >
           <span
-            class="deficit-izd-table__link"
+            class="deficit-izd-table__link deficit-izd-table__link_center"
             data-testid="DeficitIzdTable-Row-Demand-Link"
             @click="handleClickOnDemand(product)"
             @mousedown.stop
@@ -683,6 +683,10 @@ div.deficit-izd-table__search {
   text-underline-offset: 3px;
 
   cursor: pointer;
+}
+
+.deficit-izd-table__link_center {
+  text-align: center;
 }
 
 fieldset.deficit-izd-table__input.input-yui-kit {

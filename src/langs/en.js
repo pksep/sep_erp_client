@@ -1,8 +1,7 @@
 import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
-  EnumRequisitesUserType,
-  IzdType
+  EnumRequisitesUserType
 } from '@sep-erp-server/zod-shared';
 
 export default {
@@ -351,7 +350,7 @@ export default {
             'Actual balance taking into account planned shipments and planned production'
         },
         search: {
-          placeholder: 'Search by order number, article or name'
+          placeholder: 'Search by article or name'
         },
         tooltip: {
           orderDemand: 'Customer order demand',
@@ -385,12 +384,11 @@ export default {
         recommendationForOrdering: 'Recommendation for ordering',
         myQuantity: 'My quantity'
       },
-      placeholder: 'Search by number order',
-      types: {
-        [IzdType.cbed]: 'Assembly',
-        [IzdType.detal]: 'Detal',
-        [IzdType.product]: 'Product'
-      }
+      placeholder: 'Search by number order'
+    },
+
+    textarea: {
+      placeholder: 'Примечание к заказу'
     },
     blockTitle: {
       complectation: 'Complectation',
@@ -399,6 +397,13 @@ export default {
     buttons: {
       cancel: 'Cancel',
       intoProduction: 'Into production'
+    }
+  },
+  functions: {
+    copyToClipboard: {
+      element: 'Element',
+      message: 'was copied',
+      error: 'Error whyile copying'
     }
   }
 };

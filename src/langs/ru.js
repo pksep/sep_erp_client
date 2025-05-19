@@ -2,7 +2,6 @@ import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
   EnumRequisitesUserType,
-  IzdType,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 
@@ -26,7 +25,7 @@ export default {
     }
   },
   sclad: {
-    deficit: 'Дефицит Продукции',
+    deficit: 'Дефицит продукции',
     assemblies: 'Дефицит Сборочных Единиц',
     partsDeficit: 'Дефицит Деталей',
     balances: 'Остатки продукции, сборок и деталей на складе',
@@ -352,7 +351,7 @@ export default {
           realBalance: 'Реальный остаток...'
         },
         search: {
-          placeholder: 'Поиск по номеру заказа, артиклу или наименованию'
+          placeholder: 'Поиск по артиклу или наименованию'
         },
         tooltip: {
           orderDemand: 'Потребность по заказам покупателя',
@@ -389,12 +388,10 @@ export default {
         recommendationForOrdering: 'Рекомендации к заказу',
         myQuantity: 'Свое кол-во'
       },
-      placeholder: 'Поиск по номеру заказа',
-      types: {
-        [IzdType.cbed]: 'Сборка',
-        [IzdType.detal]: 'Деталь',
-        [IzdType.product]: 'Изделие'
-      }
+      placeholder: 'Поиск по номеру заказа'
+    },
+    textarea: {
+      placeholder: 'Примечание к заказу'
     },
     blockTitle: {
       complectation: 'Комплектация',
@@ -403,6 +400,13 @@ export default {
     buttons: {
       cancel: 'Отменить',
       intoProduction: 'В производство'
+    }
+  },
+  functions: {
+    copyToClipboard: {
+      element: 'Элемент',
+      message: 'был скопирован',
+      error: 'Ошибка при копировании'
     }
   }
 };

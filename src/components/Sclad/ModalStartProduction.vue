@@ -58,13 +58,6 @@
               >
                 <YTableTh
                   class="modal-start-production__th"
-                  data-testid="ModalStartProduction-ComplectationTableHeader-Type"
-                >
-                  {{ $t('startProduction.table.headers.type') }}
-                </YTableTh>
-
-                <YTableTh
-                  class="modal-start-production__th"
                   data-testid="ModalStartProduction-ComplectationTableHeader-Designation"
                 >
                   {{ $t('startProduction.table.headers.designation') }}
@@ -114,15 +107,6 @@
               >
                 <YTableTd
                   class="modal-start-production__td"
-                  data-testid="ModalStartProduction-ComplectationTable-TypeCbed"
-                >
-                  {{
-                    $t(`startProduction.table.types.${props.parametrs.type}`)
-                  }}
-                </YTableTd>
-
-                <YTableTd
-                  class="modal-start-production__td"
                   data-testid="ModalStartProduction-ComplectationTable-TypeDesignation"
                 >
                   {{ izd.designation }}
@@ -135,17 +119,17 @@
                 </YTableTd>
 
                 <YTableTd
-                  class="modal-start-production__td"
+                  class="modal-start-production__td modal-start-production__td_center"
                   data-testid="ModalStartProduction-ComplectationTable-ShipmentsKolvo"
                 >
                   {{ izd.shipments_kolvo }}
                 </YTableTd>
 
                 <YTableTd
-                  class="modal-start-production__td"
+                  class="modal-start-production__td modal-start-production__td_center"
                   data-testid="ModalStartProduction-ComplectationTable-ShipmentsKolvo"
                 >
-                  {{ izd.min_remaining * 3 + izd.shipments_kolvo }}
+                  {{ izd.myQuantity * izd.shipments_kolvo }}
                 </YTableTd>
 
                 <YTableTd
@@ -182,6 +166,7 @@
           <YTextarea
             class="modal-start-production__textarea minor"
             v-model="state.description"
+            :placeholder="$t('startProduction.textarea.placeholder')"
             data-testid="ModalStartProduction-NoteTextarea"
           />
         </div>
@@ -247,11 +232,12 @@ const props = withDefaults(defineProps<IModalStartProductionProps>(), {});
 const state = reactive({
   date_order: new Date().toLocaleDateString('ru-RU'),
   number_order: '',
-  description: 'Отсутствует',
+  description: '',
 
   komplect: [],
   loader: false,
-  description_loader: ''
+  description_loader: '',
+  search: ''
 });
 
 const unmountCloseModal = (): void => {
@@ -352,6 +338,9 @@ const endResult = async res => {
 }
 
 .modal-start-production__info {
+  display: flex;
+  gap: 10px;
+
   margin: 0;
   color: var(--blue1);
   font-size: 18px;
@@ -391,34 +380,34 @@ th.modal-start-production__th {
   overflow-wrap: break-word;
 }
 .modal-start-production__th:nth-child(1) {
-  width: 70px;
-}
-
-.modal-start-production__th:nth-child(2) {
   width: 100px;
 }
 
-.modal-start-production__th:nth-child(3) {
-  width: 238px;
+.modal-start-production__th:nth-child(2) {
+  width: 308px;
 }
 
-.modal-start-production__th:nth-child(4) {
+.modal-start-production__th:nth-child(3) {
   --th-horizontal-padding: 3px;
   width: 95px;
 }
 
-th.modal-start-production__th:nth-child(5) {
+th.modal-start-production__th:nth-child(4) {
   --th-horizontal-padding: 3px;
 
   width: 115px;
 }
 
-.modal-start-production__th:nth-child(6) {
+.modal-start-production__th:nth-child(5) {
   width: 80px;
 }
 
 td.modal-start-production__td {
   hyphens: auto;
+}
+
+.modal-start-production__td_center {
+  text-align: center;
 }
 
 fieldset.modal-start-production__input.minor {
