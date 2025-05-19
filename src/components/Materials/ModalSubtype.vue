@@ -200,6 +200,14 @@ const state = reactive<{
   nameType: '',
   typesName: []
 });
+
+watch(
+  () => props.open,
+  () => {
+    setData();
+  }
+);
+
 const handleCancel = () => {
   emit('unmount-close');
 };
@@ -251,15 +259,10 @@ const setData = () => {
     if (props.instance === 1) {
       state.density = props.subtypeMaterial.density;
     }
+  } else {
+    state.nameType = '';
   }
 };
-
-watch(
-  () => props.open,
-  () => {
-    setData();
-  }
-);
 </script>
 
 <style scoped>

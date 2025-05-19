@@ -303,6 +303,13 @@ const state = reactive<{
   }
 });
 
+watch(
+  () => props.open,
+  () => {
+    setCharacters();
+  }
+);
+
 const handleCancel = () => {
   emit('unmount-close');
 };
@@ -324,6 +331,8 @@ const setCharacters = () => {
         };
       }
     }
+  } else {
+    state.nameType = '';
   }
 };
 
@@ -373,13 +382,6 @@ const create = async (): Promise<void> => {
     emit('unmount-close');
   }
 };
-
-watch(
-  () => props.open,
-  () => {
-    setCharacters();
-  }
-);
 </script>
 
 <style scoped>
