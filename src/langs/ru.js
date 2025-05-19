@@ -281,5 +281,20 @@ export default {
         }
       }
     }
+  },
+  orderToWay: {
+    table: {
+      headers: {
+        number: '№ Заказа',
+        dataCreate: 'Дата создания',
+        provider: 'Поставщик',
+        nameProveder: 'Наименование поставщика',
+        numberWaybillAndDate: '№ Счета и дата',
+        sum: 'Сумма,руб'
+      },
+      search: {
+        placeholder: 'Поиск по номеру заказа и наименованию'
+      }
+    }
   }
 };

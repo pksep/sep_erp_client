@@ -1,4 +1,11 @@
 <template>
+  <BasePage>
+    <template #title>
+      {{ $t('sclad.transit') }}
+    </template>
+
+    <template #default> </template>
+  </BasePage>
   <div class="main" data-testid="OrderToWay-Main-Container">
     <h3 data-testid="OrderToWay-Heading-Title">Заказано / в пути</h3>
     <div
@@ -245,14 +252,15 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { eSelectSpan, dateToFormat } from '@sep-erp-server/zod-shared';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import TableObjects from '@/components/Sclad/MatEqInstrTechTable';
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
+import TableObjects from '@/components/Sclad/MatEqInstrTechTable.vue';
 import { reactive, onMounted, computed } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { handleScroll } from '@/utils/pagination';
 import print from 'print-js';
 import { usePrintTable } from '@/extensions/use-print-table';
+import BasePage from '@/components/BasePage/BasePage.vue';
 
 const stockOrderStore = useStockOrderStore();
 const materialStore = useMaterialStore();
