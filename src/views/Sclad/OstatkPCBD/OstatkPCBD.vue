@@ -175,7 +175,8 @@ const setCbed = async ({ item, isActive }) => {
     state.activeEntity['product'].isActive = false;
   } else if (
     state.activeEntity['product'] &&
-    !state.activeEntity['product']?.isActive
+    !state.activeEntity['product']?.isActive &&
+    !isActive
   ) {
     state.activeEntity['product'].isPassive = false;
     state.activeEntity['product'].isActive = true;
