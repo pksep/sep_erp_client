@@ -1,0 +1,39 @@
+import { IFiltersByUserProductionTask } from '@/stores/interfaces/production-task';
+import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
+import { ModuleInclude, StockOrderType } from '@sep-erp-server/zod-shared';
+
+export interface IFilterObject {
+  productionWorkType: StockOrderType;
+  typeOperationId: number | null;
+  employeId: number;
+  searchStr: string;
+  byParents: {
+    productIds: number[];
+    cbedIds: number[];
+    detalIds: number[];
+  };
+  byOrder: {
+    customer: OrderTypeEnum | null;
+    orderId: number | null;
+  };
+  onlyDeficit?: boolean;
+
+  userByProductioinTask: IFiltersByUserProductionTask;
+}
+
+export interface IBoardFilterProps {
+  modelsInclude: ModuleInclude[];
+}
+
+export interface IStateBoardFilter {
+  operationModalKey: string | null;
+  keyModalUser: string | null;
+  showModalUser: boolean;
+
+  filterObject: IFilterObject;
+
+  shipmentsModalKey: null;
+  shipmentsInclude: string[];
+  shipmentsCustomer: OrderTypeEnum[];
+  userInformation: any;
+}
