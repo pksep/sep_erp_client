@@ -51,6 +51,20 @@ export const useProductionTaskStore = defineStore('production_task', {
       this.refreshOnlineBoardItems(result);
       return result;
     },
+    async fetchOnlineBoardProductionItems(data: IOnlineBoardData) {
+      const result = await Reqi(`api/online-board/production/list`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!result) return false;
+
+      this.refreshOnlineBoardItems(result);
+      return result;
+    },
     async fetchPlanForProductionTask(data: IPlanProductionTaskData) {
       const result = await Reqi(`api/production-task/by-plan`, {
         method: 'POST',
