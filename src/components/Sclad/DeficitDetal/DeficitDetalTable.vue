@@ -261,14 +261,14 @@
 
         <!-- Наименование -->
         <YTableTd
-          class="deficit-detal-table__td"
+          class="deficit-detal-table__td deficit-detal-table__td_link"
           data-testid="DeficitIzdTable-Row-Name"
+          @click="handleClickOnName(detal.id)"
+          @mousedown.stop
         >
           <span
             class="deficit-detal-table__link"
             data-testid="DeficitIzdTable-Row-Name-Link"
-            @click="handleClickOnName(detal.id)"
-            @mousedown.stop
           >
             {{ detal.name }}
           </span>
@@ -301,14 +301,14 @@
 
         <!-- Потребность по заказам покупателя -->
         <YTableTd
-          class="deficit-detal-table__td deficit-detal-table__td_center"
+          class="deficit-detal-table__td deficit-detal-table__td_center deficit-detal-table__td_link"
           data-testid="DeficitIzdTable-Row-Demand"
+          @click="handleClickOnDemand(detal)"
+          @mousedown.stop
         >
           <span
             class="deficit-detal-table__link"
             data-testid="DeficitIzdTable-Row-Demand-Link"
-            @click="handleClickOnDemand(detal)"
-            @mousedown.stop
           >
             {{ detal.shipments_kolvo }}
           </span>
@@ -754,6 +754,10 @@ div.deficit-detal-table__search {
 
 .deficit-detal-table__td_center {
   text-align: center;
+}
+
+.deficit-detal-table__td_link {
+  cursor: pointer;
 }
 
 .deficit-detal-table__td_deficit {
