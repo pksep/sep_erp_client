@@ -60,7 +60,7 @@ const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
 
 const getDefaultDate = (year: number = 2020): IRangeForDatePicker => ({
   start: getUTCDate(new Date(year, 0, 1)),
-  end: getUTCDate(new Date(new Date().setHours(0, 0, 0, 0)))
+  end: getUTCDate(new Date(new Date().setHours(23, 59, 59, 59)))
 });
 
 const toPascalCase = (input: string): string => {

@@ -512,7 +512,7 @@ const wrapDate = (
       ? getUTCDate(new Date(dateRange?.start?.getTime() + ONE_DAY))
       : defaultDate.start,
     end: dateRange.end
-      ? getUTCDate(new Date(dateRange?.end.setHours(0, 0, 0, 0)))
+      ? getUTCDate(new Date(dateRange?.end.setHours(23, 59, 59, 59)))
       : defaultDate.end
   };
 };

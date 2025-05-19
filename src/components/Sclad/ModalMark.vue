@@ -89,8 +89,8 @@
         <span style="font-weight: bold" data-testid="ModalMark-Fields-Title"
           >Дата исполнения:</span
         >
-        <DatePicterCustom
-          :date-start="state.date.toLocaleDateString('ru-RU')"
+        <YCalendar
+          v-model="state.date"
           :key="state.date"
           @unmount="changeDatePicter"
           :classs="'select_big'"
@@ -291,17 +291,16 @@
  */
 import { random } from 'lodash';
 import { getDefaultDate, showMessage } from '@/utils';
-import DatePicterCustom from '@/UI/DatePicter.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { computed, onBeforeMount, onMounted, reactive } from 'vue';
 import { useOperationStore } from '@/stores/operation';
 import { useMarkStore } from '@/stores/marks';
 import { useUsersStore } from '@/stores/users';
 import * as _ from 'lodash';
+import getUTCDate from '@/utils/date/get-utc-date';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
 import {
   ActionEntityTypes,
-  DateMethods,
   leftToDoByMarks,
   moreMinusNum,
   openInNewTab,
@@ -319,7 +318,6 @@ const props = withDefaults(defineProps<IModalMarkProps>(), {
   isHideComplet: false
 });
 const emit = defineEmits(['unmount', 'close']);
-const dateMethods = new DateMethods();
 
 const defaultDate = getDefaultDate();
 
@@ -406,7 +404,7 @@ const openChangeEntityPage = (): void => {
 };
 
 const changeDatePicter = (date): void => {
-  state.date = new Date(date);
+    state.date = getUTCDate(date, { isTime: true} );
 };
 
 const historyActions = (): void => {
@@ -426,9 +424,7 @@ const save = async (): Promise<void> => {
   const data = {
     kol: state.actualKol,
     brak: state.brak,
-    date_build: dateMethods.formatToPostgresTimeFromat(
-      dateMethods.toJsDateFormat(state.date)
-    ),
+    date_build: state.date,
     user_id: state.userId,
     oper_id: state.operationId,
     assemble_id: state.assembleId,
