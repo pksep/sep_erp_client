@@ -1,115 +1,83 @@
 <template>
   <div class="ostatkipcbd-table" :data-testid="props.dataTestid">
     <Loader v-if="state.loader" data-testid="OstatkiPCBDTable-Loader" />
-    <h3 class="ostatkipcbd-table__title">{{ props.title }}</h3>
-    <div class="table-yui-kit__border" @scroll="callPagination">
-      <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
-        <thead
-          class="table-yui-kit__thead"
-          data-testid="OstatkiPCBDTable-Header-Thead"
-        >
-          <tr class="table-yui-kit__tr">
-            <template
-              v-for="item of state.ostatkiTableItems.header"
-              :key="item.label"
-            >
-              <th
-                v-if="item.show === props.isShowInKit || item.show === 'both'"
-                :class="`table-yui-kit__th colored ${transformToClasses(item.label, ['ostatki', 'table'])}`"
-                :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
-              >
-                {{ $tt(item.label) }}
-              </th>
-            </template>
-          </tr>
-          <tr
-            class="table-yui-kit__tr"
-            data-testid="OstatkiPCBDTable-SearchRow"
+    <h3 data-testid="OstatkiPCBDTable-Title" class="ostatkipcbd-table__title">
+      {{ props.title }}
+    </h3>
+    <YTableNew
+      class="ostatkipcbd-table__table"
+      @unmount-scroll="callPagination"
+      :data-testid="`${props.dataTestid}-Table`"
+    >
+      <template #head>
+        <YHeadTableRowNew data-testid="OstatkiPCBDTable-Header-Thead">
+          <template
+            v-for="item of state.ostatkiTableItems.header"
+            :key="item.label"
           >
-            <td
-              class="table-yui-kit__td-search"
-              colspan="5"
-              data-testid="OstatkiPCBDTable-Search-Data"
+            <YTableTh
+              v-if="item.show === props.isShowInKit || item.show === 'both'"
+              :class="`${transformToClasses(item.label, ['ostatki', 'table'])}`"
+              :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
             >
-              <YSearch
-                v-model="state.searchString"
-                :placeholder="props.keySearchText"
-                show-history
-                data-testid="OstatkiPCBDTable-SearchInput"
-              />
-            </td>
-          </tr>
-        </thead>
-        <tbody
-          data-testid="OstatkiPCBDTable-TableBody"
-          class="table-yui-kit__tbody"
+              {{ $tt(item.label) }}
+            </YTableTh>
+          </template>
+        </YHeadTableRowNew>
+      </template>
+      <template #search>
+        <YSearch
+          v-model="state.searchString"
+          :placeholder="props.keySearchText"
+          show-history
+          data-testid="OstatkiPCBDTable-SearchInput"
+        />
+      </template>
+      <template #body>
+        <YTableRowNew
+          v-for="item in props.items"
+          :key="item.id"
+          @click="setItem({ item })"
+          @dblclick="emits('dblclickItem', item.id)"
+          :data-testid="`OstatkiPCBDTable-Row${item.id}`"
+          :class="{
+            active: props.entity?.id === item.id && props.entity?.isActive,
+            passive: props.entity?.id === item.id && props.entity?.isPassive
+          }"
         >
-          <tr
-            v-for="item in props.items"
-            :key="item.id"
-            @click="setItem({ item })"
-            @dblclick="emits('dblclickItem', item.id)"
-            :data-testid="`OstatkiPCBDTable-Row${item.id}`"
-            :class="[
-              'table-yui-kit__tr',
-              {
-                active: props.entity?.id === item.id && props.entity?.isActive
-              },
-              {
-                passive: props.entity?.id === item.id && props.entity?.isPassive
-              }
-            ]"
+          <YTableTd
+            v-if="!props.isShowInKit"
+            data-testid="OstatkiPCBDTable-Row-Designation"
           >
-            <td
-              v-if="!props.isShowInKit"
-              data-testid="OstatkiPCBDTable-Row-Designation"
-              class="table-yui-kit__td"
-            >
-              {{ item.designation }}
-            </td>
-            <td
-              v-if="!props.isShowInKit"
-              data-testid="OstatkiPCBDTable-Row-Article"
-              class="table-yui-kit__td"
-            >
-              {{ item.articl }}
-            </td>
-            <td
-              v-else
-              data-testid="OstatkiPCBDTable-Row-Designation"
-              class="table-yui-kit__td"
-            >
-              {{ item.designation }}
-            </td>
-            <td
-              data-testid="OstatkiPCBDTable-Row-Name"
-              class="table-yui-kit__td"
-            >
-              {{ item.name }}
-            </td>
-            <td
-              data-testid="OstatkiPCBDTable-Row-Stock"
-              class="table-yui-kit__td"
-            >
-              {{ item.quantity }}
-            </td>
-            <td
-              data-testid="OstatkiPCBDTable-Row-PlannedArrival"
-              class="table-yui-kit__td"
-            >
-              {{ item.production_ordered }}
-            </td>
-            <td
-              v-if="props.isShowInKit"
-              class="table-yui-kit__td"
-              data-testid="OstatkiPCBDTable-Row-InKits"
-            >
-              {{ item.in_kit }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+            {{ item.designation }}
+          </YTableTd>
+          <YTableTd
+            v-if="!props.isShowInKit"
+            data-testid="OstatkiPCBDTable-Row-Article"
+          >
+            {{ item.articl }}
+          </YTableTd>
+          <YTableTd v-else data-testid="OstatkiPCBDTable-Row-Designation">
+            {{ item.designation }}
+          </YTableTd>
+          <YTableTd data-testid="OstatkiPCBDTable-Row-Name">
+            {{ item.name }}
+          </YTableTd>
+          <YTableTd data-testid="OstatkiPCBDTable-Row-Stock">
+            {{ item.quantity }}
+          </YTableTd>
+          <YTableTd data-testid="OstatkiPCBDTable-Row-PlannedArrival">
+            {{ item.production_ordered }}
+          </YTableTd>
+          <YTableTd
+            v-if="props.isShowInKit"
+            data-testid="OstatkiPCBDTable-Row-InKits"
+          >
+            {{ item.in_kit }}
+          </YTableTd>
+        </YTableRowNew>
+      </template>
+    </YTableNew>
   </div>
 </template>
 <script setup lang="ts">
@@ -233,7 +201,7 @@ const callPagination = event => {
     filesCount: props.itemsCount,
     allFilesLength: props.items.length,
     state: state,
-    scrollElement: `.table-yui-kit__border`
+    scrollElement: `.ostatkipcbd-table__table`
   });
 };
 
@@ -243,11 +211,11 @@ onMounted(async () => {
 });
 </script>
 <style scoped>
-.table-yui-kit__border {
-  overflow-y: scroll;
-  height: calc(100vh - 221px);
+.ostatkipcbd-table__table {
   margin: 12px;
   margin-top: 0;
+  margin-right: 2px;
+  height: calc(100vh - 221px);
 }
 
 h3.ostatkipcbd-table__title {
@@ -262,13 +230,17 @@ h3.ostatkipcbd-table__title {
 .ostatkipcbd-table {
   background: var(--white);
   display: grid;
+  align-content: start;
   gap: 15px;
   border-radius: 5px;
 }
 
-table.table-yui-kit {
+.ostatkipcbd-table__table {
   table-layout: fixed;
-  width: 100%;
+  & td {
+    overflow-wrap: break-word;
+    overflow: hidden;
+  }
   & th.ostatki-table__th-designation {
     width: 112px;
   }

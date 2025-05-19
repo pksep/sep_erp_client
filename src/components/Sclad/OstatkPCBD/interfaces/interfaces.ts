@@ -17,7 +17,7 @@ export interface IOstatkiPCBDTableProps extends IDataTestidProp {
 }
 
 export interface IOstatkiPCBDTableEmits {
-  (e: 'dbclickItem', value: number): void;
+  (e: 'dblclickItem', value: number): void;
   (e: 'clickItem', value: any): void;
   (e: 'clearItemData'): void;
   (
@@ -26,7 +26,7 @@ export interface IOstatkiPCBDTableEmits {
       page: number;
       searchString: string;
       listCbedIds: Array<any>;
-      listDetalIdsProps: Array<any>;
+      listDetalIds: Array<any>;
     }
-  ): void;
+  ): Promise<void>;
 }

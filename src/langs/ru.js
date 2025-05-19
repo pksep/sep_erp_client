@@ -14,7 +14,22 @@ export default {
     },
     ostatkiPCBD: {
       title: 'Остатки продукции, сборок и деталей',
-      additionToTitle: 'на складе'
+      additionToTitle: 'на складе',
+      search: {
+        product: 'Поиск по артикулу, наименованию и обозначению',
+        cbed: 'Поиск по обозначению и наименованию'
+      }
+    },
+    tables: {
+      product: {
+        title: 'Изделие'
+      },
+      cbed: {
+        title: 'Сборочная единица (Тип СБ)'
+      },
+      detal: {
+        title: 'Деталь (тип Д)'
+      }
     },
     profile: 'Мой профиль'
   },

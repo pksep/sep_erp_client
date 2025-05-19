@@ -12,8 +12,8 @@
           :items-count="state.allProductsCount"
           :is-show-in-kit="false"
           :entity="state.activeEntity['product']"
-          title="Изделие"
-          key-search-text="Поиск по артиклу, наименованию и номеру"
+          :title="$tt('views.tables.product.title')"
+          :key-search-text="$tt('views.ostatkiPCBD.search.product')"
           @pagination-fetch="
             async data => {
               await productStore.getProductRemains(data);
@@ -34,9 +34,9 @@
           :is-show-in-kit="true"
           :items-count="state.totalCbedCount"
           :entity="state.activeEntity['cbed']"
-          title="Сборочная единица (Тип СБ)"
-          :list-cbedids-props="state.listCbedIds"
-          key-search-text="Поиск по артиклу и наименованию"
+          :title="$tt('views.tables.cbed.title')"
+          :list-cbed-ids-props="state.listCbedIds"
+          :key-search-text="$tt('views.ostatkiPCBD.search.cbed')"
           @pagination-fetch="
             async data => {
               await cbedStore.getCbedRemains(data);
@@ -56,9 +56,9 @@
           :items="state.allDetal"
           :items-count="state.allDetalCount"
           :is-show-in-kit="true"
-          title="Деталь (Тип Д)"
+          :title="$tt('views.tables.detal.title')"
           :list-detal-ids-props="state.listDetalIds"
-          keySearchText="Поиск по артиклу и наименованию"
+          :key-search-text="$tt('views.ostatkiPCBD.search.cbed')"
           @pagination-fetch="
             async data => {
               await detalStore.getDetalRemains(data);
@@ -173,7 +173,10 @@ const setCbed = async ({ item, isActive }) => {
   if (state.activeEntity['product']?.isActive) {
     state.activeEntity['product'].isPassive = true;
     state.activeEntity['product'].isActive = false;
-  } else if (!state.activeEntity['product']?.isActive) {
+  } else if (
+    state.activeEntity['product'] &&
+    !state.activeEntity['product']?.isActive
+  ) {
     state.activeEntity['product'].isPassive = false;
     state.activeEntity['product'].isActive = true;
   }
@@ -205,6 +208,9 @@ const setProduct = async ({ item, isActive }) => {
 </script>
 
 <style scoped>
+.ostatki-pcbd {
+  --base-page-font-size: 16px;
+}
 .ostatki-pcbd__section {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

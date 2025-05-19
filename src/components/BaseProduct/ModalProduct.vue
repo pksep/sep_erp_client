@@ -4,7 +4,7 @@
     @close="closeModal"
     class="short-information__modal"
   >
-    <ModalLoader v-if="state.loader" data-testid="ModalDetal-Loader" />
+    <ModalLoader v-if="state.loader" data-testid="ModalProduct-Loader" />
     <section class="short-information" v-if="state.selectedProduct">
       <h3 class="short-information__headings">Краткая информация о изделии</h3>
       <div class="short-information__information">
@@ -158,6 +158,7 @@ import MediaSlider from '@/components/FileBase/MediaSlider';
 import TableDocument from '@/components/FileBase/TableDocument';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
 import Specification from '@/components/Specification/Specification';
+import ModalLoader from '@/UI/ModalLoader.vue';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import { onMounted, reactive, ref, watchEffect, watch } from 'vue';
 import { useProductStore } from '@/stores/product';
