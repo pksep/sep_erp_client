@@ -312,8 +312,8 @@ const state = reactive({
   multiSelectShipments: [],
   multiSelectStockOrders: [],
 
-  stockOrderId: null,
-  shipId: null
+  stockOrderId: 0,
+  shipId: 0
 });
 const scrollRef = ref(null);
 
@@ -369,12 +369,12 @@ const openShipments = (_id: number): void => {
   state.keyModalShipments = random(1, 999);
 };
 
-const isSelectShipment = (shipmentId: number): void =>
+const isSelectShipment = (shipmentId: number): boolean =>
   props.musiltiselect
     ? state.multiSelectShipments.find(ship => ship.id === shipmentId)
     : shipmentId === state.shipId;
 
-const isSelectStockOrder = (stockOrderId: number): void =>
+const isSelectStockOrder = (stockOrderId: number): boolean =>
   props.musiltiselect
     ? state.multiSelectStockOrders.find(item => item.id === stockOrderId)
     : stockOrderId === state.stockOrderId;
