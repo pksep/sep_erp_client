@@ -95,7 +95,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { min, random } from 'lodash';
+import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
