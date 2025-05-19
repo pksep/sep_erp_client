@@ -182,6 +182,7 @@
         class="deficit-izd-table__search"
         v-model="state.seartchString"
         data-testid="DeficitIzdTable-Search"
+        @enter="handleSearch"
       />
     </template>
 
@@ -250,14 +251,14 @@
 
         <!-- Наименование -->
         <YTableTd
-          class="deficit-izd-table__td"
+          class="deficit-izd-table__td deficit-izd-table__td_link"
           data-testid="DeficitIzdTable-Row-Name"
+          @click="handleClickOnName(product.id)"
+          @mousedown.stop
         >
           <span
             class="deficit-izd-table__link"
             data-testid="DeficitIzdTable-Row-Name-Link"
-            @click="handleClickOnName(product.id)"
-            @mousedown.stop
           >
             {{ product.name }}
           </span>
@@ -268,7 +269,7 @@
           class="deficit-izd-table__td"
           data-testid="DeficitIzdTable-Row-DateUrgency"
         >
-          {{ dateToFormat(product.shipment.date_by_urgency) }}
+          {{ product.dateByUrgency }}
         </YTableTd>
 
         <!-- Дата плановой отгрузки -->
@@ -276,7 +277,7 @@
           class="deficit-izd-table__td"
           data-testid="DeficitIzdTable-Row-DateShipments"
         >
-          {{ dateToFormat(product.shipment.date_shipments) }}
+          {{ product.datePlane }}
         </YTableTd>
 
         <!-- Дефицит -->
@@ -290,14 +291,14 @@
 
         <!-- Потребность по заказам покупателя -->
         <YTableTd
-          class="deficit-izd-table__td deficit-izd-table__td_center"
+          class="deficit-izd-table__td deficit-izd-table__td_center deficit-izd-table__td_link"
           data-testid="DeficitIzdTable-Row-Demand"
+          @click="handleClickOnDemand(product)"
+          @mousedown.stop
         >
           <span
             class="deficit-izd-table__link deficit-izd-table__link_center"
             data-testid="DeficitIzdTable-Row-Demand-Link"
-            @click="handleClickOnDemand(product)"
-            @mousedown.stop
           >
             {{ product.shipments_kolvo }}
           </span>
@@ -402,7 +403,6 @@ import {
   ModelProductDeficit,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
-import { debounce } from 'lodash';
 
 import { onMounted, reactive, watch } from 'vue';
 
@@ -431,13 +431,6 @@ const unmountScroll = (event: Event): void => {
 };
 
 watch(
-  () => state.seartchString,
-  () => {
-    handleSearch();
-  }
-);
-
-watch(
   () => props.products,
   () => {
     setProducts();
@@ -447,9 +440,9 @@ watch(
   }
 );
 
-const handleSearch = debounce(() => {
+const handleSearch = () => {
   emit('unmount-search', state.seartchString);
-}, 300);
+};
 
 const handleChangeSelectProduct = (
   isSelected: boolean,
@@ -520,12 +513,15 @@ const getPopoverOption = (product: ModelProductDeficit) => {
 };
 
 const setProducts = (): void => {
-  state.products = props.products.map(product => {
+  state.products = props.products.map<IProductDeficitWithProps>(product => {
     const isDeficit = product.deficit < 0;
     const isActualDeficit =
       product.production_ordered + product.quantity - product.shipments_kolvo <
       0;
     const popoverOptions = getPopoverOption(product);
+
+    const dateByUrgency = dateToFormat(product.shipment.date_by_urgency);
+    const datePlane = dateToFormat(product.shipment.date_shipments);
 
     let statusColor: TProductDeficitStatus = 'red';
     let status = statusWorkingsDeficit.notOrder;
@@ -549,6 +545,8 @@ const setProducts = (): void => {
       statusColor,
       status,
       popoverOptions,
+      dateByUrgency,
+      datePlane,
       ...product
     };
   });
@@ -687,6 +685,9 @@ div.deficit-izd-table__search {
 
 .deficit-izd-table__link_center {
   text-align: center;
+}
+.deficit-izd-table__td_link {
+  cursor: pointer;
 }
 
 fieldset.deficit-izd-table__input.input-yui-kit {

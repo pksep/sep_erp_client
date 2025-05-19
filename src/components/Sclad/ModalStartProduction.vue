@@ -24,6 +24,14 @@
             <span data-testid="ModalStartProduction-OrderDateValue">
               {{ state.date_order }}
             </span>
+
+            <YIcon
+              class="modal-shipments-to-ized__copy"
+              name="copy"
+              width="24"
+              height="24"
+              @click="copyToClipboard(state.date_order)"
+            />
           </p>
 
           <p
@@ -34,6 +42,14 @@
             <span data-testid="ModalStartProduction-OrderNumberValue">
               {{ state.number_order }}
             </span>
+
+            <YIcon
+              class="modal-shipments-to-ized__copy"
+              name="copy"
+              width="24"
+              height="24"
+              @click="copyToClipboard(state.number_order)"
+            />
           </p>
         </div>
 
@@ -129,7 +145,7 @@
                   class="modal-start-production__td modal-start-production__td_center"
                   data-testid="ModalStartProduction-ComplectationTable-ShipmentsKolvo"
                 >
-                  {{ izd.myQuantity * izd.shipments_kolvo }}
+                  {{ izd.stableMyQuantity }}
                 </YTableTd>
 
                 <YTableTd
@@ -218,11 +234,13 @@ import { reactive, watch } from 'vue';
 import { useStockOrderStore } from '@/stores/stock-order';
 import {
   IModalStartProductionEmit,
-  IModalStartProductionProps
+  IModalStartProductionProps,
+  TModalStartProductionSave
 } from '@/components/Sclad/interfaces/interfaces';
 import { showMessage } from '@/utils';
 import { dateToTimestampFormat } from '@sep-erp-server/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
+import { copyToClipboard } from '@/utils/copy-to-clipboard';
 
 const stockOrderStore = useStockOrderStore();
 const emit = defineEmits<IModalStartProductionEmit>();
@@ -256,6 +274,7 @@ watch(
        * @date 15.05.2025
        */
       myQuantity: parametr.myQuantity || parametr.my_kolvo,
+      stableMyQuantity: parametr.myQuantity || parametr.my_kolvo,
       ...parametr
     }));
     for (const item of state.komplect) {
@@ -270,7 +289,7 @@ watch(
   }
 );
 
-const changeKolvo = (idx, value) => {
+const changeKolvo = (idx, value): void => {
   if (Number(value) > 0)
     return showMessage(
       '',
@@ -281,7 +300,7 @@ const changeKolvo = (idx, value) => {
   state.komplect[idx].myQuantity = value;
 };
 
-const start = async () => {
+const start = async (): Promise<void> => {
   if (!props.parametrs || !props.parametrs.izd)
     return showMessage('', 'Сначала выберите изделие', 'w');
 
@@ -317,11 +336,12 @@ const start = async () => {
   endResult(res);
 };
 
-const endResult = async res => {
+const endResult = async (res): Promise<void> => {
   if (!res) return showMessage('', 'Произошла ошибка...', 'e');
   showMessage('', `Заказ №${state.number_order} отправлен в производство`, 's');
 
-  emit('unmount-save', res);
+  const results: TModalStartProductionSave<any>[] = state.komplect;
+  emit('unmount-save', results);
   unmountCloseModal();
 };
 </script>
@@ -423,5 +443,9 @@ fieldset.modal-start-production__input.minor {
 
 .modal-start-production__textarea textarea {
   height: 140px;
+}
+
+.modal-shipments-to-ized__copy {
+  cursor: pointer;
 }
 </style>

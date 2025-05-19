@@ -391,7 +391,7 @@ export default {
       placeholder: 'Поиск по номеру заказа'
     },
     textarea: {
-      placeholder: 'Примечание к заказу'
+      placeholder: 'Введите примечание'
     },
     blockTitle: {
       complectation: 'Комплектация',

@@ -87,7 +87,7 @@
         :open="state.isShowStartModal"
         :parametrs="state.parametrs"
         :data-testid="`DeficitIzd-ModalStartProduction`"
-        @unmount="unmountStartProduction"
+        @unmount-save="unmountStartProduction"
         @unmount-close="unmountCloseStartModal"
       />
       <Loader v-if="state.loader" data-testid="DeficitIzd-Loader" />
@@ -95,7 +95,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { random } from 'lodash';
+import { min, random } from 'lodash';
 import { showMessage } from '@/utils/';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
@@ -111,12 +111,14 @@ import {
   ModelProductDeficit,
   OrderTypeEnum,
   enumDeficit,
+  moreMinusNum,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import DeficitIzdTable from '@/components/Sclad/DeficitIzd/DeficitIzdTable.vue';
 import { useDeficitIzdTable } from '@/components/Sclad/DeficitIzd/extension/use-deficit-izd-table';
+import { TModalStartProductionSave } from '@/components/Sclad/interfaces/interfaces';
 
 const productStore = useProductStore();
 const authStore = useAuthStore();
@@ -265,10 +267,13 @@ const unmountChangeTypeOrderFilter = (type: OrderTypeEnum): void => {
 };
 
 // Меняем параметры с учетом заказа
-const unmountStartProduction = (data: ModelProductDeficit) => {
-  if (!data) return;
-  state.toProductionArr.forEach(el => {
-    el.production_ordered += Number(el?.my_kolvo) || 0;
+const unmountStartProduction = (
+  data: TModalStartProductionSave<ModelProductDeficit>[]
+) => {
+  if (!data.length) return;
+
+  data.forEach(item => {
+    changeMyQuantity(item.id, Number(item.myQuantity));
   });
 };
 
@@ -297,6 +302,14 @@ const handlePutIntoProduction = () => {
   };
 
   state.isShowStartModal = true;
+};
+
+const changeMyQuantity = (id: number, minusValue: number): void => {
+  const item = state.allProduct.find(item => item.id === id);
+
+  item.myQuantity = moreMinusNum(item.myQuantity - minusValue);
+
+  productStore.setProductById(item.id, item);
 };
 
 onBeforeMount(async () => {

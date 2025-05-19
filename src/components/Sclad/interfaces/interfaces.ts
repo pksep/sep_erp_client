@@ -1,6 +1,7 @@
 import {
   EntityTypes,
   IzdType,
+  ModelProductDeficit,
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 
@@ -60,15 +61,17 @@ export interface IModalShipmentsToIzedProps extends IDataTestidProp {
 
 export interface IModalStartProductionProps extends IDataTestidProp, IYModal {
   parametrs: {
-    izd: any;
+    izd: any | ModelProductDeficit;
     type: IzdType;
   } | null;
   acess?: boolean;
 }
 
-export interface IModalStartProductionEmit {
+export type TModalStartProductionSave<T> = T & { myQuantity: string };
+
+export interface IModalStartProductionEmit<T = any | ModelProductDeficit> {
   (e: 'unmount-close'): void;
-  (e: 'unmount-save', res: any): void;
+  (e: 'unmount-save', res: TModalStartProductionSave<T>[]): void;
 }
 
 export interface IModalStockOrderProps extends IDataTestidProp {

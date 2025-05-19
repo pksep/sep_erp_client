@@ -101,14 +101,6 @@
             >
               {{ state.izdels?.quantity }}
             </span>
-
-            <YIcon
-              class="modal-shipments-to-ized__copy"
-              name="copy"
-              width="24"
-              height="24"
-              @click="copyToClipboard(state.izdels?.quantity)"
-            />
           </div>
         </div>
 
@@ -117,7 +109,7 @@
             class="modal-shipments-to-ized__block-title"
             data-testid="ModalShipmentsToIzed-Title-Block"
           >
-            {{ $t('orderList.blockTitle.customerOrder') }}:
+            {{ $t('orderList.blockTitle.customerOrder') }}
           </span>
 
           <template v-if="state.shipmentsList.length">
@@ -246,7 +238,7 @@
             class="modal-shipments-to-ized__block-title"
             data-testid="ModalShipmentsToIzed-TitleSclad-Orders"
           >
-            {{ $t('orderList.blockTitle.storageOrder') }}:
+            {{ $t('orderList.blockTitle.storageOrder') }}
           </p>
 
           <template v-if="state.stockOrders.length">
@@ -361,7 +353,7 @@
             class="modal-shipments-to-ized__block-title"
             data-testid="ModalShipmentsToIzed-ProductionTask-Title"
           >
-            {{ $t('orderList.blockTitle.productionTasks') }}:
+            {{ $t('orderList.blockTitle.productionTasks') }}
           </p>
 
           <YTableNew
@@ -437,6 +429,7 @@
 
           <span
             v-else
+            class="modal-shipments-to-ized__empty"
             data-testid="ModalShipmentsToIzed-ProductionTask-NoOrders"
           >
             {{ $t('orderList.empty.tasks') }}
