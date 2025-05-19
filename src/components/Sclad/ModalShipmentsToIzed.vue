@@ -357,7 +357,7 @@
           </p>
 
           <YTableNew
-            v-if="state.stockOrders.length"
+            v-if="state.productionTasks.length"
             data-testid="ModalShipmentsToIzed-ProductionTask-Table"
           >
             <template #head>

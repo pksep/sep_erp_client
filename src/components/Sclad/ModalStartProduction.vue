@@ -145,7 +145,7 @@
                   class="modal-start-production__td modal-start-production__td_center"
                   data-testid="ModalStartProduction-ComplectationTable-ShipmentsKolvo"
                 >
-                  {{ izd.stableMyQuantity }}
+                  {{ izd.recommendedBalance }}
                 </YTableTd>
 
                 <YTableTd
@@ -274,14 +274,10 @@ watch(
        * @date 15.05.2025
        */
       myQuantity: parametr.myQuantity || parametr.my_kolvo,
-      stableMyQuantity: parametr.myQuantity || parametr.my_kolvo,
+      recommendedBalance: parametr.myQuantity,
       ...parametr
     }));
-    for (const item of state.komplect) {
-      if (!item.myQuantity || item.myQuantity < 1) {
-        item.myQuantity = item.min_remaining * 3;
-      }
-    }
+
     const count =
       (await stockOrderStore.fetchStockOrdersCount()) || new Date().getTime();
     state.number_order =
@@ -314,7 +310,7 @@ const start = async (): Promise<void> => {
   const working = [];
 
   for (const komplect of state.komplect) {
-    if (komplect.myQuantity === 0) continue;
+    if (!Number(komplect.myQuantity)) continue;
     data['my_kolvo'] = komplect.myQuantity;
     data['shipments_kolvo'] = komplect.shipments_kolvo;
 
@@ -447,5 +443,9 @@ fieldset.modal-start-production__input.minor {
 
 .modal-shipments-to-ized__copy {
   cursor: pointer;
+}
+
+:deep(.modal-right__content) {
+  height: auto;
 }
 </style>

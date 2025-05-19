@@ -28,4 +28,5 @@ export interface IProductDeficitWithProps extends ModelProductDeficit {
   popoverOptions: { value: string; function: () => void }[];
   dateByUrgency: string;
   datePlane: string;
+  recommendedBalance: number;
 }

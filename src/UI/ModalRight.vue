@@ -88,7 +88,6 @@ onMounted(() => {
   justify-content: space-between;
 
   width: 100%;
-  height: 100%;
 }
 
 .modal-right__main {
@@ -96,6 +95,7 @@ onMounted(() => {
 }
 
 .modal-right__main_with-bottom {
+  height: 100%;
   padding-bottom: var(--modal-right-vertical-padding);
 }
 .modal-right__title {
@@ -107,7 +107,7 @@ onMounted(() => {
 
 .modal-right__bottom {
   position: sticky;
-  z-index: 1;
+  z-index: 10;
   padding: 15px;
   width: 100%;
   bottom: var(--modal-right-vertical-padding);

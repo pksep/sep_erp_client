@@ -31,8 +31,9 @@
         <YTableTh
           class="deficit-izd-table__th"
           data-testid="DeficitIzdTable-HeadRow-Number"
-          >№</YTableTh
         >
+          №
+        </YTableTh>
 
         <YTableTh
           class="deficit-izd-table__th"
@@ -339,7 +340,7 @@
           class="deficit-izd-table__td deficit-izd-table__td_center"
           data-testid="DeficitIzdTable-Row-RecBalance"
         >
-          {{ product.min_remaining * 3 }}
+          {{ product.recommendedBalance }}
         </YTableTd>
 
         <!-- Норма времени на одну единицу -->
@@ -358,6 +359,7 @@
           <YInputNumber
             v-model="product.myQuantity"
             size="small"
+            is-integer
             class="deficit-izd-table__input minor"
             data-testid="DeficitIzdTable-Row-MyQuantity-Input"
             @mousedown.stop
@@ -525,6 +527,7 @@ const setProducts = (): void => {
 
     let statusColor: TProductDeficitStatus = 'red';
     let status = statusWorkingsDeficit.notOrder;
+    const recommendedBalance = product.myQuantity;
 
     if (
       product.production_ordered > 0 &&
@@ -547,6 +550,7 @@ const setProducts = (): void => {
       popoverOptions,
       dateByUrgency,
       datePlane,
+      recommendedBalance,
       ...product
     };
   });
