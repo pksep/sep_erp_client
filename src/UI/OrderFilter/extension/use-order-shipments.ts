@@ -28,8 +28,6 @@ const useOrderShipments = (
   const attributes = ref<string[]>(['buyerName', 'productName']);
   const modelsInclude = ref<IzdType[]>(options.modelsInclude || []);
 
-  console.log(options);
-
   const state = ref<{
     isScrolling: boolean;
   }>({

@@ -360,6 +360,11 @@ export default {
           yes: 'Да',
           no: 'Нет'
         },
+        actions: {
+          order: 'Заказ',
+          note: 'Причение',
+          techProcess: 'Тех. процесс'
+        },
         tooltip: {
           orderDemand: 'Потребность по заказам склада',
           minBalance: 'Минимальный остаток',
@@ -401,7 +406,7 @@ export default {
           realBalance: 'Реальный остаток...'
         },
         search: {
-          placeholder: 'Поиск по номеру заказа, артиклу или наименованию'
+          placeholder: 'Поиск по артиклу или наименованию'
         },
         tooltip: {
           orderDemand: 'Потребность по заказам покупателя',

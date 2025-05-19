@@ -31,8 +31,9 @@
         <YTableTh
           class="deficit-detal-table__th"
           data-testid="DeficitIzdTable-HeadRow-Number"
-          >№</YTableTh
         >
+          №
+        </YTableTh>
 
         <YTableTh
           class="deficit-detal-table__th"
@@ -233,12 +234,14 @@
           data-testid="DeficitIzdTable-Row-Actions"
           @mousedown.stop
         >
-          <YPopover
-            class="deficit-detal-table__popover"
-            :tooltip="$t('deficit.detal.table.tooltip.orderNote')"
-            :options="detal.popoverOptions"
-            data-testid="DeficitIzdTable-Row-Actions-Popover"
-          />
+          <div class="deficit-detal-table__wrapper">
+            <YPopover
+              class="deficit-detal-table__popover"
+              :tooltip="$t('deficit.detal.table.tooltip.orderNote')"
+              :options="detal.popoverOptions"
+              data-testid="DeficitIzdTable-Row-Actions-Popover"
+            />
+          </div>
         </YTableTd>
 
         <YTableTd
@@ -337,6 +340,7 @@
             class="deficit-detal-table__badges"
             :type="detal.statusColor"
             :text="detal.status"
+            disabled
             data-testid="DeficitIzdTable-Row-Status-Badges"
           />
         </YTableTd>
@@ -432,7 +436,7 @@ import useTransate from '@/extensions/use-translate';
 import {
   dateToFormat,
   lessPlusNum,
-  ModelDetal,
+  ModelDetalDeficit,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
@@ -523,7 +527,7 @@ const handleInputCount = (
   if (detal.isSelect) emit('unmount-select', state.selectedItems);
 };
 
-const emitOpenOrder = (detal: ModelDetal): void =>
+const emitOpenOrder = (detal: ModelDetalDeficit): void =>
   emit('unmount-open-order', detal.id);
 
 const setSelectedItems = (): void => {
@@ -534,7 +538,7 @@ const setAllSelect = (): void => {
   state.isAllSelect = state.detals.every(detal => detal.isSelect);
 };
 
-const getPopoverOption = (detal: ModelDetal) => {
+const getPopoverOption = (detal: ModelDetalDeficit) => {
   const options = [
     {
       value: $tt('deficit.detal.table.actions.order'),
@@ -546,13 +550,20 @@ const getPopoverOption = (detal: ModelDetal) => {
       function: () => {
         emit('unmount-open-description', detal.description);
       }
+    },
+
+    {
+      value: $tt('deficit.detal.table.actions.techProcess'),
+      function: () => {
+        emit('unmount-open-tech-process', detal);
+      }
     }
   ];
 
   return options;
 };
 
-const isCnc = (detal: ModelDetal): boolean => {
+const isCnc = (detal: ModelDetalDeficit): boolean => {
   if (!detal?.techProcesses?.operations?.length) return false;
   const op = detal.techProcesses.operations;
   for (const item of op) {
@@ -561,7 +572,7 @@ const isCnc = (detal: ModelDetal): boolean => {
   return false;
 };
 
-const getNormalTime = (detal: ModelDetal): string => {
+const getNormalTime = (detal: ModelDetalDeficit): string => {
   if (!detal.parametrs) return '0';
   try {
     const calculate = (
@@ -603,9 +614,8 @@ const setDetals = (): void => {
       : '-';
 
     if (
-      detal.production_ordered > 0 &&
-      detal.quantity + detal.production_ordered - detal.shipments_kolvo >=
-        detal.min_remaining
+      detal.production_ordered + detal.quantity - detal.deficit_by_sclad >=
+      detal.min_remaining
     ) {
       status = statusWorkingsDeficit.order;
       statusColor = 'green';

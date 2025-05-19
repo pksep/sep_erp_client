@@ -4,11 +4,12 @@ import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetOneDetalDto, GetRemainsDetalDto } from '@/stores/dto/detal.dto';
 import {
+  GetDetalDeficitDto,
   IGetArchiveEntities,
-  IzdType,
+  IResponseRowsPagination,
+  ModelDetalDeficit,
   sortState
 } from '@sep-erp-server/zod-shared';
-import { myQuantityForDeficit } from '@/utils/deficits';
 import { showMessage } from '@/utils';
 import { debounce } from 'lodash';
 
@@ -298,7 +299,9 @@ export const useDetalStore = defineStore('detal', {
      * Получаем все дефицитные позиции для Сборок
      * @returns
      */
-    async fetchDeficit(data) {
+    async fetchDeficit(
+      data: GetDetalDeficitDto
+    ): Promise<IResponseRowsPagination<ModelDetalDeficit> | null> {
       try {
         const result = await Req(`api/detal/deficits`, {
           method: 'POST',
@@ -309,13 +312,13 @@ export const useDetalStore = defineStore('detal', {
           body: JSON.stringify(data)
         });
 
-        if (!result.ok) return false;
+        if (!result.ok) return null;
 
         const res = await result.json();
 
         this.addDeficit(res);
 
-        return result;
+        return res;
       } catch (error) {
         // Intentionally ignoring the error
       }
@@ -513,15 +516,14 @@ export const useDetalStore = defineStore('detal', {
       }
       this.addOneSelectDetal(this._select_detal);
     },
-    addDeficit(result) {
-      const updatedRows = result.map(detal => {
-        return {
-          ...detal,
-          my_kolvo: myQuantityForDeficit(detal, IzdType.cbed)
-        };
-      });
+    addDeficit(result: IResponseRowsPagination<ModelDetalDeficit>) {
+      this._detalCount = result.count;
 
-      this.setDetalMutation(updatedRows);
+      if (!this._detal || this._detal.length === 0) {
+        this.setDetalMutation(result.rows);
+      } else {
+        this._detal = this._detal.concat(result.rows);
+      }
     },
     /**
      * Очищаем польностью стор

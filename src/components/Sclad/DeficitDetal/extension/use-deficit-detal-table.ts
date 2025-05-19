@@ -1,18 +1,18 @@
-import { useProductStore } from '@/stores/product';
+import { useDetalStore } from '@/stores/detal';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { handleScroll } from '@/utils/pagination';
 import {
   enumDeficit,
   IResponseRowsPagination,
-  ModelProductDeficit,
+  ModelDetalDeficit,
   OrderTypeEnum,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 
-export const useDeficitIzdTable = (options?: {
+export const useDeficitDetalTable = (options?: {
   decorators?: {
     fetch?: <T extends (...args: any[]) => Promise<any>>(
       calle: T
@@ -20,7 +20,7 @@ export const useDeficitIzdTable = (options?: {
     clearPagination?: <T extends () => any>(calle: T) => () => void;
   };
 }) => {
-  const productStore = useProductStore();
+  const detalStore = useDetalStore();
   const shipmentStore = useShipmentStore();
   const stockStore = useStockOrderStore();
 
@@ -42,7 +42,7 @@ export const useDeficitIzdTable = (options?: {
     typeEntity: OrderTypeEnum.buyer
   });
 
-  const { allProductsCount, allProduct } = storeToRefs(productStore);
+  const { allDetal, allDetalCount } = storeToRefs(detalStore);
 
   watch(
     [
@@ -68,12 +68,12 @@ export const useDeficitIzdTable = (options?: {
   );
 
   const fetchProductDeficit =
-    async (): Promise<IResponseRowsPagination<ModelProductDeficit> | null> => {
-      let productIds = [];
+    async (): Promise<IResponseRowsPagination<ModelDetalDeficit> | null> => {
+      let detalIds = [];
       let shipmentsIds = null;
 
       if (state.typeEntity === OrderTypeEnum.buyer) {
-        productIds = shipmentStore.getShipments
+        detalIds = shipmentStore.getShipments
           .filter(
             shipment =>
               state.entityIds.includes(shipment.id) && shipment.product
@@ -82,34 +82,36 @@ export const useDeficitIzdTable = (options?: {
 
         shipmentsIds = state.entityIds;
       } else if (state.typeEntity === OrderTypeEnum.sclad) {
-        productIds = stockStore.getStockOrders
+        console.log(stockStore.getStockOrders);
+
+        detalIds = stockStore.getStockOrders
           .filter(
             stock =>
               state.entityIds.includes(stock.id) &&
-              stock.items.some(item => item.product_id)
+              stock.items.some(item => item.detal_id)
           )
           .map(stock => {
             const items = stock.items;
 
-            const ids = items.map(item => item.product_id);
+            const ids = items.map(item => item.detal_id);
             return ids;
           });
 
-        productIds = productIds.flat();
+        detalIds = detalIds.flat();
 
-        if (state.entityIds.length && !productIds.length) {
+        if (state.entityIds.length && !detalIds.length) {
           clearPagination();
           return null;
         }
       }
       // функция запроса данных
       const func =
-        async (): Promise<IResponseRowsPagination<ModelProductDeficit> | null> => {
-          const res = await productStore.fetchDeficit({
+        async (): Promise<IResponseRowsPagination<ModelDetalDeficit> | null> => {
+          const res = await detalStore.fetchDeficit({
             stautsWorking: state.selectEnumStatus,
             statusDeficit: state.selectEnumDeficit,
             shipmentIds: shipmentsIds,
-            productIds: productIds,
+            detalIds: detalIds,
             searchString: state.searchString,
             page: state.page
           });
@@ -136,12 +138,12 @@ export const useDeficitIzdTable = (options?: {
     await fetchProductDeficit();
   };
 
-  const callPagination = (event: Event) => {
+  const callPagination = (event: Event): void => {
     handleScroll({
       event,
       fetchFunction: paginationFetch,
-      filesCount: allProductsCount.value,
-      allFilesLength: allProduct.value.length,
+      filesCount: allDetalCount.value,
+      allFilesLength: allDetal.value.length,
       state: state,
       scrollElement: '.scroll-wrapper__slot'
     });
@@ -150,7 +152,7 @@ export const useDeficitIzdTable = (options?: {
   const clearPagination = (): void => {
     const func = () => {
       state.page = 0;
-      productStore.clearProduct();
+      detalStore.clearDetal();
     };
 
     // если передан декоратор, то оборачиваем функию запрос в нее
