@@ -5,9 +5,9 @@
     class="modal-history-action"
   >
     <h3 class="modal-history-action__title">История изменений</h3>
-    <div class="modal-history-action__information">
+    <div v-if="props.name" class="modal-history-action__information">
       <span class="modal-history-action__information-title">
-        {{ props.name }}
+        {{ props?.name }}
       </span>
     </div>
 

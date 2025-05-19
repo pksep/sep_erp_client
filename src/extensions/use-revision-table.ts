@@ -25,7 +25,7 @@ const revisionTable = (state, emit) => {
       newCount = 0;
       return showMessage('', 'Неверно переданы параметры', 'e');
     }
-
+    console.error(newCount, entity);
     if (newCount < entity?.in_kit) {
       return showMessage(
         '',
