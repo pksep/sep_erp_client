@@ -162,8 +162,7 @@ const useUsersForm = () => {
   };
 
   const checkRemote = (): boolean => {
-    if (user.value.remote_work === undefined) return false;
-    return true;
+    return user.value.remote_work || false;
   };
 
   const checkPassword = (isCreate: boolean = false): boolean => {
