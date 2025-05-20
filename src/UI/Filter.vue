@@ -45,6 +45,7 @@
           state.isDiscontinued = !state.isDiscontinued;
         }
       "
+      :data-testid="`${props.dataTestid}-DominatedProduction`"
     >
       Снято с производства
     </button>
