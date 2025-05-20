@@ -161,17 +161,40 @@
                   >
                     Фото
                   </th>
-                  <th class="table-yui-kit__th colored" width="85px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="85px"
+                    :data-testid="`${props.dataTestid}-Thead-TypeParent`"
+                  >
                     Тип родителя
                   </th>
-                  <th class="table-yui-kit__th colored" width="170px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="170px"
+                    :data-testid="`${props.dataTestid}-Thead-ImageParent`"
+                  >
                     Изображение родителя
                   </th>
-                  <th class="table-yui-kit__th colored" width="140px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="140px"
+                    :data-testid="`${props.dataTestid}-Thead-DesignationParent`"
+                  >
                     Обозначение родителя
                   </th>
-                  <th class="table-yui-kit__th colored" width="85px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="85px"
+                    :data-testid="`${props.dataTestid}-Thead-CountByParent`"
+                  >
                     Кол-во по родителю
+                  </th>
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="325px"
+                    :data-testid="`${props.dataTestid}-Thead-Photo`"
+                  >
+                    Фото
                   </th>
                   <th
                     class="table-yui-kit__th colored"
@@ -189,13 +212,6 @@
                   </th>
                   <th
                     class="table-yui-kit__th colored"
-                    width="150px"
-                    :data-testid="`${props.dataTestid}-Thead-Counts`"
-                  >
-                    Кол-во
-                  </th>
-                  <th
-                    class="table-yui-kit__th colored"
                     :data-testid="`${props.dataTestid}-Thead-Needs`"
                   >
                     Потребность
@@ -204,101 +220,141 @@
               </thead>
               <tbody
                 class="table-yui-kit__tbody"
-                :data-testid="`${props.dataTestid}-Tbody`"
+                :data-testid="`${props.dataTestid}-CbedsTbody-Needs`"
               >
-                <tr
-                  class="table-yui-kit__tr"
-                  v-for="(cbed, inx) of state.cbeds"
-                  :key="cbed.id"
-                  @click="showInformIzdel(cbed.id, ActionEntityTypes.cbed)"
-                  :data-testid="`${props.dataTestid}-Tbody-TableRow${cbed.id}`"
-                >
-                  <td
-                    class="table-yui-kit__td"
-                    :data-testid="`${props.dataTestid}-Tbody-Number${cbed.id}`"
+                <template v-for="(cbed, inx) of state.cbeds" :key="cbed.id">
+                  <tr
+                    v-for="(parent, parentIndex) in cbed.parents"
+                    :key="parent.id"
+                    class="table-yui-kit__tr"
+                    @click="showInformIzdel(cbed.id, ActionEntityTypes.cbed)"
+                    :data-testid="`${props.dataTestid}-CbedsTbodyRow${cbed.id}-${parentIndex}`"
                   >
-                    {{ inx + 1 }}
-                  </td>
-                  <td
-                    class="table-yui-kit__td extra-small-padding"
-                    :data-testid="`${props.dataTestid}-Tbody-Photo${cbed.id}`"
-                  >
-                    <div
-                      :data-testid="`${props.dataTestid}-Photo-Wrapper${cbed.id}`"
-                    >
-                      <img
-                        class="img_preload"
-                        :data-testid="`${props.dataTestid}-Photo-Image${cbed.id}`"
-                        v-if="isImage(cbed?.ava_path)"
-                        :src="PATH_TO_FILE_CDN + cbed.ava_path"
-                      />
-                      <img
-                        class="img_preload"
-                        :data-testid="`${props.dataTestid}-Photo-ImagePreload${cbed.id}`"
-                        v-else
-                        src="@/assets/img/not_fount_img.jpg"
-                      />
-                    </div>
-                  </td>
-
-                  <td class="table-yui-kit__td left">
-                    {{ parent?.parent_designation || 'нет' }}
-                  </td>
-
-                  <td class="table-yui-kit__td center">
-                    {{ parent.needsByParent }}
-                  </td>
-
-                  <template v-if="parentIndex === 0">
                     <td
-                      class="table-yui-kit__td extra-small-padding"
+                      v-if="parentIndex === 0"
                       :rowspan="cbed?.rowColumn"
+                      class="table-yui-kit__td"
+                      :data-testid="`${props.dataTestid}-CbedsTbody-Number${parentIndex}-${cbed.id}`"
                     >
-                      <div>
+                      {{ inx + 1 }}
+                    </td>
+
+                    <td
+                      class="table-yui-kit__td center extra-small-padding"
+                      :data-testid="`${props.dataTestid}-CbedsTbody-ParentType${parentIndex}-${cbed.id}`"
+                    >
+                      {{ $tt(`entityNames.${parent.parent_type}`) }}
+                    </td>
+
+                    <td
+                      class="table-yui-kit__td center extra-small-padding"
+                      :data-testid="`${props.dataTestid}-CbedsTbody-ParentImage${parentIndex}-${cbed.id}`"
+                    >
+                      <div
+                        :data-testid="`${props.dataTestid}-CbedsTbody-ParentImage-Wrapper`"
+                      >
                         <img
                           class="img_preload"
-                          v-if="isImage(cbed?.ava_path)"
-                          :src="PATH_TO_FILE_CDN + cbed.ava_path"
+                          v-if="isImage(parent?.parent_ava)"
+                          :src="PATH_TO_FILE_CDN + parent.parent_ava"
+                          :data-testid="`${props.dataTestid}-CbedsTbody-ParentImage-Image`"
                         />
                         <img
                           class="img_preload"
                           v-else
-                          src="@/assets/img/not_fount_img.jpg"
+                          src="@/assets/img/no-content-middle.png"
+                          :data-testid="`${props.dataTestid}-CbedsTbody-ParentImage-ImageNotFound`"
                         />
                       </div>
                     </td>
 
                     <td
                       class="table-yui-kit__td left"
-                      :rowspan="cbed?.rowColumn"
+                      :data-testid="`${props.dataTestid}-CbedsTbody-ParentDesignation${parentIndex}-${cbed.id}`"
                     >
-                      {{ cbed.designation }}
-                    </td>
-
-                    <td
-                      class="table-yui-kit__td left"
-                      :rowspan="cbed?.rowColumn"
-                    >
-                      {{ cbed.name }}
+                      {{ parent?.parent_designation || 'нет' }}
                     </td>
 
                     <td
                       class="table-yui-kit__td center"
-                      :rowspan="cbed?.rowColumn"
-                      :data-testid="`ModalComplect-CbedsTableBody-commonNeeds${cbed.id}`"
+                      :data-testid="`${props.dataTestid}-CbedsTbody-ParentNeeds${parentIndex}-${cbed.id}`"
                     >
-                      {{ cbed.commonNeeds }}
+                      {{ parent.needsByParent }}
                     </td>
-                  </template>
 
-                  <template v-else>
-                    <td style="display: none"></td>
-                    <td style="display: none"></td>
-                    <td style="display: none"></td>
-                    <td style="display: none"></td>
-                    <td style="display: none"></td>
-                  </template>
-                </tr>
+                    <template v-if="parentIndex === 0">
+                      <td
+                        class="table-yui-kit__td extra-small-padding"
+                        :rowspan="cbed?.rowColumn"
+                        :data-testid="`${props.dataTestid}-CbedsTbody-Image${parentIndex}-${cbed.id}`"
+                      >
+                        <div
+                          :data-testid="`${props.dataTestid}-CbedsTbody-Image-Wrapper`"
+                        >
+                          <img
+                            class="img_preload"
+                            v-if="isImage(cbed?.ava_path)"
+                            :src="PATH_TO_FILE_CDN + cbed.ava_path"
+                            :data-testid="`${props.dataTestid}-CbedsTbody-Image`"
+                          />
+                          <img
+                            class="img_preload"
+                            :data-testid="`${props.dataTestid}-CbedsTbody-ImageNotFound`"
+                            v-else
+                            src="@/assets/img/not_fount_img.jpg"
+                          />
+                        </div>
+                      </td>
+
+                      <td
+                        class="table-yui-kit__td left"
+                        :rowspan="cbed?.rowColumn"
+                        :data-testid="`${props.dataTestid}-CbedsTbody-Designation${parentIndex}-${cbed.id}`"
+                      >
+                        {{ cbed.designation }}
+                      </td>
+
+                      <td
+                        class="table-yui-kit__td left"
+                        :rowspan="cbed?.rowColumn"
+                        :data-testid="`${props.dataTestid}-CbedsTbody${parentIndex}-Name${cbed.id}`"
+                      >
+                        {{ cbed.name }}
+                      </td>
+
+                      <td
+                        class="table-yui-kit__td center"
+                        :rowspan="cbed?.rowColumn"
+                        :data-testid="`ModalComplect-CbedsTableBody${parentIndex}-commonNeeds${cbed.id}`"
+                      >
+                        {{ cbed.commonNeeds }}
+                      </td>
+                    </template>
+
+                    <template v-else>
+                      <td
+                        style="display: none"
+                        :data-testid="`${props.dataTestid}-CbedsTbody-1Empty${parentIndex}`"
+                      ></td>
+                      <td
+                        style="display: none"
+                        :data-testid="`${props.dataTestid}-CbedsTbody-2Empty${parentIndex}`"
+                      ></td>
+                      <td
+                        style="display: none"
+                        :data-testid="`${props.dataTestid}-CbedsTbody-3Empty${parentIndex}`"
+                      ></td>
+                      <td
+                        style="display: none"
+                        :data-testid="`${props.dataTestid}-CbedsTbody-4Empty${parentIndex}`"
+                      ></td>
+                      <td
+                        style="display: none"
+                        :data-testid="`${props.dataTestid}-CbedsTbody-5Empty${parentIndex}`"
+                      ></td>
+                    </template>
+                  </tr>
+                </template>
               </tbody>
             </table>
           </div>
@@ -340,16 +396,32 @@
                   >
                     №
                   </th>
-                  <th class="table-yui-kit__th colored" width="85px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="85px"
+                    :data-testid="`${props.dataTestid}-AccordionThead-TypeParent`"
+                  >
                     Тип родителя
                   </th>
-                  <th class="table-yui-kit__th colored" width="170px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="170px"
+                    :data-testid="`${props.dataTestid}-AccordionThead-ImageParent`"
+                  >
                     Изображение родителя
                   </th>
-                  <th class="table-yui-kit__th colored" width="140px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="140px"
+                    :data-testid="`${props.dataTestid}-AccordionThead-DesignationParent`"
+                  >
                     Обозначение родителя
                   </th>
-                  <th class="table-yui-kit__th colored" width="85px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="85px"
+                    :data-testid="`${props.dataTestid}-AccordionThead-CountParent`"
+                  >
                     Кол-во по родителю
                   </th>
                   <th
