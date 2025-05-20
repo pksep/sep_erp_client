@@ -34,6 +34,23 @@
           </YTooltip>
         </div>
       </div>
+      <div
+        class="short-information__information"
+        :data-testid="`${props.dataTestid}-SectionInformation-Designation`"
+      >
+        <span
+          class="short-information__information-title"
+          :data-testid="`${props.dataTestid}-discontinued-Title`"
+        >
+          Снято с производства:
+        </span>
+        <div
+          class="short-information__information-text"
+          :data-testid="`${props.dataTestid}-DiscontinuedInformation-Text`"
+        >
+          <YCheckbox disabled v-model="state.selectedProduct.discontinued" />
+        </div>
+      </div>
       <h4 class="short-information__category-title short-information__media">
         Медиа файлы
       </h4>

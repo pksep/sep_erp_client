@@ -47,6 +47,7 @@ const updateForEdit = async () => {
     parametrs: state.getOneSelectProduct.parametrs,
     characteristic: state.getOneSelectProduct.characteristic,
     attention: state.getOneSelectProduct.attention,
+    discontinued: state.getOneSelectProduct.discontinued,
     is_custom: state.getOneSelectProduct.is_custom,
     list: {
       cbed: state.getOneSelectProduct.listCbed,

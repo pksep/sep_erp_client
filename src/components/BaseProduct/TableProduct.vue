@@ -104,12 +104,7 @@ import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
 const productStore = useProductStore();
 
 const props = withDefaults(defineProps<ITableProductProps>(), {
-  width: '545px',
-  filterParams: {
-    isSortedByOwn: false,
-    isSortedByAttention: false,
-    isSortedByDate: false
-  }
+  width: '545px'
 });
 
 const basePaginationTable = ref(null);
@@ -143,7 +138,8 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     ...state.unmountPaginationData,
     isSortedByAttention: props.filterParams?.isSortedByAttention,
     isSortedByDate: props.filterParams?.isSortedByDate,
-    isSortedByOwn: props.filterParams?.isSortedByOwn
+    isSortedByOwn: props.filterParams?.isSortedByOwn,
+    isDiscontinued: props.filterParams?.isDiscontinued
   };
   await productStore.getAllProductPagination(parametrs, deleteOlds);
 };
