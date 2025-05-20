@@ -198,6 +198,7 @@
         :placeholder="$t('deficit.detal.table.search.placeholder')"
         class="deficit-detal-table__search"
         v-model="state.seartchString"
+        show-history
         data-testid="DeficitIzdTable-Search"
       />
     </template>
