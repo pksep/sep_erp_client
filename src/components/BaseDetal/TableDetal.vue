@@ -49,7 +49,7 @@
           "
           @dblclick="
             () => {
-              emit('unmount_db_set_detal');
+              emit('unmount_db_set_detal', detal);
             }
           "
           :data-testid="`TableDetal-TableBody-TableRow${detal.id}`"
@@ -124,7 +124,8 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     ...state.unmountPaginationData,
     isSortedByAttention: props.filterParams?.isSortedByAttention,
     isSortedByDate: props.filterParams?.isSortedByDate,
-    isSortedByOwn: props.filterParams?.isSortedByOwn
+    isSortedByOwn: props.filterParams?.isSortedByOwn,
+    isDiscontinued: props.filterParams?.isDiscontinued
   };
 
   await detalStore.getAllDetalPagination(parametrs, deleteOlds);

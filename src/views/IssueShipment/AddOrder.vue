@@ -237,7 +237,7 @@
                 class="link"
                 @click="handleOpenModalDocument"
                 :data-testid="`${props.dataTestid}-Base-HandleOpenModalDocument`"
-                >{{ state.base }}</span
+                >{{ toShortText(state.base) }}</span
               >
             </div>
           </div>
@@ -370,7 +370,7 @@ import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { showMessage } from '@/utils';
+import { showMessage, toShortText } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
 import { useShipmentStore } from '@/stores/shipments';
@@ -486,6 +486,13 @@ watch(
   () => state.getOneShipments,
   val => {
     if (!val) return false;
+  }
+);
+
+watch(
+  () => state.documentsData,
+  () => {
+    state.base = state.documentsData.find(doc => doc.ava)?.name || '';
   }
 );
 
@@ -774,7 +781,14 @@ onMounted(async () => {
     } else {
       state.childrens = [parentShipment];
     }
-    state.parentShipment = parentShipment;
+    if (parentShipment) {
+      state.parentShipment = parentShipment;
+      state.date_order = parentShipment.date_order;
+      state.date_shipments = parentShipment.date_shipments;
+      state.date_by_urgency = parentShipment.date_by_urgency;
+      state.selectedCompany = parentShipment.company;
+      state.description = parentShipment.description;
+    }
   }
   state.loader = false;
 });

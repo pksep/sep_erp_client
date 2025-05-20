@@ -140,7 +140,7 @@
       <ModalType
         :type-material="state.selectInstance"
         :instance="Number(route.params.instance)"
-        v-if="state.keyModals"
+        :open="Boolean(state.keyModals)"
         @unmount-close="closeModal"
         @unmount="unmount"
       >
@@ -151,7 +151,7 @@
         :subtype-material="state.selectInstance"
         :type-material="state.type"
         :instance="Number(route.params.instance)"
-        v-if="state.keyModalSubtype"
+        :open="Boolean(state.keyModalSubtype)"
         @unmount-close="closeModal"
         @unmount="unmount"
       >
@@ -170,7 +170,7 @@
         </template>
       </ModalConfirm>
       <ModalConfirm
-        v-if="state.isShowConfirm"
+        :open="state.isShowConfirm"
         @unmount-confirm="removeItem"
         @unmount-close="closeModal"
       >
@@ -459,7 +459,7 @@ onMounted(async () => {
   gap: 10px;
 }
 .materials-page__table {
-  --table-body-max-height: calc(100vh - 361px);
+  --base-pagination-table-height: calc(100vh - 239px);
   height: 100%;
   width: 100%;
   padding: 15px 5px 15px 15px;

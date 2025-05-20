@@ -102,6 +102,7 @@
       :get-one-material="false"
       :list-material="state.listMaterial"
       @unmount="state.show.createMaterial = false"
+      light
     />
     <ModalComplect
       v-if="state.showComplectModal && props.izd"

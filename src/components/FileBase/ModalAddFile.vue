@@ -289,15 +289,6 @@ const addFiles = async (getFormData = 'pushfile') => {
     return;
   }
 
-  const invalidChars = new RegExp('[/:*?"<>|+]');
-  if (state.arrItemsFile.some(f => invalidChars.test(f.NameDocument))) {
-    showMessage(
-      '',
-      'Имя файла содержит недопустимые символы: / : * ? " < > | +',
-      'w'
-    );
-    return;
-  }
   const formData = new FormData();
   const dataArr = [];
 
@@ -320,7 +311,9 @@ const addFiles = async (getFormData = 'pushfile') => {
       ava: currentFileItem.ava
     });
 
-    filesStore.removeFileById(currentFileItem.oldProductId);
+    if (currentFileItem.newVersion) {
+      filesStore.banOneSelectedFileById(currentFileItem.oldProductId);
+    }
   }
 
   formData.append('docs', JSON.stringify(dataArr));
@@ -340,6 +333,7 @@ const addFiles = async (getFormData = 'pushfile') => {
     type: 'w',
     message: 'Файлы переданы на сервер для обработки'
   });
+  filesStore.addFileByParam(res);
   state.openModal = false;
 };
 

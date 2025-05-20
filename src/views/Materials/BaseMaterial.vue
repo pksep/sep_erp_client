@@ -1,7 +1,7 @@
 <template>
   <main>
     <h3>База материалов</h3>
-    <MaterialTableList />
+    <MaterialTableList light />
     <div class="action-btns" v-if="state.hasAcess">
       <YButton
         size="small"

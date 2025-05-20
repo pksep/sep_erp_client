@@ -139,7 +139,7 @@
 
       <ModalAddEdit
         :key="state.keyModalInventary"
-        v-if="state.showModalInventary"
+        :open="state.showModalInventary"
         :parametrs="state.parametrs"
         @unmount-action="unmount"
         @unmount-close="unmountsModal"
@@ -147,7 +147,7 @@
       />
 
       <ModalConfirm
-        v-if="state.isShowConfirm"
+        :open="state.isShowConfirm"
         @unmount-confirm="remove"
         @unmount-close="unmountsModal"
       >
@@ -373,7 +373,7 @@ const remove = async (): Promise<void> => {
 }
 
 .base-tech-inv-page__table {
-  --table-body-max-height: calc(100vh - 361px);
+  --base-pagination-table-height: calc(100vh - 239px);
   height: 100%;
   width: 100%;
   padding: 15px 5px 15px 15px;

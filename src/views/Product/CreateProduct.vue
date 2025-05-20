@@ -17,13 +17,19 @@ import Creator from '@/layouts/Creator';
 const productStore = useProductStore();
 const router = useRouter();
 
-const saveProduct = async (formData: FormData): Promise<void> => {
+const saveProduct = async (
+  formData: FormData,
+  done: () => void
+): Promise<void> => {
   const res = await productStore.createNewProduct(formData);
 
-  setTimeout(() => {
-    router.push({
-      path: `/product/edit/false/${res.id}`
-    });
-  }, 1000);
+  if (res) {
+    done();
+    setTimeout(() => {
+      router.push({
+        path: `/product/edit/false/${res.id}`
+      });
+    }, 1000);
+  }
 };
 </script>

@@ -60,11 +60,8 @@
             </div>
           </div>
           <ModalHistoryAction
-            v-if="state.action_modal_key && state.getOneShipments?.number_order"
-            :open="
-              state.action_modal_key && state.getOneShipments?.number_order
-            "
-            :key="state.action_modal_key"
+            v-if="state.actionModal && state.getOneShipments?.number_order"
+            :open="state.actionModal && state.getOneShipments?.number_order"
             :type="'shipment'"
             :object-id="state.getOneShipments?.id"
             :name="state.historyActionName"
@@ -74,6 +71,7 @@
             v-if="state.loader"
             :description="'Загрузка Заказов'"
             :data-testid="`${props.dataTestid}-Loader`"
+            @close="state.actionModal = false"
           />
         </div>
 
@@ -134,7 +132,7 @@
                 class="link"
                 @click="handleOpenModalDocument"
                 :data-testid="`${props.dataTestid}-Base-Link`"
-                >{{ state.getOneShipments.base }}</span
+                >{{ toShortText(state.getOneShipments.base) }}</span
               >
             </div>
           </div>
@@ -187,6 +185,7 @@
       </div>
 
       <YButton
+        v-if="props.shipment_sclad && state.childrens.length"
         size="small"
         class="add-button"
         :disabled="!state.selectedShipments.length"
@@ -243,10 +242,10 @@
 
       <ModalShComlit
         v-if="state.showShipModal"
-        :shipments_id="state.getOneShipments.id"
+        :shipments-id="state.getOneShipments.id"
         :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.getOneShipments.id}`"
-        @unmount="state.showShipModal = false"
-        :selected_sh="state.addedShipments"
+        @unmount="unmountShipModal"
+        :selected-sh="state.addedShipments"
       />
     </div>
     <div
@@ -278,7 +277,6 @@
  * Кликнул на номер заказа в левой колонке "Заказ покупателя на задач на отгрузку"
  */
 
-import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader.vue';
@@ -293,6 +291,7 @@ import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
 import { ActionEntityTypes, ModelShipments } from '@sep-erp-server/zod-shared';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
+import { toShortText } from '@/utils';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -302,20 +301,16 @@ const props = withDefaults(defineProps<IModalShipmentsProps>(), {
 
 const state = reactive({
   openModal: false,
-  keyWhenModalGenerate: random(1, 999),
-  keyWhenModalGenerateFileOpen: random(1, 999),
   shComplits: [],
   select_tr_inx: null,
   tr: null,
   formData: new FormData(),
   baseFormData: new FormData(),
   itemFiles: null,
-
   openModalProduct: false,
   openModalBuyer: false,
   openModalBase: false,
   baseFile: null,
-
   historyActionName: computed(() => [
     {
       key: 'Номер заказа:',
@@ -323,25 +318,15 @@ const state = reactive({
     }
   ]),
   documentsData: [],
-
-  is_not_product: false,
-
-  shipmentKey: random(1, 999),
-
-  selectedBaseProvesses: false,
-
   listCbed: [],
   listDetal: [],
   materialList: [],
   listPokDet: [],
   selectProduct: null,
-
   loader: false,
-  selected_sh: [],
-  list_cbed_detal: [],
   childrens: [],
   buyer: null,
-  action_modal_key: null,
+  actionModal: false,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
   ),
@@ -437,8 +422,16 @@ const childrenSord = async id => {
   }
 };
 
+const unmountShipModal = (changed: boolean): void => {
+  if (changed) {
+    state.childrens = [];
+    state.openModal = false;
+  }
+  state.showShipModal = false;
+};
+
 const historyAction = () => {
-  state.action_modal_key = random(1, 888);
+  state.actionModal = true;
 };
 
 const handleAddShipment = () => {

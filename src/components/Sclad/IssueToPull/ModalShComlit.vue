@@ -1,15 +1,15 @@
 <template>
-  <div class="right-menu-modal" :data-testid="props.dataTestid">
+  <YModal
+    :open="state.openModal"
+    @close="closeModal"
+    class="modal-sh-comlit"
+    :data-testid="props.dataTestid"
+  >
     <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalShComlit-LeftDestroyModal"
-    ></div>
-    <div
-      :class="destroyModalRight"
+      class="modal-sh-comlit-content"
       data-testid="ModalShComlit-RightDestroyModal"
     >
-      <div :style="hiddens" data-testid="ModalShComlit-Hiddens">
+      <div data-testid="ModalShComlit-Hiddens">
         <h3 data-testid="ModalShComlit-Title-Shipment">Отгрузка</h3>
         <div class="block head_block" data-testid="ModalShComlit-HeadBlock">
           <p>
@@ -300,17 +300,22 @@
           </p>
         </div>
 
-        <div data-testid="ModalShComlit-NoteSection">
-          <h3 data-testid="ModalShComlit-Title-Note">Примечание</h3>
-          <textarea
-            maxlength="250"
-            v-model="state.description"
-            data-testid="ModalShComlit-Input-Note"
-          ></textarea>
+        <div class="flex">
+          <div data-testid="ModalShComlit-NoteSection" class="width-300">
+            <h3 data-testid="ModalShComlit-Title-Note">Примечание</h3>
+            <textarea
+              maxlength="250"
+              v-model="state.description"
+              data-testid="ModalShComlit-Input-Note"
+            ></textarea>
+          </div>
+
+          <AttachFileComponent
+            class="attachment"
+            v-model="state.documentsData"
+            editable
+          />
         </div>
-
-        <AttachFileComponent v-model="state.documentsData" editable />
-
         <div
           class="container__out-btn-control"
           data-testid="ModalShComlit-ButtonControlSection"
@@ -322,11 +327,7 @@
           >
             <button
               class="btn-status"
-              @click="
-                () => {
-                  destroyModalF();
-                }
-              "
+              @click="closeModal"
               data-testid="ModalShComlit-Button-Cancel"
             >
               Отменить
@@ -389,7 +390,7 @@
       />
       <Loader v-if="state.loader" data-testid="ModalShComlit-Loader" />
     </div>
-  </div>
+  </YModal>
 </template>
 
 <script setup lang="ts">
@@ -401,7 +402,6 @@
  */
 
 import { random } from 'lodash';
-import { useModal } from '@/extensions/use-modal';
 import ModalAddFile from '@/components/FileBase/ModalAddFile';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import DatePicterCustom from '@/UI/DatePicter';
@@ -424,12 +424,11 @@ const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
 
 const emits = defineEmits(['unmount']);
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emits);
 
 const props = withDefaults(defineProps<IModalShComlitProps>(), {});
 
 const state = reactive({
+  openModal: false,
   docFiles: [],
   selectShippedId: null,
   keyWhenModalGenerate: random(1, 999),
@@ -514,11 +513,9 @@ const changeShippedKol = (event, index: number): void => {
   }
 };
 
-const destroyModal = (is_true = false) => {
-  emits('unmount', is_true);
+const closeModal = (changed = false): void => {
+  emits('unmount', changed);
   state.loader = false;
-
-  return destroyModalF();
 };
 
 const unmountUserModal = data => {
@@ -611,6 +608,10 @@ const fetchSave = async (child = [], shId = state.shipments.id) => {
   state.formData.append('responsible_user_id', state.responsibleUser?.id || '');
   state.formData.append('creater_user_id', state.createrUser?.id || '');
   state.formData.append('childrens', JSON.stringify(child));
+  state.formData.append(
+    'docs',
+    JSON.stringify(state.documentsData.map(d => d.id))
+  );
 
   state.loader = true;
   const saveResult = await shipmentsStore.fetchCreateShComplit(state.formData);
@@ -619,9 +620,9 @@ const fetchSave = async (child = [], shId = state.shipments.id) => {
   if (saveResult) {
     shipmentsStore.setStatusShipments(shId);
     showMessage('', 'Отгрузка произошла успешно ' + state.numberOrder, 's');
+    closeModal(true);
   } else showMessage('', 'Произошла ошибка при Отгрузке!', 'e');
-
-  return destroyModal(true);
+  closeModal();
 };
 
 const openDocuments = async shipments => {
@@ -644,14 +645,13 @@ const readyShipments = sh => {
 
 onMounted(async () => {
   try {
-    if (!props.shipments_id && !props.selected_sh?.length) {
+    if (!props.shipmentsId && !props.selectedSh?.length) {
       showMessage('', 'Выберите задачу на отгрузку', 'w');
-      return destroyModal();
     }
-    if (props.shipments_id) {
+    if (props.shipmentsId) {
       state.loader = true;
       const result = await shipmentsStore.fetchAllShipmentsById({
-        id: props.shipments_id,
+        id: props.shipmentsId,
         light: true
       });
 
@@ -659,8 +659,8 @@ onMounted(async () => {
       state.loader = false;
     }
 
-    if (props.selected_sh?.length) {
-      state.childrens = props.selected_sh;
+    if (props.selectedSh?.length) {
+      state.childrens = props.selectedSh;
     }
 
     state.childrens = state.childrens.map(children => {
@@ -676,13 +676,27 @@ onMounted(async () => {
 
     state.shipments = state.childrens[0];
     update();
+    state.openModal = true;
   } catch (err) {
     console.error(err, 'shcomplitModal');
+    closeModal();
   }
 });
 </script>
 
 <style scoped>
+.modal-sh-comlit-content {
+  padding: 0 30px;
+}
+
+.attachment {
+  width: 500px;
+  margin-left: 20px;
+}
+
+.modal-sh-comlit {
+  width: 75vw;
+}
 .head_block > p {
   display: flex;
   gap: 15px;
@@ -709,81 +723,10 @@ textarea {
 .out-btn-control {
   margin-top: 100px;
 }
-.content-modal-right-menu-hidden {
-  animation: width-replace 1s 1 ease;
-}
 .content-modal-right-menu-hidden > div {
   animation: hidden-content-replace 1s 1 ease;
 }
-.content-modal-right-menu {
-  animation: width 1s 1 ease;
-  width: 70vw;
-}
-.left-block-modal {
-  width: 30vw;
-  animation: width-right 1s 1 ease;
-}
-.left-block-modal-hidden {
-  animation: width-right-replace 1s 1 ease;
-}
 .content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
-}
-@keyframes width {
-  from {
-    width: 1vw;
-  }
-  to {
-    width: 70vw;
-  }
-}
-@keyframes width-right {
-  from {
-    width: 0vw;
-  }
-  to {
-    width: 30vw;
-  }
-}
-@keyframes hidden-content {
-  from {
-    opacity: 0;
-  }
-  80% {
-    opacity: 0;
-  }
-  90% {
-    opacity: 0.5;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes width-replace {
-  from {
-    width: 70vw;
-  }
-  to {
-    width: 00vw;
-  }
-}
-@keyframes width-right-replace {
-  from {
-    width: 30vw;
-  }
-  to {
-    width: 0vw;
-  }
-}
-@keyframes hidden-content-replace {
-  from {
-    opacity: 1;
-  }
-  20% {
-    opacity: 0;
-  }
-  to {
-    opacity: 0;
-  }
 }
 </style>

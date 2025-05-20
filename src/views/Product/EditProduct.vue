@@ -47,6 +47,7 @@ const updateForEdit = async () => {
     parametrs: state.getOneSelectProduct.parametrs,
     characteristic: state.getOneSelectProduct.characteristic,
     attention: state.getOneSelectProduct.attention,
+    discontinued: state.getOneSelectProduct.discontinued,
     is_custom: state.getOneSelectProduct.is_custom,
     list: {
       cbed: state.getOneSelectProduct.listCbed,
@@ -73,17 +74,25 @@ const updateForEdit = async () => {
   }
 };
 
-const saveProduct = async (formData: FormData): Promise<void> => {
+const saveProduct = async (
+  formData: FormData,
+  done: () => void
+): Promise<void> => {
   if (route.params.copy === 'false') {
-    await productStore.updateProduct(formData);
+    const res = await productStore.updateProduct(formData);
+    if (res) {
+      done();
+    }
   } else {
     const res = await productStore.createNewProduct(formData);
-
-    setTimeout(() => {
-      router.push({
-        path: `/product/edit/false/${res.id}`
-      });
-    }, 1000);
+    if (res) {
+      done();
+      setTimeout(() => {
+        router.push({
+          path: `/product/edit/false/${res.id}`
+        });
+      }, 1000);
+    }
   }
 };
 

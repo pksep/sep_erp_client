@@ -12,6 +12,7 @@ import {
   IUpdateMarks,
   IUpdateProductionTaskData,
   IUpdateStatusProductionTaskData,
+  ProductionTaskByEntityDto,
   ProductionTaskByTypeOperatoinDto
 } from '@/stores/interfaces/production-task';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
@@ -38,6 +39,20 @@ export const useProductionTaskStore = defineStore('production_task', {
   actions: {
     async fetchOnlineBoardItems(data: IOnlineBoardData) {
       const result = await Reqi(`api/online-board/list`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!result) return false;
+
+      this.refreshOnlineBoardItems(result);
+      return result;
+    },
+    async fetchOnlineBoardProductionItems(data: IOnlineBoardData) {
+      const result = await Reqi(`api/online-board/production/list`, {
         method: 'POST',
         body: JSON.stringify(data),
         headers: {
@@ -183,6 +198,12 @@ export const useProductionTaskStore = defineStore('production_task', {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         }
+      });
+      return result;
+    },
+    async fetchByEntity(data: ProductionTaskByEntityDto) {
+      const result = await Reqi(`api/production-task/by-entity`, {
+        query: data
       });
       return result;
     },

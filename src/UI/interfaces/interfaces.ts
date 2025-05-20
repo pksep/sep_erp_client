@@ -12,7 +12,7 @@ type listItem = {
 };
 
 export interface IYModal {
-  open?: boolean;
+  open: boolean;
   width?: string;
   height?: string;
 }
@@ -136,6 +136,7 @@ export interface IBanDialogProps extends IDataTestidProp {
 export interface IFilterProps extends IDataTestidProp {
   disableSortByOwn?: boolean;
   label?: string;
+  addFilterByDiscontinued?: boolean;
 }
 
 export interface IPushNotificationProps {
