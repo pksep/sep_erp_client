@@ -24,8 +24,8 @@ importers:
         specifier: ^1.11.0
         version: 1.11.0
       '@sep-erp-server/zod-shared':
-        specifier: ^0.0.162
-        version: 0.0.162
+        specifier: ^0.0.187
+        version: 0.0.187
       '@vue/eslint-config-airbnb':
         specifier: ^8.0.0
         version: 8.0.0(@typescript-eslint/parser@7.18.0(eslint@8.57.1)(typescript@5.6.3))(eslint-plugin-vue@9.33.0(eslint@8.57.1))(eslint@8.57.1)
@@ -802,8 +802,8 @@ packages:
   '@rushstack/eslint-patch@1.11.0':
     resolution: {integrity: sha512-zxnHvoMQVqewTJr/W4pKjF0bMGiKJv1WX7bSrkl46Hg0QjESbzBROWK0Wg4RphzSOS5Jiy7eFimmM3UgMrMZbQ==}
 
-  '@sep-erp-server/zod-shared@0.0.162':
-    resolution: {integrity: sha512-Kz+4v6UeFYeDz3xTbSBNLL77qJk4QZ+e9Lu7Dv+oPEI/QdUjdAw2XFuXwmmAQ2vwhrri6O3yEp63RrxAcMzv7A==}
+  '@sep-erp-server/zod-shared@0.0.187':
+    resolution: {integrity: sha512-DdBEuL0h2XsAHAnS43SUsEcRJ3nPZpFsnBcm6+Ujw0u+dLs75mEVJovrtqN1ZlR1OH38Zg4TIv4q026YQEIZ6A==}
 
   '@socket.io/component-emitter@3.1.2':
     resolution: {integrity: sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA==}
@@ -3870,8 +3870,8 @@ packages:
     resolution: {integrity: sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==}
     engines: {node: '>=10'}
 
-  zod@3.24.2:
-    resolution: {integrity: sha512-lY7CDW43ECgW9u1TcT3IoXHflywfVqDYze4waEz812jR/bZ8FHDsl7pFQoSZTz5N+2NqRXs8GBwnAwo3ZNxqhQ==}
+  zod@3.25.7:
+    resolution: {integrity: sha512-YGdT1cVRmKkOg6Sq7vY7IkxdphySKnXhaUmFI4r4FcuFVNgpCb9tZfNwXbT6BPjD5oz0nubFsoo9pIqKrDcCvg==}
 
 snapshots:
 
@@ -4456,11 +4456,11 @@ snapshots:
 
   '@rushstack/eslint-patch@1.11.0': {}
 
-  '@sep-erp-server/zod-shared@0.0.162':
+  '@sep-erp-server/zod-shared@0.0.187':
     dependencies:
       lodash: 4.17.21
       lz-string: 1.5.0
-      zod: 3.24.2
+      zod: 3.25.7
 
   '@socket.io/component-emitter@3.1.2': {}
 
@@ -8075,4 +8075,4 @@ snapshots:
 
   yocto-queue@0.1.0: {}
 
-  zod@3.24.2: {}
+  zod@3.25.7: {}

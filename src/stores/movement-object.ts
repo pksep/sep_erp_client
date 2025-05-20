@@ -1,6 +1,6 @@
 import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import { getDateForRequest } from '@/utils/date/get-date-for-request';
+import { GetOneObjectHistorySchemaType } from '@sep-erp-server/zod-shared';
 
 export const useMovementObjectStore = defineStore('movement_object', {
   state: () => ({
@@ -10,14 +10,9 @@ export const useMovementObjectStore = defineStore('movement_object', {
     movementObjectsHistory: state => state._movementObjectHistory
   },
   actions: {
-    async fetchOneObjectHistory({ type, id, startDate, endDate }) {
+    async fetchOneObjectHistory(data: GetOneObjectHistorySchemaType) {
       const res = await Reqi(`api/movement-object/get-one`, {
-        query: {
-          id,
-          type,
-          startDate,
-          endDate
-        }
+        query: data
       });
       if (res) this.addMovementObjectHistory(res);
       return res;
