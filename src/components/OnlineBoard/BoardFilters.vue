@@ -8,11 +8,7 @@
         <MiniNavigation
           data-testid="BoardFilters-productionNavigation"
           @unmount="unmountNavOrder"
-          :arrData="[
-            'По плану',
-            'По заказу покупателя',
-            'По производственному заданию'
-          ]"
+          :arrData="['По плану', 'По заказу покупателя', 'По задачам склада']"
           :default_item="false"
           :key="randomUUID"
         />
