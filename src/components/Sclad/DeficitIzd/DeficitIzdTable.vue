@@ -15,7 +15,7 @@
           >
             <YCheckbox
               size="small"
-              v-model="state.isAllSelect"
+              v-model="state.isAllSelected"
               class="deficit-izd-table__checkbox"
               data-testid="DeficitIzdTable-HeadRow-TotalCheckbox-Wrapper-Checkbox"
               @change="handleChangeAllSelect"
@@ -422,12 +422,12 @@ const state = reactive<{
   seartchString: string;
   products: IProductDeficitWithProps[];
   selectedItems: IProductDeficitWithProps[];
-  isAllSelect: boolean;
+  isAllSelected: boolean;
 }>({
   seartchString: '',
   products: [],
   selectedItems: [],
-  isAllSelect: false
+  isAllSelected: false
 });
 const unmountScroll = (event: Event): void => {
   emit('unmount-scroll', event);
@@ -444,7 +444,6 @@ watch(
 );
 
 const handleSearch = () => {
-  state.isAllSelect = false;
   emit('unmount-search', state.seartchString);
 };
 
@@ -495,7 +494,7 @@ const setSelectedItems = (): void => {
 };
 
 const setAllSelect = (): void => {
-  state.isAllSelect = state.products.every(product => product.isSelect);
+  state.isAllSelected = state.products.every(product => product.isSelect);
 };
 
 const getPopoverOption = (product: ModelProductDeficit) => {
@@ -557,6 +556,14 @@ const setProducts = (): void => {
     };
   });
 };
+
+const resetSelected = (): void => {
+  state.isAllSelected = false;
+};
+
+defineExpose({
+  resetSelected
+});
 
 onMounted(() => {
   setProducts();

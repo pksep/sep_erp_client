@@ -33,6 +33,7 @@
         </div>
 
         <DeficitIzdTable
+          ref="table"
           :products="state.allProduct"
           class="deficit-izd__table"
           data-testid="DeficitIzd-Main-Table"
@@ -102,7 +103,13 @@ import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation.vue';
-import { reactive, computed, onBeforeMount, onBeforeUnmount } from 'vue';
+import {
+  reactive,
+  computed,
+  onBeforeMount,
+  onBeforeUnmount,
+  useTemplateRef
+} from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
 import {
@@ -143,6 +150,7 @@ const {
     clearPagination: <T extends () => void>(func: T) => {
       return () => {
         func();
+        resetSelected();
         state.toProductionArr = [];
       };
     }
@@ -213,6 +221,8 @@ const state = reactive({
   ),
   isShowShipments: false
 });
+
+const table = useTemplateRef<InstanceType<typeof DeficitIzdTable>>('table');
 
 // Выбор дефицита
 const unmountSelect = (products: ModelProductDeficit[]): void => {
@@ -306,6 +316,12 @@ const changeMyQuantity = (id: number, minusValue: number): void => {
   item.myQuantity = moreMinusNum(item.myQuantity - minusValue);
 
   productStore.setProductById(item.id, item);
+};
+
+const resetSelected = (): void => {
+  if (table.value) {
+    table.value.resetSelected();
+  }
 };
 
 onBeforeMount(async () => {
