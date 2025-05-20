@@ -23,7 +23,9 @@
           >
             Операции
           </th>
-          <th data-testid="OperationTable-thExecutionTime">Время выполнения</th>
+          <th data-testid="OperationTable-thExecutionTime">
+            Время выполнения ч.
+          </th>
         </tr>
       </thead>
       <tbody
@@ -115,7 +117,9 @@
               >
             </div>
           </td>
-          <td data-testid="OperationTable-tdExecutionTime" class="center">-</td>
+          <td data-testid="OperationTable-tdExecutionTime" class="center">
+            {{ item.executionTime }}
+          </td>
         </tr>
       </tbody>
     </table>
@@ -230,7 +234,6 @@ const returnUrgencyDate = productionEntity => {
 };
 
 const openModal = item => {
-  console.log(item);
   if (props.workingType === StockOrderType.metall) {
     state.openDetal = true;
     state.selectDetal = item?.entity;

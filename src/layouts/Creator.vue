@@ -115,6 +115,22 @@
                 :data-testid="`${props.dataTestid}-Attention-Checkbox`"
               />
             </div>
+            <div
+              v-if="props.action === ActionsEnum.update"
+              class="editor__information-attention ml-5"
+              :data-testid="`${props.dataTestid}-discontinued`"
+            >
+              <label
+                class="editor__information-attention__label"
+                for="discontinued"
+                :data-testid="`${props.dataTestid}-discontinued-Label`"
+                >Снято с производства
+              </label>
+              <YCheckbox
+                v-model="state.obj.discontinued"
+                :data-testid="`${props.dataTestid}-discontinued-Checkbox`"
+              />
+            </div>
             <div>
               <YSelectFilter
                 class="editor__information-responsible"
@@ -285,7 +301,7 @@ import { computed, onBeforeMount, onMounted, reactive, ref } from 'vue';
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import {
   useCalcParametersCbedProduct,
   useCalcParametersDetals
@@ -321,6 +337,7 @@ const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const techProcessStore = useTechProcess();
 const route = useRoute();
+const router = useRouter();
 
 const props = withDefaults(defineProps<ICreatorProps>(), {
   dataTestid: 'Creator'
@@ -331,6 +348,7 @@ const state = reactive({
     id: null,
     attention: false,
     is_custom: false,
+    discontinued: false,
     designation: '',
     articl: '',
     name: '',
@@ -567,6 +585,7 @@ const save = async (): Promise<void> => {
   ) {
     state.formData.append('is_custom', state.obj.is_custom);
   }
+  state.formData.append('discontinued', state.obj.discontinued);
   state.formData.append('responsible', state.obj.responsible);
   state.formData.append('description', state.obj.description);
   if (props.is !== ActionEntityTypes.detal) {
@@ -638,6 +657,9 @@ const save = async (): Promise<void> => {
       `${getTypeObject(props.is)} успешно ${props.action === ActionsEnum.update ? 'Обновлена' : 'Создана'}.`,
       's'
     );
+    if (state.obj.discontinued) {
+      router.back();
+    }
   });
   state.formData = null;
 };
@@ -959,6 +981,10 @@ onMounted(async () => {
 
   &.is_custom {
     margin-right: 9px;
+  }
+
+  &.ml-5 {
+    margin-left: 5px;
   }
 }
 

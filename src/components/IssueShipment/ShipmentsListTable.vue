@@ -311,8 +311,8 @@ const state = reactive({
   multiSelectShipments: [],
   multiSelectStockOrders: [],
 
-  stockOrderId: null,
-  shipId: null
+  stockOrderId: 0,
+  shipId: 0
 });
 const scrollRef = ref(null);
 
