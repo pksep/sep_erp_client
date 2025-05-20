@@ -4,45 +4,55 @@
     :buyer="item.buyerName"
     ref="tooltip"
   >
-    <YTableRowNew
-      :key="item.id"
-      class="order-filter-table-row"
-      @mouseenter="unmountMouseEnter"
-      @mouseleave="unmountMouseLeave"
-      v-bind="$attrs"
-    >
-      <YTableTd class="order-filter-table-row__td order-filter-table-row__cell">
-        <div class="order-filter-table-row__cell-wrapper">
-          <YCheckbox
-            size="small"
-            v-model="item.selected"
-            class="order-filter-table-row__checkbox"
-            @click.stop
-            @change="(isSelected: boolean) => handleSelect(item, isSelected)"
-          />
-        </div>
-      </YTableTd>
+    <template #default="{ handleMouseEnter, handleMouseLeave }">
+      <YTableRowNew
+        :key="item.id"
+        class="order-filter-table-row"
+        @mouseenter="handleMouseEnter"
+        @mouseleave="handleMouseLeave"
+        v-bind="$attrs"
+      >
+        <YTableTd
+          class="order-filter-table-row__td order-filter-table-row__cell"
+        >
+          <div class="order-filter-table-row__cell-wrapper">
+            <YCheckbox
+              size="small"
+              v-model="item.selected"
+              class="order-filter-table-row__checkbox"
+              @click.stop
+              @change="(isSelected: boolean) => handleSelect(item, isSelected)"
+            />
+          </div>
+        </YTableTd>
 
-      <YTableTd class="order-filter-table-row__td order-filter-table-row__cell">
-        {{ item.name }}
-      </YTableTd>
+        <YTableTd
+          class="order-filter-table-row__td order-filter-table-row__cell"
+        >
+          {{ item.name }}
+        </YTableTd>
 
-      <YTableTd class="order-filter-table-row__td order-filter-table-row__cell">
-        <template v-if="item.urgentDate">
-          {{ item.urgentDate }}
-        </template>
+        <YTableTd
+          class="order-filter-table-row__td order-filter-table-row__cell"
+        >
+          <template v-if="item.urgentDate">
+            {{ item.urgentDate }}
+          </template>
 
-        <template v-else> - </template>
-      </YTableTd>
+          <template v-else> - </template>
+        </YTableTd>
 
-      <YTableTd class="order-filter-table-row__td order-filter-table-row__cell">
-        <template v-if="item.planeDate">
-          {{ item.planeDate }}
-        </template>
+        <YTableTd
+          class="order-filter-table-row__td order-filter-table-row__cell"
+        >
+          <template v-if="item.planeDate">
+            {{ item.planeDate }}
+          </template>
 
-        <template v-else> - </template>
-      </YTableTd>
-    </YTableRowNew>
+          <template v-else> - </template>
+        </YTableTd>
+      </YTableRowNew>
+    </template>
   </OrderFilterTooltip>
 </template>
 
@@ -54,15 +64,12 @@ import {
 } from '@/UI/OrderFilter/interface';
 import OrderFilterTooltip from '@/UI/OrderFilter/OrderFilterTooltip.vue';
 import { dateToFormat } from '@sep-erp-server/zod-shared';
-import { computed, useTemplateRef } from 'vue';
+import { computed } from 'vue';
 
 defineOptions({
   name: 'OrderFilterRow',
   inheritAttrs: false
 });
-
-const tooltipRef =
-  useTemplateRef<InstanceType<typeof OrderFilterTooltip>>('tooltip');
 
 const item = computed<IOrderFilterTableItemWithSelect>(() => {
   const urgentDate = formatedDate(dateToFormat(props.item.urgentDate));
@@ -77,15 +84,6 @@ const item = computed<IOrderFilterTableItemWithSelect>(() => {
 
 const props = defineProps<IOrderFilterTableRowProps>();
 const emit = defineEmits<IOrderFilterTableRowEmit>();
-
-const unmountMouseEnter = (event: MouseEvent): void => {
-  const target = event.target as HTMLElement;
-  if (target && tooltipRef.value) tooltipRef.value?.handleMouseEnter(target);
-};
-
-const unmountMouseLeave = (): void => {
-  tooltipRef.value.handleMouseLeave();
-};
 
 const handleSelect = (
   item: IOrderFilterTableItemWithSelect,
