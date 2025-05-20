@@ -213,7 +213,7 @@
  * Кликнул на "Создать тип" или "Редактировать"
  */
 
-import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
+import { computed, onUnmounted, reactive, watch } from 'vue';
 
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
