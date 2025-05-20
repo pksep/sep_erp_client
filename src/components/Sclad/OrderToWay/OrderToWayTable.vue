@@ -1,99 +1,149 @@
 <template>
-  <YTableNew class="order-to-way-table">
+  <YTableNew class="order-to-way-table" @unmount-scroll="unmountScroll">
     <template #head>
       <YHeadTableRowNew class="order-to-way-table__head-row">
-        <YTableTh class="order-to-way-table__th">
+        <YTableTh
+          class="order-to-way-table__th order-to-way-table__th_checkbox"
+        >
           <div class="order-to-way-table__wrapper">
             <YCheckbox
               class="order-to-way-table__checkbox"
+              size="small"
               v-model="state.isAllSelected"
               @change="handleSelectAll"
             />
-
-            <span class="order-to-way-table__title">Выбрать все</span>
           </div>
         </YTableTh>
 
-        <YTableTh class="order-to-way-table__th"> № </YTableTh>
+        <YTableTh class="order-to-way-table__th order-to-way-table__th_count">
+          №
+        </YTableTh>
 
-        <YTableTh class="order-to-way-table">
+        <YTableTh class="order-to-way-table order-to-way-table__th_number">
           {{ $t('orderToWay.table.headers.number') }}
         </YTableTh>
 
-        <YTableTh class="order-to-way-table">
+        <YTableTh class="order-to-way-table order-to-way-table__th_date-create">
           {{ $t('orderToWay.table.headers.dataCreate') }}
         </YTableTh>
 
-        <YTableTh class="order-to-way-table">
+        <YTableTh class="order-to-way-table order-to-way-table__th_provider">
           {{ $t('orderToWay.table.headers.provider') }}
         </YTableTh>
 
-        <YTableTh class="order-to-way-table">
-          {{ $t('orderToWay.table.headers.providerName') }}
+        <YTableTh
+          class="order-to-way-table order-to-way-table__th_name-provider"
+        >
+          {{ $t('orderToWay.table.headers.nameProveder') }}
         </YTableTh>
 
-        <YTableTh class="order-to-way-table">
+        <YTableTh
+          class="order-to-way-table order-to-way-table__th_number-waybill"
+        >
           {{ $t('orderToWay.table.headers.numberWaybillAndDate') }}
         </YTableTh>
 
-        <YTableTh class="order-to-way-table">
+        <YTableTh class="order-to-way-table order-to-way-table__th_sum">
           {{ $t('orderToWay.table.headers.sum') }}
         </YTableTh>
       </YHeadTableRowNew>
     </template>
 
     <template #search>
-      <YSearch class="order-to-way-table" />
+      <YSearch show-history class="order-to-way-table__search" />
     </template>
 
     <template #body>
-      <YTableRowNew
-        v-for="(material, idx) in state.materials"
-        :key="material.id"
-        class="order-to-way-table__row"
-      >
-        <YTableTd class="order-to-way-table__td">
-          <div class="order-to-way-table__wrapper">
-            <YCheckbox
-              v-model="material.isSelected"
-              class="order-to-way-table__checkbox"
-            />
-          </div>
-        </YTableTd>
+      <template v-for="(material, idx) in state.materials" :key="material.id">
+        <OrderToWayTooltip :item="material.item">
+          <template #default="{ handleMouseEnter, handleMouseLeave }">
+            <YTableRowNew
+              class="order-to-way-table__row"
+              @mouseenter="handleMouseEnter"
+              @mouseleave="handleMouseLeave"
+            >
+              <YTableTd class="order-to-way-table__td">
+                <div class="order-to-way-table__wrapper">
+                  <YCheckbox
+                    v-model="material.isSelected"
+                    size="small"
+                    class="order-to-way-table__checkbox"
+                  />
+                </div>
+              </YTableTd>
 
-        <YTableTd class="order-to-way-table__td">
-          {{ idx + 1 }}
-        </YTableTd>
+              <!-- Порядковый номер -->
+              <YTableTd
+                class="order-to-way-table__td order-to-way-table__td_center"
+              >
+                {{ idx + 1 }}
+              </YTableTd>
 
-        <YTableTd class="order-to-way-table__td">
-          {{ material.numberOrder }}
-        </YTableTd>
+              <!-- Номер заказа -->
+              <YTableTd class="order-to-way-table__td">
+                {{ material.numberOrder }}
+              </YTableTd>
 
-        <YTableTd class="order-to-way-table__td">
-          {{ material.createdAt ? dateToFormat(material.createdAt) : '-' }}
-        </YTableTd>
+              <!-- Дата создания -->
+              <YTableTd class="order-to-way-table__td">
+                {{
+                  material.createdAt ? dateToFormat(material.createdAt) : '-'
+                }}
+              </YTableTd>
 
-        <YTableTd class="order-to-way-table__td">
-          <YBadges disabled :text="material.type" :type="material.typeColor" />
-        </YTableTd>
+              <!-- Тип поставщика -->
+              <YTableTd class="order-to-way-table__td">
+                <YBadges
+                  disabled
+                  :text="
+                    $t(`orderToWay.table.body.providerType.${material.type}`)
+                  "
+                  :type="material.typeColor"
+                />
+              </YTableTd>
 
-        <YTableTd class="order-to-way-table__td"> </YTableTd>
+              <!-- Наименование поставщика -->
+              <YTableTd
+                class="order-to-way-table__td order-to-way-table__td_link"
+              >
+                {{ material.name }}
+              </YTableTd>
 
-        <YTableTd class="order-to-way-table__td"></YTableTd>
+              <!-- Номер счета и дата -->
+              <YTableTd
+                class="order-to-way-table__td order-to-way-table__td_center"
+              >
+                {{
+                  material.createdAt ? dateToFormat(material.createdAt) : '-'
+                }}
+              </YTableTd>
 
-        <YTableTd class="order-to-way-table__td"></YTableTd>
-      </YTableRowNew>
+              <!-- Сумма, руб -->
+              <YTableTd
+                class="order-to-way-table__td order-to-way-table__td_center"
+              >
+                -
+              </YTableTd>
+            </YTableRowNew>
+          </template>
+        </OrderToWayTooltip>
+      </template>
     </template>
   </YTableNew>
 </template>
 
 <script setup lang="ts">
+import { OrderToWayProviderEnum } from '@/components/Sclad/OrderToWay/enum';
 import {
+  IOrderToWayTableEmit,
   IOrderToWayTableMaterial,
   IOrderToWayTableProps,
   TOrderToWayTableMaterial,
-  TOrderToWayTableMaterialColor
+  TOrderToWayTableMaterialColor,
+  TOrderToWayTooltip
 } from '@/components/Sclad/OrderToWay/interface';
+import OrderToWayTooltip from '@/components/Sclad/OrderToWay/OrderToWayTooltip.vue';
+import useTransate from '@/extensions/use-translate';
 import { dateToFormat, ModelStockOrder } from '@sep-erp-server/zod-shared';
 import { onMounted, reactive, watch } from 'vue';
 
@@ -101,7 +151,10 @@ defineOptions({
   name: 'OrderToWayTable'
 });
 
+const { $tt } = useTransate();
+
 const props = defineProps<IOrderToWayTableProps>();
+const emit = defineEmits<IOrderToWayTableEmit>();
 
 const state = reactive<{
   materials: IOrderToWayTableMaterial[];
@@ -110,6 +163,10 @@ const state = reactive<{
   materials: [],
   isAllSelected: false
 });
+
+const unmountScroll = (event: Event): void => {
+  emit('unmount-scroll', event);
+};
 
 watch(
   () => props.materials,
@@ -126,15 +183,21 @@ const handleSelectAll = (isSelected: boolean): void => {
 };
 
 const setMaterial = (): void => {
-  state.materials = props.materials.map<IOrderToWayTableMaterial>(item => {
-    const numberOrder = getNumberOrder(item);
-    const [type, typeColor] = getTypeOrder(item);
+  state.materials = props.materials.map<IOrderToWayTableMaterial>(order => {
+    const numberOrder = getNumberOrder(order);
+    const [type, typeColor] = getTypeOrder(order);
+    const sum = '-';
+    const name = getName(order);
+    const item = getItem(order);
 
     return {
-      ...item,
+      ...order,
       isSelected: false,
       numberOrder,
       typeColor,
+      sum,
+      name,
+      item,
       type
     };
   });
@@ -159,14 +222,38 @@ const getTypeOrder = (
 ): [TOrderToWayTableMaterial, TOrderToWayTableMaterialColor] => {
   switch (item.type) {
     case 'ass':
-      return ['assembly', 'purpure'];
+      return [OrderToWayProviderEnum.assembly, 'violet'];
 
-    case 'meatall':
-      return ['material', 'blue'];
+    case 'metall':
+      return [OrderToWayProviderEnum.metallowirking, 'blue'];
 
     default:
-      return ['material', 'blue'];
+      return [OrderToWayProviderEnum.company, 'green'];
   }
+};
+
+const getName = (item: ModelStockOrder): string => {
+  switch (item.type) {
+    case 'ass':
+      return $tt('orderToWay.table.body.names.assembly');
+
+    case 'metall':
+      return $tt('orderToWay.table.body.names.metalloworking');
+
+    default:
+      return $tt('orderToWay.table.body.names.assembly');
+  }
+};
+
+const getItem = (order: ModelStockOrder): TOrderToWayTooltip | null => {
+  if (order.items?.length) {
+    const item = order.items[0];
+    if (item.detal) return item.detal;
+    if (item.cbed) return item.cbed;
+    if (item.product) return item.product;
+  }
+
+  return null;
 };
 
 onMounted(() => {
@@ -174,4 +261,70 @@ onMounted(() => {
 });
 </script>
 
-<style scoped></style>
+<style scoped>
+.order-to-way-table {
+}
+.order-to-way-table__head-row {
+}
+
+th.order-to-way-table__th {
+  height: 66px;
+}
+
+.order-to-way-table__th_checkbox {
+  width: 50px;
+}
+
+.order-to-way-table__th_count {
+  width: 65px;
+}
+
+.order-to-way-table__th_number {
+  width: 200px;
+}
+
+.order-to-way-table__th_date-create,
+.order-to-way-table__th_sum {
+  width: 120px;
+}
+
+.order-to-way-table__th_provider {
+  width: 146px;
+}
+
+.order-to-way-table__th_name-provider {
+  width: 350px;
+}
+
+.order-to-way-table__th_number-waybill {
+  width: 145px;
+}
+
+.order-to-way-table__wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+.order-to-way-table__search {
+  max-width: 655px;
+}
+
+.order-to-way-table__checkbox {
+}
+
+.order-to-way-table__row {
+}
+
+.order-to-way-table__td {
+}
+.order-to-way-table__td_link {
+  color: #2563ed;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: none;
+}
+
+.order-to-way-table__td_center {
+  text-align: center;
+}
+</style>

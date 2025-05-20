@@ -1,3 +1,4 @@
+import { OrderToWayProviderEnum } from '@/components/Sclad/OrderToWay/enum';
 import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
@@ -294,6 +295,27 @@ export default {
       },
       search: {
         placeholder: 'Поиск по номеру заказа и наименованию'
+      },
+      body: {
+        names: {
+          metalloworking: 'Металлообработка',
+          assembly: 'Сборка'
+        },
+        providerType: {
+          [OrderToWayProviderEnum.metallowirking]: 'Металлообработка',
+          [OrderToWayProviderEnum.assembly]: 'Сборка',
+          [OrderToWayProviderEnum.company]: 'Компания'
+        }
+      },
+      tooltip: {
+        table: {
+          headers: {
+            designation: 'Обозначение',
+            name: 'Наименование',
+            count: 'Кол-во',
+            note: 'Примечание'
+          }
+        }
       }
     }
   }

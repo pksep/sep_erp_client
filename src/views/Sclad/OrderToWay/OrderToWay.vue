@@ -1,10 +1,19 @@
 <template>
-  <BasePage>
+  <BasePage class="order-to-way">
     <template #title>
       {{ $t('sclad.transit') }}
     </template>
 
-    <template #default> </template>
+    <template #default>
+      <div class="order-to-way__content">
+        <OrderFilter />
+
+        <OrderToWayTable
+          class="order-to-way__table"
+          :materials="state.getStockOrders"
+        />
+      </div>
+    </template>
   </BasePage>
   <div class="main" data-testid="OrderToWay-Main-Container">
     <h3 data-testid="OrderToWay-Heading-Title">Заказано / в пути</h3>
@@ -261,6 +270,8 @@ import { handleScroll } from '@/utils/pagination';
 import print from 'print-js';
 import { usePrintTable } from '@/extensions/use-print-table';
 import BasePage from '@/components/BasePage/BasePage.vue';
+import OrderToWayTable from '@/components/Sclad/OrderToWay/OrderToWayTable.vue';
+import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 
 const stockOrderStore = useStockOrderStore();
 const materialStore = useMaterialStore();
@@ -408,5 +419,22 @@ table {
   width: 100%;
   height: 90vh !important;
   overflow-y: scroll;
+}
+/* ///////// */
+.order-to-way {
+}
+.order-to-way__content {
+}
+
+.order-to-way__table {
+  max-height: calc(100vh - 200px);
+  padding: 12px;
+  background-color: var(--white);
+
+  border-radius: 10px;
+}
+
+.order-to-way__table:has(.scroll-wrapper__track_vertical) {
+  padding: 12px 3px 12px 12px;
 }
 </style>

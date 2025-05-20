@@ -1,0 +1,120 @@
+<template>
+  <BaseTooltip
+    ref="tooltip"
+    :is-teleport="Boolean(item)"
+    class="order-to-way-tooltip"
+  >
+    <template #default>
+      <slot
+        :handle-mouse-enter="tooltip?.handleMouseEnter"
+        :handle-mouse-leave="tooltip?.handleMouseLeave"
+      />
+    </template>
+
+    <template #hint>
+      <table class="order-to-way-tooltip__table">
+        <thead class="order-to-way-tooltip__head">
+          <th class="order-to-way-tooltip__th">
+            {{ $t('orderToWay.table.tooltip.table.headers.designation') }}
+          </th>
+
+          <th class="order-to-way-tooltip__th">
+            {{ $t('orderToWay.table.tooltip.table.headers.name') }}
+          </th>
+
+          <th class="order-to-way-tooltip__th">
+            {{ $t('orderToWay.table.tooltip.table.headers.count') }}
+          </th>
+
+          <th class="order-to-way-tooltip__th">
+            {{ $t('orderToWay.table.tooltip.table.headers.note') }}
+          </th>
+        </thead>
+
+        <tbody class="order-to-way-tooltip__body">
+          <!-- Обозначение -->
+          <td class="order-to-way-tooltip__td">
+            {{ item.designation }}
+          </td>
+
+          <!-- Наименование -->
+          <td class="order-to-way-tooltip__td">
+            {{ item.name }}
+          </td>
+
+          <!-- Кол-во -->
+          <td class="order-to-way-tooltip__td">
+            {{ item.shipments_kolvo }}
+          </td>
+
+          <!-- Примечание -->
+          <td class="order-to-way-tooltip__td">
+            {{ item.description }}
+          </td>
+        </tbody>
+      </table>
+    </template>
+  </BaseTooltip>
+</template>
+
+<script setup lang="ts">
+import { IOrderToWayTooltipProps } from '@/components/Sclad/OrderToWay/interface';
+import BaseTooltip from '@/UI/Tooltip/BaseTooltip.vue';
+import { useTemplateRef } from 'vue';
+
+defineOptions({
+  name: 'OrderToWayTooltip'
+});
+
+defineProps<IOrderToWayTooltipProps>();
+
+const tooltip = useTemplateRef<InstanceType<typeof BaseTooltip>>('tooltip');
+
+defineExpose({
+  handleMouseEnter: tooltip.value?.handleMouseEnter,
+  handleMouseLeave: tooltip.value?.handleMouseLeave
+});
+</script>
+
+<style scoped>
+table.order-to-way-tooltip__table {
+  border: none;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  color: var(--white);
+  font-size: 14px;
+}
+
+.order-to-way-tooltip__head {
+  background-color: #373d51;
+}
+
+.order-to-way-tooltip__th,
+.order-to-way-tooltip__td {
+  border: none;
+  border-left: 0.5px solid var(--white);
+}
+
+.order-to-way-tooltip__th:first-child,
+.order-to-way-tooltip__td:first-child {
+  border-left: none;
+}
+
+.order-to-way-tooltip__th,
+.order-to-way-tooltip__td {
+  padding: 8px 11.5px;
+  height: 40px;
+}
+.order-to-way-tooltip__th {
+  font-weight: 700;
+}
+
+.order-to-way-tooltip__body {
+  background-color: var(--black2);
+}
+
+.order-to-way-tooltip__td {
+}
+</style>
