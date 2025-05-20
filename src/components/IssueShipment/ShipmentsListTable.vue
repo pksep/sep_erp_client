@@ -495,11 +495,6 @@ const clearFilter = async (): Promise<void> => {
   emit('clear_sets');
 };
 
-const cleanSelectedShipments = async (): Promise<void> => {
-  await clearFilter();
-  emit('update_data');
-};
-
 const openScladShipments = ({ id }): void => {
   if (!id) return;
   state.stockOrderId = id;
