@@ -8,6 +8,7 @@
       <Filter
         @unmount="unmountFilterParams"
         disable-sort-by-own
+        add-filter-by-discontinued
         data-testid="BaseDetals-Filter-Component"
       />
     </div>
@@ -211,7 +212,8 @@ const state = reactive({
   filterParams: {
     isSortedByAttention: false,
     isSortedByDate: false,
-    isSortedByOwn: false
+    isSortedByOwn: false,
+    isDiscontinued: false
   },
   selected: {
     detal: null,

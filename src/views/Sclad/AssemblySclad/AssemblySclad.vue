@@ -334,9 +334,7 @@
                 id="th6"
                 data-testid="AssemblySclad-PrintTableBody-OrderedCell"
               >
-                {{
-                  moreMinNull(assemble.kolvo_shipments - assemble.kolvo_create)
-                }}
+                {{ assemble.cbed.production_ordered }}
               </td>
               <!-- Заказано -->
               <td
@@ -576,8 +574,7 @@ import {
   EntityTypes,
   eSelectSpan,
   IzdType,
-  ModelAssemble,
-  moreMinusNum
+  ModelAssemble
 } from '@sep-erp-server/zod-shared';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
@@ -785,8 +782,6 @@ const exportToExcel = async (): Promise<void> => {
   URL.revokeObjectURL(link.href);
   link.remove();
 };
-
-const moreMinNull = (num: number): number => moreMinusNum(num);
 
 const toSetOrders = async (shipment: any): Promise<void> => {
   state.loader = true;

@@ -67,7 +67,7 @@
             >
 
             <YCheckbox
-              :disabled="!isCanRemote || !hasAccess"
+              :disabled="!hasAccess || (!isEdit && !isCreated)"
               v-model="user.remote_work"
               class="users-block__checkbox"
               data-testId="UsersBlock-Block-1-Header-Attr-Label-Checkbox"
@@ -462,7 +462,6 @@ const formatedFile = computed<IUsersFile[]>(() =>
     )
 );
 
-const isCanRemote = computed(() => user.value.rolesId === 1 && !isShow.value);
 const isCreated = computed(() => props.type === 'create');
 const isEdit = computed(() => props.type === 'edit');
 const isShow = computed(() => props.type === 'show');
@@ -720,15 +719,6 @@ watch([() => props.type, () => props.user], async () => {
   resetUnstageFile();
   await Promise.all(request);
 });
-
-watch(
-  () => user.value.rolesId,
-  () => {
-    if (user.value.rolesId !== 1) {
-      user.value.remote_work = false;
-    }
-  }
-);
 
 watch(birthday, () => {
   if (birthday.value && !isNaN(birthday.value.getTime())) {
