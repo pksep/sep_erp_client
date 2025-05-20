@@ -158,8 +158,8 @@ import {
 } from '@/components/Sclad/interfaces/interfaces';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { ITableStockOrderItem } from '@/components/Sclad/interfaces/interfaces';
-import { StatusStockOrderEnum } from '@/stores/enums/sclad';
 import { debounce } from 'lodash';
+import { StatusStockOrderEnum } from '@sep-erp-server/zod-shared';
 
 defineOptions({
   name: 'TableStockOrderItems'

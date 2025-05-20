@@ -294,9 +294,9 @@
       />
       <ModalShipments
         v-if="state.selectedShipment?.id"
-        :open="state.show_modal_shipments"
-        :id_shipments="state.selectedShipment.id"
-        :shipment_sclad="props.isSclad"
+        :open="state.showModalShipments"
+        :idShipments="state.selectedShipment.id"
+        :shipmentSclad="props.isSclad"
         @unmount_shpment="unmount_shpment"
         @unmount-close="unmountCloseShipmentModal"
       />
@@ -364,8 +364,6 @@ const state = reactive({
 
   arrShipmentsState: [],
 
-  komplect_generate_key: random(1, 999),
-
   showDescriptionModal: false,
   description: '',
 
@@ -378,8 +376,8 @@ const state = reactive({
 
   loader: false,
 
-  key_modal_shipments: random(1, 999),
-  show_modal_shipments: false,
+  keyModalShipments: random(1, 999),
+  showModalShipments: false,
   showShipmentComplectModal: false,
   isScrolling: false,
   enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено'],
@@ -499,13 +497,13 @@ const openShipmentModal = (shipment: ModelShipments): void => {
   if (!props.inModal) {
     state.selectedShipment = shipment;
     state.arrShipmentsState = state.getShipments;
-    state.key_modal_shipments = random(1, 999);
-    state.show_modal_shipments = true;
+    state.keyModalShipments = random(1, 999);
+    state.showModalShipments = true;
   }
 };
 
 const unmountCloseShipmentModal = (): void => {
-  state.show_modal_shipments = false;
+  state.showModalShipments = false;
 };
 
 const openDescription = description => {

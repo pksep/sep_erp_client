@@ -38,7 +38,7 @@
     />
 
     <ModalWorker
-      :select-stock-order-id="state.enityId"
+      :stock-order-id="state.enityId"
       :open="state.isShowStorageModal"
       :data-testid="`ModalShipmentsToIzed-ModalWorker${state.enityId}`"
       @unmount-close="unmountCloseStorageModal"
@@ -46,7 +46,7 @@
 
     <ModalShipments
       :open="state.isShowShipemntModal"
-      :id_shipments="state.enityId"
+      :id-shipments="state.enityId"
       @unmount-close="unmountCloseShipemntModal"
     />
   </div>

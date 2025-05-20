@@ -321,12 +321,9 @@ const arhciveStockOrderItems = async (): Promise<void> => {
 };
 
 const updateStockOrder = async (): Promise<void> => {
-  const res = await stockOrderStore.fetchUpdateStockOrder(
-    props.selectStockOrderId,
-    {
-      description: state.description
-    }
-  );
+  const res = await stockOrderStore.fetchUpdateStockOrder(props.stockOrderId, {
+    description: state.description
+  });
 
   if (res) {
     state.stockOrder.description = res.description;
@@ -334,10 +331,10 @@ const updateStockOrder = async (): Promise<void> => {
 };
 
 const getStockOrder = async (): Promise<IStockOrderWithItems> => {
-  const stokOrder = await stockOrderStore.fetchOneStockOrder(
-    { id: props.selectStockOrderId, itemsSearchString: state.searchString },
-    false
-  );
+  const stokOrder = await stockOrderStore.fetchOneStockOrder({
+    id: props.stockOrderId,
+    itemsSearchString: state.searchString
+  });
 
   return stokOrder;
 };
@@ -378,7 +375,7 @@ watch(
   () => props.open,
   async () => {
     if (props.open) {
-      if (!props.selectStockOrderId) return unmountClose();
+      if (!props.stockOrderId) return unmountClose();
       state.loader = true;
       const stokOrder = await getStockOrder();
       state.loader = false;

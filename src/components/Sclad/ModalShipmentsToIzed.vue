@@ -301,12 +301,12 @@
     </section>
     <ModalShipments
       :open="state.isShowModalShipemnts"
-      :id_shipments="state.shipmentsId"
+      :id-shipments="state.shipmentsId"
       :data-testid="`ModalShipmentsToIzed-ModalShipments${state.shipmentsId}`"
       @unmount-close="unmountCloseShipmentsModal"
     />
     <ModalWorker
-      :select-stock-order-id="state.selectScladOrderId"
+      :stock-order-id="state.selectScladOrderId"
       :open="state.isShowModalScladOrder"
       :acess="props.acess"
       :data-testid="`ModalShipmentsToIzed-ModalWorker${state.shipmentsId}`"

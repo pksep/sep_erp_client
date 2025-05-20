@@ -26,8 +26,8 @@ export interface IModalComplectProps {
 }
 
 export interface IModalShipmentsProps extends IDataTestidProp, IYModal {
-  id_shipments: number | null;
-  shipment_sclad?: boolean;
+  idShipments: number | null;
+  shipmentSclad?: boolean;
 }
 
 export interface IModalShipmentsEmit {

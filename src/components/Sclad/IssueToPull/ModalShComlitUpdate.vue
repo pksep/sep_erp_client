@@ -259,7 +259,7 @@
 
       <ModalShipments
         :open="state.isShowShipmentModal"
-        :id_shipments="state.selectShipmentId"
+        :id-shipments="state.selectShipmentId"
         :data-testid="`ModalShComlitUpdate-Modal-Shipments${state.selectShipmentId}`"
         @unmount-close="unmountCloseShipmentsModal"
       />

@@ -96,12 +96,12 @@
   </div>
   <ModalShipments
     :open="state.isShowShipmentModal"
-    :id_shipments="state.shipmentsId"
+    :id-shipments="state.shipmentsId"
     :data-testid="`ModalShipmentsToMaterial-ModalShipments${state.shipmentsId}`"
     @unmount-close="unmountCloseShipmentModal"
   />
   <ModalWorker
-    :select-stock-order-id="state.select_worker_id"
+    :stock-order-id="state.select_worker_id"
     :open="state.isShowWorkerModal"
     :acess="state.hasAcess"
     :data-testid="`ModalShipmentsToMaterial-ModalWorker${state.select_worker_id}`"

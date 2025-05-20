@@ -1345,12 +1345,12 @@
     />
     <ModalShipments
       :open="state.isShowShipmentModal"
-      :id_shipments="state.shipmentsId"
+      :id-shipments="state.shipmentsId"
       :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalShipments${state.shipmentsId}`"
       @unmount-close="unmountCloseShipmentsModal"
     />
     <ModalWorker
-      :select-stock-order-id="state.select_worker_id"
+      :stock-order-id="state.select_worker_id"
       :open="state.isShowWorkerModal"
       :acess="state.hasAcess"
       :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalWorker${state.select_worker_id}`"
@@ -1386,7 +1386,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalWorker from '@/components/Sclad/ModalWorker';
+import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';

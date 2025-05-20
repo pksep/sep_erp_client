@@ -128,10 +128,9 @@ export const useStockOrderStore = defineStore('stock-order', {
       return true;
     },
     async fetchOneStockOrder(
-      dto: GetOneStockOrderDto,
-      light = false
+      dto: GetOneStockOrderDto
     ): Promise<IStockOrderWithItems | null> {
-      return await Reqi(`api/stock-order/one/${light}`, {
+      return await Reqi(`api/stock-order/one/`, {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'

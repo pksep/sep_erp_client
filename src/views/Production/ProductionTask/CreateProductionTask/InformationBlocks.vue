@@ -49,7 +49,7 @@
     </table>
     <ModalShipments
       :open="state.isShowShipmentModal"
-      :id_shipments="state.shipId"
+      :id-shipments="state.shipId"
       :data-testid="`PZInformationBlock-ModalShipments${state.shipId}`"
       @unmount-close="unmountCloseShipmentsModal"
     />

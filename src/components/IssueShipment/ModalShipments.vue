@@ -89,7 +89,7 @@
         >
           <h4>
             {{
-              !props.shipment_sclad
+              !props.shipmentSclad
                 ? 'Позиции по Счету:'
                 : 'Остальные позиции по заказу'
             }}
@@ -97,14 +97,14 @@
           <ShipmentsTable
             :shipments="state.childrens"
             in-modal
-            :enable-selecting="props.shipment_sclad"
+            :enable-selecting="props.shipmentSclad"
             @select="shipments => (state.selectedShipments = shipments)"
           />
         </div>
       </div>
 
       <YButton
-        v-if="props.shipment_sclad && state.childrens.length"
+        v-if="props.shipmentSclad && state.childrens.length"
         size="small"
         class="add-button"
         :disabled="!state.selectedShipments.length"
@@ -156,7 +156,7 @@
         :selected-sh="state.addedShipments"
       />
     </div>
-    <div v-if="props.shipment_sclad" class="base-modal__section-button-return">
+    <div v-if="props.shipmentSclad" class="base-modal__section-button-return">
       <YButton type="outline" @click="state.openModal = false"
         >Отменить</YButton
       >
@@ -255,7 +255,7 @@ watch(
   }
 );
 
-const handleOpenModalDocument = () => {
+const handleOpenModalDocument = (): void => {
   state.baseFile = state.getOneShipments.documents.find(
     sh => sh.name === state.getOneShipments.base
   );
@@ -264,20 +264,20 @@ const handleOpenModalDocument = () => {
   }
 };
 
-const handleCloseModalDocument = () => {
+const handleCloseModalDocument = (): void => {
   state.baseFile = null;
   state.openModalBase = false;
 };
 
-const handleCloseModal = () => {
+const handleCloseModal = (): void => {
   emit('unmount-close');
 };
 
-const historyAction = () => {
+const historyAction = (): void => {
   state.actionModal = true;
 };
 
-const handleAddShipment = () => {
+const handleAddShipment = (): void => {
   state.addedShipments = [...state.addedShipments, ...state.selectedShipments];
   state.childrens = state.childrens.filter(
     sh => !state.addedShipments.some(a => a.id === sh.id)
@@ -285,16 +285,16 @@ const handleAddShipment = () => {
   state.selectedShipments = [];
 };
 
-const handleDeleteShipment = (shipment: ModelShipments) => {
+const handleDeleteShipment = (shipment: ModelShipments): void => {
   state.addedShipments = state.addedShipments.filter(a => a.id !== shipment.id);
   state.childrens.push(shipment);
 };
 
-const handleShip = () => {
+const handleShip = (): void => {
   state.showShipModal = true;
 };
 
-const childrenSord = async id => {
+const childrenSord = async (id): Promise<void> => {
   try {
     state.specificationList = [];
 
@@ -353,14 +353,14 @@ const childrenSord = async id => {
   }
 };
 
-const loadData = async () => {
+const loadData = async (): Promise<void> => {
   state.loader = true;
   try {
-    if (!props.id_shipments) {
+    if (!props.idShipments) {
       state.openModal = false;
       return;
     }
-    await childrenSord(props.id_shipments);
+    await childrenSord(props.idShipments);
   } catch (err) {
     console.error(err, 'shipments modal mounted');
   }

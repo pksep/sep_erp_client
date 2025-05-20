@@ -226,13 +226,12 @@
     </td>
     <ModalShipments
       :open="state.keyModalShipments"
-      :id_shipments="state.shipId"
-      @unmount_shpment="cleanSelectedShipments"
+      :id-shipments="state.shipId"
       @unmount-close="unmountCloseShipmentsModal"
       :data-testid="`ShipmentsListTable-ModalShipments${state.shipId}`"
     />
     <ModalWorker
-      :select-stock-order-id="state.stockOrderId"
+      :stock-order-id="state.stockOrderId"
       :open="state.isShowWorkerModal"
       :data-testid="`ShipmentsListTable-ModalWorker${state.stockOrderId}`"
       @unmount-close="unmountCloseWorkerModal"
@@ -262,7 +261,7 @@ import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { dateToFormat, ModelShipments } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import { handleScroll } from '@/utils/pagination';
-import ModalWorker from '@/components/Sclad/ModalWorker';
+import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';

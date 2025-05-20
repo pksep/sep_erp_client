@@ -158,7 +158,7 @@
   />
   <ModalShipments
     :open="state.isShowShipmentModal"
-    :id_shipments="state.selectSh.id"
+    :id-shipments="state.selectSh.id"
     :data-testid="`ConsumptionSclad-Modal-Shipments${state.selectSh.id}`"
     @unmount-close="unmountCloseShipmentModal"
   />

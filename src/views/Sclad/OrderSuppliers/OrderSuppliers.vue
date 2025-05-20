@@ -441,7 +441,7 @@
       :data-testid="`OrderSuppliers-ModalAddOrder-AddOrderModal${state.AddOrderKey}`"
     />
     <ModalWorker
-      :select-stock-order-id="state.selectWorkerId"
+      :stock-order-id="state.selectWorkerId"
       :acess="state.hasAcess"
       :open="state.showWorker"
       :data-testid="`OrderSuppliers-ModalWorker-WorkerModal${state.selectWorkerId}`"

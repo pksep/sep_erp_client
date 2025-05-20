@@ -1874,12 +1874,12 @@
     />
     <ModalShipments
       :open="state.isShowShipmentModal"
-      :id_shipments="state.shipmentsId"
+      :id-shipments="state.shipmentsId"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalShipments${state.shipmentsId}`"
       @unmount-close="unmountCloseShipmentsModal"
     />
     <ModalWorker
-      :select-stock-order-id="state.selectWorkerId"
+      :stock-order-id="state.selectWorkerId"
       :open="state.isShowWorkerModal"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalWorker${state.selectWorkerId}`"
       @unmount-close="unmountCloseWorkerModal"

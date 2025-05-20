@@ -1,13 +1,13 @@
 import {
   EntityTypes,
   IzdType,
-  ProductionOperationType
+  ProductionOperationType,
+  StatusStockOrderEnum
 } from '@sep-erp-server/zod-shared';
 
 import type { IDataTestidProp } from '@/utils/types/types';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import { IModelStockOrderItem } from '@/stores/interfaces/stock-order';
-import { StatusStockOrderEnum } from '@/stores/enums/sclad';
 
 export enum TypeComing {
   metalloworking = 'Металлообработка',
@@ -68,7 +68,7 @@ export interface IModalStartProductionProps extends IDataTestidProp {
 }
 export type TModalStockOrderType = 'show' | 'edit';
 export interface IModalStockOrderProps extends IDataTestidProp, IYModal {
-  selectStockOrderId: number | null;
+  stockOrderId: number | null;
   type?: TModalStockOrderType;
 }
 

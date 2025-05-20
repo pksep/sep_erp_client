@@ -129,7 +129,7 @@
     </div>
     <ModalShipments
       :open="state.modalShipmentKey"
-      :id_shipments="state.selectShipmentId"
+      :id-shipments="state.selectShipmentId"
       :data-testid="`ModalShComplitList-modal-Shipments${state.selectShComplitId}`"
       @unmount-close="unmountCloseShipmentModal"
     />

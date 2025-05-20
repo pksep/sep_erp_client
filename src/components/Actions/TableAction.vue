@@ -397,7 +397,7 @@
 
     <ModalShipments
       :open="state.modalShipmentKey"
-      :id_shipments="state.entityId"
+      :id-shipments="state.entityId"
       :data-testid="`TableAction-Modal-Shipments${state.entityId}`"
       @unmount-close="unmountCloseShipmentModal"
     />

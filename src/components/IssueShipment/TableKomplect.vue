@@ -368,8 +368,8 @@
     />
     <ModalShipments
       v-if="state.selectShipments?.id"
-      :open="state.show_modal_shipments"
-      :id_shipments="state.selectShipments.id"
+      :open="state.showModalShipments"
+      :id-shipments="state.selectShipments.id"
       :data-testid="`TableKomplect-ModalShipments${state.selectShipments.id}`"
       @unmount-close="unmountShipmentModalClose"
     />
@@ -426,8 +426,8 @@ const state = reactive({
 
   loader: false,
 
-  key_modal_shipments: random(1, 999),
-  show_modal_shipments: false,
+  keyModalShipments: random(1, 999),
+  showModalShipments: false,
 
   enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено'],
   getShipments: computed(() => shipmentsStore.getShipments)
@@ -453,19 +453,19 @@ watch(
   }
 );
 
-const returnOffsetInx = inx => {
+const returnOffsetInx = (inx): number => {
   return inx + (props.pagination_offset * 25 + 1);
 };
 
-const keySearch = str => {
+const keySearch = (str): void => {
   emit('unmount_search', String(str));
 };
 
-const shipmentsNullOneHandle = sh => {
+const shipmentsNullOneHandle = (sh): any => {
   return shipmentsNullOne(sh);
 };
 
-const daysToGo = (isoDateString: string) => {
+const daysToGo = (isoDateString: string): number => {
   const different = dateDifferenceHandle(
     new Date().toISOString(),
     isoDateString
@@ -473,28 +473,28 @@ const daysToGo = (isoDateString: string) => {
   return different;
 };
 
-const openShipmentsModal = sh => {
+const openShipmentsModal = (sh): void => {
   if (props.return_dbclick) return emit('unmount_dbclick', sh.id);
   state.selectShipments = sh;
 
-  state.key_modal_shipments = random(1, 999);
-  state.show_modal_shipments = true;
+  state.keyModalShipments = random(1, 999);
+  state.showModalShipments = true;
 };
 
 const unmountShipmentModalClose = (): void => {
-  state.show_modal_shipments = false;
+  state.showModalShipments = false;
 };
 
-const responseShipments = sh => {
+const responseShipments = (sh): void => {
   emit('unmount_sh', sh);
 };
 
-const removeShipments = sh => {
+const removeShipments = (sh): void => {
   emit('unmount_sh_remove', sh);
 };
 
-const setShipments = (shipments, e) => {
-  if (props.no_set) return false;
+const setShipments = (shipments, e): void => {
+  if (props.no_set) return;
 
   if (state.selectShipments && state.selectShipments.id == shipments.id)
     state.selectShipments = null;
@@ -505,12 +505,12 @@ const setShipments = (shipments, e) => {
   emit('unmount', state.selectShipments);
 };
 
-const openDescription = (description: string) => {
+const openDescription = (description: string): void => {
   state.showDescriptionModal = true;
   state.description = description;
 };
 
-const dateDifferenceHandle = (date1, date2) => {
+const dateDifferenceHandle = (date1, date2): number => {
   return dateDifference(date1, date2);
 };
 
@@ -518,11 +518,11 @@ const getList = (data: {
   listDetal: SPETIFICATION_FOR_OBJECT[];
   listCbed: SPETIFICATION_FOR_OBJECT[];
   kol: number;
-}) => {
+}): ReturnType<typeof organiseListToFormat> => {
   return organiseListToFormat(data);
 };
 
-const openComplectation = shipments => {
+const openComplectation = (shipments): void => {
   if (
     !organiseListToFormat({
       kol: shipments.kol,
@@ -530,13 +530,13 @@ const openComplectation = shipments => {
       listDetal: shipments.product?.listDetal
     })
   )
-    return false;
+    return;
 
   state.komplect_generate_key = random(1, 999);
   state.selectShipments = shipments;
 };
 
-const openDocuments = async shipments => {
+const openDocuments = async (shipments): Promise<void> => {
   if (!shipments.id) return showMessage('', 'Документов нет', 'w');
   const ships = await shipmentsStore.fetchDocumentsShipments(shipments.id);
 

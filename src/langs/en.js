@@ -1,8 +1,8 @@
-import { StatusStockOrderEnum } from '@/stores/enums/sclad';
 import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
-  EnumRequisitesUserType
+  EnumRequisitesUserType,
+  StatusStockOrderEnum
 } from '@sep-erp-server/zod-shared';
 
 export default {

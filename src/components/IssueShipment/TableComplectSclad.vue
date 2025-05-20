@@ -273,10 +273,8 @@
     <ModalShipments
       v-if="state.selectShipments?.id"
       :open="state.showModalShipments"
-      :id_shipments="state.selectShipments.id"
-      :shipment_sclad="props.shipment_sclad"
-      @unmount_sh_complit="unmount_sh_complit"
-      @unmount_shpment="unmount_shpment"
+      :id-shipments="state.selectShipments.id"
+      :shipment-sclad="props.shipment_sclad"
       @unmount-close="unmountCloseShipmentsModal"
       :data-testid="`TableComplectSclad-Modal-Shipments${state.selectShipments.id}`"
     />
@@ -372,15 +370,6 @@ watch(
     });
   }
 );
-
-const unmount_shpment = async () => {
-  emit('unmount');
-  shipmentsStore.pushAddShipments(state.arrShipmentsState);
-};
-
-const unmount_sh_complit = () => {
-  emit('unmount_sh_complit');
-};
 
 const keySearch = str => {
   emit('unmount_search', String(str));
