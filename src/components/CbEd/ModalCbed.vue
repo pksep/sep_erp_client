@@ -93,9 +93,10 @@
           <YCheckbox disabled v-model="state.selectedCbEd.discontinued" />
         </div>
       </div>
-      <h4 class="short-information__category-title short-information__media"
+      <h4
+        class="short-information__category-title short-information__media"
         :data-testid="`${props.dataTestid}-MediaTitle`"
-                >
+      >
         Медиа файлы
       </h4>
       <div class="short-information__btns">

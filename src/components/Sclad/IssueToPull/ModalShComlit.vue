@@ -359,7 +359,7 @@
         :data-testid="`ModalShComlit-ModalKomplect${state.selectShipment?.id}`"
       />
       <ModalAddFile
-       :parametrs="state.docFiles"
+        :parametrs="state.docFiles"
         v-if="state.isChangeFolderFile"
         :typeGetFile="'getfile'"
         :key="state.keyWhenModalGenerate"
