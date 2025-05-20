@@ -49,7 +49,7 @@
 
           <!-- Примечание -->
           <td class="order-to-way-tooltip__td">
-            {{ item.description }}
+            {{ item.description || '-' }}
           </td>
         </tbody>
       </table>

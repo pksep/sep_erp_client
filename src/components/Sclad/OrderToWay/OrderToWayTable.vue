@@ -50,17 +50,23 @@
     </template>
 
     <template #search>
-      <YSearch show-history class="order-to-way-table__search" />
+      <YSearch
+        show-history
+        v-model="state.searchString"
+        class="order-to-way-table__search"
+        @enter="handleSearch"
+      />
     </template>
 
     <template #body>
-      <template v-for="(material, idx) in state.materials" :key="material.id">
+      <template v-for="(material, idx) in state.orders" :key="material.id">
         <OrderToWayTooltip :item="material.item">
           <template #default="{ handleMouseEnter, handleMouseLeave }">
             <YTableRowNew
               class="order-to-way-table__row"
               @mouseenter="handleMouseEnter"
               @mouseleave="handleMouseLeave"
+              @click="handleCheckout(!material.isSelected, material)"
             >
               <YTableTd class="order-to-way-table__td">
                 <div class="order-to-way-table__wrapper">
@@ -68,6 +74,7 @@
                     v-model="material.isSelected"
                     size="small"
                     class="order-to-way-table__checkbox"
+                    @change="isSelected => handleCheckout(isSelected, material)"
                   />
                 </div>
               </YTableTd>
@@ -157,11 +164,13 @@ const props = defineProps<IOrderToWayTableProps>();
 const emit = defineEmits<IOrderToWayTableEmit>();
 
 const state = reactive<{
-  materials: IOrderToWayTableMaterial[];
+  orders: IOrderToWayTableMaterial[];
   isAllSelected: boolean;
+  searchString: string;
 }>({
-  materials: [],
-  isAllSelected: false
+  orders: [],
+  isAllSelected: false,
+  searchString: ''
 });
 
 const unmountScroll = (event: Event): void => {
@@ -169,7 +178,7 @@ const unmountScroll = (event: Event): void => {
 };
 
 watch(
-  () => props.materials,
+  () => props.orders,
   () => {
     setMaterial();
   }
@@ -177,13 +186,42 @@ watch(
 
 const handleSelectAll = (isSelected: boolean): void => {
   state.isAllSelected = isSelected;
-  state.materials.forEach(item => {
+  state.orders.forEach(item => {
     item.isSelected = isSelected;
   });
+
+  const ids = state.orders.map(order => order.id);
+
+  emit('unmount-select', ids);
+};
+
+const handleCheckout = (
+  isSelected: boolean,
+  order: IOrderToWayTableMaterial
+): void => {
+  order.isSelected = isSelected;
+
+  const ids = state.orders
+    .filter(order => order.isSelected)
+    .map(order => order.id);
+
+  setAllSelected();
+
+  emit('unmount-select', ids);
+};
+
+const handleSearch = (value: string): void => {
+  emit('unmount-search', value);
+};
+
+const setAllSelected = (): void => {
+  const isAllSelected = state.orders.every(order => order.isSelected);
+
+  state.isAllSelected = isAllSelected;
 };
 
 const setMaterial = (): void => {
-  state.materials = props.materials.map<IOrderToWayTableMaterial>(order => {
+  state.orders = props.orders.map<IOrderToWayTableMaterial>(order => {
     const numberOrder = getNumberOrder(order);
     const [type, typeColor] = getTypeOrder(order);
     const sum = '-';
@@ -313,6 +351,11 @@ th.order-to-way-table__th {
 }
 
 .order-to-way-table__row {
+  transition: all 0.2s ease;
+}
+
+.order-to-way-table__row:hover {
+  background-color: var(--blue11);
 }
 
 .order-to-way-table__td {

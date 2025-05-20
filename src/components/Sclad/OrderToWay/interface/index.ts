@@ -7,11 +7,13 @@ import {
 } from '@sep-erp-server/zod-shared';
 
 export interface IOrderToWayTableProps {
-  materials: ModelStockOrder[];
+  orders: ModelStockOrder[];
 }
 
 export interface IOrderToWayTableEmit {
   (e: 'unmount-scroll', event: Event): void;
+  (e: 'unmount-select', ids: number[]): void;
+  (e: 'unmount-search', value: string): void;
 }
 
 export type TOrderToWayTableMaterial = OrderToWayProviderEnum;
