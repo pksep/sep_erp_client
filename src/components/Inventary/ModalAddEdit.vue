@@ -161,6 +161,7 @@ const unmountsSave = async (): Promise<void> => {
       name: state.nameInventary,
       type: props.parametrs.inventary
     });
+    state.hashObjet = {};
     emit('unmount-close');
   }
 };

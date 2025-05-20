@@ -220,13 +220,14 @@ const create = async (): Promise<void> => {
   const result = await checkNameExistingHandle();
 
   if (result) {
-    emit('unmount-close');
-
     emit('unmount', {
       name: state.nameType,
       density: state.density,
       typeMaterial: props.subtypeMaterial
     });
+
+    state.hashObjet = {};
+    emit('unmount-close');
   }
 };
 

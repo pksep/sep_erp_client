@@ -136,6 +136,7 @@ const handleAction = async (): Promise<void> => {
   if (result) {
     emit('unmount-action', state.form);
     emit('unmount-cancel');
+    state.hashObjet = {};
   }
 };
 

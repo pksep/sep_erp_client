@@ -373,7 +373,10 @@ const handleSave = async (): Promise<void> => {
     return;
   }
   const result = await checkNameExistingHandle();
-  if (result) emit('unmount-save', state.form);
+  if (result) {
+    state.hashObjet = {};
+    emit('unmount-save', state.form);
+  }
 };
 
 const handleClickRadio = (value: OperationTehCutType): void => {

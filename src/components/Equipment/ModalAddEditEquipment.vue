@@ -153,6 +153,7 @@ const handleSave = async (): Promise<void> => {
       name: state.nameEquipment,
       type: props.parametrs.equipment
     });
+    state.hashObjet = {};
     emit('unmount-close');
   }
 };
