@@ -161,6 +161,18 @@
                   >
                     Фото
                   </th>
+                  <th class="table-yui-kit__th colored" width="85px">
+                    Тип родителя
+                  </th>
+                  <th class="table-yui-kit__th colored" width="170px">
+                    Изображение родителя
+                  </th>
+                  <th class="table-yui-kit__th colored" width="140px">
+                    Обозначение родителя
+                  </th>
+                  <th class="table-yui-kit__th colored" width="85px">
+                    Кол-во по родителю
+                  </th>
                   <th
                     class="table-yui-kit__th colored"
                     width="240px"
@@ -228,35 +240,64 @@
                       />
                     </div>
                   </td>
-                  <td
-                    class="table-yui-kit__td left"
-                    :data-testid="`${props.dataTestid}-Tbody-Designation${cbed.id}`"
-                  >
-                    {{ cbed.designation }}
+
+                  <td class="table-yui-kit__td left">
+                    {{ parent?.parent_designation || 'нет' }}
                   </td>
-                  <td
-                    class="table-yui-kit__td left"
-                    :data-testid="`${props.dataTestid}-Tbody-Name${cbed.id}`"
-                  >
-                    {{ cbed.name }}
+
+                  <td class="table-yui-kit__td center">
+                    {{ parent.needsByParent }}
                   </td>
-                  <td
-                    class="table-yui-kit__td"
-                    :data-testid="`${props.dataTestid}-Tbody-CountToNeeds${cbed.id}`"
-                  >
-                    {{ cbed.count_to_needs }}
-                  </td>
-                  <td
-                    class="table-yui-kit__td"
-                    v-show="
-                      cbed.commonNeeds &&
-                      !(state.cbeds[inx - 1]?.rowColumn >= 2)
-                    "
-                    :rowspan="cbed?.rowColumn"
-                    :data-testid="`${props.dataTestid}-Tbody-CommonNeeds${cbed.id}`"
-                  >
-                    {{ cbed.commonNeeds }}
-                  </td>
+
+                  <template v-if="parentIndex === 0">
+                    <td
+                      class="table-yui-kit__td extra-small-padding"
+                      :rowspan="cbed?.rowColumn"
+                    >
+                      <div>
+                        <img
+                          class="img_preload"
+                          v-if="isImage(cbed?.ava_path)"
+                          :src="PATH_TO_FILE_CDN + cbed.ava_path"
+                        />
+                        <img
+                          class="img_preload"
+                          v-else
+                          src="@/assets/img/not_fount_img.jpg"
+                        />
+                      </div>
+                    </td>
+
+                    <td
+                      class="table-yui-kit__td left"
+                      :rowspan="cbed?.rowColumn"
+                    >
+                      {{ cbed.designation }}
+                    </td>
+
+                    <td
+                      class="table-yui-kit__td left"
+                      :rowspan="cbed?.rowColumn"
+                    >
+                      {{ cbed.name }}
+                    </td>
+
+                    <td
+                      class="table-yui-kit__td center"
+                      :rowspan="cbed?.rowColumn"
+                      :data-testid="`ModalComplect-CbedsTableBody-commonNeeds${cbed.id}`"
+                    >
+                      {{ cbed.commonNeeds }}
+                    </td>
+                  </template>
+
+                  <template v-else>
+                    <td style="display: none"></td>
+                    <td style="display: none"></td>
+                    <td style="display: none"></td>
+                    <td style="display: none"></td>
+                    <td style="display: none"></td>
+                  </template>
                 </tr>
               </tbody>
             </table>
@@ -299,19 +340,17 @@
                   >
                     №
                   </th>
-                  <th
-                    class="table-yui-kit__th colored"
-                    width="170px"
-                    :data-testid="`${props.dataTestid}-AccordionThead-Image`"
-                  >
-                    Изображение СБ
+                  <th class="table-yui-kit__th colored" width="85px">
+                    Тип родителя
                   </th>
-                  <th
-                    class="table-yui-kit__th colored"
-                    width="140px"
-                    :data-testid="`${props.dataTestid}-AccordionThead-Designation`"
-                  >
-                    Обозначение СБ
+                  <th class="table-yui-kit__th colored" width="170px">
+                    Изображение родителя
+                  </th>
+                  <th class="table-yui-kit__th colored" width="140px">
+                    Обозначение родителя
+                  </th>
+                  <th class="table-yui-kit__th colored" width="85px">
+                    Кол-во по родителю
                   </th>
                   <th
                     class="table-yui-kit__th colored"
@@ -343,7 +382,6 @@
                   </th>
                   <th
                     class="table-yui-kit__th colored table-in-column"
-                    width="270px"
                     :data-testid="`${props.dataTestid}-AccordionThead-Size`"
                   >
                     Размер заготовки
@@ -364,100 +402,138 @@
                   </th>
                 </tr>
               </thead>
+
               <tbody class="table-yui-kit__tbody">
-                <tr
-                  v-for="(detal, inx) of state.detals"
-                  :key="detal.id"
-                  class="table-yui-kit__tr"
-                  @click="showInformIzdel(detal.id, ActionEntityTypes.detal)"
-                  :data-testid="`${props.dataTestid}-Tbody-DetalsTableRow${detal.id}`"
-                >
-                  <td
-                    class="table-yui-kit__td"
-                    :data-testid="`${props.dataTestid}-Tbody-Number${detal.id}`"
+                <template v-for="(detal, inx) of state.detals" :key="detal.id">
+                  <tr
+                    v-for="(parent, parentIndex) in detal.parents"
+                    :key="parent.id"
+                    class="table-yui-kit__tr"
+                    @click="showInformIzdel(detal.id, ActionEntityTypes.detal)"
+                    :data-testid="`${props.dataTestid}-Tbody-DetalsTableRow${detal.id}`"
                   >
-                    {{ inx + 1 }}
-                  </td>
-                  <td
-                    class="table-yui-kit__td center extra-small-padding"
-                    :data-testid="`${props.dataTestid}-Tbody-Image${detal.id}`"
-                  >
-                    <div>
-                      <img
-                        class="img_preload"
-                        v-if="isImage(detal?.parent_ava)"
-                        :src="PATH_TO_FILE_CDN + detal.parent_ava"
-                      />
-                      <img
-                        class="img_preload"
-                        v-else
-                        src="@/assets/img/no-content-middle.png"
-                      />
-                    </div>
-                  </td>
-                  <td
-                    class="table-yui-kit__td left"
-                    :data-testid="`${props.dataTestid}-Tbody-ParentDesignation${detal.id}`"
-                  >
-                    {{ detal?.parent_designation || 'нет' }}
-                  </td>
-                  <td class="table-yui-kit__td extra-small-padding">
-                    <div>
-                      <img
-                        class="img_preload"
-                        v-if="isImage(detal?.ava_path)"
-                        :src="PATH_TO_FILE_CDN + detal.ava_path"
-                      />
-                      <img
-                        class="img_preload"
-                        v-else
-                        src="@/assets/img/not_fount_img.jpg"
-                      />
-                    </div>
-                  </td>
-                  <td
-                    class="table-yui-kit__td left"
-                    :data-testid="`${props.dataTestid}-Tbody-Designation${detal.id}`"
-                  >
-                    {{ detal.designation }}
-                  </td>
-                  <td
-                    class="table-yui-kit__td left"
-                    :data-testid="`${props.dataTestid}-Tbody-Name${detal.id}`"
-                  >
-                    {{ detal.name }}
-                  </td>
-                  <td
-                    class="table-yui-kit__td left"
-                    :data-testid="`${props.dataTestid}-Tbody-ZagName${detal.id}`"
-                  >
-                    {{ detal?.zag?.name }}
-                  </td>
-                  <td
-                    class="table-yui-kit__td center small-padding"
-                    :data-testid="`${props.dataTestid}-Tbody-TableZag${detal.id}`"
-                  >
-                    <TableZag
-                      :characteristics="detal?.workpiece_characterization"
-                      :key="detal.id"
-                      :data-testid="`${props.dataTestid}-DetalsTableBody-WorkpieceCharacterizationTable${detal.id}`"
-                    />
-                  </td>
-                  <td
-                    class="table-yui-kit__td center"
-                    :data-testid="`${props.dataTestid}-Tbody-CountToNeeds${detal.id}`"
-                  >
-                    {{ detal.count_to_needs }}
-                  </td>
-                  <td
-                    class="table-yui-kit__td center"
-                    v-show="!(state.detals[inx - 1]?.rowColumn >= 2)"
-                    :rowspan="detal?.rowColumn"
-                    :data-testid="`${props.dataTestid}-DetalsTableBody-CommonNeeds${detal.id}`"
-                  >
-                    {{ detal.commonNeeds || 1 }}
-                  </td>
-                </tr>
+                    <td
+                      v-if="parentIndex === 0"
+                      :rowspan="detal.rowColumn"
+                      class="table-yui-kit__td"
+                      :data-testid="`${props.dataTestid}-DetalsTableBody-Index${detal.id}`"
+                    >
+                      {{ inx + 1 }}
+                    </td>
+                    <td
+                      class="table-yui-kit__td center extra-small-padding"
+                      :data-testid="`${props.dataTestid}-DetalsTableBody-ParentType${detal.id}`"
+                    >
+                      {{ $tt(`entityNames.${parent.parent_type}`) }}
+                    </td>
+
+                    <td
+                      class="table-yui-kit__td center extra-small-padding"
+                      :data-testid="`${props.dataTestid}-DetalsTableBody-Image${detal.id}`"
+                    >
+                      <div
+                        :data-testid="`${props.dataTestid}-DetalsTableBody-ImageWrapper${detal.id}`"
+                      >
+                        <img
+                          class="img_preload"
+                          v-if="isImage(parent?.parent_ava)"
+                          :src="PATH_TO_FILE_CDN + parent.parent_ava"
+                          :data-testid="`${props.dataTestid}-DetalsTableBody-ImageDetal${detal.id}`"
+                        />
+                        <img
+                          class="img_preload"
+                          v-else
+                          src="@/assets/img/no-content-middle.png"
+                          :data-testid="`${props.dataTestid}-DetalsTableBody-ImageNotFound${detal.id}`"
+                        />
+                      </div>
+                    </td>
+                    <td
+                      class="table-yui-kit__td left"
+                      :data-testid="`${props.dataTestid}-DetalsTableBody-ParentDesignation${detal.id}`"
+                    >
+                      {{ parent?.parent_designation || 'нет' }}
+                    </td>
+                    <td
+                      class="table-yui-kit__td center"
+                      :data-testid="`${props.dataTestid}-DetalsTableBody-needsByParent${detal.id}`"
+                    >
+                      {{ parent.needsByParent }}
+                    </td>
+
+                    <template v-if="parentIndex === 0">
+                      <td
+                        class="table-yui-kit__td extra-small-padding"
+                        :rowspan="detal.rowColumn"
+                        :data-testid="`${props.dataTestid}-DetalsTableBody-Image${detal.id}`"
+                      >
+                        <div
+                          :data-testid="`${props.dataTestid}-DetalsTableBody-ImagePreload-Wrapper${detal.id}`"
+                        >
+                          <img
+                            class="img_preload"
+                            v-if="isImage(detal?.ava_path)"
+                            :src="PATH_TO_FILE_CDN + detal.ava_path"
+                            :data-testid="`${props.dataTestid}-DetalsTableBody-ImagePreload${detal.id}`"
+                          />
+                          <img
+                            class="img_preload"
+                            v-else
+                            src="@/assets/img/not_fount_img.jpg"
+                            :data-testid="`${props.dataTestid}-DetalsTableBody-ImagePreloadNotFound${detal.id}`"
+                          />
+                        </div>
+                      </td>
+                      <td
+                        :rowspan="detal.rowColumn"
+                        class="table-yui-kit__td left"
+                        :data-testid="`${props.dataTestid}-DetalsTableBody-Designation${detal.id}`"
+                      >
+                        {{ detal.designation }}
+                      </td>
+                      <td
+                        :rowspan="detal.rowColumn"
+                        class="table-yui-kit__td left"
+                        :data-testid="`${props.dataTestid}-DetalsTableBody-Name${detal.id}`"
+                      >
+                        {{ detal.name }}
+                      </td>
+                      <td
+                        :rowspan="detal.rowColumn"
+                        class="table-yui-kit__td left"
+                        :data-testid="`${props.dataTestid}-DetalsTableBody-ZagName${detal.id}`"
+                      >
+                        {{ detal?.zag?.name }}
+                      </td>
+                      <td
+                        :rowspan="detal.rowColumn"
+                        class="table-yui-kit__td center small-padding"
+                        :data-testid="`${props.dataTestid}-DetalsTableBody-WorkpieceCharacterization${detal.id}`"
+                      >
+                        <TableZag
+                          :characteristics="detal?.workpiece_characterization"
+                          :key="detal.id"
+                          :data-testid="`${props.dataTestid}-DetalsTableBody-WorkpieceCharacterizationTable${detal.id}`"
+                        />
+                      </td>
+                      <td
+                        :rowspan="detal.rowColumn"
+                        class="table-yui-kit__td center"
+                        :data-testid="`${props.dataTestid}-DetalsTableBody-CommonNeeds${detal.id}`"
+                      >
+                        {{ detal.commonNeeds || 1 }}
+                      </td>
+                    </template>
+                    <template v-else>
+                      <td style="display: none"></td>
+                      <td style="display: none"></td>
+                      <td style="display: none"></td>
+                      <td style="display: none"></td>
+                      <td style="display: none"></td>
+                      <td style="display: none"></td>
+                    </template>
+                  </tr>
+                </template>
               </tbody>
             </table>
           </div>
@@ -788,7 +864,11 @@ import { reactive, onMounted } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IModalComplectProps } from '@/components/BaseProduct/interfaces/interfaces';
-import { isImage, ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import {
+  isImage,
+  ActionEntityTypes,
+  IzdType
+} from '@sep-erp-server/zod-shared';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import { printPage } from '@/utils/print';
@@ -851,17 +931,58 @@ const openMaterial = (id: number): void => {
   state.materialId = id;
 };
 
-const appendNeeds = (goalArray: any[], targetArray: any[]) => {
-  for (const item of goalArray) {
-    const find = targetArray.find(entity => entity.id === item.id);
-    if (!find) continue;
+const appendNeeds = (targetArray: any[]): any[] => {
+  const resultArray = [];
+  const alreadyInIdsArray = new Set<number[]>();
 
-    find.rowColumn = targetArray.reduce(
-      (count, item) => (item.id === find.id ? count + 1 : count),
-      0
+  for (const item of targetArray) {
+    if (alreadyInIdsArray.has(item.id)) continue;
+    const updatedItem = Object.assign({}, item);
+    alreadyInIdsArray.add(updatedItem.id);
+
+    const duplicateItems = targetArray.filter(
+      targetArrayItem => targetArrayItem.id === updatedItem.id
     );
-    find.commonNeeds = item.needs;
+
+    const relativesIds = new Set();
+    const filteredItems = [];
+
+    for (const duplicateItem of duplicateItems) {
+      const compositeKey = `${duplicateItem.parent_id}_${duplicateItem.parent_type}`;
+
+      if (relativesIds.has(compositeKey)) {
+        const addedDuplicateItemIndex = filteredItems.findIndex(
+          filteredItemsItem =>
+            filteredItemsItem.parent_id === duplicateItem.parent_id &&
+            filteredItemsItem.parent_type === duplicateItem.parent_type
+        );
+
+        filteredItems.splice(addedDuplicateItemIndex, 1, {
+          ...filteredItems[addedDuplicateItemIndex],
+          needs:
+            filteredItems[addedDuplicateItemIndex].needs + duplicateItem.needs
+        });
+      } else {
+        relativesIds.add(compositeKey);
+        filteredItems.push(duplicateItem);
+      }
+    }
+
+    updatedItem.rowColumn = filteredItems.length;
+    updatedItem.commonNeeds = filteredItems.reduce((prev, current) => {
+      return prev + current.needs;
+    }, 0);
+    updatedItem.parents = filteredItems.map(currentItem => ({
+      parent_ava: currentItem.parent_ava,
+      needsByParent: currentItem.needs,
+      parent_designation: currentItem.parent_designation,
+      parent_name: currentItem.parent_name,
+      parent_type: currentItem.parent_type,
+      parent_id: currentItem.parent_id
+    }));
+    resultArray.push(updatedItem);
   }
+  return resultArray;
 };
 
 const filterMaterials = (
@@ -930,9 +1051,20 @@ onMounted(async () => {
     return showMessage('', 'Произошла ошибка', 'w');
   }
 
-  state.cbeds = state.deepSpetification.cbedGraph;
+  state.cbeds = state.deepSpetification.cbedGraph.map(cbed => {
+    if (cbed.parent_type === IzdType.product)
+      cbed.parent_ava = state.deepSpetification.ava_path;
+    else {
+      const findParent = state.deepSpetification.cbedGraph.find(
+        cbed => cbed.id === cbed.parent_id
+      );
+      if (findParent) cbed.parent_ava = findParent.ava_path;
+    }
+
+    return cbed;
+  });
   state.detals = state.deepSpetification.detalsGraph.map(detal => {
-    const findMaterial = state.deepSpetification.materials.find(
+    const findMaterial = state.deepSpetification.materialGraph.find(
       material => material.id === detal.mat_zag
     );
     if (findMaterial) {
@@ -949,16 +1081,20 @@ onMounted(async () => {
       findMaterial.len = _.round(findMaterial.len, 2);
     }
 
-    const findParent = state.deepSpetification.cbeds.find(
-      cbed => cbed.id === detal.parent_id
-    );
-    if (findParent) detal.parent_ava = findParent.ava_path;
+    if (detal.parent_type === IzdType.product)
+      detal.parent_ava = state.deepSpetification.ava_path;
+    else {
+      const findParent = state.deepSpetification.cbedGraph.find(
+        cbed => cbed.id === detal.parent_id
+      );
+      if (findParent) detal.parent_ava = findParent.ava_path;
+    }
 
     return detal;
   });
 
-  appendNeeds(state.deepSpetification.unicalDetalNeeds, state.detals);
-  appendNeeds(state.deepSpetification.unicalCbedNeeds, state.cbeds);
+  state.detals = appendNeeds(state.detals);
+  state.cbeds = appendNeeds(state.cbeds);
 
   state.materials.one = filterMaterials(state.deepSpetification, 1);
   state.materials.two = filterMaterials(state.deepSpetification, 2);
@@ -1130,13 +1266,14 @@ onMounted(async () => {
   border-radius: 2px;
 }
 
+.table-in-column {
+  max-width: auto;
+  min-width: 250px;
+}
+
 @media print {
   .no-print {
     display: none !important;
-  }
-
-  .table-in-column {
-    min-width: 250px;
   }
 }
 </style>
