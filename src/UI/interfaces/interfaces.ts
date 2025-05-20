@@ -136,6 +136,7 @@ export interface IBanDialogProps {
 export interface IFilterProps {
   disableSortByOwn?: boolean;
   label?: string;
+  addFilterByDiscontinued?: boolean;
 }
 
 export interface IPushNotificationProps {

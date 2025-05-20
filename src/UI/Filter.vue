@@ -6,7 +6,6 @@
       @click="
         () => {
           state.isSortedByAttention = !state.isSortedByAttention;
-          state.isClear = state.isSortedByAttention;
         }
       "
     >
@@ -17,7 +16,6 @@
       @click="
         () => {
           state.isSortedByDate = !state.isSortedByDate;
-          state.isClear = state.isSortedByDate;
         }
       "
     >
@@ -28,12 +26,22 @@
       @click="
         () => {
           state.isSortedByOwn = !state.isSortedByOwn;
-          state.isClear = state.isSortedByOwn;
         }
       "
       :disabled="props.disableSortByOwn"
     >
       Показать мои
+    </button>
+    <button
+      v-if="props.addFilterByDiscontinued"
+      :class="[`filters__btn`, { active: state.isDiscontinued }]"
+      @click="
+        () => {
+          state.isDiscontinued = !state.isDiscontinued;
+        }
+      "
+    >
+      Снято с производства
     </button>
   </div>
 </template>
@@ -48,22 +56,24 @@ const state = reactive({
   isSortedByAttention: false,
   isSortedByDate: false,
   isSortedByOwn: false,
-  isClear: false
+  isDiscontinued: false
 });
 
 const props = withDefaults(defineProps<IFilterProps>(), {
-  disableSortByOwn: false
+  disableSortByOwn: false,
+  addFilterByDiscontinued: false
 });
 
 watch(
   state,
   () => {
-    state.isClear =
-      state.isSortedByAttention || state.isSortedByDate || state.isSortedByOwn;
     emits('unmount', {
       isSortedByAttention: state.isSortedByAttention,
       isSortedByDate: state.isSortedByDate,
-      isSortedByOwn: state.isSortedByOwn
+      isSortedByOwn: state.isSortedByOwn,
+      ...(props.addFilterByDiscontinued
+        ? { isDiscontinued: state.isDiscontinued }
+        : {})
     });
   },
   { deep: true }
