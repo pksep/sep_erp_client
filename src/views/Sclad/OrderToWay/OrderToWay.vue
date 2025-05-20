@@ -269,7 +269,6 @@ import print from 'print-js';
 import { usePrintTable } from '@/extensions/use-print-table';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderToWayTable from '@/components/Sclad/OrderToWay/OrderToWayTable.vue';
-import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 
 const stockOrderStore = useStockOrderStore();
 const materialStore = useMaterialStore();
