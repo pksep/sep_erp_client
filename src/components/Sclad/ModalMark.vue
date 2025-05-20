@@ -91,8 +91,7 @@
         >
         <YCalendar
           v-model="state.date"
-          :key="state.date"
-          @unmount="changeDatePicter"
+          @change="changeDatePicter"
           :classs="'select_big'"
           data-testid="ModalMark-DatePicterCustom"
         />
@@ -404,7 +403,7 @@ const openChangeEntityPage = (): void => {
 };
 
 const changeDatePicter = (date): void => {
-    state.date = getUTCDate(date, { isTime: true} );
+  state.date = getUTCDate(date, { isTime: true });
 };
 
 const historyActions = (): void => {
