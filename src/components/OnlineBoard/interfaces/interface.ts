@@ -25,6 +25,11 @@ export interface IBoardFilterProps {
   modelsInclude: ModuleInclude[];
 }
 
+export interface IOperationTableProduction {
+  items?: any[];
+  workingType: StockOrderType;
+}
+
 export interface IStateBoardFilter {
   operationModalKey: string | null;
   keyModalUser: string | null;

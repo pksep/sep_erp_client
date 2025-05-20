@@ -17,6 +17,7 @@
       />
     </div>
     <OperationTableProduction
+      @unmount-dbclick="dbClickRows"
       data-testid="OnlineBoard-operationTable"
       :items="state.getOnlineBoardItems"
       :key="state.keyOperationTable"
@@ -42,6 +43,12 @@
       </div>
     </div>
   </div>
+  <ModalOneProductionTask
+    :production-task-id="state.selectProductionTaskId"
+    v-if="state.selectProductionTaskId && state.modalProductionTaskKey"
+    :key="state.modalProductionTaskKey"
+    :data-testid="`ProductionTask-ModalOneProductionTask${state.selectProductionTaskId}`"
+  />
   <Loader data-testid="OnlineBoard-Loader" v-if="state.loader" />
 </template>
 
@@ -54,7 +61,9 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import { IFilterObject } from './interfaces/interface';
 import { ModuleInclude, StockOrderType } from '@sep-erp-server/zod-shared';
 import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
-import OperationTableProduction from '@/components/OnlineBoard/OperationTableProduction.vue';
+import OperationTableProduction from '@/components/OnlineBoard/OperationTableProduction';
+import { showMessage } from '@/utils';
+import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask';
 
 const productionTaskStore = useProductionTaskStore();
 const state = reactive({
@@ -62,8 +71,17 @@ const state = reactive({
   getOnlineBoardItems: computed(() => productionTaskStore.getOnlineBoardItems),
   workingType: StockOrderType.metall,
   historySearch: null,
-  loader: false
+  loader: false,
+  selectProductionTaskId: null,
+  modalProductionTaskKey: null
 });
+
+const dbClickRows = (item: any): void => {
+  const { id: _id } = item;
+  if (!_id) return showMessage('', 'Произошла ошибка', 'w');
+  state.selectProductionTaskId = _id;
+  state.modalProductionTaskKey = uuidv4();
+};
 
 const unmountRefreshFilter = async (filters: IFilterObject) => {
   state.loader = true;
