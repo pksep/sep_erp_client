@@ -8,7 +8,13 @@
         <MiniNavigation
           data-testid="BoardFilters-productionNavigation"
           @unmount="unmountNavOrder"
-          :arrData="['По плану', 'По заказу покупателя', 'По задачам склада']"
+          :arrData="
+            ['По плану', 'По заказу покупателя'].concat(
+              props.type !== OnlineBoardEnum.onlineBoardProduction
+                ? ['По задачам склада']
+                : []
+            )
+          "
           :default_item="false"
           :key="randomUUID"
         />
@@ -115,6 +121,7 @@ import { useRoute } from 'vue-router';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { useUsersStore } from '@/stores/users';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
+import { OnlineBoardEnum } from '@/utils/enums';
 
 const route = useRoute();
 const userStore = useUsersStore();

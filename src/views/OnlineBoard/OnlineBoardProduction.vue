@@ -8,6 +8,7 @@
             ? [ModuleInclude.detal]
             : [ModuleInclude.cbed, ModuleInclude.product]
         "
+        :type="OnlineBoardEnum.onlineBoardProduction"
         data-testid="OnlineBoard-boardFilters"
         @unmount="unmountRefreshFilter"
       />
@@ -64,6 +65,7 @@ import InformationBlocks from '@/views/Production/ProductionTask/CreateProductio
 import OperationTableProduction from '@/components/OnlineBoard/OperationTableProduction';
 import { showMessage } from '@/utils';
 import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask';
+import { OnlineBoardEnum } from '@/utils/enums';
 
 const productionTaskStore = useProductionTaskStore();
 const state = reactive({
