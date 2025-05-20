@@ -174,7 +174,7 @@ onUnmounted(() => {
 });
 
 onMounted(() => {
-  state.openModal = true;
+  state.openModal = props.open;
 });
 </script>
 
