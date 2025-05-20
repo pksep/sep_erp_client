@@ -156,6 +156,7 @@
                     size="small"
                     class="modal-start-production__input minor"
                     v-model="izd.myQuantity"
+                    is-integer
                     data-testid="ModalStartProduction-ComplectationTable-ShipmentsCenterInput"
                     @change="
                       e =>
@@ -443,9 +444,5 @@ fieldset.modal-start-production__input.minor {
 
 .modal-shipments-to-ized__copy {
   cursor: pointer;
-}
-
-:deep(.modal-right__content) {
-  height: auto;
 }
 </style>

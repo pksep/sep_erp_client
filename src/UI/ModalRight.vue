@@ -4,7 +4,7 @@
     v-bind="props"
     @close="$emit('unmount-close')"
   >
-    <div class="modal-right__content">
+    <div class="modal-right__content" :class="classContent">
       <div class="modal-right__main" :class="classMain">
         <h4 v-if="$slots['title']" class="modal-right__title">
           <slot name="title"></slot>
@@ -49,6 +49,12 @@ const classMain = computed(() => [
   }
 ]);
 
+const classContent = computed(() => [
+  {
+    'modal-right__content_with-bottom': Boolean(slots.bottom)
+  }
+]);
+
 const closeModal = () => {
   state.openModal = false;
 
@@ -90,12 +96,15 @@ onMounted(() => {
   width: 100%;
 }
 
+.modal-right__content_with-bottom {
+  height: 100%;
+}
+
 .modal-right__main {
   gap: 15px;
 }
 
 .modal-right__main_with-bottom {
-  height: 100%;
   padding-bottom: var(--modal-right-vertical-padding);
 }
 .modal-right__title {

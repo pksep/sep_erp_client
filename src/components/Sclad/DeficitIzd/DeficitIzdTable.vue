@@ -182,6 +182,7 @@
         :placeholder="$t('deficit.izd.table.search.placeholder')"
         class="deficit-izd-table__search"
         v-model="state.seartchString"
+        show-history
         data-testid="DeficitIzdTable-Search"
         @enter="handleSearch"
       />
@@ -443,6 +444,7 @@ watch(
 );
 
 const handleSearch = () => {
+  state.isAllSelect = false;
   emit('unmount-search', state.seartchString);
 };
 

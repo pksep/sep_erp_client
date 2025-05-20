@@ -154,10 +154,6 @@ const isDisabledPutIntoProductin = computed(
 );
 
 const state = reactive({
-  searchString: '',
-  productIds: [],
-  shipmentId: null,
-
   showDescriptionModal: false,
   description: '',
 
