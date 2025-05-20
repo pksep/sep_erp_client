@@ -364,7 +364,7 @@
               class="center"
               data-testid="TableOperation-ObjectAssembly-KolvoCreate"
             >
-              {{ ass?.entity.production_ordered }}
+              {{ ass?.entity?.production_ordered }}
             </td>
             <!-- Кол-во, шт -->
             <td
