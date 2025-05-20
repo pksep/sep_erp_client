@@ -307,7 +307,7 @@ import { useOperationStore } from '@/stores/operation';
 import ModalRight from '@/UI/ModalRight.vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { OperationTehCutType } from '@/views/Settings/enum';
-import { computed, reactive } from 'vue';
+import { computed, onUnmounted, reactive } from 'vue';
 
 defineOptions({
   name: 'ModalOperationTeh'
@@ -379,6 +379,10 @@ const handleSave = async (): Promise<void> => {
 const handleClickRadio = (value: OperationTehCutType): void => {
   if (state.form.cut === value) state.form.cut = null;
 };
+
+onUnmounted(() => {
+  state.hashObjet = {};
+});
 </script>
 
 <style scoped>

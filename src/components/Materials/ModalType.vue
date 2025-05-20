@@ -213,7 +213,7 @@
  * Кликнул на "Создать тип" или "Редактировать"
  */
 
-import { computed, reactive, watch } from 'vue';
+import { computed, onUnmounted, reactive, watch } from 'vue';
 
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
@@ -370,6 +370,7 @@ const create = async (): Promise<void> => {
     showMessage('', 'Слишком короткое наименование', 'i');
     return;
   }
+
   const result = await checkNameExistingHandle();
   if (result) {
     emit('unmount', {
@@ -382,6 +383,10 @@ const create = async (): Promise<void> => {
     emit('unmount-close');
   }
 };
+
+onUnmounted(() => {
+  state.hashObjet = {};
+});
 </script>
 
 <style scoped>

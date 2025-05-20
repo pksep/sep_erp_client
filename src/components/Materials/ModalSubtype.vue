@@ -172,7 +172,7 @@ import { useMaterialStore } from '@/stores/material';
 import ModalRight from '@/UI/ModalRight.vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
-import { computed, reactive, watch } from 'vue';
+import { computed, onUnmounted, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'ModalType'
@@ -263,6 +263,10 @@ const setData = () => {
     state.nameType = '';
   }
 };
+
+onUnmounted(() => {
+  state.hashObjet = {};
+});
 </script>
 
 <style scoped>

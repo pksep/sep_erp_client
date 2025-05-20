@@ -82,7 +82,7 @@
  * Кликнул на "Создать тип" | "Создать подтип" | "Редактировать"
  */
 
-import { computed, ComputedRef, reactive } from 'vue';
+import { computed, ComputedRef, onUnmounted, reactive } from 'vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import {
@@ -164,6 +164,10 @@ const unmountsSave = async (): Promise<void> => {
     emit('unmount-close');
   }
 };
+
+onUnmounted(() => {
+  state.hashObjet = {};
+});
 </script>
 
 <style scoped>

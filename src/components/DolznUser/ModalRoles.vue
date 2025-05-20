@@ -70,7 +70,7 @@ import { useRolesStore } from '@/stores/roles';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import ModalRight from '@/UI/ModalRight.vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
-import { computed, reactive, watch } from 'vue';
+import { computed, onUnmounted, reactive, watch } from 'vue';
 
 const roleStore = useRolesStore();
 
@@ -94,6 +94,19 @@ const state = reactive<{
     name: ''
   }
 });
+
+watch(
+  () => props.open,
+  () => {
+    if (props.parametrs.role && props.parametrs.type === ActionsEnum.update) {
+      const role = props.parametrs.role;
+      state.form = {
+        description: role.description,
+        name: role.name
+      };
+    }
+  }
+);
 
 const checkNameExistingHandle = async (): Promise<boolean> => {
   const result = await checkNameExistingHandleUtilit(
@@ -126,18 +139,9 @@ const handleAction = async (): Promise<void> => {
   }
 };
 
-watch(
-  () => props.open,
-  () => {
-    if (props.parametrs.role && props.parametrs.type === ActionsEnum.update) {
-      const role = props.parametrs.role;
-      state.form = {
-        description: role.description,
-        name: role.name
-      };
-    }
-  }
-);
+onUnmounted(() => {
+  state.hashObjet = {};
+});
 </script>
 
 <style scoped>

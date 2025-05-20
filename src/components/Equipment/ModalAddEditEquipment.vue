@@ -81,7 +81,7 @@
  * Кликнул на 'Создать"
  */
 
-import { computed, ComputedRef, reactive } from 'vue';
+import { computed, ComputedRef, onUnmounted, reactive } from 'vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
@@ -156,6 +156,10 @@ const handleSave = async (): Promise<void> => {
     emit('unmount-close');
   }
 };
+
+onUnmounted(() => {
+  state.hashObjet = {};
+});
 </script>
 
 <style scoped>

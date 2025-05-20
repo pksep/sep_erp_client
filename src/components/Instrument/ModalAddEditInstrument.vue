@@ -111,7 +111,7 @@
 
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth';
-import { computed, ComputedRef, reactive } from 'vue';
+import { computed, ComputedRef, onUnmounted, reactive } from 'vue';
 import {
   IModalAddEditInstrumentProps,
   IModalTypeEmit
@@ -191,6 +191,10 @@ const handleSave = async (): Promise<void> => {
     emit('unmount-close');
   }
 };
+
+onUnmounted(() => {
+  state.hashObjet = {};
+});
 </script>
 
 <style scoped>
