@@ -720,15 +720,6 @@ watch([() => props.type, () => props.user], async () => {
   await Promise.all(request);
 });
 
-watch(
-  () => user.value.rolesId,
-  () => {
-    if (user.value.rolesId !== 1) {
-      user.value.remote_work = false;
-    }
-  }
-);
-
 watch(birthday, () => {
   if (birthday.value && !isNaN(birthday.value.getTime())) {
     user.value.birthday = birthday.value.toLocaleDateString();
