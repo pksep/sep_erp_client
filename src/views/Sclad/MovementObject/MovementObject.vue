@@ -121,6 +121,7 @@ import DatePicterRange from '@/UI/DatePicterRange';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
 import { reactive, computed } from 'vue';
 import { useMovementObjectStore } from '@/stores/movement-object';
+import { getDateForRequest } from '@/utils/date/get-date-for-request';
 
 const movementObjectStore = useMovementObjectStore();
 const state = reactive({
@@ -154,10 +155,15 @@ const unmount_select_object = async data => {
 const fetchHistory = async () => {
   if (!state.obj) return;
   state.loader = true;
-  await movementObjectStore.fetchOneObjectHistory({
+
+  const startDate = getDateForRequest(state.range?.start || '1970-01-01');
+  const endDate = getDateForRequest(state.range?.end || '2100-12-31');
+
+  state.range = await movementObjectStore.fetchOneObjectHistory({
     type: state.type,
     id: state.obj.id,
-    range: state.range
+    startDate,
+    endDate
   });
   state.loader = false;
 };

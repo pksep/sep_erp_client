@@ -10,9 +10,7 @@ export const useMovementObjectStore = defineStore('movement_object', {
     movementObjectsHistory: state => state._movementObjectHistory
   },
   actions: {
-    async fetchOneObjectHistory({ type, id, range }) {
-      const startDate = getDateForRequest(range?.start || '1970-01-01');
-      const endDate = getDateForRequest(range?.end || '2100-12-31');
+    async fetchOneObjectHistory({ type, id, startDate, endDate }) {
       const res = await Reqi(`api/movement-object/get-one`, {
         query: {
           id,
