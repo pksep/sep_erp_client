@@ -78,6 +78,7 @@ defineExpose({
 
 <style scoped>
 table.order-to-way-tooltip__table {
+  max-width: 800px;
   border: none;
   border-collapse: separate;
   border-spacing: 0;

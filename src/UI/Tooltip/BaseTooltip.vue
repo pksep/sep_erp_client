@@ -84,11 +84,17 @@ const setPosition = (): void => {
     const elementRect = state.element.getBoundingClientRect();
     const hintRect = hintRef.value.getBoundingClientRect();
 
+    const scrolledElement = getScrolledParent(state.element);
+
+    const scrolledElementRect = scrolledElement
+      ? scrolledElement.getBoundingClientRect()
+      : null;
+
     const top = elementRect.top + window.scrollY - hintRect.height - 26;
     const left =
-      elementRect.left +
+      (scrolledElementRect?.left || elementRect.left) +
       window.scrollX +
-      elementRect.width / 2 -
+      (scrolledElementRect?.width || elementRect.width) / 2 -
       hintRect.width / 2;
 
     const settedStyles: Record<string, string> = {
@@ -102,10 +108,22 @@ const setPosition = (): void => {
     if (props.translateCss?.y)
       settedStyles['--tooltip-translate-y'] = props.translateCss.y;
 
-    console.log(settedStyles, props);
-
     changeStyleProperties(settedStyles, hintRef.value);
   }
+};
+
+const getScrolledParent = (element: HTMLElement | null): HTMLElement | null => {
+  if (element === document.body) return null;
+
+  const parent = element.parentElement;
+  if (parent) {
+    if (parent && parent.scrollWidth > parent.clientWidth) {
+      return parent;
+    }
+    return getScrolledParent(parent);
+  }
+
+  return null;
 };
 
 defineExpose({

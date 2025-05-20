@@ -427,6 +427,7 @@ table {
 }
 
 .order-to-way__table {
+  max-width: 1220px;
   max-height: calc(100vh - 200px);
   padding: 12px;
   background-color: var(--white);
@@ -435,6 +436,6 @@ table {
 }
 
 .order-to-way__table:has(.scroll-wrapper__track_vertical) {
-  padding: 12px 3px 12px 12px;
+  padding: 12px 1px 12px 12px;
 }
 </style>
