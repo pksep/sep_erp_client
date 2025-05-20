@@ -1418,7 +1418,6 @@ details.accordion-yui-kit summary.accordion-yui-kit__summary {
 }
 
 table.table-yui-kit th.table-yui-kit__th {
-  height: 66px;
   color: #1d2433;
   font-size: 14px;
   text-overflow: ellipsis;
@@ -1433,5 +1432,4 @@ table.table-yui-kit {
 
 table.table-yui-kit td {
   border: initial;
-  text-align: left;
 }

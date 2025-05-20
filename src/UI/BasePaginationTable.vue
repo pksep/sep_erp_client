@@ -91,6 +91,7 @@ import {
   IBasePaginationTableProps,
   IUnmountPagination
 } from './interfaces/base-pagination-table';
+import { $tt } from '@/utils/translate';
 
 const emit = defineEmits(['unmountPagination', 'clearAllItemsMutation']);
 const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
@@ -103,7 +104,7 @@ const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
   withOperationsItemsCount: 0,
   listCbed: () => [],
   listDetal: () => [],
-  placeholder: 'Поиск по обозначению и наименованию'
+  placeholder: $tt('tables.cbed.placeholder')
 });
 
 const state = reactive({

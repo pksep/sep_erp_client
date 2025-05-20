@@ -233,11 +233,20 @@ h3.ostatkipcbd-table__title {
   align-content: start;
   gap: 15px;
   border-radius: 5px;
+  --th-vertical-padding: 19px;
+  --th-horizontal-padding: 6px;
+  & th {
+    line-height: 100%;
+  }
 }
 
 .ostatkipcbd-table__table {
   table-layout: fixed;
-  & td {
+  & :deep(.table__head) {
+    background-color: var(--white);
+  }
+  & th,
+  td {
     overflow-wrap: break-word;
     overflow: hidden;
   }

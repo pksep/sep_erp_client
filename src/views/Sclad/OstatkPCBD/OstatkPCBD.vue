@@ -12,8 +12,8 @@
           :items-count="state.allProductsCount"
           :is-show-in-kit="false"
           :entity="state.activeEntity['product']"
-          :title="$tt('views.tables.product.title')"
-          :key-search-text="$tt('views.ostatkiPCBD.search.product')"
+          :title="$tt('tables.product.title')"
+          :key-search-text="$tt('tables.product.placeholder')"
           @pagination-fetch="
             async data => {
               await productStore.getProductRemains(data);
@@ -34,9 +34,9 @@
           :is-show-in-kit="true"
           :items-count="state.totalCbedCount"
           :entity="state.activeEntity['cbed']"
-          :title="$tt('views.tables.cbed.title')"
+          :title="$tt('tables.cbed.title')"
           :list-cbed-ids-props="state.listCbedIds"
-          :key-search-text="$tt('views.ostatkiPCBD.search.cbed')"
+          :key-search-text="$tt('tables.cbed.placeholder')"
           @pagination-fetch="
             async data => {
               await cbedStore.getCbedRemains(data);
@@ -56,9 +56,9 @@
           :items="state.allDetal"
           :items-count="state.allDetalCount"
           :is-show-in-kit="true"
-          :title="$tt('views.tables.detal.title')"
+          :title="$tt('tables.detal.title')"
           :list-detal-ids-props="state.listDetalIds"
-          :key-search-text="$tt('views.ostatkiPCBD.search.cbed')"
+          :key-search-text="$tt('tables.cbed.placeholder')"
           @pagination-fetch="
             async data => {
               await detalStore.getDetalRemains(data);
