@@ -6,8 +6,6 @@
 
     <template #default>
       <div class="order-to-way__content">
-        <OrderFilter />
-
         <OrderToWayTable
           class="order-to-way__table"
           :materials="state.getStockOrders"
