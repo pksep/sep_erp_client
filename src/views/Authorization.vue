@@ -222,12 +222,11 @@ const state = reactive({
 
 const unAuth = (): void => authStore.unAuth();
 
-const getAvatar = (id: number): string => {
-  return state.image.find(item => item.id == id)?.url;
-};
+const getAvatar = (id: number): string =>
+  state.image.find(item => item.id == id)?.url;
 
 const getAvatarImages = async (): Promise<{ id?: string; url: string }[]> => {
-  const profiles = state.loginData?.profiles;
+  const profiles = state.loginData?.profiles || state.sessions;
   return await Promise.all(
     profiles.map(async item => ({
       id: item.id,
@@ -269,7 +268,7 @@ const login = async ({
 };
 
 onBeforeMount(async () => {
-  state.sessions = await authStore.getSessions();
+  state.sessions = authStore.getSessions();
 });
 
 const addAccount = (): void => {
@@ -277,19 +276,26 @@ const addAccount = (): void => {
 };
 
 onMounted(async () => {
-  const userList = await usersStore.getAllUsersList();
+  try {
+    const userList = await usersStore.getAllUsersList();
 
-  state.loginData = {
-    tabels: userList.map(item => item.tabel),
-    logins: userList.map(item => item.login),
-    profiles: userList
-  };
+    state.loginData = {
+      tabels: userList.map(item => item.tabel),
+      logins: userList.map(item => item.login),
+      profiles: userList
+    };
 
-  const sessionForRemove = state.sessions.filter(
-    session => !state.loginData.profiles.some(item => item.id === session.id)
-  );
-  if (sessionForRemove[0]?.id) {
-    authStore.removeSession(sessionForRemove[0].id);
+    const sessionForRemove = state.sessions.filter(
+      session => !state.loginData.profiles.some(item => item.id === session.id)
+    );
+    if (sessionForRemove[0]?.id) {
+      authStore.removeSession(sessionForRemove[0].id);
+    }
+  } catch (err) {
+    if (state.sessions?.length) {
+      state.loginData.profiles = state.sessions;
+    }
+    console.error(err);
   }
   state.image = await getAvatarImages();
 });
