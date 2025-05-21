@@ -184,6 +184,11 @@ input[type='range'] {
   text-align: center;
 }
 
+.link {
+  cursor: pointer;
+  color: var(--blue20);
+}
+
 .link_img {
   width: 30px;
   cursor: pointer;
