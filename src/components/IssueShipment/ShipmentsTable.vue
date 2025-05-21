@@ -295,7 +295,12 @@
                   v-if="shipments.bron"
                   :data-testid="`${props.dataTestid}-Product-WarningBlock`"
                 >
-                  <YIcon name="alert-triangle" width="20" height="20" />
+                  <YIcon
+                    name="alert-triangle"
+                    width="20"
+                    height="20"
+                    class="warning-block"
+                  />
                 </span>
               </div>
             </td>
@@ -943,7 +948,7 @@ div.table-yui-kit__border {
             }
           }
 
-          & .icon-yui-kit {
+          & .icon-yui-kit.red5 {
             color: var(--color, var(--red5));
           }
         }

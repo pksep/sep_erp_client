@@ -256,20 +256,21 @@
       :name="state.obj.name"
       :data-testid="`${props.dataTestid}-ButtonSaveAndCancel`"
     />
-    <YDialog
-      v-if="state.obj.accessory"
+    <YModal
+      v-if="state.parametrs.accessoryModal"
       width="655px"
       height="649px"
       class="editor__information-accessory"
       :open="state.parametrs.accessoryModal"
       :key="state.parametrs.accessoryKey"
       :data-testid="`${props.dataTestid}-Dialog`"
+      @close="hideAccessory"
     >
       <NodeTable
         :file="state.obj.accessory"
         :data-testid="`${props.dataTestid}-NodeTable`"
       />
-    </YDialog>
+    </YModal>
     <ModalBaseFiles
       v-if="state.parametrs.fileModal"
       :key="state.parametrs.fileKey"
@@ -292,6 +293,7 @@
       v-if="state.parametrs.historyModal"
       :key="state.parametrs.historyKey"
       :type="props.is"
+      :open="state.parametrs.historyModal"
       :object-id="state.obj.id"
       :name="state.parametrs.historyActionName"
       :data-testid="`${props.dataTestid}-ModalHistoryAction`"
@@ -304,7 +306,7 @@ import { computed, onBeforeMount, onMounted, reactive, ref } from 'vue';
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { useRoute, useRouter } from 'vue-router';
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import {
   useCalcParametersCbedProduct,
   useCalcParametersDetals
@@ -317,17 +319,17 @@ import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import { useSpecificationItems } from '@/extensions/items/table-specification-items';
 import { unwrapTitle } from '@/utils';
-import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel';
-import CharacteristicTable from '@/components/Editor/CharacteristicTable';
+import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
+import CharacteristicTable from '@/components/Editor/CharacteristicTable.vue';
 import Specification from '@/components/Specification/Specification.vue';
-import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles';
+import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
-import NodeTable from '@/components/FileBase/NodeTable';
-import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
-import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
-import CharacteristicBlanksTable from '@/components/Editor/CharacteristicBlanksTable';
-import ParameterDetailsTable from '@/components/Editor/ParameterDetailsTable';
-import AttachFileComponent from '@/components/FileBase/AttachFileComponent';
+import NodeTable from '@/components/FileBase/NodeTable.vue';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess.vue';
+import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
+import CharacteristicBlanksTable from '@/components/Editor/CharacteristicBlanksTable.vue';
+import ParameterDetailsTable from '@/components/Editor/ParameterDetailsTable.vue';
+import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import type { ICreatorProps } from './interfaces/interfaces';
 import {
   defaultParametrsCbedProduct,
@@ -679,7 +681,21 @@ const updateArrayObjects = (
   isCharacteristic: boolean
 ) => {
   if (targetObj?.length) {
-    const disableItemsCount = ActionEntityTypes.product ? 2 : 1;
+    let disableItemsCount = 2;
+
+    switch (props.is) {
+      case ActionEntityTypes.detal:
+        disableItemsCount = 1;
+        break;
+
+      case ActionEntityTypes.cbed:
+        disableItemsCount = 1;
+        break;
+
+      default:
+        disableItemsCount = 2;
+        break;
+    }
 
     targetObj = targetObj.map((item, index) => {
       if ((index < disableItemsCount && isCharacteristic) || index === 0) {
@@ -803,6 +819,10 @@ const fillCharacterestic = (): void => {
   }
 };
 
+const hideAccessory = (): void => {
+  state.parametrs.accessoryModal = false;
+};
+
 onBeforeMount(async () => {
   fillCharacteriticWithUpdate();
   state.loader = true;
@@ -824,6 +844,10 @@ onMounted(async () => {
       operations: res.operations
     });
   }
+});
+
+onBeforeRouteUpdate(async () => {
+  fillCharacteriticWithUpdate();
 });
 </script>
 
@@ -1031,13 +1055,10 @@ onMounted(async () => {
   font-size: 18px;
 }
 
-.editor__information-accessory {
-  --background: var(--white);
-
-  &:deep(.dialog-yui-kit__dialog-content) {
-    display: block !important;
-    padding: 0 !important;
-  }
+:deep(.modal-yui-kit.editor__information-accessory) {
+  margin-right: auto;
+  min-height: auto;
+  border-radius: 10px;
 }
 
 :global(.dnd-yui-kit__label) {

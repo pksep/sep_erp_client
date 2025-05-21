@@ -497,6 +497,9 @@ onMounted(async () => {
 }
 
 .basefile__modal-btns {
+  position: sticky;
+  bottom: 30px;
+  width: 100%;
   display: grid;
   place-content: center;
   align-self: end;
@@ -543,5 +546,10 @@ onMounted(async () => {
 
 :deep(#file) {
   width: 100%;
+}
+
+:deep(.modal-yui-kit__modal-content) {
+  display: grid;
+  gap: 30px;
 }
 </style>

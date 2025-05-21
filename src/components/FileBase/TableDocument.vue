@@ -40,14 +40,19 @@
               width="4%"
               :data-testid="`${props.dataTestid}-Thead-Checkbox`"
             >
-              <YCheckbox
-                class="table-document__checkbox"
-                :disabled="!Object.values(state.checked).length"
-                @change="checkAll"
-                :modelValue="getCheckAll(Object.values(state.checked))"
-                size="small"
-                :data-testid="`${props.dataTestid}-Checkbox`"
-              />
+              <div
+                class="table-document__wrapper"
+                :data-testid="`${props.dataTestid}-Checkbox-Wrapper`"
+              >
+                <YCheckbox
+                  class="table-document__checkbox"
+                  :disabled="!Object.values(state.checked).length"
+                  @change="checkAll"
+                  :modelValue="getCheckAll(Object.values(state.checked))"
+                  size="small"
+                  :data-testid="`${props.dataTestid}-Checkbox`"
+                />
+              </div>
             </th>
           </tr>
         </thead>
@@ -87,13 +92,15 @@
                 class="table-yui-kit__td table-yui-kit__no-right-border"
                 :data-testid="`${props.dataTestid}-Tbody-Checkbox${doc.id}`"
               >
-                <YCheckbox
-                  size="small"
-                  v-model="state.checked[doc.id]"
-                  :disabled="!props.enableChange && checkExtenstion(doc.name)"
-                  class="table-document__checkbox"
-                  :data-testid="`${props.dataTestid}-Checkbox${doc.id}`"
-                />
+                <div class="table-document__wrapper">
+                  <YCheckbox
+                    size="small"
+                    v-model="state.checked[doc.id]"
+                    :disabled="!props.enableChange && checkExtenstion(doc.name)"
+                    class="table-document__checkbox"
+                    :data-testid="`${props.dataTestid}-Checkbox${doc.id}`"
+                  />
+                </div>
               </td>
             </tr>
           </template>
@@ -352,5 +359,9 @@ td.table-yui-kit__td {
   grid-auto-flow: column;
   justify-self: end;
   gap: 10px;
+}
+.table-document__wrapper {
+  display: grid;
+  justify-content: center;
 }
 </style>

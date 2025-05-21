@@ -337,11 +337,8 @@ const state = reactive({
   pretterNumberOrder: computed(() => {
     if (!state.getOneShipments || !state.getOneShipments?.number_order)
       return '';
-    let str = state.getOneShipments.number_order.split('/');
-    if (str.length == 2) str = str[0].concat([str[1].substring(2)]);
-    else str = str[0];
 
-    return str;
+    return state.getOneShipments.number_order;
   })
 });
 

@@ -7,6 +7,7 @@ import {
   ModelMaterial
 } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
+import type { IYModal } from '@/UI/interfaces/interfaces';
 
 export interface IModalCompany extends IDataTestidProp {
   id?: number;
@@ -39,7 +40,7 @@ export interface IFilterAttachmentList {
   [ActionEntityTypes.inventary]: ModelInventary[];
 }
 
-export interface ISelectAttachmentModal extends IDataTestidProp {
+export interface ISelectAttachmentModal extends IDataTestidProp, IYModal {
   is: ActionEntityTypes;
   list: any[];
   filterInstanceTypeIndex?: number;

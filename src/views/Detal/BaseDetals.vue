@@ -414,6 +414,7 @@ const banned = async () => {
       await detalStore.deleteDetelyId(state.selectedItem.id);
       break;
   }
+  state.isDisabled = true;
   state.banDialogOpen = false;
 };
 </script>

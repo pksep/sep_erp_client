@@ -9,7 +9,7 @@
       class="modal-contacts-content"
       :data-testid="`${props.dataTestid}-Content`"
     >
-      <h3 :data-testid="`${props.dataTestid}-Content-Title`">Компании</h3>
+      <h3 :data-testid="`${props.dataTestid}-Content-Title`">Контакты</h3>
 
       <SelectContactTable
         @select="selectContact"
@@ -79,7 +79,6 @@
           </tr>
         </tbody>
       </table>
-
       <div
         class="base-modal__footer"
         :data-testid="`${props.dataTestid}-Footer`"
@@ -156,9 +155,7 @@ const unmountContacts = () => {
 const closeModal = () => {
   state.openModal = false;
 
-  setTimeout(() => {
-    emits('unmount');
-  }, 100);
+  emits('unmount');
 };
 
 onMounted(async () => {
@@ -177,7 +174,6 @@ onMounted(async () => {
     display: grid;
     justify-items: left;
     gap: 15px;
-    padding: 30px;
 
     & > h3 {
       margin: 0;
@@ -193,12 +189,13 @@ onMounted(async () => {
       line-height: 21.78px;
     }
   }
+}
 
-  & .modal-contacts-content:after {
-    content: '';
-    display: block;
-    height: 97px;
-  }
+:deep(.modal-yui-kit__modal-content) {
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
 }
 
 table.table-yui-kit {
@@ -226,10 +223,9 @@ table.table-yui-kit {
 }
 
 .base-modal__footer {
-  position: fixed;
-  bottom: 0;
+  position: sticky;
+  bottom: 30px;
   background-color: var(--white);
-  padding-bottom: 30px;
 }
 
 .base-modal__section-button-return {
@@ -240,7 +236,8 @@ table.table-yui-kit {
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
   gap: 20px;
-  width: 1056px;
+  width: 100%;
+  border-radius: 10px;
 }
 
 .center {

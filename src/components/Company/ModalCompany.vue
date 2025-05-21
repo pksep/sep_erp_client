@@ -460,9 +460,7 @@ const emits = defineEmits(['close']);
 const closeModal = () => {
   state.openModal = false;
 
-  setTimeout(() => {
-    emits('close');
-  }, 100);
+  emits('close');
 };
 
 const unmountAttachment = async (obj: IAttachmentList): Promise<void> => {
@@ -558,18 +556,20 @@ h4 {
   display: grid;
 
   & .company-modal {
+    padding: 30px;
     width: 100%;
     height: 100%;
-    padding: 30px 0 30px 30px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 30px;
 
     & .company-modal-content {
       outline: none;
       width: 100%;
       display: grid;
-      height: calc(100vh - 160px);
       align-content: start;
-      overflow: scroll;
-      padding: 0 30px 0 0;
 
       & .company-modal-content__heading {
         & h3 {
@@ -652,16 +652,17 @@ h4 {
     }
 
     & .company-modal__buttons {
-      margin-top: 10px;
-      margin-right: 35px;
       box-shadow: 0 0 22px 0 #00000012;
+      background-color: var(--white);
       padding: 15px;
       border-radius: 10px;
       display: flex;
       justify-content: center;
       align-items: center;
       gap: 20px;
-      position: relative;
+      position: sticky;
+      bottom: 30px;
+      z-index: 10;
 
       & .position-right {
         position: absolute;

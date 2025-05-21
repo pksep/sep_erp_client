@@ -980,9 +980,8 @@ const handlePrint = (): void => {
 
 const closeModal = (): void => {
   state.openModal = false;
-  setTimeout(() => {
-    emit('unmount');
-  }, 100);
+
+  emit('unmount');
 };
 
 const showInformIzdel = (id: number, type: ActionEntityTypes): void => {

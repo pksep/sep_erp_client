@@ -39,6 +39,7 @@
           >
             <YIcon
               name="exit-small"
+              class="filters-by-company__exit"
               @click="deleteAttachment(i, attachment.is)"
               data-testid="`FiltersByCompany-Accordion-Icon${item.id}`"
             />
@@ -87,7 +88,7 @@
   </div>
 
   <SelectAttachmentModal
-    v-if="state.showAttachmentModal"
+    :open="state.showAttachmentModal"
     :list="state.obj[state.is]"
     @response="setAttachment"
     @unmount="state.showAttachmentModal = false"
@@ -163,6 +164,11 @@ p {
   margin: 0;
 }
 
+.filters-by-company__exit {
+  opacity: 0;
+  transition: all 0.2s ease;
+}
+
 .filters_by_company {
   & > div {
     display: flex;
@@ -220,6 +226,10 @@ p {
 
         &:hover {
           background-color: var(--blue18);
+
+          .filters-by-company__exit {
+            opacity: 1;
+          }
         }
 
         & svg {
