@@ -1,5 +1,10 @@
 import Req, { Reqi } from '@/utils/req';
-import { differencesShipments } from '@sep-erp-server/zod-shared';
+import {
+  differencesShipments,
+  GetStockOrderPaginationDto,
+  IResponseRowsPagination,
+  ModelStockOrder
+} from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 const defaultState = {
@@ -42,7 +47,9 @@ export const useStockOrderStore = defineStore('stock-order', {
       const result = await res.json();
       this.addAllStockOrdersPagination(result);
     },
-    async fetchAllStockOrdersToWayPagination(data) {
+    async fetchAllStockOrdersToWayPagination(
+      data: GetStockOrderPaginationDto
+    ): Promise<IResponseRowsPagination<ModelStockOrder> | null> {
       const res = await Req(`api/stock-order/order/pagination`, {
         method: 'post',
         headers: {
@@ -51,10 +58,12 @@ export const useStockOrderStore = defineStore('stock-order', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.addAllStockOrdersPagination(result);
+
+      return result;
     },
     async fetchAllStockOrdersPagination({
       archive = false,

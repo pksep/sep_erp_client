@@ -15,6 +15,7 @@ import { handleScroll } from '@/utils/pagination';
 import {
   DateRangeType,
   dateToFormat,
+  IResponseRowsPagination,
   ModelStockOrder
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
@@ -60,29 +61,31 @@ const useOrderToWayTable = (options?: IExtenstionOptions) => {
     await fetchOrderToWay();
   });
 
-  const fetchOrderToWay = async (): Promise<any | null> => {
-    const func = async (): Promise<any> => {
-      const date: DateRangeType = {
-        start: range.value.start ? getUTCDate(range.value.start) : '',
-        end: range.value.end ? getUTCDate(range.value.end) : ''
-      };
-      const res = await useStockOrder.fetchAllStockOrdersToWayPagination({
-        searchString: state.searchString,
-        page: state.page,
-        dateRange: date
-      });
+  const fetchOrderToWay =
+    async (): Promise<IResponseRowsPagination<ModelStockOrder> | null> => {
+      const func =
+        async (): Promise<IResponseRowsPagination<ModelStockOrder> | null> => {
+          const date: DateRangeType = {
+            start: range.value.start ? getUTCDate(range.value.start) : '',
+            end: range.value.end ? getUTCDate(range.value.end) : ''
+          };
+          const res = await useStockOrder.fetchAllStockOrdersToWayPagination({
+            searchString: state.searchString,
+            page: state.page,
+            dateRange: date
+          });
 
-      return res;
+          return res;
+        };
+
+      if (options?.decorators?.fetch) {
+        const res = await options.decorators.fetch(func)();
+
+        return res;
+      }
+
+      return await func();
     };
-
-    if (options?.decorators?.fetch) {
-      const res = await options.decorators.fetch(func)();
-
-      return res;
-    }
-
-    return await func();
-  };
 
   const paginationFetch = async (): Promise<void> => {
     state.page++;
@@ -123,9 +126,9 @@ const useOrderToWayTable = (options?: IExtenstionOptions) => {
   };
 
   const printOrders = (orders: ModelStockOrder[]) => {
-    let ordersToWay = getStockOrdersToWay(orders);
+    const ordersToWay = getStockOrdersToWay(orders);
 
-    ordersToWay = ordersToWay.map((order, idx) => ({
+    const printedOrders = ordersToWay.map((order, idx) => ({
       ...order,
       idx: idx + 1,
       type: $tt(`orderToWay.table.body.providerType.${order.type}`),
@@ -134,7 +137,7 @@ const useOrderToWayTable = (options?: IExtenstionOptions) => {
     }));
 
     printJS({
-      printable: ordersToWay,
+      printable: printedOrders,
       type: 'json',
       properties: [
         {
