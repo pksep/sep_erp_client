@@ -1,4 +1,15 @@
 <template>
+  <BasePage class="order-complect">
+    <template #title>
+      {{ $t('sclad.shipped') }}
+    </template>
+
+    <template #default>
+      <main class="order-complect__main">
+        <OrderComplitTable class="order-complect__table" />
+      </main>
+    </template>
+  </BasePage>
   <div>
     <h3 data-testid="OrderComplit-Title-ShippedTasks">
       Отгруженные задачи
@@ -189,6 +200,8 @@ import {
   dateToFormat,
   dateToTimestampFormat
 } from '@sep-erp-server/zod-shared';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import OrderComplitTable from '@/components/Sclad/OrderCompit/OrderComplitTable.vue';
 
 const shipmentsStore = useShipmentStore();
 
