@@ -69,7 +69,10 @@ const unmountCloseConfirm = (): void => {
 
 const updateProduct = async (): Promise<void> => {
   state.loader = true;
-  await productStore.updateProduct(state.formData);
+  productStore.updateProduct(state.formData).then(() => {
+    window.location.reload();
+  });
+
   state.loader = false;
 };
 
@@ -178,9 +181,6 @@ const saveProduct = async (
       const res = await productStore.updateProduct(formData);
       if (res) {
         done();
-        setTimeout(() => {
-          window.location.reload();
-        }, 1000);
       }
     }
   } else {

@@ -71,7 +71,10 @@ const unmountCloseConfirm = (): void => {
 
 const updateCbed = async (): Promise<void> => {
   state.loader = true;
-  await cbedStore.updateCbed(state.formData);
+  await cbedStore.updateCbed(state.formData).then(() => {
+    window.location.reload();
+  });
+
   state.loader = false;
 };
 
@@ -179,12 +182,8 @@ const saveCbed = async (
       }
     } else {
       const res = await cbedStore.updateCbed(formData);
-
       if (res) {
         done();
-        setTimeout(() => {
-          window.location.reload();
-        }, 1000);
       }
     }
   } else {

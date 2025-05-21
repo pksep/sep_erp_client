@@ -670,6 +670,10 @@ const save = async (): Promise<void> => {
     );
     if (state.obj.discontinued) {
       router.back();
+    } else {
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
     }
   });
   state.formData = null;
