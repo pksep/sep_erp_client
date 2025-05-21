@@ -155,7 +155,6 @@ import { dateToFormat, ModelStockOrderItem } from '@sep-erp-server/zod-shared';
 import TableStockOrderItems from '@/components/Sclad/TableStockOrderItems.vue';
 import { showMessage } from '@/utils';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
-import { copyToClipboard } from '@/utils/copy-to-clipboard';
 import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
 
 const stockOrderStore = useStockOrderStore();
