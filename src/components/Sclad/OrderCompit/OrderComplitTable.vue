@@ -73,15 +73,15 @@
 
               <YTableTd
                 class="order-complit-table__td order-complit-table__cell_number"
-              ></YTableTd>
+              />
 
               <YTableTd
                 class="order-complit-table__td order-complit-table__cell_shipment-date"
-              ></YTableTd>
+              />
 
               <YTableTd
                 class="order-complit-table__td order-complit-table__cell_number-shipment"
-              ></YTableTd>
+              />
             </YTableRowNew>
           </table>
         </td>
@@ -99,19 +99,19 @@
 
               <YTableTd
                 class="order-complit-table__td order-complit-table__cell_buyer"
-              ></YTableTd>
+              />
 
               <YTableTd
                 class="order-complit-table__td order-complit-table__cell_number-order"
-              ></YTableTd>
+              />
 
               <YTableTd
                 class="order-complit-table__td order-complit-table__cell_article"
-              ></YTableTd>
+              />
 
               <YTableTd
                 class="order-complit-table__td order-complit-table__cell_name"
-              ></YTableTd>
+              />
             </YTableRowNew>
           </table>
         </td>
