@@ -53,14 +53,19 @@ const state = reactive({
   obj: {}
 });
 
-const saveDetal = async (formData: FormData): Promise<void> => {
+const saveDetal = async (
+  formData: FormData,
+  done: () => void
+): Promise<void> => {
   const res = await detalStore.createNewDetal(formData);
-
-  setTimeout(() => {
-    router.push({
-      path: `/detal/edit/false/${res.id}`
-    });
-  }, 1000);
+  if (res) {
+    done();
+    setTimeout(() => {
+      router.push({
+        path: `/detal/edit/false/${res.id}`
+      });
+    }, 1000);
+  }
 };
 
 onBeforeMount(() => {

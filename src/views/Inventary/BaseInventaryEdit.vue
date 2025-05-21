@@ -13,7 +13,7 @@
 </template>
 <script setup lang="ts">
 import { computed, onMounted, reactive } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
+import { useRouter, useRoute, onBeforeRouteUpdate } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
@@ -66,11 +66,10 @@ const saveInventary = async (formData: FormData): Promise<void> => {
   } else {
     const res = await inventaryStore.createNewInventary(formData);
     showMessage('', `Техники и инвентаря успешно Создана.`, 's');
-    setTimeout(() => {
-      router.push({
-        path: `/inventary/edit/false/${res.id}`
-      });
-    }, 1000);
+
+    router.push({
+      path: `/inventary/edit/false/${res.id}`
+    });
   }
 };
 
@@ -94,12 +93,20 @@ const checkedUpdate = async () => {
   state.obj.providers = state.getOneNameInventary.companies;
 };
 
+const getInventory = async (id: number): Promise<void> => {
+  await inventaryStore.fetchOneInventary(id);
+  await checkedUpdate();
+};
+
 onMounted(async () => {
   if (!route.params?.id || !state.hasAccess) return router.back();
 
   state.loader = true;
-  await inventaryStore.fetchOneInventary(+route.params.id);
-  await checkedUpdate();
+  await getInventory(Number(route.params?.id));
   state.loader = false;
+});
+
+onBeforeRouteUpdate(async to => {
+  getInventory(Number(to.params?.id));
 });
 </script>

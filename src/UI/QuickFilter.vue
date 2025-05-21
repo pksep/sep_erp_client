@@ -51,7 +51,8 @@
 import { IQuickFilterProps } from '@/UI/interfaces/interfaces';
 
 const props = withDefaults(defineProps<IQuickFilterProps>(), {
-  hide_filter_responsibil: true
+  hide_filter_responsibil: true,
+  dataTestid: 'QuickFilter'
 });
 const emits = defineEmits(['attention', 'date_first', 'my_object']);
 </script>

@@ -92,7 +92,7 @@
     <ModalShipmentsList
       :key="state.shipmentsModalKey"
       v-if="state.shipmentsModalKey"
-      :modelsInclude="state.shipmentsInclude"
+      :modelsInclude="props.modelsInclude"
       :showProductName="true"
       :showBuyerName="true"
       :byCustomer="state.shipmentsCustomer"
@@ -107,7 +107,10 @@
 import { onMounted, reactive } from 'vue';
 import { v4 as uuidv4 } from 'uuid';
 import SelectObject from '@/UI/SelectObject';
-import { IStateBoardFilter } from './interfaces/interface';
+import {
+  IBoardFilterProps,
+  IStateBoardFilter
+} from '@/components/OnlineBoard/interfaces/interface';
 import MiniNavigation from '@/UI/MiniNavigation';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
@@ -118,12 +121,13 @@ import { useUsersStore } from '@/stores/users';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
 
 const route = useRoute();
-
 const userStore = useUsersStore();
 
 const emit = defineEmits(['unmount']);
 
-const randomUUID = () => uuidv4();
+const props = withDefaults(defineProps<IBoardFilterProps>(), {
+  modelsInclude: () => []
+});
 
 const state = reactive<IStateBoardFilter>({
   operationModalKey: null,
@@ -156,6 +160,8 @@ const state = reactive<IStateBoardFilter>({
   shipmentsCustomer: [OrderTypeEnum.sclad, OrderTypeEnum.buyer],
   userInformation: null
 });
+
+const randomUUID = () => uuidv4();
 
 const unmountWorkingOperation = oper => {
   state.filterObject.typeOperationId = oper?.id || null;

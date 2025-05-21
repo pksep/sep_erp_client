@@ -21,7 +21,7 @@
             path: `/material/edit/true/${state.selectedMaterial?.id}`
           })
         "
-        :disabled="!state.selectedMaterial"
+        :disabled="!state.isSelected"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
@@ -36,7 +36,7 @@
             path: `/material/edit/false/${state.selectedMaterial?.id}`
           })
         "
-        :disabled="!state.selectedMaterial"
+        :disabled="!state.isSelected"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="editing" />
@@ -47,7 +47,7 @@
         size="small"
         type="primary"
         @click="openBan"
-        :disabled="!state.selectedMaterial"
+        :disabled="!state.isSelected"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="archive" />
@@ -66,7 +66,7 @@
 <script setup lang="ts">
 import { showMessage } from '@/utils';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
-import { computed, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
@@ -83,6 +83,7 @@ const state = reactive({
   hasAccess: computed(() =>
     authStore.hasRoleAccess('baseMaterial', 'changeEverything')
   ),
+  isSelected: false,
   selectedMaterial: computed(() => materialStore.getOneMaterial)
 });
 
@@ -99,7 +100,15 @@ const banMaterial = async (): Promise<void> => {
   showMessage('', 'Материал перемещен в архив', 's');
   state.banDialogOpen = false;
   state.loader = false;
+  state.isSelected = false;
 };
+
+watch(
+  () => state.selectedMaterial,
+  () => {
+    if (state.selectedMaterial) state.isSelected = true;
+  }
+);
 </script>
 <style scoped>
 main {

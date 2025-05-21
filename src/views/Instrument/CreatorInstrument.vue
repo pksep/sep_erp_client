@@ -197,15 +197,16 @@
       :object-id="state.obj.id"
       :name="state.historyActionName"
     />
-    <YDialog
+    <YModal
       width="655px"
       height="649px"
       class="editor__information-accessory"
+      animate-type="fade"
       :open="state.modals.accessoryModal"
       @close="state.modals.accessoryModal = false"
     >
       <NodeTable :file="state.obj" />
-    </YDialog>
+    </YModal>
   </main>
 </template>
 <script setup lang="ts">
@@ -740,5 +741,11 @@ onMounted(async () => {
     display: block !important;
     padding: 0 !important;
   }
+}
+
+:deep(.modal-yui-kit.editor__information-accessory) {
+  margin-right: auto;
+  min-height: auto;
+  border-radius: 10px;
 }
 </style>

@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <main data-testid="IssueShipment">
     <h3 data-testid="IssueShipment-Title-ShippingTasks">Задачи на отгрузку</h3>
     <ShipmentsTableBlock
       data-testid="IssueShipment-ShipmentsTableBlock-Main"
@@ -10,12 +10,17 @@
       @unmount_select_shipment="unmount_table_shipments"
     />
 
-    <div class="action-btns" v-if="state.hasAccess">
+    <div
+      class="action-btns"
+      v-if="state.hasAcess"
+      data-testid="IssueShipment-ActionsButtons"
+    >
       <YButton
         size="small"
         type="primary"
         class="action-btns__btn"
         @click="router.push(`/addorder/false/false/${0}`)"
+        data-testid="IssueShipment-ActionsButtons-AddOrder"
       >
         <template v-slot:left-icon>
           <YIcon :width="16" :height="16" name="plus16" />
@@ -32,6 +37,7 @@
           })
         "
         :disabled="!state.selectShipments"
+        data-testid="IssueShipment-ActionsButtons-EditOrder"
       >
         <template v-slot:left-icon>
           <YIcon :width="16" :height="16" name="editing" />
@@ -39,7 +45,12 @@
         Редактировать
       </YButton>
 
-      <YButton size="small" type="primary" @click="printPage">
+      <YButton
+        size="small"
+        type="primary"
+        @click="printPage"
+        data-testid="IssueShipment-ActionsButtons-Print"
+      >
         <template v-slot:left-icon>
           <YIcon :width="16" :height="16" name="printer" />
         </template>
@@ -51,6 +62,7 @@
         type="primary"
         @click="state.banDialog = true"
         :disabled="!state.selectShipments"
+        data-testid="IssueShipment-ActionsButtons-Archive"
       >
         <template v-slot:left-icon>
           <YIcon :width="16" :height="16" name="archive" />
@@ -67,14 +79,18 @@
     />
 
     <BanDialog
-      :dialog-open="state.banDialog"
+      :dialogOpen="state.banDialog"
       :name="state.selectShipments?.number_order"
+      data-testid="IssueShipment-ActionsButtons-BanDialog"
       @ban="archive"
       @cancel="() => (state.banDialog = false)"
     />
 
-    <Loader v-if="state.loader" />
-  </div>
+    <Loader
+      v-if="state.loader"
+      data-testid="IssueShipment-ActionsButtons-Loader"
+    />
+  </main>
 </template>
 <script setup lang="ts">
 import { computed, reactive } from 'vue';
@@ -85,18 +101,31 @@ import ModalPromptMini from '@/UI/ModalPromptMini';
 import { useRouter } from 'vue-router';
 import { showMessage } from '@/utils';
 import BanDialog from '@/UI/BanDialog';
-import Loader from '@/UI/Loader.vue';
 
 const router = useRouter();
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
 const state = reactive({
   selectShipments: null,
+  tr: null,
+  sort_buyer_key: 0,
   is_print: false,
+  status_sort_key: 0,
+
   promtKeys: null,
+  count_pagination: 0,
+  new_request_for_table: 0,
+  key_data_pickter: 0,
+  range: null,
+  val_sort_status: 'Просрочено,Заказано',
+  val_change_offset: 0,
+  val_sort_buyer_id: 0,
+  val_search_str: null,
+
   loader: false,
   banDialog: false,
-  hasAccess: computed(() =>
+  getShipments: computed(() => shipmentsStore.getShipments),
+  hasAcess: computed(() =>
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
   )
 });

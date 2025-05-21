@@ -14,6 +14,15 @@ export default {
     },
     profile: 'Мой профиль'
   },
+  creator: {
+    informationButton: {
+      techProcess: 'Технологический процесс',
+      costPrice: 'Себестоимость',
+      changeHistory: 'История изменений',
+      accessory: 'Принадлежность',
+      publication: 'Публикация'
+    }
+  },
   roles: {
     title: {
       base: 'Базы',

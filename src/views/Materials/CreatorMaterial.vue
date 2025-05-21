@@ -246,7 +246,7 @@
       :name="state.historyActionName"
     />
 
-    <YDialog
+    <YModal
       v-if="state.modals.accessoryModal"
       width="655px"
       height="649px"
@@ -255,7 +255,7 @@
       @close="state.modals.accessoryModal = false"
     >
       <NodeTable :file="state.obj.accessory" />
-    </YDialog>
+    </YModal>
   </main>
 </template>
 
@@ -391,18 +391,6 @@ const closeFileModal = () => (state.modals.fileModal = false);
 const unmountProviderModal = (res): void => {
   state.obj.providers = res;
 };
-
-watch(
-  () => state.obj?.unitsMeasurement,
-  () => {
-    if (state.obj?.unitsMeasurement.every(u => !u.used)) {
-      setTimeout(() => {
-        state.obj.unitsMeasurement[0].used = true;
-      }, 100);
-    }
-  },
-  { deep: true }
-);
 
 const removeProvider = (providerId: number): void => {
   state.obj.providers = state.obj.providers.filter(
@@ -547,6 +535,10 @@ const save = async (): Promise<void> => {
   state.formData = null;
 };
 
+const addProvider = () => {
+  state.modals.showProvider = true;
+};
+
 const setDefaultCharacteristics = () => {
   state.obj = Object.assign(obj.value, {});
   if (obj.value['characteristics']) {
@@ -564,9 +556,17 @@ const setDefaultCharacteristics = () => {
   }
 };
 
-const addProvider = (): void => {
-  state.modals.showProvider = true;
-};
+watch(
+  () => state.obj?.unitsMeasurement,
+  () => {
+    if (state.obj?.unitsMeasurement.every(u => !u.used)) {
+      setTimeout(() => {
+        state.obj.unitsMeasurement[0].used = true;
+      }, 100);
+    }
+  },
+  { deep: true }
+);
 
 onMounted(async () => {
   setDefaultCharacteristics();
@@ -871,5 +871,11 @@ onMounted(async () => {
 
 :global(.dnd-yui-kit) {
   --background: #f8f9fd !important;
+}
+
+:deep(.modal-yui-kit.editor__information-accessory) {
+  margin-right: auto;
+  min-height: auto;
+  border-radius: 10px;
 }
 </style>

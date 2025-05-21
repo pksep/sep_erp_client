@@ -1,7 +1,7 @@
 <template>
   <BaseModal
-    :openModal="state.openModal"
     title="База сборочных единиц"
+    :open-modal="state.openModal"
     :is-disabled="state.isDisabled"
     :list="props.listCbed"
     :data-testid="props.dataTestid"
@@ -12,12 +12,14 @@
     @unmount="closeModal"
   >
     <TableProduct
+      :data-testid="`${props.dataTestid}-TableProduct`"
       @unmount_set_product="setProduct"
       @unmount_db_set_product="infoModalProduct"
       light
     />
 
     <TableCbed
+      :data-testid="`${props.dataTestid}-TableCbed`"
       @unmount_set_cbed="setCbed"
       @unmount_db_set_cbed="infoModalCbed"
       :list-cbed="state.oneProductListCbed"
@@ -27,11 +29,13 @@
   <ModalCbed
     :id="state.parametrs_cbed"
     :key="state.cbedModalKey"
+    :data-testid="`${props.dataTestid}-ModalCbed`"
     v-if="state.parametrs_cbed"
   />
   <ModalProduct
     :id="state.parametrs_product"
     :key="state.productModalKey"
+    :data-testid="`${props.dataTestid}-ModalProduct`"
     v-if="state.parametrs_product"
   />
 </template>
@@ -45,13 +49,13 @@
 // import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
-import BaseModal from '@/layouts/BaseModal';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import BaseModal from '@/layouts/BaseModal.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import { onMounted, reactive } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
-import TableProduct from '@/components/BaseProduct/TableProduct';
+import TableProduct from '@/components/BaseProduct/TableProduct.vue';
 import TableCbed from '@/components/CbEd/TableCbed';
 import { IModalBaseCbedProps } from '@/components/CbEd/interfaces/interfaces';
 
@@ -180,9 +184,8 @@ onMounted(() => {
 
 const closeModal = (): void => {
   state.openModal = false;
-  setTimeout(() => {
-    emits('unmount');
-  }, 100);
+
+  emits('unmount');
 };
 </script>
 
@@ -190,6 +193,7 @@ const closeModal = (): void => {
 .base-modal {
   width: 64%;
   max-width: min-content;
+  --offset-height: -45px;
 }
 
 :deep(.table-yui-kit__border) {

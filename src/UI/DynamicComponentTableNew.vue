@@ -1,6 +1,9 @@
 <template>
   <div>
-    <div class="table-yui-kit__border">
+    <div
+      :data-testid="`${props.dataTestid}-Element-Modifier`"
+      class="table-yui-kit__border"
+    >
       <table class="table-yui-kit">
         <thead class="table-yui-kit__thead">
           <tr class="table-yui-kit__tr">

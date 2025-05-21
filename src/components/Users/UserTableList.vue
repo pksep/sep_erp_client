@@ -25,7 +25,7 @@
                 size="small"
                 @change="checkAll"
                 data-testid="UserTableList-Thead-InputCheckbox"
-                :model-value="getCheckAll(Object.values(state.checked))"
+                :modelValue="state.checkUserList.size === state.getUsers.length"
               />
             </th>
             <th
@@ -74,7 +74,7 @@
             v-for="user in state.getUsers"
             :key="user.id"
             :data-testid="`UserTableList-Tbody-TableRow${user.id}`"
-            @click="getCheckUser(!state.checked[user.id], user)"
+            @click="getCheckUser(user)"
           >
             <td
               class="table-yui-kit__td user-table-list__td"
@@ -83,8 +83,8 @@
               <YCheckbox
                 size="small"
                 data-testid="UserTableList-Tbody-CheckboxInput"
-                :model-value="state.checked[user.id]"
-                @update:model-value="val => getCheckUser(val, user)"
+                :model-value="state.checkUserList.has(user.id)"
+                @update:modelValue="() => getCheckUser(user)"
                 @click.stop
               />
             </td>
@@ -116,7 +116,7 @@
     size="small"
     class="modal-list-user__section-button-add"
     @click="returnUsers"
-    :disabled="!Object.values(state.checked).includes(true)"
+    :disabled="!state.checkUserList.size"
     data-testid="ModalListUser-Section-AddButton"
   >
     <YIcon
@@ -147,6 +147,7 @@ import {
 } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { IUserTableListProps } from '@/components/Users/interfaces/interfaces';
+import { ModelUser } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const props = withDefaults(defineProps<IUserTableListProps>(), {
@@ -169,18 +170,16 @@ const state = reactive({
   getUsersPaginate: computed(() => usersStore.getUsersPaginate),
   getUserBan: computed(() => usersStore.getUserBan),
   getUsersCount: computed(() => usersStore.getUsersCount),
-  checked: {},
+  checkUserList: new Set(),
   selectUsers: []
 });
 
 const tableScrollRef = useTemplateRef('tableScrollElement');
 
-const getCheckAll = (arr: boolean[]): boolean =>
-  arr.length > 0 && arr.every(val => val);
-
 const checkAll = (val: boolean | null): void => {
   if (val === null) return;
-  Object.keys(state.checked).map(key => (state.checked[key] = val));
+  if (val) state.getUsers.forEach(user => state.checkUserList.add(user.id));
+  else state.checkUserList.clear();
 };
 
 watch(
@@ -212,35 +211,13 @@ watch(
   }
 );
 
-const getCheckUser = (val: boolean, user): void => {
-  if (props.getOne) {
-    state.checked = Object.keys(state.checked).reduce((acc, key) => {
-      acc[key] = false;
-      return acc;
-    }, {});
-  }
-  state.checked[user.id] = val;
+const getCheckUser = (user: ModelUser): void => {
+  if (state.checkUserList.has(user.id)) {
+    state.checkUserList.delete(user.id);
+  } else {
+    if (props.getOne) state.checkUserList.clear();
 
-  const itemParent = !state.selectUsers.some(
-    userItem => userItem.id === user.id
-  );
-
-  if (state.checked[user.id] && itemParent) {
-    state.selectUsers = [
-      ...state.selectUsers,
-      {
-        id: user.id,
-        tabel: user.tabel,
-        login: user.login
-      }
-    ];
-    return;
-  }
-  if (!state.checked[user.id]) {
-    state.selectUsers = state.selectUsers.filter(
-      userItem => userItem.id !== user.id
-    );
-    return;
+    state.checkUserList.add(user.id);
   }
 };
 
@@ -290,25 +267,26 @@ const callPagination = (event: Event): void => {
   });
 };
 
-watch(
-  () => Object.values(state.checked),
-  async (value: boolean[]): Promise<void> => {
-    if (getCheckAll(value)) {
-      state.loader = true;
-      state.selectUsers = [...state.getUsersPaginate];
-      state.loader = false;
-    }
-  }
-);
-
 const filterUsers = (): void => {
-  const userIds = state.selectUsers.map(user => user.id);
-  state.getUsers = state.getUsersPaginate.filter(
-    userRef => !userIds.includes(userRef.id)
-  );
-  state.checked = Object.fromEntries(
-    Object.entries(state.checked).map(([key]) => [key, false])
-  );
+  if (props.getOne) {
+    state.selectUsers = state.getUsers
+      .slice(0)
+      .filter(user => state.checkUserList.has(user.id));
+  } else {
+    state.selectUsers = state.selectUsers.concat(
+      state.getUsers
+        .slice(0)
+        .filter(
+          user =>
+            state.checkUserList.has(user.id) &&
+            state.selectUsers.findIndex(
+              addedUser => addedUser.id === user.id
+            ) === -1
+        )
+    );
+  }
+
+  state.checkUserList.clear();
 };
 
 const returnUsers = (): void => {
@@ -322,18 +300,7 @@ onMounted(async () => {
   state.loader = true;
   usersStore.clearUsersFromPagination();
   state.currentPage = 1;
-  const res = await fetchUsersWithPagination();
-
-  if (res.rows?.length) {
-    res.rows?.map(userRes => (state.checked[userRes.id] = false));
-    if (props.ids.length > 0) {
-      state.ids = props.ids;
-      state.selectUsers = res?.rows?.filter(item =>
-        state.ids.includes(item.id)
-      );
-      filterUsers();
-    }
-  }
+  await fetchUsersWithPagination();
 
   await callPaginationInstance();
   state.loader = false;

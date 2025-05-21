@@ -13,7 +13,7 @@
 </template>
 <script setup lang="ts">
 import { reactive, computed, onMounted } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useMaterialStore } from '@/stores/material';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
@@ -68,22 +68,21 @@ const saveMaterial = async (formData: FormData): Promise<void> => {
       }, 1000);
     } else {
       showMessage('', `Материал успешно Создана.`, 's');
-      setTimeout(() => {
-        router.push({
-          path: `/material/edit/false/${res.id}`
-        });
-      }, 1000);
+
+      router.push({
+        path: `/material/edit/false/${res.id}`
+      });
     }
   }
 };
 
 const exit = () => router.back();
 
-const checkedUpdate = async () => {
+const checkedUpdate = async (id: number) => {
   state.loader = true;
   state.isEditTypeSubtype = false;
   const material = await materialStore.fetchGetOneMaterial({
-    id: +route.params.id,
+    id: id,
     light: true
   });
   state.loader = false;
@@ -119,15 +118,24 @@ const checkedUpdate = async () => {
 /**
  * Показываем характеристику по ключу
  */
+
+const getMaterial = async (id: number): Promise<void> => {
+  await materialStore.fetchGetOneMaterial({
+    id,
+    light: true
+  });
+
+  await checkedUpdate(id);
+};
 onMounted(async () => {
   if (!route.params?.id || !state.hasAccess) return router.back();
 
   state.loader = true;
-  await materialStore.fetchGetOneMaterial({
-    id: +route.params.id,
-    light: true
-  });
-  await checkedUpdate();
+  await getMaterial(Number(route.params?.id));
   state.loader = false;
+});
+
+onBeforeRouteUpdate(async to => {
+  await getMaterial(Number(to.params?.id));
 });
 </script>

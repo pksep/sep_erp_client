@@ -2,7 +2,7 @@
   <main>
     <h3>База техники и инвентаря</h3>
     <TableInventaryList />
-    <div class="action-btns" v-if="state.hasAccess">
+    <div class="action-btns" v-if="state.hasAcess">
       <YButton
         size="small"
         type="primary"
@@ -16,7 +16,7 @@
       <YButton
         size="small"
         type="primary"
-        :disabled="!state.getOneInventary"
+        :disabled="!state.isSelected"
         @click="
           $router.push({
             path: `/inventary/edit/true/${state.getOneInventary.id}`
@@ -31,7 +31,7 @@
       <YButton
         size="small"
         type="primary"
-        :disabled="!state.getOneInventary"
+        :disabled="!state.isSelected"
         @click="
           $router.push({
             path: `/inventary/edit/false/${state.getOneInventary.id}`
@@ -46,7 +46,7 @@
       <YButton
         size="small"
         type="primary"
-        :disabled="!state.getOneInventary"
+        :disabled="!state.isSelected"
         @click="openBan"
       >
         <template v-slot:left-icon>
@@ -58,7 +58,7 @@
     <Loader v-if="state.loader" />
   </main>
   <BanDialog
-    :dialog-open="state.banDialogOpen"
+    :dialogOpen="state.banDialogOpen"
     :name="state.getOneInventary?.name"
     @ban="banned"
   />
@@ -66,7 +66,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { useInventaryStore } from '@/stores/inventary';
 import { useAuthStore } from '@/stores/auth';
 import TableInventaryList from '@/components/Inventary/TableInventaryList';
@@ -76,10 +76,17 @@ const authStore = useAuthStore();
 const inventaryStore = useInventaryStore();
 
 const state = reactive({
+  itemFiles: null,
+  showFile: false,
+  showProviders: false,
   banDialogOpen: false,
   loader: false,
+  isSelected: false,
+
   getOneInventary: computed(() => inventaryStore.getOneInventary),
-  hasAccess: computed(() =>
+  hasRoleAcess: computed(() => authStore.hasRoleAccess),
+
+  hasAcess: computed(() =>
     authStore.hasRoleAccess('baseTech', 'changeEverything')
   )
 });
@@ -88,11 +95,19 @@ const openBan = (): void => {
   state.banDialogOpen = !state.banDialogOpen;
 };
 
-const banned = async (): Promise<void> => {
-  if (!state.getOneInventary) return;
+const banned = async () => {
+  if (!state.getOneInventary) return 0;
   await inventaryStore.banInventary(state.getOneInventary.id);
   state.banDialogOpen = false;
+  state.isSelected = false;
 };
+
+watch(
+  () => state.getOneInventary,
+  () => {
+    if (state.getOneInventary) state.isSelected = true;
+  }
+);
 </script>
 
 <style scoped>

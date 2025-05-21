@@ -1,11 +1,22 @@
 <template>
-  <YModal :open="state.openModal" @close="closeModal" class="modal-description">
-    <h3 class="modal-description__title">Примечание</h3>
+  <YModal
+    :open="state.openModal"
+    @close="closeModal"
+    class="modal-description"
+    :data-testid="props.dataTestid"
+  >
+    <h3
+      :data-testid="`${props.dataTestid}-Title`"
+      class="modal-description__title"
+    >
+      Примечание
+    </h3>
     <YTextarea
       readonly
       autofocus="off"
       class="modal-description__textarea"
       maxlength="250"
+      :data-testid="`${props.dataTestid}-Textarea`"
       v-model="state.description"
     />
   </YModal>

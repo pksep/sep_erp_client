@@ -191,4 +191,8 @@ h3 {
     height: 40px;
   }
 }
+
+:deep(.base_company__content .base_company__content__table .table) {
+  height: calc(100vh - 241px);
+}
 </style>

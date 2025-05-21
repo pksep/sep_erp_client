@@ -1,12 +1,36 @@
 <template>
-  <YModal :open="state.openModal" @close="closeModal" class="file-modal">
-    <section class="file-modal__content">
-      <h3 class="file-modal__content__title">Карточка файла</h3>
-      <div class="file-modal__content__btns">
-        <YButton size="small" @click="handleOpen(state.urlImg)">
+  <YModal
+    :open="state.openModal"
+    @close="closeModal"
+    class="file-modal"
+    :data-testid="props.dataTestid"
+  >
+    <section
+      class="file-modal__content"
+      :data-testid="`${props.dataTestid}-Content`"
+    >
+      <h3
+        class="file-modal__content__title"
+        :data-testid="`${props.dataTestid}-Content-Title`"
+      >
+        Карточка файла
+      </h3>
+      <div
+        class="file-modal__content__btns"
+        :data-testid="`${props.dataTestid}-Buttons`"
+      >
+        <YButton
+          size="small"
+          @click="handleOpen(state.urlImg)"
+          :data-testid="`${props.dataTestid}-Buttons-OpenButton`"
+        >
           Открыть
         </YButton>
-        <YButton size="small" @click="handleDownload(state.urlImg)">
+        <YButton
+          size="small"
+          @click="handleDownload(state.urlImg)"
+          :data-testid="`${props.dataTestid}-Buttons-DownloadButton`"
+        >
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="upload-cloud" />
           </template>
@@ -14,6 +38,7 @@
         </YButton>
         <YButton
           size="small"
+          :data-testid="`${props.dataTestid}-Buttons-PrintButton`"
           @click="printDocument(state.urlImg, state.typeDocument)"
           :disabled="!printableFormats.includes(state.typeFile.name)"
         >
@@ -32,38 +57,73 @@
         :caption="
           state.typeFile?.get != 'img' ? `.${state.typeFile?.name}` : null
         "
+        :data-testid="`${props.dataTestid}-Buttons-Pictire`"
       />
 
-      <div class="file-modal__content__file-name">
-        <span class="file-modal__content__file-name__title">Файл: </span>
-        <span class="file-modal__content__file-name__content">
+      <div
+        class="file-modal__content__file-name"
+        :data-testid="`${props.dataTestid}-FileContent-FileName`"
+      >
+        <span
+          class="file-modal__content__file-name__title"
+          :data-testid="`${props.dataTestid}-FileContent-Title`"
+          >Файл:
+        </span>
+        <span
+          class="file-modal__content__file-name__content"
+          :data-testid="`${props.dataTestid}-FileContent-Content`"
+        >
           {{ state.name + '.' + state.typeFile.name }}
         </span>
       </div>
 
-      <div class="file-modal__content__btns mini-gap">
-        <YButton type="outline" size="small" @click="state.historyModal = true"
+      <div
+        class="file-modal__content__btns mini-gap"
+        :data-testid="`${props.dataTestid}-ContentBtns-MiniGap`"
+      >
+        <YButton
+          type="outline"
+          size="small"
+          @click="state.historyModal = true"
+          :data-testid="`${props.dataTestid}-ContentBtns-HistoryAction`"
           >История изменений</YButton
         >
         <YButton
           type="outline"
           size="small"
           @click="state.accessoryModal = true"
+          :data-testid="`${props.dataTestid}-ContentBtns-Accessory`"
           >Принадлежность</YButton
         >
-        <YButton disabled type="outline" size="small"
+        <YButton
+          disabled
+          type="outline"
+          size="small"
+          :data-testid="`${props.dataTestid}-ContentBtns-SeeVersion`"
           >Просмотреть другие версии документа
         </YButton>
       </div>
 
-      <div class="file-modal__info">
-        <h4 class="file-modal__info__title">Детальная информация</h4>
-        <div class="file-modal__info__block">
+      <div
+        class="file-modal__info"
+        :data-testid="`${props.dataTestid}-ContentBtns-FileInfo`"
+      >
+        <h4
+          class="file-modal__info__title"
+          :data-testid="`${props.dataTestid}-FileInfo-Title`"
+        >
+          Детальная информация
+        </h4>
+        <div
+          class="file-modal__info__block"
+          :data-testid="`${props.dataTestid}-FileModalInfo-Block`"
+        >
           <YButton
             type="secondary"
             size="small"
             class="file-modal__info__editing"
             @click="state.isEdit = true"
+            :data-testid="`${props.dataTestid}-FileModalInfo-Editor`"
             v-if="!state.isEdit && props.editable && state.hasAccess"
           >
             Редактировать
@@ -71,11 +131,18 @@
               <YIcon width="16" height="16" name="editing" />
             </template>
           </YButton>
-          <div v-else></div>
-          <div class="file-modal__info__block__parameters first">
+          <div
+            :data-testid="`${props.dataTestid}-FileModalInfo-Empty`"
+            v-else
+          ></div>
+          <div
+            class="file-modal__info__block__parameters first"
+            :data-testid="`${props.dataTestid}-FileModalInfo-Note`"
+          >
             <label
               class="file-modal__info__block__parameters__label file-modal__info__block__parameters__label_black"
               for="description"
+              :data-testid="`${props.dataTestid}-Note-Label`"
               >Примечание:
             </label>
             <YTextarea
@@ -86,42 +153,72 @@
               maxlength="250"
               cols="30"
               rows="10"
+              :data-testid="`${props.dataTestid}-Note-Textarea`"
               v-model="state.description"
               :placeholder="state.isEdit ? 'Введите примечание' : 'Отсутствует'"
             />
           </div>
 
-          <div class="file-modal__info__block__parameters">
-            <label class="file-modal__info__block__parameters__label" for="ava"
+          <div
+            class="file-modal__info__block__parameters"
+            :data-testid="`${props.dataTestid}-Parameters`"
+          >
+            <label
+              class="file-modal__info__block__parameters__label"
+              :data-testid="`${props.dataTestid}-Parameters-Main`"
+              for="ava"
               >Главный:
             </label>
             <span
               v-if="!state.isEdit"
               class="file-modal__info__block__parameters__span"
+              :data-testid="`${props.dataTestid}-Parameters-Ava`"
               >{{ state.ava ? 'Да' : 'Нет' }}
             </span>
-            <YCheckbox v-else size="big" id="ava" v-model="state.ava" />
+            <YCheckbox
+              v-else
+              size="big"
+              id="ava"
+              v-model="state.ava"
+              :data-testid="`${props.dataTestid}-Parameters-CheckboxAva`"
+            />
           </div>
-          <div class="file-modal__info__block__parameters">
-            <label class="file-modal__info__block__parameters__label"
+          <div
+            class="file-modal__info__block__parameters"
+            :data-testid="`${props.dataTestid}-Parameters-Block`"
+          >
+            <label
+              class="file-modal__info__block__parameters__label"
+              :data-testid="`${props.dataTestid}-Parameters-Version`"
               >Версия:
             </label>
-            <span v-if="!state.isEdit">{{ state.version || '-' }}</span>
+            <span
+              :data-testid="`${props.dataTestid}-Edit-Version`"
+              v-if="!state.isEdit"
+              >{{ state.version || '-' }}</span
+            >
             <YInputNumber
               v-else
               id="version"
               class="initial basefile__modal-inputs__number"
               v-model="state.version"
+              :data-testid="`${props.dataTestid}-InputNumber`"
               :min="props.parametrs.version"
             />
           </div>
-          <div class="file-modal__info__block__parameters">
-            <label class="file-modal__info__block__parameters__label"
+          <div
+            class="file-modal__info__block__parameters"
+            :data-testid="`${props.dataTestid}-Parameters-Responsible`"
+          >
+            <label
+              class="file-modal__info__block__parameters__label"
+              :data-testid="`${props.dataTestid}-ParametersResponsible-Label`"
               >Ответственный:
             </label>
             <span
               class="file-modal__info__block__parameters__span"
               v-if="!state.isEdit"
+              :data-testid="`${props.dataTestid}-ParametersResponsible-Name`"
               >{{ state.responsibleName || '-' }}</span
             >
             <YSelectFilter
@@ -130,15 +227,25 @@
               :default-option="defaultOptionResponsible"
               title="Ответственный:"
               @change="selectUser"
+              :data-testid="`${props.dataTestid}-SelectFilter`"
               class="file-modal__info__block__parameters__responsible"
             />
           </div>
-          <div class="file-modal__info__block__parameters">
-            <label class="file-modal__info__block__parameters__label">
+          <div
+            class="file-modal__info__block__parameters"
+            :data-testid="`${props.dataTestid}-Parameters-Block`"
+          >
+            <label
+              class="file-modal__info__block__parameters__label"
+              :data-testid="`${props.dataTestid}-Parameters-File`"
+            >
               Файл:
             </label>
 
-            <span v-if="!state.isEdit">
+            <span
+              v-if="!state.isEdit"
+              :data-testid="`${props.dataTestid}-ParametersFile-Name`"
+            >
               {{ state.name + '.' + state.typeFile.name }}
             </span>
             <YInput
@@ -154,30 +261,54 @@
                   ? 'Такое наименование уже существует'
                   : 'Введите наименование'
               "
-              @update:model-value="checkUniqueName"
+              @update:modelValue="checkUniqueName"
+              :data-testid="`${props.dataTestid}-ParametersFile-Input`"
               required
             />
           </div>
-          <div class="file-modal__info__block__parameters">
-            <label class="file-modal__info__block__parameters__label"
+          <div
+            class="file-modal__info__block__parameters"
+            :data-testid="`${props.dataTestid}-Parameters-Block`"
+          >
+            <label
+              class="file-modal__info__block__parameters__label"
+              :data-testid="`${props.dataTestid}-ParametersBlock-Type`"
               >Тип:
             </label>
-            <span v-if="!state.isEdit">{{ state.typeDocument || '-' }}</span>
+            <span
+              :data-testid="`${props.dataTestid}-ParametersBlock-TypeDocument`"
+              v-if="!state.isEdit"
+              >{{ state.typeDocument || '-' }}</span
+            >
             <YDropdown
               class="file-modal__info__block__select-type"
               v-else
               id="type"
+              :data-testid="`${props.dataTestid}-ParametersBlock-Dropdown`"
               :options="Object.values(state.fileTypeMap)"
               @change="item => (state.typeDocument = item)"
               :default-option="state.typeDocument"
             />
           </div>
 
-          <div v-if="state.isEdit" class="file-modal__info__block__buttons">
-            <YButton type="secondary" size="little" @click="handleCancelEdit"
+          <div
+            v-if="state.isEdit"
+            class="file-modal__info__block__buttons"
+            :data-testid="`${props.dataTestid}-FileModalInfoBlock-Buttons`"
+          >
+            <YButton
+              type="secondary"
+              size="little"
+              @click="handleCancelEdit"
+              :data-testid="`${props.dataTestid}-FileModalInfoBlock-Cancel`"
               >Отмена
             </YButton>
-            <YButton size="little" @click="update">Сохранить</YButton>
+            <YButton
+              size="little"
+              @click="update"
+              :data-testid="`${props.dataTestid}-FileModalInfoBlock-Save`"
+              >Сохранить</YButton
+            >
           </div>
         </div>
       </div>
@@ -188,14 +319,19 @@
       class="editor__information-accessory"
       :open="state.accessoryModal"
       @close="state.accessoryModal = false"
+      :data-testid="`${props.dataTestid}-Accessory`"
     >
-      <NodeTable :file="state.accessory" />
+      <NodeTable
+        :file="state.accessory"
+        :data-testid="`${props.dataTestid}-Accessory-NodeTable`"
+      />
     </YDialog>
     <ModalHistoryAction
       v-if="state.historyModal"
       @close="state.historyModal = false"
       :type="ActionEntityTypes.document"
       :object-id="state.id"
+      :data-testid="`${props.dataTestid}-ModalHistoryAction`"
       :name="state.historyActionName"
     />
   </YModal>
@@ -228,7 +364,8 @@ const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const filesStore = useFilesStore();
 const props = withDefaults(defineProps<IModalOpenFileProps>(), {
-  editable: false
+  editable: false,
+  dataTestid: 'ModalOpenFile'
 });
 
 const printableFormats = [
@@ -429,7 +566,7 @@ const setState = async () => {
   state.responsibleName = props.parametrs.responible_user?.login;
 
   state.accessory = file;
-  await usersStore.getAllUsers({ light: true, checkedCache: false });
+  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   defaultOptionResponsible.value = state.getUsers.find(
     val => val.id === state.responsibleUserId
   )?.login;
@@ -451,16 +588,19 @@ onMounted(() => {
 .file-modal {
   min-height: 100vh;
 }
+
 section.file-modal__content {
   padding: 30px 30px 64px 30px;
   display: grid;
   gap: 15px;
+
   & h3.file-modal__content__title {
     margin: 0;
     font-size: 20px;
     font-weight: bold;
   }
 }
+
 .file-modal__content__btns {
   display: grid;
   grid-auto-flow: column;
@@ -471,14 +611,17 @@ section.file-modal__content {
     gap: 10px;
   }
 }
+
 .file-modal__content__file-name {
   display: flex;
   column-gap: 10px;
   justify-content: start;
+
   & .file-modal__content__file-name__title {
     color: var(--grey6);
     font-size: 18px;
   }
+
   & .file-modal__content__file-name__content {
     color: var(--text-black);
     width: 630px;
@@ -487,26 +630,31 @@ section.file-modal__content {
     text-overflow: ellipsis;
   }
 }
+
 .file-modal__info {
   & .file-modal__info__title {
     font-size: 20px;
     margin: 5px 0 15px;
     font-weight: normal;
   }
+
   & .file-modal__info__block__buttons {
     display: flex;
     justify-content: center;
     gap: 7px;
     margin-top: 3px;
   }
+
   :deep(.secondary-yui-kit) {
     background-color: var(--white);
   }
 }
+
 :deep(.file-modal__info .button-yui-kit) {
   min-height: 30px;
   padding: 6.5px 12.5px;
 }
+
 .file-modal__info__block {
   width: 698px;
   display: grid;
@@ -514,10 +662,12 @@ section.file-modal__content {
   padding: 10px 25px 25px 25px;
   border-radius: 15px;
   background-color: var(--blue9);
+
   & .file-modal__info__editing {
     justify-self: end;
   }
 }
+
 .file-modal__info__block__select-type {
   --width: 487px;
 }
@@ -536,6 +686,7 @@ section.file-modal__content {
     max-height: 220px;
   }
 }
+
 .file-modal__info__block__parameters {
   display: grid;
   grid-template-columns: 0.1fr 0.9fr;
@@ -548,32 +699,40 @@ section.file-modal__content {
   &.first {
     margin-bottom: 10px;
   }
+
   & .file-modal__info__block__parameters__label {
     width: 161px;
     margin: 0;
+
     &:not(.file-modal__info__block__parameters__label_black) {
       color: var(--text-grey);
     }
+
     &.file-modal__info__block__parameters__label_black {
       color: var(--text-black);
       align-self: start;
     }
+
     font-size: 16px;
     font-weight: normal;
   }
+
   & .file-modal__info__block__parameters__span {
     color: var(--text-black);
   }
 }
+
 .file-modal__info__editing {
   padding-top: 6.5px;
   padding-bottom: 6.5px;
 }
+
 .file-modal__content__picture,
 :deep(.picture-yui-kit__caption) {
   width: 698px;
   height: 496px;
 }
+
 .file-modal__content__picture {
   margin: 0;
 }

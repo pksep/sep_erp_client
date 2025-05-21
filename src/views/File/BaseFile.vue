@@ -137,6 +137,7 @@ const banned = async (): Promise<void> => {
 
   showMessage('', result.message, result.type);
   state.banDialogOpen = false;
+  state.isDisabled = true;
 };
 
 const changeBannedFilterType = (val: FileCategory | null): void => {

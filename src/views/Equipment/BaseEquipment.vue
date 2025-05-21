@@ -2,7 +2,7 @@
   <main>
     <h3>База Оборудования</h3>
     <TableEquipmentList />
-    <div class="action-btns" v-if="state.hasAccess">
+    <div class="action-btns" v-if="state.hasAcess">
       <YButton size="small" @click="$router.push({ path: '/equipment/add' })">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
@@ -11,7 +11,7 @@
       </YButton>
       <YButton
         size="small"
-        :disabled="!state.equipment"
+        :disabled="!state.isSelected"
         @click="
           $router.push({ path: `/equipment/edit/true/${state.equipment.id}` })
         "
@@ -23,7 +23,7 @@
       </YButton>
       <YButton
         size="small"
-        :disabled="!state.equipment"
+        :disabled="!state.isSelected"
         @click="
           $router.push({ path: `/equipment/edit/false/${state.equipment.id}` })
         "
@@ -33,7 +33,7 @@
         </template>
         Редактировать
       </YButton>
-      <YButton size="small" :disabled="!state.equipment" @click="openBan">
+      <YButton size="small" :disabled="!state.isSelected" @click="openBan">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="archive" />
         </template>
@@ -42,14 +42,14 @@
     </div>
   </main>
   <BanDialog
-    :dialog-open="state.banDialogOpen"
+    :dialogOpen="state.banDialogOpen"
     :name="state.equipment?.name"
     @ban="banned"
   />
 </template>
 
 <script setup lang="ts">
-import { computed, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useAuthStore } from '@/stores/auth';
 import TableEquipmentList from '@/components/Equipment/TableEquipmentList';
@@ -58,11 +58,19 @@ import BanDialog from '@/UI/BanDialog';
 const authStore = useAuthStore();
 const equipmentStore = useEquipmentStore();
 const state = reactive({
+  loader: false,
+  itemFiles: null,
+  showFile: false,
+  showProviders: false,
   banDialogOpen: false,
-  hasAccess: computed(() =>
+  isSelected: false,
+
+  hasAcess: computed(() =>
     authStore.hasRoleAccess('baseEquipment', 'changeEverything')
   ),
-  equipment: computed(() => equipmentStore.equipment)
+
+  equipment: computed(() => equipmentStore.equipment),
+  getAuth: computed(() => authStore.getAuth)
 });
 
 const openBan = (): void => {
@@ -73,7 +81,15 @@ const banned = async (): Promise<void> => {
   if (!state.equipment) return;
   await equipmentStore.banEquipment(state.equipment.id);
   state.banDialogOpen = false;
+  state.isSelected = false;
 };
+
+watch(
+  () => state.equipment,
+  () => {
+    if (state.equipment) state.isSelected = true;
+  }
+);
 </script>
 
 <style scoped>

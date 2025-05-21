@@ -191,9 +191,7 @@ const emits = defineEmits(['close', 'update']);
 const closeModal = () => {
   state.openModal = false;
 
-  setTimeout(() => {
-    emits('close');
-  }, 100);
+  emits('close');
 };
 
 const sortFirstRequisites = (): void => {
