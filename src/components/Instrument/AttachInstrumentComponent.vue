@@ -2,8 +2,10 @@
   <div class="attach-company-component">
     <div class="table-yui-kit__border" v-if="state.obj.companies?.length">
       <table class="table-yui-kit">
-        <col />
-        <col width="50px" />
+        <colgroup>
+          <col />
+          <col width="50px" />
+        </colgroup>
 
         <thead class="table-yui-kit__thead">
           <tr class="table-yui-kit__tr">
@@ -55,6 +57,7 @@
     </YButton>
 
     <SelectAttachmentModal
+      v-if="state.showSelectCompanyModal"
       :open="state.showSelectCompanyModal"
       :list="state.obj.companies"
       @response="unmountCompaniesModal"
@@ -189,10 +192,8 @@ table.table-yui-kit tr.table-yui-kit__tr {
   }
 }
 
-:deep(
-    table.table-yui-kit tr.table-yui-kit__tr:hover,
-    table.table-yui-kit tr.table-yui-kit__tr.active
-  ) {
+table.table-yui-kit tr.table-yui-kit__tr:hover,
+table.table-yui-kit tr.table-yui-kit__tr.active {
   background-color: transparent;
 }
 
@@ -202,7 +203,6 @@ table.table-yui-kit tr.table-yui-kit__tr {
 
 :deep(table fieldset.input-yui-kit) {
   height: 32px;
-  --background: var(--blue18);
 }
 
 :deep(table fieldset.input-yui-kit .input-yui-kit__input) {
