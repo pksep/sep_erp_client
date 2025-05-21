@@ -471,4 +471,8 @@ button.modal-worker__button {
 .modal-worker__copy {
   cursor: pointer;
 }
+
+:deep(.modal-worker__copy:hover path) {
+  fill: var(--blue1);
+}
 </style>
