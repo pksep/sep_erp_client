@@ -15,13 +15,7 @@
       </div>
     </div>
 
-    <div class="header__search" data-testid="Header-Search">
-      <YSearch
-        show-history
-        placeholder="Поиск"
-        data-testid="Header-Search-Input"
-      />
-    </div>
+    <HeaderSearch />
     <div class="header__user-menu" data-testid="Header-UserMenu">
       <YButton
         v-if="false"
@@ -64,6 +58,7 @@ import { computed, onBeforeUnmount, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
 import i18n from '@/langs/config';
+import HeaderSearch from '@/UI/HeaderSearch.vue';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -140,13 +135,6 @@ onBeforeUnmount(() => clearInterval(idInterval()));
   gap: 6.5px;
   align-items: center;
   cursor: pointer;
-}
-
-.header__search {
-  width: 533px;
-  & div.search-yui-kit {
-    height: 40px !important;
-  }
 }
 
 .header__user-menu {

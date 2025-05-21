@@ -5,6 +5,12 @@ const PATH_TO_SERVER = import.meta.env.PROD
 const PATH_TO_SOCKET = `${import.meta.env.VITE_PATH_TO_SOCKET}/`;
 const PATH_TO_FILE_CDN = `${import.meta.env.VITE_PATH_TO_FILE_CDN}/`;
 const PATH_TO_SOLIDWORKS = `${import.meta.env.VITE_PATH_TO_SOLIDWORKS}`;
+const TYPESENSE_HOST = `${import.meta.env.VITE_TYPESENSE_HOST}`;
+const TYPESENSE_PORT = import.meta.env.VITE_TYPESENSE_PORT;
+const TYPESENSE_PROTOCOL = `${import.meta.env.VITE_TYPESENSE_PROTOCOL}`;
+const TYPESENSE_API_KEY = `${import.meta.env.VITE_TYPESENSE_API_KEY}`;
+const TYPESENSE_TIMEOUT_SECONDS = import.meta.env
+  .VITE_TYPESENSE_TIMEOUT_SECONDS;
 
 console.debug('import.meta.env.PROD: ', import.meta.env.PROD);
 console.debug('PATH_TO_SERVER: ', PATH_TO_SERVER);
@@ -12,6 +18,15 @@ console.debug('PATH_TO_SOCKET: ', PATH_TO_SOCKET);
 console.debug('PATH_TO_FILE_CDN: ', PATH_TO_FILE_CDN);
 console.debug('PATH_TO_SOLIDWORKS', PATH_TO_SOLIDWORKS);
 
-export { PATH_TO_SOCKET, PATH_TO_FILE_CDN, PATH_TO_SOLIDWORKS };
+export {
+  PATH_TO_SOCKET,
+  PATH_TO_FILE_CDN,
+  PATH_TO_SOLIDWORKS,
+  TYPESENSE_HOST,
+  TYPESENSE_PORT,
+  TYPESENSE_PROTOCOL,
+  TYPESENSE_API_KEY,
+  TYPESENSE_TIMEOUT_SECONDS
+};
 
 export default PATH_TO_SERVER;
