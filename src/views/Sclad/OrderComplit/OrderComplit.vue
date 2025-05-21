@@ -6,7 +6,10 @@
 
     <template #default>
       <main class="order-complect__main">
-        <OrderComplitTable class="order-complect__table" />
+        <OrderComplitTable
+          :sh-complits="state.getShComplits"
+          class="order-complect__table"
+        />
       </main>
     </template>
   </BasePage>
@@ -355,5 +358,16 @@ const callPagination = event => {
 }
 .pretable > table {
   width: 1100px;
+}
+
+/* //// */
+
+.order-complect {
+}
+.order-complect__main {
+}
+
+.order-complect__table {
+  max-height: calc(100vh - 260px);
 }
 </style>

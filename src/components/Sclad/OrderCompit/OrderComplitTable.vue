@@ -55,40 +55,59 @@
     </template>
 
     <template #search>
-      <YSearch class="order-complit-table__search" />
+      <YSearch
+        class="order-complit-table__search"
+        :placeholder="$t('orderComplit.table.search.placeholder')"
+      />
     </template>
 
     <template #body>
-      <YTableRowNew class="order-complit-table__row-table">
+      <YTableRowNew
+        v-for="(shComplit, idx) in shComplits"
+        :key="shComplit.id"
+        class="order-complit-table__row-table"
+      >
         <td class="order-complit-table__table-td" colspan="4">
           <table class="order-complit-table__table">
-            <YTableRowNew class="order-complit-table__row">
-              <YTableTd
-                class="order-complit-table__td order-complit-table__cell_popover"
-              >
-                <div class="order-complit-table__wrapper">
-                  <YPopover class="order-complit-table__popover" />
-                </div>
-              </YTableTd>
+            <tbody>
+              <YTableRowNew class="order-complit-table__row">
+                <YTableTd
+                  class="order-complit-table__td order-complit-table__cell_popover"
+                >
+                  <div class="order-complit-table__wrapper">
+                    <YPopover class="order-complit-table__popover" />
+                  </div>
+                </YTableTd>
 
-              <YTableTd
-                class="order-complit-table__td order-complit-table__cell_number"
-              />
+                <YTableTd
+                  class="order-complit-table__td order-complit-table__cell_number"
+                >
+                  {{ idx + 1 }}
+                </YTableTd>
 
-              <YTableTd
-                class="order-complit-table__td order-complit-table__cell_shipment-date"
-              />
+                <YTableTd
+                  class="order-complit-table__td order-complit-table__cell_shipment-date"
+                >
+                  {{ shComplit.date_shipments_fakt }}
+                </YTableTd>
 
-              <YTableTd
-                class="order-complit-table__td order-complit-table__cell_number-shipment"
-              />
-            </YTableRowNew>
+                <YTableTd
+                  class="order-complit-table__td order-complit-table__cell_number-shipment"
+                >
+                  {{ shComplit.number_complit }}
+                </YTableTd>
+              </YTableRowNew>
+            </tbody>
           </table>
         </td>
 
         <td class="order-complit-table__table-td" colspan="5">
           <table class="order-complit-table__table">
-            <YTableRowNew class="order-complit-table__row">
+            <YTableRowNew
+              v-for="shipment in shComplit.shipments"
+              :key="shipment.id"
+              class="order-complit-table__row"
+            >
               <YTableTd
                 class="order-complit-table__td order-complit-table__cell_popover"
               >
@@ -121,9 +140,13 @@
 </template>
 
 <script setup lang="ts">
+import { IOrderComplitTableProps } from '@/components/Sclad/OrderCompit/interface';
+
 defineOptions({
   name: 'OrderComplitTable'
 });
+
+defineProps<IOrderComplitTableProps>();
 </script>
 
 <style scoped>
@@ -169,6 +192,12 @@ defineOptions({
 }
 
 .order-complit-table__row {
+  height: 100%;
+  transition: all 0.2s ease;
+}
+
+.order-complit-table__row:hover {
+  background-color: #d1e3ff;
 }
 
 .order-complit-table__table-td {
@@ -183,12 +212,19 @@ defineOptions({
 .order-complit-table__table {
   width: 100%;
   border: none;
+  height: 100%;
+  border-bottom: 0;
+
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
 .order-complit-table__td {
+  height: 100%;
+  --td-vertical-padding: 11.25px;
 }
 
-:deep(.order-complit-table__table-td .table-td.order-complit-table__td) {
+:deep(.table__body .table-row .order-complit-table__table-td) {
   border-bottom: none;
 }
 
