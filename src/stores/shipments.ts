@@ -17,6 +17,7 @@ import {
   ModelShipments,
   ShipmentsListPaginationResponseDto
 } from '@sep-erp-server/zod-shared';
+import { getDateForRequest } from '@/utils/date/get-date-for-request';
 
 export const useShipmentStore = defineStore('shipments', {
   state: () => ({
@@ -142,19 +143,14 @@ export const useShipmentStore = defineStore('shipments', {
         ...data
       };
 
-      const startDate = new Date(data.date_range?.start || '1970-01-01');
-      const endDate = new Date(data.date_range?.end || '2100-12-31');
-
-      const localStart = new Date(
-        startDate.getTime() - startDate.getTimezoneOffset() * 60000
+      const startDate = getDateForRequest(
+        data.date_range?.start || '1970-01-01'
       );
-      const localEnd = new Date(
-        endDate.getTime() - endDate.getTimezoneOffset() * 60000
-      );
+      const endDate = getDateForRequest(data.date_range?.end || '2100-12-31');
 
       formattedData.date_range = {
-        start: localStart.toISOString().slice(0, -1),
-        end: localEnd.toISOString().slice(0, -1)
+        start: startDate,
+        end: endDate
       };
 
       const res = await Req(`api/shipments/pagination`, {

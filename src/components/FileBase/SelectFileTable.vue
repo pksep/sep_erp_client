@@ -1,40 +1,94 @@
 <template>
-  <div class="select_file_table">
-    <div class="table-yui-kit__border table-yui-kit-with-scroll">
-      <table ref="tableRef" class="table-yui-kit">
-        <thead class="table-yui-kit__thead table-file-head">
-          <tr class="table-yui-kit__tr">
+  <div class="select_file_table" :data-testid="props.dataTestid">
+    <div
+      class="table-yui-kit__border table-yui-kit-with-scroll"
+      :data-testid="`${props.dataTestid}-Table-Border`"
+    >
+      <table
+        ref="tableRef"
+        class="table-yui-kit"
+        :data-testid="`${props.dataTestid}-Table`"
+      >
+        <thead
+          class="table-yui-kit__thead table-file-head"
+          :data-testid="`${props.dataTestid}-Table-Thead`"
+        >
+          <tr
+            class="table-yui-kit__tr"
+            :data-testid="`${props.dataTestid}-Thead-TableRow`"
+          >
             <th
               class="table-yui-kit__th colored table-yui-kit__center"
               width="52px"
+              :data-testid="`${props.dataTestid}-Thead-Checkbox`"
             >
-              <div class="table-yui-kit__warpper">
+              <div
+                class="table-yui-kit__warpper"
+                :data-testid="`${props.dataTestid}-Checkbox-Wrapper`"
+              >
                 <YCheckbox
                   size="small"
                   @update:modelValue="checked => checkFileAll(checked)"
                   :modelValue="isCheckedAll()"
+                  :data-testid="`${props.dataTestid}-Thead-Checkbox`"
                 />
               </div>
             </th>
 
-            <th class="table-yui-kit__th colored" width="68px">№</th>
+            <th
+              :data-testid="`${props.dataTestid}-Thead-Number`"
+              class="table-yui-kit__th colored"
+              width="68px"
+            >
+              №
+            </th>
 
-            <th class="table-yui-kit__th colored" width="104px">Тип</th>
+            <th
+              class="table-yui-kit__th colored"
+              width="104px"
+              :data-testid="`${props.dataTestid}-Thead-Type`"
+            >
+              Тип
+            </th>
 
-            <th class="table-yui-kit__th colored" width="395px">
+            <th
+              class="table-yui-kit__th colored"
+              width="395px"
+              :data-testid="`${props.dataTestid}-Thead-Name`"
+            >
               Наименование
             </th>
 
-            <th class="table-yui-kit__th colored" width="104px">Дата</th>
+            <th
+              class="table-yui-kit__th colored"
+              width="104px"
+              :data-testid="`${props.dataTestid}-Thead-Date`"
+            >
+              Дата
+            </th>
 
-            <th class="table-yui-kit__th colored" width="206px">Примечание</th>
+            <th
+              class="table-yui-kit__th colored"
+              width="206px"
+              :data-testid="`${props.dataTestid}-Thead-Note`"
+            >
+              Примечание
+            </th>
           </tr>
-          <tr class="table-yui-kit__tr">
-            <td colspan="6" class="table-yui-kit__td table-yui-kit__td-search">
+          <tr
+            class="table-yui-kit__tr"
+            :data-testid="`${props.dataTestid}-TableRow-Search`"
+          >
+            <td
+              colspan="6"
+              class="table-yui-kit__td table-yui-kit__td-search"
+              :data-testid="`${props.dataTestid}-TableCell-Search`"
+            >
               <YSearch
                 placeholder="Поиск по наименованию"
                 v-model="state.searchData"
                 show-history
+                :data-testid="`${props.dataTestid}-Search`"
               />
             </td>
           </tr>
@@ -44,11 +98,11 @@
           class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
           ref="tbodyRef"
           @scroll="e => nextTick(() => callPagination(e))"
+          :data-testid="`${props.dataTestid}-Tbody`"
         >
           <tr
             v-for="(file, inx) in state.documents"
             :key="file.id"
-            class="table-yui-kit__tr"
             @dblclick="dbEvent(file)"
             @click="
               () =>
@@ -57,45 +111,75 @@
                   !state.checkedDocuments.some(p => p.id === file.id)
                 )
             "
-            :class="{
-              ban: file.ban,
-              ava: file.ava
-            }"
+            :class="['table-yui-kit__tr', { ban: file.ban, ava: file.ava }]"
+            :data-testid="`${props.dataTestid}-Tbody-TableRow${file.id}`"
           >
             <td
               class="table-yui-kit__td center"
               width="52px"
               @dblclick.stop
               @click.stop
+              :data-testid="`${props.dataTestid}-Tbody-Checkbox${file.id}`"
             >
-              <div class="table-yui-kit__warpper">
+              <div
+                class="table-yui-kit__warpper"
+                :data-testid="`${props.dataTestid}-Checkbox-Wrapper${file.id}`"
+              >
                 <YCheckbox
                   size="small"
                   @update:modelValue="checked => checkFile(file, checked)"
                   :modelValue="
                     state.checkedDocuments.some(p => p.id === file.id)
                   "
+                  :data-testid="`${props.dataTestid}-Checkbox${file.id}`"
                 />
               </div>
             </td>
 
-            <td class="table-yui-kit__td center" width="68px">{{ inx + 1 }}</td>
+            <td
+              class="table-yui-kit__td center"
+              width="68px"
+              :data-testid="`${props.dataTestid}-Number${file.id}`"
+            >
+              {{ inx + 1 }}
+            </td>
 
-            <td class="table-yui-kit__td" width="104px">{{ file.type }}</td>
+            <td
+              class="table-yui-kit__td"
+              width="104px"
+              :data-testid="`${props.dataTestid}-Type${file.id}`"
+            >
+              {{ file.type }}
+            </td>
 
-            <td class="table-yui-kit__td table-yui-kit__td-left" width="395px">
+            <td
+              class="table-yui-kit__td table-yui-kit__td-left"
+              width="395px"
+              :data-testid="`${props.dataTestid}-Name${file.id}`"
+            >
               {{ file.name }}
             </td>
 
-            <td class="table-yui-kit__td" width="104px">
+            <td
+              class="table-yui-kit__td"
+              width="104px"
+              :data-testid="`${props.dataTestid}-Date${file.id}`"
+            >
               {{ file.updatedAt ? getDateRevers(file.updatedAt) : '...' }}
             </td>
 
-            <td class="table-yui-kit__td table-yui-kit__td-left" width="206px">
+            <td
+              class="table-yui-kit__td table-yui-kit__td-left"
+              width="206px"
+              :data-testid="`${props.dataTestid}-Description${file.id}`"
+            >
               {{ file.description }}
             </td>
           </tr>
-          <tr class="table-yui-kit__empty"></tr>
+          <tr
+            class="table-yui-kit__empty"
+            :data-testid="`${props.dataTestid}-EmptyRow`"
+          ></tr>
         </tbody>
       </table>
     </div>
@@ -107,7 +191,8 @@ import { reactive, ref, nextTick, watch, onMounted } from 'vue';
 import { ITableDocumentProps } from '@/components/FileBase/interfaces/interfaces';
 
 const props = withDefaults(defineProps<ITableDocumentProps>(), {
-  documents: () => []
+  documents: () => [],
+  dataTestid: 'SelectFileTable'
 });
 const emit = defineEmits(['dbPushFile', 'keySearch', 'pagination', 'select']);
 
@@ -243,6 +328,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
   & td.table-yui-kit__td-search {
     border-bottom: 0.5px solid #e0e0e0 !important;
   }
+
   &:hover,
   &.active {
     cursor: pointer;
@@ -254,12 +340,15 @@ table.table-yui-kit tr.table-yui-kit__tr {
   &.ava:hover {
     background-color: #ffebc1 !important;
   }
+
   &.ava.active {
     background-color: #ffebc1 !important;
   }
+
   &.ban:hover {
     background-color: #ffd3ca !important;
   }
+
   &.ban.active {
     background-color: #ffd3ca !important;
   }
@@ -289,6 +378,7 @@ table.table-yui-kit {
 
 .table-yui-kit__center {
   vertical-align: center;
+
   & .checkbox-yui-kit {
     margin-top: 7px;
   }

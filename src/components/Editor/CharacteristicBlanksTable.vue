@@ -1,24 +1,77 @@
 <template>
-  <div class="editor__specification-characteristic__table">
-    <h3 class="editor__specification-headings">{{ props.title }}</h3>
-    <div class="table-yui-kit__border">
-      <table class="table-yui-kit">
-        <thead>
-          <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="45%">Наименование</th>
-            <th class="table-yui-kit__th colored" width="20%">ЕИ</th>
-            <th class="table-yui-kit__th colored" width="25%">Значение</th>
-            <th class="table-yui-kit__th colored" width="10%"></th>
+  <div
+    class="editor__specification-characteristic__table"
+    :data-testid="props.dataTestid"
+  >
+    <h3
+      :data-testid="`${props.dataTestid}-Title`"
+      class="editor__specification-headings"
+    >
+      {{ props.title }}
+    </h3>
+    <div
+      class="table-yui-kit__border"
+      :data-testid="`${props.dataTestid}-Table-Border`"
+    >
+      <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
+        <thead :data-testid="`${props.dataTestid}-Table-Thead`">
+          <tr
+            class="table-yui-kit__tr"
+            :data-testid="`${props.dataTestid}-Thead-TableRow`"
+          >
+            <th
+              class="table-yui-kit__th colored"
+              width="45%"
+              :data-testid="`${props.dataTestid}-Thead-Name`"
+            >
+              Наименование
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="20%"
+              :data-testid="`${props.dataTestid}-Thead-Ez`"
+            >
+              ЕИ
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="25%"
+              :data-testid="`${props.dataTestid}-Thead-Znach`"
+            >
+              Значение
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="10%"
+              :data-testid="`${props.dataTestid}-Thead-Recycle`"
+            ></th>
           </tr>
         </thead>
-        <tbody>
-          <tr class="table-yui-kit__tr">
-            <td class="table-yui-kit__td left">Материал заготовки</td>
-            <td class="table-yui-kit__td">шт</td>
-            <td class="table-yui-kit__td">
+        <tbody :data-testid="`${props.dataTestid}-Tbody`">
+          <tr
+            class="table-yui-kit__tr"
+            :data-testid="`${props.dataTestid}-Tbody-TableRow`"
+          >
+            <td
+              class="table-yui-kit__td left"
+              :data-testid="`${props.dataTestid}-Tbody-MaterialZag`"
+            >
+              Материал заготовки
+            </td>
+            <td
+              class="table-yui-kit__td"
+              :data-testid="`${props.dataTestid}-Tbody-MaterialZagUnit`"
+            >
+              шт
+            </td>
+            <td
+              class="table-yui-kit__td"
+              :data-testid="`${props.dataTestid}-Tbody-SelectedMaterialName`"
+            >
               <span
                 v-if="state.selectedMaterial"
                 class="characteristic__table-span"
+                :data-testid="`${props.dataTestid}-SelectedMaterialName-Text`"
                 @click="openInformationModal(state.selectedMaterial)"
               >
                 {{ state.selectedMaterial?.name }}
@@ -28,32 +81,52 @@
                 type="secondary"
                 size="small"
                 class="characteristic__table-td__button"
+                :data-testid="`${props.dataTestid}-SelectedMaterialName-Set`"
                 @click="state.showMaterialListModal = true"
               >
                 Задать
               </YButton>
             </td>
-            <td class="table-yui-kit__td">
+            <td
+              class="table-yui-kit__td"
+              :data-testid="`${props.dataTestid}-Selected-Reset`"
+            >
               <YButton
                 size="small"
                 class="characteristic__button-choose-modal"
                 type="secondary"
                 @click="getClearMaterial"
                 :disabled="!state.selectedMaterial"
+                :data-testid="`${props.dataTestid}-SelectedMaterialName-Reset`"
               >
                 <YIcon name="reset" />
               </YButton>
             </td>
           </tr>
-          <tr class="table-yui-kit__tr">
-            <td class="table-yui-kit__td left">
+          <tr
+            class="table-yui-kit__tr"
+            :data-testid="`${props.dataTestid}-Tbody-MaterialZagZam`"
+          >
+            <td
+              class="table-yui-kit__td left"
+              :data-testid="`${props.dataTestid}-MaterialZagZam-Title`"
+            >
               {{ 'Материал заготовки(Заменитель)' }}
             </td>
-            <td class="table-yui-kit__td">шт</td>
-            <td class="table-yui-kit__td">
+            <td
+              class="table-yui-kit__td"
+              :data-testid="`${props.dataTestid}-MaterialZagZam-Unit`"
+            >
+              шт
+            </td>
+            <td
+              class="table-yui-kit__td"
+              :data-testid="`${props.dataTestid}-MaterialZagZam-Name`"
+            >
               <span
                 v-if="state.selectedZamMaterial"
                 class="characteristic__table-span"
+                :data-testid="`${props.dataTestid}-MaterialZagZamName-Text`"
                 @click="openInformationModal(state.selectedZamMaterial)"
               >
                 {{ state.selectedZamMaterial?.name }}
@@ -63,20 +136,28 @@
                 type="secondary"
                 size="small"
                 class="characteristic__table-td__button"
+                :data-testid="`${props.dataTestid}-MaterialZagZamName-Set`"
                 @click="state.showZamMaterialListModal = true"
               >
                 Задать
               </YButton>
             </td>
-            <td class="table-yui-kit__td">
+            <td
+              class="table-yui-kit__td"
+              :data-testid="`${props.dataTestid}-MaterialZagZam-Recycle`"
+            >
               <YButton
                 size="small"
                 class="characteristic__button-choose-modal"
                 type="secondary"
+                :data-testid="`${props.dataTestid}-MaterialZagZam-RecycleButton`"
                 @click="state.showZamMaterialListModal = true"
                 :disabled="!state.selectedZamMaterial"
               >
-                <YIcon name="reset" />
+                <YIcon
+                  name="reset"
+                  :data-testid="`${props.dataTestid}-MaterialZagZam-RecycleIcon`"
+                />
               </YButton>
             </td>
           </tr>
@@ -84,16 +165,28 @@
             class="table-yui-kit__tr"
             v-for="(har, inx) in state.workpieceCharacterization"
             :key="inx"
+            :data-testid="`${props.dataTestid}-TbodyRow-Workpiece${inx}`"
           >
-            <td class="table-yui-kit__td left">
-              <span>
+            <td
+              class="table-yui-kit__td left"
+              :data-testid="`${props.dataTestid}-Tbody-Name${inx}`"
+            >
+              <span :data-testid="`${props.dataTestid}-Tbody-NameText${inx}`">
                 {{ har.name }}
               </span>
             </td>
-            <td class="table-yui-kit__td">
-              <span>{{ har.ez }}</span>
+            <td
+              class="table-yui-kit__td"
+              :data-testid="`${props.dataTestid}-Tbody-Ez${inx}`"
+            >
+              <span :data-testid="`${props.dataTestid}-Tbody-EzText${inx}`">{{
+                har.ez
+              }}</span>
             </td>
-            <td class="table-yui-kit__td">
+            <td
+              class="table-yui-kit__td"
+              :data-testid="`${props.dataTestid}-Tbody-Znach${inx}`"
+            >
               <template v-if="!har.editable">
                 {{ har.znach }}
               </template>
@@ -101,6 +194,7 @@
                 <YInputNumber
                   size="small"
                   class="initial table-input input-number"
+                  :data-testid="`${props.dataTestid}-Tbody-InputNumber${inx}`"
                   v-model="har.znach"
                   @update:modelValue="updateCharacteristic()"
                   :min="0"
@@ -111,6 +205,7 @@
               <YButton
                 size="small"
                 class="characteristic__button-choose-modal"
+                :data-testid="`${props.dataTestid}-Tbody-Reset${inx}`"
                 :disabled="!har.znach?.name"
                 type="secondary"
                 @click="har.znach?.openChooseModal"
@@ -130,6 +225,7 @@
     @unmount="state.showMaterialListModal = false"
     :instan-material="1"
     get-one-material
+    :data-testid="`${props.dataTestid}-ModalBaseMaterial`"
     light
   />
 
@@ -139,6 +235,7 @@
     @unmount="state.showZamMaterialListModal = false"
     :instan-material="1"
     get-one-material
+    :data-testid="`${props.dataTestid}-ModalBaseZamMaterial`"
   />
 
   <ModalMaterialInformation
@@ -146,15 +243,16 @@
     :open-modal="state.selectedMaterialShow"
     :id="state.selectedMaterialIdForInfo"
     @close="closeMaterialInformation"
+    :data-testid="`${props.dataTestid}-ModalBaseMaterialInformation`"
   />
   <BanDialog
-    data-testid="BaseDetals-Dialog-Clear-Material"
     v-if="state.openBanDialog"
     :dialog-open="state.openBanDialog"
     action-word="сбросить материал"
     :name="state.selectedMaterial?.name"
     @ban="clearMaterial"
     @cancel="state.openBanDialog = false"
+    :data-testid="`${props.dataTestid}-BanDialog`"
   />
 </template>
 

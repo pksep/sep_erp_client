@@ -158,6 +158,18 @@
         <template #title> {{ state.modalTitle }}</template>
       </ModalSubtype>
       <ModalConfirm
+        :open="state.isShowConfirmEdit"
+        @unmount-confirm="unmountUpdate"
+        @unmount-close="closeModalEdit"
+      >
+        <template #title>Изменение характеристик</template>
+
+        <template #default>
+          Все измененные характеристики будут изменены и в прикрепленных
+          материалах. Вы уверены, что готовы продолжить?
+        </template>
+      </ModalConfirm>
+      <ModalConfirm
         :open="state.isShowConfirm"
         @unmount-confirm="removeItem"
         @unmount-close="closeModal"
@@ -233,6 +245,22 @@ const isTypeMaterialId = computed<boolean>(() =>
   Boolean(!state.typeMaterialId)
 );
 const isSubtypeId = computed<boolean>(() => Boolean(!state.subtypeId));
+
+const unmountUpdate = async (): Promise<void> => {
+  state.isShowConfirmEdit = false;
+  if (state.typeEntity === MaterialTypeEnity.TYPE) {
+    await materialStore.updateTypeMaterial(state.dataToUpdate);
+    const newValue = state.allTypeMaterials.find(
+      type => type.name === state.dataToUpdate.name
+    );
+
+    state.type = newValue ? newValue : state.selectInstance;
+  } else if (state.typeEntity === MaterialTypeEnity.SUBTYPE) {
+    await materialStore.updateSubtypeMaterial(state.dataToUpdate);
+    state.subtype = await materialStore.getOneSubType(state.subtypeId);
+  }
+  state.dataToUpdate = null;
+};
 
 const unmount = async (res): Promise<void> => {
   if (!res) return;
@@ -347,6 +375,10 @@ const closeModal = (): void => {
   state.keyModals = null;
   state.keyModalSubtype = null;
   state.isShowConfirm = false;
+};
+
+const closeModalEdit = (): void => {
+  state.isShowConfirmEdit = false;
 };
 
 const clickMat = async (parametrs: {

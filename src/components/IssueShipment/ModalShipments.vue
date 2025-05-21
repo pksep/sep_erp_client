@@ -3,25 +3,51 @@
     <div class="modal-shipments-component" v-if="state.getOneShipments">
       <h3>
         Заказ {{ state.pretterNumberOrder }}
-        <span class="warning-block">
+        <span
+          class="warning-block"
+          :data-testid="`${props.dataTestid}-Warning-Block`"
+        >
           <YIcon name="alert-triangle" width="24" height="24" />
         </span>
       </h3>
-      <div class="modal-shipments-component__info">
-        <div class="modal-shipments-component__info__left">
-          <ShipmentsHeader />
+      <div
+        class="modal-shipments-component__info"
+        :data-testid="`${props.dataTestid}-Shipments-Info`"
+      >
+        <div
+          class="modal-shipments-component__info__left"
+          :data-testid="`${props.dataTestid}-ShipmentsInfo-Left`"
+        >
+          <ShipmentsHeader
+            :data-testid="`${props.dataTestid}-ShipmentsHeader`"
+          />
 
-          <div class="modal-shipments-component__info__left__content">
-            <div class="complectaion_block">
+          <div
+            class="modal-shipments-component__info__left__content"
+            :data-testid="`${props.dataTestid}-ShipmentsInfoLeft-Content`"
+          >
+            <div
+              class="complectaion_block"
+              :data-testid="`${props.dataTestid}-Content-ComplectationKit`"
+            >
               <ShipmentComplect
                 :select-product="state.selectProduct"
                 in-editor
                 :kol="state.getOneShipments.kol"
+                :data-testid="`${props.dataTestid}-ShipmentCompect`"
               />
             </div>
-            <div class="file_content">
-              <h3>Медиа файлы</h3>
-              <AttachFileComponent v-model="state.getOneShipments.documents" />
+            <div
+              class="file_content"
+              :data-testid="`${props.dataTestid}-FileContent`"
+            >
+              <h3 :data-testid="`${props.dataTestid}-AttachFile-Title`">
+                Медиа файлы
+              </h3>
+              <AttachFileComponent
+                v-model="state.getOneShipments.documents"
+                :data-testid="`${props.dataTestid}-AttachFile-Title`"
+              />
             </div>
           </div>
           <ModalHistoryAction
@@ -30,64 +56,116 @@
             :type="'shipment'"
             :object-id="state.getOneShipments?.id"
             :name="state.historyActionName"
+            :data-testid="`${props.dataTestid}-ModalHistoryAction`"
+          />
+          <Loader
+            v-if="state.loader"
+            :description="'Загрузка Заказов'"
+            :data-testid="`${props.dataTestid}-Loader`"
             @close="state.actionModal = false"
           />
-          <Loader v-if="state.loader" :description="'Загрузка Заказов'" />
         </div>
 
-        <div class="modal-shipments-component__info__right">
-          <div class="attachments-section">
+        <div
+          class="modal-shipments-component__info__right"
+          :data-testid="`${props.dataTestid}-ComponentInfo-Right`"
+        >
+          <div
+            class="attachments-section"
+            :data-testid="`${props.dataTestid}-Attachments-Section`"
+          >
             <div>
-              <span class="title">Изделие:</span>
+              <span
+                class="title"
+                :data-testid="`${props.dataTestid}-Attachments-Product`"
+                >Изделие:</span
+              >
               <YTooltip
                 position="top-center"
                 hint="Кастомное изделие"
                 v-if="state.selectProduct?.is_custom"
+                :data-testid="`${props.dataTestid}-Attachments-Tooltip`"
               >
-                <div class="custom-icon">КИ</div>
+                <div
+                  class="custom-icon"
+                  :data-testid="`${props.dataTestid}-Attachments-Icon`"
+                >
+                  КИ
+                </div>
               </YTooltip>
-              <span class="link" @click="state.openModalProduct = true">{{
-                state.getOneShipments.product?.name
-              }}</span>
+              <span
+                class="link"
+                @click="state.openModalProduct = true"
+                :data-testid="`${props.dataTestid}-Product-Name`"
+                >{{ state.getOneShipments.product?.name }}</span
+              >
             </div>
-            <div>
-              <span class="title">Покупатель:</span>
-              <span class="link" @click="state.openModalBuyer = true">{{
-                state.getOneShipments.company?.name
-              }}</span>
+            <div :data-testid="`${props.dataTestid}-Company`">
+              <span
+                class="title"
+                :data-testid="`${props.dataTestid}-Company-Title`"
+                >Покупатель:</span
+              >
+              <span
+                class="link"
+                @click="state.openModalBuyer = true"
+                :data-testid="`${props.dataTestid}-Company-Name`"
+                >{{ state.getOneShipments.company?.name }}</span
+              >
             </div>
-            <div>
-              <span class="title">Основание:</span>
-              <span class="link" @click="handleOpenModalDocument">{{
-                toShortText(state.getOneShipments.base)
-              }}</span>
+            <div :data-testid="`${props.dataTestid}-Base`">
+              <span
+                class="title"
+                :data-testid="`${props.dataTestid}-Base-Title`"
+                >Основание:</span
+              >
+              <span
+                class="link"
+                @click="handleOpenModalDocument"
+                :data-testid="`${props.dataTestid}-Base-Link`"
+                >{{ toShortText(state.getOneShipments.base) }}</span
+              >
             </div>
           </div>
-          <div class="description-section">
-            <h3>Примечание</h3>
+          <div
+            class="description-section"
+            :data-testid="`${props.dataTestid}-Description`"
+          >
+            <h3 :data-testid="`${props.dataTestid}-Description-Title`">
+              Примечание
+            </h3>
             <YTextarea
               readonly
               maxlength="250"
               class="description-section__textearea"
+              :data-testid="`${props.dataTestid}-Description-Textarea`"
               v-model="state.getOneShipments.description"
               placeholder="Отсутсвует"
             />
           </div>
-          <YButton class="history-btn" type="outline" @click="historyAction()"
+          <YButton
+            class="history-btn"
+            type="outline"
+            @click="historyAction()"
+            :data-testid="`${props.dataTestid}-HistoryAction`"
             >История изменений</YButton
           >
         </div>
       </div>
 
-      <div class="table-section">
+      <div
+        class="table-section"
+        :data-testid="`${props.dataTestid}-TableSection`"
+      >
         <div
           v-if="
             state.childrens &&
             state.childrens.length &&
             state.getOneShipments?.id
           "
+          :data-testid="`${props.dataTestid}-Childrens`"
         >
-          <h4>
+          <h4 :data-testid="`${props.dataTestid}-Childrens-Title`">
             {{
               !props.shipmentSclad
                 ? 'Позиции по Счету:'
@@ -109,6 +187,7 @@
         class="add-button"
         :disabled="!state.selectedShipments.length"
         @click="handleAddShipment"
+        :data-testid="`${props.dataTestid}-AddButton`"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus" />
@@ -116,11 +195,18 @@
         Добавить
       </YButton>
 
-      <div v-if="state.addedShipments.length" class="table-section selected">
-        <div>
-          <h4>Выбранные на отгрузку</h4>
+      <div
+        v-if="state.addedShipments.length"
+        class="table-section selected"
+        :data-testid="`${props.dataTestid}-SelectFromOrder`"
+      >
+        <div :data-testid="`${props.dataTestid}-SelectFromOrder-Wrapper`">
+          <h4 :data-testid="`${props.dataTestid}-SelectFromOrder-Title`">
+            Выбранные на отгрузку
+          </h4>
           <ShipmentsTable
             :shipments="state.addedShipments"
+            :data-testid="`${props.dataTestid}-ShipmentsTable`"
             in-modal
             enable-selecting
             delete-icon
@@ -133,6 +219,7 @@
         v-if="state.openModalProduct"
         :id="state.getOneShipments.product?.id"
         @unmount="state.openModalProduct = false"
+        :data-testid="`${props.dataTestid}-ModalProduct`"
       />
 
       <ModalCompany
@@ -140,12 +227,14 @@
         :id="state.getOneShipments.company?.id"
         @close="state.openModalBuyer = false"
         view-only
+        :data-testid="`${props.dataTestid}-ModalCompany`"
       />
 
       <ModalOpenFile
         v-if="state.openModalBase"
         :parametrs="state.baseFile"
         @unmount="handleCloseModalDocument"
+        :data-testid="`${props.dataTestid}-ModalOpenFile`"
       />
 
       <ModalShComlit
@@ -157,10 +246,13 @@
       />
     </div>
     <div v-if="props.shipmentSclad" class="base-modal__section-button-return">
-      <YButton type="outline" @click="state.openModal = false"
-        >Отменить</YButton
-      >
-      <YButton :disabled="!state.addedShipments.length" @click="handleShip"
+      <YButton type="outline" @click="state.openModal = false">
+        Отменить
+      </YButton>
+      <YButton
+        :disabled="!state.addedShipments.length"
+        @click="handleShip"
+        :data-testid="`${props.dataTestid}-ReturnButton-AddedShipment`"
         >Отгрузить</YButton
       >
     </div>
@@ -232,11 +324,8 @@ const state = reactive({
   pretterNumberOrder: computed(() => {
     if (!state.getOneShipments || !state.getOneShipments?.number_order)
       return '';
-    let str = state.getOneShipments.number_order.split('/');
-    if (str.length == 2) str = str[0].concat([str[1].substring(2)]);
-    else str = str[0];
 
-    return str;
+    return state.getOneShipments.number_order;
   })
 });
 
@@ -551,6 +640,7 @@ onBeforeMount(async () => {
   border-radius: 10px;
   z-index: 9;
 }
+
 .description-section__textearea {
   color: #09101d;
 }

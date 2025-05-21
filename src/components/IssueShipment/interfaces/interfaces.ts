@@ -18,7 +18,7 @@ export interface IModalKomplectProps extends IDataTestidProp {
   shipments?: any;
 }
 
-export interface IModalComplectProps {
+export interface IModalComplectProps extends IDataTestidProp {
   selectProduct?: ModelProduct | null;
   inEditor?: boolean;
   kol?: number;
@@ -108,3 +108,5 @@ export interface IUrgencyCalendar {
   date: string | null;
   shipmentId: number;
 }
+
+export interface IShipmentsHeaderProps extends IDataTestidProp {}

@@ -14,7 +14,7 @@
       </YButton>
       <YButton
         size="small"
-        :disabled="!state.getOneNameInstrument"
+        :disabled="!state.isSelected"
         @click="
           $router.push({
             path: `/instrument/edit/true/${state.getOneNameInstrument.id}`
@@ -28,7 +28,7 @@
       </YButton>
       <YButton
         size="small"
-        :disabled="!state.getOneNameInstrument"
+        :disabled="!state.isSelected"
         @click="
           $router.push({
             path: `/instrument/edit/false/${state.getOneNameInstrument.id}`
@@ -40,11 +40,7 @@
         </template>
         Редактировать
       </YButton>
-      <YButton
-        size="small"
-        :disabled="!state.getOneNameInstrument"
-        @click="openBan"
-      >
+      <YButton size="small" :disabled="!state.isSelected" @click="openBan">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="archive" />
         </template>
@@ -60,7 +56,7 @@
   <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
-import { computed, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useAuthStore } from '@/stores/auth';
 import BanDialog from '@/UI/BanDialog';
@@ -77,6 +73,7 @@ const state = reactive({
   showProviders: false,
   span: null,
   loader: false,
+  isSelected: false,
 
   getOneNameInstrument: computed(() => instrumentStore.getOneNameInstrument),
   hasAcess: computed(() =>
@@ -92,7 +89,15 @@ const banned = async (): Promise<void> => {
   if (!state.getOneNameInstrument) return;
   await instrumentStore.banNameInstrument(state.getOneNameInstrument.id);
   state.banDialogOpen = false;
+  state.isSelected = false;
 };
+
+watch(
+  () => state.getOneNameInstrument,
+  () => {
+    if (state.getOneNameInstrument) state.isSelected = true;
+  }
+);
 </script>
 
 <style scoped>
