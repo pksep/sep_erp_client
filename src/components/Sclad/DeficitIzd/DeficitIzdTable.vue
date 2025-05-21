@@ -673,6 +673,7 @@ div.deficit-izd-table__search {
 
 .deficit-izd-table__td {
   hyphens: auto;
+  --td-vertical-padding: 4.5px;
 }
 
 .deficit-izd-table__td:nth-child(5) {

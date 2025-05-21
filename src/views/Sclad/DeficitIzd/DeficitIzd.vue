@@ -314,6 +314,7 @@ const changeMyQuantity = (id: number, minusValue: number): void => {
   const item = state.allProduct.find(item => item.id === id);
 
   item.myQuantity = moreMinusNum(item.myQuantity - minusValue);
+  item.production_ordered = item.production_ordered + minusValue;
 
   productStore.setProductById(item.id, item);
 };
