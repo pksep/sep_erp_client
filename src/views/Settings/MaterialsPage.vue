@@ -158,7 +158,7 @@
         <template #title> {{ state.modalTitle }}</template>
       </ModalSubtype>
       <ModalConfirm
-        v-if="state.isShowConfirmEdit"
+        :open="state.isShowConfirmEdit"
         @unmount-confirm="unmountUpdate"
         @unmount-close="closeModalEdit"
       >
@@ -459,7 +459,7 @@ onMounted(async () => {
   gap: 10px;
 }
 .materials-page__table {
-  --table-body-max-height: calc(100vh - 361px);
+  --base-pagination-table-height: calc(100vh - 239px);
   height: 100%;
   width: 100%;
   padding: 15px 5px 15px 15px;

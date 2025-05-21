@@ -72,7 +72,7 @@
               v-if="detal.attention"
               data-testid="TableDetal-TableBody-Attention"
             >
-              <YIcon name="alert-triangle" width="17" height="17" />
+              <YIcon name="alert-triangle" width="20" height="20" />
             </span>
           </td>
         </tr>
@@ -124,7 +124,8 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     ...state.unmountPaginationData,
     isSortedByAttention: props.filterParams?.isSortedByAttention,
     isSortedByDate: props.filterParams?.isSortedByDate,
-    isSortedByOwn: props.filterParams?.isSortedByOwn
+    isSortedByOwn: props.filterParams?.isSortedByOwn,
+    isDiscontinued: props.filterParams?.isDiscontinued
   };
 
   await detalStore.getAllDetalPagination(parametrs, deleteOlds);

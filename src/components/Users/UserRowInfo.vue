@@ -112,21 +112,21 @@ defineExpose({
 .user-row-info__title {
   background-color: var(--blue9);
   min-width: 190px;
-  width: 37.888198758%;
+  width: 37.8%;
   font-weight: 700;
 }
 
 .user-row-info__main {
-  width: 51.759834369%;
+  width: 51.7%;
 }
 
 .user-row-info__del {
   color: var(--grey2);
-  width: 10.351966874%;
+  width: 10.3%;
 }
 
 .user-row-info::not(:has(.user-row-info__del)) .user-row-info__title {
-  width: 48.240165632%;
+  width: 48.2%;
 }
 
 .user-row-info__del_can {

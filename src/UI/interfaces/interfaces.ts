@@ -15,6 +15,7 @@ export interface IYModal {
   open: boolean;
   width?: string;
   height?: string;
+  animateType?: string;
 }
 
 export interface IModalConfirm extends IYModal {
@@ -136,6 +137,7 @@ export interface IBanDialogProps {
 export interface IFilterProps {
   disableSortByOwn?: boolean;
   label?: string;
+  addFilterByDiscontinued?: boolean;
 }
 
 export interface IPushNotificationProps {
