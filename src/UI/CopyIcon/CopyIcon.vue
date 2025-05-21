@@ -1,0 +1,36 @@
+<template>
+  <YTooltip class="copy-icon" hint="Копировать" position="top-right">
+    <YIcon
+      name="copy"
+      width="24"
+      height="24"
+      class="copy-icon__icon"
+      @click="copyToClipboard(content)"
+    />
+  </YTooltip>
+</template>
+
+<script setup lang="ts">
+import { ICopyIconProps } from '@/UI/CopyIcon/interface';
+import { copyToClipboard } from '@/utils/copy-to-clipboard';
+
+defineOptions({
+  name: 'CopyIcon'
+});
+
+defineProps<ICopyIconProps>();
+</script>
+
+<style scoped>
+.copy-icon__icon {
+  cursor: pointer;
+}
+
+:deep(.copy-icon__icon path) {
+  transition: all 0.2 ease;
+}
+
+:deep(.copy-icon__icon:hover path) {
+  fill: var(--blue1);
+}
+</style>

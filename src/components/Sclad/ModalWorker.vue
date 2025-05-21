@@ -9,13 +9,7 @@
             Дата заказа:
             <span class="modal-worker__label-span">{{ state.dateOrder }}</span>
 
-            <YIcon
-              class="modal-worker__copy"
-              name="copy"
-              width="24"
-              height="24"
-              @click="copyToClipboard(state.dateOrder)"
-            />
+            <CopyIcon :content="state.dateOrder" />
           </div>
 
           <div class="modal-worker__label">
@@ -24,13 +18,7 @@
               {{ state.numberOrder }}
             </span>
 
-            <YIcon
-              class="modal-worker__copy"
-              name="copy"
-              width="24"
-              height="24"
-              @click="copyToClipboard(state.numberOrder)"
-            />
+            <CopyIcon :content="state.numberOrder" />
           </div>
         </div>
 
@@ -168,6 +156,7 @@ import TableStockOrderItems from '@/components/Sclad/TableStockOrderItems.vue';
 import { showMessage } from '@/utils';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
+import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
 
 const stockOrderStore = useStockOrderStore();
 
