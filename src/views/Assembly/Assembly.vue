@@ -337,9 +337,7 @@
                 id="th6"
                 data-testid="Assembly-TableBody-TdKolvo"
               >
-                <span data-testid="Assembly-TableBody-Kolvo">{{
-                  moreMinNull(assemble.kolvo_shipments - assemble.kolvo_create)
-                }}</span>
+                {{ assemble.cbed.production_ordered }}
               </td>
               <td
                 id="th16"
@@ -782,10 +780,6 @@ const printPage = () => {
   });
 
   state.starting_print = false;
-};
-
-const moreMinNull = num => {
-  return moreMinusNum(num);
 };
 
 const openIzd = ass => {

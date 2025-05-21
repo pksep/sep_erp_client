@@ -1,5 +1,10 @@
 <template>
-  <YSlider v-if="state.show" :items="state.files" ref="sliderRef" />
+  <YSlider
+    v-if="state.show"
+    :items="state.files"
+    ref="sliderRef"
+    :data-testid="props.dataTestid"
+  />
 </template>
 <script setup lang="ts">
 import { PATH_TO_FILE_CDN } from '@/utils/path';
@@ -7,7 +12,9 @@ import { onMounted, reactive, ref, watch } from 'vue';
 import { IMediaSliderProps } from '@/components/FileBase/interfaces/interfaces';
 import { photoPreloadUrl } from '@sep-erp-server/zod-shared';
 
-const props = withDefaults(defineProps<IMediaSliderProps>(), {});
+const props = withDefaults(defineProps<IMediaSliderProps>(), {
+  dataTestid: 'MediaSlider'
+});
 
 const state = reactive({
   files: [],

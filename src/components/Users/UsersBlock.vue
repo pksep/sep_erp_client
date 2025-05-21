@@ -469,8 +469,8 @@ const isShow = computed(() => props.type === 'show');
 const onlineDate = computed(() => {
   if (user.value.last_online) {
     const date = new Date(Number(user.value.last_online));
-    const formatedDate = date.toLocaleDateString();
-    const time = date.toLocaleTimeString().slice(0, 5);
+    const formatedDate = date.toLocaleDateString('ru-RU');
+    const time = date.toLocaleTimeString('ru-RU').slice(0, 5);
     return `${formatedDate} ${time}`;
   }
 
@@ -720,15 +720,6 @@ watch([() => props.type, () => props.user], async () => {
   resetUnstageFile();
   await Promise.all(request);
 });
-
-watch(
-  () => user.value.rolesId,
-  () => {
-    if (user.value.rolesId !== 1) {
-      user.value.remote_work = false;
-    }
-  }
-);
 
 watch(birthday, () => {
   if (birthday.value && !isNaN(birthday.value.getTime())) {

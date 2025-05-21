@@ -1,28 +1,74 @@
 <template>
-  <div class="editor__specification-characteristic__table">
-    <h3 class="editor__specification-headings">{{ props.title }}</h3>
-    <div class="table-yui-kit__border">
-      <table class="table-yui-kit">
-        <thead>
-          <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="67%">Наименование</th>
-            <th class="table-yui-kit__th colored" width="15%">ЕИ</th>
-            <th class="table-yui-kit__th colored" width="18%">Значение</th>
+  <div
+    class="editor__specification-characteristic__table"
+    :data-testid="props.dataTestid"
+  >
+    <h3
+      :data-testid="`${props.dataTestid}-Title`"
+      class="editor__specification-headings"
+    >
+      {{ props.title }}
+    </h3>
+    <div
+      class="table-yui-kit__border"
+      :data-testid="`${props.dataTestid}-Table-Border`"
+    >
+      <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
+        <thead :data-testid="`${props.dataTestid}-Table-Thead`">
+          <tr
+            class="table-yui-kit__tr"
+            :data-testid="`${props.dataTestid}-Thead-TableRow`"
+          >
+            <th
+              class="table-yui-kit__th colored"
+              width="67%"
+              :data-testid="`${props.dataTestid}-Thead-Name`"
+            >
+              Наименование
+            </th>
+
+            <th
+              class="table-yui-kit__th colored"
+              width="15%"
+              :data-testid="`${props.dataTestid}-Thead-Ez`"
+            >
+              ЕИ
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="18%"
+              :data-testid="`${props.dataTestid}-Thead-Znach`"
+            >
+              Значение
+            </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody :data-testid="`${props.dataTestid}-Tbody`">
           <tr
             class="table-yui-kit__tr"
             v-for="(har, inx) in Object.values(state.characteristic)"
             :key="inx"
+            :data-testid="`${props.dataTestid}-Tbody-TableRow${inx}`"
           >
-            <td class="table-yui-kit__td left" width="55%">
+            <td
+              class="table-yui-kit__td left"
+              width="55%"
+              :data-testid="`${props.dataTestid}-Tbody-Name${inx}`"
+            >
               {{ har.name }}
             </td>
-            <td class="table-yui-kit__td" width="20%">
+            <td
+              class="table-yui-kit__td"
+              width="20%"
+              :data-testid="`${props.dataTestid}-Tbody-Ez${inx}`"
+            >
               {{ har.ez }}
             </td>
-            <td class="table-yui-kit__td" width="25%">
+            <td
+              class="table-yui-kit__td"
+              width="25%"
+              :data-testid="`${props.dataTestid}-Tbody-Znach${inx}`"
+            >
               {{ har.znach }}
             </td>
           </tr>
@@ -38,7 +84,9 @@ import { UnitsEnum } from '@sep-erp-server/zod-shared';
 import type { ICharacteristicTableProps } from './interfaces/interfaces';
 import { defaultParametrsDetal } from '@/extensions/items/default-values';
 
-const props = defineProps<ICharacteristicTableProps>();
+const props = withDefaults(defineProps<ICharacteristicTableProps>(), {
+  dataTestid: 'ParametersTable'
+});
 
 const state = reactive({
   characteristic: props.modelValue || defaultParametrsDetal,

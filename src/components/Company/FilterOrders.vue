@@ -1,11 +1,14 @@
 <template>
-  <div class="filters">
-    <p v-if="props.label">{{ props.label }}</p>
+  <div class="filters" :data-testid="`${props.dataTestid}`">
+    <p v-if="props.label" :data-testid="`${props.dataTestid}-Label`">
+      {{ props.label }}
+    </p>
     <button
       :class="[
         `filters__btn`,
         { active: state.selected === EnumCompanyType.provider }
       ]"
+      :data-testid="`${props.dataTestid}-ProviderFilter`"
       @click="
         () => {
           state.selected = EnumCompanyType.provider;
@@ -20,6 +23,7 @@
         `filters__btn`,
         { active: state.selected === EnumCompanyType.buyer }
       ]"
+      :data-testid="`${props.dataTestid}-BuyerFilter`"
       @click="
         () => {
           state.selected = EnumCompanyType.buyer;

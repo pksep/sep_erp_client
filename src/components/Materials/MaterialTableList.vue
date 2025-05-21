@@ -83,7 +83,7 @@ import { useMaterialStore } from '@/stores/material';
 import { IMaterialTableListProps } from '@/components/Materials/interfaces/interfaces';
 import { InstansMaterial } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive, watch } from 'vue';
-import Filter from '@/UI/Filter';
+import Filter from '@/UI/Filter.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import PaginationTable from '@/UI/PaginationTable';
