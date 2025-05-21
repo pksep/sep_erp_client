@@ -197,6 +197,7 @@ export const useProductStore = defineStore('product', {
       if (!res.ok) return showMessage('', result.message, 'e');
       showMessage('', 'Изделие успешно обновлено!', 's');
       this.updateProductMutation(result);
+
       return result;
     },
     async fetchDeleteProduct(id) {

@@ -138,6 +138,7 @@ const saveProduct = async (
       const newListDetal = JSON.parse(formData.get('listDetal') as any);
       const newMaterialList = JSON.parse(formData.get('materialList') as any);
       const newListPokDet = JSON.parse(formData.get('listPokDet') as any);
+
       const differentCbedIds = returnOnlyDifferentListData(
         state.listCbedInitial,
         newListCbed
@@ -169,11 +170,17 @@ const saveProduct = async (
         state.formData = formData;
       } else {
         await productStore.updateProduct(formData);
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
       }
     } else {
       const res = await productStore.updateProduct(formData);
       if (res) {
         done();
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
       }
     }
   } else {
