@@ -18,8 +18,8 @@
           <div class="table-company__wrapper">
             <YCheckbox
               size="small"
-              @update:modelValue="checked => checkCompaniesAll(checked)"
-              :modelValue="isCheckedAll()"
+              @update:model-value="checked => checkCompaniesAll(checked)"
+              :model-value="isCheckedAll()"
             />
           </div>
         </YTableTh>
@@ -56,8 +56,8 @@
             <YCheckbox
               size="small"
               class="table-company__checkbox"
-              :modelValue="isChecked(company.id)"
-              @update:modelValue="checkCompany(company.id)"
+              :model-value="isChecked(company.id)"
+              @update:model-value="checkCompany(company.id)"
               @click.stop
             />
           </div>

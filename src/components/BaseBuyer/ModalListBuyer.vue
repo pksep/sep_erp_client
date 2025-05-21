@@ -119,9 +119,9 @@
                 >
                   <YCheckbox
                     size="small"
-                    :modelValue="state.selectedBuyer?.id === buyer.id"
+                    :model-value="state.selectedBuyer?.id === buyer.id"
                     :data-testid="`${props.dataTestid}-Checkbox`"
-                    @update:modelValue="
+                    @update:model-value="
                       () =>
                         (state.selectedBuyer =
                           state.selectedBuyer?.id !== buyer.id ? buyer : null)

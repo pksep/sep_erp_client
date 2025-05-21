@@ -25,7 +25,9 @@
                 size="small"
                 @change="checkAll"
                 data-testid="UserTableList-Thead-InputCheckbox"
-                :modelValue="state.checkUserList.size === state.getUsers.length"
+                :model-value="
+                  state.checkUserList.size === state.getUsers.length
+                "
               />
             </th>
             <th
@@ -84,7 +86,7 @@
                 size="small"
                 data-testid="UserTableList-Tbody-CheckboxInput"
                 :model-value="state.checkUserList.has(user.id)"
-                @update:modelValue="() => getCheckUser(user)"
+                @update:model-value="() => getCheckUser(user)"
                 @click.stop
               />
             </td>
