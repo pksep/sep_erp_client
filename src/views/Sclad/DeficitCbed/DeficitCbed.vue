@@ -78,7 +78,15 @@
                       :class="`table-yui-kit__th colored ${transformToClasses(item.label)}`"
                       :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
                     >
-                      {{ $tt(item.label) }}
+                      <AbbreviatedText
+                        v-if="item?.full"
+                        :short="$tt(item.label)"
+                        :full="$tt(item?.full)"
+                        position="bottom-right"
+                      />
+                      <span v-else>
+                        {{ $tt(item.label) }}
+                      </span>
                     </th>
                   </template>
                 </tr>
@@ -96,6 +104,7 @@
                       :placeholder="$tt(state.deficitItems.searchPlaceholder)"
                       show-history
                       v-model="state.searchString"
+                      @keyup.enter="searchStr"
                       data-testid="DeficitCbed-SearchInput"
                     />
                   </th>
@@ -289,6 +298,7 @@
       />
       <ModalNeedShipmentsToSclad
         :id="state.selectIzd?.id"
+        :acess="state.hasAcess"
         :key="state.modalNeedShipKey"
         :type="ActionEntityTypes.cbed"
         v-if="state.modalNeedShipKey && state.selectIzd"
@@ -336,6 +346,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import ModalDescription from '@/UI/ModalDescription';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import { toPascalCase } from '@/utils';
+import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
@@ -392,13 +403,19 @@ const unmountCloseStartModal = (): void => {
   state.isShowStartModal = false;
 };
 
+const searchStr = async (): Promise<void> => {
+  cbedStore.clearAllDeficits();
+  state.toProductionArr = [];
+  await fetchDeficit();
+};
+
 watch(
   () => state.searchString,
-  async (str: string): Promise<void> => {
-    clearPaginationData();
+  async (str: string) => {
     state.searchString = str;
-    state.toProductionArr = [];
-    await fetchDeficit();
+    if (str === '') {
+      await searchStr();
+    }
   }
 );
 
@@ -809,6 +826,10 @@ table.table-yui-kit td.td-popover {
 
 table.table-yui-kit {
   width: 100%;
+
+  & :deep(.tooltip-yui-kit) {
+    width: initial;
+  }
 
   & th.deficit-cbed__th-checkbox {
     width: 50px;

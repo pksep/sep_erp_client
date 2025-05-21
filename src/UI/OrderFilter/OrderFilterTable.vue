@@ -55,6 +55,7 @@
     <template #search>
       <YSearch
         v-model="state.searchString"
+        @keyup.enter="unmountSearch"
         :placeholder="$t('orderFilter.table.placeholder.search')"
         class="order-filter-table__search"
       />
@@ -106,7 +107,6 @@ import {
 import OrderFilterTableRow from '@/UI/OrderFilter/OrderFilterTableRow.vue';
 import changeStyleProperties from '@/utils/changeStyleProperties';
 import { OrderTypeEnum } from '@sep-erp-server/zod-shared';
-import { debounce } from 'lodash';
 import { TableNew } from 'sep-yui';
 import {
   computed,
@@ -155,9 +155,9 @@ const state = reactive<{
   searchString: ''
 });
 
-const unmountSearch = debounce(() => {
+const unmountSearch = () => {
   emit('unmount-search', state.searchString.trim());
-}, 300);
+};
 
 const unmountSelect = (
   item: IOrderFilterTableItemWithSelect,
@@ -214,8 +214,11 @@ watch(
 
 watch(
   () => state.searchString,
-  () => {
-    unmountSearch();
+  (str: string) => {
+    state.searchString = str;
+    if (str === '') {
+      unmountSearch();
+    }
   }
 );
 
