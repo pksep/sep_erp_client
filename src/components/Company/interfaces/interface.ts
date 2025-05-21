@@ -6,6 +6,7 @@ import {
   ModelInventary,
   ModelMaterial
 } from '@sep-erp-server/zod-shared';
+import { IYModal } from '@/UI/interfaces/interfaces';
 
 export interface IModalCompany {
   id?: number;
@@ -38,7 +39,7 @@ export interface IFilterAttachmentList {
   [ActionEntityTypes.inventary]: ModelInventary[];
 }
 
-export interface ISelectAttachmentModal {
+export interface ISelectAttachmentModal extends IYModal {
   is: ActionEntityTypes;
   list: any[];
   filterInstanceTypeIndex?: number;

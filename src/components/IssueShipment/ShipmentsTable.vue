@@ -172,7 +172,12 @@
               <div class="table-yui-kit__wrapper">
                 {{ shipments.product ? shipments.product.name : 'Нет Изделия'
                 }}<span class="warning-block" v-if="shipments.bron">
-                  <YIcon name="alert-triangle" width="20" height="20" />
+                  <YIcon
+                    name="alert-triangle"
+                    width="20"
+                    height="20"
+                    class="warning-block"
+                  />
                 </span>
               </div>
             </td>
@@ -761,7 +766,7 @@ div.table-yui-kit__border {
             }
           }
 
-          & .icon-yui-kit {
+          & .icon-yui-kit.red5 {
             color: var(--color, var(--red5));
           }
         }

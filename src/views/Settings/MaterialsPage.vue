@@ -158,7 +158,7 @@
         <template #title> {{ state.modalTitle }}</template>
       </ModalSubtype>
       <ModalConfirm
-        v-if="state.isShowConfirmEdit"
+        :open="state.isShowConfirmEdit"
         @unmount-confirm="unmountUpdate"
         @unmount-close="closeModalEdit"
       >

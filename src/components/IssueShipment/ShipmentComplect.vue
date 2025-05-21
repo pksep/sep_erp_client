@@ -154,9 +154,7 @@ const openModalComplect = (): void => {
 const closeModal = () => {
   state.openModal = false;
 
-  setTimeout(() => {
-    emits('close');
-  }, 100);
+  emits('close');
 };
 
 watch(
