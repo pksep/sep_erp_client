@@ -48,7 +48,7 @@ const openModalUrgency = (newVal: string): void => {
   state.showModal = true;
   setTimeout(() => {
     state.date = state.prevDate ? new Date(state.prevDate) : null;
-  }, 0);
+  }, 100);
 };
 
 const closeModal = (): void => {

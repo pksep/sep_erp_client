@@ -1,112 +1,114 @@
 <template>
   <YModal :open="state.openModal" @close="closeModal" class="basefile__modal">
-    <h3 class="basefile__modal-title">Добавление документа</h3>
-    <section class="basefile__modal-section">
-      <template v-for="(file, index) of state.arrItemsFile" :key="file.id">
-        <div class="basefile__modal-file">
-          <div class="basefile__modal-file__header">
-            <h4>Файл <span>№</span>{{ index + 1 }}</h4>
-            <YButton type="ghost" size="small" @click="removeFile(index)">
-              <YIcon name="delete-small" width="28" height="30" />
-            </YButton>
-          </div>
-          <div class="basefile__modal-image">
-            <div v-if="file.typefile !== 'img'">.{{ file.typename }}</div>
-            <template v-else>
-              <img :src="file.url" :alt="file.typename" />
-            </template>
-          </div>
-          <div class="basefile__modal-inputs">
-            <YTextarea
-              placeholder="Введите примечание"
-              class="initial"
-              v-model="state.arrItemsFile[index].DescriptionDocument"
-            />
-            <span class="basefile__modal-inputs__span">
-              <label for="base" class="basefile__modal-inputs__label"
-                >Главный:
-              </label>
-              <YCheckbox
-                id="base"
-                v-model="state.arrItemsFile[index].ava"
-                size="big"
+    <div class="basefile__content">
+      <h3 class="basefile__modal-title">Добавление документа</h3>
+      <section class="basefile__modal-section">
+        <template v-for="(file, index) of state.arrItemsFile" :key="file.id">
+          <div class="basefile__modal-file">
+            <div class="basefile__modal-file__header">
+              <h4>Файл <span>№</span>{{ index + 1 }}</h4>
+              <YButton type="ghost" size="small" @click="removeFile(index)">
+                <YIcon name="delete-small" width="28" height="30" />
+              </YButton>
+            </div>
+            <div class="basefile__modal-image">
+              <div v-if="file.typefile !== 'img'">.{{ file.typename }}</div>
+              <template v-else>
+                <img :src="file.url" :alt="file.typename" />
+              </template>
+            </div>
+            <div class="basefile__modal-inputs">
+              <YTextarea
+                placeholder="Введите примечание"
+                class="initial"
+                v-model="state.arrItemsFile[index].DescriptionDocument"
               />
-            </span>
-            <span class="basefile__modal-inputs__span">
-              <label for="version" class="basefile__modal-inputs__label"
-                >Версия:
-              </label>
-              <YInputNumber
-                id="version"
-                class="initial basefile__modal-inputs__number"
-                v-model="state.arrItemsFile[index].VersionDocument"
-                :disabled="
-                  state.arrItemsFile[index].newVersion &&
-                  state.arrItemsFile[index].noUnique
-                "
-                min="1"
-              />
-            </span>
-            <span class="basefile__modal-inputs__span">
-              <label class="basefile__modal-inputs__label" for="file"
-                >Файл:
-              </label>
-              <YInput
-                id="file"
-                type="text"
-                placeholder="Введите наименование"
-                :class="
-                  state.arrItemsFile[index].noUnique &&
-                  !state.arrItemsFile[index].newVersion
-                    ? 'warning pressed'
-                    : 'initial'
-                "
-                :input-message="
-                  state.arrItemsFile[index].noUnique &&
-                  !state.arrItemsFile[index].newVersion
-                    ? 'Такое наименование уже существует'
-                    : 'Введите наименование'
-                "
-                v-model="state.arrItemsFile[index].NameDocument"
-                @update:modelValue="checkUniqueName(index)"
-                required
-              />
-            </span>
-            <span class="basefile__modal-inputs__span">
-              <label for="type" class="basefile__modal-inputs__label"
-                >Тип:</label
+              <span class="basefile__modal-inputs__span">
+                <label for="base" class="basefile__modal-inputs__label"
+                  >Главный:
+                </label>
+                <YCheckbox
+                  id="base"
+                  v-model="state.arrItemsFile[index].ava"
+                  size="big"
+                />
+              </span>
+              <span class="basefile__modal-inputs__span">
+                <label for="version" class="basefile__modal-inputs__label"
+                  >Версия:
+                </label>
+                <YInputNumber
+                  id="version"
+                  class="initial basefile__modal-inputs__number"
+                  v-model="state.arrItemsFile[index].VersionDocument"
+                  :disabled="
+                    state.arrItemsFile[index].newVersion &&
+                    state.arrItemsFile[index].noUnique
+                  "
+                  min="1"
+                />
+              </span>
+              <span class="basefile__modal-inputs__span">
+                <label class="basefile__modal-inputs__label" for="file"
+                  >Файл:
+                </label>
+                <YInput
+                  id="file"
+                  type="text"
+                  placeholder="Введите наименование"
+                  :class="
+                    state.arrItemsFile[index].noUnique &&
+                    !state.arrItemsFile[index].newVersion
+                      ? 'warning pressed'
+                      : 'initial'
+                  "
+                  :input-message="
+                    state.arrItemsFile[index].noUnique &&
+                    !state.arrItemsFile[index].newVersion
+                      ? 'Такое наименование уже существует'
+                      : 'Введите наименование'
+                  "
+                  v-model="state.arrItemsFile[index].NameDocument"
+                  @update:modelValue="checkUniqueName(index)"
+                  required
+                />
+              </span>
+              <span class="basefile__modal-inputs__span">
+                <label for="type" class="basefile__modal-inputs__label"
+                  >Тип:</label
+                >
+                <YDropdown
+                  id="type"
+                  :options="Object.values(state.fileTypeMap)"
+                  @change="
+                    item => (state.arrItemsFile[index].TypeDocument = item)
+                  "
+                />
+              </span>
+              <span
+                class="basefile__modal-inputs__span"
+                v-if="state.arrItemsFile[index].noUnique"
               >
-              <YDropdown
-                id="type"
-                :options="Object.values(state.fileTypeMap)"
-                @change="
-                  item => (state.arrItemsFile[index].TypeDocument = item)
-                "
-              />
-            </span>
-            <span
-              class="basefile__modal-inputs__span"
-              v-if="state.arrItemsFile[index].noUnique"
-            >
-              <label for="base" class="basefile__modal-inputs__label"
-                >Новая версия
-              </label>
-              <YCheckbox
-                id="base"
-                v-model="state.arrItemsFile[index].newVersion"
-                @change="
-                  val => {
-                    state.arrItemsFile[index].newVersion = val;
-                    state.arrItemsFile = [...state.arrItemsFile];
-                  }
-                "
-                size="big"
-              />
-            </span>
+                <label for="base" class="basefile__modal-inputs__label"
+                  >Новая версия
+                </label>
+                <YCheckbox
+                  id="base"
+                  v-model="state.arrItemsFile[index].newVersion"
+                  @change="
+                    val => {
+                      state.arrItemsFile[index].newVersion = val;
+                      state.arrItemsFile = [...state.arrItemsFile];
+                    }
+                  "
+                  size="big"
+                />
+              </span>
+            </div>
           </div>
-        </div>
-      </template>
-    </section>
+        </template>
+      </section>
+    </div>
     <div class="basefile__modal-btns" v-if="state.hasAcess">
       <YButton
         @click="state.openModal = false"
@@ -409,6 +411,9 @@ onMounted(async () => {
 }
 
 .basefile__modal-btns {
+  position: sticky;
+  bottom: 30px;
+  width: 100%;
   display: grid;
   place-content: center;
   align-self: end;
@@ -455,5 +460,11 @@ onMounted(async () => {
 
 :deep(#file) {
   width: 100%;
+}
+
+:deep(.modal-yui-kit__modal-content) {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
 }
 </style>

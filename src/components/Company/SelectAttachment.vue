@@ -109,7 +109,7 @@
   </div>
 
   <SelectAttachmentModal
-    v-if="state.showAttachmentModal"
+    :open="state.showAttachmentModal"
     :list="tableData"
     @response="setAttachment"
     @unmount="state.showAttachmentModal = false"

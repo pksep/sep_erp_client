@@ -27,7 +27,7 @@
 <script setup lang="ts">
 import { reactive, watch } from 'vue';
 import { useFeatureFlags } from '@/extensions/use-feature-flags';
-import Accessory from '@/components/Accessory/Accessory';
+import Accessory from '@/components/Accessory/Accessory.vue';
 import { useAccessories } from '@/extensions/items/use-info-accessories';
 import type { INodeTableProps } from '@/components/FileBase/interfaces/interfaces';
 
