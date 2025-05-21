@@ -4,10 +4,13 @@
     :is-teleport="Boolean(item)"
     class="order-to-way-tooltip"
   >
-    <template #default="{ handleMouseEnter, handleMouseLeave }">
+    <template
+      #default="{ handleMouseEnter, handleMouseLeave, handleMouseDown }"
+    >
       <slot
         :handle-mouse-enter="handleMouseEnter"
         :handle-mouse-leave="handleMouseLeave"
+        :handle-mouse-down="handleMouseDown"
       />
     </template>
 

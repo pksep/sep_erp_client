@@ -16,14 +16,20 @@
         <div class="order-to-way__content">
           <div class="order-to-way__table-wrapper">
             <OrderToWayTable
+              ref="table"
               class="order-to-way__table"
-              :orders="state.getStockOrders"
+              :orders="getStockOrders"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
+              @unmount-select="unmountSelect"
             />
           </div>
 
-          <YButton class="order-to-way__button">
+          <YButton
+            :disabled="!isCanPrint"
+            class="order-to-way__button"
+            @click="handlePrint"
+          >
             <template #default>Печать</template>
 
             <template #left-icon>
@@ -47,13 +53,14 @@
 </template>
 
 <script setup lang="ts">
-import { random } from 'lodash';
-import { reactive, onMounted, computed } from 'vue';
+import { reactive, onMounted, computed, useTemplateRef } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 import { useStockOrderStore } from '@/stores/stock-order';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderToWayTable from '@/components/Sclad/OrderToWay/OrderToWayTable.vue';
 import useOrderToWayTable from '@/components/Sclad/OrderToWay/extensions/use-order-to-way-table';
+import { ModelStockOrder } from '@sep-erp-server/zod-shared';
+import { IOrderToWayTableOrder } from '@/components/Sclad/OrderToWay/interface';
 
 const stockOrderStore = useStockOrderStore();
 const materialStore = useMaterialStore();
@@ -63,7 +70,8 @@ const {
   callPagination,
   state: stateOrderToWayTable,
   range,
-  handleRange
+  handleRange,
+  printOrders
 } = useOrderToWayTable({
   decorators: {
     fetch: calle => {
@@ -71,41 +79,55 @@ const {
         try {
           state.loader = true;
           const res = await calle(...args);
+          table.value?.resetSelect();
 
           return res;
         } finally {
           state.loader = false;
         }
       };
+    },
+    clearPagination: calle => {
+      return () => {
+        state.selectedIds = [];
+        table?.value?.resetSelect();
+        calle();
+      };
     }
   }
 });
+const getStockOrders = computed<ModelStockOrder[]>(
+  () => stockOrderStore.getStockOrders
+);
 
-const state = reactive({
-  currentPage: 0,
-  isScrolling: false,
+const isCanPrint = computed<boolean>(() => state.selectedIds.length !== 0);
 
-  span: null,
-
-  material: null,
-  span_material: null,
-
-  itemFiles: null,
-  keyWhenModalGenerateFileOpen: random(1, 999),
-
+const state = reactive<{
+  loader: boolean;
+  selectedIds: number[];
+  orders: IOrderToWayTableOrder[];
+}>({
   loader: false,
-
-  inxMet: 0,
-  inxWork: 0,
-  getAllMaterials: computed(() => materialStore.getAllMaterials),
-  allTypeMaterials: computed(() => materialStore.allTypeMaterials),
-  allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
-  getStockOrders: computed(() => stockOrderStore.getStockOrders),
-  getStockOrdersCount: computed(() => stockOrderStore.getStockOrdersCount)
+  selectedIds: [],
+  orders: []
 });
+
+const table = useTemplateRef<InstanceType<typeof OrderToWayTable>>('table');
 
 const unmountSearch = (value: string): void => {
   stateOrderToWayTable.searchString = value;
+};
+
+const unmountSelect = (ids: number[]): void => {
+  state.selectedIds = ids;
+};
+
+const handlePrint = (): void => {
+  const orders = getStockOrders.value.filter(order =>
+    state.selectedIds.includes(order.id)
+  );
+
+  printOrders(orders);
 };
 
 const updateData = async () => {
@@ -167,7 +189,7 @@ table {
   background-color: var(--white);
 }
 .order-to-way__table {
-  max-height: calc(100vh - 268px);
+  max-height: calc(100vh - 290px);
 
   border-radius: 10px;
 }
@@ -183,5 +205,6 @@ button.order-to-way__button {
 
 :deep(.order-to-way__calendar button.small) {
   padding: 0;
+  min-height: auto;
 }
 </style>

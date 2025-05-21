@@ -16,14 +16,14 @@ export interface IOrderToWayTableEmit {
   (e: 'unmount-search', value: string): void;
 }
 
-export type TOrderToWayTableMaterial = OrderToWayProviderEnum;
-export type TOrderToWayTableMaterialColor = 'blue' | 'violet' | 'green';
+export type TOrderToWayTableOrder = OrderToWayProviderEnum;
+export type TOrderToWayTableOrderColor = 'blue' | 'violet' | 'green';
 
-export interface IOrderToWayTableMaterial extends ModelStockOrder {
+export interface IOrderToWayTableOrder extends ModelStockOrder {
   isSelected: boolean;
   numberOrder: string;
-  type: TOrderToWayTableMaterial;
-  typeColor: TOrderToWayTableMaterialColor;
+  type: TOrderToWayTableOrder;
+  typeColor: TOrderToWayTableOrderColor;
   name: string;
   sum: string;
   item: TOrderToWayTooltip | null;

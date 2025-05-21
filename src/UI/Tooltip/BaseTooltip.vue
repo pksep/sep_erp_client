@@ -2,6 +2,7 @@
   <slot
     :handle-mouse-enter="handleMouseEnter"
     :handle-mouse-leave="handleMouseLeave"
+    :handle-mouse-down="handleMouseDown"
   />
 
   <Teleport ref="teleport" v-if="isTeleport" to="body">
@@ -63,6 +64,21 @@ const handleMouseEnter = (element: HTMLElement | Event): void => {
 
     state.timeout = null;
   }, 500);
+};
+
+const handleMouseDown = (element: HTMLElement | Event): void => {
+  if (element instanceof Event) {
+    if (element.target) {
+      state.element = element.target as HTMLElement;
+    } else {
+      return;
+    }
+  } else {
+    state.element = element;
+  }
+
+  setPosition();
+  state.isShow = true;
 };
 
 const handleMouseLeave = (): void => {
@@ -128,7 +144,8 @@ const getScrolledParent = (element: HTMLElement | null): HTMLElement | null => {
 
 defineExpose({
   handleMouseEnter,
-  handleMouseLeave
+  handleMouseLeave,
+  handleMouseDown
 });
 </script>
 

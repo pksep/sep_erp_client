@@ -1,18 +1,36 @@
+import { OrderToWayProviderEnum } from '@/components/Sclad/OrderToWay/enum';
+import {
+  IOrderToWayTableOrder,
+  TOrderToWayTableOrder,
+  TOrderToWayTableOrderColor,
+  TOrderToWayTooltip
+} from '@/components/Sclad/OrderToWay/interface';
 import useCalendar from '@/extensions/use-calendar';
+import useTransate from '@/extensions/use-translate';
 import { useStockOrderStore } from '@/stores/stock-order';
+import { getLocalDate } from '@/utils/date/date-to-locale';
+import getUTCDate from '@/utils/date/get-utc-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
+import {
+  DateRangeType,
+  dateToFormat,
+  ModelStockOrder
+} from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
+import printJS from 'print-js';
 import { reactive, watch } from 'vue';
 
-const useOrderToWayTable = (options: IExtenstionOptions) => {
+const useOrderToWayTable = (options?: IExtenstionOptions) => {
   const useStockOrder = useStockOrderStore();
   const { getStockOrders, getStockOrdersCount } = storeToRefs(useStockOrder);
 
+  const { $tt } = useTransate();
+
   const { range, handleChange: handleRange } = useCalendar({
     defaultRange: {
-      end: null,
-      start: null
+      end: new Date(),
+      start: new Date(2020, 0, 1)
     }
   });
 
@@ -36,15 +54,22 @@ const useOrderToWayTable = (options: IExtenstionOptions) => {
     }
   );
 
-  watch(range, () => {
-    console.log(range.value);
+  watch(range, async () => {
+    state.page = 0;
+    clearPagination();
+    await fetchOrderToWay();
   });
 
   const fetchOrderToWay = async (): Promise<any | null> => {
     const func = async (): Promise<any> => {
+      const date: DateRangeType = {
+        start: range.value.start ? getUTCDate(range.value.start) : '',
+        end: range.value.end ? getUTCDate(range.value.end) : ''
+      };
       const res = await useStockOrder.fetchAllStockOrdersToWayPagination({
         searchString: state.searchString,
-        page: state.page
+        page: state.page,
+        dateRange: date
       });
 
       return res;
@@ -97,6 +122,137 @@ const useOrderToWayTable = (options: IExtenstionOptions) => {
     return func();
   };
 
+  const printOrders = (orders: ModelStockOrder[]) => {
+    let ordersToWay = getStockOrdersToWay(orders);
+
+    ordersToWay = ordersToWay.map((order, idx) => ({
+      ...order,
+      idx: idx + 1,
+      type: $tt(`orderToWay.table.body.providerType.${order.type}`),
+      date_order: getLocalDate(String(order.date_order)),
+      createdAt: getLocalDate(String(order.createdAt))
+    }));
+
+    printJS({
+      printable: ordersToWay,
+      type: 'json',
+      properties: [
+        {
+          field: 'idx',
+          displayName: '№'
+        },
+
+        {
+          field: 'number_order',
+          displayName: $tt('orderToWay.table.headers.number')
+        },
+
+        {
+          field: 'createdAt',
+          displayName: $tt('orderToWay.table.headers.dataCreate')
+        },
+
+        {
+          field: 'type',
+          displayName: $tt('orderToWay.table.headers.provider')
+        },
+        {
+          field: 'name',
+          displayName: $tt('orderToWay.table.headers.nameProveder')
+        },
+
+        {
+          field: 'date_order',
+          displayName: $tt('orderToWay.table.headers.numberWaybillAndDate')
+        },
+
+        {
+          field: 'sum',
+          displayName: $tt('orderToWay.table.headers.sum')
+        }
+      ],
+      header: 'Заказано/в пути'
+    });
+  };
+
+  const getStockOrdersToWay = (
+    orders: ModelStockOrder[]
+  ): IOrderToWayTableOrder[] => {
+    const result = orders.map<IOrderToWayTableOrder>(order => {
+      const numberOrder = getNumberOrder(order);
+      const [type, typeColor] = getTypeOrder(order);
+      const sum = '-';
+      const name = getName(order);
+      const item = getItem(order);
+
+      return {
+        ...order,
+        isSelected: false,
+        numberOrder,
+        typeColor,
+        sum,
+        name,
+        item,
+        type
+      };
+    });
+
+    return result;
+  };
+
+  const getNumberOrder = (item: ModelStockOrder): string => {
+    let numberOrder = '-';
+
+    if (item.number_order) {
+      numberOrder = item.number_order;
+
+      if (item.createdAt) {
+        numberOrder += ` от ${dateToFormat(item.createdAt)}`;
+      }
+    }
+
+    return numberOrder;
+  };
+
+  const getTypeOrder = (
+    item: ModelStockOrder
+  ): [TOrderToWayTableOrder, TOrderToWayTableOrderColor] => {
+    switch (item.type) {
+      case 'ass':
+        return [OrderToWayProviderEnum.assembly, 'violet'];
+
+      case 'metall':
+        return [OrderToWayProviderEnum.metallowirking, 'blue'];
+
+      default:
+        return [OrderToWayProviderEnum.company, 'green'];
+    }
+  };
+
+  const getName = (item: ModelStockOrder): string => {
+    switch (item.type) {
+      case 'ass':
+        return $tt('orderToWay.table.body.names.assembly');
+
+      case 'metall':
+        return $tt('orderToWay.table.body.names.metalloworking');
+
+      default:
+        return $tt('orderToWay.table.body.names.assembly');
+    }
+  };
+
+  const getItem = (order: ModelStockOrder): TOrderToWayTooltip | null => {
+    if (order.items?.length) {
+      const item = order.items[0];
+      if (item.detal) return item.detal;
+      if (item.cbed) return item.cbed;
+      if (item.product) return item.product;
+    }
+
+    return null;
+  };
+
   return {
     state,
     range,
@@ -105,7 +261,9 @@ const useOrderToWayTable = (options: IExtenstionOptions) => {
     fetchOrderToWay,
     paginationFetch,
     resetFilter,
-    clearPagination
+    clearPagination,
+    printOrders,
+    getStockOrdersToWay
   };
 };
 

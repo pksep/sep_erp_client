@@ -61,14 +61,13 @@
     <template #body>
       <template v-for="(material, idx) in state.orders" :key="material.id">
         <OrderToWayTooltip :item="material.item">
-          <template #default="{ handleMouseEnter, handleMouseLeave }">
+          <template #default="{ handleMouseLeave, handleMouseDown }">
             <YTableRowNew
               class="order-to-way-table__row"
-              @mouseenter="handleMouseEnter"
+              @click="handleMouseDown"
               @mouseleave="handleMouseLeave"
-              @click="handleCheckout(!material.isSelected, material)"
             >
-              <YTableTd class="order-to-way-table__td">
+              <YTableTd class="order-to-way-table__td" @click.stop>
                 <div class="order-to-way-table__wrapper">
                   <YCheckbox
                     v-model="material.isSelected"
@@ -140,31 +139,27 @@
 </template>
 
 <script setup lang="ts">
-import { OrderToWayProviderEnum } from '@/components/Sclad/OrderToWay/enum';
+import useOrderToWayTable from '@/components/Sclad/OrderToWay/extensions/use-order-to-way-table';
 import {
   IOrderToWayTableEmit,
-  IOrderToWayTableMaterial,
-  IOrderToWayTableProps,
-  TOrderToWayTableMaterial,
-  TOrderToWayTableMaterialColor,
-  TOrderToWayTooltip
+  IOrderToWayTableOrder,
+  IOrderToWayTableProps
 } from '@/components/Sclad/OrderToWay/interface';
 import OrderToWayTooltip from '@/components/Sclad/OrderToWay/OrderToWayTooltip.vue';
-import useTransate from '@/extensions/use-translate';
-import { dateToFormat, ModelStockOrder } from '@sep-erp-server/zod-shared';
+import { dateToFormat } from '@sep-erp-server/zod-shared';
 import { onMounted, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'OrderToWayTable'
 });
 
-const { $tt } = useTransate();
+const { getStockOrdersToWay } = useOrderToWayTable();
 
 const props = defineProps<IOrderToWayTableProps>();
 const emit = defineEmits<IOrderToWayTableEmit>();
 
 const state = reactive<{
-  orders: IOrderToWayTableMaterial[];
+  orders: IOrderToWayTableOrder[];
   isAllSelected: boolean;
   searchString: string;
 }>({
@@ -190,14 +185,16 @@ const handleSelectAll = (isSelected: boolean): void => {
     item.isSelected = isSelected;
   });
 
-  const ids = state.orders.map(order => order.id);
+  const ids = state.orders
+    .filter(order => order.isSelected)
+    .map(order => order.id);
 
   emit('unmount-select', ids);
 };
 
 const handleCheckout = (
   isSelected: boolean,
-  order: IOrderToWayTableMaterial
+  order: IOrderToWayTableOrder
 ): void => {
   order.isSelected = isSelected;
 
@@ -221,78 +218,16 @@ const setAllSelected = (): void => {
 };
 
 const setMaterial = (): void => {
-  state.orders = props.orders.map<IOrderToWayTableMaterial>(order => {
-    const numberOrder = getNumberOrder(order);
-    const [type, typeColor] = getTypeOrder(order);
-    const sum = '-';
-    const name = getName(order);
-    const item = getItem(order);
-
-    return {
-      ...order,
-      isSelected: false,
-      numberOrder,
-      typeColor,
-      sum,
-      name,
-      item,
-      type
-    };
-  });
+  state.orders = getStockOrdersToWay(props.orders);
 };
 
-const getNumberOrder = (item: ModelStockOrder): string => {
-  let numberOrder = '-';
-
-  if (item.number_order) {
-    numberOrder = item.number_order;
-
-    if (item.createdAt) {
-      numberOrder += ` от ${dateToFormat(item.createdAt)}`;
-    }
-  }
-
-  return numberOrder;
+const resetSelect = (): void => {
+  state.isAllSelected = false;
 };
 
-const getTypeOrder = (
-  item: ModelStockOrder
-): [TOrderToWayTableMaterial, TOrderToWayTableMaterialColor] => {
-  switch (item.type) {
-    case 'ass':
-      return [OrderToWayProviderEnum.assembly, 'violet'];
-
-    case 'metall':
-      return [OrderToWayProviderEnum.metallowirking, 'blue'];
-
-    default:
-      return [OrderToWayProviderEnum.company, 'green'];
-  }
-};
-
-const getName = (item: ModelStockOrder): string => {
-  switch (item.type) {
-    case 'ass':
-      return $tt('orderToWay.table.body.names.assembly');
-
-    case 'metall':
-      return $tt('orderToWay.table.body.names.metalloworking');
-
-    default:
-      return $tt('orderToWay.table.body.names.assembly');
-  }
-};
-
-const getItem = (order: ModelStockOrder): TOrderToWayTooltip | null => {
-  if (order.items?.length) {
-    const item = order.items[0];
-    if (item.detal) return item.detal;
-    if (item.cbed) return item.cbed;
-    if (item.product) return item.product;
-  }
-
-  return null;
-};
+defineExpose({
+  resetSelect
+});
 
 onMounted(() => {
   setMaterial();
@@ -331,7 +266,7 @@ th.order-to-way-table__th {
 }
 
 .order-to-way-table__th_name-provider {
-  width: 350px;
+  width: 348px;
 }
 
 .order-to-way-table__th_number-waybill {
