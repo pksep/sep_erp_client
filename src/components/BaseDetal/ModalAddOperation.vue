@@ -1,215 +1,254 @@
 <template>
   <YModal :open="state.openModal" @close="closeModal" class="modal-operation">
-    <h3 class="modal-operation__title">
-      {{ props.operation?.id ? 'Изменение' : 'Добавление' }} операции
-      технологического процесса
-    </h3>
-    <div>
-      <div class="modal-operation__header">
-        <div>
-          <div
-            v-if="operation?.idx !== 1 || props.entityType === IzdType.detal"
-          >
-            <span>Выбор операции:</span>
+    <div
+      ref="content"
+      id="modal-operation-content"
+      class="modal-operation__content"
+    >
+      <h3 class="modal-operation__title">
+        {{ props.operation?.id ? 'Изменение' : 'Добавление' }} операции
+        технологического процесса
+      </h3>
+      <div>
+        <div class="modal-operation__header">
+          <div>
+            <div
+              v-if="operation?.idx !== 1 || props.entityType === IzdType.detal"
+            >
+              <span>Выбор операции:</span>
+              <div>
+                <YSelectFilter
+                  class="modal-operation__select"
+                  :options="unwrapTitle(state.getTypeOperations)"
+                  :default-option="defaultOption"
+                  title="Вид операции:"
+                  @change="handleSelect"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div>
             <div>
-              <YSelectFilter
-                class="modal-operation__select"
-                :options="unwrapTitle(state.getTypeOperations)"
-                :default-option="defaultOption"
-                title="Вид операции:"
-                @change="handleSelect"
+              <span>Подготовительное время, н.м.:</span>
+              <YInputNumber class="initial" min="0" v-model="state.preTime" />
+            </div>
+            <div>
+              <span>Вспомогательное время, н.м.:</span>
+              <YInputNumber
+                class="initial"
+                min="0"
+                v-model="state.helperTime"
               />
             </div>
+            <div>
+              <span>Основное время, н.м.:</span>
+              <YInputNumber class="initial" min="0" v-model="state.mainTime" />
+            </div>
+            <div>
+              <span>Общее число время, м.:</span>
+              <span>{{
+                Number(state.preTime) +
+                Number(state.helperTime) +
+                Number(state.mainTime)
+              }}</span>
+            </div>
           </div>
         </div>
+        <div class="content_block">
+          <div>
+            <div>
+              <h3>Выбор оборудования</h3>
+              <div>
+                <table class="table-yui-kit">
+                  <thead class="table-yui-kit__thead">
+                    <tr class="table-yui-kit__tr">
+                      <th class="table-yui-kit__th colored">
+                        Выбранное оборудование
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="table-yui-kit__tbody">
+                    <tr
+                      class="table-yui-kit__tr"
+                      v-for="item of state.eqList"
+                      :key="item.id"
+                    >
+                      <td class="table-yui-kit__td">{{ item.name }}</td>
+                    </tr>
 
-        <div>
-          <div>
-            <span>Подготовительное время, н.м.:</span>
-            <YInputNumber class="initial" v-model="state.preTime" />
-          </div>
-          <div>
-            <span>Вспомогательное время, н.м.:</span>
-            <YInputNumber class="initial" v-model="state.helperTime" />
-          </div>
-          <div>
-            <span>Основное время, н.м.:</span>
-            <YInputNumber class="initial" v-model="state.mainTime" />
-          </div>
-          <div>
-            <span>Общее число время, м.:</span>
-            <span>{{
-              Number(state.preTime) +
-              Number(state.helperTime) +
-              Number(state.mainTime)
-            }}</span>
-          </div>
-        </div>
-      </div>
-      <div class="content_block">
-        <div>
-          <div>
-            <h3>Выбор оборудования</h3>
+                    <tr
+                      v-if="state.eqList.length === 0"
+                      class="table-yui-kit__tr"
+                    >
+                      <td class="table-yui-kit__td">-</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="btn-control btn-control_add" v-if="state.hasAcess">
+                <YButton size="small" @click="addAttachment('eq')">
+                  <template v-slot:left-icon>
+                    <YIcon width="16" height="16" name="plus16" />
+                  </template>
+                  Добавить
+                </YButton>
+              </div>
+            </div>
             <div>
-              <table class="table-yui-kit">
-                <thead class="table-yui-kit__thead">
-                  <tr class="table-yui-kit__tr">
-                    <th class="table-yui-kit__th colored">
-                      Выбранное оборудование
-                    </th>
-                  </tr>
-                </thead>
-                <tbody class="table-yui-kit__tbody">
-                  <tr
-                    class="table-yui-kit__tr"
-                    v-for="item of state.eqList"
-                    :key="item.id"
-                  >
-                    <td class="table-yui-kit__td">{{ item.name }}</td>
-                  </tr>
-                  <tr class="table-yui-kit__tr">
-                    <td class="table-yui-kit__td">...</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="btn-control" v-if="state.hasAcess">
-              <YButton size="small" @click="addAttachment('eq')">
-                <template v-slot:left-icon>
-                  <YIcon width="16" height="16" name="plus" />
-                </template>
-                Добавить
-              </YButton>
-            </div>
-          </div>
-          <div>
-            <h3>Выбор инструмента</h3>
-            <div>
-              <table class="table-yui-kit">
-                <thead class="table-yui-kit__thead">
-                  <tr class="table-yui-kit__tr">
-                    <th class="table-yui-kit__th colored">
-                      Выбранный инструмент
-                    </th>
-                  </tr>
-                </thead>
-                <tbody class="table-yui-kit__tbody">
-                  <tr
-                    class="table-yui-kit__tr"
-                    v-for="item of state.instrumentList"
-                    :key="item.id"
-                  >
-                    <td class="table-yui-kit__td">{{ item.name }}</td>
-                  </tr>
-                  <tr class="table-yui-kit__tr">
-                    <td class="table-yui-kit__td">...</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="btn-control" v-if="state.hasAcess">
-              <YButton size="small" @click="addAttachment('instrument')">
-                <template v-slot:left-icon>
-                  <YIcon width="16" height="16" name="plus" />
-                </template>
-                Добавить
-              </YButton>
-            </div>
-          </div>
-        </div>
-        <div>
-          <div>
-            <h3>Выбор оснастки</h3>
-            <div>
-              <table class="table-yui-kit">
-                <thead class="table-yui-kit__thead">
-                  <tr class="table-yui-kit__tr">
-                    <th class="table-yui-kit__th colored">
-                      Выбранная оснастка
-                    </th>
-                  </tr>
-                </thead>
-                <tbody class="table-yui-kit__tbody">
-                  <tr
-                    class="table-yui-kit__tr"
-                    v-for="item of state.instrumentOsnList"
-                    :key="item.id"
-                  >
-                    <td class="table-yui-kit__td">{{ item.name }}</td>
-                  </tr>
-                  <tr class="table-yui-kit__tr">
-                    <td class="table-yui-kit__td">...</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="btn-control" v-if="state.hasAcess">
-              <YButton size="small" @click="addAttachment('instrumentOsn')">
-                <template v-slot:left-icon>
-                  <YIcon width="16" height="16" name="plus" />
-                </template>
-                Добавить
-              </YButton>
+              <h3>Выбор инструмента</h3>
+              <div>
+                <table class="table-yui-kit">
+                  <thead class="table-yui-kit__thead">
+                    <tr class="table-yui-kit__tr">
+                      <th class="table-yui-kit__th colored">
+                        Выбранный инструмент
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="table-yui-kit__tbody">
+                    <tr
+                      class="table-yui-kit__tr"
+                      v-for="item of state.instrumentList"
+                      :key="item.id"
+                    >
+                      <td class="table-yui-kit__td">{{ item.name }}</td>
+                    </tr>
+                    <tr
+                      v-if="state.instrumentList.length === 0"
+                      class="table-yui-kit__tr"
+                    >
+                      <td class="table-yui-kit__td">-</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="btn-control btn-control_add" v-if="state.hasAcess">
+                <YButton size="small" @click="addAttachment('instrument')">
+                  <template v-slot:left-icon>
+                    <YIcon width="16" height="16" name="plus16" />
+                  </template>
+                  Добавить
+                </YButton>
+              </div>
             </div>
           </div>
           <div>
-            <h3>Выбор мерительного интрумента</h3>
             <div>
-              <table class="table-yui-kit">
-                <thead class="table-yui-kit__thead">
-                  <tr class="table-yui-kit__tr">
-                    <th class="table-yui-kit__th colored">
-                      Выбранный мерительный инструмент
-                    </th>
-                  </tr>
-                </thead>
-                <tbody class="table-yui-kit__tbody">
-                  <tr
-                    class="table-yui-kit__tr"
-                    v-for="item of state.instrumentMerList"
-                    :key="item.id"
-                  >
-                    <td class="table-yui-kit__td">{{ item.name }}</td>
-                  </tr>
-                  <tr class="table-yui-kit__tr">
-                    <td class="table-yui-kit__td">...</td>
-                  </tr>
-                </tbody>
-              </table>
+              <h3>Выбор оснастки</h3>
+              <div>
+                <table class="table-yui-kit">
+                  <thead class="table-yui-kit__thead">
+                    <tr class="table-yui-kit__tr">
+                      <th class="table-yui-kit__th colored">
+                        Выбранная оснастка
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="table-yui-kit__tbody">
+                    <tr
+                      class="table-yui-kit__tr"
+                      v-for="item of state.instrumentOsnList"
+                      :key="item.id"
+                    >
+                      <td class="table-yui-kit__td">{{ item.name }}</td>
+                    </tr>
+                    <tr
+                      v-if="state.instrumentOsnList.length === 0"
+                      class="table-yui-kit__tr"
+                    >
+                      <td class="table-yui-kit__td">-</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="btn-control btn-control_add" v-if="state.hasAcess">
+                <YButton size="small" @click="addAttachment('instrumentOsn')">
+                  <template v-slot:left-icon>
+                    <YIcon width="16" height="16" name="plus16" />
+                  </template>
+                  Добавить
+                </YButton>
+              </div>
             </div>
-            <div class="btn-control" v-if="state.hasAcess">
-              <YButton size="small" @click="addAttachment('instrumentMer')">
-                <template v-slot:left-icon>
-                  <YIcon width="16" height="16" name="plus" />
-                </template>
-                Добавить
-              </YButton>
+            <div>
+              <h3>Выбор мерительного интрумента</h3>
+              <div>
+                <table class="table-yui-kit">
+                  <thead class="table-yui-kit__thead">
+                    <tr class="table-yui-kit__tr">
+                      <th class="table-yui-kit__th colored">
+                        Выбранный мерительный инструмент
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="table-yui-kit__tbody">
+                    <tr
+                      class="table-yui-kit__tr"
+                      v-for="item of state.instrumentMerList"
+                      :key="item.id"
+                    >
+                      <td class="table-yui-kit__td">{{ item.name }}</td>
+                    </tr>
+                    <tr
+                      v-if="state.instrumentMerList.length === 0"
+                      class="table-yui-kit__tr"
+                    >
+                      <td class="table-yui-kit__td">-</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="btn-control btn-control_add" v-if="state.hasAcess">
+                <YButton size="small" @click="addAttachment('instrumentMer')">
+                  <template v-slot:left-icon>
+                    <YIcon width="16" height="16" name="plus16" />
+                  </template>
+                  Добавить
+                </YButton>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      <div class="desctiption_block">
-        <div>
-          <h3>Описание/Примечание</h3>
-          <YTextarea
-            class="initial modal-operation__textarea"
-            maxlength="250"
-            v-model="state.description"
-            placeholder="Введите примечание"
-          />
-        </div>
-      </div>
-
-      <div class="base-modal__footer">
-        <div class="base-modal__section-button-return">
-          <YButton @click="closeModal" type="outline">Отменить</YButton>
-          <YButton @click="saveOperation">Сохранить</YButton>
+        <div class="desctiption_block">
+          <div>
+            <h3>Описание/Примечание</h3>
+            <YTextarea
+              class="initial modal-operation__textarea"
+              maxlength="250"
+              v-model="state.description"
+              placeholder="Введите примечание"
+            />
+          </div>
         </div>
       </div>
     </div>
 
+    <div class="base-modal__footer">
+      <div class="base-modal__section-button"></div>
+
+      <div class="base-modal__section-button base-modal__section-button-return">
+        <YButton @click="closeModal" type="outline">Отменить</YButton>
+        <YButton @click="saveOperation">Сохранить</YButton>
+      </div>
+
+      <div class="base-modal__section-button">
+        <YButton
+          class="base-modal__button base-modal__button_print"
+          @click="handlePrint"
+          type="outline"
+        >
+          <template #left-icon>
+            <YIcon name="printer" width="16" height="16" />
+          </template>
+
+          <template #default>Печатать</template>
+        </YButton>
+      </div>
+    </div>
+
     <SelectAttachmentModal
-      v-if="Boolean(state.attachmentType)"
+      :open="Boolean(state.attachmentType)"
       :list="tableData"
       @response="setAttachment"
       @unmount="state.attachmentType = null"
@@ -230,7 +269,14 @@
  * Кликнул на заголовок Технологический процесс -> Добавить операцию
  */
 
-import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
+import {
+  computed,
+  onMounted,
+  onUnmounted,
+  reactive,
+  ref,
+  useTemplateRef
+} from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import { IModalAddOperationProps } from '@/components/BaseDetal/interfaces/interfaces';
@@ -241,6 +287,8 @@ import {
   ModelOperation
 } from '@sep-erp-server/zod-shared';
 import { OptionsObject } from '@/utils/types/types';
+import printJS from 'print-js';
+import { showMessage } from '@/utils';
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
 const props = withDefaults(defineProps<IModalAddOperationProps>(), {});
@@ -266,7 +314,7 @@ const state = reactive({
   helperTime: 0,
   mainTime: 0,
   generalCountTime: 0,
-  name: 1,
+  name: null,
   description: '',
   id: null,
   hasAcess: computed(() =>
@@ -291,6 +339,8 @@ const tableData = computed(() => {
   }
 });
 
+const contentRef = useTemplateRef<HTMLElement | null>('content');
+
 const unwrapTitle = (objectItems: ModelOperation[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.name + '', value: item.name + '' }));
 
@@ -308,6 +358,19 @@ const instrumentTypeIndex = computed(() => {
 
   return 0;
 });
+
+const handlePrint = (): void => {
+  if (contentRef.value) {
+    printJS({
+      printable: contentRef.value,
+      type: 'html',
+      targetStyles: ['*'],
+      font_size: '14pt',
+
+      documentTitle: 'Операции технологического процесса'
+    });
+  }
+};
 
 const setAttachment = (res: any) => {
   const data = res.map(item => ({ id: item.id, name: item.name }));
@@ -330,6 +393,11 @@ const setAttachment = (res: any) => {
 
 const saveOperation = () => {
   if (!state.formData) state.formData = new FormData();
+
+  if (state.name === null) {
+    showMessage('', 'Выберите вид операции', 'w');
+    return;
+  }
 
   state.formData.append('name', state.name);
   state.formData.append('preTime', state.preTime);
@@ -381,9 +449,7 @@ onUnmounted(() => {
 const closeModal = () => {
   state.openModal = false;
 
-  setTimeout(() => {
-    emits('close');
-  }, 100);
+  emits('close');
 };
 
 onMounted(async () => {
@@ -418,7 +484,7 @@ onMounted(async () => {
 .modal-yui-kit.modal-operation {
   width: 62%;
   overflow-x: hidden;
-  padding: 30px 30px 140px;
+  padding: 30px 30px 30px;
 }
 
 .modal-operation__title {
@@ -453,7 +519,7 @@ onMounted(async () => {
 }
 
 h3 {
-  margin: 0 0 10px;
+  margin: 0 0 14px;
   font-weight: 400;
   font-size: 18px;
   line-height: 100%;
@@ -476,18 +542,27 @@ table.table-yui-kit {
   overflow: hidden;
   width: 100%;
 
+  color: #1d2433;
+
   & td.table-yui-kit__td {
     text-align: left;
   }
 
   & th.table-yui-kit__th,
   & td.table-yui-kit__td {
+    padding: 11px 8px;
+    font-size: 14px;
     border-right: 0;
   }
 }
 
 .btn-control > button {
-  margin-right: 0;
+  margin: 0;
+  margin-top: 10px;
+}
+
+:deep(.btn-control_add > .button-yui-kit span) {
+  display: inline-flex;
 }
 
 .modal-operation__select {
@@ -501,6 +576,14 @@ table.table-yui-kit {
   }
 }
 
+:deep(.modal-yui-kit__modal-content) {
+  display: flex;
+  justify-content: space-between;
+  flex-direction: column;
+
+  gap: 30px;
+}
+
 .modal-operation__textarea {
   --background: var(--blue15) !important;
   min-width: 527px;
@@ -508,11 +591,20 @@ table.table-yui-kit {
 }
 
 .base-modal__footer {
-  position: fixed;
-  width: calc(62% - 66px);
-  bottom: 30px;
+  position: sticky;
+
+  bottom: 0;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 15px;
+  gap: 20px;
+  width: 100%;
   z-index: 10;
   background-color: var(--white);
+  box-shadow: 0 0 22px 0 #00000012;
 }
 
 .base-modal__section-button-return {
@@ -520,14 +612,27 @@ table.table-yui-kit {
   place-content: center;
   position: relative;
   grid-auto-flow: column;
-  background: var(--white);
-  box-shadow: 0 0 22px 0 #00000012;
-  padding: 15px;
   gap: 20px;
   width: 100%;
 }
 
 .desctiption_block {
   margin-bottom: 30px;
+}
+
+.desctiption_block h3 {
+  margin: 0 0 10px;
+}
+
+.base-modal__section-button :deep(.button-yui-kit span) {
+  display: flex;
+}
+
+.base-modal__section-button {
+  flex: 1 1 0;
+}
+.base-modal__section-button:last-child {
+  display: flex;
+  justify-content: flex-end;
 }
 </style>

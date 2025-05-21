@@ -11,7 +11,7 @@
       </YButton>
       <YButton
         size="small"
-        :disabled="!state.equipment"
+        :disabled="!state.isSelected"
         @click="
           $router.push({ path: `/equipment/edit/true/${state.equipment.id}` })
         "
@@ -23,7 +23,7 @@
       </YButton>
       <YButton
         size="small"
-        :disabled="!state.equipment"
+        :disabled="!state.isSelected"
         @click="
           $router.push({ path: `/equipment/edit/false/${state.equipment.id}` })
         "
@@ -33,7 +33,7 @@
         </template>
         Редактировать
       </YButton>
-      <YButton size="small" :disabled="!state.equipment" @click="openBan">
+      <YButton size="small" :disabled="!state.isSelected" @click="openBan">
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="archive" />
         </template>
@@ -49,7 +49,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { useEquipmentStore } from '@/stores/equipment';
 import { useAuthStore } from '@/stores/auth';
 import TableEquipmentList from '@/components/Equipment/TableEquipmentList';
@@ -63,6 +63,7 @@ const state = reactive({
   showFile: false,
   showProviders: false,
   banDialogOpen: false,
+  isSelected: false,
 
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseEquipment', 'changeEverything')
@@ -80,7 +81,15 @@ const banned = async (): Promise<void> => {
   if (!state.equipment) return;
   await equipmentStore.banEquipment(state.equipment.id);
   state.banDialogOpen = false;
+  state.isSelected = false;
 };
+
+watch(
+  () => state.equipment,
+  () => {
+    if (state.equipment) state.isSelected = true;
+  }
+);
 </script>
 
 <style scoped>

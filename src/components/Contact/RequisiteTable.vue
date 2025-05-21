@@ -1,37 +1,63 @@
 <template>
-  <div class="contact-modal-content__requisites table-yui-kit__border">
-    <table class="table-yui-kit">
-      <tbody class="table-yui-kit__tbody">
+  <div
+    class="contact-modal-content__requisites table-yui-kit__border"
+    :data-testid="props.dataTestid"
+  >
+    <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
+      <tbody
+        class="table-yui-kit__tbody"
+        :data-testid="`${props.dataTestid}-Tbody`"
+      >
         <template
           v-for="(requisite, i) in state.requisitesWithDisabled"
           :key="i"
         >
-          <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="175">
+          <tr
+            class="table-yui-kit__tr"
+            :data-testid="`${props.dataTestid}-Thead-TableRow${i}`"
+          >
+            <th
+              class="table-yui-kit__th colored"
+              width="175"
+              :data-testid="`${props.dataTestid}-Thead-Dropdown${i}`"
+            >
               <YDropdown
                 v-if="!requisite.disabled && editable"
                 :options="Object.values(requisiteLabel)"
                 :default-option="requisiteLabel[requisite.title.type]"
                 @change="item => selectTypeRequisite(item, i)"
+                :data-testid="`${props.dataTestid}-TypeDropdown`"
               />
-              <span v-else>{{ requisiteLabel[requisite.title.type] }}</span>
+              <span :data-testid="`${props.dataTestid}-TitleType${i}`" v-else>{{
+                requisiteLabel[requisite.title.type]
+              }}</span>
             </th>
-            <td class="table-yui-kit__td">
+            <td
+              class="table-yui-kit__td"
+              :data-testid="`${props.dataTestid}-Thead-Value${i}`"
+            >
               <YInput
                 v-if="state.isEdit"
                 v-model="state.obj.requisites[i].value"
                 :placeholder="requisitePlaceholders[requisite.title.type]"
                 class="initial"
+                :data-testid="`${props.dataTestid}-ValueInput${i}`"
               />
               <span v-else>{{ state.obj.requisites[i].value }}</span>
             </td>
-            <td class="table-yui-kit__td" v-if="state.isEdit" width="50">
+            <td
+              class="table-yui-kit__td"
+              v-if="state.isEdit"
+              width="50"
+              :data-testid="`${props.dataTestid}-Thead-Delete${i}`"
+            >
               <YTooltip
                 :is-can-show="requisite.disabled"
                 position="top-right"
                 type="white"
                 class="contact-modal-content__tooltip"
                 hint="Обязательное поле, удаление невозможно"
+                :data-testid="`${props.dataTestid}-Tooltip-DeleteNo`"
               >
                 <YButton
                   class="table-yui-kit__td__delete-button"
@@ -39,6 +65,7 @@
                   size="small"
                   :disabled="requisite.disabled"
                   @click="deleteRequisite(i)"
+                  :data-testid="`${props.dataTestid}-DeleteButton`"
                 >
                   <YIcon name="delete-small" />
                 </YButton>
@@ -46,14 +73,23 @@
             </td>
           </tr>
         </template>
-        <tr class="table-yui-kit__tr" v-if="state.isEdit">
-          <td class="table-yui-kit__td__add-button" colspan="3">
-            <div>
+        <tr
+          class="table-yui-kit__tr"
+          v-if="state.isEdit"
+          :data-testid="`${props.dataTestid}-TableRow-Add`"
+        >
+          <td
+            class="table-yui-kit__td__add-button"
+            colspan="3"
+            :data-testid="`${props.dataTestid}-TableCell-AddButton`"
+          >
+            <div :data-testid="`${props.dataTestid}-AddButton-Wrapper`">
               <YButton
                 class="table-yui-kit__button"
                 type="ghost"
                 @click="addRequisite"
                 size="small"
+                :data-testid="`${props.dataTestid}-AddButton`"
               >
                 <template v-slot:left-icon>
                   <YIcon width="16" height="16" name="plus16" />
@@ -74,7 +110,8 @@ import { IRequisiteTable } from '@/components/Contact/interfaces/interface';
 
 const props = withDefaults(defineProps<IRequisiteTable>(), {
   editable: false,
-  requiredCountRequisites: 4
+  requiredCountRequisites: 4,
+  dataTestid: 'RequistTable'
 });
 
 const requisiteLabel = ref({
@@ -206,6 +243,7 @@ onMounted(async () => {
 
         &.disabled-yui-kit {
           background-color: transparent;
+
           &:hover .icon-yui-kit,
           & .icon-yui-kit {
             color: var(--grey2);
@@ -273,6 +311,7 @@ table.table-yui-kit
 :deep(tr.table-yui-kit__tr .dropdown-yui-kit) {
   font-weight: 400;
 }
+
 :deep(tr.table-yui-kit__tr .dropdown-yui-kit .select-list-yui-kit__current) {
   padding: 0 8px;
 }
@@ -322,9 +361,11 @@ table.table-yui-kit
 :deep(.contact-modal-content__tooltip .tooltip-yui-kit__hint_top-right) {
   transform: translate(9%);
 }
+
 .contact-modal-content__tooltip {
   display: inline-flex;
 }
+
 .contact-modal-content__requisites
   table.table-yui-kit
   .table-yui-kit__tr:first-child

@@ -29,7 +29,7 @@
 <script setup lang="ts">
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { computed, onMounted, reactive } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
+import { useRouter, useRoute, onBeforeRouteUpdate } from 'vue-router';
 import { useProductStore } from '@/stores/product';
 import {
   ActionEntityTypes,
@@ -189,13 +189,9 @@ const saveProduct = async (
   }
 };
 
-onMounted(async () => {
-  if (!route.params?.id) return router.back();
-  if (route.params.copy == 'false') state.id = Number(route.params?.id);
-
-  state.loader = true;
+const getProduct = async (id: number): Promise<void> => {
   const res = await productStore.getAllProductById({
-    id: Number(route.params.id),
+    id,
     modelsInclude: [
       ModuleInclude.detal,
       ModuleInclude.product,
@@ -204,6 +200,18 @@ onMounted(async () => {
   });
   productStore.setOneProduct(res);
   await updateForEdit();
+};
+
+onMounted(async () => {
+  if (!route.params?.id) return router.back();
+  if (route.params.copy == 'false') state.id = Number(route.params?.id);
+
+  state.loader = true;
+  await getProduct(Number(route.params?.id));
   state.loader = false;
+});
+
+onBeforeRouteUpdate(async to => {
+  await getProduct(Number(to.params.id));
 });
 </script>

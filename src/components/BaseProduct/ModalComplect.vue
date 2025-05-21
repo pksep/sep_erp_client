@@ -3,57 +3,101 @@
     :open="state.openModal"
     class="modal right-menu-modal"
     @close="closeModal"
+    :data-testid="props.dataTestid"
   >
-    <ModalLoader v-if="state.loader" />
-    <div v-else>
-      <div id="modal_complect">
-        <h3 class="modal-complect__title">Полная спецификация</h3>
+    <ModalLoader
+      v-if="state.loader"
+      :data-testid="`${props.dataTestid}-Loader`"
+    />
+    <div v-else :data-testid="`${props.dataTestid}-Content`">
+      <div
+        id="modal_complect"
+        :data-testid="`${props.dataTestid}-ModalComplect`"
+      >
+        <h3
+          class="modal-complect__title"
+          :data-testid="`${props.dataTestid}-${props.dataTestid}-Title`"
+        >
+          Полная спецификация
+        </h3>
 
-        <div class="head_block">
+        <div class="head_block" :data-testid="`${props.dataTestid}-HeadBlock`">
           <img
             class="img_main"
             v-if="state.deepSpetification?.ava_path"
             :src="PATH_TO_FILE_CDN + state.deepSpetification?.ava_path"
+            :data-testid="`${props.dataTestid}-HeadBlock-Image`"
           />
-          <img class="img_main" v-else src="@/assets/img/no-content.png" />
-          <div class="description_main_block">
-            <div>
-              <span class="short-information__information-title"
+          <img
+            class="img_main"
+            v-else
+            src="@/assets/img/no-content.png"
+            :data-testid="`${props.dataTestid}-Image-NoContent`"
+          />
+          <div
+            class="description_main_block"
+            :data-testid="`${props.dataTestid}-Description-MainBlock`"
+          >
+            <div :data-testid="`${props.dataTestid}-MainBlock-Name`">
+              <span
+                class="short-information__information-title"
+                :data-testid="`${props.dataTestid}-MainBlockName-Title`"
                 >Наименование:
               </span>
-              <h3>
-                <span>{{ state.deepSpetification.name }}</span>
+              <h3
+                :data-testid="`${props.dataTestid}-MainBlockName-DeepSpetification`"
+              >
+                <span
+                  :data-testid="`${props.dataTestid}-MainBlockName-DeepSpetificationName`"
+                  >{{ state.deepSpetification.name }}</span
+                >
                 <YTooltip
                   size="small"
                   type="black"
                   position="top-right"
                   hint="Копировать"
+                  :data-testid="`${props.dataTestid}-Tooltip-Copy`"
                 >
                   <YCopyIcon
                     v-if="state.deepSpetification.name"
                     :content="state.deepSpetification.name"
                     class="no-print"
+                    :data-testid="`${props.dataTestid}-Tooltip-CopyIcon`"
                   />
                 </YTooltip>
               </h3>
             </div>
 
-            <div v-if="!!state.deepSpetification.designation">
-              <span class="short-information__information-title">
+            <div
+              v-if="!!state.deepSpetification.designation"
+              :data-testid="`${props.dataTestid}-Tooltip-Designation`"
+            >
+              <span
+                class="short-information__information-title"
+                :data-testid="`${props.dataTestid}-Designation-Title`"
+              >
                 Обозначение:
               </span>
-              <h3>
-                <span> {{ state.deepSpetification.designation }}</span>
+              <h3
+                :data-testid="`${props.dataTestid}-Designation-DeepSpetification`"
+              >
+                <span
+                  :data-testid="`${props.dataTestid}-DesignationDeepSpetification-Title`"
+                >
+                  {{ state.deepSpetification.designation }}</span
+                >
                 <YTooltip
                   size="small"
                   type="black"
                   position="top-right"
                   hint="Копировать"
+                  :data-testid="`${props.dataTestid}-DesignationDeepSpetification-Tooltip`"
                 >
                   <YCopyIcon
                     v-if="state.deepSpetification.designation"
                     :content="state.deepSpetification.designation"
                     class="no-print"
+                    :data-testid="`${props.dataTestid}-DesignationDeepSpetification-CopyIcon`"
                   />
                 </YTooltip>
               </h3>
@@ -63,6 +107,7 @@
               @click="handlePrint"
               type="primary"
               class="no-print print-button"
+              :data-testid="`${props.dataTestid}-HandlePrint`"
             >
               <template #left-icon>
                 <YIcon width="16" height="16" name="printer" />
@@ -78,80 +123,162 @@
             modal_complect_accordion: true,
             disabled: !state.cbeds.length
           }"
+          :data-testid="`${props.dataTestid}-Accordion-Cbed`"
         >
           <template v-slot:summary>
-            <h3>Сборочная единица ({{ state.cbeds.length }})</h3>
+            <h3 :data-testid="`${props.dataTestid}-AccordionCbed-Title`">
+              Сборочная единица ({{ state.cbeds.length }})
+            </h3>
           </template>
 
-          <div class="modal_complect_accordion__content">
-            <table class="table-yui-kit">
-              <thead class="table-yui-kit__thead">
-                <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th colored" width="66px">№</th>
-                  <th class="table-yui-kit__th colored" width="85px">
+          <div
+            class="modal_complect_accordion__content"
+            :data-testid="`${props.dataTestid}-AccordionCbed-Content`"
+          >
+            <table
+              class="table-yui-kit"
+              :data-testid="`${props.dataTestid}-AccordionCbed-Table`"
+            >
+              <thead
+                class="table-yui-kit__thead"
+                :data-testid="`${props.dataTestid}-TableCbed-Thead`"
+              >
+                <tr
+                  class="table-yui-kit__tr"
+                  :data-testid="`${props.dataTestid}-Thead-TableRow`"
+                >
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="66px"
+                    :data-testid="`${props.dataTestid}-Thead-Number`"
+                  >
+                    №
+                  </th>
+                  <th
+                    class="table-yui-kit__th colored"
+                    :data-testid="`${props.dataTestid}-Thead-Photo`"
+                    width="325px"
+                  >
+                    Фото
+                  </th>
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="85px"
+                    :data-testid="`${props.dataTestid}-Thead-TypeParent`"
+                  >
                     Тип родителя
                   </th>
-                  <th class="table-yui-kit__th colored" width="170px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="170px"
+                    :data-testid="`${props.dataTestid}-Thead-ImageParent`"
+                  >
                     Изображение родителя
                   </th>
-                  <th class="table-yui-kit__th colored" width="140px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="140px"
+                    :data-testid="`${props.dataTestid}-Thead-DesignationParent`"
+                  >
                     Обозначение родителя
                   </th>
-                  <th class="table-yui-kit__th colored" width="85px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="85px"
+                    :data-testid="`${props.dataTestid}-Thead-CountByParent`"
+                  >
                     Кол-во по родителю
                   </th>
-                  <th class="table-yui-kit__th colored" width="325px">Фото</th>
-                  <th class="table-yui-kit__th colored" width="240px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="325px"
+                    :data-testid="`${props.dataTestid}-Thead-Photo`"
+                  >
+                    Фото
+                  </th>
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="240px"
+                    :data-testid="`${props.dataTestid}-Thead-Designation`"
+                  >
                     Обозначение
                   </th>
-                  <th class="table-yui-kit__th colored" width="475px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="475px"
+                    :data-testid="`${props.dataTestid}-Thead-Name`"
+                  >
                     Наименование СБ
                   </th>
-
-                  <th class="table-yui-kit__th colored">Потребность</th>
+                  <th
+                    class="table-yui-kit__th colored"
+                    :data-testid="`${props.dataTestid}-Thead-Needs`"
+                  >
+                    Потребность
+                  </th>
                 </tr>
               </thead>
-              <tbody class="table-yui-kit__tbody">
+              <tbody
+                class="table-yui-kit__tbody"
+                :data-testid="`${props.dataTestid}-CbedsTbody-Needs`"
+              >
                 <template v-for="(cbed, inx) of state.cbeds" :key="cbed.id">
                   <tr
                     v-for="(parent, parentIndex) in cbed.parents"
                     :key="parent.id"
                     class="table-yui-kit__tr"
                     @click="showInformIzdel(cbed.id, ActionEntityTypes.cbed)"
-                    :data-testid="`ModalComplect-CbedsTableRow${cbed.id}-${parentIndex}`"
+                    :data-testid="`${props.dataTestid}-CbedsTbodyRow${cbed.id}-${parentIndex}`"
                   >
                     <td
                       v-if="parentIndex === 0"
                       :rowspan="cbed?.rowColumn"
                       class="table-yui-kit__td"
+                      :data-testid="`${props.dataTestid}-CbedsTbody-Number${parentIndex}-${cbed.id}`"
                     >
                       {{ inx + 1 }}
                     </td>
 
-                    <td class="table-yui-kit__td center extra-small-padding">
+                    <td
+                      class="table-yui-kit__td center extra-small-padding"
+                      :data-testid="`${props.dataTestid}-CbedsTbody-ParentType${parentIndex}-${cbed.id}`"
+                    >
                       {{ $tt(`entityNames.${parent.parent_type}`) }}
                     </td>
 
-                    <td class="table-yui-kit__td center extra-small-padding">
-                      <div>
+                    <td
+                      class="table-yui-kit__td center extra-small-padding"
+                      :data-testid="`${props.dataTestid}-CbedsTbody-ParentImage${parentIndex}-${cbed.id}`"
+                    >
+                      <div
+                        :data-testid="`${props.dataTestid}-CbedsTbody-ParentImage-Wrapper`"
+                      >
                         <img
                           class="img_preload"
                           v-if="isImage(parent?.parent_ava)"
                           :src="PATH_TO_FILE_CDN + parent.parent_ava"
+                          :data-testid="`${props.dataTestid}-CbedsTbody-ParentImage-Image`"
                         />
                         <img
                           class="img_preload"
                           v-else
                           src="@/assets/img/no-content-middle.png"
+                          :data-testid="`${props.dataTestid}-CbedsTbody-ParentImage-ImageNotFound`"
                         />
                       </div>
                     </td>
 
-                    <td class="table-yui-kit__td left">
+                    <td
+                      class="table-yui-kit__td left"
+                      :data-testid="`${props.dataTestid}-CbedsTbody-ParentDesignation${parentIndex}-${cbed.id}`"
+                    >
                       {{ parent?.parent_designation || 'нет' }}
                     </td>
 
-                    <td class="table-yui-kit__td center">
+                    <td
+                      class="table-yui-kit__td center"
+                      :data-testid="`${props.dataTestid}-CbedsTbody-ParentNeeds${parentIndex}-${cbed.id}`"
+                    >
                       {{ parent.needsByParent }}
                     </td>
 
@@ -159,15 +286,20 @@
                       <td
                         class="table-yui-kit__td extra-small-padding"
                         :rowspan="cbed?.rowColumn"
+                        :data-testid="`${props.dataTestid}-CbedsTbody-Image${parentIndex}-${cbed.id}`"
                       >
-                        <div>
+                        <div
+                          :data-testid="`${props.dataTestid}-CbedsTbody-Image-Wrapper`"
+                        >
                           <img
                             class="img_preload"
                             v-if="isImage(cbed?.ava_path)"
                             :src="PATH_TO_FILE_CDN + cbed.ava_path"
+                            :data-testid="`${props.dataTestid}-CbedsTbody-Image`"
                           />
                           <img
                             class="img_preload"
+                            :data-testid="`${props.dataTestid}-CbedsTbody-ImageNotFound`"
                             v-else
                             src="@/assets/img/not_fount_img.jpg"
                           />
@@ -177,6 +309,7 @@
                       <td
                         class="table-yui-kit__td left"
                         :rowspan="cbed?.rowColumn"
+                        :data-testid="`${props.dataTestid}-CbedsTbody-Designation${parentIndex}-${cbed.id}`"
                       >
                         {{ cbed.designation }}
                       </td>
@@ -184,6 +317,7 @@
                       <td
                         class="table-yui-kit__td left"
                         :rowspan="cbed?.rowColumn"
+                        :data-testid="`${props.dataTestid}-CbedsTbody${parentIndex}-Name${cbed.id}`"
                       >
                         {{ cbed.name }}
                       </td>
@@ -191,18 +325,33 @@
                       <td
                         class="table-yui-kit__td center"
                         :rowspan="cbed?.rowColumn"
-                        :data-testid="`ModalComplect-CbedsTableBody-commonNeeds${cbed.id}`"
+                        :data-testid="`ModalComplect-CbedsTableBody${parentIndex}-commonNeeds${cbed.id}`"
                       >
                         {{ cbed.commonNeeds }}
                       </td>
                     </template>
 
                     <template v-else>
-                      <td style="display: none"></td>
-                      <td style="display: none"></td>
-                      <td style="display: none"></td>
-                      <td style="display: none"></td>
-                      <td style="display: none"></td>
+                      <td
+                        style="display: none"
+                        :data-testid="`${props.dataTestid}-CbedsTbody-1Empty${parentIndex}`"
+                      ></td>
+                      <td
+                        style="display: none"
+                        :data-testid="`${props.dataTestid}-CbedsTbody-2Empty${parentIndex}`"
+                      ></td>
+                      <td
+                        style="display: none"
+                        :data-testid="`${props.dataTestid}-CbedsTbody-3Empty${parentIndex}`"
+                      ></td>
+                      <td
+                        style="display: none"
+                        :data-testid="`${props.dataTestid}-CbedsTbody-4Empty${parentIndex}`"
+                      ></td>
+                      <td
+                        style="display: none"
+                        :data-testid="`${props.dataTestid}-CbedsTbody-5Empty${parentIndex}`"
+                      ></td>
                     </template>
                   </tr>
                 </template>
@@ -217,43 +366,110 @@
             modal_complect_accordion: true,
             disabled: !state.detals.length
           }"
+          :data-testid="`${props.dataTestid}-Accordion-Detal`"
         >
           <template v-slot:summary>
-            <h3>Детали ({{ state.detals.length }})</h3>
+            <h3 :data-testid="`${props.dataTestid}-AccordionDetal-Title`">
+              Детали ({{ state.detals.length }})
+            </h3>
           </template>
 
-          <div class="modal_complect_accordion__content">
-            <table class="table-yui-kit">
-              <thead class="table-yui-kit__thead">
-                <tr>
-                  <th class="table-yui-kit__th colored" width="66px">№</th>
-                  <th class="table-yui-kit__th colored" width="85px">
+          <div
+            class="modal_complect_accordion__content"
+            :data-testid="`${props.dataTestid}-AccordionDetal-Content`"
+          >
+            <table
+              class="table-yui-kit"
+              :data-testid="`${props.dataTestid}-AccordionDetalContent-Table`"
+            >
+              <thead
+                class="table-yui-kit__thead"
+                :data-testid="`${props.dataTestid}-AccordionDetalTable-Thead`"
+              >
+                <tr
+                  :data-testid="`${props.dataTestid}-AccordionThead-TableRow`"
+                >
+                  <th
+                    :data-testid="`${props.dataTestid}-AccordionThead-Number`"
+                    class="table-yui-kit__th colored"
+                    width="66px"
+                  >
+                    №
+                  </th>
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="85px"
+                    :data-testid="`${props.dataTestid}-AccordionThead-TypeParent`"
+                  >
                     Тип родителя
                   </th>
-                  <th class="table-yui-kit__th colored" width="170px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="170px"
+                    :data-testid="`${props.dataTestid}-AccordionThead-ImageParent`"
+                  >
                     Изображение родителя
                   </th>
-                  <th class="table-yui-kit__th colored" width="140px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="140px"
+                    :data-testid="`${props.dataTestid}-AccordionThead-DesignationParent`"
+                  >
                     Обозначение родителя
                   </th>
-                  <th class="table-yui-kit__th colored" width="85px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="85px"
+                    :data-testid="`${props.dataTestid}-AccordionThead-CountParent`"
+                  >
                     Кол-во по родителю
                   </th>
-                  <th class="table-yui-kit__th colored" width="170px">Фото</th>
-                  <th class="table-yui-kit__th colored" width="120px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="170px"
+                    :data-testid="`${props.dataTestid}-AccordionThead-Photo`"
+                  >
+                    Фото
+                  </th>
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="120px"
+                    :data-testid="`${props.dataTestid}-AccordionThead-Designation`"
+                  >
                     Обозначение
                   </th>
-                  <th class="table-yui-kit__th colored" width="205px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="205px"
+                    :data-testid="`${props.dataTestid}-AccordionThead-NameDetal`"
+                  >
                     Наименование детали
                   </th>
-                  <th class="table-yui-kit__th colored" width="220px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="220px"
+                    :data-testid="`${props.dataTestid}-AccordionThead-Material`"
+                  >
                     Материал заготовки
                   </th>
-                  <th class="table-yui-kit__th colored table-in-column">
+                  <th
+                    class="table-yui-kit__th colored table-in-column"
+                    :data-testid="`${props.dataTestid}-AccordionThead-Size`"
+                  >
                     Размер заготовки
                   </th>
-
-                  <th class="table-yui-kit__th colored" width="105px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="85px"
+                    :data-testid="`${props.dataTestid}-AccordionThead-Count`"
+                  >
+                    Кол-во
+                  </th>
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="105px"
+                    :data-testid="`${props.dataTestid}-AccordionThead-Need`"
+                  >
                     Потребность
                   </th>
                 </tr>
@@ -266,37 +482,54 @@
                     :key="parent.id"
                     class="table-yui-kit__tr"
                     @click="showInformIzdel(detal.id, ActionEntityTypes.detal)"
-                    :data-testid="`ModalComplect-DetalsTableRow${detal.id}-${parentIndex}`"
+                    :data-testid="`${props.dataTestid}-Tbody-DetalsTableRow${detal.id}`"
                   >
                     <td
                       v-if="parentIndex === 0"
                       :rowspan="detal.rowColumn"
                       class="table-yui-kit__td"
+                      :data-testid="`${props.dataTestid}-DetalsTableBody-Index${detal.id}`"
                     >
                       {{ inx + 1 }}
                     </td>
-                    <td class="table-yui-kit__td center extra-small-padding">
+                    <td
+                      class="table-yui-kit__td center extra-small-padding"
+                      :data-testid="`${props.dataTestid}-DetalsTableBody-ParentType${detal.id}`"
+                    >
                       {{ $tt(`entityNames.${parent.parent_type}`) }}
                     </td>
 
-                    <td class="table-yui-kit__td center extra-small-padding">
-                      <div>
+                    <td
+                      class="table-yui-kit__td center extra-small-padding"
+                      :data-testid="`${props.dataTestid}-DetalsTableBody-Image${detal.id}`"
+                    >
+                      <div
+                        :data-testid="`${props.dataTestid}-DetalsTableBody-ImageWrapper${detal.id}`"
+                      >
                         <img
                           class="img_preload"
                           v-if="isImage(parent?.parent_ava)"
                           :src="PATH_TO_FILE_CDN + parent.parent_ava"
+                          :data-testid="`${props.dataTestid}-DetalsTableBody-ImageDetal${detal.id}`"
                         />
                         <img
                           class="img_preload"
                           v-else
                           src="@/assets/img/no-content-middle.png"
+                          :data-testid="`${props.dataTestid}-DetalsTableBody-ImageNotFound${detal.id}`"
                         />
                       </div>
                     </td>
-                    <td class="table-yui-kit__td left">
+                    <td
+                      class="table-yui-kit__td left"
+                      :data-testid="`${props.dataTestid}-DetalsTableBody-ParentDesignation${detal.id}`"
+                    >
                       {{ parent?.parent_designation || 'нет' }}
                     </td>
-                    <td class="table-yui-kit__td center">
+                    <td
+                      class="table-yui-kit__td center"
+                      :data-testid="`${props.dataTestid}-DetalsTableBody-needsByParent${detal.id}`"
+                    >
                       {{ parent.needsByParent }}
                     </td>
 
@@ -304,51 +537,61 @@
                       <td
                         class="table-yui-kit__td extra-small-padding"
                         :rowspan="detal.rowColumn"
+                        :data-testid="`${props.dataTestid}-DetalsTableBody-Image${detal.id}`"
                       >
-                        <div>
+                        <div
+                          :data-testid="`${props.dataTestid}-DetalsTableBody-ImagePreload-Wrapper${detal.id}`"
+                        >
                           <img
                             class="img_preload"
                             v-if="isImage(detal?.ava_path)"
                             :src="PATH_TO_FILE_CDN + detal.ava_path"
+                            :data-testid="`${props.dataTestid}-DetalsTableBody-ImagePreload${detal.id}`"
                           />
                           <img
                             class="img_preload"
                             v-else
                             src="@/assets/img/not_fount_img.jpg"
+                            :data-testid="`${props.dataTestid}-DetalsTableBody-ImagePreloadNotFound${detal.id}`"
                           />
                         </div>
                       </td>
                       <td
                         :rowspan="detal.rowColumn"
                         class="table-yui-kit__td left"
+                        :data-testid="`${props.dataTestid}-DetalsTableBody-Designation${detal.id}`"
                       >
                         {{ detal.designation }}
                       </td>
                       <td
                         :rowspan="detal.rowColumn"
                         class="table-yui-kit__td left"
+                        :data-testid="`${props.dataTestid}-DetalsTableBody-Name${detal.id}`"
                       >
                         {{ detal.name }}
                       </td>
                       <td
                         :rowspan="detal.rowColumn"
                         class="table-yui-kit__td left"
+                        :data-testid="`${props.dataTestid}-DetalsTableBody-ZagName${detal.id}`"
                       >
                         {{ detal?.zag?.name }}
                       </td>
                       <td
                         :rowspan="detal.rowColumn"
                         class="table-yui-kit__td center small-padding"
+                        :data-testid="`${props.dataTestid}-DetalsTableBody-WorkpieceCharacterization${detal.id}`"
                       >
                         <TableZag
                           :characteristics="detal?.workpiece_characterization"
                           :key="detal.id"
-                          :data-testid="`ModalComplect-DetalsTableBody-WorkpieceCharacterizationTable${detal.id}`"
+                          :data-testid="`${props.dataTestid}-DetalsTableBody-WorkpieceCharacterizationTable${detal.id}`"
                         />
                       </td>
                       <td
                         :rowspan="detal.rowColumn"
                         class="table-yui-kit__td center"
+                        :data-testid="`${props.dataTestid}-DetalsTableBody-CommonNeeds${detal.id}`"
                       >
                         {{ detal.commonNeeds || 1 }}
                       </td>
@@ -374,35 +617,85 @@
             modal_complect_accordion: true,
             disabled: !state.materials.two.length
           }"
+          :data-testid="`${props.dataTestid}-Accordion-BuyersMaterial`"
         >
           <template v-slot:summary>
-            <h3>Покупные материалы ({{ state.materials.two.length }})</h3>
+            <h3
+              :data-testid="`${props.dataTestid}-AccordionBuyersMaterial-Title`"
+            >
+              Покупные материалы ({{ state.materials.two.length }})
+            </h3>
           </template>
 
-          <div class="modal_complect_accordion__content">
-            <table class="table-yui-kit">
-              <thead class="table-yui-kit__thead">
-                <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th colored" width="66px">№</th>
-                  <th class="table-yui-kit__th colored" width="1118px">
+          <div
+            class="modal_complect_accordion__content"
+            :data-testid="`${props.dataTestid}-AccordionBuyersMaterial-Content`"
+          >
+            <table
+              class="table-yui-kit"
+              :data-testid="`${props.dataTestid}-AccordionBuyersMaterial-Table`"
+            >
+              <thead
+                class="table-yui-kit__thead"
+                :data-testid="`${props.dataTestid}-Accordion-Thead`"
+              >
+                <tr
+                  class="table-yui-kit__tr"
+                  :data-testid="`${props.dataTestid}-Thead-TableRow`"
+                >
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="66px"
+                    :data-testid="`${props.dataTestid}-Thead-Number`"
+                  >
+                    №
+                  </th>
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="1118px"
+                    :data-testid="`${props.dataTestid}-Thead-Name`"
+                  >
                     Наименование
                   </th>
-                  <th class="table-yui-kit__th colored" width="260px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="260px"
+                    :data-testid="`${props.dataTestid}-Thead-Count`"
+                  >
                     Кол-во
                   </th>
                 </tr>
               </thead>
 
-              <tbody class="table-yui-kit__tbody">
+              <tbody
+                class="table-yui-kit__tbody"
+                :data-testid="`${props.dataTestid}-Tbody`"
+              >
                 <tr
                   class="table-yui-kit__tr"
                   v-for="(material, inx) of state.materials.two"
                   :key="material.id"
                   @click="openMaterial(material.id)"
+                  :data-testid="`${props.dataTestid}-Tbody-TableRow${material.id}`"
                 >
-                  <td class="table-yui-kit__td">{{ inx + 1 }}</td>
-                  <td class="table-yui-kit__td left">{{ material?.name }}</td>
-                  <td class="table-yui-kit__td">{{ material.count_to_obj }}</td>
+                  <td
+                    class="table-yui-kit__td"
+                    :data-testid="`${props.dataTestid}-Tbody-Number${material.id}`"
+                  >
+                    {{ inx + 1 }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td left"
+                    :data-testid="`${props.dataTestid}-Tbody-Name${material.id}`"
+                  >
+                    {{ material?.name }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td"
+                    :data-testid="`${props.dataTestid}-Tbody-Count${material.id}`"
+                  >
+                    {{ material.count_to_obj }}
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -415,21 +708,58 @@
             modal_complect_accordion: true,
             disabled: !state.materials.one.length
           }"
+          :data-testid="`${props.dataTestid}-Accordion-MaterialDetal`"
         >
           <template v-slot:summary>
-            <h3>Материалы для деталей ({{ state.materials.one.length }})</h3>
+            <h3 :data-testid="`${props.dataTestid}-MaterialDetal-Title`">
+              Материалы для деталей ({{ state.materials.one.length }})
+            </h3>
           </template>
 
-          <div class="modal_complect_accordion__content">
-            <table class="table-yui-kit">
-              <thead class="table-yui-kit__thead">
-                <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th colored" width="66px">№</th>
-                  <th class="table-yui-kit__th colored" width="1118px">
+          <div
+            class="modal_complect_accordion__content"
+            :data-testid="`${props.dataTestid}-MaterialDetal-Content`"
+          >
+            <table
+              class="table-yui-kit"
+              :data-testid="`${props.dataTestid}-ModalComplect-MateriaDetalTable`"
+            >
+              <thead
+                class="table-yui-kit__thead"
+                :data-testid="`${props.dataTestid}-ModalComplect-Thead`"
+              >
+                <tr
+                  class="table-yui-kit__tr"
+                  :data-testid="`${props.dataTestid}-Thead-TableRow`"
+                >
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="66px"
+                    :data-testid="`${props.dataTestid}-Thead-Number`"
+                  >
+                    №
+                  </th>
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="1118px"
+                    :data-testid="`${props.dataTestid}-Thead-Name`"
+                  >
                     Наименование
                   </th>
-                  <th class="table-yui-kit__th colored" width="130px">кг</th>
-                  <th class="table-yui-kit__th colored" width="130px">м</th>
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="130px"
+                    :data-testid="`${props.dataTestid}-Thead-Kg`"
+                  >
+                    кг
+                  </th>
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="130px"
+                    :data-testid="`${props.dataTestid}-Thead-Meters`"
+                  >
+                    м
+                  </th>
                 </tr>
               </thead>
 
@@ -439,12 +769,29 @@
                   v-for="(material, inx) of state.materials.one"
                   :key="material.id"
                   @click="openMaterial(material.id)"
+                  :data-testid="`${props.dataTestid}-Tbody-MaterialsOneTableRow${material.id}`"
                 >
-                  <td class="table-yui-kit__td">{{ inx + 1 }}</td>
-                  <td class="table-yui-kit__td left">{{ material?.name }}</td>
-                  <td class="table-yui-kit__td">{{ material?.mass || 0 }}</td>
                   <td
                     class="table-yui-kit__td"
+                    :data-testid="`${props.dataTestid}-Tbody-Number${material.id}`"
+                  >
+                    {{ inx + 1 }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td left"
+                    :data-testid="`${props.dataTestid}-Tbody-Name${material.id}`"
+                  >
+                    {{ material?.name }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td"
+                    :data-testid="`${props.dataTestid}-Tbody-Mass${material.id}`"
+                  >
+                    {{ material?.mass || 0 }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td"
+                    :data-testid="`${props.dataTestid}-Tbody-Length${material.id}`"
                     @click="
                       showInformIzdel(material.id, ActionEntityTypes.cbed)
                     "
@@ -463,35 +810,85 @@
             modal_complect_accordion: true,
             disabled: !state.materials.three.length
           }"
+          :data-testid="`${props.dataTestid}-Accordion-MaterialRashod`"
         >
           <template v-slot:summary>
-            <h3>Расходные материалы ({{ state.materials.three.length }})</h3>
+            <h3
+              :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Title`"
+            >
+              Расходные материалы ({{ state.materials.three.length }})
+            </h3>
           </template>
 
-          <div class="modal_complect_accordion__content">
-            <table class="table-yui-kit">
-              <thead class="table-yui-kit__thead">
-                <tr class="table-yui-kit__tr">
-                  <th class="table-yui-kit__th colored" width="66px">№</th>
-                  <th class="table-yui-kit__th colored" width="1118px">
+          <div
+            class="modal_complect_accordion__content"
+            :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Content`"
+          >
+            <table
+              class="table-yui-kit"
+              :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Table`"
+            >
+              <thead
+                class="table-yui-kit__thead"
+                :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Thead`"
+              >
+                <tr
+                  class="table-yui-kit__tr"
+                  :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Thead-TableRow`"
+                >
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="66px"
+                    :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Thead-Number`"
+                  >
+                    №
+                  </th>
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="1118px"
+                    :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Thead-Name`"
+                  >
                     Наименование
                   </th>
-                  <th class="table-yui-kit__th colored" width="260px">
+                  <th
+                    class="table-yui-kit__th colored"
+                    width="260px"
+                    :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Thead-Count`"
+                  >
                     Кол-во
                   </th>
                 </tr>
               </thead>
 
-              <tbody class="table-yui-kit__tbody">
+              <tbody
+                class="table-yui-kit__tbody"
+                :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Tbody`"
+              >
                 <tr
                   class="table-yui-kit__tr"
                   v-for="(material, inx) of state.materials.three"
                   :key="material.id"
                   @click="openMaterial(material.id)"
+                  :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Tbody-TableRow${material.id}`"
                 >
-                  <td class="table-yui-kit__td">{{ inx + 1 }}</td>
-                  <td class="table-yui-kit__td left">{{ material?.name }}</td>
-                  <td class="table-yui-kit__td">{{ material.count_to_obj }}</td>
+                  <td
+                    class="table-yui-kit__td"
+                    :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Tbody-Number${material.id}`"
+                  >
+                    {{ inx + 1 }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td left"
+                    :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Tbody-Name${material.id}`"
+                  >
+                    {{ material?.name }}
+                  </td>
+                  <td
+                    class="table-yui-kit__td"
+                    :data-testid="`${props.dataTestid}-Accordion-MaterialRashod-Tbody-Count${material.id}`"
+                  >
+                    {{ material.count_to_obj }}
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -504,20 +901,20 @@
       v-if="state.parametrsDetal"
       :id="state.parametrsDetal"
       :is="ModalDetal"
-      :data-testid="`ModalComplect-ModalDetal${state.parametrsDetal}`"
+      :data-testid="`${props.dataTestid}-ModalDetal${state.parametrsDetal}`"
     />
     <ModalCbed
       :id="state.parametrsCbed"
       :key="state.cbedModalKey"
       v-if="state.parametrsCbed"
       :is="ModalCbed"
-      :data-testid="`ModalComplect-ModalCbed${state.parametrsCbed}`"
+      :data-testid="`${props.dataTestid}-ModalCbed${state.parametrsCbed}`"
     />
     <ModalMaterialInformation
       :key="state.materialKey"
       v-if="state.materialId"
       :id="state.materialId"
-      :data-testid="`ModalComplect-ModalMaterialInformation${state.materialId}`"
+      :data-testid="`${props.dataTestid}-ModalMaterialInformation${state.materialId}`"
     />
     <Loader v-if="state.loader" />
   </YModal>
@@ -583,9 +980,8 @@ const handlePrint = (): void => {
 
 const closeModal = (): void => {
   state.openModal = false;
-  setTimeout(() => {
-    emit('unmount');
-  }, 100);
+
+  emit('unmount');
 };
 
 const showInformIzdel = (id: number, type: ActionEntityTypes): void => {
@@ -840,9 +1236,11 @@ onMounted(async () => {
 .modal_complect_accordion {
   background-color: #f8f9fd !important;
   margin-top: 20px;
+
   &.disabled {
     pointer-events: none;
     padding-bottom: 0 !important;
+
     & .modal_complect_accordion__content {
       display: none;
     }

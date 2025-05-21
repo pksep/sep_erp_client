@@ -30,7 +30,7 @@
 import { computed, onMounted, reactive } from 'vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { useCbedStore } from '@/stores/cbed';
-import { useRoute, useRouter } from 'vue-router';
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import {
   ActionEntityTypes,
   IzdType,
@@ -194,12 +194,10 @@ const saveCbed = async (
     state.loader = false;
   }
 };
-onMounted(async () => {
-  if (!route.params?.id) return router.back();
 
-  state.loader = true;
+const getCbed = async (id: number): Promise<void> => {
   const res = await cbedStore.getOneCbEdById({
-    id: Number(route.params.id),
+    id: Number(id),
     modelsInclude: [
       ModuleInclude.detal,
       ModuleInclude.product,
@@ -208,6 +206,16 @@ onMounted(async () => {
   });
   cbedStore.setOneCbed(res);
   await updateForEdit();
+};
+onMounted(async () => {
+  if (!route.params?.id) return router.back();
+
+  state.loader = true;
+  await getCbed(Number(route.params?.id));
   state.loader = false;
+});
+
+onBeforeRouteUpdate(async to => {
+  await getCbed(Number(to.params?.id));
 });
 </script>

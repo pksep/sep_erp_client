@@ -40,7 +40,7 @@
     <div class="detailsdb__editing" v-if="state.hasAcess">
       <YButton
         size="small"
-        data-testid="BaseDetals-Button-Copy"
+        data-testid="BaseDetals-Button-Create"
         @click="state.dialogOpen = true"
       >
         <template v-slot:left-icon>
@@ -105,19 +105,25 @@
     height="260px"
     @close="state.dialogOpen = false"
   >
-    <template v-for="element in createDialogElements" :key="element.text">
+    <template v-for="(element, inx) in createDialogElements" :key="inx">
       <RouterLink
         class="detailsdb-dialog__link"
         :to="element.href"
         :data-testid="`BaseDetals-CreateLink-${element.icon}`"
       >
-        <YCard class="detailsdb-dialog__card">
+        <YCard
+          class="detailsdb-dialog__card"
+          :data-testid="`BaseDetals-CreatLink-Card${element.icon}`"
+        >
           <YIcon
             class="detailsdb-dialog__icon"
             :name="element.icon"
             color="#77A6FF"
+            :data-testid="`BaseDetals-CreatLink-Card${element.icon}`"
           />
-          <span> {{ element.text }} </span>
+          <span :data-testid="`BaseDetals-CreatLink-Title${element.icon}`">
+            {{ element.text }}
+          </span>
         </YCard>
       </RouterLink>
     </template>
@@ -419,6 +425,7 @@ const banned = async () => {
       await detalStore.deleteDetelyId(state.selectedItem.id);
       break;
   }
+  state.isDisabled = true;
   state.banDialogOpen = false;
 };
 </script>

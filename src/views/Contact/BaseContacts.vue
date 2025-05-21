@@ -202,4 +202,8 @@ h3 {
 :deep(.button-yui-kit) {
   gap: 10px !important;
 }
+
+:deep(.table) {
+  height: calc(100vh - 241px);
+}
 </style>
