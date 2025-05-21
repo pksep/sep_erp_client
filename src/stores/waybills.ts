@@ -14,15 +14,19 @@ export const useWaybillsStore = defineStore('waybills', {
   },
   actions: {
     async fetchPushWaybillCreate(data) {
-      const result = await Reqi(`api/waybill/create`, {
-        method: 'POST',
-        body: data
-      });
-      if (!result) return false;
+      try {
+        const result = await Reqi(`api/waybill/create`, {
+          method: 'POST',
+          body: data
+        });
+        if (!result) return false;
 
-      const waybill = await this.fetchWaybillById(result.id);
-      this._waybills.unshift(waybill);
-      return waybill;
+        const waybill = await this.fetchWaybillById(result.id);
+        this._waybills.unshift(waybill);
+        return waybill;
+      } catch (error) {
+        return null;
+      }
     },
 
     async fetchWaybill(data) {

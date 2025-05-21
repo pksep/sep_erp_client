@@ -246,7 +246,7 @@
       :name="state.historyActionName"
     />
 
-    <YDialog
+    <YModal
       v-if="state.modals.accessoryModal"
       width="655px"
       height="649px"
@@ -255,7 +255,7 @@
       @close="state.modals.accessoryModal = false"
     >
       <NodeTable :file="state.obj.accessory" />
-    </YDialog>
+    </YModal>
   </main>
 </template>
 
@@ -871,5 +871,11 @@ onMounted(async () => {
 
 :global(.dnd-yui-kit) {
   --background: #f8f9fd !important;
+}
+
+:deep(.modal-yui-kit.editor__information-accessory) {
+  margin-right: auto;
+  min-height: auto;
+  border-radius: 10px;
 }
 </style>

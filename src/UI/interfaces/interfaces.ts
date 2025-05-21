@@ -15,6 +15,7 @@ export interface IYModal {
   open: boolean;
   width?: string;
   height?: string;
+  animateType?: string;
 }
 
 export interface IModalConfirm extends IYModal {
