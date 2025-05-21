@@ -8,13 +8,29 @@
           <div class="modal-worker__label">
             Дата заказа:
             <span class="modal-worker__label-span">{{ state.dateOrder }}</span>
+
+            <YIcon
+              class="modal-worker__copy"
+              name="copy"
+              width="24"
+              height="24"
+              @click="copyToClipboard(state.dateOrder)"
+            />
           </div>
 
           <div class="modal-worker__label">
             № заказа:
-            <span class="modal-worker__label-span">{{
-              state.numberOrder
-            }}</span>
+            <span class="modal-worker__label-span">
+              {{ state.numberOrder }}
+            </span>
+
+            <YIcon
+              class="modal-worker__copy"
+              name="copy"
+              width="24"
+              height="24"
+              @click="copyToClipboard(state.numberOrder)"
+            />
           </div>
         </div>
 
@@ -151,6 +167,7 @@ import { dateToFormat, ModelStockOrderItem } from '@sep-erp-server/zod-shared';
 import TableStockOrderItems from '@/components/Sclad/TableStockOrderItems.vue';
 import { showMessage } from '@/utils';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
+import { copyToClipboard } from '@/utils/copy-to-clipboard';
 
 const stockOrderStore = useStockOrderStore();
 
@@ -407,6 +424,8 @@ watch(
 }
 
 .modal-worker__label {
+  display: flex;
+  gap: 10px;
   font-size: 18px;
   color: var(--blue1);
 }
@@ -447,5 +466,9 @@ button.modal-worker__button {
 .modal-worker__block button.modal-worker__button {
   padding: 12px 13px;
   align-self: flex-end;
+}
+
+.modal-worker__copy {
+  cursor: pointer;
 }
 </style>

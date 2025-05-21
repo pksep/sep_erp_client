@@ -62,6 +62,7 @@
           <YSearch
             v-model="state.searchString"
             placeholder="Поиск по номеру заказа"
+            @enter="handleSearch"
           />
         </YTableTh>
       </YHeadTableRowNew>
@@ -158,7 +159,6 @@ import {
 } from '@/components/Sclad/interfaces/interfaces';
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { ITableStockOrderItem } from '@/components/Sclad/interfaces/interfaces';
-import { debounce } from 'lodash';
 import { StatusStockOrderEnum } from '@sep-erp-server/zod-shared';
 
 defineOptions({
@@ -236,9 +236,9 @@ const unmountSelect = (): void => {
   emit('unmount-select', selectedItemIds);
 };
 
-const handleSearch = debounce(() => {
+const handleSearch = () => {
   emit('unmount-search', state.searchString);
-}, 300);
+};
 
 const handleSelect = (id: number, isSelected: boolean): void => {
   const item = state.items.find(item => item.id === id);
@@ -270,13 +270,6 @@ watch(
   () => props.isEdit,
   () => {
     if (!props.isEdit) reset();
-  }
-);
-
-watch(
-  () => state.searchString,
-  () => {
-    handleSearch();
   }
 );
 

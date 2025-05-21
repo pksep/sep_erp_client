@@ -299,5 +299,12 @@ export default {
       [StatusStockOrderEnum.ordered]: 'Ordered',
       [StatusStockOrderEnum.archive]: 'In archive'
     }
+  },
+  functions: {
+    copyToClipboard: {
+      element: 'Element',
+      message: 'was copied',
+      error: 'Error whyile copying'
+    }
   }
 };

@@ -300,5 +300,12 @@ export default {
       [StatusStockOrderEnum.ordered]: 'Заказано',
       [StatusStockOrderEnum.archive]: 'В архиве'
     }
+  },
+  functions: {
+    copyToClipboard: {
+      element: 'Элемент',
+      message: 'был скопирован',
+      error: 'Ошибка при копировании'
+    }
   }
 };
