@@ -53,6 +53,7 @@
       <YSearch
         show-history
         v-model="state.searchString"
+        :placeholder="$t('orderToWay.table.search.placeholder')"
         class="order-to-way-table__search"
         @enter="handleSearch"
       />
@@ -218,7 +219,16 @@ const setAllSelected = (): void => {
 };
 
 const setMaterial = (): void => {
+  const selectedIds = state.orders
+    .filter(order => order.isSelected)
+    .map(order => order.id);
+
   state.orders = getStockOrdersToWay(props.orders);
+
+  state.orders = state.orders.map(order => ({
+    ...order,
+    isSelected: selectedIds.includes(order.id)
+  }));
 };
 
 const resetSelect = (): void => {

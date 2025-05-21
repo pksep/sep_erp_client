@@ -293,7 +293,7 @@ export default {
         sum: 'Sum, rub'
       },
       search: {
-        placeholder: 'Search by order number and name'
+        placeholder: 'Search by order number, name or designation of entity'
       },
       body: {
         names: {
@@ -301,9 +301,9 @@ export default {
           assembly: 'Assembly'
         },
         providerType: {
-          [OrderToWayProviderEnum.metallowirking]: 'Металлообработка',
-          [OrderToWayProviderEnum.assembly]: 'Сборка',
-          [OrderToWayProviderEnum.company]: 'Компания'
+          [OrderToWayProviderEnum.metallowirking]: 'Metalloworking',
+          [OrderToWayProviderEnum.assembly]: 'Assembly',
+          [OrderToWayProviderEnum.company]: 'Company'
         }
       },
       tooltip: {
