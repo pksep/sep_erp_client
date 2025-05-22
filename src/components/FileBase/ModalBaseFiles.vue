@@ -9,109 +9,111 @@
       class="modal-files-content"
       :data-testid="`${props.dataTestid}-Files-Content`"
     >
-      <h3 :data-testid="`${props.dataTestid}-Files-Title`">База файлов</h3>
+      <div class="modal-files-main">
+        <h3 :data-testid="`${props.dataTestid}-Files-Title`">База файлов</h3>
 
-      <FileWindow
-        @getFilesToClick="getFilesToClick"
-        @dbPushFile="dbPushFile"
-        in-modal
-        :selected-documents="state.modalArrFiles"
-        @setFiles="setFiles"
-        :data-testid="`${props.dataTestid}-FileWindow`"
-      />
-      <div :data-testid="`${props.dataTestid}-Table-Border`">
-        <table
-          class="table-yui-kit"
-          v-if="state.modalArrFiles.length > 0"
-          :data-testid="`${props.dataTestid}-Table`"
-        >
-          <thead
-            class="table-yui-kit__thead"
-            :data-testid="`${props.dataTestid}-Table-Thead`"
+        <FileWindow
+          @getFilesToClick="getFilesToClick"
+          @dbPushFile="dbPushFile"
+          in-modal
+          :selected-documents="state.modalArrFiles"
+          @setFiles="setFiles"
+          :data-testid="`${props.dataTestid}-FileWindow`"
+        />
+        <div :data-testid="`${props.dataTestid}-Table-Border`">
+          <table
+            class="table-yui-kit"
+            v-if="state.modalArrFiles.length > 0"
+            :data-testid="`${props.dataTestid}-Table`"
           >
-            <tr
-              class="table-yui-kit__tr"
-              :data-testid="`${props.dataTestid}-Thead-TableRow`"
+            <thead
+              class="table-yui-kit__thead"
+              :data-testid="`${props.dataTestid}-Table-Thead`"
             >
-              <th
-                class="table-yui-kit__th colored"
-                width="65px"
-                :data-testid="`${props.dataTestid}-Thead-Number`"
+              <tr
+                class="table-yui-kit__tr"
+                :data-testid="`${props.dataTestid}-Thead-TableRow`"
               >
-                №
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="150px"
-                :data-testid="`${props.dataTestid}-Thead-Type`"
-              >
-                Тип
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="550px"
-                :data-testid="`${props.dataTestid}-Thead-Name`"
-              >
-                Выбранное
-              </th>
-              <th
-                class="table-yui-kit__th colored"
-                width="50px"
-                :data-testid="`${props.dataTestid}-Thead-Remove`"
-              ></th>
-            </tr>
-          </thead>
-          <tbody
-            class="table-yui-kit__tbody"
-            :data-testid="`${props.dataTestid}-Tbody`"
-          >
-            <tr
-              class="table-yui-kit__tr"
-              v-for="(file, i) of state.modalArrFiles"
-              :key="file.id"
-              :data-testid="`${props.dataTestid}-Tbody-TableRow${file.id}`"
-            >
-              <td
-                class="table-yui-kit__td"
-                width="65px"
-                :data-testid="`${props.dataTestid}-Tbody-Number${file.id}`"
-              >
-                {{ i + 1 }}
-              </td>
-              <td
-                class="table-yui-kit__td"
-                width="150px"
-                :data-testid="`${props.dataTestid}-Tbody-Type${file.id}`"
-              >
-                {{ file.type }}
-              </td>
-              <td
-                class="table-yui-kit__td"
-                width="550px"
-                :data-testid="`${props.dataTestid}-Tbody-Name${file.id}`"
-              >
-                {{ file.name }}
-              </td>
-              <td
-                class="table-yui-kit__td table-yui-kit__td_button"
-                width="50px"
-                :data-testid="`${props.dataTestid}-Tbody-Remove${file.id}`"
-              >
-                <YButton
-                  type="ghost"
-                  @click="deleteFile(file.id)"
-                  size="small"
-                  :data-testid="`${props.dataTestid}-ButtonRemove${file.id}`"
+                <th
+                  class="table-yui-kit__th colored"
+                  width="65px"
+                  :data-testid="`${props.dataTestid}-Thead-Number`"
                 >
-                  <YIcon
-                    name="delete-small"
-                    :data-testid="`${props.dataTestid}-ButtonRemove-Icon${file.id}`"
-                  />
-                </YButton>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                  №
+                </th>
+                <th
+                  class="table-yui-kit__th colored"
+                  width="150px"
+                  :data-testid="`${props.dataTestid}-Thead-Type`"
+                >
+                  Тип
+                </th>
+                <th
+                  class="table-yui-kit__th colored"
+                  width="550px"
+                  :data-testid="`${props.dataTestid}-Thead-Name`"
+                >
+                  Выбранное
+                </th>
+                <th
+                  class="table-yui-kit__th colored"
+                  width="50px"
+                  :data-testid="`${props.dataTestid}-Thead-Remove`"
+                ></th>
+              </tr>
+            </thead>
+            <tbody
+              class="table-yui-kit__tbody"
+              :data-testid="`${props.dataTestid}-Tbody`"
+            >
+              <tr
+                class="table-yui-kit__tr"
+                v-for="(file, i) of state.modalArrFiles"
+                :key="file.id"
+                :data-testid="`${props.dataTestid}-Tbody-TableRow${file.id}`"
+              >
+                <td
+                  class="table-yui-kit__td"
+                  width="65px"
+                  :data-testid="`${props.dataTestid}-Tbody-Number${file.id}`"
+                >
+                  {{ i + 1 }}
+                </td>
+                <td
+                  class="table-yui-kit__td"
+                  width="150px"
+                  :data-testid="`${props.dataTestid}-Tbody-Type${file.id}`"
+                >
+                  {{ file.type }}
+                </td>
+                <td
+                  class="table-yui-kit__td"
+                  width="550px"
+                  :data-testid="`${props.dataTestid}-Tbody-Name${file.id}`"
+                >
+                  {{ file.name }}
+                </td>
+                <td
+                  class="table-yui-kit__td table-yui-kit__td_button"
+                  width="50px"
+                  :data-testid="`${props.dataTestid}-Tbody-Remove${file.id}`"
+                >
+                  <YButton
+                    type="ghost"
+                    @click="deleteFile(file.id)"
+                    size="small"
+                    :data-testid="`${props.dataTestid}-ButtonRemove${file.id}`"
+                  >
+                    <YIcon
+                      name="delete-small"
+                      :data-testid="`${props.dataTestid}-ButtonRemove-Icon${file.id}`"
+                    />
+                  </YButton>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
       <div
         class="base-modal__footer"
@@ -189,9 +191,7 @@ const state = reactive({
 
 const handleClose = () => {
   state.openModal = false;
-  setTimeout(() => {
-    emit('close');
-  }, 0);
+  emit('close');
 };
 
 /**
@@ -243,15 +243,12 @@ onMounted(async () => {
 
   & .modal-files-content {
     padding: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
 
     & > h3 {
       margin: 0 0 10px 0;
-    }
-
-    &:after {
-      content: '';
-      display: block;
-      height: 97px;
     }
   }
 
@@ -285,10 +282,9 @@ table.table-yui-kit {
 }
 
 .base-modal__footer {
-  position: fixed;
-  bottom: 0;
+  position: sticky;
+  bottom: 30px;
   background-color: var(--white);
-  padding-bottom: 30px;
 }
 
 .base-modal__section-button-return {
@@ -300,6 +296,7 @@ table.table-yui-kit {
   padding: 15px;
   gap: 20px;
   width: 962px;
+  border-radius: 5px;
 }
 
 .table-base-detal tr {

@@ -4,14 +4,34 @@
     width="492px"
     class="dialog-ban"
     @close="cancel"
+    :data-testid="props.dataTestid"
   >
-    <h3 class="dialog-ban__title">Архив</h3>
-    <span class="dialog-ban__text">
+    <h3 class="dialog-ban__title" :data-testid="`${props.dataTestid}-Title`">
+      Архив
+    </h3>
+    <span class="dialog-ban__text" :data-testid="`${props.dataTestid}-Text`">
       Вы уверены, что хотите {{ state.actionWord }} "{{ props.name }}"?
     </span>
-    <div class="dialog-ban__buttons">
-      <YButton size="small" type="secondary" @click="cancel"> Нет </YButton>
-      <YButton size="small" type="primary" @click="ban"> Да </YButton>
+    <div
+      class="dialog-ban__buttons"
+      :data-testid="`${props.dataTestid}-Buttons`"
+    >
+      <YButton
+        size="small"
+        type="secondary"
+        @click="cancel"
+        :data-testid="`${props.dataTestid}-Buttons-Cancel`"
+      >
+        Нет
+      </YButton>
+      <YButton
+        size="small"
+        type="primary"
+        @click="ban"
+        :data-testid="`${props.dataTestid}-Buttons-Ban`"
+      >
+        Да
+      </YButton>
     </div>
   </YDialog>
 </template>

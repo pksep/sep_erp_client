@@ -1,110 +1,135 @@
 <template>
-  <div class="table-yui-kit__border table-yui-kit-with-scroll">
-    <table class="table-yui-kit">
-      <thead class="table-yui-kit__thead table-file-head">
-        <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored" width="52">
+  <YTableNew ref="table" class="table-company" @unmount-scroll="callPagination">
+    <template #colspan>
+      <col width="52" />
+
+      <col width="162" />
+
+      <col width="515" />
+
+      <col width="280" />
+
+      <col width="130" />
+    </template>
+
+    <template #head>
+      <YHeadTableRowNew>
+        <YTableTh class="table-company__th">
+          <div class="table-company__wrapper">
             <YCheckbox
               size="small"
               @update:modelValue="checked => checkCompaniesAll(checked)"
               :modelValue="isCheckedAll()"
             />
-          </th>
-          <th class="table-yui-kit__th colored" width="162">ИНН</th>
-          <th class="table-yui-kit__th colored" width="45%">Наименование</th>
-          <th class="table-yui-kit__th colored" width="25%">Тип компании</th>
-          <th class="table-yui-kit__th colored" width="130">Дата создания</th>
-        </tr>
-        <tr class="table-yui-kit__tr">
-          <td class="table-yui-kit__td table-yui-kit__td-search" colspan="5">
-            <YSearch
-              v-model="state.searchString"
-              :placeholder="`Поиск по ИНН и наименованию`"
-              @input="keySearch"
-              show-history
-            />
-          </td>
-        </tr>
-      </thead>
-      <tbody
-        class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
-        @scroll="e => nextTick(() => callPagination(e))"
-        ref="tbodyRef"
+          </div>
+        </YTableTh>
+
+        <YTableTh class="table-company__th">ИНН</YTableTh>
+
+        <YTableTh class="table-company__th">Наименование</YTableTh>
+
+        <YTableTh class="table-company__th">Тип компании</YTableTh>
+
+        <YTableTh class="table-company__th">Дата создания</YTableTh>
+      </YHeadTableRowNew>
+    </template>
+
+    <template #search>
+      <YSearch
+        v-model="state.searchString"
+        class="table-company__search"
+        :placeholder="`Поиск по ИНН и наименованию`"
+        @input="keySearch"
+        show-history
+      />
+    </template>
+
+    <template #body>
+      <YTableRowNew
+        v-for="company in state.allCompanies"
+        :key="company.id"
+        class="table-company__tr"
+        @click="checkCompany(company.id)"
       >
-        <tr
-          v-for="company in state.allCompanies"
-          :key="company.id"
-          class="table-yui-kit__tr"
-          @dblclick="openCompanyInfo(company.id)"
-          @click="checkCompany(company.id)"
-        >
-          <td class="table-yui-kit__td center" width="52" @click.stop>
+        <YTableTd class="table-company__td">
+          <div class="table-company__wrapper">
             <YCheckbox
               size="small"
-              @update:modelValue="checkCompany(company.id)"
+              class="table-company__checkbox"
               :modelValue="isChecked(company.id)"
+              @update:modelValue="checkCompany(company.id)"
+              @click.stop
             />
-          </td>
-          <td class="table-yui-kit__td" width="162">{{ company.inn }}</td>
-          <td class="table-yui-kit__td" width="45%">
-            {{ company.name
-            }}<span class="warning-block small" v-if="company.attention">
-              <YIcon name="alert-triangle" width="16" height="16" />
-            </span>
-          </td>
-          <td class="table-yui-kit__td" width="25%">
-            <div class="badges">
-              <YBadges
-                v-if="company.type.includes(EnumCompanyType.buyer)"
-                text="Покупатель"
-                type="green"
-                readonly
-                disabled
-              />
-              <YBadges
-                v-if="company.type.includes(EnumCompanyType.provider)"
-                text="Поставщик"
-                type="blue"
-                readonly
-                disabled
-              />
-              <YBadges
-                v-if="company.type.includes(EnumCompanyType.dealer)"
-                text="Дилер"
-                type="violet"
-                readonly
-                disabled
-              />
-              <YBadges
-                v-if="company.type.length === 0"
-                text="Не выбрано"
-                type="orange"
-                readonly
-              />
-            </div>
-          </td>
-          <td class="table-yui-kit__td" width="130">
-            {{ new Date(company.createdAt).toLocaleDateString('ru-RU') }}
-          </td>
-        </tr>
-      </tbody>
-    </table>
+          </div>
+        </YTableTd>
 
-    <ModalCompany
-      v-if="state.showModal"
-      :id="state.selectedCompanyId"
-      @close="closeModal"
-    />
-    <Loader v-if="state.loader" />
-  </div>
+        <YTableTd class="table-company__td">
+          {{ company.inn }}
+        </YTableTd>
+
+        <YTableTd class="table-company__td">
+          <span class="link" @click.stop="openCompanyInfo(company.id)">
+            {{ company.name }}
+          </span>
+          <span class="warning-block small" v-if="company.attention">
+            <YIcon name="alert-triangle" width="16" height="16" />
+          </span>
+        </YTableTd>
+
+        <YTableTd class="table-company__td">
+          <div class="badges">
+            <YBadges
+              v-if="company.type.includes(EnumCompanyType.buyer)"
+              text="Покупатель"
+              type="green"
+              readonly
+              disabled
+            />
+            <YBadges
+              v-if="company.type.includes(EnumCompanyType.provider)"
+              text="Поставщик"
+              type="blue"
+              readonly
+              disabled
+            />
+            <YBadges
+              v-if="company.type.includes(EnumCompanyType.dealer)"
+              text="Дилер"
+              type="violet"
+              readonly
+              disabled
+            />
+            <YBadges
+              v-if="company.type.length === 0"
+              text="Не выбрано"
+              type="orange"
+              readonly
+            />
+          </div>
+        </YTableTd>
+
+        <YTableTd class="table-company__td">
+          {{ dateToFormat(company.createdAt) }}
+        </YTableTd>
+      </YTableRowNew>
+    </template>
+  </YTableNew>
+
+  <ModalCompany
+    v-if="state.showModal"
+    :id="state.selectedCompanyId"
+    @close="closeModal"
+  />
+  <Loader v-if="state.loader" />
 </template>
 <script setup lang="ts">
 import { handleScroll } from '@/utils/pagination';
-import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, useTemplateRef, watch } from 'vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import { useCompanyStore } from '@/stores/company';
-import { EnumCompanyType } from '@sep-erp-server/zod-shared';
+import { dateToFormat, EnumCompanyType } from '@sep-erp-server/zod-shared';
 import { ITableCompanyProps } from '@/views/Company/interfaces/interface';
+import { TableNew } from 'sep-yui';
 
 const companyStore = useCompanyStore();
 
@@ -127,10 +152,11 @@ const state = reactive({
   selectedCompanyId: null,
   showModal: false,
   checkedIds: [],
-  params: null
+  params: null,
+  isFirstLoad: true
 });
 
-const tbodyRef = ref<HTMLTableSectionElement | null>(null);
+const tableRef = useTemplateRef<InstanceType<typeof TableNew> | null>('table');
 
 const isChecked = (id: number) => state.checkedIds.includes(id);
 
@@ -169,6 +195,7 @@ const closeModal = () => {
 const keySearch = async (key: string): Promise<void> => {
   state.currentPage = 0;
   state.searchString = key;
+  state.isFirstLoad = true;
   await updateData();
 };
 
@@ -179,8 +206,9 @@ const updateData = async (): Promise<void> => {
     ...state.params
   });
 
-  if (state.currentPage === 0) {
-    tbodyRef.value.scrollTop = 1;
+  if (state.isFirstLoad) {
+    state.isFirstLoad = false;
+    checkFirstOpenTable();
   }
 };
 
@@ -198,13 +226,31 @@ const callPagination = event => {
     filesCount: state.allCompaniesCount,
     allFilesLength: state.allCompanies.length,
     state: state,
-    scrollElement: '.table-yui-kit__tbody-with-scroll'
+    scrollElement: '.scroll-wrapper'
   });
 };
 
 const openCompanyInfo = (id: number) => {
   state.selectedCompanyId = id;
   state.showModal = true;
+};
+
+const checkFirstOpenTable = async (): Promise<void> => {
+  if (tableRef.value) {
+    const clientHeight = tableRef.value.$el.clientHeight;
+
+    const children = tableRef.value.$el.querySelectorAll('.table-company__tr');
+    const tr = children[0];
+
+    if (tr) {
+      const rect = tr.getBoundingClientRect();
+
+      const totalHeight = rect.height * children.length;
+      if (totalHeight < clientHeight) {
+        await paginationFetch();
+      }
+    }
+  }
 };
 
 onMounted(async () => {
@@ -219,6 +265,7 @@ watch(
   () => {
     state.params = JSON.parse(JSON.stringify(props.params));
     state.currentPage = 0;
+    state.isFirstLoad = true;
     updateData();
   },
   { deep: true }
@@ -227,43 +274,37 @@ watch(
 <style scoped>
 @import url('@/assets/style/base-pagination-table-globals.css');
 
-div.table-yui-kit__border {
-  overflow: visible;
-
-  & tbody.table-yui-kit__tbody.table-file-body {
-    --width: calc(100vw - 780px);
-    --offset-height: -130px;
-  }
-
-  & tr.table-yui-kit__tr {
-    background-color: transparent;
-  }
-
-  & tr.table-yui-kit__tr:nth-child(2n + 1) {
-    background-color: var(--blue15);
-  }
+.table-company {
+  color: #1d2433;
 }
-
-table.table-yui-kit td.table-yui-kit__td {
-  padding: 7px 8px;
-
-  .warning-block {
-    margin-top: 1px;
-  }
-}
-
-table.table-yui-kit td.center {
-  text-align: center;
-}
-
-.badges {
+.table-company__wrapper {
   display: flex;
-  margin: 0;
-  gap: 8px;
-  flex-wrap: wrap;
+  justify-content: center;
 }
 
-table.table-yui-kit td.table-yui-kit__td div.badges > div {
-  margin: 0;
+.link {
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+}
+
+.table-company__tr:nth-child(2n) {
+  background-color: var(--blue15);
+}
+
+.table-company__tr:hover {
+  background-color: var(--blue9);
+}
+
+.table-company:not(:has(.table-company__checkbox:active))
+  .table-company__tr:active {
+  background-color: var(--blue12);
+}
+
+.table-company__th {
+  --th-vertical-padding: 19px;
+}
+
+.table-company__td {
+  --td-vertical-padding: 10px;
 }
 </style>

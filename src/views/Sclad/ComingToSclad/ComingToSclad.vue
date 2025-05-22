@@ -279,8 +279,8 @@ const state = reactive({
   range: null,
   isScrolling: false,
 
-  top: 'auto',
-  left: 'auto',
+  top: '100%',
+  left: '-5%',
   bottom: 'auto',
 
   detals_order: [],

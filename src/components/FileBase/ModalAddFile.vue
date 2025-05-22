@@ -1,39 +1,99 @@
 <template>
-  <YModal :open="state.openModal" @close="closeModal" class="basefile__modal">
-    <h3 class="basefile__modal-title">Добавление документа</h3>
-    <section class="basefile__modal-section">
+  <YModal
+    :open="state.openModal"
+    @close="closeModal"
+    class="basefile__modal"
+    :data-testid="`${props.dataTestid}-Modal`"
+  >
+    <h3
+      class="basefile__modal-title"
+      :data-testid="`${props.dataTestid}-Title`"
+    >
+      Добавление документа
+    </h3>
+    <section
+      class="basefile__modal-section"
+      :data-testid="`${props.dataTestid}-Section`"
+    >
       <template v-for="(file, index) of state.arrItemsFile" :key="file.id">
-        <div class="basefile__modal-file">
-          <div class="basefile__modal-file__header">
-            <h4>Файл <span>№</span>{{ index + 1 }}</h4>
-            <YButton type="ghost" size="small" @click="removeFile(index)">
-              <YIcon name="delete-small" width="28" height="30" />
+        <div
+          class="basefile__modal-file"
+          :data-testid="`${props.dataTestid}-File`"
+        >
+          <div
+            class="basefile__modal-file__header"
+            :data-testid="`${props.dataTestid}-FileHeader`"
+          >
+            <h4 :data-testid="`${props.dataTestid}-FileNumber`">
+              Файл <span>№</span>{{ index + 1 }}
+            </h4>
+            <YButton
+              type="ghost"
+              size="small"
+              @click="removeFile(index)"
+              :data-testid="`${props.dataTestid}-Button-Delete`"
+            >
+              <YIcon
+                name="delete-small"
+                width="28"
+                height="30"
+                :data-testid="`${props.dataTestid}-Icon-Delete`"
+              />
             </YButton>
           </div>
-          <div class="basefile__modal-image">
-            <div v-if="file.typefile !== 'img'">.{{ file.typename }}</div>
+          <div
+            class="basefile__modal-image"
+            :data-testid="`${props.dataTestid}-Image`"
+          >
+            <div
+              v-if="file.typefile !== 'img'"
+              :data-testid="`${props.dataTestid}-FileType`"
+            >
+              .{{ file.typename }}
+            </div>
             <template v-else>
-              <img :src="file.url" :alt="file.typename" />
+              <img
+                :src="file.url"
+                :alt="file.typename"
+                :data-testid="`${props.dataTestid}-FilePreview`"
+              />
             </template>
           </div>
-          <div class="basefile__modal-inputs">
+          <div
+            class="basefile__modal-inputs"
+            :data-testid="`${props.dataTestid}-Inputs`"
+          >
             <YTextarea
               placeholder="Введите примечание"
               class="initial"
               v-model="state.arrItemsFile[index].DescriptionDocument"
+              :data-testid="`${props.dataTestid}-Textarea-Description`"
             />
-            <span class="basefile__modal-inputs__span">
-              <label for="base" class="basefile__modal-inputs__label"
+            <span
+              class="basefile__modal-inputs__span"
+              :data-testid="`${props.dataTestid}-InputGroup-Main`"
+            >
+              <label
+                for="base"
+                class="basefile__modal-inputs__label"
+                :data-testid="`${props.dataTestid}-Label-Main`"
                 >Главный:
               </label>
               <YCheckbox
                 id="base"
                 v-model="state.arrItemsFile[index].ava"
                 size="big"
+                :data-testid="`${props.dataTestid}-Checkbox-Main`"
               />
             </span>
-            <span class="basefile__modal-inputs__span">
-              <label for="version" class="basefile__modal-inputs__label"
+            <span
+              class="basefile__modal-inputs__span"
+              :data-testid="`${props.dataTestid}-InputGroup-Version`"
+            >
+              <label
+                for="version"
+                class="basefile__modal-inputs__label"
+                :data-testid="`${props.dataTestid}-Label-Version`"
                 >Версия:
               </label>
               <YInputNumber
@@ -45,10 +105,17 @@
                   state.arrItemsFile[index].noUnique
                 "
                 min="1"
+                :data-testid="`${props.dataTestid}-InputNumber-Version`"
               />
             </span>
-            <span class="basefile__modal-inputs__span">
-              <label class="basefile__modal-inputs__label" for="file"
+            <span
+              class="basefile__modal-inputs__span"
+              :data-testid="`${props.dataTestid}-InputGroup-FileName`"
+            >
+              <label
+                class="basefile__modal-inputs__label"
+                for="file"
+                :data-testid="`${props.dataTestid}-Label-FileName`"
                 >Файл:
               </label>
               <YInput
@@ -70,10 +137,17 @@
                 v-model="state.arrItemsFile[index].NameDocument"
                 @update:modelValue="checkUniqueName(index)"
                 required
+                :data-testid="`${props.dataTestid}-Input-FileName`"
               />
             </span>
-            <span class="basefile__modal-inputs__span">
-              <label for="type" class="basefile__modal-inputs__label"
+            <span
+              class="basefile__modal-inputs__span"
+              :data-testid="`${props.dataTestid}-InputGroup-Type`"
+            >
+              <label
+                for="type"
+                class="basefile__modal-inputs__label"
+                :data-testid="`${props.dataTestid}-Label-Type`"
                 >Тип:</label
               >
               <YDropdown
@@ -82,13 +156,18 @@
                 @change="
                   item => (state.arrItemsFile[index].TypeDocument = item)
                 "
+                :data-testid="`${props.dataTestid}-Dropdown-Type`"
               />
             </span>
             <span
               class="basefile__modal-inputs__span"
               v-if="state.arrItemsFile[index].noUnique"
+              :data-testid="`${props.dataTestid}-InputGroup-NewVersion`"
             >
-              <label for="base" class="basefile__modal-inputs__label"
+              <label
+                for="base"
+                class="basefile__modal-inputs__label"
+                :data-testid="`${props.dataTestid}-Label-NewVersion`"
                 >Новая версия
               </label>
               <YCheckbox
@@ -101,17 +180,23 @@
                   }
                 "
                 size="big"
+                :data-testid="`${props.dataTestid}-Checkbox-NewVersion`"
               />
             </span>
           </div>
         </div>
       </template>
     </section>
-    <div class="basefile__modal-btns" v-if="state.hasAcess">
+    <div
+      class="basefile__modal-btns"
+      v-if="state.hasAcess"
+      :data-testid="`${props.dataTestid}-Buttons`"
+    >
       <YButton
-        @click="state.openModal = false"
+        @click="closeModal"
         type="outline"
         class="cancel-btn"
+        :data-testid="`${props.dataTestid}-Button-Cancel`"
       >
         Отменить
       </YButton>
@@ -122,6 +207,7 @@
             await addFiles();
           }
         "
+        :data-testid="`${props.dataTestid}-Button-Upload`"
       >
         Загрузить все файлы
       </YButton>
@@ -139,16 +225,18 @@
 import { computed, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useFilesStore } from '@/stores/files';
-import { IModalAddFileProps } from '@/components/FileBase/interfaces/interfaces';
 import { FileType, photoPreloadUrl } from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
 import { showMessage } from '@/utils';
+import type { IModalAddFileProps } from '@/components/FileBase/interfaces/interfaces';
 
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
 
-const emit = defineEmits(['unmount']);
-const props = withDefaults(defineProps<IModalAddFileProps>(), {});
+const emit = defineEmits(['unmount', 'close']);
+const props = withDefaults(defineProps<IModalAddFileProps>(), {
+  dataTestid: 'modalAddFile'
+});
 
 const state = reactive({
   fileTypeMap: {
@@ -223,7 +311,9 @@ const addFiles = async (getFormData = 'pushfile') => {
       ava: currentFileItem.ava
     });
 
-    filesStore.removeFileById(currentFileItem.oldProductId);
+    if (currentFileItem.newVersion) {
+      filesStore.banOneSelectedFileById(currentFileItem.oldProductId);
+    }
   }
 
   formData.append('docs', JSON.stringify(dataArr));
@@ -233,8 +323,8 @@ const addFiles = async (getFormData = 'pushfile') => {
       formData
     });
 
-    state.openModal = false;
-    return 0;
+    closeModal();
+    return;
   }
 
   const res = await filesStore.pushDocuments(formData);
@@ -243,21 +333,25 @@ const addFiles = async (getFormData = 'pushfile') => {
     type: 'w',
     message: 'Файлы переданы на сервер для обработки'
   });
-  state.openModal = false;
+  filesStore.addFileByParam(res);
+  closeModal();
 };
 
 const closeModal = (): void => {
   state.openModal = false;
+  setTimeout(() => {
+    emit('close');
+  }, 100);
 };
 
 const removeFile = (index: number): void => {
   state.arrItemsFile.splice(index, 1);
-  if (!state.arrItemsFile.length) state.openModal = false;
+  if (!state.arrItemsFile.length) closeModal();
 };
 
 onMounted(async () => {
   if (props.parametrs.type == 'create') {
-    return 0;
+    return;
   }
   state.openModal = true;
 
@@ -406,6 +500,9 @@ onMounted(async () => {
 }
 
 .basefile__modal-btns {
+  position: sticky;
+  bottom: 30px;
+  width: 100%;
   display: grid;
   place-content: center;
   align-self: end;
@@ -452,5 +549,10 @@ onMounted(async () => {
 
 :deep(#file) {
   width: 100%;
+}
+
+:deep(.modal-yui-kit__modal-content) {
+  display: grid;
+  gap: 30px;
 }
 </style>

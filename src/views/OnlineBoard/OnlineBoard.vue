@@ -4,6 +4,7 @@
     <div class="header-block">
       <BoardFilters
         data-testid="OnlineBoard-boardFilters"
+        :type="OnlineBoardEnum.onlineBoard"
         @unmount="unmountRefreshFilter"
       />
       <InformationBlocks
@@ -44,12 +45,13 @@
 import print from 'print-js';
 import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, reactive } from 'vue';
-import BoardFilters from '@/views/OnlineBoard/BoardFilters';
-import OperationTable from '@/views/OnlineBoard/OperationTable';
+import BoardFilters from '@/components/OnlineBoard/BoardFilters';
+import OperationTable from '@/components/OnlineBoard/OperationTable';
 import { useProductionTaskStore } from '@/stores/production-task';
 import { IFilterObject } from './interfaces/interface';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
 import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
+import { OnlineBoardEnum } from '@/utils/enums';
 
 const productionTaskStore = useProductionTaskStore();
 const state = reactive({

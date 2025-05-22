@@ -6,6 +6,7 @@
       autofocus="off"
       class="modal-description__textarea"
       maxlength="250"
+      :data-testid="`${props.dataTestid}-Textarea`"
       v-model="state.description"
     />
   </ModalRight>

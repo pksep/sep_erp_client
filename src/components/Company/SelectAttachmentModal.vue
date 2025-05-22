@@ -1,5 +1,5 @@
 <template>
-  <YModal :open="state.openModal" @close="closeModal" class="base-modal">
+  <YModal :open @close="closeModal" class="base-modal">
     <section class="base-modal__section">
       <h3 class="base-modal__section-heading">{{ titles[props.is] }}</h3>
       <div
@@ -41,10 +41,9 @@
         <table class="table-yui-kit">
           <thead class="table-yui-kit__thead">
             <tr class="table-yui-kit__tr">
-              <th class="table-yui-kit__th colored" width="765">
-                Наименование
+              <th class="table-yui-kit__th colored" colspan="2">
+                Выбранный инструмент
               </th>
-              <th class="table-yui-kit__th colored" width="50"></th>
             </tr>
           </thead>
           <tbody class="table-yui-kit__tbody">
@@ -53,8 +52,8 @@
               v-for="item of state.list"
               :key="item.id"
             >
-              <td class="table-yui-kit__td">{{ item.name }}</td>
-              <td class="table-yui-kit__td">
+              <td class="table-yui-kit__td" width="765">{{ item.name }}</td>
+              <td class="table-yui-kit__td" width="50">
                 <YButton
                   type="ghost"
                   @click="deleteItem(item.id)"
@@ -76,7 +75,7 @@
   </YModal>
 </template>
 <script setup lang="ts">
-import { onMounted, reactive, ref, watch } from 'vue';
+import { reactive, ref, toRaw, watch } from 'vue';
 import { ISelectAttachmentModal } from '@/components/Company/interfaces/interface';
 import MaterialTableList from '@/components/Materials/MaterialTableList.vue';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
@@ -95,7 +94,6 @@ interface IStateType {
   isDisabled: boolean;
   isDelete: boolean;
   list: any[];
-  openModal: boolean;
   selectedItem: any;
 }
 
@@ -103,7 +101,6 @@ const state = reactive<IStateType>({
   isDisabled: true,
   isDelete: false,
   list: [],
-  openModal: false,
   selectedItem: null
 });
 
@@ -132,48 +129,33 @@ const deleteItem = (id: number): void => {
 };
 
 const closeModal = () => {
-  state.openModal = false;
-
-  setTimeout(() => {
-    emits('unmount');
-  }, 100);
+  emits('unmount');
 };
 
 const unmountSetAttachment = (res: any) => {
-  if (res.id) {
+  if (res?.id) {
     state.selectedItem = res;
   }
 };
 
-onMounted(() => {
-  state.openModal = true;
-  state.list = props.list;
+watch([() => props.list, () => props.open], () => {
+  state.list = structuredClone(toRaw(props.list));
 });
-
-watch(
-  () => props.list,
-  () => {
-    state.list = props.list;
-  }
-);
 </script>
 
 <style scoped>
 .base-modal {
   height: 100vh;
   width: min-content;
-
+  overflow-y: scroll;
   & > :deep(.modal-yui-kit__modal-content) {
-    padding: 15px 0 15px 15px;
+    padding: 30px 24px 30px 30px;
   }
 }
 
 .base-modal__section {
   display: grid;
-  padding: 0 15px 0 0;
   gap: 10px;
-  height: calc(100vh - 140px);
-  margin-bottom: 25px;
   overflow-y: scroll;
   align-content: start;
 }
@@ -197,6 +179,14 @@ watch(
   }
   & :deep(.table-yui-kit__tr) {
     --background: var(--white);
+  }
+
+  & :deep(table.table-yui-kit > tbody) {
+    --offset-height: -37px;
+  }
+
+  & :deep(table.table-yui-kit) {
+    background-color: var(--white);
   }
 }
 
@@ -264,5 +254,13 @@ table.table-yui-kit td.table-yui-kit__td {
 
 :deep(ul.switch-yui-kit-list.switch__block) {
   background-color: #f8f9fd;
+}
+
+:deep(.modal-yui-kit__modal-content) {
+  display: flex;
+  justify-content: space-between;
+  flex-direction: column;
+
+  gap: 30px;
 }
 </style>

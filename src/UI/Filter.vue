@@ -1,14 +1,16 @@
 <template>
-  <div class="filters">
-    <p v-if="props.label">{{ props.label }}</p>
+  <div class="filters" :data-testid="props.dataTestid">
+    <p v-if="props.label" :data-testid="`${props.dataTestid}-Label`">
+      {{ props.label }}
+    </p>
     <button
       :class="[`filters__btn`, { active: state.isSortedByAttention }]"
       @click="
         () => {
           state.isSortedByAttention = !state.isSortedByAttention;
-          state.isClear = state.isSortedByAttention;
         }
       "
+      :data-testid="`${props.dataTestid}-SortByAttention`"
     >
       Сортировать по отметке
     </button>
@@ -17,9 +19,9 @@
       @click="
         () => {
           state.isSortedByDate = !state.isSortedByDate;
-          state.isClear = state.isSortedByDate;
         }
       "
+      :data-testid="`${props.dataTestid}-SortByDate`"
     >
       Сортировать по дате создания
     </button>
@@ -28,12 +30,24 @@
       @click="
         () => {
           state.isSortedByOwn = !state.isSortedByOwn;
-          state.isClear = state.isSortedByOwn;
         }
       "
       :disabled="props.disableSortByOwn"
+      :data-testid="`${props.dataTestid}-SortByOwn`"
     >
       Показать мои
+    </button>
+    <button
+      v-if="props.addFilterByDiscontinued"
+      :class="[`filters__btn`, { active: state.isDiscontinued }]"
+      @click="
+        () => {
+          state.isDiscontinued = !state.isDiscontinued;
+        }
+      "
+      :data-testid="`${props.dataTestid}-DominatedProduction`"
+    >
+      Снято с производства
     </button>
   </div>
 </template>
@@ -48,22 +62,25 @@ const state = reactive({
   isSortedByAttention: false,
   isSortedByDate: false,
   isSortedByOwn: false,
-  isClear: false
+  isDiscontinued: false
 });
 
 const props = withDefaults(defineProps<IFilterProps>(), {
-  disableSortByOwn: false
+  disableSortByOwn: false,
+  addFilterByDiscontinued: false,
+  dataTestid: 'Filter'
 });
 
 watch(
   state,
   () => {
-    state.isClear =
-      state.isSortedByAttention || state.isSortedByDate || state.isSortedByOwn;
     emits('unmount', {
       isSortedByAttention: state.isSortedByAttention,
       isSortedByDate: state.isSortedByDate,
-      isSortedByOwn: state.isSortedByOwn
+      isSortedByOwn: state.isSortedByOwn,
+      ...(props.addFilterByDiscontinued
+        ? { isDiscontinued: state.isDiscontinued }
+        : {})
     });
   },
   { deep: true }

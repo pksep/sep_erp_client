@@ -1,13 +1,25 @@
 <template>
-  <div class="filter_select_component" @click="emits('click')">
-    <div class="filter_select_component__wrapper">
-      <span :class="{ active: props.isOpenModal }">{{ props.title }}</span>
+  <div
+    class="filter_select_component"
+    @click="emits('click')"
+    :data-testid="props.dataTestid"
+  >
+    <div
+      class="filter_select_component__wrapper"
+      :data-testid="`${props.dataTestid}-Wrapper`"
+    >
+      <span
+        :data-testid="`${props.dataTestid}-Title`"
+        :class="{ active: props.isOpenModal }"
+        >{{ props.title }}</span
+      >
       <YTooltip
         class="filter__header-tooltip"
         type="blue"
         :hint="props.selectedLabel"
         :hint-gap="28"
         position="top-center"
+        :data-testid="`${props.dataTestid}-Tooltip`"
         :is-can-show="!!props.selectedLabel"
       >
         <YBadges
@@ -15,6 +27,7 @@
           disabled
           :text="props.selectedLabel || 'Все'"
           class="filter_select_component__wrapper__badge"
+          :data-testid="`${props.dataTestid}-Tooltip-Badge`"
         />
       </YTooltip>
       <YButton
@@ -22,9 +35,13 @@
         size="small"
         type="ghost"
         @click.stop="emits('clear')"
+        :data-testid="`${props.dataTestid}-Button-Clear`"
         class="filter_select_component__wrapper__button"
       >
-        <YIcon name="cross-large" />
+        <YIcon
+          name="cross-large"
+          :data-testid="`${props.dataTestid}-Cross-Icon`"
+        />
       </YButton>
     </div>
   </div>
@@ -35,7 +52,8 @@ import { IFilterSelectProps } from '@/UI/interfaces/interfaces';
 
 const props = withDefaults(defineProps<IFilterSelectProps>(), {
   title: 'title:',
-  selectedLabel: null
+  selectedLabel: null,
+  dataTestid: 'FilterSelect'
 });
 
 const emits = defineEmits<{

@@ -15,7 +15,7 @@
 <script setup lang="ts">
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { computed, onMounted, reactive } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
+import { useRouter, useRoute, onBeforeRouteUpdate } from 'vue-router';
 import { useProductStore } from '@/stores/product';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { ModuleInclude } from '@sep-erp-server/zod-shared';
@@ -47,6 +47,7 @@ const updateForEdit = async () => {
     parametrs: state.getOneSelectProduct.parametrs,
     characteristic: state.getOneSelectProduct.characteristic,
     attention: state.getOneSelectProduct.attention,
+    discontinued: state.getOneSelectProduct.discontinued,
     is_custom: state.getOneSelectProduct.is_custom,
     list: {
       cbed: state.getOneSelectProduct.listCbed,
@@ -73,18 +74,39 @@ const updateForEdit = async () => {
   }
 };
 
-const saveProduct = async (formData: FormData): Promise<void> => {
+const saveProduct = async (
+  formData: FormData,
+  done: () => void
+): Promise<void> => {
   if (route.params.copy === 'false') {
-    await productStore.updateProduct(formData);
+    const res = await productStore.updateProduct(formData);
+    if (res) {
+      done();
+    }
   } else {
     const res = await productStore.createNewProduct(formData);
-
-    setTimeout(() => {
-      router.push({
-        path: `/product/edit/false/${res.id}`
-      });
-    }, 1000);
+    if (res) {
+      done();
+      setTimeout(() => {
+        router.push({
+          path: `/product/edit/false/${res.id}`
+        });
+      }, 1000);
+    }
   }
+};
+
+const getProduct = async (id: number): Promise<void> => {
+  const res = await productStore.getAllProductById({
+    id,
+    modelsInclude: [
+      ModuleInclude.detal,
+      ModuleInclude.product,
+      ModuleInclude.document
+    ]
+  });
+  productStore.setOneProduct(res);
+  await updateForEdit();
 };
 
 onMounted(async () => {
@@ -92,17 +114,11 @@ onMounted(async () => {
   if (route.params.copy == 'false') state.id = Number(route.params?.id);
 
   state.loader = true;
-  const res = await productStore.getAllProductById({
-    id: Number(route.params.id),
-    modelsInclude: [
-      ModuleInclude.detal,
-      ModuleInclude.product,
-      ModuleInclude.document
-      // ModuleInclude.material
-    ]
-  });
-  productStore.setOneProduct(res);
-  await updateForEdit();
+  await getProduct(Number(route.params?.id));
   state.loader = false;
+});
+
+onBeforeRouteUpdate(async to => {
+  await getProduct(Number(to.params.id));
 });
 </script>

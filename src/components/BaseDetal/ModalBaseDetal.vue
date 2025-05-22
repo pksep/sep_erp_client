@@ -25,14 +25,14 @@
     />
   </BaseModal>
   <ModalProduct
-    :id="state.parametrs_product"
-    :key="state.productModalKey"
-    v-if="state.parametrs_product"
+    :id="state.parametrs.product"
+    :key="state.parametrs.productKey"
+    v-if="state.parametrs.product"
   />
   <ModalCbed
-    :id="state.parametrs_cbed"
-    :key="state.cbedModalKey"
-    v-if="state.parametrs_cbed"
+    :id="state.parametrs.cbed"
+    :key="state.parametrs.cbedKey"
+    v-if="state.parametrs.cbed"
   />
   <ModalDetal
     :id="state.parametrs.detal"
@@ -69,7 +69,9 @@ const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
 
-const props = withDefaults(defineProps<IModalBaseDetalProps>(), {});
+const props = withDefaults(defineProps<IModalBaseDetalProps>(), {
+  dataTestid: 'ModalBaseDetal'
+});
 const emits = defineEmits(['unmount-response-detal', 'unmount']);
 
 const state = reactive({
@@ -207,9 +209,8 @@ onMounted(async () => {
 
 const closeModal = (): void => {
   state.openModal = false;
-  setTimeout(() => {
-    emits('unmount');
-  }, 100);
+
+  emits('unmount');
 };
 </script>
 
@@ -217,5 +218,6 @@ const closeModal = (): void => {
 .base-modal {
   width: 95%;
   max-width: min-content;
+  --offset-height: 20px;
 }
 </style>
