@@ -50,38 +50,191 @@
       </YHeadTableRowNew>
     </template>
 
+    <template #search>
+      <YSearch
+        class="coming-to-sclad-table__search"
+        show-history
+        :placeholder="$t('comingToSclad.table.search.placeholder')"
+      />
+    </template>
+
     <template #body>
-      <YTableRowNew class="coming-to-sclad-table__row">
+      <YTableRowNew
+        v-for="(waybill, idx) in state.waybills"
+        :key="waybill.id"
+        class="coming-to-sclad-table__row"
+      >
         <YTableTd class="coming-to-sclad-table__td">
           <div class="coming-to-sclad-table__wrapper">
             <YPopover
               class="coming-to-sclad-table__popover"
-              :tooltip="$t('comingToSclad.table.tooltip.popover')"
+              :tooltip="$t('comingToSclad.table.tooltips.popover')"
+              :options="waybill.popover"
             />
           </div>
         </YTableTd>
 
-        <YTableTd class="coming-to-sclad-table__td" />
+        <!-- Номер -->
+        <YTableTd
+          class="coming-to-sclad-table__td coming-to-sclad-table__td_center"
+        >
+          {{ idx + 1 }}
+        </YTableTd>
 
-        <YTableTd class="coming-to-sclad-table__td" />
+        <!-- № Накладной -->
+        <YTableTd class="coming-to-sclad-table__td">
+          {{ waybill.name }}
+        </YTableTd>
 
-        <YTableTd class="coming-to-sclad-table__td" />
+        <!-- Дата прихода -->
+        <YTableTd class="coming-to-sclad-table__td">
+          {{ waybill.arrivalDate }}
+        </YTableTd>
 
-        <YTableTd class="coming-to-sclad-table__td" />
+        <!-- № Заказа -->
+        <YTableTd class="coming-to-sclad-table__td">
+          {{ waybill.name }}
+        </YTableTd>
 
-        <YTableTd class="coming-to-sclad-table__td" />
+        <!-- Поставщик -->
+        <YTableTd class="coming-to-sclad-table__td">
+          <div class="coming-to-sclad-table__wrapper">
+            <YBadges
+              class="coming-to-sclad-table__badges"
+              :text="waybill.provider"
+              :type="waybill.providerType"
+            />
+          </div>
+        </YTableTd>
 
-        <YTableTd class="coming-to-sclad-table__td" />
+        <!-- Основание -->
+        <YTableTd class="coming-to-sclad-table__td">
+          {{ waybill.cause }}
+        </YTableTd>
 
-        <YTableTd class="coming-to-sclad-table__td" />
+        <!-- Сумма,руб -->
+        <YTableTd
+          class="coming-to-sclad-table__td coming-to-sclad-table__td_center"
+        >
+          {{ waybill.sum }}
+        </YTableTd>
       </YTableRowNew>
     </template>
   </YTableNew>
 </template>
 
 <script setup lang="ts">
+import {
+  IComingToScladTable,
+  IComingToScladWaybill,
+  TComingToScladWaybillProvider
+} from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
+import useTransate from '@/extensions/use-translate';
+import { dateToFormat, ModelWaybill } from '@sep-erp-server/zod-shared';
+import { onMounted, reactive, watch } from 'vue';
+
 defineOptions({
   name: 'ComingToScladTable'
+});
+
+const { $tt } = useTransate();
+const props = defineProps<IComingToScladTable>();
+
+const state = reactive<{
+  waybills: IComingToScladWaybill[];
+  description: string;
+}>({
+  waybills: [],
+  description: ''
+});
+
+watch(
+  () => props.waybills,
+  () => {
+    init();
+  }
+);
+
+const getWaybills = (): IComingToScladWaybill[] => {
+  const result: IComingToScladWaybill[] = props.waybills.map(waybill => {
+    const popover = [
+      {
+        value: $tt('comingToSclad.table.popover.note'),
+        function: () => {
+          state.description = waybill.description;
+        }
+      }
+    ];
+
+    const arrivalDate = waybill.createdAt
+      ? dateToFormat(waybill.createdAt)
+      : '-';
+
+    const cause = waybill.documents.length ? waybill.documents[0].name : '';
+
+    const [provider, providerType] = getProvider(waybill);
+
+    const sum = getSum(waybill);
+
+    return {
+      ...waybill,
+      popover,
+      arrivalDate,
+      cause,
+      provider,
+      providerType,
+      sum
+    };
+  });
+
+  return result;
+};
+
+const getProvider = (
+  waybill: ModelWaybill
+): [string, TComingToScladWaybillProvider] => {
+  let provider = $tt('comingToSclad.table.providers.warehouse');
+  let providerType: TComingToScladWaybillProvider = 'default';
+
+  switch (waybill.type_сoming) {
+    case 'Металлообработка':
+      provider = $tt('comingToSclad.table.providers.metalloworking');
+      providerType = 'blue';
+      break;
+
+    case 'Сборка':
+      provider = $tt('comingToSclad.table.providers.metalloworking');
+      providerType = 'blue';
+      break;
+
+    default:
+      provider = '';
+      providerType = 'default';
+      break;
+  }
+
+  return [provider, providerType];
+};
+
+const getSum = (waybill: ModelWaybill): string => {
+  const product = waybill.product;
+
+  if (!product) return '';
+
+  let count = 0;
+  const pars = product;
+  for (const prod of pars) {
+    count = count + Number(prod.kol) * Number(prod.sum);
+  }
+  return count.toString();
+};
+
+const init = (): void => {
+  state.waybills = getWaybills();
+};
+
+onMounted(() => {
+  init();
 });
 </script>
 
@@ -104,6 +257,10 @@ defineOptions({
 
 .coming-to-sclad-table__td {
   --td-vertical-padding: 11.5px;
+}
+
+.coming-to-sclad-table__td_center {
+  text-align: center;
 }
 
 .coming-to-sclad-table__th_popover {

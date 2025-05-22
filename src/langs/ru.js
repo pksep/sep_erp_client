@@ -313,6 +313,12 @@ export default {
       },
       popover: {
         note: 'Примечание'
+      },
+      providers: {
+        metalloworking: 'Металлообработка',
+        assembly: 'Сборка',
+        warehouse: 'Склад',
+        company: 'Компания'
       }
     },
     buttons: {

@@ -303,6 +303,12 @@ export default {
       },
       popover: {
         note: 'Note'
+      },
+      providers: {
+        metalloworking: 'Metalloworking',
+        assembly: 'Assembly',
+        warehouse: 'Warehouse',
+        company: 'Company'
       }
     },
     buttons: {

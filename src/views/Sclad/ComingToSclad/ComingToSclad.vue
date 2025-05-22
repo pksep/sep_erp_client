@@ -5,7 +5,7 @@
     </template>
 
     <template #default>
-      <ComingToScladTable />
+      <ComingToScladTable :waybills="state.getAllWaybills" />
     </template>
   </BasePage>
   <div>

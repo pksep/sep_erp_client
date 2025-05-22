@@ -1,5 +1,5 @@
 import { GetMetaloworkingComingDto } from '@/stores/dto/metalloworking/metaloworking-coming.dto';
-import type { ParentType } from '@sep-erp-server/zod-shared';
+import type { ModelWaybill, ParentType } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface IModalComingProps extends IDataTestidProp {
@@ -35,4 +35,26 @@ export interface IModalComingTableProps extends IDataTestidProp {
     parentType: ParentType;
     parentId: number | null;
   };
+}
+
+export interface IComingToScladTable {
+  waybills: ModelWaybill[];
+}
+
+export type TComingToScladWaybillProvider =
+  | 'green'
+  | 'blue'
+  | 'violet'
+  | 'default';
+
+export interface IComingToScladWaybill extends ModelWaybill {
+  popover: {
+    value: string;
+    function: () => void;
+  }[];
+  arrivalDate: string;
+  provider: string;
+  providerType: TComingToScladWaybillProvider;
+  cause: string;
+  sum: string;
 }
