@@ -436,7 +436,16 @@ const unmountScroll = (event: Event): void => {
 watch(
   () => props.products,
   () => {
+    const selectedIds = state.products
+      .filter(product => product.isSelect)
+      .map(product => product.id);
+
     setProducts();
+
+    state.products = state.products.map(product => ({
+      ...product,
+      isSelect: selectedIds.includes(product.id)
+    }));
   },
   {
     deep: true

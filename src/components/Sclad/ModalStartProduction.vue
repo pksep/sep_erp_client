@@ -384,11 +384,9 @@ const endResult = async (res): Promise<void> => {
   font-size: 18px;
 }
 
-.modal-start-production__textarea {
-}
-
 .modal-start-production__table {
   color: var(--black3);
+  max-height: calc(100vh - 472px);
 }
 
 th.modal-start-production__th {

@@ -92,6 +92,7 @@ onMounted(() => {
     var(--modal-right-horizontal-padding);
 
   justify-content: space-between;
+  gap: 30px;
 
   width: 100%;
 }
