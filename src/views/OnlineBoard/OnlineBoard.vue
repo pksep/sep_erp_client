@@ -4,6 +4,7 @@
     <div class="header-block">
       <BoardFilters
         data-testid="OnlineBoard-boardFilters"
+        :type="OnlineBoardEnum.onlineBoard"
         @unmount="unmountRefreshFilter"
       />
       <InformationBlocks
@@ -50,6 +51,7 @@ import { useProductionTaskStore } from '@/stores/production-task';
 import { IFilterObject } from './interfaces/interface';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
 import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
+import { OnlineBoardEnum } from '@/utils/enums';
 
 const productionTaskStore = useProductionTaskStore();
 const state = reactive({
