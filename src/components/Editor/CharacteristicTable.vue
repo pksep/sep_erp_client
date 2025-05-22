@@ -386,7 +386,6 @@ tr.table-yui-kit__tr:hover:has(td.table-yui-kit__td_buttons) {
   margin: 0 auto;
 }
 span.characteristic__table-span {
-  color: var(--text-blue);
   text-decoration: underline;
 }
 

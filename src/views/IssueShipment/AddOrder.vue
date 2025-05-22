@@ -942,8 +942,6 @@ onMounted(async () => {
             font-weight: 400;
             font-size: 14px;
             line-height: 16.94px;
-            color: var(--blue1);
-            cursor: pointer;
             text-decoration: underline;
           }
         }
