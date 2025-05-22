@@ -18,7 +18,7 @@
             class="th_showZagParam"
             @click="state.showZagParam = !state.showZagParam"
             data-testid="OperationTableProduction-thImage"
-            width="15%"
+            :width="state.showZagParam ? '15%' : '40px'"
           >
             <p v-if="state.showZagParam">Изображение</p>
             <p v-else class="showZagParam tooltip">
