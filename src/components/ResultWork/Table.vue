@@ -731,8 +731,6 @@ col.result-work__table-tr2__col-count {
 }
 
 .link {
-  cursor: pointer;
-  color: var(--blue1);
   text-decoration: underline;
   user-select: none;
 }
