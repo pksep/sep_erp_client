@@ -1,4 +1,13 @@
 <template>
+  <BasePage>
+    <template #title>
+      {{ $t('sclad.warehouse') }}
+    </template>
+
+    <template #default>
+      <ComingToScladTable />
+    </template>
+  </BasePage>
   <div>
     <h3 data-testid="ComingToSclad-Title-Coming">
       Приход на склад от поставщика и производства
@@ -270,6 +279,8 @@ import { handleScroll } from '@/utils/pagination';
 import { reactive, computed, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useWaybillsStore } from '@/stores/waybills';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import ComingToScladTable from '@/components/Sclad/ComingToSclad/ComingToScladTable.vue';
 
 const waybillsStore = useWaybillsStore();
 const authStore = useAuthStore();

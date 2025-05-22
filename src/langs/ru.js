@@ -291,5 +291,33 @@ export default {
         }
       }
     }
+  },
+  comingToSclad: {
+    filters: {
+      provider: 'Поставщик'
+    },
+    table: {
+      headers: {
+        numberWaybill: '№ Накладной',
+        dateArrival: 'Дата прихода',
+        numberOrder: '№ Заказа',
+        provider: 'Поставщик',
+        cause: 'Основание',
+        sum: 'Сумма,руб'
+      },
+      search: {
+        placeholder: 'Поиск по артиклу и наименованию'
+      },
+      tooltips: {
+        popover: 'Примечание'
+      },
+      popover: {
+        note: 'Примечание'
+      }
+    },
+    buttons: {
+      print: 'Печатать',
+      parish: 'Создать приход'
+    }
   }
 };

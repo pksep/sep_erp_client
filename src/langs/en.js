@@ -281,5 +281,33 @@ export default {
         }
       }
     }
+  },
+  comingToSclad: {
+    filters: {
+      provider: 'Provider'
+    },
+    table: {
+      headers: {
+        numberWaybill: '№ Waybill',
+        dateArrival: 'Arrival date',
+        numberOrder: '№ Order',
+        provider: 'Provider',
+        cause: 'Cause',
+        sum: 'Sum,rub'
+      },
+      search: {
+        placeholder: 'Search by article or name'
+      },
+      tooltips: {
+        popover: 'Note'
+      },
+      popover: {
+        note: 'Note'
+      }
+    },
+    buttons: {
+      print: 'Print',
+      parish: 'Create a parish'
+    }
   }
 };
