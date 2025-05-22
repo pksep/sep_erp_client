@@ -307,7 +307,7 @@ import { useOperationStore } from '@/stores/operation';
 import ModalRight from '@/UI/ModalRight.vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { OperationTehCutType } from '@/views/Settings/enum';
-import { computed, onUnmounted, reactive, watch } from 'vue';
+import { computed, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'ModalOperationTeh'
@@ -345,6 +345,17 @@ const state = reactive<{
   }
 });
 
+watch(
+  () => props.open,
+  () => {
+    if (props.open) setForm();
+    else {
+      state.hashObjet = {};
+      state.form.name = '';
+    }
+  }
+);
+
 const checkNameExistingHandle = async (): Promise<boolean> => {
   const result = await checkNameExistingHandleUtilit(
     state.form.name,
@@ -370,7 +381,6 @@ const handleSave = async (): Promise<void> => {
   }
   const result = await checkNameExistingHandle();
   if (result) {
-    state.hashObjet = {};
     emit('unmount-save', state.form);
   }
 };
@@ -378,10 +388,6 @@ const handleSave = async (): Promise<void> => {
 const handleClickRadio = (value: OperationTehCutType): void => {
   if (state.form.cut === value) state.form.cut = null;
 };
-
-onUnmounted(() => {
-  state.hashObjet = {};
-});
 
 const setForm = (): void => {
   state.form = {
@@ -401,13 +407,6 @@ const setForm = (): void => {
     sclad: Boolean(props.typeOperation?.sclad)
   };
 };
-
-watch(
-  () => props.open,
-  () => {
-    if (props.open) setForm();
-  }
-);
 </script>
 
 <style scoped>

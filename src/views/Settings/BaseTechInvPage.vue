@@ -138,7 +138,6 @@
       </div>
 
       <ModalAddEdit
-        :key="state.keyModalInventary"
         :open="state.showModalInventary"
         :parametrs="state.parametrs"
         @unmount-action="unmount"
@@ -180,7 +179,7 @@ import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 const inventaryStore = useInventaryStore();
 const authStore = useAuthStore();
 const state = reactive({
-  keyModalInventary: random(1, 999),
+  keyModalInventary: null,
   showModalInventary: false,
   inventaryType: null,
   inventarySubtype: null,
@@ -242,11 +241,23 @@ const unmount = async (res: IModalInventoryActionDto): Promise<void> => {
         name: res.name
       });
   }
+
+  clearData();
+};
+
+const clearData = () => {
+  state.inventarySubtype = null;
+  state.inventaryType = null;
+  state.typeId = null;
+  state.subTypeId = null;
+  state.parametrs = null;
 };
 
 const unmountsModal = (): void => {
+  state.showModalInventary = null;
   state.showModalInventary = false;
   state.isShowConfirm = false;
+  clearData();
 };
 
 const showConfirmRemove = (): void => {

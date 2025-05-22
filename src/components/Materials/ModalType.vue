@@ -213,7 +213,7 @@
  * Кликнул на "Создать тип" или "Редактировать"
  */
 
-import { computed, onUnmounted, reactive, watch } from 'vue';
+import { computed, reactive, watch } from 'vue';
 
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
@@ -315,6 +315,7 @@ const handleCancel = () => {
 };
 
 const setCharacters = () => {
+  state.hashObjet = {};
   if (props.typeMaterial) {
     state.nameType = props.typeMaterial.name;
 
@@ -379,14 +380,10 @@ const create = async (): Promise<void> => {
       characteristics: getCharacteries(),
       typeMaterial: props.typeMaterial
     });
-    state.hashObjet = {};
+
     emit('unmount-close');
   }
 };
-
-onUnmounted(() => {
-  state.hashObjet = {};
-});
 </script>
 
 <style scoped>

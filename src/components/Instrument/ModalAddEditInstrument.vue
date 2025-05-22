@@ -111,7 +111,7 @@
 
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth';
-import { computed, ComputedRef, onUnmounted, reactive } from 'vue';
+import { computed, ComputedRef, reactive, watch } from 'vue';
 import {
   IModalAddEditInstrumentProps,
   IModalTypeEmit
@@ -140,7 +140,7 @@ const state = reactive<{
   hasAcess: ComputedRef<boolean>;
 }>({
   hashObjet: {},
-  nameInstrument: props.parametrs?.data?.name || '',
+  nameInstrument: '',
   instanceType:
     props.parametrs?.data?.instance_type || InstansTypeInstrument.tools,
   hasAcess: authStore.hasRoleAccess('baseTools', 'changeEverything'),
@@ -155,6 +155,17 @@ const state = reactive<{
     return label;
   })
 });
+
+watch(
+  () => props.open,
+  () => {
+    if (props.open) {
+      state.nameInstrument = props.parametrs?.data?.name || '';
+    } else {
+      state.hashObjet = {};
+    }
+  }
+);
 
 const checkNameExistingHandle = async (): Promise<boolean> => {
   const result = await checkNameExistingHandleUtilit(
@@ -188,14 +199,10 @@ const handleSave = async (): Promise<void> => {
       name: state.nameInstrument,
       type: props.parametrs.instrument
     });
-    state.hashObjet = {};
+
     emit('unmount-close');
   }
 };
-
-onUnmounted(() => {
-  state.hashObjet = {};
-});
 </script>
 
 <style scoped>

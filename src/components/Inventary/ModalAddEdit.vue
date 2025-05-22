@@ -82,7 +82,7 @@
  * Кликнул на "Создать тип" | "Создать подтип" | "Редактировать"
  */
 
-import { computed, ComputedRef, onUnmounted, reactive } from 'vue';
+import { computed, ComputedRef, reactive, watch } from 'vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import {
@@ -126,8 +126,19 @@ const state = reactive<{
       label = 'подтипа';
     return label;
   }),
-  nameInventary: props.parametrs?.data?.name || ''
+  nameInventary: ''
 });
+
+watch(
+  () => props.open,
+  () => {
+    if (props.open) {
+      state.nameInventary = props.parametrs?.data?.name || '';
+    } else {
+      state.hashObjet = {};
+    }
+  }
+);
 
 const unmountsCancel = (): void => {
   emit('unmount-close');
@@ -161,14 +172,10 @@ const unmountsSave = async (): Promise<void> => {
       name: state.nameInventary,
       type: props.parametrs.inventary
     });
-    state.hashObjet = {};
+
     emit('unmount-close');
   }
 };
-
-onUnmounted(() => {
-  state.hashObjet = {};
-});
 </script>
 
 <style scoped>

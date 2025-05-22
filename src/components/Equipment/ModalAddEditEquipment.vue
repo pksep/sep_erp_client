@@ -81,7 +81,7 @@
  * Кликнул на 'Создать"
  */
 
-import { computed, ComputedRef, onUnmounted, reactive } from 'vue';
+import { computed, ComputedRef, reactive, watch } from 'vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 import { useAuthStore } from '@/stores/auth';
@@ -106,7 +106,7 @@ const state = reactive<{
   labelType: ComputedRef<string>;
 }>({
   hashObjet: {},
-  nameEquipment: props.parametrs?.data?.name || '',
+  nameEquipment: '',
   hasAcess: authStore.hasRoleAccess('baseEquipment', 'changeEverything'),
   labelAction: computed(() => {
     let label: 'Создание' | 'Редактирование' = 'Создание';
@@ -120,6 +120,17 @@ const state = reactive<{
     return label;
   })
 });
+
+watch(
+  () => props.open,
+  () => {
+    if (props.open) {
+      state.nameEquipment = props.parametrs?.data?.name || '';
+    } else {
+      state.hashObjet = {};
+    }
+  }
+);
 
 const handleCancel = (): void => {
   emit('unmount-close');
@@ -153,14 +164,10 @@ const handleSave = async (): Promise<void> => {
       name: state.nameEquipment,
       type: props.parametrs.equipment
     });
-    state.hashObjet = {};
+
     emit('unmount-close');
   }
 };
-
-onUnmounted(() => {
-  state.hashObjet = {};
-});
 </script>
 
 <style scoped>

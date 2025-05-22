@@ -70,7 +70,7 @@ import { useRolesStore } from '@/stores/roles';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import ModalRight from '@/UI/ModalRight.vue';
 import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
-import { computed, onUnmounted, reactive, watch } from 'vue';
+import { computed, reactive, watch } from 'vue';
 
 const roleStore = useRolesStore();
 
@@ -98,12 +98,22 @@ const state = reactive<{
 watch(
   () => props.open,
   () => {
-    if (props.parametrs.role && props.parametrs.type === ActionsEnum.update) {
+    const isUpdate = props.parametrs.type === ActionsEnum.update;
+    if (props.parametrs.role && isUpdate) {
       const role = props.parametrs.role;
       state.form = {
         description: role.description,
         name: role.name
       };
+    }
+
+    if (props.open) {
+      state.form.name = isUpdate ? props.parametrs.role.name || '' : '';
+      state.form.description = isUpdate
+        ? props.parametrs.role.description || ''
+        : '';
+    } else {
+      state.hashObjet = {};
     }
   }
 );
@@ -136,13 +146,8 @@ const handleAction = async (): Promise<void> => {
   if (result) {
     emit('unmount-action', state.form);
     emit('unmount-cancel');
-    state.hashObjet = {};
   }
 };
-
-onUnmounted(() => {
-  state.hashObjet = {};
-});
 </script>
 
 <style scoped>
