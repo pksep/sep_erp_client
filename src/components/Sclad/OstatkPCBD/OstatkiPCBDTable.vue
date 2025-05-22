@@ -31,6 +31,7 @@
           :placeholder="props.keySearchText"
           show-history
           data-testid="OstatkiPCBDTable-SearchInput"
+          @keyup.enter="search"
         />
       </template>
       <template #body>
@@ -40,8 +41,10 @@
           @click="setItem({ item })"
           @dblclick="emits('dblclickItem', item.id)"
           :data-testid="`OstatkiPCBDTable-Row${item.id}`"
+          :type="
+            props.entity?.id === item.id && props.entity?.isActive && 'selected'
+          "
           :class="{
-            active: props.entity?.id === item.id && props.entity?.isActive,
             passive: props.entity?.id === item.id && props.entity?.isPassive
           }"
         >
@@ -122,6 +125,7 @@ watch(
   async (newVal: number[]) => {
     if (props.type === 'cbed') {
       state.loader = true;
+      state.searchString = '';
       clearPaginationData();
       state.listCbedIds = newVal;
       await updateData();
@@ -135,6 +139,7 @@ watch(
   async (newVal: number[]) => {
     state.loader = true;
     if (props.type === 'detal') {
+      state.searchString = '';
       clearPaginationData();
       state.listDetalIds = newVal;
       await updateData();
@@ -146,7 +151,6 @@ watch(
 const clearPaginationData = () => {
   emits('clearItemData');
   state.page = 0;
-  state.searchString = '';
 };
 
 const setItem = ({ item }) => {
@@ -166,15 +170,19 @@ const setItem = ({ item }) => {
 watch(
   () => state.searchString,
   async str => {
-    state.loader = true;
-    clearPaginationData();
-    state.listCbedIds = [];
-    state.listDetalIds = [];
     state.searchString = str;
-    await updateData();
-    state.loader = false;
+    if (str === '') await search();
   }
 );
+
+const search = async (): Promise<void> => {
+  state.loader = true;
+  clearPaginationData();
+  state.listCbedIds = [];
+  state.listDetalIds = [];
+  await updateData();
+  state.loader = false;
+};
 
 const updateData = async () => {
   state.loader = true;
@@ -206,6 +214,7 @@ const callPagination = event => {
 };
 
 onMounted(async () => {
+  state.searchString = '';
   clearPaginationData();
   await updateData();
 });
