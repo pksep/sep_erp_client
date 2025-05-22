@@ -1,6 +1,9 @@
 <template>
-  <div class="node-table">
-    <div class="node-table__accessory">
+  <div class="node-table" :data-testid="props.dataTestid">
+    <div
+      class="node-table__accessory"
+      :data-testid="`${props.dataTestid}-Accessory-Wrapper`"
+    >
       <template
         v-if="
           state.infoAccessories
@@ -8,14 +11,31 @@
             .some(arr => arr?.length > 0)
         "
       >
-        <Accessory :items="props.file" />
+        <Accessory
+          :items="props.file"
+          :data-testid="`${props.dataTestid}-Accessory`"
+        />
       </template>
-      <div v-else class="node-table__no-accessory">
-        <span>Принадлежности нет</span>
+      <div
+        v-else
+        class="node-table__no-accessory"
+        :data-testid="`${props.dataTestid}-NoAccessory-Wrapper`"
+      >
+        <span :data-testid="`${props.dataTestid}-NoAccessory-Title`"
+          >Принадлежности нет</span
+        >
       </div>
     </div>
-    <div class="node-table__btns" v-if="flags.saveToExcel">
-      <YButton type="outline" size="small">
+    <div
+      class="node-table__btns"
+      v-if="flags.saveToExcel"
+      :data-testid="`${props.dataTestid}-NodeTable-Buttons`"
+    >
+      <YButton
+        type="outline"
+        size="small"
+        :data-testid="`${props.dataTestid}-NodeTable-SaveToExcel`"
+      >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="upload-cloud" />
         </template>
@@ -33,7 +53,9 @@ import type { INodeTableProps } from '@/components/FileBase/interfaces/interface
 
 const flags = useFeatureFlags();
 
-const props = withDefaults(defineProps<INodeTableProps>(), {});
+const props = withDefaults(defineProps<INodeTableProps>(), {
+  dataTestid: 'NodeTable'
+});
 
 const state = reactive({
   infoAccessories: useAccessories({

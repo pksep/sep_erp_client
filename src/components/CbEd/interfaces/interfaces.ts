@@ -23,3 +23,5 @@ export interface ITableCbedProps extends IDataTestidProp {
   filterParams?: IFilterBaseDetal;
   light?: boolean;
 }
+
+export interface IEditModals extends IDataTestidProp {}

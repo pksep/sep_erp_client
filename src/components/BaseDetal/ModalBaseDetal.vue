@@ -69,7 +69,9 @@ const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
 
-const props = withDefaults(defineProps<IModalBaseDetalProps>(), {});
+const props = withDefaults(defineProps<IModalBaseDetalProps>(), {
+  dataTestid: 'ModalBaseDetal'
+});
 const emits = defineEmits(['unmount-response-detal', 'unmount']);
 
 const state = reactive({

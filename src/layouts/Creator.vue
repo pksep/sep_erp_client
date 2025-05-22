@@ -66,15 +66,18 @@
             class="editor__information-btns"
             :data-testid="`${props.dataTestid}-Information-Buttons`"
           >
-            <template v-for="item in state.informationButtons" :key="item.text">
+            <template
+              v-for="(item, inx) in state.informationButtons"
+              :key="inx"
+            >
               <YButton
                 v-if="!item.isHide"
                 :disabled="item.isDisabled"
                 type="outline"
-                :data-testid="`${props.dataTestid}-Buttons-Text`"
+                :data-testid="`${props.dataTestid}-Buttons-${toPascalCase(item.label)}`"
                 @click="item.clickFn"
               >
-                {{ item.text }}
+                {{ $tt(item.label) }}
               </YButton>
             </template>
           </div>
@@ -169,7 +172,7 @@
                 : 'Характеристики'
             "
             :entity-type="props.is"
-            :data-testid="`${props.dataTestid}-Characteristic-Table`"
+            :data-testid="`${props.dataTestid}-Characteristic`"
             v-model="state.obj.characteristic"
             :style="props.style?.characteristics"
           />
@@ -181,7 +184,7 @@
             :style="props.style?.characteristicsZag"
             :mat-zag="state.obj.matZag"
             :mat-zag-zam="state.obj.matZagZam"
-            :data-testid="`${props.dataTestid}-Characteristic-BlanksTable`"
+            :data-testid="`${props.dataTestid}-CharacteristicBlanks`"
             @change-mat-zag="val => (state.obj.matZag = val)"
             @change-mat-zag-zam="val => (state.obj.matZagZam = val)"
             @check-variables-records="val => checkedDetalValues(val)"
@@ -375,27 +378,27 @@ const state = reactive({
   formData: null,
   informationButtons: [
     {
-      text: 'Технологический процесс',
+      label: 'creator.informationButton.techProcess',
       isDisabled: computed(() => props.action !== ActionsEnum.update),
       clickFn: () => openTechnologyProcess()
     },
     {
-      text: 'Себестоимость',
+      label: 'creator.informationButton.costPrice',
       isDisabled: true
     },
     {
-      text: 'Принадлежность',
+      label: 'creator.informationButton.accessory',
       isDisabled: computed(() => props.action !== ActionsEnum.update),
       clickFn: () => openAccessoryDialog(),
       isHide: computed(() => props.is === ActionEntityTypes.product)
     },
     {
-      text: 'История изменений',
+      label: 'creator.informationButton.changeHistory',
       isDisabled: computed(() => props.action !== ActionsEnum.update),
       clickFn: () => openHistoryChanges()
     },
     {
-      text: 'Публикация',
+      label: 'creator.informationButton.publication',
       isDisabled: true,
       isHide: computed(() => props.is !== ActionEntityTypes.product)
     }
@@ -430,6 +433,12 @@ const emits = defineEmits(['save']);
 const defaultOptionResponsible = ref(null);
 
 const obj = defineModel();
+
+const toPascalCase = (input: string): string => {
+  const lastPart = input.split('.').pop();
+  const cleaned = lastPart.replace(/^\[|\]$/g, '');
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+};
 
 const unmountFileModal = (res): void => {
   if (res)

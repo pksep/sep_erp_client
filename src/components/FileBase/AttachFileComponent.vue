@@ -54,14 +54,16 @@
 </template>
 
 <script setup lang="ts">
+import { onMounted, reactive, ref, watch } from 'vue';
+
 import TableDocument from '@/components/FileBase/TableDocument.vue';
 import DragAndDrop from '@/UI/DragDropFile.vue';
 import MediaSlider from '@/components/FileBase/MediaSlider.vue';
-import { onMounted, reactive, ref, watch } from 'vue';
-import { IAttachFileComponent } from '@/components/Contact/interfaces/interface';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { ModelDocuments } from '@sep-erp-server/zod-shared';
 import ModalBaseFiles from '@/components/FileBase/ModalBaseFiles.vue';
+
+import type { IAttachFileComponent } from '@/components/Contact/interfaces/interface';
 
 const props = withDefaults(defineProps<IAttachFileComponent>(), {
   editable: false,

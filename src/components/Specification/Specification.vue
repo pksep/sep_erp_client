@@ -42,12 +42,19 @@
       height="419px"
       @close="state.specificationDialog = false"
     >
-      <div class="specification-dialog__wrapper">
+      <div
+        class="specification-dialog__wrapper"
+        data-testid="Spectification-Dialog-Wrapper"
+      >
         <template
-          v-for="element in state.specificationDialogElements"
-          :key="element.text"
+          v-for="(element, inx) in state.specificationDialogElements"
+          :key="inx"
         >
-          <YCard class="specification-dialog__card" @click="element.clickFn">
+          <YCard
+            class="specification-dialog__card"
+            @click="element.clickFn"
+            :data-testid="`Spectification-Dialog-Card${element.icon}${inx}`"
+          >
             <YIcon
               :class="[
                 'specification-dialog__icon',
@@ -56,17 +63,21 @@
                     element.text === 'Cтандартную или покупную деталь'
                 }
               ]"
+              :data-testid="`Spectification-Dialog-Card${element.icon}${inx}`"
               :name="element.icon"
               color="#77A6FF"
             />
-            <span>{{ element.text }}</span>
+            <span
+              :data-testid="`Spectification-Dialog-Text${element.icon}${inx}`"
+              >{{ element.text }}</span
+            >
           </YCard>
         </template>
       </div>
     </YDialog>
     <ModalBaseCbed
       v-if="state.show.createCbed"
-      :data-testid="`Spectification-ModalBaseCbed${state.parametrs.createCbedKey}`"
+      :data-testid="`Spectification-ModalBaseCbed`"
       @respons-cbed="responsCbed"
       :get-list-cbed="true"
       :list-cbed="state.listCbed"
@@ -77,7 +88,7 @@
     />
     <ModalBaseDetal
       v-if="state.show.createDetal"
-      :data-testid="`Spectification-ModalBaseDetal${state.parametrs.createDetalKey}`"
+      :data-testid="`Spectification-ModalBaseDetal`"
       @unmount-response-detal="responsDetal"
       :get-list-detal="true"
       :list-detal="state.listDetal"
@@ -85,7 +96,7 @@
     />
     <ModalBaseMaterial
       v-if="state.show.createMaterial"
-      :data-testid="`Spectification-ModalBaseMaterial${state.parametrs.createMaterialKey}`"
+      :data-testid="`Spectification-ModalBaseMaterial`"
       @respons-material="unmountMaterial"
       :instan-material="state.instanMaterial"
       :get-one-material="false"
@@ -96,7 +107,7 @@
     />
     <ModalComplect
       v-if="state.showComplectModal && props.izd"
-      :data-testid="`Spectification-ModalCbed${props.izd.id}`"
+      :data-testid="`Spectification-ModalCbed`"
       :type="props.type"
       :id="props.izd.id"
       @unmount="state.showComplectModal = false"
