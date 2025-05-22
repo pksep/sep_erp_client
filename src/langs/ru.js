@@ -309,7 +309,18 @@ export default {
         placeholder: 'Поиск по артиклу и наименованию'
       },
       tooltips: {
-        popover: 'Примечание'
+        popover: 'Примечание',
+        table: {
+          headers: {
+            designation: 'Обозначение',
+            name: 'Наименование',
+            um: 'ЕИ',
+            count: 'Кол-во',
+            note: 'Примечание',
+            sum: 'Сумма',
+            totalSum: 'Общаая сумма'
+          }
+        }
       },
       popover: {
         note: 'Примечание'

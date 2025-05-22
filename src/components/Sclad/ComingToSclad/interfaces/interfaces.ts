@@ -58,3 +58,14 @@ export interface IComingToScladWaybill extends ModelWaybill {
   cause: string;
   sum: string;
 }
+
+export interface IComingToScladTooltipProps {
+  product: {
+    art?: string;
+    name?: string;
+    units_type?: number;
+    kol?: number;
+    sum?: number;
+    description?: string;
+  }[];
+}

@@ -298,8 +298,20 @@ export default {
       search: {
         placeholder: 'Search by article or name'
       },
+
       tooltips: {
-        popover: 'Note'
+        popover: 'Note',
+        table: {
+          headers: {
+            designation: 'Designation',
+            name: 'Name',
+            um: 'UM',
+            count: 'Count',
+            note: 'Note',
+            sum: 'Sum',
+            totalSum: 'Total sum'
+          }
+        }
       },
       popover: {
         note: 'Note'

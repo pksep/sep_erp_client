@@ -59,78 +59,96 @@
     </template>
 
     <template #body>
-      <YTableRowNew
-        v-for="(waybill, idx) in state.waybills"
-        :key="waybill.id"
-        class="coming-to-sclad-table__row"
-      >
-        <YTableTd class="coming-to-sclad-table__td">
-          <div class="coming-to-sclad-table__wrapper">
-            <YPopover
-              class="coming-to-sclad-table__popover"
-              :tooltip="$t('comingToSclad.table.tooltips.popover')"
-              :options="waybill.popover"
-            />
-          </div>
-        </YTableTd>
+      <template v-for="(waybill, idx) in state.waybills" :key="waybill.id">
+        <ComingToScladTooltip :product="waybill.product">
+          <template #default="{ handleMouseDown, handleMouseLeave }">
+            <YTableRowNew
+              class="coming-to-sclad-table__row"
+              @mousedown="handleMouseDown"
+              @mouseleave="handleMouseLeave"
+            >
+              <YTableTd class="coming-to-sclad-table__td" @mousedown.stop>
+                <div class="coming-to-sclad-table__wrapper">
+                  <YPopover
+                    class="coming-to-sclad-table__popover"
+                    :tooltip="$t('comingToSclad.table.tooltips.popover')"
+                    :options="waybill.popover"
+                  />
+                </div>
+              </YTableTd>
 
-        <!-- Номер -->
-        <YTableTd
-          class="coming-to-sclad-table__td coming-to-sclad-table__td_center"
-        >
-          {{ idx + 1 }}
-        </YTableTd>
+              <!-- Номер -->
+              <YTableTd
+                class="coming-to-sclad-table__td coming-to-sclad-table__td_center"
+              >
+                {{ idx + 1 }}
+              </YTableTd>
 
-        <!-- № Накладной -->
-        <YTableTd class="coming-to-sclad-table__td">
-          {{ waybill.name }}
-        </YTableTd>
+              <!-- № Накладной -->
+              <YTableTd class="coming-to-sclad-table__td">
+                {{ waybill.name }}
+              </YTableTd>
 
-        <!-- Дата прихода -->
-        <YTableTd class="coming-to-sclad-table__td">
-          {{ waybill.arrivalDate }}
-        </YTableTd>
+              <!-- Дата прихода -->
+              <YTableTd class="coming-to-sclad-table__td">
+                {{ waybill.arrivalDate }}
+              </YTableTd>
 
-        <!-- № Заказа -->
-        <YTableTd class="coming-to-sclad-table__td">
-          {{ waybill.name }}
-        </YTableTd>
+              <!-- № Заказа -->
+              <YTableTd class="coming-to-sclad-table__td">
+                {{ waybill.name }}
+              </YTableTd>
 
-        <!-- Поставщик -->
-        <YTableTd class="coming-to-sclad-table__td">
-          <div class="coming-to-sclad-table__wrapper">
-            <YBadges
-              class="coming-to-sclad-table__badges"
-              :text="waybill.provider"
-              :type="waybill.providerType"
-            />
-          </div>
-        </YTableTd>
+              <!-- Поставщик -->
+              <YTableTd class="coming-to-sclad-table__td">
+                <div class="coming-to-sclad-table__wrapper">
+                  <YBadges
+                    class="coming-to-sclad-table__badges"
+                    disabled
+                    :text="waybill.provider"
+                    :type="waybill.providerType"
+                  />
+                </div>
+              </YTableTd>
 
-        <!-- Основание -->
-        <YTableTd class="coming-to-sclad-table__td">
-          {{ waybill.cause }}
-        </YTableTd>
+              <!-- Основание -->
+              <YTableTd class="coming-to-sclad-table__td">
+                {{ waybill.cause }}
+              </YTableTd>
 
-        <!-- Сумма,руб -->
-        <YTableTd
-          class="coming-to-sclad-table__td coming-to-sclad-table__td_center"
-        >
-          {{ waybill.sum }}
-        </YTableTd>
-      </YTableRowNew>
+              <!-- Сумма,руб -->
+              <YTableTd
+                class="coming-to-sclad-table__td coming-to-sclad-table__td_center"
+              >
+                {{ waybill.sum }}
+              </YTableTd>
+            </YTableRowNew>
+          </template>
+        </ComingToScladTooltip>
+      </template>
+
+      <ModalDescription
+        :key="state.keyDescription"
+        :open-modal="state.isShowDescrtiptionModal"
+        @unmount="unmountCloseDescription"
+        :parametrs="state.description"
+        :data-testid="`ComingToSclad-Modal-Description${state.keyDescription}`"
+      />
     </template>
   </YTableNew>
 </template>
 
 <script setup lang="ts">
+import ComingToScladTooltip from '@/components/Sclad/ComingToSclad/ComingToScladTooltip.vue';
 import {
   IComingToScladTable,
   IComingToScladWaybill,
   TComingToScladWaybillProvider
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import useTransate from '@/extensions/use-translate';
+import ModalDescription from '@/UI/ModalDescription.vue';
 import { dateToFormat, ModelWaybill } from '@sep-erp-server/zod-shared';
+import { random } from 'lodash';
 import { onMounted, reactive, watch } from 'vue';
 
 defineOptions({
@@ -143,10 +161,18 @@ const props = defineProps<IComingToScladTable>();
 const state = reactive<{
   waybills: IComingToScladWaybill[];
   description: string;
+  keyDescription: number;
+  isShowDescrtiptionModal: boolean;
 }>({
   waybills: [],
-  description: ''
+  description: '',
+  keyDescription: random(1, 999),
+  isShowDescrtiptionModal: false
 });
+
+const unmountCloseDescription = (): void => {
+  state.isShowDescrtiptionModal = false;
+};
 
 watch(
   () => props.waybills,
@@ -155,13 +181,19 @@ watch(
   }
 );
 
+const handleOpenDesciption = (description: string): void => {
+  state.description = description;
+  state.keyDescription = random(1, 999);
+  state.isShowDescrtiptionModal = true;
+};
+
 const getWaybills = (): IComingToScladWaybill[] => {
   const result: IComingToScladWaybill[] = props.waybills.map(waybill => {
     const popover = [
       {
         value: $tt('comingToSclad.table.popover.note'),
         function: () => {
-          state.description = waybill.description;
+          handleOpenDesciption(waybill.description);
         }
       }
     ];
