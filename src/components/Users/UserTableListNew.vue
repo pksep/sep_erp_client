@@ -26,6 +26,7 @@
         v-model="state.searchStr"
         class="user-table-list-new__search"
         placeholder="Поиск по табельному номеру или ФИО"
+        show-history
       />
     </template>
 

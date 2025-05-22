@@ -52,25 +52,25 @@
               emit('unmount_db_set_detal', detal);
             }
           "
-          data-testid="TableDetal-TableBody"
+          :data-testid="`TableDetal-TableBody-TableRow${detal.id}`"
         >
           <td
             class="table-yui-kit__td"
             width="36%"
-            data-testid="TableDetal-TableBody-Designation"
+            :data-testid="`TableDetal-TableBody-Designation${detal.id}`"
           >
             {{ detal.designation }}
           </td>
           <td
             class="table-yui-kit__td"
             width="66%"
-            data-testid="TableDetal-TableBody-Name"
+            :data-testid="`TableDetal-TableBody-Name${detal.id}`"
           >
             {{ detal.name
             }}<span
               class="warning-block"
               v-if="detal.attention"
-              data-testid="TableDetal-TableBody-Attention"
+              :data-testid="`TableDetal-TableBody-Attention${detal.id}`"
             >
               <YIcon name="alert-triangle" width="20" height="20" />
             </span>

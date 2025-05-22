@@ -1,22 +1,57 @@
 <template>
-  <YModal :open="state.openModal" @close="closeModal" class="right-menu-modal">
-    <div class="company-modal" v-if="state.obj">
-      <div class="company-modal-content">
-        <div class="company-modal-content__heading">
-          <h3 v-if="!state.isEdit">Подробная информация о компании</h3>
-          <h3 v-else-if="state.action === ActionsEnum.create">
+  <YModal
+    :open="state.openModal"
+    @close="closeModal"
+    class="right-menu-modal"
+    :data-testid="props.dataTestid"
+  >
+    <div
+      class="company-modal"
+      v-if="state.obj"
+      :data-testid="`${props.dataTestid}-Company`"
+    >
+      <div
+        class="company-modal-content"
+        :data-testid="`${props.dataTestid}-ModalContent`"
+      >
+        <div
+          class="company-modal-content__heading"
+          :data-testid="`${props.dataTestid}-Content-Heading`"
+        >
+          <h3
+            :data-testid="`${props.dataTestid}-ContentHeading-Title`"
+            v-if="!state.isEdit"
+          >
+            Подробная информация о компании
+          </h3>
+          <h3
+            v-else-if="state.action === ActionsEnum.create"
+            :data-testid="`${props.dataTestid}-ContentHeading-Title`"
+          >
             Создание подробной информации о компании
           </h3>
-          <h3 v-else>Редактирование подробной информации о компании</h3>
+          <h3 v-else :data-testid="`${props.dataTestid}-EditInformation-Title`">
+            Редактирование подробной информации о компании
+          </h3>
         </div>
 
-        <div class="company-modal-content__info">
-          <div class="company-modal-content__info__left">
-            <div class="company-modal-content__info__left__heading">
+        <div
+          class="company-modal-content__info"
+          :data-testid="`${props.dataTestid}-ModalCompany-Info`"
+        >
+          <div
+            class="company-modal-content__info__left"
+            :data-testid="`${props.dataTestid}-ModalCompany-InfoLeft`"
+          >
+            <div
+              class="company-modal-content__info__left__heading"
+              :data-testid="`${props.dataTestid}-ModalCompany-Heading`"
+            >
               <YButton
                 class="company-modal-content__info__left__history-button"
                 type="outline"
                 size="small"
+                :data-testid="`${props.dataTestid}-ModalCompany-Button`"
                 @click="state.historyModal = true"
                 >История изменений</YButton
               >
@@ -24,68 +59,104 @@
               <div
                 class="company-modal-content__inputs__attention"
                 v-if="state.isEdit"
+                :data-testid="`${props.dataTestid}-ModalCompany-Attention`"
               >
                 <label
                   class="company-modal-content__inputs__attention__label"
+                  :data-testid="`${props.dataTestid}-Attention-Label`"
                   for="attention"
                   >Выделить в поиске
                 </label>
-                <YCheckbox size="big" v-model="state.obj.attention" />
+                <YCheckbox
+                  size="big"
+                  v-model="state.obj.attention"
+                  :data-testid="`${props.dataTestid}-Attention-Checkbox`"
+                />
               </div>
             </div>
 
-            <h4 class="textarea-label">Примечание</h4>
+            <h4
+              class="textarea-label"
+              :data-testid="`${props.dataTestid}-Textarea-Title`"
+            >
+              Примечание
+            </h4>
             <YTextarea
               class="company-modal-content__info__left__textarea initial"
               v-model="state.obj.description"
               :readonly="!state.isEdit"
               placeholder="Введите примечание"
+              :data-testid="`${props.dataTestid}-Textarea`"
             />
 
-            <section>
-              <h4>Медиа файлы</h4>
+            <section :data-testid="`${props.dataTestid}-MediaSlider`">
+              <h4 :data-testid="`${props.dataTestid}-MediaSlider-Title`">
+                Медиа файлы
+              </h4>
               <AttachFileComponent
+                :data-testid="`${props.dataTestid}-AttachFileComponent`"
                 v-model="state.obj.documents"
                 :editable="state.isEdit"
               />
             </section>
           </div>
-          <div class="company-modal-content__info__right">
-            <div class="company-modal-content__info__right__heading">
-              <div>
-                <p>Поставщик</p>
+          <div
+            class="company-modal-content__info__right"
+            :data-testid="`${props.dataTestid}-ModalContent-Right`"
+          >
+            <div
+              class="company-modal-content__info__right__heading"
+              :data-testid="`${props.dataTestid}-ModalContentRight-Heading`"
+            >
+              <div :data-testid="`${props.dataTestid}-Heading-Buyers`">
+                <p :data-testid="`${props.dataTestid}-Provider-Paragraph`">
+                  Поставщик
+                </p>
                 <YCheckbox
                   :model-value="
                     state.obj.type.includes(EnumCompanyType.provider)
                   "
                   @update:model-value="toggleType(EnumCompanyType.provider)"
                   :disabled="!state.isEdit"
+                  :data-testid="`${props.dataTestid}-Provider-Checkbox`"
                 />
               </div>
-              <div>
-                <p>Покупатель</p>
+              <div :data-testid="`${props.dataTestid}-Buyer`">
+                <p :data-testid="`${props.dataTestid}-Buyer-Title`">
+                  Покупатель
+                </p>
                 <YCheckbox
                   :model-value="state.obj.type.includes(EnumCompanyType.buyer)"
                   @update:model-value="toggleType(EnumCompanyType.buyer)"
                   :disabled="!state.isEdit"
+                  :data-testid="`${props.dataTestid}-Buyer-Checkbox`"
                 />
               </div>
-              <div>
-                <p>Дилер</p>
+              <div :data-testid="`${props.dataTestid}-Diler`">
+                <p :data-testid="`${props.dataTestid}-Diler-Paragraph`">
+                  Дилер
+                </p>
                 <YCheckbox
                   :model-value="state.obj.type.includes(EnumCompanyType.dealer)"
                   @update:model-value="toggleType(EnumCompanyType.dealer)"
                   :disabled="!state.isEdit"
+                  :data-testid="`${props.dataTestid}-Diler-Checkbox`"
                 />
               </div>
             </div>
 
-            <div class="short-information__informations">
+            <div
+              class="short-information__informations"
+              :data-testid="`${props.dataTestid}-ShortInformation-Inofrmation`"
+            >
               <div
                 class="company-modal-content__inputs short-information__information"
+                :data-testid="`${props.dataTestid}-ShortInformation-Inputs`"
               >
-                <div>
-                  <span class="short-information__information-title"
+                <div :data-testid="`${props.dataTestid}-ShortInformation-Name`">
+                  <span
+                    class="short-information__information-title"
+                    :data-testid="`${props.dataTestid}-Name-Title`"
                     >Наименование:</span
                   >
                   <YInput
@@ -93,50 +164,83 @@
                     v-model="state.obj.name"
                     class="initial"
                     placeholder="Введите Наименование"
+                    :data-testid="`${props.dataTestid}-Name-Input`"
                   />
-                  <div v-else class="short-information__information-text">
+                  <div
+                    v-else
+                    class="short-information__information-text"
+                    :data-testid="`${props.dataTestid}-Obj-Name`"
+                  >
                     <span>{{ state.obj.name }}</span>
                   </div>
                 </div>
-                <div>
-                  <span class="short-information__information-title">ИНН:</span>
+                <div :data-testid="`${props.dataTestid}-Inn`">
+                  <span
+                    class="short-information__information-title"
+                    :data-testid="`${props.dataTestid}-Inn-Title`"
+                    >ИНН:</span
+                  >
                   <YInput
                     v-if="state.isEdit"
                     v-model="state.obj.inn"
                     class="initial"
                     placeholder="Введите ИНН"
+                    :data-testid="`${props.dataTestid}-Inn-Input`"
                   />
-                  <div v-else class="short-information__information-text">
-                    <span>{{ state.obj.inn }}</span>
+                  <div
+                    v-else
+                    class="short-information__information-text"
+                    :data-testid="`${props.dataTestid}-Text-Object`"
+                  >
+                    <span :data-testid="`${props.dataTestid}-Object-Text`">{{
+                      state.obj.inn
+                    }}</span>
                   </div>
                 </div>
-                <div>
-                  <span class="short-information__information-title">КПП:</span>
+                <div :data-testid="`${props.dataTestid}-Kpp`">
+                  <span
+                    class="short-information__information-title"
+                    :data-testid="`${props.dataTestid}-Kpp-Title`"
+                    >КПП:</span
+                  >
                   <YInput
                     v-if="state.isEdit"
                     v-model="state.obj.cpp"
                     class="initial"
                     placeholder="Введите КПП"
+                    :data-testid="`${props.dataTestid}-Kpp-Input`"
                   />
-                  <div v-else class="short-information__information-text">
-                    <span>{{ state.obj.cpp }}</span>
+                  <div
+                    v-else
+                    class="short-information__information-text"
+                    :data-testid="`${props.dataTestid}-Kpp-Object`"
+                  >
+                    <span :data-testid="`${props.dataTestid}-Object-Kpp`">{{
+                      state.obj.cpp
+                    }}</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div>
-              <h4>Реквизиты</h4>
+            <div :data-testid="`${props.dataTestid}-Requistes`">
+              <h4 :data-testid="`${props.dataTestid}-Requistes-Title`">
+                Реквизиты
+              </h4>
               <RequisiteTable
                 :editable="state.isEdit"
+                :data-testid="`${props.dataTestid}-Requistes-Table`"
                 v-model="state.obj.requisites"
               />
             </div>
 
-            <div>
-              <h4>Контакты</h4>
+            <div :data-testid="`${props.dataTestid}-Contacts`">
+              <h4 :data-testid="`${props.dataTestid}-Contacts-Title`">
+                Контакты
+              </h4>
               <AttachContactComponent
                 :editable="state.isEdit"
+                :data-testid="`${props.dataTestid}-AttachContactComponent`"
                 v-model="state.obj.contacts"
               />
             </div>
@@ -146,21 +250,38 @@
         <div
           class="company-modal-content__orders"
           v-if="state.obj.type.length > 0"
+          :data-testid="`${props.dataTestid}-CompanyOrders-Wrapper`"
         >
-          <CompanyOrders :type="state.obj.type" />
+          <CompanyOrders
+            :type="state.obj.type"
+            :data-testid="`${props.dataTestid}-CompanyOrders`"
+          />
         </div>
 
-        <div class="company-modal-content__attachment">
+        <div
+          class="company-modal-content__attachment"
+          :data-testid="`${props.dataTestid}-Attachment-Select`"
+        >
           <SelectAttachment
             @unmount="unmountAttachment"
             v-model="state.obj"
             :editable="state.isEdit"
+            :data-testid="`${props.dataTestid}-SelectAttachment`"
           />
         </div>
       </div>
-      <div class="company-modal__buttons" v-if="!state.isEdit">
-        <YButton type="outline" @click="closeModal">Отменить</YButton>
-        <YButton>
+      <div
+        class="company-modal__buttons"
+        v-if="!state.isEdit"
+        :data-testid="`${props.dataTestid}-Company-Buttons`"
+      >
+        <YButton
+          type="outline"
+          @click="closeModal"
+          :data-testid="`${props.dataTestid}-Buttons-Cancel`"
+          >Отменить</YButton
+        >
+        <YButton :data-testid="`${props.dataTestid}-Buttons-Print`">
           <template #left-icon>
             <YIcon width="16" height="16" name="printer" />
           </template>
@@ -171,6 +292,7 @@
           type="outline"
           v-if="!props.viewOnly"
           @click="state.isEdit = true"
+          :data-testid="`${props.dataTestid}-Buttons-Edit`"
         >
           <template v-slot:left-icon>
             <YIcon width="16" height="16" name="editing" />
@@ -179,16 +301,34 @@
         </YButton>
       </div>
 
-      <div class="company-modal__buttons" v-else>
-        <YButton type="outline" @click="cancelEdit">Отменить</YButton>
-        <YButton @click="state.banDialogOpen = true">Удалить</YButton>
-        <YButton @click="saveCompany">Сохранить</YButton>
+      <div
+        class="company-modal__buttons"
+        v-else
+        :data-testid="`${props.dataTestid}-Companies-Buttons`"
+      >
+        <YButton
+          type="outline"
+          @click="cancelEdit"
+          :data-testid="`${props.dataTestid}-CompaniesButtons-Cancel`"
+          >Отменить</YButton
+        >
+        <YButton
+          @click="state.banDialogOpen = true"
+          :data-testid="`${props.dataTestid}-CompaniesButtons-Remove`"
+          >Удалить</YButton
+        >
+        <YButton
+          @click="saveCompany"
+          :data-testid="`${props.dataTestid}-CompaniesButtons-Save`"
+          >Сохранить</YButton
+        >
       </div>
     </div>
 
     <BanDialog
       :dialogOpen="state.banDialogOpen"
       name="Компания"
+      :data-testid="`${props.dataTestid}-BanDialog`"
       @ban="banCompany"
       @cancel="() => (state.banDialogOpen = false)"
     />
@@ -200,6 +340,7 @@
     :open="state.historyModal"
     :object-id="state.obj.id"
     :name="state.historyActionName"
+    :data-testid="`${props.dataTestid}-ModalHistoryAction`"
     @close="state.historyModal = false"
   />
 </template>
@@ -227,7 +368,8 @@ import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import CompanyOrders from '@/components/Company/CompanyOrders.vue';
 
 const props = withDefaults(defineProps<IModalCompany>(), {
-  viewOnly: false
+  viewOnly: false,
+  dataTestid: 'ModalCompany'
 });
 
 const companyStore = useCompanyStore();

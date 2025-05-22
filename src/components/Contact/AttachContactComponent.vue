@@ -1,45 +1,106 @@
 <template>
-  <div class="attach-contact-component">
-    <table class="table-yui-kit">
-      <thead class="table-yui-kit__thead">
-        <tr class="table-yui-kit__tr">
-          <th class="table-yui-kit__th colored" width="68">№</th>
-          <th class="table-yui-kit__th colored" width="284">ФИО</th>
-          <th class="table-yui-kit__th colored" width="175">Должность</th>
+  <div class="attach-contact-component" :data-testid="props.dataTestid">
+    <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
+      <thead
+        class="table-yui-kit__thead"
+        :data-testid="`${props.dataTestid}-Thead`"
+      >
+        <tr
+          class="table-yui-kit__tr"
+          :data-testid="`${props.dataTestid}-Thead-TableRow`"
+        >
+          <th
+            class="table-yui-kit__th colored"
+            width="68"
+            :data-testid="`${props.dataTestid}-Thead-Number`"
+          >
+            №
+          </th>
+          <th
+            class="table-yui-kit__th colored"
+            width="284"
+            :data-testid="`${props.dataTestid}-Thead-Initial`"
+          >
+            ФИО
+          </th>
+          <th
+            class="table-yui-kit__th colored"
+            width="175"
+            :data-testid="`${props.dataTestid}-Thead-JobTitle`"
+          >
+            Должность
+          </th>
           <th
             class="table-yui-kit__th colored"
             width="50"
             v-if="state.isEdit"
+            :data-testid="`${props.dataTestid}-Thead-Edit`"
           ></th>
         </tr>
       </thead>
-      <tbody class="table-yui-kit__tbody">
+      <tbody
+        class="table-yui-kit__tbody"
+        :data-testid="`${props.dataTestid}-Tbody`"
+      >
         <tr
           class="table-yui-kit__tr"
           v-for="(contact, i) in state.obj.contacts"
           :key="i"
           @dblclick="openContactInfo(contact.id)"
+          :data-testid="`${props.dataTestid}-Tbody-TableRow${i}`"
         >
-          <td class="table-yui-kit__td center">{{ i + 1 }}</td>
-          <td class="table-yui-kit__td">{{ contact.initial }}</td>
-          <td class="table-yui-kit__td">
+          <td
+            class="table-yui-kit__td center"
+            :data-testid="`${props.dataTestid}-Tbody-Number${i}`"
+          >
+            {{ i + 1 }}
+          </td>
+          <td
+            class="table-yui-kit__td"
+            :data-testid="`${props.dataTestid}-Tbody-Intial${i}`"
+          >
+            {{ contact.initial }}
+          </td>
+          <td
+            class="table-yui-kit__td"
+            :data-testid="`${props.dataTestid}-Tbody-PhoneNumber${i}`"
+          >
             {{ getPhoneNumbers(contact.requisites) }}
           </td>
-          <td class="table-yui-kit__td" v-if="state.isEdit" width="50">
+          <td
+            class="table-yui-kit__td"
+            v-if="state.isEdit"
+            width="50"
+            :data-testid="`${props.dataTestid}-Tbody-Remove${i}`"
+          >
             <YButton
               class="table-yui-kit__td__delete-button"
               type="ghost"
               size="small"
               @click="deleteContact(i)"
+              :data-testid="`${props.dataTestid}-Remove${i}`"
             >
               <YIcon name="delete-small" />
             </YButton>
           </td>
         </tr>
-        <tr class="table-yui-kit__tr" v-if="state.isEdit">
-          <td class="table-yui-kit__td__add-button" colspan="4">
+        <tr
+          class="table-yui-kit__tr"
+          v-if="state.isEdit"
+          :data-testid="`${props.dataTestid}-TableRow-Edit`"
+        >
+          <td
+            class="table-yui-kit__td__add-button"
+            colspan="4"
+            :data-testid="`${props.dataTestid}-TableCell-Edit`"
+          >
             <div>
-              <YButton type="ghost" @click="addContact" size="small">
+              <YButton
+                type="ghost"
+                @click="addContact"
+                size="small"
+                :data-testid="`${props.dataTestid}-YButton-AddContact`"
+              >
                 <template v-slot:left-icon>
                   <YIcon width="16" height="16" name="plus" />
                 </template>
@@ -56,6 +117,7 @@
       class="attach-contact-component__btn"
       size="small"
       v-if="state.isEdit"
+      :data-testid="`${props.dataTestid}-YButton-ShowModal`"
     >
       <template v-slot:left-icon>
         <YIcon width="16" height="16" name="plus" />
@@ -66,6 +128,7 @@
     <ModalContact
       v-if="state.showModal"
       :id="state.selectedContactId"
+      :data-testid="`${props.dataTestid}-ModalContact`"
       @close="closeModal"
       @update="handleUpdateData"
     />
@@ -74,6 +137,7 @@
       v-if="state.showSelectContactModal"
       @unmount="state.showSelectContactModal = false"
       @change="unmountContactsModal"
+      :data-testid="`${props.dataTestid}-ModalListContact`"
       :default-contacts="state.obj.contacts"
     />
   </div>
@@ -88,7 +152,8 @@ import { getPhoneNumbers } from '@/utils/requisites';
 import { ModelContact } from '@sep-erp-server/zod-shared';
 
 const props = withDefaults(defineProps<IAttachContactComponent>(), {
-  editable: false
+  editable: false,
+  dataTestid: 'AttachContactComponent'
 });
 
 const state = reactive({
