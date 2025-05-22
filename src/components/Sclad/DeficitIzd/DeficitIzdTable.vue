@@ -446,6 +446,8 @@ watch(
       ...product,
       isSelect: selectedIds.includes(product.id)
     }));
+
+    setAllSelect();
   },
   {
     deep: true
