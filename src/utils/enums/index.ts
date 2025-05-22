@@ -12,3 +12,8 @@ export enum MonthEnum {
   november = 'november',
   december = 'december'
 }
+
+export enum OnlineBoardEnum {
+  onlineBoard = 'onlineBoard',
+  onlineBoardProduction = 'onlineBoardProduction'
+}

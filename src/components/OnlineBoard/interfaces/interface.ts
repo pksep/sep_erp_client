@@ -1,4 +1,5 @@
 import { IFiltersByUserProductionTask } from '@/stores/interfaces/production-task';
+import { OnlineBoardEnum } from '@/utils/enums';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { ModuleInclude, StockOrderType } from '@sep-erp-server/zod-shared';
 
@@ -23,6 +24,12 @@ export interface IFilterObject {
 
 export interface IBoardFilterProps {
   modelsInclude: ModuleInclude[];
+  type: OnlineBoardEnum;
+}
+
+export interface IOperationTableProduction {
+  items?: any[];
+  workingType: StockOrderType;
 }
 
 export interface IStateBoardFilter {
