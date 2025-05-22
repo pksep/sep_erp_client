@@ -12,6 +12,15 @@ export default {
       priceHors: 'Стоимость норма-час',
       uthetWorkTime: 'Учёт рабочего времени'
     },
+    racks: {
+      title: 'Стеллажи',
+      createTitle: 'Создать стеллаж'
+    },
+    buttons: {
+      create: 'Создать',
+      edit: 'Редактировать',
+      archive: 'Архив'
+    },
     profile: 'Мой профиль'
   },
   creator: {
@@ -21,6 +30,14 @@ export default {
       changeHistory: 'История изменений',
       accessory: 'Принадлежность',
       publication: 'Публикация'
+    },
+    racks: {
+      inputs: {
+        deept: 'Глубина:',
+        xSize: 'Кол-во полок:',
+        ySize: 'Кол-во рядов:'
+      },
+      headerTitle: 'Ширина/Высота'
     }
   },
   roles: {

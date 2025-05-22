@@ -1,130 +1,141 @@
 <template>
-  <div data-testid="CreateRack-Div-Container">
-    <h3 data-testid="CreateRack-Heading-Title">Создать стеллаж</h3>
-
-    <div class="main-block" data-testid="CreateRack-Div-MainBlock">
-      <div class="btn-control" data-testid="CreateRack-Div-BtnControl1">
-        <label class="label" for="deept" data-testid="CreateRack-Label-Depth">
-          Глубина
-          <input
+  <BasePage :data-testid="props.dataTestid" class="racks-creator">
+    <template #title> {{ $tt('views.racks.createTitle') }} </template>
+    <template #default>
+      <div
+        class="racks-creator__inputs"
+        :data-testid="`${props.dataTestid}-Inputs`"
+      >
+        <label
+          class="racks-creator__inputs-label"
+          for="deept"
+          :data-testid="`${props.dataTestid}-Label-Depth`"
+        >
+          {{ $tt('creator.racks.inputs.deept') }}
+          <YInputNumber
             id="deept"
-            type="number"
+            class="racks-creator__inputs-input"
+            v-model="state.deept"
             @input="validateDeeptSize"
-            :value="state.deept"
-            data-testid="CreateRack-Input-Depth"
+            :data-testid="`${props.dataTestid}-Input-Depth`"
           />
         </label>
-        <div class="coordinates" data-testid="CreateRack-Div-Coordinates">
-          <label
-            for="x-size"
-            class="label"
-            data-testid="CreateRack-Label-XSize"
+        <label
+          class="racks-creator__inputs-label"
+          for="x-size"
+          :data-testid="`${props.dataTestid}-Label-XSize`"
+        >
+          {{ $tt('creator.racks.inputs.xSize') }}
+          <YInputNumber
+            id="x-size"
+            class="racks-creator__inputs-input"
+            @keyup.enter="shelfSizeChange"
+            @blur="shelfSizeChange"
+            @input="validateXSize"
+            v-model="state.size.x"
+            :data-testid="`${props.dataTestid}-Input-XSize`"
+          />
+        </label>
+        <label
+          class="racks-creator__inputs-label"
+          for="y-size"
+          :data-testid="`${props.dataTestid}-Label-YSize`"
+        >
+          {{ $tt('creator.racks.inputs.ySize') }}
+          <YInputNumber
+            id="y-size"
+            type="number"
+            class="racks-creator__inputs-input"
+            @keyup.enter="shelfSizeChange"
+            @blur="shelfSizeChange"
+            @input="validateYSize"
+            :value="state.size.y"
+            :data-testid="`${props.dataTestid}-Input-YSize`"
+          />
+        </label>
+      </div>
+      <div class="racks-creator__table-wrapper">
+        <div
+          class="table-yui-kit__border"
+          :data-testid="`${props.dataTestid}-Table-Border`"
+        >
+          <table
+            class="table-yui-kit racks-creator-table"
+            :data-testid="`${props.dataTestid}-Table`"
           >
-            Кол-во ячеек на полке
-            <input
-              id="x-size"
-              type="number"
-              @keyup.enter="shelfSizeChange"
-              @blur="shelfSizeChange"
-              @input="validateXSize"
-              :value="state.size.x"
-              data-testid="CreateRack-Input-XSize"
-            />
-          </label>
-          <label
-            for="y-size"
-            class="label"
-            data-testid="CreateRack-Label-YSize"
-          >
-            Кол-во полок
-            <input
-              id="y-size"
-              type="number"
-              @keyup.enter="shelfSizeChange"
-              @blur="shelfSizeChange"
-              @input="validateYSize"
-              :value="state.size.y"
-              data-testid="CreateRack-Input-YSize"
-            />
-          </label>
+            <thead :data-testid="`${props.dataTestid}-Thead`">
+              <YTableRowNew :data-testid="`${props.dataTestid}-Tr-Header`">
+                <YTableTh
+                  class="header-title"
+                  v-for="index in state.shelfs[0].cells.length + 1"
+                  :key="index"
+                  :data-testid="`${props.dataTestid}-Th-Header${index}`"
+                >
+                  <template v-if="index === 1">
+                    {{ $tt('creator.racks.headerTitle') }}
+                  </template>
+                  <template v-else>
+                    <div class="racks-creator__th-with-inputs">
+                      №{{ index - 1 }}
+                      <YInputNumber
+                        id="y-size"
+                        @input="
+                          event => {
+                            validateWidth(event, index - 2);
+                          }
+                        "
+                        :value="state.shelfs[0].cells[index - 2].width"
+                        :data-testid="`${props.dataTestid}-Input-Width`"
+                      />
+                    </div>
+                  </template>
+                </YTableTh>
+              </YTableRowNew>
+            </thead>
+            <tbody :data-testid="`${props.dataTestid}-Tbody`">
+              <YTableRowNew
+                v-for="yIndex in state.shelfs.length"
+                :key="`${yIndex}-y`"
+                :data-testid="`${props.dataTestid}-Tr-Body${yIndex}`"
+              >
+                <YTableTd
+                  v-for="xIndex in state.shelfs[0].cells.length + 1"
+                  :key="`${xIndex}-x`"
+                  :data-testid="`${props.dataTestid}-Td${yIndex}-Body${xIndex}`"
+                  class="racks-creator__td"
+                >
+                  <template v-if="xIndex === 1">
+                    <YInputNumber
+                      id="y-size"
+                      @input="
+                        event => {
+                          validateHeigth(event, yIndex - 1);
+                        }
+                      "
+                      :value="state.shelfs[yIndex - 1].height"
+                      :data-testid="`${props.dataTestid}-Input-Height`"
+                    />
+                  </template>
+                  <template v-else>
+                    П{{ state.shelfs.length - (yIndex - 1) }}-{{ xIndex - 1 }}
+                  </template>
+                </YTableTd>
+              </YTableRowNew>
+            </tbody>
+          </table>
         </div>
       </div>
-      <div class="table" data-testid="CreateRack-Div-Table">
-        <table class="center" data-testid="CreateRack-Table-Center">
-          <thead data-testid="CreateRack-Thead">
-            <tr data-testid="CreateRack-Tr-Header">
-              <th
-                class="width"
-                v-for="index in state.shelfs[0].cells.length + 1"
-                :key="index"
-                :data-testid="`CreateRack-Th-Header${index}`"
-              >
-                <template v-if="index === 1"> Ширина/Высота </template>
-                <template v-else>
-                  №{{ index - 1 }}
-                  <input
-                    class="input"
-                    id="y-size"
-                    type="number"
-                    @input="
-                      event => {
-                        validateWidth(event, index - 2);
-                      }
-                    "
-                    :value="state.shelfs[0].cells[index - 2].width"
-                    data-testid="CreateRack-Input-Width"
-                  />
-                </template>
-              </th>
-            </tr>
-          </thead>
-          <tbody data-testid="CreateRack-Tbody">
-            <tr
-              v-for="yIndex in state.shelfs.length"
-              :key="`${yIndex}-y`"
-              :data-testid="`CreateRack-Tr-Body${yIndex}`"
-            >
-              <td
-                v-for="xIndex in state.shelfs[0].cells.length + 1"
-                :key="`${xIndex}-x`"
-                :data-testid="`CreateRack-Td${yIndex}-Body${xIndex}`"
-              >
-                <template v-if="xIndex === 1">
-                  <input
-                    class="input"
-                    id="y-size"
-                    type="number"
-                    @input="
-                      event => {
-                        validateHeigth(event, yIndex - 1);
-                      }
-                    "
-                    :value="state.shelfs[yIndex - 1].height"
-                    data-testid="CreateRack-Input-Height"
-                  />
-                </template>
-                <template v-else>
-                  П{{ state.shelfs.length - (yIndex - 1) }}-{{ xIndex - 1 }}
-                </template>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="btn-control" data-testid="CreateRack-Div-BtnControl2">
-        <button
-          class="btn-small btn-add"
-          @click="createRack"
-          data-testid="CreateRack-Button-Create"
-        >
-          Создать
-        </button>
-      </div>
-    </div>
-    <Loader v-if="state.loader" data-testid="CreateRack-Loader" />
-  </div>
+      <ButtonSaveAndCancel
+        :data-testid="`${props.dataTestid}-EditorButtons`"
+        exit-path="/racks"
+        @save="createRack"
+      />
+      <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
+    </template>
+  </BasePage>
 </template>
 <script setup lang="ts">
+import BasePage from '@/components/BasePage/BasePage.vue';
 import { useRackStore } from '@/stores/rack';
 import { reactive } from 'vue';
 import { returnEmptyShelf } from '@/views/Sclad/Racks/ts/defaultData';
@@ -132,9 +143,15 @@ import { generateShelfArray } from '@/views/Sclad/Racks/ts/';
 import { showMessage } from '@/utils';
 import { useRouter } from 'vue-router';
 import { compressJson, isValidNumber } from '@sep-erp-server/zod-shared';
+import type { IDataTestidProp } from '@/utils/types/types';
+import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 
 const rackStore = useRackStore();
 const router = useRouter();
+
+const props = withDefaults(defineProps<IDataTestidProp>(), {
+  dataTestid: 'CreatorRack'
+});
 
 const state = reactive({
   loader: false,
@@ -223,32 +240,69 @@ const createRack = async () => {
 </script>
 
 <style scoped>
-.btn-control {
+main.racks-creator {
+  display: grid;
+  grid-template-columns: min-content;
+  gap: 10px;
+}
+
+table.racks-creator-table {
+  border: none;
+  width: 100%;
+  table-layout: fixed;
+  & th.header-title {
+    --th-horizontal-padding: 8px;
+    --th-vertical-padding: 18px;
+    width: 160px;
+    & fieldset {
+            width: 88px;
+        }
+  }
+}
+
+.racks-creator__th-with-inputs {
   display: flex;
   align-items: center;
+  gap: 5px;
 }
 
-.main-block {
-  display: inline-flex;
-  align-items: flex-start;
-  flex-direction: column;
+.racks-creator__table-wrapper {
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--white);
 }
 
-.label {
-  display: flex;
-  flex-direction: column;
-}
-
-.center {
-  text-align: center;
-}
-
-.input {
-  width: 75px;
-}
-
-.coordinates {
+.racks-creator__inputs {
   display: flex;
   gap: 20px;
+  border-radius: 10px;
+  /* max-width: 467px; */
+  background: var(--white);
+  padding: 20px;
+}
+
+td.racks-creator__td {
+  --td-vertical-padding: 10px;
+  --td-horizontal-padding: 5px;
+  & fieldset.input-yui-kit {
+    width: 140px;
+  }
+  &:nth-child(n + 2) {
+    --td-vertical-padding: 11.5px;
+    --td-horizontal-padding: 8px;
+    text-align: left;
+  }
+}
+
+label.racks-creator__inputs-label {
+  --text-black: #181818;
+  color: var(--text-black);
+  font-size: 16px;
+}
+
+fieldset.racks-creator__inputs-input {
+  --background: var(--blue9);
+  margin-top: 11px;
+  width: 129px;
 }
 </style>
