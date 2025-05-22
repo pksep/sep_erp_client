@@ -97,6 +97,7 @@ export interface IModalBaseMaterialProps extends IDataTestidProp {
   instanMaterial?: InstansMaterial;
   listMaterial?: any[];
   light?: boolean;
+  title?: string;
 }
 
 export interface IModalMaterialInformationProps extends IDataTestidProp {

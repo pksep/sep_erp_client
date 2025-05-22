@@ -3,18 +3,20 @@
     @file-dropped="fileDropped"
     :title="props.title || undefined"
     class="drag-and-drop"
+    :data-testid="props.dataTestid"
   />
   <ModalAddFile
     v-if="state.keyWhenModalGenerate"
     :parametrs="state.docFiles"
     @unmount="unmount"
     :key="state.keyWhenModalGenerate"
+    :data-testid="`${props.dataTestid}-ModalAddFile`"
   />
 </template>
 
 <script setup lang="ts">
 import { random } from 'lodash';
-import ModalAddFile from '@/components/FileBase/ModalAddFile';
+import ModalAddFile from '@/components/FileBase/ModalAddFile.vue';
 import { reactive, watch } from 'vue';
 import { IDragDropFileProps } from '@/UI/interfaces/interfaces';
 

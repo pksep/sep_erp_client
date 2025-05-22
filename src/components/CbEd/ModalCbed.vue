@@ -3,37 +3,76 @@
     :open="state.openModal"
     @close="closeModal"
     class="short-information__modal"
+    :data-testid="props.dataTestid"
   >
-    <section class="short-information" v-if="state.selectedCbEd">
-      <h3 class="short-information__headings">
+    <section
+      class="short-information"
+      v-if="state.selectedCbEd"
+      :data-testid="`${props.dataTestid}-Section`"
+    >
+      <h3
+        class="short-information__headings"
+        :data-testid="`${props.dataTestid}-Section-Title`"
+      >
         Краткая информация о Cборочной единице
       </h3>
-      <div class="short-information__information">
-        <span class="short-information__information-title">Наименование: </span>
-        <div class="short-information__information-text">
-          <span>{{ state.selectedCbEd.name }}</span>
+      <div
+        class="short-information__information"
+        :data-testid="`${props.dataTestid}-Section-Information`"
+      >
+        <span
+          class="short-information__information-title"
+          :data-testid="`${props.dataTestid}-Information-Title`"
+          >Наименование:
+        </span>
+        <div
+          class="short-information__information-text"
+          :data-testid="`${props.dataTestid}-Information-Name`"
+        >
+          <span :data-testid="`${props.dataTestid}-Name-Title`">{{
+            state.selectedCbEd.name
+          }}</span>
           <YTooltip
             hint="Копировать"
             size="small"
             type="black"
             position="top-right"
+            :data-testid="`${props.dataTestid}-Name-CopyIconTooltip`"
           >
-            <YCopyIcon :content="state.selectedCbEd.name" />
+            <YCopyIcon
+              :content="state.selectedCbEd.name"
+              :data-testid="`${props.dataTestid}-Name-CopyIcon`"
+            />
           </YTooltip>
         </div>
       </div>
 
-      <div class="short-information__information">
-        <span class="short-information__information-title"> Обозначение: </span>
-        <div class="short-information__information-text">
+      <div
+        class="short-information__information"
+        :data-testid="`${props.dataTestid}-Information-Designation`"
+      >
+        <span
+          class="short-information__information-title"
+          :data-testid="`${props.dataTestid}-Designation-Title`"
+        >
+          Обозначение:
+        </span>
+        <div
+          class="short-information__information-text"
+          :data-testid="`${props.dataTestid}-Designation-Text`"
+        >
           <span> {{ state.selectedCbEd.designation }}</span>
           <YTooltip
             hint="Копировать"
             size="small"
             type="black"
             position="top-right"
+            :data-testid="`${props.dataTestid}-Designation-CopyIconTooltip`"
           >
-            <YCopyIcon :content="state.selectedCbEd.designation" />
+            <YCopyIcon
+              :content="state.selectedCbEd.designation"
+              :data-testid="`${props.dataTestid}-Designation-CopyIcon`"
+            />
           </YTooltip>
         </div>
       </div>
@@ -54,11 +93,15 @@
           <YCheckbox disabled v-model="state.selectedCbEd.discontinued" />
         </div>
       </div>
-      <h4 class="short-information__category-title short-information__media">
+      <h4
+        class="short-information__category-title short-information__media"
+        :data-testid="`${props.dataTestid}-MediaTitle`"
+      >
         Медиа файлы
       </h4>
       <div class="short-information__btns">
         <YButton
+          :data-testid="`${props.dataTestid}-FullInfoButton`"
           v-if="state.selectedCbEd"
           type="outline"
           @click="openInNewTabHandle"
@@ -66,13 +109,19 @@
           Полная информация
         </YButton>
         <YButton
+          :data-testid="`${props.dataTestid}-TechProcessButton`"
           @click="showTechProcess"
           type="outline"
           v-if="state.selectedCbEd?.techProcesses"
         >
           Технологический процесс
         </YButton>
-        <YButton v-else type="outline" @click="createTechProcess">
+        <YButton
+          v-else
+          type="outline"
+          @click="createTechProcess"
+          :data-testid="`${props.dataTestid}-AddTechProcessButton`"
+        >
           Добавить технологический процесс
         </YButton>
         <YButton
@@ -84,17 +133,20 @@
         </YButton>
       </div>
       <MediaSlider
+        :data-testid="`${props.dataTestid}-MediaSlider`"
         :data="state.selectedCbEd.documents || []"
         class="short-information__slider"
         ref="mediaSliderRef"
       />
       <TableDocument
+        :data-testid="`${props.dataTestid}-TableDocument`"
         :documents="state.selectedCbEd.documents"
         :key="state.selectedCbEd.id"
         class="short-information__document"
         :change-slide="changeSlide"
       />
       <Specification
+        :data-testid="`${props.dataTestid}-Specification`"
         title="Спецификация"
         class="short-information__specification"
         :is-short-information="true"
@@ -103,18 +155,35 @@
         :izd="state.selectedCbEd"
         :type="IzdType.cbed"
       />
-      <div class="short-information__category">
-        <h4 class="short-information__category-title">Характеристики</h4>
-        <div class="short-information__characteristic-border">
+      <div
+        class="short-information__category"
+        :data-testid="`${props.dataTestid}-Category`"
+      >
+        <h4
+          class="short-information__category-title"
+          :data-testid="`${props.dataTestid}-CategoryCharactestic-Title`"
+        >
+          Характеристики
+        </h4>
+        <div
+          class="short-information__characteristic-border"
+          :data-testid="`${props.dataTestid}-CategoryCharactestic-Border`"
+        >
           <div
             class="short-information__characteristic short-information__characteristic_har"
             v-for="har in state.selectedCbEd.characteristic"
             :key="har"
+            :data-testid="`${props.dataTestid}-Characteristic-Table`"
           >
-            <span class="short-information__characteristic-title">
+            <span
+              class="short-information__characteristic-title"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Title`"
+            >
               {{ har?.name }}({{ har.ez }})
             </span>
-            <span class="short-information__characteristic-items"
+            <span
+              class="short-information__characteristic-items"
+              :data-testid="`${props.dataTestid}-CharacteristicTable-Items`"
               >{{ har?.znach }}
             </span>
           </div>
@@ -123,26 +192,49 @@
       <div
         v-if="state.selectedCbEd.parametrs"
         class="short-information__category"
+        :data-testid="`${props.dataTestid}-Parameters-Category`"
       >
-        <h4 class="short-information__category-title">Параметры</h4>
-        <div class="short-information__characteristic-border">
+        <h4
+          class="short-information__category-title"
+          :data-testid="`${props.dataTestid}-Parameters-Title`"
+        >
+          Параметры
+        </h4>
+        <div
+          class="short-information__characteristic-border"
+          :data-testid="`${props.dataTestid}-Parameters-Border`"
+        >
           <div
             class="short-information__characteristic"
             v-for="par in state.selectedCbEd.parametrs"
             :key="par"
+            :data-testid="`${props.dataTestid}-Parameters-Table`"
           >
-            <span class="short-information__characteristic-title"
+            <span
+              class="short-information__characteristic-title"
+              :data-testid="`${props.dataTestid}-ParametersTable-Title`"
               >{{ par?.name }} ({{ par?.ez }})
             </span>
-            <span class="short-information__characteristic-items"
+            <span
+              class="short-information__characteristic-items"
+              :data-testid="`${props.dataTestid}-ParametersTable-Items`"
               >{{ par?.znach }}
             </span>
           </div>
         </div>
       </div>
-      <div class="short-information__category">
-        <h4 class="short-information__category-title">Описание / Примечание</h4>
+      <div
+        class="short-information__category"
+        :data-testid="`${props.dataTestid}-Description-Category`"
+      >
+        <h4
+          class="short-information__category-title"
+          :data-testid="`${props.dataTestid}-DescriptionCategory-Title`"
+        >
+          Описание / Примечание
+        </h4>
         <YTextarea
+          :data-testid="`${props.dataTestid}-DescriptionTextarea`"
           maxlength="250"
           readonly
           title="Описание"
@@ -151,10 +243,12 @@
         />
       </div>
       <Accessory
+        :data-testid="`${props.dataTestid}-Accessory`"
         :items="state.getAccessoryFields"
         v-if="checkIsArrayExist(Object.values(state.getAccessoryFields))"
       />
       <YButton
+        :data-testid="`${props.dataTestid}-CostButton`"
         class="short-information__btn-last"
         size="small"
         type="outline"

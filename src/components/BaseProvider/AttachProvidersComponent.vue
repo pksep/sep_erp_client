@@ -168,7 +168,7 @@ const deleteProvider = (index: number): void => {
 .attach-provider-component__btn {
   &.no-empty {
     justify-self: end;
-    margin-top: 15px;
+    margin-top: 10px;
   }
 }
 

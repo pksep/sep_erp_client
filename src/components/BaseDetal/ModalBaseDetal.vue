@@ -69,7 +69,9 @@ const cbedStore = useCbedStore();
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
 
-const props = withDefaults(defineProps<IModalBaseDetalProps>(), {});
+const props = withDefaults(defineProps<IModalBaseDetalProps>(), {
+  dataTestid: 'ModalBaseDetal'
+});
 const emits = defineEmits(['unmount-response-detal', 'unmount']);
 
 const state = reactive({
@@ -207,9 +209,8 @@ onMounted(async () => {
 
 const closeModal = (): void => {
   state.openModal = false;
-  setTimeout(() => {
-    emits('unmount');
-  }, 100);
+
+  emits('unmount');
 };
 </script>
 
@@ -217,5 +218,6 @@ const closeModal = (): void => {
 .base-modal {
   width: 95%;
   max-width: min-content;
+  --offset-height: 20px;
 }
 </style>

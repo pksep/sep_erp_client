@@ -735,6 +735,19 @@ onMounted(async () => {
   cursor: pointer;
 }
 
+:deep(.operation-teh-page__td-wrapper input.radio::after) {
+  left: 51%;
+  top: 51%;
+}
+
+:deep(
+    .operation-teh-page__td:nth-child(7)
+      .operation-teh-page__td-wrapper
+      input.radio::after
+  ) {
+  left: 50%;
+}
+
 .operation-teh-page__badges {
   display: flex;
   flex-wrap: wrap;

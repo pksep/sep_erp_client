@@ -485,9 +485,20 @@ onMounted(async () => {
 .head_block input {
   width: 90px;
 }
-.file_div > div {
-  margin: 0px;
+.wh_50p {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
+.file_div {
+  margin-top: 10px;
+}
+
+:deep(.file_div label) {
+  padding: 15px;
+  border: 1px solid transparent;
+}
+
 table {
   width: 100%;
   font-size: 14px;
