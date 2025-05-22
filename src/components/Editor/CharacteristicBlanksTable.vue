@@ -70,7 +70,7 @@
             >
               <span
                 v-if="state.selectedMaterial"
-                class="characteristic__table-span"
+                class="characteristic__table-span link"
                 :data-testid="`${props.dataTestid}-SelectedMaterialName-Text`"
                 @click="openInformationModal(state.selectedMaterial)"
               >
@@ -125,7 +125,7 @@
             >
               <span
                 v-if="state.selectedZamMaterial"
-                class="characteristic__table-span"
+                class="characteristic__table-span link"
                 :data-testid="`${props.dataTestid}-MaterialZagZamName-Text`"
                 @click="openInformationModal(state.selectedZamMaterial)"
               >
@@ -462,9 +462,6 @@ table.table-yui-kit th.table-yui-kit__th {
 
 table.table-yui-kit td.table-yui-kit__td {
   padding: 3px 8px;
-  &:has(.characteristic__table-span) {
-    color: var(--text-blue);
-  }
   &.left {
     text-align: left;
   }
@@ -544,7 +541,6 @@ tr.table-yui-kit__tr:hover:has(td.table-yui-kit__td_buttons) {
 }
 
 span.characteristic__table-span {
-  color: var(--text-blue);
   text-decoration: underline;
   cursor: pointer;
 }
