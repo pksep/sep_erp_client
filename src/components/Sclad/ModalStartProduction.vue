@@ -129,6 +129,7 @@
                 </YTableTd>
 
                 <YTableTd
+                  class="modal-start-production__td"
                   data-testid="ModalStartProduction-ComplectationTable-TypeName"
                 >
                   {{ izd.name }}
@@ -423,6 +424,7 @@ th.modal-start-production__th:nth-child(4) {
 
 td.modal-start-production__td {
   hyphens: auto;
+  --td-vertical-padding: 4.5px;
 }
 
 .modal-start-production__td_center {

@@ -174,36 +174,42 @@
                   :data-testid="`ModalShipmentsToIzed-Tbody-List${shipment.id}`"
                 >
                   <YTableTd
+                    class="modal-shipments-to-ized__td"
                     data-testid="ModalShipmentsToIzed-Tbody-NumberOrder"
                   >
                     {{ shipment.number_order }}
                   </YTableTd>
+
                   <YTableTd
-                    class="modal-shipments-to-ized__td_center"
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-Tbody-DateOrder"
                   >
                     {{ dateToFormat(shipment.date_order) }}
                   </YTableTd>
+
                   <YTableTd
-                    class="modal-shipments-to-ized__td_center"
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-Tbody-DateByUrgency"
                   >
                     {{ dateToFormat(shipment?.date_by_urgency) }}
                   </YTableTd>
+
                   <YTableTd
-                    class="modal-shipments-to-ized__td_center"
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-Tbody-DateShipments"
                   >
                     {{ dateToFormat(shipment?.date_shipments) }}
                   </YTableTd>
+
                   <YTableTd
-                    class="modal-shipments-to-ized__td_center"
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-Tbody-CountPerShipment"
                   >
                     {{ shipment?.countPerShipment }}
                   </YTableTd>
+
                   <YTableTd
-                    class="modal-shipments-to-ized__td_center"
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-Tbody-DeficitByShipments"
                   >
                     {{ shipment?.deficitByShipments }}
@@ -282,12 +288,14 @@
                   :data-testid="`ModalShipmentsToIzed-TbodySclad-StockOrder${work.id}`"
                 >
                   <YTableTd
+                    class="modal-shipments-to-ized__td"
                     data-testid="ModalShipmentsToIzed-TbodySclad-Number"
                   >
                     {{ work?.stock_order?.number_order + '_' + work.id }}
                   </YTableTd>
+
                   <YTableTd
-                    class="modal-shipments-to-ized__td_center"
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodySclad-DateOrder"
                   >
                     {{
@@ -298,13 +306,14 @@
                   </YTableTd>
 
                   <YTableTd
-                    class="modal-shipments-to-ized__td_center"
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodySclad-CountShipments"
                   >
                     {{ work.count_shipments }}
                   </YTableTd>
+
                   <YTableTd
-                    class="modal-shipments-to-ized__td_center"
+                    class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                     data-testid="ModalShipmentsToIzed-TbodySclad-CountCreate"
                   >
                     {{ work.count_create }}
@@ -370,18 +379,21 @@
                 >
                   {{ $t('orderList.table.headers.number') }}
                 </YTableTh>
+
                 <YTableTh
                   class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                   data-testid="ModalShipmentsToIzed-ProductionTask-Row-Date"
                 >
                   {{ $t('orderList.table.headers.dateCreate') }}
                 </YTableTh>
+
                 <YTableTh
                   class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                   data-testid="ModalShipmentsToIzed-ProductionTask-Row-Colvo"
                 >
                   {{ $t('orderList.table.headers.countTask') }}
                 </YTableTh>
+
                 <YTableTh
                   class="modal-shipments-to-ized__th modal-shipments-to-ized__th_task"
                   data-testid="ModalShipmentsToIzed-ProductionTask-Row-Capitalized"
@@ -399,26 +411,26 @@
                 :data-testid="`ModalShipmentsToIzed-TbodyProductionTask-ProductionTask${task.id}`"
               >
                 <YTableTd
-                  class="modal-shipments-to-ized__td_center"
+                  class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                   data-testid="ModalShipmentsToIzed-TbodyProductionTask-Number"
                 >
                   {{ task.id }}
                 </YTableTd>
                 <YTableTd
-                  class="modal-shipments-to-ized__td_center"
+                  class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                   data-testid="ModalShipmentsToIzed-TbodyProductionTask-DateOrder"
                 >
                   {{ new Date(task.due_data).toLocaleDateString('ru-RU') }}
                 </YTableTd>
 
                 <YTableTd
-                  class="modal-shipments-to-ized__td_center"
+                  class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                   data-testid="ModalShipmentsToIzed-TbodyProductionTask-CountShipments"
                 >
                   {{ task.quantity }}
                 </YTableTd>
                 <YTableTd
-                  class="modal-shipments-to-ized__td_center"
+                  class="modal-shipments-to-ized__td modal-shipments-to-ized__td_center"
                   data-testid="ModalShipmentsToIzed-TbodyProductionTask-CountCreate"
                 >
                   {{ 0 }}
@@ -712,6 +724,9 @@ th.modal-shipments-to-ized__th {
   height: 66px;
 
   --th-horizontal-padding: 8px;
+}
+.modal-shipments-to-ized__td {
+  --td-vertical-padding: 13.5px;
 }
 
 .modal-shipments-to-ized__th_customer {
