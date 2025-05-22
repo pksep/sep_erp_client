@@ -61,19 +61,19 @@
           </div>
         </YTableTd>
 
-        <YTableTd class="coming-to-sclad-table__td"></YTableTd>
+        <YTableTd class="coming-to-sclad-table__td" />
 
-        <YTableTd class="coming-to-sclad-table__td"></YTableTd>
+        <YTableTd class="coming-to-sclad-table__td" />
 
-        <YTableTd class="coming-to-sclad-table__td"></YTableTd>
+        <YTableTd class="coming-to-sclad-table__td" />
 
-        <YTableTd class="coming-to-sclad-table__td"></YTableTd>
+        <YTableTd class="coming-to-sclad-table__td" />
 
-        <YTableTd class="coming-to-sclad-table__td"></YTableTd>
+        <YTableTd class="coming-to-sclad-table__td" />
 
-        <YTableTd class="coming-to-sclad-table__td"></YTableTd>
+        <YTableTd class="coming-to-sclad-table__td" />
 
-        <YTableTd class="coming-to-sclad-table__td"></YTableTd>
+        <YTableTd class="coming-to-sclad-table__td" />
       </YTableRowNew>
     </template>
   </YTableNew>
