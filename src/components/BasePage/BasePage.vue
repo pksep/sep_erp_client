@@ -21,7 +21,7 @@ defineOptions({
 .base-page__title {
   padding: 10px 0 15px 0;
   margin: 0;
-  font-size: var(--base-page-font-size, 18px);
+  font-size: var(--base-page-font-size, 16px);
   font-weight: 400;
   line-height: 100%;
   letter-spacing: 0;
