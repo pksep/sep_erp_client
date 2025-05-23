@@ -271,6 +271,7 @@
                 data-testid="DeficitCbed-TableBody-Name"
               >
                 {{ cbed.name }}
+                <DiscontinuedIcon v-if="cbed.discontinued" />
               </td>
               <td
                 class="center"
@@ -514,6 +515,7 @@ import {
   ModelShipments,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();

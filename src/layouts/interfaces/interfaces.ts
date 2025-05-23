@@ -16,6 +16,7 @@ export interface IListType {
   units: number;
   designation: string;
   quantity: number;
+  discontinued: boolean;
 }
 
 export interface IBaseModalProps extends IDataTestidProp {
