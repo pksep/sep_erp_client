@@ -149,6 +149,7 @@
 
           <YTableTd
             class="order-complit-table__td order-complit-table__td_link"
+            @click="handleOpenProduct(shipment.productId)"
           >
             {{ shipment?.product?.name }}
           </YTableTd>
@@ -178,11 +179,19 @@
         :key="state.keyComplectation"
         :data-testid="`OrderComplit-ModalKomplect-ComplectationModal${state.selectedShipment?.id}`"
       />
+
+      <ModalProduct
+        v-if="state.isShowProductModal"
+        :id="state.selectedProductId"
+        :key="state.keyProduct"
+        @unmount="unmountCloseProductModal"
+      />
     </template>
   </YTableNew>
 </template>
 
 <script setup lang="ts">
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect.vue';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import useOrderComplitTable from '@/components/Sclad/OrderCompit/extensions/use-order-complit-table';
@@ -225,25 +234,27 @@ const state = reactive<{
   description: string;
   selectedComplit: ModelShComplit | null;
   selectedShipment: ModelShipments | null;
+  selectedProductId: number | null;
   isShowDescriptionModal: boolean;
   isShowComplecationModal: boolean;
   isShowComplitModal: boolean;
+  isShowProductModal: boolean;
   keyComplectation: number;
   keyComplit: number;
+  keyProduct: number;
 }>({
   shComplits: [],
   description: '',
   selectedComplit: null,
   selectedShipment: null,
+  selectedProductId: null,
   isShowDescriptionModal: false,
   isShowComplecationModal: false,
   isShowComplitModal: false,
-  /**
-   * @todo при переделывание модального окна удалить key
-   * @date 22.05.2025
-   */
+  isShowProductModal: false,
   keyComplectation: random(1, 999),
-  keyComplit: random(1, 999)
+  keyComplit: random(1, 999),
+  keyProduct: random(1, 999)
 });
 
 const unmountScroll = (event: Event): void => {
@@ -260,6 +271,10 @@ const unmountCloseDescriptionModal = (): void => {
 
 const unmountComplitModal = (): void => {
   state.isShowComplitModal = false;
+};
+
+const unmountCloseProductModal = (): void => {
+  state.isShowProductModal = false;
 };
 
 watch(
@@ -284,6 +299,12 @@ const handleOpenComplit = (complit: ModelShComplit): void => {
   state.keyComplit = random(1, 999);
   state.selectedComplit = complit;
   state.isShowComplitModal = true;
+};
+
+const handleOpenProduct = (id: number): void => {
+  state.keyProduct = random(1, 999);
+  state.selectedProductId = id;
+  state.isShowProductModal = true;
 };
 
 const getTableOrderComplit = (): ITableOrderComplit[] => {
