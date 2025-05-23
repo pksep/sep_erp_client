@@ -44,6 +44,7 @@ export interface ISubtypeMaterial {
 }
 export interface IModalTypeProps extends IYModal {
   typeMaterial: ITypeMaterial | null;
+  subtypeMaterial?: ISubtypeMaterial;
   instance: number;
 }
 
