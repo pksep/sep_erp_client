@@ -74,6 +74,7 @@
             >
               <YIcon name="alert-triangle" width="20" height="20" />
             </span>
+            <DiscontinuedIcon v-if="detal.discontinued" />
           </td>
         </tr>
       </template>
@@ -86,6 +87,7 @@ import { computed, onMounted, reactive, watch, ref } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { ITableDetalProps } from '@/components/BaseDetal/interfaces/interfaces';
 import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const detalStore = useDetalStore();
 

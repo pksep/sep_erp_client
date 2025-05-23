@@ -201,6 +201,7 @@
                 data-testid="TableComplect-TableComplect-RowNameCell"
               >
                 {{ ass.cbed?.name }}
+                <DiscontinuedIcon v-if="ass.cbed?.discontinued" />
               </td>
               <td
                 class="center"
@@ -541,6 +542,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
