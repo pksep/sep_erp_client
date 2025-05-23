@@ -55,11 +55,17 @@ const useOrderToWayTable = (options?: IExtenstionOptions) => {
     }
   );
 
-  watch(range, async () => {
-    state.page = 0;
-    clearPagination();
-    await fetchOrderToWay();
-  });
+  watch(
+    range,
+    async () => {
+      state.page = 0;
+      clearPagination();
+      await fetchOrderToWay();
+    },
+    {
+      deep: true
+    }
+  );
 
   const fetchOrderToWay =
     async (): Promise<IResponseRowsPagination<ModelStockOrder> | null> => {

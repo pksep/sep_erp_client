@@ -53,7 +53,13 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, onMounted, computed, useTemplateRef } from 'vue';
+import {
+  reactive,
+  onMounted,
+  computed,
+  useTemplateRef,
+  onUnmounted
+} from 'vue';
 import { useStockOrderStore } from '@/stores/stock-order';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderToWayTable from '@/components/Sclad/OrderToWay/OrderToWayTable.vue';
@@ -69,6 +75,7 @@ const {
   state: stateOrderToWayTable,
   range,
   handleRange,
+  clearPagination,
   printOrders
 } = useOrderToWayTable({
   decorators: {
@@ -133,10 +140,11 @@ const updateData = async () => {
 };
 
 onMounted(async () => {
-  state.loader = true;
-
   await updateData();
-  state.loader = false;
+});
+
+onUnmounted(() => {
+  clearPagination();
 });
 </script>
 

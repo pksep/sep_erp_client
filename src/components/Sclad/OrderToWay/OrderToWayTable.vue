@@ -113,7 +113,11 @@
 
               <!-- Наименование поставщика -->
               <YTableTd
-                class="order-to-way-table__td order-to-way-table__td_link"
+                class="order-to-way-table__td"
+                :class="{
+                  'order-to-way-table__td_link':
+                    material.type === OrderToWayProviderEnum.company
+                }"
               >
                 {{ material.name }}
               </YTableTd>
@@ -142,6 +146,7 @@
 </template>
 
 <script setup lang="ts">
+import { OrderToWayProviderEnum } from '@/components/Sclad/OrderToWay/enum';
 import useOrderToWayTable from '@/components/Sclad/OrderToWay/extensions/use-order-to-way-table';
 import {
   IOrderToWayTableEmit,
@@ -247,11 +252,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.order-to-way-table {
-}
-.order-to-way-table__head-row {
-}
-
 th.order-to-way-table__th {
   height: 66px;
 }
@@ -294,9 +294,6 @@ th.order-to-way-table__th {
   max-width: 655px;
 }
 
-.order-to-way-table__checkbox {
-}
-
 .order-to-way-table__row {
   transition: all 0.2s ease;
 }
@@ -306,6 +303,7 @@ th.order-to-way-table__th {
 }
 
 .order-to-way-table__td {
+  --td-vertical-padding: 10px;
 }
 .order-to-way-table__td_link {
   color: #2563ed;
