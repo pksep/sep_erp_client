@@ -240,7 +240,11 @@
     <div
       class="container__out-btn-control"
       data-testid="ShipmentsListTable-ContainerControl"
-      v-if="props.musiltiselect && state.multiSelectShipments.length"
+      v-if="
+        props.musiltiSelect &&
+        (state.multiSelectShipments.length ||
+          state.multiSelectStockOrders?.length)
+      "
     >
       <div
         class="btn-control out-btn-control wh_20p"
@@ -277,7 +281,7 @@ const props = withDefaults(defineProps<IShipmentsListTableProps>(), {
   byCustomer: () => [OrderTypeEnum.buyer, OrderTypeEnum.sclad],
   showBuyerName: false,
   showProductName: false,
-  musiltiselect: false,
+  musiltiSelect: false,
   showTooltip: true,
   width: '350px'
 });
@@ -321,8 +325,12 @@ const mouseLeave = (): void => {
   state.miniData = false;
 };
 
-const sendEmitMultiselect = (): void =>
-  emit('unmountMultiselect', state.multiSelectShipments);
+const sendEmitMultiselect = (): void => {
+  const selectedArray = state.multiSelectShipments?.length
+    ? state.multiSelectShipments
+    : state.multiSelectStockOrders;
+  emit('unmountMultiselect', selectedArray);
+};
 
 const fetchData = async (): Promise<void> => {
   const attributes = [];
@@ -370,19 +378,19 @@ const openShipments = (_id: number): void => {
 };
 
 const isSelectShipment = (shipmentId: number): boolean =>
-  props.musiltiselect
+  props.musiltiSelect
     ? state.multiSelectShipments.find(ship => ship.id === shipmentId)
     : shipmentId === state.shipId;
 
 const isSelectStockOrder = (stockOrderId: number): boolean =>
-  props.musiltiselect
+  props.musiltiSelect
     ? state.multiSelectStockOrders.find(item => item.id === stockOrderId)
     : stockOrderId === state.stockOrderId;
 
 const toSetOrders = async (shipments: ModelShipments): Promise<void> => {
   state.miniData = false;
 
-  if (props.musiltiselect) {
+  if (props.musiltiSelect) {
     const findShipments = state.multiSelectShipments.find(
       ship => ship.id === shipments.id
     );
@@ -410,7 +418,7 @@ const toSetOrders = async (shipments: ModelShipments): Promise<void> => {
   res.detal_ids = res.detals.map(detal => detal?.id).filter(Boolean);
   res.product_id = res?.productId;
 
-  if (props.musiltiselect) {
+  if (props.musiltiSelect) {
     state.multiSelectShipments.push(res);
     return;
   }
@@ -431,7 +439,7 @@ const keySearch = async (str: string, filterByOrder = false): Promise<void> => {
 };
 
 const toSetStockOrder = (stockOrder: any): void => {
-  if (props.musiltiselect) {
+  if (props.musiltiSelect) {
     const findStockOrder = state.multiSelectStockOrders.find(
       ship => ship.id === stockOrder.id
     );
@@ -463,7 +471,7 @@ const toSetStockOrder = (stockOrder: any): void => {
     .map(item => item?.product_id)
     .filter(Boolean);
 
-  if (props.musiltiselect) {
+  if (props.musiltiSelect) {
     state.multiSelectStockOrders.push(stockOrder);
     return;
   }

@@ -70,7 +70,7 @@
       <ShipmentList
         v-if="state.isShowShipments"
         ref="shipmentListRef"
-        :modelsInclude="[IzdType.detal]"
+        :models-include="[IzdType.detal]"
         @unmount_set="toSetOrders"
         @unmount_set_work="toSetOrdersMetal"
         @update_data="clearMetallworkingHandle"
@@ -153,7 +153,7 @@ import TableOperation from '@/components/Metalloworking/TableOperation.vue';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import SelectObject from '@/UI/SelectObject.vue';
 import { showMessage } from '@/utils/';
-import ShipmentList from '@/components/IssueShipment/ShipmentsListTable.vue';
+import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import { computed, nextTick, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useMetalworkingStore } from '@/stores/metaloworking';

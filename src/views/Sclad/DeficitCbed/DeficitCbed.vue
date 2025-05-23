@@ -69,7 +69,7 @@
         <ShipmentList
           v-if="state.isShowShipments"
           ref="shipmentListRef"
-          :modelsInclude="[IzdType.cbed]"
+          :models-include="[IzdType.cbed]"
           @unmount_set="toSetOrders"
           @update_data="clearAllCbed"
           @unmount_set_work="toSetOrdersAss"
