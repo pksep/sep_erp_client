@@ -3,6 +3,7 @@ import { reactive } from 'vue';
 /**
  * composable функция для управления множеством popover'ом, находящиемся в таблице
  * и требующие открытие popover при клике на внешний элемент (td)
+ * при проблеме с открытием по td добавить .stop(stopPropagation)
  */
 const usePopover = () => {
   const state = reactive<{
@@ -25,8 +26,6 @@ const usePopover = () => {
     calle: T
   ): ((id: number | string, event?: Event) => void) => {
     return (id, event) => {
-      calle(id);
-
       if (event && event.target) {
         const target = event.target as HTMLElement;
 
@@ -38,7 +37,13 @@ const usePopover = () => {
         }
 
         state.clickedOpenPopoverElement = target;
+
+        window.addEventListener('click', handleAnothereClick, {
+          capture: true
+        });
       }
+
+      calle(id);
     };
   };
 
@@ -50,10 +55,8 @@ const usePopover = () => {
   const togglePopover = openDecorator((id: number | string): void => {
     if (!state.popoverOpen[id]) {
       state.popoverOpen[id] = true;
-      console.log('toggle', id, state.popoverOpen[id]);
       return;
     }
-    console.log('toggle', id, state.popoverOpen[id]);
 
     state.popoverOpen[id] = !state.popoverOpen[id];
   });
@@ -79,11 +82,34 @@ const usePopover = () => {
   };
 
   /**
+   * Добавляем обработчик событий для клика по другом элементу, чтобы закрыть предыдущий открытый элемент
+   * Особенность в реализации через capture, т.к. некоторые элементы могут иметь stopPropagation и обычная проверка
+   * не сработает
+   * @param {Event} event
+   */
+  const handleAnothereClick = (event: Event): void => {
+    if (event && event.target) {
+      const target = event.target as HTMLElement;
+
+      if (
+        state.clickedOpenPopoverElement &&
+        !state.clickedOpenPopoverElement.contains(target)
+      ) {
+        closeAllPopovers();
+      }
+
+      state.clickedOpenPopoverElement = null;
+
+      window.removeEventListener('click', handleAnothereClick, {
+        capture: true
+      });
+    }
+  };
+
+  /**
    * Выставляем все is-show - false
    */
   const closeAllPopovers = (): void => {
-    console.log('close');
-
     let popovers = Object.entries(state.popoverOpen);
 
     popovers = popovers.map(([key]) => [key, false]);
