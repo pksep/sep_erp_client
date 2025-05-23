@@ -118,7 +118,7 @@
         >
           <YTableTd
             class="order-complit-table__td"
-            @click="togglePopoverComplectation(shipment.id, $event)"
+            @click.stop="togglePopoverComplectation(shipment.id, $event)"
           >
             <div class="order-complit-table__wrapper">
               <YPopover

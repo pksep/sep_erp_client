@@ -1,5 +1,9 @@
 import { reactive } from 'vue';
 
+/**
+ * composable функция для управления множеством popover'ом, находящиемся в таблице
+ * и требующие открытие popover при клике на внешний элемент (td)
+ */
 const usePopover = () => {
   const state = reactive<{
     popoverOpen: Record<string | number, boolean>;
@@ -21,6 +25,8 @@ const usePopover = () => {
     calle: T
   ): ((id: number | string, event?: Event) => void) => {
     return (id, event) => {
+      calle(id);
+
       if (event && event.target) {
         const target = event.target as HTMLElement;
 
@@ -33,29 +39,39 @@ const usePopover = () => {
 
         state.clickedOpenPopoverElement = target;
       }
-
-      calle(id);
     };
   };
 
+  /**
+   * Переключаем состояние popover между false и true
+   * @param {number | string} id
+   * @param {Event} [event]
+   */
   const togglePopover = openDecorator((id: number | string): void => {
     if (!state.popoverOpen[id]) {
       state.popoverOpen[id] = true;
+      console.log('toggle', id, state.popoverOpen[id]);
       return;
     }
+    console.log('toggle', id, state.popoverOpen[id]);
 
     state.popoverOpen[id] = !state.popoverOpen[id];
   });
 
+  /**
+   * Открытие popover
+   * @param {string | number} id,
+   * @param {Event} [event]
+   */
   const openPopover = openDecorator((id: string | number): void => {
-    if (!state.popoverOpen[id]) {
-      state.popoverOpen[id] = true;
-      return;
-    }
-
     state.popoverOpen[id] = true;
   });
 
+  /**
+   * Закрытие popover
+   * @param {string | number} id
+   * @returns {void}
+   */
   const closePopover = (id: string | number): void => {
     if (!state.popoverOpen[id]) return;
 
@@ -66,6 +82,8 @@ const usePopover = () => {
    * Выставляем все is-show - false
    */
   const closeAllPopovers = (): void => {
+    console.log('close');
+
     let popovers = Object.entries(state.popoverOpen);
 
     popovers = popovers.map(([key]) => [key, false]);
