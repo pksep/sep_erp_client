@@ -103,6 +103,10 @@ onMounted(async () => {
   gap: 10px;
 }
 
+.order-complect__content {
+  max-width: 1430px;
+}
+
 .order-complect__table-wrapper {
   padding: 12px;
   border-radius: 10px;

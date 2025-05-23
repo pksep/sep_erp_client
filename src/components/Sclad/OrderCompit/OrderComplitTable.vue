@@ -60,6 +60,7 @@
         show-history
         :placeholder="$t('orderComplit.table.search.placeholder')"
         @enter="unmountSearch"
+        @choosed="unmountSearch"
       />
     </template>
 
@@ -70,17 +71,20 @@
       >
         <YTableRowNew
           class="order-complit-table__row order-complit-table__row_complit"
-          @mousedown="handleOpenComplit(shComplit)"
+          @click="handleOpenComplit(shComplit)"
         >
           <YTableTd
             :rowspan="shComplit.shipped_shipments?.length + 1"
             class="order-complit-table__td"
+            @click.stop="togglePopoverComplit(shComplit.id, $event)"
           >
-            <div class="order-complit-table__wrapper" @mousedown.stop>
+            <div class="order-complit-table__wrapper">
               <YPopover
+                :is-show="stateComplitPopover.popoverOpen[shComplit.id]"
                 class="order-complit-table__popover"
                 :options="shComplit.popovers"
                 :tooltip="$t('orderComplit.table.tooltip.note')"
+                @close="closePopoverComplit(shComplit.id)"
               />
             </div>
           </YTableTd>
@@ -112,12 +116,17 @@
           :key="shipment.id"
           class="order-complit-table__row"
         >
-          <YTableTd class="order-complit-table__td">
+          <YTableTd
+            class="order-complit-table__td"
+            @click.stop="togglePopoverComplectation(shipment.id, $event)"
+          >
             <div class="order-complit-table__wrapper">
               <YPopover
+                :is-show="stateComplectationPopover.popoverOpen[shipment.id]"
                 class="order-complit-table__popover"
                 :options="shipment.popovers"
                 :tooltip="$t('orderComplit.table.tooltip.complectation')"
+                @close="closePopoverComplectation(shipment.id)"
               />
             </div>
           </YTableTd>
@@ -183,6 +192,7 @@ import {
   ITableOrderComplit,
   ITableOrderShipment
 } from '@/components/Sclad/OrderCompit/interface';
+import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import { ModelShComplit, ModelShipments } from '@sep-erp-server/zod-shared';
@@ -195,6 +205,16 @@ defineOptions({
 
 const { $tt } = useTransate();
 const { getActulaShipmentDate } = useOrderComplitTable();
+const {
+  state: stateComplitPopover,
+  closePopover: closePopoverComplit,
+  togglePopover: togglePopoverComplit
+} = usePopover();
+const {
+  state: stateComplectationPopover,
+  closePopover: closePopoverComplectation,
+  togglePopover: togglePopoverComplectation
+} = usePopover();
 
 const props = defineProps<IOrderComplitTableProps>();
 
@@ -350,7 +370,7 @@ th.order-complit-table__th {
 }
 .order-complit-table__cell_buyer,
 .order-complit-table__cell_name {
-  width: 350px;
+  width: 348px;
 }
 .order-complit-table__cell_number-order {
   width: 145px;
@@ -397,5 +417,9 @@ th.order-complit-table__th {
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;
+}
+
+.order-complit-table__search {
+  max-width: 655px;
 }
 </style>
