@@ -184,7 +184,7 @@ const changeDatePicker = async (val: IRangeForDatePicker): Promise<void> => {
   if (val.end === null) {
     state.isClearDisabled = false;
     state.dateRange.start = val.start;
-    state.dateRange.end = null;
+    state.dateRange.end = new Date(8.64e15);
     return;
   }
   state.dateRange = val;

@@ -211,6 +211,8 @@
                   class="table-yui-kit__td-search__input"
                   placeholder="Поиск по детали, сборке и изделию"
                   v-model="state.searchData"
+                  @enter="search"
+                  @choosed="search"
                   show-history
                 />
               </th>
@@ -476,6 +478,11 @@ const openDescription = description => {
   state.description = description;
 };
 
+const search = async (): Promise<void> => {
+  clearPaginationData();
+  await updateData(obj.value);
+};
+
 const getTime = operation => {
   if (!operation) return { preTime: 0, helperTime: 0, mainTime: 0 };
   const ot = new OperationTime(operation);
@@ -534,8 +541,9 @@ watch(
   () => state.searchData,
   async newValue => {
     state.searchData = newValue;
-    clearPaginationData();
-    await updateData(obj.value);
+    if (newValue === '') {
+      await search();
+    }
   }
 );
 
