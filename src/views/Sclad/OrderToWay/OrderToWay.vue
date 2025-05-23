@@ -54,7 +54,6 @@
 
 <script setup lang="ts">
 import { reactive, onMounted, computed, useTemplateRef } from 'vue';
-import { useMaterialStore } from '@/stores/material';
 import { useStockOrderStore } from '@/stores/stock-order';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderToWayTable from '@/components/Sclad/OrderToWay/OrderToWayTable.vue';
@@ -63,7 +62,6 @@ import { ModelStockOrder } from '@sep-erp-server/zod-shared';
 import { IOrderToWayTableOrder } from '@/components/Sclad/OrderToWay/interface';
 
 const stockOrderStore = useStockOrderStore();
-const materialStore = useMaterialStore();
 
 const {
   fetchOrderToWay,
@@ -137,39 +135,12 @@ const updateData = async () => {
 onMounted(async () => {
   state.loader = true;
 
-  materialStore.clearCascheMaterial();
-  await materialStore.fetchGetAllShipmentsMaterial();
-
   await updateData();
   state.loader = false;
 });
 </script>
 
 <style scoped>
-.tooltiptext {
-  margin-top: 40px;
-}
-.table_material {
-  display: flex;
-}
-table {
-  height: fit-content;
-}
-.main {
-  width: fit-content;
-}
-.else {
-  font-size: 30px;
-  margin: 60px;
-}
-
-.scroll-table {
-  user-select: none;
-  width: 100%;
-  height: 90vh !important;
-  overflow-y: scroll;
-}
-/* ///////// */
 .order-to-way {
 }
 

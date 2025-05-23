@@ -56,17 +56,19 @@
         :placeholder="$t('orderToWay.table.search.placeholder')"
         class="order-to-way-table__search"
         @enter="handleSearch"
+        @choosed="handleSearch"
       />
     </template>
 
     <template #body>
       <template v-for="(material, idx) in state.orders" :key="material.id">
         <OrderToWayTooltip :item="material.item">
-          <template #default="{ handleMouseLeave, handleMouseDown }">
+          <template #default="{ handleMouseLeave, handleMouseEnter }">
             <YTableRowNew
               class="order-to-way-table__row"
-              @click="handleMouseDown"
+              @mouseenter="handleMouseEnter"
               @mouseleave="handleMouseLeave"
+              @click="handleCheckout(!material.isSelected, material)"
             >
               <YTableTd class="order-to-way-table__td" @click.stop>
                 <div class="order-to-way-table__wrapper">

@@ -17,43 +17,51 @@
     <template #hint>
       <table class="order-to-way-tooltip__table">
         <thead class="order-to-way-tooltip__head">
-          <th class="order-to-way-tooltip__th">
-            {{ $t('orderToWay.table.tooltip.table.headers.designation') }}
-          </th>
+          <tr>
+            <th
+              class="order-to-way-tooltip__th order-to-way-tooltip__th_designation"
+            >
+              {{ $t('orderToWay.table.tooltip.table.headers.designation') }}
+            </th>
 
-          <th class="order-to-way-tooltip__th">
-            {{ $t('orderToWay.table.tooltip.table.headers.name') }}
-          </th>
+            <th class="order-to-way-tooltip__th order-to-way-tooltip__th_name">
+              {{ $t('orderToWay.table.tooltip.table.headers.name') }}
+            </th>
 
-          <th class="order-to-way-tooltip__th">
-            {{ $t('orderToWay.table.tooltip.table.headers.count') }}
-          </th>
+            <th class="order-to-way-tooltip__th order-to-way-tooltip__th_count">
+              {{ $t('orderToWay.table.tooltip.table.headers.count') }}
+            </th>
 
-          <th class="order-to-way-tooltip__th">
-            {{ $t('orderToWay.table.tooltip.table.headers.note') }}
-          </th>
+            <th class="order-to-way-tooltip__th order-to-way-tooltip__th_note">
+              {{ $t('orderToWay.table.tooltip.table.headers.note') }}
+            </th>
+          </tr>
         </thead>
 
         <tbody class="order-to-way-tooltip__body">
-          <!-- Обозначение -->
-          <td class="order-to-way-tooltip__td">
-            {{ item.designation }}
-          </td>
+          <tr>
+            <!-- Обозначение -->
+            <td class="order-to-way-tooltip__td">
+              {{ item.designation }}
+            </td>
 
-          <!-- Наименование -->
-          <td class="order-to-way-tooltip__td">
-            {{ item.name }}
-          </td>
+            <!-- Наименование -->
+            <td class="order-to-way-tooltip__td">
+              {{ item.name }}
+            </td>
 
-          <!-- Кол-во -->
-          <td class="order-to-way-tooltip__td">
-            {{ item.shipments_kolvo }}
-          </td>
+            <!-- Кол-во -->
+            <td
+              class="order-to-way-tooltip__td order-to-way-tooltip__td_center"
+            >
+              {{ item.count_shipments }}
+            </td>
 
-          <!-- Примечание -->
-          <td class="order-to-way-tooltip__td">
-            {{ item.description || '-' }}
-          </td>
+            <!-- Примечание -->
+            <td class="order-to-way-tooltip__td">
+              {{ item.description || '-' }}
+            </td>
+          </tr>
         </tbody>
       </table>
     </template>
@@ -97,6 +105,7 @@ table.order-to-way-tooltip__table {
 
 .order-to-way-tooltip__th,
 .order-to-way-tooltip__td {
+  hyphens: auto;
   border: none;
   border-left: 0.5px solid var(--white);
 }
@@ -119,6 +128,23 @@ table.order-to-way-tooltip__table {
   background-color: var(--black2);
 }
 
-.order-to-way-tooltip__td {
+.order-to-way-tooltip__th_designation {
+  width: 160px;
+}
+
+.order-to-way-tooltip__th_name {
+  width: 217px;
+}
+
+.order-to-way-tooltip__th_count {
+  width: 80px;
+}
+
+.order-to-way-tooltip__th_note {
+  width: 130px;
+}
+
+.order-to-way-tooltip__td_center {
+  text-align: center;
 }
 </style>

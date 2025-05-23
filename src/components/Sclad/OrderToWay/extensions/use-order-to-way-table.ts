@@ -3,7 +3,7 @@ import {
   IOrderToWayTableOrder,
   TOrderToWayTableOrder,
   TOrderToWayTableOrderColor,
-  TOrderToWayTooltip
+  IOrderToWayTooltip
 } from '@/components/Sclad/OrderToWay/interface';
 import useCalendar from '@/extensions/use-calendar';
 import useTransate from '@/extensions/use-translate';
@@ -245,12 +245,18 @@ const useOrderToWayTable = (options?: IExtenstionOptions) => {
     }
   };
 
-  const getItem = (order: ModelStockOrder): TOrderToWayTooltip | null => {
+  const getItem = (order: ModelStockOrder): IOrderToWayTooltip | null => {
     if (order.items?.length) {
       const item = order.items[0];
-      if (item.detal) return item.detal;
-      if (item.cbed) return item.cbed;
-      if (item.product) return item.product;
+
+      let result: IOrderToWayTooltip = {};
+
+      if (item.detal) result = item.detal;
+      if (item.cbed) result = item.cbed;
+      if (item.product) result = item.product;
+
+      result.count_shipments = item.count_shipments;
+      return result;
     }
 
     return null;

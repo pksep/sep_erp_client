@@ -26,23 +26,25 @@ export interface IOrderToWayTableOrder extends ModelStockOrder {
   typeColor: TOrderToWayTableOrderColor;
   name: string;
   sum: string;
-  item: TOrderToWayTooltip | null;
+  item: IOrderToWayTooltip | null;
 }
 
-export type TOrderToWayTooltip =
-  | Pick<
+export interface IOrderToWayTooltip
+  extends Pick<
       ModelDetal,
       'designation' | 'id' | 'name' | 'shipments_kolvo' | 'description'
-    >
-  | Pick<
+    >,
+    Pick<
       ModelProduct,
       'designation' | 'id' | 'name' | 'shipments_kolvo' | 'description'
-    >
-  | Pick<
+    >,
+    Pick<
       ModelCbed,
       'designation' | 'id' | 'name' | 'shipments_kolvo' | 'description'
-    >;
+    > {
+  count_shipments: number;
+}
 
 export interface IOrderToWayTooltipProps {
-  item: TOrderToWayTooltip | null;
+  item: IOrderToWayTooltip | null;
 }
