@@ -31,7 +31,7 @@
           :placeholder="props.keySearchText"
           show-history
           data-testid="OstatkiPCBDTable-SearchInput"
-          @keyup.enter="search"
+          @enter="search"
         />
       </template>
       <template #body>
