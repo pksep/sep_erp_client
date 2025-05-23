@@ -412,7 +412,7 @@
     <ModalHistoryAction
       v-if="state.historyShow"
       :open="state.historyShow"
-      :object-id="props.techProcessId"
+      :entity-id="props.techProcessId"
       @close="state.historyShow = false"
       :type="ActionEntityTypes.tech_process"
       :name="[]"

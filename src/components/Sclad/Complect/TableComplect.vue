@@ -489,7 +489,7 @@
         v-if="state.actionModalKey && state.selectedAssemblyToShowHistory?.id"
         :key="state.actionModalKey"
         :type="ActionEntityTypes.assembly_kit"
-        :object_id="state.selectedAssemblyToShowHistory?.id"
+        :entity-id="state.selectedAssemblyToShowHistory?.id"
         :name="[]"
         data-testid="ModalShipments-ShipmentDetails-ModalHistoryAction"
       />

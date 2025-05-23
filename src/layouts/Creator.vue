@@ -294,7 +294,7 @@
       :key="state.parametrs.historyKey"
       :type="props.is"
       :open="state.parametrs.historyModal"
-      :object-id="state.obj.id"
+      :entity-id="state.obj.id"
       :name="state.parametrs.historyActionName"
       :data-testid="`${props.dataTestid}-ModalHistoryAction`"
     />

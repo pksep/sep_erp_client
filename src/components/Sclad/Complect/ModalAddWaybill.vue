@@ -1924,7 +1924,7 @@
       :key="state.actionModalKey"
       :open="Boolean(state.actionModalKey)"
       :type="ActionEntityTypes.ass"
-      :object-id="state.ass.id"
+      :entity-id="state.ass.id"
       :name="`${state.ass?.cbed?.name ? '\n Наименование: ' + state.ass?.cbed?.name : ''} ${state.ass?.cbed?.designation ? '\n Обозначение: ' + state.ass?.cbed?.designation : ''} `"
       data-testid="ModalAddWaybill-modalHistoryAction"
     />
