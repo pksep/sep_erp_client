@@ -15,7 +15,7 @@
           <th
             class="table-yui-kit__th colored"
             width="10%"
-            data-testid="TableSpecification-Thead-TableRow"
+            data-testid="TableSpecification-Thead-Number"
           >
             №
           </th>

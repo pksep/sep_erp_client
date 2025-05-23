@@ -1,6 +1,9 @@
 <template>
-  <div class="add-order-component">
-    <h3 v-if="!Number(route.params.parent)">
+  <div class="add-order-component" :data-testid="props.dataTestid">
+    <h3
+      v-if="!Number(route.params.parent)"
+      :data-testid="`${props.dataTestid}-EditTitle`"
+    >
       {{
         route.params?.edit === 'true'
           ? 'Редактирование заказа '
@@ -8,88 +11,164 @@
       }}
       {{ state.numberOrder }}
     </h3>
-    <h3 v-else>
+    <h3 v-else :data-testid="`${props.dataTestid}-AddTitle`">
       Добавить позицию к заказу {{ state.parentShipment?.number_order }}
     </h3>
-    <div>
-      <div class="add-order-component__info">
-        <div class="add-order-component__info__left">
-          <div class="add-order-component__info__left__header">
-            <div>
-              <label>Количество:</label>
+    <div :data-testid="`${props.dataTestid}-AddOrderComponenets`">
+      <div
+        class="add-order-component__info"
+        :data-testid="`${props.dataTestid}-AddOrderComponenets-Info`"
+      >
+        <div
+          class="add-order-component__info__left"
+          :data-testid="`${props.dataTestid}-AddOrderComponenets-Left`"
+        >
+          <div
+            class="add-order-component__info__left__header"
+            :data-testid="`${props.dataTestid}-AddOrderComponenets-Header`"
+          >
+            <div
+              :data-testid="`${props.dataTestid}-AddOrderComponenets-Quantity`"
+            >
+              <label :data-testid="`${props.dataTestid}-Quantity-Label`"
+                >Количество:</label
+              >
               <YInputNumber
                 class="add-order-component__input initial"
                 :min="1"
                 v-model="state.kol"
+                :data-testid="`${props.dataTestid}-Quantity-InputNumber`"
               />
 
-              <label for="bron">Выделить в поиске</label>
-              <YCheckbox id="bron" v-model="state.bron" />
+              <label
+                for="bron"
+                :data-testid="`${props.dataTestid}-Quantity-Highlight`"
+                >Выделить в поиске</label
+              >
+              <YCheckbox
+                id="bron"
+                v-model="state.bron"
+                :data-testid="`${props.dataTestid}-Quantity-Checkbox`"
+              />
             </div>
 
-            <div>
-              <label>Дата заказа:</label>
+            <div :data-testid="`${props.dataTestid}-DateOrder`">
+              <label :data-testid="`${props.dataTestid}-DateOrder-Label`"
+                >Дата заказа:</label
+              >
               <YCalendar
                 @change="changeDatePicter"
                 :set-date="state.date_order"
+                :data-testid="`${props.dataTestid}-DateOrder-Calendar`"
               />
-              <label>Дата план. отгрузки:</label>
+              <label :data-testid="`${props.dataTestid}-DateShippingPlan`"
+                >Дата план. отгрузки:</label
+              >
               <YCalendar
                 @change="changeDateShipments"
                 :set-date="state.date_shipments"
+                :data-testid="`${props.dataTestid}-DateShippingPlan-Calendar`"
               />
-              <label>Дата по срочности:</label>
+              <label :data-testid="`${props.dataTestid}-DateByUrgency-Label`"
+                >Дата по срочности:</label
+              >
               <YCalendar
                 @change="changeDateByUrgency"
                 :set-date="state.date_by_urgency"
+                :data-testid="`${props.dataTestid}-DateByUrgency-Calendar`"
               />
             </div>
           </div>
 
-          <div class="add-order-component__info__left__content">
-            <div class="complectaion_block">
+          <div
+            class="add-order-component__info__left__content"
+            :data-testid="`${props.dataTestid}-LeftContent`"
+          >
+            <div
+              class="complectaion_block"
+              :data-testid="`${props.dataTestid}-LeftContent-ComplectaionBlock`"
+            >
               <ShipmentComplect
                 :select-product="state.selectedProduct"
                 :kol="state.kol"
                 in-editor
+                :data-testid="`${props.dataTestid}-ShipmentComplect`"
               />
             </div>
-            <div class="file_content">
-              <h3>Медиа файлы</h3>
-              <AttachFileComponent v-model="state.documentsData" editable />
+            <div
+              class="file_content"
+              :data-testid="`${props.dataTestid}-FileContent`"
+            >
+              <h3 :data-testid="`${props.dataTestid}-MediaFile`">
+                Медиа файлы
+              </h3>
+              <AttachFileComponent
+                :data-testid="`${props.dataTestid}-MediaFile`"
+                v-model="state.documentsData"
+                editable
+              />
             </div>
           </div>
         </div>
 
-        <div class="add-order-component__info__right">
-          <div class="attachments-section">
+        <div
+          class="add-order-component__info__right"
+          :data-testid="`${props.dataTestid}-RightContent`"
+        >
+          <div
+            class="attachments-section"
+            :data-testid="`${props.dataTestid}-RightContent-AttachmentsSection`"
+          >
             <div
               :class="{
                 'attachments-item': true,
                 'attachments-empty': !state.selectedProduct
               }"
+              :data-testid="`${props.dataTestid}-RightContent-AttachmentsSection`"
             >
-              <span class="title">Изделие:</span>
+              <span
+                class="title"
+                :data-testid="`${props.dataTestid}-Product-Title`"
+                >Изделие:</span
+              >
               <YTooltip
                 position="top-center"
                 hint="Кастомное изделие"
                 v-if="state.selectedProduct?.is_custom"
+                :data-testid="`${props.dataTestid}-Product-Tooltip`"
               >
-                <div class="custom-icon">КИ</div>
+                <div
+                  class="custom-icon"
+                  :data-testid="`${props.dataTestid}-Product-Ki`"
+                >
+                  КИ
+                </div>
               </YTooltip>
-              <div class="attachments-value">
+              <div
+                class="attachments-value"
+                :data-testid="`${props.dataTestid}-AttachmentsValue`"
+              >
                 <span
                   v-if="!!state.selectedProduct"
                   class="link"
                   @click="state.openModalProduct = true"
+                  :data-testid="`${props.dataTestid}-AttachmentsValue-Link`"
                   >{{ state.selectedProduct?.name }}</span
                 >
-                <div class="attachments-buttons">
-                  <YButton @click="openProductsModal">Выбрать</YButton>
+                <div
+                  class="attachments-buttons"
+                  :data-testid="`${props.dataTestid}-AttachmentsButtons-Wrapper`"
+                >
+                  <YButton
+                    @click="openProductsModal"
+                    :data-testid="`${props.dataTestid}-AttachmentsButtons-Select`"
+                    >Выбрать</YButton
+                  >
                   <YButton
                     class="attachments-buttons__button"
                     @click="copyProduct"
                     :disabled="!state.selectedProduct"
+                    :data-testid="`${props.dataTestid}-AttachmentsButtons-CopyProduct`"
                   >
                     <template #left-icon>
                       <YIcon width="16" height="16" name="plus16" />
@@ -104,17 +183,33 @@
                 'attachments-item': true,
                 'attachments-empty': !state.selectedCompany
               }"
+              :data-testid="`${props.dataTestid}-Buyer`"
             >
-              <span class="title">Покупатель:</span>
-              <div class="attachments-value">
+              <span
+                class="title"
+                :data-testid="`${props.dataTestid}-Buyer-Title`"
+                >Покупатель:</span
+              >
+              <div
+                class="attachments-value"
+                :data-testid="`${props.dataTestid}-Buyer-AttachmentValue`"
+              >
                 <span
                   v-if="!!state.selectedCompany"
                   class="link"
+                  :data-testid="`${props.dataTestid}-Buyer-SelectedCompany`"
                   @click="state.openModalBuyer = true"
                   >{{ state.selectedCompany?.name }}</span
                 >
-                <div class="attachments-buttons">
-                  <YButton @click="openBuyersModal">Выбрать</YButton>
+                <div
+                  class="attachments-buttons"
+                  :data-testid="`${props.dataTestid}-Buyer-AttachmentsButtons`"
+                >
+                  <YButton
+                    @click="openBuyersModal"
+                    :data-testid="`${props.dataTestid}-OpenBuyersButton`"
+                    >Выбрать</YButton
+                  >
                 </div>
               </div>
             </div>
@@ -124,19 +219,39 @@
                 'attachments-empty': !state.base
               }"
               style="height: 18px"
+              :data-testid="`${props.dataTestid}-Base`"
             >
-              <span class="title">Основание:</span>
-              <span class="title" v-if="!state.base">-</span>
-              <span v-else class="link" @click="handleOpenModalDocument">{{
-                toShortText(state.base)
-              }}</span>
+              <span
+                class="title"
+                :data-testid="`${props.dataTestid}-Base-Title`"
+                >Основание:</span
+              >
+              <span
+                class="title"
+                v-if="!state.base"
+                :data-testid="`${props.dataTestid}-Base-Empty`"
+                >-</span
+              >
+              <span
+                v-else
+                class="link"
+                @click="handleOpenModalDocument"
+                :data-testid="`${props.dataTestid}-Base-HandleOpenModalDocument`"
+                >{{ toShortText(state.base) }}</span
+              >
             </div>
           </div>
-          <div class="description-section">
-            <h3>Примечание</h3>
+          <div
+            class="description-section"
+            :data-testid="`${props.dataTestid}-Description`"
+          >
+            <h3 :data-testid="`${props.dataTestid}-Description-Title`">
+              Примечание
+            </h3>
             <YTextarea
               maxlength="250"
               v-model="state.description"
+              :data-testid="`${props.dataTestid}-Description-Textarea`"
               class="initial description-section__textarea"
               placeholder="Введите Примечание"
             />
@@ -145,6 +260,7 @@
             :disabled="route.params.edit !== 'true'"
             class="history-btn"
             type="outline"
+            :data-testid="`${props.dataTestid}-HistoryChanges`"
             @click="state.historyModal = true"
             >История изменений</YButton
           >
@@ -156,10 +272,19 @@
           state.childrens && state.childrens.length && state.getOneShipments?.id
         "
         class="table-section"
+        :data-testid="`${props.dataTestid}-TableSection`"
       >
-        <div>
-          <h4>Позиции по Счету:</h4>
-          <ShipmentsTable :shipments="state.childrens" in-modal />
+        <div
+          :data-testid="`${props.dataTestid}-TableSection-PositionInAccount`"
+        >
+          <h4 :data-testid="`${props.dataTestid}-PositionInAccount-Title`">
+            Позиции по Счету:
+          </h4>
+          <ShipmentsTable
+            :shipments="state.childrens"
+            in-modal
+            :data-testid="`${props.dataTestid}-PositionInAccount-ShipmentsTable`"
+          />
         </div>
       </div>
 
@@ -172,12 +297,14 @@
         "
         :name="state.numberOrder"
         @print="printPage"
+        :data-testid="`${props.dataTestid}-ButtonSaveAndCancel`"
         :parent-id="state.shipIdForChildren"
       />
 
       <ModalProduct
         v-if="state.openModalProduct"
         :id="state.selectedProduct?.id"
+        :data-testid="`${props.dataTestid}-ModalProduct`"
         @unmount="state.openModalProduct = false"
       />
 
@@ -185,6 +312,7 @@
         v-if="state.showProduct"
         @change="unmount_product"
         @unmount="state.showProduct = false"
+        :data-testid="`${props.dataTestid}-ModalListProduct`"
         :default-product="state.selectedProduct"
       />
 
@@ -193,12 +321,14 @@
         @change="unmount_buyer"
         @unmount="state.showBuyersModal = false"
         :default-buyer="state.selectedCompany"
+        :data-testid="`${props.dataTestid}-ModalListBuyer`"
       />
 
       <ModalCompany
         v-if="state.openModalBuyer"
         :id="state.selectedCompany?.id"
         @close="state.openModalBuyer = false"
+        :data-testid="`${props.dataTestid}-ModalCompany`"
         view-only
       />
 
@@ -206,6 +336,7 @@
         v-if="state.openModalBase"
         :parametrs="state.baseFile"
         @unmount="state.openModalBase = false"
+        :data-testid="`${props.dataTestid}-ModalOpenFile`"
       />
 
       <ModalHistoryAction
@@ -214,15 +345,17 @@
         :type="ActionEntityTypes.shipment"
         :object-id="state.getOneShipments?.id"
         :name="state.historyActionName"
+        :data-testid="`${props.dataTestid}-ModalHistoryAction`"
       />
 
       <PrintComplect
         v-if="state.tablebody"
         :shipments="state.getOneShipments"
         @unmount_print="unmount_print"
+        :data-testid="`${props.dataTestid}-ModalPrintComplect`"
       />
     </div>
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
   </div>
 </template>
 <script setup lang="ts">
@@ -258,6 +391,7 @@ import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import PrintComplect from '@/components/IssueShipment/PrintComplect.vue';
 import Loader from '@/UI/Loader.vue';
+import type { IDataTestidProp } from '@/utils/types/types';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();
@@ -265,6 +399,10 @@ const companyStore = useCompanyStore();
 const authStore = useAuthStore();
 const route = useRoute();
 const router = useRouter();
+
+const props = withDefaults(defineProps<IDataTestidProp>(), {
+  dataTestid: 'AddOrder'
+});
 
 const state = reactive({
   showProduct: false,
@@ -804,8 +942,6 @@ onMounted(async () => {
             font-weight: 400;
             font-size: 14px;
             line-height: 16.94px;
-            color: var(--blue1);
-            cursor: pointer;
             text-decoration: underline;
           }
         }

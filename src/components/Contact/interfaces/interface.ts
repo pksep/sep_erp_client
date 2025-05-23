@@ -1,24 +1,26 @@
-export interface IModalContact {
+import type { IDataTestidProp } from '@/utils/types/types';
+
+export interface IModalContact extends IDataTestidProp {
   id?: number;
 }
 
-export interface IRequisiteTable {
+export interface IRequisiteTable extends IDataTestidProp {
   editable?: boolean;
   requiredCountRequisites?: number;
 }
 
-export interface IAttachFileComponent {
+export interface IAttachFileComponent extends IDataTestidProp {
   editable?: boolean;
 }
 
-export interface IAttachContactComponent {
+export interface IAttachContactComponent extends IDataTestidProp {
   editable?: boolean;
 }
 
-export interface ISelectAttachmentComponent {
+export interface ISelectAttachmentComponent extends IDataTestidProp {
   editable?: boolean;
 }
 
-export interface ISelectContactTableProps {
+export interface ISelectContactTableProps extends IDataTestidProp {
   selectedContacts: any[];
 }

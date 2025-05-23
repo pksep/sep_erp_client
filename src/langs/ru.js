@@ -14,6 +14,15 @@ export default {
     },
     profile: 'Мой профиль'
   },
+  creator: {
+    informationButton: {
+      techProcess: 'Технологический процесс',
+      costPrice: 'Себестоимость',
+      changeHistory: 'История изменений',
+      accessory: 'Принадлежность',
+      publication: 'Публикация'
+    }
+  },
   roles: {
     title: {
       base: 'Базы',
@@ -57,7 +66,8 @@ export default {
     planRequirements: 'Потребности на план',
     metalworkingEquipment: 'Комплектация Металлообработки',
     assemblyAndProduct: 'Комплектация Сборок и Изделий',
-    onlineBoard: 'Онлайн табло'
+    onlineBoard: 'Онлайн табло',
+    onlineBoardProduction: 'Онлайн табло по ПЗ'
   },
   settings: {
     staff: 'Сотрудники',
@@ -254,5 +264,32 @@ export default {
     [MonthEnum.october]: 'Октябрь',
     [MonthEnum.november]: 'Ноябрь',
     [MonthEnum.december]: 'Декабрь'
+  },
+  orderFilter: {
+    title: 'Фильтр по заказу',
+    chips: {
+      shipment: 'Задачи на отгрузку',
+      storage: 'Заказы склада'
+    },
+    table: {
+      headers: {
+        order: 'Заказ покупателя из задач на отгрузку',
+        storage: 'Заказ склада',
+        urgentDate: 'Дата по сроч-ти',
+        planeDate: 'Дата плановой отгрузки'
+      },
+      placeholder: {
+        search: 'Поиск по номеру заказа'
+      }
+    },
+    tooltip: {
+      resetLabel: 'Сначала нужно выбрать позицию',
+      table: {
+        headers: {
+          product: 'Изделие',
+          buyer: 'Покупатель'
+        }
+      }
+    }
   }
 };

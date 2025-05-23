@@ -111,6 +111,7 @@
         :key="state.modalProductionTaskKey"
         :data-testid="`ProductionTask-ModalOneProductionTask${state.selectProductionTaskId}`"
       />
+
       <ModalSelectProductionType
         :key="state.keyModalProductionType"
         v-if="state.keyModalProductionType"

@@ -141,6 +141,7 @@
     <Loader v-if="state.loader" />
     <ModalHistoryAction
       v-if="state.modals.historyModal"
+      :open="state.modals.historyModal"
       @close="state.modals.historyModal = false"
       :type="props.is"
       :object-id="state.obj.id"
@@ -602,5 +603,9 @@ onMounted(async () => {
 
 :global(.dnd-yui-kit) {
   --background: #f8f9fd !important;
+}
+
+:deep(fieldset.editor__parameters__input .input-yui-kit__input) {
+  font-size: 16px;
 }
 </style>

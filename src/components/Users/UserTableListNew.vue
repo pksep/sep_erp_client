@@ -1,13 +1,12 @@
 <template>
-  <YTable
+  <YTableNew
     class="user-table-list-new"
     :class="$attrs.class"
     @unmount-scroll="unmountsScroll"
-    @unmount-intersection="unmountsIntersection"
     is-show-vertical-scroll
   >
     <template #head>
-      <YHeadTableRow class="user-table-list-new__head-row">
+      <YHeadTableRowNew class="user-table-list-new__head-row">
         <YTableTh class="user-table-list-new__th user-table-list-new__cell">
           {{ $t('staff.table.headers.tabel') }}
         </YTableTh>
@@ -19,7 +18,7 @@
         <YTableTh class="user-table-list-new__th user-table-list-new__cell">
           {{ $t('staff.table.headers.fullName') }}
         </YTableTh>
-      </YHeadTableRow>
+      </YHeadTableRowNew>
     </template>
 
     <template #search>
@@ -27,11 +26,12 @@
         v-model="state.searchStr"
         class="user-table-list-new__search"
         placeholder="Поиск по табельному номеру или ФИО"
+        show-history
       />
     </template>
 
     <template #body>
-      <YTableRow
+      <YTableRowNew
         v-for="user in users"
         :key="user.id"
         class="user-table-list-new__row"
@@ -51,9 +51,9 @@
         <YTableTd class="user-table-list-new__td user-table-list-new__cell">
           {{ user.initial }}
         </YTableTd>
-      </YTableRow>
+      </YTableRowNew>
     </template>
-  </YTable>
+  </YTableNew>
 </template>
 
 <script setup lang="ts">
@@ -83,10 +83,6 @@ const state = reactive<{
 
 const unmountsScroll = (e: Event): void => {
   emit('unmount-scroll', e);
-};
-
-const unmountsIntersection = (): void => {
-  emit('unmount-intersaction');
 };
 
 const unmountsChooseUser = (id: number): void => {
@@ -127,22 +123,28 @@ watch(
 .user-table-list-new .user-table-list-new__th {
   line-height: 100%;
   word-wrap: break-word;
+  --th-vertical-padding: 26px;
   --th-horizontal-padding: 2px;
 }
 
 .user-table-list-new__cell:first-child {
-  width: 19.858156028%;
+  width: 80px;
 }
 
 .user-table-list-new__cell:nth-child(2) {
-  width: 33.687943262%;
+  width: 135px;
 }
 
 .user-table-list-new__cell:nth-child(3) {
-  width: 46.453900709%;
+  width: 186px;
 }
 
 .user-table-list-new__search {
+  max-height: 40px;
+}
+
+:deep(.table__search-th) {
+  --th-vertical-padding: 4.5px;
 }
 
 .user-table-list-new__row {

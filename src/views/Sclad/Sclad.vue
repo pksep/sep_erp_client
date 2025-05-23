@@ -302,6 +302,13 @@
           >
             {{ $tt('sclad.onlineBoard') }}
           </div>
+          <div
+            class="type-operation"
+            @click="router.push({ path: '/board/production' })"
+            data-testid="Sclad-onlineBoardLink"
+          >
+            {{ $tt('sclad.onlineBoardProduction') }}
+          </div>
         </div>
       </div>
     </div>

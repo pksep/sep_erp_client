@@ -89,7 +89,8 @@ export default {
     planRequirements: 'Plan requirements',
     metalworkingEquipment: 'Metalworking equipment',
     assemblyAndProduct: 'Assembly and Product kitting',
-    onlineBoard: 'Онлайн табло'
+    onlineBoard: 'Online board',
+    onlineBoardProduction: 'Online board production'
   },
   settings: {
     staff: 'Staff',
@@ -253,5 +254,32 @@ export default {
     [MonthEnum.october]: 'October',
     [MonthEnum.november]: 'November',
     [MonthEnum.december]: 'December'
+  },
+  orderFilter: {
+    title: 'Orders filter',
+    chips: {
+      shipment: 'Shipment tasks',
+      storage: 'Warehouse orders'
+    },
+    table: {
+      headers: {
+        order: 'Customer order from the shipment task',
+        urgentDate: 'Date by urgency',
+        storage: 'Warehouse order',
+        planeDate: 'Scheduled shipment date'
+      },
+      placeholder: {
+        search: 'Поиск по номеру заказа'
+      }
+    },
+    tooltip: {
+      resetLabel: 'First you need to choose a position',
+      table: {
+        headers: {
+          product: 'Product',
+          buyer: 'Buyer'
+        }
+      }
+    }
   }
 };

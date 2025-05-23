@@ -12,9 +12,10 @@ type listItem = {
 };
 
 export interface IYModal {
-  open?: boolean;
+  open: boolean;
   width?: string;
   height?: string;
+  animateType?: string;
 }
 
 export interface IModalConfirm extends IYModal {
@@ -127,22 +128,23 @@ export interface ISelectObjectProps extends IDataTestidProp {
   isShowDetal?: boolean;
 }
 
-export interface IBanDialogProps {
+export interface IBanDialogProps extends IDataTestidProp {
   dialogOpen: boolean;
   name?: string;
   actionWord?: string;
 }
 
-export interface IFilterProps {
+export interface IFilterProps extends IDataTestidProp {
   disableSortByOwn?: boolean;
   label?: string;
+  addFilterByDiscontinued?: boolean;
 }
 
 export interface IPushNotificationProps {
   isNotApp?: boolean;
 }
 
-export interface IFilterOrders {
+export interface IFilterOrders extends IDataTestidProp {
   type?: EnumCompanyType[];
   label?: string;
 }
@@ -165,7 +167,7 @@ export interface IFilterTypeProps {
   showClearButton?: boolean;
 }
 
-export interface IFilterSelectProps {
+export interface IFilterSelectProps extends IDataTestidProp {
   title: string;
   selectedLabel: string | null;
   isOpenModal?: boolean;

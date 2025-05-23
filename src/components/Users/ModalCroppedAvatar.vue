@@ -1,7 +1,6 @@
 <template>
   <YModal
     v-bind="props"
-    :open="state.openModal"
     class="modal-cropped-avatar"
     :data-testId="`ModalCroppedAvatar-${id}`"
     @close="closeModal"
@@ -174,7 +173,7 @@ onUnmounted(() => {
 });
 
 onMounted(() => {
-  state.openModal = true;
+  state.openModal = props.open;
 });
 </script>
 

@@ -1,10 +1,14 @@
 <template>
-  <div>
-    <div class="shipments_filter">
+  <section :data-testid="props.dataTestid">
+    <div
+      class="shipments_filter"
+      :data-testid="`${props.dataTestid}-ShipmentsFilter`"
+    >
       <YCalendar
         is-range
         @change="unmountDatepickerRange"
         :range="state.rangeToTable"
+        :data-testid="`${props.dataTestid}-Calendar`"
       />
       <FilterType
         :selected-values="state.status"
@@ -12,6 +16,7 @@
         is="statusType"
         @change="unmountSortStatus"
         :max-show-count="1"
+        :data-testid="`${props.dataTestid}-FilterType`"
       />
       <FilterSelect
         title="Покупатели: "
@@ -19,16 +24,25 @@
         :is-open-modal="state.showBuyersModal"
         @click="state.showBuyersModal = true"
         @clear="clearSelectedBuyer"
+        :data-testid="`${props.dataTestid}-FilterSelect`"
       />
-      <YButton @click="clearAllFilters" pill :disabled="state.isClearDisabled"
+      <YButton
+        @click="clearAllFilters"
+        pill
+        :disabled="state.isClearDisabled"
+        :data-testid="`${props.dataTestid}-Clear`"
         >Сбросить</YButton
       >
     </div>
-    <div class="shipments_block">
+    <div
+      class="shipments_block"
+      :data-testid="`${props.dataTestid}-ShipmentsBlock`"
+    >
       <ShipmentsTable
         :isShowPlus="props.isShowPlus"
         :isShowKitRemnants="props.isShowKitRemnants"
         ref="shipmentsTableRef"
+        :data-testid="`${props.dataTestid}-ShipmentsTable`"
         :range="state.rangeToTable"
         :is_print="props.is_print"
         :shipmentStatus="state.status"
@@ -44,10 +58,11 @@
       :default-buyer="state.selectedBuyer"
       @unmount="state.showBuyersModal = false"
       @change="selectBuyer"
+      :data-testid="`${props.dataTestid}-ModalListBuyer`"
     />
 
-    <Loader v-if="state.loader" />
-  </div>
+    <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
+  </section>
 </template>
 
 <script setup lang="ts">

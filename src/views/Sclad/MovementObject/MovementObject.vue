@@ -13,6 +13,7 @@
     >
       <DatePicterRange
         data-testid="MovementObject-MovementObject-DatePicterRange"
+        @unmount="unmountDate"
       />
     </div>
     <table
@@ -120,6 +121,7 @@ import DatePicterRange from '@/UI/DatePicterRange';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
 import { reactive, computed } from 'vue';
 import { useMovementObjectStore } from '@/stores/movement-object';
+import { getDateForRequest } from '@/utils/date/get-date-for-request';
 
 const movementObjectStore = useMovementObjectStore();
 const state = reactive({
@@ -129,8 +131,42 @@ const state = reactive({
   key_up_coming: null,
   movementObjectsHistory: computed(
     () => movementObjectStore.movementObjectsHistory
-  )
+  ),
+  type: null,
+  obj: null,
+  range: null
 });
+
+const unmountDate = async range => {
+  state.range = range;
+  if (state.obj) {
+    await fetchHistory();
+  }
+};
+
+const unmount_select_object = async data => {
+  if (!data) return false;
+  const { select_type, obj } = data;
+  state.type = select_type;
+  state.obj = obj;
+  await fetchHistory();
+};
+
+const fetchHistory = async () => {
+  if (!state.obj) return;
+  state.loader = true;
+
+  const startDate = getDateForRequest(state.range?.start || '1970-01-01');
+  const endDate = getDateForRequest(state.range?.end || '2100-12-31');
+
+  state.range = await movementObjectStore.fetchOneObjectHistory({
+    type: state.type,
+    id: state.obj.id,
+    startDate,
+    endDate
+  });
+  state.loader = false;
+};
 
 const openComing = hist => {
   const { waybill_id } = hist;
@@ -138,18 +174,6 @@ const openComing = hist => {
 
   state.waybill_id = waybill_id;
   state.key_up_coming = random(1, 999);
-};
-
-const unmount_select_object = async data => {
-  if (!data) return false;
-  const { select_type, obj } = data;
-
-  state.loader = true;
-  await movementObjectStore.fetchOneObjectHistory({
-    type: select_type,
-    object_id: obj.id
-  });
-  state.loader = false;
 };
 </script>
 

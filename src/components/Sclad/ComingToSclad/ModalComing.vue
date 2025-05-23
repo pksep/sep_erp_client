@@ -742,10 +742,6 @@ const unmountChangeKolMetallworking = (data: {
 
   if (!newVal || newVal > data.maxValue) {
     target.value = `${data.maxValue}`;
-    showMessage(
-      '',
-      `Максимальное количество к оприходыванию - ${data.maxValue}`
-    );
   } else {
     state.getMetaloworkings[data.index].kol = newVal;
   }
@@ -935,7 +931,12 @@ const pushToServer = async () => {
   state.formData.append('typeComing', state.typeComing);
 
   state.loader = true;
-  await waybillsStore.fetchPushWaybillCreate(state.formData);
+  const res = await waybillsStore.fetchPushWaybillCreate(state.formData);
+
+  if (res) {
+    showMessage('', 'Приход создан', 's');
+  }
+
   state.loader = false;
 
   destroyModalF();

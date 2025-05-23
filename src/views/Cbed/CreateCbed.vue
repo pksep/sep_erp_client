@@ -18,13 +18,19 @@ import { useRouter } from 'vue-router';
 const cbedStore = useCbedStore();
 const router = useRouter();
 
-const saveCbed = async (formData: FormData): Promise<void> => {
+const saveCbed = async (
+  formData: FormData,
+  done: () => void
+): Promise<void> => {
   const res = await cbedStore.createNewCbEd(formData);
 
-  setTimeout(() => {
-    router.push({
-      path: `/cbed/edit/false/${res.id}`
-    });
-  }, 1000);
+  if (res) {
+    done();
+    setTimeout(() => {
+      router.push({
+        path: `/cbed/edit/false/${res.id}`
+      });
+    }, 1000);
+  }
 };
 </script>

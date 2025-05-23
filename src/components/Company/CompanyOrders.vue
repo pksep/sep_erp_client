@@ -1,37 +1,109 @@
 <template>
-  <div class="company_orders">
-    <h4>Поставки/покупки</h4>
-    <FilterOrders :type="props.type" />
-    <FilterType label="" title="Статус:" is="statusType" :max-show-count="1" />
-    <div>
-      <div class="table-yui-kit__border table-yui-kit-with-scroll">
-        <table class="table-yui-kit">
-          <thead class="table-yui-kit__thead table-file-head">
-            <tr class="table-yui-kit__tr">
-              <th class="table-yui-kit__th colored center" width="70">№</th>
-              <th class="table-yui-kit__th colored" width="140">номер счета</th>
-              <th class="table-yui-kit__th colored" width="140">
+  <div class="company_orders" :data-testid="props.dataTestid">
+    <h4 :data-testid="`${props.dataTestid}-Title`">Поставки/покупки</h4>
+    <FilterOrders
+      :type="props.type"
+      :data-testid="`${props.dataTestid}-FilterOrders`"
+    />
+    <FilterType
+      label=""
+      title="Статус:"
+      is="statusType"
+      :max-show-count="1"
+      :data-testid="`${props.dataTestid}-FilterType`"
+    />
+    <div :data-testid="`${props.dataTestid}-Wrapper`">
+      <div
+        class="table-yui-kit__border table-yui-kit-with-scroll"
+        :data-testid="`${props.dataTestid}-Table-Border`"
+      >
+        <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
+          <thead
+            class="table-yui-kit__thead table-file-head"
+            :data-testid="`${props.dataTestid}-Table-Thead`"
+          >
+            <tr
+              class="table-yui-kit__tr"
+              :data-testid="`${props.dataTestid}-Thead-TableRow`"
+            >
+              <th
+                class="table-yui-kit__th colored center"
+                width="70"
+                :data-testid="`${props.dataTestid}-Thead-Number`"
+              >
+                №
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                width="140"
+                :data-testid="`${props.dataTestid}-Thead-Number`"
+              >
+                номер счета
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                width="140"
+                :data-testid="`${props.dataTestid}-Thead-DateComing`"
+              >
                 План дата прихода
               </th>
-              <th class="table-yui-kit__th colored" width="135">
+              <th
+                class="table-yui-kit__th colored"
+                width="135"
+                :data-testid="`${props.dataTestid}-Thead-DateOrder`"
+              >
                 Дата заказов
               </th>
-              <th class="table-yui-kit__th colored" width="140">
+              <th
+                class="table-yui-kit__th colored"
+                width="140"
+                :data-testid="`${props.dataTestid}-Thead-Sum`"
+              >
                 Сумма (рубли)
               </th>
-              <th class="table-yui-kit__th colored" width="100">Счет</th>
-              <th class="table-yui-kit__th colored" width="100">
+              <th
+                class="table-yui-kit__th colored"
+                width="100"
+                :data-testid="`${props.dataTestid}-Thead-Check`"
+              >
+                Счет
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                width="100"
+                :data-testid="`${props.dataTestid}-Thead-Count`"
+              >
                 Кол-во позиций
               </th>
-              <th class="table-yui-kit__th colored" width="100">Примечание</th>
-              <th class="table-yui-kit__th colored" width="105">Статус</th>
+              <th
+                class="table-yui-kit__th colored"
+                width="100"
+                :data-testid="`${props.dataTestid}-Thead-Description`"
+              >
+                Примечание
+              </th>
+              <th
+                class="table-yui-kit__th colored"
+                width="105"
+                :data-testid="`${props.dataTestid}-Thead-Status`"
+              >
+                Статус
+              </th>
             </tr>
-            <tr class="table-yui-kit__tr">
+            <tr
+              class="table-yui-kit__tr"
+              :data-testid="`${props.dataTestid}-Search-TableRow`"
+            >
               <td
                 colspan="9"
                 class="table-yui-kit__td table-yui-kit__td-search"
+                :data-testid="`${props.dataTestid}-TableCell-Search`"
               >
-                <YSearch placeholder="Поиск по наименованию" show-history />
+                <YSearch
+                  placeholder="Поиск по наименованию"
+                  show-history
+                  :data-testid="`${props.dataTestid}-TableCell-SearchInput`"
+                />
               </td>
             </tr>
           </thead>
@@ -39,6 +111,7 @@
           <tbody
             class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
             ref="tbodyRef"
+            :data-testid="`${props.dataTestid}-Tbody`"
           ></tbody>
         </table>
       </div>
@@ -53,7 +126,8 @@ import FilterOrders from '@/components/Company/FilterOrders.vue';
 import FilterType from '@/UI/FilterType.vue';
 
 const props = withDefaults(defineProps<IFilterOrders>(), {
-  type: () => [EnumCompanyType.provider, EnumCompanyType.buyer]
+  type: () => [EnumCompanyType.provider, EnumCompanyType.buyer],
+  dataTestid: 'CompanyOrders'
 });
 </script>
 

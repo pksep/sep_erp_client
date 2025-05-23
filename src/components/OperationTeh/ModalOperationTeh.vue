@@ -2,6 +2,7 @@
   <ModalRight
     class="modal-operation-teh"
     width="587px"
+    :open
     data-testId="ModalOperationTeh"
     @unmount-close="handleCancel"
   >
@@ -304,7 +305,7 @@ import {
 import ModalRight from '@/UI/ModalRight.vue';
 import { showMessage } from '@/utils';
 import { OperationTehCutType } from '@/views/Settings/enum';
-import { computed, reactive } from 'vue';
+import { computed, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'ModalOperationTeh'
@@ -326,20 +327,16 @@ const state = reactive<{
   form: IModalOperationTehForm;
 }>({
   form: {
-    auxiliary: Boolean(props.typeOperation?.helperTime),
-    CNC: Boolean(props.typeOperation?.cpu),
-    main: Boolean(props.typeOperation?.mainTime),
-    name: props.typeOperation?.name || '',
-    preparatory: Boolean(props.typeOperation?.preTime),
-    cut: props.typeOperation?.list
-      ? OperationTehCutType.list
-      : props.typeOperation?.square
-        ? OperationTehCutType.square
-        : null,
-    usersId: props.typeOperation?.users.map(user => String(user.id)) || [],
-    metaloworking: Boolean(props.typeOperation?.metaloworking),
-    assembly: Boolean(props.typeOperation?.assembly),
-    sclad: Boolean(props.typeOperation?.sclad)
+    auxiliary: false,
+    CNC: false,
+    main: false,
+    name: '',
+    preparatory: false,
+    cut: null,
+    usersId: [],
+    metaloworking: false,
+    assembly: false,
+    sclad: false
   }
 });
 
@@ -359,6 +356,32 @@ const handleSave = (): void => {
 const handleClickRadio = (value: OperationTehCutType): void => {
   if (state.form.cut === value) state.form.cut = null;
 };
+
+const setForm = (): void => {
+  state.form = {
+    auxiliary: Boolean(props.typeOperation?.helperTime),
+    CNC: Boolean(props.typeOperation?.cpu),
+    main: Boolean(props.typeOperation?.mainTime),
+    name: props.typeOperation?.name || '',
+    preparatory: Boolean(props.typeOperation?.preTime),
+    cut: props.typeOperation?.list
+      ? OperationTehCutType.list
+      : props.typeOperation?.square
+        ? OperationTehCutType.square
+        : null,
+    usersId: props.typeOperation?.users.map(user => String(user.id)) || [],
+    metaloworking: Boolean(props.typeOperation?.metaloworking),
+    assembly: Boolean(props.typeOperation?.assembly),
+    sclad: Boolean(props.typeOperation?.sclad)
+  };
+};
+
+watch(
+  () => props.open,
+  () => {
+    if (props.open) setForm();
+  }
+);
 </script>
 
 <style scoped>
