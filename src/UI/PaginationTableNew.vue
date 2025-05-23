@@ -31,11 +31,8 @@
           v-for="mat in items"
           :key="mat.id"
           class="base-pagination-table__row"
-          :class="[
-            'table-yui-kit__tr',
-            { active: isActiveRow(mat).value },
-            { passive: isPassiveRow(mat).value }
-          ]"
+          :type="isActiveRow(mat).value && 'selected'"
+          :class="['table-yui-kit__tr', { passive: isPassiveRow(mat).value }]"
           @click="() => handleClick(mat, type)"
           @dblclick="dbHandle"
         >
@@ -129,7 +126,7 @@ const isPassiveRow = (mat: any): ComputedRef<boolean> => {
 
 const handleClick = async (entity, type): Promise<void> => {
   emit('change', {
-    id: entity.id,
+    id: itemId.value !== entity.id ? entity.id : null,
     type,
     active: isActiveRow(entity).value
   });
@@ -168,7 +165,7 @@ const clearPaginationData = (): void => {
 
 const updateData = async (): Promise<void> => {
   state.loader = true;
-  await emit('paginationFunction', {
+  emit('paginationFunction', {
     page: state.page,
     instans: instans.value,
     searchString: state.searchString,
@@ -258,8 +255,6 @@ defineExpose({
 });
 </script>
 <style scoped>
-@import url('@/assets/style/base-pagination-table-globals.css');
-
 .base-pagination-table {
   display: grid;
   justify-items: center;
@@ -286,15 +281,5 @@ defineExpose({
 .base-pagination-table__row {
   transition: all 0.2 ease;
   cursor: pointer;
-}
-
-.base-pagination-table__row:hover,
-.base-pagination-table__row.active,
-.base-pagination-table__row.passive {
-  background-color: var(--blue11);
-}
-
-.base-pagination-table__row.passive {
-  background-color: var(--grey1);
 }
 </style>

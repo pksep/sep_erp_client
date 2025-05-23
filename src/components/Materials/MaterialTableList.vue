@@ -86,7 +86,7 @@ import { computed, onMounted, reactive, watch } from 'vue';
 import Filter from '@/UI/Filter.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
-import PaginationTable from '@/UI/PaginationTable';
+import PaginationTable from '@/UI/PaginationTableNew';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import { ParametrsType } from '@/UI/types/pagination-table';
 
@@ -257,7 +257,7 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
   }
   if (parametrs.type === PaginationTableTypes.item) {
     state.selectEntities.materialId = parametrs.id;
-    if (state.material?.id !== parametrs.id) {
+    if (parametrs.id && state.material?.id !== parametrs.id) {
       const materialData = await materialStore.fetchGetOneMaterial({
         id: parametrs.id,
         light: props.light
@@ -318,7 +318,8 @@ onMounted(async () => {
   gap: 10px;
 }
 
-:deep(table.table-yui-kit tbody.table-yui-kit__tbody) {
-  --offset: 50px;
+:deep(.base-pagination-table) {
+  width: calc(100vw / 3 - 90px);
+  --base-pagination-table-height: calc(100vh - 315px);
 }
 </style>
