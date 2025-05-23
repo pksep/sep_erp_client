@@ -1379,6 +1379,15 @@ input.input-yui-kit {
   }
 }
 
+.discontinued-block {
+  float: right;
+  position: static !important;
+  color: var(--red5);
+  height: 16px;
+  vertical-align: middle;
+  margin-right: 2px !important;
+}
+
 .date-picker-yui-kit__wrapper button {
   height: auto;
 }
