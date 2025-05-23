@@ -32,6 +32,7 @@
           show-history
           data-testid="OstatkiPCBDTable-SearchInput"
           @enter="search"
+          @choosed="search"
         />
       </template>
       <template #body>
