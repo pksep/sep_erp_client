@@ -44,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, computed, onMounted } from 'vue';
+import { reactive, computed, onMounted, onUnmounted } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderComplitTable from '@/components/Sclad/OrderCompit/OrderComplitTable.vue';
@@ -55,6 +55,7 @@ const shipmentsStore = useShipmentStore();
 const {
   fetchShComplitPagination,
   callPagination,
+  clearPagination,
   range,
   handleRange,
   state: stateOrderComplitTable,
@@ -92,6 +93,10 @@ const updateData = async () => {
 
 onMounted(async () => {
   await updateData();
+});
+
+onUnmounted(() => {
+  clearPagination();
 });
 </script>
 

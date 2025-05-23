@@ -48,11 +48,17 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
     }
   );
 
-  watch(range, async () => {
-    state.page = 0;
-    clearPagination();
-    await fetchShComplitPagination();
-  });
+  watch(
+    range,
+    async () => {
+      state.page = 0;
+      clearPagination();
+      await fetchShComplitPagination();
+    },
+    {
+      deep: true
+    }
+  );
 
   const fetchShComplitPagination = async (): Promise<any | null> => {
     const func = async (): Promise<any | null> => {
