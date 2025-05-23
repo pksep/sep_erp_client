@@ -7,9 +7,10 @@
     <YTableRowNew
       :key="item.id"
       class="order-filter-table-row"
+      v-bind="$attrs"
       @mouseenter="unmountMouseEnter"
       @mouseleave="unmountMouseLeave"
-      v-bind="$attrs"
+      @click="handleSelect(item, !item.selected)"
     >
       <YTableTd class="order-filter-table-row__td order-filter-table-row__cell">
         <div class="order-filter-table-row__cell-wrapper">
