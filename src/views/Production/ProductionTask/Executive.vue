@@ -236,7 +236,7 @@
               </p>
               <p
                 v-if="item.userOperations.before"
-                :data-testid="`TableOperation-TableCell-ParagraphTextOperationComplete`"
+                :data-testid="`Executive-TableCell-ParagraphTextOperationComplete`"
               >
                 Готово:
                 {{ item.userOperations.before?.createCount }} из
@@ -246,10 +246,20 @@
             <!-- Предыдущая операция -->
             <td
               :rowspan="getRowspan(item)"
-              class="center"
+              class="center operation-item"
               data-testid="Executive-PlanTable-CurrentOperation"
             >
-              {{ item.userOperations.current?.full_name }}
+              <p :data-testid="`Executive-TableCell-ParagraphTextOperation`">
+                {{ item.userOperations.current?.full_name || '-' }}
+              </p>
+              <p
+                v-if="item.userOperations.current"
+                :data-testid="`Executive-TableCell-ParagraphTextOperationComplete`"
+              >
+                Готово:
+                {{ item.userOperations.current?.createCount }} из
+                {{ item.myQuantity }}
+              </p>
             </td>
             <!-- Текущая операция -->
             <td
@@ -269,7 +279,7 @@
               </p>
               <p
                 v-if="item.userOperations.after"
-                :data-testid="`TableOperation-TableCell-ParagraphTextOperationComplete`"
+                :data-testid="`Executive-TableCell-ParagraphTextOperationComplete`"
               >
                 Готово:
                 {{ item.userOperations.after?.createCount }} из
