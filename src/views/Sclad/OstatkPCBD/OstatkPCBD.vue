@@ -209,9 +209,6 @@ const setProduct = async ({ item, isActive }) => {
 </script>
 
 <style scoped>
-.ostatki-pcbd {
-  --base-page-font-size: 16px;
-}
 .ostatki-pcbd__section {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
