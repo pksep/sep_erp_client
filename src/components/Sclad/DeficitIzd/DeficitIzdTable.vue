@@ -185,6 +185,7 @@
         show-history
         data-testid="DeficitIzdTable-Search"
         @enter="handleSearch"
+        @choosed="handleSearch"
       />
     </template>
 
@@ -219,9 +220,12 @@
           class="deficit-izd-table__td"
           data-testid="DeficitIzdTable-Row-Actions"
           @mousedown.stop
+          @click.stop="togglePopover(product.id)"
         >
           <YPopover
+            :is-show="statePopover.popoverOpen[product.id]"
             class="deficit-izd-table__popover"
+            @close="closePopover(product.id)"
             :tooltip="$t('deficit.izd.table.tooltip.orderNote')"
             :options="product.popoverOptions"
             data-testid="DeficitIzdTable-Row-Actions-Popover"
@@ -400,6 +404,7 @@ import {
   IProductDeficitWithProps,
   TProductDeficitStatus
 } from '@/components/Sclad/DeficitIzd/interface/interface';
+import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
 import {
   dateToFormat,
@@ -417,6 +422,8 @@ const props = defineProps<IDeficitIzdTableProps>();
 const emit = defineEmits<IDeficitIzdTableEmit>();
 
 const { $tt } = useTransate();
+
+const { state: statePopover, closePopover, togglePopover } = usePopover();
 
 const state = reactive<{
   seartchString: string;
@@ -454,8 +461,8 @@ watch(
   }
 );
 
-const handleSearch = () => {
-  emit('unmount-search', state.seartchString);
+const handleSearch = (value: string): void => {
+  emit('unmount-search', value || state.seartchString);
 };
 
 const handleChangeSelectProduct = (
@@ -505,6 +512,10 @@ const setSelectedItems = (): void => {
 };
 
 const setAllSelect = (): void => {
+  if (state.products.length === 0) {
+    state.isAllSelected = false;
+    return;
+  }
   state.isAllSelected = state.products.every(product => product.isSelect);
 };
 
@@ -722,5 +733,9 @@ fieldset.deficit-izd-table__input.input-yui-kit {
 
 :deep(.popover-yui-kit__options__item) {
   min-width: 110px;
+}
+
+.deficit-izd-table__popover {
+  height: 100%;
 }
 </style>
