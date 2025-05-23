@@ -12,6 +12,7 @@
         <div class="modal-roles__label">Наименование:</div>
 
         <YInput
+          @change="checkNameExistingHandle"
           v-model="state.form.name"
           placeholder="Например: Слесарь"
           class="modal-roles__input minor"
@@ -65,10 +66,13 @@ import {
   IModalAddRolesEmit,
   IModalAddRolesProps
 } from '@/components/DolznUser/interfaces/interfaces';
+import { useRolesStore } from '@/stores/roles';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import ModalRight from '@/UI/ModalRight.vue';
-import { showMessage } from '@/utils';
+import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { computed, reactive, watch } from 'vue';
+
+const roleStore = useRolesStore();
 
 const props = defineProps<IModalAddRolesProps>();
 const emit = defineEmits<IModalAddRolesEmit>();
@@ -82,39 +86,68 @@ const state = reactive<{
     name: string;
     description: string;
   };
+  hashObjet: any;
 }>({
+  hashObjet: {},
   form: {
     description: '',
     name: ''
   }
 });
 
-const handleCancel = (): void => {
-  emit('unmount-cancel');
-};
-
-const handleAction = (): void => {
-  if (state.form.name.length < 2) {
-    showMessage('', 'Слишком короткое наименование', 'w');
-    return;
-  }
-
-  emit('unmount-action', state.form);
-  emit('unmount-cancel');
-};
-
 watch(
   () => props.open,
   () => {
-    if (props.parametrs.role && props.parametrs.type === ActionsEnum.update) {
+    const isUpdate = props.parametrs.type === ActionsEnum.update;
+    if (props.parametrs.role && isUpdate) {
       const role = props.parametrs.role;
       state.form = {
         description: role.description,
         name: role.name
       };
     }
+
+    if (props.open) {
+      state.form.name = isUpdate ? props.parametrs.role.name || '' : '';
+      state.form.description = isUpdate
+        ? props.parametrs.role.description || ''
+        : '';
+    } else {
+      state.hashObjet = {};
+    }
   }
 );
+
+const checkNameExistingHandle = async (): Promise<boolean> => {
+  const result = await checkNameExistingHandleUtilit(
+    state.form.name,
+    state.hashObjet,
+    () =>
+      roleStore.checkNameExisting({
+        name: state.form.name
+      }),
+    props.parametrs?.id
+  );
+
+  return result;
+};
+
+const handleCancel = (): void => {
+  emit('unmount-cancel');
+};
+
+const handleAction = async (): Promise<void> => {
+  if (state.form.name.length < 2) {
+    showMessage('', 'Слишком короткое наименование', 'w');
+    return;
+  }
+  const result = await checkNameExistingHandle();
+
+  if (result) {
+    emit('unmount-action', state.form);
+    emit('unmount-cancel');
+  }
+};
 </script>
 
 <style scoped>
