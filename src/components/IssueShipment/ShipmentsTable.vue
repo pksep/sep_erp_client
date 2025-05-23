@@ -933,8 +933,6 @@ div.table-yui-kit__border {
 
             &.link {
               margin: 0;
-              cursor: pointer;
-              color: var(--blue1);
               text-decoration: underline;
               position: relative;
             }

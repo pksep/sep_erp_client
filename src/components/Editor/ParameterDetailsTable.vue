@@ -189,7 +189,6 @@ table.table-yui-kit td.table-yui-kit__td {
   justify-content: center;
 }
 span.characteristic__table-span {
-  color: var(--text-blue);
   text-decoration: underline;
 }
 
