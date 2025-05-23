@@ -108,7 +108,8 @@ import {
   computed,
   onBeforeMount,
   onBeforeUnmount,
-  useTemplateRef
+  useTemplateRef,
+  watch
 } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';

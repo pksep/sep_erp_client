@@ -726,7 +726,7 @@ th.modal-shipments-to-ized__th {
   --th-horizontal-padding: 8px;
 }
 .modal-shipments-to-ized__td {
-  --td-vertical-padding: 13.5px;
+  --td-vertical-padding: 11px;
 }
 
 .modal-shipments-to-ized__th_customer {

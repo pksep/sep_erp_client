@@ -447,14 +447,23 @@ watch(
       .filter(product => product.isSelect)
       .map(product => product.id);
 
+    const myQuantities = [];
+    state.products.forEach(product => {
+      myQuantities[product.id] = product.myQuantity;
+    });
+
     setProducts();
 
     state.products = state.products.map(product => ({
       ...product,
+      myQuantity: myQuantities[product.id] || product.myQuantity,
       isSelect: selectedIds.includes(product.id)
     }));
 
+    setSelectedItems();
     setAllSelect();
+
+    emit('unmount-select', state.selectedItems);
   },
   {
     deep: true
