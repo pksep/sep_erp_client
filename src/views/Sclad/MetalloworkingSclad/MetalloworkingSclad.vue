@@ -337,6 +337,7 @@
                 npo-copy-content
               >
                 {{ metalowork?.detal?.name || 'Нет детали' }}
+                <DiscontinuedIcon v-if="metalowork?.detal?.discontinued" />
               </td>
               <!-- Наименование Детали -->
               <td
@@ -613,6 +614,7 @@ import {
   statusWorkings
 } from '@sep-erp-server/zod-shared';
 import AvaTable from '@/UI/AvaTable';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();

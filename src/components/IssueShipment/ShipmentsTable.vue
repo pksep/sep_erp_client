@@ -302,6 +302,7 @@
                     class="warning-block"
                   />
                 </span>
+                <DiscontinuedIcon v-if="shipments.product.discontinued" />
               </div>
             </td>
             <td
@@ -529,6 +530,7 @@ import UrgencyCalendar from '@/components/IssueShipment/UrgencyCalendar.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import Loader from '@/UI/Loader.vue';
 import { useAssembleStore } from '@/stores/assemble';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
@@ -931,8 +933,6 @@ div.table-yui-kit__border {
 
             &.link {
               margin: 0;
-              cursor: pointer;
-              color: var(--blue1);
               text-decoration: underline;
               position: relative;
             }

@@ -283,8 +283,6 @@ watch(
 }
 
 .link {
-  cursor: pointer;
-  color: var(--blue1);
   text-decoration: underline;
   text-decoration-skip-ink: none;
 }

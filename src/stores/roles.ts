@@ -2,6 +2,7 @@ import { CreateRoleDto } from '@/stores/dto/roles/create-role.dto';
 import EditRoleByIdDto from '@/stores/dto/roles/edit-role-by-id.dto';
 import { FetchUpdateAccessesRoleDto } from '@/stores/dto/roles/fetch-update-accesses-role.dto';
 import { IRole } from '@/stores/interfaces/roles/interface';
+import { showMessage } from '@/utils';
 import Req, { Reqi } from '@/utils/req';
 import { ModelRole } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
@@ -28,12 +29,32 @@ export const useRolesStore = defineStore('roles', {
       const result = await res.json();
       return result;
     },
+
+    async checkNameExisting(data): Promise<number> {
+      const res = await Req(`api/roles/name/unique`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      const result = await res.json();
+
+      return result;
+    },
+
     async removeRole(id: number): Promise<boolean> {
       const res = await Req(`api/roles/${id}`, {
         method: 'delete'
       });
 
-      if (res.status != 200) return false;
+      const result = await res.json();
+
+      if (!res.ok) {
+        showMessage('', result.message, 'e');
+        return false;
+      }
       this.filterById(id);
 
       return true;
@@ -71,9 +92,12 @@ export const useRolesStore = defineStore('roles', {
         })
       });
 
-      if (res.status != 201) return null;
-
       const result = await res.json();
+
+      if (!res.ok) {
+        showMessage('', result.message, 'e');
+        return null;
+      }
 
       this.changeRole(result);
 

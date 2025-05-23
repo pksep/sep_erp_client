@@ -44,6 +44,7 @@
           <YInput
             placeholder="Введите наименование"
             class="minor"
+            @change="checkNameExistingHandle"
             v-model="state.nameInventary"
           />
         </div>
@@ -81,27 +82,31 @@
  * Кликнул на "Создать тип" | "Создать подтип" | "Редактировать"
  */
 
-import { computed, ComputedRef, reactive } from 'vue';
-import { showMessage } from '@/utils';
+import { computed, ComputedRef, reactive, watch } from 'vue';
+import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 import {
   IModalAddEditProps,
   IModalInventoryEmit
 } from '@/components/Inventary/interfaces/interfaces';
-import { InventoryTypeEnity } from '@/components/Inventary/enums/enums';
 import ModalRight from '@/UI/ModalRight.vue';
+import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
+import { useInventaryStore } from '@/stores/inventary';
+
+const authStore = useAuthStore();
+const inventaryStore = useInventaryStore();
 
 const emit = defineEmits<IModalInventoryEmit>();
-const authStore = useAuthStore();
-
 const props = withDefaults(defineProps<IModalAddEditProps>(), {});
 
 const state = reactive<{
   hasAcess: ComputedRef<boolean>;
   nameInventary: string;
+  hashObjet: any;
   labelAction: ComputedRef<string>;
   labelType: ComputedRef<string>;
 }>({
+  hashObjet: {},
   hasAcess: computed(() =>
     authStore.hasRoleAccess(
       'settings',
@@ -117,29 +122,59 @@ const state = reactive<{
   }),
   labelType: computed(() => {
     let label: 'типа' | 'подтипа' = 'типа';
-    if (props.parametrs.inventary === InventoryTypeEnity.PODTYPE)
+    if (props.parametrs.inventary === TypeSubTypeEntities.subtype)
       label = 'подтипа';
     return label;
   }),
-  nameInventary: props.parametrs?.data?.name || ''
+  nameInventary: ''
 });
+
+watch(
+  () => props.open,
+  () => {
+    if (props.open) {
+      state.nameInventary = props.parametrs?.data?.name || '';
+    } else {
+      state.hashObjet = {};
+    }
+  }
+);
 
 const unmountsCancel = (): void => {
   emit('unmount-close');
 };
 
-const unmountsSave = (): void => {
+const checkNameExistingHandle = async (): Promise<boolean> => {
+  const result = await checkNameExistingHandleUtilit(
+    state.nameInventary,
+    state.hashObjet,
+    () =>
+      inventaryStore.checkNameExisting({
+        name: state.nameInventary,
+        type: props.parametrs.inventary
+      }),
+    props.parametrs?.data?.id
+  );
+
+  return result;
+};
+
+const unmountsSave = async (): Promise<void> => {
   if (state.nameInventary.length < 3) {
     showMessage('', 'Слишком короткое наименование', 'w');
     return;
   }
+  const result = await checkNameExistingHandle();
 
-  emit('unmount-action', {
-    action: props.parametrs.type,
-    name: state.nameInventary,
-    type: props.parametrs.inventary
-  });
-  emit('unmount-close');
+  if (result) {
+    emit('unmount-action', {
+      action: props.parametrs.type,
+      name: state.nameInventary,
+      type: props.parametrs.inventary
+    });
+
+    emit('unmount-close');
+  }
 };
 </script>
 
