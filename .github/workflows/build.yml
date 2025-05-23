@@ -55,8 +55,3 @@ jobs:
             package.json pnpm-lock.yaml
 
           git push origin canary
-
-      - name: Deploy code
-        run: |
-          cd /home/npo/sep_erp_client
-          make deploy BRANCH=canary
