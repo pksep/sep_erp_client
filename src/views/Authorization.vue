@@ -212,6 +212,7 @@ const state = reactive({
     profiles: [],
     password: ''
   },
+  loading: false,
   image: [],
   isNotLogin: true,
   isDisabledLogin: false,
@@ -222,8 +223,10 @@ const state = reactive({
 
 const unAuth = (): void => authStore.unAuth();
 
-const getAvatar = (id: number): string =>
-  state.image.find(item => item.id == id)?.url;
+const getAvatar = (id: number): string => {
+  if (state.loading) return `/img/avatar.svg`;
+  return state.image.find(item => item.id == id)?.url;
+};
 
 const getAvatarImages = async (): Promise<{ id?: string; url: string }[]> => {
   const profiles = state.loginData?.profiles || state.sessions;
@@ -276,6 +279,7 @@ const addAccount = (): void => {
 };
 
 onMounted(async () => {
+  state.loading = true;
   try {
     const userList = await usersStore.getAllUsersList();
 
@@ -298,6 +302,7 @@ onMounted(async () => {
     console.error(err);
   }
   state.image = await getAvatarImages();
+  state.loading = false;
 });
 </script>
 
