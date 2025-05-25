@@ -128,13 +128,14 @@ const editRack = () => {
 <style scoped>
 .racks {
   display: grid;
+  grid-template-columns: 0.25fr;
   justify-items: start;
   gap: 15px;
 }
 
 .racks__table {
   & :deep(.table-yui-kit__border) {
-    --width: calc(100vw / 3 - 267px);
+    --width: calc(100vw / 3 - 122px);
     margin: 10px;
     width: var(--width);
   }
@@ -143,6 +144,7 @@ const editRack = () => {
 .racks__buttons {
   display: grid;
   grid-auto-flow: column;
+  justify-self: end;
   gap: 10px;
 }
 </style>

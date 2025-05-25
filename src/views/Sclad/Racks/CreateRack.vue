@@ -31,7 +31,6 @@
             class="racks-creator__inputs-input"
             @keyup.enter="shelfSizeChange"
             @blur="shelfSizeChange"
-            @input="validateXSize"
             v-model="state.size.x"
             :data-testid="`${props.dataTestid}-Input-XSize`"
           />
@@ -48,8 +47,7 @@
             class="racks-creator__inputs-input"
             @keyup.enter="shelfSizeChange"
             @blur="shelfSizeChange"
-            @input="validateYSize"
-            :value="state.size.y"
+            v-model="state.size.y"
             :data-testid="`${props.dataTestid}-Input-YSize`"
           />
         </label>
@@ -79,12 +77,13 @@
                       №{{ index - 1 }}
                       <YInputNumber
                         id="y-size"
-                        @input="
-                          event => {
-                            validateWidth(event, index - 2);
+                        size="small"
+                        @update:model-value="
+                          value => {
+                            validateWidth(value, index - 2);
                           }
                         "
-                        :value="state.shelfs[0].cells[index - 2].width"
+                        :model-value="state.shelfs[0].cells[index - 2].width"
                         :data-testid="`${props.dataTestid}-Input-Width`"
                       />
                     </div>
@@ -107,12 +106,14 @@
                   <template v-if="xIndex === 1">
                     <YInputNumber
                       id="y-size"
-                      @input="
-                        event => {
-                          validateHeigth(event, yIndex - 1);
+                      class="table-input"
+                      size="small"
+                      @update:model-value="
+                        value => {
+                          validateHeigth(value, yIndex - 1);
                         }
                       "
-                      :value="state.shelfs[yIndex - 1].height"
+                      :model-value="state.shelfs[yIndex - 1].height"
                       :data-testid="`${props.dataTestid}-Input-Height`"
                     />
                   </template>
@@ -137,12 +138,12 @@
 <script setup lang="ts">
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useRackStore } from '@/stores/rack';
-import { reactive } from 'vue';
+import { reactive, watch } from 'vue';
 import { returnEmptyShelf } from '@/views/Sclad/Racks/ts/defaultData';
 import { generateShelfArray } from '@/views/Sclad/Racks/ts/';
 import { showMessage } from '@/utils';
 import { useRouter } from 'vue-router';
-import { compressJson, isValidNumber } from '@sep-erp-server/zod-shared';
+import { compressJson } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 
@@ -163,34 +164,49 @@ const state = reactive({
   shelfs: [returnEmptyShelf()]
 });
 
+watch([() => state.size.x, () => state.size.y], value => {
+  validateXSize(value[0]);
+  console.log(value);
+  validateYSize(value[1]);
+  shelfSizeChange();
+});
+
+watch(
+  () => state.deept,
+  value => {
+    validateDeeptSize(value);
+  }
+);
+
 const shelfSizeChange = () => {
+  console.log(state.size.y);
   if (state.size.x > 0 && state.size.y > 0)
     state.shelfs = generateShelfArray(state.size.x, state.size.y, state.shelfs);
 };
 
-const validateXSize = event => {
-  if (isValidNumber(event, state.size.x)) {
-    state.size.x = Number(event.target.value);
+const isValidNumber = (number: number) => !(Number(number) < 1);
+
+const validateXSize = value => {
+  if (isValidNumber(value)) {
+    state.size.x = Number(value);
   }
 };
 
-const validateDeeptSize = event => {
-  if (isValidNumber(event, state.deept)) {
-    state.deept = Number(event.target.value);
+const validateDeeptSize = value => {
+  if (isValidNumber(value)) {
+    state.deept = Number(value);
   }
 };
 
-const validateYSize = event => {
-  if (isValidNumber(event, state.size.y)) {
-    state.size.y = Number(event.target.value);
+const validateYSize = value => {
+  if (isValidNumber(value)) {
+    state.size.y = Number(value);
   }
 };
 
-const validateHeigth = (event, indexToChangeHeight) => {
-  const oldHeight = state.shelfs[indexToChangeHeight].height;
-
-  const newVal = Number(event.target.value);
-  if (isValidNumber(event, oldHeight)) {
+const validateHeigth = (value, indexToChangeHeight) => {
+  const newVal = Number(value);
+  if (isValidNumber(value)) {
     state.shelfs = state.shelfs.map((currentShelf, shelfIndex) => {
       return {
         ...currentShelf,
@@ -201,10 +217,9 @@ const validateHeigth = (event, indexToChangeHeight) => {
   }
 };
 
-const validateWidth = (event, indexToChangeWidth) => {
-  const oldWidth = state.shelfs[0].cells[indexToChangeWidth].width;
-  const newVal = Number(event.target.value);
-  if (isValidNumber(event, oldWidth)) {
+const validateWidth = (value, indexToChangeWidth) => {
+  const newVal = Number(value);
+  if (isValidNumber(value)) {
     state.shelfs = state.shelfs.map(currentShelf => {
       return {
         ...currentShelf,
@@ -249,14 +264,18 @@ main.racks-creator {
 table.racks-creator-table {
   border: none;
   width: 100%;
-  table-layout: fixed;
   & th.header-title {
     --th-horizontal-padding: 8px;
     --th-vertical-padding: 18px;
-    width: 160px;
+    &:first-child {
+      width: 160px;
+    }
+    &:nth-child(n + 2) {
+      width: 132px;
+    }
     & fieldset {
-            width: 88px;
-        }
+      width: 60px;
+    }
   }
 }
 
@@ -276,7 +295,7 @@ table.racks-creator-table {
   display: flex;
   gap: 20px;
   border-radius: 10px;
-  /* max-width: 467px; */
+  max-width: calc(100vw / 3 - 160px);
   background: var(--white);
   padding: 20px;
 }
@@ -284,9 +303,6 @@ table.racks-creator-table {
 td.racks-creator__td {
   --td-vertical-padding: 10px;
   --td-horizontal-padding: 5px;
-  & fieldset.input-yui-kit {
-    width: 140px;
-  }
   &:nth-child(n + 2) {
     --td-vertical-padding: 11.5px;
     --td-horizontal-padding: 8px;
@@ -300,9 +316,20 @@ label.racks-creator__inputs-label {
   font-size: 16px;
 }
 
+.table-input {
+  width: 100%;
+  font-size: 14px;
+  margin-left: 0;
+  --white: var(--blue15);
+}
+
 fieldset.racks-creator__inputs-input {
   --background: var(--blue9);
   margin-top: 11px;
-  width: 129px;
+  width: 91px;
+}
+
+tbody:has(tr.table-row:last-child) > td.table-td {
+  border-bottom: 0;
 }
 </style>
