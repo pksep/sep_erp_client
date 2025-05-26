@@ -39,6 +39,7 @@ export interface IOrderFilterTableRowEmit {
     item: IOrderFilterTableItemWithSelect,
     isSelected: boolean
   ): void;
+  (e: 'unmount-click', id: number): void;
 }
 
 export interface IOrderFilterTooltipProps {

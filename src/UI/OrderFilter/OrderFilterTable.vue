@@ -80,7 +80,7 @@
                   :key="item.id"
                   :item="item"
                   @unmount-select="unmountSelect"
-                  @click.right="unmountDblclick(item.id)"
+                  @unmount-click="unmountDblclick(item.id)"
                 />
               </tbody>
             </table>
@@ -93,7 +93,7 @@
         :key="item.id"
         :item="item"
         @unmount-select="unmountSelect"
-        @click.right.prevent="unmountDblclick(item.id)"
+        @unmount-click="unmountDblclick(item.id)"
       />
     </template>
   </YTableNew>
