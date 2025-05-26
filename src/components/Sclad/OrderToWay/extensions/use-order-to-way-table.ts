@@ -180,7 +180,8 @@ const useOrderToWayTable = (options?: IExtenstionOptions) => {
           displayName: $tt('orderToWay.table.headers.sum')
         }
       ],
-      header: 'Заказано/в пути'
+      header: 'Заказано/в пути',
+      style: 'td:last-child { text-align: center }'
     });
   };
 
