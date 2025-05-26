@@ -341,9 +341,10 @@
 
       <ModalHistoryAction
         v-if="state.historyModal"
+        :open="state.historyModal"
         @close="state.historyModal = false"
         :type="ActionEntityTypes.shipment"
-        :object-id="state.getOneShipments?.id"
+        :entity-id="state.getOneShipments?.id"
         :name="state.historyActionName"
         :data-testid="`${props.dataTestid}-ModalHistoryAction`"
       />
