@@ -61,8 +61,10 @@
         >
           <YSearch
             v-model="state.searchString"
+            show-history
             placeholder="Поиск по номеру заказа"
             @enter="handleSearch"
+            @choosed="handleSearch"
           />
         </YTableTh>
       </YHeadTableRowNew>
@@ -73,6 +75,7 @@
         v-for="item in items"
         :key="item.id"
         class="table-stock-order-items__row"
+        @click="handleCickRow(item)"
       >
         <YTableTd v-if="isEdit" class="table-stock-order-items__td">
           <div class="table-stock-order-items__wrapper">
@@ -248,6 +251,12 @@ const handleSelect = (id: number, isSelected: boolean): void => {
 
     setIsAllSelected();
     unmountSelect();
+  }
+};
+
+const handleCickRow = (item: ITableStockOrderItem): void => {
+  if (props.isEdit) {
+    handleSelect(item.id, !item.isSelected);
   }
 };
 
