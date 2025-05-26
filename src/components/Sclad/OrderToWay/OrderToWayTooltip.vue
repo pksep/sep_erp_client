@@ -1,7 +1,7 @@
 <template>
   <BaseTooltip
     ref="tooltip"
-    :is-teleport="Boolean(item)"
+    :is-teleport="Boolean(items.length)"
     class="order-to-way-tooltip"
   >
     <template
@@ -39,7 +39,11 @@
         </thead>
 
         <tbody class="order-to-way-tooltip__body">
-          <tr>
+          <tr
+            v-for="item in items"
+            :key="item.id"
+            class="order-to-way-tooltip__tr"
+          >
             <!-- Обозначение -->
             <td class="order-to-way-tooltip__td">
               {{ item.designation }}
@@ -54,7 +58,7 @@
             <td
               class="order-to-way-tooltip__td order-to-way-tooltip__td_center"
             >
-              {{ item.count_shipments }}
+              {{ item.shipments_kolvo }}
             </td>
 
             <!-- Примечание -->
@@ -100,6 +104,8 @@ table.order-to-way-tooltip__table {
 }
 
 .order-to-way-tooltip__head {
+  position: sticky;
+  top: 1;
   background-color: #373d51;
 }
 
@@ -120,6 +126,13 @@ table.order-to-way-tooltip__table {
   padding: 8px 11.5px;
   height: 40px;
 }
+
+.order-to-way-tooltip__td {
+  border-bottom: 0.5px solid var(--white);
+}
+.order-to-way-tooltip__tr:last-child .order-to-way-tooltip__td {
+  border-bottom: none;
+}
 .order-to-way-tooltip__th {
   font-weight: 700;
 }
@@ -129,11 +142,11 @@ table.order-to-way-tooltip__table {
 }
 
 .order-to-way-tooltip__th_designation {
-  width: 160px;
+  min-width: 160px;
 }
 
 .order-to-way-tooltip__th_name {
-  width: 217px;
+  min-width: 217px;
 }
 
 .order-to-way-tooltip__th_count {
@@ -141,7 +154,7 @@ table.order-to-way-tooltip__table {
 }
 
 .order-to-way-tooltip__th_note {
-  width: 130px;
+  min-width: 130px;
 }
 
 .order-to-way-tooltip__td_center {

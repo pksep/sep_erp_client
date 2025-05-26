@@ -193,7 +193,7 @@ const useOrderToWayTable = (options?: IExtenstionOptions) => {
       const [type, typeColor] = getTypeOrder(order);
       const sum = '-';
       const name = getName(order);
-      const item = getItem(order);
+      const items = getItems(order);
 
       return {
         ...order,
@@ -202,7 +202,7 @@ const useOrderToWayTable = (options?: IExtenstionOptions) => {
         typeColor,
         sum,
         name,
-        item,
+        items,
         type
       };
     });
@@ -252,17 +252,17 @@ const useOrderToWayTable = (options?: IExtenstionOptions) => {
     }
   };
 
-  const getItem = (order: ModelStockOrder): IOrderToWayTooltip | null => {
+  const getItems = (order: ModelStockOrder): IOrderToWayTooltip[] | null => {
     if (order.items?.length) {
-      const item = order.items[0];
+      const result: IOrderToWayTooltip[] = [];
 
-      let result: IOrderToWayTooltip = {};
+      order.items.forEach(item => {
+        if (item.detal) result.push(item.detal);
+        if (item.cbed) result.push(item.cbed);
+        if (item.product) result.push(item.product);
+      });
 
-      if (item.detal) result = item.detal;
-      if (item.cbed) result = item.cbed;
-      if (item.product) result = item.product;
-
-      result.count_shipments = item.count_shipments;
+      // result.count_shipments = item.count_shipments;
       return result;
     }
 

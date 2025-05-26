@@ -1,10 +1,5 @@
 import { OrderToWayProviderEnum } from '@/components/Sclad/OrderToWay/enum';
-import {
-  ModelCbed,
-  ModelDetal,
-  ModelProduct,
-  ModelStockOrder
-} from '@sep-erp-server/zod-shared';
+import { ModelDetal, ModelStockOrder } from '@sep-erp-server/zod-shared';
 
 export interface IOrderToWayTableProps {
   orders: ModelStockOrder[];
@@ -26,25 +21,17 @@ export interface IOrderToWayTableOrder extends ModelStockOrder {
   typeColor: TOrderToWayTableOrderColor;
   name: string;
   sum: string;
-  item: IOrderToWayTooltip | null;
+  items: IOrderToWayTooltip[];
 }
 
 export interface IOrderToWayTooltip
   extends Pick<
-      ModelDetal,
-      'designation' | 'id' | 'name' | 'shipments_kolvo' | 'description'
-    >,
-    Pick<
-      ModelProduct,
-      'designation' | 'id' | 'name' | 'shipments_kolvo' | 'description'
-    >,
-    Pick<
-      ModelCbed,
-      'designation' | 'id' | 'name' | 'shipments_kolvo' | 'description'
-    > {
+    ModelDetal,
+    'designation' | 'id' | 'name' | 'shipments_kolvo' | 'description'
+  > {
   count_shipments: number;
 }
 
 export interface IOrderToWayTooltipProps {
-  item: IOrderToWayTooltip | null;
+  items: IOrderToWayTooltip[];
 }

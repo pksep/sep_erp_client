@@ -62,7 +62,7 @@
 
     <template #body>
       <template v-for="(material, idx) in state.orders" :key="material.id">
-        <OrderToWayTooltip :item="material.item">
+        <OrderToWayTooltip :items="material.items">
           <template #default="{ handleMouseLeave, handleMouseEnter }">
             <YTableRowNew
               class="order-to-way-table__row"

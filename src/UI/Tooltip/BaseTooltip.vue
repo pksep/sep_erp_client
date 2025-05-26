@@ -7,15 +7,27 @@
 
   <Teleport ref="teleport" v-if="isTeleport" to="body">
     <Transition name="base-tooltip" @enter="handleOnEnterAnimate">
-      <div ref="hint" class="base-tooltip__hint" v-if="state.isShow">
-        <slot name="hint" />
+      <div
+        v-if="state.isShow"
+        ref="hint"
+        class="base-tooltip__hint"
+        @mouseenter="handleHintMouseEnter"
+        @mouseleave="handleMouseLeave"
+      >
+        <div class="base-tooltip__content">
+          <slot name="hint" />
+        </div>
       </div>
     </Transition>
   </Teleport>
 </template>
 
 <script setup lang="ts">
-import { IBaseTooltipProps, IBaseTooltipState } from '@/UI/Tooltip/interface';
+import {
+  IBaseTooltipProps,
+  IBaseTooltipState,
+  IBaseTooltipStyles
+} from '@/UI/Tooltip/interface';
 import changeStyleProperties from '@/utils/changeStyleProperties';
 import { reactive, useTemplateRef } from 'vue';
 
@@ -30,7 +42,10 @@ const props = withDefaults(defineProps<IBaseTooltipProps>(), {
 const state = reactive<IBaseTooltipState>({
   isShow: false,
   isMouseEnter: false,
-  timeout: null,
+  timeout: {
+    enter: null,
+    leave: null
+  },
   element: null
 });
 
@@ -50,30 +65,72 @@ const handleMouseEnter = (element: HTMLElement | Event): void => {
   state.isMouseEnter = true;
 
   // очищаем таймер если он уже есть, чтобы не было гонки
-  if (state.timeout) {
-    clearTimeout(state.timeout);
-    state.timeout = null;
+  if (state.timeout.enter) {
+    clearTimeout(state.timeout.enter);
+    state.timeout.enter = null;
   }
 
-  state.timeout = setTimeout(() => {
+  state.timeout.enter = setTimeout(() => {
     // только если мышь ещё внутри — показываем подсказку
     if (state.isMouseEnter) {
       setPosition();
       state.isShow = true;
     }
 
-    state.timeout = null;
+    state.timeout.enter = null;
   }, 500);
 };
 
-const handleMouseDown = (element: HTMLElement | Event): void => {
+/**
+ * Устанавливаем элемент, при клике, который будет расчитываться позиция подсказки
+ * @param {HTMLElement | Event} element Элемент, относительно которого будет позиционироваться подсказка
+ * @param {string} closest селектор для поиска ближайшего родителя
+ *
+ *
+ * @example
+ *  // Подсказа появится при клике на все элементы внутри строки и подсказка будет позиционироваться относительно ближайшей ячейки.
+ * ```vue
+ *  <template>
+ *   <table>
+ *    <BaseTooltip>
+ *     <template #default="{ handleMouseDown }">
+ *      <tr @mousedown="handleMouseDown($event, 'td')">
+ *        <td>cell 1</td>
+ *        <td>cell 2</td>
+ *        <td>cell 3</td>
+ *        <td>cell 4</td>
+ *      </tr>
+ *    </template>
+ *    </BaseTooltip>
+ *   </table>
+ * </template>
+ * ```
+ */
+const handleMouseDown = (
+  element: HTMLElement | Event,
+  closest?: string
+): void => {
   if (element instanceof Event) {
     if (element.target) {
-      state.element = element.target as HTMLElement;
+      const target = element.target as HTMLElement;
+
+      // Если есть closest, то пытаемся найти ближайший элемент
+      const closestElement = closest
+        ? (target.closest(closest) as HTMLElement)
+        : null;
+
+      // Если closest элемент найден, то устанавливаем его как элемент отсчета
+      if (closestElement) {
+        state.element = closestElement;
+      } else {
+        // иначе устанавливаем целевой элемент как элемент отсчета
+        state.element = target;
+      }
     } else {
       return;
     }
   } else {
+    // устанавливаем элемент отсчета переданный элемент
     state.element = element;
   }
 
@@ -82,49 +139,136 @@ const handleMouseDown = (element: HTMLElement | Event): void => {
 };
 
 const handleMouseLeave = (): void => {
-  if (state.timeout) {
-    clearTimeout(state.timeout);
-    state.timeout = null;
+  // очищаем таймер, чтобы по истечению времени не показывалась подсказка
+  if (state.timeout.enter) {
+    clearTimeout(state.timeout.enter);
+    state.timeout.enter = null;
   }
 
   state.isMouseEnter = false;
-  state.isShow = false;
+  // устанавливаем таймер, чтобы пользователь успел навести мышь на подсказку
+  state.timeout.leave = setTimeout(() => {
+    state.isShow = false;
+  }, 200);
 };
 
+/**
+ * Если мышь наведена на подсказку, то очищаем таймер, чтобы не скрывать подсказку
+ */
+const handleHintMouseEnter = (): void => {
+  if (state.isShow) {
+    if (state.timeout.leave) {
+      clearTimeout(state.timeout.leave);
+      state.timeout.leave = null;
+    }
+  }
+};
+
+/**
+ * Устанавливаем позицию в момент вставки подсказки в DOM
+ */
 const handleOnEnterAnimate = (): void => {
   setPosition();
 };
 
+/**
+ * Устанавливаем позицию подсказки относительно элемента
+ */
 const setPosition = (): void => {
   if (state.element && hintRef.value) {
     const elementRect = state.element.getBoundingClientRect();
     const hintRect = hintRef.value.getBoundingClientRect();
 
+    // Если элемент находится в теле прокручиваемого элемента,
+    // то учитываем позицию относительно прокручиваемого элемента
     const scrolledElement = getScrolledParent(state.element);
-
     const scrolledElementRect = scrolledElement
       ? scrolledElement.getBoundingClientRect()
       : null;
 
+    // Вычисляем позицию подсказки
+    /**
+     * [top] = [верхние положение элемент отсчета] + [величина вертикального скролла]  -
+     * - [высота подсказки] - [отступ]
+     */
     const top = elementRect.top + window.scrollY - hintRect.height - 26;
+
+    /**
+     * Если элемент находится в теле прокручиваемого элемента
+     * [left] = [левое положение прокручиваемого элемента] + [величина горизонтального скролла] +
+     * + [ширина прокручиваемого элемента] / 2 - [ширина подсказки] / 2
+     *
+     * Иначе
+     * [left] = [левое положение элемент отсчета] + [величина горизонтального скролла] +
+     * + [ширина элемент отсчета] / 2 - [ширина подсказки] / 2
+     */
     const left =
       (scrolledElementRect?.left || elementRect.left) +
       window.scrollX +
       (scrolledElementRect?.width || elementRect.width) / 2 -
       hintRect.width / 2;
 
-    const settedStyles: Record<string, string> = {
+    // Записываем стили для подсказки
+    const settedStyles: Partial<Record<IBaseTooltipStyles, string>> = {
       '--tooltip-left': `${left}px`,
       '--tooltip-top': `${top}px`
     };
 
+    // Смещаем подсказку, по translate(x, y)
     if (props.translateCss?.x)
       settedStyles['--tooltip-translate-x'] = props.translateCss.x;
 
     if (props.translateCss?.y)
       settedStyles['--tooltip-translate-y'] = props.translateCss.y;
 
-    changeStyleProperties(settedStyles, hintRef.value);
+    // Устанавливаем стили для подсказки
+    changeStyleProperties<IBaseTooltipStyles>(settedStyles, hintRef.value);
+
+    // Проверяем и устанавливаем высоту подсказки, если она выходит за пределы экрана
+    setHeight();
+  }
+};
+
+/**
+ * Функция проверяет и устанавливает высоту подсказки, если она выходит за пределы экрана
+ * ! используется только после того, как подсказка вставлена в DOM
+ */
+const setHeight = (): void => {
+  if (hintRef.value) {
+    const hintRect = hintRef.value.getBoundingClientRect();
+    const styles = getComputedStyle(hintRef.value);
+    const tooltipHeight = styles.getPropertyValue('--tooltip-height');
+
+    // если высота подсказки близка к границе экрана или уходит за нее
+    if (hintRect.y < 20) {
+      // получаем смещение страницы
+      const pageYOffset = window.pageYOffset;
+
+      let shift = 0;
+      // получаем смещение подсказки от верхней границы экрана
+      if (hintRect.y > 0) {
+        shift = 20 - hintRect.y;
+      } else {
+        shift = 20 + Math.abs(hintRect.y);
+      }
+
+      // высота = изначальная высота - смещение + смещение страницы
+      const heigth = hintRect.height - shift + pageYOffset;
+
+      const settedStyles: Partial<Record<IBaseTooltipStyles, string>> = {
+        '--tooltip-height': `${heigth}px`,
+        '--tooltip-top': `20px`
+      };
+
+      changeStyleProperties<IBaseTooltipStyles>(settedStyles, hintRef.value);
+    } else {
+      // Если высота подсказки была задана, то сбрасываем ее
+      if (tooltipHeight) {
+        changeStyleProperties<IBaseTooltipStyles>({
+          '--tooltip-height': 'auto'
+        });
+      }
+    }
   }
 };
 
@@ -151,6 +295,8 @@ defineExpose({
 
 <style scoped>
 .base-tooltip__hint {
+  --tooltip-height: auto;
+
   position: absolute;
   z-index: 20;
   left: var(--tooltip-left);
@@ -177,6 +323,12 @@ defineExpose({
   clip-path: polygon(0 0, 100% 0, 50% 100%);
 
   background-color: var(--tooltip-background-color, var(--black2));
+}
+
+.base-tooltip__content {
+  height: var(--tooltip-height);
+  overflow: auto;
+  border-radius: var(--tooltip-border-radius, 10px);
 }
 
 .base-tooltip-enter-active,
