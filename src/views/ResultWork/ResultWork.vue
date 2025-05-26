@@ -1,8 +1,6 @@
 <template>
-  <main class="result-work" data-testid="ResultWork">
-    <h3 class="result-work__title" data-testid="ResultWork-Title">
-      Результаты работы
-    </h3>
+  <BasePage data-testid="ResultWork" class="result-work">
+    <template #title> Результаты работы </template>
     <div
       class="result-work__responsible-block"
       data-testid="ResultWork-ResponsibleBlock"
@@ -58,8 +56,8 @@
       :data-testid="`ResultWork-ModalUsersList${random(1, 999)}`"
       @close="state.openModal = false"
     />
-  </main>
-  <YLoader data-testid="ResultWork-Loader" v-if="state.loader" />
+    <YLoader data-testid="ResultWork-Loader" v-if="state.loader" />
+  </BasePage>
 </template>
 
 <script setup lang="ts">
@@ -77,6 +75,7 @@ import { useUsersStore } from '@/stores/users';
 
 import type { TCroppedUser } from '@/stores/interfaces/users';
 import type { IRangeForDatePicker } from 'sep-yui';
+import BasePage from '@/components/BasePage/BasePage.vue';
 
 const operationStore = useOperationStore();
 const userStore = useUsersStore();
@@ -214,18 +213,12 @@ onMounted(async () => {
   gap: 15px;
 }
 
-.result-work__title {
-  font-size: 16px;
-  color: var(--text-black);
-  margin: 0;
-  margin-top: 10px;
-}
-
 .result-work__responsible-block {
   display: grid;
   grid-auto-flow: column;
   justify-content: start;
   gap: 10px;
+  margin-top: -15px;
 }
 
 button.button-yui-kit.outline-yui-kit.result-work__responsible-select-employee {
