@@ -257,7 +257,7 @@ const change = async (parametrs: ParametrsType): Promise<void> => {
   }
   if (parametrs.type === PaginationTableTypes.item) {
     state.selectEntities.materialId = parametrs.id;
-    if (parametrs.id && state.material?.id !== parametrs.id) {
+    if (parametrs.id && state.selectEntities?.materialId) {
       const materialData = await materialStore.fetchGetOneMaterial({
         id: parametrs.id,
         light: props.light

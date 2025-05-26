@@ -23,6 +23,8 @@
           v-model="state.searchString"
           show-history
           @input="scrollToTop"
+          @enter="search"
+          @choosed="search"
         />
       </template>
 
@@ -234,11 +236,15 @@ watch(
 
 watch(
   () => state.searchString,
-  async () => {
-    state.page = 0;
-    await updateData();
+  val => {
+    state.searchString = val;
   }
 );
+
+const search = async () => {
+  state.page = 0;
+  await updateData();
+};
 
 watch(
   () => props.filterParams,
