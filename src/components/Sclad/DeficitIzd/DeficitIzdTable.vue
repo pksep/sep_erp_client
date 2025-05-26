@@ -559,7 +559,7 @@ const setProducts = (): void => {
 
     let statusColor: TProductDeficitStatus = 'red';
     let status = statusWorkingsDeficit.notOrder;
-    const recommendedBalance = product.myQuantity;
+    const recommendedBalance = product.min_remaining * 3;
 
     if (
       product.production_ordered > 0 &&
