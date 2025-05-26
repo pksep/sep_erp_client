@@ -18,8 +18,13 @@ export interface IFilterObject {
     orderId: number | null;
   };
   onlyDeficit?: boolean;
-
+  range: IRange;
   userByProductioinTask: IFiltersByUserProductionTask;
+}
+
+export interface IRange {
+  start: null | string;
+  end: null | string;
 }
 
 export interface IBoardFilterProps {
@@ -36,7 +41,7 @@ export interface IStateBoardFilter {
   operationModalKey: string | null;
   keyModalUser: string | null;
   showModalUser: boolean;
-
+  rangeToTable?: any;
   filterObject: IFilterObject;
 
   shipmentsModalKey: null;
