@@ -70,7 +70,10 @@
           </div>
         </YTableTd>
 
-        <YTableTd class="table-contacts__td link">
+        <YTableTd
+          class="table-contacts__td link"
+          @click.stop="openContactInfo(contact.id)"
+        >
           <span @click.stop="openContactInfo(contact.id)">
             {{ contact.initial }}
           </span>
@@ -85,7 +88,10 @@
           </span>
         </YTableTd>
 
-        <YTableTd class="table-contacts__td">
+        <YTableTd
+          class="table-contacts__td"
+          @click.stop="viewCompany(contact.companies[0].id)"
+        >
           <ol v-if="contact.companies.length > 1">
             <li
               class="link"

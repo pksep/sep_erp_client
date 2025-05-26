@@ -1,15 +1,17 @@
 <template>
   <YTableNew ref="table" class="table-company" @unmount-scroll="callPagination">
     <template #colspan>
-      <col width="52" />
+      <colgroup>
+        <col width="52" />
 
-      <col width="162" />
+        <col width="162" />
 
-      <col width="515" />
+        <col width="515" />
 
-      <col width="280" />
+        <col width="280" />
 
-      <col width="130" />
+        <col width="130" />
+      </colgroup>
     </template>
 
     <template #head>
@@ -67,7 +69,10 @@
           {{ company.inn }}
         </YTableTd>
 
-        <YTableTd class="table-company__td">
+        <YTableTd
+          class="table-company__td"
+          @click.stop="openCompanyInfo(company.id)"
+        >
           <span class="link" @click.stop="openCompanyInfo(company.id)">
             {{ company.name }}
           </span>
