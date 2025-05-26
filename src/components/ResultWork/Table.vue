@@ -541,9 +541,6 @@ watch(
   () => state.searchData,
   async newValue => {
     state.searchData = newValue;
-    if (newValue === '') {
-      await search();
-    }
   }
 );
 
