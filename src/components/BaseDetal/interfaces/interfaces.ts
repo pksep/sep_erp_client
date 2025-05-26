@@ -44,6 +44,7 @@ export interface IFilterBaseDetal {
   isSortedByAttention: boolean;
   isSortedByDate: boolean;
   isSortedByOwn: boolean;
+  isDiscontinued: boolean;
 }
 
 export interface IStateFilterDetal extends IFilterBaseDetal {}

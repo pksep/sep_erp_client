@@ -89,7 +89,8 @@ export default {
     planRequirements: 'Plan requirements',
     metalworkingEquipment: 'Metalworking equipment',
     assemblyAndProduct: 'Assembly and Product kitting',
-    onlineBoard: 'Онлайн табло'
+    onlineBoard: 'Online board',
+    onlineBoardProduction: 'Online board production'
   },
   settings: {
     staff: 'Staff',

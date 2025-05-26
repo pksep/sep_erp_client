@@ -52,28 +52,29 @@
               emit('unmount_db_set_cbed', { cb });
             }
           "
-          data-testid="TableCbed-TableBody-TableRow"
+          :data-testid="`TableCbed-TableBody-TableRow${cb.id}`"
         >
           <td
             class="table-yui-kit__td"
             width="36%"
-            data-testid="TableCbed-TableBody-Designation"
+            :data-testid="`TableCbed-TableBody-Designation${cb.id}`"
           >
             {{ cb.designation }}
           </td>
           <td
             class="table-yui-kit__td"
             width="66%"
-            data-testid="TableCbed-TableBody-Name"
+            :data-testid="`TableCbed-TableBody-Name${cb.id}`"
           >
             {{ cb.name
             }}<span
               class="warning-block"
               v-if="cb.attention"
-              data-testid="TableCbed-TableBody-Attention"
+              :data-testid="`TableCbed-TableBody-Attention${cb.id}`"
             >
               <YIcon name="alert-triangle" width="20" height="20" />
             </span>
+            <DiscontinuedIcon v-if="cb.discontinued" />
           </td>
         </tr>
       </template>
@@ -86,6 +87,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { ITableCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const cbedStore = useCbedStore();
 
@@ -125,6 +127,7 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     isSortedByAttention: props.filterParams?.isSortedByAttention,
     isSortedByDate: props.filterParams?.isSortedByDate,
     isSortedByOwn: props.filterParams?.isSortedByOwn,
+    isDiscontinued: props.filterParams?.isDiscontinued,
     idsToIgnore: props.idsToIgnore || []
   };
   await cbedStore.getAllCbedPagination(parametrs, deleteOlds);

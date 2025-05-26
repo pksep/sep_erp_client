@@ -113,6 +113,7 @@
             data-testid="TableRevisionPagination-TableData-FactoryNumber"
           >
             {{ item.designation }}
+            <DiscontinuedIcon v-if="item.discontinued" />
           </td>
           <td
             v-if="props.typeObject !== EntityTypes.material"
@@ -131,6 +132,7 @@
             data-testid="TableRevisionPagination-TableData-Designation"
           >
             {{ item.articl || item.designation }}
+            <DiscontinuedIcon v-if="item.discontinued" />
           </td>
           <td
             @click="
@@ -154,6 +156,7 @@
               data-testid="TableRevisionPagination-span-Attention"
               >!</span
             >
+            <DiscontinuedIcon v-if="item.discontinued" />
           </td>
           <td
             class="center"
@@ -203,6 +206,7 @@ import { useProductStore } from '@/stores/product';
 import { useDetalStore } from '@/stores/detal';
 import { useRoute } from 'vue-router';
 import { GetRemainsDto } from '@/stores/dto/sclad/get-remains.dto';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const route = useRoute();
 

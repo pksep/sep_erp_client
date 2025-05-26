@@ -2,7 +2,7 @@
   <BaseModal
     :openModal="state.openModal"
     data-testid="ModalBaseMaterial"
-    title="Добавление материала"
+    :title
     :is-disabled="state.isDisabled"
     :list="getListMaterial()"
     v-model="state.material"
@@ -38,7 +38,8 @@ import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
 const props = withDefaults(defineProps<IModalBaseMaterialProps>(), {
-  light: false
+  light: false,
+  title: 'Добавление материала'
 });
 
 const emits = defineEmits(['respons-material', 'unmount']);
@@ -118,10 +119,6 @@ const closeModal = (): void => {
 :deep(.base-modal__section__tables) {
   display: grid;
   grid-template-columns: initial;
-}
-
-:deep(table.table-yui-kit tbody.table-yui-kit__tbody) {
-  min-height: 62vh;
 }
 
 :deep(div.tables) {

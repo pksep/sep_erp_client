@@ -176,9 +176,8 @@ const changeSlide = (id: number): void => {
 
 const closeModal = (): void => {
   state.openModal = false;
-  setTimeout(() => {
-    emits('close');
-  }, 100);
+
+  emits('close');
 };
 
 watch(

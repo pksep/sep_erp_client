@@ -88,6 +88,7 @@
             >
               <YIcon name="alert-triangle" width="20" height="20" />
             </span>
+            <DiscontinuedIcon v-if="product.discontinued" />
           </td>
         </tr>
       </template>
@@ -100,16 +101,12 @@ import { computed, onMounted, reactive, watch, ref } from 'vue';
 import { useProductStore } from '@/stores/product';
 import { ITableProductProps } from '@/components/BaseProduct/interfaces/interfaces';
 import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const productStore = useProductStore();
 
 const props = withDefaults(defineProps<ITableProductProps>(), {
-  width: '545px',
-  filterParams: {
-    isSortedByOwn: false,
-    isSortedByAttention: false,
-    isSortedByDate: false
-  }
+  width: '545px'
 });
 
 const basePaginationTable = ref(null);
@@ -143,7 +140,8 @@ const updateDataFetch = async (deleteOlds = false): Promise<void> => {
     ...state.unmountPaginationData,
     isSortedByAttention: props.filterParams?.isSortedByAttention,
     isSortedByDate: props.filterParams?.isSortedByDate,
-    isSortedByOwn: props.filterParams?.isSortedByOwn
+    isSortedByOwn: props.filterParams?.isSortedByOwn,
+    isDiscontinued: props.filterParams?.isDiscontinued
   };
   await productStore.getAllProductPagination(parametrs, deleteOlds);
 };

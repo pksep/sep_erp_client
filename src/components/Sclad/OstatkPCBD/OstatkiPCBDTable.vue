@@ -65,7 +65,7 @@
             {{ item.designation }}
           </YTableTd>
           <YTableTd data-testid="OstatkiPCBDTable-Row-Name">
-            {{ item.name }}
+            {{ item.name }} <DiscontinuedIcon v-if="item.discontinued" />
           </YTableTd>
           <YTableTd data-testid="OstatkiPCBDTable-Row-Stock">
             {{ item.quantity }}
@@ -94,6 +94,7 @@ import type {
   IOstatkiPCBDTableProps,
   IOstatkiPCBDTableEmits
 } from '@/components/Sclad/OstatkPCBD/interfaces/interfaces';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const emits = defineEmits<IOstatkiPCBDTableEmits>();
 

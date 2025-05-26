@@ -38,20 +38,19 @@
           </tr>
         </tbody>
       </table>
-
-      <div class="base-modal__footer">
-        <div class="base-modal__section-button-return">
-          <YButton @click="closeModal" type="outline"> Отменить </YButton>
-          <YButton
-            @click="unmountProviders"
-            :disabled="
-              JSON.stringify(state.selectedProviders) ===
-              JSON.stringify(props.defaultProviders)
-            "
-          >
-            Добавить
-          </YButton>
-        </div>
+    </div>
+    <div class="base-modal__footer">
+      <div class="base-modal__section-button-return">
+        <YButton @click="closeModal" type="outline"> Отменить </YButton>
+        <YButton
+          @click="unmountProviders"
+          :disabled="
+            JSON.stringify(state.selectedProviders) ===
+            JSON.stringify(props.defaultProviders)
+          "
+        >
+          Добавить
+        </YButton>
       </div>
     </div>
   </YModal>
@@ -121,7 +120,6 @@ onMounted(async () => {
   & .modal-providers-content {
     display: grid;
     gap: 15px;
-    padding: 30px;
 
     & > h3 {
       margin: 0;
@@ -137,12 +135,13 @@ onMounted(async () => {
       line-height: 21.78px;
     }
   }
-
-  & .modal-providers-content:after {
-    content: '';
-    display: block;
-    height: 97px;
-  }
+}
+:deep(.modal-yui-kit__modal-content) {
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 30px;
 }
 
 table.table-yui-kit {
@@ -177,10 +176,10 @@ table.table-yui-kit td.table-yui-kit__td {
 }
 
 .base-modal__footer {
-  position: fixed;
-  bottom: 0;
+  position: sticky;
+  bottom: 30px;
   background-color: var(--white);
-  padding-bottom: 30px;
+
   & button.button-yui-kit {
     padding-block: 15.5px;
   }
@@ -194,7 +193,8 @@ table.table-yui-kit td.table-yui-kit__td {
   box-shadow: 0 0 22px 0 #00000012;
   padding: 15px;
   gap: 20px;
-  width: 699px;
+  width: 100%;
+  border-radius: 10px;
 }
 
 .center {

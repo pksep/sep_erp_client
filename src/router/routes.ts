@@ -548,7 +548,9 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/board/production',
     name: 'Онлайн Табло по ПЗ',
-    component: OnlineBoardProduction
+    component: OnlineBoardProduction,
+    meta: { parent: '/sclad' },
+    beforeEnter: changeMeta
   },
   {
     path: '/online-board/:userIdByProductionTask?',

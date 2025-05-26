@@ -276,7 +276,7 @@
       v-if="state.actionModalKey"
       :key="state.actionModalKey"
       :type="'mark'"
-      :object-id="props.markId"
+      :entity-id="props.markId"
       :name="`Отметка о выполнении от ${state.date}`"
       :data-testid="`ModalMark-ModalHistoryAction${props.markId}`"
     />
