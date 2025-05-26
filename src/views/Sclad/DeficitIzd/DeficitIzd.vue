@@ -288,6 +288,7 @@
                 :data-testid="`DeficitIzd-TableCell-Name${product.id}`"
               >
                 {{ product.name }}
+                <DiscontinuedIcon v-if="product.discontinued" />
               </td>
               <td
                 class="center"
@@ -523,6 +524,7 @@ import {
   enumDeficit,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const productStore = useProductStore();
 const authStore = useAuthStore();

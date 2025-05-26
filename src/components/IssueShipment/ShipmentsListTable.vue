@@ -120,6 +120,7 @@
                   :data-testid="`ShipmentsListTable-OrderProductName${order.id}`"
                 >
                   {{ order?.product?.name }}
+                  <DiscontinuedIcon v-if="order?.product?.discontinued" />
                 </td>
                 <td
                   v-if="props.showBuyerName"
@@ -268,6 +269,7 @@ import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IShipmentsListTableProps } from '@/components/IssueShipment/interfaces/interfaces';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const stockOrderStore = useStockOrderStore();
 const shipmentsStore = useShipmentStore();

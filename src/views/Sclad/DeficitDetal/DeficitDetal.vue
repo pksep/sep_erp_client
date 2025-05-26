@@ -313,6 +313,7 @@
                   data-testid="DeficitDetal-TableData-DesignationName"
                 >
                   {{ detal.name }}
+                  <DiscontinuedIcon v-if="detal.discontinued" />
                 </td>
                 <td
                   class="center"
@@ -609,6 +610,7 @@ import {
   EntityTypes,
   lessPlusNum
 } from '@sep-erp-server/zod-shared';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
