@@ -143,13 +143,13 @@ export const useRackStore = defineStore('rack', {
       });
 
       if (!res.ok) {
-   showMessage(
+        showMessage(
           'Ошибка',
           'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
           'e'
         );
-             return null;
-            }
+        return null;
+      }
 
       showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
       const result: RackType = await res.json();

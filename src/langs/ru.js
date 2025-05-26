@@ -14,7 +14,8 @@ export default {
     },
     racks: {
       title: 'Стеллажи',
-      createTitle: 'Создать стеллаж'
+      createTitle: 'Создать стеллаж',
+      editTitle: 'Редактирование стеллажа'
     },
     buttons: {
       create: 'Создать',

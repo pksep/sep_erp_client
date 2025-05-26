@@ -76,6 +76,7 @@ import settingsRoute from '@/router/routes/settings';
 import { RouteRecordRaw } from 'vue-router';
 import profileRoute from '@/router/routes/profile';
 import OnlineBoardProduction from '@/views/OnlineBoard/OnlineBoardProduction.vue';
+import { $tt } from '@/utils/translate';
 
 const changeMeta = (to: any, from: any, next: any): void => {
   const index = routes.findIndex(route => route.name === to.name);
@@ -169,12 +170,12 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/racks/create',
-    name: 'Создать стеллаж',
+    name: $tt('views.racks.createTitle'),
     component: CreateRack
   },
   {
     path: '/racks/edit/:id',
-    name: 'Редактировать стеллаж',
+    name: $tt('views.racks.editTitle'),
     component: EditRack
   },
   {
