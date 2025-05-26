@@ -1,11 +1,33 @@
 <template>
-  <BasePage>
+  <BasePage class="coming-to-sclad">
     <template #title>
       {{ $t('sclad.warehouse') }}
     </template>
 
     <template #default>
-      <ComingToScladTable :waybills="state.getAllWaybills" />
+      <main class="coming-to-sclad__content">
+        <div class="coming-to-sclad__filters"></div>
+
+        <div class="coming-to-sclad__content">
+          <div class="coming-to-sclad__table-wrapper">
+            <ComingToScladTable :waybills="state.getAllWaybills" />
+          </div>
+
+          <div class="coming-to-sclad__buttons">
+            <YButton class="coming-to-sclad__button">
+              <template left-icon>
+                <YIcon
+                  class="coming-to-sclad__icon"
+                  width="16"
+                  height="16"
+                  name="printer"
+                />
+              </template>
+            </YButton>
+            <YButton class="coming-to-sclad__button"></YButton>
+          </div>
+        </div>
+      </main>
     </template>
   </BasePage>
   <div>
