@@ -157,7 +157,7 @@ const clearPaginationData = () => {
 const setItem = ({ item }) => {
   state.loader = true;
 
-  if (item.id === props.entity?.id) {
+  if (props.entity?.isActive && item.id === props.entity?.id) {
     emits('clickItem', {
       item: { id: null, listCbed: [], listDetal: [] },
       isActive: false
@@ -172,7 +172,6 @@ watch(
   () => state.searchString,
   async str => {
     state.searchString = str;
-    if (str === '') await search();
   }
 );
 

@@ -57,8 +57,10 @@
           :items-count="state.allDetalCount"
           :is-show-in-kit="true"
           :title="$tt('tables.detal.title')"
+          :entity="state.activeEntity['detal']"
           :list-detal-ids-props="state.listDetalIds"
           :key-search-text="$tt('tables.cbed.placeholder')"
+          @click-item="setDetal"
           @pagination-fetch="
             async data => {
               await detalStore.getDetalRemains(data);
@@ -76,18 +78,18 @@
       <ModalDetal
         :open="state.show.detal"
         @unmount="state.show.detal = false"
-        :id="state.parameters.detal"
+        :id="Number(state.parameters.detal)"
         :data-testid="`OstatkPCBD-ModalDetal${state.parameters.detal}`"
       />
       <ModalCbed
         :open="state.show.cbed"
-        :id="state.parameters.cbed"
+        :id="Number(state.parameters.cbed)"
         @unmount="state.show.cbed = false"
         :data-testid="`OstatkPCBD-ModalCbed${state.parameters.cbed}`"
       />
       <ModalProduct
         :open="state.show.product"
-        :id="state.parameters.product"
+        :id="Number(state.parameters.product)"
         @unmount="state.show.product = false"
         :data-testid="`OstatkPCBD-ModalProduct${state.parameters.product}`"
       />
@@ -164,29 +166,59 @@ const infoDetal = (id: number): false | void => {
   state.show.detal = true;
 };
 
-const setCbed = async ({ item, isActive }) => {
+const useSet = ({ entity, isActive }) => {
+  if (state.activeEntity[entity]?.isActive) {
+    state.activeEntity[entity].isPassive = true;
+    state.activeEntity[entity].isActive = false;
+  } else if (
+    state.activeEntity[entity] &&
+    !state.activeEntity[entity]?.isActive &&
+    !isActive
+  ) {
+    state.activeEntity[entity].isPassive = false;
+    state.activeEntity[entity].isActive = true;
+  }
+};
+
+const setDetal = ({ item, isActive }) => {
+  state.activeEntity['detal'] = {
+    id: item.id,
+    isActive,
+    isPassive: false
+  };
+  useSet({ entity: 'cbed', isActive });
+  if (state.activeEntity['product']?.isActive) {
+    state.activeEntity['product'].isPassive = true;
+    state.activeEntity['product'].isActive = false;
+  }
+};
+
+const setCbed = ({ item, isActive }) => {
   state.activeEntity['cbed'] = {
     id: item.id,
     isActive,
     isPassive: false
   };
-  if (state.activeEntity['product']?.isActive) {
-    state.activeEntity['product'].isPassive = true;
-    state.activeEntity['product'].isActive = false;
-  } else if (
-    state.activeEntity['product'] &&
-    !state.activeEntity['product']?.isActive &&
-    !isActive
+  useSet({ entity: 'product', isActive });
+  if (
+    state.activeEntity['detal']?.isActive ||
+    state.activeEntity['detal']?.isPassive
   ) {
-    state.activeEntity['product'].isPassive = false;
-    state.activeEntity['product'].isActive = true;
+    state.activeEntity['detal'].isActive = false;
+    state.activeEntity['detal'].isPassive = false;
   }
+
   if (Array.isArray(item.listDetal)) {
     state.listDetalIds = item.listDetal.map(listDetalItem => listDetalItem.id);
   }
 };
 
-const setProduct = async ({ item, isActive }) => {
+const setProduct = ({ item, isActive }) => {
+  state.activeEntity['product'] = {
+    id: item.id,
+    isActive,
+    isPassive: false
+  };
   if (
     state.activeEntity['cbed']?.isActive ||
     state.activeEntity['cbed']?.isPassive
@@ -194,11 +226,13 @@ const setProduct = async ({ item, isActive }) => {
     state.activeEntity['cbed'].isActive = false;
     state.activeEntity['cbed'].isPassive = false;
   }
-  state.activeEntity['product'] = {
-    id: item.id,
-    isActive,
-    isPassive: false
-  };
+  if (
+    state.activeEntity['detal']?.isActive ||
+    state.activeEntity['detal']?.isPassive
+  ) {
+    state.activeEntity['detal'].isActive = false;
+    state.activeEntity['detal'].isPassive = false;
+  }
   if (Array.isArray(item.listCbed)) {
     state.listCbedIds = item.listCbed.map(listCbedItem => listCbedItem.id);
   }
