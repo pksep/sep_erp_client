@@ -5,7 +5,7 @@ import type { IConfigUTCDate } from '@/types/config-utc-date';
 
 export const getDefaultDate = (
   year: number = 2020,
-  config: IConfigUTCDate
+  config?: IConfigUTCDate
 ): IRangeForDatePicker => ({
   start: getUTCDate(new Date(year, 0, 1)),
   end: getUTCDate(new Date(), config)

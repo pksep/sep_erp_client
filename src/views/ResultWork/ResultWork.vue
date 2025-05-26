@@ -176,13 +176,13 @@ const unmountUser = (user: TCroppedUser[]): void => {
 const changeDatePicker = async (val: IRangeForDatePicker): Promise<void> => {
   if (val.start === null) {
     state.isClearDisabled = false;
-    state.dateRange.end = val.end;
-    state.dateRange.start = null;
+    state.dateRange.end = val.end || new Date(8.64e15);
+    state.dateRange.start = new Date(0);
     return;
   }
   if (val.end === null) {
     state.isClearDisabled = false;
-    state.dateRange.start = val.start;
+    state.dateRange.start = val.start || new Date(0);
     state.dateRange.end = new Date(8.64e15);
     return;
   }
