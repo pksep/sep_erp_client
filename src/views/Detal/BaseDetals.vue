@@ -8,6 +8,7 @@
       <Filter
         @unmount="unmountFilterParams"
         disable-sort-by-own
+        add-filter-by-discontinued
         data-testid="BaseDetals-Filter-Component"
       />
     </div>
@@ -39,7 +40,7 @@
     <div class="detailsdb__editing" v-if="state.hasAcess">
       <YButton
         size="small"
-        data-testid="BaseDetals-Button-Copy"
+        data-testid="BaseDetals-Button-Create"
         @click="state.dialogOpen = true"
       >
         <template v-slot:left-icon>
@@ -82,13 +83,20 @@
       </YButton>
     </div>
   </main>
-  <BanDialog
-    data-testid="BaseDetals-Dialog-Ban"
-    :dialogOpen="state.banDialogOpen"
-    :name="state.selectedItem.name"
-    @ban="banned"
-    @cancel="val => (state.banDialogOpen = val)"
-  />
+
+  <ModalConfirm
+    v-if="state.banDialogOpen"
+    :open="state.banDialogOpen"
+    @unmount-confirm="banned"
+    @unmount-close="unmountCloseConfirm"
+  >
+    <template #title>Архив</template>
+
+    <template #default>
+      Вы уверены, что хотите перенести в архив “{{ state.selectedItem.name }}”?
+      Все, связанные с этой сущностью, наборы будут деактивированы.
+    </template>
+  </ModalConfirm>
   <YDialog
     data-testid="BaseDetals-Dialog-CreateOptions"
     class="detailsdb-dialog"
@@ -97,19 +105,25 @@
     height="260px"
     @close="state.dialogOpen = false"
   >
-    <template v-for="element in createDialogElements" :key="element.text">
+    <template v-for="(element, inx) in createDialogElements" :key="inx">
       <RouterLink
         class="detailsdb-dialog__link"
         :to="element.href"
         :data-testid="`BaseDetals-CreateLink-${element.icon}`"
       >
-        <YCard class="detailsdb-dialog__card">
+        <YCard
+          class="detailsdb-dialog__card"
+          :data-testid="`BaseDetals-CreatLink-Card${element.icon}`"
+        >
           <YIcon
             class="detailsdb-dialog__icon"
             :name="element.icon"
             color="#77A6FF"
+            :data-testid="`BaseDetals-CreatLink-Card${element.icon}`"
           />
-          <span> {{ element.text }} </span>
+          <span :data-testid="`BaseDetals-CreatLink-Title${element.icon}`">
+            {{ element.text }}
+          </span>
         </YCard>
       </RouterLink>
     </template>
@@ -151,8 +165,8 @@ import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { IStateFilterDetal } from '@/components/BaseDetal/interfaces/interfaces';
 import { ModuleInclude, ActionEntityTypes } from '@sep-erp-server/zod-shared';
-import BanDialog from '@/UI/BanDialog';
 import Loader from '@/UI/Loader.vue';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -204,7 +218,8 @@ const state = reactive({
   filterParams: {
     isSortedByAttention: false,
     isSortedByDate: false,
-    isSortedByOwn: false
+    isSortedByOwn: false,
+    isDiscontinued: false
   },
   selected: {
     detal: null,
@@ -252,6 +267,10 @@ watch(
     state.isDisabled = true;
   }
 );
+
+const unmountCloseConfirm = (): void => {
+  state.banDialogOpen = false;
+};
 
 const setDetals = async ({ detal, e }) => {
   if (state.selected.detal?.id === detal.id) return;
@@ -406,6 +425,7 @@ const banned = async () => {
       await detalStore.deleteDetelyId(state.selectedItem.id);
       break;
   }
+  state.isDisabled = true;
   state.banDialogOpen = false;
 };
 </script>

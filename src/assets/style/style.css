@@ -184,6 +184,11 @@ input[type='range'] {
   text-align: center;
 }
 
+.link {
+  cursor: pointer;
+  color: var(--blue20);
+}
+
 .link_img {
   width: 30px;
   cursor: pointer;
@@ -1372,6 +1377,15 @@ input.input-yui-kit {
   &:hover {
     color: #ffb833;
   }
+}
+
+.discontinued-block {
+  float: right;
+  position: static !important;
+  color: var(--red5);
+  height: 16px;
+  vertical-align: middle;
+  margin-right: 2px !important;
 }
 
 .date-picker-yui-kit__wrapper button {

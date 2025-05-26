@@ -14,6 +14,15 @@ export default {
     },
     profile: 'Мой профиль'
   },
+  creator: {
+    informationButton: {
+      techProcess: 'Технологический процесс',
+      costPrice: 'Себестоимость',
+      changeHistory: 'История изменений',
+      accessory: 'Принадлежность',
+      publication: 'Публикация'
+    }
+  },
   roles: {
     title: {
       base: 'Базы',
@@ -57,7 +66,8 @@ export default {
     planRequirements: 'Потребности на план',
     metalworkingEquipment: 'Комплектация Металлообработки',
     assemblyAndProduct: 'Комплектация Сборок и Изделий',
-    onlineBoard: 'Онлайн табло'
+    onlineBoard: 'Онлайн табло',
+    onlineBoardProduction: 'Онлайн табло по ПЗ'
   },
   settings: {
     staff: 'Сотрудники',

@@ -1,12 +1,29 @@
 <template>
-  <div class="editor-buttons">
-    <div class="editor-button__center">
-      <YButton @click="exit" type="outline" size="medium"> Отменить </YButton>
-      <YButton @click="save" size="medium"> Сохранить </YButton>
+  <div class="editor-buttons" :data-testid="props.dataTestid">
+    <div
+      class="editor-button__center"
+      :data-testid="`${props.dataTestid}-ButtonsCenter`"
+    >
+      <YButton
+        @click="exit"
+        type="outline"
+        size="medium"
+        :data-testid="`${props.dataTestid}-ButtonsCenter-Cancel`"
+      >
+        Отменить
+      </YButton>
+      <YButton
+        @click="save"
+        size="medium"
+        :data-testid="`${props.dataTestid}-ButtonsCenter-Save`"
+      >
+        Сохранить
+      </YButton>
     </div>
     <div
       class="editor-button__right"
       v-if="props.type === ActionEntityTypes.shipment"
+      :data-testid="`${props.dataTestid}-ButtonsRight`"
     >
       <YButton
         v-if="props.action === ActionsEnum.update"
@@ -14,6 +31,7 @@
         class="editor-buttons__button"
         @click="emits('print')"
         size="medium"
+        :data-testid="`${props.dataTestid}-ButtonsRight-Print`"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="printer" />
@@ -26,6 +44,7 @@
         class="editor-buttons__button"
         @click="openBan"
         size="medium"
+        :data-testid="`${props.dataTestid}-ButtonsRight-Archive`"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="archive" />
@@ -38,6 +57,7 @@
         class="editor-buttons__button"
         @click="addOrderInProduct"
         size="medium"
+        :data-testid="`${props.dataTestid}-ButtonsRight-AddNewIzd`"
       >
         <template v-slot:left-icon>
           <YIcon width="16" height="16" name="plus16" />
@@ -51,11 +71,13 @@
         props.action === ActionsEnum.update &&
         props.type !== ActionEntityTypes.shipment
       "
+      :data-testid="`${props.dataTestid}-ButtonsRight`"
     >
       <YButton
         type="outline"
         @click="openBan"
         size="medium"
+        :data-testid="`${props.dataTestid}-ButtonsRight-Archive`"
         class="editor-buttons__button"
       >
         <template v-slot:left-icon>
@@ -63,37 +85,45 @@
         </template>
         Архив
       </YButton>
-
       <YButton
         type="outline"
         @click="createCopy"
         size="medium"
+        :data-testid="`${props.dataTestid}-ButtonsRight-CreateCopy`"
         class="editor-buttons__button"
       >
         <template v-slot:left-icon>
-          <YIcon width="16" height="16" name="plus" />
+          <YIcon width="16" height="16" name="plus16" />
         </template>
         Создать копированием
       </YButton>
     </div>
   </div>
-  <BanDialog
-    :dialogOpen="state.banDialogOpen"
-    :name="props.name"
-    @ban="banned"
-    @cancel="val => (state.banDialogOpen = val)"
-  />
+  <ModalConfirm
+    v-if="state.banDialogOpen"
+    :data-testid="`${props.dataTestid}-ModalConfirm`"
+    :open="state.banDialogOpen"
+    @unmount-close="() => (state.banDialogOpen = false)"
+    @unmount-confirm="banned"
+  >
+    <template #title>Архив</template>
+
+    <template #default>
+      Вы уверены, что хотите перенести в архив “{{ props.name }}”? Все,
+      связанные с этой сущностью, наборы будут деактивированы.
+    </template>
+  </ModalConfirm>
 </template>
 
 <script setup lang="ts">
-import { useRoute, useRouter } from 'vue-router';
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { reactive, ref } from 'vue';
 import { useNavigationStore } from '@/stores/navigation';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import type { IButtonSaveAndCancelProps } from './interfaces/interfaces';
 import { useBanItem } from '@/extensions/use-ban-item';
-import BanDialog from '@/UI/BanDialog';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 const props = defineProps<IButtonSaveAndCancelProps>();
 
@@ -134,6 +164,10 @@ const addOrderInProduct = async () => {
 };
 
 const save = () => emits('save');
+
+onBeforeRouteUpdate(to => {
+  id.value = +to.params.id;
+});
 </script>
 
 <style>
