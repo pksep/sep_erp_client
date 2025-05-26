@@ -89,7 +89,7 @@
         v-if="state.isShowShipments"
         data-testid="ComplectKit-ShipmentList-Main"
         ref="shipmentListRef"
-        :modelsInclude="[ModuleInclude.product, ModuleInclude.cbed]"
+        :models-include="[ModuleInclude.product, ModuleInclude.cbed]"
         @unmount_set_work="toSetOrdersAss"
         @unmount_set="toSetOrders"
         @update_data="clearAllKomplect"
