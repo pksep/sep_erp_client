@@ -1,5 +1,6 @@
 export type ResultSearchType = {
   nameArea: string;
   searchResult: string;
-  url?: string;
+  id: string;
+  type: string;
 };
