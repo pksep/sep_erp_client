@@ -66,7 +66,7 @@
           <template #default="{ handleMouseDown, handleMouseLeave }">
             <YTableRowNew
               class="coming-to-sclad-table__row"
-              @mousedown="handleMouseDown"
+              @mousedown="handleMouseDown($event, 'td')"
               @mouseleave="handleMouseLeave"
             >
               <YTableTd class="coming-to-sclad-table__td" @mousedown.stop>
@@ -103,14 +103,12 @@
 
               <!-- Поставщик -->
               <YTableTd class="coming-to-sclad-table__td">
-                <div class="coming-to-sclad-table__wrapper">
-                  <YBadges
-                    class="coming-to-sclad-table__badges"
-                    disabled
-                    :text="waybill.provider"
-                    :type="waybill.providerType"
-                  />
-                </div>
+                <YBadges
+                  class="coming-to-sclad-table__badges"
+                  disabled
+                  :text="waybill.provider"
+                  :type="waybill.providerType"
+                />
               </YTableTd>
 
               <!-- Основание -->
@@ -150,7 +148,11 @@ import {
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import useTransate from '@/extensions/use-translate';
 import ModalDescription from '@/UI/ModalDescription.vue';
-import { dateToFormat, ModelWaybill } from '@sep-erp-server/zod-shared';
+import {
+  dateToFormat,
+  ModelWaybill,
+  WaybilTypeComingEnums
+} from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
 import { onMounted, reactive, watch } from 'vue';
 
@@ -241,14 +243,14 @@ const getProvider = (
   let providerType: TComingToScladWaybillProvider = 'default';
 
   switch (waybill.type_сoming) {
-    case 'Металлообработка':
+    case WaybilTypeComingEnums.metal:
       provider = $tt('comingToSclad.table.providers.metalloworking');
       providerType = 'blue';
       break;
 
-    case 'Сборка':
-      provider = $tt('comingToSclad.table.providers.metalloworking');
-      providerType = 'blue';
+    case WaybilTypeComingEnums.cbed:
+      provider = $tt('comingToSclad.table.providers.assembly');
+      providerType = 'violet';
       break;
 
     default:
@@ -289,6 +291,7 @@ onMounted(() => {
 }
 
 .coming-to-sclad-table__th {
+  height: 66px;
 }
 
 .coming-to-sclad-table__wrapper {
@@ -336,7 +339,7 @@ onMounted(() => {
 }
 
 .coming-to-sclad-table__th_cause {
-  width: 352px;
+  width: 350px;
 }
 
 .coming-to-sclad-table__th_sum {

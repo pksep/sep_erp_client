@@ -29,20 +29,17 @@ export const useWaybillsStore = defineStore('waybills', {
       }
     },
 
+    /**
+     * ! Проверь другие вызовы на предмет использования этого метода
+     */
     async fetchWaybill(data) {
-      console.log(data);
-
       const res = await Req(`api/waybill/pagination`, {
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
         method: 'POST',
-        body: JSON.stringify({
-          page: data.page,
-          dateRange: data.dateRange,
-          searchString: data.searchString
-        })
+        body: JSON.stringify(data)
       });
       if (!res.ok) return false;
 

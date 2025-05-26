@@ -14,7 +14,12 @@
             @change="handleRange"
           />
 
-          <YFilterTag class="coming-to-sclad__filter" />
+          <YFilterTag
+            :options="stateComingToSclad.optionsTypeComing"
+            :title="`${$t('comingToSclad.filters.provider')}:`"
+            class="coming-to-sclad__filter"
+            @change="unmountFilter"
+          />
         </div>
 
         <div class="coming-to-sclad__content">
@@ -60,7 +65,6 @@
         <DatePicterRange
           data-testid="ComingToSclad-DatePicterRange-DateRangePicker"
           :fromTodayTime="true"
-          @unmount="changeDatePicterRange"
           v-if="!state.loader"
         />
       </div>
@@ -100,7 +104,6 @@
                 <Search
                   data-testid="ComingToSclad-Search-SearchInput"
                   :placeholder="'Поиск по Артиклу и Наименованию'"
-                  @unmount="keySearch"
                 />
               </td>
             </tr>
@@ -313,12 +316,12 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing';
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import { eSelectSpan, WaybilTypeComingEnums } from '@sep-erp-server/zod-shared';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
 import DatePicterRange from '@/UI/DatePicterRange';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import { reactive, computed, onMounted } from 'vue';
+import { reactive, computed, onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useWaybillsStore } from '@/stores/waybills';
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -333,8 +336,22 @@ const {
   handleRange,
   fetchWaybill,
   callPagination,
-  state: stateComingToSclad
-} = useComingToSclad();
+  state: stateComingToSclad,
+  handleChangeTypeComing
+} = useComingToSclad({
+  decorators: {
+    fetch: calle => {
+      return async () => {
+        try {
+          state.loader = true;
+          return await calle();
+        } finally {
+          state.loader = false;
+        }
+      };
+    }
+  }
+});
 
 const state = reactive({
   searchStr: '',
@@ -376,6 +393,14 @@ const state = reactive({
 const unmountSearch = (value: string): void => {
   stateComingToSclad.searchString = value;
 };
+
+const unmountFilter = (value: WaybilTypeComingEnums[]): void => {
+  if (value.length !== 0) {
+    handleChangeTypeComing(value[0]);
+  } else {
+    handleChangeTypeComing(null);
+  }
+};
 const unmount_waybill = async res => {
   state.loader = true;
   if (res && res?.action_type && res.action_type == 'del')
@@ -385,15 +410,6 @@ const unmount_waybill = async res => {
 
 const unmount_description = () => {
   state.description = '';
-};
-
-const keySearch = str => {
-  state.loader = true;
-  waybillsStore.clearWaybill();
-  state.searchStr = str;
-  state.currentPage = 0;
-  getWaybills();
-  state.loader = false;
 };
 
 const getDetals = (event, order) => {
@@ -444,25 +460,6 @@ const selectOrder = (order, span) => {
   state.span = eSelectSpan(state.span, span);
 };
 
-const changeDatePicterRange = range => {
-  if (
-    range.end.toString() !== state.range?.end.toString() ||
-    range.start.toString() !== state.range?.start.toString()
-  ) {
-    state.loader = true;
-    waybillsStore.clearWaybill();
-    state.range = range;
-    state.searchStr = '';
-    state.currentPage = 0;
-    getWaybills();
-    state.loader = false;
-  }
-};
-
-const getWaybills = async () => {
-  await fetchWaybill();
-};
-
 const openCheck = documents => {
   if (!documents || documents.length == 0) return 0;
   state.itemFiles = documents[0];
@@ -480,7 +477,12 @@ const startComing = () => {
   state.show_coming = true;
 };
 
-onMounted(() => {
+onMounted(async () => {
+  waybillsStore.clearWaybill();
+  await fetchWaybill();
+});
+
+onUnmounted(() => {
   waybillsStore.clearWaybill();
 });
 </script>
@@ -492,8 +494,6 @@ onMounted(() => {
   overflow: auto;
 }
 
-.coming-to-sclad {
-}
 .coming-to-sclad__content,
 .coming-to-sclad__main {
   display: flex;
@@ -501,12 +501,13 @@ onMounted(() => {
   gap: 10px;
 }
 
+.coming-to-sclad__content {
+  max-width: 1251px;
+}
+
 .coming-to-sclad__filters {
   display: flex;
   gap: 10px;
-}
-
-.coming-to-sclad__calendar {
 }
 
 :deep(.coming-to-sclad__calendar button button) {
@@ -515,6 +516,7 @@ onMounted(() => {
 }
 
 .coming-to-sclad__filter {
+  width: 200px;
 }
 
 .coming-to-sclad__table-wrapper {
@@ -540,8 +542,5 @@ onMounted(() => {
 
 button.coming-to-sclad__button {
   padding: 8px 13px;
-}
-
-.coming-to-sclad__icon {
 }
 </style>

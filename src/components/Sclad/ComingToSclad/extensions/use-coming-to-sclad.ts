@@ -1,14 +1,19 @@
 import useCalendar from '@/extensions/use-calendar';
+import useTransate from '@/extensions/use-translate';
 import { useWaybillsStore } from '@/stores/waybills';
 import getUTCDate from '@/utils/date/get-utc-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
-import { DateRangeType } from '@sep-erp-server/zod-shared';
+import {
+  DateRangeType,
+  WaybilTypeComingEnums
+} from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 
 const useComingToSclad = (options?: IExtenstionOptions) => {
   const waybillsStore = useWaybillsStore();
+  const { $tt } = useTransate();
   const { range, handleChange: handleRange } = useCalendar({
     defaultRange: {
       start: new Date(2020, 0, 1),
@@ -22,26 +27,39 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
     isScrolling: boolean;
     searchString: string;
     page: number;
+    typeComing: WaybilTypeComingEnums | null;
+    optionsTypeComing: {
+      value: WaybilTypeComingEnums;
+      label: string;
+      type: 'blue' | 'violet';
+    }[];
   }>({
     isScrolling: false,
     page: 0,
-    searchString: ''
+    searchString: '',
+    typeComing: null,
+    optionsTypeComing: [
+      {
+        value: WaybilTypeComingEnums.metal,
+        label: $tt('comingToSclad.table.providers.metalloworking'),
+        type: 'blue'
+      },
+      {
+        value: WaybilTypeComingEnums.cbed,
+        label: $tt('comingToSclad.table.providers.assembly'),
+        type: 'violet'
+      }
+    ]
   });
 
-  watch(
-    () => state.searchString,
-    async newSearchString => {
-      state.searchString = newSearchString;
-      state.page = 0;
-      clearPagination();
-      await fetchWaybill();
-    }
-  );
+  watch([() => state.searchString, () => state.typeComing], async () => {
+    clearPagination();
+    await fetchWaybill();
+  });
 
   watch(
     range,
     async () => {
-      state.page = 0;
       clearPagination();
       await fetchWaybill();
     },
@@ -53,13 +71,18 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
   const fetchWaybill = async (): Promise<any | null> => {
     const func = async (): Promise<any | null> => {
       const date: DateRangeType = {
-        start: range.value.start ? getUTCDate(range.value.start) : '',
-        end: range.value.end ? getUTCDate(range.value.end) : ''
+        start: range.value.start
+          ? getUTCDate(range.value.start)
+          : getUTCDate(new Date(2020, 0, 1)),
+        end: range.value.end
+          ? getUTCDate(range.value.end)
+          : getUTCDate(new Date())
       };
       const res = await waybillsStore.fetchWaybill({
         searchString: state.searchString,
         page: state.page,
-        dateRange: date
+        dateRange: date,
+        typeComing: state.typeComing
       });
 
       return res;
@@ -115,6 +138,10 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
     return func();
   };
 
+  const handleChangeTypeComing = (type: WaybilTypeComingEnums | null): void => {
+    state.typeComing = type;
+  };
+
   return {
     state,
     range,
@@ -122,7 +149,8 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
     callPagination,
     clearPagination,
     fetchWaybill,
-    resetFilter
+    resetFilter,
+    handleChangeTypeComing
   };
 };
 
