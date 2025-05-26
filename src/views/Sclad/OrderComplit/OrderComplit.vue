@@ -129,6 +129,9 @@
                 data-testid="OrderComplit-TableCell-ProductName"
               >
                 {{ shippedShipment?.product?.name }}
+                <DiscontinuedIcon
+                  v-if="shippedShipment?.product?.discontinued"
+                />
               </td>
               <td
                 class="center"
@@ -189,6 +192,7 @@ import {
   dateToFormat,
   dateToTimestampFormat
 } from '@sep-erp-server/zod-shared';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const shipmentsStore = useShipmentStore();
 

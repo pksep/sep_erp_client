@@ -192,7 +192,8 @@ const state = reactive({
       modal: refTableSpecification.value?.material(),
       clickFn: () => createMaterial(3)
     }
-  ]
+  ],
+  addedAttributes: false
 });
 
 const createCbed = (): void => {
@@ -266,29 +267,34 @@ const handleClickAddButton = (): void => {
 watchEffect(async () => {
   if (props.tableSpecification?.length) {
     state.tableSpecification = props.tableSpecification;
-    const cbedIds =
-      state.tableSpecification[0]?.entities.map(item => item.id) || [];
-    const detalIds =
-      state.tableSpecification[1]?.entities.map(item => item.id) || [];
+    if (!state.addedAttributes) {
+      const cbedIds =
+        state.tableSpecification[0]?.entities.map(item => item.id) || [];
+      const detalIds =
+        state.tableSpecification[1]?.entities.map(item => item.id) || [];
 
-    const attributes = await specificationStore.getAttributesFromIds({
-      cbedIds,
-      detalIds,
-      attributes: ['id', 'discontinued']
-    });
+      const attributes = await specificationStore.getAttributesFromIds({
+        cbedIds,
+        detalIds,
+        attributes: ['id', 'discontinued']
+      });
 
-    state.tableSpecification[0].entities = _.values(
-      _.merge(
-        _.keyBy(attributes.cbeds, 'id'),
-        _.keyBy(state.tableSpecification[0]?.entities || [], 'id')
-      )
-    );
-    state.tableSpecification[1].entities = _.values(
-      _.merge(
-        _.keyBy(attributes.detals, 'id'),
-        _.keyBy(state.tableSpecification[1]?.entities || [], 'id')
-      )
-    );
+      state.tableSpecification[0].entities = _.values(
+        _.merge(
+          _.keyBy(attributes.cbeds, 'id'),
+          _.keyBy(state.tableSpecification[0]?.entities || [], 'id')
+        )
+      );
+      if (state.tableSpecification[1]) {
+        state.tableSpecification[1].entities = _.values(
+          _.merge(
+            _.keyBy(attributes.detals, 'id'),
+            _.keyBy(state.tableSpecification[1]?.entities || [], 'id')
+          )
+        );
+      }
+      state.addedAttributes = true;
+    }
     state.listCbed = state.tableSpecification[0]?.entities;
     state.listDetal = state.tableSpecification[1]?.entities;
     state.listMaterial = [
