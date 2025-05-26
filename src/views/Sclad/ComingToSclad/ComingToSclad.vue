@@ -24,7 +24,7 @@
                 />
               </template>
             </YButton>
-            <YButton class="coming-to-sclad__button"></YButton>
+            <YButton class="coming-to-sclad__button" />
           </div>
         </div>
       </main>
