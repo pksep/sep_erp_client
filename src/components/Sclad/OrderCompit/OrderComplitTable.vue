@@ -325,6 +325,7 @@ const getTableOrderComplit = (): ITableOrderComplit[] => {
           {
             value: $tt('orderComplit.table.popover.complectation'),
             function: () => {
+              stateComplectationPopover.popoverOpen[shipment.id] = true;
               handleOpenComplectetion(shipment);
             }
           }
