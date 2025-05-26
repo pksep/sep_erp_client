@@ -30,6 +30,8 @@ export const useWaybillsStore = defineStore('waybills', {
     },
 
     async fetchWaybill(data) {
+      console.log(data);
+
       const res = await Req(`api/waybill/pagination`, {
         headers: {
           Accept: 'application/json',
@@ -37,9 +39,8 @@ export const useWaybillsStore = defineStore('waybills', {
         },
         method: 'POST',
         body: JSON.stringify({
-          page: data.currentPage + 1,
-          start: data.start,
-          end: data.end,
+          page: data.page,
+          dateRange: data.dateRange,
           searchString: data.searchString
         })
       });

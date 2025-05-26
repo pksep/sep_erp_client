@@ -7,29 +7,31 @@
     <template #hint>
       <table class="coming-to-sclad-tooltip__table">
         <thead class="coming-to-sclad-tooltip__head">
-          <th class="coming-to-sclad-tooltip__th">
-            {{ $t('comingToSclad.table.tooltips.table.headers.designation') }}
-          </th>
+          <tr>
+            <th class="coming-to-sclad-tooltip__th">
+              {{ $t('comingToSclad.table.tooltips.table.headers.designation') }}
+            </th>
 
-          <th class="coming-to-sclad-tooltip__th">
-            {{ $t('comingToSclad.table.tooltips.table.headers.name') }}
-          </th>
+            <th class="coming-to-sclad-tooltip__th">
+              {{ $t('comingToSclad.table.tooltips.table.headers.name') }}
+            </th>
 
-          <th class="coming-to-sclad-tooltip__th">
-            {{ $t('comingToSclad.table.tooltips.table.headers.um') }}
-          </th>
+            <th class="coming-to-sclad-tooltip__th">
+              {{ $t('comingToSclad.table.tooltips.table.headers.um') }}
+            </th>
 
-          <th class="coming-to-sclad-tooltip__th">
-            {{ $t('comingToSclad.table.tooltips.table.headers.count') }}
-          </th>
+            <th class="coming-to-sclad-tooltip__th">
+              {{ $t('comingToSclad.table.tooltips.table.headers.count') }}
+            </th>
 
-          <th class="coming-to-sclad-tooltip__th">
-            {{ $t('comingToSclad.table.tooltips.table.headers.note') }}
-          </th>
+            <th class="coming-to-sclad-tooltip__th">
+              {{ $t('comingToSclad.table.tooltips.table.headers.note') }}
+            </th>
 
-          <th class="coming-to-sclad-tooltip__th">
-            {{ $t('comingToSclad.table.tooltips.table.headers.sum') }}
-          </th>
+            <th class="coming-to-sclad-tooltip__th">
+              {{ $t('comingToSclad.table.tooltips.table.headers.sum') }}
+            </th>
+          </tr>
         </thead>
 
         <tbody class="coming-to-sclad-tooltip__body">

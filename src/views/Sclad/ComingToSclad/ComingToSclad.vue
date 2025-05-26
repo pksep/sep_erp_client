@@ -5,17 +5,31 @@
     </template>
 
     <template #default>
-      <main class="coming-to-sclad__content">
-        <div class="coming-to-sclad__filters"></div>
+      <main class="coming-to-sclad__main">
+        <div class="coming-to-sclad__filters">
+          <YCalendar
+            class="coming-to-sclad__calendar"
+            is-range
+            :range
+            @change="handleRange"
+          />
+
+          <YFilterTag class="coming-to-sclad__filter" />
+        </div>
 
         <div class="coming-to-sclad__content">
           <div class="coming-to-sclad__table-wrapper">
-            <ComingToScladTable :waybills="state.getAllWaybills" />
+            <ComingToScladTable
+              class="coming-to-sclad__table"
+              :waybills="state.getAllWaybills"
+              @unmount-scroll="callPagination"
+              @unmount-search="unmountSearch"
+            />
           </div>
 
           <div class="coming-to-sclad__buttons">
             <YButton class="coming-to-sclad__button">
-              <template left-icon>
+              <template #left-icon>
                 <YIcon
                   class="coming-to-sclad__icon"
                   width="16"
@@ -23,8 +37,15 @@
                   name="printer"
                 />
               </template>
+
+              <template #default>
+                {{ $t('comingToSclad.buttons.print') }}
+              </template>
             </YButton>
-            <YButton class="coming-to-sclad__button" />
+
+            <YButton class="coming-to-sclad__button">
+              {{ $t('comingToSclad.buttons.parish') }}
+            </YButton>
           </div>
         </div>
       </main>
@@ -297,15 +318,23 @@ import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
 import DatePicterRange from '@/UI/DatePicterRange';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
-import { handleScroll } from '@/utils/pagination';
 import { reactive, computed, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useWaybillsStore } from '@/stores/waybills';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ComingToScladTable from '@/components/Sclad/ComingToSclad/ComingToScladTable.vue';
+import useComingToSclad from '@/components/Sclad/ComingToSclad/extensions/use-coming-to-sclad';
 
 const waybillsStore = useWaybillsStore();
 const authStore = useAuthStore();
+
+const {
+  range,
+  handleRange,
+  fetchWaybill,
+  callPagination,
+  state: stateComingToSclad
+} = useComingToSclad();
 
 const state = reactive({
   searchStr: '',
@@ -344,6 +373,9 @@ const state = reactive({
   )
 });
 
+const unmountSearch = (value: string): void => {
+  stateComingToSclad.searchString = value;
+};
 const unmount_waybill = async res => {
   state.loader = true;
   if (res && res?.action_type && res.action_type == 'del')
@@ -428,29 +460,7 @@ const changeDatePicterRange = range => {
 };
 
 const getWaybills = async () => {
-  await waybillsStore.fetchWaybill({
-    searchString: state.searchStr,
-    currentPage: state.currentPage,
-    start: state.range.end,
-    end: state.range.start
-  });
-};
-
-const paginationFetch = async () => {
-  state.currentPage++;
-  const res = await getWaybills();
-  return res;
-};
-
-const callPagination = event => {
-  handleScroll({
-    event,
-    fetchFunction: paginationFetch,
-    filesCount: state.getAllWaybillsCount,
-    allFilesLength: state.getAllWaybills.length,
-    state: state,
-    scrollElement: '.table-scroll'
-  });
+  await fetchWaybill();
 };
 
 const openCheck = documents => {
@@ -480,5 +490,58 @@ onMounted(() => {
   max-height: 660px;
   height: calc(100vh - 300px);
   overflow: auto;
+}
+
+.coming-to-sclad {
+}
+.coming-to-sclad__content,
+.coming-to-sclad__main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.coming-to-sclad__filters {
+  display: flex;
+  gap: 10px;
+}
+
+.coming-to-sclad__calendar {
+}
+
+:deep(.coming-to-sclad__calendar button button) {
+  padding: 0;
+  min-height: auto;
+}
+
+.coming-to-sclad__filter {
+}
+
+.coming-to-sclad__table-wrapper {
+  padding: 10px;
+  border-radius: 10px;
+
+  background-color: var(--white);
+}
+
+.coming-to-sclad__table {
+  max-height: calc(100vh - 300px);
+}
+
+.coming-to-sclad__table-wrapper:has(.scroll-wrapper__track_vertical) {
+  padding: 10px 3px 10px 10px;
+}
+
+.coming-to-sclad__buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+button.coming-to-sclad__button {
+  padding: 8px 13px;
+}
+
+.coming-to-sclad__icon {
 }
 </style>

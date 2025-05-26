@@ -333,7 +333,7 @@ export default {
       }
     },
     buttons: {
-      print: 'Печатать',
+      print: 'Печать',
       parish: 'Создать приход'
     }
   }

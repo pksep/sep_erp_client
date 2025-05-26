@@ -41,6 +41,11 @@ export interface IComingToScladTable {
   waybills: ModelWaybill[];
 }
 
+export interface IComingToScladTableEmit {
+  (e: 'unmount-search', value: string): void;
+  (e: 'unmount-scroll', event: Event): void;
+}
+
 export type TComingToScladWaybillProvider =
   | 'green'
   | 'blue'

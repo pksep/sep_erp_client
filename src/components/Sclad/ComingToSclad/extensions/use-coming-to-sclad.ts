@@ -9,7 +9,12 @@ import { reactive, watch } from 'vue';
 
 const useComingToSclad = (options?: IExtenstionOptions) => {
   const waybillsStore = useWaybillsStore();
-  const { range, handleChange: handleRange } = useCalendar();
+  const { range, handleChange: handleRange } = useCalendar({
+    defaultRange: {
+      start: new Date(2020, 0, 1),
+      end: new Date()
+    }
+  });
 
   const { getAllWaybills, getAllWaybillsCount } = storeToRefs(waybillsStore);
 
@@ -87,8 +92,11 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
   };
 
   const resetFilter = (): void => {
-    state.page = 0;
     state.searchString = '';
+    range.value = {
+      start: new Date(),
+      end: new Date(2020, 0, 1)
+    };
     clearPagination();
   };
 

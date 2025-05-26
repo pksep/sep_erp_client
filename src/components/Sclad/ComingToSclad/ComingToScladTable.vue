@@ -1,5 +1,5 @@
 <template>
-  <YTableNew class="coming-to-sclad-table">
+  <YTableNew class="coming-to-sclad-table" @unmount-scroll="unmountScroll">
     <template #head>
       <YHeadTableRowNew class="coming-to-sclad-table__head-row">
         <YTableTh
@@ -55,6 +55,8 @@
         class="coming-to-sclad-table__search"
         show-history
         :placeholder="$t('comingToSclad.table.search.placeholder')"
+        @enter="unmountSearch"
+        @choosed="unmountSearch"
       />
     </template>
 
@@ -142,6 +144,7 @@
 import ComingToScladTooltip from '@/components/Sclad/ComingToSclad/ComingToScladTooltip.vue';
 import {
   IComingToScladTable,
+  IComingToScladTableEmit,
   IComingToScladWaybill,
   TComingToScladWaybillProvider
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
@@ -157,6 +160,7 @@ defineOptions({
 
 const { $tt } = useTransate();
 const props = defineProps<IComingToScladTable>();
+const emit = defineEmits<IComingToScladTableEmit>();
 
 const state = reactive<{
   waybills: IComingToScladWaybill[];
@@ -172,6 +176,14 @@ const state = reactive<{
 
 const unmountCloseDescription = (): void => {
   state.isShowDescrtiptionModal = false;
+};
+
+const unmountSearch = (value: string): void => {
+  emit('unmount-search', value);
+};
+
+const unmountScroll = (event: Event): void => {
+  emit('unmount-scroll', event);
 };
 
 watch(
@@ -285,6 +297,10 @@ onMounted(() => {
 }
 
 .coming-to-sclad-table__row {
+}
+
+.coming-to-sclad-table__search {
+  max-width: 655px;
 }
 
 .coming-to-sclad-table__td {
