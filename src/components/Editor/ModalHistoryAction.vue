@@ -159,7 +159,9 @@ const fetchActions = async () => {
 
 const closeModal = () => {
   state.openModal = false;
-  emits('close');
+  setTimeout(() => {
+    emits('close');
+  }, 100);
 };
 
 const parseDateHandle = str => {
