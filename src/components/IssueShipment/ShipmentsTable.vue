@@ -302,7 +302,7 @@
                     class="warning-block"
                   />
                 </span>
-                <DiscontinuedIcon v-if="shipments.product.discontinued" />
+                <DiscontinuedIcon v-if="shipments.product?.discontinued" />
               </div>
             </td>
             <td
