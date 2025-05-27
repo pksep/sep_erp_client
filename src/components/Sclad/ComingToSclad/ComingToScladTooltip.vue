@@ -5,94 +5,90 @@
     </template>
 
     <template #hint>
-      <div class="coming-to-sclad-tooltip__warpper">
-        <table class="coming-to-sclad-tooltip__table">
-          <thead class="coming-to-sclad-tooltip__head">
-            <tr class="coming-to-sclad-tooltip__tr">
-              <th class="coming-to-sclad-tooltip__th">
-                {{
-                  $t('comingToSclad.table.tooltips.table.headers.designation')
-                }}
-              </th>
+      <table class="coming-to-sclad-tooltip__table">
+        <thead class="coming-to-sclad-tooltip__head">
+          <tr class="coming-to-sclad-tooltip__tr">
+            <th class="coming-to-sclad-tooltip__th">
+              {{ $t('comingToSclad.table.tooltips.table.headers.designation') }}
+            </th>
 
-              <th class="coming-to-sclad-tooltip__th">
-                {{ $t('comingToSclad.table.tooltips.table.headers.name') }}
-              </th>
+            <th class="coming-to-sclad-tooltip__th">
+              {{ $t('comingToSclad.table.tooltips.table.headers.name') }}
+            </th>
 
-              <th class="coming-to-sclad-tooltip__th">
-                {{ $t('comingToSclad.table.tooltips.table.headers.um') }}
-              </th>
+            <th class="coming-to-sclad-tooltip__th">
+              {{ $t('comingToSclad.table.tooltips.table.headers.um') }}
+            </th>
 
-              <th class="coming-to-sclad-tooltip__th">
-                {{ $t('comingToSclad.table.tooltips.table.headers.count') }}
-              </th>
+            <th class="coming-to-sclad-tooltip__th">
+              {{ $t('comingToSclad.table.tooltips.table.headers.count') }}
+            </th>
 
-              <th class="coming-to-sclad-tooltip__th">
-                {{ $t('comingToSclad.table.tooltips.table.headers.note') }}
-              </th>
+            <th class="coming-to-sclad-tooltip__th">
+              {{ $t('comingToSclad.table.tooltips.table.headers.note') }}
+            </th>
 
-              <th class="coming-to-sclad-tooltip__th">
-                {{ $t('comingToSclad.table.tooltips.table.headers.sum') }}
-              </th>
-            </tr>
-          </thead>
+            <th class="coming-to-sclad-tooltip__th">
+              {{ $t('comingToSclad.table.tooltips.table.headers.sum') }}
+            </th>
+          </tr>
+        </thead>
 
-          <tbody class="coming-to-sclad-tooltip__body">
-            <tr
-              v-for="(item, idx) in items.products"
-              :key="idx"
-              class="coming-to-sclad-tooltip__tr"
+        <tbody class="coming-to-sclad-tooltip__body">
+          <tr
+            v-for="(item, idx) in items.products"
+            :key="idx"
+            class="coming-to-sclad-tooltip__tr"
+          >
+            <!-- Обозначение -->
+            <td class="coming-to-sclad-tooltip__td">
+              {{ item.designation }}
+            </td>
+
+            <!-- Наименование -->
+            <td class="coming-to-sclad-tooltip__td">
+              {{ item.name }}
+            </td>
+
+            <!-- ЕИ -->
+            <td class="coming-to-sclad-tooltip__td">
+              {{ item.ez }}
+            </td>
+
+            <!-- Кол-во -->
+            <td
+              class="coming-to-sclad-tooltip__td coming-to-sclad-tooltip__td_center coming-to-sclad-tooltip__td_kol"
             >
-              <!-- Обозначение -->
-              <td class="coming-to-sclad-tooltip__td">
-                {{ item.designation }}
-              </td>
+              {{ item.kol }}
+            </td>
 
-              <!-- Наименование -->
-              <td class="coming-to-sclad-tooltip__td">
-                {{ item.name }}
-              </td>
+            <!-- Примечание -->
+            <td class="coming-to-sclad-tooltip__td">
+              {{ item.description || '-' }}
+            </td>
 
-              <!-- ЕИ -->
-              <td class="coming-to-sclad-tooltip__td">
-                {{ item.kol }}
-              </td>
-
-              <!-- Кол-во -->
-              <td
-                class="coming-to-sclad-tooltip__td coming-to-sclad-tooltip__td_center coming-to-sclad-tooltip__td_kol"
-              >
-                {{ item.kol }}
-              </td>
-
-              <!-- Примечание -->
-              <td class="coming-to-sclad-tooltip__td">
-                {{ item.description || '-' }}
-              </td>
-
-              <!-- Сумма -->
-              <td
-                class="coming-to-sclad-tooltip__td coming-to-sclad-tooltip__td_center"
-              >
-                {{ item.sum }}
-              </td>
-            </tr>
-
-            <tr
-              class="coming-to-sclad-tooltip__tr coming-to-sclad-tooltip__tr_total"
+            <!-- Сумма -->
+            <td
+              class="coming-to-sclad-tooltip__td coming-to-sclad-tooltip__td_center"
             >
-              <!-- Общая сумма -->
-              <td
-                class="coming-to-sclad-tooltip__td coming-to-sclad-tooltip__td_total"
-                colspan="6"
-              >
-                {{ $t('comingToSclad.table.tooltips.table.headers.totalSum') }}:
-                {{ items.totalSum }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+              {{ item.sum }}
+            </td>
+          </tr>
+
+          <tr
+            class="coming-to-sclad-tooltip__tr coming-to-sclad-tooltip__tr_total"
+          >
+            <!-- Общая сумма -->
+            <td
+              class="coming-to-sclad-tooltip__td coming-to-sclad-tooltip__td_total"
+              colspan="6"
+            >
+              {{ $t('comingToSclad.table.tooltips.table.headers.totalSum') }}:
+              {{ items.totalSum }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </template>
   </BaseTooltip>
 </template>

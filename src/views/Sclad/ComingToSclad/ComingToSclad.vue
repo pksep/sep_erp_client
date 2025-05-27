@@ -1,11 +1,11 @@
 <template>
-  <BasePage class="coming-to-sclad">
+  <BasePage id="coming-to-sclad" class="coming-to-sclad">
     <template #title>
       {{ $t('sclad.warehouse') }}
     </template>
 
     <template #default>
-      <main class="coming-to-sclad__main">
+      <div class="coming-to-sclad__main">
         <div class="coming-to-sclad__filters">
           <YCalendar
             class="coming-to-sclad__calendar"
@@ -33,7 +33,7 @@
           </div>
 
           <div class="coming-to-sclad__buttons">
-            <YButton class="coming-to-sclad__button">
+            <YButton class="coming-to-sclad__button" @click="handlePrint">
               <template #left-icon>
                 <YIcon
                   class="coming-to-sclad__icon"
@@ -53,7 +53,7 @@
             </YButton>
           </div>
         </div>
-      </main>
+      </div>
     </template>
   </BasePage>
   <div>
@@ -303,10 +303,10 @@
       :data-testid="`ComingToSclad-Modal-Waybill${state.show_coming}`"
     />
     <ModalUpComing
-      :key="state.key_up_coming"
-      v-if="state.key_up_coming"
+      :open="state.isShowWaybillModal"
       :order="state.order"
       @unmount="unmount_waybill"
+      @unmount-close="unmountCloseUpComing"
       :data-testid="`ComingToSclad-Modal-UpdateComing${state.key_up_coming}`"
     />
 
@@ -327,6 +327,7 @@ import { useWaybillsStore } from '@/stores/waybills';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ComingToScladTable from '@/components/Sclad/ComingToSclad/ComingToScladTable.vue';
 import useComingToSclad from '@/components/Sclad/ComingToSclad/extensions/use-coming-to-sclad';
+import { printFromHtml } from '@/utils/print/print-from-html';
 
 const waybillsStore = useWaybillsStore();
 const authStore = useAuthStore();
@@ -362,6 +363,8 @@ const state = reactive({
   top: '100%',
   left: '-5%',
   bottom: 'auto',
+
+  isShowWaybillModal: false,
 
   detals_order: [],
   span: null,
@@ -401,8 +404,24 @@ const unmountFilter = (value: WaybilTypeComingEnums[]): void => {
     handleChangeTypeComing(null);
   }
 };
+
+const unmountCloseUpComing = () => {
+  state.isShowWaybillModal = false;
+};
+
+const handlePrint = () => {
+  printFromHtml('#coming-to-sclad', {
+    changesStyles: {
+      '.coming-to-sclad__table': {
+        'max-height': 'none'
+      }
+    }
+  });
+};
+
 const unmount_waybill = async res => {
   state.loader = true;
+  state.isShowWaybillModal = false;
   if (res && res?.action_type && res.action_type == 'del')
     waybillsStore.removeWaybillById(res.id);
   state.loader = false;
@@ -456,6 +475,7 @@ const getAllSum = product => {
 
 const selectOrder = (order, span) => {
   state.order = order;
+  state.isShowWaybillModal = true;
   state.key_up_coming = random(1, 999);
   state.span = eSelectSpan(state.span, span);
 };

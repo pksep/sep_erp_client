@@ -7,7 +7,7 @@
 
   <Teleport ref="teleport" v-if="isTeleport" to="body">
     <Transition name="base-tooltip" @enter="handleOnEnterAnimate">
-      <div
+      <YScrollWrapperNew
         v-if="state.isShow"
         ref="hint"
         class="base-tooltip__hint"
@@ -17,7 +17,7 @@
         <div class="base-tooltip__content">
           <slot name="hint" />
         </div>
-      </div>
+      </YScrollWrapperNew>
     </Transition>
   </Teleport>
 </template>
@@ -29,6 +29,7 @@ import {
   IBaseTooltipStyles
 } from '@/UI/Tooltip/interface';
 import changeStyleProperties from '@/utils/changeStyleProperties';
+import { ScrollWrapper } from 'sep-yui';
 import { reactive, useTemplateRef } from 'vue';
 
 defineOptions({
@@ -49,7 +50,9 @@ const state = reactive<IBaseTooltipState>({
   element: null
 });
 
-const hintRef = useTemplateRef<HTMLElement | null>('hint');
+const hintRef = useTemplateRef<InstanceType<typeof ScrollWrapper> | null>(
+  'hint'
+);
 
 const handleMouseEnter = (element: HTMLElement | Event): void => {
   if (element instanceof Event) {
@@ -177,7 +180,14 @@ const handleOnEnterAnimate = (): void => {
 const setPosition = (): void => {
   if (state.element && hintRef.value) {
     const elementRect = state.element.getBoundingClientRect();
-    const hintRect = hintRef.value.getBoundingClientRect();
+    const hintRect = hintRef.value.$el.getBoundingClientRect();
+
+    // Получаем элемент без учета ширины скрола
+    const slot = hintRef.value.$el.querySelector(
+      '.scroll-wrapper__slot'
+    ) as HTMLElement;
+    if (!slot) return;
+    const slotRect = slot.getBoundingClientRect();
 
     // Если элемент находится в теле прокручиваемого элемента,
     // то учитываем позицию относительно прокручиваемого элемента
@@ -200,13 +210,13 @@ const setPosition = (): void => {
      *
      * Иначе
      * [left] = [левое положение элемент отсчета] + [величина горизонтального скролла] +
-     * + [ширина элемент отсчета] / 2 - [ширина подсказки] / 2
+     * + [ширина элемент отсчета] / 2 - [ширина подсказки без скрола] / 2
      */
     const left =
       (scrolledElementRect?.left || elementRect.left) +
       window.scrollX +
       (scrolledElementRect?.width || elementRect.width) / 2 -
-      hintRect.width / 2;
+      slotRect.width / 2;
 
     // Записываем стили для подсказки
     const settedStyles: Partial<Record<IBaseTooltipStyles, string>> = {
@@ -222,7 +232,7 @@ const setPosition = (): void => {
       settedStyles['--tooltip-translate-y'] = props.translateCss.y;
 
     // Устанавливаем стили для подсказки
-    changeStyleProperties<IBaseTooltipStyles>(settedStyles, hintRef.value);
+    changeStyleProperties<IBaseTooltipStyles>(settedStyles, hintRef.value.$el);
 
     // Проверяем и устанавливаем высоту подсказки, если она выходит за пределы экрана
     setHeight();
@@ -235,8 +245,8 @@ const setPosition = (): void => {
  */
 const setHeight = (): void => {
   if (hintRef.value) {
-    const hintRect = hintRef.value.getBoundingClientRect();
-    const styles = getComputedStyle(hintRef.value);
+    const hintRect = hintRef.value.$el.getBoundingClientRect();
+    const styles = getComputedStyle(hintRef.value.$el);
     const tooltipHeight = styles.getPropertyValue('--tooltip-height');
 
     // если высота подсказки близка к границе экрана или уходит за нее
@@ -260,13 +270,19 @@ const setHeight = (): void => {
         '--tooltip-top': `20px`
       };
 
-      changeStyleProperties<IBaseTooltipStyles>(settedStyles, hintRef.value);
+      changeStyleProperties<IBaseTooltipStyles>(
+        settedStyles,
+        hintRef.value.$el
+      );
     } else {
       // Если высота подсказки была задана, то сбрасываем ее
       if (tooltipHeight) {
-        changeStyleProperties<IBaseTooltipStyles>({
-          '--tooltip-height': 'auto'
-        });
+        changeStyleProperties<IBaseTooltipStyles>(
+          {
+            '--tooltip-height': 'auto'
+          },
+          hintRef.value.$el
+        );
       }
     }
   }
@@ -296,6 +312,7 @@ defineExpose({
 <style scoped>
 .base-tooltip__hint {
   --tooltip-height: auto;
+  --scroll-slot-border: transparent;
 
   position: absolute;
   z-index: 20;
@@ -313,7 +330,7 @@ defineExpose({
   position: absolute;
   z-index: 10;
 
-  top: 100%;
+  top: calc(100% - 1px);
   left: 50%;
   transform: translateX(-50%);
 
@@ -327,8 +344,11 @@ defineExpose({
 
 .base-tooltip__content {
   height: var(--tooltip-height);
-  overflow: auto;
-  border-radius: var(--tooltip-border-radius, 10px);
+  scrollbar-width: none;
+}
+
+.base-tooltip__content::-webkit-scrollbar {
+  display: none;
 }
 
 .base-tooltip-enter-active,

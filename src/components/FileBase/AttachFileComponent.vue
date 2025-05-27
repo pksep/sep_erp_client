@@ -121,7 +121,7 @@ onMounted(async () => {
 
 .attach-file-component__dnd {
   height: 64px;
-  background: #f8f9fd !important;
+  background: var(--background-attachment, #f8f9fd) !important;
   border-radius: 5px;
 }
 
@@ -130,6 +130,6 @@ onMounted(async () => {
   display: grid;
   align-content: start;
   gap: 10px;
-  background: var(--white);
+  background: var(--background-attachment, var(--white));
 }
 </style>

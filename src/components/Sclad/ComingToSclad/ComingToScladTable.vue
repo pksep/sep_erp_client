@@ -68,6 +68,7 @@
               class="coming-to-sclad-table__row"
               @mousedown="handleMouseDown($event, 'td')"
               @mouseleave="handleMouseLeave"
+              @dblclick="handleDblclick(waybill)"
             >
               <YTableTd class="coming-to-sclad-table__td" @mousedown.stop>
                 <div class="coming-to-sclad-table__wrapper">
@@ -134,25 +135,29 @@
         :parametrs="state.description"
         :data-testid="`ComingToSclad-Modal-Description${state.keyDescription}`"
       />
+
+      <ModalUpComing
+        :open="state.isShowUpComingModal"
+        :order="state.dblclickWaybill"
+        @unmount-close="unmountCloseUpComing"
+      />
     </template>
   </YTableNew>
 </template>
 
 <script setup lang="ts">
 import ComingToScladTooltip from '@/components/Sclad/ComingToSclad/ComingToScladTooltip.vue';
+import useComingToSclad from '@/components/Sclad/ComingToSclad/extensions/use-coming-to-sclad';
 import {
   IComingToScladTable,
   IComingToScladTableEmit,
-  IComingToScladWaybill,
-  TComingToScladWaybillProvider
+  IComingToScladWaybillWithActions
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
+import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
 import useTransate from '@/extensions/use-translate';
 import ModalDescription from '@/UI/ModalDescription.vue';
-import {
-  dateToFormat,
-  ModelWaybill,
-  WaybilTypeComingEnums
-} from '@sep-erp-server/zod-shared';
+import { ModelWaybill } from '@sep-erp-server/zod-shared';
+
 import { random } from 'lodash';
 import { onMounted, reactive, watch } from 'vue';
 
@@ -161,19 +166,24 @@ defineOptions({
 });
 
 const { $tt } = useTransate();
+const { getWaybills } = useComingToSclad();
 const props = defineProps<IComingToScladTable>();
 const emit = defineEmits<IComingToScladTableEmit>();
 
 const state = reactive<{
-  waybills: IComingToScladWaybill[];
+  waybills: IComingToScladWaybillWithActions[];
   description: string;
   keyDescription: number;
+  dblclickWaybill: ModelWaybill | null;
   isShowDescrtiptionModal: boolean;
+  isShowUpComingModal: boolean;
 }>({
   waybills: [],
+  dblclickWaybill: null,
   description: '',
   keyDescription: random(1, 999),
-  isShowDescrtiptionModal: false
+  isShowDescrtiptionModal: false,
+  isShowUpComingModal: false
 });
 
 const unmountCloseDescription = (): void => {
@@ -186,6 +196,11 @@ const unmountSearch = (value: string): void => {
 
 const unmountScroll = (event: Event): void => {
   emit('unmount-scroll', event);
+};
+
+const unmountCloseUpComing = (): void => {
+  state.isShowUpComingModal = false;
+  state.dblclickWaybill = null;
 };
 
 watch(
@@ -201,8 +216,14 @@ const handleOpenDesciption = (description: string): void => {
   state.isShowDescrtiptionModal = true;
 };
 
-const getWaybills = (): IComingToScladWaybill[] => {
-  const result: IComingToScladWaybill[] = props.waybills.map(waybill => {
+const handleDblclick = (waybill: ModelWaybill): void => {
+  state.isShowUpComingModal = true;
+  state.dblclickWaybill = waybill;
+};
+
+const getWaybillsWithActions = (): IComingToScladWaybillWithActions[] => {
+  const waybills = getWaybills(props.waybills);
+  const result: IComingToScladWaybillWithActions[] = waybills.map(waybill => {
     const popover = [
       {
         value: $tt('comingToSclad.table.popover.note'),
@@ -212,71 +233,17 @@ const getWaybills = (): IComingToScladWaybill[] => {
       }
     ];
 
-    const arrivalDate = waybill.createdAt
-      ? dateToFormat(waybill.createdAt)
-      : '-';
-
-    const cause = waybill.documents.length ? waybill.documents[0].name : '';
-
-    const [provider, providerType] = getProvider(waybill);
-
-    const sum = getSum(waybill);
-
     return {
       ...waybill,
-      popover,
-      arrivalDate,
-      cause,
-      provider,
-      providerType,
-      sum
+      popover
     };
   });
 
   return result;
 };
 
-const getProvider = (
-  waybill: ModelWaybill
-): [string, TComingToScladWaybillProvider] => {
-  let provider = $tt('comingToSclad.table.providers.warehouse');
-  let providerType: TComingToScladWaybillProvider = 'default';
-
-  switch (waybill.type_сoming) {
-    case WaybilTypeComingEnums.metal:
-      provider = $tt('comingToSclad.table.providers.metalloworking');
-      providerType = 'blue';
-      break;
-
-    case WaybilTypeComingEnums.cbed:
-      provider = $tt('comingToSclad.table.providers.assembly');
-      providerType = 'violet';
-      break;
-
-    default:
-      provider = '';
-      providerType = 'default';
-      break;
-  }
-
-  return [provider, providerType];
-};
-
-const getSum = (waybill: ModelWaybill): string => {
-  const product = waybill.product;
-
-  if (!product) return '';
-
-  let count = 0;
-  const pars = product;
-  for (const prod of pars) {
-    count = count + Number(prod.kol) * Number(prod.sum);
-  }
-  return count.toString();
-};
-
 const init = (): void => {
-  state.waybills = getWaybills();
+  state.waybills = getWaybillsWithActions();
 };
 
 onMounted(() => {

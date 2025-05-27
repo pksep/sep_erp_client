@@ -1,6 +1,11 @@
 import { GetMetaloworkingComingDto } from '@/stores/dto/metalloworking/metaloworking-coming.dto';
-import type { ModelWaybill, ParentType } from '@sep-erp-server/zod-shared';
+import type {
+  IProductList,
+  ModelWaybill,
+  ParentType
+} from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
+import { IYModal } from '@/UI/interfaces/interfaces';
 
 export interface IModalComingProps extends IDataTestidProp {
   parametrs?: number;
@@ -19,10 +24,14 @@ export interface IModalKitsListProps extends IDataTestidProp {
   maxCreateQuantity?: number;
 }
 
-export interface IModalUpComingProps extends IDataTestidProp {
+export interface IModalUpComingProps extends IDataTestidProp, IYModal {
   order?: any;
   waybill_id?: number;
   dataTestid?: string;
+}
+
+export interface IModalUpComingEmit {
+  (e: 'unmount-close'): void;
 }
 
 export interface IModalComingTableProps extends IDataTestidProp {
@@ -53,10 +62,6 @@ export type TComingToScladWaybillProvider =
   | 'default';
 
 export interface IComingToScladWaybill extends ModelWaybill {
-  popover: {
-    value: string;
-    function: () => void;
-  }[];
   arrivalDate: string;
   provider: string;
   providerType: TComingToScladWaybillProvider;
@@ -64,13 +69,18 @@ export interface IComingToScladWaybill extends ModelWaybill {
   sum: string;
 }
 
-export interface IComingToScladTooltipProps {
-  product: {
-    art?: string;
-    name?: string;
-    units_type?: number;
-    kol?: number;
-    sum?: number;
-    description?: string;
+export interface IComingToScladWaybillWithActions
+  extends IComingToScladWaybill {
+  popover: {
+    value: string;
+    function: () => void;
   }[];
+}
+
+export interface IComingToScladTooltipProps {
+  product: IProductList[];
+}
+
+export interface IUpComingTableProps extends IDataTestidProp {
+  items: IProductList[];
 }

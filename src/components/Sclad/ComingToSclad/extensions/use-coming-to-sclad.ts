@@ -1,3 +1,7 @@
+import {
+  IComingToScladWaybill,
+  TComingToScladWaybillProvider
+} from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import useCalendar from '@/extensions/use-calendar';
 import useTransate from '@/extensions/use-translate';
 import { useWaybillsStore } from '@/stores/waybills';
@@ -6,6 +10,8 @@ import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
   DateRangeType,
+  dateToFormat,
+  ModelWaybill,
   WaybilTypeComingEnums
 } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
@@ -73,10 +79,10 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
       const date: DateRangeType = {
         start: range.value.start
           ? getUTCDate(range.value.start)
-          : getUTCDate(new Date(2020, 0, 1)),
+          : getUTCDate(new Date(2000, 0, 1)),
         end: range.value.end
           ? getUTCDate(range.value.end)
-          : getUTCDate(new Date())
+          : getUTCDate(new Date(2100, 0, 1))
       };
       const res = await waybillsStore.fetchWaybill({
         searchString: state.searchString,
@@ -142,6 +148,72 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
     state.typeComing = type;
   };
 
+  // Получаем все накладные в форматированном виде
+  const getWaybills = (waybills: ModelWaybill[]): IComingToScladWaybill[] => {
+    const result: IComingToScladWaybill[] = waybills.map(waybill => {
+      const arrivalDate = waybill.createdAt
+        ? dateToFormat(waybill.createdAt)
+        : '-';
+
+      const cause = waybill.documents.length ? waybill.documents[0].name : '';
+
+      const [provider, providerType] = getProvider(waybill);
+
+      const sum = getSum(waybill);
+
+      return {
+        ...waybill,
+        arrivalDate,
+        cause,
+        provider,
+        providerType,
+        sum
+      };
+    });
+
+    return result;
+  };
+
+  // получаем тип провадера
+  const getProvider = (
+    waybill: ModelWaybill
+  ): [string, TComingToScladWaybillProvider] => {
+    let provider = $tt('comingToSclad.table.providers.warehouse');
+    let providerType: TComingToScladWaybillProvider = 'default';
+
+    switch (waybill.type_сoming) {
+      case WaybilTypeComingEnums.metal:
+        provider = $tt('comingToSclad.table.providers.metalloworking');
+        providerType = 'blue';
+        break;
+
+      case WaybilTypeComingEnums.cbed:
+        provider = $tt('comingToSclad.table.providers.assembly');
+        providerType = 'violet';
+        break;
+
+      default:
+        provider = '';
+        providerType = 'default';
+        break;
+    }
+
+    return [provider, providerType];
+  };
+
+  const getSum = (waybill: ModelWaybill): string => {
+    const product = waybill.product;
+
+    if (!product) return '';
+
+    let count = 0;
+    const pars = product;
+    for (const prod of pars) {
+      count = count + Number(prod.kol) * Number(prod.sum);
+    }
+    return count.toString();
+  };
+
   return {
     state,
     range,
@@ -150,7 +222,8 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
     clearPagination,
     fetchWaybill,
     resetFilter,
-    handleChangeTypeComing
+    handleChangeTypeComing,
+    getWaybills
   };
 };
 
