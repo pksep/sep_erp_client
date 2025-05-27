@@ -146,6 +146,7 @@
                       :data-testid="`ModalComing-PotentialItemsRow${prod.id}-NameColumn`"
                     >
                       {{ prod.name }}
+                      <DiscontinuedIcon v-if="prod.discontinued" />
                     </td>
                     <td
                       class="center"
@@ -473,6 +474,7 @@
                     :data-testid="`ModalComing-SelectedItems-ScladRow${prod.id}-NameColumn`"
                   >
                     {{ prod.name }}
+                    <DiscontinuedIcon v-if="prod.name" />
                   </td>
                   <td
                     class="center"
@@ -659,6 +661,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { useWaybillsStore } from '@/stores/waybills';
 import { useDeliveriesStore } from '@/stores/deliveries';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();

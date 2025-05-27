@@ -198,8 +198,11 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import _ from 'lodash';
+import { useSpecificationStore } from '@/stores/specification';
 
 const emits = defineEmits<ISpecificationTableEmit>();
+const specificationStore = useSpecificationStore();
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
@@ -213,13 +216,15 @@ const state = reactive<{
     detalId: number | null;
     cbedId: number | null;
   };
+  addedAttributes: boolean;
 }>({
   tableSpecification: [],
   parametrs: {
     materialId: null,
     detalId: null,
     cbedId: null
-  }
+  },
+  addedAttributes: false
 });
 
 const units = ['шт', 'л', 'кг', 'м', 'м.куб'];
@@ -238,7 +243,37 @@ const unmountChangeDraggable = (): void => {
   emits('unmount-draggable', state.tableSpecification);
 };
 
-watchEffect(() => (state.tableSpecification = props.tableSpecification));
+watchEffect(async () => {
+  state.tableSpecification = props.tableSpecification;
+
+  const cbedIds =
+    state.tableSpecification[0]?.entities.map(item => item.id) || [];
+  const detalIds =
+    state.tableSpecification[1]?.entities.map(item => item.id) || [];
+  if ((cbedIds.length || detalIds.length) && !state.addedAttributes) {
+    const attributes = await specificationStore.getAttributesFromIds({
+      cbedIds,
+      detalIds,
+      attributes: ['id', 'discontinued']
+    });
+
+    state.tableSpecification[0].entities = _.values(
+      _.merge(
+        _.keyBy(state.tableSpecification[0]?.entities || [], 'id'),
+        _.keyBy(attributes.cbeds, 'id')
+      )
+    );
+    if (state.tableSpecification[1]) {
+      state.tableSpecification[1].entities = _.values(
+        _.merge(
+          _.keyBy(state.tableSpecification[1]?.entities || [], 'id'),
+          _.keyBy(attributes.detals, 'id')
+        )
+      );
+    }
+    state.addedAttributes = true;
+  }
+});
 </script>
 
 <style scoped>
