@@ -90,6 +90,7 @@
                 :data-testid="`ModalProductList-AssemblyUnitTableName${cbed.id}`"
               >
                 {{ cbed.name }}
+                <DiscontinuedIcon v-if="cbed.discontinued" />
               </td>
               <td
                 :data-testid="`ModalProductList-AssemblyUnitTableUnit${cbed.id}`"
@@ -119,6 +120,7 @@
 import { reactive } from 'vue';
 
 import { IModalProductListProps } from '@/components/BaseProduct/interfaces/interfaces';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const emits = defineEmits(['unmount']);
 
