@@ -1,24 +1,17 @@
 <template>
-  <div data-testid="Revision-Div-Container">
-    <h3 data-testid="Revision-Heading-Title">Ревизия на складе</h3>
-
-    <p style="font-size: 14px" data-testid="Revision-Paragraph-Instructions">
-      <span style="color: red; font-size: 20px">*</span>
-      Для того чтобы изменения применились, <br />
-      введите требуемое кол-во в столбец "Фактическое" и нажмите "Enter"
-    </p>
-
-    <div class="main" data-testid="Revision-Div-Main">
-      <div class="mini_navigation" data-testid="Revision-Div-MiniNavigation">
-        <MiniNavigation
-          @unmount="unmountMiniNavigation"
-          :arr-data="state.arrData"
-          :pos="'x'"
-          :default_item="false"
-          :default-index="state.selectItem - 1"
-          data-testid="Revision-MiniNavigation"
-        />
-      </div>
+  <BasePage data-testid="Revision">
+    <template #title>Ревизия на складе</template>
+    <section data-testid="Revision-Section">
+      <YSwitch
+        :items="state.arrData"
+        @change="unmountMiniNavigation"
+        data-testid="Revision-Switch"
+      />
+      <p style="font-size: 14px" data-testid="Revision-Paragraph-Instructions">
+        <span style="color: red; font-size: 20px">*</span>
+        Для того чтобы изменения применились, <br />
+        введите требуемое кол-во в столбец "Фактическое" и нажмите "Enter"
+      </p>
       <div class="main_container" data-testid="Revision-Div-MainContainer">
         <TableRevisionPagination
           v-if="state.selectItem === 1"
@@ -99,47 +92,50 @@
           data-testid="Revision-TableRevision"
         />
       </div>
-    </div>
-  </div>
+    </section>
 
-  <ModalDetal
-    :key="state.detalModalKey"
-    v-if="state.parametrsDetal && state.typeObject === EntityTypes.detal"
-    :id="state.parametrsDetal"
-    :data-testid="`Revision-ModalDetal${state.parametrsDetal}`"
-  />
+    <ModalDetal
+      :key="state.detalModalKey"
+      v-if="state.parametrsDetal && state.typeObject === EntityTypes.detal"
+      :id="state.parametrsDetal"
+      :data-testid="`Revision-ModalDetal${state.parametrsDetal}`"
+    />
 
-  <ModalCbed
-    :id="state.openCbed"
-    :key="state.cbedModalKey"
-    v-if="state.openCbed"
-    :data-testid="`Revision-ModalCbed${state.cbedModalKey}`"
-  />
+    <ModalCbed
+      :id="state.openCbed"
+      :key="state.cbedModalKey"
+      v-if="state.openCbed"
+      :data-testid="`Revision-ModalCbed${state.cbedModalKey}`"
+    />
 
-  <ModalProduct
-    :id="state.parametrsProduct"
-    :key="state.productModalKey"
-    v-if="state.parametrsProduct"
-    :data-testid="`Revision-ModalProduct${state.parametrsProduct}`"
-  />
-  <Loader v-if="state.loader" data-testid="Revision-Loader" />
+    <ModalProduct
+      :id="state.parametrsProduct"
+      :key="state.productModalKey"
+      v-if="state.parametrsProduct"
+      :data-testid="`Revision-ModalProduct${state.parametrsProduct}`"
+    />
+    <Loader v-if="state.loader" data-testid="Revision-Loader" />
+  </BasePage>
 </template>
 <script setup lang="ts">
-import { showMessage } from '@/utils/';
-import TableRevision from '@/components/Sclad/Revision/TableRevision';
 import { reactive, computed, ref, onBeforeMount } from 'vue';
-import { useScladStore } from '@/stores/sclad';
 import { random } from 'lodash';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
+import { showMessage } from '@/utils/';
+import { useScladStore } from '@/stores/sclad';
 import { useDetalStore } from '@/stores/detal';
-import TableRevisionPagination from '@/components/Sclad/Revision/TableRevisionPagination';
 import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
-import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { useMaterialStore } from '@/stores/material';
 import { useRoute } from 'vue-router';
+
+import ModalCbed from '@/components/CbEd/ModalCbed';
+import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import ModalDetal from '@/components/BaseDetal/ModalDetal';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import TableRevisionPagination from '@/components/Sclad/Revision/TableRevisionPagination';
+import TableRevision from '@/components/Sclad/Revision/TableRevision';
+
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 
 const route = useRoute();
 

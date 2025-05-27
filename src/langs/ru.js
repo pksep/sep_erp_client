@@ -14,6 +14,18 @@ export default {
     },
     profile: 'Мой профиль'
   },
+  revision: {
+    quantityShort: 'Кол-во:',
+    table: {
+      quantity: 'Количество',
+      type: 'Тип',
+      factoryNumber: 'Заводской номер',
+      designation: 'Обозначение',
+      name: 'Наименование',
+      current: 'Текущее',
+      actual: 'Фактическое'
+    }
+  },
   creator: {
     informationButton: {
       techProcess: 'Технологический процесс',
