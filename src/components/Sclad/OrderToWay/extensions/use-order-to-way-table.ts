@@ -257,12 +257,15 @@ const useOrderToWayTable = (options?: IExtenstionOptions) => {
       const result: IOrderToWayTooltip[] = [];
 
       order.items.forEach(item => {
-        if (item.detal) result.push(item.detal);
-        if (item.cbed) result.push(item.cbed);
-        if (item.product) result.push(item.product);
+        let resultItem = null;
+        if (item.detal) resultItem = item.detal;
+        if (item.cbed) resultItem = item.cbed;
+        if (item.product) resultItem = item.product;
+        resultItem.count_shipments = item.count_shipments;
+
+        if (resultItem) result.push(resultItem);
       });
 
-      // result.count_shipments = item.count_shipments;
       return result;
     }
 

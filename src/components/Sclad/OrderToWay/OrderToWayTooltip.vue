@@ -58,7 +58,7 @@
             <td
               class="order-to-way-tooltip__td order-to-way-tooltip__td_center"
             >
-              {{ item.shipments_kolvo }}
+              {{ item.count_shipments }}
             </td>
 
             <!-- Примечание -->
