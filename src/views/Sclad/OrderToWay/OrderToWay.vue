@@ -193,6 +193,9 @@
                         </td>
                         <td data-testid="OrderToWay-Td-Name">
                           {{ returnTypeObj(obj)?.name }}
+                          <DiscontinuedIcon
+                            v-if="returnTypeObj(obj)?.discontinued"
+                          />
                         </td>
                         <td data-testid="OrderToWay-Td-Quantity">
                           {{ returnTypeObj(obj)?.shipments_kolvo }}
@@ -253,6 +256,7 @@ import { useStockOrderStore } from '@/stores/stock-order';
 import { handleScroll } from '@/utils/pagination';
 import print from 'print-js';
 import { usePrintTable } from '@/extensions/use-print-table';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const stockOrderStore = useStockOrderStore();
 const materialStore = useMaterialStore();

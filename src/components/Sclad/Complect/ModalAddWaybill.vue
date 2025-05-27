@@ -620,6 +620,7 @@
                     :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NameCell`"
                   >
                     {{ cbed.name }}
+                    <DiscontinuedIcon v-if="cbed.discontinued" />
                   </td>
                   <td
                     class="center"
@@ -1009,6 +1010,7 @@
                     :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-NameCell`"
                   >
                     {{ det.name }}
+                    <DiscontinuedIcon v-if="det.discontinued" />
                   </td>
                   <td
                     class="center"
@@ -1980,6 +1982,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const stockOrderStore = useStockOrderStore();
 const companyStore = useCompanyStore();
