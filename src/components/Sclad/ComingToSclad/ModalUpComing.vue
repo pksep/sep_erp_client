@@ -581,7 +581,6 @@ import { useWaybillsStore } from '@/stores/waybills';
 import ModalRight from '@/UI/ModalRight.vue';
 import UpComingTable from '@/components/Sclad/ComingToSclad/UpComingTable.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
-import { printFromHtml } from '@/utils/print/print-from-html';
 import printJS from 'print-js';
 
 const waybillsStore = useWaybillsStore();
