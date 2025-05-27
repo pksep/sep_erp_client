@@ -65,10 +65,10 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
       const date: DateRangeType = {
         start: range.value.start
           ? getUTCDate(range.value.start)
-          : getUTCDate(new Date(2020, 0, 1)),
+          : getUTCDate(new Date(2000, 0, 1)),
         end: range.value.end
           ? getUTCDate(range.value.end)
-          : getUTCDate(new Date())
+          : getUTCDate(new Date(2100, 0, 1))
       };
 
       const res = await shipmentsStore.fetchShComplitPagination({
