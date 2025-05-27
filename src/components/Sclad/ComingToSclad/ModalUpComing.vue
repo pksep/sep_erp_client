@@ -3,12 +3,13 @@
     v-bind="props"
     width="1255px"
     class="modal-up-coming"
+    id="modal-up-coming"
     @unmount-close="unmountClose"
   >
     <template #title> Накладная {{ state.waybill?.name }}</template>
 
     <template #default>
-      <div class="modal-up-coming__content">
+      <div id="modal-up-coming__content" class="modal-up-coming__content">
         <div class="modal-up-coming__main">
           <p class="modal-up-coming__provider-label">
             <span class="modal-up-coming__provider-title"> Поставщик: </span>
@@ -273,7 +274,38 @@
       </div> -->
     </template>
 
-    <template #bottom>[buttons]</template>
+    <template #bottom>
+      <div class="modal-up-coming__buttons">
+        <div class="modal-up-coming__buttons-block"></div>
+
+        <div class="modal-up-coming__buttons-block">
+          <YButton class="modal-up-coming__button" type="outline">
+            Отменить
+          </YButton>
+
+          <YButton class="modal-up-coming__button">Сохранить</YButton>
+        </div>
+
+        <div class="modal-up-coming__buttons-block">
+          <YButton
+            class="modal-up-coming__button modal-up-coming__button_printer"
+            type="outline"
+            @click="handlePrint"
+          >
+            <template #left-icon>
+              <YIcon
+                class="modal-up-coming__icon"
+                name="printer"
+                width="16"
+                height="16"
+              />
+            </template>
+
+            <template #default> Печать </template>
+          </YButton>
+        </div>
+      </div>
+    </template>
   </ModalRight>
   <!-- <div class="right-menu-modal" :data-testid="props.dataTestid">
     <div
@@ -549,6 +581,8 @@ import { useWaybillsStore } from '@/stores/waybills';
 import ModalRight from '@/UI/ModalRight.vue';
 import UpComingTable from '@/components/Sclad/ComingToSclad/UpComingTable.vue';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
+import { printFromHtml } from '@/utils/print/print-from-html';
+import printJS from 'print-js';
 
 const waybillsStore = useWaybillsStore();
 
@@ -582,6 +616,14 @@ const state = reactive({
 
 const unmountClose = (): void => {
   emit('unmount-close');
+};
+
+const handlePrint = (): void => {
+  printJS({
+    printable: 'modal-up-coming__content',
+    type: 'html',
+    targetStyles: ['*']
+  });
 };
 
 const editVariable = () => {
@@ -821,15 +863,24 @@ table {
 .modal-up-coming__table {
   max-height: 30vh;
 }
-
-button.modal-up-coming__button {
-  align-self: flex-end;
-  padding: 8px 11.5px;
-  gap: 10px;
+.modal-up-coming__buttons,
+.modal-up-coming__buttons-block {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
 }
 
-:deep(.modal-up-coming__button_plus span) {
-  display: flex;
+.modal-up-coming__buttons-block {
+  flex: 1 1 0;
+}
+
+.modal-up-coming__buttons-block:last-child {
+  justify-content: flex-end;
+}
+
+button.modal-up-coming__button {
+  gap: 10px;
+  padding: 15.5px 13px;
 }
 
 .modal-up-coming__row {
@@ -842,9 +893,6 @@ button.modal-up-coming__button {
 }
 
 .modal-up-coming__slider {
-}
-
-.modal-up-coming__buttons {
 }
 
 .modal-up-coming__fileupload {

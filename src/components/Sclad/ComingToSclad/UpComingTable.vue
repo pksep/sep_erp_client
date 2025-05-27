@@ -65,7 +65,7 @@
         </YTableTd>
       </YTableRowNew>
 
-      <YTableRowNew class="up-coming-table__row">
+      <YTableRowNew class="up-coming-table__row up-coming-table__row_total">
         <YTableTd
           class="up-coming-table__td up-coming-table__td_center"
           colspan="6"
@@ -104,6 +104,11 @@ const props = defineProps<IUpComingTableProps>();
 }
 
 .up-coming-table__row {
+}
+.up-coming-table__row {
+  position: sticky;
+  bottom: 0;
+  background-color: var(--white);
 }
 .up-coming-table__th,
 .up-coming-table__td {

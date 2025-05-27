@@ -302,20 +302,30 @@ const setHeight = (): void => {
       // получаем смещение страницы
       const pageYOffset = window.pageYOffset;
 
-      let shift = 0;
+      let shift = 20;
+      let shiftPosition = shift;
+      const absY = Math.abs(hintRect.y);
+
       // получаем смещение подсказки от верхней границы экрана
       if (hintRect.y > 0) {
-        shift = 20 - hintRect.y;
+        shift = shift - Math.min(hintRect.y, pageYOffset);
+        shiftPosition = shift + pageYOffset + absY;
       } else {
-        shift = 20 + Math.abs(hintRect.y);
+        if (absY < pageYOffset) {
+          shift = shift + absY;
+          shiftPosition = shift + pageYOffset - absY;
+        }
       }
 
-      // высота = изначальная высота - смещение + смещение страницы
-      const heigth = hintRect.height - shift + pageYOffset;
+      console.log(pageYOffset, hintRect.y, Math.abs(hintRect.y), shiftPosition);
+
+      // высота = изначальная высота - смещение
+      // высоту округляем, чтобы избежать бага с просветами
+      const heigth = Math.round(hintRect.height - shift);
 
       const settedStyles: Partial<Record<IBaseTooltipStyles, string>> = {
         '--tooltip-height': `${heigth}px`,
-        '--tooltip-top': `20px`
+        '--tooltip-top': `${shiftPosition}px`
       };
 
       changeStyleProperties<IBaseTooltipStyles>(
