@@ -663,11 +663,6 @@ const save = async (): Promise<void> => {
     state.formData.append('id', route.params.id);
   }
   emits('save', state.formData, () => {
-    showMessage(
-      '',
-      `${getTypeObject(props.is)} успешно ${props.action === ActionsEnum.update ? 'Обновлена' : 'Создана'}.`,
-      's'
-    );
     if (state.obj.discontinued) {
       router.back();
     } else {
