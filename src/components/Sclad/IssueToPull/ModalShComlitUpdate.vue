@@ -171,6 +171,7 @@
                     data-testid="ModalShComlitUpdate-ShippedProductTableBodyProductName"
                   >
                     {{ sh?.product?.name }}
+                    <DiscontinuedIcon v-if="sh?.product?.discontinued" />
                   </td>
                   <!-- Наименование изделия -->
                   <td
@@ -309,6 +310,7 @@ import {
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import { useCompanyStore } from '@/stores/company';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -485,9 +487,20 @@ onMounted(async () => {
 .head_block input {
   width: 90px;
 }
-.file_div > div {
-  margin: 0px;
+.wh_50p {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
+.file_div {
+  margin-top: 10px;
+}
+
+:deep(.file_div label) {
+  padding: 15px;
+  border: 1px solid transparent;
+}
+
 table {
   width: 100%;
   font-size: 14px;

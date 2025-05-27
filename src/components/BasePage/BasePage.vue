@@ -1,9 +1,9 @@
 <template>
-  <main class="base-page" data-testid="BasePage">
+  <main class="base-page" :data-testid="props.dataTestid">
     <h3
       v-if="$slots.title"
       class="base-page__title"
-      data-testid="BasePage-Title"
+      :data-testid="`${props.dataTestid}-Title`"
     >
       <slot name="title" />
     </h3>
@@ -12,6 +12,12 @@
 </template>
 
 <script setup lang="ts">
+import type { IBasePageProps } from './interfaces/interfaces';
+
+const props = withDefaults(defineProps<IBasePageProps>(), {
+  dataTestid: 'BasePage'
+});
+
 defineOptions({
   name: 'BasePage'
 });

@@ -23,7 +23,9 @@
           >
             Операции
           </th>
-          <th data-testid="OperationTable-thExecutionTime">Время выполнения</th>
+          <th data-testid="OperationTable-thExecutionTime">
+            Время выполнения ч.
+          </th>
         </tr>
       </thead>
       <tbody
@@ -61,6 +63,7 @@
           </td>
           <td data-testid="OperationTable-tdName" class="center">
             {{ item.entity?.name }}
+            <DiscontinuedIcon v-if="item.entity?.discontinued" />
           </td>
           <td
             data-testid="OperationTable-tdType"
@@ -115,7 +118,9 @@
               >
             </div>
           </td>
-          <td data-testid="OperationTable-tdExecutionTime" class="center">-</td>
+          <td data-testid="OperationTable-tdExecutionTime" class="center">
+            {{ item.executionTime }}
+          </td>
         </tr>
       </tbody>
     </table>
@@ -162,6 +167,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const props = defineProps({
   items: {
@@ -230,7 +236,6 @@ const returnUrgencyDate = productionEntity => {
 };
 
 const openModal = item => {
-  console.log(item);
   if (props.workingType === StockOrderType.metall) {
     state.openDetal = true;
     state.selectDetal = item?.entity;

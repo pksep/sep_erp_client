@@ -21,8 +21,12 @@
         :show-buyer-name="props.showBuyerName"
         :width="'100%'"
         :show-tooltip="props.showTooltip"
-        :musiltiselect="props.musiltiselect"
-        @unmount_set="data => unmount('unmount_set', data)"
+        :musilti-select="props.musiltiSelect"
+        @unmount_set="
+          data => {
+            unmount('unmount_set', data);
+          }
+        "
         @update_data="data => unmount('update_data', data)"
         @unmount_set_work="data => unmount('unmount_set_work', data)"
         @unmountMultiselect="data => unmount('unmountMultiselect', data)"
@@ -54,7 +58,7 @@ const props = withDefaults(defineProps<IModalShipmentsListProps>(), {
   showBuyerName: false,
   showProductName: false,
   showTooltip: true,
-  musiltiselect: false
+  musiltiSelect: false
 });
 
 const state = reactive({

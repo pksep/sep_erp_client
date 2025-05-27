@@ -1,8 +1,9 @@
 import { v4 } from 'uuid';
 import { useNotificationsStore } from '@/stores/notifications';
 import type { ModelUser } from '@sep-erp-server/zod-shared';
-import type { OptionsObject } from 'sep-yui';
 import { ONE_DAY, getDefaultDate, areDatesEqual } from './date/default-date';
+import type { OptionsObject } from 'sep-yui';
+import { sha256 } from 'js-sha256';
 
 const showMessage = (
   title: string,
@@ -78,12 +79,41 @@ const toShortText = (str: string, length = 100) => {
   return str;
 };
 
+const checkNameExistingHandleUtilit = async (
+  name: string,
+  hashObjet: any,
+  checkFunction: any,
+  entityId: number
+): Promise<boolean> => {
+  const hash = sha256(name);
+
+  let entityWithSameNameId;
+
+  if (Object.prototype.hasOwnProperty.call(hashObjet, hash)) {
+    entityWithSameNameId = hashObjet[hash];
+  } else {
+    entityWithSameNameId = await checkFunction();
+    hashObjet[hash] = entityWithSameNameId;
+  }
+
+  const isDuplicateName =
+    (entityId !== entityWithSameNameId || !entityId) && entityWithSameNameId;
+
+  if (isDuplicateName) {
+    showMessage('', 'Сущность с данным наименованием уже существует', 'w');
+    return false;
+  }
+
+  return true;
+};
+
 export {
   showMessage,
   checkIsArrayExist,
   getImageString,
   unwrapTitle,
   ONE_DAY,
+  checkNameExistingHandleUtilit,
   getDefaultDate,
   areDatesEqual,
   toPascalCase,

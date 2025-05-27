@@ -479,7 +479,7 @@ const computedOptions = computed((): IOperationTehOption[] =>
       main: operation.mainTime,
       name: operation.name,
       preparatory: operation.preTime,
-      usersId: operation.users.map(user => user.id),
+      usersId: operation?.users?.map(user => user.id) || [],
       metaloworking: operation.metaloworking,
       assembly: operation.assembly,
       sclad: operation.sclad
@@ -497,6 +497,7 @@ const showModal = (): void => {
 };
 
 const showCreate = (): void => {
+  state.currentOperation = null;
   state.titleModal = 'Создание типа операции';
   state.typeEntity = OperationTehTypeEntity.create;
   state.currentOperation = null;
@@ -532,7 +533,10 @@ const selectOperation = (id: number): void => {
   state.currentOperation = operation || null;
 };
 
-const handleClose = (): void => closeModal();
+const handleClose = (): void => {
+  state.currentOperation = null;
+  closeModal();
+};
 
 const handleSave = async (form: IModalOperationTehForm): Promise<void> => {
   if (state.hasAcess) {
@@ -558,11 +562,11 @@ const handleDelete = async (): Promise<void> => {
   if (state.hasAcess) {
     state.loader = true;
     if (state.currentOperation) {
+      state.operations = state.operations.filter(
+        operation => operation?.id !== state.currentOperation.id
+      );
       await operationStore.deleteTypeOperation(state.currentOperation.id);
 
-      state.operations = state.operations.filter(
-        operation => operation.id !== state.currentOperation.id
-      );
       state.currentOperation = null;
     }
     state.loader = false;
@@ -729,6 +733,19 @@ onMounted(async () => {
 :deep(.operation-teh-page__td-wrapper input.checkbox-yui-kit),
 :deep(.operation-teh-page__td-wrapper input.radio) {
   cursor: pointer;
+}
+
+:deep(.operation-teh-page__td-wrapper input.radio::after) {
+  left: 51%;
+  top: 51%;
+}
+
+:deep(
+    .operation-teh-page__td:nth-child(7)
+      .operation-teh-page__td-wrapper
+      input.radio::after
+  ) {
+  left: 50%;
 }
 
 .operation-teh-page__badges {

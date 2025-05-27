@@ -211,9 +211,9 @@
                   class="table-yui-kit__td-search__input"
                   placeholder="Поиск по детали, сборке и изделию"
                   v-model="state.searchData"
-                  @enter="search"
-                  @choosed="search"
                   show-history
+                  @enter="handleSearch"
+                  @choosed="handleSearch"
                 />
               </th>
             </tr>
@@ -478,11 +478,6 @@ const openDescription = description => {
   state.description = description;
 };
 
-const search = async (): Promise<void> => {
-  clearPaginationData();
-  await updateData(obj.value);
-};
-
 const getTime = operation => {
   if (!operation) return { preTime: 0, helperTime: 0, mainTime: 0 };
   const ot = new OperationTime(operation);
@@ -520,6 +515,12 @@ const wrapDate = (
       : defaultDate.start,
     end: dateRange.end ? getUTCDate(dateRange?.end) : defaultDate.end
   };
+};
+
+const handleSearch = async (newValue: string): Promise<void> => {
+  state.searchData = newValue;
+  clearPaginationData();
+  await updateData(obj.value);
 };
 
 watch(
@@ -795,8 +796,6 @@ td.result-work__table-helper-time {
 }
 
 .link {
-  cursor: pointer;
-  color: var(--blue1);
   text-decoration: underline;
   user-select: none;
 }

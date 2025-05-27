@@ -1,14 +1,23 @@
 <template>
-  <YModal :open="state.openModal" @close="closeModal" class="modal-buyers">
-    <div class="modal-buyers-content">
-      <h3>Компании</h3>
+  <YModal
+    :open="state.openModal"
+    @close="closeModal"
+    class="modal-buyers"
+    :data-testid="props.dataTestid"
+  >
+    <div
+      class="modal-buyers-content"
+      :data-testid="`${props.dataTestid}-Content`"
+    >
+      <h3 :data-testid="`${props.dataTestid}-Content-Title`">Компании</h3>
       <FilterType
         placeholder="Тип:"
         is="companyType"
         @change="unmountFilterTypes"
-        :selected-values="[DtoEnumCompanyType.buyer]"
+        :selected-values="[EnumCompanyType.buyer]"
         label="По типу:"
         show-clear-button
+        :data-testid="`${props.dataTestid}-FilterType`"
       />
 
       <FilterByFeatures
@@ -16,32 +25,69 @@
         @unmount="unmountFilterParams"
         label="По особенностям:"
         disable-sort-by-own
+        :data-testid="`${props.dataTestid}-FilterByFeatures`"
       />
 
-      <div class="table-content">
-        <div class="table-yui-kit__border table-yui-kit-with-scroll">
-          <table class="table-yui-kit">
-            <thead class="table-yui-kit__thead table-file-head">
-              <tr class="table-yui-kit__tr">
-                <th class="table-yui-kit__th colored center" width="52">
-                  <YCheckbox size="small" disabled />
+      <div
+        class="table-content"
+        :data-testid="`${props.dataTestid}-TableContent`"
+      >
+        <div
+          class="table-yui-kit__border table-yui-kit-with-scroll"
+          :data-testid="`${props.dataTestid}-Table-Border`"
+        >
+          <table
+            class="table-yui-kit"
+            :data-testid="`${props.dataTestid}-Table`"
+          >
+            <thead
+              class="table-yui-kit__thead table-file-head"
+              :data-testid="`${props.dataTestid}-Table-Thead`"
+            >
+              <tr
+                class="table-yui-kit__tr"
+                :data-testid="`${props.dataTestid}-Thead-TableRow`"
+              >
+                <th
+                  class="table-yui-kit__th colored center"
+                  width="52"
+                  :data-testid="`${props.dataTestid}-Thead-Checkbox`"
+                >
+                  <YCheckbox
+                    size="small"
+                    disabled
+                    :data-testid="`${props.dataTestid}-Checkbox`"
+                  />
                 </th>
-                <th class="table-yui-kit__th colored" width="677">
+                <th
+                  class="table-yui-kit__th colored"
+                  width="677"
+                  :data-testid="`${props.dataTestid}-Thead-Name`"
+                >
                   Наименование
                 </th>
-                <th class="table-yui-kit__th colored" width="302">
+                <th
+                  class="table-yui-kit__th colored"
+                  width="302"
+                  :data-testid="`${props.dataTestid}-Thead-Type`"
+                >
                   Тип компании
                 </th>
               </tr>
-              <tr class="table-yui-kit__tr">
+              <tr
+                class="table-yui-kit__tr"
+                :data-testid="`${props.dataTestid}-Thead-TableRowSearch`"
+              >
                 <td
                   colspan="3"
                   class="table-yui-kit__td table-yui-kit__td-search"
+                  :data-testid="`${props.dataTestid}-TableRowSearch-Search`"
                 >
                   <YSearch
                     placeholder="Поиск по наименованию"
                     v-model="state.searchData"
-                    @input="keySearch"
+                    :data-testid="`${props.dataTestid}-TableRowSearch-SearchInput`"
+                    @enter="keySearch"
                     show-history
                   />
                 </td>
@@ -50,6 +96,7 @@
 
             <tbody
               class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
+              :data-testid="`${props.dataTestid}-Tbody`"
               @scroll="e => nextTick(() => callPagination(e))"
               ref="tbodyRef"
             >
@@ -62,11 +109,18 @@
                     (state.selectedBuyer =
                       state.selectedBuyer?.id !== buyer.id ? buyer : null)
                 "
+                :data-testid="`${props.dataTestid}-Tbody-TableRow`"
               >
-                <td class="table-yui-kit__td center" width="52" @click.stop>
+                <td
+                  class="table-yui-kit__td center"
+                  width="52"
+                  @click.stop
+                  :data-testid="`${props.dataTestid}-Tbody-Checkbox`"
+                >
                   <YCheckbox
                     size="small"
                     :modelValue="state.selectedBuyer?.id === buyer.id"
+                    :data-testid="`${props.dataTestid}-Checkbox`"
                     @update:modelValue="
                       () =>
                         (state.selectedBuyer =
@@ -74,20 +128,36 @@
                     "
                   />
                 </td>
-                <td class="table-yui-kit__td" width="677">
+                <td
+                  class="table-yui-kit__td"
+                  width="677"
+                  :data-testid="`${props.dataTestid}-Tbody-Name`"
+                >
                   {{ buyer.name
-                  }}<span class="warning-block" v-if="buyer.attention">
+                  }}<span
+                    class="warning-block"
+                    v-if="buyer.attention"
+                    :data-testid="`${props.dataTestid}-Tbody-WarningBlock`"
+                  >
                     <YIcon name="alert-triangle" width="17" height="17" />
                   </span>
                 </td>
-                <td class="table-yui-kit__td" width="302">
-                  <div class="badges">
+                <td
+                  class="table-yui-kit__td"
+                  width="302"
+                  :data-testid="`${props.dataTestid}-Tbody-Type`"
+                >
+                  <div
+                    class="badges"
+                    :data-testid="`${props.dataTestid}-TbodyType-Badges`"
+                  >
                     <YBadges
                       v-if="buyer.type.includes(EnumCompanyType.buyer)"
                       text="Покупатель"
                       type="green"
                       readonly
                       disabled
+                      :data-testid="`${props.dataTestid}-TbodyTypeBadges-Buyer`"
                     />
                     <YBadges
                       v-if="buyer.type.includes(EnumCompanyType.provider)"
@@ -95,6 +165,7 @@
                       type="blue"
                       readonly
                       disabled
+                      :data-testid="`${props.dataTestid}-TbodyTypeBadges-Provider`"
                     />
                     <YBadges
                       v-if="buyer.type.includes(EnumCompanyType.dealer)"
@@ -102,25 +173,46 @@
                       type="violet"
                       readonly
                       disabled
+                      :data-testid="`${props.dataTestid}-TbodyTypeBadges-Dealer`"
                     />
                     <YBadges
                       v-if="buyer.type.length === 0"
                       text="Не выбрано"
                       type="orange"
+                      :data-testid="`${props.dataTestid}-TbodyTypeBadges-NotSelected`"
                       readonly
                     />
                   </div>
                 </td>
               </tr>
-              <tr class="table-yui-kit__empty"></tr>
+              <tr
+                class="table-yui-kit__empty"
+                :data-testid="`${props.dataTestid}-Tbody-Empty`"
+              ></tr>
             </tbody>
           </table>
         </div>
 
-        <div class="base-modal__footer">
-          <div class="base-modal__section-button-return">
-            <YButton @click="closeModal" type="outline"> Отменить </YButton>
-            <YButton @click="selectBuyer" :disabled="!state.selectedBuyer">
+        <div
+          class="base-modal__footer"
+          :data-testid="`${props.dataTestid}-Footer`"
+        >
+          <div
+            class="base-modal__section-button-return"
+            :data-testid="`${props.dataTestid}-ButtonsReturn`"
+          >
+            <YButton
+              @click="closeModal"
+              type="outline"
+              :data-testid="`${props.dataTestid}-ButtonsReturn-Cancel`"
+            >
+              Отменить
+            </YButton>
+            <YButton
+              @click="selectBuyer"
+              :disabled="!state.selectedBuyer"
+              :data-testid="`${props.dataTestid}-ButtonsReturn-Add`"
+            >
               Добавить
             </YButton>
           </div>
@@ -138,22 +230,18 @@
  */
 
 import { ref, computed, nextTick, onMounted, reactive } from 'vue';
-import {
-  ModelCompany,
-  DtoEnumCompanyType,
-  EnumCompanyType
-} from '@sep-erp-server/zod-shared';
 import { useCompanyStore } from '@/stores/company';
 import { handleScroll } from '@/utils/pagination';
+
 import FilterType from '@/UI/FilterType.vue';
 import FilterByFeatures from '@/components/Company/FilterByFeatures.vue';
 
-type ModalListBuyer = {
-  defaultBuyer: ModelCompany;
-};
+import type { IModalListBuyerProps } from './interfaces/interfaces';
+import { EnumCompanyType } from '@sep-erp-server/zod-shared';
 
-const props = withDefaults(defineProps<ModalListBuyer>(), {
-  defaultBuyer: null
+const props = withDefaults(defineProps<IModalListBuyerProps>(), {
+  defaultBuyer: null,
+  dataTestid: 'ModalListBuyer'
 });
 
 const emits = defineEmits(['unmount', 'change']);
@@ -275,6 +363,7 @@ onMounted(async () => {
     }
   }
 }
+
 .table-content {
   padding: 12px;
   background-color: var(--blue15);

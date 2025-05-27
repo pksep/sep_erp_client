@@ -126,6 +126,7 @@
         >
         <YButton
           v-if="state.hasAcess"
+          :disabled="!state.userListArr.length"
           @click="response"
           size="medium"
           data-testid="ModalListUser-ActionButtons-Add"
