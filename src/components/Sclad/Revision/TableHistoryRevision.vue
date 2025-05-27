@@ -75,7 +75,7 @@
             class="center"
             data-testid="TableRevision-TableData-DateTime"
           >
-            <div v-html="getTimer(item.createdAt)"></div>
+            {{ getTimer(item.createdAt) }}
           </YTableTd>
           <YTableTd
             class="center"
@@ -140,7 +140,7 @@ watch(
 
 const getTimer = dateCreate => {
   const { date, time } = getReversDate(dateCreate);
-  return `<strong>${date}</strong> <br> <small>${time}</small>`;
+  return `${date}, ${time}`;
 };
 
 const currentObject = () => {
