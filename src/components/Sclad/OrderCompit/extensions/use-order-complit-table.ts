@@ -188,7 +188,10 @@ const useOrderComplitTable = (options?: IExtenstionOptions) => {
         idx: idx + 1,
         number_complit: order.number_complit,
         number_order: order?.shipments[0]?.number_order || '',
-        buyerName: order?.shipments[0]?.buyer?.name || 'На склад',
+        buyerName:
+          order?.shipments[0]?.buyer?.name ||
+          order?.shipments[0]?.company?.name ||
+          'На склад',
         productArticle: order?.shipments[0]?.product?.articl || '',
         productName: order?.shipments[0]?.product?.name || ''
       };

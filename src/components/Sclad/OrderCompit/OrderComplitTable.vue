@@ -132,7 +132,7 @@
           </YTableTd>
 
           <YTableTd class="order-complit-table__td">
-            {{ shipment?.buyer?.name || 'На склад' }}
+            {{ shipment?.buyer?.name || shipment?.company.name || 'На склад' }}
           </YTableTd>
 
           <YTableTd
