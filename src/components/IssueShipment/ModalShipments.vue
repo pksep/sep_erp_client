@@ -181,6 +181,7 @@
                 : 'Остальные позиции по заказу'
             }}
           </h4>
+          <ShipmentsTable :shipments="state.childrens" in-modal />
         </div>
       </div>
 

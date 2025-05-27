@@ -474,8 +474,8 @@ const destroyModalF = (): void => {
 };
 
 const emitElememt = (selectObj, type) => {
-  emits('unmount', { obj: selectObj, type });
   destroyModalF();
+  emits('unmount', { obj: selectObj, type });
 };
 
 const delSelectedPos = (arr, _id) => {
@@ -486,7 +486,7 @@ const delSelectedPos = (arr, _id) => {
 
 const emitToManyElements = () => {
   emits('unmount', state.selectedElements);
-  return destroyModalF();
+  destroyModalF();
 };
 
 onMounted(async () => {
