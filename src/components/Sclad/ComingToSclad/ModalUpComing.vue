@@ -34,7 +34,7 @@
             <div class="modal-up-coming__block">
               <div class="modal-up-coming__block-title">Медиа файлы</div>
 
-              <AttachFileComponent editable v-model="props.order.documents" />
+              <AttachFileComponent editable />
             </div>
           </div>
 

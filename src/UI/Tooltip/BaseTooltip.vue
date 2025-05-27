@@ -43,6 +43,7 @@ const props = withDefaults(defineProps<IBaseTooltipProps>(), {
 const state = reactive<IBaseTooltipState>({
   isShow: false,
   isMouseEnter: false,
+  isMouseDownOnHint: false,
   timeout: {
     enter: null,
     leave: null
