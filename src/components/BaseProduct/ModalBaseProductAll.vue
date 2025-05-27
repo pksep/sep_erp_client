@@ -368,7 +368,7 @@ const setCbed = async ({ cbed, e }) => {
   state.tr_cb = eSelectSpan(state.tr_cb, e, 'active');
 };
 
-const infoModalCbed = cb => {
+const infoModalCbed = ({ cb }) => {
   if (!cb) return false;
   state.parametrs_cbed = cb.id;
   state.cbedModalKey = random(1, 999);
@@ -514,6 +514,10 @@ h3 {
 
 :deep(.modal-yui-kit__modal-content) {
   padding: 30px;
+}
+
+:deep(.short-information__modal .modal-yui-kit__modal-content) {
+  padding: 0;
 }
 
 :deep(table.table-yui-kit tbody.table-yui-kit__tbody) {
