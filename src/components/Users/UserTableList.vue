@@ -201,6 +201,10 @@ watch(
         state.ids.includes(item.id)
       );
 
+      state.getUsers = state.getUsersPaginate.filter(
+        userRef => !state.ids.includes(userRef.id)
+      );
+
       checkAll(false);
     }
   }
@@ -277,6 +281,12 @@ const filterUsers = (): void => {
             ) === -1
         )
     );
+    const selectUserIds = state.selectUsers.map(user => user.id);
+
+    state.getUsers = state.getUsers.filter(
+      user =>
+        !(state.checkUserList.has(user.id) || selectUserIds.includes(user.id))
+    );
   }
 
   state.checkUserList.clear();
@@ -284,7 +294,6 @@ const filterUsers = (): void => {
 
 const returnUsers = (): void => {
   filterUsers();
-
   emits('unmountUserToShow', state.selectUsers);
   callPaginationInstance();
 };
@@ -293,7 +302,14 @@ onMounted(async () => {
   state.loader = true;
   usersStore.clearUsersFromPagination();
   state.currentPage = 1;
-  await fetchUsersWithPagination();
+
+  const res = await fetchUsersWithPagination();
+  if (res.rows?.length) {
+    if (props.ids.length > 0) {
+      props.ids.map(id => state.checkUserList.add(id));
+      filterUsers();
+    }
+  }
 
   await callPaginationInstance();
   state.loader = false;
