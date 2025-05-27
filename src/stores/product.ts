@@ -195,7 +195,6 @@ export const useProductStore = defineStore('product', {
       const result = await res.json();
 
       if (!res.ok) return showMessage('', result.message, 'e');
-      showMessage('', 'Изделие успешно обновлено!', 's');
       this.updateProductMutation(result);
 
       return result;
