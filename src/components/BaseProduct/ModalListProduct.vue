@@ -40,7 +40,7 @@
                   <YSearch
                     placeholder="Поиск по наименованию"
                     v-model="state.searchData"
-                    @input="keySearch"
+                    @enter="keySearch"
                     show-history
                   />
                 </td>
