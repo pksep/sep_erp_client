@@ -12,7 +12,8 @@
         ref="hint"
         class="base-tooltip__hint"
         @mouseenter="handleHintMouseEnter"
-        @mouseleave="handleMouseLeave"
+        @mouseleave="handleHintMouseLeave"
+        @mousedown="handleHintMouseDown"
       >
         <div class="base-tooltip__content">
           <slot name="hint" />
@@ -43,6 +44,7 @@ const props = withDefaults(defineProps<IBaseTooltipProps>(), {
 const state = reactive<IBaseTooltipState>({
   isShow: false,
   isMouseEnter: false,
+  isMouseHintEnter: false,
   isMouseDownOnHint: false,
   timeout: {
     enter: null,
@@ -74,6 +76,12 @@ const handleMouseEnter = (element: HTMLElement | Event): void => {
     state.timeout.enter = null;
   }
 
+  // очищаем таймер, если вернулись на элемент, чтобы не скрывать подсказку
+  if (state.timeout.leave) {
+    clearTimeout(state.timeout.leave);
+    state.timeout.leave = null;
+  }
+
   state.timeout.enter = setTimeout(() => {
     // только если мышь ещё внутри — показываем подсказку
     if (state.isMouseEnter) {
@@ -83,6 +91,20 @@ const handleMouseEnter = (element: HTMLElement | Event): void => {
 
     state.timeout.enter = null;
   }, 500);
+};
+
+/**
+ * Если мышь наведена на подсказку, то очищаем таймер, чтобы не скрывать подсказку
+ */
+const handleHintMouseEnter = (): void => {
+  state.isMouseHintEnter = true;
+
+  if (state.isShow) {
+    if (state.timeout.leave) {
+      clearTimeout(state.timeout.leave);
+      state.timeout.leave = null;
+    }
+  }
 };
 
 /**
@@ -142,6 +164,16 @@ const handleMouseDown = (
   state.isShow = true;
 };
 
+/**
+ * При клике на подсказку, устанавливаем флаг, что мышь нажата на подсказке
+ */
+const handleHintMouseDown = (): void => {
+  state.isMouseDownOnHint = true;
+
+  // выставляем глобалный обработчик на поднятите мыши, потому что мышь может быть отпущена вне подсказки
+  window.addEventListener('mouseup', widnowHandleHintMouseUp);
+};
+
 const handleMouseLeave = (): void => {
   // очищаем таймер, чтобы по истечению времени не показывалась подсказка
   if (state.timeout.enter) {
@@ -151,21 +183,14 @@ const handleMouseLeave = (): void => {
 
   state.isMouseEnter = false;
   // устанавливаем таймер, чтобы пользователь успел навести мышь на подсказку
-  state.timeout.leave = setTimeout(() => {
-    state.isShow = false;
-  }, 200);
+  hideHint();
 };
 
-/**
- * Если мышь наведена на подсказку, то очищаем таймер, чтобы не скрывать подсказку
- */
-const handleHintMouseEnter = (): void => {
-  if (state.isShow) {
-    if (state.timeout.leave) {
-      clearTimeout(state.timeout.leave);
-      state.timeout.leave = null;
-    }
-  }
+const handleHintMouseLeave = (): void => {
+  state.isMouseHintEnter = false;
+
+  if (state.isMouseDownOnHint) return;
+  hideHint();
 };
 
 /**
@@ -173,6 +198,28 @@ const handleHintMouseEnter = (): void => {
  */
 const handleOnEnterAnimate = (): void => {
   setPosition();
+};
+
+/**
+ * Скрываем подсказку по таймеру
+ */
+const hideHint = (): void => {
+  state.timeout.leave = setTimeout(() => {
+    if (!state.isMouseHintEnter && !state.isMouseEnter) {
+      state.isShow = false;
+    }
+  }, 200);
+};
+
+/**
+ * Обработчик для поднятие мыши, который убирает флаг, что мышь нажата на подсказке
+ * и скрывает подсказку, если мышь не наведена на подсказку
+ */
+const widnowHandleHintMouseUp = (): void => {
+  state.isMouseDownOnHint = false;
+  hideHint();
+
+  window.removeEventListener('mouseup', widnowHandleHintMouseUp);
 };
 
 /**

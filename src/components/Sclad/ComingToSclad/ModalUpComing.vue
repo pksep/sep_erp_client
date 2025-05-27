@@ -819,7 +819,7 @@ table {
 }
 
 .modal-up-coming__table {
-  max-height: 500px;
+  max-height: 30vh;
 }
 
 button.modal-up-coming__button {

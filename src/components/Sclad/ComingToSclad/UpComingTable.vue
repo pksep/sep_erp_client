@@ -2,29 +2,29 @@
   <YTableNew class="up-coming-table" :data-testid>
     <template #head>
       <YHeadTableRowNew class="up-coming-table__head-row">
-        <YTableTh class="up-coming-table__th up-coming-table__th_designation"
-          >Обозначение</YTableTh
-        >
+        <YTableTh class="up-coming-table__th up-coming-table__th_designation">
+          Обозначение
+        </YTableTh>
 
-        <YTableTh class="up-coming-table__th up-coming-table__th_name"
-          >Наименование</YTableTh
-        >
+        <YTableTh class="up-coming-table__th up-coming-table__th_name">
+          Наименование
+        </YTableTh>
 
-        <YTableTh class="up-coming-table__th up-coming-table__th_ez"
-          >ЕИ</YTableTh
-        >
+        <YTableTh class="up-coming-table__th up-coming-table__th_ez">
+          ЕИ
+        </YTableTh>
 
-        <YTableTh class="up-coming-table__th up-coming-table__th_count"
-          >Кол-во</YTableTh
-        >
+        <YTableTh class="up-coming-table__th up-coming-table__th_count">
+          Кол-во
+        </YTableTh>
 
-        <YTableTh class="up-coming-table__th up-coming-table__th_note"
-          >Примечание</YTableTh
-        >
+        <YTableTh class="up-coming-table__th up-coming-table__th_note">
+          Примечание
+        </YTableTh>
 
-        <YTableTh class="up-coming-table__th up-coming-table__th_sum"
-          >Сумма</YTableTh
-        >
+        <YTableTh class="up-coming-table__th up-coming-table__th_sum">
+          Сумма
+        </YTableTh>
       </YHeadTableRowNew>
     </template>
 
@@ -66,9 +66,12 @@
       </YTableRowNew>
 
       <YTableRowNew class="up-coming-table__row">
-        <YTableTd class="up-coming-table__td" colspan="6"
-          >Общая сумма: {{ totalSum }}</YTableTd
+        <YTableTd
+          class="up-coming-table__td up-coming-table__td_center"
+          colspan="6"
         >
+          Общая сумма: {{ totalSum }}
+        </YTableTd>
       </YTableRowNew>
     </template>
   </YTableNew>
