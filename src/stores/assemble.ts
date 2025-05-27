@@ -1,34 +1,26 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetAllAssembleKitDto } from '@/stores/dto/assembly/get-by-typeoperation.dto';
-import { GetAssembleByOperationPaginationDto } from './dto/assembly/get-assemble-operation-pagination.dto';
-import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
-import { GetAssembleComingDto } from './dto/assembly/assemble-coming.dto';
-import { GetAssembleByRelativeDto } from './dto/assembly/get-assemble-by-parent-dto';
+
 import {
   ActionEntityTypes,
+  AssemblyPaginateDtoZodType,
   CreateAssembleKitDtoType,
+  GetAssembleByOperationPaginationDtoZodType,
+  GetAssembleComingDtoZodType,
+  GetAssemblePaginationDtoZodType,
+  GetAssembleScladPaginationDtoZodType,
+  GetDeepDeficitObjectDtoZodType,
   IDeepDeficitResponce,
   IzdType,
+  ModelAssemble,
+  ModelAssembleKit,
   moreMinusNum,
   precentWorksAsOperation,
   returnKolvoCreateWorking,
   SpetificationEntityKeys
 } from '@sep-erp-server/zod-shared';
-import { GetAssembleScladPaginationDto } from './dto/assembly/get-assemble-sclad-pagination.dto';
 import { showMessage } from '@/utils';
-
-export interface IFetchAssemblePagination {
-  page: number;
-  shipmentId?: number;
-  isBan: boolean;
-  cbedIds: number[];
-  productIds: number[];
-  searchString: string;
-  type_izd: AssembleFilterTypeIzd;
-  sortReadines: string;
-  responsibleUserId: number;
-}
 
 export const useAssembleStore = defineStore('assemble', {
   state: () => ({
@@ -42,17 +34,15 @@ export const useAssembleStore = defineStore('assemble', {
     getAssemblesCount: state => state._assembleCount
   },
   actions: {
-    async fetchAssembleByIdLight(id: number) {
+    async fetchAssembleByIdLight(id: number): Promise<ModelAssemble | boolean> {
       const res = await Req(`api/assemble/light/${id}`);
       if (!res.ok) return false;
       const result = await res.json();
       return result;
     },
-    async fethcGetDeepDeficit(data: {
-      id: number;
-      entityId: number;
-      assembleType: IzdType;
-    }): Promise<IDeepDeficitResponce> {
+    async fethcGetDeepDeficit(
+      data: GetDeepDeficitObjectDtoZodType
+    ): Promise<IDeepDeficitResponce> {
       const res = await Req(`api/assemble/deficit/deep`, {
         headers: {
           Accept: 'application/json',
@@ -75,13 +65,13 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
       return result;
     },
-    async getAssembleKitById(id: number) {
+    async getAssembleKitById(id: number): Promise<ModelAssembleKit> {
       const res = await Req(`api/assemble/complectkit/${id}`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       return result;
     },
-    async fetchAssembleComing(data: GetAssembleComingDto) {
+    async fetchAssembleComing(data: GetAssembleComingDtoZodType) {
       const res = await Req(`api/assemble/coming/pagination`, {
         headers: {
           Accept: 'application/json',
@@ -90,14 +80,14 @@ export const useAssembleStore = defineStore('assemble', {
         method: 'post',
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.allAssemblePagination(result);
     },
 
     async fetchAssemblePagination(
-      data: IFetchAssemblePagination
+      data: GetAssemblePaginationDtoZodType
     ): Promise<boolean | void> {
       const res = await Req(`api/assemble/pagination`, {
         headers: {
@@ -114,7 +104,7 @@ export const useAssembleStore = defineStore('assemble', {
     },
 
     async fetchAssembleScladPagination(
-      data: GetAssembleScladPaginationDto
+      data: GetAssembleScladPaginationDtoZodType
     ): Promise<boolean | void> {
       const res = await Req(`api/assemble/sclad/pagination`, {
         headers: {
@@ -129,7 +119,7 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
       this.allAssemble(result);
     },
-    async fetchAssemblePlan(data) {
+    async fetchAssemblePlan(data: AssemblyPaginateDtoZodType) {
       const res = await Req(`api/assemble/asstoplan`, {
         headers: {
           Accept: 'application/json',
@@ -175,7 +165,7 @@ export const useAssembleStore = defineStore('assemble', {
     },
 
     async fetchAllAssembleTypeOperationPagination(
-      data: GetAssembleByOperationPaginationDto
+      data: GetAssembleByOperationPaginationDtoZodType
     ) {
       const result = await Reqi(`api/assemble/pagination/operation`, {
         method: 'post',
@@ -298,25 +288,7 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
       return result;
     },
-    /**
-     * получает сборку с учетом фильтрации по родителю
-     */
-    async fetchAssemblyByParent(data: GetAssembleByRelativeDto) {
-      const res = await Req(`api/assemble/relative`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) return false;
 
-      const result = await res.json();
-      this.setFIlterAssembly();
-      this.allAssemble(result);
-      return result;
-    },
     async fetchAssembleKitByAssId(assembly_id) {
       const result = await Reqi(
         `api/assemble/complectkit/getbyassembly/${assembly_id}`

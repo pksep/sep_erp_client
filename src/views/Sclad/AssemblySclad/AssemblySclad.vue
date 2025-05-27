@@ -567,8 +567,8 @@ import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
 import { useAssembleStore } from '@/stores/assemble';
 import { onMounted, reactive, computed, onBeforeUnmount, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import {
+  AssembleIzdEnum,
   compareShipmentWorkingDate,
   dateToFormat,
   EntityTypes,
@@ -829,14 +829,9 @@ const openIzd = (ass: any): boolean => {
   }
 };
 
-const returnShipmentsDateModal = (
-  izd: any,
-  type: AssembleFilterTypeIzd
-): void => {
+const returnShipmentsDateModal = (izd: any, type: AssembleIzdEnum): void => {
   state.typeForShipment =
-    type === AssembleFilterTypeIzd.cbed
-      ? EntityTypes.cbed
-      : EntityTypes.product;
+    type === AssembleIzdEnum.cbed ? EntityTypes.cbed : EntityTypes.product;
   state.idForSchipment = izd.id;
   state.shipmentKey = random(1, 999);
 };

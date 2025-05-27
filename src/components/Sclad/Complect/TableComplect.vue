@@ -549,7 +549,7 @@ const assembleStore = useAssembleStore();
 const emit = defineEmits(['unmountClearSelectedObject']);
 
 const props = withDefaults(defineProps<ITableComplectProps>(), {
-  type: 'all',
+  type: IzdType.cbed,
   modelsInclude: () => [],
   parentType: null
 });

@@ -13,9 +13,7 @@
         <h3 data-testid="ModalAddWaybill-WaybillDetails-Heading">
           Накладная на комплектацию
           {{
-            state.ass?.type_izd === AssembleFilterTypeIzd.cbed
-              ? 'Сборки'
-              : 'Изделия'
+            state.ass?.type_izd === AssembleIzdEnum.cbed ? 'Сборки' : 'Изделия'
           }}
           № от
           {{ dataReturn() }}
@@ -29,7 +27,7 @@
             <h3 data-testid="ModalAddWaybill-WaybillDetails-InfoHeading">
               Информация по
               {{
-                state.ass?.type_izd === AssembleFilterTypeIzd.cbed
+                state.ass?.type_izd === AssembleIzdEnum.cbed
                   ? 'Сборочной единице'
                   : 'Изделию'
               }}
@@ -425,7 +423,7 @@
           <h3 data-testid="ModalAddWaybill-Complectation-Header">
             Комплектация
             {{
-              state.ass?.type_izd === AssembleFilterTypeIzd.cbed
+              state.ass?.type_izd === AssembleIzdEnum.cbed
                 ? 'Сборочной единицы'
                 : 'Изделия'
             }}
@@ -665,10 +663,7 @@
                   <td
                     class="center"
                     @click="
-                      openNeedsShipmentsToSclad(
-                        cbed,
-                        AssembleFilterTypeIzd.cbed
-                      )
+                      openNeedsShipmentsToSclad(cbed, AssembleIzdEnum.cbed)
                     "
                     :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-ScladNeedCell`"
                   >
@@ -1966,7 +1961,6 @@ import { useAssembleStore } from '@/stores/assemble';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IModalAddWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
-import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import {
   moreMinusNum,
   compareShipmentWorkingDate,
@@ -1978,7 +1972,8 @@ import {
   dataFormat,
   dateToFormat,
   EnumCompanyType,
-  compressJson
+  compressJson,
+  AssembleIzdEnum
 } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
@@ -2122,7 +2117,7 @@ const unmountOperationPath = async assemble => {
 
 const getComplectEntity = async () => {
   const typeIzd =
-    state.ass?.type_izd === AssembleFilterTypeIzd.cbed
+    state.ass?.type_izd === AssembleIzdEnum.cbed
       ? IzdType.cbed
       : IzdType.product;
 
@@ -2301,7 +2296,7 @@ const openCbed = (cbed, typeOpen = 'information') => {
   } else if (cbed?.assemble) {
     state.selected_assembly = cbed.assemble;
     state.selected_assembly.cbed = cbed;
-    state.selected_assembly.type_izd = AssembleFilterTypeIzd.cbed;
+    state.selected_assembly.type_izd = AssembleIzdEnum.cbed;
 
     state.keyAddWaybill = random(1, 999);
   } else return showMessage('', 'Сборка не отправлена в производство', 'w');
