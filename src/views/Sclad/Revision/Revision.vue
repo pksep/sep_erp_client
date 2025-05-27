@@ -1,20 +1,26 @@
 <template>
-  <BasePage data-testid="Revision">
+  <BasePage data-testid="Revision" class="revision">
     <template #title>Ревизия на складе</template>
     <section data-testid="Revision-Section">
-      <YSwitch
-        :items="state.arrData"
-        @change="unmountMiniNavigation"
-        data-testid="Revision-Switch"
-      />
-      <p style="font-size: 14px" data-testid="Revision-Paragraph-Instructions">
-        <span style="color: red; font-size: 20px">*</span>
-        Для того чтобы изменения применились, <br />
-        введите требуемое кол-во в столбец "Фактическое" и нажмите "Enter"
+      <div class="revision__switch">
+        <YSwitch
+          :items="state.arrData"
+          :default-item="state.typeObject"
+          @change="({ index }) => unmountMiniNavigation(index)"
+          data-testid="Revision-Switch"
+        />
+      </div>
+      <p
+        class="revision__message"
+        data-testid="Revision-Paragraph-Instructions"
+      >
+        <span class="revision__message__star">*</span>Для того чтобы изменения
+        применились, введите требуемое кол-во в столбец "Фактическое" и нажмите
+        "Enter"
       </p>
-      <div class="main_container" data-testid="Revision-Div-MainContainer">
+      <div class="revision__tables" data-testid="Revision-Div-MainContainer">
         <TableRevisionPagination
-          v-if="state.selectItem === 1"
+          v-if="state.selectItem === 0"
           @unmount_clear_data="
             () => {
               productStore.clearProduct();
@@ -32,7 +38,7 @@
           data-testid="Revision-TableRevisionPagination-Products"
         />
         <TableRevisionPagination
-          v-if="state.selectItem === 2"
+          v-if="state.selectItem === 1"
           @unmount="unmountTable"
           @unmount_clear_data="
             () => {
@@ -50,7 +56,7 @@
           data-testid="Revision-TableRevisionPagination-Cbeds"
         />
         <TableRevisionPagination
-          v-if="state.selectItem === 3"
+          v-if="state.selectItem === 2"
           @unmount="unmountTable"
           @unmount_click="unmountClickTable"
           @unmount_clear_data="
@@ -68,7 +74,7 @@
           data-testid="Revision-TableRevisionPagination-Detals"
         />
         <TableRevisionPagination
-          v-if="state.selectItem === 4"
+          v-if="state.selectItem === 3"
           @unmount="unmountTable"
           @unmount_click="unmountClickTable"
           @unmount_clear_data="
@@ -218,16 +224,16 @@ const filterType = async (inx: number): Promise<void | boolean> => {
 
   state.loader = true;
   switch (state.selectItem) {
-    case 1:
+    case 0:
       state.typeObject = EntityTypes.product;
       break;
-    case 2:
+    case 1:
       state.typeObject = EntityTypes.cbed;
       break;
-    case 3:
+    case 2:
       state.typeObject = EntityTypes.detal;
       break;
-    case 4:
+    case 3:
       state.typeObject = EntityTypes.material;
       break;
     default:
@@ -242,14 +248,14 @@ onBeforeMount(async () => {
   const entityId = Number(route.params.entityId);
   switch (route.params.entityType) {
     case EntityTypes.product:
-      await filterType(1);
+      await filterType(0);
       entity = await productStore.getAllProductById({
         id: entityId,
         modelsInclude: []
       });
       break;
     case EntityTypes.cbed:
-      await filterType(2);
+      await filterType(1);
       entity = await cbedStore.getOneCbEdById({
         id: entityId,
         modelsInclude: []
@@ -260,14 +266,14 @@ onBeforeMount(async () => {
         id: entityId,
         modelsInclude: []
       });
-      await filterType(3);
+      await filterType(2);
 
       break;
     case EntityTypes.material:
-      filterType(4);
+      filterType(3);
       break;
     default:
-      filterType(1);
+      filterType(0);
   }
 
   if (entity) {
@@ -283,24 +289,31 @@ onBeforeMount(async () => {
 </script>
 
 <style scoped>
-.main {
-  display: flex;
-  flex-direction: column;
+.revision {
+  display: grid;
+  gap: 10px;
 }
 
-.main_container {
-  display: flex;
-}
-.main_container > div:first-child {
-  width: 800px !important;
-}
-.main_container > div > :first-child > table {
-  width: 800px !important;
+.revision__tables {
+  display: grid;
+  grid-template-columns: 50% 50%;
+  gap: 10px;
 }
 
-.main_container > div:last-child {
-  margin-left: 50px;
-  width: 600px;
-  max-width: 600px;
+.revision__message {
+  font-size: 14px;
+  & .revision__message__star {
+    --red1: #f42c2b;
+    color: var(--red1);
+  }
+}
+
+.revision__switch {
+  display: flex;
+  margin-top: -15px;
+}
+
+:deep(li.switch-yui-kit-item) {
+  width: initial;
 }
 </style>

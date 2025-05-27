@@ -7,9 +7,14 @@
     >
       <template #head>
         <YHeadTableRowNew>
-          <YTableTh data-testid="TableRevision-TableHead-Number">№</YTableTh>
+          <YTableTh
+            class="revision-history-table__th-number"
+            data-testid="TableRevision-TableHead-Number"
+            >№</YTableTh
+          >
           <YTableTh
             v-if="props.typeObject !== EntityTypes.material"
+            class="revision-history-table__th-designation"
             data-testid="TableRevision-TableHead-Designation"
           >
             {{ $tt('revision.table.designation') }}
@@ -29,7 +34,7 @@
       </template>
       <template #search>
         <YSearch
-          :placeholder="'Поиск по наименованию'"
+          :placeholder="$tt('revision.historyTable.search')"
           @enter="keySearch"
           @choosed="keySearch"
           data-testid="TableRevision-SearchInput"
@@ -70,7 +75,7 @@
             class="center"
             data-testid="TableRevision-TableData-DateTime"
           >
-            {{ getTimer(item.createdAt) }}
+            <div v-html="getTimer(item.createdAt)"></div>
           </YTableTd>
           <YTableTd
             class="center"
@@ -222,5 +227,37 @@ defineExpose({
   height: calc(100vh - 312px);
   --th-vertical-padding: 8px;
   --th-horizontal-padding: 8px;
+}
+
+th.revision-history-table__th-number {
+  width: 40px;
+}
+
+th.revision-history-table__th-designation {
+  width: 112px;
+}
+
+th.revision-history-table__th-name {
+  width: 197px;
+}
+
+th.revision-history-table__th-responisble {
+  width: 129px;
+}
+
+th.revision-history-table__th-was {
+  width: 65px;
+}
+
+th.revision-history-table__th-became {
+  width: 65px;
+}
+
+th.revision-history-table__th-dateTime {
+  width: 90px;
+}
+
+th.revision-history-table__th-type {
+  width: 79px;
 }
 </style>

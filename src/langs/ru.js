@@ -19,6 +19,7 @@ export default {
     table: {
       quantity: 'Количество',
       type: 'Тип',
+      search: 'Поиск по обозначению, наименованию и номеру',
       factoryNumber: 'Заводской номер',
       designation: 'Обозначение',
       name: 'Наименование',
@@ -28,6 +29,7 @@ export default {
     historyTable: {
       responisble: 'Ответственный',
       was: 'Было',
+      search: 'Поиск по названию',
       became: 'Стало',
       dateTime: 'Дата и время'
     }

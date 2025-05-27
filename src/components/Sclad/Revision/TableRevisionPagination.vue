@@ -8,7 +8,10 @@
     >
       <template #colspan>
         <colgroup>
-          <col class="revision__table-pagination__col-number" />
+          <col
+            class="revision__table-pagination__col-number"
+            v-if="props.typeObject === EntityTypes.product"
+          />
           <col class="revision__table-pagination__col-designation" />
           <col class="revision__table-pagination__col-name" />
           <col class="revision__table-pagination__col-current" />
