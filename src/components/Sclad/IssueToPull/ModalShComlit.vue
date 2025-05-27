@@ -174,6 +174,9 @@
                     data-testid="ModalShComlit-TableBodyChild-ProductName"
                   >
                     {{ shipmentShildren?.product?.name }}
+                    <DiscontinuedIcon
+                      v-if="shipmentShildren?.product?.discontinued"
+                    />
                   </td>
                   <td
                     class="center"
@@ -419,6 +422,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { IModalShComlitProps } from './interfaces/interfaces';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();

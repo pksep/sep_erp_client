@@ -88,6 +88,9 @@
                 :data-testid="`ModalComingTable-Product-Name${prod.id}`"
               >
                 {{ prod.name || '-' }}
+                <DiscontinuedIcon
+                  v-if="prod.detal?.discontinued || prod.cbed?.discontinued"
+                />
               </td>
               <td
                 class="center"
@@ -230,6 +233,7 @@ import {
   PositionItemType,
   WaybilTypeComingEnums
 } from '@/stores/dto/waybill/create-waybill.dto';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const emit = defineEmits([
   'unmountReturnObject',

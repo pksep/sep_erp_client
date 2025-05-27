@@ -78,6 +78,7 @@
                   :data-testid="`ModalKomplect-TableBody-RowName${izd.id}`"
                 >
                   {{ izd.name }}
+                  <DiscontinuedIcon v-if="izd.discontinued" />
                 </td>
                 <td
                   class="center"
@@ -155,6 +156,7 @@ import { useAuthStore } from '@/stores/auth';
 import { IModalKomplectProps } from '@/components/IssueShipment/interfaces/interfaces';
 import { useShipmentStore } from '@/stores/shipments';
 import { organiseListToFormat } from '@sep-erp-server/zod-shared';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const authStore = useAuthStore();
 const shipmentStore = useShipmentStore();

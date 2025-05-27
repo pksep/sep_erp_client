@@ -91,8 +91,14 @@
             <td v-if="item.detal">{{ item.detal?.designation }}</td>
             <td v-if="item.cbed">{{ item.cbed?.designation }}</td>
             <td v-if="item.product">{{ item.product?.designation }}</td>
-            <td v-if="item.detal">{{ item.detal?.name }}</td>
-            <td v-if="item.cbed">{{ item.cbed?.name }}</td>
+            <td v-if="item.detal">
+              {{ item.detal?.name }}
+              <DiscontinuedIcon v-if="item.detal?.discontinued" />
+            </td>
+            <td v-if="item.cbed">
+              {{ item.cbed?.name }}
+              <DiscontinuedIcon v-if="item.cbed?.discontinued" />
+            </td>
             <td v-if="item.product">{{ item.product?.name }}</td>
             <td
               class="center"
@@ -193,6 +199,7 @@ import ModalEditTreatment from '@/components/Sclad/ModalEditTreatment.vue';
 import { onMounted, reactive } from 'vue';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalStockOrderProps } from '@/components/Sclad/interfaces/interfaces';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 const stockOrderStore = useStockOrderStore();
