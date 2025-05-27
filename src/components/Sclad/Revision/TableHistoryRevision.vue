@@ -1,83 +1,88 @@
 <template>
-  <div
-    class="main_container__table-content-history"
-    @scroll="callPagination"
-    :data-testid="props.dataTestid"
-  >
-    <h3 data-testid="TableRevision-History-Title">История изменений</h3>
-    <table data-testid="TableRevision-Table">
-      <thead>
-        <tr>
-          <th data-testid="TableRevision-TableHead-Number">№</th>
-          <th
+  <div :data-testid="props.dataTestid" class="revision__history">
+    <h4 data-testid="TableRevision-History-Title">История изменений</h4>
+    <YTableNew
+      @unmount-scroll="callPagination"
+      class="revision__history__table-pagination"
+    >
+      <template #head>
+        <YHeadTableRowNew>
+          <YTableTh data-testid="TableRevision-TableHead-Number">№</YTableTh>
+          <YTableTh
             v-if="props.typeObject !== EntityTypes.material"
             data-testid="TableRevision-TableHead-Designation"
           >
-            Обозначение
-          </th>
-          <th data-testid="TableRevision-TableHead-Name">Название</th>
-          <th data-testid="TableRevision-TableHead-Responsible">
-            Ответственный
-          </th>
-          <th data-testid="TableRevision-TableHead-Was">Было</th>
-          <th data-testid="TableRevision-TableHead-Became">Стало</th>
-          <th data-testid="TableRevision-TableHead-DateTime">
-            Дата и Время изменения
-          </th>
-          <th data-testid="TableRevision-TableHead-entity-type">
-            Тип сущности
-          </th>
-        </tr>
+            {{ $tt('revision.table.designation') }}
+          </YTableTh>
+          <template
+            v-for="item of state.revisionHistoryTableItems.header"
+            :key="item.label"
+          >
+            <YTableTh
+              :class="`${transformToClasses(item.label, ['revision', 'history-table'])}`"
+              :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
+            >
+              {{ $tt(item.label) }}
+            </YTableTh>
+          </template>
+        </YHeadTableRowNew>
+      </template>
+      <template #search>
+        <YSearch
+          :placeholder="'Поиск по наименованию'"
+          @enter="keySearch"
+          @choosed="keySearch"
+          data-testid="TableRevision-SearchInput"
+        />
+      </template>
 
-        <tr>
-          <td colspan="7" data-testid="TableRevision-SearchRow">
-            <Search
-              :placeholder="'Поиск по наименованию'"
-              @unmount="keySearch"
-              data-testid="TableRevision-SearchInput"
-            />
-          </td>
-        </tr>
-      </thead>
-
-      <tbody data-testid="TableRevision-TBody">
-        <tr
+      <template #body>
+        <YTableRowNew
           v-for="(item, key) of state.getRevisions"
           :key="key"
           :data-testid="`TableRevision-TableBody-Row${item.id}`"
         >
-          <td class="center" data-testid="TableRevision-TableData-Number">
+          <YTableTd class="center" data-testid="TableRevision-TableData-Number">
             {{ key + 1 }}
-          </td>
-          <td
+          </YTableTd>
+          <YTableTd
             v-if="props.typeObject !== EntityTypes.material"
             data-testid="TableRevision-TableData-Designation"
           >
             {{ item.articl || item.designation || '-' }}
-          </td>
-          <td data-testid="TableRevision-TableData-Name">{{ item.name }}</td>
-          <td class="center" data-testid="TableRevision-TableData-Responsible">
-            {{ getUserLogin(item.user_id) }}
-          </td>
-          <td class="center" data-testid="TableRevision-TableData-Was">
-            {{ item.last_count }}
-          </td>
-          <td class="center" data-testid="TableRevision-TableData-Became">
-            {{ item.new_count }}
-          </td>
-          <td
+          </YTableTd>
+          <YTableTd data-testid="TableRevision-TableData-Name">{{
+            item.name
+          }}</YTableTd>
+          <YTableTd
             class="center"
-            v-html="getTimer(item.createdAt)"
+            data-testid="TableRevision-TableData-Responsible"
+          >
+            {{ getUserLogin(item.user_id) }}
+          </YTableTd>
+          <YTableTd class="center" data-testid="TableRevision-TableData-Was">
+            {{ item.last_count }}
+          </YTableTd>
+          <YTableTd class="center" data-testid="TableRevision-TableData-Became">
+            {{ item.new_count }}
+          </YTableTd>
+          <YTableTd
+            class="center"
             data-testid="TableRevision-TableData-DateTime"
-          ></td>
-          <td class="center" data-testid="TableRevision-TableData-EntityType">
+          >
+            {{ getTimer(item.createdAt) }}
+          </YTableTd>
+          <YTableTd
+            class="center"
+            data-testid="TableRevision-TableData-EntityType"
+          >
             {{
               $tt(`entityNames.${state?.selectedObject || EntityTypes.product}`)
             }}
-          </td>
-        </tr>
-      </tbody>
-    </table>
+          </YTableTd>
+        </YTableRowNew>
+      </template>
+    </YTableNew>
   </div>
 </template>
 
@@ -89,6 +94,9 @@ import { ITableRevisionProps } from '@/components/Sclad/Revision/interfaces/inte
 import { EntityTypes, getReversDate } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 import { useRoute } from 'vue-router';
+import { toPascalCase } from '@/utils';
+import { transformToClasses } from '@/utils/translate';
+import { revisionHistoryTableItems } from './revision-items';
 
 const scladStore = useScladStore();
 const usersStore = useUsersStore();
@@ -101,6 +109,7 @@ const state = reactive({
   searchString: '',
   isFirstLoad: true,
   loader: false,
+  revisionHistoryTableItems,
   getRevisions: computed(() => scladStore.getRevisions),
   getRevisionCount: computed(() => scladStore.getRevisionCount),
   getUsers: computed(() => usersStore.getUsers),
@@ -172,7 +181,7 @@ const callPagination = event => {
     filesCount: state.getRevisionCount,
     allFilesLength: state.getRevisions.length,
     state: state,
-    scrollElement: '.main_container__table-content-history'
+    scrollElement: '.revision__history__table-pagination'
   });
 };
 
@@ -196,10 +205,22 @@ defineExpose({
 </script>
 
 <style scoped>
-.main_container__table-content-history {
-  min-width: 800px !important;
-  height: 700px;
-  overflow: auto;
-  display: block;
+.revision__history {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  background-color: var(--white);
+  padding: 12px;
+  gap: 10px;
+  & h4 {
+    color: var(--text-blue);
+    margin: 0;
+  }
+}
+
+.revision__history__table-pagination {
+  height: calc(100vh - 312px);
+  --th-vertical-padding: 8px;
+  --th-horizontal-padding: 8px;
 }
 </style>

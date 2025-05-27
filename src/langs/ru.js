@@ -24,6 +24,12 @@ export default {
       name: 'Наименование',
       current: 'Текущее',
       actual: 'Фактическое'
+    },
+    historyTable: {
+      responisble: 'Ответственный',
+      was: 'Было',
+      became: 'Стало',
+      dateTime: 'Дата и время'
     }
   },
   creator: {

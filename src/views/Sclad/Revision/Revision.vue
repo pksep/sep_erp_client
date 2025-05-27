@@ -85,7 +85,7 @@
           data-testid="Revision-TableRevisionPagination-Materials"
         />
 
-        <TableRevision
+        <TableHistoryRevision
           ref="tableRevisionRef"
           :selected-item-name="state.selectedItemName"
           :type-object="state.typeObject"
@@ -133,7 +133,7 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import TableRevisionPagination from '@/components/Sclad/Revision/TableRevisionPagination';
-import TableRevision from '@/components/Sclad/Revision/TableRevision';
+import TableHistoryRevision from '@/components/Sclad/Revision/TableHistoryRevision';
 
 import { EntityTypes } from '@sep-erp-server/zod-shared';
 

@@ -13,3 +13,14 @@ export const revisionTableItems = {
     { label: 'revision.table.actual', show: 'both' }
   ]
 };
+
+export const revisionHistoryTableItems = {
+  header: [
+    { label: 'revision.table.name' },
+    { label: 'revision.historyTable.responisble' },
+    { label: 'revision.historyTable.was' },
+    { label: 'revision.historyTable.became' },
+    { label: 'revision.historyTable.dateTime' },
+    { label: 'revision.table.type' }
+  ]
+};
