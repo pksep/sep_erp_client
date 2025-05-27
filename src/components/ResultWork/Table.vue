@@ -489,21 +489,18 @@ const clearPaginationData = () => {
   marksStore.clearMarksData();
 };
 
-watch(
-  [() => obj.value?.typeOperation, () => obj.value?.userIds],
-  async (newValue, OldValue) => {
-    clearPaginationData();
-    if (obj.value?.typeOperation === null || obj.value?.userIds === null) {
-      state.searchData = '';
-    }
-    if (newValue[0] !== OldValue[0]) {
-      state.searchData = '';
-    }
-    state.loader = true;
-    await updateData(obj.value);
-    state.loader = false;
+watch([() => obj.value?.typeOperation, () => obj.value?.userIds], async () => {
+  clearPaginationData();
+  if (
+    (!obj.value?.typeOperation || obj.value?.typeOperation === null) &&
+    obj.value?.userIds === null
+  ) {
+    state.searchData = '';
   }
-);
+  state.loader = true;
+  await updateData(obj.value);
+  state.loader = false;
+});
 
 const wrapDate = (
   dateRange: IRangeForDatePicker
@@ -519,6 +516,7 @@ const wrapDate = (
 
 const handleSearch = async (newValue: string): Promise<void> => {
   state.searchData = newValue;
+  obj.value.searchValue = state.searchData;
   clearPaginationData();
   await updateData(obj.value);
 };
@@ -535,13 +533,6 @@ watch(
     await updateData(obj.value);
 
     state.loader = false;
-  }
-);
-
-watch(
-  () => state.searchData,
-  async newValue => {
-    state.searchData = newValue;
   }
 );
 
@@ -609,6 +600,8 @@ onMounted(async () => {
   clearPaginationData();
 
   state.dateRange = wrapDate(props.dateRange);
+
+  if (obj.value?.searchValue) state.searchData = obj.value.searchValue;
 
   state.loader = true;
   await updateData(obj.value);

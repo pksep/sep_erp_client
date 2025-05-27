@@ -6,6 +6,7 @@ export interface IResultWorkModel {
   typeOperation?: ModelOperation;
   userIds?: Array<number> | null;
   updateData: boolean;
+  searchValue?: string;
 }
 
 export interface IResultWorkTableProps {

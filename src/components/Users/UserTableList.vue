@@ -61,6 +61,7 @@
                 data-testid="UserTableList-Thead-SearchInput"
                 show-history
                 @enter="handleSearch"
+                @choosed="handleSearch"
               />
             </th>
           </tr>
