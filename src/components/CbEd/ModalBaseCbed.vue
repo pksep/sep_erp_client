@@ -23,6 +23,7 @@
       @unmount_set_cbed="setCbed"
       @unmount_db_set_cbed="infoModalCbed"
       :list-cbed="state.oneProductListCbed"
+      :ids-to-ignore="state.idsToIgnore"
       light
     />
   </BaseModal>
@@ -99,7 +100,7 @@ const state = reactive({
 });
 
 const setIgnoreIds = (newIdsToIgnore: number[]): void => {
-  state.idsToIgnore = newIdsToIgnore?.slice(0) || [];
+  state.idsToIgnore = newIdsToIgnore ? [newIdsToIgnore[0]] : [];
 };
 
 const setCbed = async ({ cbed, e }) => {
