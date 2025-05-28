@@ -33,6 +33,10 @@ export default {
       current: 'Текущее',
       actual: 'Фактическое'
     },
+    dialog: {
+      title: 'Изменение количества',
+      subtitle: 'Изменить количество на'
+    },
     historyTable: {
       responisble: 'Ответственный',
       was: 'Было',
@@ -248,6 +252,10 @@ export default {
       [EnumRequisitesUserType.telegram]: 'Телеграм',
       [EnumRequisitesUserType.other]: 'Остальное'
     }
+  },
+  dialogButtons: {
+    approve: 'Да',
+    exit: 'Нет'
   },
   technologicalProcessOperations: {
     table: {

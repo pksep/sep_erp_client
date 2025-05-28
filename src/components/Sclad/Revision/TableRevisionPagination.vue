@@ -71,19 +71,18 @@
           :key="item.id"
           class="td-row"
           :data-testid="`TableRevisionPagination-TableRow-Item${item.id}`"
+          @click="clickItem(item)"
+          @dblclick.stop="setObjectDblClick(item)"
           :type="state.selected?.id === item.id && state.isActive && 'selected'"
         >
           <YTableTd
             v-if="props.typeObject === EntityTypes.material"
-            @click="setObjectDblClick(item)"
             data-testid="TableRevisionPagination-TableData-Type"
           >
             {{ item?.material?.name }}
           </YTableTd>
           <YTableTd
             v-if="props.typeObject === EntityTypes.product"
-            @click="clickItem(item)"
-            @dblclick.stop="setObjectDblClick(item)"
             data-testid="TableRevisionPagination-TableData-FactoryNumber"
           >
             {{ item?.designation }}
@@ -91,14 +90,13 @@
           </YTableTd>
           <YTableTd
             v-if="props.typeObject !== EntityTypes.material"
-            @click="clickItem(item)"
-            @dblclick="setObjectDblClick(item)"
             data-testid="TableRevisionPagination-TableData-Designation"
           >
             {{ item.articl || item.designation }}
             <DiscontinuedIcon v-if="item.discontinued" />
           </YTableTd>
-          <YTableTd data-testid="TableRevisionPagination-TableData-Name">
+          <YTableTd data-testid="TableRevisionPagination-TableData-Name"
+                    >
             {{ item.name
             }}<AttentionIcon v-if="item.attention" /><DiscontinuedIcon
               v-if="item.discontinued"
@@ -119,6 +117,7 @@
               size="small"
               :min="0"
               :model-value="item.quantity"
+              @click.stop
               @update:model-value="(val: number) => (state.tempQuantity = val)"
               @keyup.enter="updateQuantity(item, state.tempQuantity)"
             />
@@ -131,16 +130,38 @@
       @close="state.openDialog = false"
       width="492px"
       class="table__revision-table__dialog"
+      data-testid="TableRevisionPagination-ConfirmDialog"
     >
-      <h3 class="table__revision-table__dialog-title">Изменение количества</h3>
-      <p class="table__revision-table__dialog-paragraph">
-        Изменить количество на {{ state.tempQuantity }}?
+      <h3
+        class="table__revision-table__dialog-title"
+        data-testid="TableRevisionPagination-ConfirmDialog-Title"
+      >
+        {{ $tt('revision.dialog.title') }}
+      </h3>
+      <p
+        class="table__revision-table__dialog-paragraph"
+        data-testid="TableRevisionPagination-ConfirmDialog-Paragraph"
+      >
+        {{ $tt('revision.dialog.subtitle') }} {{ state.tempQuantity }}?
       </p>
-      <div class="table__revision-table__dialog-buttons">
-        <YButton type="secondary" size="small" @click="state.openDialog = false"
-          >Нет</YButton
+      <div
+        class="table__revision-table__dialog-buttons"
+        data-testid="TableRevisionPagination-ConfirmDialog-Buttons"
+      >
+        <YButton
+          type="secondary"
+          size="small"
+          data-testid="TableRevisionPagination-ConfirmDialog-Exit"
+          @click="state.openDialog = false"
+          >{{ $tt('dialogButtons.exit') }}</YButton
         >
-        <YButton type="primary" size="small" @click="unmountPrompt">Да</YButton>
+        <YButton
+          type="primary"
+          size="small"
+          @click="unmountPrompt"
+          data-testid="TableRevisionPagination-ConfirmDialog-Approve"
+          >{{ $tt('dialogButtons.approve') }}</YButton
+        >
       </div>
     </YDialog>
   </div>
@@ -227,7 +248,6 @@ const clickItem = data => {
 const setObjectDblClick = (item): void | false => {
   if (!item.id) return false;
   state.selected = item;
-  state.isActive = !state.isActive;
   emit('unmount-dbl-click', item);
 };
 
@@ -312,7 +332,7 @@ onMounted(async () => {
   --th-vertical-padding: 8px;
   --th-horizontal-padding: 8px;
   & td {
-      word-wrap: break-word;
+    word-wrap: break-word;
   }
 }
 

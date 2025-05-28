@@ -10,7 +10,7 @@ export interface ITableRevisionPaginationProps extends IDataTestidProp {
   isTypeChanged: boolean;
   typeObject: EntityTypes;
   totalCount: number;
-  items: ModelRevision[];
+  items: any[];
   title: string;
   searchStringPlaceholder: string;
 }
