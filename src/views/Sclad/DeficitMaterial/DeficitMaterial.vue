@@ -106,7 +106,7 @@
       >
         <ShipmentList
           v-if="state.isShowShipments && !state.loader"
-          :modelsInclude="[IzdType.cbed, IzdType.detal, IzdType.product]"
+          :models-include="[IzdType.cbed, IzdType.detal, IzdType.product]"
           @unmount_set="unmount_order"
           @unmount_clear="unmount_clear"
           @update_data="clearAllMaterial"

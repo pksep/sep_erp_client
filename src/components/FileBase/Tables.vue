@@ -15,6 +15,7 @@
               placeholder="Поиск по наименованию"
               v-model="state.searchData"
               show-history
+              @enter="handleSearch"
             />
           </td>
         </tr>
@@ -83,12 +84,9 @@ const dbEvent = file => {
   emit('dbPushFile', file);
 };
 
-watch(
-  () => state.searchData,
-  str => {
-    emit('keySearch', String(str));
-  }
-);
+const handleSearch = (): void => {
+  emit('keySearch', state.searchData);
+};
 
 const getScrollValue = () => {
   if (!tbodyRef.value) return;

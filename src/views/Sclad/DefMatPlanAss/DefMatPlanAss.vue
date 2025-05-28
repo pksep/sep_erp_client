@@ -30,7 +30,7 @@
         <ShipmentList
           v-if="state.isShowShipments"
           ref="shipmentListRef"
-          :modelsInclude="[IzdType.cbed, IzdType.product]"
+          :models-include="[IzdType.cbed, IzdType.product]"
           data-testid="DefMatPlanAss-ShipmentList-Table"
           @unmount_set="toSetOrders"
           @unmount_clear="unmount_clear"

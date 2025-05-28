@@ -11,6 +11,19 @@
     @save="saveCbed"
     :store="cbedStore"
   />
+  <ModalConfirm
+    v-if="state.isOpenConfirm"
+    :open="state.isOpenConfirm"
+    @unmount-close="unmountCloseConfirm"
+    @unmount-confirm="updateCbed"
+  >
+    <template #title>Дезактивация набора</template>
+
+    <template #default>
+      При сохранении сборочной единицы с отличной спецификацией скомплектованные
+      наборы будут деактивированы. Продолжить?
+    </template>
+  </ModalConfirm>
 </template>
 
 <script setup lang="ts">
@@ -18,23 +31,52 @@ import { computed, onMounted, reactive } from 'vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { useCbedStore } from '@/stores/cbed';
 import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
-import { ActionEntityTypes, ModuleInclude } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  IzdType,
+  ModuleInclude,
+  returnOnlyDifferentListData
+} from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import Creator from '@/layouts/Creator';
 import Loader from '@/UI/Loader.vue';
-
-const state = reactive({
-  id: null,
-  loader: false,
-  obj: {},
-  dataMedia: [],
-  getOneSelectCbEd: computed(() => cbedStore.getOneSelectCbEd),
-  techProcesses: {}
-});
+import ModalConfirm from '@/UI/ModalConfirm.vue';
+import { useAssembleStore } from '@/stores/assemble';
 
 const router = useRouter();
 const route = useRoute();
 const cbedStore = useCbedStore();
+const assembleStore = useAssembleStore();
+
+const state = reactive({
+  id: null,
+  loader: false,
+  obj: null,
+  formData: null,
+  documentsData: null,
+  isOpenConfirm: false,
+  dataMedia: [],
+  getOneSelectCbEd: computed(() => cbedStore.getOneSelectCbEd),
+  techProcesses: {},
+  listDetalInitial: [],
+  listCbedInitial: [],
+  listPokDetInitial: [],
+  listMaterialInitial: []
+});
+
+const unmountCloseConfirm = (): void => {
+  state.isOpenConfirm = false;
+  state.formData = null;
+};
+
+const updateCbed = async (): Promise<void> => {
+  state.loader = true;
+  await cbedStore.updateCbed(state.formData).then(() => {
+    window.location.reload();
+  });
+
+  state.loader = false;
+};
 
 const updateForEdit = async () => {
   state.obj = {
@@ -61,6 +103,19 @@ const updateForEdit = async () => {
     documents: state.getOneSelectCbEd.documents
   };
 
+  state.listDetalInitial = JSON.parse(
+    JSON.stringify(state.getOneSelectCbEd.listDetal)
+  );
+  state.listCbedInitial = JSON.parse(
+    JSON.stringify(state.getOneSelectCbEd.listCbed)
+  );
+  state.listPokDetInitial = JSON.parse(
+    JSON.stringify(state.getOneSelectCbEd.listPokDet)
+  );
+  state.listMaterialInitial = JSON.parse(
+    JSON.stringify(state.getOneSelectCbEd.materialList)
+  );
+
   if (route.params.copy == 'false') {
     state.documentsData = state.getOneSelectCbEd.documents;
 
@@ -81,9 +136,55 @@ const saveCbed = async (
   done: () => void
 ): Promise<void> => {
   if (route.params.copy === 'false') {
-    const res = await cbedStore.updateCbed(formData);
-    if (res) {
-      done();
+    const count = await assembleStore.fetchСountActiveKitsById(
+      Number(route.params.id),
+      IzdType.cbed
+    );
+    if (Number(count)) {
+      const newListCbed = JSON.parse(formData.get('listCbed') as any);
+      const newListDetal = JSON.parse(formData.get('listDetal') as any);
+      const newMaterialList = JSON.parse(formData.get('materialList') as any);
+      const newListPokDet = JSON.parse(formData.get('listPokDet') as any);
+      const differentCbedIds = returnOnlyDifferentListData(
+        state.listCbedInitial,
+        newListCbed
+      );
+
+      const differentDetalIds = returnOnlyDifferentListData(
+        state.listDetalInitial,
+        newListDetal
+      );
+
+      const differentMaterialIds = returnOnlyDifferentListData(
+        state.listMaterialInitial,
+        newMaterialList
+      );
+
+      const differentListPokDetIds = returnOnlyDifferentListData(
+        state.listPokDetInitial,
+        newListPokDet
+      );
+
+      if (
+        differentCbedIds?.length ||
+        differentDetalIds?.length ||
+        differentMaterialIds?.length ||
+        differentListPokDetIds?.length
+      ) {
+        state.isOpenConfirm = true;
+        state.loader = false;
+        state.formData = formData;
+      } else {
+        await cbedStore.updateCbed(formData);
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+      }
+    } else {
+      const res = await cbedStore.updateCbed(formData);
+      if (res) {
+        done();
+      }
     }
   } else {
     state.loader = true;

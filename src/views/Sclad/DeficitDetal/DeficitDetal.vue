@@ -64,7 +64,7 @@
         <ShipmentList
           v-if="state.isShowShipments"
           ref="shipmentListRef"
-          :modelsInclude="[IzdType.detal]"
+          :models-include="[IzdType.detal]"
           @unmount_set="toSetOrders"
           @update_data="clearAllDetal"
           @unmount_set_work="toSetOrdersMetal"
