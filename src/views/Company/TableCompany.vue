@@ -73,7 +73,7 @@
           class="table-company__td"
           @click.stop="openCompanyInfo(company.id)"
         >
-          <span class="link" @click.stop="openCompanyInfo(company.id)">
+          <span class="link">
             {{ company.name }}
           </span>
           <span class="warning-block small" v-if="company.attention">
