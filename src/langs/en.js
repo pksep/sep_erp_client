@@ -281,5 +281,28 @@ export default {
         }
       }
     }
+  },
+  orderComplit: {
+    table: {
+      headers: {
+        dateShipment: 'Actual shipment date',
+        numberShipment: '№ Shipment',
+        buyer: 'Buyer',
+        numberOrder: '№ Order and date',
+        article: 'Article',
+        name: 'Product name'
+      },
+      search: {
+        placeholder: 'Search by order number or name'
+      },
+      tooltip: {
+        note: 'Note',
+        complectation: 'Complecation'
+      },
+      popover: {
+        note: 'Note',
+        complectation: 'Complecation'
+      }
+    }
   }
 };
