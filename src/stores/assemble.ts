@@ -1,10 +1,11 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import { GetAllAssembleKitDto } from '@/stores/dto/assembly/get-by-typeoperation.dto';
 
 import {
   ActionEntityTypes,
+  AssembleKitPaginateDtoZodType,
   AssemblyPaginateDtoZodType,
+  assemblyWaybillType,
   CreateAssembleKitDtoType,
   GetAssembleByOperationPaginationDtoZodType,
   GetAssembleComingDtoZodType,
@@ -18,7 +19,7 @@ import {
   moreMinusNum,
   precentWorksAsOperation,
   returnKolvoCreateWorking,
-  SpetificationEntityKeys
+  UpdateAssembleKitDtoZodType
 } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 
@@ -178,10 +179,12 @@ export const useAssembleStore = defineStore('assemble', {
       if (result) this.allAssemblePagination(result);
       return result;
     },
-    async fetchAssembleWaybil(assembleId) {
+    async fetchAssembleWaybil(
+      assembleId: number
+    ): Promise<assemblyWaybillType> {
       const result = await Reqi(`api/assemble/waybill/${assembleId}`);
       if (!result) return null;
-      return result;
+      return result as assemblyWaybillType;
     },
     async fetchCreateAssembleKit(data: CreateAssembleKitDtoType) {
       const res = await Req(`api/assemble/complectkit/create`, {
@@ -210,7 +213,7 @@ export const useAssembleStore = defineStore('assemble', {
      * }
      * @returns
      */
-    async fetchGetAssembleKit(data: GetAllAssembleKitDto) {
+    async fetchGetAssembleKit(data: AssembleKitPaginateDtoZodType) {
       const res = await Req(`api/assemble/complectkit/getall/`, {
         method: 'post',
         headers: {
@@ -239,15 +242,6 @@ export const useAssembleStore = defineStore('assemble', {
       return result;
     },
 
-    async fetchFindRelativeInKitBychild(
-      id: number,
-      type: SpetificationEntityKeys
-    ): Promise<{ id: number; type: IzdType }[]> {
-      const res = await Req(`api/assemble/relative/kit/child/${id}/${type}`);
-      if (!res.ok) return null;
-      const result = await res.json();
-      return result;
-    },
     /**
      *
      * @param {*} data : {
@@ -260,36 +254,7 @@ export const useAssembleStore = defineStore('assemble', {
      * @returns
      */
 
-    /**
-     * @todo удалить. нигде не используется
-     * @date 17.05.2024
-     */
-    async countAssembleKit(
-      data = {
-        status: 'Собрано',
-        date_range: {
-          start: new Date(),
-          end: new Date()
-        },
-        search_str: null,
-        responsible_user: 0
-      }
-    ) {
-      const res = await Req(`api/assemble/count_kit/`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      return result;
-    },
-
-    async fetchAssembleKitByAssId(assembly_id) {
+    async fetchAssembleKitByAssId(assembly_id: number) {
       const result = await Reqi(
         `api/assemble/complectkit/getbyassembly/${assembly_id}`
       );
@@ -303,7 +268,7 @@ export const useAssembleStore = defineStore('assemble', {
       const result = await res.json();
       this.kitUpdateResponsible(result);
     },
-    async fetchUpdateAssembleKit(data) {
+    async fetchUpdateAssembleKit(data: UpdateAssembleKitDtoZodType) {
       const res = await Req(`api/assemble/complectkit/update`, {
         method: 'put',
         body: data

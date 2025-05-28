@@ -6,6 +6,7 @@ import { IFullUser, IUserData } from '@/stores/interfaces/users';
 import { IYModal } from '@/UI/interfaces/interfaces';
 import type { IDataTestidProp } from '@/utils/types/types';
 import {
+  ActionEntityTypes,
   EnumRequisitesUserType,
   RequisiteUserZodType
 } from '@sep-erp-server/zod-shared';
@@ -136,7 +137,7 @@ export interface IModalCropperdAvatar extends IYModal {
 }
 
 export interface IModalHistoryActionProps {
-  type: string;
+  type: ActionEntityTypes;
   open: boolean;
   objectId?: number;
   name: Array<IModalHistoryActionName>;
