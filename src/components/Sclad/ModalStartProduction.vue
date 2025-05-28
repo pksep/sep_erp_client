@@ -125,6 +125,7 @@
                   data-testid="ModalStartProduction-ComplectationTable-TypeName"
                 >
                   {{ izd.name }}
+                  <DiscontinuedIcon v-if="izd.discontinued" />
                 </td>
                 <td
                   class="center"
@@ -209,6 +210,7 @@ import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalStartProductionProps } from '@/components/Sclad/interfaces/interfaces';
 import { showMessage } from '@/utils';
 import { dateToTimestampFormat, IzdType } from '@sep-erp-server/zod-shared';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const stockOrderStore = useStockOrderStore();
 const emit = defineEmits([]);

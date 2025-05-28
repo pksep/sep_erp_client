@@ -13,30 +13,13 @@
           <th data-testid="OperationTableProduction-th-date">
             Дата выполнения
           </th>
-          <th
-            id="th8"
-            class="th_showZagParam"
-            @click="state.showZagParam = !state.showZagParam"
-            data-testid="OperationTableProduction-thImage"
-            :width="state.showZagParam ? '15%' : '40px'"
-          >
-            <p v-if="state.showZagParam">Изображение</p>
-            <p v-else class="showZagParam tooltip">
-              <span class="tooltiptext">Показать Принадлежность</span>
-            </p>
+          <th id="th8" data-testid="OperationTableProduction-thImage">
+            <p>Изображение</p>
           </th>
-          <th
-            data-testid="OperationTableProduction-thDesignation"
-            v-if="state.showZagParam"
-          >
+          <th data-testid="OperationTableProduction-thDesignation">
             Обозначение
           </th>
-          <th
-            data-testid="OperationTableProduction-thName"
-            v-if="state.showZagParam"
-          >
-            Наименование
-          </th>
+          <th data-testid="OperationTableProduction-thName">Наименование</th>
           <th
             data-testid="OperationTableProduction-thType"
             v-if="props.workingType === 'ass'"
@@ -110,7 +93,7 @@
             data-testid="OperationTableProduction-tdImage"
             class="center"
           >
-            <span v-if="state.showZagParam">
+            <span>
               <img
                 v-if="productionItem.entity?.ava_path"
                 width="100"
@@ -128,7 +111,6 @@
             </span>
           </td>
           <td
-            v-if="state.showZagParam"
             :rowspan="1"
             data-testid="OperationTableProduction-tdDesignation"
             class="center"
@@ -136,7 +118,6 @@
             {{ productionItem.entity?.designation }}
           </td>
           <td
-            v-if="state.showZagParam"
             :rowspan="1"
             data-testid="OperationTableProduction-tdName"
             class="center"
@@ -295,7 +276,6 @@ const state = reactive({
   productModalKey: null,
   selectDetal: null,
   detalModalKey: null,
-  showZagParam: false,
   pathCDN: computed(() => PATH_TO_FILE_CDN),
 
   tdSelect: null,

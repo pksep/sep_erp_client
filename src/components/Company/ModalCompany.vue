@@ -338,7 +338,7 @@
     v-if="state.historyModal"
     :type="ActionEntityTypes.company"
     :open="state.historyModal"
-    :object-id="state.obj.id"
+    :entity-id="state.obj.id"
     :name="state.historyActionName"
     :data-testid="`${props.dataTestid}-ModalHistoryAction`"
     @close="state.historyModal = false"

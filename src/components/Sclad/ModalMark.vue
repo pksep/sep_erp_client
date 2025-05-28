@@ -273,11 +273,12 @@
 
     <Loader v-if="state.loader" />
     <ModalHistoryAction
+      open
       v-if="state.actionModalKey"
       :key="state.actionModalKey"
-      :type="'mark'"
-      :object-id="props.markId"
-      :name="`Отметка о выполнении от ${state.date}`"
+      :type="ActionEntityTypes.mark"
+      :entity-id="props.markId"
+      :name="`Отметка о выполнении от ${dateToFormat(state.date)}`"
       :data-testid="`ModalMark-ModalHistoryAction${props.markId}`"
     />
   </YModal>
@@ -289,6 +290,7 @@
  * [DiscoveryConditions]:
  * Кликнул на ячейку "Иконка ручки"
  */
+import * as _ from 'lodash';
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import DatePicterCustom from '@/UI/DatePicter.vue';
@@ -297,17 +299,18 @@ import { computed, onBeforeMount, onMounted, reactive } from 'vue';
 import { useOperationStore } from '@/stores/operation';
 import { useMarkStore } from '@/stores/marks';
 import { useUsersStore } from '@/stores/users';
-import * as _ from 'lodash';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
 import {
   ActionEntityTypes,
   DateMethods,
+  dateToFormat,
   leftToDoByMarks,
   moreMinusNum,
   openInNewTab,
   ProductionOperationType,
   returnKolvoCreateWorking
 } from '@sep-erp-server/zod-shared';
+import Loader from '@/UI/Loader.vue';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();

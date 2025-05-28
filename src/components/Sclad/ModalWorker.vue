@@ -91,8 +91,14 @@
             <td v-if="item.detal">{{ item.detal?.designation }}</td>
             <td v-if="item.cbed">{{ item.cbed?.designation }}</td>
             <td v-if="item.product">{{ item.product?.designation }}</td>
-            <td v-if="item.detal">{{ item.detal?.name }}</td>
-            <td v-if="item.cbed">{{ item.cbed?.name }}</td>
+            <td v-if="item.detal">
+              {{ item.detal?.name }}
+              <DiscontinuedIcon v-if="item.detal?.discontinued" />
+            </td>
+            <td v-if="item.cbed">
+              {{ item.cbed?.name }}
+              <DiscontinuedIcon v-if="item.cbed?.discontinued" />
+            </td>
             <td v-if="item.product">{{ item.product?.name }}</td>
             <td
               class="center"
@@ -144,7 +150,7 @@
         <button
           v-if="!state.stockOrder?.ban"
           class="btn-status btn-black"
-          @click="archeves"
+          @click="openConfirm"
           data-testid="ModalWorker-StockOrderModal-ArchiveButton"
         >
           В Архив
@@ -164,6 +170,19 @@
       data-testid="ModalWorker-StockOrderModal-Loader"
     />
   </YModal>
+  <ModalConfirm
+    :open="state.banDialogOpen"
+    data-testid="ModalWorker-StockOrderModal-ModalConfirm"
+    @unmount-close="() => (state.banDialogOpen = false)"
+    @unmount-confirm="archeves"
+  >
+    <template #title>Архив</template>
+
+    <template #default>
+      При переносе в архив задачу склада будут списаны отметки о выполнении.
+      Подтвердить?
+    </template>
+  </ModalConfirm>
 </template>
 <script setup lang="ts">
 /**
@@ -180,6 +199,8 @@ import ModalEditTreatment from '@/components/Sclad/ModalEditTreatment.vue';
 import { onMounted, reactive } from 'vue';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { IModalStockOrderProps } from '@/components/Sclad/interfaces/interfaces';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 const stockOrderStore = useStockOrderStore();
 
@@ -195,7 +216,7 @@ const state = reactive({
   dateOrder: '',
   numberOrder: '',
   description: '',
-
+  banDialogOpen: false,
   komplect: [],
   middewareKomplect: [],
   stockOrder: null,
@@ -219,6 +240,10 @@ const unmountTreatment = (treatment: any): void => {
 
 const destroyModalF = (): void => {
   state.openModal = false;
+};
+
+const openConfirm = () => {
+  state.banDialogOpen = true;
 };
 
 const archiveStockOrderItem = async (stockOrderItem: any): Promise<void> => {
