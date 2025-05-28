@@ -281,7 +281,7 @@
                 class="table-yui-kit__td"
                 data-testid="ResultWork-TbodyRow-Image"
               >
-                <div>
+                <div class="result-work-table__image-div">
                   <img
                     class="result-work-table__image"
                     v-if="isImage(mark.entity?.ava.path)"
@@ -768,10 +768,13 @@ col.result-work__table-tr2__col-name {
 col.result-work__table-tr2__col-count {
   width: 70px;
 }
-
-img.result-work-table__image {
-  object-fit: contain;
-  max-width: 100%;
+td div.result-work-table__image-div {
+  display: flex;
+  justify-content: center;
+  & img.result-work-table__image {
+    object-fit: contain;
+    max-width: 100%;
+  }
 }
 
 td.result-work__table-helper-time {
