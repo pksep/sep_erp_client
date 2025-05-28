@@ -54,7 +54,7 @@
             v-if="state.actionModal && state.getOneShipments?.number_order"
             :open="state.actionModal && state.getOneShipments?.number_order"
             :type="'shipment'"
-            :object-id="state.getOneShipments?.id"
+            :entity-id="state.getOneShipments?.id"
             :name="state.historyActionName"
             :data-testid="`${props.dataTestid}-ModalHistoryAction`"
           />
@@ -566,8 +566,6 @@ onBeforeMount(async () => {
             font-weight: 400;
             font-size: 14px;
             line-height: 16.94px;
-            color: var(--blue1);
-            cursor: pointer;
             text-decoration: underline;
           }
         }

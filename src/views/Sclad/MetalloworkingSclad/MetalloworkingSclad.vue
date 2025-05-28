@@ -54,7 +54,7 @@
       <ShipmentList
         v-if="state.isShowShipments"
         ref="shipmentListRef"
-        :modelsInclude="[IzdType.detal]"
+        :models-include="[IzdType.detal]"
         @unmount_set="toSetOrders"
         @unmount_set_work="toSetOrdersMetal"
         @update_data="clearAllMetallworking"
@@ -337,6 +337,7 @@
                 npo-copy-content
               >
                 {{ metalowork?.detal?.name || 'Нет детали' }}
+                <DiscontinuedIcon v-if="metalowork?.detal?.discontinued" />
               </td>
               <!-- Наименование Детали -->
               <td
@@ -613,6 +614,7 @@ import {
   statusWorkings
 } from '@sep-erp-server/zod-shared';
 import AvaTable from '@/UI/AvaTable';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const authStore = useAuthStore();
 const metalWorkingStore = useMetalworkingStore();

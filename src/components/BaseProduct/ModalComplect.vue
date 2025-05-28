@@ -156,13 +156,6 @@
                   </th>
                   <th
                     class="table-yui-kit__th colored"
-                    :data-testid="`${props.dataTestid}-Thead-Photo`"
-                    width="325px"
-                  >
-                    Фото
-                  </th>
-                  <th
-                    class="table-yui-kit__th colored"
                     width="85px"
                     :data-testid="`${props.dataTestid}-Thead-TypeParent`"
                   >
@@ -320,6 +313,7 @@
                         :data-testid="`${props.dataTestid}-CbedsTbody${parentIndex}-Name${cbed.id}`"
                       >
                         {{ cbed.name }}
+                        <DiscontinuedIcon v-if="cbed.discontinued" />
                       </td>
 
                       <td
@@ -460,13 +454,6 @@
                   </th>
                   <th
                     class="table-yui-kit__th colored"
-                    width="85px"
-                    :data-testid="`${props.dataTestid}-AccordionThead-Count`"
-                  >
-                    Кол-во
-                  </th>
-                  <th
-                    class="table-yui-kit__th colored"
                     width="105px"
                     :data-testid="`${props.dataTestid}-AccordionThead-Need`"
                   >
@@ -569,6 +556,7 @@
                         :data-testid="`${props.dataTestid}-DetalsTableBody-Name${detal.id}`"
                       >
                         {{ detal.name }}
+                        <DiscontinuedIcon v-if="detal.discontinued" />
                       </td>
                       <td
                         :rowspan="detal.rowColumn"
@@ -945,6 +933,7 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import { printPage } from '@/utils/print';
 import ModalLoader from '@/UI/ModalLoader.vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();
@@ -1087,15 +1076,16 @@ onMounted(async () => {
   const incldes = {
     is_appended_materials: true,
     includes_detals: ['materials'],
-    attributes: ['id', 'name', 'designation', 'ava_path'],
-    attributes_cbeds: ['id', 'name', 'designation', 'ava_path'],
+    attributes: ['id', 'name', 'designation', 'ava_path', 'discontinued'],
+    attributes_cbeds: ['id', 'name', 'designation', 'ava_path', 'discontinued'],
     attributes_detals: [
       'id',
       'name',
       'designation',
       'ava_path',
       'mat_zag',
-      'workpiece_characterization'
+      'workpiece_characterization',
+      'discontinued'
     ],
     attributes_materials: ['id', 'name', 'instance_type'],
     is_appended_parent_attr: true

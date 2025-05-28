@@ -46,7 +46,7 @@
         v-model="state.searchString"
         class="table-contacts__search"
         :placeholder="`Поиск по ИНН и наименованию`"
-        @input="keySearch"
+        @enter="keySearch"
         show-history
       />
     </template>
@@ -374,8 +374,6 @@ watch(
 }
 
 .link {
-  cursor: pointer;
-  color: var(--blue1);
   text-decoration: underline;
   text-decoration-skip-ink: none;
 }

@@ -203,6 +203,7 @@
                   placeholder="Поиск по детали, сборке и изделию"
                   v-model="state.searchData"
                   show-history
+                  @enter="handleSearch"
                 />
               </th>
             </tr>
@@ -490,6 +491,12 @@ const wrapDate = (
   end: dateRange?.end?.toString() || new Date().toString()
 });
 
+const handleSearch = async (newValue: string): Promise<void> => {
+  state.searchData = newValue;
+  clearPaginationData();
+  await updateData(obj.value);
+};
+
 watch(
   [() => props.dateRange.start, () => props.dateRange.end],
   async newValue => {
@@ -502,15 +509,6 @@ watch(
     await updateData(obj.value);
 
     state.loader = false;
-  }
-);
-
-watch(
-  () => state.searchData,
-  async newValue => {
-    state.searchData = newValue;
-    clearPaginationData();
-    await updateData(obj.value);
   }
 );
 
@@ -731,8 +729,6 @@ col.result-work__table-tr2__col-count {
 }
 
 .link {
-  cursor: pointer;
-  color: var(--blue1);
   text-decoration: underline;
   user-select: none;
 }

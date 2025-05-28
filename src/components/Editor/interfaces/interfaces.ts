@@ -46,8 +46,8 @@ export interface IModalHistoryActionName {
 }
 
 export interface IModalHistoryActionProps extends IDataTestidProp {
-  type: string;
+  type: ActionEntityTypes;
   open: boolean;
-  objectId: number;
+  entityId: number;
   name: Array<IModalHistoryActionName> | string;
 }

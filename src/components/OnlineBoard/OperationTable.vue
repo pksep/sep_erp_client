@@ -63,6 +63,7 @@
           </td>
           <td data-testid="OperationTable-tdName" class="center">
             {{ item.entity?.name }}
+            <DiscontinuedIcon v-if="item.entity?.discontinued" />
           </td>
           <td
             data-testid="OperationTable-tdType"
@@ -166,6 +167,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const props = defineProps({
   items: {
