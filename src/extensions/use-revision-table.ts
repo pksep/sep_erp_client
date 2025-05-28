@@ -16,17 +16,16 @@ const revisionTable = (state, emit) => {
     emit('unmount', data);
   };
 
-  const updateKolvo = (entity: any, e: any): void => {
-    e.target.innerText = e.target.innerText.replace(/\n/g, '');
-    let newCount = Number(e.target.innerText);
+  const updateQuantity = (entity: any, input: number): void => {
+        console.log('get-a-input',input)
+    let newCount = input;
 
     if (isNaN(newCount)) {
-      e.target.innerText = 0;
       newCount = 0;
       return showMessage('', 'Неверно переданы параметры', 'e');
     }
 
-    if (newCount < entity?.in_kit) {
+    if (newCount < entity?.inKit) {
       return showMessage(
         '',
         'Остаток на складе не может быть меньше кол-ва в наборах',
@@ -35,10 +34,9 @@ const revisionTable = (state, emit) => {
     }
 
     state.selected = entity;
-    state.update_kolvo = newCount;
-    state.keyPromptModal = random(1, 999);
+    state.updateCount = newCount;
   };
-  return { updateKolvo, unmount_prompt };
+  return { updateQuantity, unmount_prompt };
 };
 
 export default revisionTable;

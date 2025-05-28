@@ -135,13 +135,8 @@
             "
             data-testid="TableRevisionPagination-TableData-Name"
           >
-            {{ item.name
-            }}<span
-              class="exclamation_item"
-              v-if="item.attention"
-              data-testid="TableRevisionPagination-span-Attention"
-              >!</span
-            >
+            {{ item.name }}
+            <AttentionIcon v-if="item.attention" />
             <DiscontinuedIcon v-if="item.discontinued" />
           </YTableTd>
           <YTableTd
@@ -154,23 +149,34 @@
             class="center"
             data-testid="TableRevisionPagination-TableData-Actual"
           >
-            {{ item.quantity }}
+            <YInputNumber
+              class="table-input"
+              size="small"
+              :min="0"
+              :model-value="item.quantity"
+              @update:model-value="(val: number) => (state.tempQuantity = val)"
+              @keyup.enter="
+                updateQuantity(props.typeObject, state.tempQuantity)
+              "
+            />
           </YTableTd>
         </YTableRowNew>
       </template>
     </YTableNew>
-    <ModalPromptMini
-      v-if="state.keyPromptModal"
-      :key="state.keyPromptModal"
-      :text="'Изменить количество на: ' + state.update_kolvo + ' ?'"
-      @unmount="unmount_prompt"
-      :data-testid="`TableRevisionPagination-ModalPrompt${state.keyPromptModal}`"
-    />
+    <YDialog open width="492px" class="table__revision-table__dialog">
+      <h3 class="table__revision-table__dialog-title">Изменение количества</h3>
+      <p class="table__revision-table__dialog-paragraph">
+        Изменить количество на {{ state.tempQuantity }}?
+      </p>
+      <div class="table__revision-table__dialog-buttons">
+        <YButton type="secondary" size="small">Нет</YButton>
+        <YButton type="primary" size="small">Да</YButton>
+      </div>
+    </YDialog>
   </div>
 </template>
 <script setup lang="ts">
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
-import ModalPromptMini from '@/UI/ModalPromptMini.vue';
 import useRevisionTable from '@/extensions/use-revision-table';
 import { reactive, onMounted, computed, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
@@ -188,6 +194,7 @@ import { transformToClasses } from '@/utils/translate';
 import { revisionTableItems } from './revision-items';
 import { toPascalCase } from '@/utils';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import AttentionIcon from '@/UI/AttentionIcon.vue';
 
 const route = useRoute();
 
@@ -212,10 +219,10 @@ const emit = defineEmits([
 const state = reactive({
   isScrolling: false,
   tr: null,
-  update_kolvo: null,
-  keyPromptModal: null,
+  updateQuantity: null,
+  tempQuantity: 0,
   selected: null,
-  type_object: null,
+  typeObject: null,
   page: 0,
   loader: false,
   revisionTableItems,
@@ -225,7 +232,7 @@ const state = reactive({
   )
 });
 
-const { unmount_prompt } = useRevisionTable(state, emit);
+const { updateQuantity } = useRevisionTable(state, emit);
 
 watch(
   () => props.typeObject,
@@ -303,7 +310,7 @@ const callPagination = event => {
 onMounted(async () => {
   let entityId = null;
   emit('unmount_clear_data');
-  state.type_object = props.typeObject;
+  state.typeObject = props.typeObject;
   if (
     route.params.entityId !== 'null' &&
     route.params.entityType === props.typeObject &&
@@ -338,6 +345,53 @@ onMounted(async () => {
 th.blue {
   color: var(--text-blue);
   line-height: 16.5px;
+}
+
+.table-input {
+  --white: var(--blue9);
+  width: 100%;
+  & :deep(.input-yui-kit__input) {
+    padding: 5px 8px !important;
+  }
+}
+
+.table__revision-table__dialog.dialog-yui-kit {
+  & :deep(.dialog-yui-kit__dialog-content) {
+    display: grid;
+    gap: 15px;
+    justify-items: center;
+  }
+  h3.table__revision-table__dialog-title {
+    font-weight: bold;
+    font-size: 20px;
+    margin: 0;
+    margin-top: 5px;
+  }
+  p.table__revision-table__dialog-paragraph {
+    font-size: 14px;
+    font-weight: bold;
+    margin: 0;
+    margin-bottom: 10px;
+    color: var(--text-grey);
+  }
+}
+
+.table__revision-table__dialog.dialog-yui-kit
+  .table__revision-table__dialog-buttons {
+  display: grid;
+  gap: 10px;
+  grid-auto-flow: column;
+  margin-bottom: 5px;
+  & button.button-yui-kit {
+    display: grid;
+    width: 170px;
+    height: 35px;
+    padding: 9px 13px;
+    justify-items: center;
+    &:first-child {
+      --blue1: #181818;
+    }
+  }
 }
 
 table {

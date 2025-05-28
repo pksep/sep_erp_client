@@ -92,7 +92,14 @@
         />
 
         <TableHistoryRevision
+          v-if="state.typeObject != EntityTypes.material"
           ref="tableRevisionRef"
+          :selected-item-name="state.selectedItemName"
+          :type-object="state.typeObject"
+          data-testid="Revision-TableRevision"
+        />
+        <TableHistoryRevision
+          v-else
           :selected-item-name="state.selectedItemName"
           :type-object="state.typeObject"
           data-testid="Revision-TableRevision"
