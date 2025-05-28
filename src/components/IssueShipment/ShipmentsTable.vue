@@ -591,7 +591,7 @@ const state = reactive({
           sh.product?.name
             ?.toLowerCase()
             .includes(state.searchEnteredString?.toLowerCase()) ||
-          sh.product?.article
+          sh.product?.articl
             ?.toLowerCase()
             .includes(state.searchEnteredString?.toLowerCase()) ||
           sh.number_order
@@ -699,7 +699,7 @@ const keySearch = async (str: string): Promise<void> => {
 
 const handleActiveShipment = (shipment: ModelShipments): void => {
   if (props.deleteIcon) return;
-  if (props.enableSelecting) {
+  if (props.enableSelecting && shipment.status !== 'Отгружено') {
     checkShipments(shipment);
   } else {
     if (state.activedShipment === shipment) {
@@ -859,9 +859,16 @@ const isDisableCheckedAll = () => {
 };
 
 const isCheckedAll = () => {
+  const filteredShipmentIds = state.getShipments
+    .filter(sh => sh.status !== 'Отгружено')
+    .map(sh => sh.id)
+    .sort();
+
+  const selectedShipmentIds = state.selectedShipments.map(sh => sh.id).sort();
+
   return (
-    state.getShipments.filter(sh => sh.status !== 'Отгружено').length ===
-      state.selectedShipments.length && state.selectedShipments.length > 0
+    filteredShipmentIds.length > 0 &&
+    JSON.stringify(filteredShipmentIds) === JSON.stringify(selectedShipmentIds)
   );
 };
 
