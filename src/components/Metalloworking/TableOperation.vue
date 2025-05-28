@@ -515,6 +515,8 @@
               :data-testid="`TableOperation-TableCell-NameDetal${metal.id}`"
             >
               {{ metal.entity ? metal.entity.name : 'Нет детали' }}
+
+              <DiscontinuedIcon v-if="metal?.entity?.discontinued" />
             </td>
             <!--  Кол-во, шт  -->
             <td
@@ -884,6 +886,7 @@ import {
   leftToDoByMarks
 } from '@sep-erp-server/zod-shared';
 import { ITableOperationProps } from '@/components/Metalloworking/interfaces/interfaces';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();

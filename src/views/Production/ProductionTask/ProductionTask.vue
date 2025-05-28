@@ -57,7 +57,7 @@
             @update-data="filterByProductionTask"
             :status="state.status"
             :show-status="true"
-            :style="'width: 100%; height: 600px;'"
+            :style="'width: 100%; height: 500px;'"
             data-testid="ProductionTask-TaskTable"
           />
         </div>

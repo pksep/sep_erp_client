@@ -510,6 +510,7 @@
                     :data-testid="`ModalAddOrder-ProductionTable-TableRowNameCell${obj.id}`"
                   >
                     {{ obj.name }}
+                    <DiscontinuedIcon v-if="obj.discontinued" />
                   </td>
                   <td
                     class="center"
@@ -714,6 +715,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import { useDeliveriesStore } from '@/stores/deliveries';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const companiesStore = useCompanyStore();
 const deliveriesStore = useDeliveriesStore();

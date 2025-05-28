@@ -43,6 +43,7 @@
           <YInput
             placeholder="Введите наименование"
             class="minor"
+            @change="checkNameExistingHandle"
             v-model="state.nameInstrument"
           />
         </div>
@@ -110,32 +111,36 @@
 
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth';
-import { computed, ComputedRef, reactive } from 'vue';
+import { computed, ComputedRef, reactive, watch } from 'vue';
 import {
   IModalAddEditInstrumentProps,
   IModalTypeEmit
 } from '@/components/Instrument/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import { InstansTypeInstrument } from '@sep-erp-server/zod-shared';
-import { showMessage } from '@/utils';
+import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { ActionsEnum } from '@/layouts/enums/enums';
+import { useInstrumentStore } from '@/stores/instrument';
 
 defineOptions({
   name: 'ModalAddEditInstrument'
 });
 const authStore = useAuthStore();
+const instrumentStore = useInstrumentStore();
 
 const props = defineProps<IModalAddEditInstrumentProps>();
 const emit = defineEmits<IModalTypeEmit>();
 
 const state = reactive<{
+  hashObjet: any;
   nameInstrument: string;
   instanceType: InstansTypeInstrument;
   labelAction: ComputedRef<string>;
   labelType: ComputedRef<string>;
   hasAcess: ComputedRef<boolean>;
 }>({
-  nameInstrument: props.parametrs?.data?.name || '',
+  hashObjet: {},
+  nameInstrument: '',
   instanceType:
     props.parametrs?.data?.instance_type || InstansTypeInstrument.tools,
   hasAcess: authStore.hasRoleAccess('baseTools', 'changeEverything'),
@@ -151,23 +156,52 @@ const state = reactive<{
   })
 });
 
+watch(
+  () => props.open,
+  () => {
+    if (props.open) {
+      state.nameInstrument = props.parametrs?.data?.name || '';
+    } else {
+      state.hashObjet = {};
+    }
+  }
+);
+
+const checkNameExistingHandle = async (): Promise<boolean> => {
+  const result = await checkNameExistingHandleUtilit(
+    state.nameInstrument,
+    state.hashObjet,
+    () =>
+      instrumentStore.checkNameExisting({
+        name: state.nameInstrument,
+        type: props.parametrs.instrument
+      }),
+    props.parametrs?.data?.id
+  );
+
+  return result;
+};
+
 const handleCancel = (): void => {
   emit('unmount-close');
 };
 
-const handleSave = (): void => {
+const handleSave = async (): Promise<void> => {
   if (state.nameInstrument.length < 3) {
     showMessage('', 'Слишком короткое наименование', 'w');
     return;
   }
+  const result = await checkNameExistingHandle();
+  if (result) {
+    emit('unmount-action', {
+      action: props.parametrs.type,
+      instance_type: state.instanceType,
+      name: state.nameInstrument,
+      type: props.parametrs.instrument
+    });
 
-  emit('unmount-action', {
-    action: props.parametrs.type,
-    instance_type: state.instanceType,
-    name: state.nameInstrument,
-    type: props.parametrs.instrument
-  });
-  emit('unmount-close');
+    emit('unmount-close');
+  }
 };
 </script>
 

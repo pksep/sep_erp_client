@@ -365,6 +365,7 @@
                   data-testid="Metalloworking-TableData-Name"
                 >
                   {{ metalowork?.detal?.name || 'Нет детали' }}
+                  <DiscontinuedIcon v-if="metalowork?.detal?.discontinued" />
                 </td>
                 <!-- Наименование Детали -->
                 <td
@@ -669,6 +670,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import AvaTable from '@/UI/AvaTable';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();

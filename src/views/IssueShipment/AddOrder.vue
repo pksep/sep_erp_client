@@ -153,8 +153,9 @@
                   class="link"
                   @click="state.openModalProduct = true"
                   :data-testid="`${props.dataTestid}-AttachmentsValue-Link`"
-                  >{{ state.selectedProduct?.name }}</span
-                >
+                  >{{ state.selectedProduct?.name }}
+                  <DiscontinuedIcon v-if="state.selectedProduct?.discontinued"
+                /></span>
                 <div
                   class="attachments-buttons"
                   :data-testid="`${props.dataTestid}-AttachmentsButtons-Wrapper`"
@@ -341,9 +342,10 @@
 
       <ModalHistoryAction
         v-if="state.historyModal"
+        :open="state.historyModal"
         @close="state.historyModal = false"
         :type="ActionEntityTypes.shipment"
-        :object-id="state.getOneShipments?.id"
+        :entity-id="state.getOneShipments?.id"
         :name="state.historyActionName"
         :data-testid="`${props.dataTestid}-ModalHistoryAction`"
       />
@@ -392,6 +394,7 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import PrintComplect from '@/components/IssueShipment/PrintComplect.vue';
 import Loader from '@/UI/Loader.vue';
 import type { IDataTestidProp } from '@/utils/types/types';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const shipmentsStore = useShipmentStore();
 const productStore = useProductStore();

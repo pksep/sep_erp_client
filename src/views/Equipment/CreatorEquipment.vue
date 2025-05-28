@@ -144,7 +144,7 @@
       :open="state.modals.historyModal"
       @close="state.modals.historyModal = false"
       :type="props.is"
-      :object-id="state.obj.id"
+      :entity-id="state.obj.id"
       :name="state.historyActionName"
     />
   </main>

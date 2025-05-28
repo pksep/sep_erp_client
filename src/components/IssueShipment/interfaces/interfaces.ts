@@ -48,7 +48,7 @@ export interface IShipmentsListTableProps extends IDataTestidProp {
   showTooltip?: boolean;
   showBuyerName?: boolean;
   width?: string;
-  musiltiselect?: boolean;
+  musiltiSelect?: boolean;
 }
 
 export interface IShipmentsTableProps extends IDataTestidProp {

@@ -87,7 +87,7 @@
                     placeholder="Поиск по наименованию"
                     v-model="state.searchData"
                     :data-testid="`${props.dataTestid}-TableRowSearch-SearchInput`"
-                    @input="keySearch"
+                    @enter="keySearch"
                     show-history
                   />
                 </td>

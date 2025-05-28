@@ -620,6 +620,7 @@
                     :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NameCell`"
                   >
                     {{ cbed.name }}
+                    <DiscontinuedIcon v-if="cbed.discontinued" />
                   </td>
                   <td
                     class="center"
@@ -1009,6 +1010,7 @@
                     :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-NameCell`"
                   >
                     {{ det.name }}
+                    <DiscontinuedIcon v-if="det.discontinued" />
                   </td>
                   <td
                     class="center"
@@ -1921,9 +1923,10 @@
     <ModalHistoryAction
       v-if="state.actionModalKey"
       :key="state.actionModalKey"
+      :open="Boolean(state.actionModalKey)"
       :type="ActionEntityTypes.ass"
-      :object_id="state.ass.id"
-      :name="`Наименование: ${state.ass?.cbed?.name} \n Обозначение:  ${state.ass?.cbed?.designation}`"
+      :entity-id="state.ass.id"
+      :name="`${state.ass?.cbed?.name ? '\n Наименование: ' + state.ass?.cbed?.name : ''} ${state.ass?.cbed?.designation ? '\n Обозначение: ' + state.ass?.cbed?.designation : ''} `"
       data-testid="ModalAddWaybill-modalHistoryAction"
     />
   </div>
@@ -1973,10 +1976,12 @@ import {
   EntityTypes,
   dataFormat,
   dateToFormat,
-  EnumCompanyType
+  EnumCompanyType,
+  compressJson
 } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const stockOrderStore = useStockOrderStore();
 const companyStore = useCompanyStore();
@@ -2006,6 +2011,9 @@ const state = reactive({
   materialPok: [],
   material: [],
   loader: true,
+
+  initListDetal: [],
+  initListCbed: [],
 
   detalKolIzd: [],
 
@@ -2260,7 +2268,10 @@ const createComplectKit = async () => {
   const res = await assembleStore.fetchCreateAssembleKit({
     kolvo_collected: state.myCount,
     assemble_id: state.ass.id,
-    shipments_ids: state.hasShipmentsIds
+    action_sendler_id: 0,
+    shipments_ids: state.hasShipmentsIds,
+    listCbed: compressJson(JSON.stringify(state.initListCbed)),
+    listDetal: compressJson(JSON.stringify(state.initListDetal))
   });
   state.loader = false;
 
@@ -2372,6 +2383,9 @@ const initFetch = async () => {
   state.loader = true;
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
   state.loader = false;
+
+  state.initListCbed = state.ass.cbed.listCbed.slice(0);
+  state.initListDetal = state.ass.cbed.listDetal.slice(0);
 
   state.shipmentsList = state.ass.assembleShipments;
 

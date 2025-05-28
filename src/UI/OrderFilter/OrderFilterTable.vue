@@ -57,6 +57,7 @@
         v-model="state.searchString"
         :placeholder="$t('orderFilter.table.placeholder.search')"
         class="order-filter-table__search"
+        @enter="unmountSearch"
       />
     </template>
 
@@ -209,13 +210,6 @@ watch(
   () => props.selectedIds,
   newSelectedIds => {
     setSelectedIds(newSelectedIds);
-  }
-);
-
-watch(
-  () => state.searchString,
-  () => {
-    unmountSearch();
   }
 );
 

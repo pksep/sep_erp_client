@@ -17,9 +17,11 @@
           >
             Наименование:
           </div>
+
           <YInput
             placeholder="Введите наименование"
             class="minor"
+            @change="checkNameExistingHandle"
             v-model="state.nameType"
           />
         </div>
@@ -213,7 +215,7 @@
 
 import { computed, reactive, watch } from 'vue';
 
-import { showMessage } from '@/utils';
+import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { useAuthStore } from '@/stores/auth';
 
 import ModalRight from '@/UI/ModalRight.vue';
@@ -226,8 +228,11 @@ import type {
   TCharacter,
   TItemCharacteristics
 } from '@/components/Materials/interfaces/interfaces';
+import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
+import { useMaterialStore } from '@/stores/material';
 
 const authStore = useAuthStore();
+const materialStore = useMaterialStore();
 
 const props = defineProps<IModalTypeProps>();
 const emit = defineEmits<IModalTypeEmit>();
@@ -239,8 +244,10 @@ const hasAcess = computed(() =>
 const state = reactive<{
   nameType: string;
   density: any;
+  hashObjet: any;
   characters: Record<TCharacter, IMaterialCharacter>;
 }>({
+  hashObjet: {},
   nameType: '',
   density: null,
   characters: {
@@ -296,11 +303,19 @@ const state = reactive<{
   }
 });
 
+watch(
+  () => props.open,
+  () => {
+    setCharacters();
+  }
+);
+
 const handleCancel = () => {
   emit('unmount-close');
 };
 
 const setCharacters = () => {
+  state.hashObjet = {};
   if (props.typeMaterial) {
     state.nameType = props.typeMaterial.name;
 
@@ -317,7 +332,24 @@ const setCharacters = () => {
         };
       }
     }
+  } else {
+    state.nameType = '';
   }
+};
+
+const checkNameExistingHandle = async (): Promise<boolean> => {
+  const result = await checkNameExistingHandleUtilit(
+    state.nameType,
+    state.hashObjet,
+    () =>
+      materialStore.checkNameExisting({
+        name: state.nameType,
+        type: TypeSubTypeEntities.type
+      }),
+    props.typeMaterial?.id
+  );
+
+  return result;
 };
 
 const getCharacteries = (): Partial<TItemCharacteristics> => {
@@ -334,33 +366,27 @@ const getCharacteries = (): Partial<TItemCharacteristics> => {
   return result;
 };
 
-const create = () => {
+const create = async (): Promise<void> => {
   if (state.nameType.length < 2) {
     showMessage('', 'Слишком короткое наименование', 'i');
     return;
   }
-  emit('unmount', {
-    name: state.nameType,
-    density: state.density,
-    characteristics: getCharacteries(),
-    typeMaterial: props.typeMaterial
-  });
 
-  emit('unmount-close');
-};
+  const result = await checkNameExistingHandle();
+  if (result) {
+    emit('unmount', {
+      name: state.nameType,
+      density: state.density,
+      characteristics: getCharacteries(),
+      typeMaterial: props.typeMaterial
+    });
 
-watch(
-  () => props.open,
-  () => {
-    setCharacters();
+    emit('unmount-close');
   }
-);
+};
 </script>
 
 <style scoped>
-.modal-type {
-}
-
 .modal-type__content,
 .modal-type__label,
 .modal-type__radios {
@@ -399,8 +425,6 @@ watch(
 }
 .modal-type__th {
   --th-vertical-padding: 18px;
-}
-.modal-type__label-text {
 }
 
 .modal-type__characters {
