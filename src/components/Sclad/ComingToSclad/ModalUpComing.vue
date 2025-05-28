@@ -1,10 +1,15 @@
 <template>
-  <ModalRight
+  <WaybillTemplateModal
     v-bind="props"
     width="1255px"
     class="modal-up-coming"
     id="modal-up-coming"
+    is-edit
+    :description="state.description"
+    :documents="state.documents"
     @unmount-close="unmountClose"
+    @unmount-description="unmountDescription"
+    @unmount-documents="unmountDocuments"
   >
     <template #title> Накладная {{ state.waybill?.name }}</template>
 
@@ -13,9 +18,10 @@
         <div class="modal-up-coming__main">
           <p class="modal-up-coming__provider-label">
             <span class="modal-up-coming__provider-title"> Поставщик: </span>
-            <span class="modal-up-coming__provider">{{
-              state.typeComing
-            }}</span>
+
+            <span class="modal-up-coming__provider">
+              {{ state.waybill.type_сoming }}
+            </span>
           </p>
 
           <div class="modal-up-coming__block">
@@ -29,249 +35,7 @@
             </div>
           </div>
         </div>
-
-        <div class="modal-up-coming__row">
-          <div class="modal-up-coming__content-wrapper">
-            <div class="modal-up-coming__block">
-              <div class="modal-up-coming__block-title">Медиа файлы</div>
-
-              <AttachFileComponent editable />
-            </div>
-          </div>
-
-          <div class="modal-up-coming__block">
-            <div class="modal-up-coming__block-title">Описание/Примечание</div>
-
-            <YTextarea
-              v-model="state.description"
-              class="modal-up-coming__description minor"
-            />
-          </div>
-        </div>
       </div>
-
-      <!-- <div data-testid="ModalUpComing-HiddenContent">
-        <div class="block header_block">
-          <div>
-            <span data-testid="ModalUpComing-ProviderLabel">Поставщик:</span>
-            <p
-              v-if="!state.sclad"
-              data-testid="ModalUpComing-ProviderInputContainer"
-            >
-              <input
-                type="text"
-                :value="
-                  state.waybill?.provider ? state.waybill.provider.name : ''
-                "
-                data-testid="ModalUpComing-ProviderInput"
-              />
-            </p>
-            <p
-              v-else
-              style="font-weight: bold"
-              data-testid="ModalUpComing-TypeComing"
-            >
-              {{ state.typeComing }}
-            </p>
-          </div>
-        </div>
-
-        <div>
-          <h3 data-testid="ModalUpComing-SelectedPositionsTitle">
-            Выбранные позиции
-          </h3>
-          <div class="table-scroll" data-testid="ModalUpComing-TableScroll">
-            <table
-              v-if="state.typeComing === 'Постащики'"
-              data-testid="ModalUpComing-SelectedProductsTable"
-            >
-              <thead data-testid="ModalUpComing-SelectedProductsTableHeader">
-                <tr data-testid="ModalUpComing-SelectedProductsTableHeaderRow">
-                  <th
-                    data-testid="ModalUpComing-SelectedProductsTableHeader-Article"
-                  >
-                    Артикул
-                  </th>
-                  <th
-                    data-testid="ModalUpComing-SelectedProductsTableHeader-Type"
-                  >
-                    Тип
-                  </th>
-                  <th
-                    data-testid="ModalUpComing-SelectedProductsTableHeader-Name"
-                  >
-                    Наименование
-                  </th>
-                  <th
-                    data-testid="ModalUpComing-SelectedProductsTableHeader-EI"
-                  >
-                    ЕИ
-                  </th>
-                  <th
-                    data-testid="ModalUpComing-SelectedProductsTableHeader-Quantity"
-                  >
-                    Кол-во
-                  </th>
-                  <th
-                    data-testid="ModalUpComing-SelectedProductsTableHeader-UnitPrice"
-                  >
-                    Стоимость за ед., руб
-                  </th>
-                  <th
-                    data-testid="ModalUpComing-SelectedProductsTableHeader-TotalPrice"
-                  >
-                    Сумма, руб
-                  </th>
-                </tr>
-              </thead>
-              <tbody data-testid="ModalUpComing-SelectedProductsTableBody">
-                <tr
-                  v-for="prod of state.selected_products"
-                  :key="prod"
-                  class="td-row"
-                  :data-testid="`ModalUpComing-SelectedProductsTableRow${prod.id}`"
-                >
-                  <td
-                    :data-testid="`ModalUpComing-SelectedProductsTableRow-Article${prod.id}`"
-                  >
-                    {{ prod.art }}
-                  </td>
-                  <td
-                    :data-testid="`ModalUpComing-SelectedProductsTableRow-Type${prod.id}`"
-                  >
-                    {{ returnTypePositions(prod.type) }}
-                  </td>
-                  <td
-                    :data-testid="`ModalUpComing-SelectedProductsTableRow-Name${prod.id}`"
-                  >
-                    {{ prod.name }}
-                  </td>
-                  <td
-                    class="center"
-                    :data-testid="`ModalUpComing-SelectedProductsTableRow-EI${prod.id}`"
-                  >
-                    <span
-                      :value="prod.ez"
-                      v-text="returnEzNames(prod.ez)"
-                      :data-testid="`ModalUpComing-SelectedProductsTableRow-EISpan${prod.id}`"
-                    ></span>
-                  </td>
-                  <td
-                    class="center"
-                    :data-testid="`ModalUpComing-SelectedProductsTableRow-Quantity${prod.id}`"
-                  >
-                    {{ prod.kol }}
-                  </td>
-                  <td
-                    class="center"
-                    :data-testid="`ModalUpComing-SelectedProductsTableRow-UnitPrice${prod.id}`"
-                  >
-                    {{ prod.sum }}
-                  </td>
-                  <td
-                    class="center"
-                    :data-testid="`ModalUpComing-SelectedProductsTableRow-TotalPrice${prod.id}`"
-                  >
-                    {{ prod.kol * prod.sum }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-
-            <table v-else data-testid="ModalUpComing-ScladArrSelectedTable">
-              <thead data-testid="ModalUpComing-ScladArrSelectedTableHeader">
-                <tr data-testid="ModalUpComing-ScladArrSelectedTableHeaderRow">
-                  <th
-                    data-testid="ModalUpComing-ScladArrSelectedTableHeader-Designation"
-                  >
-                    Обознчачение
-                  </th>
-                  <th
-                    data-testid="ModalUpComing-ScladArrSelectedTableHeader-Name"
-                  >
-                    Наименование
-                  </th>
-                  <th
-                    data-testid="ModalUpComing-ScladArrSelectedTableHeader-EI"
-                  >
-                    ЕИ
-                  </th>
-                  <th
-                    data-testid="ModalUpComing-ScladArrSelectedTableHeader-Quantity"
-                  >
-                    Кол-во
-                  </th>
-                  <th
-                    data-testid="ModalUpComing-ScladArrSelectedTableHeader-PlannedDate"
-                  >
-                    План. дата прихода
-                  </th>
-                </tr>
-              </thead>
-              <tbody data-testid="ModalUpComing-SelectedProductsTableBody">
-                <tr
-                  v-for="(prod, inx) of state.scladArrSelected"
-                  :key="inx"
-                  class="td-row"
-                  :data-testid="`ModalUpComing-ScladArrSelected-TableRow${prod.id}`"
-                >
-                  <td
-                    :data-testid="`ModalUpComing-ScladArrSelected-Name${prod.id}`"
-                  >
-                    {{ prod.designation || prod.art }}
-                  </td>
-                  <td>{{ prod.name }}</td>
-                  <td
-                    class="center"
-                    :data-testid="`ModalUpComing-ScladArrSelected-Unit${prod.id}`"
-                  >
-                    шт
-                  </td>
-                  <td
-                    class="center"
-                    :data-testid="`ModalUpComing-ScladArrSelected-Kol${prod.id}`"
-                  >
-                    {{ prod.kol }}
-                  </td>
-                  <td
-                    class="center"
-                    :data-testid="`ModalUpComing-ScladArrSelected-ShipmentWorkingDate${prod.id}`"
-                  >
-                    {{ compareShipmentWorkingDate(prod) }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <h3 data-testid="ModalUpComing-Title">Примечание</h3>
-          <textarea
-            maxlength="250"
-            class="textarea"
-            v-model="state.description"
-            data-testid="ModalUpComing-TextArea"
-          ></textarea>
-        </div>
-
-        <div
-          class="block"
-          style="padding: 5px"
-          data-testid="ModalUpComing-Block"
-        >
-          <MediaSlider
-            :width="'width: 93%;'"
-            data-testid="ModalUpComing-MediaSlider"
-            v-if="state.waybill?.documents && state.waybill.documents.length"
-            :data="state.waybill.documents"
-            :key="state.waybill.documents"
-          />
-        </div>
-
-        <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control">
-            <button class="btn-status">Печать</button>
-          </div>
-        </div>
-      </div> -->
     </template>
 
     <template #bottom>
@@ -279,11 +43,17 @@
         <div class="modal-up-coming__buttons-block"></div>
 
         <div class="modal-up-coming__buttons-block">
-          <YButton class="modal-up-coming__button" type="outline">
+          <YButton
+            class="modal-up-coming__button"
+            type="outline"
+            @click="unmountClose"
+          >
             Отменить
           </YButton>
 
-          <YButton class="modal-up-coming__button">Сохранить</YButton>
+          <YButton class="modal-up-coming__button" @click="handleSave">
+            Сохранить
+          </YButton>
         </div>
 
         <div class="modal-up-coming__buttons-block">
@@ -306,315 +76,63 @@
         </div>
       </div>
     </template>
-  </ModalRight>
-  <!-- <div class="right-menu-modal" :data-testid="props.dataTestid">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalUpComing-LeftClose"
-    ></div>
-    <div :class="destroyModalRight" data-testid="ModalUpComing-RightContent">
-      <div :style="hiddens" data-testid="ModalUpComing-HiddenContent">
-        <h3 data-testid="ModalUpComing-Title">
-          Накладная
-          <span npo-copy data-testid="ModalUpComing-WaybillName">
-            {{ state.waybill?.name }}
-          </span>
-        </h3>
-        <div class="block header_block">
-          <div>
-            <span data-testid="ModalUpComing-ProviderLabel">Поставщик:</span>
-            <p
-              v-if="!state.sclad"
-              data-testid="ModalUpComing-ProviderInputContainer"
-            >
-              <input
-                type="text"
-                :value="
-                  state.waybill?.provider ? state.waybill.provider.name : ''
-                "
-                data-testid="ModalUpComing-ProviderInput"
-              />
-            </p>
-            <p
-              v-else
-              style="font-weight: bold"
-              data-testid="ModalUpComing-TypeComing"
-            >
-              {{ state.typeComing }}
-            </p>
-          </div>
-        </div>
-
-        <div>
-          <h3 data-testid="ModalUpComing-SelectedPositionsTitle">
-            Выбранные позиции
-          </h3>
-          <div class="table-scroll" data-testid="ModalUpComing-TableScroll">
-            <table
-              v-if="state.typeComing === 'Постащики'"
-              data-testid="ModalUpComing-SelectedProductsTable"
-            >
-              <thead data-testid="ModalUpComing-SelectedProductsTableHeader">
-                <tr data-testid="ModalUpComing-SelectedProductsTableHeaderRow">
-                  <th
-                    data-testid="ModalUpComing-SelectedProductsTableHeader-Article"
-                  >
-                    Артикул
-                  </th>
-                  <th
-                    data-testid="ModalUpComing-SelectedProductsTableHeader-Type"
-                  >
-                    Тип
-                  </th>
-                  <th
-                    data-testid="ModalUpComing-SelectedProductsTableHeader-Name"
-                  >
-                    Наименование
-                  </th>
-                  <th
-                    data-testid="ModalUpComing-SelectedProductsTableHeader-EI"
-                  >
-                    ЕИ
-                  </th>
-                  <th
-                    data-testid="ModalUpComing-SelectedProductsTableHeader-Quantity"
-                  >
-                    Кол-во
-                  </th>
-                  <th
-                    data-testid="ModalUpComing-SelectedProductsTableHeader-UnitPrice"
-                  >
-                    Стоимость за ед., руб
-                  </th>
-                  <th
-                    data-testid="ModalUpComing-SelectedProductsTableHeader-TotalPrice"
-                  >
-                    Сумма, руб
-                  </th>
-                </tr>
-              </thead>
-              <tbody data-testid="ModalUpComing-SelectedProductsTableBody">
-                <tr
-                  v-for="prod of state.selected_products"
-                  :key="prod"
-                  class="td-row"
-                  :data-testid="`ModalUpComing-SelectedProductsTableRow${prod.id}`"
-                >
-                  <td
-                    :data-testid="`ModalUpComing-SelectedProductsTableRow-Article${prod.id}`"
-                  >
-                    {{ prod.art }}
-                  </td>
-                  <td
-                    :data-testid="`ModalUpComing-SelectedProductsTableRow-Type${prod.id}`"
-                  >
-                    {{ returnTypePositions(prod.type) }}
-                  </td>
-                  <td
-                    :data-testid="`ModalUpComing-SelectedProductsTableRow-Name${prod.id}`"
-                  >
-                    {{ prod.name }}
-                  </td>
-                  <td
-                    class="center"
-                    :data-testid="`ModalUpComing-SelectedProductsTableRow-EI${prod.id}`"
-                  >
-                    <span
-                      :value="prod.ez"
-                      v-text="returnEzNames(prod.ez)"
-                      :data-testid="`ModalUpComing-SelectedProductsTableRow-EISpan${prod.id}`"
-                    ></span>
-                  </td>
-                  <td
-                    class="center"
-                    :data-testid="`ModalUpComing-SelectedProductsTableRow-Quantity${prod.id}`"
-                  >
-                    {{ prod.kol }}
-                  </td>
-                  <td
-                    class="center"
-                    :data-testid="`ModalUpComing-SelectedProductsTableRow-UnitPrice${prod.id}`"
-                  >
-                    {{ prod.sum }}
-                  </td>
-                  <td
-                    class="center"
-                    :data-testid="`ModalUpComing-SelectedProductsTableRow-TotalPrice${prod.id}`"
-                  >
-                    {{ prod.kol * prod.sum }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-
-            <table v-else data-testid="ModalUpComing-ScladArrSelectedTable">
-              <thead data-testid="ModalUpComing-ScladArrSelectedTableHeader">
-                <tr data-testid="ModalUpComing-ScladArrSelectedTableHeaderRow">
-                  <th
-                    data-testid="ModalUpComing-ScladArrSelectedTableHeader-Designation"
-                  >
-                    Обознчачение
-                  </th>
-                  <th
-                    data-testid="ModalUpComing-ScladArrSelectedTableHeader-Name"
-                  >
-                    Наименование
-                  </th>
-                  <th
-                    data-testid="ModalUpComing-ScladArrSelectedTableHeader-EI"
-                  >
-                    ЕИ
-                  </th>
-                  <th
-                    data-testid="ModalUpComing-ScladArrSelectedTableHeader-Quantity"
-                  >
-                    Кол-во
-                  </th>
-                  <th
-                    data-testid="ModalUpComing-ScladArrSelectedTableHeader-PlannedDate"
-                  >
-                    План. дата прихода
-                  </th>
-                </tr>
-              </thead>
-              <tbody data-testid="ModalUpComing-SelectedProductsTableBody">
-                <tr
-                  v-for="(prod, inx) of state.scladArrSelected"
-                  :key="inx"
-                  class="td-row"
-                  :data-testid="`ModalUpComing-ScladArrSelected-TableRow${prod.id}`"
-                >
-                  <td
-                    :data-testid="`ModalUpComing-ScladArrSelected-Name${prod.id}`"
-                  >
-                    {{ prod.designation || prod.art }}
-                  </td>
-                  <td>{{ prod.name }}</td>
-                  <td
-                    class="center"
-                    :data-testid="`ModalUpComing-ScladArrSelected-Unit${prod.id}`"
-                  >
-                    шт
-                  </td>
-                  <td
-                    class="center"
-                    :data-testid="`ModalUpComing-ScladArrSelected-Kol${prod.id}`"
-                  >
-                    {{ prod.kol }}
-                  </td>
-                  <td
-                    class="center"
-                    :data-testid="`ModalUpComing-ScladArrSelected-ShipmentWorkingDate${prod.id}`"
-                  >
-                    {{ compareShipmentWorkingDate(prod) }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <h3 data-testid="ModalUpComing-Title">Примечание</h3>
-          <textarea
-            maxlength="250"
-            class="textarea"
-            v-model="state.description"
-            data-testid="ModalUpComing-TextArea"
-          ></textarea>
-        </div>
-
-        <div
-          class="block"
-          style="padding: 5px"
-          data-testid="ModalUpComing-Block"
-        >
-          <MediaSlider
-            :width="'width: 93%;'"
-            data-testid="ModalUpComing-MediaSlider"
-            v-if="state.waybill?.documents && state.waybill.documents.length"
-            :data="state.waybill.documents"
-            :key="state.waybill.documents"
-          />
-        </div>
-
-        <div class="container__out-btn-control">
-          <div class="btn-control out-btn-control">
-            <button class="btn-status">Печать</button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <ModalAddFile
-      :parametrs="state.docFiles"
-      v-if="state.isChangeFolderFile"
-      @unmount="unmount"
-      :typeGetFile="'getfile'"
-      :key="state.keyWhenModalGenerate"
-      :data-testid="`ModalUpComing-ModalAddFile${state.keyWhenModalGenerate}`"
-    />
-    <ModalProvider
-      :key="state.key_provider_modal"
-      v-if="state.allProvider.length"
-      :allProvider="state.allProvider"
-      :getProvider="true"
-      @unmount="unmountProvider"
-      :data-testid="`ModalUpComing-ModalProvider${state.key_provider_modal}`"
-    />
-    <Loader v-if="state.loader" />
-  </div> -->
+  </WaybillTemplateModal>
 </template>
 <script setup lang="ts">
 /**
  * [TemplateDiscovery]:
  * Приход на склад от поставщика и производства
  * [DiscoveryConditions]:
- *  Кликнул  на "номер накладной"
+ *  Двойной клик на строку накладной
  */
 
-import { showMessage } from '@/utils/';
-import { random } from 'lodash';
-import { reactive, watch } from 'vue';
+import { reactive, toRaw, watch } from 'vue';
 import {
   IModalUpComingEmit,
   IModalUpComingProps
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import { useWaybillsStore } from '@/stores/waybills';
-import ModalRight from '@/UI/ModalRight.vue';
 import UpComingTable from '@/components/Sclad/ComingToSclad/UpComingTable.vue';
-import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import printJS from 'print-js';
+import { ModelDocuments, ModelWaybill } from '@sep-erp-server/zod-shared';
+import { isEqual } from 'lodash';
+import { showMessage } from '@/utils';
+import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTemplateModal.vue';
 
 const waybillsStore = useWaybillsStore();
 
 const props = withDefaults(defineProps<IModalUpComingProps>(), {});
 const emit = defineEmits<IModalUpComingEmit>();
 
-const state = reactive({
+const state = reactive<{
+  docFiles: number[];
+  oldDocuments: ModelDocuments[];
+  documents: ModelDocuments[];
+  waybill: ModelWaybill | null;
+  description: string;
+  loader: boolean;
+}>({
   docFiles: [],
-  keyWhenModalGenerate: random(1, 999),
-  isChangeFolderFile: false,
-  document: '',
-  fd: null,
+  oldDocuments: [],
+  documents: [],
 
   waybill: null,
 
-  key_provider_modal: random(1, 999),
-  allProvider: [],
-  provider: null,
-  sclad: false,
-
-  product: [],
-  selected_products: [],
-
-  scladArr: [],
-  scladArrSelected: [],
   description: '',
 
-  loader: false,
-  typeComing: 'Постащики'
+  loader: false
 });
 
 const unmountClose = (): void => {
   emit('unmount-close');
+};
+
+const unmountDescription = (value: string): void => {
+  state.description = value;
+};
+
+const unmountDocuments = (documents: ModelDocuments[]): void => {
+  state.documents = documents;
 };
 
 const handlePrint = (): void => {
@@ -625,13 +143,106 @@ const handlePrint = (): void => {
   });
 };
 
-const editVariable = () => {
-  state.typeComing = state.waybill.type_сoming;
-  state.sclad = state.typeComing == 'Постащики' ? false : true;
-  state.description = state.waybill.description;
+/**
+ * Обрабатывает событие сохранения
+ */
+const handleSave = async (): Promise<void> => {
+  state.loader = true;
+  const resDocuments = await saveDocuments();
+  const resWaybill = await updateWaybill();
+  state.loader = false;
 
-  const pars = state.waybill.product;
-  if (state.sclad) state.scladArrSelected = pars;
+  showResMessage(resDocuments, resWaybill);
+
+  emit('unmount-close');
+};
+
+const showResMessage = (documents: null | void, waybill: null | void): void => {
+  let error = '';
+  if (documents === null && waybill === null) {
+    showMessage('', 'Ошибка сохранения данных', 'e');
+    return;
+  }
+
+  if (documents === null) {
+    error = 'Ошибка сохранения документов';
+  }
+
+  if (waybill === null) {
+    error = 'Ошибка сохраения накладной';
+  }
+
+  if (error) {
+    showMessage('', error, 'w');
+    return;
+  }
+
+  showMessage('', 'Накладная обновлена', 's');
+};
+
+/**
+ * Сохраняет выбранные документы для данной накладной
+ */
+const saveDocuments = async (): Promise<void | null> => {
+  // Если не было изменений в файлах, то не отправляем запрос
+
+  if (isEqual(state.oldDocuments, state.documents)) return;
+
+  const documentsId = state.documents.map(document => document.id);
+
+  const res = await waybillsStore.fetchAttachFileToWaybill({
+    waybillId: state.waybill.id,
+    documentsId
+  });
+
+  if (res !== null) {
+    state.waybill.documents = state.documents;
+    waybillsStore.updateWaybill(state.waybill);
+  }
+
+  return res;
+};
+
+/**
+ * Обновляет накладную
+ * в частности описание
+ */
+const updateWaybill = async (): Promise<void | null> => {
+  const res = await waybillsStore.fetchUpdateWaybill({
+    waybillId: state.waybill.id,
+    description: state.description
+  });
+
+  if (res === null) return null;
+};
+
+/**
+ * Старая функция
+ */
+const editVariable = (): void => {
+  state.description = state.waybill.description;
+};
+
+/**
+ * Инициализирует накладную из props
+ */
+const initOrder = async (): Promise<void> => {
+  if (props.order) state.waybill = props.order;
+  else if (props.waybill_id) {
+    const waybill = await waybillsStore.fetchWaybillById(props.waybill_id);
+    state.loader = false;
+
+    state.waybill = waybill;
+  }
+
+  if (state.waybill) {
+    // клонируем документы, чтобы не было ошибок из-за связей
+    const clonedDocuments = structuredClone(toRaw(state.waybill.documents));
+    state.documents = clonedDocuments;
+    state.oldDocuments = clonedDocuments;
+  }
+
+  editVariable();
 };
 
 watch(
@@ -643,20 +254,9 @@ watch(
         state.loader = false;
       }
 
-      if (props.order) state.waybill = props.order;
-      else if (props.waybill_id) {
-        const waybill = await waybillsStore.fetchWaybillById(props.waybill_id);
-        state.loader = false;
+      await initOrder();
 
-        state.waybill = waybill;
-      }
       state.loader = false;
-
-      showMessage(
-        '',
-        'Обновление кол-ва при обновлении или удалении Накладной работает только с деталями.'
-      );
-      editVariable();
     }
   },
   { immediate: true }
@@ -889,14 +489,5 @@ button.modal-up-coming__button {
 
 .modal-up-coming__row > * {
   width: 510px;
-}
-
-.modal-up-coming__slider {
-}
-
-.modal-up-coming__fileupload {
-}
-
-.modal-up-coming__description {
 }
 </style>

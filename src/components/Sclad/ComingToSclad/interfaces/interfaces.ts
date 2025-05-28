@@ -1,6 +1,7 @@
 import { GetMetaloworkingComingDto } from '@/stores/dto/metalloworking/metaloworking-coming.dto';
 import type {
   IProductList,
+  ModelDocuments,
   ModelWaybill,
   ParentType
 } from '@sep-erp-server/zod-shared';
@@ -24,6 +25,17 @@ export interface IModalKitsListProps extends IDataTestidProp {
   maxCreateQuantity?: number;
 }
 
+export interface IWaybillTemplateModalProps extends IDataTestidProp, IYModal {
+  description: string;
+  documents: ModelDocuments[];
+  isEdit?: boolean;
+}
+
+export interface IWaybillTamplateModalEmit {
+  (e: 'unmount-description', value: string): void;
+  (e: 'unmount-documents', documents: ModelDocuments): void;
+}
+
 export interface IModalUpComingProps extends IDataTestidProp, IYModal {
   order?: any;
   waybill_id?: number;
@@ -32,6 +44,7 @@ export interface IModalUpComingProps extends IDataTestidProp, IYModal {
 
 export interface IModalUpComingEmit {
   (e: 'unmount-close'): void;
+  (e: 'unmount-save', waybill: ModelWaybill): void;
 }
 
 export interface IModalComingTableProps extends IDataTestidProp {
@@ -65,7 +78,7 @@ export interface IComingToScladWaybill extends ModelWaybill {
   arrivalDate: string;
   provider: string;
   providerType: TComingToScladWaybillProvider;
-  cause: string;
+  titleFile: ModelDocuments | null;
   sum: string;
 }
 

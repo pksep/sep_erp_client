@@ -66,16 +66,22 @@
           <template #default="{ handleMouseDown, handleMouseLeave }">
             <YTableRowNew
               class="coming-to-sclad-table__row"
-              @mousedown="handleMouseDown($event, 'td')"
+              @mousedown.left="handleMouseDown($event, 'td')"
               @mouseleave="handleMouseLeave"
               @dblclick="handleDblclick(waybill)"
             >
-              <YTableTd class="coming-to-sclad-table__td" @mousedown.stop>
+              <YTableTd
+                class="coming-to-sclad-table__td"
+                @mousedown.stop
+                @click.stop="togglePopover(waybill.id, $event)"
+              >
                 <div class="coming-to-sclad-table__wrapper">
                   <YPopover
+                    :is-show="statePopover.popoverOpen[waybill.id]"
                     class="coming-to-sclad-table__popover"
                     :tooltip="$t('comingToSclad.table.tooltips.popover')"
                     :options="waybill.popover"
+                    @close="closePopover"
                   />
                 </div>
               </YTableTd>
@@ -113,8 +119,12 @@
               </YTableTd>
 
               <!-- Основание -->
-              <YTableTd class="coming-to-sclad-table__td">
-                {{ waybill.cause }}
+              <YTableTd
+                class="coming-to-sclad-table__td coming-to-sclad-table__td_link"
+                @click.stop="handleOpenFile(waybill.titleFile)"
+                @mousedown="handleMouseDownCause($event, waybill.titleFile)"
+              >
+                {{ waybill.titleFile?.name }}
               </YTableTd>
 
               <!-- Сумма,руб -->
@@ -141,11 +151,19 @@
         :order="state.dblclickWaybill"
         @unmount-close="unmountCloseUpComing"
       />
+
+      <ModalOpenFile
+        :parametrs="state.itemFiles"
+        v-if="state.itemFiles"
+        :key="state.keyWhenModalGenerateFileOpen"
+        :data-testid="`ComingToSclad-Modal-OpenFile${state.keyWhenModalGenerateFileOpen}`"
+      />
     </template>
   </YTableNew>
 </template>
 
 <script setup lang="ts">
+import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import ComingToScladTooltip from '@/components/Sclad/ComingToSclad/ComingToScladTooltip.vue';
 import useComingToSclad from '@/components/Sclad/ComingToSclad/extensions/use-coming-to-sclad';
 import {
@@ -154,9 +172,10 @@ import {
   IComingToScladWaybillWithActions
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
+import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
 import ModalDescription from '@/UI/ModalDescription.vue';
-import { ModelWaybill } from '@sep-erp-server/zod-shared';
+import { ModelDocuments, ModelWaybill } from '@sep-erp-server/zod-shared';
 
 import { random } from 'lodash';
 import { onMounted, reactive, watch } from 'vue';
@@ -167,6 +186,7 @@ defineOptions({
 
 const { $tt } = useTransate();
 const { getWaybills } = useComingToSclad();
+const { state: statePopover, togglePopover, closePopover } = usePopover();
 const props = defineProps<IComingToScladTable>();
 const emit = defineEmits<IComingToScladTableEmit>();
 
@@ -174,16 +194,20 @@ const state = reactive<{
   waybills: IComingToScladWaybillWithActions[];
   description: string;
   keyDescription: number;
+  keyWhenModalGenerateFileOpen: number;
   dblclickWaybill: ModelWaybill | null;
   isShowDescrtiptionModal: boolean;
   isShowUpComingModal: boolean;
+  itemFiles: ModelDocuments | null;
 }>({
   waybills: [],
   dblclickWaybill: null,
   description: '',
   keyDescription: random(1, 999),
+  keyWhenModalGenerateFileOpen: random(1, 999),
   isShowDescrtiptionModal: false,
-  isShowUpComingModal: false
+  isShowUpComingModal: false,
+  itemFiles: null
 });
 
 const unmountCloseDescription = (): void => {
@@ -207,6 +231,9 @@ watch(
   () => props.waybills,
   () => {
     init();
+  },
+  {
+    deep: true
   }
 );
 
@@ -216,9 +243,29 @@ const handleOpenDesciption = (description: string): void => {
   state.isShowDescrtiptionModal = true;
 };
 
+const handleOpenFile = (file: ModelDocuments): void => {
+  state.itemFiles = file;
+  state.keyWhenModalGenerateFileOpen = random(1, 999);
+};
+
 const handleDblclick = (waybill: ModelWaybill): void => {
   state.isShowUpComingModal = true;
   state.dblclickWaybill = waybill;
+};
+
+/**
+ * Обрабатывает нажатие мыши на ячейку с основанием.
+ * Если файл есть, то прерываем всплытие событий для того, чтобы не показывать подсказку
+ * @param {Event} event
+ * @param {ModelDocuments | null} file
+ */
+const handleMouseDownCause = (
+  event: Event,
+  file?: ModelDocuments | null
+): void => {
+  if (file) {
+    event.stopPropagation();
+  }
 };
 
 const getWaybillsWithActions = (): IComingToScladWaybillWithActions[] => {
@@ -275,6 +322,13 @@ onMounted(() => {
 
 .coming-to-sclad-table__td {
   --td-vertical-padding: 11.5px;
+}
+
+.coming-to-sclad-table__td_link {
+  color: var(--blue20);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: none;
 }
 
 .coming-to-sclad-table__td_center {

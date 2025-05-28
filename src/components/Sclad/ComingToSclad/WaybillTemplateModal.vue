@@ -1,0 +1,142 @@
+<template>
+  <ModalRight v-bind="props" class="waybill-template-modal">
+    <template #title> <slot name="title" /> </template>
+
+    <template #default>
+      <div
+        id="waybill-template-modal__content"
+        class="waybill-template-modal__content"
+      >
+        <slot />
+
+        <div class="waybill-template-modal__row">
+          <div class="waybill-template-modal__content-wrapper">
+            <div class="waybill-template-modal__block">
+              <div class="waybill-template-modal__block-title">Медиа файлы</div>
+
+              <AttachFileComponent
+                v-model="state.documents"
+                :editable="isEdit"
+              />
+            </div>
+          </div>
+
+          <div class="waybill-template-modal__block">
+            <div class="waybill-template-modal__block-title">
+              Описание/Примечание
+            </div>
+
+            <YTextarea
+              v-model="state.description"
+              :placeholder
+              :disabled="!isEdit"
+              class="waybill-template-modal__description minor"
+            />
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <template #bottom> <slot name="bottom" /> </template>
+  </ModalRight>
+</template>
+
+<script setup lang="ts">
+import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
+import {
+  IWaybillTamplateModalEmit,
+  IWaybillTemplateModalProps
+} from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
+import ModalRight from '@/UI/ModalRight.vue';
+import { ModelDocuments } from '@sep-erp-server/zod-shared';
+import { computed, reactive, watch } from 'vue';
+
+defineOptions({
+  name: 'WaybillTemplateModal'
+});
+
+const placeholder = computed(() =>
+  props.isEdit ? 'Введите описание/примечание' : 'Отсутствует'
+);
+
+const props = withDefaults(defineProps<IWaybillTemplateModalProps>(), {
+  isEdit: false
+});
+
+const emit = defineEmits<IWaybillTamplateModalEmit>();
+
+const state = reactive<{
+  description: string;
+  documents: ModelDocuments;
+}>({
+  description: '',
+  documents: []
+});
+
+watch(
+  [() => state.description, () => state.documents],
+  ([description, documents]) => {
+    emit('unmount-description', description);
+    emit('unmount-documents', documents);
+  }
+);
+
+watch(
+  () => props.open,
+  () => {
+    if (props.open) {
+      (state.description = props.description),
+        (state.documents = props.documents);
+    }
+  },
+  {
+    immediate: true
+  }
+);
+</script>
+
+<style scoped>
+.waybill-template-modal__content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.waybill-template-modal__row {
+  display: flex;
+  gap: 15px;
+}
+
+.waybill-template-modal__row > * {
+  width: clamp(510px, 40.6%, 700px);
+}
+
+.waybill-template-modal__content-wrapper {
+  padding: 15px;
+  border-radius: 5px;
+  background-color: var(--blue15);
+  --background-attachment: var(--blue15);
+  --background: var(--white);
+}
+
+:deep(.waybill-template-modal__content-wrapper label.dnd-yui-kit__label) {
+  --background: var(--white);
+}
+
+.waybill-template-modal__block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.waybill-template-modal__block-title {
+  font-size: 18px;
+  color: var(--black);
+}
+
+:deep(
+    fieldset.waybill-template-modal__description textarea.input-yui-kit__input
+  ) {
+  height: 112px;
+}
+</style>

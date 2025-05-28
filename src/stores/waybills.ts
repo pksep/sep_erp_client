@@ -1,4 +1,9 @@
 import Req, { Reqi } from '@/utils/req';
+import {
+  IProductList,
+  ModelWaybill,
+  WaybilTypeComingEnums
+} from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useWaybillsStore = defineStore('waybills', {
@@ -47,10 +52,59 @@ export const useWaybillsStore = defineStore('waybills', {
       this.setAllWaybill(result);
       return result;
     },
-    async fetchWaybillById(waybill_id: number) {
+    async fetchWaybillById(waybill_id: number): Promise<ModelWaybill | null> {
       const result = await Reqi(`api/waybill/${waybill_id}`);
       return result;
     },
+
+    /**
+     * ! Добавить типизацию после публикации zod UpdateWaybillDto
+     */
+    async fetchUpdateWaybill(dto: {
+      waybillId: number;
+      description?: string;
+      productList?: IProductList[];
+      typeComing?: WaybilTypeComingEnums;
+    }): Promise<ModelWaybill | null> {
+      {
+        const res = await Req('api/waybill/update', {
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
+          method: 'PUT',
+          body: JSON.stringify(dto)
+        });
+
+        if (!res.ok) return null;
+
+        const result = await res.json();
+
+        this.updateWaybill(result);
+
+        return result;
+      }
+    },
+
+    /**
+     * ! Добавить типизацию после публикации zod AttachFileToWaybillDto
+     */
+    async fetchAttachFileToWaybill(dto: {
+      waybillId: number;
+      documentsId: number[];
+    }): Promise<void | null> {
+      const result = await Req(`api/waybill/attachFile`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'POST',
+        body: JSON.stringify(dto)
+      });
+
+      if (!result.ok) return null;
+    },
+
     async getWaybillByStockOrder({ stock_order_id, stock_type }) {
       const res = await Reqi(
         `api/waybill/getByStockOrder/${stock_order_id}/${stock_type}`
@@ -65,6 +119,17 @@ export const useWaybillsStore = defineStore('waybills', {
     },
     clearWaybill() {
       this._waybills = [];
+    },
+
+    /**
+     * Заменяет накладную в списке уже загруженный накладных, если она там есть
+     * @param {ModelWaybill} waybill
+     */
+    updateWaybill(waybill: ModelWaybill): void {
+      const oldWaybill = this._waybills.find(old => old.id === waybill.id);
+      if (oldWaybill) {
+        Object.assign(oldWaybill, waybill);
+      }
     },
 
     removeWaybillById(id) {

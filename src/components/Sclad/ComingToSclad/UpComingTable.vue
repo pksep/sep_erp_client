@@ -33,6 +33,7 @@
         v-for="product in items"
         :key="product.id"
         class="up-coming-table__row"
+        @dblclick="handleDblclick(product)"
       >
         <!-- Обозначение -->
         <YTableTd class="up-coming-table__td">
@@ -73,13 +74,35 @@
           Общая сумма: {{ totalSum }}
         </YTableTd>
       </YTableRowNew>
+
+      <ModalDetal
+        v-if="state.isShowDetalModal"
+        :id="state.selectedId"
+        @unmount="unmountCloseModal"
+      />
+
+      <ModalCbed
+        v-if="state.isShowCbedModal"
+        :id="state.selectedId"
+        @unmount="unmountCloseModal"
+      />
+
+      <ModalProduct
+        v-if="state.isShowProductModal"
+        :id="state.selectedId"
+        @unmount="unmountCloseModal"
+      />
     </template>
   </YTableNew>
 </template>
 
 <script setup lang="ts">
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import { IUpComingTableProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
-import { computed } from 'vue';
+import { IProductList, PositionItemType } from '@sep-erp-server/zod-shared';
+import { computed, reactive } from 'vue';
 
 defineOptions({
   name: 'UpComingTable'
@@ -90,6 +113,54 @@ const totalSum = computed(() =>
 );
 
 const props = defineProps<IUpComingTableProps>();
+
+const state = reactive<{
+  isShowCbedModal: boolean;
+  isShowProductModal: boolean;
+  isShowDetalModal: boolean;
+  selectedId: number | null;
+}>({
+  isShowCbedModal: false,
+  isShowDetalModal: false,
+  isShowProductModal: false,
+  selectedId: null
+});
+
+/**
+ * Закрытие модальных окон
+ */
+const unmountCloseModal = (): void => {
+  state.isShowCbedModal = false;
+  state.isShowDetalModal = false;
+  state.isShowProductModal = false;
+  state.selectedId = null;
+};
+
+/**
+ * Открываем моадльное окно в зависимости от переданной сущности
+ * @param {IProductList} product
+ */
+const handleDblclick = (product: IProductList): void => {
+  state.selectedId = product.id;
+
+  switch (product.type) {
+    case PositionItemType.detal:
+      state.isShowDetalModal = true;
+      break;
+
+    case PositionItemType.cbed:
+      state.isShowCbedModal = true;
+      break;
+
+    case PositionItemType.product:
+      state.isShowProductModal = true;
+      break;
+
+    default:
+      state.selectedId = null;
+      break;
+  }
+};
 </script>
 
 <style scoped>

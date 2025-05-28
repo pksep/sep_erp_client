@@ -54,7 +54,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref, watch } from 'vue';
+import { onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 
 import TableDocument from '@/components/FileBase/TableDocument.vue';
 import DragAndDrop from '@/UI/DragDropFile.vue';
@@ -111,6 +111,10 @@ watch(
 
 onMounted(async () => {
   state.obj = { documents: obj };
+});
+
+onUnmounted(() => {
+  state.obj.documents = [];
 });
 </script>
 

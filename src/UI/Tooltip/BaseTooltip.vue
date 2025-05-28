@@ -289,7 +289,7 @@ const setPosition = (): void => {
 
 /**
  * Функция проверяет и устанавливает высоту подсказки, если она выходит за пределы экрана
- * ! используется только после того, как подсказка вставлена в DOM
+ * * используется только после того, как подсказка вставлена в DOM
  */
 const setHeight = (): void => {
   if (hintRef.value) {
@@ -308,16 +308,16 @@ const setHeight = (): void => {
 
       // получаем смещение подсказки от верхней границы экрана
       if (hintRect.y > 0) {
-        shift = shift - Math.min(hintRect.y, pageYOffset);
+        shift = shift - Math.min(Math.max(hintRect.y, pageYOffset), 20);
         shiftPosition = shift + pageYOffset + absY;
       } else {
         if (absY < pageYOffset) {
           shift = shift + absY;
           shiftPosition = shift + pageYOffset - absY;
+        } else {
+          shift += absY;
         }
       }
-
-      console.log(pageYOffset, hintRect.y, Math.abs(hintRect.y), shiftPosition);
 
       // высота = изначальная высота - смещение
       // высоту округляем, чтобы избежать бага с просветами

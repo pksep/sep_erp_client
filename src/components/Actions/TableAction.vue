@@ -403,10 +403,10 @@
     />
 
     <ModalUpComing
-      :key="state.modalWaybillKey"
-      v-if="state.modalWaybillKey"
+      :open="state.isShowModalWaybill"
       :waybill_id="state.entityId"
       :data-testid="`TableAction-Modal-Upcoming${state.entityId}`"
+      @unmount-close="unmountCloseModalUpComing"
     />
 
     <ModalShComlitUpdate
@@ -457,7 +457,7 @@ import { random } from 'lodash';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
-import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
+import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing.vue';
 import { showMessage } from '@/utils';
 import { handleScroll } from '@/utils/pagination';
 import { openInNewTab, ActionEntityTypes } from '@sep-erp-server/zod-shared';
@@ -515,7 +515,7 @@ const state = reactive({
   modalTechProcessKey: null,
   modalOperationKey: null,
   modalShipmentKey: null,
-  modalWaybillKey: null,
+  isShowModalWaybill: false,
   modalShComplitKey: null,
   isScrolling: false,
   getActions: computed(() => actionsStore.getActions),
@@ -523,6 +523,10 @@ const state = reactive({
   getActionsCount: computed(() => actionsStore.getActionsCount)
 });
 const scrollRef = ref(null);
+
+const unmountCloseModalUpComing = (): void => {
+  state.isShowModalWaybill = false;
+};
 
 watch(
   () => state.selectedOperation,
@@ -705,7 +709,7 @@ const checkModalType = item => {
       state.entityId = item.shipment_id;
       break;
     case ActionEntityTypes.waybill:
-      state.modalWaybillKey = random(1, 999);
+      state.isShowModalWaybill = true;
       state.entityId = item.waybill_id;
       break;
     case ActionEntityTypes.shcomplit:

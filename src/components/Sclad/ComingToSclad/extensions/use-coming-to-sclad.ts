@@ -155,7 +155,7 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
         ? dateToFormat(waybill.createdAt)
         : '-';
 
-      const cause = waybill.documents.length ? waybill.documents[0].name : '';
+      const titleFile = waybill.documents.length ? waybill.documents[0] : null;
 
       const [provider, providerType] = getProvider(waybill);
 
@@ -164,7 +164,7 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
       return {
         ...waybill,
         arrivalDate,
-        cause,
+        titleFile,
         provider,
         providerType,
         sum
