@@ -86,7 +86,7 @@
             @dblclick.stop="setObjectDblClick(item)"
             data-testid="TableRevisionPagination-TableData-FactoryNumber"
           >
-            {{ item.designation }}
+            {{ item?.designation }}
             <DiscontinuedIcon v-if="item.discontinued" />
           </YTableTd>
           <YTableTd
@@ -99,9 +99,10 @@
             <DiscontinuedIcon v-if="item.discontinued" />
           </YTableTd>
           <YTableTd data-testid="TableRevisionPagination-TableData-Name">
-            {{ item.name }}
-            <AttentionIcon v-if="item.attention" />
-            <DiscontinuedIcon v-if="item.discontinued" />
+            {{ item.name
+            }}<AttentionIcon v-if="item.attention" /><DiscontinuedIcon
+              v-if="item.discontinued"
+            />
           </YTableTd>
           <YTableTd
             class="center"
@@ -280,7 +281,7 @@ const callPagination = event => {
 onMounted(async () => {
   let entityId = null;
   emit('unmount-clear-data');
-    state.typeObject = props.typeObject
+  state.typeObject = props.typeObject;
   if (
     route.params.entityId !== 'null' &&
     route.params.entityType === props.typeObject &&
@@ -310,6 +311,9 @@ onMounted(async () => {
   height: calc(100vh - 312px);
   --th-vertical-padding: 8px;
   --th-horizontal-padding: 8px;
+  & td {
+      word-wrap: break-word;
+  }
 }
 
 th.blue {

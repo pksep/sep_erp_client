@@ -16,11 +16,11 @@ export default {
   },
   revision: {
     quantityShort: 'Кол-во:',
-    cbedTableTitle: '(Тип СБ)',
-    detalTableTitle: '(Тип Д)',
+    title: 'Ревизия на складе',
     message:
       'Для того чтобы изменения применились, введите требуемое кол-во в столбец "Фактическое" и нажмите "Enter"',
-    title: 'Ревизия на складе',
+    cbedTableTitle: '(Тип СБ)',
+    detalTableTitle: '(Тип Д)',
     table: {
       quantity: 'Количество',
       type: 'Тип',
