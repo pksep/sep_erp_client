@@ -16,10 +16,17 @@ export default {
   },
   revision: {
     quantityShort: 'Кол-во:',
+    cbedTableTitle: '(Тип СБ)',
+    detalTableTitle: '(Тип Д)',
+    message:
+      'Для того чтобы изменения применились, введите требуемое кол-во в столбец "Фактическое" и нажмите "Enter"',
+    title: 'Ревизия на складе',
     table: {
       quantity: 'Количество',
       type: 'Тип',
       search: 'Поиск по обозначению, наименованию и номеру',
+      searchNotProduct: 'Поиск по обозначению и наименованию',
+      searchMaterial: 'Поиск по наименованию',
       factoryNumber: 'Заводской номер',
       designation: 'Обозначение',
       name: 'Наименование',

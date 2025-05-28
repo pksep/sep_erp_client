@@ -1,6 +1,6 @@
 <template>
   <BasePage data-testid="Revision" class="revision">
-    <template #title>Ревизия на складе</template>
+    <template #title>{{ $tt('revision.title') }}</template>
     <section data-testid="Revision-Section">
       <div class="revision__switch">
         <YSwitch
@@ -14,9 +14,8 @@
         class="revision__message"
         data-testid="Revision-Paragraph-Instructions"
       >
-        <span class="revision__message__star">*</span>Для того чтобы изменения
-        применились, введите требуемое кол-во в столбец "Фактическое" и нажмите
-        "Enter"
+        <span class="revision__message__star">*</span>
+        {{ $tt('revision.message') }}
       </p>
       <div class="revision__tables" data-testid="Revision-Div-MainContainer">
         <TableRevisionPagination
@@ -26,11 +25,11 @@
           @unmount-dbl-click="unmountProductTable"
           @unmount-click="unmountClickTable"
           :is-type-changed="state.isTypeChanged"
-          :search-string-placeholder="'Поиск по обозначению, наименованию и номеру'"
+          :search-string-placeholder="$tt('revision.table.search')"
           :type-object="EntityTypes.product"
           :total-count="state.allProductsCount"
           :items="state.allProduct"
-          :title="'Изделие'"
+          :title="$tt('entityNames.product')"
           data-testid="Revision-TableRevisionPagination-Products"
         />
         <TableRevisionPagination
@@ -44,11 +43,11 @@
           @unmount-dbl-click="unmountCbedTable"
           @unmount-click="unmountClickTable"
           :is-type-changed="state.isTypeChanged"
-          :search-string-placeholder="'Поиск по обозначению и наименованию'"
+          :search-string-placeholder="$tt('revision.table.searchNotProduct')"
           :type-object="EntityTypes.cbed"
           :total-count="state.totalCbedCount"
           :items="state.allCbed"
-          :title="'Сборочная единица (Тип СБ)'"
+          :title="`${$tt('entityNames.cbed')} ${$tt('revision.cbedTableTitle')}`"
           data-testid="Revision-TableRevisionPagination-Cbeds"
         />
         <TableRevisionPagination
@@ -57,12 +56,12 @@
           @unmount-click="unmountClickTable"
           @unmount-clear-data="detalStore.clearDetal()"
           @unmount-dbl-click="unmountDetalTable"
-          :search-string-placeholder="'Поиск по обозначению и наименованию'"
+          :search-string-placeholder="$tt('revision.table.searchNotProduct')"
           :is-type-changed="state.isTypeChanged"
           :type-object="EntityTypes.detal"
           :total-count="state.allDetalCount"
           :items="state.allDetal"
-          :title="'Деталь (Тип Д)'"
+          :title="`${$tt('entityNames.detal')} ${$tt('revision.detalTableTitle')}`"
           data-testid="Revision-TableRevisionPagination-Detals"
         />
         <TableRevisionPagination
@@ -71,11 +70,11 @@
           @unmount-click="unmountClickTable"
           @unmount-clear-data="materialStore.clearMaterial()"
           :is-type-changed="state.isTypeChanged"
-          :search-string-placeholder="'Поиск по наименованию'"
+          :search-string-placeholder="$tt('revision.table.searchMaterial')"
           :type-object="EntityTypes.material"
           :total-count="state.getMaterialCount"
           :items="state.getAllMaterials"
-          :title="'Материалы'"
+          :title="$tt('entityNames.material')"
           data-testid="Revision-TableRevisionPagination-Materials"
         />
 
@@ -97,23 +96,23 @@
     </section>
 
     <ModalDetal
-      :key="state.detalModalKey"
-      v-if="state.parametrsDetal && state.typeObject === EntityTypes.detal"
+      v-if="state.openModal.detal"
       :id="state.parametrsDetal"
+      @unmount="state.openModal.detal = false"
       :data-testid="`Revision-ModalDetal${state.parametrsDetal}`"
     />
 
     <ModalCbed
+      v-if="state.openModal.cbed"
       :id="state.openCbed"
-      :key="state.cbedModalKey"
-      v-if="state.openCbed"
+      @unmount="state.openModal.cbed = false"
       :data-testid="`Revision-ModalCbed${state.cbedModalKey}`"
     />
 
     <ModalProduct
+      v-if="state.openModal.product"
       :id="state.parametrsProduct"
-      :key="state.productModalKey"
-      v-if="state.parametrsProduct"
+      @unmount="state.openModal.product = false"
       :data-testid="`Revision-ModalProduct${state.parametrsProduct}`"
     />
     <Loader v-if="state.loader" data-testid="Revision-Loader" />
@@ -121,7 +120,6 @@
 </template>
 <script setup lang="ts">
 import { reactive, computed, ref, onBeforeMount } from 'vue';
-import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import { useScladStore } from '@/stores/sclad';
 import { useDetalStore } from '@/stores/detal';
@@ -153,6 +151,11 @@ const state = reactive({
   isTypeChanged: false,
   selectItem: 1,
   sortRevision: [],
+  openModal: {
+    cbed: false,
+    detal: false,
+    product: false
+  },
   typeObject: '',
   openCbed: null,
   cbedModalKey: null,
@@ -175,17 +178,17 @@ const tableRevisionRef = ref(null);
 
 const unmountDetalTable = async (data: any): Promise<void> => {
   state.parametrsDetal = data.id;
-  state.detalModalKey = random(1, 999);
+  state.openModal.detal = true;
 };
 
 const unmountProductTable = async (data: any): Promise<void> => {
   state.parametrsProduct = data.id;
-  state.productModalKey = random(1, 999);
+  state.openModal.product = true;
 };
 
 const unmountCbedTable = async (data: any): Promise<void> => {
   state.openCbed = data.id;
-  state.cbedModalKey = random(1, 999);
+  state.openModal.cbed = true;
 };
 
 const unmountClickTable = async (data: any): Promise<void> => {
@@ -273,7 +276,7 @@ onBeforeMount(async () => {
   }
 
   if (entity) {
-    await scladStore.clearRevision();
+    scladStore.clearRevision();
     await unmountClickTable({
       item: {
         id: entityId,
