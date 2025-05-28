@@ -146,7 +146,7 @@
                   class="modal-start-production__td modal-start-production__td_center"
                   data-testid="ModalStartProduction-ComplectationTable-ShipmentsKolvo"
                 >
-                  {{ izd.recommendedBalance }}
+                  {{ izd.min_remaining * 3 + izd.shipments_kolvo }}
                 </YTableTd>
 
                 <YTableTd
