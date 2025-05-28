@@ -491,12 +491,6 @@ const clearPaginationData = () => {
 
 watch([() => obj.value?.typeOperation, () => obj.value?.userIds], async () => {
   clearPaginationData();
-  if (
-    (!obj.value?.typeOperation || obj.value?.typeOperation === null) &&
-    obj.value?.userIds === null
-  ) {
-    state.searchData = '';
-  }
   state.loader = true;
   await updateData(obj.value);
   state.loader = false;
