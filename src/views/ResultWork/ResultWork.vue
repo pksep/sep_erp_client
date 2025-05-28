@@ -61,7 +61,7 @@
 </template>
 
 <script setup lang="ts">
-import { random } from 'lodash';
+import { random, isEqual } from 'lodash';
 import { computed, onMounted, reactive, watch } from 'vue';
 
 import TableResultWorkers from '@/components/ResultWork/Table.vue';
@@ -131,7 +131,7 @@ watch(
   () => state.choosenUsers,
   newValue => {
     const valueNumbers = newValue.map(item => Number(item));
-    if (valueNumbers.length > 0 && state.obj.userIds != valueNumbers) {
+    if (valueNumbers.length > 0 && !isEqual(state.obj.userIds, valueNumbers)) {
       state.obj.userIds = valueNumbers;
     }
   }

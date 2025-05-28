@@ -286,7 +286,7 @@
                     class="result-work-table__image"
                     v-if="isImage(mark.entity?.ava.path)"
                     :src="PATH_TO_FILE_CDN + mark.entity?.ava.path"
-                    :alt="mark.entity?.ava.alt || 'Enitity Image'"
+                    :alt="mark.entity?.name || 'Enitity Image'"
                   />
                   <img
                     class="result-work-table__image"
