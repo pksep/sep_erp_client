@@ -489,8 +489,11 @@ const wrapDate = (
     start: dateRange?.start
       ? new Date(dateRange?.start?.toString()).toString()
       : null,
-    end: dateRange?.end?.toString()
-      ? new Date(dateRange?.end?.toString() + ONE_DAY).toString()
+    end: dateRange?.end
+      ? new Date(
+          `${dateRange?.end}`.replace('00:00:00', '23:59:59')?.toString() +
+            ONE_DAY
+        ).toString()
       : null
   };
 };
