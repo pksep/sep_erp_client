@@ -484,12 +484,16 @@ watch(
 
 const wrapDate = (
   dateRange: IRangeForDatePicker
-): { start: string; end: string } => ({
-  start: dateRange?.start
-    ? new Date(dateRange?.start?.getTime() + ONE_DAY).toString()
-    : new Date(1985, 1, 1).toString(),
-  end: dateRange?.end?.toString() || new Date().toString()
-});
+): { start: string; end: string } => {
+  return {
+    start: dateRange?.start
+      ? new Date(dateRange?.start?.toString()).toString()
+      : null,
+    end: dateRange?.end?.toString()
+      ? new Date(dateRange?.end?.toString() + ONE_DAY).toString()
+      : null
+  };
+};
 
 const handleSearch = async (newValue: string): Promise<void> => {
   state.searchData = newValue;
