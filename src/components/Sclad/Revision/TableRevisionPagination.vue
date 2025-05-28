@@ -192,6 +192,7 @@ const state = reactive({
   selected: null,
   page: 0,
   loader: false,
+  typeObject: null,
   revisionTableItems,
   searchString: '',
   hasAcess: computed(() =>
@@ -279,6 +280,7 @@ const callPagination = event => {
 onMounted(async () => {
   let entityId = null;
   emit('unmount-clear-data');
+    state.typeObject = props.typeObject
   if (
     route.params.entityId !== 'null' &&
     route.params.entityType === props.typeObject &&

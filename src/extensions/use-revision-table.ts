@@ -17,7 +17,7 @@ const revisionTable = (state, emit) => {
     state.openDialog = false;
   };
 
-  const updateQuantity = (entity: ModelRevision, input: number): void => {
+  const updateQuantity = (entity: any, input: number): void => {
     let newCount = input;
     state.openDialog = true;
 
