@@ -155,12 +155,6 @@ export const useCbedStore = defineStore('cbed', {
       return await res.json();
     },
 
-    async fetchCbedAva(id) {
-      const res = await Req(`api/cbed/ava/${id}`);
-      if (!res.ok) return false;
-      const result = await res.json();
-      return result;
-    },
     /**
      * using
      * @param {*} data
