@@ -578,7 +578,9 @@ const save = async (): Promise<void> => {
     );
   }
   state.formData = new FormData();
-  state.formData.append('techProcessID', state.obj.techProcesses?.id || null);
+  if (props.action !== ActionsEnum.copy) {
+    state.formData.append('techProcessID', state.obj.techProcesses?.id || null);
+  }
   state.formData.append(
     'characteristic',
     JSON.stringify(state.obj.characteristic)
@@ -667,7 +669,7 @@ const save = async (): Promise<void> => {
       `${getTypeObject(props.is)} успешно ${props.action === ActionsEnum.update ? 'Обновлена' : 'Создана'}.`,
       's'
     );
-    if (props.action === ActionsEnum.update) {
+    if (props.action !== ActionsEnum.create) {
       {
         setTimeout(() => {
           window.location.reload();
