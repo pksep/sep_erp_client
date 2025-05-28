@@ -182,7 +182,7 @@
               >
                 <YSearch
                   :placeholder="'Поиск по номеру заказа, артиклу или наименованию'"
-                  @input="keySearch"
+                  @enter="keySearch"
                   v-model="state.searchString"
                   show-history
                   :data-testid="`${props.dataTestid}-Thead-SearchInput`"
@@ -302,7 +302,7 @@
                     class="warning-block"
                   />
                 </span>
-                <DiscontinuedIcon v-if="shipments.product.discontinued" />
+                <DiscontinuedIcon v-if="shipments.product?.discontinued" />
               </div>
             </td>
             <td
