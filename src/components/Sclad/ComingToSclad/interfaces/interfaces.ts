@@ -6,7 +6,7 @@ import type {
   ParentType
 } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
-import { IYModal } from '@/UI/interfaces/interfaces';
+import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 
 export interface IModalComingProps extends IDataTestidProp {
   parametrs?: number;
@@ -31,7 +31,7 @@ export interface IWaybillTemplateModalProps extends IDataTestidProp, IYModal {
   isEdit?: boolean;
 }
 
-export interface IWaybillTamplateModalEmit {
+export interface IWaybillTamplateModalEmit extends IYModalEmit {
   (e: 'unmount-description', value: string): void;
   (e: 'unmount-documents', documents: ModelDocuments): void;
 }
@@ -97,3 +97,9 @@ export interface IComingToScladTooltipProps {
 export interface IUpComingTableProps extends IDataTestidProp {
   items: IProductList[];
 }
+
+export interface IModalComingNewProps extends IYModal {}
+export interface IModalComingNewEmit extends IYModalEmit {}
+
+export interface IModalAddNewWaybillProps extends IYModal {}
+export interface IModalAddNewWaybillEmit extends IYModalEmit {}

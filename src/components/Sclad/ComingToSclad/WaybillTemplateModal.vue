@@ -1,6 +1,10 @@
 <template>
-  <ModalRight v-bind="props" class="waybill-template-modal">
-    <template #title> <slot name="title" /> </template>
+  <ModalRight
+    v-bind="props"
+    class="waybill-template-modal"
+    @unmount-close="unmountClose"
+  >
+    <template v-if="$slots['title']" #title> <slot name="title" /> </template>
 
     <template #default>
       <div
@@ -15,9 +19,14 @@
               <div class="waybill-template-modal__block-title">Медиа файлы</div>
 
               <AttachFileComponent
+                v-if="isEdit || state.documents.length"
                 v-model="state.documents"
                 :editable="isEdit"
               />
+
+              <div v-else class="waybill-template-modal__block-info">
+                Файлы отсутствуют
+              </div>
             </div>
           </div>
 
@@ -29,7 +38,7 @@
             <YTextarea
               v-model="state.description"
               :placeholder
-              :disabled="!isEdit"
+              :readonly="!isEdit"
               class="waybill-template-modal__description minor"
             />
           </div>
@@ -37,7 +46,9 @@
       </div>
     </template>
 
-    <template #bottom> <slot name="bottom" /> </template>
+    <template v-if="$slots['bottom']" #bottom>
+      <slot name="bottom" />
+    </template>
   </ModalRight>
 </template>
 
@@ -72,6 +83,10 @@ const state = reactive<{
   description: '',
   documents: []
 });
+
+const unmountClose = (): void => {
+  emit('unmount-close');
+};
 
 watch(
   [() => state.description, () => state.documents],
@@ -112,6 +127,7 @@ watch(
 }
 
 .waybill-template-modal__content-wrapper {
+  align-self: flex-start;
   padding: 15px;
   border-radius: 5px;
   background-color: var(--blue15);

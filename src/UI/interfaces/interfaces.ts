@@ -18,6 +18,10 @@ export interface IYModal {
   animateType?: string;
 }
 
+export interface IYModalEmit {
+  (e: 'unmount-close'): void;
+}
+
 export interface IModalConfirm extends IYModal {
   confirmLabel?: string;
   cancelLabel?: string;

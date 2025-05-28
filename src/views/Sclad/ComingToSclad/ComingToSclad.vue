@@ -48,7 +48,7 @@
               </template>
             </YButton>
 
-            <YButton class="coming-to-sclad__button">
+            <YButton class="coming-to-sclad__button" @click="handleComing">
               {{ $t('comingToSclad.buttons.parish') }}
             </YButton>
           </div>
@@ -310,6 +310,11 @@
       :data-testid="`ComingToSclad-Modal-UpdateComing${state.key_up_coming}`"
     />
 
+    <ModalComingNew
+      :open="state.isShowComingModal"
+      @unmount-close="unmountCloseComing"
+    />
+
     <Loader v-if="state.loader" data-testid="ComingToSclad-Loader" />
   </div>
 </template>
@@ -328,6 +333,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import ComingToScladTable from '@/components/Sclad/ComingToSclad/ComingToScladTable.vue';
 import useComingToSclad from '@/components/Sclad/ComingToSclad/extensions/use-coming-to-sclad';
 import { printFromHtml } from '@/utils/print/print-from-html';
+import ModalComingNew from '@/components/Sclad/ComingToSclad/ModalComingNew.vue';
 
 const waybillsStore = useWaybillsStore();
 const authStore = useAuthStore();
@@ -365,6 +371,7 @@ const state = reactive({
   bottom: 'auto',
 
   isShowWaybillModal: false,
+  isShowComingModal: false,
 
   detals_order: [],
   span: null,
@@ -405,11 +412,15 @@ const unmountFilter = (value: WaybilTypeComingEnums[]): void => {
   }
 };
 
-const unmountCloseUpComing = () => {
+const unmountCloseUpComing = (): void => {
   state.isShowWaybillModal = false;
 };
 
-const handlePrint = () => {
+const unmountCloseComing = (): void => {
+  state.isShowComingModal = false;
+};
+
+const handlePrint = (): void => {
   printFromHtml('#coming-to-sclad', {
     changesStyles: {
       '.coming-to-sclad__table': {
@@ -417,6 +428,10 @@ const handlePrint = () => {
       }
     }
   });
+};
+
+const handleComing = (): void => {
+  state.isShowComingModal = true;
 };
 
 const unmount_waybill = async res => {

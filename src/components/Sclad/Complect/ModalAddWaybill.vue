@@ -1962,7 +1962,7 @@ import { useCompanyStore } from '@/stores/company';
 import { useAssembleStore } from '@/stores/assemble';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { useMetalworkingStore } from '@/stores/metaloworking';
-import { IModalAddWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
+import { IModalAddNewWaybillProps } from '@/components/Sclad/Complect/interfaces/interfaces';
 import { AssembleFilterTypeIzd } from '@/views/Assembly/interface/assembly';
 import {
   moreMinusNum,
@@ -1986,7 +1986,7 @@ const assembleStore = useAssembleStore();
 const scladStore = useScladStore();
 const metalWorkingStore = useMetalworkingStore();
 
-const props = withDefaults(defineProps<IModalAddWaybillProps>(), {
+const props = withDefaults(defineProps<IModalAddNewWaybillProps>(), {
   type_open: 'see'
 });
 const emit = defineEmits([]);
