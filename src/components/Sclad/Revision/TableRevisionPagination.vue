@@ -113,7 +113,6 @@
             data-testid="TableRevisionPagination-TableData-FactoryNumber"
           >
             {{ item.designation }}
-            <DiscontinuedIcon v-if="item.discontinued" />
           </td>
           <td
             v-if="props.typeObject !== EntityTypes.material"
@@ -132,7 +131,6 @@
             data-testid="TableRevisionPagination-TableData-Designation"
           >
             {{ item.articl || item.designation }}
-            <DiscontinuedIcon v-if="item.discontinued" />
           </td>
           <td
             @click="

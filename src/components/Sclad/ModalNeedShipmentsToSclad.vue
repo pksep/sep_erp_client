@@ -90,6 +90,7 @@
             </td>
             <td data-testid="ModalNeedShipmentsToSclad-Tbody-Td4">
               {{ item.name }}
+              <DiscontinuedIcon v-if="item.discontinued" />
             </td>
             <td
               class="center"
@@ -182,6 +183,7 @@ import { onMounted, reactive } from 'vue';
 import { useScladStore } from '@/stores/sclad';
 import { IModalNeedShipmentsToScladProps } from '@/components/Sclad/interfaces/interfaces';
 import { EntityTypes, IzdType } from '@sep-erp-server/zod-shared';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const scladStore = useScladStore();
 

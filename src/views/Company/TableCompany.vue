@@ -39,7 +39,7 @@
         v-model="state.searchString"
         class="table-company__search"
         :placeholder="`Поиск по ИНН и наименованию`"
-        @input="keySearch"
+        @enter="keySearch"
         show-history
       />
     </template>

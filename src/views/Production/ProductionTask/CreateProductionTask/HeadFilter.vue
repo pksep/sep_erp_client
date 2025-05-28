@@ -59,7 +59,7 @@
     </div>
 
     <ModalShipmentsList
-      :musiltiselect="true"
+      :musilti-select="true"
       :show-product-name="true"
       :show-buyer-name="true"
       :key="state.shipmentsModalKey"
