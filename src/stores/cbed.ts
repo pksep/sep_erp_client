@@ -2,15 +2,18 @@ import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { GetAllCbedData } from '@/stores/interfaces/cbed/interfaces';
 import { showMessage } from '@/utils';
+import { GetIncludeCbedDto } from '@/stores/dto/cbed.dto';
 import {
-  GetIncludeCbedDto,
-  GetOneCbedDto,
-  GetRemainsCbedDto
-} from '@/stores/dto/cbed.dto';
-import {
-  IGetArchiveEntities,
+  CbedPaginationDtoZodType,
+  CbedRecursiveChildrenDtoZodType,
+  GetArchiveDtoZodType,
+  GetDeficitDtoZodType,
+  GetOneCbedDtoZodType,
+  GetRemainsCbedDtoZodType,
   IPaginationReturnData,
-  IzdType
+  IzdType,
+  ModelCbed,
+  UpCreateCbedDtoZodType
 } from '@sep-erp-server/zod-shared';
 import { myQuantityForDeficit } from '@/utils/deficits';
 import { debounce } from 'lodash';
@@ -42,7 +45,7 @@ export const useCbedStore = defineStore('cbed', {
       const drafts = await Reqi(`api/cbed/drafts/${_id}`);
       return drafts;
     },
-    async createNewCbEd(data) {
+    async createNewCbEd(data: UpCreateCbedDtoZodType) {
       const res = await Req(`api/cbed`, {
         method: 'post',
         body: data
@@ -54,7 +57,10 @@ export const useCbedStore = defineStore('cbed', {
 
       return result;
     },
-    async _getAllCbedPagination(data, deleteOlds = false) {
+    async _getAllCbedPagination(
+      data: CbedPaginationDtoZodType,
+      deleteOlds = false
+    ) {
       const res = await Req(`api/cbed/pagination`, {
         method: 'post',
         headers: {
@@ -81,7 +87,7 @@ export const useCbedStore = defineStore('cbed', {
       debouncedFetch(data, deleteOlds);
     },
 
-    async getCbedRemains(data: GetRemainsCbedDto) {
+    async getCbedRemains(data: GetRemainsCbedDtoZodType) {
       const res = await Req(`api/cbed/sclad/remains`, {
         method: 'POST',
         headers: {
@@ -127,7 +133,7 @@ export const useCbedStore = defineStore('cbed', {
       this.addAllCbed(result);
       return result;
     },
-    async getAllCbedArchive(data: IGetArchiveEntities) {
+    async getAllCbedArchive(data: GetArchiveDtoZodType) {
       const res = await Req(`api/cbed/archive/`, {
         method: 'post',
         headers: {
@@ -205,7 +211,7 @@ export const useCbedStore = defineStore('cbed', {
       return result;
     },
 
-    async updateCbed(data) {
+    async updateCbed(data: UpCreateCbedDtoZodType) {
       const res = await Req(`api/cbed/update`, {
         method: 'post',
         body: data
@@ -245,7 +251,7 @@ export const useCbedStore = defineStore('cbed', {
       const result = await res.json();
       return result;
     },
-    async getOneCbEdById(data: GetOneCbedDto) {
+    async getOneCbEdById(data: GetOneCbedDtoZodType) {
       const result = await Reqi(`api/cbed/one`, {
         headers: {
           Accept: 'application/json',
@@ -301,7 +307,7 @@ export const useCbedStore = defineStore('cbed', {
       }
      * @returns
      */
-    async getAllChildrensListCbed(data) {
+    async getAllChildrensListCbed(data: CbedRecursiveChildrenDtoZodType) {
       const res = await Reqi(`api/cbed/graph-childrens`, {
         method: 'POST',
         headers: {
@@ -313,38 +319,11 @@ export const useCbedStore = defineStore('cbed', {
       return res;
     },
 
-    /**
-     * 
-     * @param {*} data : {
-        cbed_id: number;
-        is_appended_materials?: boolean;
-
-        attributes?: string[];
-        attributes_detals?: string[];
-        attributes_materials?: string[];
-
-        includes?: any[];
-        includes_detals?: any[];
-        includes_materials?: any[];
-      }
-     * @returns
-     */
-    async getAllChildrensListCbedGraph(data) {
-      const res = await Reqi(`api/cbed/graph-childrens`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      return res;
-    },
     /**
      * Получаем все дефицитные позиции для Сборок
      * @returns
      */
-    async fetchDeficit(data) {
+    async fetchDeficit(data: GetDeficitDtoZodType) {
       try {
         const result = await Req(`api/cbed/deficits`, {
           method: 'POST',
@@ -399,11 +378,11 @@ export const useCbedStore = defineStore('cbed', {
       this._cbedCount = 0;
       this._cbed = [];
     },
-    addAllCbedPagination(cbed: IPaginationReturnData) {
+    addAllCbedPagination(cbed: IPaginationReturnData<ModelCbed>) {
       this._cbed = this._cbed.concat(cbed.rows);
       this._cbedCount = cbed.count;
     },
-    setCbedPagination(res: IpaginationReturnData) {
+    setCbedPagination(res: IPaginationReturnData<ModelCbed>) {
       this._cbed = res.rows;
       this._cbedCount = res.count;
     },
