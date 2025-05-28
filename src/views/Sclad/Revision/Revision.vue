@@ -21,14 +21,10 @@
       <div class="revision__tables" data-testid="Revision-Div-MainContainer">
         <TableRevisionPagination
           v-if="state.selectItem === 0"
-          @unmount_clear_data="
-            () => {
-              productStore.clearProduct();
-            }
-          "
+          @unmount-clear-data="productStore.clearProduct()"
           @unmount="unmountTable"
-          @unmount_dbl_click="unmountProductTable"
-          @unmount_click="unmountClickTable"
+          @unmount-dbl-click="unmountProductTable"
+          @unmount-click="unmountClickTable"
           :is-type-changed="state.isTypeChanged"
           :search-string-placeholder="'Поиск по обозначению, наименованию и номеру'"
           :type-object="EntityTypes.product"
@@ -40,13 +36,13 @@
         <TableRevisionPagination
           v-if="state.selectItem === 1"
           @unmount="unmountTable"
-          @unmount_clear_data="
+          @unmount-clear-data="
             () => {
               cbedStore.clearAllCbed();
             }
           "
-          @unmount_dbl_click="unmountCbedTable"
-          @unmount_click="unmountClickTable"
+          @unmount-dbl-click="unmountCbedTable"
+          @unmount-click="unmountClickTable"
           :is-type-changed="state.isTypeChanged"
           :search-string-placeholder="'Поиск по обозначению и наименованию'"
           :type-object="EntityTypes.cbed"
@@ -58,15 +54,11 @@
         <TableRevisionPagination
           v-if="state.selectItem === 2"
           @unmount="unmountTable"
-          @unmount_click="unmountClickTable"
-          @unmount_clear_data="
-            () => {
-              detalStore.clearDetal();
-            }
-          "
+          @unmount-click="unmountClickTable"
+          @unmount-clear-data="detalStore.clearDetal()"
+          @unmount-dbl-click="unmountDetalTable"
           :search-string-placeholder="'Поиск по обозначению и наименованию'"
           :is-type-changed="state.isTypeChanged"
-          @unmount_dbl_click="unmountDetalTable"
           :type-object="EntityTypes.detal"
           :total-count="state.allDetalCount"
           :items="state.allDetal"
@@ -76,12 +68,8 @@
         <TableRevisionPagination
           v-if="state.selectItem === 3"
           @unmount="unmountTable"
-          @unmount_click="unmountClickTable"
-          @unmount_clear_data="
-            () => {
-              materialStore.clearMaterial();
-            }
-          "
+          @unmount-click="unmountClickTable"
+          @unmount-clear-data="materialStore.clearMaterial()"
           :is-type-changed="state.isTypeChanged"
           :search-string-placeholder="'Поиск по наименованию'"
           :type-object="EntityTypes.material"
@@ -100,6 +88,7 @@
         />
         <TableHistoryRevision
           v-else
+          ref="tableRevisionRef"
           :selected-item-name="state.selectedItemName"
           :type-object="state.typeObject"
           data-testid="Revision-TableRevision"
@@ -200,13 +189,13 @@ const unmountCbedTable = async (data: any): Promise<void> => {
 };
 
 const unmountClickTable = async (data: any): Promise<void> => {
-  if (state.selectedObjectId === data.item.id) {
+  if (state.selectedObjectId === data.id) {
     state.selectedObjectId = null;
     state.selectedItemName = '';
     await tableRevisionRef.value.clearAllData();
   } else {
-    state.selectedObjectId = data?.item?.id;
-    state.selectedItemName = data?.item?.name;
+    state.selectedObjectId = data?.id;
+    state.selectedItemName = data?.name;
   }
 };
 

@@ -71,31 +71,19 @@
           :key="item.id"
           class="td-row"
           :data-testid="`TableRevisionPagination-TableRow-Item${item.id}`"
+          :type="state.selected?.id === item.id && state.isActive && 'selected'"
         >
           <YTableTd
             v-if="props.typeObject === EntityTypes.material"
-            @click="
-              e =>
-                setObjectDblClick(item, (e.target as HTMLElement).parentElement)
-            "
+            @click="setObjectDblClick(item)"
             data-testid="TableRevisionPagination-TableData-Type"
           >
             {{ item?.material?.name }}
           </YTableTd>
           <YTableTd
             v-if="props.typeObject === EntityTypes.product"
-            @click="
-              e => {
-                clickItem({
-                  item,
-                  e: (e.target as HTMLElement).parentElement
-                });
-              }
-            "
-            @dblclick="
-              e =>
-                setObjectDblClick(item, (e.target as HTMLElement).parentElement)
-            "
+            @click="clickItem(item)"
+            @dblclick.stop="setObjectDblClick(item)"
             data-testid="TableRevisionPagination-TableData-FactoryNumber"
           >
             {{ item.designation }}
@@ -103,38 +91,14 @@
           </YTableTd>
           <YTableTd
             v-if="props.typeObject !== EntityTypes.material"
-            @click="
-              e => {
-                clickItem({
-                  item,
-                  e: (e.target as HTMLElement).parentElement
-                });
-              }
-            "
-            @dblclick="
-              e =>
-                setObjectDblClick(item, (e.target as HTMLElement).parentElement)
-            "
+            @click="clickItem(item)"
+            @dblclick="setObjectDblClick(item)"
             data-testid="TableRevisionPagination-TableData-Designation"
           >
             {{ item.articl || item.designation }}
             <DiscontinuedIcon v-if="item.discontinued" />
           </YTableTd>
-          <YTableTd
-            @click="
-              e => {
-                clickItem({
-                  item,
-                  e: (e.target as HTMLElement).parentElement
-                });
-              }
-            "
-            @dblclick="
-              e =>
-                setObjectDblClick(item, (e.target as HTMLElement).parentElement)
-            "
-            data-testid="TableRevisionPagination-TableData-Name"
-          >
+          <YTableTd data-testid="TableRevisionPagination-TableData-Name">
             {{ item.name }}
             <AttentionIcon v-if="item.attention" />
             <DiscontinuedIcon v-if="item.discontinued" />
@@ -155,46 +119,54 @@
               :min="0"
               :model-value="item.quantity"
               @update:model-value="(val: number) => (state.tempQuantity = val)"
-              @keyup.enter="
-                updateQuantity(props.typeObject, state.tempQuantity)
-              "
+              @keyup.enter="updateQuantity(item, state.tempQuantity)"
             />
           </YTableTd>
         </YTableRowNew>
       </template>
     </YTableNew>
-    <YDialog open width="492px" class="table__revision-table__dialog">
+    <YDialog
+      :open="state.openDialog"
+      @close="state.openDialog = false"
+      width="492px"
+      class="table__revision-table__dialog"
+    >
       <h3 class="table__revision-table__dialog-title">Изменение количества</h3>
       <p class="table__revision-table__dialog-paragraph">
         Изменить количество на {{ state.tempQuantity }}?
       </p>
       <div class="table__revision-table__dialog-buttons">
-        <YButton type="secondary" size="small">Нет</YButton>
-        <YButton type="primary" size="small">Да</YButton>
+        <YButton type="secondary" size="small" @click="state.openDialog = false"
+          >Нет</YButton
+        >
+        <YButton type="primary" size="small" @click="unmountPrompt">Да</YButton>
       </div>
     </YDialog>
   </div>
 </template>
 <script setup lang="ts">
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
-import useRevisionTable from '@/extensions/use-revision-table';
 import { reactive, onMounted, computed, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { ITableRevisionPaginationProps } from '@/components/Sclad/Revision/interfaces/interfaces';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 import { handleScroll } from '@/utils/pagination';
 import { useMaterialStore } from '@/stores/material';
 import { useCbedStore } from '@/stores/cbed';
 import { useProductStore } from '@/stores/product';
 import { useDetalStore } from '@/stores/detal';
+import useRevisionTable from '@/extensions/use-revision-table';
 import { useRoute } from 'vue-router';
-import { GetRemainsDto } from '@/stores/dto/sclad/get-remains.dto';
+import { toPascalCase } from '@/utils';
 import { transformToClasses } from '@/utils/translate';
 import { revisionTableItems } from './revision-items';
-import { toPascalCase } from '@/utils';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import AttentionIcon from '@/UI/AttentionIcon.vue';
+
+import { EntityTypes } from '@sep-erp-server/zod-shared';
+import type { GetRemainsDto } from '@/stores/dto/sclad/get-remains.dto';
+import type {
+  ITableRevisionPaginationProps,
+  IRevisionEmits
+} from '@/components/Sclad/Revision/interfaces/interfaces';
 
 const route = useRoute();
 
@@ -209,20 +181,15 @@ const props = withDefaults(defineProps<ITableRevisionPaginationProps>(), {
   items: () => [],
   isTypeChanged: true
 });
-const emit = defineEmits([
-  'unmount_click',
-  'unmount',
-  'unmount_dbl_click',
-  'unmount_clear_data'
-]);
+const emit = defineEmits<IRevisionEmits>();
 
 const state = reactive({
   isScrolling: false,
-  tr: null,
-  updateQuantity: null,
+  openDialog: false,
+  isActive: false,
+  updateQuantity: 0,
   tempQuantity: 0,
   selected: null,
-  typeObject: null,
   page: 0,
   loader: false,
   revisionTableItems,
@@ -232,7 +199,7 @@ const state = reactive({
   )
 });
 
-const { updateQuantity } = useRevisionTable(state, emit);
+const { updateQuantity, unmountPrompt } = useRevisionTable(state, emit);
 
 watch(
   () => props.typeObject,
@@ -245,19 +212,21 @@ watch(
 const clearPaginationData = () => {
   state.page = 0;
   state.searchString = '';
-  emit('unmount_clear_data');
+  emit('unmount-clear-data');
 };
 
 const clickItem = data => {
-  state.tr = eSelectSpan(state.tr, data.e);
-  emit('unmount_click', data);
+  if (!data.id) return false;
+  state.selected = data;
+  state.isActive = !state.isActive;
+  emit('unmount-click', data);
 };
 
-const setObjectDblClick = async (item, e) => {
-  state.selected = item;
-  state.tr = eSelectSpan(state.tr, e);
+const setObjectDblClick = (item): void | false => {
   if (!item.id) return false;
-  emit('unmount_dbl_click', item);
+  state.selected = item;
+  state.isActive = !state.isActive;
+  emit('unmount-dbl-click', item);
 };
 
 const keySearch = async str => {
@@ -309,8 +278,7 @@ const callPagination = event => {
 
 onMounted(async () => {
   let entityId = null;
-  emit('unmount_clear_data');
-  state.typeObject = props.typeObject;
+  emit('unmount-clear-data');
   if (
     route.params.entityId !== 'null' &&
     route.params.entityType === props.typeObject &&

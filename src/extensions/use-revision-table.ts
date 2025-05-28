@@ -1,31 +1,32 @@
 import { isNaN } from 'lodash';
-import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 
 const revisionTable = (state, emit) => {
-  const unmount_prompt = async val => {
-    state.keyPromptModal = null;
-    if (!val || !state.type_object) return false;
+  const unmountPrompt = (): void | false => {
+    if (!state.typeObject) return false;
 
     const data = {
-      new_kolvo: state.update_kolvo,
+      new_kolvo: state.updateQuantity,
       id_object: state.selected.id,
-      type_object: state.type_object
+      type_object: state.typeObject
     };
-    state.selected.update_kolvo = state.update_kolvo;
+    state.selected = {
+      update_kolvo: state.updateQuantity
+    };
     emit('unmount', data);
+    state.openDialog = false;
   };
 
-  const updateQuantity = (entity: any, input: number): void => {
-        console.log('get-a-input',input)
+  const updateQuantity = (entity: ModelRevision, input: number): void => {
     let newCount = input;
+    state.openDialog = true;
 
     if (isNaN(newCount)) {
       newCount = 0;
       return showMessage('', 'Неверно переданы параметры', 'e');
     }
 
-    if (newCount < entity?.inKit) {
+    if (newCount < entity?.in_kit) {
       return showMessage(
         '',
         'Остаток на складе не может быть меньше кол-ва в наборах',
@@ -34,9 +35,9 @@ const revisionTable = (state, emit) => {
     }
 
     state.selected = entity;
-    state.updateCount = newCount;
+    state.updateQuantity = Number(newCount);
   };
-  return { updateQuantity, unmount_prompt };
+  return { updateQuantity, unmountPrompt };
 };
 
 export default revisionTable;
