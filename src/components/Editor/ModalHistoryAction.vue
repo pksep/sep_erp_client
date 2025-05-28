@@ -11,9 +11,32 @@
     >
       История изменений
     </h3>
-    <div v-if="props.name" class="modal-history-action__information">
+    <div
+      v-if="typeof props.name === 'string'"
+      class="modal-history-action__information"
+    >
       <span class="modal-history-action__information-title">
-        {{ props?.name }}
+        {{ props.name }}
+      </span>
+    </div>
+    <div
+      class="modal-history-action__information"
+      v-else-if="Boolean(props.name)"
+      v-for="(name, inx) of props.name"
+      :key="name.key"
+      :data-testid="`${props.dataTestid}-Information${inx}`"
+    >
+      <span
+        class="modal-history-action__information-title"
+        :data-testid="`${props.dataTestid}-Information-Title${inx}`"
+      >
+        {{ name.key }}
+      </span>
+      <span
+        class="modal-history-action__information-text"
+        :data-testid="`${props.dataTestid}-Information-Text${inx}`"
+      >
+        {{ name.value }}
       </span>
     </div>
 
@@ -136,7 +159,9 @@ const fetchActions = async () => {
 
 const closeModal = () => {
   state.openModal = false;
-  emits('close');
+  setTimeout(() => {
+    emits('close');
+  }, 100);
 };
 
 const parseDateHandle = str => {

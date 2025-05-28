@@ -27,6 +27,7 @@
         class="user-table-list-new__search"
         placeholder="Поиск по табельному номеру или ФИО"
         show-history
+        @enter="handleSearch"
       />
     </template>
 
@@ -96,12 +97,9 @@ const unmountsChooseUser = (id: number): void => {
   emit('unmount-choose', id);
 };
 
-watch(
-  () => state.searchStr,
-  newValue => {
-    emit('unmount-search', newValue);
-  }
-);
+const handleSearch = (newValue: string) => {
+  emit('unmount-search', newValue);
+};
 
 watch(
   () => props.selectId,
