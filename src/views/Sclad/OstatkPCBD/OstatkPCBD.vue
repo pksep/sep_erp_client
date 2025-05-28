@@ -25,7 +25,9 @@
               productStore.clearProduct();
             }
           "
-          @dblclick-item="infoModalProduct"
+          @dblclick-item="
+            (id: number) => openinfoModal(id, EntityTypes.product)
+          "
           data-testid="OstatkPCBD-Product"
         />
         <OstatkiPCBDTable
@@ -48,7 +50,7 @@
               cbedStore.clearAllCbed();
             }
           "
-          @dblclick-item="infoModalCbed"
+          @dblclick-item="(id: number) => openinfoModal(id, EntityTypes.cbed)"
           data-testid="OstatkPCBD-Cbed"
         />
         <OstatkiPCBDTable
@@ -71,7 +73,7 @@
               detalStore.clearDetal();
             }
           "
-          @dblclick-item="infoDetal"
+          @dblclick-item="(id: number) => openinfoModal(id, EntityTypes.detal)"
           data-testid="OstatkPCBD-Detal"
         />
       </section>
@@ -110,6 +112,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
+import { EntityTypes } from '@sep-erp-server/zod-shared';
 
 const cbedStore = useCbedStore();
 const productStore = useProductStore();
@@ -148,22 +151,10 @@ const state = reactive({
   )
 });
 
-const infoModalCbed = (id: number): false | void => {
+const openinfoModal = (id: number, entity: EntityTypes): false | void => {
   if (!id) return false;
-  state.parameters.cbed = id;
-  state.show.cbed = true;
-};
-
-const infoModalProduct = (id: number): false | void => {
-  if (!id) return false;
-  state.parameters.product = id;
-  state.show.product = true;
-};
-
-const infoDetal = (id: number): false | void => {
-  if (!id) return false;
-  state.parameters.detal = id;
-  state.show.detal = true;
+  state.parameters[entity] = id;
+  state.show[entity] = true;
 };
 
 const useSet = ({ entity, isActive }) => {
