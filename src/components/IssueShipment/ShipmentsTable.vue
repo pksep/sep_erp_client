@@ -699,7 +699,7 @@ const keySearch = async (str: string): Promise<void> => {
 
 const handleActiveShipment = (shipment: ModelShipments): void => {
   if (props.deleteIcon) return;
-  if (props.enableSelecting && shipment.status !== 'Отгружено') {
+  if (props.enableSelecting) {
     checkShipments(shipment);
   } else {
     if (state.activedShipment === shipment) {
@@ -838,6 +838,10 @@ const isChecked = (id: number) =>
 const checkShipments = (shipment: ModelShipments) => {
   if (props.deleteIcon) {
     emit('delete', shipment);
+    return;
+  }
+
+  if (shipment.status === 'Отгружено') {
     return;
   }
 
