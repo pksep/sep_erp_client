@@ -38,6 +38,7 @@ export interface IButtonSaveAndCancelProps extends IDataTestidProp {
   name?: string;
   action?: ActionsEnum;
   parentId?: number;
+  id?: string;
 }
 
 export interface IModalHistoryActionName {

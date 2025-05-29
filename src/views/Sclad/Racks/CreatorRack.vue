@@ -1,5 +1,9 @@
 <template>
-  <BasePage :data-testid="props.dataTestid" class="racks-creator">
+  <BasePage
+    :data-testid="props.dataTestid"
+    class="racks-creator"
+    id="racks-creator"
+  >
     <template #title>
       {{ props.title }}
       <template v-if="props.type === ActionsEnum.update">
@@ -139,6 +143,7 @@
       <ButtonSaveAndCancel
         :type="ActionEntityTypes.rack"
         :action="props.type"
+        id="editor-buttons"
         :data-testid="`${props.dataTestid}-EditorButtons`"
         exit-path="/racks"
         @print="printRack"
@@ -151,7 +156,8 @@
 <script setup lang="ts">
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useRackStore } from '@/stores/rack';
-import { reactive, watch, onBeforeMount, computed } from 'vue';
+import { reactive, watch, onBeforeMount, computed, nextTick } from 'vue';
+import print from 'print-js';
 import { returnEmptyShelf } from '@/views/Sclad/Racks/ts/defaultData';
 import { generateShelfArray } from '@/views/Sclad/Racks/ts/';
 import { showMessage } from '@/utils';
@@ -289,7 +295,16 @@ const createRack = async () => {
 };
 
 const printRack = (): void => {
-  state.isPrint = true;
+  nextTick(() => {
+    print({
+      printable: 'racks-creator',
+      type: 'html',
+      targetStyles: ['*'],
+      documentTitle: props.title,
+      ignoreElements: ['editor-buttons'],
+      font_size: '10pt'
+    });
+  });
 };
 
 onBeforeMount(async () => {

@@ -1,5 +1,5 @@
 <template>
-  <div class="editor-buttons" :data-testid="props.dataTestid">
+  <div class="editor-buttons" :data-testid="props.dataTestid" :id="props.id">
     <div
       class="editor-button__center"
       :data-testid="`${props.dataTestid}-ButtonsCenter`"
