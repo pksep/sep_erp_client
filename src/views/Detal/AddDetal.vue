@@ -76,12 +76,10 @@ const saveDetal = async (
   if (state.zag.zam) detalFormData.append('mat_zag_zam', state.zag.zam.id);
   const res = await detalStore.createNewDetal(detalFormData);
   if (res) {
+    router.push({
+      path: `/detal/edit/false/${res.id}`
+    });
     done();
-    setTimeout(() => {
-      router.push({
-        path: `/detal/edit/false/${res.id}`
-      });
-    }, 1000);
   }
 };
 
