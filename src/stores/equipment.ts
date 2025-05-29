@@ -1,5 +1,14 @@
 import Req from '@/utils/req';
-import { IGetArchiveEntities, sortState } from '@sep-erp-server/zod-shared';
+import {
+  CheckNameUniqueEquipmentDtoZodType,
+  CreateEquipmentDtoType,
+  CreateEquipmentTypeDtoType,
+  EquipmentPaginationDtoType,
+  IGetArchiveEntities,
+  sortState,
+  UpdateEquipmentDtoType,
+  UpdateEquipmentTypeDtoType
+} from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
 
@@ -33,7 +42,7 @@ export const useEquipmentStore = defineStore('equipment', {
     equipment: state => state._equipment
   },
   actions: {
-    async fetchEquipmentTypePagination(data) {
+    async fetchEquipmentTypePagination(data: EquipmentPaginationDtoType) {
       const res = await Req(`api/equipment/pagination/type`, {
         method: 'post',
         headers: {
@@ -51,7 +60,9 @@ export const useEquipmentStore = defineStore('equipment', {
         this.pushAllEquipmentTypePagination(result);
       }
     },
-    async checkNameExisting(data): Promise<number> {
+    async checkNameExisting(
+      data: CheckNameUniqueEquipmentDtoZodType
+    ): Promise<number> {
       const res = await Req(`api/equipment/name/unique`, {
         method: 'post',
         headers: {
@@ -64,7 +75,7 @@ export const useEquipmentStore = defineStore('equipment', {
 
       return result;
     },
-    async fetchEquipmentSubtypePagination(data) {
+    async fetchEquipmentSubtypePagination(data: EquipmentPaginationDtoType) {
       const res = await Req(`api/equipment/pagination/subtype`, {
         method: 'post',
         headers: {
@@ -97,7 +108,7 @@ export const useEquipmentStore = defineStore('equipment', {
       return await res.json();
     },
 
-    async fetchEquipmentPagination(data) {
+    async fetchEquipmentPagination(data: EquipmentPaginationDtoType) {
       const res = await Req(`api/equipment/pagination/equipment`, {
         method: 'post',
         headers: {
@@ -147,7 +158,7 @@ export const useEquipmentStore = defineStore('equipment', {
       this.removeEquipmentTyp(id);
       return res.ok;
     },
-    async updateEquipmentType(data) {
+    async updateEquipmentType(data: UpdateEquipmentTypeDtoType) {
       const res = await Req(`api/equipment/update`, {
         method: 'post',
         headers: {
@@ -164,7 +175,7 @@ export const useEquipmentStore = defineStore('equipment', {
       this.fetchAllEquipmentType();
     },
 
-    async createEquipmentPT(data) {
+    async createEquipmentPT(data: CreateEquipmentTypeDtoType) {
       const res = await Req(`api/equipment/pt`, {
         method: 'post',
         headers: {
@@ -190,7 +201,9 @@ export const useEquipmentStore = defineStore('equipment', {
       this.removeEquipmentPType(id);
       return res.ok;
     },
-    async updateEquipmentPType(data): Promise<void> {
+    async updateEquipmentPType(
+      data: UpdateEquipmentTypeDtoType
+    ): Promise<void> {
       const res = await Req(`api/equipment/pt/update`, {
         method: 'post',
         headers: {
@@ -232,7 +245,7 @@ export const useEquipmentStore = defineStore('equipment', {
       const result = await res.json();
       this.pushAllEquipmentsPT(result);
     },
-    async createEquipment(data) {
+    async createEquipment(data: CreateEquipmentDtoType) {
       const res = await Req(`api/equipment/eq`, {
         method: 'post',
         body: data
@@ -270,7 +283,7 @@ export const useEquipmentStore = defineStore('equipment', {
       this.pushAllEquipment(result);
       return result;
     },
-    async updateEquipment(data) {
+    async updateEquipment(data: UpdateEquipmentDtoType) {
       const res = await Req(`api/equipment/eq/update`, {
         method: 'post',
         body: data

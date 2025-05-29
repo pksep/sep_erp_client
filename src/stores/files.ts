@@ -2,6 +2,13 @@ import { IFile } from '@/stores/interfaces/files';
 import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 import { debounce } from 'lodash';
+import {
+  ChangeTypeDtoType,
+  CreateArrDocumentsDtoType,
+  QueryPaginationDtoType,
+  SetDetalForDocumentDtoType,
+  UpdateDocumentDtoType
+} from '@sep-erp-server/zod-shared';
 
 let debouncedFetch = null;
 
@@ -17,7 +24,7 @@ export const useFilesStore = defineStore('files', {
     getOneSelectedFile: state => state._oneSelectedFile
   },
   actions: {
-    async _fetchFilesByParams(data) {
+    async _fetchFilesByParams(data: QueryPaginationDtoType) {
       const res = await Req(`api/documents/param`, {
         method: 'POST',
         headers: {
@@ -63,7 +70,7 @@ export const useFilesStore = defineStore('files', {
       return await res.json();
     },
 
-    async pushDocuments(data): Promise<IFile[]> {
+    async pushDocuments(data: CreateArrDocumentsDtoType): Promise<IFile[]> {
       const res = await Req(`api/documents/add`, {
         method: 'post',
         body: data
@@ -100,17 +107,14 @@ export const useFilesStore = defineStore('files', {
       return result;
     },
 
-    async checkedType({ id, type }) {
+    async checkedType(data: ChangeTypeDtoType) {
       const res = await Req(`api/documents/editype`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          id,
-          type
-        })
+        body: JSON.stringify(data)
       });
 
       if (!res.ok)
@@ -122,7 +126,7 @@ export const useFilesStore = defineStore('files', {
       return { type: 's', message: 'Тип успешно изменен' };
     },
 
-    async updateDataFile(data) {
+    async updateDataFile(data: UpdateDocumentDtoType) {
       const res = await Req(`api/documents/update`, {
         method: 'post',
         headers: {
@@ -144,7 +148,7 @@ export const useFilesStore = defineStore('files', {
       return updatedFile;
     },
 
-    async setDetalForFile(data) {
+    async setDetalForFile(data: SetDetalForDocumentDtoType) {
       await Req(`api/documents/setdetal/`, {
         headers: {
           'Content-Type': 'application/json'
