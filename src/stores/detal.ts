@@ -2,27 +2,23 @@ import Req from '@/utils/req';
 import { checlMinusTd } from '@/workers';
 import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import { GetOneDetalDto, GetRemainsDetalDto } from '@/stores/dto/detal.dto';
 import {
+  AddFileToDetalDtoZodType,
+  DetalPaginationDtoType,
+  GetDetalDeficitDtoType,
+  GetIncludeDetalDtoType,
+  GetOneDetalDtoType,
+  GetRemainsDetalDtoType,
   IGetArchiveEntities,
   IzdType,
-  sortState
+  sortState,
+  UpCreateDetalDtoType
 } from '@sep-erp-server/zod-shared';
 import { myQuantityForDeficit } from '@/utils/deficits';
 import { showMessage } from '@/utils';
 import { debounce } from 'lodash';
 
 let debouncedFetch = null;
-
-export interface IGetAllDetalPagination {
-  isSortedByAttention: boolean;
-  isSortedByDate: boolean;
-  isSortedByOwn: boolean;
-  listCbed: string;
-  listDetal: string;
-  page: number;
-  searchString: string;
-}
 
 const defaultState = {
   _detal: [],
@@ -46,7 +42,7 @@ export const useDetalStore = defineStore('detal', {
   },
   actions: {
     async _getAllDetalPagination(
-      data: IGetAllDetalPagination,
+      data: DetalPaginationDtoType,
       deleteOlds = false
     ): Promise<boolean> {
       const res = await Req(`api/detal/pagination`, {
@@ -88,7 +84,7 @@ export const useDetalStore = defineStore('detal', {
       const result = await res.json();
       return result;
     },
-    async getDetalRemains(data: GetRemainsDetalDto) {
+    async getDetalRemains(data: GetRemainsDetalDtoType) {
       const res = await Req(`api/detal/sclad/remains`, {
         method: 'POST',
         headers: {
@@ -132,7 +128,7 @@ export const useDetalStore = defineStore('detal', {
      * @example {includes: ['documents'], id}
      * @returns
      */
-    async fetchIncludesDetal(data) {
+    async fetchIncludesDetal(data: GetIncludeDetalDtoType & { id: number }) {
       const res = await Req(`api/detal/getinclude/${data.id}`, {
         method: 'post',
         headers: {
@@ -160,7 +156,7 @@ export const useDetalStore = defineStore('detal', {
       const result = res.json();
       return result;
     },
-    async createNewDetal(data) {
+    async createNewDetal(data: UpCreateDetalDtoType) {
       const res = await Req(`api/detal`, {
         method: 'post',
         body: data
@@ -188,7 +184,7 @@ export const useDetalStore = defineStore('detal', {
       this.deleteDetalById(id);
       return result;
     },
-    async fetchUpdateDetal(data) {
+    async fetchUpdateDetal(data: UpCreateDetalDtoType) {
       const res = await Req(`api/detal/update`, {
         method: 'post',
         body: data
@@ -241,7 +237,7 @@ export const useDetalStore = defineStore('detal', {
       const result = await res.json();
       return result;
     },
-    async getOneDetal(data: GetOneDetalDto) {
+    async getOneDetal(data: GetOneDetalDtoType) {
       const result = await Reqi(`api/detal/one`, {
         headers: {
           Accept: 'application/json',
@@ -275,7 +271,7 @@ export const useDetalStore = defineStore('detal', {
       const result = await res.json();
       return result;
     },
-    async fetchAddFilesForDetal(data) {
+    async fetchAddFilesForDetal(data: AddFileToDetalDtoZodType) {
       const res = await Req(`api/detal/file`, {
         headers: {
           Accept: 'application/json',
@@ -298,7 +294,7 @@ export const useDetalStore = defineStore('detal', {
      * Получаем все дефицитные позиции для Сборок
      * @returns
      */
-    async fetchDeficit(data) {
+    async fetchDeficit(data: GetDetalDeficitDtoType) {
       try {
         const result = await Req(`api/detal/deficits`, {
           method: 'POST',
