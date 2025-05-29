@@ -172,8 +172,8 @@ export default {
   },
   entityNames: {
     all: 'Все',
-    [ActionEntityTypes.product]: 'Изделие',
-    [ActionEntityTypes.cbed]: 'Сборочная единица',
+    [ActionEntityTypes.product]: 'Изд.',
+    [ActionEntityTypes.cbed]: 'Сб.',
     [ActionEntityTypes.rack]: 'Стеллаж',
     [ActionEntityTypes.tools]: 'Инструменты',
     [ActionEntityTypes.shcomplit]: 'Отгрузка покупателю',
