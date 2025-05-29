@@ -67,7 +67,9 @@
             >
 
             <YCheckbox
-              :disabled="!hasAccess || (!isEdit && !isCreated)"
+              :disabled="
+                !hasAccess || (!isEdit && !isCreated) || user.rolesId !== 1
+              "
               v-model="user.remote_work"
               class="users-block__checkbox"
               data-testId="UsersBlock-Block-1-Header-Attr-Label-Checkbox"
