@@ -3,6 +3,8 @@
     v-bind="props"
     class="waybill-template-modal"
     @unmount-close="unmountClose"
+    @unmount-unmounted="unmountUnmounted"
+    @unmount-end-animation="unmountEndAnimation"
   >
     <template v-if="$slots['title']" #title> <slot name="title" /> </template>
 
@@ -86,6 +88,14 @@ const state = reactive<{
 
 const unmountClose = (): void => {
   emit('unmount-close');
+};
+
+const unmountUnmounted = (): void => {
+  emit('unmount-unmounted');
+};
+
+const unmountEndAnimation = (): void => {
+  emit('unmount-end-animation');
 };
 
 watch(

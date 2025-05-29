@@ -6,6 +6,8 @@
     width="1255px"
     is-edit
     @unmount-close="unmountClose"
+    @unmount-unmounted="unmountUnmounted"
+    @unmount-end-animation="unmountEndAnimation"
   >
     <template #title>Создать приход</template>
 
@@ -39,6 +41,14 @@ const state = reactive<{
 
 const unmountClose = (): void => {
   emit('unmount-close');
+};
+
+const unmountUnmounted = (): void => {
+  emit('unmount-unmounted');
+};
+
+const unmountEndAnimation = (): void => {
+  emit('unmount-end-animation');
 };
 </script>
 

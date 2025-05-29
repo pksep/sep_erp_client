@@ -3,6 +3,8 @@
     class="modal-right right-menu-modal"
     v-bind="props"
     @close="$emit('unmount-close')"
+    @unmounted="$emit('unmount-unmounted')"
+    @end-animation="$emit('unmount-end-animation')"
   >
     <div class="modal-right__content">
       <div class="modal-right__main" :class="classMain">
@@ -35,6 +37,8 @@ const props = withDefaults(defineProps<IYModal>(), {
 });
 const emit = defineEmits<{
   (e: 'unmount-close'): void;
+  (e: 'unmount-unmounted'): void;
+  (e: 'unmount-end-animation'): void;
 }>();
 
 const state = reactive<{

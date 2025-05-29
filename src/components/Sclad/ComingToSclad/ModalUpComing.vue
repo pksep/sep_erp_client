@@ -148,32 +148,23 @@ const handlePrint = (): void => {
  */
 const handleSave = async (): Promise<void> => {
   state.loader = true;
-  const resDocuments = await saveDocuments();
   const resWaybill = await updateWaybill();
   state.loader = false;
 
-  showResMessage(resDocuments, resWaybill);
+  showResMessage(resWaybill);
 
   emit('unmount-close');
 };
 
-const showResMessage = (documents: null | void, waybill: null | void): void => {
+const showResMessage = (waybill: null | void): void => {
   let error = '';
-  if (documents === null && waybill === null) {
-    showMessage('', 'Ошибка сохранения данных', 'e');
-    return;
-  }
-
-  if (documents === null) {
-    error = 'Ошибка сохранения документов';
-  }
 
   if (waybill === null) {
     error = 'Ошибка сохраения накладной';
   }
 
   if (error) {
-    showMessage('', error, 'w');
+    showMessage('', error, 'e');
     return;
   }
 
@@ -181,36 +172,25 @@ const showResMessage = (documents: null | void, waybill: null | void): void => {
 };
 
 /**
- * Сохраняет выбранные документы для данной накладной
- */
-const saveDocuments = async (): Promise<void | null> => {
-  // Если не было изменений в файлах, то не отправляем запрос
-
-  if (isEqual(state.oldDocuments, state.documents)) return;
-
-  const documentsId = state.documents.map(document => document.id);
-
-  const res = await waybillsStore.fetchAttachFileToWaybill({
-    waybillId: state.waybill.id,
-    documentsId
-  });
-
-  if (res !== null) {
-    state.waybill.documents = state.documents;
-    waybillsStore.updateWaybill(state.waybill);
-  }
-
-  return res;
-};
-
-/**
  * Обновляет накладную
  * в частности описание
  */
 const updateWaybill = async (): Promise<void | null> => {
+  let documentsIds: number[] | undefined = undefined;
+
+  console.log(
+    state.oldDocuments,
+    state.documents,
+    isEqual(state.oldDocuments, state.documents)
+  );
+
+  if (!isEqual(state.oldDocuments, state.documents))
+    documentsIds = state.documents.map(document => document.id);
+
   const res = await waybillsStore.fetchUpdateWaybill({
     waybillId: state.waybill.id,
-    description: state.description
+    description: state.description,
+    documentsIds
   });
 
   if (res === null) return null;

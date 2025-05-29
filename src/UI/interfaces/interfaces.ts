@@ -20,6 +20,8 @@ export interface IYModal {
 
 export interface IYModalEmit {
   (e: 'unmount-close'): void;
+  (e: 'unmount-unmounted'): void;
+  (e: 'unmount-end-animation'): void;
 }
 
 export interface IModalConfirm extends IYModal {

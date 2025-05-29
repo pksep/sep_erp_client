@@ -1,7 +1,7 @@
 <template>
   <BaseModal class="modal-coming" v-bind="props" @unmount-close="unmountClose">
     <Transition name="modal-coming-main">
-      <div v-if="!state.isShowWaybill" class="modal-coming__main">
+      <div v-if="state.isShowSelection" class="modal-coming__main">
         <YCard class="modal-coming__card" @click="handleChoose">
           Металлообработка
         </YCard>
@@ -17,6 +17,7 @@
     <ModalAddNewWaybill
       :open="state.isShowWaybill"
       @unmount-close="unmountCloseWaybill"
+      @unmount-end-animation="unmountEndAnimationModal"
     />
   </BaseModal>
 </template>
@@ -39,8 +40,10 @@ const emit = defineEmits<IModalComingNewEmit>();
 
 const state = reactive<{
   isShowWaybill: boolean;
+  isShowSelection: boolean;
 }>({
-  isShowWaybill: false
+  isShowWaybill: false,
+  isShowSelection: true
 });
 
 const unmountClose = (): void => {
@@ -51,7 +54,12 @@ const unmountCloseWaybill = (): void => {
   state.isShowWaybill = false;
 };
 
+const unmountEndAnimationModal = (): void => {
+  state.isShowSelection = true;
+};
+
 const handleChoose = (): void => {
+  state.isShowSelection = false;
   state.isShowWaybill = true;
 };
 </script>

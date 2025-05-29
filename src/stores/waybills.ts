@@ -65,6 +65,7 @@ export const useWaybillsStore = defineStore('waybills', {
       description?: string;
       productList?: IProductList[];
       typeComing?: WaybilTypeComingEnums;
+      documentsIds?: number[];
     }): Promise<ModelWaybill | null> {
       {
         const res = await Req('api/waybill/update', {
@@ -84,25 +85,6 @@ export const useWaybillsStore = defineStore('waybills', {
 
         return result;
       }
-    },
-
-    /**
-     * ! Добавить типизацию после публикации zod AttachFileToWaybillDto
-     */
-    async fetchAttachFileToWaybill(dto: {
-      waybillId: number;
-      documentsId: number[];
-    }): Promise<void | null> {
-      const result = await Req(`api/waybill/attachFile`, {
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        method: 'POST',
-        body: JSON.stringify(dto)
-      });
-
-      if (!result.ok) return null;
     },
 
     async getWaybillByStockOrder({ stock_order_id, stock_type }) {
