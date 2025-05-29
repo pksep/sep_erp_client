@@ -24,6 +24,11 @@ export interface IYModalEmit {
   (e: 'unmount-end-animation'): void;
 }
 
+export interface ITableEmit {
+  (e: 'unmount-scroll', event: Event): void;
+  (e: 'unmount-search', value: string): void;
+}
+
 export interface IModalConfirm extends IYModal {
   confirmLabel?: string;
   cancelLabel?: string;

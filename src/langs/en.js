@@ -1,6 +1,7 @@
 import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
+  EntityTypes,
   EnumRequisitesUserType
 } from '@sep-erp-server/zod-shared';
 
@@ -327,5 +328,11 @@ export default {
       print: 'Print',
       parish: 'Create a parish'
     }
+  },
+  entityType: {
+    [EntityTypes.cbed]: 'Assembly',
+    [EntityTypes.detal]: 'Detal',
+    [EntityTypes.material]: 'Material',
+    [EntityTypes.product]: 'Product'
   }
 };

@@ -8,35 +8,166 @@
     @unmount-close="unmountClose"
     @unmount-unmounted="unmountUnmounted"
     @unmount-end-animation="unmountEndAnimation"
+    @unmount-description="unmountDescription"
+    @unmount-documents="unmountDocuments"
   >
     <template #title>Создать приход</template>
 
-    <template #default> test </template>
+    <template #default>
+      <div class="modal-add-new-waybill__main">
+        <p class="modal-add-new-waybill__provider-label">
+          <span class="modal-add-new-waybill__provider-title">
+            Поставщик:
+          </span>
+
+          <span class="modal-add-new-waybill__provider">
+            [Тип поставщика]
+          </span>
+        </p>
+
+        <div class="modal-add-new-waybill__table-wrapper">
+          <ContrastBlock class="modal-add-new-waybill__block">
+            <div class="modal-add-new-waybill__block-title">
+              Потенциальные от [Тип поставщика]
+            </div>
+
+            <ComingTable
+              :comings="state.metalloworkingComing"
+              :hide-ids="choosedIdsComing"
+              v-if="type === WaybilTypeComingEnums.metal"
+              class="modal-add-new-waybill__table"
+              @unmount-scroll="callPagination"
+              @unmount-search="unmountSearch"
+              @unmount-select="unmountSelectComing"
+            />
+          </ContrastBlock>
+
+          <YButton
+            class="modal-add-new-waybill__button"
+            :disabled="!isDisabled"
+            @click="handleChoseComings"
+          >
+            <template #left-icon>
+              <YIcon
+                class="modal-add-new-waybill__icon"
+                name="plus16"
+                width="16"
+                height="16"
+              />
+            </template>
+
+            <template #default> Добавить </template>
+          </YButton>
+        </div>
+
+        <div
+          v-if="state.choosedComing.length"
+          class="modal-add-new-waybill__block"
+        >
+          <div class="modal-add-new-waybill__block-title">
+            Выбранные позиции
+          </div>
+
+          <ComingSelectedTable
+            :comings="state.choosedComing"
+            class="modal-add-new-waybill__selected-table"
+            @unmount-delete="unmountDeleteChoosed"
+          />
+        </div>
+      </div>
+
+      <Loader v-if="state.loader" data-testid="ModalAddNewWaybill-Loader" />
+    </template>
+
+    <template #bottom>
+      <div class="modal-add-new-waybill__buttons">
+        <YButton class="modal-add-new-waybill__button" type="outline">
+          Отменить
+        </YButton>
+
+        <YButton class="modal-add-new-waybill__button"> Добавить </YButton>
+      </div>
+    </template>
   </WaybillTemplateModal>
 </template>
 
 <script setup lang="ts">
+import ComingSelectedTable from '@/components/Sclad/ComingToSclad/ComingSelectedTable.vue';
+import ComingTable from '@/components/Sclad/ComingToSclad/ComingTable.vue';
+import useComingMetalloworkingTable from '@/components/Sclad/ComingToSclad/extensions/use-coming-metalloworking-table';
 import {
+  IComing,
   IModalAddNewWaybillEmit,
   IModalAddNewWaybillProps
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTemplateModal.vue';
-import { ModelDocuments } from '@sep-erp-server/zod-shared';
-import { reactive } from 'vue';
-
+import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
+import {
+  ModelDocuments,
+  ModelMetaloworking,
+  WaybilTypeComingEnums
+} from '@sep-erp-server/zod-shared';
+import { computed, reactive, watch } from 'vue';
 defineOptions({
   name: 'ModalAddNewWaybill'
+});
+
+// Тут потому что ограничена видимость
+/**
+ * Оборачивает основную функцию в лоадер
+ */
+const fetchDecorator = <T extends (...args: any[]) => Promise<any>>(
+  calle: T
+): ((...args: Parameters<T>) => Promise<ReturnType<T>>) => {
+  return async (...args: Parameters<T>) => {
+    try {
+      state.loader = true;
+      return await calle(...args);
+    } finally {
+      state.metalloworkingComing = getMetaloworkings.value;
+      state.loader = false;
+    }
+  };
+};
+
+const {
+  fetchMetaloworkingComing,
+  getMetaloworkings,
+  clearPagination,
+  callPagination,
+  state: stateMetalloworking
+} = useComingMetalloworkingTable({
+  decorators: {
+    fetch: fetchDecorator
+  }
 });
 
 const props = defineProps<IModalAddNewWaybillProps>();
 const emit = defineEmits<IModalAddNewWaybillEmit>();
 
+// блокировка кнопки добавления, прие отсутствие выбранных значений
+const isDisabled = computed<boolean>(() =>
+  Boolean(state.selectedComing.length)
+);
+
+const choosedIdsComing = computed<number[]>(() =>
+  state.choosedComing.map(coming => coming.id)
+);
+
 const state = reactive<{
   description: string;
   documents: ModelDocuments[];
+  loader: boolean;
+  metalloworkingComing: ModelMetaloworking[];
+  selectedComing: IComing[];
+  choosedComing: IComing[];
 }>({
   description: '',
-  documents: []
+  documents: [],
+  loader: false,
+  metalloworkingComing: [],
+  selectedComing: [],
+  choosedComing: []
 });
 
 const unmountClose = (): void => {
@@ -50,6 +181,125 @@ const unmountUnmounted = (): void => {
 const unmountEndAnimation = (): void => {
   emit('unmount-end-animation');
 };
+
+const unmountSearch = (value: string): void => {
+  switch (props.type) {
+    case WaybilTypeComingEnums.metal:
+      stateMetalloworking.searchString = value;
+      break;
+
+    default:
+      break;
+  }
+};
+
+const unmountSelectComing = (comings: IComing[]): void => {
+  state.selectedComing = comings;
+};
+
+const unmountDeleteChoosed = (id: number): void => {
+  state.choosedComing = state.choosedComing.filter(coming => coming.id !== id);
+};
+
+const unmountDescription = (value: string): void => {
+  state.description = value;
+};
+
+const unmountDocuments = (documents: ModelDocuments[]): void => {
+  state.documents = documents;
+};
+
+const handleChoseComings = (): void => {
+  state.selectedComing.forEach(coming => {
+    if (!state.choosedComing.some(choosed => choosed.id === coming.id))
+      state.choosedComing.push(coming);
+  });
+};
+
+const init = async (): Promise<void> => {
+  await loadData();
+};
+
+const loadData = async (): Promise<void> => {
+  switch (props.type) {
+    case WaybilTypeComingEnums.metal:
+      await fetchMetaloworkingComing();
+      break;
+
+    default:
+      break;
+  }
+};
+
+watch(
+  () => props.open,
+  () => {
+    if (props.open) {
+      init();
+    } else {
+      state.selectedComing = [];
+      state.choosedComing = [];
+      clearPagination();
+    }
+  },
+  {
+    immediate: true
+  }
+);
 </script>
 
-<style scoped></style>
+<style scoped>
+.modal-add-new-waybill {
+}
+.modal-add-new-waybill__main,
+.modal-add-new-waybill__table-wrapper,
+.modal-add-new-waybill__block {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-add-new-waybill__main {
+  gap: 15px;
+}
+
+.modal-add-new-waybill__provider-label {
+  margin: 0;
+}
+
+.modal-add-new-waybill__provider-title {
+}
+
+.modal-add-new-waybill__provider {
+}
+
+.modal-add-new-waybill__table-wrapper,
+.modal-add-new-waybill__block {
+  gap: 10px;
+}
+
+.modal-add-new-waybill__block:has(.scroll-wrapper__track_vertical) {
+  padding: 15px 6px 15px 15px;
+}
+
+.modal-add-new-waybill__block-title {
+}
+
+.modal-add-new-waybill__table {
+  height: 396px;
+}
+
+.modal-add-new-waybill__table-wrapper button.modal-add-new-waybill__button {
+  align-self: flex-end;
+  padding: 10.5px 8px;
+}
+
+:deep(button.modal-add-new-waybill__button span) {
+  display: flex;
+}
+
+.modal-add-new-waybill__buttons {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+}
+</style>

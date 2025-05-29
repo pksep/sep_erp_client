@@ -1,0 +1,118 @@
+import { IComing } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
+import { useMetalworkingStore } from '@/stores/metaloworking';
+import { IExtenstionOptions } from '@/utils/extensions/interface';
+import { handleScroll } from '@/utils/pagination';
+import { ModelMetaloworking, ParentType } from '@sep-erp-server/zod-shared';
+import { storeToRefs } from 'pinia';
+import { reactive, watch } from 'vue';
+
+const useComingMetalloworkingTable = (options?: IExtenstionOptions) => {
+  const metalWorkingStore = useMetalworkingStore();
+  const { getMetaloworkings, getMetaloworkingsCount } =
+    storeToRefs(metalWorkingStore);
+
+  const state = reactive<{
+    isScrolling: boolean;
+    page: number;
+    searchString: string;
+    parentType: ParentType | null;
+    parentId: number | null;
+  }>({
+    isScrolling: false,
+    page: 0,
+    searchString: '',
+    parentId: null,
+    parentType: null
+  });
+
+  watch(
+    () => state.searchString,
+    async () => {
+      clearPagination();
+      await fetchMetaloworkingComing();
+    }
+  );
+
+  const fetchMetaloworkingComing = async (): Promise<void> => {
+    const func = async (): Promise<void> => {
+      await metalWorkingStore.fetchMetaloworkingComing({
+        page: state.page,
+        searchString: state.searchString,
+        parentData: {
+          parentId: state.parentId,
+          parentType: state.parentType
+        }
+      });
+    };
+
+    if (options?.decorators?.fetch) {
+      const res = await options.decorators.fetch(func)();
+
+      return res;
+    }
+
+    return await func();
+  };
+
+  const paginationFetch = async (): Promise<void> => {
+    state.page++;
+    await fetchMetaloworkingComing();
+  };
+
+  const callPagination = (event: Event): void => {
+    handleScroll({
+      event,
+      fetchFunction: paginationFetch,
+      filesCount: getMetaloworkingsCount.value,
+      allFilesLength: getMetaloworkings.value.length,
+      state: state,
+      scrollElement: '.scroll-wrapper__slot',
+      doc: document
+    });
+  };
+
+  const clearPagination = (): void => {
+    const func = () => {
+      state.page = 0;
+      metalWorkingStore.clearMetallworking();
+    };
+
+    // если передан декоратор, то оборачиваем функию запрос в нее
+    // в основном для сброса других данных
+    if (options?.decorators?.clearPagination) {
+      return options?.decorators?.clearPagination(func)();
+    }
+
+    return func();
+  };
+
+  const getMetalloworkingComing = (
+    comming: ModelMetaloworking[]
+  ): IComing[] => {
+    const result: IComing[] = comming.map(metalloworking => {
+      const isSelected: boolean = false;
+      const countParish = metalloworking.maxCreateKol;
+
+      return {
+        ...metalloworking,
+        isSelected,
+        countParish
+      };
+    });
+
+    return result;
+  };
+
+  return {
+    state,
+    fetchMetaloworkingComing,
+    callPagination,
+    paginationFetch,
+    clearPagination,
+    getMetalloworkingComing,
+    getMetaloworkings,
+    getMetaloworkingsCount
+  };
+};
+
+export default useComingMetalloworkingTable;

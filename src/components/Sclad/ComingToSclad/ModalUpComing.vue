@@ -14,25 +14,23 @@
     <template #title> Накладная {{ state.waybill?.name }}</template>
 
     <template #default>
-      <div id="modal-up-coming__content" class="modal-up-coming__content">
-        <div class="modal-up-coming__main">
-          <p class="modal-up-coming__provider-label">
-            <span class="modal-up-coming__provider-title"> Поставщик: </span>
+      <div class="modal-up-coming__main">
+        <p class="modal-up-coming__provider-label">
+          <span class="modal-up-coming__provider-title"> Поставщик: </span>
 
-            <span class="modal-up-coming__provider">
-              {{ state.waybill.type_сoming }}
-            </span>
-          </p>
+          <span class="modal-up-coming__provider">
+            {{ state.waybill.type_сoming }}
+          </span>
+        </p>
 
+        <div class="modal-up-coming__block">
           <div class="modal-up-coming__block">
-            <div class="modal-up-coming__block">
-              <div class="modal-up-coming__block-title">Выбранные позиции</div>
+            <div class="modal-up-coming__block-title">Выбранные позиции</div>
 
-              <UpComingTable
-                :items="props.order.product"
-                class="modal-up-coming__table"
-              />
-            </div>
+            <UpComingTable
+              :items="props.order.product"
+              class="modal-up-coming__table"
+            />
           </div>
         </div>
       </div>
@@ -244,149 +242,6 @@ watch(
 </script>
 
 <style scoped>
-.table-scroll {
-  height: 450px;
-  overflow: auto;
-}
-input[type='number'] {
-  width: 50px;
-}
-.textarea {
-  margin: 10px;
-  width: 48%;
-  height: 120px;
-}
-.header_block * {
-  margin-left: 5px;
-}
-label {
-  margin: 0px;
-  padding: 0px;
-  user-select: none;
-}
-.header_block input[type='checkbox'] {
-  width: max-content;
-}
-.btn-file {
-  color: black;
-  background: #d3d3d3;
-  padding: 6px;
-  font-weight: normal;
-  font-size: 16px;
-  cursor: pointer;
-}
-.header_block > div > p > input {
-  width: 80%;
-}
-.header_block > div > p {
-  width: 74%;
-}
-.header_block > div {
-  display: flex;
-  width: 74%;
-  align-items: center;
-  margin: 0px;
-}
-.block {
-  margin-bottom: 10px;
-}
-table {
-  width: 100%;
-}
-.two_header * {
-  margin: 4px;
-}
-.two_header input {
-  width: 23%;
-}
-.two_header p {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.content-modal-right-menu-hidden {
-  animation: width-replace 1s 1 ease;
-}
-.content-modal-right-menu-hidden > div {
-  animation: hidden-content-replace 1s 1 ease;
-}
-.content-modal-right-menu {
-  animation: width 1s 1 ease;
-  width: 50vw;
-}
-.left-block-modal {
-  width: 50vw;
-  animation: width-right 1s 1 ease;
-}
-.left-block-modal-hidden {
-  animation: width-right-replace 1s 1 ease;
-}
-.content-modal-right-menu > div {
-  animation: hidden-content 1s 1 ease;
-}
-@keyframes width {
-  from {
-    width: 1vw;
-  }
-  to {
-    width: 50vw;
-  }
-}
-@keyframes width-right {
-  from {
-    width: 0vw;
-  }
-  to {
-    width: 50vw;
-  }
-}
-@keyframes hidden-content {
-  from {
-    opacity: 0;
-  }
-  80% {
-    opacity: 0;
-  }
-  90% {
-    opacity: 0.5;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes width-replace {
-  from {
-    width: 50vw;
-  }
-  to {
-    width: 00vw;
-  }
-}
-@keyframes width-right-replace {
-  from {
-    width: 50vw;
-  }
-  to {
-    width: 0vw;
-  }
-}
-@keyframes hidden-content-replace {
-  from {
-    opacity: 1;
-  }
-  20% {
-    opacity: 0;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
-/* /////////////// */
-
-.modal-up-coming {
-}
-.modal-up-coming__content,
 .modal-up-coming__block,
 .modal-up-coming__main {
   display: flex;
@@ -397,10 +252,6 @@ table {
   gap: 15px;
 }
 
-.modal-up-coming__content {
-  gap: 20px;
-}
-
 .modal-up-coming__provider-label {
   margin: 0;
   display: flex;
@@ -408,9 +259,6 @@ table {
 
   color: var(--blue1);
   font-size: 18px;
-}
-
-.modal-up-coming__provider-title {
 }
 
 .modal-up-coming__provider {

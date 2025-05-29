@@ -2,11 +2,13 @@ import { GetMetaloworkingComingDto } from '@/stores/dto/metalloworking/metalowor
 import type {
   IProductList,
   ModelDocuments,
+  ModelMetaloworking,
   ModelWaybill,
-  ParentType
+  ParentType,
+  WaybilTypeComingEnums
 } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
-import { IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
+import { ITableEmit, IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
 
 export interface IModalComingProps extends IDataTestidProp {
   parametrs?: number;
@@ -101,5 +103,37 @@ export interface IUpComingTableProps extends IDataTestidProp {
 export interface IModalComingNewProps extends IYModal {}
 export interface IModalComingNewEmit extends IYModalEmit {}
 
-export interface IModalAddNewWaybillProps extends IYModal {}
+export interface IModalAddNewWaybillProps extends IYModal {
+  type: WaybilTypeComingEnums;
+}
 export interface IModalAddNewWaybillEmit extends IYModalEmit {}
+
+export interface IComing extends ModelMetaloworking {
+  isSelected: boolean;
+  countParish: number;
+}
+
+export interface IComingWithPopover extends IComing {
+  isSelected: boolean;
+  popover: {
+    value: string;
+    function: () => void;
+  }[];
+}
+
+export interface IComingTableProps {
+  comings: ModelMetaloworking[];
+  hideIds?: number[];
+}
+
+export interface IComingTableEmit extends ITableEmit {
+  (e: 'unmount-select', coming: IComing[]): void;
+}
+
+export interface IComingSelectedTableProps {
+  comings: IComing[];
+}
+
+export interface IComingSelectedTableEmit extends ITableEmit {
+  (e: 'unmount-delete', id: number): void;
+}

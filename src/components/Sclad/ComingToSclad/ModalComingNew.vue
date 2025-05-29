@@ -2,13 +2,15 @@
   <BaseModal class="modal-coming" v-bind="props" @unmount-close="unmountClose">
     <Transition name="modal-coming-main">
       <div v-if="state.isShowSelection" class="modal-coming__main">
-        <YCard class="modal-coming__card" @click="handleChoose">
+        <YCard class="modal-coming__card" @click="handleChooseMetalloworking">
           Металлообработка
         </YCard>
 
-        <YCard class="modal-coming__card" @click="handleChoose">Сборка</YCard>
+        <YCard class="modal-coming__card" @click="handleChooseAssembly">
+          Сборка
+        </YCard>
 
-        <YCard class="modal-coming__card" @click="handleChoose">
+        <YCard class="modal-coming__card" @click="handleChooseProvider">
           Поставщик
         </YCard>
       </div>
@@ -16,6 +18,7 @@
 
     <ModalAddNewWaybill
       :open="state.isShowWaybill"
+      :type="state.typeOpenedModal"
       @unmount-close="unmountCloseWaybill"
       @unmount-end-animation="unmountEndAnimationModal"
     />
@@ -29,7 +32,8 @@ import {
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import ModalAddNewWaybill from '@/components/Sclad/ComingToSclad/ModalAddNewWaybill.vue';
 import BaseModal from '@/UI/Modal/BaseModal.vue';
-import { reactive } from 'vue';
+import { WaybilTypeComingEnums } from '@sep-erp-server/zod-shared';
+import { reactive, watch } from 'vue';
 
 defineOptions({
   name: 'ModalComingNew'
@@ -41,9 +45,11 @@ const emit = defineEmits<IModalComingNewEmit>();
 const state = reactive<{
   isShowWaybill: boolean;
   isShowSelection: boolean;
+  typeOpenedModal: WaybilTypeComingEnums;
 }>({
   isShowWaybill: false,
-  isShowSelection: true
+  isShowSelection: true,
+  typeOpenedModal: WaybilTypeComingEnums.metal
 });
 
 const unmountClose = (): void => {
@@ -58,10 +64,44 @@ const unmountEndAnimationModal = (): void => {
   state.isShowSelection = true;
 };
 
-const handleChoose = (): void => {
-  state.isShowSelection = false;
-  state.isShowWaybill = true;
+/**
+ * Декоратор для функции открывающих модальные окна создания прихода
+ */
+const handleChoose = <T extends () => void>(calle: T): (() => void) => {
+  return () => {
+    state.isShowSelection = false;
+    state.isShowWaybill = true;
+    calle();
+  };
 };
+
+const handleChooseMetalloworking = handleChoose(() => {
+  state.typeOpenedModal = WaybilTypeComingEnums.metal;
+});
+
+const handleChooseAssembly = handleChoose(() => {
+  state.typeOpenedModal = WaybilTypeComingEnums.cbed;
+});
+
+const handleChooseProvider = handleChoose(() => {
+  state.typeOpenedModal = WaybilTypeComingEnums.provider;
+});
+
+const init = (): void => {
+  state.isShowSelection = true;
+  state.isShowWaybill = false;
+  state.typeOpenedModal = WaybilTypeComingEnums.metal;
+};
+
+watch(
+  () => props.open,
+  () => {
+    init();
+  },
+  {
+    immediate: true
+  }
+);
 </script>
 
 <style scoped>

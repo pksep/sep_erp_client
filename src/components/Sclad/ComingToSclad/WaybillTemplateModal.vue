@@ -16,7 +16,7 @@
         <slot />
 
         <div class="waybill-template-modal__row">
-          <div class="waybill-template-modal__content-wrapper">
+          <ContrastBlock class="waybill-template-modal__content-wrapper">
             <div class="waybill-template-modal__block">
               <div class="waybill-template-modal__block-title">Медиа файлы</div>
 
@@ -30,7 +30,7 @@
                 Файлы отсутствуют
               </div>
             </div>
-          </div>
+          </ContrastBlock>
 
           <div class="waybill-template-modal__block">
             <div class="waybill-template-modal__block-title">
@@ -60,6 +60,7 @@ import {
   IWaybillTamplateModalEmit,
   IWaybillTemplateModalProps
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
+import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import ModalRight from '@/UI/ModalRight.vue';
 import { ModelDocuments } from '@sep-erp-server/zod-shared';
 import { computed, reactive, watch } from 'vue';
@@ -138,9 +139,6 @@ watch(
 
 .waybill-template-modal__content-wrapper {
   align-self: flex-start;
-  padding: 15px;
-  border-radius: 5px;
-  background-color: var(--blue15);
   --background-attachment: var(--blue15);
   --background: var(--white);
 }
@@ -155,7 +153,7 @@ watch(
   gap: 10px;
 }
 
-.waybill-template-modal__block-title {
+.waybill-template-modal__block .waybill-template-modal__block-title {
   font-size: 18px;
   color: var(--black);
 }
