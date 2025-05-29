@@ -26,6 +26,7 @@
       :is-show-vertical-scroll
       :access-type-entity
       :is-single
+      :subtype-entity
       v-model="state.typeEnity"
       class="order-filter__settings"
       @unmount-select="unmountSelect"
