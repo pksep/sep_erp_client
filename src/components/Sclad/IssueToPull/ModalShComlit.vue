@@ -330,7 +330,7 @@
           >
             <button
               class="btn-status"
-              @click="closeModal"
+              @click="closeModal(false)"
               data-testid="ModalShComlit-Button-Cancel"
             >
               Отменить
@@ -518,6 +518,7 @@ const changeShippedKol = (event, index: number): void => {
 };
 
 const closeModal = (changed = false): void => {
+  console.log(changed);
   emits('unmount', changed);
   state.loader = false;
 };
