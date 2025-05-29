@@ -343,7 +343,7 @@ const changeMyQuntity = (item, element): void => {
   } else {
     showMessage(
       '',
-      `Вы не можете создать ПЗ на более чем ${item.maxAvailable} и менее 1.`,
+      `Количество ПЗ для этой сущности не может превышать количество заказов склада.`,
       'w'
     );
     element.innerText = item.myQuantity;
