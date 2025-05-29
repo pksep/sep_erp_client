@@ -14,8 +14,8 @@
         class="revision__message"
         data-testid="Revision-Paragraph-Instructions"
       >
-        <span class="revision__message__star">*</span>
-        {{ $tt('revision.message') }}
+        <span class="revision__message__star">*</span
+        >{{ $tt('revision.message') }}
       </p>
       <div class="revision__tables" data-testid="Revision-Div-MainContainer">
         <TableRevisionPagination
