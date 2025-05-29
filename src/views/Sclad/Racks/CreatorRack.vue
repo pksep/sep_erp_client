@@ -156,10 +156,7 @@ import { returnEmptyShelf } from '@/views/Sclad/Racks/ts/defaultData';
 import { generateShelfArray } from '@/views/Sclad/Racks/ts/';
 import { showMessage } from '@/utils';
 import { useRoute, useRouter } from 'vue-router';
-import {
-  ActionEntityTypes,
-  compressJson
-} from '@sep-erp-server/zod-shared';
+import { ActionEntityTypes, compressJson } from '@sep-erp-server/zod-shared';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 import type { ICreatorRackProps } from './interfaces/interfaces';
 import { ActionsEnum } from '@/layouts/enums/enums';
@@ -179,7 +176,7 @@ const state = reactive({
     x: 1,
     y: 1
   },
-    isPrint: false,
+  isPrint: false,
   shelfs: [returnEmptyShelf()],
   rackRouterId: computed(() => Number(route.params.id)),
   oneRack: computed(() => rackStore.oneRack)
@@ -293,7 +290,7 @@ const createRack = async () => {
 
 const printRack = (): void => {
   state.isPrint = true;
-}
+};
 
 onBeforeMount(async () => {
   if (props.type === ActionsEnum.update) {
