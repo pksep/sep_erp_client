@@ -23,6 +23,7 @@
           v-model="state.searchString"
           show-history
           @input="scrollToTop"
+          @enter="handleSearch"
         />
       </template>
 
@@ -199,6 +200,11 @@ const callPagination = (event: Event): void => {
   state.loader = false;
 };
 
+const handleSearch = async (): Promise<void> => {
+  state.page = 0;
+  await updateData();
+};
+
 onMounted(async () => {
   emit('unmountClearItems');
   await updateData();
@@ -232,14 +238,6 @@ watch(
       clearPaginationData();
       await updateData();
     }
-  }
-);
-
-watch(
-  () => state.searchString,
-  async () => {
-    state.page = 0;
-    await updateData();
   }
 );
 

@@ -64,6 +64,7 @@
                 v-model="state.searchStr"
                 data-testid="UserTableList-Thead-SearchInput"
                 show-history
+                @enter="handleSearch"
               />
             </th>
           </tr>
@@ -182,15 +183,12 @@ const checkAll = (val: boolean | null): void => {
   else state.checkUserList.clear();
 };
 
-watch(
-  () => state.searchStr,
-  async newSearchString => {
-    state.searchStr = newSearchString;
-    state.currentPage = 1;
-    usersStore.clearUsersFromPagination();
-    await fetchUsersWithPagination();
-  }
-);
+const handleSearch = async (newSearchString: string): Promise<void> => {
+  state.searchStr = newSearchString;
+  state.currentPage = 1;
+  usersStore.clearUsersFromPagination();
+  await fetchUsersWithPagination();
+};
 
 watch(
   () => props.ids,
