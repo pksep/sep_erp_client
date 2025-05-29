@@ -578,9 +578,11 @@ const save = async (): Promise<void> => {
     );
   }
   state.formData = new FormData();
-  if (props.action !== ActionsEnum.copy) {
-    state.formData.append('techProcessID', state.obj.techProcesses?.id || null);
-  }
+  state.formData.append(
+    'techProcessID',
+    props.action === ActionsEnum.update ? state.obj.techProcesses?.id : null
+  );
+
   state.formData.append(
     'characteristic',
     JSON.stringify(state.obj.characteristic)
