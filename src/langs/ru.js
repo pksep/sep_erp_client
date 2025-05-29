@@ -418,5 +418,28 @@ export default {
       message: 'был скопирован',
       error: 'Ошибка при копировании'
     }
+  },
+  orderComplit: {
+    table: {
+      headers: {
+        dateShipment: 'Дата фактической отгрузки',
+        numberShipment: '№ Отгрузки',
+        buyer: 'Покупатель',
+        numberOrder: '№ заказа и дата',
+        article: 'Артикул',
+        name: 'Наименование изделия'
+      },
+      search: {
+        placeholder: 'Поиск по номеру заказа и наименованию'
+      },
+      tooltip: {
+        note: 'Примечание',
+        complectation: 'Комплектация'
+      },
+      popover: {
+        note: 'Примечание',
+        complectation: 'Комплектация'
+      }
+    }
   }
 };
