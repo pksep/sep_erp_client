@@ -576,8 +576,7 @@
       :data-testid="`TableOperation-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalDescription
-      v-if="state.showDescription"
-      :open-modal="state.showDescription"
+      :open="state.showDescription"
       @close="state.showDescription = false"
       :parametrs="state.description"
       :data-testid="`TableOperation-ModalDescription-${state.description}`"

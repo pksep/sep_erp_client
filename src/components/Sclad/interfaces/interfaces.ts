@@ -1,10 +1,12 @@
 import {
   EntityTypes,
   IzdType,
+  ModelProductDeficit,
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
 
 import type { IDataTestidProp } from '@/utils/types/types';
+import { IYModal } from '@/UI/interfaces/interfaces';
 
 export enum TypeComing {
   metalloworking = 'Металлообработка',
@@ -57,11 +59,19 @@ export interface IModalShipmentsToIzedProps extends IDataTestidProp {
   acess?: boolean;
 }
 
-export interface IModalStartProductionProps extends IDataTestidProp {
+export interface IModalStartProductionProps extends IDataTestidProp, IYModal {
   parametrs: {
-    izd: any;
+    izd: any | ModelProductDeficit;
     type: IzdType;
-  };
+  } | null;
+  acess?: boolean;
+}
+
+export type TModalStartProductionSave<T> = T & { myQuantity: string };
+
+export interface IModalStartProductionEmit<T = any | ModelProductDeficit> {
+  (e: 'unmount-close'): void;
+  (e: 'unmount-save', res: TModalStartProductionSave<T>[]): void;
 }
 
 export interface IModalStockOrderProps extends IDataTestidProp {
