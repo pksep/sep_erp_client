@@ -372,7 +372,8 @@ const state = reactive({
     accessory: {},
     workpieceCharacterization: [],
     matZag: null,
-    matZagZam: null
+    matZagZam: null,
+    parentCbeds: []
   },
   checkedDetal: false,
   formData: null,
@@ -420,7 +421,6 @@ const state = reactive({
   },
   idWithThisDesignation: -1,
   tableSpecification: null,
-
   loader: false,
   getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>

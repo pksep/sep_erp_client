@@ -69,7 +69,8 @@ const props = withDefaults(defineProps<IModalBaseCbedProps>(), {
   listCbed: () => [],
   openModal: false,
   getOne: false,
-  dataTestid: 'ModalBaseCbed'
+  dataTestid: 'ModalBaseCbed',
+  parentCbeds: () => []
 });
 
 const state = reactive({
@@ -100,7 +101,8 @@ const state = reactive({
 });
 
 const setIgnoreIds = (newIdsToIgnore: number[]): void => {
-  state.idsToIgnore = newIdsToIgnore ? [newIdsToIgnore[0]] : [];
+  const parentCbedIds = props.parentCbeds.map(item => item.id);
+  state.idsToIgnore = [...newIdsToIgnore, ...parentCbedIds];
 };
 
 const setCbed = async ({ cbed, e }) => {
