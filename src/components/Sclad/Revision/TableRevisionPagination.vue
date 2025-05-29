@@ -95,8 +95,7 @@
             {{ item.articl || item.designation }}
             <DiscontinuedIcon v-if="item.discontinued" />
           </YTableTd>
-          <YTableTd data-testid="TableRevisionPagination-TableData-Name"
-                    >
+          <YTableTd data-testid="TableRevisionPagination-TableData-Name">
             {{ item.name
             }}<AttentionIcon v-if="item.attention" /><DiscontinuedIcon
               v-if="item.discontinued"
