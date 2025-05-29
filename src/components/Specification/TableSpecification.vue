@@ -198,8 +198,8 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import _ from 'lodash';
 import { useSpecificationStore } from '@/stores/specification';
+import { mergeAttributes } from '@/utils';
 
 const emits = defineEmits<ISpecificationTableEmit>();
 const specificationStore = useSpecificationStore();
@@ -257,18 +257,14 @@ watchEffect(async () => {
       attributes: ['id', 'discontinued']
     });
 
-    state.tableSpecification[0].entities = _.values(
-      _.merge(
-        _.keyBy(state.tableSpecification[0]?.entities || [], 'id'),
-        _.keyBy(attributes.cbeds, 'id')
-      )
+    state.tableSpecification[0].entities = mergeAttributes(
+      state.tableSpecification[0]?.entities || [],
+      attributes.cbeds
     );
     if (state.tableSpecification[1]) {
-      state.tableSpecification[1].entities = _.values(
-        _.merge(
-          _.keyBy(state.tableSpecification[1]?.entities || [], 'id'),
-          _.keyBy(attributes.detals, 'id')
-        )
+      state.tableSpecification[1].entities = mergeAttributes(
+        state.tableSpecification[1]?.entities || [],
+        attributes.detals
       );
     }
     state.addedAttributes = true;

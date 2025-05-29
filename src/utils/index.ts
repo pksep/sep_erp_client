@@ -3,6 +3,7 @@ import { useNotificationsStore } from '@/stores/notifications';
 import type { ModelUser } from '@sep-erp-server/zod-shared';
 import type { OptionsObject, IRangeForDatePicker } from 'sep-yui';
 import { sha256 } from 'js-sha256';
+import _ from 'lodash';
 
 const showMessage = (
   title: string,
@@ -117,6 +118,18 @@ const checkNameExistingHandleUtilit = async (
   return true;
 };
 
+const mergeAttributes = (original: any[], updates: any[]): any[] => {
+  const updatesById = _.keyBy(updates, 'id');
+  const existingIds = new Set(original.map(e => e.id));
+
+  const merged = original.map(e =>
+    updatesById[e.id] ? { ...e, ...updatesById[e.id] } : e
+  );
+
+  const additions = updates.filter(e => !existingIds.has(e.id));
+  return [...merged, ...additions];
+};
+
 export {
   showMessage,
   checkIsArrayExist,
@@ -127,5 +140,6 @@ export {
   getDefaultDate,
   areDatesEqual,
   toPascalCase,
-  toShortText
+  toShortText,
+  mergeAttributes
 };
