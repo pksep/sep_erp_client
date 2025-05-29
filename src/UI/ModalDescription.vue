@@ -1,16 +1,6 @@
 <template>
-  <YModal
-    :open="state.openModal"
-    @close="closeModal"
-    class="modal-description"
-    :data-testid="props.dataTestid"
-  >
-    <h3
-      :data-testid="`${props.dataTestid}-Title`"
-      class="modal-description__title"
-    >
-      Примечание
-    </h3>
+  <ModalRight v-bind="props" @close="closeModal" class="modal-description">
+    <template #title>Примечание</template>
     <YTextarea
       readonly
       autofocus="off"
@@ -19,7 +9,7 @@
       :data-testid="`${props.dataTestid}-Textarea`"
       v-model="state.description"
     />
-  </YModal>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 /**
@@ -29,41 +19,37 @@
  * Кликнул на  "наименование покупателя" - "Заказы покупателя - Примечание"
  */
 
-import { reactive, onMounted } from 'vue';
+import { reactive, watch } from 'vue';
 import { IModalDescriptionProps } from '@/UI/interfaces/interfaces';
+import ModalRight from '@/UI/ModalRight.vue';
 
 const emits = defineEmits(['close']);
 
 const props = withDefaults(defineProps<IModalDescriptionProps>(), {});
 const state = reactive({
-  description: 'Нет Примечания',
-  openModal: false
+  description: 'Нет примечания'
 });
 
 const closeModal = () => {
-  state.openModal = false;
-  setTimeout(() => emits('close'), 100);
+  emits('close');
 };
 
-onMounted(() => {
-  state.openModal = true;
-  if (props.parametrs) state.description = props.parametrs;
-  state.openModal = props.openModal ?? true;
-});
+watch(
+  () => props.open,
+  () => {
+    if (props.parametrs) state.description = props.parametrs;
+  }
+);
 </script>
 
 <style scoped>
 dialog.modal-yui-kit.modal-description {
   width: 30%;
-  padding: 30px;
-  border-top-left-radius: 10px;
-  border-bottom-left-radius: 10px;
 }
 
 .modal-description__title {
   font-size: 20px;
-  margin-bottom: 15px;
-  margin-top: 0;
+
   font-weight: bold;
 }
 
