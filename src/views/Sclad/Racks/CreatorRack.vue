@@ -1,6 +1,11 @@
 <template>
   <BasePage :data-testid="props.dataTestid" class="racks-creator">
-    <template #title> {{ props.title }} </template>
+    <template #title>
+      {{ props.title }}
+      <template v-if="props.type === ActionsEnum.update">
+        №{{ state.rackRouterId }}
+      </template>
+    </template>
     <template #default>
       <div
         class="racks-creator__inputs"
@@ -132,8 +137,11 @@
         </div>
       </div>
       <ButtonSaveAndCancel
+        :type="ActionEntityTypes.rack"
+        :action="props.type"
         :data-testid="`${props.dataTestid}-EditorButtons`"
         exit-path="/racks"
+        @print="printRack"
         @save="createRack"
       />
       <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
@@ -148,7 +156,10 @@ import { returnEmptyShelf } from '@/views/Sclad/Racks/ts/defaultData';
 import { generateShelfArray } from '@/views/Sclad/Racks/ts/';
 import { showMessage } from '@/utils';
 import { useRoute, useRouter } from 'vue-router';
-import { compressJson } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  compressJson
+} from '@sep-erp-server/zod-shared';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 import type { ICreatorRackProps } from './interfaces/interfaces';
 import { ActionsEnum } from '@/layouts/enums/enums';
@@ -168,6 +179,7 @@ const state = reactive({
     x: 1,
     y: 1
   },
+    isPrint: false,
   shelfs: [returnEmptyShelf()],
   rackRouterId: computed(() => Number(route.params.id)),
   oneRack: computed(() => rackStore.oneRack)
@@ -278,6 +290,10 @@ const createRack = async () => {
   }
   state.loader = false;
 };
+
+const printRack = (): void => {
+  state.isPrint = true;
+}
 
 onBeforeMount(async () => {
   if (props.type === ActionsEnum.update) {
