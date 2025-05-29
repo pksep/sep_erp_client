@@ -1,5 +1,12 @@
 import Req from '@/utils/req';
-import { IGetArchiveEntities } from '@sep-erp-server/zod-shared';
+import {
+  CheckNameUniqueInventaryDtoZodType,
+  CreateInventaryDtoType,
+  CreatePTInventaryDtoType,
+  IGetArchiveEntities,
+  InventaryPaginationDtoType,
+  UpdateInventaryDtoType
+} from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
 import { IInventorySubType } from '@/stores/interfaces/inventory';
@@ -35,7 +42,7 @@ export const useInventaryStore = defineStore('inventary', {
     getOneInventary: state => state._nameInventary
   },
   actions: {
-    async fetchInventaryTypePagination(data) {
+    async fetchInventaryTypePagination(data: InventaryPaginationDtoType) {
       const res = await Req(`api/inventary/pagination/type`, {
         method: 'post',
         headers: {
@@ -53,7 +60,9 @@ export const useInventaryStore = defineStore('inventary', {
         this.pushAllInventaryTypePagination(result);
       }
     },
-    async checkNameExisting(data): Promise<number> {
+    async checkNameExisting(
+      data: CheckNameUniqueInventaryDtoZodType
+    ): Promise<number> {
       const res = await Req(`api/inventary/name/unique`, {
         method: 'post',
         headers: {
@@ -80,7 +89,7 @@ export const useInventaryStore = defineStore('inventary', {
       const result = await res.json();
       return result;
     },
-    async fetchInventarySubypePagination(data) {
+    async fetchInventarySubypePagination(data: InventaryPaginationDtoType) {
       const res = await Req(`api/inventary/pagination/subtype`, {
         method: 'post',
         headers: {
@@ -98,7 +107,7 @@ export const useInventaryStore = defineStore('inventary', {
         this.pushAllInventarySubtypePagination(result);
       }
     },
-    async fetchInventaryPagination(data) {
+    async fetchInventaryPagination(data: InventaryPaginationDtoType) {
       const res = await Req(`api/inventary/pagination/inventary`, {
         method: 'post',
         headers: {
@@ -125,7 +134,7 @@ export const useInventaryStore = defineStore('inventary', {
       this.pushAllTInventary(result);
       return result;
     },
-    async addNewTInventary(data) {
+    async addNewTInventary(data: UpdateInventaryDtoType) {
       const res = await Req(`api/inventary`, {
         method: 'post',
         headers: {
@@ -177,7 +186,7 @@ export const useInventaryStore = defineStore('inventary', {
       this.pushAllPTInventary(result);
       return result;
     },
-    async addNewPTInventary(data) {
+    async addNewPTInventary(data: CreatePTInventaryDtoType) {
       const res = await Req(`api/inventary/pt/`, {
         method: 'post',
         headers: {
@@ -207,10 +216,9 @@ export const useInventaryStore = defineStore('inventary', {
 
       return res.ok;
     },
-    async fetchUpdatePTInventary(data: {
-      id: number;
-      name: string;
-    }): Promise<IInventorySubType | void> {
+    async fetchUpdatePTInventary(
+      data: UpdateInventaryDtoType
+    ): Promise<IInventorySubType | void> {
       const res = await Req(`api/inventary/pt/`, {
         method: 'put',
         headers: {
@@ -270,7 +278,7 @@ export const useInventaryStore = defineStore('inventary', {
       this.addAllInventary(result);
       return result;
     },
-    async createNewInventary(data) {
+    async createNewInventary(data: CreateInventaryDtoType) {
       const res = await Req(`api/inventary/name/`, {
         method: 'post',
         body: data
@@ -280,7 +288,7 @@ export const useInventaryStore = defineStore('inventary', {
       const result = await res.json();
       return result;
     },
-    async fetchUpdateInventary(data) {
+    async fetchUpdateInventary(data: CreateInventaryDtoType) {
       const res = await Req(`api/inventary/name/`, {
         method: 'put',
         body: data

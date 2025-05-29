@@ -1,6 +1,14 @@
 import { defineStore } from 'pinia';
 import Req, { Reqi } from '@/utils/req';
-import { IGetArchiveEntities } from '@sep-erp-server/zod-shared';
+import {
+  CreateMaterialDtoZodType,
+  CreateSubtypeMaterialDtoZodType,
+  GetMaterialIncludeDtoZodType,
+  GetMaterialsPaginateDtoZodType,
+  GetMaterialsProviderPaginateDtoZodType,
+  IGetArchiveEntities,
+  UpCreateTypeMaterialDtoZodType
+} from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
 
 export const useMaterialStore = defineStore('material', {
@@ -101,7 +109,12 @@ export const useMaterialStore = defineStore('material', {
      * }
      * @returns {count: Number, rows: Array}
      */
-    async fetchAllTypeMaterialPagination(data) {
+    async fetchAllTypeMaterialPagination(
+      data: GetMaterialsPaginateDtoZodType & {
+        subTypeId: number;
+        typeId: number;
+      }
+    ) {
       data.subtypeMaterialId = data.subTypeId;
       data.typeMaterialId = data.typeId;
       delete data.subTypeId;
@@ -150,7 +163,12 @@ export const useMaterialStore = defineStore('material', {
      * }
      * @returns {count: Number, rows: Array}
      */
-    async fetchAllSubtypeMaterialPagination(data) {
+    async fetchAllSubtypeMaterialPagination(
+      data: GetMaterialsPaginateDtoZodType & {
+        subTypeId: number;
+        typeId: number;
+      }
+    ) {
       data.subtypeMaterialId = data.subTypeId;
       data.typeMaterialId = data.typeId;
       delete data.subTypeId;
@@ -171,7 +189,7 @@ export const useMaterialStore = defineStore('material', {
       }
       return result;
     },
-    async createMaterialType(materialTypes) {
+    async createMaterialType(materialTypes: UpCreateTypeMaterialDtoZodType) {
       const res = await Req(`api/material/type-material`, {
         method: 'post',
         headers: {
@@ -187,7 +205,7 @@ export const useMaterialStore = defineStore('material', {
 
       this.addTypeMaterial(result);
     },
-    async createSubType(subtype) {
+    async createSubType(subtype: CreateSubtypeMaterialDtoZodType) {
       const res = await Req(`api/material/subtype`, {
         method: 'post',
         headers: {
@@ -213,7 +231,7 @@ export const useMaterialStore = defineStore('material', {
 
       this.deleteMaterialType(id);
     },
-    async updateTypeMaterial(typeMaterial) {
+    async updateTypeMaterial(typeMaterial: UpCreateTypeMaterialDtoZodType) {
       const res = await Req(`api/material/type-material/update`, {
         method: 'post',
         headers: {
@@ -230,7 +248,9 @@ export const useMaterialStore = defineStore('material', {
 
       this.pushNewMaterialType(result);
     },
-    async updateSubtypeMaterial(materialSubtype) {
+    async updateSubtypeMaterial(
+      materialSubtype: CreateSubtypeMaterialDtoZodType
+    ) {
       const res = await Req(`api/material/subtype/update`, {
         method: 'post',
         headers: {
@@ -266,7 +286,7 @@ export const useMaterialStore = defineStore('material', {
       this.addOneSubtypeMaterialType(result);
       return result;
     },
-    async createNewMaterial(data) {
+    async createNewMaterial(data: CreateMaterialDtoZodType) {
       const res = await Req(`api/material/material/`, {
         method: 'post',
         body: data
@@ -333,7 +353,12 @@ export const useMaterialStore = defineStore('material', {
      * }
      * @returns {count: Number, rows: Array}
      */
-    async fetchGetAllMaterialsPagination(data) {
+    async fetchGetAllMaterialsPagination(
+      data: GetMaterialsPaginateDtoZodType & {
+        subTypeId: number;
+        typeId: number;
+      }
+    ) {
       data.subtypeMaterialId = data.subTypeId;
       data.typeMaterialId = data.typeId;
       delete data.subTypeId;
@@ -357,7 +382,9 @@ export const useMaterialStore = defineStore('material', {
       return result;
     },
 
-    async fetchGetAllMaterialsProviderPagination(data) {
+    async fetchGetAllMaterialsProviderPagination(
+      data: GetMaterialsProviderPaginateDtoZodType
+    ) {
       const res = await Req(`api/material/pagination/materials-provider`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -375,7 +402,9 @@ export const useMaterialStore = defineStore('material', {
       }
     },
 
-    async fetchGetAllMaterialsTypeProviderPagination(data) {
+    async fetchGetAllMaterialsTypeProviderPagination(
+      data: GetMaterialsProviderPaginateDtoZodType
+    ) {
       const res = await Req(`api/material/pagination/typematerials-provider`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -392,7 +421,9 @@ export const useMaterialStore = defineStore('material', {
         this.pushAllMaterialsTypePagination(result);
       }
     },
-    async fetchGetAllMaterialsSubtypeProviderPagination(data) {
+    async fetchGetAllMaterialsSubtypeProviderPagination(
+      data: GetMaterialsProviderPaginateDtoZodType
+    ) {
       const res = await Req(
         `api/material/pagination/subtypematerials-provider`,
         {
@@ -459,7 +490,7 @@ export const useMaterialStore = defineStore('material', {
      *  id: Number,
      * }
      */
-    async getIncludeForMaterial(data) {
+    async getIncludeForMaterial(data: GetMaterialIncludeDtoZodType) {
       return await Reqi(`api/material/material/include`, {
         method: 'POST',
         body: JSON.stringify(data),

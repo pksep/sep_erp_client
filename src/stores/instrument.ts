@@ -1,5 +1,16 @@
 import Req, { Reqi } from '@/utils/req';
-import { IGetArchiveEntities } from '@sep-erp-server/zod-shared';
+import {
+  CheckNameInstrumentUniqueDtoZodType,
+  CreateInstrumentDtoType,
+  CreateNameInstrumentDtoType,
+  CreatePTInstrumentDtoType,
+  IGetArchiveEntities,
+  InstansTypeInstrument,
+  InstrumentPaginationDtoType,
+  UpdateNameInstrumentDtoType,
+  UpdatePTInstrumentDtoType,
+  UpdateTInstrumentDtoType
+} from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
 import { ITypeInstrument } from '@/stores/interfaces/instrument';
@@ -55,7 +66,9 @@ export const useInstrumentStore = defineStore('instrument', {
       return result;
     },
 
-    async checkNameExisting(data): Promise<number> {
+    async checkNameExisting(
+      data: CheckNameInstrumentUniqueDtoZodType
+    ): Promise<number> {
       const res = await Req(`api/instrument/name/unique`, {
         method: 'post',
         headers: {
@@ -68,7 +81,7 @@ export const useInstrumentStore = defineStore('instrument', {
 
       return result;
     },
-    async addNewTInstrument(data) {
+    async addNewTInstrument(data: CreateInstrumentDtoType) {
       const res = await Req(`api/instrument`, {
         method: 'post',
         headers: {
@@ -87,7 +100,7 @@ export const useInstrumentStore = defineStore('instrument', {
       this.fetchAllInstrumentsType();
       this.addOneTInstrument(result);
     },
-    async updateTInstrument(data) {
+    async updateTInstrument(data: UpdateTInstrumentDtoType) {
       const res = await Req(`api/instrument/update`, {
         method: 'post',
         headers: {
@@ -104,7 +117,9 @@ export const useInstrumentStore = defineStore('instrument', {
       if (!res.ok) return showMessage('', result.message, 'e');
       this.fetchAllInstrumentsType();
     },
-    async fetchAllTypeInstrumentPagination(data) {
+    async fetchAllTypeInstrumentPagination(
+      data: InstrumentPaginationDtoType & { instans: InstansTypeInstrument }
+    ) {
       data.instance_type = data.instans || 0;
       delete data.instans;
       const res = await Reqi(`api/instrument/type/pagination`, {
@@ -121,7 +136,9 @@ export const useInstrumentStore = defineStore('instrument', {
         this.pushAllTypeInstrumentPagination(res);
       }
     },
-    async fetchAllSubtypeInstrumentPagination(data) {
+    async fetchAllSubtypeInstrumentPagination(
+      data: InstrumentPaginationDtoType & { instans: InstansTypeInstrument }
+    ) {
       data.instance_type = data.instans || 0;
       delete data.instans;
       const res = await Reqi(`api/instrument/subtype/pagination`, {
@@ -138,7 +155,9 @@ export const useInstrumentStore = defineStore('instrument', {
         this.pushAllSubtypeInstrumentPagination(res);
       }
     },
-    async fetchAllInstrumentPagination(data) {
+    async fetchAllInstrumentPagination(
+      data: InstrumentPaginationDtoType & { instans: InstansTypeInstrument }
+    ) {
       data.instance_type = data.instans || 0;
       delete data.instans;
       const res = await Reqi(`api/instrument/instrument/pagination`, {
@@ -157,7 +176,7 @@ export const useInstrumentStore = defineStore('instrument', {
         this.pushAllInstrumentPagination(res);
       }
     },
-    async addNewPTInstrument(data) {
+    async addNewPTInstrument(data: CreatePTInstrumentDtoType) {
       const res = await Req(`api/instrument/pt`, {
         method: 'post',
         headers: {
@@ -174,7 +193,7 @@ export const useInstrumentStore = defineStore('instrument', {
       this.addOnePTInstrument(result);
     },
 
-    async updatePTInstryment(data) {
+    async updatePTInstryment(data: UpdatePTInstrumentDtoType) {
       const res = await Req(`api/instrument/pt/update`, {
         method: 'post',
         headers: {
@@ -203,7 +222,7 @@ export const useInstrumentStore = defineStore('instrument', {
 
       this.pushPTInstrumentList(result);
     },
-    async addNameInstrument(data) {
+    async addNameInstrument(data: CreateNameInstrumentDtoType) {
       const res = await Req(`api/instrument/nameinstrument`, {
         method: 'post',
         body: data
@@ -239,7 +258,7 @@ export const useInstrumentStore = defineStore('instrument', {
         method: 'delete'
       });
     },
-    async updateNameInstrument(data) {
+    async updateNameInstrument(data: UpdateNameInstrumentDtoType) {
       const res = await Req(`api/instrument/nameinstrument/update`, {
         method: 'post',
         body: data
