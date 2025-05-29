@@ -182,10 +182,10 @@
       </tbody>
     </table>
     <ModalDescription
-      :open="state.show_des"
+      :open="state.isShowDescription"
       :parametrs="state.description"
       :data-testid="`OperationPathInfo-Modal-Description${state.description.id}`"
-      @close="state.show_des = false"
+      @close="state.isShowDescription = false"
     />
 
     <ModalMark
@@ -242,7 +242,7 @@ const emit = defineEmits(['unmount_operation', 'unmount_mark']);
 
 const state = reactive({
   description: '',
-  show_des: false,
+  isShowDescription: false,
   operation_list: [],
   complectOperation: null,
 
@@ -347,7 +347,7 @@ const openMark = markId => {
 };
 
 const openDescription = (des: string) => {
-  state.show_des = true;
+  state.isShowDescription = true;
   state.description = des;
 };
 

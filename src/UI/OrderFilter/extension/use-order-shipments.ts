@@ -53,7 +53,7 @@ const useOrderShipments = (
           attributes: attributes.value,
           modelsInclude: JSON.stringify(modelsInclude.value)
         },
-        options.isLight || true
+        options.isLight
       );
 
       return res;

@@ -118,7 +118,7 @@ export const useDeficitIzdTable = (options?: {
         };
 
       // если передан декоратор, то оборачиваем функию запрос в нее
-      // в основном для loder
+      // в основном для loader
       if (options?.decorators?.fetch) {
         const res = await options.decorators.fetch(func)();
 
