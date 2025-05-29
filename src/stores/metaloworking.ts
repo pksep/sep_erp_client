@@ -1,11 +1,12 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import { GetMetaloworkingByOperationPaginationDto } from './dto/metalloworking/get-metallworking-operation-pagination.dto';
 import { UpdateMetalloWorkingMarkDto } from './dto/metalloworking/update-metalloworking-mark.dto';
-import { GetMetaloworkingComingDto } from './dto/metalloworking/metaloworking-coming.dto';
 import {
   returnKolvoCreateWorking,
-  precentWorksAsOperation
+  precentWorksAsOperation,
+  GetMetaloworkingPaginationDtoZodType,
+  GetMetaloworkingComingDtoZodType,
+  GetMetaloworkingByOperationPaginationDtoZodType
 } from '@sep-erp-server/zod-shared';
 
 export const useMetalworkingStore = defineStore('metalworking', {
@@ -60,7 +61,9 @@ export const useMetalworkingStore = defineStore('metalworking', {
       const result = await res.json();
       return result;
     },
-    async fetchMetaloworkingPagination(data) {
+    async fetchMetaloworkingPagination(
+      data: GetMetaloworkingPaginationDtoZodType
+    ) {
       const res = await Reqi(`api/metaloworking/pagination`, {
         headers: {
           Accept: 'application/json',
@@ -90,7 +93,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
       return result;
     },
     async fetchAllMetalloworkingOperationPagination(
-      data: GetMetaloworkingByOperationPaginationDto
+      data: GetMetaloworkingByOperationPaginationDtoZodType
     ) {
       const result = await Reqi(`api/metaloworking/pagination/operations`, {
         method: 'POST',
@@ -104,7 +107,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
       return result;
     },
 
-    async fetchMetaloworkingComing(data: GetMetaloworkingComingDto) {
+    async fetchMetaloworkingComing(data: GetMetaloworkingComingDtoZodType) {
       const res = await Req(`api/metaloworking/coming/pagination`, {
         headers: {
           Accept: 'application/json',
