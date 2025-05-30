@@ -115,7 +115,7 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { reactive, computed, ref, onBeforeMount } from 'vue';
+import { reactive, computed, ref, onBeforeMount, watchEffect } from 'vue';
 import { showMessage } from '@/utils/';
 import { useScladStore } from '@/stores/sclad';
 import { useDetalStore } from '@/stores/detal';
@@ -221,6 +221,15 @@ const unmountTable = async (data: any): Promise<void> => {
   showMessage('', 'Произошла ошибка при изменении количества', 'e');
 };
 
+watchEffect(() => {
+  state.arrData = [
+    $tt('entityTypes', EntityTypes.product),
+    $tt('entityTypes', EntityTypes.cbed),
+    $tt('entityTypes', EntityTypes.detal),
+    $tt('entityTypes', EntityTypes.material)
+  ];
+});
+
 const filterType = (inx: number): void | boolean => {
   state.selectItem = inx;
 
@@ -247,6 +256,7 @@ const filterType = (inx: number): void | boolean => {
 
 onBeforeMount(async () => {
   const entityId = Number(route.params.entityId);
+
   switch (route.params.entityType) {
     case EntityTypes.product:
       filterType(0);

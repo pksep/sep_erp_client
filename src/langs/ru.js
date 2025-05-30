@@ -39,6 +39,7 @@ export default {
       subtitle: 'Изменить количество на'
     },
     historyTable: {
+      title: 'История изменений',
       responisble: 'Ответственный',
       was: 'Было',
       search: 'Поиск по названию',

@@ -39,6 +39,7 @@ export default {
       subtitle: 'Change quantity to'
     },
     historyTable: {
+      title: 'History of changes',
       responisble: 'Responsible',
       was: 'Was',
       search: 'Search by name',

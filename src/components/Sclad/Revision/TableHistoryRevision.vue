@@ -1,6 +1,8 @@
 <template>
   <div :data-testid="props.dataTestid" class="revision__history">
-    <h4 data-testid="TableRevision-History-Title">История изменений</h4>
+    <h4 data-testid="TableRevision-History-Title">
+      {{ $tt('revision.historyTable.title') }}
+    </h4>
     <YTableNew
       @unmount-scroll="callPagination"
       class="revision__history__table-pagination"
