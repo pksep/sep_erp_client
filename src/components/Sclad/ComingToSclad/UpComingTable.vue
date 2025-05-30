@@ -92,6 +92,12 @@
         :id="state.selectedId"
         @unmount="unmountCloseModal"
       />
+
+      <ModalMaterialInformation
+        v-if="state.isShowMatertialModal"
+        :id="state.selectedId"
+        @close="unmountCloseModal"
+      />
     </template>
   </YTableNew>
 </template>
@@ -100,6 +106,7 @@
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import { IUpComingTableProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import { IProductList, PositionItemType } from '@sep-erp-server/zod-shared';
 import { computed, reactive } from 'vue';
@@ -118,11 +125,13 @@ const state = reactive<{
   isShowCbedModal: boolean;
   isShowProductModal: boolean;
   isShowDetalModal: boolean;
+  isShowMatertialModal: boolean;
   selectedId: number | null;
 }>({
   isShowCbedModal: false,
   isShowDetalModal: false,
   isShowProductModal: false,
+  isShowMatertialModal: false,
   selectedId: null
 });
 
@@ -133,6 +142,7 @@ const unmountCloseModal = (): void => {
   state.isShowCbedModal = false;
   state.isShowDetalModal = false;
   state.isShowProductModal = false;
+  state.isShowMatertialModal = false;
   state.selectedId = null;
 };
 
@@ -140,7 +150,11 @@ const unmountCloseModal = (): void => {
  * Открываем моадльное окно в зависимости от переданной сущности
  * @param {IProductList} product
  */
-const handleDblclick = (product: IProductList): void => {
+
+const handleDblclick = (
+  // есть старые записи с типом 'mat'
+  product: Omit<IProductList, 'type'> & { type: PositionItemType | 'mat' }
+): void => {
   state.selectedId = product.id;
 
   switch (product.type) {
@@ -154,6 +168,11 @@ const handleDblclick = (product: IProductList): void => {
 
     case PositionItemType.product:
       state.isShowProductModal = true;
+      break;
+
+    case PositionItemType.material:
+    case 'mat':
+      state.isShowMatertialModal = true;
       break;
 
     default:

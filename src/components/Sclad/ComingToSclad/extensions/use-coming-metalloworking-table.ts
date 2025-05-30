@@ -4,7 +4,7 @@ import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import { ModelMetaloworking, ParentType } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
-import { reactive, watch } from 'vue';
+import { reactive, toRaw, watch } from 'vue';
 
 const useComingMetalloworkingTable = (options?: IExtenstionOptions) => {
   const metalWorkingStore = useMetalworkingStore();
@@ -66,7 +66,7 @@ const useComingMetalloworkingTable = (options?: IExtenstionOptions) => {
       filesCount: getMetaloworkingsCount.value,
       allFilesLength: getMetaloworkings.value.length,
       state: state,
-      scrollElement: '.scroll-wrapper__slot',
+      scrollElement: '.coming-table .scroll-wrapper__slot',
       doc: document
     });
   };

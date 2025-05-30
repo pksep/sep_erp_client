@@ -4,7 +4,7 @@ import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import { ModelAssemble } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
-import { reactive, watch } from 'vue';
+import { reactive, toRaw, watch } from 'vue';
 
 const useComingAssembleTable = (options?: IExtenstionOptions) => {
   const assembleStore = useAssembleStore();
@@ -57,7 +57,7 @@ const useComingAssembleTable = (options?: IExtenstionOptions) => {
       filesCount: getAssemblesCount.value,
       allFilesLength: getAssembles.value.length,
       state: state,
-      scrollElement: '.scroll-wrapper__slot',
+      scrollElement: '.coming-table .scroll-wrapper__slot',
       doc: document
     });
   };

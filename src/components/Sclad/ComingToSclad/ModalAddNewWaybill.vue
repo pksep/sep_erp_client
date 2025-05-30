@@ -32,9 +32,9 @@
             </div>
 
             <ComingTable
-              :comings="state.metalloworkingComing"
+              :comings="state.allComing"
               :hide-ids="choosedIdsComing"
-              v-if="type === WaybilTypeComingEnums.metal"
+              v-if="isInnerWaybill"
               class="modal-add-new-waybill__table"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
@@ -142,6 +142,19 @@ const fetchDecorator = <T extends (...args: any[]) => Promise<any>>(
       state.loader = true;
       return await calle(...args);
     } finally {
+      switch (props.type) {
+        case WaybilTypeComingEnums.metal:
+          state.allComing = getMetalloworkingComing(getMetaloworkings.value);
+          break;
+
+        case WaybilTypeComingEnums.cbed:
+          state.allComing = getAssembleComing(getAssembles.value);
+          break;
+
+        default:
+          break;
+      }
+
       state.loader = false;
     }
   };
@@ -150,6 +163,7 @@ const fetchDecorator = <T extends (...args: any[]) => Promise<any>>(
 const {
   fetchMetaloworkingComing,
   getMetaloworkings,
+  getMetalloworkingComing,
   clearPagination: clearPaginationMetalloworking,
   callPagination: callPaginationMetalloworking,
   state: stateMetalloworking
@@ -161,6 +175,7 @@ const {
 
 const {
   fetchAssembleComing,
+  getAssembleComing,
   clearPagination: clearPaginationAssemble,
   callPagination: callPaginationAssemble,
   getAssembles
@@ -194,6 +209,7 @@ const hasAccess = computed(() =>
   )
 );
 
+// Заголовое модального окна
 const titleLable = computed(() => {
   if (state.lastWaybill)
     return `Накладная № ${state.lastWaybill.id} от ${new Date().toLocaleDateString('ru-RU')}`;
@@ -201,12 +217,20 @@ const titleLable = computed(() => {
   return '';
 });
 
+// Является накладная внутреней или от поставщика
+const isInnerWaybill = computed(
+  () =>
+    props.type === WaybilTypeComingEnums.cbed ||
+    props.type === WaybilTypeComingEnums.metal
+);
+
 const state = reactive<{
   description: string;
   documents: ModelDocuments[];
   loader: boolean;
   metalloworkingComing: ModelMetaloworking[];
   assembleComing: ModelAssemble[];
+  allComing: IComing[];
   selectedComing: IComing[];
   choosedComing: IComing[];
   isSclad: boolean;
@@ -216,6 +240,7 @@ const state = reactive<{
   documents: [],
   loader: false,
   metalloworkingComing: [],
+  allComing: [],
   assembleComing: [],
   selectedComing: [],
   choosedComing: [],
@@ -360,12 +385,11 @@ const loadData = async (): Promise<void> => {
   switch (props.type) {
     case WaybilTypeComingEnums.metal:
       await fetchMetaloworkingComing();
-      state.metalloworkingComing = getMetaloworkings.value;
+
       break;
 
     case WaybilTypeComingEnums.cbed:
       await fetchAssembleComing();
-      state.assembleComing = getAssembles.value;
       break;
 
     default:

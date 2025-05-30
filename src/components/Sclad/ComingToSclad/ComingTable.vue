@@ -104,7 +104,7 @@
         <!-- Наименование -->
         <YTableTd
           class="coming-table__td coming-table__td_link"
-          @click.stop="handleClickName(coming.entityId)"
+          @click.stop="handleClickName(coming)"
         >
           {{ coming.name }}
         </YTableTd>
@@ -163,7 +163,19 @@
 
       <ModalDetal
         v-if="state.isShowDetal"
-        :id="state.selectedDetalId"
+        :id="state.selectedEntytId"
+        @unmount="unmountCloseModal"
+      />
+
+      <ModalProduct
+        v-if="state.isShowProduct"
+        :id="state.selectedEntytId"
+        @unmount="unmountCloseModal"
+      />
+
+      <ModalCbed
+        v-if="state.isShowCbed"
+        :id="state.selectedEntytId"
         @unmount="unmountCloseModal"
       />
     </template>
@@ -172,7 +184,8 @@
 
 <script setup lang="ts">
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
-import useComingMetalloworkingTable from '@/components/Sclad/ComingToSclad/extensions/use-coming-metalloworking-table';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import {
   IComingTableProps,
   IComingTableEmit,
@@ -193,7 +206,6 @@ defineOptions({
   name: 'ComingTable'
 });
 
-const { getMetalloworkingComing } = useComingMetalloworkingTable();
 const { togglePopover, state: statePopover, closePopover } = usePopover();
 
 const isTotalAvailable = computed(() =>
@@ -208,8 +220,10 @@ const state = reactive<{
   isAllSelected: boolean;
   isShowOrders: boolean;
   isShowDetal: boolean;
+  isShowProduct: boolean;
+  isShowCbed: boolean;
   selectedId: number | null;
-  selectedDetalId: number | null;
+  selectedEntytId: number | null;
   selectedType: EntityTypes;
   selectedIds: number[];
   keyOrders: number;
@@ -218,8 +232,10 @@ const state = reactive<{
   isAllSelected: false,
   isShowOrders: false,
   isShowDetal: false,
+  isShowCbed: false,
+  isShowProduct: false,
   selectedId: null,
-  selectedDetalId: null,
+  selectedEntytId: null,
   keyOrders: null,
   selectedType: EntityTypes.detal,
   selectedIds: []
@@ -235,7 +251,9 @@ const unmountScroll = (event: Event): void => {
 
 const unmountCloseModal = (): void => {
   state.isShowDetal = false;
-  state.selectedDetalId = null;
+  state.selectedEntytId = null;
+  state.isShowCbed = false;
+  state.isShowProduct = false;
 };
 
 watch(
@@ -248,18 +266,31 @@ watch(
   }
 );
 
-const handleClickOrders = (coming: {
-  entityId: number;
-  type: EntityTypes;
-}): void => {
+const handleClickOrders = (coming: IComingWithPopover): void => {
   state.selectedId = coming.entityId;
   state.selectedType = coming.type;
   state.isShowOrders = true;
   state.keyOrders = random(1, 999);
 };
 
-const handleClickName = (id: number): void => {
-  state.selectedDetalId = id;
+const handleClickName = (coming: IComingWithPopover): void => {
+  state.selectedEntytId = coming.entityId;
+  switch (coming.type) {
+    case EntityTypes.detal:
+      state.isShowDetal = true;
+      break;
+
+    case EntityTypes.cbed:
+      state.isShowCbed = true;
+      break;
+
+    case EntityTypes.product:
+      state.isShowProduct = true;
+      break;
+
+    default:
+      break;
+  }
   state.isShowDetal = true;
 };
 
@@ -304,9 +335,8 @@ const getComings = (): IComingWithPopover[] => {
   const showingComings = props.comings.filter(
     coming => !props.hideIds.includes(coming.id)
   );
-  const comings = getMetalloworkingComing(showingComings);
 
-  const result: IComingWithPopover[] = comings.map(coming => ({
+  const result: IComingWithPopover[] = showingComings.map(coming => ({
     ...coming,
     popover: [
       {

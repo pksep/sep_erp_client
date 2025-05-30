@@ -1,6 +1,7 @@
 import { GetMetaloworkingComingDto } from '@/stores/dto/metalloworking/metaloworking-coming.dto';
 import type {
   IProductList,
+  ModelAssemble,
   ModelDocuments,
   ModelMetaloworking,
   ModelWaybill,
@@ -124,7 +125,7 @@ export interface IComingWithPopover extends IComing {
 }
 
 export interface IComingTableProps {
-  comings: ModelMetaloworking[];
+  comings: IComing[];
   hideIds?: number[];
 }
 
