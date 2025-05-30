@@ -326,6 +326,10 @@ th.order-filter-table__th {
   background-color: var(--white);
 }
 
+:deep(tr.order-filter-table__row-selected:hover) {
+  background-color: var(--white);
+}
+
 .order-filter-table__td.order-filter-table__td_non-padding {
   --td-vertical-padding: 0px;
   --td-horizontal-padding: 0px;
