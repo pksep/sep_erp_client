@@ -1,7 +1,8 @@
 import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
-  EnumRequisitesUserType
+  EnumRequisitesUserType,
+  StatusStockOrderEnum
 } from '@sep-erp-server/zod-shared';
 
 export default {
@@ -280,6 +281,24 @@ export default {
           buyer: 'Buyer'
         }
       }
+    }
+  },
+  stockOrder: {
+    complectTable: {
+      headers: {
+        number: '№ order',
+        designation: 'Designation',
+        name: 'Name',
+        status: 'Status',
+        numberInOrder: 'Number in task',
+        numberDone: 'Number of done'
+      },
+      selectDiabled: 'This item is already archived'
+    },
+    status: {
+      [StatusStockOrderEnum.ready]: 'Ready',
+      [StatusStockOrderEnum.ordered]: 'Ordered',
+      [StatusStockOrderEnum.archive]: 'In archive'
     }
   },
   orderList: {

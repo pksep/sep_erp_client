@@ -449,26 +449,23 @@
         </div>
       </section>
       <ModalShipments
-        :key="state.keyModalShipments"
-        v-if="state.shipmentsId"
-        :id_shipments="state.shipmentsId"
+        :open="state.isShowModalShipemnts"
+        :id-shipments="state.shipmentsId"
         :data-testid="`ModalShipmentsToIzed-ModalShipments${state.shipmentsId}`"
+        @unmount-close="unmountCloseShipmentsModal"
       />
       <ModalWorker
-        :select-stock-order-id="state.selectScladOrderId"
-        v-if="state.selectScladOrderId"
-        :key="state.keyScladOrder"
+        :stock-order-id="state.selectScladOrderId"
+        :open="state.isShowModalScladOrder"
         :acess="props.acess"
         :data-testid="`ModalShipmentsToIzed-ModalWorker${state.shipmentsId}`"
-        @unmount-update-treatment="unmountUpdateTreatment"
-        @unmount-delete-treatment="unmountDeleteTreatment"
+        @unmount-close="unmountCloseScladShipments"
         @unmount-delete-stock-order="unmountDeleteStockOrder"
       />
       <ModalNeedShipmentsToSclad
         :id="props.id"
         :key="state.modalNeedShipKey"
         :type="props.type"
-        :acess
         :data-testid="`ModalShipmentsToIzed-ModalNeedShipmentsToSclad${state.shipmentsId}`"
         v-if="state.modalNeedShipKey && props.id"
       />
@@ -514,7 +511,6 @@ const props = withDefaults(defineProps<IModalShipmentsToIzedProps>(), {});
 const productionTaskStore = useProductionTaskStore();
 
 const state = reactive({
-  keyModalShipments: random(1, 999),
   shipmentsId: null,
   stockOrders: [],
   shipmentsList: [],
@@ -524,6 +520,8 @@ const state = reactive({
   allKolvoLeftToDo: 0,
 
   selectScladOrderId: null,
+  isShowModalScladOrder: false,
+  isShowModalShipemnts: false,
   keyScladOrder: random(1, 999),
   loader: true,
 
@@ -540,26 +538,13 @@ const destroyModalF = (): void => {
   state.openModal = false;
 };
 
-const unmountUpdateTreatment = (treatment: any): void => {
-  state.stockOrders.forEach(item => {
-    if (item.id === treatment?.id) {
-      item.count_shipments = treatment.count_shipments;
-      sortedShipmentsAndWorkings({ izd: state.izdels, type: props.type });
-    }
-  });
-};
-
-const unmountDeleteTreatment = (treatmentId: number): void => {
-  state.stockOrders = state.stockOrders.filter(item => item.id !== treatmentId);
-  sortedShipmentsAndWorkings({ izd: state.izdels, type: props.type });
-};
-
 const unmountDeleteStockOrder = (stockOrderId: number): void => {
   state.stockOrders = state.stockOrders.filter(
     item => item.stock_order_id !== stockOrderId
   );
 
   recalculateScladOrders(state.stockOrders);
+  unmountCloseScladShipments();
 };
 
 const openNeedsShipmentsToSclad = (): void => {
@@ -567,14 +552,23 @@ const openNeedsShipmentsToSclad = (): void => {
 };
 
 const openShipments = (id: number): void => {
-  state.keyModalShipments = random(1, 999);
+  state.isShowModalShipemnts = true;
   state.shipmentsId = id;
+};
+
+const unmountCloseShipmentsModal = (): void => {
+  state.isShowModalShipemnts = false;
 };
 
 const openScladShipments = (work: any): void => {
   if (!work?.stock_order?.id) return;
   state.selectScladOrderId = work.stock_order.id;
   state.keyScladOrder = random(1, 999);
+  state.isShowModalScladOrder = true;
+};
+
+const unmountCloseScladShipments = (): void => {
+  state.isShowModalScladOrder = false;
 };
 
 const computedShipments = async (): Promise<void> => {
