@@ -1,10 +1,10 @@
 <template>
   <div class="qr-table" :data-testid="props.dataTestid" id="qr-table">
-    <template
-      v-for="xIndex in props.items[0]?.cells?.length + 1"
-      :key="`${xIndex}-x`"
-    >
-      <template v-for="yIndex in props.items?.length" :key="`${yIndex}-y`">
+    <template v-for="yIndex in props.items?.length" :key="`${yIndex}-y`">
+      <template
+        v-for="xIndex in props.items[0]?.cells?.length + 1"
+        :key="`${xIndex}-x`"
+      >
         <div
           class="qr-table__block"
           :data-testid="`QRTableRack-QrTable-Row${yIndex}`"
@@ -71,18 +71,18 @@ onMounted(() => {
 <style scoped>
 .qr-table {
   display: grid;
-  grid-auto-flow: column;
-  justify-content: center;
-  align-items: center;
   min-height: 100vh;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  margin-left: 150px;
+  place-content: center;
 }
 
 .qr-table__block {
   display: grid;
   justify-items: center;
-  align-content: start;
+  align-content: center;
   row-gap: 10px;
-  border: 2px solid #000;
-  min-height: 200px;
+  border: 1px solid #000;
+  min-height: 253px;
 }
 </style>
