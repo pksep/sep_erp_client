@@ -187,7 +187,7 @@ import {
   precentWorksAsOperation
 } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
-import { computed, onMounted, reactive, toRaw, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'ComingTable'
