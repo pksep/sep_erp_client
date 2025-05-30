@@ -5,8 +5,8 @@
       <div class="revision__switch">
         <YSwitch
           :items="state.arrData"
-          :default-item="state.typeObject"
-          @change="({ index }) => unmountMiniNavigation(index)"
+          :default-value="$tt('entityTypes', state.typeObject)"
+          @change="({ index }) => changeTypeObject(index)"
           data-testid="Revision-Switch"
         />
       </div>
@@ -19,8 +19,8 @@
       </p>
       <div class="revision__tables" data-testid="Revision-Div-MainContainer">
         <TableRevisionPagination
-          v-if="state.selectItem === 0"
-          @unmount-clear-data="productStore.clearProduct()"
+          v-if="state.typeObject === EntityTypes.product"
+          @unmount-clear-data="productStore.clearProduct"
           @unmount="unmountTable"
           @unmount-dbl-click="unmountProductTable"
           @unmount-click="unmountClickTable"
@@ -33,13 +33,9 @@
           data-testid="Revision-TableRevisionPagination-Products"
         />
         <TableRevisionPagination
-          v-if="state.selectItem === 1"
+          v-if="state.typeObject === EntityTypes.cbed"
           @unmount="unmountTable"
-          @unmount-clear-data="
-            () => {
-              cbedStore.clearAllCbed();
-            }
-          "
+          @unmount-clear-data="cbedStore.clearAllCbed"
           @unmount-dbl-click="unmountCbedTable"
           @unmount-click="unmountClickTable"
           :is-type-changed="state.isTypeChanged"
@@ -51,10 +47,10 @@
           data-testid="Revision-TableRevisionPagination-Cbeds"
         />
         <TableRevisionPagination
-          v-if="state.selectItem === 2"
+          v-if="state.typeObject === EntityTypes.detal"
           @unmount="unmountTable"
           @unmount-click="unmountClickTable"
-          @unmount-clear-data="detalStore.clearDetal()"
+          @unmount-clear-data="detalStore.clearDetal"
           @unmount-dbl-click="unmountDetalTable"
           :search-string-placeholder="$tt('revision.table.searchNotProduct')"
           :is-type-changed="state.isTypeChanged"
@@ -65,10 +61,10 @@
           data-testid="Revision-TableRevisionPagination-Detals"
         />
         <TableRevisionPagination
-          v-if="state.selectItem === 3"
+          v-if="state.typeObject === EntityTypes.material"
           @unmount="unmountTable"
           @unmount-click="unmountClickTable"
-          @unmount-clear-data="materialStore.clearMaterial()"
+          @unmount-clear-data="materialStore.clearMaterial"
           :is-type-changed="state.isTypeChanged"
           :search-string-placeholder="$tt('revision.table.searchMaterial')"
           :type-object="EntityTypes.material"
@@ -134,6 +130,7 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import TableRevisionPagination from '@/components/Sclad/Revision/TableRevisionPagination';
 import TableHistoryRevision from '@/components/Sclad/Revision/TableHistoryRevision';
+import { $tt } from '@/utils/translate';
 
 import { EntityTypes } from '@sep-erp-server/zod-shared';
 
@@ -147,7 +144,12 @@ const materialStore = useMaterialStore();
 
 const state = reactive({
   loader: false,
-  arrData: ['Изделия', 'Сборки', 'Детали', 'Материалы'],
+  arrData: [
+    $tt('entityTypes', EntityTypes.product),
+    $tt('entityTypes', EntityTypes.cbed),
+    $tt('entityTypes', EntityTypes.detal),
+    $tt('entityTypes', EntityTypes.material)
+  ],
   isTypeChanged: false,
   selectItem: 1,
   sortRevision: [],
@@ -156,6 +158,7 @@ const state = reactive({
     detal: false,
     product: false
   },
+  entity: null,
   typeObject: '',
   openCbed: null,
   cbedModalKey: null,
@@ -202,9 +205,9 @@ const unmountClickTable = async (data: any): Promise<void> => {
   }
 };
 
-const unmountMiniNavigation = async (data: number): Promise<void> => {
+const changeTypeObject = async (data: number): Promise<void> => {
   state.isTypeChanged = true;
-  await filterType(data);
+  filterType(data);
 };
 
 const unmountTable = async (data: any): Promise<void> => {
@@ -218,7 +221,7 @@ const unmountTable = async (data: any): Promise<void> => {
   showMessage('', 'Произошла ошибка при изменении количества', 'e');
 };
 
-const filterType = async (inx: number): Promise<void | boolean> => {
+const filterType = (inx: number): void | boolean => {
   state.selectItem = inx;
 
   state.loader = true;
@@ -243,29 +246,28 @@ const filterType = async (inx: number): Promise<void | boolean> => {
 };
 
 onBeforeMount(async () => {
-  let entity;
   const entityId = Number(route.params.entityId);
   switch (route.params.entityType) {
     case EntityTypes.product:
-      await filterType(0);
-      entity = await productStore.getAllProductById({
+      filterType(0);
+      state.entity = await productStore.getAllProductById({
         id: entityId,
         modelsInclude: []
       });
       break;
     case EntityTypes.cbed:
-      await filterType(1);
-      entity = await cbedStore.getOneCbEdById({
+      filterType(1);
+      state.entity = await cbedStore.getOneCbEdById({
         id: entityId,
         modelsInclude: []
       });
       break;
     case EntityTypes.detal:
-      entity = await detalStore.getOneDetal({
+      state.entity = await detalStore.getOneDetal({
         id: entityId,
         modelsInclude: []
       });
-      await filterType(2);
+      filterType(2);
 
       break;
     case EntityTypes.material:
@@ -275,13 +277,11 @@ onBeforeMount(async () => {
       filterType(0);
   }
 
-  if (entity) {
+  if (state.entity) {
     scladStore.clearRevision();
     await unmountClickTable({
-      item: {
-        id: entityId,
-        name: entity.name
-      }
+      id: entityId,
+      name: state.entity.name
     });
   }
 });

@@ -1,6 +1,7 @@
 import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
+  EntityTypes,
   EnumRequisitesUserType
 } from '@sep-erp-server/zod-shared';
 
@@ -235,6 +236,12 @@ export default {
     [ActionEntityTypes.contact]: 'Контакт',
     [ActionEntityTypes.company]: 'Компания'
   },
+  entityTypes: {
+    [EntityTypes.product]: 'Изделия',
+    [EntityTypes.cbed]: 'Сборки',
+    [EntityTypes.detal]: 'Детали',
+    [EntityTypes.material]: 'Материалы'
+   },
   staff: {
     table: {
       headers: {

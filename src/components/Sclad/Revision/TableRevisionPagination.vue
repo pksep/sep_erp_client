@@ -72,8 +72,8 @@
           class="td-row"
           :data-testid="`TableRevisionPagination-TableRow-Item${item.id}`"
           @click="clickItem(item)"
-          @dblclick.stop="setObjectDblClick(item)"
-          :type="state.selected?.id === item.id && state.isActive && 'selected'"
+          @dblclick="setObjectDblClick(item)"
+          :type="state.activeElements.has(item.id) && 'selected'"
         >
           <YTableTd
             v-if="props.typeObject === EntityTypes.material"
@@ -207,13 +207,12 @@ const emit = defineEmits<IRevisionEmits>();
 const state = reactive({
   isScrolling: false,
   openDialog: false,
-  isActive: false,
+  activeElements: new Set(),
   updateQuantity: 0,
   tempQuantity: 0,
   selected: null,
   page: 0,
   loader: false,
-  typeObject: null,
   revisionTableItems,
   searchString: '',
   hasAcess: computed(() =>
@@ -221,7 +220,11 @@ const state = reactive({
   )
 });
 
-const { updateQuantity, unmountPrompt } = useRevisionTable(state, emit);
+const { updateQuantity, unmountPrompt } = useRevisionTable<typeof state>({
+  state,
+  emit,
+  typeObject: props.typeObject
+});
 
 watch(
   () => props.typeObject,
@@ -231,32 +234,42 @@ watch(
   }
 );
 
-const clearPaginationData = () => {
+const clearPaginationData = (): void => {
   state.page = 0;
   state.searchString = '';
   emit('unmount-clear-data');
 };
 
-const clickItem = data => {
+const selectItem = (data: number): void => {
+  if (state.activeElements.has(data)) {
+    state.activeElements.delete(data);
+  } else {
+    state.activeElements.clear();
+    state.activeElements.add(data);
+  }
+};
+
+const clickItem = (data): void | false => {
   if (!data.id) return false;
   state.selected = data;
-  state.isActive = !state.isActive;
+  selectItem(data.id);
   emit('unmount-click', data);
 };
 
 const setObjectDblClick = (item): void | false => {
   if (!item.id) return false;
   state.selected = item;
+  selectItem(item.id);
   emit('unmount-dbl-click', item);
 };
 
-const keySearch = async str => {
+const keySearch = async (str: string): Promise<void> => {
   clearPaginationData();
   state.searchString = str.trim();
   await updateData();
 };
 
-const updateData = async (entityId: number = null) => {
+const updateData = async (entityId: number = null): Promise<void> => {
   state.loader = true;
   const paginationData: GetRemainsDto = {
     page: state.page,
@@ -281,12 +294,12 @@ const updateData = async (entityId: number = null) => {
   state.loader = false;
 };
 
-const paginationFetch = async () => {
+const paginationFetch = async (): Promise<void> => {
   state.page += 1;
   await updateData();
 };
 
-const callPagination = event => {
+const callPagination = (event: Event): void => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
@@ -300,7 +313,6 @@ const callPagination = event => {
 onMounted(async () => {
   let entityId = null;
   emit('unmount-clear-data');
-  state.typeObject = props.typeObject;
   if (
     route.params.entityId !== 'null' &&
     route.params.entityType === props.typeObject &&

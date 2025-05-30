@@ -138,28 +138,28 @@ watch(
   }
 );
 
-const getTimer = dateCreate => {
+const getTimer = (dateCreate: Date): string => {
   const { date, time } = getReversDate(dateCreate);
   return `${date}, ${time}`;
 };
 
-const currentObject = () => {
+const currentObject = (): EntityTypes => {
   return EntityTypes[props.typeObject];
 };
 
-const clearPaginationData = () => {
+const clearPaginationData = (): void => {
   scladStore.clearRevision();
   state.page = 0;
   state.searchString = '';
 };
 
-const keySearch = async key => {
+const keySearch = async (key: string): Promise<void> => {
   clearPaginationData();
   state.searchString = key;
   await updateData();
 };
 
-const updateData = async () => {
+const updateData = async (): Promise<void> => {
   await scladStore.fetchHistoryRevision({
     page: state.page,
     searchString: state.searchString,
@@ -167,19 +167,19 @@ const updateData = async () => {
   });
 };
 
-const clearAllData = async () => {
+const clearAllData = async (): Promise<void> => {
   clearPaginationData();
   await updateData();
 };
 
-const paginationFetch = async () => {
+const paginationFetch = async (): Promise<void> => {
   if (state.getRevisions.length) {
     state.page += 1;
     await updateData();
   }
 };
 
-const callPagination = event => {
+const callPagination = (event: Event): void => {
   handleScroll({
     event,
     fetchFunction: paginationFetch,
@@ -190,9 +190,9 @@ const callPagination = event => {
   });
 };
 
-const getUserLogin = user_id => {
+const getUserLogin = (userId: number): string => {
   for (const user of state.getUsers) {
-    if (user_id == user.id) return user.login;
+    if (userId == user.id) return user.login;
   }
 
   return '-';
