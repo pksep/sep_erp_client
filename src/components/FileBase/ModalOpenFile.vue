@@ -328,9 +328,10 @@
     </YDialog>
     <ModalHistoryAction
       v-if="state.historyModal"
+      :open="state.historyModal"
       @close="state.historyModal = false"
       :type="ActionEntityTypes.document"
-      :object-id="state.id"
+      :entity-id="state.id"
       :data-testid="`${props.dataTestid}-ModalHistoryAction`"
       :name="state.historyActionName"
     />

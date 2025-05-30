@@ -1,199 +1,228 @@
 <template>
-  <div class="right-menu-modal" :data-testid="props.dataTestid">
-    <div
-      :class="destroyModalLeft"
-      @click="destroyModalF('unmount')"
-      data-testid="ModalStartProduction-ModalCloseLeft"
-    ></div>
-    <div
-      :class="destroyModalRight"
-      data-testid="ModalStartProduction-ModalContent"
-    >
-      <div :style="hiddens">
-        <h3 data-testid="ModalStartProduction-Title">
-          Запустить в производство
-        </h3>
-        <div class="block" data-testid="ModalStartProduction-OrderInfoBlock">
-          <p class="tooltip" data-testid="ModalStartProduction-OrderDate">
-            <span data-testid="ModalStartProduction-OrderDateTitle"
-              >Дата заказа:
-              <span
-                style="font-weight: bold"
-                data-testid="ModalStartProduction-OrderDateValue"
-                >{{ state.date_order }}</span
-              >
+  <ModalRight
+    v-bind="props"
+    class="modal-start-production"
+    width="760px"
+    @unmount-close="unmountCloseModal"
+  >
+    <template #title>{{ $t('startProduction.title') }}</template>
+
+    <template #default>
+      <section
+        class="modal-start-production__section"
+        data-testid="ModalStartProduction-ModalContent"
+      >
+        <div
+          class="modal-start-production__block"
+          data-testid="ModalStartProduction-OrderInfoBlock"
+        >
+          <p
+            class="modal-start-production__info"
+            data-testid="ModalStartProduction-OrderDateTitle"
+          >
+            Дата заказа:
+            <span data-testid="ModalStartProduction-OrderDateValue">
+              {{ state.date_order }}
             </span>
-            <span
-              class="tooltiptext"
-              data-testid="ModalStartProduction-OrderDateTooltip"
-              >{{ state.date_order }}</span
-            >
+
+            <YIcon
+              class="modal-shipments-to-ized__copy"
+              name="copy"
+              width="24"
+              height="24"
+              @click="copyToClipboard(state.date_order)"
+            />
           </p>
-          <p class="tooltip" data-testid="ModalStartProduction-OrderNumber">
-            <span data-testid="ModalStartProduction-OrderNumberTitle"
-              >№ Заказа:
-              <span
-                style="font-weight: bold"
-                data-testid="ModalStartProduction-OrderNumberValue"
-                >{{ state.number_order }}</span
-              >
+
+          <p
+            class="modal-start-production__info"
+            data-testid="ModalStartProduction-OrderNumberTitle"
+          >
+            № Заказа:
+            <span data-testid="ModalStartProduction-OrderNumberValue">
+              {{ state.number_order }}
             </span>
+
+            <YIcon
+              class="modal-shipments-to-ized__copy"
+              name="copy"
+              width="24"
+              height="24"
+              @click="copyToClipboard(state.number_order)"
+            />
           </p>
         </div>
-        <div data-testid="ModalStartProduction-NoteSection">
-          <h3 data-testid="ModalStartProduction-NoteTitle">Примечание</h3>
-          <textarea
-            maxlength="250"
-            v-model="state.description"
-            data-testid="ModalStartProduction-NoteTextarea"
-          ></textarea>
-        </div>
-        <div data-testid="ModalStartProduction-ComplectationSection">
-          <h3 data-testid="ModalStartProduction-ComplectationTitle">
-            Комплектация
+
+        <div
+          class="modal-start-production__block"
+          data-testid="ModalStartProduction-ComplectationSection"
+        >
+          <h3
+            class="modal-start-production__block-title"
+            data-testid="ModalStartProduction-ComplectationTitle"
+          >
+            {{ $t('startProduction.blockTitle.complectation') }}
           </h3>
-          <table data-testid="ModalStartProduction-ComplectationTable">
-            <thead data-testid="ModalStartProduction-ComplectationTableHeader">
-              <tr
+
+          <YTableNew
+            class="modal-start-production__table"
+            data-testid="ModalStartProduction-ComplectationTable"
+          >
+            <template #head>
+              <YHeadTableRowNew
                 data-testid="ModalStartProduction-ComplectationTableHeader-Row"
               >
-                <th
-                  data-testid="ModalStartProduction-ComplectationTableHeader-Type"
-                >
-                  Тип
-                </th>
-                <th
+                <YTableTh
+                  class="modal-start-production__th"
                   data-testid="ModalStartProduction-ComplectationTableHeader-Designation"
                 >
-                  Обозначение
-                </th>
-                <th
+                  {{ $t('startProduction.table.headers.designation') }}
+                </YTableTh>
+
+                <YTableTh
+                  class="modal-start-production__th"
                   data-testid="ModalStartProduction-ComplectationTableHeader-Name"
                 >
-                  Наименование
-                </th>
-                <th
+                  {{ $t('startProduction.table.headers.name') }}
+                </YTableTh>
+
+                <YTableTh
+                  class="modal-start-production__th"
                   data-testid="ModalStartProduction-ComplectationTableHeader-OrderQuantity"
                 >
-                  Кол-во по заказам покупателя
-                </th>
-                <th
+                  {{
+                    $t('startProduction.table.headers.quantityByCustomerOrders')
+                  }}
+                </YTableTh>
+
+                <YTableTh
+                  class="modal-start-production__th"
                   data-testid="ModalStartProduction-ComplectationTableHeader-Recommendation"
                 >
-                  Рекомендация к заказу
-                </th>
-                <th
+                  {{
+                    $t(
+                      'startProduction.table.headers.recommendationForOrdering'
+                    )
+                  }}
+                </YTableTh>
+
+                <YTableTh
+                  class="modal-start-production__th"
                   data-testid="ModalStartProduction-ComplectationTableHeader-MyQuantity"
                 >
-                  Свое кол-во
-                </th>
-              </tr>
-            </thead>
-            <tbody data-testid="ModalStartProduction-ComplectationTableBody">
-              <tr
+                  {{ $t('startProduction.table.headers.myQuantity') }}
+                </YTableTh>
+              </YHeadTableRowNew>
+            </template>
+
+            <template #body>
+              <YTableRowNew
                 v-for="(izd, idx) of state.komplect"
                 :key="idx"
                 :data-testid="`ModalStartProduction-ComplectationTableRow${izd.id}`"
               >
-                <td
-                  class="center"
-                  v-if="props.parametrs.type === IzdType.cbed"
-                  data-testid="ModalStartProduction-ComplectationTable-TypeCbed"
-                >
-                  СБ
-                </td>
-                <td
-                  class="center"
-                  v-if="props.parametrs.type === IzdType.detal"
-                  data-testid="ModalStartProduction-ComplectationTable-TypeDetal"
-                >
-                  Д
-                </td>
-                <td
-                  class="center"
-                  v-if="props.parametrs.type === IzdType.product"
-                  data-testid="ModalStartProduction-ComplectationTable-TypeNumber"
-                >
-                  И
-                </td>
-                <td
+                <YTableTd
+                  class="modal-start-production__td"
                   data-testid="ModalStartProduction-ComplectationTable-TypeDesignation"
                 >
                   {{ izd.designation }}
-                </td>
-                <td
+                </YTableTd>
+
+                <YTableTd
+                  class="modal-start-production__td"
                   data-testid="ModalStartProduction-ComplectationTable-TypeName"
                 >
                   {{ izd.name }}
-                </td>
-                <td
-                  class="center"
+                </YTableTd>
+
+                <YTableTd
+                  class="modal-start-production__td modal-start-production__td_center"
                   data-testid="ModalStartProduction-ComplectationTable-ShipmentsKolvo"
                 >
                   {{ izd.shipments_kolvo }}
-                </td>
-                <td
-                  class="center"
+                </YTableTd>
+
+                <YTableTd
+                  class="modal-start-production__td modal-start-production__td_center"
                   data-testid="ModalStartProduction-ComplectationTable-ShipmentsKolvo"
                 >
                   {{ izd.min_remaining * 3 + izd.shipments_kolvo }}
-                </td>
-                <td
-                  class="center input__td"
+                </YTableTd>
+
+                <YTableTd
+                  class="modal-start-production__td modal-start-production__td_input"
                   data-testid="ModalStartProduction-ComplectationTable-ShipmentsCenter"
                 >
-                  <input
-                    type="number"
-                    v-model="izd.my_kolvo"
+                  <YInputNumber
+                    size="small"
+                    class="modal-start-production__input minor"
+                    v-model="izd.myQuantity"
+                    is-integer
                     data-testid="ModalStartProduction-ComplectationTable-ShipmentsCenterInput"
                     @change="
                       e =>
                         changeKolvo(idx, (e.target as HTMLInputElement).value)
                     "
                   />
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                </YTableTd>
+              </YTableRowNew>
+            </template>
+          </YTableNew>
         </div>
+
         <div
-          class="container__out-btn-control"
-          data-testid="ModalStartProduction-ComplectationTable-ButtonControlWrapper"
+          class="modal-start-production__block"
+          data-testid="ModalStartProduction-NoteSection"
         >
-          <div
-            class="btn-control out-btn-control wh_30p"
-            data-testid="ModalStartProduction-ComplectationTable-ButtonControl"
+          <h3
+            class="modal-start-production__block-title"
+            data-testid="ModalStartProduction-NoteTitle"
           >
-            <button
-              class="btn-status"
-              @click="
-                () => {
-                  destroyModalF();
-                }
-              "
-              data-testid="ModalStartProduction-ComplectationTable-CancelButton"
-            >
-              Отмена
-            </button>
-            <button
-              class="btn-status btn-black"
-              @click="start"
-              :disabled="state.loader"
-              data-testid="ModalStartProduction-ComplectationTable-CancelButton"
-            >
-              В производство
-            </button>
-          </div>
+            {{ $t('startProduction.blockTitle.description') }}
+          </h3>
+
+          <YTextarea
+            class="modal-start-production__textarea minor"
+            v-model="state.description"
+            :placeholder="$t('startProduction.textarea.placeholder')"
+            data-testid="ModalStartProduction-NoteTextarea"
+          />
         </div>
+      </section>
+      <Loader
+        v-if="state.loader"
+        :key="state.description_loader"
+        :description="state.description_loader"
+        data-testid="ModalStartProduction-Loader"
+      />
+    </template>
+
+    <template #bottom>
+      <div
+        class="modal-start-production__buttons"
+        data-testid="ModalStartProduction-ComplectationTable-ButtonControl"
+      >
+        <YButton
+          class="modal-start-production__button"
+          type="outline"
+          autofocus
+          data-testid="ModalStartProduction-ComplectationTable-CancelButton"
+          @click="unmountCloseModal"
+        >
+          {{ $t('startProduction.buttons.cancel') }}
+        </YButton>
+
+        <YButton
+          class="modal-start-production__button"
+          @click="start"
+          :disabled="state.loader"
+          data-testid="ModalStartProduction-ComplectationTable-CancelButton"
+        >
+          {{ $t('startProduction.buttons.intoProduction') }}
+        </YButton>
       </div>
-    </div>
-    <Loader
-      v-if="state.loader"
-      :key="state.description_loader"
-      :description="state.description_loader"
-      data-testid="ModalStartProduction-Loader"
-    />
-  </div>
+    </template>
+  </ModalRight>
 </template>
 <script setup lang="ts">
 /**
@@ -203,17 +232,21 @@
  * Кликнул на "чекбокс выбрать сборку" => "Запустить в производство" => Запустить в производство
  */
 
-import { reactive, onMounted } from 'vue';
-import { useModal } from '@/extensions/use-modal';
+import { reactive, watch } from 'vue';
 import { useStockOrderStore } from '@/stores/stock-order';
-import { IModalStartProductionProps } from '@/components/Sclad/interfaces/interfaces';
+import {
+  IModalStartProductionEmit,
+  IModalStartProductionProps,
+  TModalStartProductionSave
+} from '@/components/Sclad/interfaces/interfaces';
 import { showMessage } from '@/utils';
-import { dateToTimestampFormat, IzdType } from '@sep-erp-server/zod-shared';
+import { dateToTimestampFormat } from '@sep-erp-server/zod-shared';
+import ModalRight from '@/UI/ModalRight.vue';
+import { copyToClipboard } from '@/utils/copy-to-clipboard';
 
 const stockOrderStore = useStockOrderStore();
-const emit = defineEmits([]);
-const { destroyModalLeft, destroyModalRight, hiddens, destroyModalF } =
-  useModal(emit);
+const emit = defineEmits<IModalStartProductionEmit>();
+
 const props = withDefaults(defineProps<IModalStartProductionProps>(), {});
 
 const state = reactive({
@@ -223,10 +256,38 @@ const state = reactive({
 
   komplect: [],
   loader: false,
-  description_loader: ''
+  description_loader: '',
+  search: ''
 });
 
-const changeKolvo = (idx, value) => {
+const unmountCloseModal = (): void => {
+  emit('unmount-close');
+};
+
+watch(
+  () => props.open,
+  async () => {
+    if (!props.parametrs) return unmountCloseModal();
+
+    state.komplect = props.parametrs.izd.map(parametr => ({
+      /**
+       * @todo Упразднить my_kolvo как будет переработана последняя сущность использующая my_kolvo
+       * my_kolvo -> myQuantity
+       * @date 15.05.2025
+       */
+      myQuantity: parametr.myQuantity || parametr.my_kolvo,
+      recommendedBalance: parametr.myQuantity,
+      ...parametr
+    }));
+
+    const count =
+      (await stockOrderStore.fetchStockOrdersCount()) || new Date().getTime();
+    state.number_order =
+      state.date_order.slice(state.date_order.length - 2) + '-' + (count + 1);
+  }
+);
+
+const changeKolvo = (idx, value): void => {
   if (Number(value) > 0)
     return showMessage(
       '',
@@ -234,10 +295,10 @@ const changeKolvo = (idx, value) => {
       'Указанное количество неверно, для запуска в производство',
       'w'
     );
-  state.komplect[idx].my_kolvo = value;
+  state.komplect[idx].myQuantity = value;
 };
 
-const start = async () => {
+const start = async (): Promise<void> => {
   if (!props.parametrs || !props.parametrs.izd)
     return showMessage('', 'Сначала выберите изделие', 'w');
 
@@ -251,8 +312,10 @@ const start = async () => {
   const working = [];
 
   for (const komplect of state.komplect) {
-    if (komplect.my_kolvo === 0) continue;
-    data['my_kolvo'] = komplect.my_kolvo;
+    if (komplect.myQuantity < 1)
+      return showMessage('', 'Свое кол-во не  может быть меньше 1');
+
+    data['my_kolvo'] = komplect.myQuantity;
     data['shipments_kolvo'] = komplect.shipments_kolvo;
 
     working.push({
@@ -273,92 +336,115 @@ const start = async () => {
   endResult(res);
 };
 
-const endResult = async res => {
+const endResult = async (res): Promise<void> => {
   if (!res) return showMessage('', 'Произошла ошибка...', 'e');
   showMessage('', `Заказ №${state.number_order} отправлен в производство`, 's');
 
-  destroyModalF('unmount', true);
+  const results: TModalStartProductionSave<any>[] = state.komplect;
+  emit('unmount-save', results);
+  unmountCloseModal();
 };
-
-onMounted(async () => {
-  if (!props.parametrs) return destroyModalF();
-
-  state.komplect = props.parametrs.izd;
-  for (const item of state.komplect) {
-    if (!item.my_kolvo || item.my_kolvo < 1) {
-      item.my_kolvo = item.min_remaining * 3;
-    }
-  }
-  const count =
-    (await stockOrderStore.fetchStockOrdersCount()) || new Date().getTime();
-  state.number_order =
-    state.date_order.slice(state.date_order.length - 2) + '-' + (count + 1);
-});
 </script>
 
 <style scoped>
-table {
+.modal-start-production__section,
+.modal-start-production__block {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-start-production__section {
+  gap: 20px;
+}
+
+.modal-start-production__info {
+  display: flex;
+  gap: 10px;
+
+  margin: 0;
+  color: var(--blue1);
+  font-size: 18px;
+}
+
+.modal-start-production__info span {
+  color: var(--black3);
+}
+
+.modal-start-production__block {
+  gap: 10px;
+}
+
+.modal-start-production__block:has(.modal-start-production__info) {
+  gap: 15px;
+}
+
+.modal-start-production__block-title {
+  color: var(--black3);
+  margin: 0;
+  font-size: 18px;
+}
+
+.modal-start-production__table {
+  color: var(--black3);
+  max-height: calc(100vh - 472px);
+}
+
+th.modal-start-production__th {
+  --th-horizontal-padding: 8px;
+
+  line-height: 100%;
+  height: 66px;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+.modal-start-production__th:nth-child(1) {
+  width: 100px;
+}
+
+.modal-start-production__th:nth-child(2) {
+  width: 308px;
+}
+
+.modal-start-production__th:nth-child(3) {
+  --th-horizontal-padding: 3px;
+  width: 95px;
+}
+
+th.modal-start-production__th:nth-child(4) {
+  --th-horizontal-padding: 3px;
+
+  width: 115px;
+}
+
+.modal-start-production__th:nth-child(5) {
+  width: 80px;
+}
+
+td.modal-start-production__td {
+  hyphens: auto;
+  --td-vertical-padding: 4.5px;
+}
+
+.modal-start-production__td_center {
+  text-align: center;
+}
+
+fieldset.modal-start-production__input.minor {
+  background-color: var(--blue9);
   width: 100%;
-  margin-bottom: 50px;
 }
-.block input {
-  width: 50px;
-}
-.block * {
-  margin: 3px;
-}
-.block {
+
+.modal-start-production__buttons {
   display: flex;
+  justify-content: center;
+  gap: 20px;
 }
-.block p {
-  display: flex;
-  align-items: center;
-  font-size: 13px;
+
+.modal-start-production__textarea textarea {
+  height: 140px;
 }
-textarea {
-  height: 130px;
-}
-.input__td > input {
-  width: 45px;
-}
-.content-modal-right-menu {
-  animation: width 1s 1 ease;
-  width: 40%;
-}
-.left-block-modal {
-  width: 60%;
-  animation: width-right 1s 1 ease;
-}
-@keyframes width {
-  from {
-    width: 1vw;
-  }
-  to {
-    width: 40%;
-  }
-}
-@keyframes width-right {
-  from {
-    width: 0vw;
-  }
-  to {
-    width: 60%;
-  }
-}
-@keyframes width-replace {
-  from {
-    width: 40%;
-  }
-  to {
-    width: 00vw;
-  }
-}
-@keyframes width-right-replace {
-  from {
-    width: 60%;
-  }
-  to {
-    width: 0vw;
-  }
+
+.modal-shipments-to-ized__copy {
+  cursor: pointer;
 }
 </style>

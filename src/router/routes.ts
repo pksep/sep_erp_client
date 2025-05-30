@@ -317,9 +317,9 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/deficitizd',
-    name: 'Дефицит Изделий',
+    name: 'deficitizd',
     component: DeficitIzd,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Дефицит продукции' }
   },
   {
     path: '/deficitmaterial',
@@ -547,7 +547,9 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/board/production',
     name: 'Онлайн Табло по ПЗ',
-    component: OnlineBoardProduction
+    component: OnlineBoardProduction,
+    meta: { parent: '/sclad' },
+    beforeEnter: changeMeta
   },
   {
     path: '/online-board/:userIdByProductionTask?',

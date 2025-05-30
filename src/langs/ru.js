@@ -1,7 +1,8 @@
 import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
-  EnumRequisitesUserType
+  EnumRequisitesUserType,
+  statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 
 export default {
@@ -51,7 +52,7 @@ export default {
     }
   },
   sclad: {
-    deficit: 'Дефицит Продукции',
+    deficit: 'Дефицит продукции',
     assemblies: 'Дефицит Сборочных Единиц',
     partsDeficit: 'Дефицит Деталей',
     balances: 'Остатки продукции, сборок и деталей на складе',
@@ -84,7 +85,8 @@ export default {
     planRequirements: 'Потребности на план',
     metalworkingEquipment: 'Комплектация Металлообработки',
     assemblyAndProduct: 'Комплектация Сборок и Изделий',
-    onlineBoard: 'Онлайн табло'
+    onlineBoard: 'Онлайн табло',
+    onlineBoardProduction: 'Онлайн табло по ПЗ'
   },
   settings: {
     staff: 'Сотрудники',
@@ -188,8 +190,8 @@ export default {
   },
   entityNames: {
     all: 'Все',
-    [ActionEntityTypes.product]: 'Изделие',
-    [ActionEntityTypes.cbed]: 'Сборочная единица',
+    [ActionEntityTypes.product]: 'Изд.',
+    [ActionEntityTypes.cbed]: 'Сб.',
     [ActionEntityTypes.rack]: 'Стеллаж',
     [ActionEntityTypes.tools]: 'Инструменты',
     [ActionEntityTypes.shcomplit]: 'Отгрузка покупателю',
@@ -306,6 +308,155 @@ export default {
           product: 'Изделие',
           buyer: 'Покупатель'
         }
+      }
+    }
+  },
+  orderList: {
+    title: 'Список заказов',
+    table: {
+      headers: {
+        number: '№ Заказа',
+        dateOrder: 'Дата заказа',
+        dateUrgency: 'Дата по срочности',
+        datePlane: 'Дата плановой отгрузки',
+        countProduct: 'Кол-во изделий на заказ',
+        countTask: 'Кол-во на заказ',
+        deficit: 'Дефицит на заказ',
+        arrivedOnOrder: 'Оприходавано по заказу',
+        pz: 'Сделано в ПЗ',
+        dateCreate: 'Дата создания'
+      }
+    },
+    info: {
+      cbed: 'Для сборки',
+      detal: 'Для Детали',
+      product: 'Для изделия',
+      material: 'Для материала',
+      designation: 'Обозначение',
+      demandByStorageOrder: 'Потребность по заказам склада',
+      quantityInStock: 'Количество на складе'
+    },
+    blockTitle: {
+      customerOrder: 'Заказы покупателей',
+      storageOrder: 'Заказы склада',
+      productionTasks: 'Производственные задания'
+    },
+    totals: {
+      total: 'Всего',
+      totalByOrders: 'Всего по заказам',
+      remaining: 'Осталось сделать'
+    },
+
+    empty: {
+      order: 'Заказов нет',
+      tasks: 'Производственных заданий нет'
+    }
+  },
+  deficit: {
+    izd: {
+      filters: {
+        titles: {
+          status: 'Статус',
+          deficit: 'Дефицит'
+        }
+      },
+      table: {
+        headers: {
+          designation: 'Обозначение',
+          article: 'Артикул',
+          name: 'Наименование',
+          dateUrgency: 'Дата по срочности',
+          datePlane: 'Дата плановой отгрузки',
+          deficit: 'Дефицит',
+          orderDemand: 'Потребность...',
+          balance: 'Остаток',
+          status: 'Статус',
+          minBalance: 'Мин. остаток',
+          recommendedBalance: 'Рек. остаток',
+          standartTimePerUnit: 'Норма времени на одну единицу',
+          count: 'СВОЕ',
+          orderFromProduction: 'Заказано на производстве',
+          realBalance: 'Реальный остаток...'
+        },
+        search: {
+          placeholder: 'Поиск по артиклу или наименованию'
+        },
+        tooltip: {
+          orderDemand: 'Потребность по заказам покупателя',
+          minBalance: 'Минимальный остаток',
+          recommendedBalance: 'Рекомендуемый остаток',
+          count: 'Кол-во (по ум.=рекомендуемому кол-ву)',
+          realBalance:
+            'Реальный остаток с учетом планируемых отгрузок и планируемого производства',
+          orderNote: 'Заказы, примечание'
+        },
+        actions: {
+          order: 'Заказ',
+          note: 'Причение'
+        },
+        status: {
+          [statusWorkingsDeficit.notOrder]: 'Не заказано',
+          [statusWorkingsDeficit.order]: 'Заказано'
+        }
+      }
+    }
+  },
+  startProduction: {
+    title: 'Запустить в производство',
+    info: {
+      dateOrder: 'Дата заказа',
+      numberOrder: '№ заказа'
+    },
+    table: {
+      headers: {
+        type: 'Тип',
+        designation: 'Обозначение',
+        name: 'Наименование',
+        quantityByCustomerOrders: 'Кол-во по заказам покупателя',
+        recommendationForOrdering: 'Рекомендации к заказу',
+        myQuantity: 'Свое кол-во'
+      },
+      placeholder: 'Поиск по номеру заказа'
+    },
+    textarea: {
+      placeholder: 'Введите примечание'
+    },
+    blockTitle: {
+      complectation: 'Комплектация',
+      description: 'Описание/Примечание'
+    },
+    buttons: {
+      cancel: 'Отменить',
+      intoProduction: 'В производство'
+    }
+  },
+  functions: {
+    copyToClipboard: {
+      element: 'Элемент',
+      message: 'был скопирован',
+      error: 'Ошибка при копировании'
+    }
+  },
+  orderComplit: {
+    table: {
+      headers: {
+        dateShipment: 'Дата фактической отгрузки',
+        numberShipment: '№ Отгрузки',
+        buyer: 'Покупатель',
+        numberOrder: '№ заказа и дата',
+        article: 'Артикул',
+        name: 'Наименование изделия'
+      },
+      search: {
+        placeholder: 'Поиск по номеру заказа и наименованию'
+      },
+      tooltip: {
+        note: 'Примечание',
+        complectation: 'Комплектация'
+      },
+      popover: {
+        note: 'Примечание',
+        complectation: 'Комплектация'
       }
     }
   }

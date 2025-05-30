@@ -7,6 +7,7 @@ import { GetAssembleComingDto } from './dto/assembly/assemble-coming.dto';
 import { GetAssembleByRelativeDto } from './dto/assembly/get-assemble-by-parent-dto';
 import {
   ActionEntityTypes,
+  CreateAssembleKitDtoType,
   IDeepDeficitResponce,
   IzdType,
   moreMinusNum,
@@ -192,7 +193,7 @@ export const useAssembleStore = defineStore('assemble', {
       if (!result) return null;
       return result;
     },
-    async fetchCreateAssembleKit(data) {
+    async fetchCreateAssembleKit(data: CreateAssembleKitDtoType) {
       const res = await Req(`api/assemble/complectkit/create`, {
         headers: {
           Accept: 'application/json',

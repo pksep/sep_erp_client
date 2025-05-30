@@ -27,7 +27,7 @@
       <ShipmentList
         v-if="state.isShowShipments"
         ref="shipmentListRef"
-        :modelsInclude="[IzdType.detal]"
+        :models-include="[IzdType.detal]"
         @unmount_set="toSetOrders"
         @unmount_clear="unmount_clear"
         :byCustomer="['buyer']"

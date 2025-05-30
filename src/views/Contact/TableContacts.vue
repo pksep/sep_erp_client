@@ -46,7 +46,7 @@
         v-model="state.searchString"
         class="table-contacts__search"
         :placeholder="`Поиск по ИНН и наименованию`"
-        @input="keySearch"
+        @enter="keySearch"
         show-history
       />
     </template>
@@ -70,8 +70,11 @@
           </div>
         </YTableTd>
 
-        <YTableTd class="table-contacts__td link">
-          <span @click.stop="openContactInfo(contact.id)">
+        <YTableTd
+          class="table-contacts__td link"
+          @click.stop="openContactInfo(contact.id)"
+        >
+          <span>
             {{ contact.initial }}
           </span>
 
@@ -85,7 +88,10 @@
           </span>
         </YTableTd>
 
-        <YTableTd class="table-contacts__td">
+        <YTableTd
+          class="table-contacts__td"
+          @click.stop="viewCompany(contact.companies[0].id)"
+        >
           <ol v-if="contact.companies.length > 1">
             <li
               class="link"
@@ -102,11 +108,7 @@
             </li>
           </ol>
 
-          <p
-            v-else-if="contact.companies.length"
-            class="company link"
-            @click.stop="viewCompany(contact.companies[0].id)"
-          >
+          <p v-else-if="contact.companies.length" class="company link">
             {{ contact.companies[0].name }}
             <span
               class="warning-block small"
@@ -374,8 +376,6 @@ watch(
 }
 
 .link {
-  cursor: pointer;
-  color: var(--blue1);
   text-decoration: underline;
   text-decoration-skip-ink: none;
 }

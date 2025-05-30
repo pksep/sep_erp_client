@@ -15,6 +15,7 @@
             <template v-for="i in 6" :key="i">
               <col />
             </template>
+            <col class="result-work__table-tr2__col-image" />
             <col class="result-work__table-tr2__col-type" />
             <col class="result-work__table-tr2__col-designation" />
             <col class="result-work__table-tr2__col-name" />
@@ -71,7 +72,7 @@
               <th
                 class="table-yui-kit__th colored table-yui-kit__th_essense"
                 data-testid="ResultWork-TheadRow1-Essence"
-                colspan="4"
+                colspan="5"
               >
                 Сущность
               </th>
@@ -102,6 +103,13 @@
               class="table-yui-kit__tr result-work__table-tr2"
               data-testid="ResultWork-Thead-Row2"
             >
+              <th
+                class="table-yui-kit__th table-yui-kit__th_no-rounded colored"
+                data-testid="ResultWork-TheadRow2-Image"
+                scope="col"
+              >
+                Изображение
+              </th>
               <th
                 class="table-yui-kit__th table-yui-kit__th_no-rounded colored"
                 data-testid="ResultWork-TheadRow2-Type"
@@ -146,7 +154,7 @@
                 data-testid="ResultWork-TheadRow2-AuxTime"
               >
                 <AbbreviatedText
-                  short="Всп. вр., Н.Ч."
+                  short="Всп.&nbsp;&nbsp;&nbsp; вр., Н.Ч."
                   full="Вспомогательное время Н.Ч."
                 />
               </th>
@@ -156,7 +164,7 @@
                 data-testid="ResultWork-TheadRow2-MachTime"
               >
                 <AbbreviatedText
-                  short="Маш. вр., Н.Ч."
+                  short="Маш.&nbsp;&nbsp;&nbsp; вр., Н.Ч."
                   full="Машинное время Н.Ч."
                 />
               </th>
@@ -168,6 +176,7 @@
                 <AbbreviatedText
                   short="Подг. вр., Н.Ч."
                   full="Подготовительное время Н.Ч."
+                  position="bottom-right"
                 />
               </th>
               <th
@@ -176,7 +185,7 @@
                 scope="col"
               >
                 <AbbreviatedText
-                  short="Всп. вр., Н.Ч."
+                  short="Всп.&nbsp;&nbsp;&nbsp; вр., Н.Ч."
                   full="Вспомогательное время Н.Ч."
                   position="bottom-right"
                 />
@@ -187,7 +196,7 @@
                 scope="col"
               >
                 <AbbreviatedText
-                  short="Маш. вр., Н.Ч."
+                  short="Маш.&nbsp;&nbsp;&nbsp; вр., Н.Ч."
                   full="Машинное время Н.Ч."
                   position="bottom-right"
                 />
@@ -196,13 +205,15 @@
             <tr class="table-yui-kit__tr table-yui-kit__tr-search">
               <th
                 class="table-yui-kit__th table-yui-kit__td-search"
-                colspan="17"
+                colspan="18"
               >
                 <YSearch
                   class="table-yui-kit__td-search__input"
                   placeholder="Поиск по детали, сборке и изделию"
                   v-model="state.searchData"
                   show-history
+                  @enter="handleSearch"
+                  @choosed="handleSearch"
                 />
               </th>
             </tr>
@@ -254,13 +265,37 @@
               >
                 {{ mark?.user?.login || '-' }}
               </td>
-              <td data-testid="ResultWork-td-date">
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-Date"
+              >
                 {{ dateToFormat(mark.date_build) }}
               </td>
-              <td data-testid="ResultWork-td-actionDescription">
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-actionDescription"
+              >
                 {{ mark.operation?.full_name }}
               </td>
-
+              <td
+                class="table-yui-kit__td"
+                data-testid="ResultWork-TbodyRow-Image"
+              >
+                <div class="result-work-table__image-div">
+                  <img
+                    class="result-work-table__image"
+                    v-if="isImage(mark.entity?.ava.path)"
+                    :src="PATH_TO_FILE_CDN + mark.entity?.ava.path"
+                    :alt="mark.entity?.name || 'Enitity Image'"
+                  />
+                  <img
+                    class="result-work-table__image"
+                    v-else
+                    src="@/assets/img/no-content-middle.png"
+                    alt="No content"
+                  />
+                </div>
+              </td>
               <td
                 class="table-yui-kit__td"
                 data-testid="ResultWork-TbodyRow-Type"
@@ -275,13 +310,15 @@
                 @click.stop="openModalEntity(mark)"
                 @dblclick.stop="openModalEntity(mark)"
               >
-                <div class="table-yui-kit__wrapper">
+                <div class="result-work__table-designation">
                   {{ mark.entity?.designation || mark.entity?.articl }}
                 </div>
               </td>
               <td
-                class="table-yui-kit__td"
+                class="table-yui-kit__td link"
                 data-testid="ResultWork-TbodyRow-Name"
+                @click.stop="openModalEntity(mark)"
+                @dblclick.stop="openModalEntity(mark)"
               >
                 {{ mark?.entity?.name }}
               </td>
@@ -354,38 +391,29 @@
       Печать
     </YButton>
     <ModalDescription
-      :data-testid="`ResultWork-ModalDescription${random(1, 999)}`"
       v-if="state.openModal"
       @close="state.openModal = false"
       :open-modal="state.openModal"
       :parametrs="state.description"
+      :data-testid="`ResultWork-ModalDescription`"
     />
 
     <ModalProduct
-      v-if="
-        state.selectEntityId &&
-        state.selectEntityType === ActionEntityTypes.product
-      "
+      v-if="state.showModal[ActionEntityTypes.product]"
       :id="state.selectEntityId"
-      :data-testid="`TableDetal-Modal${state.selectEntityType}`"
+      :data-testid="`TableDetal-Modal${ActionEntityTypes.product}`"
       @unmount="unmountEntityModal"
     />
     <ModalCbed
-      v-if="
-        state.selectEntityId &&
-        state.selectEntityType === ActionEntityTypes.cbed
-      "
+      v-if="state.showModal[ActionEntityTypes.cbed]"
       :id="state.selectEntityId"
-      :data-testid="`TableDetal-Modal${state.selectEntityType}`"
+      :data-testid="`TableDetal-Modal${ActionEntityTypes.cbed}`"
       @unmount="unmountEntityModal"
     />
     <ModalDetal
-      v-if="
-        state.selectEntityId &&
-        state.selectEntityType === ActionEntityTypes.detal
-      "
+      v-if="state.showModal[ActionEntityTypes.detal]"
       :id="state.selectEntityId"
-      :data-testid="`TableDetal-Modal${state.selectEntityType}`"
+      :data-testid="`TableDetal-Modal${ActionEntityTypes.detal}`"
       @unmount="unmountEntityModal"
     />
     <Loader v-if="state.loader" data-testid="ResultWork-Loader" />
@@ -393,31 +421,34 @@
 </template>
 
 <script setup lang="ts">
-import { random } from 'lodash';
 import { computed, onDeactivated, onMounted, reactive, watch } from 'vue';
 import print from 'print-js';
 import { handleScroll } from '@/utils/pagination';
-import {
-  ActionEntityTypes,
-  dateToFormat,
-  ModelUser,
-  OperationTime
-} from '@sep-erp-server/zod-shared';
 
-import { useUsersStore } from '@/stores/users';
 import { useMarkStore } from '@/stores/marks';
 
 import ModalDescription from '@/UI/ModalDescription.vue';
 import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 
-import { ONE_DAY } from '@/utils';
+import { ONE_DAY, getDefaultDate } from '@/utils';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
+import getUTCDate from '@/utils/date/get-utc-date';
+
+import {
+  ActionEntityTypes,
+  dateToFormat,
+  isImage,
+  OperationTime
+} from '@sep-erp-server/zod-shared';
 import type { IRangeForDatePicker } from 'sep-yui';
-import type { IResultWorkTableProps } from './interfaces/interfaces';
+import type {
+  IResultWorkModel,
+  IResultWorkTableProps
+} from './interfaces/interfaces';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 
-const usersStore = useUsersStore();
 const marksStore = useMarkStore();
 
 const props = defineProps<IResultWorkTableProps>();
@@ -430,24 +461,17 @@ const state = reactive({
   searchData: '',
   openPopover: {},
   dateRange: {
-    start: '',
-    end: ''
+    start: null,
+    end: null
   },
   openModal: false,
   getMarksCount: computed(() => marksStore.getMarksCount),
   getMarks: computed(() => marksStore.getMarks),
-  getUsers: computed(() => usersStore.getUsers),
-
-  selectEntityType: null,
-  selectEntityId: null
+  selectEntityId: null,
+  showModal: {}
 });
 
-const obj = defineModel<{
-  users: ModelUser[];
-  typeOperation: any;
-  userIds: number[] | null;
-  updateData: boolean;
-}>();
+const obj = defineModel<IResultWorkModel>();
 
 const openDescription = description => {
   state.openModal = true;
@@ -465,30 +489,31 @@ const clearPaginationData = () => {
   marksStore.clearMarksData();
 };
 
-watch(
-  [() => obj.value?.typeOperation, () => obj.value?.userIds],
-  async (newValue, OldValue) => {
-    clearPaginationData();
-    if (obj.value?.typeOperation === null || obj.value?.userIds === null) {
-      state.searchData = '';
-    }
-    if (newValue[0] !== OldValue[0]) {
-      state.searchData = '';
-    }
-    state.loader = true;
-    await updateData(obj.value);
-    state.loader = false;
-  }
-);
+watch([() => obj.value?.typeOperation, () => obj.value?.userIds], async () => {
+  clearPaginationData();
+  state.loader = true;
+  await updateData(obj.value);
+  state.loader = false;
+});
 
 const wrapDate = (
   dateRange: IRangeForDatePicker
-): { start: string; end: string } => ({
-  start: dateRange?.start
-    ? new Date(dateRange?.start?.getTime() + ONE_DAY).toString()
-    : new Date(1985, 1, 1).toString(),
-  end: dateRange?.end?.toString() || new Date().toString()
-});
+): { start: Date; end: Date } => {
+  const defaultDate = getDefaultDate();
+  return {
+    start: dateRange?.start
+      ? getUTCDate(new Date(dateRange?.start?.getTime() + ONE_DAY))
+      : defaultDate.start,
+    end: dateRange.end ? getUTCDate(dateRange?.end) : defaultDate.end
+  };
+};
+
+const handleSearch = async (newValue: string): Promise<void> => {
+  state.searchData = newValue;
+  obj.value.searchValue = state.searchData;
+  clearPaginationData();
+  await updateData(obj.value);
+};
 
 watch(
   [() => props.dateRange.start, () => props.dateRange.end],
@@ -505,22 +530,13 @@ watch(
   }
 );
 
-watch(
-  () => state.searchData,
-  async newValue => {
-    state.searchData = newValue;
-    clearPaginationData();
-    await updateData(obj.value);
-  }
-);
-
 const updateData = async (dataObject?: any): Promise<void> => {
   await marksStore.fetchResultWorkMarks({
     page: state.page,
     searchString: state.searchData,
     responsibleUserIds: dataObject?.userIds || [],
     selectTypeOperation: dataObject?.typeOperation,
-    dateRange: state.dateRange
+    dateRange: { ...state.dateRange }
   });
 };
 
@@ -561,25 +577,28 @@ const printPage = (): void => {
 
 const openModalEntity = (mark): void => {
   state.selectEntityId = mark?.entity?.id;
-  state.selectEntityType = mark.entityType;
+  state.showModal[mark.entityType] = true;
 };
 
-const unmountEntityModal = () => {
+const unmountEntityModal = (): void => {
   state.selectEntityId = null;
-  state.selectEntityType = null;
+  state.showModal = {
+    [ActionEntityTypes.product]: false,
+    [ActionEntityTypes.cbed]: false,
+    [ActionEntityTypes.detal]: false
+  };
 };
 
 onMounted(async () => {
-  state.loader = true;
   marksStore.clearMarksData();
   clearPaginationData();
 
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
-
   state.dateRange = wrapDate(props.dateRange);
-  await updateData(obj.value);
 
-  obj.value.users = state.getUsers;
+  if (obj.value?.searchValue) state.searchData = obj.value.searchValue;
+
+  state.loader = true;
+  await updateData(obj.value);
 
   state.loader = false;
 });
@@ -594,15 +613,18 @@ table.table-yui-kit {
   border: none;
   margin-top: 0;
   table-layout: fixed;
+
   & th.table-yui-kit__th,
   td.table-yui-kit__td {
     font-size: 14px;
   }
+
   & th.table-yui-kit__th {
     padding: 6px;
     word-wrap: break-word;
     overflow: visible;
   }
+
   & tr.table-yui-kit__tr.table-yui-kit__tr-search:hover {
     --background: var(--white);
   }
@@ -610,6 +632,7 @@ table.table-yui-kit {
   & td.table-yui-kit__td:not(:nth-child(-n + 2)) {
     text-align: left;
   }
+
   & td.table-yui-kit__td:nth-child(n + 10) {
     text-align: center;
   }
@@ -617,28 +640,36 @@ table.table-yui-kit {
 
 table.table-yui-kit {
   width: 100%;
+
   & th.table-yui-kit__th:first-child {
     width: 33px;
   }
+
   & th.table-yui-kit__th:nth-child(2) {
     width: 68px;
   }
+
   & th.table-yui-kit__th:nth-child(3) {
     width: 110px;
   }
+
   & th.table-yui-kit__th:nth-child(4) {
     width: 170px;
   }
+
   & th.table-yui-kit__th:nth-child(5) {
     width: 100px;
   }
+
   & th.table-yui-kit__th:nth-child(6) {
     width: 190px;
   }
+
   & th.table-yui-kit__th:nth-child(8),
   th.table-yui-kit__th:nth-child(9) {
     width: 240px;
   }
+
   & th.table-yui-kit__th:last-child {
     width: 60px;
   }
@@ -647,6 +678,7 @@ table.table-yui-kit {
 table.table-yui-kit
   tr.table-yui-kit__tr.result-work__table-tbody__tr:nth-child(2n) {
   --background: var(--blue15);
+
   &:hover {
     --background: var(--blue11);
   }
@@ -659,6 +691,7 @@ table.table-yui-kit thead.table-yui-kit__thead {
 table.table-yui-kit th.table-yui-kit__th.table-yui-kit__th_no-rounded {
   border-top-left-radius: 0;
   border-top-right-radius: 0;
+
   &:last-child {
     border-right: 0.5px solid var(--grey13);
   }
@@ -689,9 +722,11 @@ table.table-yui-kit th.table-yui-kit__th.table-yui-kit__th_no-rounded {
   padding: 0;
   margin: 0;
 }
+
 table.table-yui-kit td.result-work__table-tbody__td-popover {
   & :deep(.popover-yui-kit__wrapper) {
     color: var(--grey4);
+
     &:hover,
     &.active-yui-kit {
       color: var(--border-blue);
@@ -714,12 +749,16 @@ table.table-yui-kit td.table-yui-kit__td:first-child {
   overflow: visible;
 }
 
+col.result-work__table-tr2__col-image {
+  width: 117px;
+}
+
 col.result-work__table-tr2__col-type {
   width: 90px;
 }
 
 col.result-work__table-tr2__col-designation {
-  width: 110px;
+  width: 120px;
 }
 
 col.result-work__table-tr2__col-name {
@@ -729,10 +768,24 @@ col.result-work__table-tr2__col-name {
 col.result-work__table-tr2__col-count {
   width: 70px;
 }
+td div.result-work-table__image-div {
+  display: flex;
+  justify-content: center;
+  & img.result-work-table__image {
+    object-fit: contain;
+    max-width: 100%;
+  }
+}
+
+td.result-work__table-helper-time {
+  width: 81px;
+}
+
+.result-work__table-designation {
+  text-align: center;
+}
 
 .link {
-  cursor: pointer;
-  color: var(--blue1);
   text-decoration: underline;
   user-select: none;
 }

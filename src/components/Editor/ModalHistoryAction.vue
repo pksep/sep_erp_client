@@ -6,13 +6,22 @@
     :data-testid="props.dataTestid"
   >
     <h3
-      class="modal-history-action__title"
       :data-testid="`${props.dataTestid}-Title`"
+      class="modal-history-action__title"
     >
       История изменений
     </h3>
     <div
+      v-if="typeof props.name === 'string'"
       class="modal-history-action__information"
+    >
+      <span class="modal-history-action__information-title">
+        {{ props.name }}
+      </span>
+    </div>
+    <div
+      class="modal-history-action__information"
+      v-else-if="Boolean(props.name)"
       v-for="(name, inx) of props.name"
       :key="name.key"
       :data-testid="`${props.dataTestid}-Information${inx}`"
@@ -30,6 +39,7 @@
         {{ name.value }}
       </span>
     </div>
+
     <div
       v-if="state.getActions.length"
       class="table-yui-kit__border"
@@ -138,7 +148,7 @@ const fetchActions = async () => {
     state.loader = true;
     await actionsStore.fetchActionsByObject({
       type_object: props.type,
-      id_object: props.objectId,
+      id_object: props.entityId,
       offset: state.offset
     });
     state.loader = false;
@@ -149,15 +159,10 @@ const fetchActions = async () => {
 
 const closeModal = () => {
   state.openModal = false;
-  emits('close');
+  setTimeout(() => {
+    emits('close');
+  }, 100);
 };
-
-onMounted(async () => {
-  actionsStore.clearAllActions();
-  await fetchActions();
-  fetchActions();
-  state.openModal = true;
-});
 
 const parseDateHandle = str => {
   return str && parseDate(new Date(str));
@@ -166,6 +171,13 @@ const parseDateHandle = str => {
 const formatForTableHandle = actions => {
   return formatForTable(actions);
 };
+
+onMounted(async () => {
+  actionsStore.clearAllActions();
+  await fetchActions();
+
+  state.openModal = true;
+});
 </script>
 
 <style scoped>

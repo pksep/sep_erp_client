@@ -71,7 +71,7 @@
                     {{ index + 1 }}
                   </td>
                   <template
-                    v-for="column of accessory.tableColumns"
+                    v-for="(column, i) in accessory.tableColumns"
                     :key="column.title"
                   >
                     <td
@@ -80,6 +80,12 @@
                       :data-testid="`${props.dataTestid}-Tbody-Cell${index}`"
                     >
                       {{ product[column.data] }}
+                      <DiscontinuedIcon
+                        v-if="
+                          i === accessory.tableColumns.length - 1 &&
+                          product.discontinued
+                        "
+                      />
                     </td>
                     <td
                       v-else
@@ -144,6 +150,7 @@ import ModalCompany from '@/components/Company/ModalCompany.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import type { IAccessoryProps } from './interface/interface';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const props = withDefaults(defineProps<IAccessoryProps>(), {
   dataTestid: 'Accessory'
