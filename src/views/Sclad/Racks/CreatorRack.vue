@@ -149,6 +149,12 @@
         @print="printRack"
         @save="createRack"
       />
+      <QRTableRack
+        v-if="state.isPrint"
+        @close="state.isPrint = false"
+        :items="state.shelfs"
+        :rack-router-id="state.rackRouterId"
+      />
       <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
     </template>
   </BasePage>
@@ -156,16 +162,16 @@
 <script setup lang="ts">
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useRackStore } from '@/stores/rack';
-import { reactive, watch, onBeforeMount, computed, nextTick } from 'vue';
-import print from 'print-js';
+import { reactive, watch, onBeforeMount, computed } from 'vue';
 import { returnEmptyShelf } from '@/views/Sclad/Racks/ts/defaultData';
 import { generateShelfArray } from '@/views/Sclad/Racks/ts/';
 import { showMessage } from '@/utils';
 import { useRoute, useRouter } from 'vue-router';
 import { ActionEntityTypes, compressJson } from '@sep-erp-server/zod-shared';
 import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
-import type { ICreatorRackProps } from './interfaces/interfaces';
 import { ActionsEnum } from '@/layouts/enums/enums';
+import QRTableRack from '@/components/Sclad/Rack/QRTableRack.vue';
+import type { ICreatorRackProps } from './interfaces/interfaces';
 
 const rackStore = useRackStore();
 const route = useRoute();
@@ -295,16 +301,7 @@ const createRack = async () => {
 };
 
 const printRack = (): void => {
-  nextTick(() => {
-    print({
-      printable: 'racks-creator',
-      type: 'html',
-      targetStyles: ['*'],
-      documentTitle: props.title,
-      ignoreElements: ['editor-buttons'],
-      font_size: '10pt'
-    });
-  });
+  state.isPrint = true;
 };
 
 onBeforeMount(async () => {
