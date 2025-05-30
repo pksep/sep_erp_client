@@ -1,6 +1,6 @@
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { IYModal } from '@/UI/interfaces/interfaces';
-import { OrderTypeEnum } from '@sep-erp-server/zod-shared';
+import { IzdType, OrderTypeEnum } from '@sep-erp-server/zod-shared';
 
 export interface IOrderFilterTableItem {
   id: number;
@@ -56,6 +56,7 @@ export interface IOrderFilterTooltipState {
 export interface IUseOrderShipments {
   isLight?: boolean;
   scrollSelector?: string;
+  modelsInclude?: IzdType[];
 }
 
 export interface IOrderFilterSettingsEmit {
@@ -68,6 +69,7 @@ export interface IOrderFilterProps {
   isShowVerticalScroll?: boolean;
   accessTypeEntity?: OrderTypeEnum[];
   isSingle?: boolean;
+  subtypeEntity?: IzdType[];
 }
 
 export interface IOrderFilterEmit {

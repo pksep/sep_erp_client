@@ -348,8 +348,7 @@
       </tbody>
     </table>
     <ModalDescription
-      v-if="state.showDescriptionModal"
-      :open-modal="state.showDescriptionModal"
+      :open="state.showDescriptionModal"
       :parametrs="state.description"
       :data-testid="`TableKomplect-ModalDescription`"
       @close="state.showDescriptionModal = false"

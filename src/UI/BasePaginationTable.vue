@@ -67,6 +67,7 @@
                   show-history
                   data-testid="BasePaginationTable-Thead-SearchInput"
                   v-model="state.searchData"
+                  @enter="handleSearch"
                 />
               </td>
             </tr>
@@ -131,14 +132,6 @@ watch(
 );
 
 watch(
-  () => state.searchData,
-  async () => {
-    clearFilters();
-    await updateData();
-  }
-);
-
-watch(
   () => props.listDetal,
   async newValue => {
     clearFilters();
@@ -178,6 +171,11 @@ const paginationFetch = async () => {
   state.currentPage += 1;
   const res = await updateData();
   return res;
+};
+
+const handleSearch = async () => {
+  clearFilters();
+  await updateData();
 };
 
 const callPagination = (event: Event): void => {

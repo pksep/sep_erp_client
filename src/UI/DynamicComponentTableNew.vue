@@ -16,7 +16,7 @@
               <YSearch
                 :placeholder="`Поиск по наименованию`"
                 show-history
-                @input="keySearch"
+                @enter="keySearch"
               />
             </td>
           </tr>

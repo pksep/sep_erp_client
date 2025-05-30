@@ -181,6 +181,12 @@
                 : 'Остальные позиции по заказу'
             }}
           </h4>
+          <ShipmentsTable
+            :shipments="state.childrens"
+            in-modal
+            :enable-selecting="props.shipment_sclad"
+            @select="shipments => (state.selectedShipments = shipments)"
+          />
         </div>
       </div>
 

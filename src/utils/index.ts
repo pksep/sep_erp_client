@@ -1,7 +1,8 @@
 import { v4 } from 'uuid';
 import { useNotificationsStore } from '@/stores/notifications';
 import type { ModelUser } from '@sep-erp-server/zod-shared';
-import type { OptionsObject, IRangeForDatePicker } from 'sep-yui';
+import { ONE_DAY, getDefaultDate, areDatesEqual } from './date/default-date';
+import type { OptionsObject } from 'sep-yui';
 import { sha256 } from 'js-sha256';
 import _ from 'lodash';
 
@@ -59,11 +60,6 @@ const getImageString = async (cdnURL: string, img: string): Promise<string> => {
 const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
-const getDefaultDate = (year: number = 2020): IRangeForDatePicker => ({
-  start: new Date(year, 0, 1),
-  end: new Date(new Date().setHours(0, 0, 0, 0))
-});
-
 const toPascalCase = (input: string): string => {
   return input
     .split(/[^a-zA-Z0-9]+/)
@@ -75,12 +71,6 @@ const toPascalCase = (input: string): string => {
     })
     .join('');
 };
-
-const areDatesEqual = (date1: Date, date2: Date): boolean => {
-  return date1.getTime() === date2.getTime();
-};
-
-const ONE_DAY = 24 * 60 * 60 * 1000;
 
 const toShortText = (str: string, length = 100) => {
   if (str?.length > length) {
