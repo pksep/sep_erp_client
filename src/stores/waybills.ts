@@ -30,7 +30,7 @@ export const useWaybillsStore = defineStore('waybills', {
       documentsIds: number[];
     }): Promise<ModelWaybill | null> {
       try {
-        const result = await Reqi(`api/waybill/create`, {
+        const res = await Req(`api/waybill/create`, {
           headers: {
             Accept: 'application/json',
             'Content-Type': 'application/json'
@@ -38,7 +38,9 @@ export const useWaybillsStore = defineStore('waybills', {
           method: 'POST',
           body: JSON.stringify(dto)
         });
-        if (!result) return null;
+        if (!res.ok) return null;
+
+        const result = await res.json();
 
         const waybill = await this.fetchWaybillById(result.id);
         this._waybills.unshift(waybill);
@@ -105,6 +107,16 @@ export const useWaybillsStore = defineStore('waybills', {
       const res = await Reqi(
         `api/waybill/getByStockOrder/${stock_order_id}/${stock_type}`
       );
+      return res;
+    },
+
+    /**
+     * Получаем последнюю созданную накладную
+     * @returns {ModelWaybill | null}
+     */
+    async fetchGetLastWaybill(): Promise<ModelWaybill | null> {
+      const res = await Reqi(`api/waybill/last`);
+
       return res;
     },
     setAllWaybill(result) {

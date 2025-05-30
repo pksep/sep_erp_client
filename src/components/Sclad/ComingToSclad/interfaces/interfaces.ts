@@ -106,7 +106,9 @@ export interface IModalComingNewEmit extends IYModalEmit {}
 export interface IModalAddNewWaybillProps extends IYModal {
   type: WaybilTypeComingEnums;
 }
-export interface IModalAddNewWaybillEmit extends IYModalEmit {}
+export interface IModalAddNewWaybillEmit extends IYModalEmit {
+  (e: 'unmount-create', waybill: ModelWaybill): void;
+}
 
 export interface IComing extends ModelMetaloworking {
   isSelected: boolean;

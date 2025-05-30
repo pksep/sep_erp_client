@@ -21,6 +21,7 @@
       :type="state.typeOpenedModal"
       @unmount-close="unmountCloseWaybill"
       @unmount-end-animation="unmountEndAnimationModal"
+      @unmount-create="unmountCreate"
     />
   </BaseModal>
 </template>
@@ -46,14 +47,21 @@ const state = reactive<{
   isShowWaybill: boolean;
   isShowSelection: boolean;
   typeOpenedModal: WaybilTypeComingEnums;
+  isCreated: boolean;
 }>({
   isShowWaybill: false,
   isShowSelection: true,
-  typeOpenedModal: WaybilTypeComingEnums.metal
+  typeOpenedModal: WaybilTypeComingEnums.metal,
+  isCreated: false
 });
 
 const unmountClose = (): void => {
   emit('unmount-close');
+};
+
+const unmountCreate = (): void => {
+  state.isCreated = true;
+  state.isShowWaybill = false;
 };
 
 const unmountCloseWaybill = (): void => {
@@ -62,6 +70,10 @@ const unmountCloseWaybill = (): void => {
 
 const unmountEndAnimationModal = (): void => {
   state.isShowSelection = true;
+
+  if (state.isCreated) {
+    emit('unmount-close');
+  }
 };
 
 /**
@@ -90,7 +102,13 @@ const handleChooseProvider = handleChoose(() => {
 const init = (): void => {
   state.isShowSelection = true;
   state.isShowWaybill = false;
+  state.isCreated = false;
   state.typeOpenedModal = WaybilTypeComingEnums.metal;
+};
+
+const closeModals = (): void => {
+  state.isShowSelection = false;
+  state.isShowWaybill = false;
 };
 
 watch(
@@ -99,8 +117,7 @@ watch(
     if (props.open) {
       init();
     } else {
-      state.isShowSelection = false;
-      state.isShowWaybill = false;
+      closeModals();
     }
   },
   {

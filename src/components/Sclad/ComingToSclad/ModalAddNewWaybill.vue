@@ -11,7 +11,7 @@
     @unmount-description="unmountDescription"
     @unmount-documents="unmountDocuments"
   >
-    <template #title>Создать приход</template>
+    <template #title>Создать приход. {{ titleLable }}</template>
 
     <template #default>
       <div class="modal-add-new-waybill__main">
@@ -119,6 +119,7 @@ import {
   IProductList,
   ModelDocuments,
   ModelMetaloworking,
+  ModelWaybill,
   PositionItemType,
   WaybilTypeComingEnums
 } from '@sep-erp-server/zod-shared';
@@ -180,6 +181,13 @@ const hasAccess = computed(() =>
   )
 );
 
+const titleLable = computed(() => {
+  if (state.lastWaybill)
+    return `Накладная № ${state.lastWaybill.id} от ${new Date().toLocaleDateString('ru-RU')}`;
+
+  return '';
+});
+
 const state = reactive<{
   description: string;
   documents: ModelDocuments[];
@@ -188,6 +196,7 @@ const state = reactive<{
   selectedComing: IComing[];
   choosedComing: IComing[];
   isSclad: boolean;
+  lastWaybill: ModelWaybill | null;
 }>({
   description: '',
   documents: [],
@@ -195,7 +204,8 @@ const state = reactive<{
   metalloworkingComing: [],
   selectedComing: [],
   choosedComing: [],
-  isSclad: false
+  isSclad: false,
+  lastWaybill: null
 });
 
 const unmountClose = (): void => {
@@ -254,7 +264,7 @@ const handleCreateWaybill = async (): Promise<void> => {
   if (productList.length === 0)
     return showMessage('', 'Выберите позиции для прихода', 'w');
 
-  const res = waybillStore.fetchPushWaybillCreate({
+  const res = await waybillStore.fetchPushWaybillCreate({
     sclad: state.isSclad,
     documentsIds: documentsIds,
     productList,
@@ -264,8 +274,9 @@ const handleCreateWaybill = async (): Promise<void> => {
     providerId: null
   });
 
-  if (res) {
+  if (res !== null) {
     showMessage('', 'Приход создан', 's');
+    emit('unmount-create', res);
   }
 };
 
@@ -294,6 +305,9 @@ const getProductList = (data: IComing[] | any[]): IProductList[] =>
 
 const init = async (): Promise<void> => {
   state.isSclad = props.type !== WaybilTypeComingEnums.provider;
+
+  state.lastWaybill = await waybillStore.fetchGetLastWaybill();
+
   await loadData();
 };
 
