@@ -37,7 +37,7 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
     optionsTypeComing: {
       value: WaybilTypeComingEnums;
       label: string;
-      type: 'blue' | 'violet';
+      type: 'blue' | 'violet' | 'green';
     }[];
   }>({
     isScrolling: false,
@@ -54,6 +54,11 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
         value: WaybilTypeComingEnums.cbed,
         label: $tt('comingToSclad.table.providers.assembly'),
         type: 'violet'
+      },
+      {
+        value: WaybilTypeComingEnums.provider,
+        label: $tt('comingToSclad.table.providers.company'),
+        type: 'green'
       }
     ]
   });
@@ -190,6 +195,11 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
       case WaybilTypeComingEnums.cbed:
         provider = $tt('comingToSclad.table.providers.assembly');
         providerType = 'violet';
+        break;
+
+      case WaybilTypeComingEnums.provider:
+        provider = $tt('comingToSclad.table.providers.company');
+        providerType = 'green';
         break;
 
       default:

@@ -104,6 +104,7 @@
 <script setup lang="ts">
 import ComingSelectedTable from '@/components/Sclad/ComingToSclad/ComingSelectedTable.vue';
 import ComingTable from '@/components/Sclad/ComingToSclad/ComingTable.vue';
+import useComingAssembleTable from '@/components/Sclad/ComingToSclad/extensions/use-coming-assemble-table';
 import useComingMetalloworkingTable from '@/components/Sclad/ComingToSclad/extensions/use-coming-metalloworking-table';
 import {
   IComing,
@@ -117,6 +118,7 @@ import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import { showMessage } from '@/utils';
 import {
   IProductList,
+  ModelAssemble,
   ModelDocuments,
   ModelMetaloworking,
   ModelWaybill,
@@ -140,7 +142,6 @@ const fetchDecorator = <T extends (...args: any[]) => Promise<any>>(
       state.loader = true;
       return await calle(...args);
     } finally {
-      state.metalloworkingComing = getMetaloworkings.value;
       state.loader = false;
     }
   };
@@ -149,14 +150,26 @@ const fetchDecorator = <T extends (...args: any[]) => Promise<any>>(
 const {
   fetchMetaloworkingComing,
   getMetaloworkings,
-  clearPagination,
-  callPagination,
+  clearPagination: clearPaginationMetalloworking,
+  callPagination: callPaginationMetalloworking,
   state: stateMetalloworking
 } = useComingMetalloworkingTable({
   decorators: {
     fetch: fetchDecorator
   }
 });
+
+const {
+  fetchAssembleComing,
+  clearPagination: clearPaginationAssemble,
+  callPagination: callPaginationAssemble,
+  getAssembles
+} = useComingAssembleTable({
+  decorators: {
+    fetch: fetchDecorator
+  }
+});
+
 const authStore = useAuthStore();
 const waybillStore = useWaybillsStore();
 
@@ -193,6 +206,7 @@ const state = reactive<{
   documents: ModelDocuments[];
   loader: boolean;
   metalloworkingComing: ModelMetaloworking[];
+  assembleComing: ModelAssemble[];
   selectedComing: IComing[];
   choosedComing: IComing[];
   isSclad: boolean;
@@ -202,6 +216,7 @@ const state = reactive<{
   documents: [],
   loader: false,
   metalloworkingComing: [],
+  assembleComing: [],
   selectedComing: [],
   choosedComing: [],
   isSclad: false,
@@ -216,10 +231,16 @@ const unmountUnmounted = (): void => {
   emit('unmount-unmounted');
 };
 
+/**
+ * Обрабатывает окончание анимации закрытия
+ */
 const unmountEndAnimation = (): void => {
   emit('unmount-end-animation');
 };
 
+/**
+ * Обрабатывает поиск
+ */
 const unmountSearch = (value: string): void => {
   switch (props.type) {
     case WaybilTypeComingEnums.metal:
@@ -231,22 +252,37 @@ const unmountSearch = (value: string): void => {
   }
 };
 
+/**
+ * Получаем выбранные элементы, но не добавленые
+ */
 const unmountSelectComing = (comings: IComing[]): void => {
   state.selectedComing = comings;
 };
 
+/**
+ * Удаляем продукты из зафиксированного списка
+ */
 const unmountDeleteChoosed = (id: number): void => {
   state.choosedComing = state.choosedComing.filter(coming => coming.id !== id);
 };
 
+/**
+ * Получаем значение описания
+ */
 const unmountDescription = (value: string): void => {
   state.description = value;
 };
 
+/**
+ * Получаем список прикрепленных документов
+ */
 const unmountDocuments = (documents: ModelDocuments[]): void => {
   state.documents = documents;
 };
 
+/**
+ * Фиксируем выбранные элементы
+ */
 const handleChoseComings = (): void => {
   state.selectedComing.forEach(coming => {
     if (!state.choosedComing.some(choosed => choosed.id === coming.id))
@@ -254,6 +290,9 @@ const handleChoseComings = (): void => {
   });
 };
 
+/**
+ * Обрабатывает создания накладной
+ */
 const handleCreateWaybill = async (): Promise<void> => {
   if (!hasAccess.value) return;
 
@@ -280,6 +319,9 @@ const handleCreateWaybill = async (): Promise<void> => {
   }
 };
 
+/**
+ * Получаем продукт для отправки на сервер
+ */
 const getProductList = (data: IComing[] | any[]): IProductList[] =>
   data.map(currentElement => {
     const id =
@@ -303,6 +345,9 @@ const getProductList = (data: IComing[] | any[]): IProductList[] =>
     };
   });
 
+/**
+ * Инициализаруем состояние модального окна при открытие
+ */
 const init = async (): Promise<void> => {
   state.isSclad = props.type !== WaybilTypeComingEnums.provider;
 
@@ -315,11 +360,41 @@ const loadData = async (): Promise<void> => {
   switch (props.type) {
     case WaybilTypeComingEnums.metal:
       await fetchMetaloworkingComing();
+      state.metalloworkingComing = getMetaloworkings.value;
+      break;
+
+    case WaybilTypeComingEnums.cbed:
+      await fetchAssembleComing();
+      state.assembleComing = getAssembles.value;
       break;
 
     default:
       break;
   }
+};
+
+/**
+ * Обрабатываем скролл таблицы
+ */
+const callPagination = (event: Event): void => {
+  switch (props.type) {
+    case WaybilTypeComingEnums.metal:
+      callPaginationMetalloworking(event);
+      break;
+
+    case WaybilTypeComingEnums.cbed:
+      callPaginationAssemble(event);
+      break;
+
+    default:
+      clearPagination();
+      break;
+  }
+};
+
+const clearPagination = (): void => {
+  clearPaginationAssemble();
+  clearPaginationMetalloworking();
 };
 
 watch(

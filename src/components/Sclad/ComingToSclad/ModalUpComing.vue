@@ -19,7 +19,7 @@
           <span class="modal-up-coming__provider-title"> Поставщик: </span>
 
           <span class="modal-up-coming__provider">
-            {{ state.waybill.type_сoming }}
+            {{ providerLabel }}
           </span>
         </p>
 
@@ -84,7 +84,7 @@
  *  Двойной клик на строку накладной
  */
 
-import { reactive, toRaw, watch } from 'vue';
+import { computed, reactive, toRaw, watch } from 'vue';
 import {
   IModalUpComingEmit,
   IModalUpComingProps
@@ -92,7 +92,11 @@ import {
 import { useWaybillsStore } from '@/stores/waybills';
 import UpComingTable from '@/components/Sclad/ComingToSclad/UpComingTable.vue';
 import printJS from 'print-js';
-import { ModelDocuments, ModelWaybill } from '@sep-erp-server/zod-shared';
+import {
+  ModelDocuments,
+  ModelWaybill,
+  WaybilTypeComingEnums
+} from '@sep-erp-server/zod-shared';
 import { isEqual } from 'lodash';
 import { showMessage } from '@/utils';
 import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTemplateModal.vue';
@@ -101,6 +105,14 @@ const waybillsStore = useWaybillsStore();
 
 const props = withDefaults(defineProps<IModalUpComingProps>(), {});
 const emit = defineEmits<IModalUpComingEmit>();
+
+const providerLabel = computed(() => {
+  if (state.waybill.type_сoming !== WaybilTypeComingEnums.provider) {
+    return state.waybill.type_сoming;
+  } else {
+    return state.waybill?.company?.name || '';
+  }
+});
 
 const state = reactive<{
   docFiles: number[];

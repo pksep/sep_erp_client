@@ -293,6 +293,10 @@ const handleChangeSelected = (
 };
 
 const setAllSelected = (): void => {
+  if (state.comings.length === 0) {
+    state.isAllSelected = false;
+    return;
+  }
   state.isAllSelected = state.comings.every(coming => coming.isSelected);
 };
 

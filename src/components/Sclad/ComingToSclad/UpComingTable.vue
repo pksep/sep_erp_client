@@ -37,7 +37,7 @@
       >
         <!-- Обозначение -->
         <YTableTd class="up-coming-table__td">
-          {{ product.art }}
+          {{ product.art || '-' }}
         </YTableTd>
 
         <!-- Наименование -->
@@ -176,7 +176,7 @@ const handleDblclick = (product: IProductList): void => {
 
 .up-coming-table__row {
 }
-.up-coming-table__row {
+.up-coming-table__row:last-child {
   position: sticky;
   bottom: 0;
   background-color: var(--white);

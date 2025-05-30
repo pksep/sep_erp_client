@@ -42,7 +42,7 @@
           >
             <!-- Обозначение -->
             <td class="coming-to-sclad-tooltip__td">
-              {{ item.designation }}
+              {{ item.designation || '-' }}
             </td>
 
             <!-- Наименование -->
