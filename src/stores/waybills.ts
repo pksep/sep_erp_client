@@ -18,13 +18,27 @@ export const useWaybillsStore = defineStore('waybills', {
     getAllWaybillsCount: state => state._waybillsCount
   },
   actions: {
-    async fetchPushWaybillCreate(data) {
+    /**
+     * ! Поменять после опубликовани zod на CreateWaybillDto
+     */
+    async fetchPushWaybillCreate(dto: {
+      providerId?: number | null;
+      productList: IProductList[];
+      description?: string | null;
+      sclad: boolean;
+      typeComing: WaybilTypeComingEnums;
+      documentsIds: number[];
+    }): Promise<ModelWaybill | null> {
       try {
         const result = await Reqi(`api/waybill/create`, {
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
           method: 'POST',
-          body: data
+          body: JSON.stringify(dto)
         });
-        if (!result) return false;
+        if (!result) return null;
 
         const waybill = await this.fetchWaybillById(result.id);
         this._waybills.unshift(waybill);

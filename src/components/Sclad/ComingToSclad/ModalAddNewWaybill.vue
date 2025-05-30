@@ -89,7 +89,11 @@
           Отменить
         </YButton>
 
-        <YButton class="modal-add-new-waybill__button" :disabled="!hasAccess">
+        <YButton
+          class="modal-add-new-waybill__button"
+          :disabled="!hasAccess"
+          @click="handleCreateWaybill"
+        >
           Добавить
         </YButton>
       </div>
@@ -108,10 +112,14 @@ import {
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTemplateModal.vue';
 import { useAuthStore } from '@/stores/auth';
+import { useWaybillsStore } from '@/stores/waybills';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
+import { showMessage } from '@/utils';
 import {
+  IProductList,
   ModelDocuments,
   ModelMetaloworking,
+  PositionItemType,
   WaybilTypeComingEnums
 } from '@sep-erp-server/zod-shared';
 import { computed, reactive, watch } from 'vue';
@@ -149,6 +157,7 @@ const {
   }
 });
 const authStore = useAuthStore();
+const waybillStore = useWaybillsStore();
 
 const props = defineProps<IModalAddNewWaybillProps>();
 const emit = defineEmits<IModalAddNewWaybillEmit>();
@@ -178,13 +187,15 @@ const state = reactive<{
   metalloworkingComing: ModelMetaloworking[];
   selectedComing: IComing[];
   choosedComing: IComing[];
+  isSclad: boolean;
 }>({
   description: '',
   documents: [],
   loader: false,
   metalloworkingComing: [],
   selectedComing: [],
-  choosedComing: []
+  choosedComing: [],
+  isSclad: false
 });
 
 const unmountClose = (): void => {
@@ -233,7 +244,56 @@ const handleChoseComings = (): void => {
   });
 };
 
+const handleCreateWaybill = async (): Promise<void> => {
+  if (!hasAccess.value) return;
+
+  const documentsIds = state.documents.map(document => document.id);
+
+  const productList = getProductList(state.choosedComing);
+
+  if (productList.length === 0)
+    return showMessage('', 'Выберите позиции для прихода', 'w');
+
+  const res = waybillStore.fetchPushWaybillCreate({
+    sclad: state.isSclad,
+    documentsIds: documentsIds,
+    productList,
+    typeComing: props.type,
+    description: state.description,
+    // TODO при верстке поставщиков - поменять
+    providerId: null
+  });
+
+  if (res) {
+    showMessage('', 'Приход создан', 's');
+  }
+};
+
+const getProductList = (data: IComing[] | any[]): IProductList[] =>
+  data.map(currentElement => {
+    const id =
+      currentElement.entityId ||
+      (currentElement.type === PositionItemType.cbed
+        ? currentElement.cbed_id
+        : currentElement.product_id);
+
+    return {
+      art: currentElement.designation || currentElement.articl,
+      name: currentElement.name,
+      id: id,
+      kol: currentElement.countParish,
+      ez: 1,
+      worker_id: currentElement.worker_id,
+      description: currentElement.description,
+      sum: currentElement.sum,
+      type: currentElement.type,
+      kitsSelected: currentElement.kitsSelected,
+      units_type: currentElement?.units_type || null
+    };
+  });
+
 const init = async (): Promise<void> => {
+  state.isSclad = props.type !== WaybilTypeComingEnums.provider;
   await loadData();
 };
 
