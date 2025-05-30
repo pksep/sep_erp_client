@@ -518,7 +518,6 @@ const changeShippedKol = (event, index: number): void => {
 };
 
 const closeModal = (changed = false): void => {
-  console.log(changed);
   emits('unmount', changed);
   state.loader = false;
 };
