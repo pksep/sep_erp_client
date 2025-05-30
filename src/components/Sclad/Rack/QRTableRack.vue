@@ -6,6 +6,7 @@
         :key="`${xIndex}-x`"
       >
         <div
+          v-show="xIndex !== 1"
           class="qr-table__block"
           :data-testid="`QRTableRack-QrTable-Row${yIndex}`"
         >
@@ -72,13 +73,16 @@ onMounted(() => {
 .qr-table {
   display: grid;
   min-height: 100vh;
-  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-  margin-left: 150px;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  margin-left: 125px;
+  margin-right: 125px;
   place-content: center;
 }
 
 .qr-table__block {
   display: grid;
+  break-inside: avoid-column;
+  page-break-inside: avoid-column;
   justify-items: center;
   align-content: center;
   row-gap: 10px;
