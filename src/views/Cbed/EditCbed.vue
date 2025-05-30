@@ -100,7 +100,8 @@ const updateForEdit = async () => {
       products: state.getOneSelectCbEd.products,
       cbeds: state.getOneSelectCbEd.cbed
     },
-    documents: state.getOneSelectCbEd.documents
+    documents: state.getOneSelectCbEd.documents,
+    parentCbeds: state.getOneSelectCbEd.cbed
   };
 
   state.listDetalInitial = JSON.parse(
@@ -192,9 +193,11 @@ const saveCbed = async (
     if (res) {
       done();
       setTimeout(() => {
-        router.push({
-          path: `/cbed/edit/false/${res.id}`
-        });
+        router
+          .push({
+            path: `/cbed/edit/false/${res.id}`
+          })
+          .then(() => window.location.reload());
       }, 1000);
     }
     state.loader = false;

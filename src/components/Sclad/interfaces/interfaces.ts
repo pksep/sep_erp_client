@@ -60,11 +60,19 @@ export interface IModalShipmentsToIzedProps extends IDataTestidProp {
   acess?: boolean;
 }
 
-export interface IModalStartProductionProps extends IDataTestidProp {
+export interface IModalStartProductionProps extends IDataTestidProp, IYModal {
   parametrs: {
-    izd: any;
+    izd: any | ModelProductDeficit;
     type: IzdType;
-  };
+  } | null;
+  acess?: boolean;
+}
+
+export type TModalStartProductionSave<T> = T & { myQuantity: string };
+
+export interface IModalStartProductionEmit<T = any | ModelProductDeficit> {
+  (e: 'unmount-close'): void;
+  (e: 'unmount-save', res: TModalStartProductionSave<T>[]): void;
 }
 export type TModalStockOrderType = 'show' | 'edit';
 export interface IModalStockOrderProps extends IDataTestidProp, IYModal {

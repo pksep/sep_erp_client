@@ -82,7 +82,9 @@ const {
   resetFilter: resetShipmentFilter,
   fetchShipmentPagination,
   callPagination: callShipmentsPagination
-} = useOrderShipments();
+} = useOrderShipments({
+  modelsInclude: props.subtypeEntity
+});
 
 const {
   searchString: seartchStorage,
@@ -90,7 +92,9 @@ const {
   fetchAllStockOrdersWithPagination,
   resetFilter: resetStorageFilter,
   callPagination: callStoragePagination
-} = useOrderStorage();
+} = useOrderStorage({
+  modelsInclude: props.subtypeEntity
+});
 
 const items = computed<IOrderFilterTableItem[]>(() => {
   if (orderType.value === OrderTypeEnum.buyer) {
