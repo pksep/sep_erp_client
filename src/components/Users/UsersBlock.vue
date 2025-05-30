@@ -68,7 +68,7 @@
 
             <YCheckbox
               :disabled="
-                !hasAccess || (!isEdit && !isCreated) || user.rolesId !== 1
+                !hasAccess || (!isEdit && !isCreated) || authUser.rolesId !== 1
               "
               v-model="user.remote_work"
               class="users-block__checkbox"
@@ -420,6 +420,8 @@ const hasAccess = computed(() => {
     true
   );
 });
+
+const authUser = authStore.getAuth;
 
 const computedMarkResultFetch = computed<TMarkResultFetch>(() => {
   const result: TMarkResultFetch = {
