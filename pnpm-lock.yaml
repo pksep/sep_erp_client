@@ -24,8 +24,8 @@ importers:
         specifier: ^1.11.0
         version: 1.11.0
       '@sep-erp-server/zod-shared':
-        specifier: ^0.0.236
-        version: 0.0.236
+        specifier: ^0.0.237
+        version: 0.0.237
       '@vue/eslint-config-airbnb':
         specifier: ^8.0.0
         version: 8.0.0(@typescript-eslint/parser@7.18.0(eslint@8.57.1)(typescript@5.6.3))(eslint-plugin-vue@9.33.0(eslint@8.57.1))(eslint@8.57.1)
@@ -826,8 +826,8 @@ packages:
   '@rushstack/eslint-patch@1.11.0':
     resolution: {integrity: sha512-zxnHvoMQVqewTJr/W4pKjF0bMGiKJv1WX7bSrkl46Hg0QjESbzBROWK0Wg4RphzSOS5Jiy7eFimmM3UgMrMZbQ==}
 
-  '@sep-erp-server/zod-shared@0.0.236':
-    resolution: {integrity: sha512-cxdif5T4EPM2knpBgpOUyP7lOp8ZMQc2XRwhC2laP+yjTWYlRboBKYtBgerq3a1Lx/pCqNZV43RhzMT5FiaVMA==}
+  '@sep-erp-server/zod-shared@0.0.237':
+    resolution: {integrity: sha512-x5OFQ1AjqxZUp/gpvVjRXewN4qxjkUas36YVBh6W4cUO2ZIrW6qjKRrWTGJrAsfIS/oCi7+zIfDBlc7Gp3BsvQ==}
 
   '@socket.io/component-emitter@3.1.2':
     resolution: {integrity: sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA==}
@@ -4103,7 +4103,7 @@ snapshots:
       '@babel/parser': 7.27.2
       '@babel/template': 7.27.2
       '@babel/traverse': 7.27.1
-      '@babel/types': 7.27.1
+      '@babel/types': 7.27.3
       convert-source-map: 2.0.0
       debug: 4.4.1(supports-color@8.1.1)
       gensync: 1.0.0-beta.2
@@ -4171,7 +4171,7 @@ snapshots:
   '@babel/helper-module-imports@7.27.1':
     dependencies:
       '@babel/traverse': 7.27.1
-      '@babel/types': 7.27.1
+      '@babel/types': 7.27.3
     transitivePeerDependencies:
       - supports-color
 
@@ -4219,7 +4219,7 @@ snapshots:
   '@babel/helpers@7.27.1':
     dependencies:
       '@babel/template': 7.27.2
-      '@babel/types': 7.27.1
+      '@babel/types': 7.27.3
 
   '@babel/parser@7.26.7':
     dependencies:
@@ -4658,7 +4658,7 @@ snapshots:
 
   '@rushstack/eslint-patch@1.11.0': {}
 
-  '@sep-erp-server/zod-shared@0.0.236':
+  '@sep-erp-server/zod-shared@0.0.237':
     dependencies:
       '@types/lodash': 4.17.17
       lodash: 4.17.21

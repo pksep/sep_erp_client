@@ -13,7 +13,8 @@ import {
   GetRemainsProductDtoZodType,
   GetDeficitDtoZodType,
   RecursiveGraphParentType,
-  IResponseRowsPagination
+  IResponseRowsPagination,
+  ModelProductDeficit
 } from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
 
