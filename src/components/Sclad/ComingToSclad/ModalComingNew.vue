@@ -96,7 +96,12 @@ const init = (): void => {
 watch(
   () => props.open,
   () => {
-    init();
+    if (props.open) {
+      init();
+    } else {
+      state.isShowSelection = false;
+      state.isShowWaybill = false;
+    }
   },
   {
     immediate: true
