@@ -13,6 +13,7 @@ import {
   IPaginationReturnData,
   IzdType,
   ModelCbed,
+  RecursiveGraphParentType,
   UpCreateCbedDtoZodType
 } from '@sep-erp-server/zod-shared';
 import { myQuantityForDeficit } from '@/utils/deficits';
@@ -301,7 +302,9 @@ export const useCbedStore = defineStore('cbed', {
       }
      * @returns
      */
-    async getAllChildrensListCbed(data: CbedRecursiveChildrenDtoZodType) {
+    async getAllChildrensListCbed(
+      data: CbedRecursiveChildrenDtoZodType
+    ): Promise<RecursiveGraphParentType> {
       const res = await Reqi(`api/cbed/graph-childrens`, {
         method: 'POST',
         headers: {

@@ -1,13 +1,19 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
-import {
-  GetIncludeProductDto,
-  GetOneProductDto,
-  GetRemainsProductDto
-} from '@/stores/dto/product.dto';
+import { GetIncludeProductDto } from '@/stores/dto/product.dto';
 import { myQuantityForDeficit } from '@/utils/deficits';
-import { IzdType, IGetArchiveEntities } from '@sep-erp-server/zod-shared';
+import {
+  IzdType,
+  IGetArchiveEntities,
+  UpCreateProductDtoZodType,
+  ProductRecursiveChildrenDtoZodType,
+  ProductPaginationDtoZodType,
+  GetOneProductDtoZodType,
+  GetRemainsProductDtoZodType,
+  GetDeficitDtoZodType,
+  RecursiveGraphParentType
+} from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
 
 const defaultState = {
@@ -47,7 +53,7 @@ export const useProductStore = defineStore('product', {
       const result = await res.json();
       return result;
     },
-    async createNewProduct(data) {
+    async createNewProduct(data: UpCreateProductDtoZodType) {
       const res = await Req(`api/product`, {
         method: 'post',
         body: data
@@ -90,12 +96,6 @@ export const useProductStore = defineStore('product', {
       this.addAllProduct(result);
       return result;
     },
-    async fetchProductAva(id) {
-      const res = await Req(`api/product/ava/${id}`);
-      if (!res.ok) return false;
-      const result = await res.json();
-      return result;
-    },
 
     async getAllProductArchive(data: IGetArchiveEntities) {
       const res = await Req(`api/product/archive/`, {
@@ -112,18 +112,6 @@ export const useProductStore = defineStore('product', {
       this.addAllProduct(result);
       return result;
     },
-    /**
-     * @todo нигде не используется
-     * @date 17.05.2024
-     */
-    async fetchProductRemains() {
-      const res = await Req(`api/product/remains`);
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.addAllProduct(result);
-      return result;
-    },
 
     async getAllProductByIdLight(id) {
       const res = await Req(`api/product/light/${id}`);
@@ -131,7 +119,7 @@ export const useProductStore = defineStore('product', {
       const result = await res.json();
       return result;
     },
-    async getProductRemains(data: GetRemainsProductDto) {
+    async getProductRemains(data: GetRemainsProductDtoZodType) {
       const res = await Req(`api/product/sclad/remains`, {
         method: 'POST',
         headers: {
@@ -148,7 +136,7 @@ export const useProductStore = defineStore('product', {
       this.addProductsPagination(result);
       return result;
     },
-    async getAllProductById(data: GetOneProductDto) {
+    async getAllProductById(data: GetOneProductDtoZodType) {
       const res = await Req(`api/product/one`, {
         method: 'POST',
         headers: {
@@ -175,18 +163,8 @@ export const useProductStore = defineStore('product', {
       const result = await res.json();
       return result;
     },
-    /**
-     *
-     * @todo удалить. функция нигде не используется
-     * @date 17.05.2024
-     */
-    async getAllProductShipmentsById(id) {
-      const res = await Req(`api/product/shipments/${id}`);
-      if (!res.ok) return false;
-      return await res.json();
-    },
 
-    async updateProduct(data) {
+    async updateProduct(data: UpCreateProductDtoZodType) {
       const res = await Req(`api/product/update`, {
         method: 'post',
         body: data
@@ -200,7 +178,7 @@ export const useProductStore = defineStore('product', {
 
       return result;
     },
-    async fetchDeleteProduct(id) {
+    async fetchDeleteProduct(id: number) {
       const res = await Req(`api/product/${id}`, {
         method: 'DELETE'
       });
@@ -218,7 +196,7 @@ export const useProductStore = defineStore('product', {
       return result;
     },
 
-    async attachFileToProduct(data) {
+    async attachFileToProduct(data: { product_id: number; file_id: number }) {
       const res = await Req(
         `api/product/files/${data.product_id}/${data.file_id}`
       );
@@ -250,7 +228,9 @@ export const useProductStore = defineStore('product', {
         includes_materials?: any[];}
      * @returns
      */
-    async getAllChildrensListProduct(data) {
+    async getAllChildrensListProduct(
+      data: ProductRecursiveChildrenDtoZodType
+    ): Promise<RecursiveGraphParentType> {
       const res = await Reqi(`api/product/graph-childrens`, {
         method: 'POST',
         headers: {
@@ -278,7 +258,9 @@ export const useProductStore = defineStore('product', {
         includes_materials?: any[];}
      * @returns
      */
-    async getAllChildrensListProductGraph(data) {
+    async getAllChildrensListProductGraph(
+      data: ProductRecursiveChildrenDtoZodType
+    ): Promise<RecursiveGraphParentType> {
       const res = await Reqi(`api/product/graph-childrens`, {
         method: 'POST',
         headers: {
@@ -290,7 +272,10 @@ export const useProductStore = defineStore('product', {
       return res;
     },
 
-    async _getAllProductPagination(data, deleteOlds = false) {
+    async _getAllProductPagination(
+      data: ProductPaginationDtoZodType,
+      deleteOlds = false
+    ) {
       const res = await Reqi(`api/product/pagination`, {
         method: 'POST',
         headers: {
@@ -319,7 +304,7 @@ export const useProductStore = defineStore('product', {
      * Получаем все дефицитные позиции для Изделия
      * @returns
      */
-    async fetchDeficit(data) {
+    async fetchDeficit(data: GetDeficitDtoZodType) {
       try {
         const result = await Req(`api/product/deficits`, {
           method: 'POST',
