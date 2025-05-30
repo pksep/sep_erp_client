@@ -241,7 +241,7 @@ export default {
     [EntityTypes.cbed]: 'Сборки',
     [EntityTypes.detal]: 'Детали',
     [EntityTypes.material]: 'Материалы'
-   },
+  },
   staff: {
     table: {
       headers: {
