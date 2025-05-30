@@ -316,9 +316,9 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/deficitizd',
-    name: 'Дефицит Изделий',
+    name: 'deficitizd',
     component: DeficitIzd,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Дефицит продукции' }
   },
   {
     path: '/deficitmaterial',

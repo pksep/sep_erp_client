@@ -8,9 +8,10 @@
       <YTableRowNew
         :key="item.id"
         class="order-filter-table-row"
+        v-bind="$attrs"
         @mouseenter="handleMouseEnter"
         @mouseleave="handleMouseLeave"
-        v-bind="$attrs"
+        @click="handleSelect(item, !item.selected)"
       >
         <YTableTd
           class="order-filter-table-row__td order-filter-table-row__cell"
@@ -103,6 +104,10 @@ const formatedDate = (dateFormat: string): string => {
 
   return result;
 };
+
+const handleClick = (id: number): void => {
+  emit('unmount-click', id);
+};
 </script>
 
 <style scoped>
@@ -132,5 +137,11 @@ const formatedDate = (dateFormat: string): string => {
 .order-filter-table-row__cell-wrapper {
   display: flex;
   justify-content: center;
+}
+.order-filter-table-row__td_link {
+  color: var(--blue20, #2563ed);
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 2px;
 }
 </style>

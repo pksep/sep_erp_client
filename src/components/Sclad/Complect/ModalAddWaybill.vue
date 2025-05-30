@@ -1856,8 +1856,7 @@
       :data-testid="`ModalAddWaybill-ControlButtons-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalDescription
-      v-if="state.modalDescription"
-      :openModal="state.modalDescription"
+      :open="state.modalDescription"
       :parametrs="state.description"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalDescription`"
       @close="state.modalDescription = false"
@@ -1875,16 +1874,16 @@
       :data-testid="`ModalAddWaybill-ControlButtons-ModalCbed${state.parametrsCbed}`"
     />
     <ModalShipments
-      :key="state.keyModalShipments"
-      v-if="state.shipmentsId"
-      :id_shipments="state.shipmentsId"
+      :open="state.isShowShipmentModal"
+      :id-shipments="state.shipmentsId"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalShipments${state.shipmentsId}`"
+      @unmount-close="unmountCloseShipmentsModal"
     />
     <ModalWorker
-      :select-stock-order-id="state.selectWorkerId"
-      v-if="state.selectWorkerId"
-      :key="state.keyWorker"
+      :stock-order-id="state.selectWorkerId"
+      :open="state.isShowWorkerModal"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalWorker${state.selectWorkerId}`"
+      @unmount-close="unmountCloseWorkerModal"
     />
     <ModalAddWaybill
       v-if="state.selected_assembly?.id"
@@ -2042,11 +2041,11 @@ const state = reactive({
   parametrsDetal: null,
   detalModalKey: random(1, 999),
 
-  keyModalShipments: random(1, 999),
+  isShowShipmentModal: false,
   shipmentsId: null,
 
   selectWorkerId: null,
-  keyWorker: random(1, 999),
+  isShowWorkerModal: false,
 
   isAllKompillet: false,
 
@@ -2308,14 +2307,22 @@ const openCbed = (cbed, typeOpen = 'information') => {
 };
 
 const openShipments = _id => {
-  state.keyModalShipments = random(1, 999);
+  state.isShowShipmentModal = true;
   state.shipmentsId = _id;
+};
+
+const unmountCloseShipmentsModal = (): void => {
+  state.isShowShipmentModal = false;
 };
 
 const openScladShipments = work => {
   if (work?.id) return false;
   state.selectWorkerId = work.id;
-  state.keyWorker = random(1, 999);
+  state.isShowWorkerModal = true;
+};
+
+const unmountCloseWorkerModal = (): void => {
+  state.isShowWorkerModal = false;
 };
 
 const watchCountsForComplit = () => {

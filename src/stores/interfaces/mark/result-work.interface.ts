@@ -11,4 +11,5 @@ export interface IGetResultWorksPagination {
   name: string;
   id: number;
   mark: any;
+  entity: any;
 }
