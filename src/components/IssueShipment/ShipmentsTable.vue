@@ -220,7 +220,7 @@
                 :model-value="isChecked(shipments.id)"
                 @update:model-value="checkShipments(shipments)"
                 @click.stop
-                :disabled="shipments.status === 'Отгружено'"
+                :disabled="isDisabledStatus(shipments.status)"
               />
             </td>
             <td
@@ -554,6 +554,7 @@ const state = reactive({
   openPopover: {},
   select_tr: null,
   description_show: false,
+  disabledStatuses: ['Отгружено', 'Удалено'],
 
   arrShipmentsState: [],
 
@@ -604,6 +605,9 @@ const state = reactive({
   showModalBuyer: false,
   selectedShipments: []
 });
+
+const isDisabledStatus = (status: string) =>
+  state.disabledStatuses.includes(status);
 
 watch([() => props.range?.start, () => props.range?.end], async () => {
   state.range = props.range;
@@ -841,7 +845,7 @@ const checkShipments = (shipment: ModelShipments) => {
     return;
   }
 
-  if (shipment.status === 'Отгружено') {
+  if (isDisabledStatus(shipment.status)) {
     return;
   }
 
@@ -858,13 +862,13 @@ const checkShipments = (shipment: ModelShipments) => {
 
 const isDisableCheckedAll = () => {
   return (
-    state.getShipments.filter(sh => sh.status !== 'Отгружено').length === 0
+    state.getShipments.filter(sh => !isDisabledStatus(sh.status)).length === 0
   );
 };
 
 const isCheckedAll = () => {
   const filteredShipmentIds = state.getShipments
-    .filter(sh => sh.status !== 'Отгружено')
+    .filter(sh => !isDisabledStatus(sh.status))
     .map(sh => sh.id)
     .sort();
 
@@ -879,7 +883,7 @@ const isCheckedAll = () => {
 const handleCheckAll = (checked: boolean) => {
   if (checked) {
     state.selectedShipments = state.getShipments.filter(
-      sh => sh.status !== 'Отгружено'
+      sh => !isDisabledStatus(sh.status)
     );
   } else {
     state.selectedShipments = [];
