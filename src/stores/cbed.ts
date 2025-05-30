@@ -217,7 +217,6 @@ export const useCbedStore = defineStore('cbed', {
       if (!res.ok) return showMessage('', result.message, 'e');
 
       this.updateCbedMutation(result);
-      showMessage('', 'Сборочная единица успешно обновлена!', 's');
       return result;
     },
     async deleteCbedById(id) {

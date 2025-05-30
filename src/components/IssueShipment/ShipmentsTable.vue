@@ -463,8 +463,7 @@
 
       <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
       <ModalDescription
-        v-if="state.showDescriptionModal"
-        :open-modal="state.showDescriptionModal"
+        :open="state.showDescriptionModal"
         :parametrs="state.description"
         @close="state.showDescriptionModal = false"
         :data-testid="`${props.dataTestid}-ModalDescription`"
