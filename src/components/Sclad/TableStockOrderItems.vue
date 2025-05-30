@@ -86,11 +86,12 @@
               :hint="$t('stockOrder.complectTable.selectDiabled')"
             >
               <YCheckbox
-                :disabled="item.ban || item.status === 'ready'"
+                :disabled="item.isDisabled"
                 v-model="item.isSelected"
                 size="small"
                 class="table-stock-order-items__checkbox"
                 @change="isSelected => handleSelect(item.id, isSelected)"
+                @click.stop
               />
             </YTooltip>
           </div>
@@ -213,7 +214,7 @@ const isAllSelectedDisable = computed(() => {
   const isAllBanItems = items.value.every(item => {
     if (item.ban) return item.ban;
 
-    return item.status === 'ready';
+    return item.status === StatusStockOrderEnum.ready;
   });
 
   return isAllBanItems;
@@ -246,7 +247,7 @@ const handleSearch = () => {
 const handleSelect = (id: number, isSelected: boolean): void => {
   const item = state.items.find(item => item.id === id);
 
-  if (item) {
+  if (item && !item.isDisabled) {
     item.isSelected = isSelected;
 
     setIsAllSelected();
@@ -293,12 +294,15 @@ const setItems = (): void => {
         ? StatusStockOrderEnum.ready
         : type;
 
+    const isDisabled = item.ban || type === StatusStockOrderEnum.ready;
+
     if (type !== StatusStockOrderEnum.ready)
       type = item.ban ? StatusStockOrderEnum.archive : type;
     setIsAllSelected();
     return {
       isSelected: false,
       status: type,
+      isDisabled,
       ...item
     };
   });

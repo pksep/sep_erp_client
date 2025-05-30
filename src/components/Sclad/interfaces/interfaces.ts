@@ -104,6 +104,7 @@ export type TTableStockOrderItemBadgesType = 'green' | 'pink' | 'blue';
 export interface ITableStockOrderItem extends IModelStockOrderItem {
   isSelected: boolean;
   status: StatusStockOrderEnum;
+  isDisabled: boolean;
 }
 
 export interface IComputedTableStockOrderItem extends ITableStockOrderItem {
