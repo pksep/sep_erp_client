@@ -4,7 +4,7 @@ import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import { ModelAssemble } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
-import { reactive, toRaw, watch } from 'vue';
+import { reactive, watch } from 'vue';
 
 const useComingAssembleTable = (options?: IExtenstionOptions) => {
   const assembleStore = useAssembleStore();

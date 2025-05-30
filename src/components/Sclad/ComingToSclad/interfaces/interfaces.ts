@@ -1,7 +1,6 @@
 import { GetMetaloworkingComingDto } from '@/stores/dto/metalloworking/metaloworking-coming.dto';
 import type {
   IProductList,
-  ModelAssemble,
   ModelDocuments,
   ModelMetaloworking,
   ModelWaybill,
@@ -111,6 +110,9 @@ export interface IModalAddNewWaybillEmit extends IYModalEmit {
   (e: 'unmount-create', waybill: ModelWaybill): void;
 }
 
+/**
+ * TODO Icoming может наследоваться не только от ModelMetaloworkin, но и от ModelAssemble, продумать
+ */
 export interface IComing extends ModelMetaloworking {
   isSelected: boolean;
   countParish: number;
