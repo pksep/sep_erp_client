@@ -82,9 +82,8 @@ export interface IMiniNavigationProps extends IDataTestidProp {
   default_item?: boolean;
 }
 
-export interface IModalDescriptionProps extends IDataTestidProp {
+export interface IModalDescriptionProps extends IDataTestidProp, IYModal {
   parametrs?: string;
-  openModal?: boolean;
 }
 
 export interface IModalPromptMiniProps extends IDataTestidProp {

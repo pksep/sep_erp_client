@@ -441,16 +441,15 @@
       </div>
     </div>
     <ModalStartProduction
-      v-if="state.parametrs"
-      :key="state.startProductionModalKey"
+      :open="state.isShowStartModal"
       :parametrs="state.parametrs"
       :acess="state.hasAcess"
-      @unmount="unmount_start_production"
-      :data-testid="`DeficitCbed-StartProductionModal${state.startProductionModalKey}`"
+      :data-testid="`DeficitCbed-StartProductionModal`"
+      @unmount-save="unmount_start_production"
+      @unmount-close="unmountCloseStartModal"
     />
     <ModalDescription
-      v-if="state.showDescriptionModal"
-      :open-modal="state.showDescriptionModal"
+      :open="state.showDescriptionModal"
       :parametrs="state.description"
       :data-testid="`DeficitCbed-DescriptionModal`"
       @close="state.showDescriptionModal = false"
@@ -490,9 +489,9 @@
 import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalDescription from '@/UI/ModalDescription';
+import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
+import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
@@ -526,7 +525,7 @@ const state = reactive({
   shipmentId: null,
 
   parametrs: null,
-  startProductionModalKey: random(1, 888),
+  isShowStartModal: false,
 
   showDescriptionModal: false,
   description: '',
@@ -568,6 +567,10 @@ const state = reactive({
   ),
   isShowShipments: false
 });
+
+const unmountCloseStartModal = (): void => {
+  state.isShowStartModal = false;
+};
 
 watch(
   () => state.selectEnumStatus,
@@ -614,7 +617,7 @@ const start = () => {
     izd: state.toProductionArr,
     type: IzdType.cbed
   };
-  state.startProductionModalKey = random(1, 999);
+  state.isShowStartModal = true;
 };
 
 const openDescription = (description: string) => {
