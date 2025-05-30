@@ -99,7 +99,10 @@
               {{ item.cbed?.name }}
               <DiscontinuedIcon v-if="item.cbed?.discontinued" />
             </td>
-            <td v-if="item.product">{{ item.product?.name }}</td>
+            <td v-if="item.product">
+              {{ item.product?.name }}
+              <DiscontinuedIcon v-if="item.product?.discontinued" />
+            </td>
             <td
               class="center"
               data-testid="ModalWorker-StockOrderModal-TableRowTaskQuantityCell"

@@ -101,6 +101,7 @@
           </td>
           <td :data-testid="`TableComplectSclad-CellName${shipments.id}`">
             {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
+            <DiscontinuedIcon v-if="shipments.product.discontinued" />
           </td>
           <td
             class="center"
@@ -315,6 +316,7 @@ import { reactive, computed, watch } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
 import { ITableComplectScladProps } from '@/components/IssueShipment/interfaces/interfaces';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();

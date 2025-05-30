@@ -166,6 +166,7 @@
           <!-- Артикул Изделия -->
           <td :data-testid="`TableKomplect-Cell-Name${shipments.id}`">
             {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
+            <DiscontinuedIcon v-if="shipments.product.discontinued" />
           </td>
           <!-- Наименование Изделия -->
           <td
@@ -393,6 +394,7 @@ import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import { useShipmentStore } from '@/stores/shipments';
 import { ITableKomplectProps } from '@/components/IssueShipment/interfaces/interfaces';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const shipmentsStore = useShipmentStore();
 

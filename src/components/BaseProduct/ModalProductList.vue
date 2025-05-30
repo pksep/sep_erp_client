@@ -39,6 +39,7 @@
             </td>
             <td :data-testid="`ModalProductList-ProductTableName${product.id}`">
               {{ product.name }}
+              <DiscontinuedIcon v-if="product.discontinued" />
             </td>
             <td :data-testid="`ModalProductList-ProductTableUnit${product.id}`">
               шт
