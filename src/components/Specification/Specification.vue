@@ -81,6 +81,7 @@
       @respons-cbed="responsCbed"
       :get-list-cbed="true"
       :list-cbed="state.listCbed"
+      :parent-cbeds="props.izd.parentCbeds"
       :relative-cbed-id="
         props.type === ActionEntityTypes.cbed ? Number(route.params?.id) : null
       "
