@@ -286,6 +286,10 @@ watch(
 const setItems = (): void => {
   const cloned = props.items;
 
+  if (cloned.length === 0) {
+    state.isAllSelected = false;
+  }
+
   state.items = cloned.map<ITableStockOrderItem>(item => {
     let type: StatusStockOrderEnum = StatusStockOrderEnum.ordered;
 
