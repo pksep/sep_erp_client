@@ -155,7 +155,7 @@ import {
 } from '@/components/Sclad/OrderToWay/interface';
 import OrderToWayTooltip from '@/components/Sclad/OrderToWay/OrderToWayTooltip.vue';
 import { dateToFormat } from '@sep-erp-server/zod-shared';
-import { onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'OrderToWayTable'
@@ -165,6 +165,10 @@ const { getStockOrdersToWay } = useOrderToWayTable();
 
 const props = defineProps<IOrderToWayTableProps>();
 const emit = defineEmits<IOrderToWayTableEmit>();
+
+const selectedIds = computed(() =>
+  state.orders.filter(order => order.isSelected).map(order => order.id)
+);
 
 const state = reactive<{
   orders: IOrderToWayTableOrder[];
@@ -193,11 +197,7 @@ const handleSelectAll = (isSelected: boolean): void => {
     item.isSelected = isSelected;
   });
 
-  const ids = state.orders
-    .filter(order => order.isSelected)
-    .map(order => order.id);
-
-  emit('unmount-select', ids);
+  emit('unmount-select', selectedIds.value);
 };
 
 const handleCheckout = (
@@ -206,13 +206,9 @@ const handleCheckout = (
 ): void => {
   order.isSelected = isSelected;
 
-  const ids = state.orders
-    .filter(order => order.isSelected)
-    .map(order => order.id);
-
   setAllSelected();
 
-  emit('unmount-select', ids);
+  emit('unmount-select', selectedIds.value);
 };
 
 const handleSearch = (value: string): void => {
@@ -226,15 +222,11 @@ const setAllSelected = (): void => {
 };
 
 const setMaterial = (): void => {
-  const selectedIds = state.orders
-    .filter(order => order.isSelected)
-    .map(order => order.id);
-
   state.orders = getStockOrdersToWay(props.orders);
 
   state.orders = state.orders.map(order => ({
     ...order,
-    isSelected: selectedIds.includes(order.id)
+    isSelected: selectedIds.value.includes(order.id)
   }));
 };
 

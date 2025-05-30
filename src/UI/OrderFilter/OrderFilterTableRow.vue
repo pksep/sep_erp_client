@@ -46,11 +46,7 @@
         <YTableTd
           class="order-filter-table-row__td order-filter-table-row__cell"
         >
-          <template v-if="item.planeDate">
-            {{ item.planeDate }}
-          </template>
-
-          <template v-else> - </template>
+          {{ item.planeDate || '-' }}
         </YTableTd>
       </YTableRowNew>
     </template>

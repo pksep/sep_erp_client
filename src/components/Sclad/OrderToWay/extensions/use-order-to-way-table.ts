@@ -13,6 +13,7 @@ import getUTCDate from '@/utils/date/get-utc-date';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
+  ActionEntityTypes,
   DateRangeType,
   dateToFormat,
   IResponseRowsPagination,
@@ -245,7 +246,7 @@ const useOrderToWayTable = (options?: IExtenstionOptions) => {
 
   const getName = (item: ModelStockOrder): string => {
     switch (item.type) {
-      case 'ass':
+      case ActionEntityTypes.ass:
         return $tt('orderToWay.table.body.names.assembly');
 
       case 'metall':
