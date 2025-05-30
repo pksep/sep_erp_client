@@ -8,9 +8,9 @@
       <YTableRowNew
         :key="item.id"
         class="order-filter-table-row"
-        v-bind="$attrs"
         @mouseenter="handleMouseEnter"
         @mouseleave="handleMouseLeave"
+        v-bind="$attrs"
         @click="handleSelect(item, !item.selected)"
       >
         <YTableTd
@@ -28,7 +28,8 @@
         </YTableTd>
 
         <YTableTd
-          class="order-filter-table-row__td order-filter-table-row__cell"
+          class="order-filter-table-row__td order-filter-table-row__td_link order-filter-table-row__cell"
+          @click.stop="handleClick"
         >
           {{ item.name }}
         </YTableTd>
