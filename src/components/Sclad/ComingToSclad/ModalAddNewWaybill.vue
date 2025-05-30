@@ -21,14 +21,14 @@
           </span>
 
           <span class="modal-add-new-waybill__provider">
-            [Тип поставщика]
+            {{ props.type }}
           </span>
         </p>
 
         <div class="modal-add-new-waybill__table-wrapper">
           <ContrastBlock class="modal-add-new-waybill__block">
             <div class="modal-add-new-waybill__block-title">
-              Потенциальные от [Тип поставщика]
+              Потенциальные от {{ props.type }}
             </div>
 
             <ComingTable
@@ -81,11 +81,17 @@
 
     <template #bottom>
       <div class="modal-add-new-waybill__buttons">
-        <YButton class="modal-add-new-waybill__button" type="outline">
+        <YButton
+          class="modal-add-new-waybill__button"
+          type="outline"
+          @click="unmountClose"
+        >
           Отменить
         </YButton>
 
-        <YButton class="modal-add-new-waybill__button"> Добавить </YButton>
+        <YButton class="modal-add-new-waybill__button" :disabled="!hasAccess">
+          Добавить
+        </YButton>
       </div>
     </template>
   </WaybillTemplateModal>
@@ -101,6 +107,7 @@ import {
   IModalAddNewWaybillProps
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTemplateModal.vue';
+import { useAuthStore } from '@/stores/auth';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import {
   ModelDocuments,
@@ -141,6 +148,7 @@ const {
     fetch: fetchDecorator
   }
 });
+const authStore = useAuthStore();
 
 const props = defineProps<IModalAddNewWaybillProps>();
 const emit = defineEmits<IModalAddNewWaybillEmit>();
@@ -152,6 +160,15 @@ const isDisabled = computed<boolean>(() =>
 
 const choosedIdsComing = computed<number[]>(() =>
   state.choosedComing.map(coming => coming.id)
+);
+
+const hasAccess = computed(() =>
+  authStore.hasRoleAccess(
+    'sclad',
+    'changeEverything',
+    'receiptsWarehouseForSuppliersAndProduction',
+    true
+  )
 );
 
 const state = reactive<{
@@ -282,6 +299,7 @@ watch(
 }
 
 .modal-add-new-waybill__block-title {
+  font-size: 18px;
 }
 
 .modal-add-new-waybill__table {
