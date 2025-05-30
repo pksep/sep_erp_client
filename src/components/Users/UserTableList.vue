@@ -303,12 +303,10 @@ onMounted(async () => {
   usersStore.clearUsersFromPagination();
   state.currentPage = 1;
 
-  const res = await fetchUsersWithPagination();
-  if (res.rows?.length) {
-    if (props.ids.length > 0) {
-      props.ids.map(id => state.checkUserList.add(id));
-      filterUsers();
-    }
+  await fetchUsersWithPagination();
+  if (props.ids?.length) {
+    props.ids.forEach(state.checkUserList.add, state.checkUserList);
+    filterUsers();
   }
 
   await callPaginationInstance();
