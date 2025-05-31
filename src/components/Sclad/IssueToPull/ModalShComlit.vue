@@ -174,6 +174,9 @@
                     data-testid="ModalShComlit-TableBodyChild-ProductName"
                   >
                     {{ shipmentShildren?.product?.name }}
+                    <DiscontinuedIcon
+                      v-if="shipmentShildren?.product?.discontinued"
+                    />
                   </td>
                   <td
                     class="center"
@@ -327,7 +330,7 @@
           >
             <button
               class="btn-status"
-              @click="closeModal"
+              @click="closeModal(false)"
               data-testid="ModalShComlit-Button-Cancel"
             >
               Отменить
@@ -419,6 +422,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { IModalShComlitProps } from './interfaces/interfaces';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -514,6 +518,7 @@ const changeShippedKol = (event, index: number): void => {
 };
 
 const closeModal = (changed = false): void => {
+  console.log(changed);
   emits('unmount', changed);
   state.loader = false;
 };

@@ -8,15 +8,21 @@
         <MiniNavigation
           data-testid="BoardFilters-productionNavigation"
           @unmount="unmountNavOrder"
-          :arrData="[
-            'По плану',
-            'По заказу покупателя',
-            'По производственному заданию'
-          ]"
+          :arrData="
+            ['По плану', 'По заказу покупателя'].concat(
+              props.type !== OnlineBoardEnum.onlineBoardProduction
+                ? ['По задачам склада']
+                : []
+            )
+          "
           :default_item="false"
           :key="randomUUID"
         />
-
+        <YCalendar
+          is-range
+          @change="unmountDatepickerRange"
+          :data-testid="`BoardFilters-Calendar`"
+        />
         <h4 data-testid="BoardFilters-sortByParents">
           Сортировка по родителям:
         </h4>
@@ -92,11 +98,12 @@
     <ModalShipmentsList
       :key="state.shipmentsModalKey"
       v-if="state.shipmentsModalKey"
-      :modelsInclude="state.shipmentsInclude"
+      :modelsInclude="props.modelsInclude"
       :showProductName="true"
+      :musilti-select="true"
       :showBuyerName="true"
       :byCustomer="state.shipmentsCustomer"
-      @unmount_set="data => unmountShipments(OrderTypeEnum.buyer, data)"
+      @unmount-multiselect="data => unmountShipments(OrderTypeEnum.buyer, data)"
       @unmount_set_work="data => unmountShipments(OrderTypeEnum.sclad, data)"
       :data-testid="`BoardFilters-ModalShipmentsList${state.shipmentsModalKey}`"
     />
@@ -107,7 +114,10 @@
 import { onMounted, reactive } from 'vue';
 import { v4 as uuidv4 } from 'uuid';
 import SelectObject from '@/UI/SelectObject';
-import { IStateBoardFilter } from './interfaces/interface';
+import {
+  IBoardFilterProps,
+  IStateBoardFilter
+} from '@/components/OnlineBoard/interfaces/interface';
 import MiniNavigation from '@/UI/MiniNavigation';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalWorkingsOperations from '@/components/Sclad/ModalWorkingsOperations';
@@ -115,19 +125,24 @@ import ModalShipmentsList from '@/components/IssueShipment/ModalShipmentsList';
 import { useRoute } from 'vue-router';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
 import { useUsersStore } from '@/stores/users';
-import { StockOrderType } from '@sep-erp-server/zod-shared';
+import { DateMethods, StockOrderType } from '@sep-erp-server/zod-shared';
+import { OnlineBoardEnum } from '@/utils/enums';
 
 const route = useRoute();
-
 const userStore = useUsersStore();
+const dateMethods = new DateMethods();
 
 const emit = defineEmits(['unmount']);
+const props = withDefaults(defineProps<IBoardFilterProps>(), {
+  modelsInclude: () => []
+});
+
 const state = reactive<IStateBoardFilter>({
   operationModalKey: null,
   keyModalUser: null,
   showModalUser: false,
-
   filterObject: {
+    range: { start: null, end: null },
     productionWorkType: StockOrderType.metall,
     typeOperationId: null,
     employeId: null,
@@ -158,6 +173,23 @@ const randomUUID = () => uuidv4();
 
 const unmountWorkingOperation = oper => {
   state.filterObject.typeOperationId = oper?.id || null;
+  emit('unmount', state.filterObject);
+};
+
+const unmountDatepickerRange = range => {
+  const newStart = range.start
+    ? dateMethods.formatToPostgresTimeFromat(
+        dateMethods.toJsDateFormat(range.start)
+      )
+    : null;
+
+  const newEnd = range.end
+    ? dateMethods.formatToPostgresTimeFromat(
+        dateMethods.toJsDateFormat(range.end)
+      )
+    : null;
+
+  state.filterObject.range = { start: newStart, end: newEnd };
   emit('unmount', state.filterObject);
 };
 
@@ -216,7 +248,9 @@ const unmountSearch = str => {
 };
 
 const unmountShipments = (type: OrderTypeEnum, data) => {
-  state.filterObject.byOrder.orderId = data.id || null;
+  state.filterObject.byOrder.orderId = data?.length
+    ? data.map(shipment => shipment.id)
+    : [];
   state.filterObject.byOrder.customer = state.shipmentsCustomer[0] || null;
 
   emit('unmount', state.filterObject);

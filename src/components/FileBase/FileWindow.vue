@@ -1,16 +1,18 @@
 <template>
   <div>
-    <div class="file-window__filters">
+    <div class="file-window__filters" :data-testid="props.dataTestid">
       <YSwitch
         :items="state.category"
         :default-value="state.defaultCategory"
         @change="({ index }) => changeParams('categoryFilter', index)"
         class="file-window__switch"
         ref="allFilesLink"
+        :data-testid="`${props.dataTestid}-Switch`"
       />
 
       <YDropdown
         class="file-window__dropdown"
+        :data-testid="`${props.dataTestid}-Dropdown`"
         :default-option="state.dropdownDefaultValue"
         :options="Object.values(state.fileTypeMap)"
         @change="item => changeParams('typeFile', item)"
@@ -21,6 +23,7 @@
       :class="[
         { 'in-modal': props.inModal, 'file-window__table-wrapper': true }
       ]"
+      :data-testid="`${props.dataTestid}-FileTable-Wrapper`"
     >
       <SelectFileTable
         v-if="props.inModal"
@@ -32,11 +35,13 @@
         @key-search="keySearch"
         @pagination="callPagination"
         @select="setChecked"
+        :data-testid="`${props.dataTestid}-FileTable`"
       />
       <Tables
         v-else
         ref="refTable"
         class="file-window__table"
+        :data-testid="`${props.dataTestid}-Table`"
         :documents="state.filesByParams"
         @push-file="getFilesToClick"
         @db-push-file="dbPushFile"
@@ -50,13 +55,14 @@
       class="add_button"
       @click="setSelected"
       v-if="props.inModal"
+      :data-testid="`${props.dataTestid}-AddButton`"
       :disabled="!state.checkedDocuments.length"
     >
       <YIcon width="16" height="16" name="plus16" />
       Добавить
     </YButton>
 
-    <Loader v-if="state.loader" />
+    <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
   </div>
 </template>
 <script setup lang="ts">
@@ -64,14 +70,12 @@ import Tables from '@/components/FileBase/Tables';
 import { handleScroll } from '@/utils/pagination';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useFilesStore } from '@/stores/files';
-import {
-  FileType,
-  FileCategory,
-  ModelDocuments
-} from '@sep-erp-server/zod-shared';
+import { FileType, FileCategory } from '@sep-erp-server/zod-shared';
 import SelectFileTable from '@/components/FileBase/SelectFileTable.vue';
+import type { IPropsFileWindow } from './interfaces/interfaces';
 
 const filesStore = useFilesStore();
+
 const emits = defineEmits([
   'getFilesToClick',
   'dbPushFile',
@@ -79,13 +83,9 @@ const emits = defineEmits([
   'setFiles'
 ]);
 
-type IPropsFileWindow = {
-  inModal?: boolean;
-  selectedDocuments?: ModelDocuments[];
-};
-
 const props = withDefaults(defineProps<IPropsFileWindow>(), {
   inModal: false,
+  dataTestid: 'FileWindow',
   selectedDocuments: () => []
 });
 

@@ -13,7 +13,7 @@
 </template>
 <script setup lang="ts">
 import { computed, onMounted, reactive } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
+import { useRouter, useRoute, onBeforeRouteUpdate } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
@@ -67,11 +67,10 @@ const saveEquipment = async (formData: FormData): Promise<void> => {
   } else {
     const res = await equipmentStore.createEquipment(formData);
     showMessage('', `Оборудования успешно Создана.`, 's');
-    setTimeout(() => {
-      router.push({
-        path: `/equipment/edit/false/${res.id}`
-      });
-    }, 1000);
+
+    router.push({
+      path: `/equipment/edit/false/${res.id}`
+    });
   }
 };
 
@@ -96,12 +95,20 @@ const checkedUpdate = async () => {
   state.obj.nameInstrument = state.getOneNameEquipment.nameInstrument;
 };
 
+const getEquipment = async (id: number): Promise<void> => {
+  await equipmentStore.fetchOneEquipment(id);
+  await checkedUpdate();
+};
+
 onMounted(async () => {
   if (!route.params?.id || !state.hasAccess) return router.back();
 
   state.loader = true;
-  await equipmentStore.fetchOneEquipment(+route.params.id);
-  await checkedUpdate();
+  await getEquipment(Number(route.params?.id));
   state.loader = false;
+});
+
+onBeforeRouteUpdate(async to => {
+  await getEquipment(Number(to.params?.id));
 });
 </script>

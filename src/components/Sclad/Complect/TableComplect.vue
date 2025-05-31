@@ -201,6 +201,7 @@
                 data-testid="TableComplect-TableComplect-RowNameCell"
               >
                 {{ ass.cbed?.name }}
+                <DiscontinuedIcon v-if="ass.cbed?.discontinued" />
               </td>
               <td
                 class="center"
@@ -211,7 +212,7 @@
                 "
                 data-testid="TableComplect-TableComplect-RowOrderedCell"
               >
-                {{ moreMinNull(ass.kolvo_shipments - ass.kolvo_create) }}
+                {{ ass.cbed.production_ordered }}
               </td>
               <!-- Заказано -->
               <td
@@ -488,7 +489,7 @@
         v-if="state.actionModalKey && state.selectedAssemblyToShowHistory?.id"
         :key="state.actionModalKey"
         :type="ActionEntityTypes.assembly_kit"
-        :object_id="state.selectedAssemblyToShowHistory?.id"
+        :entity-id="state.selectedAssemblyToShowHistory?.id"
         :name="[]"
         data-testid="ModalShipments-ShipmentDetails-ModalHistoryAction"
       />
@@ -540,6 +541,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();
@@ -610,10 +612,6 @@ watch(
     state.loader = false;
   }
 );
-
-const moreMinNull = num => {
-  return moreMinusNum(num);
-};
 
 const unmount_operation_path = async assemble => {
   if (assemble?.id) {

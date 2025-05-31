@@ -24,6 +24,14 @@
             <span data-testid="ModalStartProduction-OrderDateValue">
               {{ state.date_order }}
             </span>
+
+            <YIcon
+              class="modal-shipments-to-ized__copy"
+              name="copy"
+              width="24"
+              height="24"
+              @click="copyToClipboard(state.date_order)"
+            />
           </p>
 
           <p
@@ -34,6 +42,14 @@
             <span data-testid="ModalStartProduction-OrderNumberValue">
               {{ state.number_order }}
             </span>
+
+            <YIcon
+              class="modal-shipments-to-ized__copy"
+              name="copy"
+              width="24"
+              height="24"
+              @click="copyToClipboard(state.number_order)"
+            />
           </p>
         </div>
 
@@ -56,13 +72,6 @@
               <YHeadTableRowNew
                 data-testid="ModalStartProduction-ComplectationTableHeader-Row"
               >
-                <YTableTh
-                  class="modal-start-production__th"
-                  data-testid="ModalStartProduction-ComplectationTableHeader-Type"
-                >
-                  {{ $t('startProduction.table.headers.type') }}
-                </YTableTh>
-
                 <YTableTh
                   class="modal-start-production__th"
                   data-testid="ModalStartProduction-ComplectationTableHeader-Designation"
@@ -114,35 +123,27 @@
               >
                 <YTableTd
                   class="modal-start-production__td"
-                  data-testid="ModalStartProduction-ComplectationTable-TypeCbed"
-                >
-                  {{
-                    $t(`startProduction.table.types.${props.parametrs.type}`)
-                  }}
-                </YTableTd>
-
-                <YTableTd
-                  class="modal-start-production__td"
                   data-testid="ModalStartProduction-ComplectationTable-TypeDesignation"
                 >
                   {{ izd.designation }}
                 </YTableTd>
 
                 <YTableTd
+                  class="modal-start-production__td"
                   data-testid="ModalStartProduction-ComplectationTable-TypeName"
                 >
                   {{ izd.name }}
                 </YTableTd>
 
                 <YTableTd
-                  class="modal-start-production__td"
+                  class="modal-start-production__td modal-start-production__td_center"
                   data-testid="ModalStartProduction-ComplectationTable-ShipmentsKolvo"
                 >
                   {{ izd.shipments_kolvo }}
                 </YTableTd>
 
                 <YTableTd
-                  class="modal-start-production__td"
+                  class="modal-start-production__td modal-start-production__td_center"
                   data-testid="ModalStartProduction-ComplectationTable-ShipmentsKolvo"
                 >
                   {{ izd.min_remaining * 3 + izd.shipments_kolvo }}
@@ -156,6 +157,7 @@
                     size="small"
                     class="modal-start-production__input minor"
                     v-model="izd.myQuantity"
+                    is-integer
                     data-testid="ModalStartProduction-ComplectationTable-ShipmentsCenterInput"
                     @change="
                       e =>
@@ -182,6 +184,7 @@
           <YTextarea
             class="modal-start-production__textarea minor"
             v-model="state.description"
+            :placeholder="$t('startProduction.textarea.placeholder')"
             data-testid="ModalStartProduction-NoteTextarea"
           />
         </div>
@@ -233,11 +236,13 @@ import { reactive, watch } from 'vue';
 import { useStockOrderStore } from '@/stores/stock-order';
 import {
   IModalStartProductionEmit,
-  IModalStartProductionProps
+  IModalStartProductionProps,
+  TModalStartProductionSave
 } from '@/components/Sclad/interfaces/interfaces';
 import { showMessage } from '@/utils';
 import { dateToTimestampFormat } from '@sep-erp-server/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
+import { copyToClipboard } from '@/utils/copy-to-clipboard';
 
 const stockOrderStore = useStockOrderStore();
 const emit = defineEmits<IModalStartProductionEmit>();
@@ -247,11 +252,12 @@ const props = withDefaults(defineProps<IModalStartProductionProps>(), {});
 const state = reactive({
   date_order: new Date().toLocaleDateString('ru-RU'),
   number_order: '',
-  description: 'Отсутствует',
+  description: '',
 
   komplect: [],
   loader: false,
-  description_loader: ''
+  description_loader: '',
+  search: ''
 });
 
 const unmountCloseModal = (): void => {
@@ -270,13 +276,10 @@ watch(
        * @date 15.05.2025
        */
       myQuantity: parametr.myQuantity || parametr.my_kolvo,
+      recommendedBalance: parametr.myQuantity,
       ...parametr
     }));
-    for (const item of state.komplect) {
-      if (!item.myQuantity || item.myQuantity < 1) {
-        item.myQuantity = item.min_remaining * 3;
-      }
-    }
+
     const count =
       (await stockOrderStore.fetchStockOrdersCount()) || new Date().getTime();
     state.number_order =
@@ -284,7 +287,7 @@ watch(
   }
 );
 
-const changeKolvo = (idx, value) => {
+const changeKolvo = (idx, value): void => {
   if (Number(value) > 0)
     return showMessage(
       '',
@@ -295,7 +298,7 @@ const changeKolvo = (idx, value) => {
   state.komplect[idx].my_kolvo = value;
 };
 
-const start = async () => {
+const start = async (): Promise<void> => {
   if (!props.parametrs || !props.parametrs.izd)
     return showMessage('', 'Сначала выберите изделие', 'w');
 
@@ -309,7 +312,9 @@ const start = async () => {
   const working = [];
 
   for (const komplect of state.komplect) {
-    if (komplect.myQuantity === 0) continue;
+    if (komplect.myQuantity < 1)
+      return showMessage('', 'Свое кол-во не  может быть меньше 1');
+
     data['my_kolvo'] = komplect.myQuantity;
     data['shipments_kolvo'] = komplect.shipments_kolvo;
 
@@ -331,11 +336,12 @@ const start = async () => {
   endResult(res);
 };
 
-const endResult = async res => {
+const endResult = async (res): Promise<void> => {
   if (!res) return showMessage('', 'Произошла ошибка...', 'e');
   showMessage('', `Заказ №${state.number_order} отправлен в производство`, 's');
 
-  emit('unmount-save', res);
+  const results: TModalStartProductionSave<any>[] = state.komplect;
+  emit('unmount-save', results);
   unmountCloseModal();
 };
 </script>
@@ -352,6 +358,9 @@ const endResult = async res => {
 }
 
 .modal-start-production__info {
+  display: flex;
+  gap: 10px;
+
   margin: 0;
   color: var(--blue1);
   font-size: 18px;
@@ -375,11 +384,9 @@ const endResult = async res => {
   font-size: 18px;
 }
 
-.modal-start-production__textarea {
-}
-
 .modal-start-production__table {
   color: var(--black3);
+  max-height: calc(100vh - 472px);
 }
 
 th.modal-start-production__th {
@@ -391,34 +398,35 @@ th.modal-start-production__th {
   overflow-wrap: break-word;
 }
 .modal-start-production__th:nth-child(1) {
-  width: 70px;
-}
-
-.modal-start-production__th:nth-child(2) {
   width: 100px;
 }
 
-.modal-start-production__th:nth-child(3) {
-  width: 238px;
+.modal-start-production__th:nth-child(2) {
+  width: 308px;
 }
 
-.modal-start-production__th:nth-child(4) {
+.modal-start-production__th:nth-child(3) {
   --th-horizontal-padding: 3px;
   width: 95px;
 }
 
-th.modal-start-production__th:nth-child(5) {
+th.modal-start-production__th:nth-child(4) {
   --th-horizontal-padding: 3px;
 
   width: 115px;
 }
 
-.modal-start-production__th:nth-child(6) {
+.modal-start-production__th:nth-child(5) {
   width: 80px;
 }
 
 td.modal-start-production__td {
   hyphens: auto;
+  --td-vertical-padding: 4.5px;
+}
+
+.modal-start-production__td_center {
+  text-align: center;
 }
 
 fieldset.modal-start-production__input.minor {
@@ -434,5 +442,9 @@ fieldset.modal-start-production__input.minor {
 
 .modal-start-production__textarea textarea {
   height: 140px;
+}
+
+.modal-shipments-to-ized__copy {
+  cursor: pointer;
 }
 </style>

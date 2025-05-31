@@ -178,7 +178,8 @@
     :enum="'three'"
     :is-show-detal="props.isShowDetal"
     @unmount="unmountObjectModal"
-    :selectIsMany="props.selectIsMany"
+    :select-is-many="props.selectIsMany"
+    @close="state.showBaseProductKey = false"
   />
 </template>
 

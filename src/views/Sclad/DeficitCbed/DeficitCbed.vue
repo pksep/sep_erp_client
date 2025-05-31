@@ -347,6 +347,7 @@ import ModalDescription from '@/UI/ModalDescription';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import { toPascalCase } from '@/utils';
 import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
+// import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();

@@ -21,7 +21,7 @@
               <YSearch
                 placeholder="Поиск по ИНН и наименованию"
                 v-model="state.searchData"
-                @input="keySearch"
+                @enter="keySearch"
                 show-history
               />
             </td>

@@ -201,8 +201,8 @@ export const useProductStore = defineStore('product', {
       const result = await res.json();
 
       if (!res.ok) return showMessage('', result.message, 'e');
-
       this.updateProductMutation(result);
+
       return result;
     },
     async fetchDeleteProduct(id) {
@@ -378,6 +378,13 @@ export const useProductStore = defineStore('product', {
     },
     deleteProductById(id) {
       this._product = this._product.filter(product => product.id != id);
+    },
+    setProductById(id: number, product): void {
+      const item = this._product.find(item => item.id === id);
+
+      if (item) {
+        Object.assign(item, product);
+      }
     },
     searchProduct(str) {
       if (!this._filterProduct.length) this._filterProduct = this._product;

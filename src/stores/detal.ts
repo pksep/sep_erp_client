@@ -197,7 +197,6 @@ export const useDetalStore = defineStore('detal', {
       const result = await res.json();
 
       if (!res.ok) return showMessage('', result.message, 'e');
-
       this.fetchUpdateDetalMutation(result);
       return result;
     },

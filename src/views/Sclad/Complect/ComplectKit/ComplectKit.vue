@@ -89,7 +89,7 @@
         v-if="state.isShowShipments"
         data-testid="ComplectKit-ShipmentList-Main"
         ref="shipmentListRef"
-        :modelsInclude="[ModuleInclude.product, ModuleInclude.cbed]"
+        :models-include="[ModuleInclude.product, ModuleInclude.cbed]"
         @unmount_set_work="toSetOrdersAss"
         @unmount_set="toSetOrders"
         @update_data="clearAllKomplect"
@@ -280,6 +280,7 @@
                   @click="showInformIzdel(ass)"
                 >
                   {{ ass.cbed?.name }}
+                  <DiscontinuedIcon v-if="ass.cbed?.discontinued" />
                 </td>
                 <!-- Name -->
                 <td
@@ -549,6 +550,7 @@ import {
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();

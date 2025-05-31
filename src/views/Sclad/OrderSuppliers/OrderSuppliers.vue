@@ -441,11 +441,11 @@
       :data-testid="`OrderSuppliers-ModalAddOrder-AddOrderModal${state.AddOrderKey}`"
     />
     <ModalWorker
-      :select-stock-order-id="state.selectWorkerId"
-      v-if="state.showWorker && state.selectWorkerId"
+      :stock-order-id="state.selectWorkerId"
       :acess="state.hasAcess"
-      :key="state.keyWorker"
+      :open="state.showWorker"
       :data-testid="`OrderSuppliers-ModalWorker-WorkerModal${state.selectWorkerId}`"
+      @unmount-close="unmountCloseWorkerModal"
     />
     <Loader
       v-if="state.loader"
@@ -456,7 +456,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import ModalAddOrder from '@/components/Sclad/OrderSuppliers/ModalAddOrder';
-import ModalWorker from '@/components/Sclad/ModalWorker';
+import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import { ActionEntityTypes, eSelectSpan } from '@sep-erp-server/zod-shared';
 import DatePicterRange from '@/UI/DatePicterRange';
 import { useAuthStore } from '@/stores/auth';
@@ -504,7 +504,6 @@ const state = reactive({
 
   selectWorkerId: null,
   showWorker: false,
-  keyWorker: random(1, 999),
   arhives: false,
 
   update_mini_nav: 0,
@@ -662,7 +661,10 @@ const updateData = async (): Promise<void> => {
 const openWorkers = obj => {
   state.selectWorkerId = obj.id;
   state.showWorker = true;
-  state.keyWorker = random(1, 999);
+};
+
+const unmountCloseWorkerModal = (): void => {
+  state.showWorker = false;
 };
 
 const keySearch = async str => {

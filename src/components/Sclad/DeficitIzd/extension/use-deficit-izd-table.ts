@@ -70,7 +70,7 @@ export const useDeficitIzdTable = (options?: {
   const fetchProductDeficit =
     async (): Promise<IResponseRowsPagination<ModelProductDeficit> | null> => {
       let productIds = [];
-      let shipmentsIds = [];
+      let shipmentsIds = null;
 
       if (state.typeEntity === OrderTypeEnum.buyer) {
         productIds = shipmentStore.getShipments
@@ -85,9 +85,22 @@ export const useDeficitIzdTable = (options?: {
         productIds = stockStore.getStockOrders
           .filter(
             stock =>
-              state.entityIds.includes(stock.id) && stock.items.product_id
+              state.entityIds.includes(stock.id) &&
+              stock.items.some(item => item.product_id)
           )
-          .map(stock => stock.items.product_id);
+          .map(stock => {
+            const items = stock.items;
+
+            const ids = items.map(item => item.product_id);
+            return ids;
+          });
+
+        productIds = productIds.flat();
+
+        if (state.entityIds.length && !productIds.length) {
+          clearPagination();
+          return null;
+        }
       }
       // функция запроса данных
       const func =
@@ -105,7 +118,7 @@ export const useDeficitIzdTable = (options?: {
         };
 
       // если передан декоратор, то оборачиваем функию запрос в нее
-      // в основном для loder
+      // в основном для loader
       if (options?.decorators?.fetch) {
         const res = await options.decorators.fetch(func)();
 

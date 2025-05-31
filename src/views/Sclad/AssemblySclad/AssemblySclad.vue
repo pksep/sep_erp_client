@@ -334,9 +334,7 @@
                 id="th6"
                 data-testid="AssemblySclad-PrintTableBody-OrderedCell"
               >
-                {{
-                  moreMinNull(assemble.kolvo_shipments - assemble.kolvo_create)
-                }}
+                {{ assemble.cbed.production_ordered }}
               </td>
               <!-- Заказано -->
               <td
@@ -532,6 +530,7 @@
       :izd="state.WorkersForIzdIzd"
       :data-testid="`AssemblySclad-PrintControls-ModalWorkersForIzd${state.WorkersForIzdKey}`"
     />
+
     <ModalPromptMini
       v-if="state.promtKeys && state.hasAcess"
       :text="'Перенести ' + state.selecitonTr.length + ' в архив?'"
@@ -575,7 +574,7 @@ import {
   EntityTypes,
   eSelectSpan,
   IzdType,
-  moreMinusNum
+  ModelAssemble
 } from '@sep-erp-server/zod-shared';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
@@ -784,8 +783,6 @@ const exportToExcel = async (): Promise<void> => {
   link.remove();
 };
 
-const moreMinNull = (num: number): number => moreMinusNum(num);
-
 const toSetOrders = async (shipment: any): Promise<void> => {
   state.loader = true;
   if (state.parentData.parentId) {
@@ -844,18 +841,16 @@ const returnShipmentsDateModal = (
   state.shipmentKey = random(1, 999);
 };
 
-const selectItem = (el, obj): void => {
+const selectItem = (el, obj: ModelAssemble): void => {
   el.classList.toggle('checkbox_block_select');
-
-  state.selecitonTr = state.selecitonTr.filter(el => el.id !== obj);
-
-  let find = false;
-  for (const item of state.selecitonTr) {
-    if (item.id === obj.id) find = true;
+  const foundedAssembleIndex = state.selecitonTr.findIndex(
+    selectedAssemble => selectedAssemble.id === obj.id
+  );
+  if (foundedAssembleIndex === -1) {
+    state.selecitonTr.push(obj);
+  } else {
+    state.selecitonTr.splice(foundedAssembleIndex, 1);
   }
-
-  if (find) state.selecitonTr = state.selecitonTr.filter(el => el.id !== obj);
-  else if (!find || !state.selecitonTr.length) state.selecitonTr.push(obj);
 };
 
 const toArchive = () => {

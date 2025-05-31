@@ -125,7 +125,7 @@
           >Отменить</YButton
         >
         <YButton
-          v-if="state.hasAcess"
+          :disabled="!state.userListArr.length"
           @click="response"
           size="medium"
           data-testid="ModalListUser-ActionButtons-Add"
@@ -147,12 +147,10 @@
 
 import UserTableList from '@/components/Users/UserTableList.vue';
 import { computed, onMounted, reactive, watch } from 'vue';
-import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
 import type { IModalListUserProps } from '@/components/Users/interfaces/interfaces';
 
 const usersStore = useUsersStore();
-const authStore = useAuthStore();
 
 const emits = defineEmits(['unmount', 'close', 'remove']);
 const props = withDefaults(defineProps<IModalListUserProps>(), {
@@ -164,10 +162,7 @@ const state = reactive({
   loader: false,
   userListArr: [],
   openModal: false,
-  getUsers: computed(() => usersStore.getUsers),
-  hasAcess: computed(() =>
-    authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
-  )
+  getUsers: computed(() => usersStore.getUsers)
 });
 
 const getUsersFromProps = (): void => {
@@ -217,7 +212,6 @@ onMounted(async () => {
   state.loader = true;
   await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
   state.loader = false;
-  getUsersFromProps();
 
   state.openModal = props.openModal;
 

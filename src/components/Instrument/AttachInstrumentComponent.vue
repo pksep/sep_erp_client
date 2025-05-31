@@ -2,15 +2,14 @@
   <div class="attach-company-component">
     <div class="table-yui-kit__border" v-if="state.obj.companies?.length">
       <table class="table-yui-kit">
+        <colgroup>
+          <col />
+          <col width="50px" />
+        </colgroup>
+
         <thead class="table-yui-kit__thead">
           <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" width="13.1%">№</th>
-            <th class="table-yui-kit__th colored">Наименование</th>
-            <th
-              class="table-yui-kit__th colored"
-              width="9.1%"
-              v-if="state.isEdit"
-            ></th>
+            <th class="table-yui-kit__th colored" colspan="2">Наименование</th>
           </tr>
         </thead>
         <tbody class="table-yui-kit__tbody">
@@ -19,7 +18,6 @@
             v-for="(company, i) in state.obj.companies"
             :key="i"
           >
-            <td class="table-yui-kit__td center">{{ i + 1 }}</td>
             <td class="table-yui-kit__td">
               {{ company.name
               }}<span class="warning-block" v-if="company.attention">
@@ -27,14 +25,16 @@
               </span>
             </td>
             <td class="table-yui-kit__td center" v-if="state.isEdit">
-              <YButton
-                class="table-yui-kit__td__delete-button"
-                type="ghost"
-                size="small"
-                @click="deleteCompany(i)"
-              >
-                <YIcon name="delete-small" />
-              </YButton>
+              <div class="table-yui-kit__wrapper">
+                <YButton
+                  class="table-yui-kit__td__delete-button"
+                  type="ghost"
+                  size="small"
+                  @click="deleteCompany(i)"
+                >
+                  <YIcon name="delete-small" />
+                </YButton>
+              </div>
             </td>
           </tr>
         </tbody>
@@ -58,6 +58,7 @@
 
     <SelectAttachmentModal
       v-if="state.showSelectCompanyModal"
+      :open="state.showSelectCompanyModal"
       :list="state.obj.companies"
       @response="unmountCompaniesModal"
       @unmount="state.showSelectCompanyModal = false"
@@ -170,7 +171,7 @@ table.table-yui-kit tr.table-yui-kit__tr {
   }
 
   & td.table-yui-kit__td {
-    font-size: 16px;
+    font-size: 14px;
     line-height: 19.36px;
     text-align: left;
     color: #181818;
@@ -187,14 +188,12 @@ table.table-yui-kit tr.table-yui-kit__tr {
 .attach-company-component__btn {
   &.no-empty {
     justify-self: end;
-    margin-top: 15px;
+    margin-top: 10px;
   }
 }
 
-:deep(
-    table.table-yui-kit tr.table-yui-kit__tr:hover,
-    table.table-yui-kit tr.table-yui-kit__tr.active
-  ) {
+table.table-yui-kit tr.table-yui-kit__tr:hover,
+table.table-yui-kit tr.table-yui-kit__tr.active {
   background-color: transparent;
 }
 
@@ -204,7 +203,6 @@ table.table-yui-kit tr.table-yui-kit__tr {
 
 :deep(table fieldset.input-yui-kit) {
   height: 32px;
-  --background: var(--blue18);
 }
 
 :deep(table fieldset.input-yui-kit .input-yui-kit__input) {
@@ -218,5 +216,10 @@ table.table-yui-kit tr.table-yui-kit__tr {
 
 :deep(.table-yui-kit__tbody .select-list-yui-kit__current) {
   height: 30px;
+}
+
+.table-yui-kit__wrapper {
+  display: flex;
+  justify-content: center;
 }
 </style>

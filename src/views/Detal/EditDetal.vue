@@ -17,7 +17,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { computed, onBeforeMount, reactive } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import { useDetalStore } from '@/stores/detal';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import { ActionEntityTypes, ModuleInclude } from '@sep-erp-server/zod-shared';
@@ -57,6 +57,7 @@ const updateForEditDetal = async () => {
     description: state.getOneSelectDetal.description,
     responsible: state.getOneSelectDetal.responsibleId,
     attention: state.getOneSelectDetal.attention,
+    discontinued: state.getOneSelectDetal.discontinued,
     characteristic: characteristic,
     parametrs: state.getOneSelectDetal.parametrs,
     documents: state.getOneSelectDetal.documents,
@@ -103,19 +104,19 @@ const saveDetal = async (
     if (res) {
       done();
       setTimeout(() => {
-        router.push({
-          path: `/detal/edit/false/${res.id}`
-        });
+        router
+          .push({
+            path: `/detal/edit/false/${res.id}`
+          })
+          .then(() => window.location.reload());
       }, 1000);
     }
   }
 };
 
-onBeforeMount(async () => {
-  if (!route.params?.id) return router.back();
-  state.loader = true;
+const getDetal = async (id: number): Promise<void> => {
   const res = await detalStore.getOneDetal({
-    id: Number(route.params.id),
+    id: id,
     modelsInclude: [
       ModuleInclude.user,
       ModuleInclude.document,
@@ -127,6 +128,16 @@ onBeforeMount(async () => {
 
   detalStore.addOneSelectDetal(res);
   await updateForEditDetal();
+};
+
+onBeforeMount(async () => {
+  if (!route.params?.id) return router.back();
+  state.loader = true;
+  await getDetal(Number(route.params.id));
   state.loader = false;
+});
+
+onBeforeRouteUpdate(async to => {
+  await getDetal(Number(to.params?.id));
 });
 </script>

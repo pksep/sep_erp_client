@@ -61,6 +61,7 @@
 
       <ModalConfirm
         v-if="state.banDialogOpen"
+        :open="state.banDialogOpen"
         @unmount-close="() => (state.banDialogOpen = false)"
         @unmount-confirm="banContact"
       >
@@ -200,5 +201,9 @@ h3 {
 
 :deep(.button-yui-kit) {
   gap: 10px !important;
+}
+
+:deep(.table) {
+  height: calc(100vh - 241px);
 }
 </style>

@@ -1,68 +1,153 @@
 <template>
-  <div class="shipments-content">
+  <div class="shipments-content" :data-testid="props.dataTestid">
     <div
       :class="{
         'table-yui-kit__border': true,
         'table-yui-kit-with-scroll': true,
         'in-modal': props.inModal
       }"
+      :data-testid="`${props.dataTestid}-Table-Wrapper`"
       @scroll="e => nextTick(() => !props.inModal && callPagination(e))"
     >
-      <table class="table-yui-kit" id="tableshipments">
-        <thead class="table-yui-kit__thead table-file-head">
-          <tr class="table-yui-kit__tr">
+      <table
+        class="table-yui-kit"
+        id="tableshipments"
+        :data-testid="`${props.dataTestid}-Table`"
+      >
+        <thead
+          class="table-yui-kit__thead table-file-head"
+          :data-testid="`${props.dataTestid}-Table-Thead`"
+        >
+          <tr
+            class="table-yui-kit__tr"
+            :data-testid="`${props.dataTestid}-Thead-TableRow`"
+          >
             <th
               v-if="props.enableSelecting"
               class="table-yui-kit__th colored"
               id="check"
               width="50"
+              :data-testid="`${props.dataTestid}-Thead-Popover`"
             >
               <YCheckbox
+                v-if="!props.deleteIcon"
                 size="small"
                 :disabled="isDisableCheckedAll()"
                 @update:model-value="checked => handleCheckAll(checked)"
                 :model-value="isCheckedAll()"
               />
             </th>
-            <th class="table-yui-kit__th colored" id="check" width="26">
+            <th
+              class="table-yui-kit__th colored"
+              id="check"
+              width="26"
+              :data-testid="`${props.dataTestid}-Thead-CheckNoSetting`"
+            >
               {{ ' ' }}
             </th>
-            <th class="table-yui-kit__th colored" width="64">№</th>
-            <th class="table-yui-kit__th colored" width="116">Заказ</th>
-            <th class="table-yui-kit__th colored" width="119">
+            <th
+              class="table-yui-kit__th colored"
+              width="64"
+              :data-testid="`${props.dataTestid}-Thead-Number`"
+            >
+              №
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="116"
+              :data-testid="`${props.dataTestid}-Thead-Order`"
+            >
+              Заказ
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="119"
+              :data-testid="`${props.dataTestid}-Thead-Article`"
+            >
               Артикул изделия
             </th>
             <th
               class="table-yui-kit__th colored"
               :width="props.inModal ? '190' : '251'"
+              :data-testid="`${props.dataTestid}-Thead-Name`"
             >
               Наименование изделия
             </th>
-            <th class="table-yui-kit__th colored" width="69">Кол-во, шт</th>
-            <th class="table-yui-kit__th colored" width="69">Кол-во, дней</th>
-            <th class="table-yui-kit__th colored" width="84">Осталось дней</th>
-            <th class="table-yui-kit__th colored" width="179">Основание</th>
-            <th class="table-yui-kit__th colored" width="179">Покупатель</th>
-            <th class="table-yui-kit__th colored" width="122">
+            <th
+              class="table-yui-kit__th colored"
+              width="69"
+              :data-testid="`${props.dataTestid}-Thead-QuanityPies`"
+            >
+              Кол-во, шт
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="69"
+              :data-testid="`${props.dataTestid}-Thead-QuanityDays`"
+            >
+              Кол-во, дней
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="84"
+              :data-testid="`${props.dataTestid}-Thead-RemainDays`"
+            >
+              Осталось дней
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="179"
+              :data-testid="`${props.dataTestid}-Thead-Main`"
+            >
+              Основание
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="179"
+              :data-testid="`${props.dataTestid}-Thead-Buyer`"
+            >
+              Покупатель
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              width="122"
+              :data-testid="`${props.dataTestid}-Thead-LevelComplectation`"
+            >
               Уровень комплектации
             </th>
-            <th class="table-yui-kit__th colored" width="101">Статус</th>
+            <th
+              class="table-yui-kit__th colored"
+              width="101"
+              :data-testid="`${props.dataTestid}-Thead-Status`"
+            >
+              Статус
+            </th>
             <th
               class="table-yui-kit__th colored"
               :width="props.inModal ? '157' : '181'"
+              :data-testid="`${props.dataTestid}-Thead-DateByUrgency`"
             >
               Дата по срочности
             </th>
-            <th class="table-yui-kit__th colored" width="119">
+            <th
+              class="table-yui-kit__th colored"
+              width="119"
+              :data-testid="`${props.dataTestid}-Thead-DatePlannedLoad`"
+            >
               Дата плановой отгрузки
             </th>
-            <th class="table-yui-kit__th colored" width="119">
+            <th
+              class="table-yui-kit__th colored"
+              width="119"
+              :data-testid="`${props.dataTestid}-Thead-DateFactShipments`"
+            >
               Дата фактической отгрузки
             </th>
             <th
               v-if="props.inModal"
               width="120"
               class="table-yui-kit__th colored"
+              :data-testid="`${props.dataTestid}-Thead-StartRequired`"
             >
               Н/Ч требуется
             </th>
@@ -70,6 +155,7 @@
               v-if="props.inModal"
               width="120"
               class="table-yui-kit__th colored"
+              :data-testid="`${props.dataTestid}-Thead-StartComplete`"
             >
               Н/Ч выполнено
             </th>
@@ -77,18 +163,30 @@
               v-if="props.inModal"
               width="120"
               class="table-yui-kit__th colored"
+              :data-testid="`${props.dataTestid}-Thead-StartPutIt`"
             >
               Н/Ч осталось
             </th>
           </tr>
-          <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th" colspan="100">
-              <div class="search">
+          <tr
+            class="table-yui-kit__tr"
+            :data-testid="`${props.dataTestid}-Thead-TableRowSearch`"
+          >
+            <th
+              class="table-yui-kit__th"
+              colspan="100"
+              :data-testid="`${props.dataTestid}-Thead-Search`"
+            >
+              <div
+                class="search"
+                :data-testid="`${props.dataTestid}-SearchWrapper`"
+              >
                 <YSearch
                   :placeholder="'Поиск по номеру заказа, артиклу или наименованию'"
-                  @input="keySearch"
+                  @enter="keySearch"
                   v-model="state.searchString"
                   show-history
+                  :data-testid="`${props.dataTestid}-Thead-SearchInput`"
                 />
               </div>
             </th>
@@ -96,6 +194,7 @@
         </thead>
         <tbody
           class="table-yui-kit__tbody table-yui-kit__tbody-with-scroll table-file-body"
+          :data-testid="`${props.dataTestid}-Tbody`"
         >
           <tr
             v-for="(shipments, index) of state.getShipments"
@@ -106,6 +205,7 @@
               'table-yui-kit__tr',
               { active: state.activedShipment?.id === shipments.id }
             ]"
+            :data-testid="`${props.dataTestid}-Tbody-TableRow${shipments.id}`"
           >
             <td
               class="table-yui-kit__td"
@@ -128,10 +228,12 @@
               width="26"
               @click="openPopover(shipments.id)"
               @click.stop
+              :data-testid="`${props.dataTestid}-Tbody-Popover${shipments.id}`"
             >
               <YPopover
                 :is-show="state.openPopover[shipments.id]"
                 @close="() => (state.openPopover[shipments.id] = false)"
+                :data-testid="`${props.dataTestid}-Popover${shipments.id}`"
                 :options="[
                   {
                     value: 'Комплектация',
@@ -153,13 +255,27 @@
               />
             </td>
 
-            <td class="table-yui-kit__td" width="64">{{ index + 1 }}</td>
+            <td
+              class="table-yui-kit__td"
+              width="64"
+              :data-testid="`${props.dataTestid}-Tbody-Number${shipments.id}`"
+            >
+              {{ index + 1 }}
+            </td>
 
-            <td class="table-yui-kit__td left" width="116">
+            <td
+              class="table-yui-kit__td left"
+              width="116"
+              :data-testid="`${props.dataTestid}-Tbody-NumberOrder${shipments.id}`"
+            >
               {{ shipments.number_order }}
             </td>
 
-            <td class="table-yui-kit__td left" width="119">
+            <td
+              class="table-yui-kit__td left"
+              width="119"
+              :data-testid="`${props.dataTestid}-Tbody-Article${shipments.id}`"
+            >
               {{ shipments.product ? shipments.product.articl : 'Нет Изделия' }}
             </td>
 
@@ -168,18 +284,40 @@
               :width="props.inModal ? '190' : '251'"
               @click.stop="state.selectedProductId = shipments.product?.id"
               @dblclick.stop="state.selectedProductId = shipments.product?.id"
+              :data-testid="`${props.dataTestid}-Tbody-Name${shipments.id}`"
             >
-              <div class="table-yui-kit__wrapper">
+              <div
+                class="table-yui-kit__wrapper"
+                :data-testid="`${props.dataTestid}-Product-Wrapper`"
+              >
                 {{ shipments.product ? shipments.product.name : 'Нет Изделия'
-                }}<span class="warning-block" v-if="shipments.bron">
-                  <YIcon name="alert-triangle" width="20" height="20" />
+                }}<span
+                  class="warning-block"
+                  v-if="shipments.bron"
+                  :data-testid="`${props.dataTestid}-Product-WarningBlock`"
+                >
+                  <YIcon
+                    name="alert-triangle"
+                    width="20"
+                    height="20"
+                    class="warning-block"
+                  />
                 </span>
+                <DiscontinuedIcon v-if="shipments.product?.discontinued" />
               </div>
             </td>
-            <td class="table-yui-kit__td" width="69">
+            <td
+              class="table-yui-kit__td"
+              width="69"
+              :data-testid="`${props.dataTestid}-Product-Kol${shipments.id}`"
+            >
               {{ shipments.kol }}
             </td>
-            <td class="table-yui-kit__td" width="69">
+            <td
+              class="table-yui-kit__td"
+              width="69"
+              :data-testid="`${props.dataTestid}-Product-DateOrder${shipments.id}`"
+            >
               {{
                 dateDifferenceHandle(
                   shipments.date_order,
@@ -187,7 +325,11 @@
                 )
               }}
             </td>
-            <td class="table-yui-kit__td" width="84">
+            <td
+              class="table-yui-kit__td"
+              width="84"
+              :data-testid="`${props.dataTestid}-Product-DateShipments${shipments.id}`"
+            >
               {{ daysToGo(shipments.date_shipments) }}
             </td>
             <td
@@ -195,6 +337,7 @@
                 'table-yui-kit__td left': true,
                 link: !!shipments.base
               }"
+              :data-testid="`${props.dataTestid}-Tbody-ShipmentsBase${shipments.id}`"
               width="179"
               @click="openDocuments(shipments)"
               @dblclick="
@@ -212,24 +355,38 @@
                 'table-yui-kit__td left': true,
                 link: !!shipments.company
               }"
+              :data-testid="`${props.dataTestid}-Tbody-Buyers${shipments.id}`"
               width="179"
               @click.stop="openBuyerModal(shipments.company_id)"
               @dblclick.stop="openBuyerModal(shipments.company_id)"
             >
               {{ shipments.company ? shipments.company?.name : 'нет' }}
             </td>
-            <td class="table-yui-kit__td" width="122">
-              <div class="td-flex">
+            <td
+              class="table-yui-kit__td"
+              width="122"
+              :data-testid="`${props.dataTestid}-Tbody-CircleProgress${shipments.id}`"
+            >
+              <div
+                class="td-flex"
+                :data-testid="`${props.dataTestid}-CircleProgress-Wrapper`"
+              >
                 <YCircularProgress
                   :percent="shipments?.lvl_complectation || 0"
+                  :data-testid="`${props.dataTestid}-CircleProgress`"
                 />
                 {{ (shipments?.lvl_complectation || 0) + '%' }}
               </div>
             </td>
-            <td class="table-yui-kit__td left" width="100">
+            <td
+              class="table-yui-kit__td left"
+              width="100"
+              :data-testid="`${props.dataTestid}-Tbody-Status${shipments.id}`"
+            >
               <YBadges
                 class="badge"
                 v-if="!!shipments.status"
+                :data-testid="`${props.dataTestid}-Status-Badge`"
                 :text="shipments.status"
                 :type="
                   {
@@ -244,89 +401,126 @@
               />
             </td>
             <td
-              class="table-yui-kit__td"
+              class="table-yui-kit__td left"
               :width="props.inModal ? '157' : '181'"
+              :data-testid="`${props.dataTestid}-Tbody-DateByUrgency${shipments.id}`"
             >
+              <span v-if="props.enableSelecting">{{
+                dateToFormat(shipments.date_by_urgency)
+              }}</span>
               <UrgencyCalendar
+                v-else
                 :date="shipments.date_by_urgency"
                 :shipment-id="shipments.id"
+                :data-testid="`${props.dataTestid}-UrgencyCalendar`"
               />
             </td>
-            <td class="table-yui-kit__td left" width="119">
+            <td
+              class="table-yui-kit__td left"
+              width="119"
+              :data-testid="`${props.dataTestid}-Tbody-DateShipments${shipments.id}`"
+            >
               {{ dateToFormat(shipments.date_shipments) }}
             </td>
-            <td class="table-yui-kit__td left" width="119">
+            <td
+              class="table-yui-kit__td left"
+              width="119"
+              :data-testid="`${props.dataTestid}-Tbody-DateShipmentsFakt${shipments.id}`"
+            >
               {{
                 shipments.sh_complits?.[0]?.date_shipments_fakt
                   ? dateToFormat(shipments.sh_complits[0].date_shipments_fakt)
                   : '-'
               }}
             </td>
-            <td v-if="props.inModal" width="120" class="table-yui-kit__td">
+            <td
+              v-if="props.inModal"
+              width="120"
+              class="table-yui-kit__td"
+              :data-testid="`${props.dataTestid}-Tbody-StartRequired${shipments.id}`"
+            >
               -
             </td>
-            <td v-if="props.inModal" width="120" class="table-yui-kit__td">
+            <td
+              v-if="props.inModal"
+              width="120"
+              class="table-yui-kit__td"
+              :data-testid="`${props.dataTestid}-Tbody-StartComplete${shipments.id}`"
+            >
               -
             </td>
-            <td v-if="props.inModal" width="120" class="table-yui-kit__td">
+            <td
+              v-if="props.inModal"
+              width="120"
+              class="table-yui-kit__td"
+              :data-testid="`${props.dataTestid}-Tbody-StartPutIt${shipments.id}`"
+            >
               -
             </td>
           </tr>
         </tbody>
       </table>
 
-      <Loader v-if="state.loader" />
+      <Loader v-if="state.loader" :data-testid="`${props.dataTestid}-Loader`" />
       <ModalDescription
         :open="state.showDescriptionModal"
         :parametrs="state.description"
         @close="state.showDescriptionModal = false"
+        :data-testid="`${props.dataTestid}-ModalDescription`"
       />
       <ModalOpenFile
         :parametrs="state.itemFiles"
         v-if="state.itemFiles !== null"
         :key="state.keyWhenModalGenerateFileOpen"
+        :data-testid="`${props.dataTestid}-ModalOpenFile`"
       />
       <ModalShipmentComplect
         v-if="state.showShipmentComplectModal"
         :shipment="state.selectedShipment"
         @close="state.showShipmentComplectModal = false"
+        :data-testid="`${props.dataTestid}-ModalShipmentComplect`"
       />
       <ModalShipments
-        :key="state.key_modal_shipments"
-        v-if="state.show_modal_shipments"
-        :id_shipments="state.selectedShipment.id"
-        :shipment_sclad="props.isSclad"
+        v-if="state.selectedShipment?.id"
+        :open="state.showModalShipments"
+        :idShipments="state.selectedShipment.id"
+        :shipmentSclad="props.isSclad"
         @unmount_shpment="unmount_shpment"
+        @unmount-close="unmountCloseShipmentModal"
+        :data-testid="`${props.dataTestid}-ModalShipment`"
       />
       <ModalAddWaybill
         v-if="state.keyAddWaybill && state.selectedAss?.id"
         :key="state.keyAddWaybill"
         :type_open="'open'"
         :assemblyId="state.selectedAss?.id"
+        :data-testid="`${props.dataTestid}-ModalAddWaybill`"
       />
       <ModalProduct
         v-if="!!state.selectedProductId"
         :id="state.selectedProductId"
         @unmount="state.selectedProductId = null"
+        :data-testid="`${props.dataTestid}-ModalProduct`"
       />
       <ModalCompany
         v-if="state.showModalBuyer"
         :id="state.modalBuyerId"
         @close="state.showModalBuyer = false"
+        :data-testid="`${props.dataTestid}-ModalCompany`"
       />
     </div>
   </div>
 </template>
 <script setup lang="ts">
 import print from 'print-js';
-import { debounce, random } from 'lodash';
+import { random } from 'lodash';
 import { showMessage } from '@/utils/';
 import {
   dateToFormat,
   IzdType,
   ModelShipments
 } from '@sep-erp-server/zod-shared';
-import ModalShipments from '@/components/IssueShipment/ModalShipments';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
@@ -341,6 +535,7 @@ import UrgencyCalendar from '@/components/IssueShipment/UrgencyCalendar.vue';
 import ModalCompany from '@/components/Company/ModalCompany.vue';
 import Loader from '@/UI/Loader.vue';
 import { useAssembleStore } from '@/stores/assemble';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
@@ -362,8 +557,6 @@ const state = reactive({
 
   arrShipmentsState: [],
 
-  komplect_generate_key: random(1, 999),
-
   showDescriptionModal: false,
   description: '',
 
@@ -376,8 +569,8 @@ const state = reactive({
 
   loader: false,
 
-  key_modal_shipments: random(1, 999),
-  show_modal_shipments: false,
+  keyModalShipments: random(1, 999),
+  showModalShipments: false,
   showShipmentComplectModal: false,
   isScrolling: false,
   enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено'],
@@ -385,10 +578,25 @@ const state = reactive({
   currentPage: 0,
   buyerIdFromProps: 0,
   searchString: '',
+  searchEnteredString: '',
   keyAddWaybill: null,
   selectedAss: null,
   getShipmentsCount: computed(() => shipmentsStore.getShipmentsCount),
-  getShipments: computed(() => props.shipments || shipmentsStore.getShipments),
+  getShipments: computed(
+    () =>
+      props.shipments?.filter(
+        sh =>
+          sh.product?.name
+            ?.toLowerCase()
+            .includes(state.searchEnteredString?.toLowerCase()) ||
+          sh.product?.articl
+            ?.toLowerCase()
+            .includes(state.searchEnteredString?.toLowerCase()) ||
+          sh.number_order
+            ?.toLowerCase()
+            .includes(state.searchEnteredString?.toLowerCase())
+      ) || shipmentsStore.getShipments
+  ),
   selectedProductId: null,
   modalBuyerId: null,
   showModalBuyer: false,
@@ -476,20 +684,29 @@ const openPopover = (id: number): void => {
   state.openPopover[id] = !state.openPopover[id];
 };
 
-const keySearch = debounce(async (str): Promise<void> => {
-  shipmentsStore.clearShipments();
-  state.currentPage = 0;
-  state.searchString = str;
-  await updateData();
-}, 1000);
+const keySearch = async (str: string): Promise<void> => {
+  if (!props.enableSelecting) {
+    shipmentsStore.clearShipments();
+    state.currentPage = 0;
+    state.searchString = str;
+    await updateData();
+  } else {
+    state.searchEnteredString = str;
+  }
+};
 
 const handleActiveShipment = (shipment: ModelShipments): void => {
-  if (state.activedShipment === shipment) {
-    state.activedShipment = null;
-    emit('unmount', null);
+  if (props.deleteIcon) return;
+  if (props.enableSelecting && shipment.status !== 'Отгружено') {
+    checkShipments(shipment);
   } else {
-    state.activedShipment = shipment;
-    emit('unmount', shipment);
+    if (state.activedShipment === shipment) {
+      state.activedShipment = null;
+      emit('unmount', null);
+    } else {
+      state.activedShipment = shipment;
+      emit('unmount', shipment);
+    }
   }
 };
 
@@ -497,9 +714,13 @@ const openShipmentModal = (shipment: ModelShipments): void => {
   if (!props.inModal) {
     state.selectedShipment = shipment;
     state.arrShipmentsState = state.getShipments;
-    state.key_modal_shipments = random(1, 999);
-    state.show_modal_shipments = true;
+    state.keyModalShipments = random(1, 999);
+    state.showModalShipments = true;
   }
+};
+
+const unmountCloseShipmentModal = (): void => {
+  state.showModalShipments = false;
 };
 
 const openDescription = description => {
@@ -640,9 +861,16 @@ const isDisableCheckedAll = () => {
 };
 
 const isCheckedAll = () => {
+  const filteredShipmentIds = state.getShipments
+    .filter(sh => sh.status !== 'Отгружено')
+    .map(sh => sh.id)
+    .sort();
+
+  const selectedShipmentIds = state.selectedShipments.map(sh => sh.id).sort();
+
   return (
-    state.getShipments.filter(sh => sh.status !== 'Отгружено').length ===
-      state.selectedShipments.length && state.selectedShipments.length > 0
+    filteredShipmentIds.length > 0 &&
+    JSON.stringify(filteredShipmentIds) === JSON.stringify(selectedShipmentIds)
   );
 };
 
@@ -743,8 +971,6 @@ div.table-yui-kit__border {
 
             &.link {
               margin: 0;
-              cursor: pointer;
-              color: var(--blue1);
               text-decoration: underline;
               position: relative;
             }
@@ -760,7 +986,7 @@ div.table-yui-kit__border {
             }
           }
 
-          & .icon-yui-kit {
+          & .icon-yui-kit.red5 {
             color: var(--color, var(--red5));
           }
         }

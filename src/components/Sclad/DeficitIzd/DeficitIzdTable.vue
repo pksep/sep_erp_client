@@ -15,7 +15,7 @@
           >
             <YCheckbox
               size="small"
-              v-model="state.isAllSelect"
+              v-model="state.isAllSelected"
               class="deficit-izd-table__checkbox"
               data-testid="DeficitIzdTable-HeadRow-TotalCheckbox-Wrapper-Checkbox"
               @change="handleChangeAllSelect"
@@ -31,8 +31,9 @@
         <YTableTh
           class="deficit-izd-table__th"
           data-testid="DeficitIzdTable-HeadRow-Number"
-          >№</YTableTh
         >
+          №
+        </YTableTh>
 
         <YTableTh
           class="deficit-izd-table__th"
@@ -181,7 +182,10 @@
         :placeholder="$t('deficit.izd.table.search.placeholder')"
         class="deficit-izd-table__search"
         v-model="state.seartchString"
+        show-history
         data-testid="DeficitIzdTable-Search"
+        @enter="handleSearch"
+        @choosed="handleSearch"
       />
     </template>
 
@@ -216,9 +220,12 @@
           class="deficit-izd-table__td"
           data-testid="DeficitIzdTable-Row-Actions"
           @mousedown.stop
+          @click.stop="togglePopover(product.id)"
         >
           <YPopover
+            :is-show="statePopover.popoverOpen[product.id]"
             class="deficit-izd-table__popover"
+            @close="closePopover(product.id)"
             :tooltip="$t('deficit.izd.table.tooltip.orderNote')"
             :options="product.popoverOptions"
             data-testid="DeficitIzdTable-Row-Actions-Popover"
@@ -250,14 +257,14 @@
 
         <!-- Наименование -->
         <YTableTd
-          class="deficit-izd-table__td"
+          class="deficit-izd-table__td deficit-izd-table__td_link"
           data-testid="DeficitIzdTable-Row-Name"
+          @click="handleClickOnName(product.id)"
+          @mousedown.stop
         >
           <span
             class="deficit-izd-table__link"
             data-testid="DeficitIzdTable-Row-Name-Link"
-            @click="handleClickOnName(product.id)"
-            @mousedown.stop
           >
             {{ product.name }}
           </span>
@@ -268,7 +275,7 @@
           class="deficit-izd-table__td"
           data-testid="DeficitIzdTable-Row-DateUrgency"
         >
-          {{ dateToFormat(product.shipment.date_by_urgency) }}
+          {{ product.dateByUrgency }}
         </YTableTd>
 
         <!-- Дата плановой отгрузки -->
@@ -276,7 +283,7 @@
           class="deficit-izd-table__td"
           data-testid="DeficitIzdTable-Row-DateShipments"
         >
-          {{ dateToFormat(product.shipment.date_shipments) }}
+          {{ product.datePlane }}
         </YTableTd>
 
         <!-- Дефицит -->
@@ -290,14 +297,14 @@
 
         <!-- Потребность по заказам покупателя -->
         <YTableTd
-          class="deficit-izd-table__td deficit-izd-table__td_center"
+          class="deficit-izd-table__td deficit-izd-table__td_center deficit-izd-table__td_link"
           data-testid="DeficitIzdTable-Row-Demand"
+          @click="handleClickOnDemand(product)"
+          @mousedown.stop
         >
           <span
-            class="deficit-izd-table__link"
+            class="deficit-izd-table__link deficit-izd-table__link_center"
             data-testid="DeficitIzdTable-Row-Demand-Link"
-            @click="handleClickOnDemand(product)"
-            @mousedown.stop
           >
             {{ product.shipments_kolvo }}
           </span>
@@ -338,7 +345,7 @@
           class="deficit-izd-table__td deficit-izd-table__td_center"
           data-testid="DeficitIzdTable-Row-RecBalance"
         >
-          {{ product.min_remaining * 3 }}
+          {{ product.recommendedBalance }}
         </YTableTd>
 
         <!-- Норма времени на одну единицу -->
@@ -357,6 +364,7 @@
           <YInputNumber
             v-model="product.myQuantity"
             size="small"
+            is-integer
             class="deficit-izd-table__input minor"
             data-testid="DeficitIzdTable-Row-MyQuantity-Input"
             @mousedown.stop
@@ -396,14 +404,14 @@ import {
   IProductDeficitWithProps,
   TProductDeficitStatus
 } from '@/components/Sclad/DeficitIzd/interface/interface';
+import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
 import {
   dateToFormat,
   ModelProductDeficit,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
-import { debounce } from 'lodash';
-import { IPopoverOption } from 'sep-yui/dist/components/Popover/interface/interface';
+
 import { onMounted, reactive, watch } from 'vue';
 
 defineOptions({
@@ -415,41 +423,56 @@ const emit = defineEmits<IDeficitIzdTableEmit>();
 
 const { $tt } = useTransate();
 
+const { state: statePopover, closePopover, togglePopover } = usePopover();
+
 const state = reactive<{
   seartchString: string;
   products: IProductDeficitWithProps[];
   selectedItems: IProductDeficitWithProps[];
-  isAllSelect: boolean;
+  isAllSelected: boolean;
 }>({
   seartchString: '',
   products: [],
   selectedItems: [],
-  isAllSelect: false
+  isAllSelected: false
 });
 const unmountScroll = (event: Event): void => {
   emit('unmount-scroll', event);
 };
 
 watch(
-  () => state.seartchString,
-  () => {
-    handleSearch();
-  }
-);
-
-watch(
   () => props.products,
   () => {
+    const selectedIds = state.products
+      .filter(product => product.isSelect)
+      .map(product => product.id);
+
+    const myQuantities = [];
+    state.products.forEach(product => {
+      myQuantities[product.id] = product.myQuantity;
+    });
+
     setProducts();
+
+    state.products = state.products.map(product => ({
+      ...product,
+      myQuantity: myQuantities[product.id] || product.myQuantity,
+      isSelect: selectedIds.includes(product.id)
+    }));
+
+    setSelectedItems();
+    setAllSelect();
+
+    emit('unmount-select', state.selectedItems);
   },
   {
     deep: true
   }
 );
 
-const handleSearch = debounce(() => {
-  emit('unmount-search', state.seartchString);
-}, 300);
+const handleSearch = (value: string): void => {
+  emit('unmount-search', value || state.seartchString);
+};
 
 const handleChangeSelectProduct = (
   isSelected: boolean,
@@ -498,11 +521,15 @@ const setSelectedItems = (): void => {
 };
 
 const setAllSelect = (): void => {
-  state.isAllSelect = state.products.every(product => product.isSelect);
+  if (state.products.length === 0) {
+    state.isAllSelected = false;
+    return;
+  }
+  state.isAllSelected = state.products.every(product => product.isSelect);
 };
 
-const getPopoverOption = (product: ModelProductDeficit): IPopoverOption[] => {
-  const options: IPopoverOption[] = [
+const getPopoverOption = (product: ModelProductDeficit) => {
+  const options = [
     {
       value: $tt('deficit.izd.table.actions.order'),
       function: () => emitOpenOrder(product)
@@ -520,15 +547,19 @@ const getPopoverOption = (product: ModelProductDeficit): IPopoverOption[] => {
 };
 
 const setProducts = (): void => {
-  state.products = props.products.map(product => {
+  state.products = props.products.map<IProductDeficitWithProps>(product => {
     const isDeficit = product.deficit < 0;
     const isActualDeficit =
       product.production_ordered + product.quantity - product.shipments_kolvo <
       0;
     const popoverOptions = getPopoverOption(product);
 
+    const dateByUrgency = dateToFormat(product.shipment.date_by_urgency);
+    const datePlane = dateToFormat(product.shipment.date_shipments);
+
     let statusColor: TProductDeficitStatus = 'red';
     let status = statusWorkingsDeficit.notOrder;
+    const recommendedBalance = product.min_remaining * 3;
 
     if (
       product.production_ordered > 0 &&
@@ -549,10 +580,21 @@ const setProducts = (): void => {
       statusColor,
       status,
       popoverOptions,
+      dateByUrgency,
+      datePlane,
+      recommendedBalance,
       ...product
     };
   });
 };
+
+const resetSelected = (): void => {
+  state.isAllSelected = false;
+};
+
+defineExpose({
+  resetSelected
+});
 
 onMounted(() => {
   setProducts();
@@ -662,6 +704,7 @@ div.deficit-izd-table__search {
 
 .deficit-izd-table__td {
   hyphens: auto;
+  --td-vertical-padding: 4.5px;
 }
 
 .deficit-izd-table__td:nth-child(5) {
@@ -685,6 +728,13 @@ div.deficit-izd-table__search {
   cursor: pointer;
 }
 
+.deficit-izd-table__link_center {
+  text-align: center;
+}
+.deficit-izd-table__td_link {
+  cursor: pointer;
+}
+
 fieldset.deficit-izd-table__input.input-yui-kit {
   width: 100%;
   background-color: var(--blue9);
@@ -692,5 +742,9 @@ fieldset.deficit-izd-table__input.input-yui-kit {
 
 :deep(.popover-yui-kit__options__item) {
   min-width: 110px;
+}
+
+.deficit-izd-table__popover {
+  height: 100%;
 }
 </style>

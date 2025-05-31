@@ -94,7 +94,9 @@
           <td v-else data-testid="OstatkiPCBDTable-Row-Designation">
             {{ item.designation }}
           </td>
-          <td data-testid="OstatkiPCBDTable-Row-Name">{{ item.name }}</td>
+          <td data-testid="OstatkiPCBDTable-Row-Name">
+            {{ item.name }} <DiscontinuedIcon v-if="item.discontinued" />
+          </td>
           <td class="center" data-testid="OstatkiPCBDTable-Row-Stock">
             {{ item.quantity }}
           </td>
@@ -118,6 +120,7 @@ import { reactive, onMounted, watch } from 'vue';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import { IOstatkiPCBDTableProps } from '@/components/Sclad/OstatkPCBD/interfaces/interfaces';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const emit = defineEmits([
   'paginationFetch',

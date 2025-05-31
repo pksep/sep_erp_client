@@ -1,8 +1,11 @@
 <template>
-  <div class="filters_by_company">
-    <div>
-      <p v-if="props.label">{{ props.label }}</p>
+  <div class="filters_by_company" :data-testid="props.dataTestid">
+    <div data-testid="FiltersByCompany-Wrapper">
+      <p v-if="props.label" data-testid="FiltersByCompany-Label">
+        {{ props.label }}
+      </p>
       <YButton
+        data-testid="FiltersByCompany-Button"
         type="outline"
         @click="() => (state.showDialog = true)"
         size="small"
@@ -18,17 +21,29 @@
         class="filters_by_company__accordion"
         v-if="state.obj[attachment.is].length"
         open
+        data-testid="FiltersByCompany-Accordion"
       >
         <template v-slot:summary>
-          <p>{{ attachment.title }}</p>
+          <p data-testid="FiltersByCompany-Accordion-Title">
+            {{ attachment.title }}
+          </p>
         </template>
-        <div class="filters_by_company__accordion__content">
-          <div v-for="(item, i) in state.obj[attachment.is]" :key="item.id">
+        <div
+          class="filters_by_company__accordion__content"
+          data-testid="FiltersByCompany-Accordion-Content"
+        >
+          <div
+            v-for="(item, i) in state.obj[attachment.is]"
+            :key="item.id"
+            :data-testid="`FiltersByCompany-Accordion-Attachments${item.id}`"
+          >
             <YIcon
               name="exit-small"
+              class="filters-by-company__exit"
               @click="deleteAttachment(i, attachment.is)"
+              data-testid="`FiltersByCompany-Accordion-Icon${item.id}`"
             />
-            <p>{{ item.name }}</p>
+            <p data-testid="FiltersByCompany-Accordion-Name">{{ item.name }}</p>
           </div>
         </div>
       </YAccordion>
@@ -39,8 +54,12 @@
       width="540px"
       height="420px"
       @close="state.showDialog = false"
+      data-testid="FilterByAttachment-Dialog"
     >
-      <div class="attachment-dialog__wrapper">
+      <div
+        class="attachment-dialog__wrapper"
+        data-testid="AttachmentDialog-Wrapper"
+      >
         <template
           v-for="element in state.attachmentDialogElements"
           :key="element.title"
@@ -48,13 +67,18 @@
           <YCard
             class="attachment-dialog__card"
             @click="() => handleClickCard(element)"
+            data-testid="AttachmentDialog-Card"
           >
             <YIcon
               class="attachment-dialog__icon"
               :name="element.icon"
               color="#77A6FF"
+              data-testid="AttachmentDialog-Icon"
             />
-            <span class="attachment-dialog__span">
+            <span
+              class="attachment-dialog__span"
+              data-testid="AttachmentDialog-Span"
+            >
               {{ element.title }}
             </span>
           </YCard>
@@ -64,11 +88,12 @@
   </div>
 
   <SelectAttachmentModal
-    v-if="state.showAttachmentModal"
+    :open="state.showAttachmentModal"
     :list="state.obj[state.is]"
     @response="setAttachment"
     @unmount="state.showAttachmentModal = false"
     :is="state.is"
+    data-testid="FilterByAttachment-SelectAttachmentModal"
   />
 </template>
 
@@ -139,6 +164,11 @@ p {
   margin: 0;
 }
 
+.filters-by-company__exit {
+  opacity: 0;
+  transition: all 0.2s ease;
+}
+
 .filters_by_company {
   & > div {
     display: flex;
@@ -196,6 +226,10 @@ p {
 
         &:hover {
           background-color: var(--blue18);
+
+          .filters-by-company__exit {
+            opacity: 1;
+          }
         }
 
         & svg {

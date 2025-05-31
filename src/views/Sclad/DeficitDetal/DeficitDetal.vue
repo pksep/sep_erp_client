@@ -64,7 +64,7 @@
         <ShipmentList
           v-if="state.isShowShipments"
           ref="shipmentListRef"
-          :modelsInclude="[IzdType.detal]"
+          :models-include="[IzdType.detal]"
           @unmount_set="toSetOrders"
           @update_data="clearAllDetal"
           @unmount_set_work="toSetOrdersMetal"
@@ -313,6 +313,7 @@
                   data-testid="DeficitDetal-TableData-DesignationName"
                 >
                   {{ detal.name }}
+                  <DiscontinuedIcon v-if="detal.discontinued" />
                 </td>
                 <td
                   class="center"
@@ -608,6 +609,7 @@ import {
   EntityTypes,
   lessPlusNum
 } from '@sep-erp-server/zod-shared';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();

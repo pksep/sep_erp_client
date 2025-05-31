@@ -2,7 +2,7 @@ import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
   EnumRequisitesUserType,
-  IzdType,
+  StatusStockOrderEnum,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 
@@ -32,6 +32,15 @@ export default {
       timeNormPerUnit: 'Норма времени на одну единицу',
       orderedForProduction: 'Заказано на производстве',
       actualStock: 'Реальный остаток'
+    }
+  },
+  creator: {
+    informationButton: {
+      techProcess: 'Технологический процесс',
+      costPrice: 'Себестоимость',
+      changeHistory: 'История изменений',
+      accessory: 'Принадлежность',
+      publication: 'Публикация'
     }
   },
   roles: {
@@ -77,7 +86,8 @@ export default {
     planRequirements: 'Потребности на план',
     metalworkingEquipment: 'Комплектация Металлообработки',
     assemblyAndProduct: 'Комплектация Сборок и Изделий',
-    onlineBoard: 'Онлайн табло'
+    onlineBoard: 'Онлайн табло',
+    onlineBoardProduction: 'Онлайн табло по ПЗ'
   },
   settings: {
     staff: 'Сотрудники',
@@ -181,8 +191,8 @@ export default {
   },
   entityNames: {
     all: 'Все',
-    [ActionEntityTypes.product]: 'Изделие',
-    [ActionEntityTypes.cbed]: 'Сборочная единица',
+    [ActionEntityTypes.product]: 'Изд.',
+    [ActionEntityTypes.cbed]: 'Сб.',
     [ActionEntityTypes.rack]: 'Стеллаж',
     [ActionEntityTypes.tools]: 'Инструменты',
     [ActionEntityTypes.shcomplit]: 'Отгрузка покупателю',
@@ -302,6 +312,24 @@ export default {
       }
     }
   },
+  stockOrder: {
+    complectTable: {
+      headers: {
+        number: '№ заказа',
+        designation: 'Обозначение',
+        name: 'Наименование',
+        status: 'Статус',
+        numberInOrder: 'Кол-во в задании',
+        numberDone: 'Кол-во сделанных'
+      },
+      selectDiabled: 'Эта позиция уже в архиве'
+    },
+    status: {
+      [StatusStockOrderEnum.ready]: 'Готово',
+      [StatusStockOrderEnum.ordered]: 'Заказано',
+      [StatusStockOrderEnum.archive]: 'В архиве'
+    }
+  },
   orderList: {
     title: 'Список заказов',
     table: {
@@ -370,7 +398,7 @@ export default {
           realBalance: 'Реальный остаток...'
         },
         search: {
-          placeholder: 'Поиск по номеру заказа, артиклу или наименованию'
+          placeholder: 'Поиск по артиклу или наименованию'
         },
         tooltip: {
           orderDemand: 'Потребность по заказам покупателя',
@@ -407,12 +435,10 @@ export default {
         recommendationForOrdering: 'Рекомендации к заказу',
         myQuantity: 'Свое кол-во'
       },
-      placeholder: 'Поиск по номеру заказа',
-      types: {
-        [IzdType.cbed]: 'Сборка',
-        [IzdType.detal]: 'Деталь',
-        [IzdType.product]: 'Изделие'
-      }
+      placeholder: 'Поиск по номеру заказа'
+    },
+    textarea: {
+      placeholder: 'Введите примечание'
     },
     blockTitle: {
       complectation: 'Комплектация',
@@ -421,6 +447,36 @@ export default {
     buttons: {
       cancel: 'Отменить',
       intoProduction: 'В производство'
+    }
+  },
+  functions: {
+    copyToClipboard: {
+      element: 'Элемент',
+      message: 'был скопирован',
+      error: 'Ошибка при копировании'
+    }
+  },
+  orderComplit: {
+    table: {
+      headers: {
+        dateShipment: 'Дата фактической отгрузки',
+        numberShipment: '№ Отгрузки',
+        buyer: 'Покупатель',
+        numberOrder: '№ заказа и дата',
+        article: 'Артикул',
+        name: 'Наименование изделия'
+      },
+      search: {
+        placeholder: 'Поиск по номеру заказа и наименованию'
+      },
+      tooltip: {
+        note: 'Примечание',
+        complectation: 'Комплектация'
+      },
+      popover: {
+        note: 'Примечание',
+        complectation: 'Комплектация'
+      }
     }
   }
 };

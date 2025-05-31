@@ -75,6 +75,7 @@ import AddOrder from '@/views/IssueShipment/AddOrder.vue';
 import settingsRoute from '@/router/routes/settings';
 import { RouteRecordRaw } from 'vue-router';
 import profileRoute from '@/router/routes/profile';
+import OnlineBoardProduction from '@/views/OnlineBoard/OnlineBoardProduction.vue';
 
 const changeMeta = (to: any, from: any, next: any): void => {
   const index = routes.findIndex(route => route.name === to.name);
@@ -315,9 +316,9 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/deficitizd',
-    name: 'Дефицит Изделий',
+    name: 'deficitizd',
     component: DeficitIzd,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Дефицит продукции' }
   },
   {
     path: '/deficitmaterial',
@@ -541,6 +542,13 @@ export const routes: RouteRecordRaw[] = [
     path: '/production',
     name: 'Производство',
     component: Production
+  },
+  {
+    path: '/board/production',
+    name: 'Онлайн Табло по ПЗ',
+    component: OnlineBoardProduction,
+    meta: { parent: '/sclad' },
+    beforeEnter: changeMeta
   },
   {
     path: '/online-board/:userIdByProductionTask?',

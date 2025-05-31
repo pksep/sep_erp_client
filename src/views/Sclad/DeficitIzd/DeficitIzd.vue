@@ -7,6 +7,7 @@
         <OrderFilter
           class="deficit-izd__order-filter"
           data-testid="DeficitIzd-Main-OrderFilter"
+          :subtype-entity="[IzdType.product]"
           @unmount-select="unmountSelectOrderFilter"
           @unmount-type="unmountChangeTypeOrderFilter"
         />
@@ -32,6 +33,7 @@
         </div>
 
         <DeficitIzdTable
+          ref="table"
           :products="state.allProduct"
           class="deficit-izd__table"
           data-testid="DeficitIzd-Main-Table"
@@ -86,7 +88,7 @@
         :open="state.isShowStartModal"
         :parametrs="state.parametrs"
         :data-testid="`DeficitIzd-ModalStartProduction`"
-        @unmount="unmountStartProduction"
+        @unmount-save="unmountStartProduction"
         @unmount-close="unmountCloseStartModal"
       />
       <Loader v-if="state.loader" data-testid="DeficitIzd-Loader" />
@@ -101,7 +103,13 @@ import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
 import ModalNormTimeOperation from '@/components/Sclad/ModalNormTimeOperation.vue';
-import { reactive, computed, onBeforeMount, onBeforeUnmount } from 'vue';
+import {
+  reactive,
+  computed,
+  onBeforeMount,
+  onBeforeUnmount,
+  useTemplateRef
+} from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useProductStore } from '@/stores/product';
 import {
@@ -110,12 +118,14 @@ import {
   ModelProductDeficit,
   OrderTypeEnum,
   enumDeficit,
+  moreMinusNum,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import DeficitIzdTable from '@/components/Sclad/DeficitIzd/DeficitIzdTable.vue';
 import { useDeficitIzdTable } from '@/components/Sclad/DeficitIzd/extension/use-deficit-izd-table';
+import { TModalStartProductionSave } from '@/components/Sclad/interfaces/interfaces';
 
 const productStore = useProductStore();
 const authStore = useAuthStore();
@@ -140,6 +150,7 @@ const {
     clearPagination: <T extends () => void>(func: T) => {
       return () => {
         func();
+        resetSelected();
         state.toProductionArr = [];
       };
     }
@@ -151,10 +162,6 @@ const isDisabledPutIntoProductin = computed(
 );
 
 const state = reactive({
-  searchString: '',
-  productIds: [],
-  shipmentId: null,
-
   showDescriptionModal: false,
   description: '',
 
@@ -215,6 +222,8 @@ const state = reactive({
   isShowShipments: false
 });
 
+const table = useTemplateRef<InstanceType<typeof DeficitIzdTable>>('table');
+
 // Выбор дефицита
 const unmountSelect = (products: ModelProductDeficit[]): void => {
   state.toProductionArr = products;
@@ -264,10 +273,13 @@ const unmountChangeTypeOrderFilter = (type: OrderTypeEnum): void => {
 };
 
 // Меняем параметры с учетом заказа
-const unmountStartProduction = (data: ModelProductDeficit) => {
-  if (!data) return;
-  state.toProductionArr.forEach(el => {
-    el.production_ordered += Number(el?.my_kolvo) || 0;
+const unmountStartProduction = (
+  data: TModalStartProductionSave<ModelProductDeficit>[]
+) => {
+  if (!data.length) return;
+
+  data.forEach(item => {
+    changeMyQuantity(item.id, Number(item.myQuantity));
   });
 };
 
@@ -296,6 +308,21 @@ const handlePutIntoProduction = () => {
   };
 
   state.isShowStartModal = true;
+};
+
+const changeMyQuantity = (id: number, minusValue: number): void => {
+  const item = state.allProduct.find(item => item.id === id);
+
+  item.myQuantity = moreMinusNum(item.myQuantity - minusValue);
+  item.production_ordered = item.production_ordered + minusValue;
+
+  productStore.setProductById(item.id, item);
+};
+
+const resetSelected = (): void => {
+  if (table.value) {
+    table.value.resetSelected();
+  }
 };
 
 onBeforeMount(async () => {
