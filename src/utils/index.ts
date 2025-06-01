@@ -1,7 +1,7 @@
 import { v4 } from 'uuid';
 import { useNotificationsStore } from '@/stores/notifications';
 import type { ModelUser } from '@sep-erp-server/zod-shared';
-import { ONE_DAY, getDefaultDate, areDatesEqual } from './date/default-date';
+import { getDefaultDate, areDatesEqual } from './date/default-date';
 import type { OptionsObject } from 'sep-yui';
 import { sha256 } from 'js-sha256';
 
@@ -112,7 +112,6 @@ export {
   checkIsArrayExist,
   getImageString,
   unwrapTitle,
-  ONE_DAY,
   checkNameExistingHandleUtilit,
   getDefaultDate,
   areDatesEqual,

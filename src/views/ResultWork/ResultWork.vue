@@ -7,6 +7,7 @@
     >
       <YCalendar
         is-range
+        last-date
         data-testid="ResultWork-ResponsibleBlock-Calendar"
         :range="state.dateRange"
         @change="changeDatePicker"

@@ -8,6 +8,7 @@
           <YCalendar
             class="actions__calendar"
             is-range
+            last-date
             :range
             @change="handleChange"
           />
@@ -80,7 +81,7 @@ import { isEqual } from 'lodash';
 import getUTCDate from '@/utils/date/get-utc-date';
 import CategoriesFilters from '@/components/Actions/CategoriesFilters.vue';
 import TableActionNew from '@/components/Actions/TableActionNew.vue';
-import { getDefaultDate, ONE_DAY } from '@/utils';
+import { getDefaultDate } from '@/utils';
 
 const defaultDate: IRangeForDatePicker = getDefaultDate();
 
@@ -128,10 +129,8 @@ const changeFilters = async (): Promise<void> => {
   const requestRange: IRangeForDatePicker = {
     start: range.value.start
       ? getUTCDate(range.value.start)
-      : new Date(2000, 0, 1),
-    end: range.value.end
-      ? getUTCDate(new Date(range.value.end.getTime() + ONE_DAY))
-      : new Date(new Date().setHours(0, 0, 0, 0))
+      : defaultDate.start,
+    end: range.value.end ? getUTCDate(range.value.end) : defaultDate.end
   };
 
   await fetchActions({
