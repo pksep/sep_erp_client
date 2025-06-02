@@ -660,7 +660,7 @@ onBeforeMount(async () => {
     {
       label: 'Общие',
       value: enumDeficit.common,
-      type: 'green'
+      type: 'blue'
     },
     {
       label: 'Заказы покупателя',
