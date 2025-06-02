@@ -855,8 +855,8 @@ onBeforeUnmount(() => {
 }
 
 .deficit-cbed__table td.deficit-cbed__status {
-    padding: 0;
-    padding-left: 8px;
+  padding: 0;
+  padding-left: 8px;
 }
 
 .deficit-cbed__table td.deficit-cbed__checkbox {
