@@ -37,20 +37,18 @@
           />
         </div>
 
-        <div class="deficit-detal__table-wrapper">
-          <DeficitDetalTable
-            :detals="state.allDetal"
-            class="deficit-detal__table"
-            data-testid="DeficitIzd-Main-Table"
-            @unmount-select="unmountSelect"
-            @unmount-scroll="unmountScroll"
-            @unmount-search="unmountSearch"
-            @unmount-open-description="unmountOpenDescription"
-            @unmount-open-order="unmountOpenOrder"
-            @unmount-open-detal="unmountOpenDetal"
-            @unmount-open-tech-process="unmoutnShowTechProcess"
-          />
-        </div>
+        <DeficitDetalTable
+          :detals="state.allDetal"
+          class="deficit-detal__table"
+          data-testid="DeficitIzd-Main-Table"
+          @unmount-select="unmountSelect"
+          @unmount-scroll="unmountScroll"
+          @unmount-search="unmountSearch"
+          @unmount-open-description="unmountOpenDescription"
+          @unmount-open-order="unmountOpenOrder"
+          @unmount-open-detal="unmountOpenDetal"
+          @unmount-open-tech-process="unmoutnShowTechProcess"
+        />
 
         <div class="deficit-detal__footer" data-testid="DeficitIzd-Main-Footer">
           <YButton
@@ -74,7 +72,7 @@
         :open="state.isShowStartModal"
         :parametrs="state.parametrs"
         :data-testid="`DeficitIzd-ModalStartProduction`"
-        @unmount="unmountStartProduction"
+        @unmount-save="unmountStartProduction"
         @unmount-close="unmountCloseStartModal"
       />
 
@@ -131,6 +129,7 @@ import {
   enumDeficit,
   IzdType,
   ModelDetal,
+  moreMinusNum,
   OrderTypeEnum,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
@@ -138,6 +137,7 @@ import DeficitDetalTable from '@/components/Sclad/DeficitDetal/DeficitDetalTable
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useDeficitDetalTable } from '@/components/Sclad/DeficitDetal/extension/use-deficit-detal-table';
+import { TModalStartProductionSave } from '@/components/Sclad/interfaces/interfaces';
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
 
@@ -212,7 +212,7 @@ const state = reactive({
     {
       label: 'Общие',
       value: enumDeficit.common,
-      type: 'green'
+      type: 'blue'
     },
     {
       label: 'Заказы покупателя',
@@ -282,10 +282,13 @@ const unmountChangeTypeOrderFilter = (type: OrderTypeEnum): void => {
 };
 
 // Меняем параметры с учетом заказа
-const unmountStartProduction = (data: any) => {
-  if (!data) return;
-  state.toProductionArr.forEach(el => {
-    el.production_ordered += Number(el?.myQuantity) || 0;
+const unmountStartProduction = (
+  data: TModalStartProductionSave<ModelDetal>[]
+) => {
+  if (!data && data.length === 0) return;
+
+  data.forEach(item => {
+    changeMyQuantity(item.id, Number(item.myQuantity));
   });
 };
 
@@ -329,6 +332,15 @@ const handlePutIntoProduction = (): void => {
     type: IzdType.detal
   };
   state.isShowStartModal = true;
+};
+
+const changeMyQuantity = (id: number, minusValue: number): void => {
+  const item = state.allDetal.find(item => item.id === id);
+
+  item.myQuantity = moreMinusNum(item.myQuantity - minusValue);
+  item.production_ordered = item.production_ordered + minusValue;
+
+  detalStore.setProductById(item.id, item);
 };
 
 onBeforeMount(async () => {
@@ -431,19 +443,15 @@ th {
 
 .deficit-detal__table-wrapper {
   width: 100%;
+}
+
+.deficit-detal__table {
   padding: 10px;
   background-color: var(--white);
   grid-area: table;
   overflow: auto;
-}
-
-.deficit-detal__table {
   width: 100%;
   height: calc(100vh - 273px);
-}
-
-.deficit-detal__table-wrapper:has(.scroll-wrapper__track_vertical) {
-  padding: 10px 1px 10px 10px;
 }
 
 .deficit-detal__footer {

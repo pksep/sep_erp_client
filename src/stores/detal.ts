@@ -529,6 +529,13 @@ export const useDetalStore = defineStore('detal', {
      */
     resetState() {
       Object.assign(this, defaultState);
+    },
+    setProductById(id: number, detal): void {
+      const item = this._detal.find(item => item.id === id);
+
+      if (item) {
+        Object.assign(item, detal);
+      }
     }
   }
 });
