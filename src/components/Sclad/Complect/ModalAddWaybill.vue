@@ -1598,7 +1598,7 @@
                   <th
                     data-testid="ModalAddWaybill-MaterialsTable-SupplierOrdersColumn"
                   >
-                    Заказы пос������авщика
+                    Заказы поставщика
                   </th>
                 </tr>
               </thead>
