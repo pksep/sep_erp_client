@@ -146,7 +146,13 @@
                       :data-testid="`ModalComing-PotentialItemsRow${prod.id}-NameColumn`"
                     >
                       {{ prod.name }}
-                      <DiscontinuedIcon v-if="prod.discontinued" />
+                      <DiscontinuedIcon
+                        v-if="
+                          prod.detal?.discontinued ||
+                          prod.cbed?.discontinued ||
+                          prod.product?.discontinued
+                        "
+                      />
                     </td>
                     <td
                       class="center"
@@ -481,7 +487,13 @@
                     :data-testid="`ModalComing-SelectedItems-ScladRow${prod.id}-NameColumn`"
                   >
                     {{ prod.name }}
-                    <DiscontinuedIcon v-if="prod.discontinued" />
+                    <DiscontinuedIcon
+                      v-if="
+                        prod.detal?.discontinued ||
+                        prod.cbed?.discontinued ||
+                        prod.product?.discontinued
+                      "
+                    />
                   </td>
                   <td
                     class="center"
