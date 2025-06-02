@@ -1,12 +1,13 @@
 import {
   EntityTypes,
   IzdType,
-  ModelProductDeficit,
-  ProductionOperationType
+  ProductionOperationType,
+  StatusStockOrderEnum
 } from '@sep-erp-server/zod-shared';
 
 import type { IDataTestidProp } from '@/utils/types/types';
 import { IYModal } from '@/UI/interfaces/interfaces';
+import { IModelStockOrderItem } from '@/stores/interfaces/stock-order';
 
 export enum TypeComing {
   metalloworking = 'Металлообработка',
@@ -73,10 +74,15 @@ export interface IModalStartProductionEmit<T = any | ModelProductDeficit> {
   (e: 'unmount-close'): void;
   (e: 'unmount-save', res: TModalStartProductionSave<T>[]): void;
 }
+export type TModalStockOrderType = 'show' | 'edit';
+export interface IModalStockOrderProps extends IDataTestidProp, IYModal {
+  stockOrderId: number | null;
+  type?: TModalStockOrderType;
+}
 
-export interface IModalStockOrderProps extends IDataTestidProp {
-  selectStockOrderId: number;
-  typeOpen?: string;
+export interface IModalStockOrderEmit {
+  (e: 'unmount-close'): void;
+  (e: 'unmount-delete-stock-order', id: number): void;
 }
 
 export interface IModalWorkersForIzdProps extends IDataTestidProp {
@@ -99,4 +105,28 @@ export interface IOperationPathInfoProps extends IDataTestidProp {
 
 export interface ISelectTypeComingProps extends IDataTestidProp {
   typeComing: TypeComing;
+}
+
+export type TTableStockOrderItemBadgesType = 'green' | 'pink' | 'blue';
+
+export interface ITableStockOrderItem extends IModelStockOrderItem {
+  isSelected: boolean;
+  status: StatusStockOrderEnum;
+  isDisabled: boolean;
+}
+
+export interface IComputedTableStockOrderItem extends ITableStockOrderItem {
+  statusLabel: string;
+  statusBadgesType: TTableStockOrderItemBadgesType;
+}
+
+export interface ITableStockOrderItemsPros {
+  isEdit?: boolean;
+  items: IModelStockOrderItem[];
+  numberOrder: string;
+}
+
+export interface ITableStockOrderItemsEmit {
+  (e: 'unmount-select', ids: number[]): void;
+  (e: 'unmount-search', value: string): void;
 }

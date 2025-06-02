@@ -481,11 +481,12 @@
         :data-testid="`${props.dataTestid}-ModalShipmentComplect`"
       />
       <ModalShipments
-        :key="state.key_modal_shipments"
-        v-if="state.show_modal_shipments"
-        :id_shipments="state.selectedShipment.id"
-        :shipment_sclad="props.isSclad"
+        v-if="state.selectedShipment?.id"
+        :open="state.showModalShipments"
+        :idShipments="state.selectedShipment.id"
+        :shipmentSclad="props.isSclad"
         @unmount_shpment="unmount_shpment"
+        @unmount-close="unmountCloseShipmentModal"
         :data-testid="`${props.dataTestid}-ModalShipment`"
       />
       <ModalAddWaybill
@@ -519,7 +520,7 @@ import {
   IzdType,
   ModelShipments
 } from '@sep-erp-server/zod-shared';
-import ModalShipments from '@/components/IssueShipment/ModalShipments';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
@@ -556,8 +557,6 @@ const state = reactive({
 
   arrShipmentsState: [],
 
-  komplect_generate_key: random(1, 999),
-
   showDescriptionModal: false,
   description: '',
 
@@ -570,8 +569,8 @@ const state = reactive({
 
   loader: false,
 
-  key_modal_shipments: random(1, 999),
-  show_modal_shipments: false,
+  keyModalShipments: random(1, 999),
+  showModalShipments: false,
   showShipmentComplectModal: false,
   isScrolling: false,
   enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено'],
@@ -715,9 +714,13 @@ const openShipmentModal = (shipment: ModelShipments): void => {
   if (!props.inModal) {
     state.selectedShipment = shipment;
     state.arrShipmentsState = state.getShipments;
-    state.key_modal_shipments = random(1, 999);
-    state.show_modal_shipments = true;
+    state.keyModalShipments = random(1, 999);
+    state.showModalShipments = true;
   }
+};
+
+const unmountCloseShipmentModal = (): void => {
+  state.showModalShipments = false;
 };
 
 const openDescription = description => {

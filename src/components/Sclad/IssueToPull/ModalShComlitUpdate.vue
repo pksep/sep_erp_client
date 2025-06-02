@@ -259,10 +259,10 @@
       </div>
 
       <ModalShipments
-        :key="state.modalShipmentKey"
-        v-if="state.modalShipmentKey"
-        :id_shipments="state.selectShipmentId"
+        :open="state.isShowShipmentModal"
+        :id-shipments="state.selectShipmentId"
         :data-testid="`ModalShComlitUpdate-Modal-Shipments${state.selectShipmentId}`"
+        @unmount-close="unmountCloseShipmentsModal"
       />
 
       <ModalOpenFile
@@ -307,7 +307,7 @@ import {
   dateToFormat,
   EnumCompanyType
 } from '@sep-erp-server/zod-shared';
-import ModalShipments from '@/components/IssueShipment/ModalShipments';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import { useCompanyStore } from '@/stores/company';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
@@ -333,7 +333,7 @@ const state = reactive({
   keyModalUser: random(1, 999),
   selectShippedId: null,
   child: [],
-  modalShipmentKey: null,
+  isShowShipmentModal: false,
   selectShipmentId: null,
 
   numberComplit: '',
@@ -382,8 +382,12 @@ const changeDatePicter = val => {
 };
 
 const openModalShipment = (shipmentId: number): void => {
-  state.modalShipmentKey = random(1, 999);
+  state.isShowShipmentModal = true;
   state.selectShipmentId = shipmentId;
+};
+
+const unmountCloseShipmentsModal = (): void => {
+  state.isShowShipmentModal = false;
 };
 
 const update = async () => {
