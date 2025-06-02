@@ -73,6 +73,7 @@ import { ModelCompany, statusShipment } from '@sep-erp-server/zod-shared';
 import FilterType from '@/UI/FilterType.vue';
 import FilterSelect from '@/UI/FilterSelect.vue';
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
+import { getDefaultDate } from '@/utils';
 
 const emit = defineEmits(['unmount_select_shipment']);
 const props = withDefaults(defineProps<IShipmentsTableBlockProps>(), {
@@ -90,7 +91,7 @@ const state = reactive({
   isClearDisabled: true,
   loader: false,
   status: [statusShipment.order, statusShipment.overbue],
-  rangeToTable: null
+  rangeToTable: getDefaultDate()
 });
 
 const shipmentsTableRef = ref(null);
@@ -134,7 +135,7 @@ const shipmentComplit = async (result = false) => {
 
 const clearAllFilters = async () => {
   state.selectedBuyer = null;
-  state.rangeToTable = null;
+  state.rangeToTable = getDefaultDate();
   state.status = [statusShipment.order, statusShipment.overbue];
   state.isClearDisabled = true;
 };

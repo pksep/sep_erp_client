@@ -428,7 +428,8 @@
               :data-testid="`${props.dataTestid}-Tbody-DateShipmentsFakt${shipments.id}`"
             >
               {{
-                shipments.sh_complits?.[0]?.date_shipments_fakt
+                shipments.sh_complits?.[0]?.date_shipments_fakt &&
+                shipments.status === 'Отгружено'
                   ? dateToFormat(shipments.sh_complits[0].date_shipments_fakt)
                   : '-'
               }}
