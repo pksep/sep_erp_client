@@ -114,6 +114,7 @@ const banned = async () => {
     return;
   }
   await rackStore.banRack(state.selectedRackId);
+  state.selectedRackId = null;
 };
 
 const editRack = () => {
