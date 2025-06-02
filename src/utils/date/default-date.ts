@@ -1,6 +1,6 @@
 import getUTCDate from './get-utc-date';
 
-import { getLastTime } from 'sep-yui'
+import { getLastTime } from 'sep-yui';
 import type { IRangeForDatePicker } from 'sep-yui';
 
 export const getDefaultDate = (year: number = 2020): IRangeForDatePicker => ({
