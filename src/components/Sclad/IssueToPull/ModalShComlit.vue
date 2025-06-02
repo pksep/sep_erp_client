@@ -471,7 +471,7 @@ const state = reactive({
   documentsData: [],
   tableDocumentKey: random(10, 999),
   countToShipp: 0,
-  dateShipmentsFakt: new Date().toLocaleDateString('ru-RU'),
+  dateShipmentsFakt: new Date().toDateString(),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
   ),
