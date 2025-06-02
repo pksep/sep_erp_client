@@ -1194,7 +1194,8 @@ const pushingComplect = async (): Promise<void> => {
     const det = state.izdel.listDetal;
     for (const iz of det) {
       const detal = await detalStore.getOneDetal({
-        id: iz.id
+        id: iz.id,
+        modelsInclude: []
       });
       if (!detal) continue;
 

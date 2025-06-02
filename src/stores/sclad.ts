@@ -4,8 +4,13 @@ import { useProductStore } from '@/stores/product';
 import { useCbedStore } from '@/stores/cbed';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
-import { GetRemainsDto } from './dto/sclad/get-remains.dto';
-import { IzdType } from '@sep-erp-server/zod-shared';
+import {
+  DtoNeedsByParentZodType,
+  GetRemainsDtoZodType,
+  GetRevisionHistoryDtoZodType,
+  IzdType,
+  RevisionUpdateDtoZodType
+} from '@sep-erp-server/zod-shared';
 
 export const useScladStore = defineStore('sclad', {
   state: () => ({
@@ -45,7 +50,7 @@ export const useScladStore = defineStore('sclad', {
 
       return result;
     },
-    async fetchRemainsPagination(dto: GetRemainsDto) {
+    async fetchRemainsPagination(dto: GetRemainsDtoZodType) {
       const result = await Reqi(`api/sclad/remains`, {
         method: 'POST',
         headers: {
@@ -58,7 +63,7 @@ export const useScladStore = defineStore('sclad', {
       this.addRemaimsPagination(result);
       return result;
     },
-    async putRemains(data) {
+    async putRemains(data: RevisionUpdateDtoZodType) {
       const res = await Req(`api/sclad/remains`, {
         method: 'put',
         headers: {
@@ -73,7 +78,7 @@ export const useScladStore = defineStore('sclad', {
       this.addRevision(result);
       return result;
     },
-    async fetchHistoryRevision(data: GetRemainsDto) {
+    async fetchHistoryRevision(data: GetRevisionHistoryDtoZodType) {
       const res = await Req(`api/sclad/revision/`, {
         method: 'POST',
         headers: {
@@ -111,7 +116,7 @@ export const useScladStore = defineStore('sclad', {
      * }
      * @returns
      */
-    async fetchNeedsByParent(data) {
+    async fetchNeedsByParent(data: DtoNeedsByParentZodType) {
       const res = await Reqi(`api/sclad/needs_by_parent/`, {
         method: 'POST',
         headers: {
