@@ -405,7 +405,7 @@
               :width="props.inModal ? '157' : '181'"
               :data-testid="`${props.dataTestid}-Tbody-DateByUrgency${shipments.id}`"
             >
-              <span v-if="props.enableSelecting">{{
+              <span v-if="props.inModal">{{
                 dateToFormat(shipments.date_by_urgency)
               }}</span>
               <UrgencyCalendar
