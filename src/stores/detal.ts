@@ -103,7 +103,11 @@ export const useDetalStore = defineStore('detal', {
       });
       if (!res.ok) return false;
       const result = await res.json();
-      this.addDetalPagination(result);
+      if (data.page === 0) {
+        this.setDetalPagination(result);
+      } else {
+        this.addDetalPagination(result);
+      }
       return result;
     },
     /**

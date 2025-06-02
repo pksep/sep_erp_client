@@ -151,7 +151,12 @@ export const useProductStore = defineStore('product', {
       });
       if (!res.ok) return false;
       const result = await res.json();
-      this.addProductsPagination(result);
+      if (data.page === 0) {
+        this.setProductsPagination(result);
+      } else {
+        this.addProductsPagination(result);
+      }
+
       return result;
     },
     async getAllProductById(data: GetOneProductDto) {
@@ -268,7 +273,7 @@ export const useProductStore = defineStore('product', {
       return res;
     },
     /**
-     * 
+     *
      * @param {*} data = {
      * 	product_id: number;
         is_appended_materials?: boolean;
@@ -276,13 +281,12 @@ export const useProductStore = defineStore('product', {
         attributes?: string[];
         attributes_cbeds?: string[];
         attributes_detals?: string[];
-        attributes_materials?: string[]; 
+        attributes_materials?: string[];
 
         includes?: any[];
         includes_cbeds?: any[];
         includes_detals?: any[];
         includes_materials?: any[];}
-     * @returns
      */
     async getAllChildrensListProductGraph(data) {
       const res = await Reqi(`api/product/graph-childrens`, {

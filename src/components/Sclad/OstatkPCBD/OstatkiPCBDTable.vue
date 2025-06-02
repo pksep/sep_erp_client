@@ -67,15 +67,22 @@
           <YTableTd data-testid="OstatkiPCBDTable-Row-Name">
             {{ item.name }} <DiscontinuedIcon v-if="item.discontinued" />
           </YTableTd>
-          <YTableTd data-testid="OstatkiPCBDTable-Row-Stock">
+          <YTableTd
+            data-testid="OstatkiPCBDTable-Row-Stock"
+            class="ostatkipcbd-table__body-center"
+          >
             {{ item.quantity }}
           </YTableTd>
-          <YTableTd data-testid="OstatkiPCBDTable-Row-PlannedArrival">
+          <YTableTd
+            data-testid="OstatkiPCBDTable-Row-PlannedArrival"
+            class="ostatkipcbd-table__body-center"
+          >
             {{ item.production_ordered }}
           </YTableTd>
           <YTableTd
             v-if="props.isShowInKit"
             data-testid="OstatkiPCBDTable-Row-InKits"
+            class="ostatkipcbd-table__body-center"
           >
             {{ item.in_kit }}
           </YTableTd>
@@ -235,6 +242,10 @@ h3.ostatkipcbd-table__title {
   margin-top: 15px;
   font-size: 16px;
   color: var(--text-blue);
+}
+
+td.ostatkipcbd-table__body-center {
+  text-align: center;
 }
 
 .ostatkipcbd-table {
