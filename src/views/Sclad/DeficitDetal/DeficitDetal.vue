@@ -19,6 +19,7 @@
           <YFilterTag
             class="deficit-detal__filter-tag"
             :options="state.statusWorkings"
+            :multiply="false"
             :selected-values="[stateDeficitDetalTable.selectEnumStatus]"
             :title="`${$t('deficit.izd.filters.titles.status')}:`"
             data-testid="DeficitIzd-Main-Filters-Status"
@@ -66,6 +67,7 @@
         :data-testid="`DeficitIzd-ModalDescription`"
       />
       <ModalStartProduction
+        :acess="state.hasAcess"
         :open="state.isShowStartModal"
         :parametrs="state.parametrs"
         :data-testid="`DeficitIzd-ModalStartProduction`"
@@ -73,14 +75,6 @@
         @unmount-close="unmountCloseStartModal"
       />
 
-      <ModalStartProduction
-        v-if="state.parametrs"
-        :key="state.startProductionModalKey"
-        :acess="state.hasAcess"
-        :parametrs="state.parametrs"
-        @unmount="unmountStartProduction"
-        :data-testid="`DeficitDetal-ModalStartProduction${state.startProductionModalKey}`"
-      />
       <ModalDetal
         v-if="state.parametrs_detal"
         @unmount="state.parametrs_detal = null"
@@ -120,28 +114,27 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
-import ModalDescription from '@/UI/ModalDescription';
+import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess.vue';
-import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
+import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import { reactive, computed, onBeforeMount, onBeforeUnmount } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import {
+  EntityTypes,
   enumDeficit,
   IzdType,
   ModelDetal,
   OrderTypeEnum,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
-import { EntityTypes } from '@sep-erp-server/zod-shared';
 import DeficitDetalTable from '@/components/Sclad/DeficitDetal/DeficitDetalTable.vue';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import { useDeficitDetalTable } from '@/components/Sclad/DeficitDetal/extension/use-deficit-detal-table';
-
 const detalStore = useDetalStore();
 const authStore = useAuthStore();
 
@@ -177,12 +170,11 @@ const state = reactive({
   detalIds: [],
   shipmentId: null,
   showProductionModal: false,
-  startProductionModalKey: random(1, 999),
+  isShowStartModal: false,
 
   showDescriptionModal: false,
 
   parametrs: null,
-  isShowStartModal: false,
   description: '',
 
   selectShipment: [],
@@ -273,7 +265,9 @@ const unmountOpenDetal = (id: number): void => {
 };
 
 // Закрытие модально окна "Запустить в производство"
-const unmountCloseStartModal = (): void => {};
+const unmountCloseStartModal = (): void => {
+  state.isShowStartModal = false;
+};
 
 // Получение id выбранных заказов в фильтре заказа
 const unmountSelectOrderFilter = (ids: number[]): void => {
@@ -331,7 +325,7 @@ const handlePutIntoProduction = (): void => {
     izd: state.toProductionArr,
     type: IzdType.detal
   };
-  state.startProductionModalKey = random(1, 999);
+  state.isShowStartModal = true;
 };
 
 onBeforeMount(async () => {

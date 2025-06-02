@@ -33,25 +33,77 @@
       <table data-testid="Executive-PlanTable">
         <thead data-testid="Executive-PlanTable-Header">
           <tr class="th_black">
-            <th rowspan="2">№</th>
-            <th rowspan="2">Тип</th>
-            <th rowspan="2">Изображение</th>
-            <th rowspan="2">Обозначение</th>
-            <th rowspan="2">Наименование</th>
-            <th rowspan="2">Дата план. отгрузки</th>
-            <th rowspan="2">Кол-во Заказанное по ПЗ</th>
-            <th rowspan="2">Осталось сделать</th>
-            <th rowspan="2">Время на изготовление мин./ч.</th>
-            <th rowspan="2">Предыдущая операция</th>
-            <th rowspan="2">Текущая операция</th>
-            <th rowspan="2">Следующая операция</th>
-            <th colspan="4">Отметки о выполнении</th>
+            <th rowspan="2" data-testid="Executive-PlanTable-Header-Number">
+              №
+            </th>
+            <th rowspan="2" data-testid="Executive-PlanTable-Header-Type">
+              Тип
+            </th>
+            <th rowspan="2" data-testid="Executive-PlanTable-Header-Image">
+              Изображение
+            </th>
+            <th
+              rowspan="2"
+              data-testid="Executive-PlanTable-Header-Designation"
+            >
+              Обозначение
+            </th>
+            <th rowspan="2" data-testid="Executive-PlanTable-Header-Name">
+              Наименование
+            </th>
+            <th rowspan="2" data-testid="Executive-PlanTable-Header-PlanDate">
+              Дата план. отгрузки
+            </th>
+            <th rowspan="2" data-testid="Executive-PlanTable-Header-Quantity">
+              Кол-во Заказанное по ПЗ
+            </th>
+            <th rowspan="2" data-testid="Executive-PlanTable-Header-LeftToDo">
+              Осталось сделать
+            </th>
+            <th
+              rowspan="2"
+              data-testid="Executive-PlanTable-Header-TimeForDone"
+            >
+              Время на изготовление мин./ч.
+            </th>
+            <th rowspan="2" data-testid="Executive-PlanTable-Header-Operation">
+              Операции
+            </th>
+            <th
+              rowspan="2"
+              data-testid="Executive-PlanTable-Header-PreviousOperation"
+            >
+              Предыдущая операция
+            </th>
+            <th
+              rowspan="2"
+              data-testid="Executive-PlanTable-Header-CurrentOperation"
+            >
+              Текущая операция
+            </th>
+            <th
+              rowspan="2"
+              data-testid="Executive-PlanTable-Header-NextOperation"
+            >
+              Следующая операция
+            </th>
+            <th colspan="4" data-testid="Executive-PlanTable-Header-Marks">
+              Отметки о выполнении
+            </th>
           </tr>
           <tr>
-            <th id="add-marks">Добавить отметку</th>
-            <th>Дата исполнения</th>
-            <th>Время выполнения</th>
-            <th>Кол-во</th>
+            <th id="add-marks" data-testid="Executive-PlanTable-Header-AddMark">
+              Добавить отметку
+            </th>
+            <th data-testid="Executive-PlanTable-Header-DateExecution">
+              Дата исполнения
+            </th>
+            <th data-testid="Executive-PlanTable-Header-TimeExecution">
+              Время выполнения
+            </th>
+            <th data-testid="Executive-PlanTable-Header-QuantityExecution">
+              Кол-во
+            </th>
           </tr>
         </thead>
         <tbody
@@ -151,6 +203,23 @@
             ></td>
             <!-- Время на изготовление мин./ч. -->
             <td
+              class="center"
+              :rowspan="getRowspan(item)"
+              :data-testid="`Executive-PlanTable-TimeForDone${item.id}`"
+            >
+              <p
+                :data-testid="`Executive-PlanTable-TimeForDoneParagraph${item.id}`"
+              >
+                {{ showOperationLength(item) }}
+              </p>
+              <img
+                src="@/assets/img/link.jpg"
+                @click="openOperationPath(item)"
+                class="link_img"
+                atl="Показать"
+              />
+            </td>
+            <td
               :rowspan="getRowspan(item)"
               :class="{
                 center: true,
@@ -167,19 +236,30 @@
               </p>
               <p
                 v-if="item.userOperations.before"
-                :data-testid="`TableOperation-TableCell-ParagraphTextOperationComplete`"
+                :data-testid="`Executive-TableCell-ParagraphTextOperationComplete`"
               >
                 Готово:
-                {{ item.userOperations.before?.createCount || item.myQuantity }}
+                {{ item.userOperations.before?.createCount }} из
+                {{ item.myQuantity }}
               </p>
             </td>
             <!-- Предыдущая операция -->
             <td
               :rowspan="getRowspan(item)"
-              class="center"
+              class="center operation-item"
               data-testid="Executive-PlanTable-CurrentOperation"
             >
-              {{ item.userOperations.current?.full_name }}
+              <p :data-testid="`Executive-TableCell-ParagraphTextOperation`">
+                {{ item.userOperations.current?.full_name || '-' }}
+              </p>
+              <p
+                v-if="item.userOperations.current"
+                :data-testid="`Executive-TableCell-ParagraphTextOperationComplete`"
+              >
+                Готово:
+                {{ item.userOperations.current?.createCount }} из
+                {{ item.myQuantity }}
+              </p>
             </td>
             <!-- Текущая операция -->
             <td
@@ -199,10 +279,11 @@
               </p>
               <p
                 v-if="item.userOperations.after"
-                :data-testid="`TableOperation-TableCell-ParagraphTextOperationComplete`"
+                :data-testid="`Executive-TableCell-ParagraphTextOperationComplete`"
               >
                 Готово:
-                {{ item.userOperations.after?.createCount || item.myQuantity }}
+                {{ item.userOperations.after?.createCount }} из
+                {{ item.myQuantity }}
               </p>
             </td>
             <!-- Следующая операция -->
@@ -288,6 +369,18 @@
       :id="state.entityId"
       :data-testid="`Executive-Modal-Product${state.entityId}`"
     />
+    <ModalOperationPathMetaloworking
+      :metaloworking-id="state.metaloworkingId"
+      v-if="state.keyMoOperationPathModal"
+      :key="state.keyMoOperationPathModal"
+      :data-testid="`Executive-Modal-OperationPathMetal${state.metaloworkingId}`"
+    />
+    <ModalOperationPathAssembly
+      :assemble-id="state.assemblyId"
+      v-if="state.keyAssemblyOperationPathModal"
+      :key="state.keyAssemblyOperationPathModal"
+      :data-testid="`Executive-Modal-OperationPathAssembly${state.assemblyId}`"
+    />
   </div>
 </template>
 
@@ -307,6 +400,9 @@ import {
   moreMinusNum,
   ProductionOperationType
 } from '@sep-erp-server/zod-shared';
+import { showMessage } from '@/utils';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
+import ModalOperationPathAssembly from '@/components/Assembly/ModalOperationPath.vue';
 
 interface IExecutiveProps {
   task;
@@ -326,7 +422,12 @@ const state = reactive({
   modalCbedKey: null,
   modalDetalKey: null,
 
-  entityId: null
+  entityId: null,
+
+  metaloworkingId: null,
+  keyMoOperationPathModal: null,
+  assemblyId: null,
+  keyAssemblyOperationPathModal: null
 });
 
 const unmountMarksCreate = (newMark: any): void => {
@@ -384,6 +485,25 @@ const openModal = (item: any): void => {
   } else if (item.detal_id) {
     state.entityId = item.detal_id;
     state.modalDetalKey = random(1, 999);
+  }
+};
+
+const showOperationLength = item =>
+  item?.entity?.techProcesses?.operations?.length || 0;
+
+const openOperationPath = (productionOperation: any) => {
+  console.log('openOperationPath', openOperationPath, props.task);
+  if (!productionOperation.entity?.techProcesses?.operations)
+    return showMessage('', 'Нет Технологической операции!', 'w');
+
+  if (props.task.working_type === StockOrderType.metall) {
+    state.metaloworkingId = productionOperation.id;
+    state.keyMoOperationPathModal = random(1, 999);
+  }
+
+  if (props.task.working_type === StockOrderType.ass) {
+    state.assemblyId = productionOperation.id;
+    state.keyAssemblyOperationPathModal = random(1, 999);
   }
 };
 </script>

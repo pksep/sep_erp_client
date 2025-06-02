@@ -1,8 +1,10 @@
+import { OrderToWayProviderEnum } from '@/components/Sclad/OrderToWay/enum';
 import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
   EnumRequisitesUserType,
   IzdType,
+  StatusStockOrderEnum,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 
@@ -91,7 +93,8 @@ export default {
     planRequirements: 'Plan requirements',
     metalworkingEquipment: 'Metalworking equipment',
     assemblyAndProduct: 'Assembly and Product kitting',
-    onlineBoard: 'Онлайн табло'
+    onlineBoard: 'Online board',
+    onlineBoardProduction: 'Online board production'
   },
   settings: {
     staff: 'Staff',
@@ -283,6 +286,60 @@ export default {
       }
     }
   },
+  orderToWay: {
+    table: {
+      headers: {
+        number: '№ Order',
+        dataCreate: 'creation date',
+        provider: 'Provider',
+        nameProveder: 'Name provider',
+        numberWaybillAndDate: '№ Waybill and date',
+        sum: 'Sum, rub'
+      },
+      search: {
+        placeholder: 'Search by order number, name or designation of entity'
+      },
+      body: {
+        names: {
+          metalloworking: 'Metallowirking',
+          assembly: 'Assembly'
+        },
+        providerType: {
+          [OrderToWayProviderEnum.metallowirking]: 'Metalloworking',
+          [OrderToWayProviderEnum.assembly]: 'Assembly',
+          [OrderToWayProviderEnum.company]: 'Company'
+        }
+      },
+      tooltip: {
+        table: {
+          headers: {
+            designation: 'Designation',
+            name: 'Name',
+            count: 'Count',
+            note: 'Note'
+          }
+        }
+      }
+    }
+  },
+  stockOrder: {
+    complectTable: {
+      headers: {
+        number: '№ order',
+        designation: 'Designation',
+        name: 'Name',
+        status: 'Status',
+        numberInOrder: 'Number in task',
+        numberDone: 'Number of done'
+      },
+      selectDiabled: 'This item is already archived'
+    },
+    status: {
+      [StatusStockOrderEnum.ready]: 'Ready',
+      [StatusStockOrderEnum.ordered]: 'Ordered',
+      [StatusStockOrderEnum.archive]: 'In archive'
+    }
+  },
   orderList: {
     title: 'Order list',
     table: {
@@ -408,7 +465,7 @@ export default {
             'Actual balance taking into account planned shipments and planned production'
         },
         search: {
-          placeholder: 'Search by order number, article or name'
+          placeholder: 'Search by article or name'
         },
         tooltip: {
           orderDemand: 'Customer order demand',
@@ -456,6 +513,36 @@ export default {
     buttons: {
       cancel: 'Cancel',
       intoProduction: 'Into production'
+    }
+  },
+  functions: {
+    copyToClipboard: {
+      element: 'Element',
+      message: 'was copied',
+      error: 'Error whyile copying'
+    }
+  },
+  orderComplit: {
+    table: {
+      headers: {
+        dateShipment: 'Actual shipment date',
+        numberShipment: '№ Shipment',
+        buyer: 'Buyer',
+        numberOrder: '№ Order and date',
+        article: 'Article',
+        name: 'Product name'
+      },
+      search: {
+        placeholder: 'Search by order number or name'
+      },
+      tooltip: {
+        note: 'Note',
+        complectation: 'Complecation'
+      },
+      popover: {
+        note: 'Note',
+        complectation: 'Complecation'
+      }
     }
   }
 };

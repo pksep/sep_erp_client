@@ -1,6 +1,7 @@
 import { IFiltersByUserProductionTask } from '@/stores/interfaces/production-task';
+import { OnlineBoardEnum } from '@/utils/enums';
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
-import { StockOrderType } from '@sep-erp-server/zod-shared';
+import { ModuleInclude, StockOrderType } from '@sep-erp-server/zod-shared';
 
 export interface IFilterObject {
   productionWorkType: StockOrderType;
@@ -17,15 +18,30 @@ export interface IFilterObject {
     orderId: number | null;
   };
   onlyDeficit?: boolean;
-
+  range: IRange;
   userByProductioinTask: IFiltersByUserProductionTask;
+}
+
+export interface IRange {
+  start: null | string;
+  end: null | string;
+}
+
+export interface IBoardFilterProps {
+  modelsInclude: ModuleInclude[];
+  type: OnlineBoardEnum;
+}
+
+export interface IOperationTableProduction {
+  items?: any[];
+  workingType: StockOrderType;
 }
 
 export interface IStateBoardFilter {
   operationModalKey: string | null;
   keyModalUser: string | null;
   showModalUser: boolean;
-
+  rangeToTable?: any;
   filterObject: IFilterObject;
 
   shipmentsModalKey: null;

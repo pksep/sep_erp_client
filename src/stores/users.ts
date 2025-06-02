@@ -115,7 +115,6 @@ export const useUsersStore = defineStore('users', {
     },
     /**
      * Получаем и возвращаем всех актуальных пользователей с пагинацией
- 
      * @param {*} data : {
      *  light: boolean
      *  checkedCaсhе boolean,

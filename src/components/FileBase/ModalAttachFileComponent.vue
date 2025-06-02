@@ -30,9 +30,8 @@ const state = reactive({
 
 const handleClose = () => {
   state.openModal = false;
-  setTimeout(() => {
-    emit('close');
-  }, 0);
+
+  emit('close');
 };
 
 onMounted(() => {

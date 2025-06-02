@@ -15,7 +15,7 @@
           <th
             class="table-yui-kit__th colored"
             width="10%"
-            data-testid="TableSpecification-Thead-TableRow"
+            data-testid="TableSpecification-Thead-Number"
           >
             №
           </th>
@@ -122,6 +122,7 @@
                             width="40%"
                           >
                             {{ entity.name }}
+                            <DiscontinuedIcon v-if="entity.discontinued" />
                           </td>
                           <td
                             class="table-yui-kit__td"
@@ -196,6 +197,7 @@ import { specificationItemsType } from '@/extensions/interface/interface';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const emits = defineEmits<ISpecificationTableEmit>();
 

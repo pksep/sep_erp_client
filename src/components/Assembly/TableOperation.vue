@@ -357,6 +357,7 @@
               data-testid="TableOperation-ObjectAssembly-Name"
             >
               {{ ass.entity?.name }}
+              <DiscontinuedIcon v-if="ass.entity?.discontinued" />
             </td>
             <td
               :rowspan="tdRowspan(ass)"
@@ -364,7 +365,7 @@
               class="center"
               data-testid="TableOperation-ObjectAssembly-KolvoCreate"
             >
-              {{ moreMinusNum(ass.kolvo_shipments - ass.kolvo_create) }}
+              {{ ass?.entity?.production_ordered }}
             </td>
             <!-- Кол-во, шт -->
             <td
@@ -575,8 +576,7 @@
       :data-testid="`TableOperation-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalDescription
-      v-if="state.showDescription"
-      :open-modal="state.showDescription"
+      :open="state.showDescription"
       @close="state.showDescription = false"
       :parametrs="state.description"
       :data-testid="`TableOperation-ModalDescription-${state.description}`"
@@ -667,6 +667,7 @@ import {
   compareShipmentWorkingDate,
   leftToDoByMarks
 } from '@sep-erp-server/zod-shared';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const usersStore = useUsersStore();
 const router = useRouter();

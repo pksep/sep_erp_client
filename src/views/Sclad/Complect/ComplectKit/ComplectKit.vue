@@ -89,7 +89,7 @@
         v-if="state.isShowShipments"
         data-testid="ComplectKit-ShipmentList-Main"
         ref="shipmentListRef"
-        :modelsInclude="[ModuleInclude.product, ModuleInclude.cbed]"
+        :models-include="[ModuleInclude.product, ModuleInclude.cbed]"
         @unmount_set_work="toSetOrdersAss"
         @unmount_set="toSetOrders"
         @update_data="clearAllKomplect"
@@ -280,6 +280,7 @@
                   @click="showInformIzdel(ass)"
                 >
                   {{ ass.cbed?.name }}
+                  <DiscontinuedIcon v-if="ass.cbed?.discontinued" />
                 </td>
                 <!-- Name -->
                 <td
@@ -464,8 +465,7 @@
       :data-testid="`ComplectKit-Modal-ShipmentsToProduct${state.idForSchipment}`"
     />
     <ModalDescription
-      v-if="state.showDescription"
-      :open-modal="state.showDescription"
+      :open="state.showDescription"
       :parametrs="state.description"
       @close="state.showDescription = false"
       :data-testid="`ComplectKit-Modal-Description`"
@@ -531,7 +531,7 @@ import ModalUncomplectKit from '@/components/Sclad/Complect/ComplectKit/ModalUnc
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import ModalDescription from '@/UI/ModalDescription';
+import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
@@ -550,6 +550,7 @@ import {
 import { useRoute } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import { useUsersStore } from '@/stores/users';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const usersStore = useUsersStore();
 const assembleStore = useAssembleStore();

@@ -1,8 +1,10 @@
+import { OrderToWayProviderEnum } from '@/components/Sclad/OrderToWay/enum';
 import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
   EnumRequisitesUserType,
   IzdType,
+  StatusStockOrderEnum,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 
@@ -16,6 +18,15 @@ export default {
     },
     profile: 'Мой профиль'
   },
+  creator: {
+    informationButton: {
+      techProcess: 'Технологический процесс',
+      costPrice: 'Себестоимость',
+      changeHistory: 'История изменений',
+      accessory: 'Принадлежность',
+      publication: 'Публикация'
+    }
+  },
   roles: {
     title: {
       base: 'Базы',
@@ -26,7 +37,7 @@ export default {
     }
   },
   sclad: {
-    deficit: 'Дефицит Продукции',
+    deficit: 'Дефицит продукции',
     assemblies: 'Дефицит Сборочных Единиц',
     partsDeficit: 'Дефицит деталей',
     balances: 'Остатки продукции, сборок и деталей на складе',
@@ -59,7 +70,8 @@ export default {
     planRequirements: 'Потребности на план',
     metalworkingEquipment: 'Комплектация Металлообработки',
     assemblyAndProduct: 'Комплектация Сборок и Изделий',
-    onlineBoard: 'Онлайн табло'
+    onlineBoard: 'Онлайн табло',
+    onlineBoardProduction: 'Онлайн табло по ПЗ'
   },
   settings: {
     staff: 'Сотрудники',
@@ -163,8 +175,8 @@ export default {
   },
   entityNames: {
     all: 'Все',
-    [ActionEntityTypes.product]: 'Изделие',
-    [ActionEntityTypes.cbed]: 'Сборочная единица',
+    [ActionEntityTypes.product]: 'Изд.',
+    [ActionEntityTypes.cbed]: 'Сб.',
     [ActionEntityTypes.rack]: 'Стеллаж',
     [ActionEntityTypes.tools]: 'Инструменты',
     [ActionEntityTypes.shcomplit]: 'Отгрузка покупателю',
@@ -282,6 +294,61 @@ export default {
           buyer: 'Покупатель'
         }
       }
+    }
+  },
+  orderToWay: {
+    table: {
+      headers: {
+        number: '№ Заказа',
+        dataCreate: 'Дата создания',
+        provider: 'Поставщик',
+        nameProveder: 'Наименование поставщика',
+        numberWaybillAndDate: '№ Счета и дата',
+        sum: 'Сумма,руб'
+      },
+      search: {
+        placeholder:
+          'Поиск по номеру заказа, обозначению и наименованию сущности'
+      },
+      body: {
+        names: {
+          metalloworking: 'Металлообработка',
+          assembly: 'Сборка'
+        },
+        providerType: {
+          [OrderToWayProviderEnum.metallowirking]: 'Металлообработка',
+          [OrderToWayProviderEnum.assembly]: 'Сборка',
+          [OrderToWayProviderEnum.company]: 'Компания'
+        }
+      },
+      tooltip: {
+        table: {
+          headers: {
+            designation: 'Обозначение',
+            name: 'Наименование',
+            count: 'Кол-во',
+            note: 'Примечание'
+          }
+        }
+      }
+    }
+  },
+  stockOrder: {
+    complectTable: {
+      headers: {
+        number: '№ заказа',
+        designation: 'Обозначение',
+        name: 'Наименование',
+        status: 'Статус',
+        numberInOrder: 'Кол-во в задании',
+        numberDone: 'Кол-во сделанных'
+      },
+      selectDiabled: 'Эта позиция уже в архиве'
+    },
+    status: {
+      [StatusStockOrderEnum.ready]: 'Готово',
+      [StatusStockOrderEnum.ordered]: 'Заказано',
+      [StatusStockOrderEnum.archive]: 'В архиве'
     }
   },
   orderList: {
@@ -450,6 +517,9 @@ export default {
         [IzdType.product]: 'Изделие'
       }
     },
+    textarea: {
+      placeholder: 'Введите примечание'
+    },
     blockTitle: {
       complectation: 'Комплектация',
       description: 'Описание/Примечание'
@@ -457,6 +527,36 @@ export default {
     buttons: {
       cancel: 'Отменить',
       intoProduction: 'В производство'
+    }
+  },
+  functions: {
+    copyToClipboard: {
+      element: 'Элемент',
+      message: 'был скопирован',
+      error: 'Ошибка при копировании'
+    }
+  },
+  orderComplit: {
+    table: {
+      headers: {
+        dateShipment: 'Дата фактической отгрузки',
+        numberShipment: '№ Отгрузки',
+        buyer: 'Покупатель',
+        numberOrder: '№ заказа и дата',
+        article: 'Артикул',
+        name: 'Наименование изделия'
+      },
+      search: {
+        placeholder: 'Поиск по номеру заказа и наименованию'
+      },
+      tooltip: {
+        note: 'Примечание',
+        complectation: 'Комплектация'
+      },
+      popover: {
+        note: 'Примечание',
+        complectation: 'Комплектация'
+      }
     }
   }
 };

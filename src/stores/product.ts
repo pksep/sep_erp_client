@@ -7,7 +7,13 @@ import {
   GetRemainsProductDto
 } from '@/stores/dto/product.dto';
 import { myQuantityForDeficit } from '@/utils/deficits';
-import { IzdType, IGetArchiveEntities } from '@sep-erp-server/zod-shared';
+import {
+  IzdType,
+  IGetArchiveEntities,
+  GetDeficitDto,
+  IResponseRowsPagination,
+  ModelProductDeficit
+} from '@sep-erp-server/zod-shared';
 import { debounce } from 'lodash';
 
 const defaultState = {
@@ -195,8 +201,8 @@ export const useProductStore = defineStore('product', {
       const result = await res.json();
 
       if (!res.ok) return showMessage('', result.message, 'e');
-
       this.updateProductMutation(result);
+
       return result;
     },
     async fetchDeleteProduct(id) {
@@ -318,7 +324,9 @@ export const useProductStore = defineStore('product', {
      * Получаем все дефицитные позиции для Изделия
      * @returns
      */
-    async fetchDeficit(data) {
+    async fetchDeficit(
+      data: GetDeficitDto
+    ): Promise<IResponseRowsPagination<ModelProductDeficit> | null> {
       try {
         const result = await Req(`api/product/deficits`, {
           method: 'POST',
@@ -329,10 +337,11 @@ export const useProductStore = defineStore('product', {
           body: JSON.stringify(data)
         });
 
-        if (!result.ok) return false;
-        const res = await result.json();
+        if (!result.ok) return null;
+        const res =
+          (await result.json()) as IResponseRowsPagination<ModelProductDeficit>;
         this.addDeficit(res);
-        return result;
+        return res;
       } catch (error) {
         console.error(error);
       }
@@ -352,6 +361,13 @@ export const useProductStore = defineStore('product', {
     addAllProduct(products) {
       this._product = products;
     },
+    addNewProducts(products): void {
+      if (this._product && this._product.length) {
+        this._product.push(...products);
+      } else {
+        this._product = products;
+      }
+    },
     updateProductMutation(result) {
       for (const inx in this._product) {
         if (this._product[inx].id == result.id) this._product[inx] = result;
@@ -362,6 +378,13 @@ export const useProductStore = defineStore('product', {
     },
     deleteProductById(id) {
       this._product = this._product.filter(product => product.id != id);
+    },
+    setProductById(id: number, product): void {
+      const item = this._product.find(item => item.id === id);
+
+      if (item) {
+        Object.assign(item, product);
+      }
     },
     searchProduct(str) {
       if (!this._filterProduct.length) this._filterProduct = this._product;
@@ -431,15 +454,16 @@ export const useProductStore = defineStore('product', {
         return el;
       });
     },
-    addDeficit(result) {
-      const updatedRows = result.map(product => {
+    addDeficit(result: IResponseRowsPagination<any>) {
+      const updatedRows = result.rows.map(product => {
         return {
           ...product,
           my_kolvo: myQuantityForDeficit(product, IzdType.product)
         };
       });
+      this._productCount = result.count;
 
-      this.addAllProduct(updatedRows);
+      this.addNewProducts(updatedRows);
     },
     /**
      * Очищаем польностью стор

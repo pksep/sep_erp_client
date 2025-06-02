@@ -42,12 +42,19 @@
       height="419px"
       @close="state.specificationDialog = false"
     >
-      <div class="specification-dialog__wrapper">
+      <div
+        class="specification-dialog__wrapper"
+        data-testid="Spectification-Dialog-Wrapper"
+      >
         <template
-          v-for="element in state.specificationDialogElements"
-          :key="element.text"
+          v-for="(element, inx) in state.specificationDialogElements"
+          :key="inx"
         >
-          <YCard class="specification-dialog__card" @click="element.clickFn">
+          <YCard
+            class="specification-dialog__card"
+            @click="element.clickFn"
+            :data-testid="`Spectification-Dialog-Card${element.icon}${inx}`"
+          >
             <YIcon
               :class="[
                 'specification-dialog__icon',
@@ -56,20 +63,25 @@
                     element.text === 'Cтандартную или покупную деталь'
                 }
               ]"
+              :data-testid="`Spectification-Dialog-Card${element.icon}${inx}`"
               :name="element.icon"
               color="#77A6FF"
             />
-            <span>{{ element.text }}</span>
+            <span
+              :data-testid="`Spectification-Dialog-Text${element.icon}${inx}`"
+              >{{ element.text }}</span
+            >
           </YCard>
         </template>
       </div>
     </YDialog>
     <ModalBaseCbed
       v-if="state.show.createCbed"
-      :data-testid="`Spectification-ModalBaseCbed${state.parametrs.createCbedKey}`"
+      :data-testid="`Spectification-ModalBaseCbed`"
       @respons-cbed="responsCbed"
       :get-list-cbed="true"
       :list-cbed="state.listCbed"
+      :parent-cbeds="props.izd.parentCbeds"
       :relative-cbed-id="
         props.type === ActionEntityTypes.cbed ? Number(route.params?.id) : null
       "
@@ -77,7 +89,7 @@
     />
     <ModalBaseDetal
       v-if="state.show.createDetal"
-      :data-testid="`Spectification-ModalBaseDetal${state.parametrs.createDetalKey}`"
+      :data-testid="`Spectification-ModalBaseDetal`"
       @unmount-response-detal="responsDetal"
       :get-list-detal="true"
       :list-detal="state.listDetal"
@@ -85,17 +97,18 @@
     />
     <ModalBaseMaterial
       v-if="state.show.createMaterial"
-      :data-testid="`Spectification-ModalBaseMaterial${state.parametrs.createMaterialKey}`"
+      :data-testid="`Spectification-ModalBaseMaterial`"
       @respons-material="unmountMaterial"
       :instan-material="state.instanMaterial"
       :get-one-material="false"
       :list-material="state.listMaterial"
+      :title="state.modalLabel"
       @unmount="state.show.createMaterial = false"
       light
     />
     <ModalComplect
       v-if="state.showComplectModal && props.izd"
-      :data-testid="`Spectification-ModalCbed${props.izd.id}`"
+      :data-testid="`Spectification-ModalCbed`"
       :type="props.type"
       :id="props.izd.id"
       @unmount="state.showComplectModal = false"
@@ -104,7 +117,7 @@
 </template>
 
 <script setup lang="ts">
-import { random } from 'lodash';
+import _, { random } from 'lodash';
 import { reactive, ref, watchEffect } from 'vue';
 import TableSpecification from '@/components/Specification/TableSpecification.vue';
 import ModalComplect from '@/components/BaseProduct/ModalComplect.vue';
@@ -118,8 +131,10 @@ import { toPascalCase } from '@/utils';
 import { ISpecificationEmit } from './interfaces/interfaces';
 import { specificationItemsType } from '@/extensions/interface/interface';
 import { useRoute } from 'vue-router';
+import { useSpecificationStore } from '@/stores/specification';
 
 const route = useRoute();
+const specificationStore = useSpecificationStore();
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
@@ -152,6 +167,7 @@ const state = reactive({
     createCbed: false,
     createMaterial: false
   },
+  modalLabel: 'Добавление материала',
   specificationDialogElements: [
     {
       text: 'Сборочную единицу',
@@ -177,7 +193,8 @@ const state = reactive({
       modal: refTableSpecification.value?.material(),
       clickFn: () => createMaterial(3)
     }
-  ]
+  ],
+  addedAttributes: false
 });
 
 const createCbed = (): void => {
@@ -193,6 +210,11 @@ const createDetal = (): void => {
 };
 
 const createMaterial = (id: number): void => {
+  if (id === 3) {
+    state.modalLabel = 'Расходные материалы';
+  } else {
+    state.modalLabel = 'Добавление материала';
+  }
   state.instanMaterial = id;
   state.parametrs.createMaterialKey = random(1, 999);
   state.show.createMaterial = true;
@@ -243,9 +265,37 @@ const handleClickAddButton = (): void => {
   }
 };
 
-watchEffect(() => {
+watchEffect(async () => {
   if (props.tableSpecification?.length) {
     state.tableSpecification = props.tableSpecification;
+    if (!state.addedAttributes) {
+      const cbedIds =
+        state.tableSpecification[0]?.entities.map(item => item.id) || [];
+      const detalIds =
+        state.tableSpecification[1]?.entities.map(item => item.id) || [];
+
+      const attributes = await specificationStore.getAttributesFromIds({
+        cbedIds,
+        detalIds,
+        attributes: ['id', 'discontinued']
+      });
+
+      state.tableSpecification[0].entities = _.values(
+        _.merge(
+          _.keyBy(attributes.cbeds, 'id'),
+          _.keyBy(state.tableSpecification[0]?.entities || [], 'id')
+        )
+      );
+      if (state.tableSpecification[1]) {
+        state.tableSpecification[1].entities = _.values(
+          _.merge(
+            _.keyBy(attributes.detals, 'id'),
+            _.keyBy(state.tableSpecification[1]?.entities || [], 'id')
+          )
+        );
+      }
+      state.addedAttributes = true;
+    }
     state.listCbed = state.tableSpecification[0]?.entities;
     state.listDetal = state.tableSpecification[1]?.entities;
     state.listMaterial = [

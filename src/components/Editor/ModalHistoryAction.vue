@@ -3,45 +3,99 @@
     :open="state.openModal"
     @close="handleClose"
     class="modal-history-action"
+    :data-testid="props.dataTestid"
   >
-    <h3 class="modal-history-action__title">История изменений</h3>
+    <h3
+      :data-testid="`${props.dataTestid}-Title`"
+      class="modal-history-action__title"
+    >
+      История изменений
+    </h3>
     <div
+      v-if="typeof props.name === 'string'"
       class="modal-history-action__information"
-      v-for="name of props.name"
-      :key="name.key"
     >
       <span class="modal-history-action__information-title">
+        {{ props.name }}
+      </span>
+    </div>
+    <div
+      class="modal-history-action__information"
+      v-else-if="Boolean(props.name)"
+      v-for="(name, inx) of props.name"
+      :key="name.key"
+      :data-testid="`${props.dataTestid}-Information${inx}`"
+    >
+      <span
+        class="modal-history-action__information-title"
+        :data-testid="`${props.dataTestid}-Information-Title${inx}`"
+      >
         {{ name.key }}
       </span>
-      <span class="modal-history-action__information-text">
+      <span
+        class="modal-history-action__information-text"
+        :data-testid="`${props.dataTestid}-Information-Text${inx}`"
+      >
         {{ name.value }}
       </span>
     </div>
-    <div v-if="state.getActions.length" class="table-yui-kit__border">
-      <table class="table-yui-kit">
-        <thead>
-          <tr class="table-yui-kit__tr">
-            <th class="table-yui-kit__th colored" style="width: 185px">Дата</th>
-            <th class="table-yui-kit__th colored" style="width: 210px">
+
+    <div
+      v-if="state.getActions.length"
+      class="table-yui-kit__border"
+      :data-testid="`${props.dataTestid}-Table-Border`"
+    >
+      <table class="table-yui-kit" :data-testid="`${props.dataTestid}-Table`">
+        <thead :data-testid="`${props.dataTestid}-Table-Thead`">
+          <tr
+            class="table-yui-kit__tr"
+            :data-testid="`${props.dataTestid}-Thead-TableRow`"
+          >
+            <th
+              :data-testid="`${props.dataTestid}-Thead-Date`"
+              class="table-yui-kit__th colored"
+              style="width: 185px"
+            >
+              Дата
+            </th>
+            <th
+              class="table-yui-kit__th colored"
+              style="width: 210px"
+              :data-testid="`${props.dataTestid}-Thead-User`"
+            >
               Пользователь
             </th>
-            <th class="table-yui-kit__th colored" style="width: 303px">
+            <th
+              class="table-yui-kit__th colored"
+              style="width: 303px"
+              :data-testid="`${props.dataTestid}-Thead-Action`"
+            >
               Действие
             </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody :data-testid="`${props.dataTestid}-Tbody`">
           <tr
             class="table-yui-kit__tr"
             v-for="action in state.getActions"
             :key="action.id"
+            :data-testid="`${props.dataTestid}-Tbody-TableRow${action.id}`"
           >
-            <td class="table-yui-kit__td">
-              {{ parseDateHandle(action.createdAt) }}
-            </td>
-            <td class="table-yui-kit__td">{{ action?.user?.login }}</td>
             <td
               class="table-yui-kit__td"
+              :data-testid="`${props.dataTestid}-Tbody-Date${action.id}`"
+            >
+              {{ parseDateHandle(action.createdAt) }}
+            </td>
+            <td
+              class="table-yui-kit__td"
+              :data-testid="`${props.dataTestid}-Tbody-Action${action.id}`"
+            >
+              {{ action?.user?.login }}
+            </td>
+            <td
+              class="table-yui-kit__td"
+              :data-testid="`${props.dataTestid}-Tbody-Action${action.id}`"
               v-html="formatForTableHandle(action.action)"
             ></td>
           </tr>
@@ -72,7 +126,9 @@ const handleClose = () => {
 
 const actionsStore = useActionsStore();
 
-const props = withDefaults(defineProps<IModalHistoryActionProps>(), {});
+const props = withDefaults(defineProps<IModalHistoryActionProps>(), {
+  dataTestid: 'ModalHistoryAction'
+});
 
 const state = reactive({
   loader: false,
@@ -92,7 +148,7 @@ const fetchActions = async () => {
     state.loader = true;
     await actionsStore.fetchActionsByObject({
       type_object: props.type,
-      id_object: props.objectId,
+      id_object: props.entityId,
       offset: state.offset
     });
     state.loader = false;
@@ -103,15 +159,10 @@ const fetchActions = async () => {
 
 const closeModal = () => {
   state.openModal = false;
-  emits('close');
+  setTimeout(() => {
+    emits('close');
+  }, 100);
 };
-
-onMounted(async () => {
-  actionsStore.clearAllActions();
-  await fetchActions();
-  fetchActions();
-  state.openModal = true;
-});
 
 const parseDateHandle = str => {
   return str && parseDate(new Date(str));
@@ -120,6 +171,13 @@ const parseDateHandle = str => {
 const formatForTableHandle = actions => {
   return formatForTable(actions);
 };
+
+onMounted(async () => {
+  actionsStore.clearAllActions();
+  await fetchActions();
+
+  state.openModal = true;
+});
 </script>
 
 <style scoped>

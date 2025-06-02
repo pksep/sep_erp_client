@@ -4,10 +4,14 @@
     <div class="header-block">
       <BoardFilters
         data-testid="OnlineBoard-boardFilters"
+        :type="OnlineBoardEnum.onlineBoard"
         @unmount="unmountRefreshFilter"
       />
       <InformationBlocks
-        v-if="state.historySearch?.byOrder?.orderId"
+        v-if="
+          state.historySearch?.byOrder?.orderId &&
+          state.historySearch?.byOrder?.customer === OrderTypeEnum.buyer
+        "
         :shipment-ids="state.historySearch.byOrder.orderId"
       />
     </div>
@@ -42,14 +46,16 @@
 
 <script setup lang="ts">
 import print from 'print-js';
+import { OrderTypeEnum } from '@sep-erp-server/zod-shared';
 import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, reactive } from 'vue';
-import BoardFilters from '@/views/OnlineBoard/BoardFilters';
-import OperationTable from '@/views/OnlineBoard/OperationTable';
+import BoardFilters from '@/components/OnlineBoard/BoardFilters';
+import OperationTable from '@/components/OnlineBoard/OperationTable';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { IFilterObject } from './interfaces/interface';
 import { StockOrderType } from '@sep-erp-server/zod-shared';
 import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
+import { OnlineBoardEnum } from '@/utils/enums';
+import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
 
 const productionTaskStore = useProductionTaskStore();
 const state = reactive({
@@ -70,6 +76,7 @@ const unmountRefreshFilter = async (filters: IFilterObject) => {
     workingType: state.workingType,
     typeOperationId: filters?.typeOperationId,
     employeId: filters?.employeId,
+    range: filters.range,
     searchStr: filters?.searchStr,
     byParents: filters?.byParents,
     byOrder: filters?.byOrder,
@@ -79,7 +86,10 @@ const unmountRefreshFilter = async (filters: IFilterObject) => {
   if (filters?.byOrder?.orderId) {
     state.historySearch = {
       byOrder: {
-        orderId: [filters?.byOrder.orderId]
+        orderId: (filters?.byOrder.orderId as any)?.length
+          ? filters?.byOrder.orderId
+          : [filters?.byOrder.orderId],
+        customer: filters.byOrder.customer
       }
     };
   }

@@ -2,9 +2,9 @@
   <YModal
     class="modal-right right-menu-modal"
     v-bind="props"
-    @close="$emit('unmount-close')"
+    @close="closeModal"
   >
-    <div class="modal-right__content">
+    <div class="modal-right__content" :class="classContent">
       <div class="modal-right__main" :class="classMain">
         <h4 v-if="$slots['title']" class="modal-right__title">
           <slot name="title"></slot>
@@ -49,6 +49,12 @@ const classMain = computed(() => [
   }
 ]);
 
+const classContent = computed(() => [
+  {
+    'modal-right__content_with-bottom': Boolean(slots.bottom)
+  }
+]);
+
 const closeModal = () => {
   state.openModal = false;
 
@@ -86,9 +92,15 @@ onMounted(() => {
     var(--modal-right-horizontal-padding);
 
   justify-content: space-between;
+  gap: 30px;
 
   width: 100%;
+}
+
+.modal-right__content_with-bottom {
   height: 100%;
+
+  gap: 30px;
 }
 
 .modal-right__main {
@@ -107,7 +119,7 @@ onMounted(() => {
 
 .modal-right__bottom {
   position: sticky;
-  z-index: 1;
+  z-index: 10;
   padding: 15px;
   width: 100%;
   bottom: var(--modal-right-vertical-padding);

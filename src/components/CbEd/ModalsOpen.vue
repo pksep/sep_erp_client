@@ -1,21 +1,25 @@
 <template>
   <ModalCbed
     :id="state.parametrsCbed"
+    data-testid="ModalsOpen-ModalCbed"
     v-if="state.parametrsCbed"
     @unmount="state.parametrsCbed = null"
   />
   <ModalDetal
     v-if="state.parametrsDetal"
+    data-testid="ModalsOpen-ModalDetal"
     :id="state.parametrsDetal"
     @unmount="state.parametrsDetal = null"
   />
   <ModalMaterialInformation
     v-if="state.materialId"
+    data-testid="ModalsOpen-ModalMaterialInformation"
     @close="state.materialId = null"
     :id="state.materialId"
   />
   <ModalComplect
     v-if="state.showComplectModal && props.izd"
+    data-testid="ModalsOpen-ModalComplect"
     :key="state.keyComplectModal"
     :parametrs="{ type: props.typeIzd, obj: props.izd }"
   />

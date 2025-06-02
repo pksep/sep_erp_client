@@ -1,5 +1,5 @@
-import { IFile } from '@/stores/interfaces/files';
-import { ModelDocuments } from '@sep-erp-server/zod-shared';
+import type { IFile } from '@/stores/interfaces/files';
+import type { ModelDocuments } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
 
 export interface IAssignProps extends IDataTestidProp {
@@ -46,4 +46,9 @@ export interface ITableDocumentProps extends IDataTestidProp {
   changeSlide?: (id: number) => void;
   showAll?: boolean;
   searchData?: string;
+}
+
+export interface IPropsFileWindow extends IDataTestidProp {
+  inModal?: boolean;
+  selectedDocuments?: ModelDocuments[];
 }
