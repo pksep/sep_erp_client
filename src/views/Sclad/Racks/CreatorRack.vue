@@ -26,7 +26,7 @@
             class="racks-creator__inputs-input"
             v-model="state.deept"
             :min="1"
-            @input="validateDeeptSize"
+            @keyup.enter="validateDeeptSize"
             :data-testid="`${props.dataTestid}-Input-Depth`"
           />
         </label>
@@ -41,7 +41,6 @@
             class="racks-creator__inputs-input"
             @keyup.enter="shelfSizeChange"
             :min="1"
-            @blur="shelfSizeChange"
             v-model="state.size.x"
             :data-testid="`${props.dataTestid}-Input-XSize`"
           />
@@ -58,7 +57,6 @@
             class="racks-creator__inputs-input"
             :min="1"
             @keyup.enter="shelfSizeChange"
-            @blur="shelfSizeChange"
             v-model="state.size.y"
             :data-testid="`${props.dataTestid}-Input-YSize`"
           />
@@ -172,6 +170,7 @@ import ButtonSaveAndCancel from '@/components/Editor/ButtonSaveAndCancel.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import QRTableRack from '@/components/Sclad/Rack/QRTableRack.vue';
 import type { ICreatorRackProps } from './interfaces/interfaces';
+import { isNaN } from 'lodash';
 
 const rackStore = useRackStore();
 const route = useRoute();
@@ -223,7 +222,7 @@ const validateXSize = value => {
 };
 
 const validateDeeptSize = value => {
-  if (isValidNumber(value)) {
+  if (isValidNumber(value) && !isNaN(value)) {
     state.deept = Number(value);
   }
 };
@@ -273,7 +272,7 @@ const createRack = async () => {
       deept: state.deept
     });
     if (res.id) {
-      showMessage('', 'Стеллаж создан успешно', '');
+      showMessage('', 'Стеллаж создан успешно', 's');
       setTimeout(() => {
         router.push({
           path: `/racks/edit/${res.id}`
@@ -288,7 +287,7 @@ const createRack = async () => {
       deept: state.deept
     });
     if (res.id) {
-      showMessage('', 'Стеллаж создан обновлен', '');
+      showMessage('', 'Стеллаж обновлен успешно', 's');
       // state.isRackChanged = false;
       setTimeout(() => {
         router.push({
@@ -311,6 +310,7 @@ onBeforeMount(async () => {
     state.size.x = res.shelf[0]?.cells?.length;
     state.size.y = res.shelf?.length;
     state.shelfs = res.shelf;
+    state.deept = res.deept;
     state.loader = false;
   }
 });
@@ -348,6 +348,15 @@ table.racks-creator-table {
   gap: 5px;
 }
 
+.table-yui-kit__border {
+  overflow: scroll;
+  max-width: calc(100vw - 290px);
+  max-height: calc(100vh - 403px);
+  & table {
+    width: 100%;
+  }
+}
+
 .racks-creator__table-wrapper {
   padding: 12px;
   border-radius: 10px;
@@ -358,7 +367,7 @@ table.racks-creator-table {
   display: flex;
   gap: 20px;
   border-radius: 10px;
-  max-width: calc(100vw / 3 - 160px);
+  max-width: max-content;
   background: var(--white);
   padding: 20px;
   margin-top: -10px;
