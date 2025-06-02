@@ -12,6 +12,10 @@ body {
   background-color: var(--background, #f8f9fd);
 }
 
+label {
+  cursor: pointer;
+}
+
 .exclamation {
   background: whitesmoke;
   border-radius: 8px;
@@ -327,6 +331,10 @@ table th {
   user-select: none;
   background: #f8f8f8;
   border-radius: 3px;
+}
+
+.vertical_middle {
+  vertical-align: middle;
 }
 
 .tooltip {

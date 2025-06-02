@@ -608,7 +608,6 @@ watch([() => props.range?.start, () => props.range?.end], async () => {
   state.loader = true;
   shipmentsStore.clearShipments();
   state.currentPage = 0;
-  state.searchString = '';
   await updateData();
   state.loader = false;
 });
@@ -640,7 +639,6 @@ watch(
       state.loader = true;
       shipmentsStore.clearShipments();
       state.currentPage = 0;
-      state.searchString = '';
       state.sortStatusFromProps = newValue;
       await updateData();
       state.loader = false;
@@ -654,7 +652,6 @@ watch(
     state.loader = true;
     shipmentsStore.clearShipments();
     state.currentPage = 0;
-    state.searchString = '';
     state.buyerIdFromProps = newValue;
     await updateData();
     state.loader = false;

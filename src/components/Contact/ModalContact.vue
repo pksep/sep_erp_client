@@ -34,7 +34,7 @@
               >Выделить в поиске
             </label>
 
-            <YCheckbox v-model="state.obj.attention" />
+            <YCheckbox v-model="state.obj.attention" id="attention" />
           </div>
 
           <h4>ФИО</h4>
