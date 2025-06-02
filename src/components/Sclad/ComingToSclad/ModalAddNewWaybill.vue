@@ -32,9 +32,10 @@
             </div>
 
             <ComingTable
+              v-if="props.type !== WaybilTypeComingEnums.provider"
               :comings="state.allComing"
               :hide-ids="choosedIdsComing"
-              v-if="isInnerWaybill"
+              :type="props.type"
               class="modal-add-new-waybill__table"
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
@@ -178,7 +179,8 @@ const {
   getAssembleComing,
   clearPagination: clearPaginationAssemble,
   callPagination: callPaginationAssemble,
-  getAssembles
+  getAssembles,
+  state: stateAssemble
 } = useComingAssembleTable({
   decorators: {
     fetch: fetchDecorator
@@ -216,13 +218,6 @@ const titleLable = computed(() => {
 
   return '';
 });
-
-// Является накладная внутреней или от поставщика
-const isInnerWaybill = computed(
-  () =>
-    props.type === WaybilTypeComingEnums.cbed ||
-    props.type === WaybilTypeComingEnums.metal
-);
 
 const state = reactive<{
   description: string;
@@ -270,6 +265,10 @@ const unmountSearch = (value: string): void => {
   switch (props.type) {
     case WaybilTypeComingEnums.metal:
       stateMetalloworking.searchString = value;
+      break;
+
+    case WaybilTypeComingEnums.cbed:
+      stateAssemble.searchString = value;
       break;
 
     default:
@@ -354,6 +353,8 @@ const getProductList = (data: IComing[] | any[]): IProductList[] =>
       (currentElement.type === PositionItemType.cbed
         ? currentElement.cbed_id
         : currentElement.product_id);
+
+    console.log(currentElement);
 
     return {
       art: currentElement.designation || currentElement.articl,

@@ -930,8 +930,19 @@ const pushToServer = async () => {
   );
   state.formData.append('typeComing', state.typeComing);
 
+  const productList = state.sclad
+    ? generateProductList(state.scladArrSelected)
+    : generateProductList(state.selected_products);
+
   state.loader = true;
-  const res = await waybillsStore.fetchPushWaybillCreate(state.formData);
+  const res = await waybillsStore.fetchPushWaybillCreate({
+    documentsIds: [],
+    productList,
+    sclad: state.sclad,
+    typeComing: state.typeComing,
+    description: state.description,
+    providerId: state.provider?.id || null
+  });
 
   if (res) {
     showMessage('', 'Приход создан', 's');

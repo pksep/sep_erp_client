@@ -113,6 +113,7 @@ export interface IModalAddNewWaybillEmit extends IYModalEmit {
 /**
  * TODO Icoming может наследоваться не только от ModelMetaloworkin, но и от ModelAssemble, продумать
  */
+
 export interface IComing extends ModelMetaloworking {
   isSelected: boolean;
   countParish: number;
@@ -129,6 +130,7 @@ export interface IComingWithPopover extends IComing {
 export interface IComingTableProps {
   comings: IComing[];
   hideIds?: number[];
+  type: WaybilTypeComingEnums.metal | WaybilTypeComingEnums.cbed;
 }
 
 export interface IComingTableEmit extends ITableEmit {

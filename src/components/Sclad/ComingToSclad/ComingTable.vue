@@ -125,6 +125,7 @@
           <YInputNumber
             class="coming-table__input minor"
             size="small"
+            :disabled="isCbed"
             :max="coming.maxCreateKol"
             :min="coming.maxCreateKol ? 1 : 0"
             v-model="coming.countParish"
@@ -197,7 +198,8 @@ import {
   compareShipmentWorkingDate,
   EntityTypes,
   moreMinusNum,
-  precentWorksAsOperation
+  precentWorksAsOperation,
+  WaybilTypeComingEnums
 } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
 import { computed, onMounted, reactive, watch } from 'vue';
@@ -211,6 +213,8 @@ const { togglePopover, state: statePopover, closePopover } = usePopover();
 const isTotalAvailable = computed(() =>
   state.comings.some(coming => Boolean(coming.maxCreateKol))
 );
+
+const isCbed = computed(() => props.type === WaybilTypeComingEnums.cbed);
 
 const props = defineProps<IComingTableProps>();
 const emit = defineEmits<IComingTableEmit>();
@@ -453,6 +457,7 @@ th.coming-table__th {
 .coming-table__td {
   --td-vertical-padding: 11px;
   hyphens: auto;
+  word-wrap: break-word;
 }
 
 .coming-table__td_input {
