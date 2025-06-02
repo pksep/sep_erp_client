@@ -724,7 +724,7 @@ div.deficit-izd-table__search {
 }
 
 .deficit-izd-table__link {
-  color: var(--blue1);
+  color: var(--blue20);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;
