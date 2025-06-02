@@ -161,10 +161,6 @@ const useUsersForm = () => {
     return true;
   };
 
-  const checkRemote = (): boolean => {
-    return user.value.remote_work || false;
-  };
-
   const checkPassword = (isCreate: boolean = false): boolean => {
     if (!user.value.newPassword && isCreate) {
       userErrors.value.newPassword = 'Пароль не должен быть пустым';
@@ -195,7 +191,6 @@ const useUsersForm = () => {
       checkHaracteristics,
       checkLogin,
       checkPrimetch,
-      checkRemote,
       checkRoles,
       checkTabel.bind(null, isCreate),
       checkPassword.bind(null, isCreate)
