@@ -15,6 +15,7 @@
         <div class="deficit-izd__filters" data-testid="DeficitIzd-Main-Filters">
           <YFilterTag
             class="deficit-izd__filter-tag"
+            :multiply="false"
             :options="state.statusWorkings"
             :selected-values="[state.selectEnumStatus]"
             :title="`${$t('deficit.izd.filters.titles.status')}:`"
@@ -24,6 +25,7 @@
 
           <YFilterTag
             class="deficit-izd__filter-tag"
+            :multiply="false"
             :options="state.enumDeficit"
             :selected-values="[state.selectEnumDeficit]"
             :title="`${$t('deficit.izd.filters.titles.deficit')}:`"
@@ -199,7 +201,7 @@ const state = reactive({
     {
       label: 'Общие',
       value: enumDeficit.common,
-      type: 'green'
+      type: 'blue'
     },
     {
       label: 'Заказы покупателя',
