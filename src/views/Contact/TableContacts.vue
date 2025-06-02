@@ -45,7 +45,7 @@
       <YSearch
         v-model="state.searchString"
         class="table-contacts__search"
-        :placeholder="`Поиск по ИНН и наименованию`"
+        :placeholder="`Поиск по ФИО`"
         @enter="keySearch"
         show-history
       />
