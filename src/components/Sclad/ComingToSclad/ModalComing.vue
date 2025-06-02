@@ -916,7 +916,7 @@ const pushToServer = async () => {
   if (!state.selected_products.length && !state.scladArrSelected.length)
     return showMessage('', 'Выберите позиции для прихода', 'w');
 
-  state.formData.append('id', state.provider?.material_id || null);
+  state.formData.append('material_id', state.provider?.material_id || null);
   state.formData.append('provider_id', state.provider?.id || null);
   state.formData.append('sclad', String(state.sclad));
   state.formData.append('description', state.description);

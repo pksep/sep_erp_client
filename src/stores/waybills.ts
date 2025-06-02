@@ -1,4 +1,5 @@
 import Req, { Reqi } from '@/utils/req';
+import { CreateMetaloworkingDtoZodType } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useWaybillsStore = defineStore('waybills', {
@@ -13,7 +14,7 @@ export const useWaybillsStore = defineStore('waybills', {
     getAllWaybillsCount: state => state._waybillsCount
   },
   actions: {
-    async fetchPushWaybillCreate(data) {
+    async fetchPushWaybillCreate(data: CreateMetaloworkingDtoZodType) {
       try {
         const result = await Reqi(`api/waybill/create`, {
           method: 'POST',
