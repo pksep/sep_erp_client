@@ -1,13 +1,14 @@
 <template>
-  <slot />
+  <BaseTooltip ref="tooltip" :is-teleport="Boolean(product) && Boolean(buyer)">
+    <template #default="{ handleMouseEnter, handleMouseLeave }">
+      <slot
+        :handle-mouse-enter="handleMouseEnter"
+        :handle-mouse-leave="handleMouseLeave"
+      />
+    </template>
 
-  <Teleport v-if="product && buyer" to="body">
-    <Transition name="order-tooltip" @enter="handleOnEnterAnimate">
-      <table
-        v-if="state.isShow"
-        ref="hint"
-        class="order-filter-tooltip table-yui-kit"
-      >
+    <template #hint>
+      <table class="order-filter-tooltip table-yui-kit">
         <tbody class="order-filter-tooltip__body">
           <tr
             class="order-filter-tooltip__row order-filter-tooltip__row_header"
@@ -28,130 +29,36 @@
           </tr>
         </tbody>
       </table>
-    </Transition>
-  </Teleport>
+    </template>
+  </BaseTooltip>
 </template>
 
 <script setup lang="ts">
-import {
-  IOrderFilterTooltipProps,
-  IOrderFilterTooltipState
-} from '@/UI/OrderFilter/interface';
-import changeStyleProperties from '@/utils/changeStyleProperties';
-import { reactive, useTemplateRef } from 'vue';
+import { IOrderFilterTooltipProps } from '@/UI/OrderFilter/interface';
+import BaseTooltip from '@/UI/Tooltip/BaseTooltip.vue';
+import { useTemplateRef } from 'vue';
 
 defineOptions({
   name: 'OrderFilterTooltip'
 });
 
-const hintRef = useTemplateRef<HTMLElement>('hint');
 defineProps<IOrderFilterTooltipProps>();
 
-const state = reactive<IOrderFilterTooltipState>({
-  isShow: false,
-  isMouseEnter: false,
-  timeout: null,
-  element: null
-});
-
-const handleMouseEnter = (element: HTMLElement): void => {
-  state.element = element;
-  state.isMouseEnter = true;
-
-  // очищаем таймер если он уже есть, чтобы не было гонки
-  if (state.timeout) {
-    clearTimeout(state.timeout);
-    state.timeout = null;
-  }
-
-  state.timeout = setTimeout(() => {
-    // только если мышь ещё внутри — показываем подсказку
-    if (state.isMouseEnter) {
-      setPosition();
-      state.isShow = true;
-    }
-
-    state.timeout = null;
-  }, 500);
-};
-
-const handleMouseLeave = (): void => {
-  if (state.timeout) {
-    clearTimeout(state.timeout);
-    state.timeout = null;
-  }
-
-  state.isMouseEnter = false;
-  state.isShow = false;
-};
-
-const handleOnEnterAnimate = (): void => {
-  setPosition();
-};
-
-const setPosition = (): void => {
-  if (state.element && hintRef.value) {
-    const elementRect = state.element.getBoundingClientRect();
-    const hintRect = hintRef.value.getBoundingClientRect();
-
-    const top = elementRect.top + window.scrollY - hintRect.height - 26;
-    const left =
-      elementRect.left +
-      window.scrollX +
-      elementRect.width / 2 -
-      hintRect.width / 2;
-
-    changeStyleProperties(
-      {
-        '--tooltip-left': `${left}px`,
-        '--tooltip-top': `${top}px`
-      },
-      hintRef.value
-    );
-  }
-};
+const tooltip = useTemplateRef<InstanceType<typeof BaseTooltip>>('tooltip');
 
 defineExpose({
-  handleMouseEnter,
-  handleMouseLeave
+  handleMouseEnter: tooltip.value?.handleMouseEnter,
+  handleMouseLeave: tooltip.value?.handleMouseLeave
 });
 </script>
 
 <style scoped>
 .order-filter-tooltip {
-  position: absolute;
-  z-index: 20;
-  left: var(--tooltip-left);
-  top: var(--tooltip-top);
-  font-family: 'Inter Variable', Avenir, Helvetica, Arial, sans-serif;
-
   background-color: var(--black2);
   color: var(--white);
-
-  border-radius: 10px;
   border: none;
-  border-collapse: separate;
-
-  font-size: 14px;
+  max-width: 600px;
 }
-
-.order-filter-tooltip::after {
-  content: '';
-  position: absolute;
-  z-index: 10;
-
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-
-  width: 18px;
-  height: 16px;
-
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-
-  background-color: var(--black2);
-}
-
 .order-filter-tooltip__row {
   border-top-left-radius: 10px;
   border-top-right-radius: 10px;
