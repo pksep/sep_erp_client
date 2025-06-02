@@ -767,7 +767,7 @@ div.deficit-detal-table__search {
 }
 
 .deficit-detal-table__link {
-  color: var(--blue1);
+  color: var(--blue20);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;
