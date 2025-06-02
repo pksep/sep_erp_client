@@ -152,6 +152,7 @@
             @click="handleOpenProduct(shipment.productId)"
           >
             {{ shipment?.product?.name }}
+            <DiscontinuedIcon v-if="shipment?.product?.discontinued" />
           </YTableTd>
         </YTableRowNew>
       </template>
@@ -207,6 +208,7 @@ import ModalDescription from '@/UI/ModalDescription.vue';
 import { ModelShComplit, ModelShipments } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
 import { onMounted, reactive, watch } from 'vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 defineOptions({
   name: 'OrderComplitTable'
