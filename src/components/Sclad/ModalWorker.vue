@@ -76,79 +76,53 @@
             autofocus
             @click="unmountClose"
           >
-            <td
-              class="center"
-              data-testid="ModalWorker-StockOrderModal-TableRowOrderNumberCell"
-            >
-              {{ state.numberOrder + '_' + item.id }}
-            </td>
-            <td v-if="item.detal">{{ item.detal?.designation }}</td>
-            <td v-if="item.cbed">{{ item.cbed?.designation }}</td>
-            <td v-if="item.product">{{ item.product?.designation }}</td>
-            <td v-if="item.detal">
-              {{ item.detal?.name }}
-              <DiscontinuedIcon v-if="item.detal?.discontinued" />
-            </td>
-            <td v-if="item.cbed">
-              {{ item.cbed?.name }}
-              <DiscontinuedIcon v-if="item.cbed?.discontinued" />
-            </td>
-            <td v-if="item.product">
-              {{ item.product?.name }}
-              <DiscontinuedIcon v-if="item.product?.discontinued" />
-            </td>
-            <td
-              class="center"
-              data-testid="ModalWorker-StockOrderModal-TableRowTaskQuantityCell"
-            >
-              {{ item.count_shipments }}
-            </td>
-            <td
-              class="center"
-              data-testid="ModalWorker-StockOrderModal-TableRowCompletedQuantityCell"
-            >
-              {{ item.count_create }}
-            </td>
-            <td
-              class="checkbox_parent"
-              style="border: none; border-bottom: 1px solid #e4e4e4ce"
-              data-testid="ModalWorker-StockOrderModal-TableRowArchiveCell"
-            >
-              <p
-                class="checkbox_block_del"
-                @click="archiveStockOrderItem(item)"
-                data-testid="ModalWorker-StockOrderModal-TableRowArchiveCheckbox"
-              ></p>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div
-      class="container__out-btn-control"
-      data-testid="ModalWorker-StockOrderModal-ButtonControl"
-    >
-      <div
-        class="btn-control out-btn-control wh_20p"
-        v-if="props.typeOpen != 'read'"
-        data-testid="ModalWorker-StockOrderModal-ButtonContainer"
-      >
-        <button
-          class="btn-status"
-          @click="
-            () => {
-              destroyModalF();
-            }
-          "
-          data-testid="ModalWorker-StockOrderModal-CancelButton"
-        >
-          Отмена
-        </button>
-        <button
-          v-if="!state.stockOrder?.ban"
-          class="btn-status btn-black"
-          @click="openConfirm"
-          data-testid="ModalWorker-StockOrderModal-ArchiveButton"
+            Отменить
+          </YButton>
+
+          <YButton class="modal-worker__button" @click="handleArchiveOrder">
+            <template #left-icon>
+              <YIcon name="archive" :width="16" :height="16" />
+            </template>
+
+            <template #default>Архив</template>
+          </YButton>
+
+          <YButton
+            class="modal-worker__button modal-worker__button_right"
+            type="outline"
+            @click="handleClickEdit"
+          >
+            <template #left-icon>
+              <YIcon name="editing" :width="16" :height="16" />
+            </template>
+
+            <template #default>Редактировать</template>
+          </YButton>
+        </template>
+
+        <template v-else>
+          <YButton
+            class="modal-worker__button"
+            type="outline"
+            @click="handleCancelEdit"
+          >
+            Отменить
+          </YButton>
+
+          <YButton class="modal-worker__button" @click="handleSave">
+            Сохранить
+          </YButton>
+        </template>
+
+        <Loader
+          v-if="state.loader"
+          data-testid="ModalWorker-StockOrderModal-Loader"
+        />
+
+        <ModalConfirm
+          :open="state.isShowConfirm"
+          @unmount-close="hideConfirm"
+          @unmount-confirm="state.confirmFunction"
         >
           <template #title>Архив</template>
 
