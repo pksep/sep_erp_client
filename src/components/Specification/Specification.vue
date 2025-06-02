@@ -31,7 +31,7 @@
       :table-specification="state.tableSpecification"
       :type="props.type"
       :disabled
-      :data-testid="`Spectification-TableSpecification-${toPascalCase(props.type)}`"
+      :data-testid="`${props.dataTestid}-TableSpecification-${toPascalCase(props.type)}`"
       @unmount-draggable="unmountDraggable"
     />
     <YDialog
