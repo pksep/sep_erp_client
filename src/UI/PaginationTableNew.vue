@@ -32,7 +32,7 @@
           @input="scrollToTop"
           @choosed="handleSearch"
           @enter="handleSearch"
-          :data-testid="`${props.dataTestid}-Search`"
+          :data-testid="`${props.dataTestid}-SearchInput`"
         />
       </template>
 
