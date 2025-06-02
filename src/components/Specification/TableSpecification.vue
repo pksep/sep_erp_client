@@ -187,7 +187,7 @@
   />
 </template>
 <script setup lang="ts">
-import { reactive, watch, watchEffect } from 'vue';
+import { reactive, watch } from 'vue';
 import type {
   ISpecificationProps,
   ISpecificationTableEmit
