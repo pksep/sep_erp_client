@@ -83,7 +83,7 @@ import CategoriesFilters from '@/components/Actions/CategoriesFilters.vue';
 import TableActionNew from '@/components/Actions/TableActionNew.vue';
 import { getDefaultDate } from '@/utils';
 
-const defaultDate: IRangeForDatePicker = getDefaultDate();
+const defaultDate: IRangeForDatePicker = getDefaultDate(2000);
 
 const { range, handleChange } = useCalendar({
   defaultRange: defaultDate

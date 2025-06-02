@@ -1,14 +1,11 @@
 import getUTCDate from './get-utc-date';
 
+import { getLastTime } from 'sep-yui'
 import type { IRangeForDatePicker } from 'sep-yui';
-import type { IConfigUTCDate } from '@/types/config-utc-date';
 
-export const getDefaultDate = (
-  year: number = 2020,
-  config?: IConfigUTCDate
-): IRangeForDatePicker => ({
-  start: getUTCDate(new Date(year, 0, 1)),
-  end: getUTCDate(new Date(), config)
+export const getDefaultDate = (year: number = 2020): IRangeForDatePicker => ({
+  start: getUTCDate(new Date(new Date(year, 0, 1).setHours(0, 0, 0, 0))),
+  end: getLastTime(new Date())
 });
 
 export const areDatesEqual = (date1: Date, date2: Date): boolean => {
