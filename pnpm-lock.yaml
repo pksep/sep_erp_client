@@ -24,8 +24,8 @@ importers:
         specifier: ^1.11.0
         version: 1.11.0
       '@sep-erp-server/zod-shared':
-        specifier: 0.0.184
-        version: 0.0.184
+        specifier: 0.0.241
+        version: 0.0.241
       '@vue/eslint-config-airbnb':
         specifier: ^8.0.0
         version: 8.0.0(@typescript-eslint/parser@7.18.0(eslint@8.57.1)(typescript@5.6.3))(eslint-plugin-vue@9.33.0(eslint@8.57.1))(eslint@8.57.1)
@@ -785,8 +785,8 @@ packages:
   '@rushstack/eslint-patch@1.11.0':
     resolution: {integrity: sha512-zxnHvoMQVqewTJr/W4pKjF0bMGiKJv1WX7bSrkl46Hg0QjESbzBROWK0Wg4RphzSOS5Jiy7eFimmM3UgMrMZbQ==}
 
-  '@sep-erp-server/zod-shared@0.0.184':
-    resolution: {integrity: sha512-Q/UMrcJ+GU7tAIY0KKjoib9WYb2NwzS/sMxhZrAeqbO7T3g1tB420uyuR0rOjohZgUbYXOhWpa4m6cLpQjBdrQ==}
+  '@sep-erp-server/zod-shared@0.0.241':
+    resolution: {integrity: sha512-Bcw+lIDI2e7WIhWz7Rhw7FsLntCD4CnP0GbhN3swJPdy0mIZ0gdSt0tuc9X3SHAB57qf9Kx2UXhUS6/Kq7Bdtw==}
 
   '@socket.io/component-emitter@3.1.2':
     resolution: {integrity: sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA==}
@@ -3780,8 +3780,8 @@ packages:
     resolution: {integrity: sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==}
     engines: {node: '>=10'}
 
-  zod@3.25.47:
-    resolution: {integrity: sha512-+f8+agSYoT9niC0VUL60IuXnr81FJeJ27Lf5YPrmcxTWmygcpGBeEuAAovDDEjkyQ36KyqNswwbhISZ1Z7yY+A==}
+  zod@3.25.48:
+    resolution: {integrity: sha512-0X1mz8FtgEIvaxGjdIImYpZEaZMrund9pGXm3M6vM7Reba0e2eI71KPjSCGXBfwKDPwPoywf6waUKc3/tFvX2Q==}
 
 snapshots:
 
@@ -4328,11 +4328,12 @@ snapshots:
 
   '@rushstack/eslint-patch@1.11.0': {}
 
-  '@sep-erp-server/zod-shared@0.0.184':
+  '@sep-erp-server/zod-shared@0.0.241':
     dependencies:
+      '@types/lodash': 4.17.17
       lodash: 4.17.21
       lz-string: 1.5.0
-      zod: 3.25.47
+      zod: 3.25.48
 
   '@socket.io/component-emitter@3.1.2': {}
 
@@ -7870,4 +7871,4 @@ snapshots:
 
   yocto-queue@0.1.0: {}
 
-  zod@3.25.47: {}
+  zod@3.25.48: {}

@@ -241,23 +241,12 @@ const unmount = async (res: IModalInventoryActionDto): Promise<void> => {
         name: res.name
       });
   }
-
-  clearData();
-};
-
-const clearData = () => {
-  state.inventarySubtype = null;
-  state.inventaryType = null;
-  state.typeId = null;
-  state.subTypeId = null;
-  state.parametrs = null;
 };
 
 const unmountsModal = (): void => {
   state.showModalInventary = null;
   state.showModalInventary = false;
   state.isShowConfirm = false;
-  clearData();
 };
 
 const showConfirmRemove = (): void => {

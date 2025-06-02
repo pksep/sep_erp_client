@@ -289,7 +289,7 @@ defineExpose({
 .base-pagination-table__row:hover,
 .base-pagination-table__row.active,
 .base-pagination-table__row.passive {
-  background-color: var(--blue11);
+  background-color: var(--blue21);
 }
 
 .base-pagination-table__row.passive {
