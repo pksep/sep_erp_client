@@ -29,6 +29,7 @@
           <YFilterTag
             class="deficit-detal__filter-tag"
             :options="state.enumDeficit"
+            :multiply="false"
             :selected-values="[stateDeficitDetalTable.selectEnumDeficit]"
             :title="`${$t('deficit.izd.filters.titles.deficit')}:`"
             data-testid="DeficitIzd-Main-Filters-Deficit"
@@ -433,6 +434,10 @@ th {
   overflow: auto;
   grid-area: table;
   background-color: var(--white);
+}
+
+.deficit-detal__table:has(.scroll-wrapper__track_vertical) {
+  padding: 10px 1px 10px 10px;
 }
 
 .deficit-detal__footer {
