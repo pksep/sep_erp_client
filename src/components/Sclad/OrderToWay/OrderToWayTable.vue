@@ -222,11 +222,15 @@ const setAllSelected = (): void => {
 };
 
 const setMaterial = (): void => {
+  // клонируем id чтобы не потерять из-за computed
+  let selected = [];
+  if (selectedIds.value.length) selected = structuredClone(selectedIds.value);
+
   state.orders = getStockOrdersToWay(props.orders);
 
   state.orders = state.orders.map(order => ({
     ...order,
-    isSelected: selectedIds.value.includes(order.id)
+    isSelected: selected.includes(order.id)
   }));
 };
 
