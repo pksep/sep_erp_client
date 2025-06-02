@@ -16,6 +16,7 @@
           <YFilterTag
             class="deficit-izd__filter-tag"
             :options="state.statusWorkings"
+            :multiply="false"
             :selected-values="[state.selectEnumStatus]"
             :title="`${$t('deficit.izd.filters.titles.status')}:`"
             data-testid="DeficitIzd-Main-Filters-Status"
@@ -24,6 +25,7 @@
 
           <YFilterTag
             class="deficit-izd__filter-tag"
+            :multiply="false"
             :options="state.enumDeficit"
             :selected-values="[state.selectEnumDeficit]"
             :title="`${$t('deficit.izd.filters.titles.deficit')}:`"
