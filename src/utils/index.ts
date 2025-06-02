@@ -58,10 +58,23 @@ const getImageString = async (cdnURL: string, img: string): Promise<string> => {
 const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
-const getDefaultDate = (year: number = 2020): IRangeForDatePicker => ({
-  start: new Date(year, 0, 1),
-  end: new Date(new Date().setHours(0, 0, 0, 0))
-});
+const getDefaultDate = (
+  year: number = 2020,
+  endYear?: number
+): IRangeForDatePicker => {
+  const start = new Date(year, 0, 1); // January 1st of the given year
+
+  let end: Date;
+  if (endYear !== undefined) {
+    end = new Date(endYear, 11, 31); // December 31st of the endYear
+    end.setHours(0, 0, 0, 0);
+  } else {
+    end = new Date();
+    end.setHours(0, 0, 0, 0);
+  }
+
+  return { start, end };
+};
 
 const toPascalCase = (input: string): string => {
   return input

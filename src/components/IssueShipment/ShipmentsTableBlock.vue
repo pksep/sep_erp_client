@@ -91,7 +91,7 @@ const state = reactive({
   isClearDisabled: true,
   loader: false,
   status: [statusShipment.order, statusShipment.overbue],
-  rangeToTable: getDefaultDate()
+  rangeToTable: getDefaultDate(2020, 2030)
 });
 
 const shipmentsTableRef = ref(null);
@@ -135,7 +135,7 @@ const shipmentComplit = async (result = false) => {
 
 const clearAllFilters = async () => {
   state.selectedBuyer = null;
-  state.rangeToTable = getDefaultDate();
+  state.rangeToTable = getDefaultDate(2020, 2030);
   state.status = [statusShipment.order, statusShipment.overbue];
   state.isClearDisabled = true;
 };
