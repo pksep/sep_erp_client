@@ -684,6 +684,7 @@ p {
 
   text-decoration: underline;
   text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .modal-shipments-to-ized__block-title {
