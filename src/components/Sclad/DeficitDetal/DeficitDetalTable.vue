@@ -649,6 +649,7 @@ onMounted(() => {
 
 <style scoped>
 .deficit-detal-table {
+  width: 100%;
   color: var(--black3);
 }
 .deficit-detal-table__th:nth-child(1) {

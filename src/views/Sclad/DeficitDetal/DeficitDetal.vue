@@ -37,18 +37,20 @@
           />
         </div>
 
-        <DeficitDetalTable
-          :detals="state.allDetal"
-          class="deficit-detal__table"
-          data-testid="DeficitIzd-Main-Table"
-          @unmount-select="unmountSelect"
-          @unmount-scroll="unmountScroll"
-          @unmount-search="unmountSearch"
-          @unmount-open-description="unmountOpenDescription"
-          @unmount-open-order="unmountOpenOrder"
-          @unmount-open-detal="unmountOpenDetal"
-          @unmount-open-tech-process="unmoutnShowTechProcess"
-        />
+        <div class="deficit-detal__table-wrapper">
+          <DeficitDetalTable
+            :detals="state.allDetal"
+            class="deficit-detal__table"
+            data-testid="DeficitIzd-Main-Table"
+            @unmount-select="unmountSelect"
+            @unmount-scroll="unmountScroll"
+            @unmount-search="unmountSearch"
+            @unmount-open-description="unmountOpenDescription"
+            @unmount-open-order="unmountOpenOrder"
+            @unmount-open-detal="unmountOpenDetal"
+            @unmount-open-tech-process="unmoutnShowTechProcess"
+          />
+        </div>
 
         <div class="deficit-detal__footer" data-testid="DeficitIzd-Main-Footer">
           <YButton
@@ -427,16 +429,20 @@ th {
   grid-area: filter;
 }
 
+.deficit-detal__table-wrapper {
+  width: 100%;
+  padding: 10px;
+  background-color: var(--white);
+  grid-area: table;
+  overflow: auto;
+}
+
 .deficit-detal__table {
   width: 100%;
   height: calc(100vh - 273px);
-  padding: 10px;
-  overflow: auto;
-  grid-area: table;
-  background-color: var(--white);
 }
 
-.deficit-detal__table:has(.scroll-wrapper__track_vertical) {
+.deficit-detal__table-wrapper:has(.scroll-wrapper__track_vertical) {
   padding: 10px 1px 10px 10px;
 }
 
