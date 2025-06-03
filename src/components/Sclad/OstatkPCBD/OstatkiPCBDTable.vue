@@ -232,7 +232,6 @@ onMounted(async () => {
 .ostatkipcbd-table__table {
   margin: 12px;
   margin-top: 0;
-  margin-right: 2px;
   height: calc(100vh - 221px);
 }
 
@@ -294,5 +293,9 @@ td.ostatkipcbd-table__body-center {
   & td.table-yui-kit__td-search {
     border-bottom: 0.5px solid var(--grey13);
   }
+}
+
+.ostatkipcbd-table__table:has(.scroll-wrapper__track_vertical) {
+  margin-right: 3px;
 }
 </style>
