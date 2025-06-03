@@ -265,6 +265,6 @@ th.revision-history-table__th-type {
 }
 
 .revision__history__table-pagination:has(.scroll-wrapper__track_vertical) {
-    margin-right: 0px;
+  margin-right: 0px;
 }
 </style>
