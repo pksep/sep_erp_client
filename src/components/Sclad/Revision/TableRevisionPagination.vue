@@ -116,7 +116,6 @@
               size="small"
               :min="0"
               :model-value="item.quantity"
-              @click.stop
               @update:model-value="(val: number) => (state.tempQuantity = val)"
               @keyup.enter="updateQuantity(item, state.tempQuantity)"
             />
@@ -340,6 +339,7 @@ onMounted(async () => {
 
 .revision__table-pagination {
   height: calc(100vh - 312px);
+  margin-right: 9px;
   --th-vertical-padding: 8px;
   --th-horizontal-padding: 8px;
   & td {
@@ -415,5 +415,9 @@ table {
   & col.revision__table-pagination__col-actual {
     width: 115px;
   }
+}
+
+.revision__table-pagination:has(.scroll-wrapper__track_vertical) {
+  margin-left: 0;
 }
 </style>

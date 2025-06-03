@@ -227,6 +227,7 @@ defineExpose({
 
 .revision__history__table-pagination {
   height: calc(100vh - 312px);
+  margin-right: 9px;
   --th-vertical-padding: 8px;
   --th-horizontal-padding: 8px;
 }
@@ -261,5 +262,9 @@ th.revision-history-table__th-dateTime {
 
 th.revision-history-table__th-type {
   width: 79px;
+}
+
+.revision__history__table-pagination:has(.scroll-wrapper__track_vertical) {
+    margin-right: 0px;
 }
 </style>

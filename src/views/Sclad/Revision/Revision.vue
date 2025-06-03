@@ -115,7 +115,14 @@
   </BasePage>
 </template>
 <script setup lang="ts">
-import { reactive, computed, ref, onBeforeMount, watchEffect } from 'vue';
+import {
+  reactive,
+  computed,
+  ref,
+  onBeforeMount,
+  watchEffect,
+  onMounted
+} from 'vue';
 import { showMessage } from '@/utils/';
 import { useScladStore } from '@/stores/sclad';
 import { useDetalStore } from '@/stores/detal';
@@ -294,6 +301,12 @@ onBeforeMount(async () => {
       name: state.entity.name
     });
   }
+});
+
+onMounted(async () => {
+  state.loader = true;
+  await tableRevisionRef.value.clearAllData();
+  state.loader = false;
 });
 </script>
 
