@@ -220,7 +220,7 @@
                 :model-value="isChecked(shipments.id)"
                 @update:model-value="checkShipments(shipments)"
                 @click.stop
-                :disabled="shipments.status === 'Отгружено'"
+                :disabled="isDisabledStatus(shipments.status)"
               />
             </td>
             <td
@@ -405,7 +405,7 @@
               :width="props.inModal ? '157' : '181'"
               :data-testid="`${props.dataTestid}-Tbody-DateByUrgency${shipments.id}`"
             >
-              <span v-if="props.enableSelecting">{{
+              <span v-if="props.inModal">{{
                 dateToFormat(shipments.date_by_urgency)
               }}</span>
               <UrgencyCalendar
@@ -428,7 +428,8 @@
               :data-testid="`${props.dataTestid}-Tbody-DateShipmentsFakt${shipments.id}`"
             >
               {{
-                shipments.sh_complits?.[0]?.date_shipments_fakt
+                shipments.sh_complits?.[0]?.date_shipments_fakt &&
+                shipments.status === 'Отгружено'
                   ? dateToFormat(shipments.sh_complits[0].date_shipments_fakt)
                   : '-'
               }}
@@ -481,11 +482,12 @@
         :data-testid="`${props.dataTestid}-ModalShipmentComplect`"
       />
       <ModalShipments
-        :key="state.key_modal_shipments"
-        v-if="state.show_modal_shipments"
-        :id_shipments="state.selectedShipment.id"
-        :shipment_sclad="props.isSclad"
+        v-if="state.selectedShipment?.id"
+        :open="state.showModalShipments"
+        :idShipments="state.selectedShipment.id"
+        :shipmentSclad="props.isSclad"
         @unmount_shpment="unmount_shpment"
+        @unmount-close="unmountCloseShipmentModal"
         :data-testid="`${props.dataTestid}-ModalShipment`"
       />
       <ModalAddWaybill
@@ -519,7 +521,7 @@ import {
   IzdType,
   ModelShipments
 } from '@sep-erp-server/zod-shared';
-import ModalShipments from '@/components/IssueShipment/ModalShipments';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalDescription from '@/UI/ModalDescription';
 import ModalAddWaybill from '@/components/Sclad/Complect/ModalAddWaybill';
@@ -553,10 +555,9 @@ const state = reactive({
   openPopover: {},
   select_tr: null,
   description_show: false,
+  disabledStatuses: ['Отгружено', 'Удалено'],
 
   arrShipmentsState: [],
-
-  komplect_generate_key: random(1, 999),
 
   showDescriptionModal: false,
   description: '',
@@ -570,8 +571,8 @@ const state = reactive({
 
   loader: false,
 
-  key_modal_shipments: random(1, 999),
-  show_modal_shipments: false,
+  keyModalShipments: random(1, 999),
+  showModalShipments: false,
   showShipmentComplectModal: false,
   isScrolling: false,
   enumShipments: ['Заказано', 'Удалено', 'Отгружено', 'Просрочено'],
@@ -603,6 +604,9 @@ const state = reactive({
   showModalBuyer: false,
   selectedShipments: []
 });
+
+const isDisabledStatus = (status: string) =>
+  state.disabledStatuses.includes(status);
 
 watch([() => props.range?.start, () => props.range?.end], async () => {
   state.range = props.range;
@@ -698,7 +702,7 @@ const keySearch = async (str: string): Promise<void> => {
 
 const handleActiveShipment = (shipment: ModelShipments): void => {
   if (props.deleteIcon) return;
-  if (props.enableSelecting && shipment.status !== 'Отгружено') {
+  if (props.enableSelecting) {
     checkShipments(shipment);
   } else {
     if (state.activedShipment === shipment) {
@@ -715,9 +719,13 @@ const openShipmentModal = (shipment: ModelShipments): void => {
   if (!props.inModal) {
     state.selectedShipment = shipment;
     state.arrShipmentsState = state.getShipments;
-    state.key_modal_shipments = random(1, 999);
-    state.show_modal_shipments = true;
+    state.keyModalShipments = random(1, 999);
+    state.showModalShipments = true;
   }
+};
+
+const unmountCloseShipmentModal = (): void => {
+  state.showModalShipments = false;
 };
 
 const openDescription = description => {
@@ -840,6 +848,10 @@ const checkShipments = (shipment: ModelShipments) => {
     return;
   }
 
+  if (isDisabledStatus(shipment.status)) {
+    return;
+  }
+
   if (!isChecked(shipment.id)) {
     state.selectedShipments = [...state.selectedShipments, shipment];
   } else {
@@ -853,13 +865,13 @@ const checkShipments = (shipment: ModelShipments) => {
 
 const isDisableCheckedAll = () => {
   return (
-    state.getShipments.filter(sh => sh.status !== 'Отгружено').length === 0
+    state.getShipments.filter(sh => !isDisabledStatus(sh.status)).length === 0
   );
 };
 
 const isCheckedAll = () => {
   const filteredShipmentIds = state.getShipments
-    .filter(sh => sh.status !== 'Отгружено')
+    .filter(sh => !isDisabledStatus(sh.status))
     .map(sh => sh.id)
     .sort();
 
@@ -874,7 +886,7 @@ const isCheckedAll = () => {
 const handleCheckAll = (checked: boolean) => {
   if (checked) {
     state.selectedShipments = state.getShipments.filter(
-      sh => sh.status !== 'Отгружено'
+      sh => !isDisabledStatus(sh.status)
     );
   } else {
     state.selectedShipments = [];

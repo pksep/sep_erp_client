@@ -149,6 +149,10 @@ watch(
 }
 
 .order-filter__settings {
+  padding: 0 10px 0 10px;
+}
+
+.order-filter__settings:has(> .scroll-wrapper .scroll-wrapper__track_vertical) {
   padding: 0 1px 0 10px;
 }
 
