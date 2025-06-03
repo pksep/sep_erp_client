@@ -95,7 +95,8 @@ const materialStore = useMaterialStore();
 const props = withDefaults(defineProps<IMaterialTableListProps>(), {
   defaultInstans: 0,
   dataTestid: 'MaterialTableList',
-  light: false
+  light: false,
+  hiddenIds: () => []
 });
 
 const emits = defineEmits(['set', 'unmountDbClick', 'click']);
@@ -132,7 +133,11 @@ const state = reactive({
 
   allTypeMaterials: computed(() => materialStore.allTypeMaterials),
   allSubTypeMaterial: computed(() => materialStore.allSubTypeMaterial),
-  getAllMaterials: computed(() => materialStore.getAllMaterials),
+  getAllMaterials: computed(() =>
+    materialStore.getAllMaterials.filter(
+      item => !props.hiddenIds.includes(item.id)
+    )
+  ),
   getAllMaterialsCount: computed(() => materialStore.getMaterialCount),
   getMaterialTypesCount: computed(() => materialStore.getMaterialTypesCount),
   getSubtypeMaterialsCount: computed(

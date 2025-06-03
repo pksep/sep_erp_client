@@ -7,6 +7,7 @@ export interface IMaterialTableListProps extends IDataTestidProp {
   defaultInstans?: InstansMaterial;
   noFilter?: boolean;
   light?: boolean;
+  hiddenIds?: number[];
 }
 
 export type TTypeMaterial = 'TYPE' | 'SUBTYPE';

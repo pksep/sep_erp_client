@@ -30,3 +30,7 @@ export interface IModalInventoryEmit {
   (e: 'unmount-close'): void;
   (e: 'unmount-action', data: IModalInventoryActionDto): void;
 }
+
+export interface IInventaryTableListProps extends IDataTestidProp {
+  hiddenIds?: number[];
+}
