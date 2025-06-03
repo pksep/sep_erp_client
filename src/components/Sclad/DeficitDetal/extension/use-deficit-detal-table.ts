@@ -177,6 +177,7 @@ export const useDeficitDetalTable = (options?: {
     fetchProductDeficit,
     callPagination,
     clearPagination,
-    resetFilters
+    resetFilters,
+    allDetal
   };
 };

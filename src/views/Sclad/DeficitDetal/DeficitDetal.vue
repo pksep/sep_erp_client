@@ -53,10 +53,11 @@
         <div class="deficit-detal__footer" data-testid="DeficitIzd-Main-Footer">
           <YButton
             class="deficit-detal__button"
+            :disabled="!isCanPutIntoProduction"
             data-testid="DeficitIzd-Main-Footer-Button-IntoProduction"
             @click="handlePutIntoProduction"
           >
-            Запустить в производство
+            {{ $t('deficit.detal.buttons.putIntoProduction') }}
           </YButton>
         </div>
       </main>
@@ -121,7 +122,7 @@ import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess.vue';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
-import { reactive, computed, onBeforeMount, onBeforeUnmount } from 'vue';
+import { reactive, computed, onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import {
@@ -145,7 +146,8 @@ const {
   fetchProductDeficit,
   callPagination,
   resetFilters,
-  state: stateDeficitDetalTable
+  state: stateDeficitDetalTable,
+  clearPagination
 } = useDeficitDetalTable({
   decorators: {
     fetch: <T extends (...args: any[]) => Promise<any>>(calle: T) => {
@@ -168,11 +170,12 @@ const {
   }
 });
 
+const isCanPutIntoProduction = computed(
+  () => state.toProductionArr.length !== 0
+);
+
 const state = reactive({
   searchString: '',
-  detalIds: [],
-  shipmentId: null,
-  showProductionModal: false,
   isShowStartModal: false,
 
   showDescriptionModal: false,
@@ -180,7 +183,6 @@ const state = reactive({
   parametrs: null,
   description: '',
 
-  selectShipment: [],
   toProductionArr: [],
 
   select_izd: null,
@@ -189,7 +191,6 @@ const state = reactive({
   detalModalKey: random(1, 999),
   parametrs_detal: null as number | null,
 
-  kolvo_all: 0,
   loader: false,
   idForSchipment: null,
   typeForShipment: null,
@@ -229,8 +230,7 @@ const state = reactive({
   allDetal: computed(() => detalStore.allDetal),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitDetal', true)
-  ),
-  isShowShipments: false
+  )
 });
 
 // Выбор дефицита
@@ -245,7 +245,7 @@ const unmountScroll = async (event: Event): Promise<void> => {
 
 // Ввод поиска
 const unmountSearch = async (value: string): Promise<void> => {
-  console.log(value);
+  stateDeficitDetalTable.searchString = value;
 };
 
 // Открытие модального окна примечания
@@ -343,11 +343,17 @@ const changeMyQuantity = (id: number, minusValue: number): void => {
   detalStore.setProductById(item.id, item);
 };
 
-onBeforeMount(async () => {
+onMounted(async () => {
+  /**
+   * очищаем все данные при загрузке страницы, потому что на других страницах
+   * в store могли загрузить не корректные данные и забыть очистить
+   */
+  clearPagination();
   await fetchProductDeficit();
 });
 
-onBeforeUnmount(() => {
+onUnmounted(() => {
+  // сбрасываем фильтры и очищаем данные из store
   resetFilters();
 });
 </script>

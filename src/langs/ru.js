@@ -421,7 +421,7 @@ export default {
           realBalance: 'Реальный остаток...'
         },
         search: {
-          placeholder: 'Поиск по номеру заказа, наименованию'
+          placeholder: 'Поиск по обозначению или наименованию'
         },
         cnc: {
           yes: 'Да',
@@ -445,6 +445,9 @@ export default {
           [statusWorkingsDeficit.notOrder]: 'Не заказано',
           [statusWorkingsDeficit.order]: 'Заказано'
         }
+      },
+      buttons: {
+        putIntoProduction: 'Запустить в производство'
       }
     },
     izd: {

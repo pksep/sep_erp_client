@@ -436,6 +436,9 @@ export default {
           [statusWorkingsDeficit.notOrder]: 'Not ordered',
           [statusWorkingsDeficit.order]: 'Ordered'
         }
+      },
+      buttons: {
+        putIntoProduction: 'Put into production'
       }
     },
     izd: {
