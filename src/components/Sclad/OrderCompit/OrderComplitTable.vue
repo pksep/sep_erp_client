@@ -173,10 +173,9 @@
         :data-testid="`OrderComplit-ModalShComlitUpdate-UpdateModal`"
       />
 
-      <ModalKomplect
+      <ModalShipmentComplect
         v-if="state.isShowComplecationModal"
-        :shipment-id="state.selectedShipment?.id"
-        :shipments="state.selectedShipment"
+        :shipment="state.selectedShipment"
         :key="state.keyComplectation"
         :data-testid="`OrderComplit-ModalKomplect-ComplectationModal${state.selectedShipment?.id}`"
       />
@@ -209,6 +208,7 @@ import { ModelShComplit, ModelShipments } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
 import { onMounted, reactive, watch } from 'vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentComplect.vue';
 
 defineOptions({
   name: 'OrderComplitTable'
