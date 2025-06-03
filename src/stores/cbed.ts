@@ -13,6 +13,7 @@ import {
   IPaginationReturnData,
   IzdType,
   ModelCbed,
+  ModelDocuments,
   RecursiveGraphParentType,
   UpCreateCbedDtoZodType
 } from '@sep-erp-server/zod-shared';
@@ -42,11 +43,13 @@ export const useCbedStore = defineStore('cbed', {
     getOneSelectCbEd: state => state._select_cbed
   },
   actions: {
-    async openDraftsCbed(_id) {
+    async openDraftsCbed(_id: number) {
       const drafts = await Reqi(`api/cbed/drafts/${_id}`);
       return drafts;
     },
-    async createNewCbEd(data: UpCreateCbedDtoZodType) {
+    async createNewCbEd(
+      data: UpCreateCbedDtoZodType
+    ): Promise<ModelCbed | void> {
       const res = await Req(`api/cbed`, {
         method: 'post',
         body: data
@@ -88,7 +91,9 @@ export const useCbedStore = defineStore('cbed', {
       debouncedFetch(data, deleteOlds);
     },
 
-    async getCbedRemains(data: GetRemainsCbedDtoZodType) {
+    async getCbedRemains(
+      data: GetRemainsCbedDtoZodType
+    ): Promise<IPaginationReturnData<ModelCbed>> {
       const res = await Req(`api/cbed/sclad/remains`, {
         method: 'POST',
         headers: {
@@ -101,12 +106,12 @@ export const useCbedStore = defineStore('cbed', {
           listCbedIds: JSON.stringify(data.listCbedIds)
         })
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       this.addAllCbedPagination(result);
       return result;
     },
-    async checkDesignationUniq(designation: string) {
+    async checkDesignationUniq(designation: string): Promise<boolean | number> {
       const res = await Req(`api/cbed/designation/check`, {
         method: 'post',
         headers: {
@@ -120,21 +125,8 @@ export const useCbedStore = defineStore('cbed', {
       const result = await res.json();
       return result;
     },
-    async getAllCbed(data: GetAllCbedData) {
-      const light = data.light || false;
-      const relativeId = data?.relativeId || 0;
-      const attributes = data?.attributes || '[]';
 
-      const res = await Req(
-        `api/cbed/all/${light}/${attributes}/${relativeId}`
-      );
-      if (!res.ok) return false;
-
-      const result = await res.json();
-      this.addAllCbed(result);
-      return result;
-    },
-    async getAllCbedArchive(data: GetArchiveDtoZodType) {
+    async getAllCbedArchive(data: GetArchiveDtoZodType): Promise<ModelCbed[]> {
       const res = await Req(`api/cbed/archive/`, {
         method: 'post',
         headers: {
@@ -143,17 +135,11 @@ export const useCbedStore = defineStore('cbed', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.addAllCbed(result);
       return result;
-    },
-    async getAllCbedDesignation() {
-      const res = await Req(`api/cbed/designation`);
-      if (!res.ok) return false;
-
-      return await res.json();
     },
 
     /**
@@ -162,7 +148,9 @@ export const useCbedStore = defineStore('cbed', {
      * @example {fields: 'documents', id}
      * @returns { documents: [], id }
      */
-    async fetchIncludesCbed(data: GetIncludeCbedDto) {
+    async fetchIncludesCbed(
+      data: GetIncludeCbedDto
+    ): Promise<ModelCbed | null> {
       const res = await Req(`api/cbed/getinclude/${data.id} `, {
         headers: {
           Accept: 'application/json',
@@ -173,7 +161,7 @@ export const useCbedStore = defineStore('cbed', {
           includes: data?.includes || []
         })
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       return result;
@@ -185,28 +173,31 @@ export const useCbedStore = defineStore('cbed', {
      * @example {includes: ['documents'], id}
      * @returns
      */
-    async fetchGetShipmentsAndOrders(id: number) {
+    async fetchGetShipmentsAndOrders(id: number): Promise<ModelCbed | null> {
       const res = await Req(`api/cbed/shipments/${id}`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = res.json();
       return result;
     },
 
-    async getOneCbEdBelongs(id) {
+    async getOneCbEdBelongs(id: number): Promise<ModelCbed> {
       const res = await Req(`api/cbed/belongs/${id}/`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       return result;
     },
-    async attachFileToCbed(data) {
+    async attachFileToCbed(data: {
+      cbed_id: number;
+      file_id: number;
+    }): Promise<ModelDocuments> {
       const res = await Req(`api/cbed/files/${data.cbed_id}/${data.file_id}`);
       if (!res.ok) return false;
       const result = await res.json();
       return result;
     },
 
-    async updateCbed(data: UpCreateCbedDtoZodType) {
+    async updateCbed(data: UpCreateCbedDtoZodType): Promise<ModelCbed | void> {
       const res = await Req(`api/cbed/update`, {
         method: 'post',
         body: data
@@ -219,7 +210,7 @@ export const useCbedStore = defineStore('cbed', {
       this.updateCbedMutation(result);
       return result;
     },
-    async deleteCbedById(id) {
+    async deleteCbedById(id: number): Promise<void> {
       const res = await Req(`api/cbed/${id}`, {
         method: 'delete'
       });
@@ -229,7 +220,7 @@ export const useCbedStore = defineStore('cbed', {
           'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
           'e'
         );
-        return false;
+        return null;
       }
       this.deleteCbedByIdMutation(id);
       showMessage('', 'Файл успешно перенесён в архив', 's');
@@ -239,13 +230,13 @@ export const useCbedStore = defineStore('cbed', {
      * @param {*} id
      * @returns { id: Number, techProcesses: { ..., operations: []} }
      */
-    async getOneCbedTechProcess(id) {
+    async getOneCbedTechProcess(id: number): Promise<ModelCbed> {
       const res = await Req(`api/cbed/tech_by_id_cbed/${id}`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       return result;
     },
-    async getOneCbEdById(data: GetOneCbedDtoZodType) {
+    async getOneCbEdById(data: GetOneCbedDtoZodType): Promise<ModelCbed> {
       const result = await Reqi(`api/cbed/one`, {
         headers: {
           Accept: 'application/json',
@@ -260,30 +251,24 @@ export const useCbedStore = defineStore('cbed', {
       this.setOneCbed(result);
       return result;
     },
-    async getCbEdOperations() {
+    async getCbEdOperations(): Promise<ModelCbed[]> {
       const res = await Req(`api/cbed/operation`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       return result;
     },
-    async getOneCbEdSpetification(data) {
+    async getOneCbEdSpetification(data: {
+      id: number;
+      is_full: boolean;
+    }): Promise<ModelCbed> {
       const res = await Req(
         `api/cbed/one/spetification/${data.id}/${data.is_full}`
       );
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       return result;
-    },
-    /**
-     *  @todo нигде не используется
-     * @date 17.05.2024
-     */
-    async fetchAllCbedOperation() {
-      const res = await Req(`api/cbed/operation`);
-      if (!res.ok) return [];
-      return await res.json();
     },
     /**
      *
@@ -319,7 +304,7 @@ export const useCbedStore = defineStore('cbed', {
      * Получаем все дефицитные позиции для Сборок
      * @returns
      */
-    async fetchDeficit(data: GetDeficitDtoZodType) {
+    async fetchDeficit(data: GetDeficitDtoZodType): Promise<ModelCbed[]> {
       try {
         const result = await Req(`api/cbed/deficits`, {
           method: 'POST',
@@ -330,13 +315,13 @@ export const useCbedStore = defineStore('cbed', {
           body: JSON.stringify(data)
         });
 
-        if (!result.ok) return false;
+        if (!result.ok) return null;
 
         const res = await result.json();
 
         this.addDeficit(res);
 
-        return result;
+        return res;
       } catch (error) {
         // Intentionally ignoring the error
       }

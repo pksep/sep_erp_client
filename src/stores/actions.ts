@@ -38,12 +38,12 @@ export const useActionsStore = defineStore('actions', {
       if (res) this.addActionsPagination(res);
       return res;
     },
-    addActionsPagination(result: TPaginationActions) {
+    addActionsPagination(result: TPaginationActions): void {
       this._actions = this._actions.concat(result.rows);
 
       this._actionsCount = result.rows.length ? result.count : 0;
     },
-    clearAllActions() {
+    clearAllActions(): void {
       this._actions = [];
       this._actionsCount = 0;
     }
