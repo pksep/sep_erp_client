@@ -326,16 +326,19 @@ import { toPascalCase } from '@/utils';
 import { transformToClasses } from '@/utils/translate';
 import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import { useStockOrderStore } from '@/stores/stock-order';
 
 const cbedStore = useCbedStore();
 const authStore = useAuthStore();
 
 const shipmentsStore = useShipmentStore();
+const stockStore = useStockOrderStore();
 
 const state = reactive({
   searchString: '',
   cbedIds: [],
   shipmentIds: [],
+  stockIds: [],
 
   parametrs: null,
   isShowStartModal: false,
@@ -421,14 +424,34 @@ const typeOrderFiltering = (filter: OrderTypeEnum): void => {
   state.filteringType = filter;
 };
 
-const getShipments = async shipmentsId => {
-  state.loader = true;
-  const res = await shipmentsStore.fetchAllIzdToShipments(shipmentsId);
-  state.loader = false;
+const getShipments = async (shipmentsId: number) => {
+   let entityIds = [];
 
-  res.cbedIds = res.cbeds.map(cbed => cbed?.id).filter(Boolean);
-  res.detalIds = res.detals.map(detal => detal?.id).filter(Boolean);
-  return res;
+  if (state.filteringType === OrderTypeEnum.buyer) {
+    state.loader = true;
+    const res = await shipmentsStore.fetchAllIzdToShipments(shipmentsId);
+    state.loader = false;
+
+    res.cbedIds = res.cbeds.map(cbed => cbed?.id).filter(Boolean);
+
+    entityIds = res.cbedIds
+  } else if (state.filteringType === OrderTypeEnum.sclad) {
+    entityIds = stockStore.getStockOrders
+      .filter(
+        stock =>
+          state.stockIds.includes(stock.id) &&
+          stock.items.some(item => item.product_id)
+      )
+      .flatMap(stock => stock.items.map(item => item.cbed_id));
+
+    entityIds = entityIds.flat();
+
+    if (state.stockIds.length && !entityIds.length) {
+      clearData();
+      return [];
+    }
+  }
+  return entityIds;
 };
 
 const orderFiltering = async (ids: number[]): Promise<void> => {
@@ -436,8 +459,8 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
   state.loader = true;
   state.cbedIds = [];
   for (const id of state.shipmentIds) {
-    const res = await getShipments(id);
-    state.cbedIds = [...state.cbedIds, ...res.cbedIds];
+    const ids = await getShipments(id);
+    state.cbedIds = [...state.cbedIds, ...ids];
   }
   clearData();
   await fetchDeficit();
