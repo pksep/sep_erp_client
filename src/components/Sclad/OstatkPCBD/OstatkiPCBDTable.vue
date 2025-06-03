@@ -7,6 +7,7 @@
     <YTableNew
       class="ostatkipcbd-table__table"
       @unmount-scroll="callPagination"
+      is-show-vertical-scroll
       :data-testid="`${props.dataTestid}-Table`"
     >
       <template #head>

@@ -2,7 +2,7 @@
   <YModal
     class="modal-right right-menu-modal"
     v-bind="props"
-    @close="$emit('unmount-close')"
+    @close="closeModal"
   >
     <div class="modal-right__content" :class="classContent">
       <div class="modal-right__main" :class="classMain">
@@ -99,6 +99,8 @@ onMounted(() => {
 
 .modal-right__content_with-bottom {
   height: 100%;
+
+  gap: 30px;
 }
 
 .modal-right__main {

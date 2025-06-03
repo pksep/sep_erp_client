@@ -242,9 +242,9 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/ordertoway',
-    name: 'Заказано / в пути',
+    name: 'ordertoway',
     component: OrderToWay,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Заказано/в пути' }
   },
   {
     path: '/issuetopull',

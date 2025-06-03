@@ -28,7 +28,8 @@ export const useDeficitIzdTable = (options?: {
     isScrolling: boolean;
     selectEnumDeficit: enumDeficit;
     selectEnumStatus: statusWorkingsDeficit;
-    entityIds: number[];
+    stockIds: number[];
+    shipmentsIds: number[];
     searchString: string;
     page: number;
     typeEntity: OrderTypeEnum;
@@ -38,7 +39,8 @@ export const useDeficitIzdTable = (options?: {
     searchString: '',
     selectEnumDeficit: enumDeficit.all,
     selectEnumStatus: statusWorkingsDeficit.all,
-    entityIds: [],
+    shipmentsIds: [],
+    stockIds: [],
     typeEntity: OrderTypeEnum.buyer
   });
 
@@ -50,7 +52,8 @@ export const useDeficitIzdTable = (options?: {
       () => state.typeEntity,
       () => state.selectEnumDeficit,
       () => state.selectEnumStatus,
-      () => state.entityIds
+      () => state.stockIds,
+      () => state.shipmentsIds
     ],
     async () => {
       clearPagination();
@@ -62,7 +65,8 @@ export const useDeficitIzdTable = (options?: {
     () => state.typeEntity,
     async () => {
       clearPagination();
-      state.entityIds = [];
+      state.shipmentsIds = [];
+      state.stockIds = [];
       await fetchProductDeficit();
     }
   );
@@ -76,28 +80,23 @@ export const useDeficitIzdTable = (options?: {
         productIds = shipmentStore.getShipments
           .filter(
             shipment =>
-              state.entityIds.includes(shipment.id) && shipment.product
+              state.shipmentsIds.includes(shipment.id) && shipment.product
           )
           .map(shipment => shipment.product.id);
 
-        shipmentsIds = state.entityIds;
+        shipmentsIds = state.shipmentsIds;
       } else if (state.typeEntity === OrderTypeEnum.sclad) {
         productIds = stockStore.getStockOrders
           .filter(
             stock =>
-              state.entityIds.includes(stock.id) &&
+              state.stockIds.includes(stock.id) &&
               stock.items.some(item => item.product_id)
           )
-          .map(stock => {
-            const items = stock.items;
-
-            const ids = items.map(item => item.product_id);
-            return ids;
-          });
+          .flatMap(stock => stock.items.map(item => item.product_id));
 
         productIds = productIds.flat();
 
-        if (state.entityIds.length && !productIds.length) {
+        if (state.stockIds.length && !productIds.length) {
           clearPagination();
           return null;
         }
@@ -167,7 +166,8 @@ export const useDeficitIzdTable = (options?: {
     state.searchString = '';
     state.selectEnumDeficit = enumDeficit.all;
     state.selectEnumStatus = statusWorkingsDeficit.all;
-    state.entityIds = [];
+    state.shipmentsIds = [];
+    state.stockIds = [];
   };
 
   return {

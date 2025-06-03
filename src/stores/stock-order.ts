@@ -1,5 +1,12 @@
+import { IStockOrderWithItems } from '@/stores/interfaces/stock-order';
 import Req, { Reqi } from '@/utils/req';
-import { differencesShipments } from '@sep-erp-server/zod-shared';
+import {
+  differencesShipments,
+  GetStockOrderPaginationDto,
+  IResponseRowsPagination,
+  GetOneStockOrderDto,
+  ModelStockOrder
+} from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 const defaultState = {
@@ -42,7 +49,9 @@ export const useStockOrderStore = defineStore('stock-order', {
       const result = await res.json();
       this.addAllStockOrdersPagination(result);
     },
-    async fetchAllStockOrdersToWayPagination(data) {
+    async fetchAllStockOrdersToWayPagination(
+      data: GetStockOrderPaginationDto
+    ): Promise<IResponseRowsPagination<ModelStockOrder> | null> {
       const res = await Req(`api/stock-order/order/pagination`, {
         method: 'post',
         headers: {
@@ -51,10 +60,12 @@ export const useStockOrderStore = defineStore('stock-order', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.addAllStockOrdersPagination(result);
+
+      return result;
     },
     async fetchAllStockOrdersPagination({
       archive = false,
@@ -122,8 +133,17 @@ export const useStockOrderStore = defineStore('stock-order', {
       if (!res.ok) return false;
       return true;
     },
-    async fetchOneStockOrder(_id: number, light = false) {
-      return await Reqi(`api/stock-order/one/${light}/${_id}`);
+    async fetchOneStockOrder(
+      dto: GetOneStockOrderDto
+    ): Promise<IStockOrderWithItems | null> {
+      return await Reqi(`api/stock-order/one/`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'post',
+        body: JSON.stringify(dto)
+      });
     },
     /**
      *
@@ -166,6 +186,23 @@ export const useStockOrderStore = defineStore('stock-order', {
         body: JSON.stringify(data)
       });
     },
+
+    async fetchUpdateStockOrder(
+      id: number,
+      data: {
+        description: string;
+      }
+    ): Promise<ModelStockOrder | null> {
+      return await Reqi(`api/stock-order/update/${id}`, {
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        method: 'PUT',
+        body: JSON.stringify(data)
+      });
+    },
+
     clearStockOrders() {
       this._stockOrdersCount = 0;
       this._stockOrders = [];
