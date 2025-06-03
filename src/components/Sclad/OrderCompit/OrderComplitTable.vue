@@ -192,7 +192,6 @@
 
 <script setup lang="ts">
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import ModalKomplect from '@/components/IssueShipment/ModalKomplect.vue';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import useOrderComplitTable from '@/components/Sclad/OrderCompit/extensions/use-order-complit-table';
 import {
