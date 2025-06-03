@@ -1,5 +1,9 @@
 import Req, { Reqi } from '@/utils/req';
-import { CreateMetaloworkingDtoZodType } from '@sep-erp-server/zod-shared';
+import {
+  CreateMetaloworkingDtoZodType,
+  IPaginationReturnData,
+  ModelWaybill
+} from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useWaybillsStore = defineStore('waybills', {
@@ -14,13 +18,15 @@ export const useWaybillsStore = defineStore('waybills', {
     getAllWaybillsCount: state => state._waybillsCount
   },
   actions: {
-    async fetchPushWaybillCreate(data: CreateMetaloworkingDtoZodType) {
+    async fetchPushWaybillCreate(
+      data: CreateMetaloworkingDtoZodType
+    ): Promise<ModelWaybill> {
       try {
         const result = await Reqi(`api/waybill/create`, {
           method: 'POST',
           body: data
         });
-        if (!result) return false;
+        if (!result) return null;
 
         const waybill = await this.fetchWaybillById(result.id);
         this._waybills.unshift(waybill);
@@ -30,7 +36,7 @@ export const useWaybillsStore = defineStore('waybills', {
       }
     },
 
-    async fetchWaybill(data) {
+    async fetchWaybill(data): Promise<IPaginationReturnData<ModelWaybill>> {
       const res = await Req(`api/waybill/pagination`, {
         headers: {
           Accept: 'application/json',
@@ -50,11 +56,14 @@ export const useWaybillsStore = defineStore('waybills', {
       this.setAllWaybill(result);
       return result;
     },
-    async fetchWaybillById(waybill_id: number) {
+    async fetchWaybillById(waybill_id: number): Promise<ModelWaybill> {
       const result = await Reqi(`api/waybill/${waybill_id}`);
       return result;
     },
-    async getWaybillByStockOrder({ stock_order_id, stock_type }) {
+    async getWaybillByStockOrder({
+      stock_order_id,
+      stock_type
+    }): Promise<ModelWaybill[]> {
       const res = await Reqi(
         `api/waybill/getByStockOrder/${stock_order_id}/${stock_type}`
       );

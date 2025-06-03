@@ -5,7 +5,11 @@ import {
   GetStockOrderPaginationDto,
   IResponseRowsPagination,
   GetOneStockOrderDto,
-  ModelStockOrder
+  ModelStockOrder,
+  AllStockOrderPaginationDtoZodType,
+  CreateStockOrderDtoZodType,
+  ModelStockOrderItem,
+  UpdateStockOrderItemDtoZodType
 } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
@@ -30,12 +34,14 @@ export const useStockOrderStore = defineStore('stock-order', {
     getStockOrdersCount: state => state._stockOrdersCount
   },
   actions: {
-    async fetchAllStockOrders(archive = false) {
+    async fetchAllStockOrders(archive = false): Promise<void> {
       const res = await Reqi(`api/stock-order/all/${archive}`);
 
       if (res) this.addAllStockOrders(res);
     },
-    async fetchAllStockOrdersWithPagination(data) {
+    async fetchAllStockOrdersWithPagination(
+      data: AllStockOrderPaginationDtoZodType
+    ): Promise<void> {
       const res = await Req(`api/stock-order/pagination`, {
         method: 'post',
         headers: {
@@ -44,7 +50,7 @@ export const useStockOrderStore = defineStore('stock-order', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.addAllStockOrdersPagination(result);
@@ -72,7 +78,7 @@ export const useStockOrderStore = defineStore('stock-order', {
       currentPage,
       searchString,
       modelsInclude
-    }) {
+    }): Promise<void> {
       const res = await Req(`api/stock-order/pagination/${archive}`, {
         method: 'post',
         headers: {
@@ -85,7 +91,7 @@ export const useStockOrderStore = defineStore('stock-order', {
           searchString
         })
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.addAllStockOrders(result);
@@ -97,7 +103,7 @@ export const useStockOrderStore = defineStore('stock-order', {
       const result = await res.json();
       return result;
     },
-    async fetchBannedStockOrder(_id) {
+    async fetchBannedStockOrder(_id: number): Promise<ModelStockOrder> {
       return await Reqi(`api/stock-order/banned/${_id}`, {
         method: 'delete'
       });
@@ -120,7 +126,9 @@ export const useStockOrderStore = defineStore('stock-order', {
      * }
      * @returns
      */
-    async fetchCreateStockOrder(data) {
+    async fetchCreateStockOrder(
+      data: CreateStockOrderDtoZodType
+    ): Promise<boolean> {
       const res = await Req(`api/stock-order/`, {
         headers: {
           Accept: 'application/json',
@@ -153,30 +161,35 @@ export const useStockOrderStore = defineStore('stock-order', {
      * }
      * @returns
      */
-    async fetchStockOrderByObject({ id_object, type_object }) {
+    async fetchStockOrderByObject({
+      id_object,
+      type_object
+    }): Promise<ModelStockOrderItem[]> {
       const res = await Req(
         `api/stock-order/by_obj_id/${id_object}/${type_object}`
       );
-      if (!res.ok) return false;
+      if (!res.ok) return [];
 
       const result = await res.json();
       return result;
     },
-    async fetchStockOrderItemDelete(id_item) {
+    async fetchStockOrderItemDelete(id_item: number): Promise<boolean> {
       const res = await Req(`api/stock-order/items/${id_item}`, {
         method: 'delete'
       });
       if (!res) return false;
       return true;
     },
-    async getOneStockOrderItem(id_item: number) {
+    async getOneStockOrderItem(id_item: number): Promise<ModelStockOrderItem> {
       const res = await Req(`api/stock-order/item/${id_item}`);
-      if (!res) return false;
+      if (!res) return null;
       const result = res.json();
       return result;
     },
 
-    async fetchUpdateStockOrderItem(data) {
+    async fetchUpdateStockOrderItem(
+      data: UpdateStockOrderItemDtoZodType
+    ): Promise<ModelStockOrderItem> {
       return await Reqi(`api/stock-order/items`, {
         headers: {
           Accept: 'application/json',

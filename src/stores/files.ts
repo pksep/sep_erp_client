@@ -1,10 +1,10 @@
-import { IFile } from '@/stores/interfaces/files';
 import Req from '@/utils/req';
 import { defineStore } from 'pinia';
 import { debounce } from 'lodash';
 import {
   ChangeTypeDtoType,
   CreateArrDocumentsDtoType,
+  ModelDocuments,
   QueryPaginationDtoType,
   SetDetalForDocumentDtoType,
   UpdateDocumentDtoType
@@ -24,7 +24,7 @@ export const useFilesStore = defineStore('files', {
     getOneSelectedFile: state => state._oneSelectedFile
   },
   actions: {
-    async _fetchFilesByParams(data: QueryPaginationDtoType) {
+    async _fetchFilesByParams(data: QueryPaginationDtoType): Promise<boolean> {
       const res = await Req(`api/documents/param`, {
         method: 'POST',
         headers: {
@@ -50,13 +50,13 @@ export const useFilesStore = defineStore('files', {
       debouncedFetch(data, deleteOlds);
     },
 
-    async fetchAvaChange(id) {
+    async fetchAvaChange(id: number) {
       const res = await Req(`api/documents/avachanges/${id}`);
       if (!res.ok) return false;
       return true;
     },
 
-    async checkNameUniq(name: string) {
+    async checkNameUniq(name: string): Promise<number | boolean> {
       const res = await Req(`api/documents/name/check`, {
         method: 'post',
         headers: {
@@ -70,7 +70,9 @@ export const useFilesStore = defineStore('files', {
       return await res.json();
     },
 
-    async pushDocuments(data: CreateArrDocumentsDtoType): Promise<IFile[]> {
+    async pushDocuments(
+      data: CreateArrDocumentsDtoType
+    ): Promise<ModelDocuments[]> {
       const res = await Req(`api/documents/add`, {
         method: 'post',
         body: data
@@ -98,11 +100,11 @@ export const useFilesStore = defineStore('files', {
       return { type: 's', message: 'Файл возвращен из архива' };
     },
 
-    async fetchFileById(id: number, light = false) {
+    async fetchFileById(id: number, light = false): Promise<ModelDocuments> {
       const res = await Req(`api/documents/${id}/${light}`);
 
       const result = await res.json();
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       this.setOneSelectedFile(result);
       return result;
     },
@@ -126,7 +128,7 @@ export const useFilesStore = defineStore('files', {
       return { type: 's', message: 'Тип успешно изменен' };
     },
 
-    async updateDataFile(data: UpdateDocumentDtoType) {
+    async updateDataFile(data: UpdateDocumentDtoType): Promise<ModelDocuments> {
       const res = await Req(`api/documents/update`, {
         method: 'post',
         headers: {
@@ -136,7 +138,7 @@ export const useFilesStore = defineStore('files', {
         body: JSON.stringify(data)
       });
 
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const updatedFile = await res.json();
 
       const index = this._filesByParams.findIndex(
@@ -148,7 +150,7 @@ export const useFilesStore = defineStore('files', {
       return updatedFile;
     },
 
-    async setDetalForFile(data: SetDetalForDocumentDtoType) {
+    async setDetalForFile(data: SetDetalForDocumentDtoType): Promise<void> {
       await Req(`api/documents/setdetal/`, {
         headers: {
           'Content-Type': 'application/json'

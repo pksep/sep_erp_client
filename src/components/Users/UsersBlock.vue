@@ -357,7 +357,6 @@ import { TMarkResultFetch } from '@/extensions/interface/interface';
 import useCalendar from '@/extensions/use-calendar';
 import useMarkTable from '@/extensions/use-mark-table';
 import useUsersForm from '@/components/Users/extensions/use-users-form';
-import { IFile } from '@/stores/interfaces/files';
 import { useRolesStore } from '@/stores/roles';
 import Loader from '@/UI/Loader';
 import { showMessage } from '@/utils';
@@ -367,6 +366,7 @@ import PATH_TO_SERVER from '@/utils/path';
 import {
   ActionEntityTypes,
   EnumRequisitesUserType,
+  ModelDocuments,
   ModelRole,
   photoPreloadUrl,
   RequisiteUserZodType
@@ -518,15 +518,15 @@ const choosedFileIds = computed(() => state.choosenFiles.map(file => file.id));
 
 const state = reactive<{
   loader: boolean;
-  files: IFile[];
+  files: ModelDocuments[];
   loadedFiles: File[];
   roles: ModelRole[];
   imageFile: File | null;
   imageSrc: string;
   unstagesFiles: {
     avatar: File | null;
-    existing: IFile[];
-    delete: IFile[];
+    existing: ModelDocuments[];
+    delete: ModelDocuments[];
   };
   inputMessage: string;
   choosenFiles: IUsersFile[];
@@ -613,7 +613,7 @@ const unmountsChooseFile = (files: FileList | null): void => {
   }
 };
 
-const unmountsAddedFile = async (value: IFile[]): Promise<void> => {
+const unmountsAddedFile = async (value: ModelDocuments[]): Promise<void> => {
   value.forEach(file => state.files.push(file));
 };
 
@@ -621,7 +621,7 @@ const unmountsChangeChooseFiles = (ids: number[]): void => {
   setChoosedFiles(ids);
 };
 
-const unmountsChangeBaseFile = (value: IFile[]): void => {
+const unmountsChangeBaseFile = (value: ModelDocuments[]): void => {
   state.files = value;
 };
 

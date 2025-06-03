@@ -25,9 +25,9 @@ export const useRolesStore = defineStore('roles', {
       this.updateRoles(result);
       return result;
     },
-    async getRoleByPk(id: number) {
+    async getRoleByPk(id: number): Promise<ModelRole[]> {
       const res = await Req(`api/roles/one/${id}`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       return result;
     },

@@ -9,7 +9,6 @@ import {
   ModelMarks,
   UpdateMarkDto
 } from '@sep-erp-server/zod-shared';
-import { IGetResultWorksPagination } from './interfaces/mark/result-work.interface';
 import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
 
 export const useMarkStore = defineStore('mark', {
@@ -42,7 +41,7 @@ export const useMarkStore = defineStore('mark', {
     },
     async fetchResultWorkMarks(
       data: GetResultWorkingPaginationDto
-    ): Promise<IPaginationReturnData<IGetResultWorksPagination> | null> {
+    ): Promise<IPaginationReturnData<ModelMarks> | null> {
       const res = await Reqi(`api/marks/resultworks/`, {
         method: 'POST',
         headers: {
@@ -63,14 +62,16 @@ export const useMarkStore = defineStore('mark', {
      * @param {*} _id
      * @returns
      */
-    async fetchMarksByOperation(_id) {
+    async fetchMarksByOperation(_id: number): Promise<ModelMarks[]> {
       const res = await Req(`api/marks/marks/byoperation/${_id}`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       return result;
     },
-    async fetchCreateMarks(data: CreateMarkDto & { date_build: Date }) {
+    async fetchCreateMarks(
+      data: CreateMarkDto & { date_build: Date }
+    ): Promise<ModelMarks> {
       const res = await Req(`api/marks/mark`, {
         method: 'post',
         headers: {
@@ -80,7 +81,7 @@ export const useMarkStore = defineStore('mark', {
         body: JSON.stringify(data)
       });
       if (res.ok) return await res.json();
-      return false;
+      return null;
     },
     async fetchOneMark(id: number, isIncludeBan = false) {
       const res = await Req(`api/marks/mark/${isIncludeBan}/${id}`);
@@ -88,7 +89,7 @@ export const useMarkStore = defineStore('mark', {
       const result = await res.json();
       return result;
     },
-    async fetchUpdateMarks(data: UpdateMarkDto) {
+    async fetchUpdateMarks(data: UpdateMarkDto): Promise<ModelMarks> {
       const res = await Req(`api/marks/mark`, {
         method: 'put',
         headers: {
@@ -98,9 +99,9 @@ export const useMarkStore = defineStore('mark', {
         body: JSON.stringify({ ...data })
       });
       if (res.ok) return await res.json();
-      return false;
+      return null;
     },
-    async fetchBanMarks(id) {
+    async fetchBanMarks(id: number): Promise<ModelMarks> {
       const res = await Reqi(`api/marks/delete/mark/${id}`, {
         method: 'DELETE',
         headers: {
@@ -108,7 +109,7 @@ export const useMarkStore = defineStore('mark', {
         }
       });
       if (res) return await res;
-      return false;
+      return null;
     },
     clearMarksData() {
       this._marks = [];

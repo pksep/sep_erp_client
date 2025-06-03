@@ -1,6 +1,5 @@
 import { IModalHistoryActionName } from '@/components/Editor/interfaces/interfaces';
 import { TUserFormErrorClass } from '@/extensions/interface/interface';
-import { IFile } from '@/stores/interfaces/files';
 import { IMarkResult } from '@/stores/interfaces/mark/interfaces';
 import { IFullUser, IUserData } from '@/stores/interfaces/users';
 import { IYModal } from '@/UI/interfaces/interfaces';
@@ -8,6 +7,7 @@ import type { IDataTestidProp } from '@/utils/types/types';
 import {
   ActionEntityTypes,
   EnumRequisitesUserType,
+  ModelDocuments,
   RequisiteUserZodType
 } from '@sep-erp-server/zod-shared';
 import { IRangeForDatePicker, OptionsObject } from 'sep-yui';
@@ -62,7 +62,7 @@ export interface IUsersBlockProps {
 
 export interface IUsersBlockFiles {
   filebase?: number[];
-  deleteFiles?: IFile[] | null;
+  deleteFiles?: ModelDocuments[] | null;
   avatar?: File | null;
 }
 
@@ -101,7 +101,7 @@ export interface IUsersFileTableEmit {
 }
 
 export interface IModalBaseFilesEmit {
-  (e: 'unmount', files: IFile[]): void;
+  (e: 'unmount', files: ModelDocuments[]): void;
   (e: 'unmount-close'): void;
 }
 

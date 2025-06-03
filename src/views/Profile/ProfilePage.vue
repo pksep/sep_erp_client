@@ -25,11 +25,11 @@ import {
 import UsersBlock from '@/components/Users/UsersBlock.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useFilesStore } from '@/stores/files';
-import { IFile } from '@/stores/interfaces/files';
 import { IUserData } from '@/stores/interfaces/users';
 import { useUsersStore } from '@/stores/users';
 import { showMessage } from '@/utils';
 import getFormData from '@/utils/formData/get-form-data';
+import { ModelDocuments } from '@sep-erp-server/zod-shared';
 import { computed, onMounted, reactive } from 'vue';
 import { useRoute } from 'vue-router';
 
@@ -144,12 +144,12 @@ const unmountsSaveUser = async (
     state.loader = false;
   }
 };
-const saveFiles = async (formData: FormData): Promise<IFile[]> => {
+const saveFiles = async (formData: FormData): Promise<ModelDocuments[]> => {
   const res = await filesStore.pushDocuments(formData);
   return res;
 };
 
-const deleteFiles = async (files: IFile[]): Promise<void> => {
+const deleteFiles = async (files: ModelDocuments[]): Promise<void> => {
   const requests = [];
   files.forEach(file => {
     requests.push(userStore.removeFileToUser(state.id, file.id));

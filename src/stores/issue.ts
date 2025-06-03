@@ -1,4 +1,5 @@
 import Req from '@/utils/req';
+import { ModelIssue, UpCreateIssueDtoType } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
 export const useIssueStore = defineStore('issue', {
@@ -20,41 +21,47 @@ export const useIssueStore = defineStore('issue', {
     getMyController: state => state._myController
   },
   actions: {
-    async createIssue(data) {
+    async createIssue(data: {
+      data: UpCreateIssueDtoType;
+      user_id: number;
+    }): Promise<ModelIssue> {
       const res = await Req(`api/issue`, {
         method: 'post',
         body: data.data
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       this.pushNewIssue(result);
       this.issueTypesMutation(data.user_id);
       return result;
     },
-    async updateIssue(data) {
+    async updateIssue(data: {
+      data: UpCreateIssueDtoType;
+      user_id: number;
+    }): Promise<ModelIssue> {
       const res = await Req(`api/issue`, {
         method: 'PUT',
         body: data.data
       });
 
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       this.updateIssueMutation(result);
       this.issueTypesMutation(data.user_id);
       return result;
     },
-    async fetchIssueList(userId) {
+    async fetchIssueList(userId: number): Promise<ModelIssue> {
       const res = await Req(`api/issue`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       this.addAllIssues(result);
       this.issueTypesMutation(userId);
       return result;
     },
 
-    async getOneIssue(issueId: number) {
+    async getOneIssue(issueId: number): Promise<ModelIssue> {
       const res = await Req(`api/issue/${issueId}`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       return result;
     },

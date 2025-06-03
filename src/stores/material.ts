@@ -7,6 +7,11 @@ import {
   GetMaterialsPaginateDtoZodType,
   GetMaterialsProviderPaginateDtoZodType,
   IGetArchiveEntities,
+  IPaginationReturnData,
+  ModelDocuments,
+  ModelMaterial,
+  ModelSubtypeMaterial,
+  ModelTypeMaterial,
   UpCreateTypeMaterialDtoZodType
 } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
@@ -62,7 +67,7 @@ export const useMaterialStore = defineStore('material', {
     getLinkId: state => state._linkId
   },
   actions: {
-    async checkNameUniq(name: string) {
+    async checkNameUniq(name: string): Promise<number> {
       const res = await Req(`api/material/name/check`, {
         method: 'post',
         headers: {
@@ -76,7 +81,7 @@ export const useMaterialStore = defineStore('material', {
       const result = await res.json();
       return result;
     },
-    async getAllTypeMaterial() {
+    async getAllTypeMaterial(): Promise<ModelTypeMaterial> {
       const res = await Req(`api/material/type-material`);
       const result = await res.json();
 
@@ -114,7 +119,7 @@ export const useMaterialStore = defineStore('material', {
         subTypeId: number;
         typeId: number;
       }
-    ) {
+    ): Promise<IPaginationReturnData<ModelTypeMaterial>> {
       data.subtypeMaterialId = data.subTypeId;
       data.typeMaterialId = data.typeId;
       delete data.subTypeId;
@@ -136,14 +141,16 @@ export const useMaterialStore = defineStore('material', {
       }
       return result;
     },
-    async getOneTypeMaterial(_id) {
+    async getOneTypeMaterial(_id: number): Promise<ModelTypeMaterial> {
       const res = await Req(`api/material/materials/one/${_id}`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
 
       return result;
     },
-    async getAllSubtypeMaterial(instans = 'all') {
+    async getAllSubtypeMaterial(
+      instans = 'all'
+    ): Promise<ModelSubtypeMaterial> {
       const res = await Req(`api/material/subtype-material/${instans}`);
       const result = await res.json();
 
@@ -168,7 +175,7 @@ export const useMaterialStore = defineStore('material', {
         subTypeId: number;
         typeId: number;
       }
-    ) {
+    ): Promise<IPaginationReturnData<ModelSubtypeMaterial>> {
       data.subtypeMaterialId = data.subTypeId;
       data.typeMaterialId = data.typeId;
       delete data.subTypeId;
@@ -189,7 +196,9 @@ export const useMaterialStore = defineStore('material', {
       }
       return result;
     },
-    async createMaterialType(materialTypes: UpCreateTypeMaterialDtoZodType) {
+    async createMaterialType(
+      materialTypes: UpCreateTypeMaterialDtoZodType
+    ): Promise<void> {
       const res = await Req(`api/material/type-material`, {
         method: 'post',
         headers: {
@@ -205,7 +214,9 @@ export const useMaterialStore = defineStore('material', {
 
       this.addTypeMaterial(result);
     },
-    async createSubType(subtype: CreateSubtypeMaterialDtoZodType) {
+    async createSubType(
+      subtype: CreateSubtypeMaterialDtoZodType
+    ): Promise<void> {
       const res = await Req(`api/material/subtype`, {
         method: 'post',
         headers: {
@@ -223,15 +234,17 @@ export const useMaterialStore = defineStore('material', {
 
       this.pushNewSubtype(result);
     },
-    async removeMaterialType(id) {
+    async removeMaterialType(id: number): Promise<void> {
       const res = await Req(`api/material/type-material/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       this.deleteMaterialType(id);
     },
-    async updateTypeMaterial(typeMaterial: UpCreateTypeMaterialDtoZodType) {
+    async updateTypeMaterial(
+      typeMaterial: UpCreateTypeMaterialDtoZodType
+    ): Promise<void> {
       const res = await Req(`api/material/type-material/update`, {
         method: 'post',
         headers: {
@@ -249,7 +262,7 @@ export const useMaterialStore = defineStore('material', {
       this.pushNewMaterialType(result);
     },
     async updateSubtypeMaterial(
-      materialSubtype: CreateSubtypeMaterialDtoZodType
+      materialSubtype: CreateSubtypeMaterialDtoZodType & { parentId: number }
     ) {
       const res = await Req(`api/material/subtype/update`, {
         method: 'post',
@@ -271,38 +284,40 @@ export const useMaterialStore = defineStore('material', {
         subtypeMatId: materialSubtype.parentId
       });
     },
-    async deleteSubtype(id) {
+    async deleteSubtype(id: number): Promise<void> {
       const res = await Req(`api/material/subtype/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       this.deleteSubtypeMaterial(id);
     },
-    async getOneSubType(id) {
+    async getOneSubType(id: number): Promise<ModelSubtypeMaterial> {
       const result = await Reqi(`api/material/typematerialid/${id}`);
-      if (!result) return false;
+      if (!result) return null;
 
       this.setOneTypeMaterialMytation(result);
       this.addOneSubtypeMaterialType(result);
       return result;
     },
-    async createNewMaterial(data: CreateMaterialDtoZodType) {
+    async createNewMaterial(
+      data: CreateMaterialDtoZodType
+    ): Promise<ModelMaterial> {
       const res = await Req(`api/material/material/`, {
         method: 'post',
         body: data
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       return await res.json();
     },
-    async removeMaterial(id) {
+    async removeMaterial(id: number): Promise<void> {
       const res = await Req(`api/material/material/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       this.getAllTypeMaterial();
     },
-    async bannedMaterial(id) {
+    async bannedMaterial(id: number): Promise<boolean> {
       const res = await Req(`api/material/ban/${id}`, {
         method: 'delete'
       });
@@ -317,11 +332,14 @@ export const useMaterialStore = defineStore('material', {
      * @param {id: Number, light: true || false} data
      * @returns
      */
-    async fetchGetOneMaterial(data: { id: number; light: boolean }) {
+    async fetchGetOneMaterial(data: {
+      id: number;
+      light: boolean;
+    }): Promise<ModelMaterial> {
       const res = await Req(
         `api/material/material/get/${data.id}/${data.light}`
       );
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.addOneMaterial(result);
@@ -332,9 +350,9 @@ export const useMaterialStore = defineStore('material', {
      * лучше использовать fetchGetAllMaterialsPagination
      * @date 16.05.2024
      */
-    async fetchGetAllMaterials() {
+    async fetchGetAllMaterials(): Promise<ModelMaterial[]> {
       const res = await Req(`api/material/material`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       this.pushAllMaterials(result);
       return result;
@@ -358,7 +376,7 @@ export const useMaterialStore = defineStore('material', {
         subTypeId: number;
         typeId: number;
       }
-    ) {
+    ): Promise<IPaginationReturnData<ModelMaterial>> {
       data.subtypeMaterialId = data.subTypeId;
       data.typeMaterialId = data.typeId;
       delete data.subTypeId;
@@ -371,7 +389,7 @@ export const useMaterialStore = defineStore('material', {
           'Content-Type': 'application/json'
         }
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       if (data.page === 0) {
         this.setAllMaterialsPagination(result);
@@ -384,7 +402,7 @@ export const useMaterialStore = defineStore('material', {
 
     async fetchGetAllMaterialsProviderPagination(
       data: GetMaterialsProviderPaginateDtoZodType
-    ) {
+    ): Promise<IPaginationReturnData<ModelMaterial>> {
       const res = await Req(`api/material/pagination/materials-provider`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -393,7 +411,7 @@ export const useMaterialStore = defineStore('material', {
           'Content-Type': 'application/json'
         }
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       if (data?.providerId) {
         this.pushAllMaterialsProvidersPagination(result);
@@ -404,7 +422,7 @@ export const useMaterialStore = defineStore('material', {
 
     async fetchGetAllMaterialsTypeProviderPagination(
       data: GetMaterialsProviderPaginateDtoZodType
-    ) {
+    ): Promise<IPaginationReturnData<ModelTypeMaterial>> {
       const res = await Req(`api/material/pagination/typematerials-provider`, {
         method: 'POST',
         body: JSON.stringify(data),
@@ -413,7 +431,7 @@ export const useMaterialStore = defineStore('material', {
           'Content-Type': 'application/json'
         }
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       if (data?.providerId) {
         this.pushAllMaterialsTypeProviderPagination(result);
@@ -423,7 +441,7 @@ export const useMaterialStore = defineStore('material', {
     },
     async fetchGetAllMaterialsSubtypeProviderPagination(
       data: GetMaterialsProviderPaginateDtoZodType
-    ) {
+    ): Promise<IPaginationReturnData<ModelSubtypeMaterial>> {
       const res = await Req(
         `api/material/pagination/subtypematerials-provider`,
         {
@@ -444,7 +462,9 @@ export const useMaterialStore = defineStore('material', {
       }
     },
 
-    async fetchGetArchiveMaterials(data: IGetArchiveEntities) {
+    async fetchGetArchiveMaterials(
+      data: IGetArchiveEntities
+    ): Promise<ModelMaterial[]> {
       const res = await Req(`api/material/material/archive/`, {
         method: 'post',
         headers: {
@@ -453,7 +473,7 @@ export const useMaterialStore = defineStore('material', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
 
       this.pushAllMaterials(result);
@@ -464,9 +484,9 @@ export const useMaterialStore = defineStore('material', {
       return [];
     },
 
-    async fetchGetAllShipmentsMaterial() {
+    async fetchGetAllShipmentsMaterial(): Promise<ModelMaterial[]> {
       const res = await Req(`api/material/materialshipment`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       const new_result = [];
@@ -476,7 +496,10 @@ export const useMaterialStore = defineStore('material', {
       this.sortMaterialbyParent(new_result);
       return result;
     },
-    async attachFileToMaterial(data) {
+    async attachFileToMaterial(data: {
+      mat_id: number;
+      file_id: number;
+    }): Promise<ModelDocuments> {
       return await Reqi(`api/material/files/${data.mat_id}/${data.file_id}`);
     },
     /**
@@ -490,7 +513,9 @@ export const useMaterialStore = defineStore('material', {
      *  id: Number,
      * }
      */
-    async getIncludeForMaterial(data: GetMaterialIncludeDtoZodType) {
+    async getIncludeForMaterial(
+      data: GetMaterialIncludeDtoZodType
+    ): Promise<ModelMaterial> {
       return await Reqi(`api/material/material/include`, {
         method: 'POST',
         body: JSON.stringify(data),

@@ -10,7 +10,9 @@ import {
   GetOneDetalDtoType,
   GetRemainsDetalDtoType,
   IGetArchiveEntities,
+  IPaginationReturnData,
   IzdType,
+  ModelDetal,
   sortState,
   UpCreateDetalDtoType
 } from '@sep-erp-server/zod-shared';
@@ -70,7 +72,7 @@ export const useDetalStore = defineStore('detal', {
       }
       debouncedFetch(data, deleteOlds);
     },
-    async checkDesignationUniq(designation: string) {
+    async checkDesignationUniq(designation: string): Promise<number | boolean> {
       const res = await Req(`api/detal/designation/check`, {
         method: 'post',
         headers: {
@@ -84,7 +86,9 @@ export const useDetalStore = defineStore('detal', {
       const result = await res.json();
       return result;
     },
-    async getDetalRemains(data: GetRemainsDetalDtoType) {
+    async getDetalRemains(
+      data: GetRemainsDetalDtoType
+    ): Promise<IPaginationReturnData<ModelDetal>> {
       const res = await Req(`api/detal/sclad/remains`, {
         method: 'POST',
         headers: {
@@ -97,7 +101,7 @@ export const useDetalStore = defineStore('detal', {
           listDetalIds: JSON.stringify(data.listDetalIds)
         })
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       this.addDetalPagination(result);
       return result;
@@ -128,7 +132,9 @@ export const useDetalStore = defineStore('detal', {
      * @example {includes: ['documents'], id}
      * @returns
      */
-    async fetchIncludesDetal(data: GetIncludeDetalDtoType & { id: number }) {
+    async fetchIncludesDetal(
+      data: GetIncludeDetalDtoType & { id: number }
+    ): Promise<ModelDetal> {
       const res = await Req(`api/detal/getinclude/${data.id}`, {
         method: 'post',
         headers: {
@@ -137,7 +143,7 @@ export const useDetalStore = defineStore('detal', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = res.json();
       return result;
@@ -149,25 +155,28 @@ export const useDetalStore = defineStore('detal', {
      * @example {includes: ['documents'], id}
      * @returns
      */
-    async fetchGetShipmentsAndOrders(id) {
+    async fetchGetShipmentsAndOrders(id: number): Promise<ModelDetal> {
       const res = await Req(`api/detal/shipments/${id}`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = res.json();
       return result;
     },
-    async createNewDetal(data: UpCreateDetalDtoType) {
+    async createNewDetal(data: UpCreateDetalDtoType): Promise<ModelDetal> {
       const res = await Req(`api/detal`, {
         method: 'post',
         body: data
       });
       const result = await res.json();
 
-      if (!res.ok) return showMessage('', result.message, 'e');
+      if (!res.ok) {
+        showMessage('', result.message, 'e');
+        return;
+      }
 
       return result;
     },
-    async deleteDetelyId(id) {
+    async deleteDetelyId(id: number): Promise<ModelDetal> {
       const res = await Req(`api/detal/${id}`, {
         method: 'delete'
       });
@@ -177,14 +186,14 @@ export const useDetalStore = defineStore('detal', {
           'К сожалению, на сервер файл не дошел, мы работаем над исправлением',
           'e'
         );
-        return false;
+        return null;
       }
       showMessage('Успешно', 'Файл успешно перенесён в архив', 's');
       const result = await res.json();
       this.deleteDetalById(id);
       return result;
     },
-    async fetchUpdateDetal(data: UpCreateDetalDtoType) {
+    async fetchUpdateDetal(data: UpCreateDetalDtoType): Promise<ModelDetal> {
       const res = await Req(`api/detal/update`, {
         method: 'post',
         body: data
@@ -192,17 +201,16 @@ export const useDetalStore = defineStore('detal', {
 
       const result = await res.json();
 
-      if (!res.ok) return showMessage('', result.message, 'e');
+      if (!res.ok) {
+        showMessage('', result.message, 'e');
+        return;
+      }
       this.fetchUpdateDetalMutation(result);
       return result;
     },
-    async fetchDetalAva(id) {
-      const res = await Req(`api/detal/ava/${id}`);
-      if (!res.ok) return false;
-      const result = await res.json();
-      return result;
-    },
-    async getAllDetalsArchive(data: IGetArchiveEntities) {
+    async getAllDetalsArchive(
+      data: IGetArchiveEntities
+    ): Promise<ModelDetal[]> {
       const res = await Req(`api/detal/archive/`, {
         method: 'post',
         headers: {
@@ -211,7 +219,7 @@ export const useDetalStore = defineStore('detal', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.setDetalMutation(result);
@@ -231,12 +239,8 @@ export const useDetalStore = defineStore('detal', {
       if (!res) return res;
       this.setDetalMutation(res);
     },
-    async getAllDetalsDesignation() {
-      const res = await Req(`api/detal/designation`);
-      const result = await res.json();
-      return result;
-    },
-    async getOneDetal(data: GetOneDetalDtoType) {
+
+    async getOneDetal(data: GetOneDetalDtoType): Promise<ModelDetal> {
       const result = await Reqi(`api/detal/one`, {
         headers: {
           Accept: 'application/json',
@@ -256,21 +260,26 @@ export const useDetalStore = defineStore('detal', {
      * @param {*} id
      * @returns { id: Number, techProcesses: { ..., operations: []} }
      */
-    async getOneDetalTechProcess(id) {
+    async getOneDetalTechProcess(id: number): Promise<ModelDetal> {
       const res = await Req(`api/detal/tech_by_id_detal/${id}`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       return result;
     },
-    async getOneDetalSpetification(data) {
+    async getOneDetalSpetification(data: {
+      id: number;
+      is_full: boolean;
+    }): Promise<ModelDetal> {
       const res = await Req(
         `api/detal/one/spetification/${data.id}/${data.is_full}`
       );
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       return result;
     },
-    async fetchAddFilesForDetal(data: AddFileToDetalDtoZodType) {
+    async fetchAddFilesForDetal(
+      data: AddFileToDetalDtoZodType
+    ): Promise<boolean> {
       const res = await Req(`api/detal/file`, {
         headers: {
           Accept: 'application/json',
@@ -283,7 +292,7 @@ export const useDetalStore = defineStore('detal', {
       if (!res.ok) return false;
       return true;
     },
-    async fetchAllDetalOperation() {
+    async fetchAllDetalOperation(): Promise<ModelDetal[]> {
       const res = await Req(`api/detal/operation/include`);
 
       if (!res.ok) return [];
@@ -293,7 +302,7 @@ export const useDetalStore = defineStore('detal', {
      * Получаем все дефицитные позиции для Сборок
      * @returns
      */
-    async fetchDeficit(data: GetDetalDeficitDtoType) {
+    async fetchDeficit(data: GetDetalDeficitDtoType): Promise<ModelDetal[]> {
       try {
         const result = await Req(`api/detal/deficits`, {
           method: 'POST',
@@ -304,15 +313,15 @@ export const useDetalStore = defineStore('detal', {
           body: JSON.stringify(data)
         });
 
-        if (!result.ok) return false;
+        if (!result.ok) return null;
 
         const res = await result.json();
 
         this.addDeficit(res);
 
-        return result;
+        return res;
       } catch (error) {
-        // Intentionally ignoring the error
+        console.error(error);
       }
     },
     clearDetal() {

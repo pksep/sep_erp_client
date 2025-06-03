@@ -6,7 +6,9 @@ import {
   precentWorksAsOperation,
   GetMetaloworkingPaginationDtoZodType,
   GetMetaloworkingComingDtoZodType,
-  GetMetaloworkingByOperationPaginationDtoZodType
+  GetMetaloworkingByOperationPaginationDtoZodType,
+  ModelMetaloworking,
+  IPaginationReturnData
 } from '@sep-erp-server/zod-shared';
 
 export const useMetalworkingStore = defineStore('metalworking', {
@@ -45,7 +47,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
      * @param {*} id
      * @returns
      */
-    async fetchMetaloworkingById(id) {
+    async fetchMetaloworkingById(id: number): Promise<ModelMetaloworking> {
       const res = await Reqi(`api/metaloworking/${id}`);
       return res;
     },
@@ -55,15 +57,15 @@ export const useMetalworkingStore = defineStore('metalworking', {
      * @param {*} id
      * @returns
      */
-    async fetchMetaloworkingByIdLight(id: number) {
+    async fetchMetaloworkingByIdLight(id: number): Promise<ModelMetaloworking> {
       const res = await Req(`api/metaloworking/light/${id}`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       return result;
     },
     async fetchMetaloworkingPagination(
       data: GetMetaloworkingPaginationDtoZodType
-    ) {
+    ): Promise<void> {
       const res = await Reqi(`api/metaloworking/pagination`, {
         headers: {
           Accept: 'application/json',
@@ -74,27 +76,27 @@ export const useMetalworkingStore = defineStore('metalworking', {
       });
       this.addMetallworkingPagination(res);
     },
-    async fetchMetalloworkingDelete(id) {
+    async fetchMetalloworkingDelete(id: number): Promise<ModelMetaloworking> {
       const res = await Req(`api/metaloworking/${id}`, {
         method: 'delete'
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       this.deleteMetalloworking(id);
       return result;
     },
-    async fetchCombackMetallowork(id) {
+    async fetchCombackMetallowork(id: number): Promise<number> {
       const res = await Req(`api/metaloworking/comback/${id}`, {
         method: 'put'
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
       this.deleteMetalloworking(id);
       return result;
     },
     async fetchAllMetalloworkingOperationPagination(
       data: GetMetaloworkingByOperationPaginationDtoZodType
-    ) {
+    ): Promise<IPaginationReturnData<ModelMetaloworking>> {
       const result = await Reqi(`api/metaloworking/pagination/operations`, {
         method: 'POST',
         headers: {
@@ -107,7 +109,9 @@ export const useMetalworkingStore = defineStore('metalworking', {
       return result;
     },
 
-    async fetchMetaloworkingComing(data: GetMetaloworkingComingDtoZodType) {
+    async fetchMetaloworkingComing(
+      data: GetMetaloworkingComingDtoZodType
+    ): Promise<void> {
       const res = await Req(`api/metaloworking/coming/pagination`, {
         headers: {
           Accept: 'application/json',
@@ -116,7 +120,7 @@ export const useMetalworkingStore = defineStore('metalworking', {
         method: 'post',
         body: JSON.stringify(data)
       });
-      if (!res.ok) return false;
+      if (!res.ok) return null;
 
       const result = await res.json();
       this.addMetallworkingPagination(result);

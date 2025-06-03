@@ -1,6 +1,8 @@
-import { IFile } from '@/stores/interfaces/files';
 import { IRole } from '@/stores/interfaces/roles/interface';
-import { RequisiteUserZodType } from '@sep-erp-server/zod-shared';
+import {
+  ModelDocuments,
+  RequisiteUserZodType
+} from '@sep-erp-server/zod-shared';
 
 export interface IUser {
   id: number;
@@ -29,7 +31,7 @@ export interface IFullUser extends IUser {
   updatedAt: string;
 }
 export interface IUserData extends IFullUser {
-  documents: IFile[];
+  documents: ModelDocuments[];
 }
 
 export interface IPaginationUsers {
