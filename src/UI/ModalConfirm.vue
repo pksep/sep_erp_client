@@ -54,14 +54,15 @@ import { IModalConfirm } from '@/UI/interfaces/interfaces';
 import { onMounted, onUnmounted, reactive } from 'vue';
 
 defineOptions({
-  name: 'ModalRight'
+  name: 'ModalConfirm'
 });
 
 const props = withDefaults(defineProps<IModalConfirm>(), {
   width: '492px',
   height: 'auto',
   cancelLabel: 'Нет',
-  confirmLabel: 'Да'
+  confirmLabel: 'Да',
+  animateType: 'fade'
 });
 const emit = defineEmits<{
   (e: 'unmount-close'): void;
@@ -163,5 +164,20 @@ dialog.modal-confirm {
   width: 170px;
   display: flex;
   justify-content: center;
+}
+
+.modal-confirm.modal-leave-active,
+.modal-confirm.modal-enter-active {
+  transition: all 0.2s ease;
+}
+
+.modal-confirm.modal-leave-to,
+.modal-confirm.modal-enter-from {
+  opacity: 0;
+}
+
+.modal-confirm.modal-leave-from,
+.modal-confirm.modal-enter-to {
+  opacity: 1;
 }
 </style>
