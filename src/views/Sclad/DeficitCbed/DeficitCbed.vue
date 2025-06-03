@@ -34,7 +34,7 @@
         </div>
         <section class="deficit-cbed__section">
           <YTableNew
-            id="defcb_table"
+            ref="table"
             data-testid="DeficitCbed-Table"
             class="deficit-cbed__table"
             @unmount-scroll="callPagination"
@@ -308,7 +308,13 @@ import {
   OrderTypeEnum,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
-import { computed, onBeforeMount, onBeforeUnmount, reactive } from 'vue';
+import {
+  computed,
+  onBeforeMount,
+  onBeforeUnmount,
+  reactive,
+  useTemplateRef
+} from 'vue';
 import { deficitTableItems } from './deficit-table-items';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -381,6 +387,8 @@ const state = reactive({
   )
 });
 
+const tableRef = useTemplateRef('table');
+
 const unmountCloseStartModal = (): void => {
   state.isShowStartModal = false;
 };
@@ -425,7 +433,7 @@ const typeOrderFiltering = (filter: OrderTypeEnum): void => {
 };
 
 const getShipments = async (shipmentsId: number) => {
-   let entityIds = [];
+  let entityIds = [];
 
   if (state.filteringType === OrderTypeEnum.buyer) {
     state.loader = true;
@@ -434,7 +442,7 @@ const getShipments = async (shipmentsId: number) => {
 
     res.cbedIds = res.cbeds.map(cbed => cbed?.id).filter(Boolean);
 
-    entityIds = res.cbedIds
+    entityIds = res.cbedIds;
   } else if (state.filteringType === OrderTypeEnum.sclad) {
     entityIds = stockStore.getStockOrders
       .filter(
@@ -468,6 +476,8 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
 };
 
 const clearData = (): void => {
+  scrollToTop();
+  state.currentPage = 0;
   checkAll(false);
   cbedStore.clearAllDeficits();
 };
@@ -481,6 +491,12 @@ const openPopover = (id: number): void => {
 
 const closePopover = (id: number): void => {
   state.openPopover[id] = false;
+};
+
+const scrollToTop = (): void => {
+  if (tableRef.value) {
+    (tableRef.value as unknown as { scrollToTop: () => void })?.scrollToTop();
+  }
 };
 
 const calcRealStock = (cbed: ModelCbed): number =>
