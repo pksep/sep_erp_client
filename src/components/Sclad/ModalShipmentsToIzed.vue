@@ -72,19 +72,11 @@
             </span>
 
             <span
-              class="modal-shipments-to-ized__info-value"
+              class="modal-shipments-to-ized__info-value modal-shipments-to-ized__info-value_link"
               @click="openNeedsShipmentsToSclad"
             >
               {{ state.izdels?.deficit_by_sclad }}
             </span>
-
-            <YIcon
-              class="modal-shipments-to-ized__copy"
-              name="copy"
-              width="24"
-              height="24"
-              @click="copyToClipboard(state.izdels?.deficit_by_sclad)"
-            />
           </div>
 
           <div
@@ -685,6 +677,14 @@ p {
 
 .modal-shipments-to-ized__info-value {
   color: var(--black3);
+}
+
+.modal-shipments-to-ized__info-value_link {
+  color: var(--blue20);
+
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .modal-shipments-to-ized__block-title {
