@@ -220,7 +220,7 @@
                 :model-value="isChecked(shipments.id)"
                 @update:model-value="checkShipments(shipments)"
                 @click.stop
-                :disabled="shipments.status === 'Отгружено'"
+                :disabled="isDisabledStatus(shipments.status)"
               />
             </td>
             <td
@@ -405,7 +405,7 @@
               :width="props.inModal ? '157' : '181'"
               :data-testid="`${props.dataTestid}-Tbody-DateByUrgency${shipments.id}`"
             >
-              <span v-if="props.enableSelecting">{{
+              <span v-if="props.inModal">{{
                 dateToFormat(shipments.date_by_urgency)
               }}</span>
               <UrgencyCalendar
@@ -428,7 +428,8 @@
               :data-testid="`${props.dataTestid}-Tbody-DateShipmentsFakt${shipments.id}`"
             >
               {{
-                shipments.sh_complits?.[0]?.date_shipments_fakt
+                shipments.sh_complits?.[0]?.date_shipments_fakt &&
+                shipments.status === 'Отгружено'
                   ? dateToFormat(shipments.sh_complits[0].date_shipments_fakt)
                   : '-'
               }}
@@ -554,6 +555,7 @@ const state = reactive({
   openPopover: {},
   select_tr: null,
   description_show: false,
+  disabledStatuses: ['Отгружено', 'Удалено'],
 
   arrShipmentsState: [],
 
@@ -602,6 +604,9 @@ const state = reactive({
   showModalBuyer: false,
   selectedShipments: []
 });
+
+const isDisabledStatus = (status: string) =>
+  state.disabledStatuses.includes(status);
 
 watch([() => props.range?.start, () => props.range?.end], async () => {
   state.range = props.range;
@@ -697,7 +702,7 @@ const keySearch = async (str: string): Promise<void> => {
 
 const handleActiveShipment = (shipment: ModelShipments): void => {
   if (props.deleteIcon) return;
-  if (props.enableSelecting && shipment.status !== 'Отгружено') {
+  if (props.enableSelecting) {
     checkShipments(shipment);
   } else {
     if (state.activedShipment === shipment) {
@@ -843,6 +848,10 @@ const checkShipments = (shipment: ModelShipments) => {
     return;
   }
 
+  if (isDisabledStatus(shipment.status)) {
+    return;
+  }
+
   if (!isChecked(shipment.id)) {
     state.selectedShipments = [...state.selectedShipments, shipment];
   } else {
@@ -856,13 +865,13 @@ const checkShipments = (shipment: ModelShipments) => {
 
 const isDisableCheckedAll = () => {
   return (
-    state.getShipments.filter(sh => sh.status !== 'Отгружено').length === 0
+    state.getShipments.filter(sh => !isDisabledStatus(sh.status)).length === 0
   );
 };
 
 const isCheckedAll = () => {
   const filteredShipmentIds = state.getShipments
-    .filter(sh => sh.status !== 'Отгружено')
+    .filter(sh => !isDisabledStatus(sh.status))
     .map(sh => sh.id)
     .sort();
 
@@ -877,7 +886,7 @@ const isCheckedAll = () => {
 const handleCheckAll = (checked: boolean) => {
   if (checked) {
     state.selectedShipments = state.getShipments.filter(
-      sh => sh.status !== 'Отгружено'
+      sh => !isDisabledStatus(sh.status)
     );
   } else {
     state.selectedShipments = [];
