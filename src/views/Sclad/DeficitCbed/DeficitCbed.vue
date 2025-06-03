@@ -48,7 +48,10 @@
                   <YCheckbox
                     size="small"
                     @change="checkAll"
-                    :modelValue="getCheckAll(Object.values(state.checked))"
+                    :modelValue="
+                      state.checkDeficits.size === state.allCbed.length &&
+                      state.checkDeficits.size !== 0
+                    "
                     data-testid="DeficitCbed-TableHeader-CheckboxSelectAll"
                   />
                 </YTableTh>
@@ -68,7 +71,7 @@
                   :key="item.label"
                 >
                   <YTableTh
-                    :class="`${transformToClasses(item.label)}`"
+                    :class="`${transformToClasses(item.label, ['deficit', 'cbed'])}`"
                     :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
                   >
                     <AbbreviatedText
@@ -100,7 +103,7 @@
                 v-for="(cbed, inx) of state.allCbed"
                 :key="cbed.id"
                 class="deficit-cbed__body-tr"
-                @click="getCheck(!state.checked[cbed.id], cbed)"
+                @mousedown="getCheck(cbed)"
                 :data-testid="`DeficitCbed-TableRow${cbed.id}`"
               >
                 <YTableTd
@@ -109,9 +112,9 @@
                 >
                   <YCheckbox
                     size="small"
-                    :modelValue="state.checked[cbed.id]"
-                    @update:modelValue="val => getCheck(val, cbed)"
-                    @click.stop
+                    :model-value="state.checkDeficits.has(cbed.id)"
+                    @update:modelValue="() => getCheck(cbed)"
+                    @mousedown.stop
                   />
                 </YTableTd>
                 <YTableTd
@@ -203,8 +206,9 @@
                 <YTableTd data-testid="DeficitCbed-TableBody-OwnQty">
                   <YInputNumber
                     :min="0"
-                    @click.stop
                     :model-value="cbed?.myQuantity"
+                    @mousedown.stop
+                    @click.stop
                     @update:modelValue="changeQwQ"
                     size="small"
                     class="table-input active"
@@ -235,7 +239,7 @@
           class="deficit-cbed__start-button"
           size="small"
           @click="start"
-          :disabled="!Object.values(state.checked).includes(true)"
+          :disabled="!state.checkDeficits.size"
           data-testid="DeficitCbed-StartButton"
         >
           Запустить в производство
@@ -319,6 +323,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import ModalDescription from '@/UI/ModalDescription';
 import OrderFilter from '@/UI/OrderFilter/OrderFilter.vue';
 import { toPascalCase } from '@/utils';
+import { transformToClasses } from '@/utils/translate';
 import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
@@ -361,8 +366,8 @@ const state = reactive({
   statusWorkings: [],
   deficits: [],
   currentPage: 0,
+  checkDeficits: new Set(),
   openPopover: {},
-  checked: {},
   modalNeedShipKey: null,
   isShowShipments: false,
   showCbedModal: false,
@@ -379,47 +384,36 @@ const unmountCloseStartModal = (): void => {
 
 const searchStr = async (str: string): Promise<void> => {
   state.searchString = str;
-  cbedStore.clearAllDeficits();
+  clearData();
   state.toProductionArr = [];
-  await fetchDeficit();
-};
-
-const getCheckAll = (arr: boolean[]): boolean =>
-  arr.length > 0 && arr.every(val => val);
-
-const checkAll = (val: boolean | null): void => {
-  if (val === null) return;
-  Object.keys(state.checked).map(key => (state.checked[key] = val));
+  await updateData();
 };
 
 const getOptionsPopover = computed(() => {
   return (cbed: ModelCbed) => [
     {
-      value: 'Примечание',
-      function: () => openDescription(cbed.description)
-    },
-    {
       value: 'Заказы',
       function: () => returnShipmentsDateModal(cbed)
+    },
+    {
+      value: 'Примечание',
+      function: () => openDescription(cbed.description)
     }
   ];
 });
 
-const getCheck = (val: boolean, entity: ModelCbed): void => {
+const checkAll = (val: boolean | null): void => {
+  if (val === null) return;
+  if (val) state.allCbed.forEach(user => state.checkDeficits.add(user.id));
+  else state.checkDeficits.clear();
+};
+
+const getCheck = (entity: ModelCbed): void => {
   state.selectIzd = entity;
-  state.checked[entity.id] = val;
-
-  const itemParent = !state.toProductionArr.some(item => item.id === entity.id);
-
-  if (state.checked[entity.id] && itemParent) {
-    state.toProductionArr = [...state.toProductionArr, entity];
-    return;
-  }
-  if (!state.checked[entity.id]) {
-    state.toProductionArr = state.toProductionArr.filter(
-      iz => iz.id != entity.id
-    );
-    return;
+  if (state.checkDeficits.has(entity.id)) {
+    state.checkDeficits.delete(entity.id);
+  } else {
+    state.checkDeficits.add(entity.id);
   }
 };
 
@@ -445,17 +439,14 @@ const orderFiltering = async (ids: number[]): Promise<void> => {
     const res = await getShipments(id);
     state.cbedIds = [...state.cbedIds, ...res.cbedIds];
   }
-  clearPaginationData();
+  clearData();
   await fetchDeficit();
   state.loader = false;
 };
 
-const transformToClasses = (str: string): string => {
-  const parts = str.split('.');
-  if (parts.length < 3) return str;
-  parts[0] = 'deficit';
-  parts[1] = 'cbed';
-  return `${parts[0]}-${parts[1]}__th-${parts[2]}`;
+const clearData = (): void => {
+  checkAll(false);
+  cbedStore.clearAllDeficits();
 };
 
 const openPopover = (id: number): void => {
@@ -473,6 +464,7 @@ const calcRealStock = (cbed: ModelCbed): number =>
   cbed.production_ordered + cbed.quantity - cbed.deficit_by_sclad;
 
 const unmountStartProduction = data => {
+  filterCbeds();
   if (!data) return;
   state.toProductionArr.forEach(el => {
     el.production_ordered += Number(el?.myQuantity) || 0;
@@ -483,31 +475,17 @@ const returnFirstDate = (shipment: ModelShipments, key: string): string =>
   shipment?.[key] ? dateToFormat(shipment?.[key]) : '-';
 
 const filterCbeds = (): void => {
-  state.checked = Object.fromEntries(
-    Object.entries(state.checked).map(([key]) => [key, false])
-  );
+  state.checkDeficits.clear();
 };
 
 const changeQwQ = (value: string): void => {
-  if (!state.selectIzd)
-    return showMessage(
-      '',
-      'Для начала выберите Изделие, иначе данные не сохранятся!',
-      'w'
-    );
   state.selectIzd.myQuantity = value;
 };
 
 const start = (): void => {
-  const entityIds = Object.entries(state.checked).map(
-    ([key, val]) => val && Number(key)
-  );
-  const toProductionArrIds = state.toProductionArr.map(item => item.id);
-
   state.loader = true;
-  const paginateItems = state.allCbed.filter(
-    itemRef =>
-      entityIds.includes(itemRef.id) || toProductionArrIds.includes(itemRef.id)
+  const paginateItems = state.allCbed.filter(itemRef =>
+    state.checkDeficits.has(itemRef.id)
   );
   state.loader = false;
 
@@ -515,11 +493,11 @@ const start = (): void => {
 
   if (!state.toProductionArr.length)
     return showMessage('', 'Для начала выберите СБ и заказ', 'w');
+
   state.parametrs = {
     izd: state.toProductionArr,
     type: IzdType.cbed
   };
-  filterCbeds();
   state.isShowStartModal = true;
 };
 
@@ -555,7 +533,7 @@ const selectFilter = (
       state[select] = statusWorkingsDeficit.all;
     }
   }
-  clearPaginationData();
+  clearData();
   updateData().catch(error => {
     console.error(error);
   });
@@ -606,18 +584,10 @@ const updateData = async () => {
   return res;
 };
 
-const clearPaginationData = () => {
-  state.searchString = '';
-  cbedStore.clearAllDeficits();
-};
-
 const paginationFetch = async (): Promise<any> => {
   state.currentPage++;
   state.loader = true;
   const res = await fetchDeficit();
-  if (res.rows?.length) {
-    res.rows?.map(cbed => (state.checked[cbed.id] = false));
-  }
   state.loader = false;
   return res;
 };
@@ -635,12 +605,9 @@ const callPagination = (event: Event): void => {
 
 onBeforeMount(async () => {
   state.loader = true;
-  cbedStore.clearAllCbed();
+  clearData();
   state.currentPage = 0;
-  const res = await updateData();
-  if (res.rows?.length) {
-    res.rows?.map(cbed => (state.checked[cbed.id] = false));
-  }
+  await updateData();
   state.loader = false;
 
   state.statusWorkings = [
@@ -671,7 +638,7 @@ onBeforeMount(async () => {
 });
 
 onBeforeUnmount(() => {
-  cbedStore.clearAllCbed();
+  clearData();
 });
 </script>
 <style scoped>
@@ -684,7 +651,6 @@ onBeforeUnmount(() => {
   display: grid;
   gap: 10px;
   width: 100%;
-  --base-page-font-size: 16px;
 
   & .deficit-cbed__start-button {
     grid-area: footer;
@@ -736,8 +702,9 @@ onBeforeUnmount(() => {
 }
 
 .deficit-cbed__table th {
-  padding: 6px;
+  padding: 7.5px;
   word-wrap: break-word;
+  line-height: inherit;
   overflow: visible;
 }
 
