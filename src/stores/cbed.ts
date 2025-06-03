@@ -1,6 +1,5 @@
 import Req, { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
-import { GetAllCbedData } from '@/stores/interfaces/cbed/interfaces';
 import { showMessage } from '@/utils';
 import { GetIncludeCbedDto } from '@/stores/dto/cbed.dto';
 import {
