@@ -314,8 +314,8 @@ const start = async (): Promise<void> => {
   const working = [];
 
   for (const komplect of state.komplect) {
-    if (komplect.myQuantity < 1)
-      return showMessage('', 'Свое кол-во не  может быть меньше 1');
+    // если количество не выбрано, то пропускаем
+    if (komplect.myQuantity < 1) continue;
 
     data['my_kolvo'] = komplect.myQuantity;
     data['shipments_kolvo'] = komplect.shipments_kolvo;
