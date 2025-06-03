@@ -8,7 +8,7 @@
     <ModalLoader v-if="state.loader" data-testid="ModalProduct-Loader" />
     <section
       class="short-information"
-      v-if="state.selectedProduct"
+      v-else-if="state.selectedProduct"
       :data-testid="`${props.dataTestid}-Section`"
     >
       <h3

@@ -5,9 +5,10 @@
     class="short-information__modal"
     :data-testid="props.dataTestid"
   >
+    <ModalLoader v-if="state.loader" data-testid="ModalCbed-Loader" />
     <section
       class="short-information"
-      v-if="state.selectedCbEd"
+      v-else-if="state.selectedCbEd"
       :data-testid="`${props.dataTestid}-Section`"
     >
       <h3
@@ -267,7 +268,6 @@
     @unmount="unmount_tech_process"
     :data-testid="`ModalCbed-ModalTechProcess${state.selectedCbEd?.id}`"
   />
-  <Loader v-if="state.loader" data-testid="ModalCbed-Loader" />
 </template>
 <script setup lang="ts">
 /**
@@ -293,6 +293,7 @@ import {
 import { IModalCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import Accessory from '@/components/Accessory/Accessory';
 import { checkIsArrayExist } from '@/utils';
+import ModalLoader from '@/UI/ModalLoader.vue';
 
 const cbedStore = useCbedStore();
 
