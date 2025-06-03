@@ -433,34 +433,89 @@
           }}
         </YTableTd>
       </YTableRowNew>
+
+      <ModalDescription
+        @close="state.showDescriptionModal = false"
+        :open="state.showDescriptionModal"
+        :parametrs="state.description"
+        :data-testid="`DeficitIzd-ModalDescription`"
+      />
+
+      <ModalDetal
+        v-if="state.parametrs_detal"
+        @unmount="state.parametrs_detal = null"
+        :id="state.parametrs_detal"
+        :data-testid="`DeficitDetal-ModalDetal${state.parametrs_detal}`"
+      />
+      <ModalShipmentsToIzed
+        :id="state.idForSchipment"
+        :type="state.typeForShipment"
+        v-if="state.shipmentKey"
+        :key="state.shipmentKey"
+        :acess="hasAcess"
+        :data-testid="`DeficitDetal-ModalShipmentsToIzed${state.shipmentKey}`"
+      />
+      <ModalTechProcess
+        v-if="state.techProcessID"
+        :key="state.techProcessKey"
+        :entity-id="state.select_izd?.id"
+        :entity-type="IzdType.detal"
+        :documents="state.detalDocuments"
+        @unmount="unmountTechProcess"
+        :tech-process-id="state.techProcessID"
+        :data-testid="`DeficitDetal-ModalTechProcess${state.techProcessID}`"
+      />
+      <ModalNeedShipmentsToSclad
+        :id="state.select_izd.id"
+        :key="state.modalNeedShipKey"
+        :type="IzdType.detal"
+        v-if="state.modalNeedShipKey && state.select_izd"
+        :data-testid="`DeficitDetal-ModalTechProcess${state.select_izd.id}`"
+      />
     </template>
   </YTableNew>
 </template>
 
 <script setup lang="ts">
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess.vue';
 import {
   IDeficitDetalTableEmit,
   IDeficitDetalTableProps,
   IDetalDeficitWithProps,
   TDetalDeficitStatus
 } from '@/components/Sclad/DeficitDetal/interface/interface';
+import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
+import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import useTransate from '@/extensions/use-translate';
+import { useAuthStore } from '@/stores/auth';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalDescription from '@/UI/ModalDescription.vue';
+import { showMessage } from '@/utils';
 import {
   dateToFormat,
+  EntityTypes,
+  IzdType,
   lessPlusNum,
   ModelDetalDeficit,
+  ModelDocuments,
   statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
+import { random } from 'lodash';
 
-import { onMounted, onUnmounted, reactive, watch } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'DeficitIzdTable'
 });
 
 const { closePopover, togglePopover, state: statePopovers } = usePopover();
+const authStore = useAuthStore();
+
+const hasAcess = computed(() =>
+  authStore.hasRoleAccess('sclad', 'changeEverything', 'deficitDetal', true)
+);
 
 const props = defineProps<IDeficitDetalTableProps>();
 const emit = defineEmits<IDeficitDetalTableEmit>();
@@ -472,14 +527,45 @@ const state = reactive<{
   detals: IDetalDeficitWithProps[];
   selectedItems: IDetalDeficitWithProps[];
   isAllSelect: boolean;
+  showDescriptionModal: boolean;
+  parametrs: null | any;
+  parametrs_detal: number | null;
+  detalModalKey: number | null;
+  description: string;
+  idForSchipment: number | null;
+  typeForShipment: EntityTypes | null;
+  shipmentKey: number | null;
+  modalNeedShipKey: number | null;
+  techProcessKey: number | null;
+  techProcessID: number | null;
+  select_izd: ModelDetalDeficit | null;
+  detalDocuments: ModelDocuments[];
 }>({
   seartchString: '',
   detals: [],
   selectedItems: [],
-  isAllSelect: false
+  isAllSelect: false,
+  showDescriptionModal: false,
+  parametrs: null,
+  detalModalKey: null,
+  parametrs_detal: null,
+  description: '',
+  idForSchipment: null,
+  typeForShipment: EntityTypes.detal,
+  shipmentKey: null,
+  modalNeedShipKey: null,
+  techProcessKey: random(1, 999),
+  techProcessID: null,
+  select_izd: null,
+  detalDocuments: []
 });
 const unmountScroll = (event: Event): void => {
   emit('unmount-scroll', event);
+};
+
+// Закрытие модального окна "Технологического процесса"
+const unmountTechProcess = (): void => {
+  state.techProcessID = null;
 };
 
 watch(
@@ -534,10 +620,15 @@ const handleChangeAllSelect = (isSelect: boolean): void => {
   emit('unmount-select', state.selectedItems);
 };
 
-const handleClickOnDemand = (detal: IDetalDeficitWithProps): void =>
-  emitOpenOrder(detal);
+const handleClickOnDemand = (detal: IDetalDeficitWithProps): void => {
+  state.select_izd = detal;
+  state.modalNeedShipKey = random(1, 999);
+};
 
 const handleClickOnName = (id: number): void => {
+  state.parametrs_detal = id;
+  state.detalModalKey = random(1, 999);
+
   emit('unmount-open-detal', id);
 };
 
@@ -550,8 +641,16 @@ const handleInputCount = (
   if (detal.isSelect) emit('unmount-select', state.selectedItems);
 };
 
-const emitOpenOrder = (detal: ModelDetalDeficit): void =>
+/**
+ * Открывает модальное окно заказа
+ * @param detal
+ */
+const emitOpenOrder = (detal: ModelDetalDeficit): void => {
+  state.typeForShipment = EntityTypes.detal;
+  state.idForSchipment = detal.id;
+  state.shipmentKey = random(1, 999);
   emit('unmount-open-order', detal.id);
+};
 
 const setSelectedItems = (): void => {
   state.selectedItems = state.detals.filter(detal => detal.isSelect);
@@ -575,6 +674,8 @@ const getPopoverOption = (detal: ModelDetalDeficit) => {
     {
       value: $tt('deficit.detal.table.actions.note'),
       function: () => {
+        state.showDescriptionModal = true;
+        state.description = detal.description;
         emit('unmount-open-description', detal.description);
       }
     },
@@ -582,6 +683,13 @@ const getPopoverOption = (detal: ModelDetalDeficit) => {
     {
       value: $tt('deficit.detal.table.actions.techProcess'),
       function: () => {
+        if (!detal.techProcesses)
+          return showMessage('', 'Нет Технологического процесса', 'w');
+
+        state.select_izd = detal.id;
+        state.detalDocuments = detal.documents;
+        state.techProcessID = detal.techProcesses.id;
+        state.techProcessKey = random(1, 999);
         emit('unmount-open-tech-process', detal);
       }
     }

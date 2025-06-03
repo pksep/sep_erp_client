@@ -429,7 +429,7 @@ export default {
         },
         actions: {
           order: 'Заказ',
-          note: 'Причение',
+          note: 'Примечание',
           techProcess: 'Тех. процесс'
         },
         tooltip: {

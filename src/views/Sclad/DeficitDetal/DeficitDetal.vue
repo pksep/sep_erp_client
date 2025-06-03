@@ -44,10 +44,6 @@
           @unmount-select="unmountSelect"
           @unmount-scroll="unmountScroll"
           @unmount-search="unmountSearch"
-          @unmount-open-description="unmountOpenDescription"
-          @unmount-open-order="unmountOpenOrder"
-          @unmount-open-detal="unmountOpenDetal"
-          @unmount-open-tech-process="unmoutnShowTechProcess"
         />
 
         <div class="deficit-detal__footer" data-testid="DeficitIzd-Main-Footer">
@@ -62,12 +58,6 @@
         </div>
       </main>
 
-      <ModalDescription
-        @close="state.showDescriptionModal = false"
-        :open="state.showDescriptionModal"
-        :parametrs="state.description"
-        :data-testid="`DeficitIzd-ModalDescription`"
-      />
       <ModalStartProduction
         :acess="state.hasAcess"
         :open="state.isShowStartModal"
@@ -77,37 +67,6 @@
         @unmount-close="unmountCloseStartModal"
       />
 
-      <ModalDetal
-        v-if="state.parametrs_detal"
-        @unmount="state.parametrs_detal = null"
-        :id="state.parametrs_detal"
-        :data-testid="`DeficitDetal-ModalDetal${state.parametrs_detal}`"
-      />
-      <ModalShipmentsToIzed
-        :id="state.idForSchipment"
-        :type="state.typeForShipment"
-        v-if="state.shipmentKey"
-        :key="state.shipmentKey"
-        :acess="state.hasAcess"
-        :data-testid="`DeficitDetal-ModalShipmentsToIzed${state.shipmentKey}`"
-      />
-      <ModalTechProcess
-        v-if="state.techProcessID"
-        :key="state.techProcessKey"
-        :entity-id="state.select_izd?.id"
-        :entity-type="IzdType.detal"
-        :documents="state.detalDocuments"
-        @unmount="unmountTechProcess"
-        :tech-process-id="state.techProcessID"
-        :data-testid="`DeficitDetal-ModalTechProcess${state.techProcessID}`"
-      />
-      <ModalNeedShipmentsToSclad
-        :id="state.select_izd.id"
-        :key="state.modal_need_ship_key"
-        :type="IzdType.detal"
-        v-if="state.modal_need_ship_key && state.select_izd"
-        :data-testid="`DeficitDetal-ModalTechProcess${state.select_izd.id}`"
-      />
       <Loader v-if="state.loader" data-testid="DeficitIzd-Loader" />
     </template>
   </BasePage>
@@ -116,17 +75,11 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
-import ModalDescription from '@/UI/ModalDescription.vue';
-import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
-import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess.vue';
 import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
-import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import { reactive, computed, onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useDetalStore } from '@/stores/detal';
 import {
-  EntityTypes,
   enumDeficit,
   IzdType,
   ModelDetal,
@@ -177,7 +130,6 @@ const isCanPutIntoProduction = computed(
 const state = reactive({
   searchString: '',
   isShowStartModal: false,
-
   showDescriptionModal: false,
 
   parametrs: null,
@@ -248,25 +200,6 @@ const unmountSearch = async (value: string): Promise<void> => {
   stateDeficitDetalTable.searchString = value;
 };
 
-// Открытие модального окна примечания
-const unmountOpenDescription = (description: string): void => {
-  state.showDescriptionModal = true;
-  state.description = description;
-};
-
-// Открытия модального окна списка заказов
-const unmountOpenOrder = (id: number): void => {
-  state.typeForShipment = EntityTypes.detal;
-  state.idForSchipment = id;
-  state.shipmentKey = random(1, 999);
-};
-
-// Откытие модального окна детали
-const unmountOpenDetal = (id: number): void => {
-  state.parametrs_detal = id;
-  state.detalModalKey = random(1, 999);
-};
-
 // Закрытие модально окна "Запустить в производство"
 const unmountCloseStartModal = (): void => {
   state.isShowStartModal = false;
@@ -292,17 +225,6 @@ const unmountStartProduction = (
   });
 };
 
-// Открытие модального окна "Технологического процесса"
-const unmoutnShowTechProcess = (detal: ModelDetal) => {
-  if (!detal.techProcesses)
-    return showMessage('', 'Нет Технологического процесса', 'w');
-
-  state.select_izd = detal.id;
-  state.detalDocuments = detal.documents;
-  state.techProcessID = detal.techProcesses.id;
-  state.techProcessKey = random(1, 999);
-};
-
 // выбор в фильтре тега
 const unmountSelectFilter = (
   select: string,
@@ -317,11 +239,6 @@ const unmountSelectFilter = (
       stateDeficitDetalTable[select] = statusWorkingsDeficit.all;
     }
   }
-};
-
-// Закрытие модального окна "Технологического процесса"
-const unmountTechProcess = (): void => {
-  state.techProcessID = null;
 };
 
 const handlePutIntoProduction = (): void => {
