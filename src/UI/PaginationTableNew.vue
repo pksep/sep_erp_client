@@ -282,13 +282,12 @@ defineExpose({
   max-height: var(--base-pagination-table-max-height);
 }
 .base-pagination-table__row {
-  transition: all 0.2 ease;
+  transition: all 0.2s ease;
   cursor: pointer;
 }
 
 .base-pagination-table__row:hover,
-.base-pagination-table__row.active,
-.base-pagination-table__row.passive {
+.base-pagination-table__row.active {
   background-color: var(--blue21);
 }
 
