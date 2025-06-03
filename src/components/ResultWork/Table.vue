@@ -502,7 +502,7 @@ const wrapDate = (
   const defaultDate = getDefaultDate();
   return {
     start: dateRange?.start ? getUTCDate(dateRange?.start) : defaultDate.start,
-    end: dateRange.end ? getUTCDate(dateRange?.end) : defaultDate.end
+    end: dateRange.end ? dateRange?.end : defaultDate.end
   };
 };
 

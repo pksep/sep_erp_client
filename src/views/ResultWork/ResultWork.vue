@@ -110,10 +110,7 @@ watch(
     if (
       state.selectTypeOperation === 'Все' &&
       areDatesEqual(state.dateRange.start, date.start) &&
-      areDatesEqual(
-        getUTCDate(new Date(state.dateRange.end.setHours(0, 0, 0, 0))),
-        date.end
-      ) &&
+      areDatesEqual(state.dateRange.end, date.end) &&
       state.userInitials.length === 0
     ) {
       state.isClearDisabled = true;
