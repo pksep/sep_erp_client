@@ -1200,6 +1200,10 @@ div.content-modal-right-menu {
   padding-bottom: 100px;
 }
 
+.p-5 {
+  padding: 5px !important;
+}
+
 .status_online {
   background-color: #04ff96;
   padding: 2px;
