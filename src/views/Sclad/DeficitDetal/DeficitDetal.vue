@@ -168,7 +168,7 @@ const state = reactive({
       type: 'blue'
     },
     {
-      label: 'Заказы покупателя',
+      label: 'Заказы склада',
       value: enumDeficit.customerOrders,
       type: 'green'
     }

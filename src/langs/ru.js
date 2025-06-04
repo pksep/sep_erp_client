@@ -421,7 +421,7 @@ export default {
           realBalance: 'Реальный остаток...'
         },
         search: {
-          placeholder: 'Поиск по обозначению или наименованию'
+          placeholder: 'Поиск по обозначению и наименованию'
         },
         cnc: {
           yes: 'Да',
