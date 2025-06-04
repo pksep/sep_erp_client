@@ -1,5 +1,8 @@
 <template>
-  <div :class="`base-pagination-table ${type}`" :data-testid="props.dataTestid">
+  <div
+    :class="`base-pagination-table ${type}`"
+    :data-testid="`${props.dataTestid}-Wrapper`"
+  >
     <MiniLoader
       v-if="state.loader"
       :data-testid="`${props.dataTestid}-Loader`"
@@ -9,7 +12,7 @@
       class="base-pagination-table__table table-yui-kit"
       is-show-vertical-scroll
       @unmount-scroll="callPagination"
-      :data-testid="`${props.dataTestid}-Table`"
+      :data-testid="props.dataTestid"
     >
       <template #head>
         <YHeadTableRowNew
