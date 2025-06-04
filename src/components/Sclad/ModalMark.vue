@@ -384,7 +384,7 @@ const changeMarkKol = (event): void => {
   } else {
     showMessage(
       '',
-      `Кол-во выполненных не может быть более ${state.objMaxDet} и не менее ${state.quantityShipped || 1}`,
+      `Кол-во выполненных не может быть более ${state.objMaxDet} и не менее или равной ${state.quantityShipped || 1}`,
       'w'
     );
     event.target.value = state.actualKol;

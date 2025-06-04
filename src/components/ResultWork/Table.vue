@@ -499,7 +499,6 @@ watch([() => obj.value?.typeOperation, () => obj.value?.userIds], async () => {
 const wrapDate = (
   dateRange: IRangeForDatePicker
 ): { start: Date; end: Date } => {
-  const defaultDate = getDefaultDate();
   return {
     start: dateRange?.start ? getUTCDate(dateRange?.start) : null,
     end: dateRange.end
