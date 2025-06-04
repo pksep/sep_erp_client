@@ -14,11 +14,11 @@ export interface IHaracteristicZagProps {
 export interface IModalAddOperationProps extends IDataTestidProp {
   operation: any;
   entityType: IzdType;
-  dataTestid?: string;
 }
 
 export interface IModalDetalProps extends IDataTestidProp {
-  id: number;
+  id?: number | null;
+  open?: boolean;
 }
 
 export interface IModalTechProcessProps extends IDataTestidProp {
