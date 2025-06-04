@@ -129,7 +129,7 @@
           @click="createTechProcess"
           :data-testid="`${props.dataTestid}-Buttons-createTechProcessButton`"
         >
-          Добавить технологический процесс
+          Технологический процесс
         </YButton>
         <YButton
           type="outline"

@@ -206,6 +206,10 @@ const fetchTaskList = async () => {
 
   await productionTaskStore.fetchGetProductionTaskPagination(params);
 
+  if (state.getProductionTask.length < 20 && state.currentPage < 5) {
+    await paginationFetch();
+  }
+
   emits('update-data');
 };
 
