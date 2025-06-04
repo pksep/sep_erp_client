@@ -526,7 +526,7 @@ onBeforeMount(async () => {
           border-radius: 10px;
 
           & .attach-file-component {
-            --white: --blue15;
+            background-color: transparent;
           }
 
           & h3 {
