@@ -430,7 +430,7 @@ import { useMarkStore } from '@/stores/marks';
 import ModalDescription from '@/UI/ModalDescription.vue';
 import AbbreviatedText from '@/components/ResultWork/AbbreviatedText.vue';
 
-import { ONE_DAY, getDefaultDate } from '@/utils';
+import { ONE_DAY } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import getUTCDate from '@/utils/date/get-utc-date';
 
