@@ -61,6 +61,7 @@
         <YSearch
           :placeholder="props.searchStringPlaceholder"
           @enter="keySearch"
+          show-history
           @choosed="keySearch"
           data-testid="TableRevisionPagination-SearchInput"
         />
@@ -343,7 +344,9 @@ onMounted(async () => {
   --th-vertical-padding: 8px;
   --th-horizontal-padding: 8px;
   & td {
+    --td-vertical-padding: 4.5px;
     word-wrap: break-word;
+    font-size: 14px;
   }
 }
 

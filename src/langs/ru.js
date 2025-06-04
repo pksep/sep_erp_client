@@ -28,10 +28,10 @@ export default {
     table: {
       quantity: 'Количество',
       type: 'Тип',
-      search: 'Поиск по обозначению, наименованию и номеру',
+      search: 'Поиск по обозначению, наименованию и артиклу',
       searchNotProduct: 'Поиск по обозначению и наименованию',
       searchMaterial: 'Поиск по наименованию',
-      factoryNumber: 'Заводской номер',
+      factoryNumber: 'Артикул',
       designation: 'Обозначение',
       name: 'Наименование',
       current: 'Текущее',
@@ -207,8 +207,8 @@ export default {
   },
   entityNames: {
     all: 'Все',
-    [ActionEntityTypes.product]: 'Изд.',
-    [ActionEntityTypes.cbed]: 'Сб.',
+    [ActionEntityTypes.product]: 'Изделие',
+    [ActionEntityTypes.cbed]: 'Сборочная единица',
     [ActionEntityTypes.rack]: 'Стеллаж',
     [ActionEntityTypes.tools]: 'Инструменты',
     [ActionEntityTypes.shcomplit]: 'Отгрузка покупателю',
@@ -216,7 +216,7 @@ export default {
     [ActionEntityTypes.equipment]: 'Оборудование',
     [ActionEntityTypes.provider]: 'Поставщик',
     [ActionEntityTypes.document]: 'Документ',
-    [ActionEntityTypes.material]: 'Материал',
+    [ActionEntityTypes.material]: 'Материалы',
     [ActionEntityTypes.instrument]: 'Инструмент',
     [ActionEntityTypes.tech_process]: 'Технологический процесс',
     [ActionEntityTypes.buyer]: 'Покупатель',
@@ -241,7 +241,7 @@ export default {
     [ActionEntityTypes.company]: 'Компания'
   },
   entityTypes: {
-    [EntityTypes.product]: 'Изделия',
+    [EntityTypes.product]: 'Изделие',
     [EntityTypes.cbed]: 'Сборки',
     [EntityTypes.detal]: 'Детали',
     [EntityTypes.material]: 'Материалы'

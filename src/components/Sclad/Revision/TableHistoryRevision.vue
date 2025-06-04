@@ -37,6 +37,7 @@
       <template #search>
         <YSearch
           :placeholder="$tt('revision.historyTable.search')"
+          show-history
           @enter="keySearch"
           @choosed="keySearch"
           data-testid="TableRevision-SearchInput"
@@ -230,6 +231,9 @@ defineExpose({
   margin-right: 9px;
   --th-vertical-padding: 8px;
   --th-horizontal-padding: 8px;
+  & th {
+    line-height: inherit;
+  }
 }
 
 th.revision-history-table__th-number {
