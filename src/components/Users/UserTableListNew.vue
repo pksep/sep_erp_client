@@ -121,6 +121,7 @@ watch(
 .user-table-list-new .user-table-list-new__th {
   line-height: 100%;
   word-wrap: break-word;
+  hyphens: auto;
   --th-vertical-padding: 26px;
   --th-horizontal-padding: 2px;
 }
@@ -149,11 +150,11 @@ watch(
   cursor: pointer;
 }
 
-.user-table-list-new__row:hover,
 .user-table-list-new__row_active {
-  background-color: var(--blue11);
+  background-color: var(--blue21);
 }
 
 .user-table-list-new__td {
+  hyphens: auto;
 }
 </style>

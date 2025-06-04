@@ -954,11 +954,15 @@ div.table-yui-kit__border {
 
     & tbody.table-yui-kit__tbody.table-file-body {
       & tr.table-yui-kit__tr {
+        &:hover,
+        &.active {
+          --background: var(--blue21);
+        }
         &:nth-of-type(2n) {
           --background: var(--blue15);
           &:hover,
           &.active {
-            --background: var(--blue11);
+            --background: var(--blue21);
           }
         }
 
