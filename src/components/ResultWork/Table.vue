@@ -680,7 +680,7 @@ table.table-yui-kit
   --background: var(--blue15);
 
   &:hover {
-    --background: var(--blue11);
+    --background: var(--blue21);
   }
 }
 
