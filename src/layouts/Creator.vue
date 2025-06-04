@@ -671,6 +671,13 @@ const save = async (): Promise<void> => {
       `${getTypeObject(props.is)} успешно ${props.action === ActionsEnum.update ? 'Обновлена' : 'Создана'}.`,
       's'
     );
+    if (props.action === ActionsEnum.update) {
+      {
+        setTimeout(() => {
+          // window.location.reload();
+        }, 1000);
+      }
+    }
   });
   state.formData = null;
 };

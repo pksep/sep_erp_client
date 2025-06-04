@@ -187,7 +187,7 @@
   />
 </template>
 <script setup lang="ts">
-import { reactive, watchEffect } from 'vue';
+import { reactive, watch } from 'vue';
 import type {
   ISpecificationProps,
   ISpecificationTableEmit
@@ -198,8 +198,11 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import { useSpecificationStore } from '@/stores/specification';
+import { mergeAttributes } from '@/utils';
 
 const emits = defineEmits<ISpecificationTableEmit>();
+const specificationStore = useSpecificationStore();
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
@@ -238,7 +241,36 @@ const unmountChangeDraggable = (): void => {
   emits('unmount-draggable', state.tableSpecification);
 };
 
-watchEffect(() => (state.tableSpecification = props.tableSpecification));
+watch(
+  () => JSON.stringify(props.tableSpecification),
+  async () => {
+    state.tableSpecification = props.tableSpecification;
+
+    const cbedIds =
+      state.tableSpecification[0]?.entities.map(item => item.id) || [];
+    const detalIds =
+      state.tableSpecification[1]?.entities.map(item => item.id) || [];
+    if (cbedIds.length || detalIds.length) {
+      const attributes = await specificationStore.getAttributesFromIds({
+        cbedIds,
+        detalIds,
+        attributes: ['id', 'discontinued']
+      });
+
+      state.tableSpecification[0].entities = mergeAttributes(
+        state.tableSpecification[0]?.entities || [],
+        attributes.cbeds
+      );
+      if (state.tableSpecification[1]) {
+        state.tableSpecification[1].entities = mergeAttributes(
+          state.tableSpecification[1]?.entities || [],
+          attributes.detals
+        );
+      }
+    }
+  },
+  { immediate: true }
+);
 </script>
 
 <style scoped>
