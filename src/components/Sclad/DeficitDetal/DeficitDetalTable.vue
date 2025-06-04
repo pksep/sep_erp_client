@@ -711,7 +711,7 @@ const isCnc = (detal: ModelDetalDeficit): boolean => {
 const getNormalTime = (detal: ModelDetalDeficit): string => {
   if (!detal.parametrs) return '0';
   try {
-    let calculate =
+    const calculate =
       Number(detal.parametrs.preTime.znach) +
       (Number(detal.parametrs.helperTime.znach) +
         Number(detal.parametrs.mainTime.znach));
