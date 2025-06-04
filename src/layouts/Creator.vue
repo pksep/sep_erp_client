@@ -33,7 +33,7 @@
               />
             </div>
             <div
-              class="editor__information-inputs"
+              class="editor__information-inputs editor__information-inputs__designation"
               :data-testid="`${props.dataTestid}-Information-Designation`"
             >
               <span :data-testid="`${props.dataTestid}-Designation-Title`"
@@ -1088,6 +1088,9 @@ onBeforeRouteUpdate(async () => {
   max-width: 565px;
 }
 
+.editor__information-inputs__designation {
+  max-width: 360px;
+}
 section {
   border-radius: 5px;
 }

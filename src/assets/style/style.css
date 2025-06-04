@@ -191,6 +191,7 @@ input[type='range'] {
 .link {
   cursor: pointer;
   color: var(--blue20);
+  text-decoration: underline;
 }
 
 .link_img {
