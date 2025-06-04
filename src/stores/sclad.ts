@@ -55,7 +55,11 @@ export const useScladStore = defineStore('sclad', {
         body: JSON.stringify(dto)
       });
       if (!result) return null;
-      this.addRemaimsPagination(result);
+      if (dto.page === 0) {
+        this.setRemaimsPagination(result);
+      } else {
+        this.addRemaimsPagination(result);
+      }
       return result;
     },
     async putRemains(data) {
@@ -86,7 +90,11 @@ export const useScladStore = defineStore('sclad', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      this.setRevision(result);
+      if (data.page === 0) {
+        this.setRevisionHistory(result);
+      } else {
+        this.addRevisionHistory(result);
+      }
       return result;
     },
     /**
@@ -142,9 +150,17 @@ export const useScladStore = defineStore('sclad', {
       this._remains = this._remains.concat(res.rows);
       this._remainsCount = res.rows.length ? res.count : 0;
     },
-    setRevision(res) {
+    setRemaimsPagination(res) {
+      this._remains = res.rows;
+      this._remainsCount = res.count;
+    },
+    addRevisionHistory(res) {
       this._revision = this._revision.concat(res.rows);
       this._revisionCount = res.rows.length ? res.count : 0;
+    },
+    setRevisionHistory(res) {
+      this._revision = res.rows;
+      this._revisionCount = res.count;
     },
     addRevision(new_revision) {
       this._revision.push(new_revision);

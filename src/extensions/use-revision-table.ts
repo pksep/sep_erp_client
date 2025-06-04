@@ -18,7 +18,8 @@ const revisionTable = <State>({
     const data = {
       new_kolvo: state.updateQuantity,
       id_object: state.selected.id,
-      type_object: typeObject
+      type_object: typeObject,
+      id_user: state.userId
     };
     state.selected = {
       update_kolvo: state.updateQuantity

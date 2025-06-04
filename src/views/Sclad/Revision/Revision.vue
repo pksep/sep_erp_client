@@ -219,6 +219,7 @@ const changeTypeObject = async (data: number): Promise<void> => {
 
 const unmountTable = async (data: any): Promise<void> => {
   const result = await scladStore.putRemains(data);
+    console.log('result', result)
 
   if (result) {
     filterType(state.selectItem);

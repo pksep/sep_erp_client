@@ -213,6 +213,7 @@ const state = reactive({
   loader: false,
   revisionTableItems,
   searchString: '',
+  userId: computed(() => authStore.getAuth?.id),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'revision', true)
   )
