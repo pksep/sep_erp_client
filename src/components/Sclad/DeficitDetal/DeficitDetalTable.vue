@@ -434,44 +434,45 @@
         </YTableTd>
       </YTableRowNew>
 
-      <ModalDescription
-        @close="state.showDescriptionModal = false"
-        :open="state.showDescriptionModal"
-        :parametrs="state.description"
-        :data-testid="`DeficitIzd-ModalDescription`"
-      />
-
-      <ModalDetal
-        v-if="state.parametrs_detal"
-        @unmount="state.parametrs_detal = null"
-        :id="state.parametrs_detal"
-        :data-testid="`DeficitDetal-ModalDetal${state.parametrs_detal}`"
-      />
-      <ModalShipmentsToIzed
-        :id="state.idForSchipment"
-        :type="state.typeForShipment"
-        v-if="state.shipmentKey"
-        :key="state.shipmentKey"
-        :acess="hasAcess"
-        :data-testid="`DeficitDetal-ModalShipmentsToIzed${state.shipmentKey}`"
-      />
-      <ModalTechProcess
-        v-if="state.techProcessID"
-        :key="state.techProcessKey"
-        :entity-id="state.select_izd?.id"
-        :entity-type="IzdType.detal"
-        :documents="state.detalDocuments"
-        @unmount="unmountTechProcess"
-        :tech-process-id="state.techProcessID"
-        :data-testid="`DeficitDetal-ModalTechProcess${state.techProcessID}`"
-      />
-      <ModalNeedShipmentsToSclad
-        :id="state.select_izd.id"
-        :key="state.modalNeedShipKey"
-        :type="IzdType.detal"
-        v-if="state.modalNeedShipKey && state.select_izd"
-        :data-testid="`DeficitDetal-ModalTechProcess${state.select_izd.id}`"
-      />
+      <Teleport to="body">
+        <ModalDescription
+          @close="state.showDescriptionModal = false"
+          :open="state.showDescriptionModal"
+          :parametrs="state.description"
+          :data-testid="`DeficitIzd-ModalDescription`"
+        />
+        <ModalDetal
+          v-if="state.parametrs_detal"
+          @unmount="state.parametrs_detal = null"
+          :id="state.parametrs_detal"
+          :data-testid="`DeficitDetal-ModalDetal${state.parametrs_detal}`"
+        />
+        <ModalShipmentsToIzed
+          :id="state.idForSchipment"
+          :type="state.typeForShipment"
+          v-if="state.shipmentKey"
+          :key="state.shipmentKey"
+          :acess="hasAcess"
+          :data-testid="`DeficitDetal-ModalShipmentsToIzed${state.shipmentKey}`"
+        />
+        <ModalTechProcess
+          v-if="state.techProcessID"
+          :key="state.techProcessKey"
+          :entity-id="state.select_izd?.id"
+          :entity-type="IzdType.detal"
+          :documents="state.detalDocuments"
+          @unmount="unmountTechProcess"
+          :tech-process-id="state.techProcessID"
+          :data-testid="`DeficitDetal-ModalTechProcess${state.techProcessID}`"
+        />
+        <ModalNeedShipmentsToSclad
+          :id="state.select_izd.id"
+          :key="state.modalNeedShipKey"
+          :type="IzdType.detal"
+          v-if="state.modalNeedShipKey && state.select_izd"
+          :data-testid="`DeficitDetal-ModalTechProcess${state.select_izd.id}`"
+        />
+      </Teleport>
     </template>
   </YTableNew>
 </template>
@@ -710,12 +711,16 @@ const isCnc = (detal: ModelDetalDeficit): boolean => {
 const getNormalTime = (detal: ModelDetalDeficit): string => {
   if (!detal.parametrs) return '0';
   try {
-    const calculate = (
+    let calculate =
       Number(detal.parametrs.preTime.znach) +
       (Number(detal.parametrs.helperTime.znach) +
-        Number(detal.parametrs.mainTime.znach))
-    ).toFixed(2);
-    return calculate;
+        Number(detal.parametrs.mainTime.znach));
+
+    const base = Math.round(calculate);
+
+    if (calculate - base <= 0.011 && calculate - base >= -0.011)
+      return base.toString();
+    return calculate.toFixed(2);
   } catch (e) {
     console.error(e);
   }
