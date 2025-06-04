@@ -1,7 +1,7 @@
 <template>
   <main>
     <h3>База материалов</h3>
-    <MaterialTableList light />
+    <MaterialTableList light @set="unmountSetMaterial" />
     <div class="action-btns" v-if="state.hasAcess">
       <YButton
         size="small"
@@ -66,11 +66,13 @@
 <script setup lang="ts">
 import { showMessage } from '@/utils';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
 import BanDialog from '@/UI/BanDialog';
+import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import type { ModelMaterial } from '@sep-erp-server/zod-shared';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
@@ -84,11 +86,28 @@ const state = reactive({
     authStore.hasRoleAccess('baseMaterial', 'changeEverything')
   ),
   isSelected: false,
-  selectedMaterial: computed(() => materialStore.getOneMaterial)
+  selectedMaterial: null
 });
 
 const openBan = (): void => {
   state.banDialogOpen = !state.banDialogOpen;
+};
+
+const unmountSetMaterial = (
+  newMaterial: ModelMaterial,
+  type: PaginationTableTypes
+): void => {
+  if (!newMaterial) {
+    state.isSelected = false;
+    return;
+  }
+  if (type === PaginationTableTypes.item) {
+    state.selectedMaterial = newMaterial;
+    if (state.selectedMaterial) {
+      setTimeout(() => (state.isSelected = true), 5);
+      return;
+    }
+  }
 };
 
 const banMaterial = async (): Promise<void> => {
@@ -102,13 +121,6 @@ const banMaterial = async (): Promise<void> => {
   state.loader = false;
   state.isSelected = false;
 };
-
-watch(
-  () => state.selectedMaterial,
-  () => {
-    if (state.selectedMaterial) state.isSelected = true;
-  }
-);
 </script>
 <style scoped>
 main {

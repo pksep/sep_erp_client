@@ -89,6 +89,7 @@
                 v-model="state.searchData"
                 show-history
                 :data-testid="`${props.dataTestid}-Search`"
+                @enter="handleSearch"
               />
             </td>
           </tr>
@@ -259,12 +260,9 @@ const scrollToTop = (): void => {
   tbodyRef.value.scrollTop = 1;
 };
 
-watch(
-  () => state.searchData,
-  str => {
-    emit('keySearch', String(str));
-  }
-);
+const handleSearch = (): void => {
+  emit('keySearch', state.searchData);
+};
 
 watch(
   () => props.documents,

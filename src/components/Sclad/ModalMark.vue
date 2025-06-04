@@ -89,10 +89,9 @@
         <span style="font-weight: bold" data-testid="ModalMark-Fields-Title"
           >Дата исполнения:</span
         >
-        <DatePicterCustom
-          :ket="state.date"
-          @unmount="changeDatePicter"
-          :dateStart="state.date"
+        <YCalendar
+          v-model="state.date"
+          @change="changeDatePicter"
           :classs="'select_big'"
           data-testid="ModalMark-DatePicterCustom"
         />
@@ -273,11 +272,12 @@
 
     <Loader v-if="state.loader" />
     <ModalHistoryAction
+      open
       v-if="state.actionModalKey"
       :key="state.actionModalKey"
-      :type="'mark'"
+      :type="ActionEntityTypes.mark"
       :entity-id="props.markId"
-      :name="`Отметка о выполнении от ${state.date}`"
+      :name="`Отметка о выполнении от ${dateToFormat(state.date)}`"
       :data-testid="`ModalMark-ModalHistoryAction${props.markId}`"
     />
   </YModal>
@@ -289,25 +289,26 @@
  * [DiscoveryConditions]:
  * Кликнул на ячейку "Иконка ручки"
  */
+import * as _ from 'lodash';
 import { random } from 'lodash';
-import { showMessage } from '@/utils';
-import DatePicterCustom from '@/UI/DatePicter.vue';
+import { getDefaultDate, showMessage } from '@/utils';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import { computed, onBeforeMount, onMounted, reactive } from 'vue';
 import { useOperationStore } from '@/stores/operation';
 import { useMarkStore } from '@/stores/marks';
 import { useUsersStore } from '@/stores/users';
-import * as _ from 'lodash';
 import { IModalMarkProps } from '@/components/Sclad/interfaces/interfaces';
+import getUTCDate from '@/utils/date/get-utc-date';
 import {
   ActionEntityTypes,
-  DateMethods,
+  dateToFormat,
   leftToDoByMarks,
   moreMinusNum,
   openInNewTab,
   ProductionOperationType,
   returnKolvoCreateWorking
 } from '@sep-erp-server/zod-shared';
+import Loader from '@/UI/Loader.vue';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();
@@ -319,7 +320,8 @@ const props = withDefaults(defineProps<IModalMarkProps>(), {
   isHideComplet: false
 });
 const emit = defineEmits(['unmount', 'close']);
-const dateMethods = new DateMethods();
+
+const defaultDate = getDefaultDate();
 
 const state = reactive({
   loader: false,
@@ -342,7 +344,7 @@ const state = reactive({
   quantityShipped: 0,
   brak: false,
   executionTime: 0,
-  date: new Date().toLocaleDateString('ru-RU'),
+  date: defaultDate.end,
   operationId: null,
   userOptaions: [],
   objDesignation: '',
@@ -404,7 +406,7 @@ const openChangeEntityPage = (): void => {
 };
 
 const changeDatePicter = (date): void => {
-  state.date = date;
+  state.date = getUTCDate(date, { isTime: true });
 };
 
 const historyActions = (): void => {
@@ -424,9 +426,7 @@ const save = async (): Promise<void> => {
   const data = {
     kol: state.actualKol,
     brak: state.brak,
-    date_build: dateMethods.formatToPostgresTimeFromat(
-      dateMethods.toJsDateFormat(state.date)
-    ),
+    date_build: state.date,
     user_id: state.userId,
     oper_id: state.operationId,
     assemble_id: state.assembleId,

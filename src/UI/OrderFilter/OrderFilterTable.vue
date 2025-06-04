@@ -55,8 +55,11 @@
     <template #search>
       <YSearch
         v-model="state.searchString"
+        show-history
         :placeholder="$t('orderFilter.table.placeholder.search')"
         class="order-filter-table__search"
+        @enter="unmountSearch"
+        @choosed="unmountSearch"
       />
     </template>
 
@@ -77,7 +80,7 @@
                   :key="item.id"
                   :item="item"
                   @unmount-select="unmountSelect"
-                  @click="unmountClick"
+                  @unmount-click="unmountDblclick(item.id)"
                 />
               </tbody>
             </table>
@@ -90,7 +93,7 @@
         :key="item.id"
         :item="item"
         @unmount-select="unmountSelect"
-        @click="unmountClick"
+        @unmount-click="unmountDblclick(item.id)"
       />
     </template>
   </YTableNew>
@@ -106,7 +109,6 @@ import {
 import OrderFilterTableRow from '@/UI/OrderFilter/OrderFilterTableRow.vue';
 import changeStyleProperties from '@/utils/changeStyleProperties';
 import { OrderTypeEnum } from '@sep-erp-server/zod-shared';
-import { debounce } from 'lodash';
 import { TableNew } from 'sep-yui';
 import {
   computed,
@@ -155,9 +157,9 @@ const state = reactive<{
   searchString: ''
 });
 
-const unmountSearch = debounce(() => {
-  emit('unmount-search', state.searchString.trim());
-}, 300);
+const unmountSearch = (value: string): void => {
+  emit('unmount-search', value.trim());
+};
 
 const unmountSelect = (
   item: IOrderFilterTableItemWithSelect,
@@ -190,7 +192,7 @@ const handleResetSelected = (): void => {
   emit('unmount-select', []);
 };
 
-const unmountClick = (id: number): void => {
+const unmountDblclick = (id: number): void => {
   emit('unmount-click', id);
 };
 
@@ -209,13 +211,6 @@ watch(
   () => props.selectedIds,
   newSelectedIds => {
     setSelectedIds(newSelectedIds);
-  }
-);
-
-watch(
-  () => state.searchString,
-  () => {
-    unmountSearch();
   }
 );
 
@@ -328,6 +323,10 @@ th.order-filter-table__th {
   position: sticky;
   top: var(--table-head-height, 120px);
 
+  background-color: var(--white);
+}
+
+:deep(tr.order-filter-table__row-selected:hover) {
   background-color: var(--white);
 }
 

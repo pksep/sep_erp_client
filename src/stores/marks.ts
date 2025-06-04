@@ -43,7 +43,7 @@ export const useMarkStore = defineStore('mark', {
     async fetchResultWorkMarks(
       data: GetResultWorkingPaginationDto
     ): Promise<IPaginationReturnData<IGetResultWorksPagination> | null> {
-      const res = await Req(`api/marks/resultworks/`, {
+      const res = await Reqi(`api/marks/resultworks/`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -51,15 +51,13 @@ export const useMarkStore = defineStore('mark', {
         },
         body: JSON.stringify(data)
       });
-      if (!res.ok) return null;
 
-      const result = await res.json();
       if (data.page === 0) {
-        this.setMarksPagination(result);
+        this.setMarksPagination(res);
       } else {
-        this.addMarksPagination(result);
+        this.addMarksPagination(res);
       }
-      return result;
+      return res;
     },
     /**
      * @param {*} _id
@@ -72,14 +70,14 @@ export const useMarkStore = defineStore('mark', {
       const result = await res.json();
       return result;
     },
-    async fetchCreateMarks(data: CreateMarkDto) {
+    async fetchCreateMarks(data: CreateMarkDto & { date_build: Date }) {
       const res = await Req(`api/marks/mark`, {
         method: 'post',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ ...data })
+        body: JSON.stringify(data)
       });
       if (res.ok) return await res.json();
       return false;

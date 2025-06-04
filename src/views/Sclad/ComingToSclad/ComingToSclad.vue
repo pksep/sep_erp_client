@@ -170,6 +170,7 @@
                         </td>
                         <td data-testid="ComingToSclad-TooltipCell-Name">
                           {{ prod.name }}
+                          <DiscontinuedIcon v-if="prod.discontinued" />
                         </td>
                         <td data-testid="ComingToSclad-TooltipCell-Unit">
                           <span :value="1" v-if="prod.units_type == 1">шт</span>
@@ -234,8 +235,7 @@
       :data-testid="`ComingToSclad-Modal-OpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalDescription
-      :key="state.key_description"
-      v-if="state.description"
+      :open="state.isShowdescription"
       @unmount="unmount_description"
       :parametrs="state.description"
       :data-testid="`ComingToSclad-Modal-Description${state.key_description}`"
@@ -264,12 +264,13 @@ import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
 import DatePicterRange from '@/UI/DatePicterRange';
-import ModalDescription from '@/UI/ModalDescription';
+import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { handleScroll } from '@/utils/pagination';
 import { reactive, computed, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useWaybillsStore } from '@/stores/waybills';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const waybillsStore = useWaybillsStore();
 const authStore = useAuthStore();
@@ -291,6 +292,7 @@ const state = reactive({
   keyWhenModalGenerateFileOpen: random(1, 999),
 
   description: '',
+  isShowdescription: false,
   key_description: random(1, 999),
 
   key_coming: random(1, 999),
@@ -319,6 +321,7 @@ const unmount_waybill = async res => {
 };
 
 const unmount_description = () => {
+  state.isShowdescription = false;
   state.description = '';
 };
 
@@ -427,6 +430,7 @@ const openCheck = documents => {
 };
 
 const OpenDescription = val => {
+  state.isShowdescription = true;
   state.description = val;
   state.key_description = random(1, 999);
 };

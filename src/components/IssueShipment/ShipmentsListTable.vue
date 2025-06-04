@@ -226,17 +226,16 @@
       </table>
     </td>
     <ModalShipments
-      :key="state.keyModalShipments"
-      v-if="state.shipId && state.keyModalShipments"
-      :id_shipments="state.shipId"
-      @unmount_shpment="cleanSelectedShipments"
+      :open="state.keyModalShipments"
+      :id-shipments="state.shipId"
+      @unmount-close="unmountCloseShipmentsModal"
       :data-testid="`ShipmentsListTable-ModalShipments${state.shipId}`"
     />
     <ModalWorker
-      :select-stock-order-id="state.stockOrderId"
-      v-if="state.stockOrderId && state.keyStockOrderModal"
-      :key="state.keyStockOrderModal"
+      :stock-order-id="state.stockOrderId"
+      :open="state.isShowWorkerModal"
       :data-testid="`ShipmentsListTable-ModalWorker${state.stockOrderId}`"
+      @unmount-close="unmountCloseWorkerModal"
     />
     <div
       class="container__out-btn-control"
@@ -264,11 +263,10 @@
 </template>
 <script setup lang="ts">
 import { OrderTypeEnum } from '@/views/Production/ProductionTask/enums/enum';
-import { random } from 'lodash';
 import { dateToFormat, ModelShipments } from '@sep-erp-server/zod-shared';
-import ModalShipments from '@/components/IssueShipment/ModalShipments';
+import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import { handleScroll } from '@/utils/pagination';
-import ModalWorker from '@/components/Sclad/ModalWorker';
+import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { useShipmentStore } from '@/stores/shipments';
 import { useStockOrderStore } from '@/stores/stock-order';
@@ -303,7 +301,7 @@ const state = reactive({
   loader: false,
 
   keyModalShipments: null,
-  keyStockOrderModal: null,
+  isShowWorkerModal: false,
 
   shipmentsInfo: null,
   isShowShipments: true,
@@ -376,7 +374,11 @@ const tooltipInfo = async (order: any): Promise<void> => {
 const openShipments = (_id: number): void => {
   state.miniData = false;
   state.shipId = _id;
-  state.keyModalShipments = random(1, 999);
+  state.keyModalShipments = true;
+};
+
+const unmountCloseShipmentsModal = (): void => {
+  state.keyModalShipments = false;
 };
 
 const isSelectShipment = (shipmentId: number): boolean =>
@@ -494,7 +496,7 @@ const clearFilter = async (): Promise<void> => {
   state.multiSelectStockOrders = [];
 
   state.keyModalShipments = null;
-  state.keyStockOrderModal = null;
+  state.isShowWorkerModal = null;
 
   state.loader = true;
   await fetchData();
@@ -503,15 +505,14 @@ const clearFilter = async (): Promise<void> => {
   emit('clear_sets');
 };
 
-const cleanSelectedShipments = async (): Promise<void> => {
-  await clearFilter();
-  emit('update_data');
-};
-
 const openScladShipments = ({ id }): void => {
   if (!id) return;
   state.stockOrderId = id;
-  state.keyStockOrderModal = random(1, 999);
+  state.isShowWorkerModal = true;
+};
+
+const unmountCloseWorkerModal = (): void => {
+  state.isShowWorkerModal = false;
 };
 
 const paginationFetch = async (): Promise<void> => {
