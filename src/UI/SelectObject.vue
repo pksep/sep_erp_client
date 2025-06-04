@@ -165,7 +165,7 @@
     <button
       class="btn btn-del"
       @click="clear"
-      v-if="state.setObject"
+      v-if="state.manyObjects.products?.length || state.setObject"
       data-testid="SelectObject-Button-Clear"
     >
       X
