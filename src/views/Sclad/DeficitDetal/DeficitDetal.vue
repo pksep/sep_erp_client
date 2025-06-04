@@ -207,7 +207,17 @@ const unmountCloseStartModal = (): void => {
 
 // Получение id выбранных заказов в фильтре заказа
 const unmountSelectOrderFilter = (ids: number[]): void => {
-  stateDeficitDetalTable.entityIds = ids;
+  switch (stateDeficitDetalTable.typeEntity) {
+    case OrderTypeEnum.buyer:
+      stateDeficitDetalTable.shipmentsIds = ids;
+
+      break;
+
+    case OrderTypeEnum.sclad:
+      stateDeficitDetalTable.stockIds = ids;
+
+      break;
+  }
 };
 // Смена типа в фильтре заказов
 const unmountChangeTypeOrderFilter = (type: OrderTypeEnum): void => {

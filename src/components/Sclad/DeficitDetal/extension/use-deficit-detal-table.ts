@@ -28,7 +28,8 @@ export const useDeficitDetalTable = (options?: {
     isScrolling: boolean;
     selectEnumDeficit: enumDeficit;
     selectEnumStatus: statusWorkingsDeficit;
-    entityIds: number[];
+    stockIds: number[];
+    shipmentsIds: number[];
     searchString: string;
     page: number;
     typeEntity: OrderTypeEnum;
@@ -38,7 +39,8 @@ export const useDeficitDetalTable = (options?: {
     searchString: '',
     selectEnumDeficit: enumDeficit.all,
     selectEnumStatus: statusWorkingsDeficit.all,
-    entityIds: [],
+    stockIds: [],
+    shipmentsIds: [],
     typeEntity: OrderTypeEnum.buyer
   });
 
@@ -50,7 +52,8 @@ export const useDeficitDetalTable = (options?: {
       () => state.typeEntity,
       () => state.selectEnumDeficit,
       () => state.selectEnumStatus,
-      () => state.entityIds
+      () => state.stockIds,
+      () => state.shipmentsIds
     ],
     async () => {
       clearPagination();
@@ -62,7 +65,8 @@ export const useDeficitDetalTable = (options?: {
     () => state.typeEntity,
     async () => {
       clearPagination();
-      state.entityIds = [];
+      state.stockIds = [];
+      state.shipmentsIds = [];
       await fetchProductDeficit();
     }
   );
@@ -73,37 +77,35 @@ export const useDeficitDetalTable = (options?: {
       let shipmentsIds = null;
 
       if (state.typeEntity === OrderTypeEnum.buyer) {
-        detalIds = shipmentStore.getShipments
-          .filter(
-            shipment =>
-              state.entityIds.includes(shipment.id) && shipment.product
-          )
-          .map(shipment => shipment.product.id);
+        detalIds = shipmentStore.getShipments.flatMap(shipment =>
+          state.shipmentsIds.includes(shipment.id) && shipment.detals
+            ? shipment.detals.map(detal => detal.id)
+            : []
+        );
 
-        shipmentsIds = state.entityIds;
+        shipmentsIds = state.shipmentsIds;
+
+        if (state.shipmentsIds.length && !detalIds.length) {
+          clearPagination();
+          return null;
+        }
       } else if (state.typeEntity === OrderTypeEnum.sclad) {
-        console.log(stockStore.getStockOrders);
-
         detalIds = stockStore.getStockOrders
           .filter(
             stock =>
-              state.entityIds.includes(stock.id) &&
+              state.stockIds.includes(stock.id) &&
               stock.items.some(item => item.detal_id)
           )
-          .map(stock => {
-            const items = stock.items;
-
-            const ids = items.map(item => item.detal_id);
-            return ids;
-          });
+          .flatMap(stock => stock.items.map(item => item.detal_id));
 
         detalIds = detalIds.flat();
 
-        if (state.entityIds.length && !detalIds.length) {
+        if (state.stockIds.length && !detalIds.length) {
           clearPagination();
           return null;
         }
       }
+
       // функция запроса данных
       const func =
         async (): Promise<IResponseRowsPagination<ModelDetalDeficit> | null> => {
@@ -169,7 +171,8 @@ export const useDeficitDetalTable = (options?: {
     state.searchString = '';
     state.selectEnumDeficit = enumDeficit.all;
     state.selectEnumStatus = statusWorkingsDeficit.all;
-    state.entityIds = [];
+    state.shipmentsIds = [];
+    state.stockIds = [];
   };
 
   return {
