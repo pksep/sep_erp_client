@@ -311,8 +311,8 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-:global(.container) {
-  overflow: auto;
+:global(body) {
+  overflow-x: auto;
 }
 .revision {
   display: grid;
@@ -321,7 +321,7 @@ onMounted(async () => {
 
 .revision__tables {
   display: grid;
-  grid-template-columns: 50% minmax(50%, 100%);
+  grid-template-columns: 50% 1fr;
   gap: 10px;
 }
 
