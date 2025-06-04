@@ -152,6 +152,7 @@
             @click="handleOpenProduct(shipment.productId)"
           >
             {{ shipment?.product?.name }}
+            <DiscontinuedIcon v-if="shipment?.product?.discontinued" />
           </YTableTd>
         </YTableRowNew>
       </template>
@@ -172,10 +173,9 @@
         :data-testid="`OrderComplit-ModalShComlitUpdate-UpdateModal`"
       />
 
-      <ModalKomplect
+      <ModalShipmentComplect
         v-if="state.isShowComplecationModal"
-        :shipment-id="state.selectedShipment?.id"
-        :shipments="state.selectedShipment"
+        :shipment="state.selectedShipment"
         :key="state.keyComplectation"
         :data-testid="`OrderComplit-ModalKomplect-ComplectationModal${state.selectedShipment?.id}`"
       />
@@ -192,7 +192,6 @@
 
 <script setup lang="ts">
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
-import ModalKomplect from '@/components/IssueShipment/ModalKomplect.vue';
 import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import useOrderComplitTable from '@/components/Sclad/OrderCompit/extensions/use-order-complit-table';
 import {
@@ -207,6 +206,8 @@ import ModalDescription from '@/UI/ModalDescription.vue';
 import { ModelShComplit, ModelShipments } from '@sep-erp-server/zod-shared';
 import { random } from 'lodash';
 import { onMounted, reactive, watch } from 'vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalShipmentComplect from '@/components/IssueShipment/ModalShipmentComplect.vue';
 
 defineOptions({
   name: 'OrderComplitTable'

@@ -59,6 +59,11 @@ import Filter from '@/UI/Filter';
 import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import { ParametrsType } from '@/UI/types/pagination-table';
+import { ITableEquipmentList } from '@/components/Equipment/interfaces/interfaces';
+
+const props = withDefaults(defineProps<ITableEquipmentList>(), {
+  hiddenIds: () => []
+});
 
 const equipmentStore = useEquipmentStore();
 
@@ -75,7 +80,11 @@ const state = reactive({
   },
   allEquipmentType: computed(() => equipmentStore.allEquipmentType),
   allEquipmentSubtype: computed(() => equipmentStore.allEquipmentSubtype),
-  allEquipment: computed(() => equipmentStore.allEquipment),
+  allEquipment: computed(() =>
+    equipmentStore.allEquipment.filter(
+      item => !props.hiddenIds.includes(item.id)
+    )
+  ),
   allEquipmentTypeCount: computed(() => equipmentStore.allEquipmentTypeCount),
   allEquipmentSubtypeCount: computed(
     () => equipmentStore.allEquipmentSubtypeCount

@@ -78,7 +78,7 @@ const unmountSetMaterial = (
 
 const response = (list): void => emits('respons-material', list);
 
-const getListMaterial = (): Array =>
+const getListMaterial = (): Array<any> =>
   props.instanMaterial == 2 ? state.pokDetList : state.materialList;
 
 onMounted(async () => {

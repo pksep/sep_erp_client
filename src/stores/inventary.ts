@@ -1,5 +1,8 @@
 import Req from '@/utils/req';
-import { IGetArchiveEntities } from '@sep-erp-server/zod-shared';
+import {
+  IGetArchiveEntities,
+  ModelPTInventary
+} from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
 import { IInventorySubType } from '@/stores/interfaces/inventory';
@@ -241,9 +244,11 @@ export const useInventaryStore = defineStore('inventary', {
       const result = await res.json();
       return result;
     },
-    async getOneInventarySubType(_id) {
+    async getOneInventarySubType(
+      _id: number
+    ): Promise<ModelPTInventary | null> {
       const res = await Req(`api/inventary/pt/${_id}`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
 
       return result;

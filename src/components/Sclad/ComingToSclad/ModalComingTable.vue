@@ -89,7 +89,11 @@
               >
                 {{ prod.name || '-' }}
                 <DiscontinuedIcon
-                  v-if="prod.detal?.discontinued || prod.cbed?.discontinued"
+                  v-if="
+                    prod.detal?.discontinued ||
+                    prod.cbed?.discontinued ||
+                    prod.product?.discontinued
+                  "
                 />
               </td>
               <td
