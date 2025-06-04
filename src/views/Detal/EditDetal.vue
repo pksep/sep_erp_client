@@ -104,9 +104,11 @@ const saveDetal = async (
     if (res) {
       done();
       setTimeout(() => {
-        router.push({
-          path: `/detal/edit/false/${res.id}`
-        });
+        router
+          .push({
+            path: `/detal/edit/false/${res.id}`
+          })
+          .then(() => window.location.reload());
       }, 1000);
     }
   }

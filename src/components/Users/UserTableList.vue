@@ -16,9 +16,8 @@
             data-testid="UserTableList-Thead-TableRow"
           >
             <th
-              class="table-yui-kit__th colored user-table-list__th"
+              class="table-yui-kit__th colored user-table-list__th user-table-list__checkbox"
               data-testid="UserTableList-Thead-Checkbox"
-              width="8%"
             >
               <YCheckbox
                 v-if="!props.getOne"
@@ -29,22 +28,19 @@
               />
             </th>
             <th
-              class="table-yui-kit__th colored"
-              width="17%"
+              class="table-yui-kit__th colored user-table-list__table_number"
               data-testid="UserTableList-Thead-TabelNumber"
             >
               Табельный номер
             </th>
             <th
-              class="table-yui-kit__th colored"
-              width="35%"
+              class="table-yui-kit__th colored user-table-list__table_job-title"
               data-testid="UserTableList-Thead-JobTitle"
             >
               Должность
             </th>
             <th
-              class="table-yui-kit__th colored"
-              width="45%"
+              class="table-yui-kit__th colored user-table-list__table_job-full-name"
               data-testid="UserTableList-Thead-FullName"
             >
               ФИО
@@ -54,9 +50,9 @@
             class="table-yui-kit__tr table-yui-kit__tr-search"
             data-testid="UserTableList-Thead-SearchRow"
           >
-            <th
+            <td
               colspan="4"
-              class="table-yui-kit__th table-yui-kit__td-search"
+              class="table-yui-kit__td table-yui-kit__td-search"
               data-testid="UserTableList-Thead-Search"
             >
               <YSearch
@@ -65,8 +61,9 @@
                 data-testid="UserTableList-Thead-SearchInput"
                 show-history
                 @enter="handleSearch"
+                @choosed="handleSearch"
               />
-            </th>
+            </td>
           </tr>
         </thead>
         <tbody class="table-yui-kit__tbody" data-testid="UserTableList-Tbody">
@@ -204,6 +201,10 @@ watch(
         state.ids.includes(item.id)
       );
 
+      state.getUsers = state.getUsersPaginate.filter(
+        userRef => !state.ids.includes(userRef.id)
+      );
+
       checkAll(false);
     }
   }
@@ -214,7 +215,6 @@ const getCheckUser = (user: ModelUser): void => {
     state.checkUserList.delete(user.id);
   } else {
     if (props.getOne) state.checkUserList.clear();
-
     state.checkUserList.add(user.id);
   }
 };
@@ -236,7 +236,6 @@ const fetchUsersWithPagination = async (): Promise<any> => {
 const paginationFetch = async (): Promise<any> => {
   state.currentPage++;
   const res = await fetchUsersWithPagination();
-  filterUsers();
 
   return res;
 };
@@ -282,6 +281,12 @@ const filterUsers = (): void => {
             ) === -1
         )
     );
+    const selectUserIds = state.selectUsers.map(user => user.id);
+
+    state.getUsers = state.getUsers.filter(
+      user =>
+        !(state.checkUserList.has(user.id) || selectUserIds.includes(user.id))
+    );
   }
 
   state.checkUserList.clear();
@@ -289,7 +294,6 @@ const filterUsers = (): void => {
 
 const returnUsers = (): void => {
   filterUsers();
-
   emits('unmountUserToShow', state.selectUsers);
   callPaginationInstance();
 };
@@ -298,7 +302,12 @@ onMounted(async () => {
   state.loader = true;
   usersStore.clearUsersFromPagination();
   state.currentPage = 1;
+
   await fetchUsersWithPagination();
+  if (props.ids?.length) {
+    props.ids.forEach(state.checkUserList.add, state.checkUserList);
+    filterUsers();
+  }
 
   await callPaginationInstance();
   state.loader = false;
@@ -314,8 +323,8 @@ onMounted(async () => {
 }
 
 .user-table-list__scroll-table {
-  height: calc(100vh - 445px);
-  overflow-y: auto;
+  height: calc(100vh - 380px);
+  overflow: auto;
   background: var(--white);
 }
 
@@ -356,15 +365,29 @@ table.table-yui-kit
   border-bottom: 0.5px solid #e0e0e0;
 }
 
-input {
-  padding: 0;
+tr.table-yui-kit__tr-search {
+  & td.table-yui-kit__td-search {
+    border-bottom: 0.5px solid #e0e0e0;
+  }
 }
 
 .modal-list-user__section-button-add {
   justify-self: end;
+  margin-top: -5px;
 }
 
-.modal-list-user__section-button-add {
-  margin-top: -5px;
+table.table-yui-kit {
+  th.user-table-list__checkbox {
+    width: 52px;
+  }
+  th.user-table-list__table_number {
+    width: 120px;
+  }
+  th.user-table-list__table_job-title {
+    width: 250px;
+  }
+  th.user-table-list__table_job-full-name {
+    width: 285px;
+  }
 }
 </style>

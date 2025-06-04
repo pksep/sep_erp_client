@@ -1344,17 +1344,17 @@
       :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalOperationPath${state.assembly_props.id}`"
     />
     <ModalShipments
-      :key="state.key_modal_shipments"
-      v-if="state.shipmentsId"
-      :id_shipments="state.shipmentsId"
+      :open="state.isShowShipmentModal"
+      :id-shipments="state.shipmentsId"
       :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalShipments${state.shipmentsId}`"
+      @unmount-close="unmountCloseShipmentsModal"
     />
     <ModalWorker
-      :select-stock-order-id="state.select_worker_id"
-      v-if="state.select_worker_id"
-      :key="state.key_worker"
+      :stock-order-id="state.select_worker_id"
+      :open="state.isShowWorkerModal"
       :acess="state.hasAcess"
       :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalWorker${state.select_worker_id}`"
+      @unmount-close="unmountCloseWorkerModal"
     />
     <AssemblyKitByParent
       :entity-id="state.entityKitsModalId"
@@ -1386,7 +1386,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import ModalCbed from '@/components/CbEd/ModalCbed';
-import ModalWorker from '@/components/Sclad/ModalWorker';
+import ModalWorker from '@/components/Sclad/ModalWorker.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipments from '@/components/IssueShipment/ModalShipments';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath';
@@ -1456,11 +1456,11 @@ const state = reactive({
   keyOperationPathMetall: null,
   keyOperationPathAssembly: null,
 
-  key_modal_shipments: null,
+  isShowShipmentModal: false,
   shipmentsId: null,
 
   select_worker_id: null,
-  key_worker: null,
+  isShowWorkerModal: false,
 
   stockOrders: [],
   shipmentsList: [],
@@ -1673,8 +1673,12 @@ const getPrecentDone = (item: any, type: ActionEntityTypes): string => {
 };
 
 const openShipments = (_id: number): void => {
-  state.key_modal_shipments = random(1, 999);
+  state.isShowShipmentModal = true;
   state.shipmentsId = _id;
+};
+
+const unmountCloseShipmentsModal = (): void => {
+  state.isShowShipmentModal = false;
 };
 
 const getBuyer = (buyerId: number): string => {
@@ -1687,7 +1691,11 @@ const openScladShipments = work => {
   if (work?.id) return false;
 
   state.select_worker_id = work.id;
-  state.key_worker = random(1, 999);
+  state.isShowWorkerModal = true;
+};
+
+const unmountCloseWorkerModal = (): void => {
+  state.isShowWorkerModal = false;
 };
 
 const initFetch = async () => {

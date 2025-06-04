@@ -1,8 +1,10 @@
 import { v4 } from 'uuid';
 import { useNotificationsStore } from '@/stores/notifications';
 import type { ModelUser } from '@sep-erp-server/zod-shared';
-import type { OptionsObject, IRangeForDatePicker } from 'sep-yui';
+import { ONE_DAY, getDefaultDate, areDatesEqual } from './date/default-date';
+import type { OptionsObject } from 'sep-yui';
 import { sha256 } from 'js-sha256';
+import _ from 'lodash';
 
 const showMessage = (
   title: string,
@@ -58,10 +60,23 @@ const getImageString = async (cdnURL: string, img: string): Promise<string> => {
 const unwrapTitle = (objectItems: ModelUser[]): OptionsObject[] =>
   objectItems.map(item => ({ key: item.login, value: item.initial }));
 
-const getDefaultDate = (year: number = 2020): IRangeForDatePicker => ({
-  start: new Date(year, 0, 1),
-  end: new Date(new Date().setHours(0, 0, 0, 0))
-});
+const getDefaultDate = (
+  year: number = 2020,
+  endYear?: number
+): IRangeForDatePicker => {
+  const start = new Date(year, 0, 1); // January 1st of the given year
+
+  let end: Date;
+  if (endYear !== undefined) {
+    end = new Date(endYear, 11, 31); // December 31st of the endYear
+    end.setHours(0, 0, 0, 0);
+  } else {
+    end = new Date();
+    end.setHours(0, 0, 0, 0);
+  }
+
+  return { start, end };
+};
 
 const toPascalCase = (input: string): string => {
   return input
@@ -74,12 +89,6 @@ const toPascalCase = (input: string): string => {
     })
     .join('');
 };
-
-const areDatesEqual = (date1: Date, date2: Date): boolean => {
-  return date1.getTime() === date2.getTime();
-};
-
-const ONE_DAY = 24 * 60 * 60 * 1000;
 
 const toShortText = (str: string, length = 100) => {
   if (str?.length > length) {
@@ -117,6 +126,18 @@ const checkNameExistingHandleUtilit = async (
   return true;
 };
 
+const mergeAttributes = (original: any[], updates: any[]): any[] => {
+  const updatesById = _.keyBy(updates, 'id');
+  const existingIds = new Set(original.map(e => e.id));
+
+  const merged = original.map(e =>
+    updatesById[e.id] ? { ...e, ...updatesById[e.id] } : e
+  );
+
+  const additions = updates.filter(e => !existingIds.has(e.id));
+  return [...merged, ...additions];
+};
+
 export {
   showMessage,
   checkIsArrayExist,
@@ -127,5 +148,6 @@ export {
   getDefaultDate,
   areDatesEqual,
   toPascalCase,
-  toShortText
+  toShortText,
+  mergeAttributes
 };

@@ -362,8 +362,7 @@
       :data-testid="`TableMaterial-ModalShipmentsToMaterial${state.shipments_key}`"
     />
     <ModalDescription
-      v-if="state.showDescriptionModal"
-      :open-modal="state.showDescriptionModal"
+      :open="state.showDescriptionModal"
       :data-testid="`TableMaterial-ModalDescription`"
       :parametrs="state.description"
       @close="state.showDescriptionModal = false"

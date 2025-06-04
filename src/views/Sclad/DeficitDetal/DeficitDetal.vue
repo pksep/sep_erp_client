@@ -530,16 +530,15 @@
       </div>
     </div>
     <ModalStartProduction
-      v-if="state.parametrs"
-      :key="state.startProductionModalKey"
       :acess="state.hasAcess"
+      :open="state.isShowStartModal"
       :parametrs="state.parametrs"
-      @unmount="unmount_start_production"
-      :data-testid="`DeficitDetal-ModalStartProduction${state.startProductionModalKey}`"
+      :data-testid="`DeficitDetal-ModalStartProduction$`"
+      @unmount-save="unmount_start_production"
+      @unmount-close="unmountCloseStartModal"
     />
     <ModalDescription
-      v-if="state.showDescriptionModal"
-      :open-modal="state.showDescriptionModal"
+      :open="state.showDescriptionModal"
       @close="state.showDescriptionModal = false"
       :parametrs="state.description"
       :data-testid="`DeficitDetal-ModalDescription`"
@@ -582,11 +581,11 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
-import ModalDescription from '@/UI/ModalDescription';
+import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ModalTechProcess from '@/components/BaseDetal/ModalTechProcess';
-import ModalStartProduction from '@/components/Sclad/ModalStartProduction';
+import ModalStartProduction from '@/components/Sclad/ModalStartProduction.vue';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad';
 import {
@@ -620,7 +619,7 @@ const state = reactive({
   detalIds: [],
   shipmentId: null,
   showProductionModal: false,
-  startProductionModalKey: random(1, 999),
+  isShowStartModal: false,
 
   showDescriptionModal: false,
 
@@ -667,6 +666,9 @@ const state = reactive({
 });
 
 const shipmentListRef = ref(null);
+const unmountCloseStartModal = (): void => {
+  state.isShowStartModal = false;
+};
 
 watch(
   () => state.selectEnumStatus,
@@ -730,7 +732,7 @@ const start = () => {
     izd: state.toProductionArr,
     type: IzdType.detal
   };
-  state.startProductionModalKey = random(1, 999);
+  state.isShowStartModal = true;
 };
 
 const toProduction = (izd, e) => {

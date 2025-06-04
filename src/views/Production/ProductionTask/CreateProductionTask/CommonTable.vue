@@ -133,6 +133,7 @@
             data-testid="CommonTable-Row-Name"
           >
             {{ item.entity?.name }}
+            <DiscontinuedIcon v-if="item.entity?.discontinued" />
           </td>
           <!-- Наименование -->
           <td class="center" data-testid="CommonTable-Row-UrgencyDate">
@@ -277,6 +278,7 @@ import AvaTable from '@/UI/AvaTable';
 import { random } from 'lodash';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import { EntityTypes } from '@sep-erp-server/zod-shared';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const usersStore = useUsersStore();
 
