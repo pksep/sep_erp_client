@@ -10,6 +10,7 @@
     @response="response"
     :getOne="props.getOneMaterial"
     @unmount="closeModal"
+    @setIgnoreIds="setIgnoreIds"
   >
     <MaterialTableList
       @set="unmountSetMaterial"
@@ -17,6 +18,7 @@
       no-filter
       data-testid="ModalBaseMaterial-TableList"
       :light="props.light"
+      :hidden-ids="state.idsToIgnore"
     />
   </BaseModal>
 </template>
@@ -53,8 +55,16 @@ const state = reactive({
   openModal: false,
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseMaterial', 'changeEverything')
-  )
+  ),
+  idsToIgnore: []
 });
+
+const setIgnoreIds = (newIdsToIgnore: number[]): void => {
+  const selectedIds = [...state.materialList, ...state.pokDetList].map(
+    item => item.id
+  );
+  state.idsToIgnore = [...newIdsToIgnore, ...selectedIds];
+};
 
 const unmountSetMaterial = (
   newMaterial: any,
@@ -97,6 +107,7 @@ onMounted(async () => {
       }
     }
   }
+  setIgnoreIds([]);
   state.openModal = true;
 });
 
