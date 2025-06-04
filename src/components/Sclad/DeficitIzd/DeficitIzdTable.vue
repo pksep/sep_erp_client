@@ -267,6 +267,7 @@
             data-testid="DeficitIzdTable-Row-Name-Link"
           >
             {{ product.name }}
+            <DiscontinuedIcon v-if="product.discontinued" />
           </span>
         </YTableTd>
 
@@ -413,6 +414,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 
 import { onMounted, reactive, watch } from 'vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 defineOptions({
   name: 'DeficitIzdTable'

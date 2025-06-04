@@ -136,7 +136,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch } from 'vue';
+import { onMounted, reactive, watch } from 'vue';
 import { random } from 'lodash';
 import {
   dateToFormat,
@@ -151,6 +151,10 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import type { IAccessoryProps } from './interface/interface';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import { useSpecificationStore } from '@/stores/specification';
+import { mergeAttributes } from '@/utils';
+
+const specificationStore = useSpecificationStore();
 
 const props = withDefaults(defineProps<IAccessoryProps>(), {
   dataTestid: 'Accessory'
@@ -236,6 +240,33 @@ watch(
   },
   { deep: true }
 );
+
+onMounted(async () => {
+  const cbedIds = state.infoAccessories[1]?.entries?.map(item => item.id) || [];
+  const detalIds =
+    state.infoAccessories[2]?.entries?.map(item => item.id) || [];
+  if (cbedIds.length || detalIds.length) {
+    const attributes = await specificationStore.getAttributesFromIds({
+      cbedIds,
+      detalIds,
+      attributes: ['id', 'discontinued']
+    });
+
+    if (cbedIds.length) {
+      state.infoAccessories[1].entries = mergeAttributes(
+        state.infoAccessories[1].entries,
+        attributes.cbeds
+      );
+    }
+
+    if (detalIds.length) {
+      state.infoAccessories[2].entries = mergeAttributes(
+        state.infoAccessories[2].entries,
+        attributes.detals
+      );
+    }
+  }
+});
 </script>
 
 <style scoped>

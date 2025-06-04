@@ -107,7 +107,7 @@ onMounted(async () => {
       .map(item => {
         return {
           ...item,
-          quantity: item.quantity * props.shipment.kol
+          quantity: item.quantity * (props.shipment?.kol || 1)
         };
       })
       .filter(item => item.quantity);

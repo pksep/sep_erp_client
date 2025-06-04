@@ -115,7 +115,7 @@ const state = reactive<{
   }),
   labelType: computed(() => {
     let label: 'типа' | 'подтипа' = 'типа';
-    if (props.parametrs.equipment === TypeSubTypeEntities.type)
+    if (props.parametrs.equipment === TypeSubTypeEntities.subtype)
       label = 'подтипа';
     return label;
   })
