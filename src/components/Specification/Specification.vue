@@ -263,6 +263,14 @@ const handleClickAddButton = (): void => {
 };
 
 watchEffect(async () => {
+  state.tableSpecification = props.tableSpecification;
+
+  if (props.type === ActionEntityTypes.detal) {
+    state.listMaterial = [
+      { entries: state.tableSpecification[0]?.entities, instan: 3 }
+    ];
+    return;
+  }
   if (props.tableSpecification?.length) {
     state.tableSpecification = props.tableSpecification;
     state.listCbed = state.tableSpecification[0]?.entities;
