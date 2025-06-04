@@ -465,8 +465,7 @@
       :data-testid="`ComplectKit-Modal-ShipmentsToProduct${state.idForSchipment}`"
     />
     <ModalDescription
-      v-if="state.showDescription"
-      :open-modal="state.showDescription"
+      :open="state.showDescription"
       :parametrs="state.description"
       @close="state.showDescription = false"
       :data-testid="`ComplectKit-Modal-Description`"
@@ -532,7 +531,7 @@ import ModalUncomplectKit from '@/components/Sclad/Complect/ComplectKit/ModalUnc
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import ModalDescription from '@/UI/ModalDescription';
+import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import ShipmentList from '@/components/IssueShipment/ShipmentsListTable';

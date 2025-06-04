@@ -1,12 +1,14 @@
 import { IStockOrderWithItems } from '@/stores/interfaces/sclad';
 import { useStockOrderStore } from '@/stores/stock-order';
 import { handleScroll } from '@/utils/pagination';
+import { IzdType } from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { computed, ref, watch } from 'vue';
 
 const useOrderStorage = (
   options: {
-    scrollSelector: string;
+    scrollSelector?: string;
+    modelsInclude?: IzdType[];
   } = {
     scrollSelector: '.scroll-wrapper__slot'
   }
@@ -21,7 +23,7 @@ const useOrderStorage = (
 
   const searchString = ref<string>('');
   const page = ref<number>(1);
-  const modelsInclude = ref<string>(`["detal"]`);
+  const modelsInclude = ref<IzdType[]>(options.modelsInclude || []);
 
   const state = ref<{
     isScrolling: boolean;
@@ -44,7 +46,7 @@ const useOrderStorage = (
       archive: false,
       currentPage: page.value,
       searchString: searchString.value,
-      modelsInclude: modelsInclude.value
+      modelsInclude: JSON.stringify(modelsInclude.value)
     });
 
     return res;
@@ -62,7 +64,7 @@ const useOrderStorage = (
       filesCount: getStockOrdersCount.value,
       allFilesLength: getStockOrders.value.length,
       state: state,
-      scrollElement: options.scrollSelector,
+      scrollElement: options.scrollSelector || '.scroll-wrapper__slot',
       doc: document
     });
   };

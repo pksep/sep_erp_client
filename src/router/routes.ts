@@ -240,9 +240,9 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/ordertoway',
-    name: 'Заказано / в пути',
+    name: 'ordertoway',
     component: OrderToWay,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Заказано/в пути' }
   },
   {
     path: '/issuetopull',
@@ -316,9 +316,9 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/deficitizd',
-    name: 'Дефицит Изделий',
+    name: 'deficitizd',
     component: DeficitIzd,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Дефицит продукции' }
   },
   {
     path: '/deficitmaterial',
