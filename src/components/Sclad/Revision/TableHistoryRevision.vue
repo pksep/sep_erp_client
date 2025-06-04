@@ -38,8 +38,8 @@
         <YSearch
           :placeholder="$tt('revision.historyTable.search')"
           show-history
+          v-model="state.searchString"
           @enter="keySearch"
-          @choosed="keySearch"
           data-testid="TableRevision-SearchInput"
         />
       </template>

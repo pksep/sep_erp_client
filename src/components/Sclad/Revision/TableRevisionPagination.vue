@@ -60,9 +60,9 @@
       <template #search>
         <YSearch
           :placeholder="props.searchStringPlaceholder"
-          @enter="keySearch"
           show-history
-          @choosed="keySearch"
+          v-model="state.searchString"
+          @enter="keySearch"
           data-testid="TableRevisionPagination-SearchInput"
         />
       </template>
@@ -236,6 +236,7 @@ watch(
 const clearPaginationData = (): void => {
   state.page = 0;
   state.searchString = '';
+  scladStore.clearRemains();
   emit('unmount-clear-data');
 };
 
@@ -264,7 +265,9 @@ const setObjectDblClick = (item): void | false => {
 
 const keySearch = async (str: string): Promise<void> => {
   clearPaginationData();
-  state.searchString = str.trim();
+  if (str !== '') {
+    state.searchString = str.trim();
+  }
   await updateData();
 };
 

@@ -152,6 +152,7 @@ export const useScladStore = defineStore('sclad', {
     },
     setRemaimsPagination(res) {
       this._remains = res.rows;
+            console.log('get-a-remains-pagination', res.rows)
       this._remainsCount = res.count;
     },
     addRevisionHistory(res) {
