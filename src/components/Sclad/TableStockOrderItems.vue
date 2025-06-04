@@ -53,16 +53,21 @@
           {{ $t('stockOrder.complectTable.headers.numberDone') }}
         </YTableTh>
       </YHeadTableRowNew>
-    </template>
 
-    <template #search>
-      <YSearch
-        v-model="state.searchString"
-        show-history
-        placeholder="Поиск по номеру заказа"
-        @enter="handleSearch"
-        @choosed="handleSearch"
-      />
+      <YHeadTableRowNew class="table-stock-order-items__head-row">
+        <YTableTh
+          class="table-stock-order-items__th table-stock-order-items__th_search"
+          :colspan="countColspan"
+        >
+          <YSearch
+            v-model="state.searchString"
+            show-history
+            placeholder="Поиск по номеру заказа"
+            @enter="handleSearch"
+            @choosed="handleSearch"
+          />
+        </YTableTh>
+      </YHeadTableRowNew>
     </template>
 
     <template #body>
