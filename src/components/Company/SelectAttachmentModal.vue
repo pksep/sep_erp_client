@@ -13,20 +13,24 @@
         <MaterialTableList
           v-if="props.is === ActionEntityTypes.material"
           @set="unmountSetAttachment"
+          :hidden-ids="state.list.map(item => item.id)"
         />
         <TableEquipmentList
           v-if="props.is === ActionEntityTypes.equipment"
           @set="unmountSetAttachment"
+          :hidden-ids="state.list.map(item => item.id)"
         />
         <TableInstrumentList
           v-if="props.is === ActionEntityTypes.instrument"
           @set="unmountSetAttachment"
           :instance-type-index="props.filterInstanceTypeIndex"
           no-filter
+          :hidden-ids="state.list.map(item => item.id)"
         />
         <TableInventaryList
           v-if="props.is === ActionEntityTypes.inventary"
           @set="unmountSetAttachment"
+          :hidden-ids="state.list.map(item => item.id)"
         />
       </div>
       <YButton
@@ -138,9 +142,13 @@ const unmountSetAttachment = (res: any) => {
   }
 };
 
-watch([() => props.list, () => props.open], () => {
-  state.list = structuredClone(toRaw(props.list));
-});
+watch(
+  [() => props.list, () => props.open],
+  () => {
+    state.list = structuredClone(toRaw(props.list));
+  },
+  { immediate: true }
+);
 </script>
 
 <style scoped>

@@ -31,3 +31,7 @@ export interface IModalAddEditEquipmentEmit {
   (e: 'unmount-close'): void;
   (e: 'unmount-action', data: IModalEquipmentActionDto): void;
 }
+
+export interface ITableEquipmentList extends IDataTestidProp {
+  hiddenIds?: number[];
+}
