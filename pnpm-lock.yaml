@@ -55,7 +55,7 @@ importers:
         version: 3.6.0(vue@3.5.14(typescript@5.6.3))
       sep-yui:
         specifier: 0.1.25
-        version: 0.1.25(storybook@8.6.14(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3))
+        version: 0.1.25(storybook@8.6.14(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.14(typescript@5.6.3))
       socket.io-client:
         specifier: ^4.8.1
         version: 4.8.1
@@ -6893,18 +6893,18 @@ snapshots:
 
   semver@7.7.2: {}
 
-  sep-yui@0.1.25(storybook@8.6.14(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3)):
+  sep-yui@0.1.25(storybook@8.6.14(prettier@3.2.4))(typescript@5.6.3)(vue@3.5.14(typescript@5.6.3)):
     dependencies:
       '@angelblanco/v-calendar': 3.1.3(@popperjs/core@2.11.8)(vue@3.5.14(typescript@5.6.3))
       '@fontsource-variable/inter': 5.2.5
       '@fontsource/source-sans-pro': 5.2.5
       '@popperjs/core': 2.11.8
       '@storybook/addon-a11y': 8.6.14(storybook@8.6.14(prettier@3.2.4))
-      '@vueuse/components': 11.3.0(vue@3.5.13(typescript@5.6.3))
-      '@vueuse/core': 11.3.0(vue@3.5.13(typescript@5.6.3))
-      pinia: 2.3.1(typescript@5.6.3)(vue@3.5.13(typescript@5.6.3))
-      vue: 3.5.13(typescript@5.6.3)
-      vue3-perfect-scrollbar: 2.0.0(vue@3.5.13(typescript@5.6.3))
+      '@vueuse/components': 11.3.0(vue@3.5.14(typescript@5.6.3))
+      '@vueuse/core': 11.3.0(vue@3.5.14(typescript@5.6.3))
+      pinia: 2.3.1(typescript@5.6.3)(vue@3.5.14(typescript@5.6.3))
+      vue: 3.5.14(typescript@5.6.3)
+      vue3-perfect-scrollbar: 2.0.0(vue@3.5.14(typescript@5.6.3))
     transitivePeerDependencies:
       - '@vue/composition-api'
       - storybook
