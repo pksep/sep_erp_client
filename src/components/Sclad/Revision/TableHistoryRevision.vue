@@ -59,9 +59,9 @@
           >
             {{ item.articl || item.designation || '-' }}
           </YTableTd>
-          <YTableTd data-testid="TableRevision-TableData-Name">{{
-            item.name
-          }}</YTableTd>
+          <YTableTd data-testid="TableRevision-TableData-Name"
+            >{{ item.name }}<DiscontinuedIcon v-if="item.discontinued" />
+          </YTableTd>
           <YTableTd
             class="center"
             data-testid="TableRevision-TableData-Responsible"
@@ -105,6 +105,7 @@ import { useRoute } from 'vue-router';
 import { toPascalCase } from '@/utils';
 import { transformToClasses } from '@/utils/translate';
 import { revisionHistoryTableItems } from './revision-items';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const scladStore = useScladStore();
 const usersStore = useUsersStore();
@@ -229,7 +230,7 @@ defineExpose({
 .revision__history__table-pagination {
   height: calc(100vh - 312px);
   margin-right: 9px;
-  --th-vertical-padding: 8px;
+  --th-vertical-padding: 16px;
   --th-horizontal-padding: 8px;
   & th {
     line-height: inherit;

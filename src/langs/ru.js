@@ -45,7 +45,7 @@ export default {
       title: 'История изменений',
       responisble: 'Ответственный',
       was: 'Было',
-      search: 'Поиск по названию',
+      search: 'Поиск по наименованию',
       became: 'Стало',
       dateTime: 'Дата и время'
     }

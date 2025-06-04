@@ -1,6 +1,6 @@
 <template>
+  <Loader v-if="state.loader" data-testid="TableRevisionPagination-Loader" />
   <div :data-testid="props.dataTestid" class="revision__table">
-    <Loader v-if="state.loader" data-testid="TableRevisionPagination-Loader" />
     <h4>{{ $tt('revision.table.quantity') }}: {{ props.totalCount }}</h4>
     <YTableNew
       @unmount-scroll="callPagination"
@@ -87,14 +87,12 @@
             data-testid="TableRevisionPagination-TableData-FactoryNumber"
           >
             {{ item?.designation }}
-            <DiscontinuedIcon v-if="item.discontinued" />
           </YTableTd>
           <YTableTd
             v-if="props.typeObject !== EntityTypes.material"
             data-testid="TableRevisionPagination-TableData-Designation"
           >
             {{ item.articl || item.designation }}
-            <DiscontinuedIcon v-if="item.discontinued" />
           </YTableTd>
           <YTableTd data-testid="TableRevisionPagination-TableData-Name">
             {{ item.name
@@ -341,8 +339,11 @@ onMounted(async () => {
 .revision__table-pagination {
   height: calc(100vh - 312px);
   margin-right: 9px;
-  --th-vertical-padding: 8px;
+  --th-vertical-padding: 6.5px;
   --th-horizontal-padding: 8px;
+  & th {
+    line-height: initial;
+  }
   & td {
     --td-vertical-padding: 4.5px;
     word-wrap: break-word;
@@ -352,7 +353,7 @@ onMounted(async () => {
 
 th.blue {
   color: var(--text-blue);
-  line-height: 16.5px;
+  --th-vertical-padding: 16px;
 }
 
 .table-input {
@@ -364,6 +365,7 @@ th.blue {
 }
 
 .table__revision-table__dialog.dialog-yui-kit {
+  --background: var(--white);
   & :deep(.dialog-yui-kit__dialog-content) {
     display: grid;
     gap: 15px;
