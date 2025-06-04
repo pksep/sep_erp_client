@@ -713,8 +713,7 @@ const getNormalTime = (detal: ModelDetalDeficit): string => {
     const calculate = (
       Number(detal.parametrs.preTime.znach) +
       (Number(detal.parametrs.helperTime.znach) +
-        Number(detal.parametrs.mainTime.znach)) *
-        detal.shipments_kolvo
+        Number(detal.parametrs.mainTime.znach))
     ).toFixed(2);
     return calculate;
   } catch (e) {
