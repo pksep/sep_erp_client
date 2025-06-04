@@ -133,6 +133,7 @@
                   data-testid="ModalStartProduction-ComplectationTable-TypeName"
                 >
                   {{ izd.name }}
+                  <DiscontinuedIcon v-if="izd.discontinued" />
                 </YTableTd>
 
                 <YTableTd
@@ -243,6 +244,7 @@ import { showMessage } from '@/utils';
 import { dateToTimestampFormat } from '@sep-erp-server/zod-shared';
 import ModalRight from '@/UI/ModalRight.vue';
 import { copyToClipboard } from '@/utils/copy-to-clipboard';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const stockOrderStore = useStockOrderStore();
 const emit = defineEmits<IModalStartProductionEmit>();
@@ -312,8 +314,8 @@ const start = async (): Promise<void> => {
   const working = [];
 
   for (const komplect of state.komplect) {
-    if (komplect.myQuantity < 1)
-      return showMessage('', 'Свое кол-во не  может быть меньше 1');
+    // если количество не выбрано, то пропускаем
+    if (komplect.myQuantity < 1) continue;
 
     data['my_kolvo'] = komplect.myQuantity;
     data['shipments_kolvo'] = komplect.shipments_kolvo;
