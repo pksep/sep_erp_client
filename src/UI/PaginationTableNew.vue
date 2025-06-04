@@ -1,19 +1,26 @@
 <template>
-  <div :class="`base-pagination-table ${type}`">
-    <MiniLoader v-if="state.loader" />
+  <div :class="`base-pagination-table ${type}`" :data-testid="props.dataTestid">
+    <MiniLoader
+      v-if="state.loader"
+      :data-testid="`${props.dataTestid}-Loader`"
+    />
     <YTableNew
       ref="table"
       class="base-pagination-table__table table-yui-kit"
       is-show-vertical-scroll
       @unmount-scroll="callPagination"
+      :data-testid="`${props.dataTestid}-Table`"
     >
       <template #head>
         <YHeadTableRowNew
           class="table-yui-kit__tr base-pagination-table__head-row"
+          :data-testid="`${props.dataTestid}-Thead`"
         >
-          <YTableTh class="table-yui-kit__th base-pagination-table__th">{{
-            title
-          }}</YTableTh>
+          <YTableTh
+            class="table-yui-kit__th base-pagination-table__th"
+            :data-testid="`${props.dataTestid}-Thead-Title`"
+            >{{ title }}</YTableTh
+          >
         </YHeadTableRowNew>
       </template>
 
@@ -23,7 +30,9 @@
           v-model="state.searchString"
           show-history
           @input="scrollToTop"
+          @choosed="handleSearch"
           @enter="handleSearch"
+          :data-testid="`${props.dataTestid}-SearchInput`"
         />
       </template>
 
@@ -32,18 +41,28 @@
           v-for="mat in items"
           :key="mat.id"
           class="base-pagination-table__row"
-          :class="[
-            'table-yui-kit__tr',
-            { active: isActiveRow(mat).value },
-            { passive: isPassiveRow(mat).value }
-          ]"
+          :type="isActiveRow(mat).value && 'selected'"
+          :class="['table-yui-kit__tr', { passive: isPassiveRow(mat).value }]"
           @click="() => handleClick(mat, type)"
           @dblclick="dbHandle"
+          :data-testid="`${props.dataTestid}-Tbody-TableRow`"
         >
-          <YTableTd class="table-yui-kit__td">
+          <YTableTd
+            class="table-yui-kit__td"
+            :data-testid="`${props.dataTestid}-Tbody-Title`"
+          >
             {{ mat.name
-            }}<span class="warning-block" v-if="mat.attention">
-              <YIcon name="alert-triangle" width="20" height="20" />
+            }}<span
+              class="warning-block"
+              v-if="mat.attention"
+              :data-testid="`${props.dataTestid}-Tbody-Attention`"
+            >
+              <YIcon
+                name="alert-triangle"
+                width="20"
+                height="20"
+                :data-testid="`${props.dataTestid}-Tbody-Attention-Icon`"
+              />
             </span>
           </YTableTd>
         </YTableRowNew>
@@ -81,7 +100,8 @@ const props = withDefaults(defineProps<IPaginationTableProps>(), {
   itemId: null,
   attention: false,
   hide_filter_responsibil: true,
-  instans: 0
+  instans: 0,
+  dataTestid: 'PaginationTable'
 });
 
 const state = reactive({
@@ -130,7 +150,7 @@ const isPassiveRow = (mat: any): ComputedRef<boolean> => {
 
 const handleClick = async (entity, type): Promise<void> => {
   emit('change', {
-    id: entity.id,
+    id: itemId.value !== entity.id ? entity.id : null,
     type,
     active: isActiveRow(entity).value
   });
@@ -169,7 +189,7 @@ const clearPaginationData = (): void => {
 
 const updateData = async (): Promise<void> => {
   state.loader = true;
-  await emit('paginationFunction', {
+  emit('paginationFunction', {
     page: state.page,
     instans: instans.value,
     searchString: state.searchString,
@@ -200,7 +220,8 @@ const callPagination = (event: Event): void => {
   state.loader = false;
 };
 
-const handleSearch = async (): Promise<void> => {
+const handleSearch = async (str: string): Promise<void> => {
+  state.searchString = str;
   state.page = 0;
   await updateData();
 };
@@ -256,8 +277,6 @@ defineExpose({
 });
 </script>
 <style scoped>
-@import url('@/assets/style/base-pagination-table-globals.css');
-
 .base-pagination-table {
   display: grid;
   justify-items: center;
@@ -282,14 +301,13 @@ defineExpose({
   max-height: var(--base-pagination-table-max-height);
 }
 .base-pagination-table__row {
-  transition: all 0.2 ease;
+  transition: all 0.2s ease;
   cursor: pointer;
 }
 
 .base-pagination-table__row:hover,
-.base-pagination-table__row.active,
-.base-pagination-table__row.passive {
-  background-color: var(--blue11);
+.base-pagination-table__row.active {
+  background-color: var(--blue21);
 }
 
 .base-pagination-table__row.passive {

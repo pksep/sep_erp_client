@@ -15,7 +15,8 @@ export interface IModalBaseCbedProps extends IDataTestidProp, IYModal {
 }
 
 export interface IModalCbedProps extends IDataTestidProp {
-  id: number;
+  id?: number | null;
+  open?: boolean;
 }
 
 export interface ITableCbedProps extends IDataTestidProp {
