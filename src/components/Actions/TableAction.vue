@@ -391,7 +391,7 @@
     <ModalTechProcess
       v-if="state.modalTechProcessKey"
       :key="state.modalTechProcessKey"
-      :techProcessID="state.entityId"
+      :tech-process-id="state.entityId"
       :data-testid="`TableAction-Modal-TechProcess${state.entityId}`"
     />
 

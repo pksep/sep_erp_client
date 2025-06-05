@@ -7,7 +7,6 @@
   />
 </template>
 <script setup lang="ts">
-import { onMounted, reactive } from 'vue';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import CreatorEquipment from '@/views/Equipment/CreatorEquipment.vue';
 import { ActionsEnum } from '@/layouts/enums/enums';
@@ -17,15 +16,6 @@ import { showMessage } from '@/utils';
 
 const equipmentStore = useEquipmentStore();
 const router = useRouter();
-
-const state = reactive({
-  loader: false
-});
-
-onMounted(async () => {
-  state.loader = true;
-  state.loader = false;
-});
 
 const saveEquipment = async (formData: FormData): Promise<void> => {
   const res = await equipmentStore.createEquipment(formData);
