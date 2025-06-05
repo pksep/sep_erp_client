@@ -271,35 +271,6 @@ export const useProductStore = defineStore('product', {
       });
       return res;
     },
-    /**
-     *
-     * @param {*} data = {
-     * 	product_id: number;
-        is_appended_materials?: boolean;
-
-        attributes?: string[];
-        attributes_cbeds?: string[];
-        attributes_detals?: string[];
-        attributes_materials?: string[];
-
-        includes?: any[];
-        includes_cbeds?: any[];
-        includes_detals?: any[];
-        includes_materials?: any[];}
-     */
-    async getAllChildrensListProductGraph(
-      data: ProductRecursiveChildrenDtoZodType
-    ): Promise<RecursiveGraphParentType> {
-      const res = await Reqi(`api/product/graph-childrens`, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      return res;
-    },
 
     async _getAllProductPagination(
       data: ProductPaginationDtoZodType,

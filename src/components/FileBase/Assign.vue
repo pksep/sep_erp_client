@@ -187,8 +187,8 @@ const responsDetal = (detals: ModelDetal[]): void => {
     files.value.detals.push(entity);
     filesStore
       .setDetalForFile({
-        id_detal: entity.id,
-        id_document: files.value?.id
+        idDetal: entity.id,
+        idDocument: files.value?.id
       })
       .then(() => showMessage('', messageTest, 's'));
   }

@@ -153,11 +153,11 @@ export const useShipmentStore = defineStore('shipments', {
       };
 
       const startDate = getDateForRequest(
-        data.date_range?.start || '1970-01-01'
+        data.dateRange?.start || '1970-01-01'
       );
-      const endDate = getDateForRequest(data.date_range?.end || '2100-12-31');
+      const endDate = getDateForRequest(data.dateRange?.end || '2100-12-31');
 
-      formattedData.date_range = {
+      formattedData.dateRange = {
         start: startDate,
         end: endDate
       };

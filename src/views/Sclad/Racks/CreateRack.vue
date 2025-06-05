@@ -205,7 +205,7 @@ const validateWidth = (event, indexToChangeWidth) => {
 const createRack = async () => {
   state.loader = true;
   const res = await rackStore.createRack({
-    is_active: true,
+    isActive: true,
     shelf: compressJson(JSON.stringify(state.shelfs)),
     deept: state.deept
   });

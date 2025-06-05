@@ -874,13 +874,13 @@ const updateData = async () => {
     currentPage: state.currentPage,
     offset: 0,
     status: state.val_status,
-    search_str: state.val_search_str,
+    searchStr: state.val_search_str,
     shipmentId: state.shipmentId,
-    sort_kit_count: state.sort_kit_count,
-    responsible_id: state.responsible_user?.id,
-    assembly_id: routerAssemblyId(),
-    cbeds_ids: state.cbedsIds,
-    product_ids: state.productIds,
+    sortKitCount: state.sort_kit_count,
+    responsibleId: state.responsible_user?.id,
+    assemblyId: routerAssemblyId(),
+    cbedsIds: state.cbedsIds,
+    productIds: state.productIds,
     isShowDeactivate: state.isShowDeactivate
   });
 

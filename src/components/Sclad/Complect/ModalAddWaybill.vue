@@ -2264,10 +2264,10 @@ const createComplectKit = async () => {
 
   state.loader = true;
   const res = await assembleStore.fetchCreateAssembleKit({
-    kolvo_collected: state.myCount,
-    assemble_id: state.ass.id,
-    action_sendler_id: 0,
-    shipments_ids: state.hasShipmentsIds,
+    kolvoCollected: state.myCount,
+    assembleId: state.ass.id,
+    actionSendlerId: 0,
+    shipmentsIds: state.hasShipmentsIds,
     listCbed: compressJson(JSON.stringify(state.initListCbed)),
     listDetal: compressJson(JSON.stringify(state.initListDetal))
   });

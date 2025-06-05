@@ -210,7 +210,7 @@ const changeKolShipments = async (val, inx) => {
   state.komplect[inx].count_shipments = newShipmentsCount;
 
   const data = {
-    count_shipments: newShipmentsCount,
+    countShipments: newShipmentsCount,
     description: state.komplect[inx].description,
     id: _id
   };

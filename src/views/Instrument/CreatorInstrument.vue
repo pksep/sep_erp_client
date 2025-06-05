@@ -410,7 +410,7 @@ const save = async (): Promise<void> => {
   state.formData.append('name', state.obj.name);
   state.formData.append('deliveryTime', state.obj.deliveryTime);
   state.formData.append('mountUsed', state.obj.mountUsed);
-  state.formData.append('min_remaining', state.obj.min_remaining);
+  state.formData.append('minRemaining', state.obj.min_remaining);
   state.formData.append('description', state.obj.description);
   state.formData.append('attention', state.obj.attention);
   state.formData.append('parentId', state.obj.parentId);
@@ -419,10 +419,10 @@ const save = async (): Promise<void> => {
     'companyIds',
     JSON.stringify(state.obj.providers.map(p => p.id))
   );
-  state.formData.append('responsible_user_id', state.obj.responsible || null);
+  state.formData.append('responsibleUserId', state.obj.responsible || null);
 
   const files = state.obj.documents.map(file => file.id);
-  state.formData.append('documents_base', JSON.stringify(files));
+  state.formData.append('documentsBase', JSON.stringify(files));
 
   emits('save', state.formData);
 

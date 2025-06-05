@@ -324,21 +324,21 @@ const save = async (): Promise<void> => {
     state.formData.append('id', state.obj.id);
   }
   state.formData.append('name', state.obj.name);
-  state.formData.append('delivery_time', state.obj.deliveryTime);
-  state.formData.append('min_remaining', state.obj.minRemaining);
-  state.formData.append('mount_used', state.obj.mountUsed);
+  state.formData.append('deliveryTime', state.obj.deliveryTime);
+  state.formData.append('minRemaining', state.obj.minRemaining);
+  state.formData.append('mountUsed', state.obj.mountUsed);
   state.formData.append('description', state.obj.description);
   state.formData.append('attention', state.obj.attention);
-  state.formData.append('parent_pt_id', state.obj.parentId);
-  state.formData.append('parent_t_id', state.obj.rootParentId);
+  state.formData.append('parentSubtypeId', state.obj.parentId);
+  state.formData.append('parentTypeId', state.obj.rootParentId);
   state.formData.append(
     'companyIds',
     JSON.stringify(state.obj.providers.map(p => p.id))
   );
-  state.formData.append('responsible_user_id', state.obj.responsible || null);
+  state.formData.append('responsibleUserId', state.obj.responsible || null);
 
   const files = state.obj.documents.map(file => file.id);
-  state.formData.append('file_base', JSON.stringify(files));
+  state.formData.append('fileBase', JSON.stringify(files));
 
   emits('save', state.formData);
 

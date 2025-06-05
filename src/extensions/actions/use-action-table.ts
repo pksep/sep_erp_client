@@ -39,11 +39,11 @@ const useActionTable = (options?: IOptionsUseActionTable) => {
     }
 
     await actionStore.fetchActionsByObject({
-      type_object: data.type_object,
+      typeObject: data.type_object,
       offset: data.offset || page.value,
-      id_object: data.id_object,
+      idObject: data.id_object,
       operationId: data.operationId,
-      responsible_id: data.responsible_id,
+      responsibleId: data.responsible_id,
       searchString: data.searchString || searchString.value,
       rangeDate: date
     });

@@ -792,9 +792,9 @@ const updateData = async () => {
   await shipmentsStore.fetchShipmentsPagination({
     offset: state.currentPage,
     status: props.shipmentStatus,
-    date_range: state.range,
-    company_id: state.buyerIdFromProps,
-    search_str: state.searchString
+    dateRange: state.range,
+    companyId: state.buyerIdFromProps,
+    searchStr: state.searchString
   });
   state.loader = false;
 };

@@ -504,7 +504,7 @@ const update = async (): Promise<void> => {
   const data = {
     name: state.name + '.' + state.typeFile.name,
     version: state.version,
-    responsible_user_id: state.responsibleUserId,
+    responsibleUserId: state.responsibleUserId,
     id: state.id,
     description: state.description,
     ava: state.ava,

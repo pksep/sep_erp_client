@@ -660,7 +660,7 @@ const save = async (): Promise<void> => {
   }
 
   const files = state.obj.documents.map(file => file.id);
-  state.formData.append('file_base', JSON.stringify(files));
+  state.formData.append('fileBase', JSON.stringify(files));
 
   if (props.action === ActionsEnum.update) {
     state.formData.append('id', route.params.id);
