@@ -76,6 +76,7 @@ import settingsRoute from '@/router/routes/settings';
 import { RouteRecordRaw } from 'vue-router';
 import profileRoute from '@/router/routes/profile';
 import OnlineBoardProduction from '@/views/OnlineBoard/OnlineBoardProduction.vue';
+import QRDebug from '@/components/Sclad/Rack/QRDebug.vue';
 import { $tt } from '@/utils/translate';
 
 const changeMeta = (to: any, from: any, next: any): void => {
@@ -183,6 +184,11 @@ export const routes: RouteRecordRaw[] = [
     name: 'Стеллаж',
     component: Rack,
     meta: { parent: '/sclad' }
+  },
+  {
+    path: '/-/debug/racks-qr',
+    name: 'Стеллаж 1',
+    component: QRDebug
   },
   {
     path: '/cuttinglist',
