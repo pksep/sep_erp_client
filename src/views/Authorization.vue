@@ -121,7 +121,7 @@
                       saveSession: true
                     })
                   "
-                >Войти</YButton
+                  >Войти</YButton
                 >
               </template>
             </YSelectList>
@@ -239,10 +239,10 @@ const getAvatarImages = async (): Promise<{ id?: string; url: string }[]> => {
 };
 
 const login = async ({
-                       login,
-                       password,
-                       saveSession
-                     }): Promise<void | NavigationFailure> => {
+  login,
+  password,
+  saveSession
+}): Promise<void | NavigationFailure> => {
   const res = await authStore.loginAuth({
     login,
     password,
