@@ -1,5 +1,7 @@
+import { EntityTypes } from '@sep-erp-server/zod-shared';
+
 export class GetRevisionHistoryDto {
-  page: number;
-  searchString: string;
-  typeObject?: string;
+  readonly page: number;
+  readonly searchString: string;
+  readonly entityType?: EntityTypes;
 }

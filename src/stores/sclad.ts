@@ -5,6 +5,7 @@ import { useCbedStore } from '@/stores/cbed';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { GetRemainsDto } from './dto/sclad/get-remains.dto';
+import { GetRevisionHistoryDto } from './dto/sclad/get-revision-history.dto';
 import { IzdType } from '@sep-erp-server/zod-shared';
 
 export const useScladStore = defineStore('sclad', {
@@ -54,6 +55,7 @@ export const useScladStore = defineStore('sclad', {
         },
         body: JSON.stringify(dto)
       });
+      console.log('get-a-dto', dto);
       if (!result) return null;
       if (dto.page === 0) {
         this.setRemaimsPagination(result);
@@ -62,7 +64,7 @@ export const useScladStore = defineStore('sclad', {
       }
       return result;
     },
-    async putRemains(data) {
+    async putRemains(data: GetRemainsDto) {
       const res = await Req(`api/sclad/remains`, {
         method: 'put',
         headers: {
@@ -77,7 +79,7 @@ export const useScladStore = defineStore('sclad', {
       this.addRevision(result);
       return result;
     },
-    async fetchHistoryRevision(data: GetRemainsDto) {
+    async fetchHistoryRevision(data: GetRevisionHistoryDto) {
       const res = await Req(`api/sclad/revision/`, {
         method: 'POST',
         headers: {

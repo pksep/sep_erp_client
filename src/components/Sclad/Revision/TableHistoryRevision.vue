@@ -57,10 +57,11 @@
             v-if="props.typeObject !== EntityTypes.material"
             data-testid="TableRevision-TableData-Designation"
           >
-            {{ item.articl || item.designation || '-' }}
+            {{ item.entity?.articl || item.entity?.designation || '-' }}
           </YTableTd>
           <YTableTd data-testid="TableRevision-TableData-Name"
-            >{{ item.name }}<DiscontinuedIcon v-if="item.discontinued" />
+            >{{ item.entity?.name
+            }}<DiscontinuedIcon v-if="item.discontinued" />
           </YTableTd>
           <YTableTd
             class="center"
@@ -167,7 +168,7 @@ const updateData = async (): Promise<void> => {
   await scladStore.fetchHistoryRevision({
     page: state.page,
     searchString: state.searchString,
-    typeObject: props.typeObject
+    entityType: props.typeObject
   });
 };
 

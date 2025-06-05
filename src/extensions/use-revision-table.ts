@@ -16,13 +16,10 @@ const revisionTable = <State>({
     if (!typeObject) return false;
 
     const data = {
-      new_kolvo: state.updateQuantity,
-      id_object: state.selected.id,
-      type_object: typeObject,
-      id_user: state.userId
-    };
-    state.selected = {
-      update_kolvo: state.updateQuantity
+      quantity: state.updateQuantity,
+      entityId: state.selected.id,
+      entityType: typeObject,
+      userId: state.userId
     };
     emit('unmount', data);
     state.openDialog = false;

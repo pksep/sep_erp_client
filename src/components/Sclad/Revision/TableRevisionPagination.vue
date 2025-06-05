@@ -276,7 +276,7 @@ const updateData = async (entityId: number = null): Promise<void> => {
   const paginationData: GetRemainsDto = {
     page: state.page,
     searchString: state.searchString,
-    typeObject: props.typeObject
+    entityType: props.typeObject
   };
 
   if (entityId) paginationData.entityId = entityId;
