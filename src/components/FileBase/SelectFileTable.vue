@@ -28,8 +28,8 @@
               >
                 <YCheckbox
                   size="small"
-                  @update:modelValue="checked => checkFileAll(checked)"
-                  :modelValue="isCheckedAll()"
+                  @update:model-value="checked => checkFileAll(checked)"
+                  :model-value="isCheckedAll()"
                   :data-testid="`${props.dataTestid}-Thead-Checkbox`"
                 />
               </div>
@@ -128,8 +128,8 @@
               >
                 <YCheckbox
                   size="small"
-                  @update:modelValue="checked => checkFile(file, checked)"
-                  :modelValue="
+                  @update:model-value="checked => checkFile(file, checked)"
+                  :model-value="
                     state.checkedDocuments.some(p => p.id === file.id)
                   "
                   :data-testid="`${props.dataTestid}-Checkbox${file.id}`"

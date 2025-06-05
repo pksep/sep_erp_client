@@ -1,5 +1,5 @@
 export interface IGetAllUsersData {
   light: boolean;
-  checkedCaсhе: boolean;
+  checkedCache: boolean;
   includeRole?: boolean;
 }

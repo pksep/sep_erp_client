@@ -46,6 +46,7 @@ import { useEquipmentStore } from '@/stores/equipment';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useInventaryStore } from '@/stores/inventary';
 import { useUsersStore } from '@/stores/users';
+import Loader from '@/UI/Loader.vue';
 
 const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();

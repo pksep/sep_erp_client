@@ -420,7 +420,7 @@
     />
 
     <BanDialog
-      :dialogOpen="state.banDialogOpen"
+      :dialog-open="state.banDialogOpen"
       :name="state.selectedOperation?.full_name"
       @ban="banned"
       @cancel="state.banDialogOpen = false"
