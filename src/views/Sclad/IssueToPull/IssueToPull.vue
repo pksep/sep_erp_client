@@ -46,11 +46,11 @@
       :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.selectShipments.id}`"
       @unmount="state.showShipmentModal = false"
     />
-    <ModalShComplitList
-      v-if="state.showShComplitModal && state.selectShipments?.id"
-      :key="state.shipmentComplitKey"
+    <ModalShComplitListNew
+      :open="state.showShComplitModal && !!state.selectShipments?.id"
       :shipment-id="state.selectShipments?.id"
       :data-testid="`IssueToPull-ShipmentDetails-ModalShComlitList${state.selectShipments?.id}`"
+      @close="state.showShComplitModal = false"
     />
   </div>
 </template>
@@ -61,8 +61,8 @@ import { computed, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { showMessage } from '@/utils';
 import { random } from 'lodash';
-import ModalShComplitList from '@/components/Sclad/ModalShComplitList';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit';
+import ModalShComplitListNew from '@/components/Sclad/ModalShComplitListNew.vue';
 
 const authStore = useAuthStore();
 const state = reactive({
