@@ -23,10 +23,12 @@
       </tr>
       <tr data-testid="TableDetal-Thead2-SearchTableRow">
         <td data-testid="TableDetal-Thead2-SearchTableCell" colspan="2">
-          <Search
+          <YSearch
             data-testid="TableDetal-Thead2-SearchInput"
             :placeholder="'Поиск по Обозначению и Наименованию'"
-            @unmount="keySearch"
+            show-history
+            @enter="keySearch"
+            :default-value="state.searchString"
           />
         </td>
       </tr>
@@ -66,7 +68,7 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
-import { computed, reactive } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
@@ -79,8 +81,11 @@ const state = reactive({
   detalModalKey: null,
   loader: false,
   parametrs_detal: null,
+  searchString: '',
   allDetal: computed(() => detalStore.allDetal)
 });
+
+const searchParams = new URLSearchParams(window.location.search);
 
 const setObject = (detal, e) => {
   state.selected = detal;
@@ -96,6 +101,14 @@ const keySearch = async (str: string): Promise<void> => {
   await detalStore.getAllDetalsArchive({ searchString: str });
   state.loader = false;
 };
+
+onMounted(() => {
+  state.searchString = searchParams.get('q') || '';
+  if (searchParams.get('q')) {
+    const url = new URL(window.location.href);
+    window.history.replaceState({}, '', `${url.pathname}`);
+  }
+});
 </script>
 
 <style>

@@ -24,10 +24,12 @@
       </tr>
       <tr data-testid="TableIzd-SearchRow">
         <td colspan="3" data-testid="TableIzd-Search">
-          <Search
+          <YSearch
             data-testid="TableIzd-SearchInput"
             :placeholder="'Поиск по Артиклу, Наименованию и Номеру'"
-            @unmount="keySearch"
+            show-history
+            @enter="keySearch"
+            :default-value="state.searchString"
           />
         </td>
       </tr>
@@ -68,7 +70,7 @@
 import { random } from 'lodash';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import { computed, reactive } from 'vue';
+import { computed, onMounted, reactive } from 'vue';
 import { useProductStore } from '@/stores/product';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
@@ -79,8 +81,11 @@ const state = reactive({
   parametrs_product: null,
   loader: false,
   productModalKey: null,
+  searchString: '',
   allProduct: computed(() => productStore.allProduct)
 });
+
+const searchParams = new URLSearchParams(window.location.search);
 
 const setObject = (product, e) => {
   state.selected = product;
@@ -97,6 +102,14 @@ const keySearch = async (str: string): Promise<void> => {
   await productStore.getAllProductArchive({ searchString: str });
   state.loader = false;
 };
+
+onMounted(() => {
+  state.searchString = searchParams.get('q') || '';
+  if (searchParams.get('q')) {
+    const url = new URL(window.location.href);
+    window.history.replaceState({}, '', `${url.pathname}`);
+  }
+});
 </script>
 <style>
 .table_content {

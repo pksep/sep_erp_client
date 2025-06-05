@@ -27,7 +27,16 @@ const state = reactive({
 });
 
 const chooseResult = async (value: ResultSearchType) => {
-  await router.push(`/${value.type}/edit/false/${value.id}`);
+  await router.push(`/`);
+  if (value.banned) {
+    await router.push(`/archive?type=${value.type}&q=${value.searchResult}`);
+  } else if (value.isRemain) {
+    await router.push(
+      `/ostatokprod?type=${value.type}&q=${value.searchResult}`
+    );
+  } else {
+    await router.push(`/${value.type}/edit/false/${value.id}`);
+  }
   state.query = '';
   searchStore.setResults([]);
 };

@@ -9,6 +9,7 @@
           :arrData="state.arrData"
           :pos="'y'"
           :default_item="false"
+          :default-index="state.selectItem - 1"
           data-testid="Archive-MiniNavigation"
         />
       </div>
@@ -37,7 +38,7 @@ import TableMaterial from '@/components/Archive/TableMaterial';
 import TableInstument from '@/components/Archive/TableInstument';
 import TableEquipment from '@/components/Archive/TableEquipment';
 import TableInventary from '@/components/Archive/TableInventary';
-import { reactive } from 'vue';
+import { onMounted, reactive } from 'vue';
 import { useMaterialStore } from '@/stores/material';
 import { useDetalStore } from '@/stores/detal';
 import { useCbedStore } from '@/stores/cbed';
@@ -46,6 +47,7 @@ import { useEquipmentStore } from '@/stores/equipment';
 import { useInstrumentStore } from '@/stores/instrument';
 import { useInventaryStore } from '@/stores/inventary';
 import { useUsersStore } from '@/stores/users';
+import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
 const usersStore = useUsersStore();
 const inventaryStore = useInventaryStore();
@@ -71,34 +73,56 @@ const state = reactive({
   selectItem: 0
 });
 
+onMounted(() => {
+  const searchParams = new URLSearchParams(window.location.search);
+  const type = searchParams.get('type');
+
+  switch (type) {
+    case ActionEntityTypes.product:
+      filterType(1);
+      break;
+    case ActionEntityTypes.cbed:
+      filterType(2);
+      break;
+    case ActionEntityTypes.detal:
+      filterType(3);
+      break;
+    case ActionEntityTypes.material:
+      filterType(4);
+      break;
+  }
+});
+
 const filterType = async number => {
   state.selectItem = number;
+  const searchParams = new URLSearchParams(window.location.search);
+  const searchString = searchParams.get('q') || '';
 
   state.loader = true;
   switch (state.selectItem) {
     case 1:
-      await productStore.getAllProductArchive({ searchString: '' });
+      await productStore.getAllProductArchive({ searchString });
       break;
     case 2:
-      await cbedStore.getAllCbedArchive({ searchString: '' });
+      await cbedStore.getAllCbedArchive({ searchString });
       break;
     case 3:
-      await detalStore.getAllDetalsArchive({ searchString: '' });
+      await detalStore.getAllDetalsArchive({ searchString });
       break;
     case 4:
-      await materialStore.fetchGetArchiveMaterials({ searchString: '' });
+      await materialStore.fetchGetArchiveMaterials({ searchString });
       break;
     case 5:
-      await usersStore.getAllUsersArchive({ searchString: '' });
+      await usersStore.getAllUsersArchive({ searchString });
       break;
     case 6:
-      await instrumentStore.getAllNameInstrumentArchive({ searchString: '' });
+      await instrumentStore.getAllNameInstrumentArchive({ searchString });
       break;
     case 7:
-      await equipmentStore.fetchAllEquipmentArchive({ searchString: '' });
+      await equipmentStore.fetchAllEquipmentArchive({ searchString });
       break;
     case 8:
-      await inventaryStore.fetchAllNameInventaryArchive({ searchString: '' });
+      await inventaryStore.fetchAllNameInventaryArchive({ searchString });
       break;
   }
   state.loader = false;

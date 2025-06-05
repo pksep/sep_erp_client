@@ -50,11 +50,9 @@ export const useSearchStore = defineStore('search', {
           };
         })
       };
-      const newResults = correctedResponse.rows.map(row => {
+      const newResults = [];
+      correctedResponse.rows.forEach(row => {
         let nameArea = '';
-        // if (row.articl) {
-        //   nameArea += 'Остатки / ';
-        // }
         if (row.ban) {
           nameArea += 'Архив / ';
         }
@@ -72,12 +70,25 @@ export const useSearchStore = defineStore('search', {
             nameArea += 'База деталей';
           }
         }
-        return {
+        newResults.push({
           nameArea,
           searchResult: row.name,
           id: row.id.split('-')[0],
-          type: row.type
-        };
+          type: row.type,
+          banned: row.ban
+        });
+
+        if (!row.ban && row.type !== ActionEntityTypes.material) {
+          nameArea += ' / Остатки ';
+
+          newResults.push({
+            nameArea,
+            searchResult: row.name,
+            id: row.id.split('-')[0],
+            type: row.type,
+            isRemain: true
+          });
+        }
       });
 
       if (page === 1) {
