@@ -25,6 +25,7 @@
           </span>
         </div>
       </template>
+      <div class="qr-table__empty"></div>
     </template>
   </div>
 </template>
@@ -69,20 +70,26 @@ onMounted(() => {
   generateQRTable();
 });
 </script>
-<style scoped>
+<style>
 .qr-table {
   display: grid;
-  min-height: 100vh;
-  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-  margin-left: 125px;
+  max-width: 10in;
   margin-right: 125px;
+  margin-left: 125px;
+  grid-template-columns: repeat(auto-fill, minmax(1.1in, 1fr));
   place-content: center;
+  & .qr-table__empty {
+    grid-column: 1 / -1;
+  }
 }
 
 .qr-table__block {
   display: grid;
-  break-inside: avoid-column;
-  page-break-inside: avoid-column;
+  page-break-inside: avoid;
+  break-inside: avoid;
+  & svg {
+    width: 100%;
+  }
   justify-items: center;
   align-content: center;
   row-gap: 10px;
