@@ -354,8 +354,6 @@ const getProductList = (data: IComing[] | any[]): IProductList[] =>
         ? currentElement.cbed_id
         : currentElement.product_id);
 
-    console.log(currentElement);
-
     return {
       art: currentElement.designation || currentElement.articl,
       name: currentElement.name,

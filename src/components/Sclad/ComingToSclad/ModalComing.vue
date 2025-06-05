@@ -627,11 +627,13 @@
 
     <ModalKitsList
       v-if="state.selectAssembly?.id && state.kitsListKey"
+      :open="state.isShowKitsAssembly"
       :assemblyId="state.selectAssembly?.id"
       :max-create-quantity="state.selectAssembly.maxCreateKol"
       :data-testid="`ModalComing-DocumentAttachment-ModalKits${state.selectAssembly?.id}`"
       :key="state.kitsListKey"
       @unmount="unmount_kits_list"
+      @unmount-close="unmountCloseKitsList"
     />
     <Loader
       v-if="state.loader"
@@ -726,6 +728,7 @@ const state = reactive({
   typeComing: '',
   kitsListKey: null,
   selectAssembly: null,
+  isShowKitsAssembly: false,
   getAllDeliveries: computed(() => deliveriesStore.getAllDeliveries),
   getMetaloworkings: computed(() => metalWorkingStore.getMetaloworkings),
   getMetaloworkingsCount: computed(
@@ -778,6 +781,10 @@ const unmountChangeKolAssembly = ({ event, index, maxValue }) => {
   } else {
     state.getAssembles[index].kol = newVal;
   }
+};
+
+const unmountCloseKitsList = (): void => {
+  state.isShowKitsAssembly = false;
 };
 
 const unmount_kits_list = data => {
@@ -985,6 +992,7 @@ const toggleSelect = (prod, arr, select_arr) => {
     [PositionItemType.cbed, PositionItemType.product].includes(prod?.type) &&
     prod.id;
   if (isAssembly) {
+    state.isShowKitsAssembly = true;
     state.selectAssembly = prod;
     state.kitsListKey = random(1, 999);
     return;
@@ -1063,6 +1071,7 @@ const toggleSelectMetalloworking = prod => {
 const toggleSelectAssembly = prod => {
   state.selectAssembly = prod;
   state.kitsListKey = random(1, 999);
+  state.isShowKitsAssembly = true;
   return;
 };
 

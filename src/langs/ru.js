@@ -342,68 +342,79 @@ export default {
       tooltips: {
         popover: 'Примечание',
         count: 'Кол-во',
+        note: 'Примечание',
+        table: {
+          headers: {
+            designation: 'Обозначение',
+            name: 'Наименование',
+            um: 'ЕИ',
+            count: 'Кол-во',
+            note: 'Примечание',
+            sum: 'Сумма',
+            totalSum: 'Общаая сумма'
+          }
+        }
+      },
+      providers: {
+        metalloworking: 'Металлообработка',
+        assembly: 'Сборка',
+        warehouse: 'Склад',
+        company: 'Компания'
+      },
+      popover: {
         note: 'Примечание'
       }
     },
-    orderToWay: {
-      table: {
-        headers: {
-          number: '№ Заказа',
-          dataCreate: 'Дата создания',
-          provider: 'Поставщик',
-          nameProveder: 'Наименование поставщика',
-          numberWaybillAndDate: '№ Счета и дата',
-          sum: 'Сумма,руб'
-        },
-        search: {
-          placeholder:
-            'Поиск по номеру заказа, обозначению и наименованию сущности'
-        },
-        body: {
-          names: {
-            metalloworking: 'Металлообработка',
-            assembly: 'Сборка'
-          },
-          providerType: {
-            [OrderToWayProviderEnum.metallowirking]: 'Металлообработка',
-            [OrderToWayProviderEnum.assembly]: 'Сборка',
-            [OrderToWayProviderEnum.company]: 'Компания'
-          }
-        },
-        tooltip: {
-          table: {
-            headers: {
-              designation: 'Обозначение',
-              name: 'Наименование',
-              um: 'ЕИ',
-              count: 'Кол-во',
-              note: 'Примечание',
-              sum: 'Сумма',
-              totalSum: 'Общаая сумма'
-            }
-          }
-        },
-        popover: {
-          note: 'Примечание'
-        },
-        providers: {
+    buttons: {
+      print: 'Печать',
+      parish: 'Создать приход'
+    }
+  },
+  orderToWay: {
+    table: {
+      headers: {
+        number: '№ Заказа',
+        dataCreate: 'Дата создания',
+        provider: 'Поставщик',
+        nameProveder: 'Наименование поставщика',
+        numberWaybillAndDate: '№ Счета и дата',
+        sum: 'Сумма,руб'
+      },
+      search: {
+        placeholder:
+          'Поиск по номеру заказа, обозначению и наименованию сущности'
+      },
+      body: {
+        names: {
           metalloworking: 'Металлообработка',
-          assembly: 'Сборка',
-          warehouse: 'Склад',
-          company: 'Компания'
+          assembly: 'Сборка'
+        },
+        providerType: {
+          [OrderToWayProviderEnum.metallowirking]: 'Металлообработка',
+          [OrderToWayProviderEnum.assembly]: 'Сборка',
+          [OrderToWayProviderEnum.company]: 'Компания'
         }
       },
-      buttons: {
-        print: 'Печать',
-        parish: 'Создать приход'
+      tooltip: {
+        table: {
+          headers: {
+            designation: 'Обозначение',
+            name: 'Наименование',
+            um: 'ЕИ',
+            count: 'Кол-во',
+            note: 'Примечание',
+            sum: 'Сумма',
+            totalSum: 'Общаая сумма'
+          }
+        }
       }
-    },
-    entityType: {
-      [EntityTypes.cbed]: 'Сборка',
-      [EntityTypes.detal]: 'Деталь',
-      [EntityTypes.material]: 'Материал',
-      [EntityTypes.product]: 'Изделия'
     }
+  },
+  entityType: {
+    [EntityTypes.cbed]: 'СБ',
+    [EntityTypes.detal]: 'Деталь',
+    [EntityTypes.material]: 'Материал',
+    [EntityTypes.product]: 'ИЗД'
   },
   stockOrder: {
     complectTable: {

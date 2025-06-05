@@ -1,6 +1,7 @@
 import { GetMetaloworkingComingDto } from '@/stores/dto/metalloworking/metaloworking-coming.dto';
 import type {
   IProductList,
+  ModelAssembleKit,
   ModelDocuments,
   ModelMetaloworking,
   ModelWaybill,
@@ -8,7 +9,12 @@ import type {
   WaybilTypeComingEnums
 } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
-import { ITableEmit, IYModal, IYModalEmit } from '@/UI/interfaces/interfaces';
+import {
+  ITableEmit,
+  ITableItemSelected,
+  IYModal,
+  IYModalEmit
+} from '@/UI/interfaces/interfaces';
 
 export interface IModalComingProps extends IDataTestidProp {
   parametrs?: number;
@@ -22,9 +28,28 @@ export interface IModalComingProps extends IDataTestidProp {
   };
 }
 
-export interface IModalKitsListProps extends IDataTestidProp {
+export interface IModalKitsListProps extends IDataTestidProp, IYModal {
   assemblyId: number | null;
   maxCreateQuantity?: number;
+}
+
+export interface IModalKitsListEmit extends IYModalEmit {
+  (e: 'unmount-save', kit: IKitAssemble[]): void;
+}
+
+export interface IKitAssemble extends ModelAssembleKit {
+  countToReceived: number | string;
+  user: string;
+}
+
+export interface ITableKitAssemble extends IKitAssemble, ITableItemSelected {}
+
+export interface IKitTableProps {
+  kits: IKitAssemble[];
+}
+
+export interface IKitTableEmit {
+  (e: 'unmount-change', kits: IKitAssemble[]): void;
 }
 
 export interface IWaybillTemplateModalProps extends IDataTestidProp, IYModal {

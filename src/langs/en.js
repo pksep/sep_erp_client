@@ -305,232 +305,244 @@ export default {
       tooltips: {
         popover: 'Note',
         count: 'Count',
-        note: 'Note'
-      }
-    },
-    orderToWay: {
-      table: {
-        headers: {
-          number: '№ Order',
-          dataCreate: 'creation date',
-          provider: 'Provider',
-          nameProveder: 'Name provider',
-          numberWaybillAndDate: '№ Waybill and date',
-          sum: 'Sum, rub'
-        },
-        search: {
-          placeholder: 'Search by order number, name or designation of entity'
-        },
-        body: {
-          names: {
-            metalloworking: 'Metallowirking',
-            assembly: 'Assembly'
-          },
-          providerType: {
-            [OrderToWayProviderEnum.metallowirking]: 'Metalloworking',
-            [OrderToWayProviderEnum.assembly]: 'Assembly',
-            [OrderToWayProviderEnum.company]: 'Company'
-          }
-        },
-        tooltip: {
-          table: {
-            headers: {
-              designation: 'Designation',
-              name: 'Name',
-              um: 'UM',
-              count: 'Count',
-              note: 'Note',
-              sum: 'Sum',
-              totalSum: 'Total sum'
-            }
-          }
-        },
-        popover: {
-          note: 'Note'
-        },
-        providers: {
-          metalloworking: 'Metalloworking',
-          assembly: 'Assembly',
-          warehouse: 'Warehouse',
-          company: 'Company'
-        }
-      },
-      buttons: {
-        print: 'Print',
-        parish: 'Create a parish'
-      },
-      entityType: {
-        [EntityTypes.cbed]: 'Assembly',
-        [EntityTypes.detal]: 'Detal',
-        [EntityTypes.material]: 'Material',
-        [EntityTypes.product]: 'Product'
-      }
-    },
-
-    stockOrder: {
-      complectTable: {
-        headers: {
-          number: '№ order',
-          designation: 'Designation',
-          name: 'Name',
-          status: 'Status',
-          numberInOrder: 'Number in task',
-          numberDone: 'Number of done'
-        },
-        selectDiabled: 'This item is already archived'
-      },
-      status: {
-        [StatusStockOrderEnum.ready]: 'Ready',
-        [StatusStockOrderEnum.ordered]: 'Ordered',
-        [StatusStockOrderEnum.archive]: 'In archive'
-      }
-    },
-    orderList: {
-      title: 'Order list',
-      table: {
-        headers: {
-          number: '№ Order',
-          dateOrder: 'Order date',
-          dateUrgency: 'Date by urgency',
-          datePlane: 'Scheduled shipment date',
-          countProduct: 'Number of items per order',
-          countTask: 'Number per order',
-          deficit: 'Deficit per order',
-          arrivedOnOrder: 'Arrived on order',
-          pz: 'made in PZ',
-          dateCreate: 'Create date'
-        }
-      },
-      info: {
-        cbed: 'For assembly',
-        detal: 'For detal',
-        product: 'For product',
-        material: 'For material',
-        designation: 'Designation',
-        demandByStorageOrder: 'Storage order demand',
-        quantityInStock: 'Quantity in storage'
-      },
-      blockTitle: {
-        customerOrder: 'Customer order',
-        storageOrder: 'Storage order',
-        productionTasks: 'Production tasks'
-      },
-      totals: {
-        total: 'Total',
-        totalByOrders: 'Total by orders',
-        remaining: 'Remaining to do'
-      },
-
-      empty: {
-        order: 'Заказов нет',
-        tasks: 'Производственных заданий нет'
-      }
-    },
-    deficit: {
-      izd: {
-        filters: {
-          titles: {
-            status: 'Status',
-            deficit: 'Deficit'
-          }
-        },
+        note: 'Note',
         table: {
           headers: {
             designation: 'Designation',
-            article: 'Article',
             name: 'Name',
-            dateUrgency: 'Date by urgency',
-            datePlane: 'Sheduled shipment date',
-            deficit: 'Deficit',
-            orderDemand: 'Customer order demand',
-            balance: 'Balance',
-            status: 'Status',
-            minBalance: 'Min. balance',
-            recommendedBalance: 'Rec. balance',
-            standartTimePerUnit: 'Time standart per unit',
-            count: 'My Quantity',
-            orderFromProduction: 'Order from production',
-            realBalance:
-              'Actual balance taking into account planned shipments and planned production'
-          },
-          search: {
-            placeholder: 'Search by article or name'
-          },
-          tooltip: {
-            orderDemand: 'Customer order demand',
-            minBalance: 'Minimum balance',
-            recommendedBalance: 'Recommended balance',
-            count: 'Quantity (def.=recommended quantity)',
-            realBalance:
-              'Actual balance taking into account planned shipments and planned production',
-            orderNote: 'Order, note'
-          },
-          actions: {
-            order: 'Order',
-            note: 'Note'
-          },
-          status: {
-            removed: 'Removed',
-            shipped: 'Shipped',
-            overdue: 'Overdue'
+            um: 'UM',
+            count: 'Count',
+            note: 'Note',
+            sum: 'Sum',
+            totalSum: 'Total sum'
+          }
+        }
+      },
+
+      providers: {
+        metalloworking: 'Metalloworking',
+        assembly: 'Assembly',
+        warehouse: 'Warehouse',
+        company: 'Company'
+      },
+
+      popover: {
+        note: 'Note'
+      }
+    },
+    buttons: {
+      print: 'Print',
+      parish: 'Create a parish'
+    }
+  },
+  orderToWay: {
+    table: {
+      headers: {
+        number: '№ Order',
+        dataCreate: 'creation date',
+        provider: 'Provider',
+        nameProveder: 'Name provider',
+        numberWaybillAndDate: '№ Waybill and date',
+        sum: 'Sum, rub'
+      },
+      search: {
+        placeholder: 'Search by order number, name or designation of entity'
+      },
+      body: {
+        names: {
+          metalloworking: 'Metallowirking',
+          assembly: 'Assembly'
+        },
+        providerType: {
+          [OrderToWayProviderEnum.metallowirking]: 'Metalloworking',
+          [OrderToWayProviderEnum.assembly]: 'Assembly',
+          [OrderToWayProviderEnum.company]: 'Company'
+        }
+      },
+      tooltip: {
+        table: {
+          headers: {
+            designation: 'Designation',
+            name: 'Name',
+            um: 'UM',
+            count: 'Count',
+            note: 'Note',
+            sum: 'Sum',
+            totalSum: 'Total sum'
           }
         }
       }
-    },
-    startProduction: {
-      title: 'Put into productin',
-      table: {
-        headers: {
-          type: 'Type',
-          designation: 'Designation',
-          name: 'Name',
-          quantityByCustomerOrders: 'Quantity by customer orders',
-          recommendationForOrdering: 'Recommendation for ordering',
-          myQuantity: 'My quantity'
-        },
-        placeholder: 'Search by number order'
+    }
+  },
+  entityType: {
+    [EntityTypes.cbed]: 'Assembly',
+    [EntityTypes.detal]: 'Detal',
+    [EntityTypes.material]: 'Material',
+    [EntityTypes.product]: 'Product'
+  },
+  stockOrder: {
+    complectTable: {
+      headers: {
+        number: '№ order',
+        designation: 'Designation',
+        name: 'Name',
+        status: 'Status',
+        numberInOrder: 'Number in task',
+        numberDone: 'Number of done'
       },
+      selectDiabled: 'This item is already archived'
+    },
+    status: {
+      [StatusStockOrderEnum.ready]: 'Ready',
+      [StatusStockOrderEnum.ordered]: 'Ordered',
+      [StatusStockOrderEnum.archive]: 'In archive'
+    }
+  },
+  orderList: {
+    title: 'Order list',
+    table: {
+      headers: {
+        number: '№ Order',
+        dateOrder: 'Order date',
+        dateUrgency: 'Date by urgency',
+        datePlane: 'Scheduled shipment date',
+        countProduct: 'Number of items per order',
+        countTask: 'Number per order',
+        deficit: 'Deficit per order',
+        arrivedOnOrder: 'Arrived on order',
+        pz: 'made in PZ',
+        dateCreate: 'Create date'
+      }
+    },
+    info: {
+      cbed: 'For assembly',
+      detal: 'For detal',
+      product: 'For product',
+      material: 'For material',
+      designation: 'Designation',
+      demandByStorageOrder: 'Storage order demand',
+      quantityInStock: 'Quantity in storage'
+    },
+    blockTitle: {
+      customerOrder: 'Customer order',
+      storageOrder: 'Storage order',
+      productionTasks: 'Production tasks'
+    },
+    totals: {
+      total: 'Total',
+      totalByOrders: 'Total by orders',
+      remaining: 'Remaining to do'
+    },
 
-      textarea: {
-        placeholder: 'Примечание к заказу'
+    empty: {
+      order: 'Заказов нет',
+      tasks: 'Производственных заданий нет'
+    }
+  },
+  deficit: {
+    izd: {
+      filters: {
+        titles: {
+          status: 'Status',
+          deficit: 'Deficit'
+        }
       },
-      blockTitle: {
-        complectation: 'Complectation',
-        description: 'Description/Designation'
-      },
-      buttons: {
-        cancel: 'Cancel',
-        intoProduction: 'Into production'
-      }
-    },
-    functions: {
-      copyToClipboard: {
-        element: 'Element',
-        message: 'was copied',
-        error: 'Error whyile copying'
-      }
-    },
-    orderComplit: {
       table: {
         headers: {
-          dateShipment: 'Actual shipment date',
-          numberShipment: '№ Shipment',
-          buyer: 'Buyer',
-          numberOrder: '№ Order and date',
+          designation: 'Designation',
           article: 'Article',
-          name: 'Product name'
+          name: 'Name',
+          dateUrgency: 'Date by urgency',
+          datePlane: 'Sheduled shipment date',
+          deficit: 'Deficit',
+          orderDemand: 'Customer order demand',
+          balance: 'Balance',
+          status: 'Status',
+          minBalance: 'Min. balance',
+          recommendedBalance: 'Rec. balance',
+          standartTimePerUnit: 'Time standart per unit',
+          count: 'My Quantity',
+          orderFromProduction: 'Order from production',
+          realBalance:
+            'Actual balance taking into account planned shipments and planned production'
         },
         search: {
-          placeholder: 'Search by order number or name'
+          placeholder: 'Search by article or name'
         },
         tooltip: {
-          note: 'Note',
-          complectation: 'Complecation'
+          orderDemand: 'Customer order demand',
+          minBalance: 'Minimum balance',
+          recommendedBalance: 'Recommended balance',
+          count: 'Quantity (def.=recommended quantity)',
+          realBalance:
+            'Actual balance taking into account planned shipments and planned production',
+          orderNote: 'Order, note'
         },
-        popover: {
-          note: 'Note',
-          complectation: 'Complecation'
+        actions: {
+          order: 'Order',
+          note: 'Note'
+        },
+        status: {
+          removed: 'Removed',
+          shipped: 'Shipped',
+          overdue: 'Overdue'
         }
+      }
+    }
+  },
+  startProduction: {
+    title: 'Put into productin',
+    table: {
+      headers: {
+        type: 'Type',
+        designation: 'Designation',
+        name: 'Name',
+        quantityByCustomerOrders: 'Quantity by customer orders',
+        recommendationForOrdering: 'Recommendation for ordering',
+        myQuantity: 'My quantity'
+      },
+      placeholder: 'Search by number order'
+    },
+
+    textarea: {
+      placeholder: 'Примечание к заказу'
+    },
+    blockTitle: {
+      complectation: 'Complectation',
+      description: 'Description/Designation'
+    },
+    buttons: {
+      cancel: 'Cancel',
+      intoProduction: 'Into production'
+    }
+  },
+  functions: {
+    copyToClipboard: {
+      element: 'Element',
+      message: 'was copied',
+      error: 'Error whyile copying'
+    }
+  },
+  orderComplit: {
+    table: {
+      headers: {
+        dateShipment: 'Actual shipment date',
+        numberShipment: '№ Shipment',
+        buyer: 'Buyer',
+        numberOrder: '№ Order and date',
+        article: 'Article',
+        name: 'Product name'
+      },
+      search: {
+        placeholder: 'Search by order number or name'
+      },
+      tooltip: {
+        note: 'Note',
+        complectation: 'Complecation'
+      },
+      popover: {
+        note: 'Note',
+        complectation: 'Complecation'
       }
     }
   }

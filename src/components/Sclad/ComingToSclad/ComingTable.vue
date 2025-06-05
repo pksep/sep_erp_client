@@ -24,12 +24,12 @@
           Наименование
         </YTableTh>
 
-        <YTableTh class="coming-table__th coming-table__th_counts">
-          Заказано/ Сделано/ Осталось
+        <YTableTh v-if="isCbed" class="coming-table__th coming-table__th_type">
+          Тип
         </YTableTh>
 
-        <YTableTh class="coming-table__th coming-table__th_type">
-          Тип
+        <YTableTh class="coming-table__th coming-table__th_counts">
+          Заказано/ Сделано/ Осталось
         </YTableTh>
 
         <YTableTh class="coming-table__th coming-table__th_count-parish">
@@ -109,19 +109,25 @@
           {{ coming.name }}
         </YTableTd>
 
+        <!-- Тип -->
+        <YTableTd v-if="isCbed" class="coming-table__td">
+          <YBadges
+            :text="$t(`entityType.${coming.type}`)"
+            type="contrast-blue"
+          />
+        </YTableTd>
+
         <!-- Заказано/ Сделано/ Осталось -->
         <YTableTd class="coming-table__td">
           {{ coming.kolvo_shipments }} | {{ coming.kolvo_create }} |
           {{ moreMinusNum(coming.kolvo_shipments - coming.kolvo_create || 0) }}
         </YTableTd>
 
-        <!-- Тип -->
-        <YTableTd class="coming-table__td">
-          {{ $t(`entityType.${coming.type}`) }}
-        </YTableTd>
-
         <!-- Кол-во/ План приход -->
-        <YTableTd class="coming-table__td coming-table__td_input">
+        <YTableTd
+          v-if="isMetalloworking"
+          class="coming-table__td coming-table__td_input"
+        >
           <YInputNumber
             class="coming-table__input minor"
             size="small"
@@ -131,6 +137,14 @@
             v-model="coming.countParish"
             @click.stop
           />
+        </YTableTd>
+
+        <YTableTd
+          v-if="isCbed"
+          class="coming-table__td coming-table__td_center coming-table__td_link"
+          @click.stop="handleClickOnParish(coming)"
+        >
+          {{ coming.countParish }}
         </YTableTd>
 
         <!-- Макс. доступное по отметкам -->
@@ -155,30 +169,40 @@
         </YTableTd>
       </YTableRowNew>
 
-      <ModalShipmentsToIzed
-        v-if="state.keyOrders"
-        :id="state.selectedId"
-        :key="state.keyOrders"
-        :type="state.selectedType"
-      />
+      <Teleport to="body">
+        <ModalShipmentsToIzed
+          v-if="state.keyOrders"
+          :id="state.selectedId"
+          :key="state.keyOrders"
+          :type="state.selectedType"
+        />
 
-      <ModalDetal
-        v-if="state.isShowDetal"
-        :id="state.selectedEntytId"
-        @unmount="unmountCloseModal"
-      />
+        <ModalDetal
+          v-if="state.isShowDetal"
+          :id="state.selectedEntytId"
+          @unmount="unmountCloseModal"
+        />
 
-      <ModalProduct
-        v-if="state.isShowProduct"
-        :id="state.selectedEntytId"
-        @unmount="unmountCloseModal"
-      />
+        <ModalProduct
+          v-if="state.isShowProduct"
+          :id="state.selectedEntytId"
+          @unmount="unmountCloseModal"
+        />
 
-      <ModalCbed
-        v-if="state.isShowCbed"
-        :id="state.selectedEntytId"
-        @unmount="unmountCloseModal"
-      />
+        <ModalCbed
+          v-if="state.isShowCbed"
+          :id="state.selectedEntytId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalKitsList
+          :assembly-id="state.selectedId"
+          :max-create-quantity="state.selectedMaxCreateKol"
+          :open="state.isShowKitsAssembled"
+          @unmount-close="unmountCloseModal"
+          @unmount-save="unmountSaveKits"
+        />
+      </Teleport>
     </template>
   </YTableNew>
 </template>
@@ -190,10 +214,14 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import {
   IComingTableProps,
   IComingTableEmit,
-  IComingWithPopover
+  IComingWithPopover,
+  IComing,
+  IKitAssemble
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
+import ModalKitsList from '@/components/Sclad/ComingToSclad/ModalKitsList.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
+import { showMessage } from '@/utils';
 import {
   compareShipmentWorkingDate,
   EntityTypes,
@@ -215,6 +243,9 @@ const isTotalAvailable = computed(() =>
 );
 
 const isCbed = computed(() => props.type === WaybilTypeComingEnums.cbed);
+const isMetalloworking = computed(
+  () => props.type === WaybilTypeComingEnums.metal
+);
 
 const props = defineProps<IComingTableProps>();
 const emit = defineEmits<IComingTableEmit>();
@@ -226,10 +257,12 @@ const state = reactive<{
   isShowDetal: boolean;
   isShowProduct: boolean;
   isShowCbed: boolean;
+  isShowKitsAssembled: boolean;
   selectedId: number | null;
   selectedEntytId: number | null;
   selectedType: EntityTypes;
   selectedIds: number[];
+  selectedMaxCreateKol: number;
   keyOrders: number;
 }>({
   comings: [],
@@ -242,7 +275,9 @@ const state = reactive<{
   selectedEntytId: null,
   keyOrders: null,
   selectedType: EntityTypes.detal,
-  selectedIds: []
+  selectedIds: [],
+  isShowKitsAssembled: false,
+  selectedMaxCreateKol: 0
 });
 
 const unmountSearch = (value: string): void => {
@@ -258,6 +293,14 @@ const unmountCloseModal = (): void => {
   state.selectedEntytId = null;
   state.isShowCbed = false;
   state.isShowProduct = false;
+  state.isShowKitsAssembled = false;
+};
+
+/**
+ * Обрабатывает сохранение наборов сборки
+ */
+const unmountSaveKits = (kits: IKitAssemble[]): void => {
+  console.log(kits);
 };
 
 watch(
@@ -270,7 +313,7 @@ watch(
   }
 );
 
-const handleClickOrders = (coming: IComingWithPopover): void => {
+const handleClickOrders = (coming: IComing): void => {
   state.selectedId = coming.entityId;
   state.selectedType = coming.type;
   state.isShowOrders = true;
@@ -298,6 +341,20 @@ const handleClickName = (coming: IComingWithPopover): void => {
   state.isShowDetal = true;
 };
 
+/**
+ * Обрабатывает клик на количество при сборках
+ * @param id
+ */
+const handleClickOnParish = (coming: IComing): void => {
+  if (coming.maxCreateKol > 0) {
+    state.selectedId = coming.id;
+    state.selectedMaxCreateKol = coming.maxCreateKol;
+    state.isShowKitsAssembled = true;
+  } else {
+    showMessage('', 'У сборки нет кол-ва на приход', 'i');
+  }
+};
+
 const handleChangeAllSelected = (isSelected: boolean): void => {
   state.isAllSelected = isSelected;
 
@@ -321,6 +378,8 @@ const handleChangeSelected = (
   if (coming.maxCreateKol) {
     coming.isSelected = isSelected;
     setAllSelected();
+
+    console.log(coming);
 
     const selectedComings = state.comings.filter(coming => coming.isSelected);
     emit('unmount-select', selectedComings);

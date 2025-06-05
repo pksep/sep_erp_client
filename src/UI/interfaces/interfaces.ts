@@ -29,6 +29,10 @@ export interface ITableEmit {
   (e: 'unmount-search', value: string): void;
 }
 
+export interface ITableItemSelected {
+  isSelected: boolean;
+}
+
 export interface IModalConfirm extends IYModal {
   confirmLabel?: string;
   cancelLabel?: string;
