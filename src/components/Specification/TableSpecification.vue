@@ -168,19 +168,19 @@
   </div>
 
   <ModalCbed
-    :data-testid="`Specification-ModalCbed${state.parametrs.cbedId}`"
+    :data-testid="`${state.parametrs.cbedId}ModalCbed`"
     v-if="!!state.parametrs.cbedId"
     :id="state.parametrs.cbedId"
     @unmount="state.parametrs.cbedId = null"
   />
   <ModalDetal
-    :data-testid="`Specification-ModalDetal${state.parametrs.detalId}`"
+    :data-testid="`${state.parametrs.detalId}ModalDetal`"
     v-if="!!state.parametrs.detalId"
     :id="state.parametrs.detalId"
     @unmount="state.parametrs.detalId = null"
   />
   <ModalMaterialInformation
-    :data-testid="`Specification-ModalMaterialInformation${state.parametrs.materialId}`"
+    :data-testid="`${state.parametrs.materialId}ModalMaterialInformation`"
     v-if="!!state.parametrs.materialId"
     :id="state.parametrs.materialId"
     @close="state.parametrs.materialId = null"
