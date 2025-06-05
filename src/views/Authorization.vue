@@ -121,7 +121,7 @@
                       saveSession: true
                     })
                   "
-                  >Войти</YButton
+                >Войти</YButton
                 >
               </template>
             </YSelectList>
@@ -212,6 +212,7 @@ const state = reactive({
     profiles: [],
     password: ''
   },
+  loading: false,
   image: [],
   isNotLogin: true,
   isDisabledLogin: false,
@@ -223,11 +224,12 @@ const state = reactive({
 const unAuth = (): void => authStore.unAuth();
 
 const getAvatar = (id: number): string => {
+  if (state.loading) return `/img/avatar.svg`;
   return state.image.find(item => item.id == id)?.url;
 };
 
 const getAvatarImages = async (): Promise<{ id?: string; url: string }[]> => {
-  const profiles = state.loginData?.profiles;
+  const profiles = state.loginData?.profiles || state.sessions;
   return await Promise.all(
     profiles.map(async item => ({
       id: item.id,
@@ -237,10 +239,10 @@ const getAvatarImages = async (): Promise<{ id?: string; url: string }[]> => {
 };
 
 const login = async ({
-  login,
-  password,
-  saveSession
-}): Promise<void | NavigationFailure> => {
+                       login,
+                       password,
+                       saveSession
+                     }): Promise<void | NavigationFailure> => {
   const res = await authStore.loginAuth({
     login,
     password,
@@ -268,30 +270,39 @@ const login = async ({
   }, 1000);
 };
 
+onBeforeMount(async () => {
+  state.sessions = authStore.getSessions();
+});
+
 const addAccount = (): void => {
   state.isNotLogin = false;
 };
 
 onMounted(async () => {
-  const userList = await usersStore.getAllUsersList();
+  state.loading = true;
+  try {
+    const userList = await usersStore.getAllUsersList();
 
-  state.loginData = {
-    tabels: userList.map(item => item.tabel),
-    logins: userList.map(item => item.login),
-    profiles: userList
-  };
+    state.loginData = {
+      tabels: userList.map(item => item.tabel),
+      logins: userList.map(item => item.login),
+      profiles: userList
+    };
 
-  const sessionForRemove = state.sessions.filter(
-    session => !state.loginData.profiles.some(item => item.id === session.id)
-  );
-  if (sessionForRemove[0]?.id) {
-    authStore.removeSession(sessionForRemove[0].id);
+    const sessionForRemove = state.sessions.filter(
+      session => !state.loginData.profiles.some(item => item.id === session.id)
+    );
+    if (sessionForRemove[0]?.id) {
+      authStore.removeSession(sessionForRemove[0].id);
+    }
+  } catch (err) {
+    if (state.sessions?.length) {
+      state.loginData.profiles = state.sessions;
+    }
+    console.error(err);
   }
   state.image = await getAvatarImages();
-});
-
-onBeforeMount(async () => {
-  state.sessions = await authStore.getSessions();
+  state.loading = false;
 });
 </script>
 

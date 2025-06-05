@@ -179,6 +179,7 @@
     :is-show-detal="props.isShowDetal"
     @unmount="unmountObjectModal"
     :select-is-many="props.selectIsMany"
+    @close="state.showBaseProductKey = false"
   />
 </template>
 

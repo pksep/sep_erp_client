@@ -40,7 +40,7 @@
                   <YSearch
                     placeholder="Поиск по наименованию"
                     v-model="state.searchData"
-                    @input="keySearch"
+                    @enter="keySearch"
                     show-history
                   />
                 </td>
@@ -87,6 +87,7 @@
                   }}<span class="warning-block" v-if="product.attention">
                     <YIcon name="alert-triangle" width="17" height="17" />
                   </span>
+                  <DiscontinuedIcon v-if="product.discontinued" />
                 </td>
               </tr>
               <tr class="table-yui-kit__empty"></tr>
@@ -119,6 +120,7 @@ import { ModelProduct, ModuleInclude } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import { useProductStore } from '@/stores/product';
 import Filter from '@/UI/Filter.vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 type ModalListProduct = {
   defaultProduct: ModelProduct;

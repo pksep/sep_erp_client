@@ -193,7 +193,7 @@
       :data-testid="`${props.dataTestid}-Buttons`"
     >
       <YButton
-        @click="state.openModal = false"
+        @click="closeModal"
         type="outline"
         class="cancel-btn"
         :data-testid="`${props.dataTestid}-Button-Cancel`"
@@ -233,7 +233,7 @@ import type { IModalAddFileProps } from '@/components/FileBase/interfaces/interf
 const filesStore = useFilesStore();
 const authStore = useAuthStore();
 
-const emit = defineEmits(['unmount']);
+const emit = defineEmits(['unmount', 'close']);
 const props = withDefaults(defineProps<IModalAddFileProps>(), {
   dataTestid: 'modalAddFile'
 });
@@ -323,8 +323,8 @@ const addFiles = async (getFormData = 'pushfile') => {
       formData
     });
 
-    state.openModal = false;
-    return 0;
+    closeModal();
+    return;
   }
 
   const res = await filesStore.pushDocuments(formData);
@@ -334,21 +334,24 @@ const addFiles = async (getFormData = 'pushfile') => {
     message: 'Файлы переданы на сервер для обработки'
   });
   filesStore.addFileByParam(res);
-  state.openModal = false;
+  closeModal();
 };
 
 const closeModal = (): void => {
   state.openModal = false;
+  setTimeout(() => {
+    emit('close');
+  }, 100);
 };
 
 const removeFile = (index: number): void => {
   state.arrItemsFile.splice(index, 1);
-  if (!state.arrItemsFile.length) state.openModal = false;
+  if (!state.arrItemsFile.length) closeModal();
 };
 
 onMounted(async () => {
   if (props.parametrs.type == 'create') {
-    return 0;
+    return;
   }
   state.openModal = true;
 

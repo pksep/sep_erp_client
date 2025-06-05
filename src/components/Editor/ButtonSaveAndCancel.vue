@@ -99,13 +99,20 @@
       </YButton>
     </div>
   </div>
-  <BanDialog
-    :dialog-open="state.banDialogOpen"
-    :name="props.name"
-    @ban="banned"
-    :data-testid="`${props.dataTestid}-BanDialog`"
-    @cancel="val => (state.banDialogOpen = val)"
-  />
+  <ModalConfirm
+    v-if="state.banDialogOpen"
+    :data-testid="`${props.dataTestid}-ModalConfirm`"
+    :open="state.banDialogOpen"
+    @unmount-close="() => (state.banDialogOpen = false)"
+    @unmount-confirm="banned"
+  >
+    <template #title>Архив</template>
+
+    <template #default>
+      Вы уверены, что хотите перенести в архив “{{ props.name }}”? Все,
+      связанные с этой сущностью, наборы будут деактивированы.
+    </template>
+  </ModalConfirm>
 </template>
 
 <script setup lang="ts">
@@ -115,8 +122,8 @@ import { useNavigationStore } from '@/stores/navigation';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import type { IButtonSaveAndCancelProps } from './interfaces/interfaces';
 import { useBanItem } from '@/extensions/use-ban-item';
-import BanDialog from '@/UI/BanDialog';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 const props = defineProps<IButtonSaveAndCancelProps>();
 

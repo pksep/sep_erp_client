@@ -365,6 +365,7 @@
                   data-testid="Metalloworking-TableData-Name"
                 >
                   {{ metalowork?.detal?.name || 'Нет детали' }}
+                  <DiscontinuedIcon v-if="metalowork?.detal?.discontinued" />
                 </td>
                 <!-- Наименование Детали -->
                 <td
@@ -579,8 +580,7 @@
     </div>
 
     <ModalDescription
-      v-if="state.showDescriptionModal"
-      :open-modal="state.showDescriptionModal"
+      :open="state.showDescriptionModal"
       :parametrs="state.description"
       @close="state.showDescriptionModal = false"
     />
@@ -642,7 +642,7 @@ import {
   statusWorkings
 } from '@sep-erp-server/zod-shared';
 import SelectObject from '@/UI/SelectObject';
-import ModalDescription from '@/UI/ModalDescription';
+import ModalDescription from '@/UI/ModalDescription.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import TableZag from '@/components/Metalloworking/TableZag';
 import {
@@ -670,6 +670,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import AvaTable from '@/UI/AvaTable';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const detalStore = useDetalStore();
 const authStore = useAuthStore();

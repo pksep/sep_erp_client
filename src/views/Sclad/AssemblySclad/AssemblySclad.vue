@@ -328,6 +328,7 @@
                 data-testid="AssemblySclad-PrintTableBody-NameCell"
               >
                 {{ assemble?.cbed?.name || 'Нет наименования' }}
+                <DiscontinuedIcon v-if="assemble?.cbed?.discontinued" />
               </td>
               <td
                 class="center tooltip"
@@ -530,6 +531,7 @@
       :izd="state.WorkersForIzdIzd"
       :data-testid="`AssemblySclad-PrintControls-ModalWorkersForIzd${state.WorkersForIzdKey}`"
     />
+
     <ModalPromptMini
       v-if="state.promtKeys && state.hasAcess"
       :text="'Перенести ' + state.selecitonTr.length + ' в архив?'"
@@ -572,12 +574,14 @@ import {
   dateToFormat,
   EntityTypes,
   eSelectSpan,
-  IzdType
+  IzdType,
+  ModelAssemble
 } from '@sep-erp-server/zod-shared';
 import { usePrintTable } from '@/extensions/use-print-table';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import AvaTable from '@/UI/AvaTable';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();
@@ -839,18 +843,16 @@ const returnShipmentsDateModal = (
   state.shipmentKey = random(1, 999);
 };
 
-const selectItem = (el, obj): void => {
+const selectItem = (el, obj: ModelAssemble): void => {
   el.classList.toggle('checkbox_block_select');
-
-  state.selecitonTr = state.selecitonTr.filter(el => el.id !== obj);
-
-  let find = false;
-  for (const item of state.selecitonTr) {
-    if (item.id === obj.id) find = true;
+  const foundedAssembleIndex = state.selecitonTr.findIndex(
+    selectedAssemble => selectedAssemble.id === obj.id
+  );
+  if (foundedAssembleIndex === -1) {
+    state.selecitonTr.push(obj);
+  } else {
+    state.selecitonTr.splice(foundedAssembleIndex, 1);
   }
-
-  if (find) state.selecitonTr = state.selecitonTr.filter(el => el.id !== obj);
-  else if (!find || !state.selecitonTr.length) state.selecitonTr.push(obj);
 };
 
 const toArchive = () => {

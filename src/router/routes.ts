@@ -77,6 +77,8 @@ import { RouteRecordRaw } from 'vue-router';
 import profileRoute from '@/router/routes/profile';
 import OnlineBoardProduction from '@/views/OnlineBoard/OnlineBoardProduction.vue';
 
+import { $tt } from '@/utils/translate';
+
 const changeMeta = (to: any, from: any, next: any): void => {
   const index = routes.findIndex(route => route.name === to.name);
   if (from.path !== '/' && routes[index]) {
@@ -86,7 +88,7 @@ const changeMeta = (to: any, from: any, next: any): void => {
 
     routes[index].meta.parent = from.path;
   } else {
-    routes[index].meta = { parent: null };
+    routes[index].meta = { parent: to?.meta?.parent || null };
   }
   next();
 };
@@ -222,7 +224,7 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/ostatokprod',
-    name: 'Остаток продукции',
+    name: $tt('views.ostatkiPCBD.title'),
     component: OstatolProdCbDet,
     meta: { parent: '/sclad' }
   },
@@ -240,9 +242,9 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/ordertoway',
-    name: 'Заказано / в пути',
+    name: 'ordertoway',
     component: OrderToWay,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Заказано/в пути' }
   },
   {
     path: '/issuetopull',
@@ -316,9 +318,9 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/deficitizd',
-    name: 'Дефицит Изделий',
+    name: 'deficitizd',
     component: DeficitIzd,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Дефицит продукции' }
   },
   {
     path: '/deficitmaterial',
@@ -546,7 +548,9 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/board/production',
     name: 'Онлайн Табло по ПЗ',
-    component: OnlineBoardProduction
+    component: OnlineBoardProduction,
+    meta: { parent: '/sclad' },
+    beforeEnter: changeMeta
   },
   {
     path: '/online-board/:userIdByProductionTask?',

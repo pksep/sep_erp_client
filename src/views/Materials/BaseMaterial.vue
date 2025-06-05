@@ -1,8 +1,8 @@
 <template>
   <main>
     <h3>База материалов</h3>
-    <MaterialTableList light />
-    <div class="action-btns" v-if="state.hasAccess">
+    <MaterialTableList light @set="unmountSetMaterial" />
+    <div class="action-btns" v-if="state.hasAcess">
       <YButton
         size="small"
         type="primary"
@@ -58,7 +58,7 @@
     <Loader v-if="state.loader" />
   </main>
   <BanDialog
-    :dialog-open="state.banDialogOpen"
+    :dialogOpen="state.banDialogOpen"
     :name="state.selectedMaterial?.name"
     @ban="banMaterial"
   />
@@ -66,12 +66,13 @@
 <script setup lang="ts">
 import { showMessage } from '@/utils';
 import MaterialTableList from '@/components/Materials/MaterialTableList';
-import { computed, reactive, watch } from 'vue';
+import { computed, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useRouter } from 'vue-router';
 import { useMaterialStore } from '@/stores/material';
 import BanDialog from '@/UI/BanDialog';
-import Loader from '@/UI/Loader.vue';
+import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
+import type { ModelMaterial } from '@sep-erp-server/zod-shared';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();
@@ -80,15 +81,33 @@ const router = useRouter();
 const state = reactive({
   loader: false,
   banDialogOpen: false,
-  hasAccess: computed(() =>
+  keyModals: 0,
+  hasAcess: computed(() =>
     authStore.hasRoleAccess('baseMaterial', 'changeEverything')
   ),
   isSelected: false,
-  selectedMaterial: computed(() => materialStore.getOneMaterial)
+  selectedMaterial: null
 });
 
 const openBan = (): void => {
   state.banDialogOpen = !state.banDialogOpen;
+};
+
+const unmountSetMaterial = (
+  newMaterial: ModelMaterial,
+  type: PaginationTableTypes
+): void => {
+  if (!newMaterial) {
+    state.isSelected = false;
+    return;
+  }
+  if (type === PaginationTableTypes.item) {
+    state.selectedMaterial = newMaterial;
+    if (state.selectedMaterial) {
+      setTimeout(() => (state.isSelected = true), 5);
+      return;
+    }
+  }
 };
 
 const banMaterial = async (): Promise<void> => {
@@ -102,13 +121,6 @@ const banMaterial = async (): Promise<void> => {
   state.loader = false;
   state.isSelected = false;
 };
-
-watch(
-  () => state.selectedMaterial,
-  () => {
-    if (state.selectedMaterial) state.isSelected = true;
-  }
-);
 </script>
 <style scoped>
 main {

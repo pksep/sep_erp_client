@@ -51,6 +51,19 @@ export const useEquipmentStore = defineStore('equipment', {
         this.pushAllEquipmentTypePagination(result);
       }
     },
+    async checkNameExisting(data): Promise<number> {
+      const res = await Req(`api/equipment/name/unique`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      const result = await res.json();
+
+      return result;
+    },
     async fetchEquipmentSubtypePagination(data) {
       const res = await Req(`api/equipment/pagination/subtype`, {
         method: 'post',
@@ -121,8 +134,8 @@ export const useEquipmentStore = defineStore('equipment', {
         })
       });
 
-      if (!res.ok) return false;
       const result = await res.json();
+      if (!res.ok) return showMessage('', result.message, 'e');
       this.addOneEquipmentType(result);
       return result;
     },
@@ -145,7 +158,9 @@ export const useEquipmentStore = defineStore('equipment', {
           ...data
         })
       });
-      if (!res.ok) return false;
+      const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
       this.fetchAllEquipmentType();
     },
 
@@ -161,8 +176,8 @@ export const useEquipmentStore = defineStore('equipment', {
         })
       });
 
-      if (!res.ok) return false;
       const result = await res.json();
+      if (!res.ok) return showMessage('', result.message, 'e');
       this.fetchAllEquipmentType();
       this.mutationCreateEquipmentPT(result);
     },
@@ -186,7 +201,9 @@ export const useEquipmentStore = defineStore('equipment', {
           ...data
         })
       });
-      if (!res.ok) return;
+
+      const result = await res.json();
+      if (!res.ok) return showMessage('', result.message, 'e');
 
       const Ptype = this._equipmentSubtype.find(
         subtype => subtype.id === data.id

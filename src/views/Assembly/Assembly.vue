@@ -74,7 +74,7 @@
       <ShipmentList
         v-if="state.isShowShipments"
         ref="shipmentListRef"
-        :modelsInclude="[IzdType.product, IzdType.cbed]"
+        :models-include="[IzdType.product, IzdType.cbed]"
         @unmount_set="toSetOrders"
         @update_data="clearAllAssemble"
         @unmount_set_work="toSetOrdersAss"
@@ -331,6 +331,7 @@
                 <span data-testid="Assembly-TableBody-Name">{{
                   assemble?.cbed?.name || 'Нет наименования'
                 }}</span>
+                <DiscontinuedIcon v-if="assemble?.cbed?.discontinued" />
               </td>
               <td
                 class="center tooltip"
@@ -515,8 +516,7 @@
       @close="state.showModalFiles = false"
     />
     <ModalDescription
-      v-if="state.showDescriptionModal"
-      :open-modal="state.showDescriptionModal"
+      :open="state.showDescriptionModal"
       :parametrs="state.description"
       @close="state.showDescriptionModal = false"
     />
@@ -609,6 +609,7 @@ import { handleScroll } from '@/utils/pagination';
 import AvaTable from '@/UI/AvaTable';
 import ModalAttachFileComponent from '@/components/FileBase/ModalAttachFileComponent.vue';
 import ModalDescription from '@/UI/ModalDescription.vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const productStore = useProductStore();
 const cbedStore = useCbedStore();

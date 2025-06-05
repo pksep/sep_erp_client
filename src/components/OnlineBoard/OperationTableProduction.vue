@@ -1,104 +1,133 @@
 <template>
-  <div data-testid="OperationTable-root">
-    <table data-testid="OperationTable-table" id="tablebody">
-      <thead data-testid="OperationTable-thead" class="fixed_table_10">
-        <tr data-testid="OperationTable-theadRow">
-          <th data-testid="OperationTable-thNumber">№</th>
-          <th data-testid="OperationTable-th-number-order">Номер ПЗ</th>
-          <th data-testid="OperationTable-th=date">Дата создания</th>
-          <th data-testid="OperationTable-thImage">Изображение</th>
-          <th data-testid="OperationTable-thDesignation">Обозначение</th>
-          <th data-testid="OperationTable-thName">Наименование</th>
+  <div data-testid="OperationTableProduction-root">
+    <table data-testid="OperationTableProduction-table" id="tablebody">
+      <thead
+        data-testid="OperationTableProduction-thead"
+        class="fixed_table_10"
+      >
+        <tr data-testid="OperationTableProduction-theadRow">
+          <th data-testid="OperationTableProduction-thNumber">№</th>
+          <th data-testid="OperationTableProduction-th-number-order">
+            Номер ПЗ
+          </th>
+          <th data-testid="OperationTableProduction-th-date">
+            Дата выполнения
+          </th>
+          <th id="th8" data-testid="OperationTableProduction-thImage">
+            <p>Изображение</p>
+          </th>
+          <th data-testid="OperationTableProduction-thDesignation">
+            Обозначение
+          </th>
+          <th data-testid="OperationTableProduction-thName">Наименование</th>
           <th
-            data-testid="OperationTable-thType"
+            data-testid="OperationTableProduction-thType"
             v-if="props.workingType === 'ass'"
           >
             Тип
           </th>
-          <th data-testid="OperationTable-thUrgencyDate">Дата по срочности</th>
-          <th data-testid="OperationTable-thPlanDate">Дата план. отгрузки</th>
-          <th data-testid="OperationTable-thShipments">Заказы</th>
-          <th data-testid="OperationTable-thOrdered">Заказано по ПЗ</th>
-          <th data-testid="OperationTable-thOrdered">Заказано</th>
+          <th data-testid="OperationTableProduction-thUrgencyDate">
+            Дата по срочности
+          </th>
+          <th data-testid="OperationTableProduction-thPlanDate">
+            Дата план. отгрузки
+          </th>
+          <th data-testid="OperationTableProduction-thShipments">Заказы</th>
+          <th data-testid="OperationTableProduction-thOrdered">
+            Заказано по ПЗ
+          </th>
+          <th data-testid="OperationTableProduction-thOrdered">Заказано</th>
           <th
-            data-testid="OperationTable-thOperations"
+            data-testid="OperationTableProduction-thOperations"
             :colspan="getMaxLengthOperation"
           >
             Операции
           </th>
-          <th data-testid="OperationTable-thExecutionTime">
+          <th data-testid="OperationTableProduction-thExecutionTime">
             Время выполнения ч.
           </th>
         </tr>
       </thead>
       <tbody
-        v-for="(item, inx) of items"
+        v-for="(item, inx) of props.items"
         :key="inx"
         @click.once="e => selectItem(item, e.target)"
-        :data-testid="`OperationTable-Tbody${item.id}`"
+        :data-testid="`OperationTableProduction-Tbody${item.id}`"
       >
         <tr
-          data-testid="OperationTable-tbodyRow"
+          data-testid="OperationTableProduction-tbodyRow"
           v-for="(productionItem, prodInx) of item.production"
           :key="productionItem"
           @dblclick="openModal(productionItem)"
         >
           <td
             v-if="prodInx === 0"
-            @dblclick.stop
+            @dblclick.stop="dbClick(item)"
             :rowspan="item.production.length"
-            data-testid="OperationTable-tdNumber"
+            data-testid="OperationTableProduction-tdNumber"
             class="center td-row"
           >
             {{ inx + 1 }}
           </td>
           <td
-            @dblclick.stop
+            @dblclick.stop="dbClick(item)"
             v-if="prodInx === 0"
             :rowspan="item.production.length"
-            data-testid="OperationTable-tdDesignation"
+            data-testid="OperationTableProduction-tdDesignation"
             class="center td-row"
           >
             {{ item.id }}
           </td>
           <td
-            @dblclick.stop
+            @dblclick.stop="dbClick(item)"
             v-if="prodInx === 0"
             :rowspan="item.production.length"
-            data-testid="OperationTable-tdDesignation"
+            data-testid="OperationTableProduction-tdDesignation"
             class="center td-row"
           >
             {{ dateToFormat(item.due_data) }}
           </td>
-          <td rowspan="1" data-testid="OperationTable-tdImage" class="center">
-            <img
-              v-if="productionItem.entity?.ava_path"
-              width="100"
-              height="100"
-              :src="state.pathCDN + productionItem.entity?.ava_path"
-              alt=""
-            />
-            <img
-              v-else
-              width="100"
-              height="100"
-              src="@/assets/img/not_fount_img.jpg"
-              alt=""
-            />
+
+          <td
+            rowspan="1"
+            data-testid="OperationTableProduction-tdImage"
+            class="center"
+          >
+            <span>
+              <img
+                v-if="productionItem.entity?.ava_path"
+                width="100"
+                height="100"
+                :src="state.pathCDN + productionItem.entity?.ava_path"
+                alt=""
+              />
+              <img
+                v-else
+                width="100"
+                height="100"
+                src="@/assets/img/not_fount_img.jpg"
+                alt=""
+              />
+            </span>
           </td>
           <td
             :rowspan="1"
-            data-testid="OperationTable-tdDesignation"
+            data-testid="OperationTableProduction-tdDesignation"
             class="center"
           >
             {{ productionItem.entity?.designation }}
           </td>
-          <td :rowspan="1" data-testid="OperationTable-tdName" class="center">
+          <td
+            :rowspan="1"
+            data-testid="OperationTableProduction-tdName"
+            class="center"
+          >
             {{ productionItem.entity?.name }}
+            <DiscontinuedIcon v-if="productionItem.entity?.discontinued" />
           </td>
           <td
             :rowspan="1"
-            data-testid="OperationTable-tdType"
+            data-testid="OperationTableProduction-tdType"
             class="center"
             v-if="props.workingType === 'ass'"
           >
@@ -108,21 +137,21 @@
           </td>
           <td
             :rowspan="1"
-            data-testid="OperationTable-tdUrgencyDate"
+            data-testid="OperationTableProduction-tdUrgencyDate"
             class="center"
           >
             {{ returnUrgencyDate(productionItem) }}
           </td>
           <td
             :rowspan="1"
-            data-testid="OperationTable-tdPlanDate"
+            data-testid="OperationTableProduction-tdPlanDate"
             class="center"
           >
             {{ returnFirstDate(productionItem) }}
           </td>
           <td
             :rowspan="1"
-            data-testid="OperationTable-tdShipments"
+            data-testid="OperationTableProduction-tdShipments"
             class="center"
           >
             <img
@@ -134,21 +163,21 @@
           </td>
           <td
             :rowspan="1"
-            data-testid="OperationTable-tdOrdered-production"
+            data-testid="OperationTableProduction-tdOrdered-production"
             class="center"
           >
             {{ productionItem.actualCountByProduction }}
           </td>
           <td
             :rowspan="1"
-            data-testid="OperationTable-tdOrdered"
+            data-testid="OperationTableProduction-tdOrdered"
             class="center"
           >
             {{ productionItem.actualCount }}
           </td>
           <td
             :rowspan="1"
-            data-testid="OperationTable-tdOperations"
+            data-testid="OperationTableProduction-tdOperations"
             v-for="operInx of [...Array(getMaxLengthOperation).keys()]"
             :key="`oper_${operInx}`"
             class="center"
@@ -182,7 +211,7 @@
           </td>
           <td
             :rowspan="1"
-            data-testid="OperationTable-tdExecutionTime"
+            data-testid="OperationTableProduction-tdExecutionTime"
             class="center"
           >
             {{ productionItem.executionTime }}
@@ -195,19 +224,19 @@
       v-if="state.openCbed"
       :id="state.selectCbed?.id"
       @unmount="state.openCbed = false"
-      :data-testid="`OperationTable-ModalCbed${state.selectCbed?.id}`"
+      :data-testid="`OperationTableProduction-ModalCbed${state.selectCbed?.id}`"
     />
     <ModalProduct
       v-if="state.openProduct"
       :id="state.selectProduct?.id"
       @unmount="state.openProduct = false"
-      :data-testid="`OperationTable-ModalProduct${state.selectProduct?.id}`"
+      :data-testid="`OperationTableProduction-ModalProduct${state.selectProduct?.id}`"
     />
     <ModalDetal
       v-if="state.openDetal"
       :id="state.selectDetal?.id"
       @unmount="state.openDetal = false"
-      :data-testid="`OperationTable-ModalDetal${state.selectDetal?.id}`"
+      :data-testid="`OperationTableProduction-ModalDetal${state.selectDetal?.id}`"
     />
 
     <ModalShipmentsToIzed
@@ -219,7 +248,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { random } from 'lodash';
 import { computed, reactive } from 'vue';
 import {
@@ -233,16 +262,13 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
+import { IOperationTableProduction } from './interfaces/interface';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
-const props = defineProps({
-  items: {
-    type: Array,
-    default: () => []
-  },
-  workingType: {
-    type: String,
-    default: ''
-  }
+const emit = defineEmits(['unmount-dbclick']);
+
+const props = withDefaults(defineProps<IOperationTableProduction>(), {
+  items: () => []
 });
 
 const state = reactive({
@@ -252,7 +278,6 @@ const state = reactive({
   productModalKey: null,
   selectDetal: null,
   detalModalKey: null,
-
   pathCDN: computed(() => PATH_TO_FILE_CDN),
 
   tdSelect: null,
@@ -275,6 +300,10 @@ const getMaxLengthOperation = computed(() => {
 
   return maxSize;
 });
+
+const dbClick = (item: any): void => {
+  emit('unmount-dbclick', item);
+};
 
 const selectItem = (item, e) => {
   state.tdSelect = eSelectSpan(state.tdSelect, e);

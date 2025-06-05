@@ -515,6 +515,8 @@
               :data-testid="`TableOperation-TableCell-NameDetal${metal.id}`"
             >
               {{ metal.entity ? metal.entity.name : 'Нет детали' }}
+
+              <DiscontinuedIcon v-if="metal?.entity?.discontinued" />
             </td>
             <!--  Кол-во, шт  -->
             <td
@@ -792,8 +794,7 @@
       :data-testid="`TableOperation-OpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalDescription
-      v-if="state.openDescription"
-      :open-modal="state.openDescription"
+      :open="state.openDescription"
       @close="state.openDescription = false"
       :parametrs="state.description"
       :data-testid="`TableOperation-ModalDescription`"
@@ -885,6 +886,7 @@ import {
   leftToDoByMarks
 } from '@sep-erp-server/zod-shared';
 import { ITableOperationProps } from '@/components/Metalloworking/interfaces/interfaces';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const usersStore = useUsersStore();
 const operationStore = useOperationStore();

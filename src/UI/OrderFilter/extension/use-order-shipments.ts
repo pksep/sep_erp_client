@@ -2,6 +2,7 @@ import { useShipmentStore } from '@/stores/shipments';
 import { IUseOrderShipments } from '@/UI/OrderFilter/interface';
 import { handleScroll } from '@/utils/pagination';
 import {
+  IzdType,
   ModelShipmentListItem,
   ShipmentsListPaginationResponseDto
 } from '@sep-erp-server/zod-shared';
@@ -25,7 +26,7 @@ const useOrderShipments = (
   const searchString = ref<string>('');
   const page = ref<number>(1);
   const attributes = ref<string[]>(['buyerName', 'productName']);
-  const modelsInclude = ref<string>(`["detal"]`);
+  const modelsInclude = ref<IzdType[]>(options.modelsInclude || []);
 
   const state = ref<{
     isScrolling: boolean;
@@ -50,7 +51,7 @@ const useOrderShipments = (
           searchString: searchString.value,
           page: page.value,
           attributes: attributes.value,
-          modelsInclude: modelsInclude.value
+          modelsInclude: JSON.stringify(modelsInclude.value)
         },
         options.isLight
       );
@@ -70,7 +71,7 @@ const useOrderShipments = (
       filesCount: getShipmentsCount.value,
       allFilesLength: getShipments.value.length,
       state: state,
-      scrollElement: options.scrollSelector,
+      scrollElement: options.scrollSelector || '.scroll-wrapper__slot',
       doc: document
     });
   };
@@ -78,7 +79,7 @@ const useOrderShipments = (
   const resetFilter = (): void => {
     page.value = 1;
     attributes.value = ['buyerName', 'productName', 'companyName'];
-    modelsInclude.value = `["detal"]`;
+    modelsInclude.value = options.modelsInclude || [];
     searchString.value = '';
     useShipment.clearShipments();
   };

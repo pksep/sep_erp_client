@@ -74,6 +74,7 @@
             >
               <YIcon name="alert-triangle" width="20" height="20" />
             </span>
+            <DiscontinuedIcon v-if="cb.discontinued" />
           </td>
         </tr>
       </template>
@@ -86,11 +87,13 @@ import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { ITableCbedProps } from '@/components/CbEd/interfaces/interfaces';
 import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const cbedStore = useCbedStore();
 
 const props = withDefaults(defineProps<ITableCbedProps>(), {
-  width: '540px'
+  width: '540px',
+  idsToIgnore: () => []
 });
 
 const emit = defineEmits(['unmount_set_cbed', 'unmount_db_set_cbed']);
@@ -99,7 +102,9 @@ const basePaginationTable = ref(null);
 
 const state = reactive({
   withOperationsCbedCount: [],
-  allCbed: computed(() => cbedStore.allCbed),
+  allCbed: computed(() =>
+    cbedStore.allCbed.filter(item => !props.idsToIgnore.includes(item.id))
+  ),
   unmountPaginationData: null,
   loader: false
 });

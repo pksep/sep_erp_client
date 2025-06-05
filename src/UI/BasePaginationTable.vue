@@ -67,6 +67,7 @@
                   show-history
                   data-testid="BasePaginationTable-Thead-SearchInput"
                   v-model="state.searchData"
+                  @enter="handleSearch"
                 />
               </td>
             </tr>
@@ -91,6 +92,7 @@ import {
   IBasePaginationTableProps,
   IUnmountPagination
 } from './interfaces/base-pagination-table';
+import { $tt } from '@/utils/translate';
 
 const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
   width: '28.2vw',
@@ -102,7 +104,7 @@ const props = withDefaults(defineProps<IBasePaginationTableProps>(), {
   withOperationsItemsCount: 0,
   listCbed: () => [],
   listDetal: () => [],
-  placeholder: 'Поиск по обозначению и наименованию'
+  placeholder: $tt('tables.cbed.placeholder')
 });
 
 const emit = defineEmits(['unmountPagination', 'clearAllItemsMutation']);
@@ -128,14 +130,6 @@ watch(
   async newValue => {
     clearFilters();
     await updateData({ cbed: newValue });
-  }
-);
-
-watch(
-  () => state.searchData,
-  async () => {
-    clearFilters();
-    await updateData();
   }
 );
 
@@ -179,6 +173,11 @@ const paginationFetch = async () => {
   state.currentPage += 1;
   const res = await updateData();
   return res;
+};
+
+const handleSearch = async () => {
+  clearFilters();
+  await updateData();
 };
 
 const callPagination = (event: Event): void => {

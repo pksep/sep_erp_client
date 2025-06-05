@@ -111,6 +111,7 @@
                 :data-testid="`${props.dataTestid}-Tbody-Name`"
               >
                 {{ item.name }}
+                <DiscontinuedIcon v-if="item.discontinued" />
               </td>
               <td
                 class="table-yui-kit__td"
@@ -184,6 +185,7 @@ import { onBeforeMount, reactive, watchEffect } from 'vue';
 import { IBaseModalProps, IListType } from './interfaces/interfaces';
 import { UnitsEnum } from '@sep-erp-server/zod-shared';
 import { showMessage } from '@/utils';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const emits = defineEmits(['unmount', 'response', 'setIgnoreIds']);
 const selected = defineModel();
@@ -232,6 +234,7 @@ const respons = (): void => {
     designation: selected.value.designation,
     name: selected.value.name,
     id: selected.value.id,
+    discontinued: selected.value.discontinued,
     quantity: 1,
     units: 1,
     characteristics: selected.value.characteristics || null

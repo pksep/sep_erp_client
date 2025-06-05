@@ -1,5 +1,8 @@
 import Req from '@/utils/req';
-import { IGetArchiveEntities } from '@sep-erp-server/zod-shared';
+import {
+  IGetArchiveEntities,
+  ModelPTInventary
+} from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 import { showMessage } from '@/utils';
 import { IInventorySubType } from '@/stores/interfaces/inventory';
@@ -52,6 +55,19 @@ export const useInventaryStore = defineStore('inventary', {
       } else {
         this.pushAllInventaryTypePagination(result);
       }
+    },
+    async checkNameExisting(data): Promise<number> {
+      const res = await Req(`api/inventary/name/unique`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+      const result = await res.json();
+
+      return result;
     },
     async checkNameUniq(name: string) {
       const res = await Req(`api/inventary/name/check`, {
@@ -124,9 +140,8 @@ export const useInventaryStore = defineStore('inventary', {
         })
       });
 
-      if (!res.ok) return false;
-
       const result = await res.json();
+      if (!res.ok) return showMessage('', result.message, 'e');
       this.addNewTInventaryMutation(result);
       return result;
     },
@@ -151,9 +166,9 @@ export const useInventaryStore = defineStore('inventary', {
           ...data
         })
       });
-      if (!res.ok) return false;
 
       const result = await res.json();
+      if (!res.ok) return showMessage('', result.message, 'e');
       this.updateTInventary(result);
       return result;
     },
@@ -177,9 +192,10 @@ export const useInventaryStore = defineStore('inventary', {
         })
       });
 
-      if (!res.ok) return false;
-
       const result = await res.json();
+
+      if (!res.ok) return showMessage('', result.message, 'e');
+
       this.addNewPTInventaryMutation(result);
       return result;
     },
@@ -197,7 +213,7 @@ export const useInventaryStore = defineStore('inventary', {
     async fetchUpdatePTInventary(data: {
       id: number;
       name: string;
-    }): Promise<IInventorySubType> {
+    }): Promise<IInventorySubType | void> {
       const res = await Req(`api/inventary/pt/`, {
         method: 'put',
         headers: {
@@ -209,9 +225,8 @@ export const useInventaryStore = defineStore('inventary', {
         })
       });
 
-      if (!res.ok) return;
-
       const result = await res.json();
+      if (!res.ok) return showMessage('', result.message, 'e');
       this.updatePTInventary(result);
       return result;
     },
@@ -229,9 +244,11 @@ export const useInventaryStore = defineStore('inventary', {
       const result = await res.json();
       return result;
     },
-    async getOneInventarySubType(_id) {
+    async getOneInventarySubType(
+      _id: number
+    ): Promise<ModelPTInventary | null> {
       const res = await Req(`api/inventary/pt/${_id}`);
-      if (!res.ok) return false;
+      if (!res.ok) return null;
       const result = await res.json();
 
       return result;

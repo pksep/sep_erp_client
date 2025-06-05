@@ -71,7 +71,7 @@
                     {{ index + 1 }}
                   </td>
                   <template
-                    v-for="column of accessory.tableColumns"
+                    v-for="(column, i) in accessory.tableColumns"
                     :key="column.title"
                   >
                     <td
@@ -80,6 +80,12 @@
                       :data-testid="`${props.dataTestid}-Tbody-Cell${index}`"
                     >
                       {{ product[column.data] }}
+                      <DiscontinuedIcon
+                        v-if="
+                          i === accessory.tableColumns.length - 1 &&
+                          product.discontinued
+                        "
+                      />
                     </td>
                     <td
                       v-else
@@ -130,7 +136,8 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch } from 'vue';
+import { onMounted, reactive, watch } from 'vue';
+import { random } from 'lodash';
 import {
   dateToFormat,
   eSelectSpan,
@@ -143,6 +150,11 @@ import ModalCompany from '@/components/Company/ModalCompany.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import type { IAccessoryProps } from './interface/interface';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import { useSpecificationStore } from '@/stores/specification';
+import { mergeAttributes } from '@/utils';
+
+const specificationStore = useSpecificationStore();
 
 const props = withDefaults(defineProps<IAccessoryProps>(), {
   dataTestid: 'Accessory'
@@ -150,6 +162,13 @@ const props = withDefaults(defineProps<IAccessoryProps>(), {
 
 const state = reactive({
   tr: null,
+  modalKey: {
+    eq: random(1, 999),
+    product: random(1, 999),
+    detal: random(1, 999),
+    cbed: random(1, 999),
+    provider: random(1, 999)
+  },
   parametrs: {
     detal: null,
     product: null,
@@ -177,26 +196,31 @@ const setTr = e => {
 const setDetals = (detal, e) => {
   setTr(e);
   state.parametrs.detal = detal.id;
+  state.modalKey.detal = random(1, 999);
 };
 
 const setEq = (eq, e) => {
   setTr(e);
   state.parametrs.eq = eq.id;
+  state.modalKey.eq = random(1, 999);
 };
 
 const setProvider = (e: Event, company: ModelCompany) => {
   setTr(e);
   state.parametrs.provider = company;
+  state.modalKey.provider = random(1, 999);
 };
 
 const setProducts = (product, e) => {
   setTr(e);
   state.parametrs.product = product.id;
+  state.modalKey.product = random(1, 999);
 };
 
 const setCbeds = (cbed, e) => {
   setTr(e);
   state.parametrs.cbed = cbed.id;
+  state.modalKey.cbed = random(1, 999);
 };
 
 watch(
@@ -216,6 +240,33 @@ watch(
   },
   { deep: true }
 );
+
+onMounted(async () => {
+  const cbedIds = state.infoAccessories[1]?.entries?.map(item => item.id) || [];
+  const detalIds =
+    state.infoAccessories[2]?.entries?.map(item => item.id) || [];
+  if (cbedIds.length || detalIds.length) {
+    const attributes = await specificationStore.getAttributesFromIds({
+      cbedIds,
+      detalIds,
+      attributes: ['id', 'discontinued']
+    });
+
+    if (cbedIds.length) {
+      state.infoAccessories[1].entries = mergeAttributes(
+        state.infoAccessories[1].entries,
+        attributes.cbeds
+      );
+    }
+
+    if (detalIds.length) {
+      state.infoAccessories[2].entries = mergeAttributes(
+        state.infoAccessories[2].entries,
+        attributes.detals
+      );
+    }
+  }
+});
 </script>
 
 <style scoped>

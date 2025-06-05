@@ -1,16 +1,7 @@
 <template>
-  <YModal
-    :open="state.openModal"
-    @close="state.openModal = false"
-    class="right-menu-modal"
-    :data-testid="props.dataTestid"
-  >
-    <div
-      class="modal-shipments-component"
-      v-if="state.getOneShipments"
-      :data-testid="`${props.dataTestid}-Component`"
-    >
-      <h3 :data-testid="`${props.dataTestid}-Title`">
+  <YModal :open @close="handleCloseModal" class="right-menu-modal">
+    <div class="modal-shipments-component" v-if="state.getOneShipments">
+      <h3>
         Заказ {{ state.pretterNumberOrder }}
         <span
           class="warning-block"
@@ -63,7 +54,7 @@
             v-if="state.actionModal && state.getOneShipments?.number_order"
             :open="state.actionModal && state.getOneShipments?.number_order"
             :type="'shipment'"
-            :object-id="state.getOneShipments?.id"
+            :entity-id="state.getOneShipments?.id"
             :name="state.historyActionName"
             :data-testid="`${props.dataTestid}-ModalHistoryAction`"
           />
@@ -176,16 +167,22 @@
         >
           <h4 :data-testid="`${props.dataTestid}-Childrens-Title`">
             {{
-              !props.shipment_sclad
+              !props.shipmentSclad
                 ? 'Позиции по Счету:'
                 : 'Остальные позиции по заказу'
             }}
           </h4>
+          <ShipmentsTable
+            :shipments="state.childrens"
+            in-modal
+            :enable-selecting="props.shipmentSclad"
+            @select="shipments => (state.selectedShipments = shipments)"
+          />
         </div>
       </div>
 
       <YButton
-        v-if="props.shipment_sclad && state.childrens.length"
+        v-if="props.shipmentSclad && state.childrens.length"
         size="small"
         class="add-button"
         :disabled="!state.selectedShipments.length"
@@ -248,18 +245,10 @@
         :selected-sh="state.addedShipments"
       />
     </div>
-    <div
-      v-if="props.shipment_sclad"
-      class="base-modal__section-button-return"
-      :data-testid="`${props.dataTestid}-ReturnButton`"
-    >
-      <YButton
-        type="outline"
-        @click="state.openModal = false"
-        :data-testid="`${props.dataTestid}-ReturnButton-Cancel`"
-      >
-        Отменить</YButton
-      >
+    <div v-if="props.shipmentSclad" class="base-modal__section-button-return">
+      <YButton type="outline" @click="state.openModal = false">
+        Отменить
+      </YButton>
       <YButton
         :disabled="!state.addedShipments.length"
         @click="handleShip"
@@ -280,7 +269,7 @@
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile.vue';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction.vue';
 import ShipmentsHeader from '@/components/IssueShipment/ShipmentsHeader.vue';
-import { computed, onBeforeMount, onMounted, onUnmounted, reactive } from 'vue';
+import { computed, onBeforeMount, reactive, watch } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useShipmentStore } from '@/stores/shipments';
 import { IModalShipmentsProps } from '@/components/IssueShipment/interfaces/interfaces';
@@ -292,15 +281,13 @@ import ShipmentsTable from '@/components/IssueShipment/ShipmentsTable.vue';
 import { ActionEntityTypes, ModelShipments } from '@sep-erp-server/zod-shared';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import { toShortText } from '@/utils';
+import { IModalShipmentsEmit } from '@/components/IssueShipment/interfaces/interfaces';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
-const props = withDefaults(defineProps<IModalShipmentsProps>(), {
-  dataTestid: 'ModalShipments'
-});
-
+const props = withDefaults(defineProps<IModalShipmentsProps>(), {});
+const emit = defineEmits<IModalShipmentsEmit>();
 const state = reactive({
-  openModal: false,
   shComplits: [],
   select_tr_inx: null,
   tr: null,
@@ -342,11 +329,22 @@ const state = reactive({
   })
 });
 
-onMounted(() => {
-  state.openModal = true;
-});
+const unmountShipModal = (changed: boolean): void => {
+  if (changed) {
+    state.childrens = [];
+  }
+  state.showShipModal = false;
+};
 
-const handleOpenModalDocument = () => {
+watch(
+  () => props.open,
+  async () => {
+    if (props.open) await loadData();
+    state.openModal = props.open;
+  }
+);
+
+const handleOpenModalDocument = (): void => {
   state.baseFile = state.getOneShipments.documents.find(
     sh => sh.name === state.getOneShipments.base
   );
@@ -355,12 +353,37 @@ const handleOpenModalDocument = () => {
   }
 };
 
-const handleCloseModalDocument = () => {
+const handleCloseModalDocument = (): void => {
   state.baseFile = null;
   state.openModalBase = false;
 };
 
-const childrenSord = async id => {
+const handleCloseModal = (): void => {
+  emit('unmount-close');
+};
+
+const historyAction = (): void => {
+  state.actionModal = true;
+};
+
+const handleAddShipment = (): void => {
+  state.addedShipments = [...state.addedShipments, ...state.selectedShipments];
+  state.childrens = state.childrens.filter(
+    sh => !state.addedShipments.some(a => a.id === sh.id)
+  );
+  state.selectedShipments = [];
+};
+
+const handleDeleteShipment = (shipment: ModelShipments): void => {
+  state.addedShipments = state.addedShipments.filter(a => a.id !== shipment.id);
+  state.childrens.push(shipment);
+};
+
+const handleShip = (): void => {
+  state.showShipModal = true;
+};
+
+const childrenSord = async (id): Promise<void> => {
   try {
     state.specificationList = [];
 
@@ -419,52 +442,23 @@ const childrenSord = async id => {
   }
 };
 
-const unmountShipModal = (changed: boolean): void => {
-  if (changed) {
-    state.childrens = [];
-    state.openModal = false;
-  }
-  state.showShipModal = false;
-};
-
-const historyAction = () => {
-  state.actionModal = true;
-};
-
-const handleAddShipment = () => {
-  state.addedShipments = [...state.addedShipments, ...state.selectedShipments];
-  state.childrens = state.childrens.filter(
-    sh => !state.addedShipments.some(a => a.id === sh.id)
-  );
-  state.selectedShipments = [];
-};
-
-const handleDeleteShipment = (shipment: ModelShipments) => {
-  state.addedShipments = state.addedShipments.filter(a => a.id !== shipment.id);
-  state.childrens.push(shipment);
-};
-
-const handleShip = () => {
-  state.showShipModal = true;
-};
-
-onBeforeMount(async () => {
+const loadData = async (): Promise<void> => {
   state.loader = true;
   try {
-    if (!props.id_shipments) {
+    if (!props.idShipments) {
       state.openModal = false;
       return;
     }
-    await childrenSord(props.id_shipments);
+    await childrenSord(props.idShipments);
   } catch (err) {
     console.error(err, 'shipments modal mounted');
   }
 
   state.loader = false;
-});
+};
 
-onUnmounted(() => {
-  state.openModal = false;
+onBeforeMount(async () => {
+  await loadData();
 });
 </script>
 
@@ -572,8 +566,6 @@ onUnmounted(() => {
             font-weight: 400;
             font-size: 14px;
             line-height: 16.94px;
-            color: var(--blue1);
-            cursor: pointer;
             text-decoration: underline;
           }
         }
