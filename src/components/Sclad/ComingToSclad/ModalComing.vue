@@ -146,6 +146,13 @@
                       :data-testid="`ModalComing-PotentialItemsRow${prod.id}-NameColumn`"
                     >
                       {{ prod.name }}
+                      <DiscontinuedIcon
+                        v-if="
+                          prod.detal?.discontinued ||
+                          prod.cbed?.discontinued ||
+                          prod.product?.discontinued
+                        "
+                      />
                     </td>
                     <td
                       class="center"
@@ -374,6 +381,13 @@
                     :data-testid="`ModalComing-SelectedItems-ProviderRow${prod.id}-NameColumn`"
                   >
                     {{ prod.name }}
+                    <DiscontinuedIcon
+                      v-if="
+                        prod.detal?.discontinued ||
+                        prod.cbed?.discontinued ||
+                        prod.product?.discontinued
+                      "
+                    />
                   </td>
                   <td
                     class="center"
@@ -473,6 +487,13 @@
                     :data-testid="`ModalComing-SelectedItems-ScladRow${prod.id}-NameColumn`"
                   >
                     {{ prod.name }}
+                    <DiscontinuedIcon
+                      v-if="
+                        prod.detal?.discontinued ||
+                        prod.cbed?.discontinued ||
+                        prod.product?.discontinued
+                      "
+                    />
                   </td>
                   <td
                     class="center"
@@ -659,6 +680,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { useWaybillsStore } from '@/stores/waybills';
 import { useDeliveriesStore } from '@/stores/deliveries';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const materialStore = useMaterialStore();
 const authStore = useAuthStore();

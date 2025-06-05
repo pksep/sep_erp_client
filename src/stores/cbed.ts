@@ -107,7 +107,11 @@ export const useCbedStore = defineStore('cbed', {
       });
       if (!res.ok) return null;
       const result = await res.json();
-      this.addAllCbedPagination(result);
+      if (data.page === 0) {
+        this.setCbedPagination(result);
+      } else {
+        this.addAllCbedPagination(result);
+      }
       return result;
     },
     async checkDesignationUniq(designation: string): Promise<boolean | number> {

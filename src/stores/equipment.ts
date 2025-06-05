@@ -230,8 +230,6 @@ export const useEquipmentStore = defineStore('equipment', {
       const result = await res.json();
       if (!res.ok) return showMessage('', result.message, 'e');
 
-      await this.getAllEquipmentPType();
-
       const Ptype = this._equipmentSubtype.find(
         subtype => subtype.id === data.id
       );

@@ -119,6 +119,7 @@
                 </td>
                 <td class="center" data-testid="ConsumptionSclad-Td-Name">
                   {{ position?.name || '-' }}
+                  <DiscontinuedIcon v-if="position?.discontinued" />
                 </td>
                 <td class="center" data-testid="ConsumptionSclad-Td-Quantity">
                   {{ position.kol }}
@@ -182,6 +183,7 @@ import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
 import HeadFilter from '@/components/Sclad/ConsumptionSclad/HeadFilter';
 import { useExpenditureStore } from '@/stores/expenditure';
 import { IHeadFilter } from './interfaces/filter';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const expenditureStore = useExpenditureStore();
 
