@@ -67,7 +67,9 @@
             >
 
             <YCheckbox
-              :disabled="!isCanRemote || !hasAccess"
+              :disabled="
+                !hasAccess || (!isEdit && !isCreated) || authUser.rolesId !== 1
+              "
               v-model="user.remote_work"
               class="users-block__checkbox"
               data-testId="UsersBlock-Block-1-Header-Attr-Label-Checkbox"
@@ -89,7 +91,7 @@
         :has-access
         :date-work-up
         :options-role
-        :current-role
+        :current-role="currentRole"
         @unmount-change-role="unmountsChangeRole"
         @unmount-change-birthday="handleChangeBirthday"
         @unmount-change-date-work-up="handleChangedateWorkUp"
@@ -329,7 +331,7 @@
       :open="state.isShowHistoryModal"
       :name="[{ key: 'Сотрудник:', value: user.initial }]"
       :type="ActionEntityTypes.user"
-      :object-id="props?.user?.id || 0"
+      :entity-id="props?.user?.id || 0"
       @close="unmountsModal"
     />
 
@@ -410,9 +412,16 @@ const props = withDefaults(defineProps<IUsersBlockProps>(), {
 });
 const emit = defineEmits<IUsersBlockEmit>();
 
-const hasAccess = computed(() =>
-  authStore.hasRoleAccess('settings', 'changeEverything', 'employees', true)
-);
+const hasAccess = computed(() => {
+  return authStore.hasRoleAccess(
+    'settings',
+    'changeEverything',
+    'employees',
+    true
+  );
+});
+
+const authUser = authStore.getAuth;
 
 const computedMarkResultFetch = computed<TMarkResultFetch>(() => {
   const result: TMarkResultFetch = {
@@ -462,7 +471,6 @@ const formatedFile = computed<IUsersFile[]>(() =>
     )
 );
 
-const isCanRemote = computed(() => user.value.rolesId === 1 && !isShow.value);
 const isCreated = computed(() => props.type === 'create');
 const isEdit = computed(() => props.type === 'edit');
 const isShow = computed(() => props.type === 'show');
@@ -1005,7 +1013,7 @@ onMounted(async () => {
   bottom: 30px;
   margin-top: 10px;
   padding: 15px;
-  z-index: 1;
+  z-index: 10;
   display: flex;
   justify-content: center;
   gap: 20px;

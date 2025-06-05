@@ -1,130 +1,110 @@
 <template>
-  <div
-    @scroll="callPagination"
-    :class="`scroll-table ${props.type}`"
-    :data-testid="props.dataTestid"
-  >
+  <div class="ostatkipcbd-table" :data-testid="props.dataTestid">
     <Loader v-if="state.loader" data-testid="OstatkiPCBDTable-Loader" />
-    <table class="table-base-detal" :data-testid="`${props.dataTestid}-Table`">
-      <thead class="fixed_table_10" data-testid="OstatkiPCBDTable-Header-Thead">
-        <tr data-testid="OstatkiPCBDTable-Header-Row">
-          <th
-            colspan="5"
-            scope="col"
-            data-testid="OstatkiPCBDTable-Header-Title"
+    <h3 data-testid="OstatkiPCBDTable-Title" class="ostatkipcbd-table__title">
+      {{ props.title }}
+    </h3>
+    <YTableNew
+      class="ostatkipcbd-table__table"
+      @unmount-scroll="callPagination"
+      is-show-vertical-scroll
+      :data-testid="`${props.dataTestid}-Table`"
+    >
+      <template #head>
+        <YHeadTableRowNew data-testid="OstatkiPCBDTable-Header-Thead">
+          <template
+            v-for="item of state.ostatkiTableItems.header"
+            :key="item.label"
           >
-            {{ props.title }}
-          </th>
-        </tr>
-        <tr>
-          <th
-            v-if="!props.isShowInKit"
-            data-testid="OstatkiPCBDTable-Header-Designation"
-            class="designation"
-          >
-            Обозначение
-          </th>
-          <th
-            v-if="!props.isShowInKit"
-            data-testid="OstatkiPCBDTable-Header-Article"
-            class="articl"
-          >
-            Артикул
-          </th>
-          <th
-            v-else
-            data-testid="OstatkiPCBDTable-Header-Designation"
-            class="descignation"
-          >
-            Обозначение
-          </th>
-          <th data-testid="OstatkiPCBDTable-Header-Name" class="name">
-            Наименование
-          </th>
-          <th data-testid="OstatkiPCBDTable-Header-Stock" class="numbers">
-            Остаток на складе
-          </th>
-          <th
-            data-testid="OstatkiPCBDTable-Header-PlannedArrival"
-            class="numbers"
-          >
-            План. приход
-          </th>
-          <th
-            v-if="props.isShowInKit"
-            data-testid="OstatkiPCBDTable-Header-InKits"
-            class="numbers"
-          >
-            В наборах
-          </th>
-        </tr>
-        <tr data-testid="OstatkiPCBDTable-SearchRow">
-          <td colspan="5" data-testid="OstatkiPCBDTable-Search-Data">
-            <Search
-              :placeholder="props.keySearchText"
-              @unmount="keySearch"
-              data-testid="OstatkiPCBDTable-SearchInput"
-            />
-          </td>
-        </tr>
-      </thead>
-      <tbody data-testid="OstatkiPCBDTable-TableBody">
-        <tr
+            <YTableTh
+              v-if="item.show === props.isShowInKit || item.show === 'both'"
+              :class="`${transformToClasses(item.label, ['ostatki', 'table'])}`"
+              :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
+            >
+              {{ $tt(item.label) }}
+            </YTableTh>
+          </template>
+        </YHeadTableRowNew>
+      </template>
+      <template #search>
+        <YSearch
+          v-model="state.searchString"
+          :placeholder="props.keySearchText"
+          show-history
+          data-testid="OstatkiPCBDTable-SearchInput"
+          @enter="search"
+          @choosed="search"
+        />
+      </template>
+      <template #body>
+        <YTableRowNew
           v-for="item in props.items"
           :key="item.id"
-          class="td-row"
-          @click="
-            e => setItem({ item, e: (e.target as HTMLElement).parentElement })
-          "
-          @dblclick="emit('dblclickItem', item.id)"
+          @click="setItem({ item })"
+          @dblclick="emits('dblclickItem', item.id)"
           :data-testid="`OstatkiPCBDTable-Row${item.id}`"
+          :type="
+            props.entity?.id === item.id && props.entity?.isActive && 'selected'
+          "
+          :class="{
+            passive: props.entity?.id === item.id && props.entity?.isPassive
+          }"
         >
-          <td
+          <YTableTd
             v-if="!props.isShowInKit"
             data-testid="OstatkiPCBDTable-Row-Designation"
           >
             {{ item.designation }}
-          </td>
-          <td
+          </YTableTd>
+          <YTableTd
             v-if="!props.isShowInKit"
             data-testid="OstatkiPCBDTable-Row-Article"
           >
             {{ item.articl }}
-          </td>
-          <td v-else data-testid="OstatkiPCBDTable-Row-Designation">
+          </YTableTd>
+          <YTableTd v-else data-testid="OstatkiPCBDTable-Row-Designation">
             {{ item.designation }}
-          </td>
-          <td data-testid="OstatkiPCBDTable-Row-Name">{{ item.name }}</td>
-          <td class="center" data-testid="OstatkiPCBDTable-Row-Stock">
+          </YTableTd>
+          <YTableTd data-testid="OstatkiPCBDTable-Row-Name">
+            {{ item.name }} <DiscontinuedIcon v-if="item.discontinued" />
+          </YTableTd>
+          <YTableTd
+            data-testid="OstatkiPCBDTable-Row-Stock"
+            class="ostatkipcbd-table__body-center"
+          >
             {{ item.quantity }}
-          </td>
-          <td class="center" data-testid="OstatkiPCBDTable-Row-PlannedArrival">
+          </YTableTd>
+          <YTableTd
+            data-testid="OstatkiPCBDTable-Row-PlannedArrival"
+            class="ostatkipcbd-table__body-center"
+          >
             {{ item.production_ordered }}
-          </td>
-          <td
+          </YTableTd>
+          <YTableTd
             v-if="props.isShowInKit"
-            class="center"
             data-testid="OstatkiPCBDTable-Row-InKits"
+            class="ostatkipcbd-table__body-center"
           >
             {{ item.in_kit }}
-          </td>
-        </tr>
-      </tbody>
-    </table>
+          </YTableTd>
+        </YTableRowNew>
+      </template>
+    </YTableNew>
   </div>
 </template>
 <script setup lang="ts">
 import { reactive, onMounted, watch } from 'vue';
-import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
-import { IOstatkiPCBDTableProps } from '@/components/Sclad/OstatkPCBD/interfaces/interfaces';
+import { toPascalCase } from '@/utils';
+import { transformToClasses } from '@/utils/translate';
+import { ostatkiTableItems } from './ostatki-pcbd-data';
+import type {
+  IOstatkiPCBDTableProps,
+  IOstatkiPCBDTableEmits
+} from '@/components/Sclad/OstatkPCBD/interfaces/interfaces';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
-const emit = defineEmits([
-  'paginationFetch',
-  'clearItemData',
-  'clickItem',
-  'dblclickItem'
-]);
+const emits = defineEmits<IOstatkiPCBDTableEmits>();
 
 const props = withDefaults(defineProps<IOstatkiPCBDTableProps>(), {
   items: () => [],
@@ -136,14 +116,18 @@ const props = withDefaults(defineProps<IOstatkiPCBDTableProps>(), {
 });
 
 const state = reactive({
-  activeElementId: null,
   page: 0,
+  activeElement: {
+    id: null,
+    isActive: false,
+    isPassive: false
+  },
   searchString: '',
   loader: false,
-  element: null,
   isScrolling: false,
   listDetalIds: [] as number[],
-  listCbedIds: [] as number[]
+  listCbedIds: [] as number[],
+  ostatkiTableItems
 });
 
 watch(
@@ -151,6 +135,7 @@ watch(
   async (newVal: number[]) => {
     if (props.type === 'cbed') {
       state.loader = true;
+      state.searchString = '';
       clearPaginationData();
       state.listCbedIds = newVal;
       await updateData();
@@ -164,6 +149,7 @@ watch(
   async (newVal: number[]) => {
     state.loader = true;
     if (props.type === 'detal') {
+      state.searchString = '';
       clearPaginationData();
       state.listDetalIds = newVal;
       await updateData();
@@ -173,42 +159,43 @@ watch(
 );
 
 const clearPaginationData = () => {
-  emit('clearItemData');
+  emits('clearItemData');
   state.page = 0;
-  state.searchString = '';
 };
-const setItem = async ({ item, e }) => {
+
+const setItem = ({ item }) => {
   state.loader = true;
 
-  state.loader = false;
-  if (item.id === state.activeElementId) {
-    await emit('clickItem', {
-      item: { ...item, listCbed: [], listDetal: [] },
-      e
+  if (props.entity?.isActive && item.id === props.entity?.id) {
+    emits('clickItem', {
+      item: { id: null, listCbed: [], listDetal: [] },
+      isActive: false
     });
-    e.classList.remove('td-row-all');
-    state.element = null;
-    state.activeElementId = null;
   } else {
-    await emit('clickItem', { item, e });
-    state.activeElementId = item.id;
-    state.element = eSelectSpan(state.element, e);
+    emits('clickItem', { item, isActive: true });
   }
+  state.loader = false;
 };
 
-const keySearch = async str => {
+watch(
+  () => state.searchString,
+  async str => {
+    state.searchString = str;
+  }
+);
+
+const search = async (): Promise<void> => {
   state.loader = true;
   clearPaginationData();
   state.listCbedIds = [];
   state.listDetalIds = [];
-  state.searchString = str;
   await updateData();
   state.loader = false;
 };
 
 const updateData = async () => {
   state.loader = true;
-  await emit('paginationFetch', {
+  emits('paginationFetch', {
     page: state.page,
     searchString: state.searchString,
     listCbedIds: state.listCbedIds,
@@ -231,46 +218,84 @@ const callPagination = event => {
     filesCount: props.itemsCount,
     allFilesLength: props.items.length,
     state: state,
-    scrollElement: `.${props.type}`
+    scrollElement: `.ostatkipcbd-table__table`
   });
 };
 
 onMounted(async () => {
+  state.searchString = '';
   clearPaginationData();
   await updateData();
 });
 </script>
 <style scoped>
-.scroll-table {
-  height: 700px;
-  overflow-y: scroll;
-  width: fit-content;
+.ostatkipcbd-table__table {
+  margin: 12px;
+  margin-top: 0;
+  height: calc(100vh - 221px);
 }
 
-table {
-  width: 100%;
-  font-size: 14px;
+h3.ostatkipcbd-table__title {
+  font-weight: bold;
+  margin: 0;
+  justify-self: center;
+  margin-top: 15px;
+  font-size: 16px;
+  color: var(--text-blue);
+}
+
+td.ostatkipcbd-table__body-center {
+  text-align: center;
+}
+
+.ostatkipcbd-table {
+  background: var(--white);
+  display: grid;
+  align-content: start;
+  gap: 15px;
+  border-radius: 5px;
+  --th-vertical-padding: 19px;
+  --th-horizontal-padding: 6px;
+  & th {
+    line-height: 100%;
+  }
+}
+
+.ostatkipcbd-table__table {
   table-layout: fixed;
+  & :deep(.table__head) {
+    background-color: var(--white);
+  }
+  & th,
+  td {
+    overflow-wrap: break-word;
+    overflow: hidden;
+  }
+  & th.ostatki-table__th-designation {
+    width: 112px;
+  }
+  & th.ostatki-table__th-articl {
+    width: 100px;
+  }
+  & th.ostatki-table__th-name {
+    min-width: 160px;
+    max-width: 175px;
+  }
+  & th.ostatki-table__th-stock {
+    width: 85px;
+  }
+  & th.ostatki-table__th-plannedArrival {
+    width: 70px;
+  }
+  & th.ostatki-table__th-inKits {
+    width: 85px;
+  }
+  & td.table-yui-kit__td-search {
+    border-bottom: 0.5px solid var(--grey13);
+  }
 }
 
-.fixed_table_10 {
-  top: 0;
-}
-
-th {
-  word-break: break-all;
-}
-
-th.numbers {
-  width: 10%;
-}
-
-th.name {
-  width: 20%;
-}
-
-th.articl,
-th.designation {
-  width: 10%;
+.ostatkipcbd-table__table:has(.scroll-wrapper__track_vertical) {
+  margin-right: 3px;
 }
 </style>

@@ -11,32 +11,72 @@
     @save="saveProduct"
     :store="productStore"
   />
+
+  <ModalConfirm
+    v-if="state.isOpenConfirm"
+    :open="state.isOpenConfirm"
+    @unmount-close="unmountCloseConfirm"
+    @unmount-confirm="updateProduct"
+  >
+    <template #title>Дезактивация набора</template>
+
+    <template #default>
+      При сохранении изделия с отличной спецификацией скомплектованные наборы
+      будут деактивированы. Продолжить?
+    </template>
+  </ModalConfirm>
 </template>
 <script setup lang="ts">
 import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { computed, onMounted, reactive } from 'vue';
 import { useRouter, useRoute, onBeforeRouteUpdate } from 'vue-router';
 import { useProductStore } from '@/stores/product';
-import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
+import {
+  ActionEntityTypes,
+  IzdType,
+  returnOnlyDifferentListData
+} from '@sep-erp-server/zod-shared';
 import { ModuleInclude } from '@sep-erp-server/zod-shared';
 import { ActionsEnum } from '@/layouts/enums/enums';
 import Creator from '@/layouts/Creator.vue';
+import { useAssembleStore } from '@/stores/assemble';
+import ModalConfirm from '@/UI/ModalConfirm.vue';
 
 const productStore = useProductStore();
 const route = useRoute();
 const router = useRouter();
+const assembleStore = useAssembleStore();
 
 const state = reactive({
   id: null,
   loader: false,
   obj: null,
+  isOpenConfirm: false,
   dataMedia: [],
   getOneSelectProduct: computed(() => productStore.getOneSelectProduct),
-  techProcesses: {},
-  documentsData: []
+  techProcesses: null,
+  formData: null,
+  documentsData: [],
+  listDetalInitial: [],
+  listCbedInitial: [],
+  listPokDetInitial: [],
+  listMaterialInitial: []
 });
+const unmountCloseConfirm = (): void => {
+  state.isOpenConfirm = false;
+  state.formData = null;
+};
 
-const updateForEdit = async () => {
+const updateProduct = async (): Promise<void> => {
+  state.loader = true;
+  productStore.updateProduct(state.formData).then(() => {
+    window.location.reload();
+  });
+
+  state.loader = false;
+};
+
+const updateForEdit = async (): Promise<void> => {
   state.obj = {
     id: state.getOneSelectProduct.id,
     name: state.getOneSelectProduct.name,
@@ -59,6 +99,19 @@ const updateForEdit = async () => {
     documents: state.getOneSelectProduct.documents
   };
 
+  state.listDetalInitial = JSON.parse(
+    JSON.stringify(state.getOneSelectProduct.listDetal)
+  );
+  state.listCbedInitial = JSON.parse(
+    JSON.stringify(state.getOneSelectProduct.listCbed)
+  );
+  state.listPokDetInitial = JSON.parse(
+    JSON.stringify(state.getOneSelectProduct.listPokDet)
+  );
+  state.listMaterialInitial = JSON.parse(
+    JSON.stringify(state.getOneSelectProduct.materialList)
+  );
+
   if (route.params.copy == 'false') {
     state.documentsData = state.getOneSelectProduct.documents;
 
@@ -79,18 +132,67 @@ const saveProduct = async (
   done: () => void
 ): Promise<void> => {
   if (route.params.copy === 'false') {
-    const res = await productStore.updateProduct(formData);
-    if (res) {
-      done();
+    const count = await assembleStore.fetchСountActiveKitsById(
+      Number(route.params.id),
+      IzdType.product
+    );
+    if (Number(count)) {
+      const newListCbed = JSON.parse(formData.get('listCbed') as any);
+      const newListDetal = JSON.parse(formData.get('listDetal') as any);
+      const newMaterialList = JSON.parse(formData.get('materialList') as any);
+      const newListPokDet = JSON.parse(formData.get('listPokDet') as any);
+
+      const differentCbedIds = returnOnlyDifferentListData(
+        state.listCbedInitial,
+        newListCbed
+      );
+
+      const differentDetalIds = returnOnlyDifferentListData(
+        state.listDetalInitial,
+        newListDetal
+      );
+
+      const differentMaterialIds = returnOnlyDifferentListData(
+        state.listMaterialInitial,
+        newMaterialList
+      );
+
+      const differentListPokDetIds = returnOnlyDifferentListData(
+        state.listPokDetInitial,
+        newListPokDet
+      );
+
+      if (
+        differentCbedIds?.length ||
+        differentDetalIds?.length ||
+        differentMaterialIds?.length ||
+        differentListPokDetIds?.length
+      ) {
+        state.isOpenConfirm = true;
+        state.loader = false;
+        state.formData = formData;
+      } else {
+        await productStore.updateProduct(formData);
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+      }
+    } else {
+      const res = await productStore.updateProduct(formData);
+      if (res) {
+        done();
+      }
     }
   } else {
     const res = await productStore.createNewProduct(formData);
     if (res) {
       done();
       setTimeout(() => {
-        router.push({
-          path: `/product/edit/false/${res.id}`
-        });
+        router
+          .push({
+            path: `/product/edit/false/${res.id}`
+          })
+          .then(() => window.location.reload());
       }, 1000);
     }
   }

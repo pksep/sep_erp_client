@@ -59,13 +59,13 @@ import { v4 as uuidv4 } from 'uuid';
 import { computed, nextTick, reactive } from 'vue';
 import BoardFilters from '@/components/OnlineBoard/BoardFilters';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { IFilterObject } from './interfaces/interface';
 import { ModuleInclude, StockOrderType } from '@sep-erp-server/zod-shared';
 import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
 import OperationTableProduction from '@/components/OnlineBoard/OperationTableProduction';
 import { showMessage } from '@/utils';
 import ModalOneProductionTask from '@/views/Production/ProductionTask/ModalOneProductionTask';
 import { OnlineBoardEnum } from '@/utils/enums';
+import { IFilterObject } from '@/components/OnlineBoard/interfaces/interface';
 
 const productionTaskStore = useProductionTaskStore();
 const state = reactive({
@@ -92,6 +92,7 @@ const unmountRefreshFilter = async (filters: IFilterObject) => {
   state.workingType = filters?.productionWorkType || StockOrderType.metall;
 
   const parametrs = {
+    range: filters.range,
     workingType: state.workingType,
     typeOperationId: filters?.typeOperationId,
     employeId: filters?.employeId,
@@ -104,7 +105,9 @@ const unmountRefreshFilter = async (filters: IFilterObject) => {
   if (filters?.byOrder?.orderId) {
     state.historySearch = {
       byOrder: {
-        orderId: [filters?.byOrder.orderId]
+        orderId: (filters?.byOrder.orderId as any)?.length
+          ? filters?.byOrder.orderId
+          : [filters?.byOrder.orderId]
       }
     };
   }

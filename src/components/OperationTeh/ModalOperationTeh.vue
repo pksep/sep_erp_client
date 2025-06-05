@@ -26,6 +26,7 @@
           <YInput
             class="minor modal-operation-teh__input"
             data-testId="ModalOperationTeh-Content-Block-1-Input"
+            @change="checkNameExistingHandle"
             v-model="state.form.name"
             hide-clear-button
           />
@@ -302,14 +303,16 @@ import {
   IModalOperationTehProps,
   IModalOperationTehForm
 } from '@/components/OperationTeh/interface';
+import { useOperationStore } from '@/stores/operation';
 import ModalRight from '@/UI/ModalRight.vue';
-import { showMessage } from '@/utils';
+import { checkNameExistingHandleUtilit, showMessage } from '@/utils';
 import { OperationTehCutType } from '@/views/Settings/enum';
 import { computed, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'ModalOperationTeh'
 });
+const operationStore = useOperationStore();
 
 const props = defineProps<IModalOperationTehProps>();
 const emit = defineEmits<IModalOperationTehEmit>();
@@ -324,8 +327,10 @@ const usersOptions = computed<IOptionWithHint[]>(() =>
 );
 
 const state = reactive<{
+  hashObjet: any;
   form: IModalOperationTehForm;
 }>({
+  hashObjet: {},
   form: {
     auxiliary: false,
     CNC: false,
@@ -340,17 +345,44 @@ const state = reactive<{
   }
 });
 
+watch(
+  () => props.open,
+  () => {
+    if (props.open) setForm();
+    else {
+      state.hashObjet = {};
+      state.form.name = '';
+    }
+  }
+);
+
+const checkNameExistingHandle = async (): Promise<boolean> => {
+  const result = await checkNameExistingHandleUtilit(
+    state.form.name,
+    state.hashObjet,
+    () =>
+      operationStore.checkNameExisting({
+        name: state.form.name
+      }),
+    props.typeOperation?.id
+  );
+
+  return result;
+};
+
 const handleCancel = (): void => {
   emit('unmount-close');
 };
 
-const handleSave = (): void => {
+const handleSave = async (): Promise<void> => {
   if (state.form.name.length < 2) {
     showMessage('', 'Слишком короткое наименование', 'i');
     return;
   }
-
-  emit('unmount-save', state.form);
+  const result = await checkNameExistingHandle();
+  if (result) {
+    emit('unmount-save', state.form);
+  }
 };
 
 const handleClickRadio = (value: OperationTehCutType): void => {
@@ -375,13 +407,6 @@ const setForm = (): void => {
     sclad: Boolean(props.typeOperation?.sclad)
   };
 };
-
-watch(
-  () => props.open,
-  () => {
-    if (props.open) setForm();
-  }
-);
 </script>
 
 <style scoped>

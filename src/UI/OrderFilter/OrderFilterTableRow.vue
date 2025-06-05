@@ -11,6 +11,7 @@
         @mouseenter="handleMouseEnter"
         @mouseleave="handleMouseLeave"
         v-bind="$attrs"
+        @click="handleSelect(item, !item.selected)"
       >
         <YTableTd
           class="order-filter-table-row__td order-filter-table-row__cell"
@@ -27,7 +28,8 @@
         </YTableTd>
 
         <YTableTd
-          class="order-filter-table-row__td order-filter-table-row__cell"
+          class="order-filter-table-row__td order-filter-table-row__td_link order-filter-table-row__cell"
+          @click.stop="handleClick"
         >
           {{ item.name }}
         </YTableTd>
@@ -45,11 +47,7 @@
         <YTableTd
           class="order-filter-table-row__td order-filter-table-row__cell"
         >
-          <template v-if="item.planeDate">
-            {{ item.planeDate }}
-          </template>
-
-          <template v-else> - </template>
+          {{ item.planeDate || '-' }}
         </YTableTd>
       </YTableRowNew>
     </template>
@@ -103,6 +101,10 @@ const formatedDate = (dateFormat: string): string => {
 
   return result;
 };
+
+const handleClick = (id: number): void => {
+  emit('unmount-click', id);
+};
 </script>
 
 <style scoped>
@@ -132,5 +134,11 @@ const formatedDate = (dateFormat: string): string => {
 .order-filter-table-row__cell-wrapper {
   display: flex;
   justify-content: center;
+}
+.order-filter-table-row__td_link {
+  color: var(--blue20, #2563ed);
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 2px;
 }
 </style>

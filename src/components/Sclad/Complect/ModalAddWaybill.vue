@@ -108,6 +108,9 @@
                         data-testid="ModalAddWaybill-WaybillDetails-NameCell"
                       >
                         {{ state.ass?.cbed?.name }}
+                        <DiscontinuedIcon
+                          v-if="state.ass?.cbed?.discontinued"
+                        />
                       </td>
                       <!-- Наименование сборки -->
                       <td
@@ -620,6 +623,7 @@
                     :data-testid="`ModalAddWaybill-CbedTable-Row${cbed.id}-NameCell`"
                   >
                     {{ cbed.name }}
+                    <DiscontinuedIcon v-if="cbed.discontinued" />
                   </td>
                   <td
                     class="center"
@@ -1009,6 +1013,7 @@
                     :data-testid="`ModalAddWaybill-DetailsTable-Row${det.id}-NameCell`"
                   >
                     {{ det.name }}
+                    <DiscontinuedIcon v-if="det.discontinued" />
                   </td>
                   <td
                     class="center"
@@ -1596,7 +1601,7 @@
                   <th
                     data-testid="ModalAddWaybill-MaterialsTable-SupplierOrdersColumn"
                   >
-                    Заказы пос������авщика
+                    Заказы поставщика
                   </th>
                 </tr>
               </thead>
@@ -1854,8 +1859,7 @@
       :data-testid="`ModalAddWaybill-ControlButtons-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalDescription
-      v-if="state.modalDescription"
-      :openModal="state.modalDescription"
+      :open="state.modalDescription"
       :parametrs="state.description"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalDescription`"
       @close="state.modalDescription = false"
@@ -1873,16 +1877,16 @@
       :data-testid="`ModalAddWaybill-ControlButtons-ModalCbed${state.parametrsCbed}`"
     />
     <ModalShipments
-      :key="state.keyModalShipments"
-      v-if="state.shipmentsId"
-      :id_shipments="state.shipmentsId"
+      :open="state.isShowShipmentModal"
+      :id-shipments="state.shipmentsId"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalShipments${state.shipmentsId}`"
+      @unmount-close="unmountCloseShipmentsModal"
     />
     <ModalWorker
-      :select-stock-order-id="state.selectWorkerId"
-      v-if="state.selectWorkerId"
-      :key="state.keyWorker"
+      :stock-order-id="state.selectWorkerId"
+      :open="state.isShowWorkerModal"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalWorker${state.selectWorkerId}`"
+      @unmount-close="unmountCloseWorkerModal"
     />
     <ModalAddWaybill
       v-if="state.selected_assembly?.id"
@@ -1922,9 +1926,10 @@
     <ModalHistoryAction
       v-if="state.actionModalKey"
       :key="state.actionModalKey"
+      :open="Boolean(state.actionModalKey)"
       :type="ActionEntityTypes.ass"
-      :object_id="state.ass.id"
-      :name="`Наименование: ${state.ass?.cbed?.name} \n Обозначение:  ${state.ass?.cbed?.designation}`"
+      :entity-id="state.ass.id"
+      :name="`${state.ass?.cbed?.name ? '\n Наименование: ' + state.ass?.cbed?.name : ''} ${state.ass?.cbed?.designation ? '\n Обозначение: ' + state.ass?.cbed?.designation : ''} `"
       data-testid="ModalAddWaybill-modalHistoryAction"
     />
   </div>
@@ -1974,10 +1979,12 @@ import {
   EntityTypes,
   dataFormat,
   dateToFormat,
-  EnumCompanyType
+  EnumCompanyType,
+  compressJson
 } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const stockOrderStore = useStockOrderStore();
 const companyStore = useCompanyStore();
@@ -2008,6 +2015,9 @@ const state = reactive({
   material: [],
   loader: true,
 
+  initListDetal: [],
+  initListCbed: [],
+
   detalKolIzd: [],
 
   metalProps: null,
@@ -2034,11 +2044,11 @@ const state = reactive({
   parametrsDetal: null,
   detalModalKey: random(1, 999),
 
-  keyModalShipments: random(1, 999),
+  isShowShipmentModal: false,
   shipmentsId: null,
 
   selectWorkerId: null,
-  keyWorker: random(1, 999),
+  isShowWorkerModal: false,
 
   isAllKompillet: false,
 
@@ -2261,7 +2271,10 @@ const createComplectKit = async () => {
   const res = await assembleStore.fetchCreateAssembleKit({
     kolvo_collected: state.myCount,
     assemble_id: state.ass.id,
-    shipments_ids: state.hasShipmentsIds
+    action_sendler_id: 0,
+    shipments_ids: state.hasShipmentsIds,
+    listCbed: compressJson(JSON.stringify(state.initListCbed)),
+    listDetal: compressJson(JSON.stringify(state.initListDetal))
   });
   state.loader = false;
 
@@ -2297,14 +2310,22 @@ const openCbed = (cbed, typeOpen = 'information') => {
 };
 
 const openShipments = _id => {
-  state.keyModalShipments = random(1, 999);
+  state.isShowShipmentModal = true;
   state.shipmentsId = _id;
+};
+
+const unmountCloseShipmentsModal = (): void => {
+  state.isShowShipmentModal = false;
 };
 
 const openScladShipments = work => {
   if (work?.id) return false;
   state.selectWorkerId = work.id;
-  state.keyWorker = random(1, 999);
+  state.isShowWorkerModal = true;
+};
+
+const unmountCloseWorkerModal = (): void => {
+  state.isShowWorkerModal = false;
 };
 
 const watchCountsForComplit = () => {
@@ -2373,6 +2394,9 @@ const initFetch = async () => {
   state.loader = true;
   state.ass = await assembleStore.fetchAssembleWaybil(props.assemblyId);
   state.loader = false;
+
+  state.initListCbed = state.ass.cbed.listCbed.slice(0);
+  state.initListDetal = state.ass.cbed.listDetal.slice(0);
 
   state.shipmentsList = state.ass.assembleShipments;
 

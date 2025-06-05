@@ -2,9 +2,9 @@
   <div>
     <BasePaginationTable
       ref="basePaginationTable"
-      title="Изделие"
+      :title="$tt('tables.product.title')"
       type="product"
-      placeholder="Поиск по обозначению, артикулу и наименованию"
+      :placeholder="$tt('tables.product.placeholder')"
       :is-show-responsible-filter="false"
       :items-length="state.allProduct?.length || 0"
       :total-items-count="productStore.allProductsCount"
@@ -88,6 +88,7 @@
             >
               <YIcon name="alert-triangle" width="20" height="20" />
             </span>
+            <DiscontinuedIcon v-if="product.discontinued" />
           </td>
         </tr>
       </template>
@@ -100,6 +101,7 @@ import { computed, onMounted, reactive, watch, ref } from 'vue';
 import { useProductStore } from '@/stores/product';
 import { ITableProductProps } from '@/components/BaseProduct/interfaces/interfaces';
 import { IUnmountPagination } from '@/UI/interfaces/base-pagination-table';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const productStore = useProductStore();
 

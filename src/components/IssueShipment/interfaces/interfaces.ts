@@ -7,6 +7,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 
 import type { IDataTestidProp } from '@/utils/types/types';
+import { IYModal } from '@/UI/interfaces/interfaces';
 
 export type modelsInclude = IzdType.cbed | IzdType.product | IzdType.detal;
 
@@ -24,9 +25,13 @@ export interface IModalComplectProps extends IDataTestidProp {
   shipment?: ModelShipments;
 }
 
-export interface IModalShipmentsProps extends IDataTestidProp {
-  id_shipments: number;
-  shipment_sclad?: boolean;
+export interface IModalShipmentsProps extends IDataTestidProp, IYModal {
+  idShipments: number | null;
+  shipmentSclad?: boolean;
+}
+
+export interface IModalShipmentsEmit {
+  (e: 'unmount-close'): void;
 }
 
 export interface IModalShipmentsListProps
@@ -48,7 +53,7 @@ export interface IShipmentsListTableProps extends IDataTestidProp {
   showTooltip?: boolean;
   showBuyerName?: boolean;
   width?: string;
-  musiltiselect?: boolean;
+  musiltiSelect?: boolean;
 }
 
 export interface IShipmentsTableProps extends IDataTestidProp {

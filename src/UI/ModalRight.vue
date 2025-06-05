@@ -103,6 +103,8 @@ onMounted(() => {
 
 .modal-right__content_with-bottom {
   height: 100%;
+
+  gap: 30px;
 }
 
 .modal-right__main {

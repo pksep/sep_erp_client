@@ -1,15 +1,17 @@
 <template>
   <YTableNew ref="table" class="table-company" @unmount-scroll="callPagination">
     <template #colspan>
-      <col width="52" />
+      <colgroup>
+        <col width="52" />
 
-      <col width="162" />
+        <col width="162" />
 
-      <col width="515" />
+        <col width="515" />
 
-      <col width="280" />
+        <col width="280" />
 
-      <col width="130" />
+        <col width="130" />
+      </colgroup>
     </template>
 
     <template #head>
@@ -39,7 +41,7 @@
         v-model="state.searchString"
         class="table-company__search"
         :placeholder="`Поиск по ИНН и наименованию`"
-        @input="keySearch"
+        @enter="keySearch"
         show-history
       />
     </template>
@@ -67,8 +69,11 @@
           {{ company.inn }}
         </YTableTd>
 
-        <YTableTd class="table-company__td">
-          <span class="link" @click.stop="openCompanyInfo(company.id)">
+        <YTableTd
+          class="table-company__td"
+          @click.stop="openCompanyInfo(company.id)"
+        >
+          <span class="link">
             {{ company.name }}
           </span>
           <span class="warning-block small" v-if="company.attention">

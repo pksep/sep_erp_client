@@ -7,6 +7,7 @@ export interface IMaterialTableListProps extends IDataTestidProp {
   defaultInstans?: InstansMaterial;
   noFilter?: boolean;
   light?: boolean;
+  hiddenIds?: number[];
 }
 
 export type TTypeMaterial = 'TYPE' | 'SUBTYPE';
@@ -44,6 +45,7 @@ export interface ISubtypeMaterial {
 }
 export interface IModalTypeProps extends IYModal {
   typeMaterial: ITypeMaterial | null;
+  subtypeMaterial?: ISubtypeMaterial;
   instance: number;
 }
 
