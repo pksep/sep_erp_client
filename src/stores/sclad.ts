@@ -76,7 +76,7 @@ export const useScladStore = defineStore('sclad', {
       if (!res.ok) return false;
 
       const result = await res.json();
-      this.addRevision(result);
+      this.setRevision(result);
       return result;
     },
     async fetchHistoryRevision(data: GetRevisionHistoryDto) {
@@ -164,8 +164,8 @@ export const useScladStore = defineStore('sclad', {
       this._revision = res.rows;
       this._revisionCount = res.count;
     },
-    addRevision(new_revision) {
-      this._revision.push(new_revision);
+    setRevision(new_revision) {
+     this._revision = new_revision.rows;
     }
   }
 });

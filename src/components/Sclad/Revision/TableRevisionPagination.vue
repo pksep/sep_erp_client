@@ -117,6 +117,8 @@
               :model-value="item.quantity"
               @update:model-value="(val: number) => (state.tempQuantity = val)"
               @keyup.enter="updateQuantity(item, state.tempQuantity)"
+              @focus="clickItem(item)"
+              @mousedown.stop
             />
           </YTableTd>
         </YTableRowNew>

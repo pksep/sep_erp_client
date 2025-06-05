@@ -95,21 +95,21 @@
       v-if="state.openModal.detal"
       :id="state.parametrsDetal"
       @unmount="state.openModal.detal = false"
-      :data-testid="`Revision-ModalDetal${state.parametrsDetal}`"
+      :data-testid="`Revision-ModalDetal`"
     />
 
     <ModalCbed
       v-if="state.openModal.cbed"
       :id="state.openCbed"
       @unmount="state.openModal.cbed = false"
-      :data-testid="`Revision-ModalCbed${state.cbedModalKey}`"
+      :data-testid="`Revision-ModalCbed`"
     />
 
     <ModalProduct
       v-if="state.openModal.product"
       :id="state.parametrsProduct"
       @unmount="state.openModal.product = false"
-      :data-testid="`Revision-ModalProduct${state.parametrsProduct}`"
+      :data-testid="`Revision-ModalProduct`"
     />
     <Loader v-if="state.loader" data-testid="Revision-Loader" />
   </BasePage>
