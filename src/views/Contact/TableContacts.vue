@@ -23,8 +23,8 @@
           <div class="table-contacts__wrapper">
             <YCheckbox
               size="small"
-              @update:modelValue="checked => checkContactsAll(checked)"
-              :modelValue="isCheckedAll()"
+              @update:model-value="checked => checkContactsAll(checked)"
+              :model-value="isCheckedAll()"
             />
           </div>
         </YTableTh>
@@ -63,8 +63,8 @@
             <YCheckbox
               size="small"
               class="table-contacts__checkbox"
-              :modelValue="isChecked(contact.id)"
-              @update:modelValue="checkContact(contact.id)"
+              :model-value="isChecked(contact.id)"
+              @update:model-value="checkContact(contact.id)"
               @click.stop
             />
           </div>

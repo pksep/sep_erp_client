@@ -210,7 +210,7 @@ watch([() => props.usersList, () => props.openModal], () => {
 
 onMounted(async () => {
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCache: false });
   state.loader = false;
 
   state.openModal = props.openModal;

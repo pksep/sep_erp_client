@@ -96,7 +96,11 @@ export const useCbedStore = defineStore('cbed', {
       });
       if (!res.ok) return false;
       const result = await res.json();
-      this.addAllCbedPagination(result);
+      if (data.page === 0) {
+        this.setCbedPagination(result);
+      } else {
+        this.addAllCbedPagination(result);
+      }
       return result;
     },
     async checkDesignationUniq(designation: string) {
@@ -193,7 +197,7 @@ export const useCbedStore = defineStore('cbed', {
     },
 
     async getOneCbEdBelongs(id) {
-      const res = await Req(`api/cbed/belongs/${id}/`);
+      const res = await Req(`api/cbed/belongs/${id}`);
       if (!res.ok) return false;
       const result = await res.json();
       return result;
@@ -313,7 +317,7 @@ export const useCbedStore = defineStore('cbed', {
     },
 
     /**
-     * 
+     *
      * @param {*} data : {
         cbed_id: number;
         is_appended_materials?: boolean;
@@ -398,11 +402,11 @@ export const useCbedStore = defineStore('cbed', {
       this._cbedCount = 0;
       this._cbed = [];
     },
-    addAllCbedPagination(cbed: IPaginationReturnData) {
+    addAllCbedPagination(cbed: IPaginationReturnData<any>) {
       this._cbed = this._cbed.concat(cbed.rows);
       this._cbedCount = cbed.count;
     },
-    setCbedPagination(res: IpaginationReturnData) {
+    setCbedPagination(res: IPaginationReturnData<any>) {
       this._cbed = res.rows;
       this._cbedCount = res.count;
     },

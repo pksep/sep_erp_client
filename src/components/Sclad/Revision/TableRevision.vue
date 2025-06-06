@@ -55,7 +55,9 @@
           >
             {{ item.articl || item.designation || '-' }}
           </td>
-          <td data-testid="TableRevision-TableData-Name">{{ item.name }}</td>
+          <td data-testid="TableRevision-TableData-Name">
+            {{ item.name }} <DiscontinuedIcon v-if="item.discontinued" />
+          </td>
           <td class="center" data-testid="TableRevision-TableData-Responsible">
             {{ getUserLogin(item.user_id) }}
           </td>
@@ -89,6 +91,7 @@ import { ITableRevisionProps } from '@/components/Sclad/Revision/interfaces/inte
 import { EntityTypes, getReversDate } from '@sep-erp-server/zod-shared';
 import { useScladStore } from '@/stores/sclad';
 import { useRoute } from 'vue-router';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const scladStore = useScladStore();
 const usersStore = useUsersStore();
@@ -186,7 +189,7 @@ const getUserLogin = user_id => {
 
 onMounted(async () => {
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCache: false });
   state.loader = false;
 });
 

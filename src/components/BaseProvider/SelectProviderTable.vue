@@ -7,8 +7,8 @@
             <th class="table-yui-kit__th colored center">
               <YCheckbox
                 size="small"
-                @update:modelValue="checked => checkFileAll(checked)"
-                :modelValue="isCheckedAll()"
+                @update:model-value="checked => checkFileAll(checked)"
+                :model-value="isCheckedAll()"
               />
             </th>
             <th class="table-yui-kit__th colored" width="181">ИНН</th>
@@ -41,8 +41,10 @@
             <td class="table-yui-kit__td center" width="52" @click.stop>
               <YCheckbox
                 size="small"
-                @update:modelValue="checked => checkProvider(provider, checked)"
-                :modelValue="isChecked(provider.id)"
+                @update:model-value="
+                  checked => checkProvider(provider, checked)
+                "
+                :model-value="isChecked(provider.id)"
               />
             </td>
             <td class="table-yui-kit__td" width="181">

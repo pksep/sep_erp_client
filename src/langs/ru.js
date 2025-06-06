@@ -1,3 +1,4 @@
+import { OrderToWayProviderEnum } from '@/components/Sclad/OrderToWay/enum';
 import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
@@ -14,7 +15,24 @@ export default {
       priceHors: 'Стоимость норма-час',
       uthetWorkTime: 'Учёт рабочего времени'
     },
+    ostatkiPCBD: {
+      title: 'Остатки продукции, сборок и деталей',
+      additionToTitle: 'на складе'
+    },
     profile: 'Мой профиль'
+  },
+  tables: {
+    product: {
+      title: 'Изделие',
+      placeholder: 'Поиск по обозначению, артикулу и наименованию'
+    },
+    cbed: {
+      title: 'Сборочная единица (Тип СБ)',
+      placeholder: 'Поиск по обозначению и наименованию'
+    },
+    detal: {
+      title: 'Деталь (тип Д)'
+    }
   },
   creator: {
     informationButton: {
@@ -267,6 +285,16 @@ export default {
     [MonthEnum.november]: 'Ноябрь',
     [MonthEnum.december]: 'Декабрь'
   },
+  ostatki: {
+    table: {
+      designation: 'Обозначение',
+      articl: 'Артикул',
+      name: 'Наименование',
+      stock: 'Остаток на складе',
+      plannedArrival: 'План приход',
+      inKits: 'В наборах'
+    }
+  },
   orderFilter: {
     title: 'Фильтр по заказу',
     chips: {
@@ -290,6 +318,43 @@ export default {
         headers: {
           product: 'Изделие',
           buyer: 'Покупатель'
+        }
+      }
+    }
+  },
+  orderToWay: {
+    table: {
+      headers: {
+        number: '№ Заказа',
+        dataCreate: 'Дата создания',
+        provider: 'Поставщик',
+        nameProveder: 'Наименование поставщика',
+        numberWaybillAndDate: '№ Счета и дата',
+        sum: 'Сумма,руб'
+      },
+      search: {
+        placeholder:
+          'Поиск по номеру заказа, обозначению и наименованию сущности'
+      },
+      body: {
+        names: {
+          metalloworking: 'Металлообработка',
+          assembly: 'Сборка'
+        },
+        providerType: {
+          [OrderToWayProviderEnum.metallowirking]: 'Металлообработка',
+          [OrderToWayProviderEnum.assembly]: 'Сборка',
+          [OrderToWayProviderEnum.company]: 'Компания'
+        }
+      },
+      tooltip: {
+        table: {
+          headers: {
+            designation: 'Обозначение',
+            name: 'Наименование',
+            count: 'Кол-во',
+            note: 'Примечание'
+          }
         }
       }
     }

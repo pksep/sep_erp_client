@@ -118,14 +118,17 @@
         <YTableTd class="table-stock-order-items__td">
           <template v-if="item.detal">
             {{ item.detal?.name }}
+            <DiscontinuedIcon v-if="item.detal?.discontinued" />
           </template>
 
           <template v-else-if="item.product">
             {{ item.product?.name }}
+            <DiscontinuedIcon v-if="item.product?.discontinued" />
           </template>
 
           <template v-else-if="item.cbed">
             {{ item.cbed?.name }}
+            <DiscontinuedIcon v-if="item.cbed?.discontinued" />
           </template>
         </YTableTd>
 
@@ -164,6 +167,7 @@ import {
 import { computed, nextTick, onMounted, reactive, watch } from 'vue';
 import { ITableStockOrderItem } from '@/components/Sclad/interfaces/interfaces';
 import { StatusStockOrderEnum } from '@sep-erp-server/zod-shared';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 defineOptions({
   name: 'TableStockOrderItems'

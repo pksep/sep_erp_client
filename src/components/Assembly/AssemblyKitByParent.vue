@@ -184,7 +184,6 @@ import { useAssembleStore } from '@/stores/assemble';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import ModalCbed from '@/components/CbEd/ModalCbed';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
-import random from 'lodash';
 
 const assemblyStore = useAssembleStore();
 
@@ -196,20 +195,16 @@ const state = reactive({
   openModal: false,
 
   cbedIdModal: null,
-  cbedModalKey: null,
-  productIdModal: null,
-  productModalKey: null
+  productIdModal: null
 });
 
 const openModalEntity = (item: any): void => {
   if (item.type === ActionEntityTypes.cbed) {
     state.cbedIdModal = item.id;
-    state.cbedModalKey = random(1, 999);
   }
 
   if (item.type === ActionEntityTypes.product) {
     state.productIdModal = item.id;
-    state.productModalKey = random(1, 999);
   }
 };
 

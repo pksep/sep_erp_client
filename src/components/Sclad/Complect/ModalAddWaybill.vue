@@ -108,6 +108,9 @@
                         data-testid="ModalAddWaybill-WaybillDetails-NameCell"
                       >
                         {{ state.ass?.cbed?.name }}
+                        <DiscontinuedIcon
+                          v-if="state.ass?.cbed?.discontinued"
+                        />
                       </td>
                       <!-- Наименование сборки -->
                       <td
@@ -1598,7 +1601,7 @@
                   <th
                     data-testid="ModalAddWaybill-MaterialsTable-SupplierOrdersColumn"
                   >
-                    Заказы пос������авщика
+                    Заказы поставщика
                   </th>
                 </tr>
               </thead>
