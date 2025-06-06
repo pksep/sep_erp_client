@@ -30,7 +30,7 @@
             required
             :inputMessage="state.inputMessage"
             data-testId="UsersBlock-Block-1-Header-Head-input"
-            @update:modelValue="unmountsInputName"
+            @update:model-value="unmountsInputName"
           />
 
           <div

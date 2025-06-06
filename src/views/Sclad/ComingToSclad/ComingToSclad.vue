@@ -170,6 +170,7 @@
                         </td>
                         <td data-testid="ComingToSclad-TooltipCell-Name">
                           {{ prod.name }}
+                          <DiscontinuedIcon v-if="prod.discontinued" />
                         </td>
                         <td data-testid="ComingToSclad-TooltipCell-Unit">
                           <span :value="1" v-if="prod.units_type == 1">шт</span>
@@ -269,6 +270,7 @@ import { handleScroll } from '@/utils/pagination';
 import { reactive, computed, onMounted } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useWaybillsStore } from '@/stores/waybills';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const waybillsStore = useWaybillsStore();
 const authStore = useAuthStore();

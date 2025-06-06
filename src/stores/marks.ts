@@ -43,7 +43,7 @@ export const useMarkStore = defineStore('mark', {
     async fetchResultWorkMarks(
       data: GetResultWorkingPaginationDto
     ): Promise<IPaginationReturnData<IGetResultWorksPagination> | null> {
-      const res = await Reqi(`api/marks/resultworks/`, {
+      const res = await Reqi(`api/marks/resultworks`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',

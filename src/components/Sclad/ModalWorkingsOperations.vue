@@ -37,7 +37,7 @@
               </span>
               <span
                 data-testid="ModalWorkingsOperations-Type-OperationCounsWorking"
-                >({{ oper.couns_working }})</span
+                >({{ oper.countWorking }})</span
               >
             </span>
           </div>

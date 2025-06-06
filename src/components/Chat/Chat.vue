@@ -381,7 +381,7 @@ const scrollToBotton = () => {
 };
 
 onMounted(async () => {
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: true });
+  await usersStore.getAllUsers({ light: true, checkedCache: true });
 
   if (!state.getAuth?.id) return false;
 

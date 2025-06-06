@@ -1,16 +1,16 @@
 <template>
   <div class="specification" :data-testid="props.dataTestid">
-    <h3 class="specification__heading" data-testid="Spectification-Heading">
+    <h3 class="specification__heading" data-testid="Specification-Heading">
       {{ props.title }}
     </h3>
-    <div class="specification__btns" data-testid="Spectification-Buttons">
+    <div class="specification__btns" data-testid="Specification-Buttons">
       <YButton
         v-if="props.type !== ActionEntityTypes.detal"
         class="specification__btns-full"
         :disabled="props.disabled"
         size="small"
         type="outline"
-        data-testid="Spectification-Buttons-openSpecification"
+        data-testid="Specification-Buttons-openSpecification"
         @click="openModalComplect"
       >
         Полная спецификация
@@ -20,7 +20,7 @@
         v-if="!props.isShortInformation"
         size="small"
         @click="handleClickAddButton"
-        data-testid="Spectification-Buttons-addingSpecification"
+        data-testid="Specification-Buttons-addingSpecification"
       >
         <YIcon width="16" height="16" name="plus16" />
         Добавить
@@ -31,20 +31,20 @@
       :table-specification="state.tableSpecification"
       :type="props.type"
       :disabled
-      :data-testid="`Spectification-TableSpecification-${toPascalCase(props.type)}`"
+      :data-testid="`${removeLastPart(props.dataTestid)}-TableSpecification-${toPascalCase(props.type)}`"
       @unmount-draggable="unmountDraggable"
     />
     <YDialog
       :open="state.specificationDialog"
       class="specification-dialog"
-      data-testid="Spectification-DialogSpecification"
+      data-testid="Specification-DialogSpecification"
       width="540px"
       height="419px"
       @close="state.specificationDialog = false"
     >
       <div
         class="specification-dialog__wrapper"
-        data-testid="Spectification-Dialog-Wrapper"
+        data-testid="Specification-Dialog-Wrapper"
       >
         <template
           v-for="(element, inx) in state.specificationDialogElements"
@@ -53,7 +53,7 @@
           <YCard
             class="specification-dialog__card"
             @click="element.clickFn"
-            :data-testid="`Spectification-Dialog-Card${element.icon}${inx}`"
+            :data-testid="`Specification-Dialog-Card${element.icon}${inx}`"
           >
             <YIcon
               :class="[
@@ -63,12 +63,12 @@
                     element.text === 'Cтандартную или покупную деталь'
                 }
               ]"
-              :data-testid="`Spectification-Dialog-Card${element.icon}${inx}`"
+              :data-testid="`Specification-Dialog-Card${element.icon}${inx}`"
               :name="element.icon"
               color="#77A6FF"
             />
             <span
-              :data-testid="`Spectification-Dialog-Text${element.icon}${inx}`"
+              :data-testid="`Specification-Dialog-Text${element.icon}${inx}`"
               >{{ element.text }}</span
             >
           </YCard>
@@ -77,7 +77,7 @@
     </YDialog>
     <ModalBaseCbed
       v-if="state.show.createCbed"
-      :data-testid="`Spectification-ModalBaseCbed`"
+      :data-testid="`Specification-ModalBaseCbed`"
       @respons-cbed="responsCbed"
       :get-list-cbed="true"
       :list-cbed="state.listCbed"
@@ -89,7 +89,7 @@
     />
     <ModalBaseDetal
       v-if="state.show.createDetal"
-      :data-testid="`Spectification-ModalBaseDetal`"
+      :data-testid="`Specification-ModalBaseDetal`"
       @unmount-response-detal="responsDetal"
       :get-list-detal="true"
       :list-detal="state.listDetal"
@@ -97,7 +97,7 @@
     />
     <ModalBaseMaterial
       v-if="state.show.createMaterial"
-      :data-testid="`Spectification-ModalBaseMaterial`"
+      :data-testid="`Specification-ModalBaseMaterial`"
       @respons-material="unmountMaterial"
       :instan-material="state.instanMaterial"
       :get-one-material="false"
@@ -108,7 +108,7 @@
     />
     <ModalComplect
       v-if="state.showComplectModal && props.izd"
-      :data-testid="`Spectification-ModalCbed`"
+      :data-testid="`Specification-ModalCbed`"
       :type="props.type"
       :id="props.izd.id"
       @unmount="state.showComplectModal = false"
@@ -117,7 +117,7 @@
 </template>
 
 <script setup lang="ts">
-import _, { random } from 'lodash';
+import { random } from 'lodash';
 import { reactive, ref, watchEffect } from 'vue';
 import TableSpecification from '@/components/Specification/TableSpecification.vue';
 import ModalComplect from '@/components/BaseProduct/ModalComplect.vue';
@@ -131,10 +131,8 @@ import { toPascalCase } from '@/utils';
 import { ISpecificationEmit } from './interfaces/interfaces';
 import { specificationItemsType } from '@/extensions/interface/interface';
 import { useRoute } from 'vue-router';
-import { useSpecificationStore } from '@/stores/specification';
 
 const route = useRoute();
-const specificationStore = useSpecificationStore();
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
@@ -193,8 +191,7 @@ const state = reactive({
       modal: refTableSpecification.value?.material(),
       clickFn: () => createMaterial(3)
     }
-  ],
-  addedAttributes: false
+  ]
 });
 
 const createCbed = (): void => {
@@ -253,6 +250,9 @@ const unmountDraggable = (data: specificationItemsType[]): void => {
   emits('unmount-draggable-list', data);
 };
 
+const removeLastPart = (str: string): string =>
+  str.split('-').slice(0, -1).join('-');
+
 const openModalComplect = (): void => {
   state.showComplectModal = true;
 };
@@ -268,34 +268,6 @@ const handleClickAddButton = (): void => {
 watchEffect(async () => {
   if (props.tableSpecification?.length) {
     state.tableSpecification = props.tableSpecification;
-    if (!state.addedAttributes) {
-      const cbedIds =
-        state.tableSpecification[0]?.entities.map(item => item.id) || [];
-      const detalIds =
-        state.tableSpecification[1]?.entities.map(item => item.id) || [];
-
-      const attributes = await specificationStore.getAttributesFromIds({
-        cbedIds,
-        detalIds,
-        attributes: ['id', 'discontinued']
-      });
-
-      state.tableSpecification[0].entities = _.values(
-        _.merge(
-          _.keyBy(attributes.cbeds, 'id'),
-          _.keyBy(state.tableSpecification[0]?.entities || [], 'id')
-        )
-      );
-      if (state.tableSpecification[1]) {
-        state.tableSpecification[1].entities = _.values(
-          _.merge(
-            _.keyBy(attributes.detals, 'id'),
-            _.keyBy(state.tableSpecification[1]?.entities || [], 'id')
-          )
-        );
-      }
-      state.addedAttributes = true;
-    }
     state.listCbed = state.tableSpecification[0]?.entities;
     state.listDetal = state.tableSpecification[1]?.entities;
     state.listMaterial = [

@@ -56,6 +56,7 @@
           </td>
           <td class="center" data-testid="POTableByTypeOperation-TableName">
             {{ item.entity.name }}
+            <DiscontinuedIcon v-if="item.entity.discontinued" />
           </td>
           <td class="center" data-testid="POTableByTypeOperation-TableQuantity">
             {{ item.myQuantity }}
@@ -110,6 +111,7 @@
 import { onMounted, reactive, computed } from 'vue';
 import { useUsersStore } from '@/stores/users';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 interface IPOTableByTypeOperationProps {
   items: any[];

@@ -59,8 +59,6 @@ import { ISelectFromTableProps } from '@/UI/interfaces/interfaces';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import { useMaterialStore } from '@/stores/material';
 
-const emit = defineEmits(['change']);
-
 const props = withDefaults(defineProps<ISelectFromTableProps>(), {
   title: '',
   subTypeId: 0,
@@ -69,6 +67,27 @@ const props = withDefaults(defineProps<ISelectFromTableProps>(), {
   defaultSelected: null
 });
 
+const emit = defineEmits(['change']);
+const materialStore = useMaterialStore();
+const items = computed(() =>
+  props.defaultSelected
+    ? [props.defaultSelected]
+    : props.type === PaginationTableTypes.type
+      ? state.allTypeMaterials
+      : state.allSubTypeMaterial
+);
+const count = computed(() =>
+  props.defaultSelected
+    ? 1
+    : props.type === PaginationTableTypes.type
+      ? state.getMaterialTypesCount
+      : state.getSubtypeMaterialsCount
+);
+const isActiveId = computed(() =>
+  props.type === PaginationTableTypes.type ? state.typeId : state.subTypeId
+);
+const { type, title } = toRefs(props);
+const scroll = ref<HTMLElement | null>(null);
 const state = reactive({
   page: 0,
   searchString: '',
@@ -84,31 +103,33 @@ const state = reactive({
   )
 });
 
-const items = computed(() =>
-  props.defaultSelected
-    ? [props.defaultSelected]
-    : props.type === PaginationTableTypes.type
-      ? state.allTypeMaterials
-      : state.allSubTypeMaterial
+watch(
+  () => state.typeId,
+  async (newValue, oldValue) => {
+    if (newValue !== oldValue) {
+      clearPaginationData();
+      await updateData();
+    }
+  }
 );
 
-const count = computed(() =>
-  props.defaultSelected
-    ? 1
-    : props.type === PaginationTableTypes.type
-      ? state.getMaterialTypesCount
-      : state.getSubtypeMaterialsCount
+watch(
+  () => state.subTypeId,
+  async (newValue, oldValue) => {
+    if (newValue !== oldValue) {
+      clearPaginationData();
+      await updateData();
+    }
+  }
 );
 
-const isActiveId = computed(() =>
-  props.type === PaginationTableTypes.type ? state.typeId : state.subTypeId
+watch(
+  () => state.searchString,
+  async () => {
+    state.page = 0;
+    await updateData();
+  }
 );
-
-const { type, title } = toRefs(props);
-
-const scroll = ref<HTMLElement | null>(null);
-
-const materialStore = useMaterialStore();
 
 const handleClick = async entity => {
   if (props.type === PaginationTableTypes.subtype) {
@@ -161,34 +182,6 @@ const callPagination = (event: Event): void => {
 onMounted(async () => {
   await updateData();
 });
-
-watch(
-  () => state.typeId,
-  async (newValue, oldValue) => {
-    if (newValue !== oldValue) {
-      clearPaginationData();
-      await updateData();
-    }
-  }
-);
-
-watch(
-  () => state.subTypeId,
-  async (newValue, oldValue) => {
-    if (newValue !== oldValue) {
-      clearPaginationData();
-      await updateData();
-    }
-  }
-);
-
-watch(
-  () => state.searchString,
-  async () => {
-    state.page = 0;
-    await updateData();
-  }
-);
 </script>
 <style scoped>
 @import url('@/assets/style/base-pagination-table-globals.css');
