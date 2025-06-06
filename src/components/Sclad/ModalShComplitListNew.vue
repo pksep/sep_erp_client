@@ -20,9 +20,15 @@
         data-testid="ModalShComplitList-Table-Block"
       >
         <YTable
-          v-if="state.selectShipment?.length"
+          v-if="state.shipmentList?.length"
           data-testid="ModalShComplitList-Table-Buyers"
         >
+          <template #colspan>
+            <col style="width: 170px" />
+            <col style="width: 165px" />
+            <col style="width: 233px" />
+            <col />
+          </template>
           <template #head>
             <YHeadTableRowNew data-testid="ModalShComplitList-RowBuyers">
               <YTableTh
@@ -43,12 +49,14 @@
               <YTableTh
                 data-testid="ModalShComplitList-TableHeader-NumberOrder"
                 rowspan="2"
+                class="border-left blue-title"
               >
-                Номер заказа
+                № заказа
               </YTableTh>
               <YTableTh
                 data-testid="ModalShComplitList-TableHeader-Shipped"
                 colspan="1"
+                class="blue-title"
               >
                 Отгружено по заказу
               </YTableTh>
@@ -56,30 +64,38 @@
           </template>
           <template #body>
             <YTableRowNew
-              v-for="(shComplit, i) of state.selectShipment"
+              v-for="(shComplit, i) of state.shipmentList"
               :key="i"
               :data-testid="`ModalShComplitList-Tbody${i}`"
+              @dblclick.stop="
+                () =>
+                  shComplit.rowSpan
+                    ? openShComplit(shComplit.id)
+                    : openShipmentModal(shComplit.id)
+              "
             >
               <YTableTd
                 v-if="shComplit.rowSpan"
                 :rowspan="shComplit.rowSpan"
                 data-testid="ModalShComplitList-Tbody-NumberComplit"
+                class="border-top"
               >
-                {{ shComplit.number_complit }}
+                {{ shComplit.numberComplit }}
               </YTableTd>
               <YTableTd
                 v-if="shComplit.rowSpan"
                 :rowspan="shComplit.rowSpan"
                 data-testid="ModalShComplitList-Tbody-DateShipmentsFakt"
+                class="border-top"
               >
-                {{ dateToFormat(shComplit.date_shipments_fakt) }}
+                {{ dateToFormat(shComplit.dateShipmentsFakt) }}
               </YTableTd>
               <YTableTd
                 v-if="!shComplit.rowSpan"
-                class="center"
+                class="border-left"
                 data-testid="ModalShComplitList-Tbody-NumberOrder"
               >
-                {{ shComplit?.number_order }}
+                {{ shComplit?.numberOrder }}
               </YTableTd>
               <YTableTd
                 v-if="!shComplit.rowSpan"
@@ -104,13 +120,12 @@
     :data-testid="`ModalShComplitList-modal-Shipments${state.selectShComplitId}`"
     @unmount-close="unmountCloseShipmentModal"
   />
-  <div v-if="state.selectShComplitId">
-    <ModalShComlitUpdate
-      :key="state.shComplitModalKey"
-      :complit="{ id: state.selectShComplitId }"
-      :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectShipmentId}`"
-    />
-  </div>
+  <ModalShComlitUpdateNew
+    :open="!!state.selectShComplitId"
+    :complit="{ id: state.selectShComplitId }"
+    :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectShipmentId}`"
+    @close="state.selectShComplitId = null"
+  />
 </template>
 <script setup lang="ts">
 /**
@@ -121,13 +136,15 @@
  */
 
 import { reactive, watch } from 'vue';
-import { IModalShComplitList } from '@/components/Sclad/interfaces/interfaces';
+import {
+  IModalShComplitList,
+  ITableShipmentsList
+} from '@/components/Sclad/interfaces/interfaces';
 import { useShipmentStore } from '@/stores/shipments';
 import { dateToFormat } from '@sep-erp-server/zod-shared';
-import { random } from 'lodash';
-import ModalShComlitUpdate from '@/components/Sclad/IssueToPull/ModalShComlitUpdate.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalRight from '@/UI/ModalRight.vue';
+import ModalShComlitUpdateNew from '@/components/Sclad/IssueToPull/ModalShComlitUpdateNew.vue';
 
 const shipmentsStore = useShipmentStore();
 
@@ -136,11 +153,11 @@ const props = withDefaults(defineProps<IModalShComplitList>(), {});
 
 const state = reactive({
   loader: false,
-  shComplitModalKey: null,
   selectShipmentId: null,
   modalShipmentKey: null,
   selectShComplitId: null,
-  selectShipment: null
+  selectShipment: null,
+  shipmentList: [] as ITableShipmentsList[]
 });
 
 const closeModal = () => {
@@ -148,7 +165,6 @@ const closeModal = () => {
 };
 
 const openShComplit = (shComplitId: number): void => {
-  state.shComplitModalKey = random(1, 999);
   state.selectShComplitId = shComplitId;
 };
 
@@ -166,30 +182,33 @@ watch(
   async () => {
     if (!props.shipmentId) return closeModal();
     state.loader = true;
-    const res = await shipmentsStore.fetchGetOneShipment(props.shipmentId);
+    state.selectShipment = await shipmentsStore.fetchGetOneShipment(
+      props.shipmentId
+    );
 
     const data = [];
-    res?.sh_complits?.forEach(element => {
-      const object = {};
-      object.rowSpan = element.shipments?.length + 1;
-      object.number_complit = element.number_complit;
-      object.date_shipments_fakt = element.date_shipments_fakt;
+    state.selectShipment?.sh_complits?.forEach(shComplit => {
+      const object: ITableShipmentsList = {};
+      object.rowSpan = shComplit.shipments?.length + 1;
+      object.numberComplit = shComplit.number_complit;
+      object.dateShipmentsFakt = shComplit.date_shipments_fakt;
+      object.id = shComplit.id;
 
       data.push(object);
 
-      element.shipments.forEach((shipment, index) => {
-        const object = {};
+      shComplit.shipments.forEach(shipment => {
+        const object: ITableShipmentsList = {};
 
-        object.number_order = shipment.number_order;
-        object.kol = element.shipped_shipments.find(
+        object.numberOrder = shipment.number_order;
+        object.id = shipment.id;
+        object.kol = shComplit.shipped_shipments.find(
           sh => sh.id === shipment.id
         )?.shipped;
         data.push(object);
       });
     });
 
-    state.selectShipment = data;
-    console.log(state.selectShipment);
+    state.shipmentList = data;
     state.loader = false;
   }
 );
@@ -210,5 +229,22 @@ watch(
 
 .modal-sh-complit-list-block {
   margin-top: 10px;
+}
+
+.border-left {
+  border-left: 0.5px solid var(--border-grey) !important;
+}
+
+.border-top {
+  border-top: 0.5px solid var(--border-grey) !important;
+}
+
+.head-table-row {
+  height: 40px;
+}
+
+.blue-title {
+  line-height: 100% !important;
+  color: var(--blue1);
 }
 </style>
