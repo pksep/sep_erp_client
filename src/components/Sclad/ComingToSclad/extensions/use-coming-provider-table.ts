@@ -114,6 +114,8 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
    * @param event
    */
   const callPagination = (event: Event): void => {
+    console.log(event);
+
     // handleScroll({
     //   event,
     //   fetchFunction: paginationFetch,

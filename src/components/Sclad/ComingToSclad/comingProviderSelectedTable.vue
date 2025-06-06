@@ -122,7 +122,6 @@ import {
   IComingProviderSelectedTableEmit,
   IComingProviderSelectedTableProps
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
-import { compareShipmentWorkingDate } from '@sep-erp-server/zod-shared';
 
 defineOptions({
   name: 'ComingProviderSelectedTable'
