@@ -260,7 +260,7 @@ onMounted(async () => {
 
   state.dueDate = state.productionTask.due_data;
 
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCache: false });
 
   state.tOpeartionList = await productionTaskStore.fetchTOpeartionList({
     productionTaskIds: state.productionTask.id,

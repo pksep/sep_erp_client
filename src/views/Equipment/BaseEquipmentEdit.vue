@@ -2,7 +2,7 @@
   <Loader v-if="state.loader" />
   <CreatorEquipment
     v-else
-    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создать копирвание'} оборудования`"
+    :title="`${route.params.copy === 'false' ? 'Редактирование' : 'Создать копирование'} оборудования`"
     v-model="state.obj"
     :is="ActionEntityTypes.equipment"
     :action="
@@ -20,6 +20,7 @@ import { ActionsEnum } from '@/layouts/enums/enums';
 import { showMessage } from '@/utils';
 import CreatorEquipment from '@/views/Equipment/CreatorEquipment.vue';
 import { useEquipmentStore } from '@/stores/equipment';
+import Loader from '@/UI/Loader.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -47,8 +48,6 @@ const state = reactive({
     parent: null
   },
   loader: false,
-  hashObjet: {},
-  showModalFile: false,
   getOneNameEquipment: computed(() => equipmentStore.equipment),
   hasAccess: computed(() =>
     authStore.hasRoleAccess('baseEquipment', 'changeEverything')

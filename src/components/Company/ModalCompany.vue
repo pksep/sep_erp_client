@@ -326,7 +326,7 @@
     </div>
 
     <BanDialog
-      :dialogOpen="state.banDialogOpen"
+      :dialog-open="state.banDialogOpen"
       name="Компания"
       :data-testid="`${props.dataTestid}-BanDialog`"
       @ban="banCompany"

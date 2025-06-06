@@ -50,6 +50,7 @@
             v-if="cb.attention"
             >!</span
           >
+          <DiscontinuedIcon v-if="cb.discontinued" />
         </td>
       </tr>
     </tbody>
@@ -68,6 +69,7 @@ import ModalCbed from '@/components/CbEd/ModalCbed';
 import { computed, reactive } from 'vue';
 import { useCbedStore } from '@/stores/cbed';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const cbedStore = useCbedStore();
 

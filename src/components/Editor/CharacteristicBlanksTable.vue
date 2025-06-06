@@ -196,7 +196,7 @@
                   class="initial table-input input-number"
                   :data-testid="`${props.dataTestid}-Tbody-InputNumber${inx}`"
                   v-model="har.znach"
-                  @update:modelValue="updateCharacteristic()"
+                  @update:model-value="updateCharacteristic()"
                   :min="0"
                 />
               </template>

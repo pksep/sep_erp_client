@@ -81,7 +81,8 @@ const instrumentStore = useInstrumentStore();
 
 const props = withDefaults(defineProps<ITableInstrumentList>(), {
   instanceTypeIndex: 0,
-  noFilter: true
+  noFilter: true,
+  hiddenIds: () => []
 });
 
 const state = reactive({
@@ -105,7 +106,11 @@ const state = reactive({
   },
   allTypeInstrument: computed(() => instrumentStore.allTypeInstrument),
   allSubtypeInstrument: computed(() => instrumentStore.allSubtypeInstrument),
-  allInstruments: computed(() => instrumentStore.allInstruments),
+  allInstruments: computed(() =>
+    instrumentStore.allInstruments.filter(
+      item => !props.hiddenIds.includes(item.id)
+    )
+  ),
   allTypeInstrumentCount: computed(
     () => instrumentStore.allTypeInstrumentCount
   ),

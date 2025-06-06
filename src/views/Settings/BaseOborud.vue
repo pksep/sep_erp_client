@@ -209,7 +209,7 @@ const unmount = async (res: IModalEquipmentActionDto): Promise<void> => {
   state.loader = true;
 
   if (res.type === TypeSubTypeEntities.type) {
-    if (res.action == ActionsEnum.update) {
+    if (res.action === ActionsEnum.update) {
       await equipmentStore.updateEquipmentType({
         id: state.typeId,
         name: res.name
@@ -219,18 +219,18 @@ const unmount = async (res: IModalEquipmentActionDto): Promise<void> => {
         state.typeId
       );
     }
-    if (res.action == ActionsEnum.create)
+    if (res.action === ActionsEnum.create)
       await equipmentStore.addEquipmentType({ name: res.name });
   }
 
   if (res.type === TypeSubTypeEntities.subtype) {
-    if (res.action == ActionsEnum.create) {
+    if (res.action === ActionsEnum.create) {
       await equipmentStore.createEquipmentPT({
         name: res.name,
         parentId: state.typeId
       });
     }
-    if (res.action == ActionsEnum.update) {
+    if (res.action === ActionsEnum.update) {
       await equipmentStore.updateEquipmentPType({
         id: state.subTypeId,
         name: res.name

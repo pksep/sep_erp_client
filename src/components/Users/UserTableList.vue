@@ -24,7 +24,9 @@
                 size="small"
                 @change="checkAll"
                 data-testid="UserTableList-Thead-InputCheckbox"
-                :modelValue="state.checkUserList.size === state.getUsers.length"
+                :model-value="
+                  state.checkUserList.size === state.getUsers.length
+                "
               />
             </th>
             <th
@@ -50,9 +52,9 @@
             class="table-yui-kit__tr table-yui-kit__tr-search"
             data-testid="UserTableList-Thead-SearchRow"
           >
-            <th
+            <td
               colspan="4"
-              class="table-yui-kit__th table-yui-kit__td-search"
+              class="table-yui-kit__td table-yui-kit__td-search"
               data-testid="UserTableList-Thead-Search"
             >
               <YSearch
@@ -63,7 +65,7 @@
                 @enter="handleSearch"
                 @choosed="handleSearch"
               />
-            </th>
+            </td>
           </tr>
         </thead>
         <tbody class="table-yui-kit__tbody" data-testid="UserTableList-Tbody">
@@ -82,7 +84,7 @@
                 size="small"
                 data-testid="UserTableList-Tbody-CheckboxInput"
                 :model-value="state.checkUserList.has(user.id)"
-                @update:modelValue="() => getCheckUser(user)"
+                @update:model-value="() => getCheckUser(user)"
                 @click.stop
               />
             </td>
@@ -303,12 +305,10 @@ onMounted(async () => {
   usersStore.clearUsersFromPagination();
   state.currentPage = 1;
 
-  const res = await fetchUsersWithPagination();
-  if (res.rows?.length) {
-    if (props.ids.length > 0) {
-      props.ids.map(id => state.checkUserList.add(id));
-      filterUsers();
-    }
+  await fetchUsersWithPagination();
+  if (props.ids?.length) {
+    props.ids.forEach(state.checkUserList.add, state.checkUserList);
+    filterUsers();
   }
 
   await callPaginationInstance();
@@ -367,15 +367,14 @@ table.table-yui-kit
   border-bottom: 0.5px solid #e0e0e0;
 }
 
-input {
-  padding: 0;
+tr.table-yui-kit__tr-search {
+  & td.table-yui-kit__td-search {
+    border-bottom: 0.5px solid #e0e0e0;
+  }
 }
 
 .modal-list-user__section-button-add {
   justify-self: end;
-}
-
-.modal-list-user__section-button-add {
   margin-top: -5px;
 }
 
