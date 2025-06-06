@@ -1,12 +1,12 @@
 import { GetMetaloworkingComingDto } from '@/stores/dto/metalloworking/metaloworking-coming.dto';
 import type {
-  ActionEntityTypes,
   IProductList,
   ModelAssembleKit,
   ModelDocuments,
-  ModelMetaloworking,
+  ModelMetaloworkingComing,
   ModelWaybill,
   ParentType,
+  UnitsEnum,
   WaybilTypeComingEnums
 } from '@sep-erp-server/zod-shared';
 import type { IDataTestidProp } from '@/utils/types/types';
@@ -16,6 +16,7 @@ import {
   IYModal,
   IYModalEmit
 } from '@/UI/interfaces/interfaces';
+import { RecourcesEntityEnum } from '@/utils/enums';
 
 export interface IModalComingProps extends IDataTestidProp {
   parametrs?: number;
@@ -61,7 +62,7 @@ export interface IWaybillTemplateModalProps extends IDataTestidProp, IYModal {
 
 export interface IWaybillTamplateModalEmit extends IYModalEmit {
   (e: 'unmount-description', value: string): void;
-  (e: 'unmount-documents', documents: ModelDocuments): void;
+  (e: 'unmount-documents', documents: ModelDocuments[]): void;
 }
 
 export interface IModalUpComingProps extends IDataTestidProp, IYModal {
@@ -104,7 +105,7 @@ export type TComingToScladWaybillProvider =
 
 export interface IComingToScladWaybill extends ModelWaybill {
   arrivalDate: string;
-  provider: string;
+  providerName: string;
   providerType: TComingToScladWaybillProvider;
   titleFile: ModelDocuments | null;
   sum: string;
@@ -126,11 +127,22 @@ export interface IUpComingTableProps extends IDataTestidProp {
   items: IProductList[];
 }
 
-export interface IModalComingNewProps extends IYModal {}
+export interface IModalComingNewProps extends IYModal {
+  parentData?: {
+    parentType: ParentType;
+    parentId: number;
+  };
+  kolNeed?: { id: number; kolForIzd: number }[];
+}
 export interface IModalComingNewEmit extends IYModalEmit {}
 
 export interface IModalAddNewWaybillProps extends IYModal {
   type: WaybilTypeComingEnums;
+  parentData?: {
+    parentType: ParentType;
+    parentId: number | null;
+  };
+  kolNeed?: { id: number; kolForIzd: number }[];
 }
 export interface IModalAddNewWaybillEmit extends IYModalEmit {
   (e: 'unmount-create', waybill: ModelWaybill): void;
@@ -140,7 +152,7 @@ export interface IModalAddNewWaybillEmit extends IYModalEmit {
  * TODO Icoming может наследоваться не только от ModelMetaloworkin, но и от ModelAssemble, продумать
  */
 
-export interface IComing extends ModelMetaloworking {
+export interface IComing extends ModelMetaloworkingComing {
   isSelected: boolean;
   countParish: number;
 }
@@ -180,18 +192,12 @@ export interface IComingSelectedTableEmit extends ITableEmit {
 export interface IProviderItem {
   id: number;
   name: string;
-  unitType: string;
+  unitType: UnitsEnum;
   countParish: number;
   sum: number;
   note: string;
-  type: 'Материал' | 'Инструмент' | 'Техника';
+  type: RecourcesEntityEnum;
 }
-
-export type TProviderEntityEnum =
-  | ActionEntityTypes.material
-  | ActionEntityTypes.instrument
-  | ActionEntityTypes.equipment
-  | ActionEntityTypes.inventary;
 
 export type TProviderDirectionType =
   | 'all'

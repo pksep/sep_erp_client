@@ -113,7 +113,7 @@
     :list="tableData"
     @response="setAttachment"
     @unmount="state.showAttachmentModal = false"
-    :is="state.is"
+    :type-recource="state.is"
   />
 </template>
 
@@ -121,7 +121,6 @@
 import { computed, onMounted, reactive, watch } from 'vue';
 import SelectAttachmentModal from '@/components/Company/SelectAttachmentModal.vue';
 import {
-  ActionEntityTypes,
   ModelEquipment,
   ModelInstrument,
   ModelInventary,
@@ -129,6 +128,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 import { IAttachmentList } from '@/components/Company/interfaces/interface';
 import { ISelectAttachmentComponent } from '@/components/Contact/interfaces/interface';
+import { RecourcesEntityEnum } from '@/utils/enums';
 
 const emits = defineEmits(['unmount']);
 
@@ -140,7 +140,7 @@ const state = reactive({
   openedAccordion: false,
   showDialog: false,
   showAttachmentModal: false,
-  is: ActionEntityTypes.material,
+  is: RecourcesEntityEnum.material,
   isEdit: props.editable,
   obj: {
     materials: [] as ModelMaterial[],
@@ -152,22 +152,22 @@ const state = reactive({
     {
       title: 'Материалы',
       icon: 'theDatabaseOfMaterials',
-      is: ActionEntityTypes.material
+      is: RecourcesEntityEnum.material
     },
     {
       title: 'Инструменты и оснастка',
       icon: 'theBaseOfTheTool',
-      is: ActionEntityTypes.instrument
+      is: RecourcesEntityEnum.instrument
     },
     {
       title: 'Оборудование',
       icon: 'equipmentBase',
-      is: ActionEntityTypes.equipment
+      is: RecourcesEntityEnum.equipment
     },
     {
       title: 'Техника и инвентарь',
       icon: 'baseOfEquipmentAndInventory',
-      is: ActionEntityTypes.inventary
+      is: RecourcesEntityEnum.inventary
     }
   ],
   searchData: ''
@@ -175,13 +175,13 @@ const state = reactive({
 
 const tableData = computed(() => {
   switch (state.is) {
-    case ActionEntityTypes.material:
+    case RecourcesEntityEnum.material:
       return state.obj.materials;
-    case ActionEntityTypes.equipment:
+    case RecourcesEntityEnum.equipment:
       return state.obj.equipments;
-    case ActionEntityTypes.instrument:
+    case RecourcesEntityEnum.instrument:
       return state.obj.instruments;
-    case ActionEntityTypes.inventary:
+    case RecourcesEntityEnum.inventary:
       return state.obj.inventary;
     default:
       return [];
@@ -215,16 +215,16 @@ const handleClickCard = (element: any) => {
 
 const setAttachment = (res: any): void => {
   switch (state.is) {
-    case ActionEntityTypes.material:
+    case RecourcesEntityEnum.material:
       state.obj.materials = res;
       break;
-    case ActionEntityTypes.equipment:
+    case RecourcesEntityEnum.equipment:
       state.obj.equipments = res;
       break;
-    case ActionEntityTypes.instrument:
+    case RecourcesEntityEnum.instrument:
       state.obj.instruments = res;
       break;
-    case ActionEntityTypes.inventary:
+    case RecourcesEntityEnum.inventary:
       state.obj.inventary = res;
       break;
     default:

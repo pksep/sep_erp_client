@@ -170,12 +170,21 @@
         @unmount="state.isShowProvidersModal = false"
         @change="unmountChangeProvider"
       />
+
+      <ModalAttachmentCompanyEntity
+        :list="state.providersList"
+        :open="state.isShowAttachmentCompanyEntity"
+        @unmount-close="unmountCloseModal"
+        @unmount-select="unmountSelectFromBase"
+      />
     </template>
   </WaybillTemplateModal>
 </template>
 
 <script setup lang="ts">
 import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
+import { IFilterAttachmentList } from '@/components/Company/interfaces/interface';
+import ModalAttachmentCompanyEntity from '@/components/Company/ModalAttachmentCompanyEntity.vue';
 import ComingProviderSelectedTable from '@/components/Sclad/ComingToSclad/comingProviderSelectedTable.vue';
 import ComingProviderTable from '@/components/Sclad/ComingToSclad/ComingProviderTable.vue';
 import ComingSelectedTable from '@/components/Sclad/ComingToSclad/ComingSelectedTable.vue';
@@ -351,6 +360,8 @@ const state = reactive<{
   selectedMaxCreateKol: number;
   isShowKitsAssembled: boolean;
   isShowProvidersModal: boolean;
+  isShowAttachmentCompanyEntity: boolean;
+  providersList: IFilterAttachmentList;
 }>({
   description: '',
   documents: [],
@@ -366,8 +377,15 @@ const state = reactive<{
   selectedMaxCreateKol: 0,
   isShowKitsAssembled: false,
   isShowProvidersModal: false,
+  isShowAttachmentCompanyEntity: false,
   choosedProviderComing: [],
-  selectedProviderComing: []
+  selectedProviderComing: [],
+  providersList: {
+    equipment: [],
+    instrument: [],
+    inventary: [],
+    material: []
+  }
 });
 
 const unmountClose = (): void => {
@@ -383,6 +401,7 @@ const unmountUnmounted = (): void => {
  */
 const unmountCloseModal = (): void => {
   state.isShowKitsAssembled = false;
+  state.isShowAttachmentCompanyEntity = false;
 };
 
 /**
@@ -520,10 +539,18 @@ const handleChoseComings = (): void => {
 };
 
 /**
+ * Обрабатывает получения сущностей ресурсов из базы
+ */
+const unmountSelectFromBase = (list: IFilterAttachmentList): void => {
+  console.log(list);
+  showMessage('', 'Элементы выбранны, но функционал еще не реализован', 'i');
+};
+
+/**
  * Обрабатывает клик на добавление из базы для сущностей от поставщиков
  */
 const handleAddedFromBase = (): void => {
-  showMessage('', 'Пока что не работает', 'i');
+  state.isShowAttachmentCompanyEntity = true;
 };
 
 /**
@@ -651,6 +678,11 @@ const getProductList = (data: IComing[] | any[]): IProductList[] =>
  */
 const init = async (): Promise<void> => {
   state.isSclad = props.type !== WaybilTypeComingEnums.provider;
+
+  if (props.parentData) {
+    stateMetalloworking.parentId = props.parentData.parentId;
+    stateMetalloworking.parentType = props.parentData.parentType;
+  }
 
   await loadData();
 };
@@ -784,7 +816,7 @@ watch(
 
 .modal-add-new-waybill__table-wrapper button.modal-add-new-waybill__button {
   align-self: flex-end;
-  padding: 10.5px 8px;
+  padding: 10.5px 13px;
 }
 
 :deep(button.modal-add-new-waybill__button span),
@@ -801,6 +833,10 @@ watch(
 .modal-add-new-waybill__buttons {
   gap: 20px;
   justify-content: center;
+}
+
+button.modal-add-new-waybill__button {
+  gap: 10px;
 }
 
 .modal-add-new-waybill__switch {

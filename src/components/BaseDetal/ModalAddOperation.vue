@@ -252,10 +252,10 @@
       :list="tableData"
       @response="setAttachment"
       @unmount="state.attachmentType = null"
-      :is="
+      :type-recource="
         state.attachmentType === 'eq'
-          ? ActionEntityTypes.equipment
-          : ActionEntityTypes.instrument
+          ? RecourcesEntityEnum.equipment
+          : RecourcesEntityEnum.instrument
       "
       :filter-instance-type-index="instrumentTypeIndex"
     />
@@ -281,14 +281,11 @@ import { useAuthStore } from '@/stores/auth';
 import { useOperationStore } from '@/stores/operation';
 import { IModalAddOperationProps } from '@/components/BaseDetal/interfaces/interfaces';
 import SelectAttachmentModal from '@/components/Company/SelectAttachmentModal.vue';
-import {
-  ActionEntityTypes,
-  IzdType,
-  ModelOperation
-} from '@sep-erp-server/zod-shared';
+import { IzdType, ModelOperation } from '@sep-erp-server/zod-shared';
 import { OptionsObject } from '@/utils/types/types';
 import printJS from 'print-js';
 import { showMessage } from '@/utils';
+import { RecourcesEntityEnum } from '@/utils/enums';
 const authStore = useAuthStore();
 const operationStore = useOperationStore();
 const props = withDefaults(defineProps<IModalAddOperationProps>(), {});

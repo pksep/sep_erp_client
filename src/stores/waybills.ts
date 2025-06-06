@@ -1,8 +1,8 @@
 import Req, { Reqi } from '@/utils/req';
 import {
-  IProductList,
+  CreateWaybillDto,
   ModelWaybill,
-  WaybilTypeComingEnums
+  UpdateWaybillDto
 } from '@sep-erp-server/zod-shared';
 import { defineStore } from 'pinia';
 
@@ -18,17 +18,9 @@ export const useWaybillsStore = defineStore('waybills', {
     getAllWaybillsCount: state => state._waybillsCount
   },
   actions: {
-    /**
-     * ! Поменять после опубликовани zod на CreateWaybillDto
-     */
-    async fetchPushWaybillCreate(dto: {
-      providerId?: number | null;
-      productList: IProductList[];
-      description?: string | null;
-      sclad: boolean;
-      typeComing: WaybilTypeComingEnums;
-      documentsIds: number[];
-    }): Promise<ModelWaybill | null> {
+    async fetchPushWaybillCreate(
+      dto: CreateWaybillDto
+    ): Promise<ModelWaybill | null> {
       try {
         const res = await Req(`api/waybill/create`, {
           headers: {
@@ -73,16 +65,9 @@ export const useWaybillsStore = defineStore('waybills', {
       return result;
     },
 
-    /**
-     * ! Добавить типизацию после публикации zod UpdateWaybillDto
-     */
-    async fetchUpdateWaybill(dto: {
-      waybillId: number;
-      description?: string;
-      productList?: IProductList[];
-      typeComing?: WaybilTypeComingEnums;
-      documentsIds?: number[];
-    }): Promise<ModelWaybill | null> {
+    async fetchUpdateWaybill(
+      dto: UpdateWaybillDto
+    ): Promise<ModelWaybill | null> {
       {
         const res = await Req('api/waybill/update', {
           headers: {

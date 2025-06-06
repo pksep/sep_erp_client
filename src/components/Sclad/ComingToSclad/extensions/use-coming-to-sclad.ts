@@ -162,7 +162,7 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
 
       const titleFile = waybill.documents.length ? waybill.documents[0] : null;
 
-      const [provider, providerType] = getProvider(waybill);
+      const [providerName, providerType] = getProvider(waybill);
 
       const sum = getSum(waybill);
 
@@ -170,7 +170,7 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
         ...waybill,
         arrivalDate,
         titleFile,
-        provider,
+        providerName,
         providerType,
         sum
       };

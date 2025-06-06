@@ -215,8 +215,8 @@ import usePopover from '@/extensions/popover/use-popover';
 import { showMessage } from '@/utils';
 import {
   compareShipmentWorkingDate,
-  EntityTypes,
   moreMinusNum,
+  PositionItemType,
   precentWorksAsOperation,
   WaybilTypeComingEnums
 } from '@sep-erp-server/zod-shared';
@@ -250,7 +250,7 @@ const state = reactive<{
   isShowCbed: boolean;
   selectedId: number | null;
   selectedEntytId: number | null;
-  selectedType: EntityTypes;
+  selectedType: PositionItemType;
   selectedIds: number[];
   keyOrders: number;
 }>({
@@ -263,7 +263,7 @@ const state = reactive<{
   selectedId: null,
   selectedEntytId: null,
   keyOrders: null,
-  selectedType: EntityTypes.detal,
+  selectedType: PositionItemType.detal,
   selectedIds: []
 });
 
@@ -302,15 +302,15 @@ const handleClickOrders = (coming: IComing): void => {
 const handleClickName = (coming: IComingWithPopover): void => {
   state.selectedEntytId = coming.entityId;
   switch (coming.type) {
-    case EntityTypes.detal:
+    case PositionItemType.detal:
       state.isShowDetal = true;
       break;
 
-    case EntityTypes.cbed:
+    case PositionItemType.cbed:
       state.isShowCbed = true;
       break;
 
-    case EntityTypes.product:
+    case PositionItemType.product:
       state.isShowProduct = true;
       break;
 
@@ -479,6 +479,7 @@ th.coming-table__th {
 }
 
 .coming-table__search {
+  max-width: 580px;
 }
 
 .coming-table__row {

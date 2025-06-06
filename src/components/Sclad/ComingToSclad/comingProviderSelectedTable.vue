@@ -58,7 +58,7 @@
           <YBadges
             class="coming-provider-selected-table__badges"
             disabled
-            :text="coming.type"
+            :text="$t(`recources.${coming.type}`)"
             type="contrast-blue"
           />
         </YTableTd>
@@ -66,7 +66,16 @@
         <YTableTd
           class="coming-provider-selected-table__td coming-provider-selected-table__td_center"
         >
-          {{ coming.unitType }}
+          <YDropdown
+            v-if="coming.type === RecourcesEntityEnum.material"
+            class="coming-provider-selected-table__dropdown minor"
+            :default-option="coming.unitType"
+            :options="state.unitsOptions"
+          />
+
+          <template v-else>
+            {{ coming.unitType }}
+          </template>
         </YTableTd>
 
         <YTableTd
@@ -74,7 +83,7 @@
         >
           <YInputNumber
             v-model="coming.countParish"
-            class="coming-provider-selected-table__number-input"
+            class="coming-provider-selected-table__number-input minor"
             :min="0"
             size="small"
           />
@@ -85,7 +94,7 @@
         >
           <YInputNumber
             v-model="coming.sum"
-            class="coming-provider-selected-table__number-input"
+            class="coming-provider-selected-table__number-input minor"
             :min="0"
             size="small"
           />
@@ -118,10 +127,14 @@
 </template>
 
 <script setup lang="ts">
+import { IOption } from '@/components/interface';
 import {
   IComingProviderSelectedTableEmit,
   IComingProviderSelectedTableProps
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
+import { RecourcesEntityEnum } from '@/utils/enums';
+import { UnitsEnum } from '@sep-erp-server/zod-shared';
+import { reactive } from 'vue';
 
 defineOptions({
   name: 'ComingProviderSelectedTable'
@@ -129,6 +142,33 @@ defineOptions({
 
 defineProps<IComingProviderSelectedTableProps>();
 const emit = defineEmits<IComingProviderSelectedTableEmit>();
+
+const state = reactive<{
+  unitsOptions: IOption<UnitsEnum>[];
+}>({
+  unitsOptions: [
+    {
+      key: UnitsEnum.pc,
+      value: 'шт'
+    },
+    {
+      key: UnitsEnum.l,
+      value: 'л'
+    },
+    {
+      key: UnitsEnum.kg,
+      value: 'кг'
+    },
+    {
+      key: UnitsEnum.m,
+      value: 'м'
+    },
+    {
+      key: UnitsEnum.mCub,
+      value: 'м2'
+    }
+  ]
+});
 
 const unmountDelete = (id: number): void => emit('unmount-delete', id);
 </script>
@@ -203,5 +243,15 @@ fieldset.input-yui-kit {
 
 :deep(fieldset.input-yui-kit .input-yui-kit__input) {
   padding: 4.5px 30px 4.5px 14px;
+}
+
+.coming-provider-selected-table__dropdown {
+  position: relative;
+  --width: 71px;
+  width: 100%;
+}
+
+:deep(.select-list-yui-kit__list) {
+  transform: translateX(-36px);
 }
 </style>

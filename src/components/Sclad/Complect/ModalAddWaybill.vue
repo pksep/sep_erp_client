@@ -1902,16 +1902,16 @@
       "
       :data-testid="`ModalAddWaybill-ControlButtons-ModalAddWaybill${state.selected_assembly?.id}`"
     />
-    <ModalComing
+    <ModalComingNew
       :parent-data="{
         parentId: state.ass.cbed_id,
         parentType: state.ass?.type_izd
       }"
       :kol-need="state.detalKolIzd"
-      :key="state.keyComing"
-      v-if="state.keyComing"
+      :open="state.isShowModalComing"
       :parametrs="state.parametrs"
       @unmount="unmountWaybill"
+      @unmount-close="unmountCloseModalComing"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalComing${state.detalKolIzd}`"
     />
     <ModalNeedShipmentsToSclad
@@ -1954,7 +1954,6 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import TableZag from '@/components/Metalloworking/TableZag.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
-import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing.vue';
 import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import ModalNeedShipmentsToSclad from '@/components/Sclad/ModalNeedShipmentsToSclad.vue';
 import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
@@ -1985,6 +1984,7 @@ import {
 import { useScladStore } from '@/stores/sclad';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalComingNew from '@/components/Sclad/ComingToSclad/ModalComingNew.vue';
 
 const stockOrderStore = useStockOrderStore();
 const companyStore = useCompanyStore();
@@ -2067,6 +2067,7 @@ const state = reactive({
   setToScladKits: false,
   isWatchCount: true,
   showZagParam: false,
+  isShowModalComing: false,
   allBuyer: computed(() => companyStore.allCompanies),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'completeSets', true)
@@ -2109,6 +2110,10 @@ watch(
     }
   }
 );
+
+const unmountCloseModalComing = (): void => {
+  state.isShowModalComing = false;
+};
 
 const unmountOperationPathMo = async metall => {
   if (metall?.id) {

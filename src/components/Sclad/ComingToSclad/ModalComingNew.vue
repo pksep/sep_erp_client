@@ -17,6 +17,8 @@
     </Transition>
 
     <ModalAddNewWaybill
+      :kol-need
+      :parent-data
       :open="state.isShowWaybill"
       :type="state.typeOpenedModal"
       @unmount-close="unmountCloseWaybill"

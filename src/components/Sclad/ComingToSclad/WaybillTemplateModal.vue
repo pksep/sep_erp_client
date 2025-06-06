@@ -95,7 +95,7 @@ const emit = defineEmits<IWaybillTamplateModalEmit>();
 const state = reactive<{
   description: string;
   lastWaybill: ModelWaybill | null;
-  documents: ModelDocuments;
+  documents: ModelDocuments[];
 }>({
   description: '',
   documents: [],

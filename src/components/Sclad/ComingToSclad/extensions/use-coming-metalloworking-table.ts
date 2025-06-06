@@ -2,7 +2,10 @@ import { IComing } from '@/components/Sclad/ComingToSclad/interfaces/interfaces'
 import { useMetalworkingStore } from '@/stores/metaloworking';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
-import { ModelMetaloworking, ParentType } from '@sep-erp-server/zod-shared';
+import {
+  ModelMetaloworkingComing,
+  ParentType
+} from '@sep-erp-server/zod-shared';
 import { storeToRefs } from 'pinia';
 import { reactive, watch } from 'vue';
 
@@ -87,7 +90,7 @@ const useComingMetalloworkingTable = (options?: IExtenstionOptions) => {
   };
 
   const getMetalloworkingComing = (
-    comming: ModelMetaloworking[]
+    comming: ModelMetaloworkingComing[]
   ): IComing[] => {
     const result: IComing[] = comming.map(metalloworking => {
       const isSelected: boolean = false;

@@ -1,5 +1,5 @@
 import { OrderToWayProviderEnum } from '@/components/Sclad/OrderToWay/enum';
-import { MonthEnum } from '@/utils/enums';
+import { MonthEnum, RecourcesEntityEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
   EntityTypes,
@@ -582,5 +582,11 @@ export default {
         complectation: 'Комплектация'
       }
     }
+  },
+  recources: {
+    [RecourcesEntityEnum.material]: 'Материал',
+    [RecourcesEntityEnum.instrument]: 'Инструмент',
+    [RecourcesEntityEnum.inventary]: 'Техника',
+    [RecourcesEntityEnum.equipment]: 'Обородование'
   }
 };

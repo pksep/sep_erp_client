@@ -113,7 +113,7 @@
                 <YBadges
                   class="coming-to-sclad-table__badges"
                   disabled
-                  :text="waybill.provider"
+                  :text="waybill.providerName"
                   :type="waybill.providerType"
                 />
               </YTableTd>
@@ -320,7 +320,7 @@ onMounted(() => {
 }
 
 .coming-to-sclad-table__td {
-  --td-vertical-padding: 11.5px;
+  --td-vertical-padding: 9.5px;
 }
 
 .coming-to-sclad-table__td_link {

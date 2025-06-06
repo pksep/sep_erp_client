@@ -1,12 +1,12 @@
 import {
   IComingProviderItemWithSelect,
   IProviderItem,
-  TProviderDirectionType,
-  TProviderEntityEnum
+  TProviderDirectionType
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
+import { RecourcesEntityEnum } from '@/utils/enums';
 
 import { IExtenstionOptions } from '@/utils/extensions/interface';
-import { ActionEntityTypes, ModelCompany } from '@sep-erp-server/zod-shared';
+import { ModelCompany, UnitsEnum } from '@sep-erp-server/zod-shared';
 
 import { computed, reactive, watch } from 'vue';
 
@@ -28,7 +28,7 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
     isScrolling: boolean;
     page: number;
     searchString: string;
-    typeEntity: TProviderEntityEnum;
+    typeEntity: RecourcesEntityEnum;
     typeDirection: TProviderDirectionType;
     selectedProvider: ModelCompany | null;
     arrTypeDirection: {
@@ -37,13 +37,13 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
     }[];
     arrTypeEntity: {
       label: string;
-      value: TProviderEntityEnum;
+      value: RecourcesEntityEnum;
     }[];
   }>({
     isScrolling: false,
     page: 0,
     searchString: '',
-    typeEntity: ActionEntityTypes.material,
+    typeEntity: RecourcesEntityEnum.material,
     typeDirection: 'all',
     selectedProvider: null,
     arrTypeDirection: [
@@ -67,19 +67,19 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
     arrTypeEntity: [
       {
         label: 'Материалы',
-        value: ActionEntityTypes.material
+        value: RecourcesEntityEnum.material
       },
       {
         label: 'Инструмент',
-        value: ActionEntityTypes.instrument
+        value: RecourcesEntityEnum.instrument
       },
       {
         label: 'Оборудование',
-        value: ActionEntityTypes.equipment
+        value: RecourcesEntityEnum.equipment
       },
       {
         label: 'Техника и инвентарь',
-        value: ActionEntityTypes.inventary
+        value: RecourcesEntityEnum.inventary
       }
     ]
   });
@@ -190,7 +190,7 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
    * Сбрасывает фильтров
    */
   const resetFilters = (): void => {
-    state.typeEntity = ActionEntityTypes.material;
+    state.typeEntity = RecourcesEntityEnum.material;
     state.typeDirection = 'all';
     state.selectedProvider = null;
     state.searchString = '';
@@ -207,8 +207,8 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
       name: 'Штурвал',
       note: 'Деревянный',
       sum: 0,
-      type: 'Инструмент',
-      unitType: 'Шт'
+      type: RecourcesEntityEnum.instrument,
+      unitType: UnitsEnum.pc
     },
     {
       id: 2,
@@ -216,8 +216,8 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
       name: 'Машина',
       note: 'Крутая',
       sum: 0,
-      type: 'Техника',
-      unitType: 'Шт'
+      type: RecourcesEntityEnum.inventary,
+      unitType: UnitsEnum.pc
     },
     {
       id: 3,
@@ -225,8 +225,8 @@ const useComingProviderTable = (options?: IExtenstionOptions) => {
       name: 'Камень',
       note: '',
       sum: 0,
-      type: 'Материал',
-      unitType: 'Шт'
+      type: RecourcesEntityEnum.material,
+      unitType: UnitsEnum.pc
     }
   ];
 
