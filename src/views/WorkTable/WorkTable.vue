@@ -17,7 +17,7 @@
               :key="operation"
               @click="openWorkerByOperation(operation)"
             >
-              {{ operation.name }} ({{ operation.couns_working }})
+              {{ operation.name }} ({{ operation.countWorking }})
             </Card>
           </div>
         </div>
