@@ -203,6 +203,7 @@ const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
     childrenByProductionTaskIds: filters.childrenByProductionTaskIds,
     searchStr: filters.searchStr,
     range: filters.range,
+    sortReadiness: filters.sortReadiness,
     typeOperationIds: filters.typeOperationIds
   };
 
