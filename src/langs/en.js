@@ -1,7 +1,9 @@
+import { OrderToWayProviderEnum } from '@/components/Sclad/OrderToWay/enum';
 import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
-  EnumRequisitesUserType
+  EnumRequisitesUserType,
+  StatusStockOrderEnum
 } from '@sep-erp-server/zod-shared';
 
 export default {
@@ -280,6 +282,60 @@ export default {
           buyer: 'Buyer'
         }
       }
+    }
+  },
+  orderToWay: {
+    table: {
+      headers: {
+        number: '№ Order',
+        dataCreate: 'creation date',
+        provider: 'Provider',
+        nameProveder: 'Name provider',
+        numberWaybillAndDate: '№ Waybill and date',
+        sum: 'Sum, rub'
+      },
+      search: {
+        placeholder: 'Search by order number, name or designation of entity'
+      },
+      body: {
+        names: {
+          metalloworking: 'Metallowirking',
+          assembly: 'Assembly'
+        },
+        providerType: {
+          [OrderToWayProviderEnum.metallowirking]: 'Metalloworking',
+          [OrderToWayProviderEnum.assembly]: 'Assembly',
+          [OrderToWayProviderEnum.company]: 'Company'
+        }
+      },
+      tooltip: {
+        table: {
+          headers: {
+            designation: 'Designation',
+            name: 'Name',
+            count: 'Count',
+            note: 'Note'
+          }
+        }
+      }
+    }
+  },
+  stockOrder: {
+    complectTable: {
+      headers: {
+        number: '№ order',
+        designation: 'Designation',
+        name: 'Name',
+        status: 'Status',
+        numberInOrder: 'Number in task',
+        numberDone: 'Number of done'
+      },
+      selectDiabled: 'This item is already archived'
+    },
+    status: {
+      [StatusStockOrderEnum.ready]: 'Ready',
+      [StatusStockOrderEnum.ordered]: 'Ordered',
+      [StatusStockOrderEnum.archive]: 'In archive'
     }
   },
   orderList: {

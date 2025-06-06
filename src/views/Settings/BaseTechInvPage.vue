@@ -175,6 +175,7 @@ import PaginationTableNew from '@/UI/PaginationTableNew.vue';
 import { IModalInventoryActionDto } from '@/components/Inventary/interfaces/interfaces';
 import ModalConfirm from '@/UI/ModalConfirm.vue';
 import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
+import { ActionsEnum } from '@/layouts/enums/enums';
 
 const inventaryStore = useInventaryStore();
 const authStore = useAuthStore();
@@ -218,46 +219,40 @@ const debounceSubtypeFetch = debounce(
 
 const unmount = async (res: IModalInventoryActionDto): Promise<void> => {
   if (res.type === TypeSubTypeEntities.type) {
-    if (res.action == 'edit')
+    if (res.action === ActionsEnum.update)
       await inventaryStore.updateNewTInventary({
         id: state.typeId,
         name: res.name
       });
-    if (res.action == 'create')
+    if (res.action === ActionsEnum.create)
       await inventaryStore.addNewTInventary({
         name: res.name
       });
   }
   if (res.type === TypeSubTypeEntities.subtype) {
-    if (res.action == 'create') {
+    if (res.action === ActionsEnum.create) {
       await inventaryStore.addNewPTInventary({
         name: res.name,
         inventary_type_id: state.typeId
       });
     }
-    if (res.action == 'edit')
+    if (res.action === ActionsEnum.update) {
       await inventaryStore.fetchUpdatePTInventary({
         id: state.subTypeId,
         name: res.name
       });
+
+      state.inventarySubtype = await inventaryStore.getOneInventarySubType(
+        state.subTypeId
+      );
+    }
   }
-
-  clearData();
-};
-
-const clearData = () => {
-  state.inventarySubtype = null;
-  state.inventaryType = null;
-  state.typeId = null;
-  state.subTypeId = null;
-  state.parametrs = null;
 };
 
 const unmountsModal = (): void => {
   state.showModalInventary = null;
   state.showModalInventary = false;
   state.isShowConfirm = false;
-  clearData();
 };
 
 const showConfirmRemove = (): void => {
@@ -292,7 +287,7 @@ const clickItem = async (parametrs: { id: number; type: string }) => {
 };
 
 const create = (inventary: TypeSubTypeEntities): void => {
-  const type = 'create';
+  const type = ActionsEnum.create;
   if (inventary === TypeSubTypeEntities.subtype) {
     if (!state.inventaryType) return;
     state.parametrs = { inventary, type, parent: state.inventaryType };
@@ -307,7 +302,7 @@ const create = (inventary: TypeSubTypeEntities): void => {
 const edit = (): void => {
   let inventary: TypeSubTypeEntities = TypeSubTypeEntities.type;
   if (state.subTypeId) inventary = TypeSubTypeEntities.subtype;
-  const type = 'edit';
+  const type = ActionsEnum.update;
 
   if (inventary === TypeSubTypeEntities.type) {
     if (!state.inventaryType) return;

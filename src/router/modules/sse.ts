@@ -21,7 +21,7 @@ export class RouterSseEvents {
   async getUsersForListener() {
     this.#users = this.#usersStore.getAllUsers({
       light: true,
-      checkedCaсhе: true
+      checkedCache: true
     });
   }
 

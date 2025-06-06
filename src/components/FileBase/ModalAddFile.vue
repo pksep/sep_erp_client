@@ -135,7 +135,7 @@
                     : 'Введите наименование'
                 "
                 v-model="state.arrItemsFile[index].NameDocument"
-                @update:modelValue="checkUniqueName(index)"
+                @update:model-value="checkUniqueName(index)"
                 required
                 :data-testid="`${props.dataTestid}-Input-FileName`"
               />

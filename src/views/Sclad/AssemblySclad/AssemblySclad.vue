@@ -328,6 +328,7 @@
                 data-testid="AssemblySclad-PrintTableBody-NameCell"
               >
                 {{ assemble?.cbed?.name || 'Нет наименования' }}
+                <DiscontinuedIcon v-if="assemble?.cbed?.discontinued" />
               </td>
               <td
                 class="center tooltip"
@@ -580,6 +581,7 @@ import { usePrintTable } from '@/extensions/use-print-table';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 import { handleScroll } from '@/utils/pagination';
 import AvaTable from '@/UI/AvaTable';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const authStore = useAuthStore();
 const assembleStore = useAssembleStore();

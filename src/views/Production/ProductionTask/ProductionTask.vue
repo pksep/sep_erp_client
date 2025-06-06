@@ -57,7 +57,7 @@
             @update-data="filterByProductionTask"
             :status="state.status"
             :show-status="true"
-            :style="'width: 100%; height: 500px;'"
+            :style="'width: 100%; height: 700px; overflow: scroll'"
             data-testid="ProductionTask-TaskTable"
           />
         </div>
@@ -116,7 +116,7 @@
         :key="state.keyModalProductionType"
         v-if="state.keyModalProductionType"
         @click="selectedProductionType"
-        :dataTestid="`ProductionTask-ModalSelectProductionType`"
+        :data-testid="`ProductionTask-ModalSelectProductionType`"
       />
     </div>
   </div>
@@ -313,7 +313,7 @@ const selectedProductionType = (type: StockOrderType) => {
 };
 
 onMounted(async () => {
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCache: false });
 });
 </script>
 

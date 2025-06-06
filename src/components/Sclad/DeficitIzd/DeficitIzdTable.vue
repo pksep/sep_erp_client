@@ -267,6 +267,7 @@
             data-testid="DeficitIzdTable-Row-Name-Link"
           >
             {{ product.name }}
+            <DiscontinuedIcon v-if="product.discontinued" />
           </span>
         </YTableTd>
 
@@ -324,7 +325,7 @@
           data-testid="DeficitIzdTable-Row-Status"
         >
           <YBadges
-            v-if="product.shipment.status"
+            v-if="product.shipment?.status"
             class="deficit-izd-table__badges"
             :type="product.statusColor"
             :text="product.status"
@@ -413,6 +414,7 @@ import {
 } from '@sep-erp-server/zod-shared';
 
 import { onMounted, reactive, watch } from 'vue';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 defineOptions({
   name: 'DeficitIzdTable'
@@ -554,8 +556,12 @@ const setProducts = (): void => {
       0;
     const popoverOptions = getPopoverOption(product);
 
-    const dateByUrgency = dateToFormat(product.shipment.date_by_urgency);
-    const datePlane = dateToFormat(product.shipment.date_shipments);
+    const dateByUrgency = product?.shipment?.date_by_urgency
+      ? dateToFormat(product.shipment.date_by_urgency)
+      : '-';
+    const datePlane = product?.shipment?.date_shipments
+      ? dateToFormat(product.shipment.date_shipments)
+      : '-';
 
     let statusColor: TProductDeficitStatus = 'red';
     let status = statusWorkingsDeficit.notOrder;
@@ -720,7 +726,7 @@ div.deficit-izd-table__search {
 }
 
 .deficit-izd-table__link {
-  color: var(--blue1);
+  color: var(--blue20);
   text-decoration: underline;
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;

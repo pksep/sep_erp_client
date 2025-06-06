@@ -9,4 +9,24 @@ export interface IOstatkiPCBDTableProps extends IDataTestidProp {
   keySearchText?: string;
   listDetalIdsProps?: number[];
   listCbedIdsProps?: number[];
+  entity?: {
+    id: number;
+    isActive: boolean;
+    isPassive?: boolean;
+  };
+}
+
+export interface IOstatkiPCBDTableEmits {
+  (e: 'dblclickItem', value: number): void;
+  (e: 'clickItem', value: any): void;
+  (e: 'clearItemData'): void;
+  (
+    e: 'paginationFetch',
+    value: {
+      page: number;
+      searchString: string;
+      listCbedIds: Array<any>;
+      listDetalIds: Array<any>;
+    }
+  ): Promise<void>;
 }

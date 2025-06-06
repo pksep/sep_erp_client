@@ -183,7 +183,7 @@ const state = reactive({
   lastFormData: null,
   documentsData: [],
   table_document_key: random(10, 999),
-  date_shipments_fakt: new Date().toLocaleDateString('ru-RU'),
+  date_shipments_fakt: new Date().toDateString(),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('issueShipments', 'changeEverything')
   )
