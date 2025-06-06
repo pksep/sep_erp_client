@@ -34,7 +34,7 @@
         <TableCbed
           @unmount_set_cbed="setCbed"
           @unmount_db_set_cbed="infoModalCbed"
-          :listCbed="state.oneProductListCbed"
+          :list-cbed="state.oneProductListCbed"
           data-testid="ModalBaseProductAll-TableCbed"
         />
         <p

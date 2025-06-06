@@ -24,13 +24,6 @@ const materialStore = useMaterialStore();
 
 const state = reactive({
   formData: null,
-  itemFiles: null,
-  showProvider: false,
-  arrFileGet: [],
-  isEditTypeSubtype: false,
-  idWithThisName: 0,
-  attention: false,
-  loader: false,
   obj: {
     name: '',
     deliveryTime: 0,
