@@ -197,7 +197,7 @@ export const useCbedStore = defineStore('cbed', {
     },
 
     async getOneCbEdBelongs(id) {
-      const res = await Req(`api/cbed/belongs/${id}/`);
+      const res = await Req(`api/cbed/belongs/${id}`);
       if (!res.ok) return false;
       const result = await res.json();
       return result;
