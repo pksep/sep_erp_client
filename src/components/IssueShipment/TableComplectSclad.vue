@@ -274,7 +274,7 @@
       v-if="state.selectShipments?.id"
       :open="state.showModalShipments"
       :id-shipments="state.selectShipments.id"
-      :shipment-sclad="props.shipment_sclad"
+      :shipment-sclad="props.shipmentSclad"
       @unmount-close="unmountCloseShipmentsModal"
       :data-testid="`TableComplectSclad-Modal-Shipments${state.selectShipments.id}`"
     />

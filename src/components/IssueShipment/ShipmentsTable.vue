@@ -619,7 +619,7 @@ watch([() => props.range?.start, () => props.range?.end], async () => {
 });
 
 watch(
-  () => props.is_print,
+  () => props.isPrint,
   val => {
     if (!val) return false;
     state.description_show = true;
@@ -654,7 +654,7 @@ watch(
 );
 
 watch(
-  () => props.buyer_id,
+  () => props.buyerId,
   async newValue => {
     state.loader = true;
     shipmentsStore.clearShipments();

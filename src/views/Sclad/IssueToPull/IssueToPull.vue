@@ -1,8 +1,6 @@
 <template>
-  <div>
-    <h3 data-testid="IssueToPull-Title-ShippingTasks">
-      Склад: Задачи на отгрузку
-    </h3>
+  <BasePage data-testid="IssueToPull">
+    <template #title> Склад: Задачи на отгрузку </template>
     <ShipmentsTableBlock
       data-testid="IssueToPull-ShipmentsTableBlock-ShippingTasks"
       :is-sclad="true"
@@ -10,34 +8,38 @@
       :is-show-kit-remnants="true"
       ref="shipmentsTableBlockRef"
       :is-print="state.isPrint"
-      @unmount_select_shipment="unmountSelectShipment"
+      @unmount-select-shipment="unmountSelectShipment"
     />
-    <div class="container__out-btn-control">
-      <div class="btn-control out-btn-control wh_70p">
-        <button
-          data-testid="IssueToPull-Button-Print"
-          class="btn-small"
-          @click="printPage"
-        >
-          Печать
-        </button>
-        <button
-          v-if="state.hasAcess"
-          data-testid="IssueToPull-Button-Ship-Complit"
-          class="btn-small"
-          @click="openShComplit"
-        >
-          Открыть отгрузки
-        </button>
-        <button
-          v-if="state.hasAcess"
-          data-testid="IssueToPull-Button-Ship"
-          class="btn-small btn-add"
-          @click="openShipment"
-        >
-          Отгрузить
-        </button>
-      </div>
+    <div class="action-btns" data-testid="IssueToPull-ActionsButtons">
+      <YButton
+        :disabled="!state.selectShipments?.id"
+        type="primary"
+        @click="openShComplit"
+        data-testid="IssueToPull-Button-Ship-Complit"
+      >
+        Открыть отгрузки
+      </YButton>
+
+      <YButton
+        v-if="state.hasAccess"
+        :disabled="!state.selectShipments?.id"
+        type="primary"
+        @click="openShipment"
+        data-testid="IssueToPull-Button-Ship"
+      >
+        Отгрузить
+      </YButton>
+
+      <YButton
+        type="primary"
+        @click="printPage"
+        data-testid="IssueToPull-Button-Print"
+      >
+        <template v-slot:left-icon>
+          <YIcon :width="16" :height="16" name="printer" />
+        </template>
+        Печать
+      </YButton>
     </div>
     <Loader data-testid="IssueToPull-Loader-Loading" v-if="state.loader" />
     <ModalShComlit
@@ -52,35 +54,34 @@
       :data-testid="`IssueToPull-ShipmentDetails-ModalShComlitList${state.selectShipments?.id}`"
       @close="state.showShComplitModal = false"
     />
-  </div>
+  </BasePage>
 </template>
 
 <script setup lang="ts">
-import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock';
 import { computed, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import { showMessage } from '@/utils';
-import { random } from 'lodash';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit';
 import ModalShComplitListNew from '@/components/Sclad/ModalShComplitListNew.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock.vue';
+import { ModelShipments } from '@sep-erp-server/zod-shared';
 
 const authStore = useAuthStore();
 const state = reactive({
   loader: false,
-  shipmentComplitKey: random(1, 999),
   selectShipments: null,
   isPrint: false,
   showShipmentModal: false,
   showShComplitModal: false,
-  hasAcess: computed(() =>
+  hasAccess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
   ),
   shipmentComplit: computed(() => shipmentsTableBlockRef.value?.shipmentComplit)
 });
 const shipmentsTableBlockRef = ref(null);
 
-const unmountSelectShipment = sh => {
-  state.selectShipments = sh;
+const unmountSelectShipment = (shipment: ModelShipments): void => {
+  state.selectShipments = shipment;
 };
 
 const printPage = () => {
@@ -89,49 +90,29 @@ const printPage = () => {
 };
 
 const openShComplit = () => {
-  if (!state.selectShipments || !state.selectShipments?.id)
-    return showMessage('', 'Для начала выберите задачу', 'w');
-
   state.showShComplitModal = true;
-  state.shipmentComplitKey = random(1, 999);
 };
 
 const openShipment = () => {
-  if (!state.selectShipments || !state.selectShipments.id)
-    return showMessage('', 'Для начала выберите задачу', 'w');
-
   state.showShipmentModal = true;
 };
 </script>
 
 <style scoped>
-.komplect_p {
-  margin: 0px;
-  display: flex;
-  justify-content: space-between;
-}
 .komplect_p span {
   border-bottom: 1px solid #d3d3d3;
   border-left: 1px solid #d3d3d3;
 }
-.komplect_td {
-  padding: 0px !important;
-}
-.kol {
-  width: 30px;
-  justify-content: center;
-  align-items: center;
+
+.action-btns {
+  margin-top: 10px;
   display: flex;
+  justify-content: end;
+  gap: 10px;
+  height: 40px;
 }
-.prod_name {
-  width: 100px;
-  height: fit-content;
-  text-align: start;
-}
-.scroll-table {
-  height: 90vh;
-  overflow-y: scroll;
-  direction: ltr;
-  width: 100%;
+
+:deep(.action-btns__btn svg) {
+  display: flex;
 }
 </style>

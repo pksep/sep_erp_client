@@ -62,11 +62,11 @@ export interface IShipmentsTableProps extends IDataTestidProp {
     start: string;
     end: string;
   } | null;
-  shipment_sclad?: any;
-  is_print?: boolean;
+  shipmentSclad?: any;
+  isPrint?: boolean;
   isShowKitRemnants?: boolean;
   shipmentStatus?: statusShipment[];
-  buyer_id?: number | null;
+  buyerId?: number | null;
   shipments?: ModelShipments[];
   inModal?: boolean;
   enableSelecting?: boolean;
@@ -75,7 +75,7 @@ export interface IShipmentsTableProps extends IDataTestidProp {
 
 export interface IShipmentsTableBlockProps extends IDataTestidProp {
   isSclad?: boolean;
-  is_print?: boolean;
+  isPrint?: boolean;
   isShowKitRemnants?: boolean;
   isShowPlus?: boolean;
   enableSelecting?: boolean;
@@ -87,7 +87,7 @@ export interface ISortStatusProps extends IDataTestidProp {
 
 export interface ITableComplectScladProps extends IDataTestidProp {
   shipmentsArr?: any[];
-  shipment_sclad?: boolean;
+  shipmentSclad?: boolean;
   is_print?: boolean;
 }
 

@@ -130,3 +130,12 @@ export interface ITableStockOrderItemsEmit {
   (e: 'unmount-select', ids: number[]): void;
   (e: 'unmount-search', value: string): void;
 }
+
+export interface ITableShipmentsList {
+  rowSpan?: number;
+  numberComplit?: string;
+  dateShipmentsFakt?: string;
+  numberOrder?: string;
+  kol?: number;
+  id?: number;
+}

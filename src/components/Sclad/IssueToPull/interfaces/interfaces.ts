@@ -1,4 +1,5 @@
 import type { IDataTestidProp } from '@/utils/types/types';
+import { IYModal } from '@/UI/interfaces/interfaces';
 
 export interface IModalShComlitProps extends IDataTestidProp {
   shipmentsId: number;
@@ -6,7 +7,7 @@ export interface IModalShComlitProps extends IDataTestidProp {
   selectedSh: any[];
 }
 
-export interface IModalShComlitUpdateProps extends IDataTestidProp {
+export interface IModalShComlitUpdateProps extends IDataTestidProp, IYModal {
   complit: any;
   dataTestid?: string;
 }
