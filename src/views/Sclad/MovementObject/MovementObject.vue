@@ -1,127 +1,125 @@
 <template>
-  <div data-testid="MovementObject-MovementObject-Container">
-    <h3 data-testid="MovementObject-MovementObject-Heading">
-      Движение Изделий, Сборок, Деталей
-    </h3>
-    <SelectObject
-      @unmount="unmount_select_object"
-      data-testid="MovementObject-MovementObject-SelectObject"
-    />
-    <div
-      class="range_block"
-      data-testid="MovementObject-MovementObject-RangeBlock"
-    >
-      <DatePicterRange
+  <BasePage data-testid="MovementObject" class="movement-object">
+    <template #title>
+      {{ $tt('views.movement.title') }}
+    </template>
+    <div class="movement-object__filters">
+      <SelectObject
+        @unmount="unmount_select_object"
+        data-testid="MovementObject-MovementObject-SelectObject"
+      />
+      <YCalendar
         data-testid="MovementObject-MovementObject-DatePicterRange"
-        @unmount="unmountDate"
+        is-range
+        class="movement-object__calendar"
+        @change="unmountDate"
       />
     </div>
-    <table
-      id="defizd_table"
-      v-if="state.movementObjectsHistory.length"
-      data-testid="MovementObject-MovementObject-Table"
-    >
-      <tbody
-        class="fixed_table_85"
-        data-testid="MovementObject-MovementObject-FixedTableBody"
+    <section class="movement-object__section">
+      <YTableNew
+        class="movement-object__table"
+        data-testid="MovementObject-MovementObject-Table"
       >
-        <tr data-testid="MovementObject-MovementObject-TableHeaderRow">
-          <th data-testid="MovementObject-MovementObject-TableHeaderNumber">
-            №
-          </th>
-          <th data-testid="MovementObject-MovementObject-TableHeaderDateTime">
-            Дата и время создания
-          </th>
-          <th data-testid="MovementObject-MovementObject-TableHeaderIncoming">
-            Приход
-          </th>
-          <th data-testid="MovementObject-MovementObject-TableHeaderOutgoing">
-            Расход
-          </th>
-          <th data-testid="MovementObject-MovementObject-TableHeaderBalance">
-            Остаток
-          </th>
-          <th data-testid="MovementObject-MovementObject-TableHeaderBase">
-            Основание
-          </th>
-        </tr>
-      </tbody>
-      <tbody data-testid="MovementObject-MovementObject-TableBody">
-        <tr
-          v-for="(hist, inx) of state.movementObjectsHistory"
-          :key="hist.id"
-          class="td-row"
-          :data-testid="`MovementObject-MovementObject-TableRow-${hist.id}`"
-        >
-          <td
-            class="center"
-            :data-testid="`MovementObject-MovementObject-TableCell-Number${hist.id}`"
+        <template #head>
+          <YHeadTableRowNew
+            data-testid="MovementObject-MovementObject-TableHeaderRow"
+            class="movement-object__table-row"
           >
-            {{ inx + 1 }}
-          </td>
-          <td
-            class="center"
-            :data-testid="`MovementObject-MovementObject-TableCell-CreationDate${hist.id}`"
+            <YTableTh
+              data-testid="MovementObject-MovementObject-TableHeaderNumber"
+              class="movement-object-table__th-number"
+            >
+              №
+            </YTableTh>
+            <template
+              v-for="item of state.movementTableItems.header"
+              :key="item.label"
+            >
+              <YTableTh
+                :class="`${transformToClasses(item.label, ['movement-object', 'table'])}`"
+                :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
+              >
+                {{ $tt(item.label) }}
+              </YTableTh>
+            </template>
+          </YHeadTableRowNew>
+        </template>
+        <template #body>
+          <YTableRowNew
+            v-for="(hist, inx) of state.movementObjectsHistory"
+            :key="hist.id"
+            :data-testid="`MovementObject-MovementObject-TableRow-${hist.id}`"
           >
-            {{ new Date(hist.createdAt).toLocaleString('ru-RU') }}
-          </td>
-          <!-- Дата и время создания -->
-          <td
-            :class="'center ' + (hist.coming ? 'href' : '')"
-            @click="openComing(hist)"
-            :data-testid="`MovementObject-MovementObject-TableCell-Incoming${hist.id}`"
-          >
-            {{ hist.coming || 0 }}
-          </td>
-          <!-- Приход -->
-          <td
-            class="center"
-            :data-testid="`MovementObject-MovementObject-TableCell-Outgoing${hist.id}`"
-          >
-            {{ hist.consumption || 0 }}
-          </td>
-          <!-- Расход -->
-          <td
-            class="center"
-            :data-testid="`MovementObject-MovementObject-TableCell-Balance${hist.id}`"
-          >
-            {{ hist.remainder || 0 }}
-          </td>
-          <!-- Остаток -->
-          <td
-            class="center"
-            :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
-          >
-            {{ hist.base }}
-          </td>
-          <!-- Основание -->
-        </tr>
-      </tbody>
-    </table>
-    <h3 data-testid="MovementObject-MovementObject-NoMovementHistory" v-else>
-      Истории движений не найдены
-    </h3>
+            <YTableTd
+              class="center"
+              :data-testid="`MovementObject-MovementObject-TableCell-Number${hist.id}`"
+            >
+              {{ inx + 1 }}
+            </YTableTd>
+            <YTableTd
+              class="center"
+              :data-testid="`MovementObject-MovementObject-TableCell-CreationDate${hist.id}`"
+            >
+              {{ new Date(hist.createdAt).toLocaleString('ru-RU') }}
+            </YTableTd>
+            <!-- Дата и время создания -->
+            <YTableTd
+              :class="'center ' + (hist.coming ? 'href' : '')"
+              @click="openComing(hist)"
+              :data-testid="`MovementObject-MovementObject-TableCell-Incoming${hist.id}`"
+            >
+              {{ hist.coming || 0 }}
+            </YTableTd>
+            <!-- Приход -->
+            <YTableTd
+              class="center"
+              :data-testid="`MovementObject-MovementObject-TableCell-Outgoing${hist.id}`"
+            >
+              {{ hist.consumption || 0 }}
+            </YTableTd>
+            <!-- Расход -->
+            <YTableTd
+              class="center"
+              :data-testid="`MovementObject-MovementObject-TableCell-Balance${hist.id}`"
+            >
+              {{ hist.remainder || 0 }}
+            </YTableTd>
+            <!-- Остаток -->
+            <YTableTd
+              class="center"
+              :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
+            >
+              {{ hist.base }}
+            </YTableTd>
+            <!-- Основание -->
+          </YTableRowNew>
+        </template>
+      </YTableNew>
+    </section>
     <ModalUpComing
       :key="state.key_up_coming"
       v-if="state.key_up_coming"
       :waybill_id="state.waybill_id"
       :data-testid="`MovementObject-MovementObject-ModalUpComing-UpComingModal${state.waybill_id}`"
     />
-    <Loader
+    <YLoader
       data-testid="MovementObject-MovementObject-Loader-Loading"
       v-if="state.loader"
     />
-  </div>
+  </BasePage>
 </template>
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import SelectObject from '@/UI/SelectObject';
-import DatePicterRange from '@/UI/DatePicterRange';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
 import { reactive, computed } from 'vue';
 import { useMovementObjectStore } from '@/stores/movement-object';
 import { getDateForRequest } from '@/utils/date/get-date-for-request';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import { movementTableItems } from './movements-items';
+import { transformToClasses } from '@/utils/translate';
+import { toPascalCase } from '@/utils';
 
 const movementObjectStore = useMovementObjectStore();
 const state = reactive({
@@ -134,7 +132,8 @@ const state = reactive({
   ),
   type: null,
   obj: null,
-  range: null
+  range: null,
+  movementTableItems
 });
 
 const unmountDate = async range => {
@@ -178,11 +177,43 @@ const openComing = hist => {
 </script>
 
 <style scoped>
-#defizd_table {
-  width: 700;
+.movement-object {
+  display: grid;
+  gap: 10px;
 }
-.range_block {
-  margin-top: 20px;
-  margin-bottom: 20px;
+.movement-object__filters {
+  display: flex;
+  gap: 10px;
+  margin-top: -10px;
+}
+
+.movement-object__section {
+  padding: 10px;
+  background-color: var(--white);
+}
+
+.movement-object__table {
+  height: calc(100vh - 235px);
+  & th {
+    height: 66px;
+  }
+  & th.movement-object-table__th-number {
+    width: 65px;
+  }
+  & th.movement-object-table__th-dateTime {
+    width: 300px;
+  }
+  & th.movement-object-table__th-incoming {
+    width: 125px;
+  }
+  & th.movement-object-table__th-outgoing {
+    width: 125px;
+  }
+  & th.movement-object-table__th-balance {
+    width: 125px;
+  }
+  & th.movement-object-table__th-base {
+    width: 100%;
+  }
 }
 </style>

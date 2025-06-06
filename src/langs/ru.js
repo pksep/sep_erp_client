@@ -19,7 +19,19 @@ export default {
       title: 'Остатки продукции, сборок и деталей',
       additionToTitle: 'на складе'
     },
+    movement: {
+      title: 'Движение продукции и компонентов'
+    },
     profile: 'Мой профиль'
+  },
+  movementObject: {
+    table: {
+      dateTime: 'Дата и время создания',
+      incoming: 'Приход',
+      outgoing: 'Расход',
+      balance: 'Остаток',
+      base: 'Основание'
+    }
   },
   tables: {
     product: {
