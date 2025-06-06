@@ -496,6 +496,13 @@ export const useCbedStore = defineStore('cbed', {
         return e;
       });
     },
+    setCbedById(id: number, entity): void {
+      const item = this._cbed.find(item => item.id === id);
+
+      if (item) {
+        Object.assign(item, entity);
+      }
+    },
     changeStatusDeficitCbed(status) {
       if (this._middleware_state.length < 1) {
         this._middleware_state = this._cbed;

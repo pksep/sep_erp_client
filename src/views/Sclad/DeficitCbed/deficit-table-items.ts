@@ -13,8 +13,7 @@ export const deficitTableItems: IDeficitTableItems = {
     { label: 'views.deficits.plannedDeliveryDate' },
     { label: 'views.deficits.deficit' },
     {
-      label: 'views.deficits.potentialStock',
-      full: 'views.deficits.potentialStockFull'
+      label: 'views.deficits.potentialStock'
     },
     { label: 'views.deficits.stock' },
     { label: 'views.deficits.status' },
