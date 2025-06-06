@@ -577,7 +577,7 @@
     />
     <ModalDescription
       :open="state.showDescription"
-      @close="state.showDescription = false"
+      @unmount-close="state.showDescription = false"
       :parametrs="state.description"
       :data-testid="`TableOperation-ModalDescription-${state.description}`"
     />

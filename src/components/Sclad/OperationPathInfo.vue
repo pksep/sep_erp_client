@@ -185,7 +185,7 @@
       :open="state.isShowDescription"
       :parametrs="state.description"
       :data-testid="`OperationPathInfo-Modal-Description${state.description.id}`"
-      @close="state.isShowDescription = false"
+      @unmount-close="state.isShowDescription = false"
     />
 
     <ModalMark

@@ -291,7 +291,7 @@
     />
     <ModalDescription
       :open="state.isShowdescription"
-      @unmount="unmount_description"
+      @unmount-close="unmount_description"
       :parametrs="state.description"
       :data-testid="`ComingToSclad-Modal-Description${state.key_description}`"
     />

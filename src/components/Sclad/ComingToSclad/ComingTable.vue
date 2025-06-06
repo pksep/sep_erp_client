@@ -114,6 +114,7 @@
           <YBadges
             :text="$t(`entityType.${coming.type}`)"
             type="contrast-blue"
+            disabled
           />
         </YTableTd>
 
@@ -194,14 +195,6 @@
           :id="state.selectedEntytId"
           @unmount="unmountCloseModal"
         />
-
-        <ModalKitsList
-          :assembly-id="state.selectedId"
-          :max-create-quantity="state.selectedMaxCreateKol"
-          :open="state.isShowKitsAssembled"
-          @unmount-close="unmountCloseModal"
-          @unmount-save="unmountSaveKits"
-        />
       </Teleport>
     </template>
   </YTableNew>
@@ -215,10 +208,8 @@ import {
   IComingTableProps,
   IComingTableEmit,
   IComingWithPopover,
-  IComing,
-  IKitAssemble
+  IComing
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
-import ModalKitsList from '@/components/Sclad/ComingToSclad/ModalKitsList.vue';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { showMessage } from '@/utils';
@@ -257,12 +248,10 @@ const state = reactive<{
   isShowDetal: boolean;
   isShowProduct: boolean;
   isShowCbed: boolean;
-  isShowKitsAssembled: boolean;
   selectedId: number | null;
   selectedEntytId: number | null;
   selectedType: EntityTypes;
   selectedIds: number[];
-  selectedMaxCreateKol: number;
   keyOrders: number;
 }>({
   comings: [],
@@ -275,9 +264,7 @@ const state = reactive<{
   selectedEntytId: null,
   keyOrders: null,
   selectedType: EntityTypes.detal,
-  selectedIds: [],
-  isShowKitsAssembled: false,
-  selectedMaxCreateKol: 0
+  selectedIds: []
 });
 
 const unmountSearch = (value: string): void => {
@@ -293,14 +280,6 @@ const unmountCloseModal = (): void => {
   state.selectedEntytId = null;
   state.isShowCbed = false;
   state.isShowProduct = false;
-  state.isShowKitsAssembled = false;
-};
-
-/**
- * Обрабатывает сохранение наборов сборки
- */
-const unmountSaveKits = (kits: IKitAssemble[]): void => {
-  console.log(kits);
 };
 
 watch(
@@ -347,9 +326,7 @@ const handleClickName = (coming: IComingWithPopover): void => {
  */
 const handleClickOnParish = (coming: IComing): void => {
   if (coming.maxCreateKol > 0) {
-    state.selectedId = coming.id;
-    state.selectedMaxCreateKol = coming.maxCreateKol;
-    state.isShowKitsAssembled = true;
+    emit('unmount-select-kits', coming.id);
   } else {
     showMessage('', 'У сборки нет кол-ва на приход', 'i');
   }
@@ -378,8 +355,6 @@ const handleChangeSelected = (
   if (coming.maxCreateKol) {
     coming.isSelected = isSelected;
     setAllSelected();
-
-    console.log(coming);
 
     const selectedComings = state.comings.filter(coming => coming.isSelected);
     emit('unmount-select', selectedComings);

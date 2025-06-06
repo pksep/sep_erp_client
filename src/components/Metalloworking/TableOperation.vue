@@ -795,7 +795,7 @@
     />
     <ModalDescription
       :open="state.openDescription"
-      @close="state.openDescription = false"
+      @unmount-close="state.openDescription = false"
       :parametrs="state.description"
       :data-testid="`TableOperation-ModalDescription`"
     />

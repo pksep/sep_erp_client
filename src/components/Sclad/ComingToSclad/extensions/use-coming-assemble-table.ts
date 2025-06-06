@@ -92,6 +92,10 @@ const useComingAssembleTable = (options?: IExtenstionOptions) => {
     return result;
   };
 
+  const resetFilter = (): void => {
+    state.searchString = '';
+  };
+
   return {
     state,
     fetchAssembleComing,
@@ -100,7 +104,8 @@ const useComingAssembleTable = (options?: IExtenstionOptions) => {
     clearPagination,
     getAssembleComing,
     getAssembles,
-    getAssemblesCount
+    getAssemblesCount,
+    resetFilter
   };
 };
 

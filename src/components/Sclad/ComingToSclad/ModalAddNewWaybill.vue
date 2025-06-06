@@ -11,11 +11,9 @@
     @unmount-description="unmountDescription"
     @unmount-documents="unmountDocuments"
   >
-    <template #title>Создать приход. {{ titleLable }}</template>
-
     <template #default>
       <div class="modal-add-new-waybill__main">
-        <p class="modal-add-new-waybill__provider-label">
+        <p v-if="!isProvider" class="modal-add-new-waybill__provider-label">
           <span class="modal-add-new-waybill__provider-title">
             Поставщик:
           </span>
@@ -25,6 +23,15 @@
           </span>
         </p>
 
+        <FilterSelect
+          v-else
+          class="modal-add-new-waybill__provider-filter"
+          title="Поставщик: "
+          :selected-label="stateProvider.selectedProvider?.name"
+          :is-open-modal="state.isShowProvidersModal"
+          @click="state.isShowProvidersModal = true"
+          @clear="unmountClearProvider"
+        />
         <div class="modal-add-new-waybill__table-wrapper">
           <ContrastBlock class="modal-add-new-waybill__block">
             <div class="modal-add-new-waybill__block-title">
@@ -40,38 +47,87 @@
               @unmount-scroll="callPagination"
               @unmount-search="unmountSearch"
               @unmount-select="unmountSelectComing"
+              @unmount-select-kits="unmountSelecteKits"
             />
-          </ContrastBlock>
 
-          <YButton
-            class="modal-add-new-waybill__button"
-            :disabled="!isDisabled"
-            @click="handleChoseComings"
-          >
-            <template #left-icon>
-              <YIcon
-                class="modal-add-new-waybill__icon"
-                name="plus16"
-                width="16"
-                height="16"
+            <template v-else>
+              <YSwitch
+                class="modal-add-new-waybill__switch"
+                :items="switchTypeDirectionItems"
+                @change="unmountSwitchTypeDirection"
+              />
+
+              <YSwitch
+                class="modal-add-new-waybill__switch"
+                :items="switchTypeEntityItems"
+                @change="unmountSwitchTypeEntity"
+              />
+
+              <ComingProviderTable
+                :items="state.allProviderItems"
+                :provider="stateProvider?.selectedProvider?.id"
+                :hide-ids="choosedIdsProviderItems"
+                class="modal-add-new-waybill__table"
+                @unmount-select="unmountSelectProbiveComing"
+                @unmount-scroll="callPagination"
               />
             </template>
+          </ContrastBlock>
 
-            <template #default> Добавить </template>
-          </YButton>
+          <div class="modal-add-new-waybill__actions-buttons">
+            <YButton
+              v-if="isProvider"
+              class="modal-add-new-waybill__button"
+              @click="handleAddedFromBase"
+            >
+              <template #left-icon>
+                <YIcon
+                  class="modal-add-new-waybill__icon"
+                  name="plus16"
+                  width="16"
+                  height="16"
+                />
+              </template>
+
+              <template #default> Добавить из базы </template>
+            </YButton>
+
+            <YButton
+              class="modal-add-new-waybill__button"
+              :disabled="!isDisabled"
+              @click="handleChoseComings"
+            >
+              <template #left-icon>
+                <YIcon
+                  class="modal-add-new-waybill__icon"
+                  name="plus16"
+                  width="16"
+                  height="16"
+                />
+              </template>
+
+              <template #default> Добавить </template>
+            </YButton>
+          </div>
         </div>
 
-        <div
-          v-if="state.choosedComing.length"
-          class="modal-add-new-waybill__block"
-        >
+        <div v-if="isExitsChoosedItems" class="modal-add-new-waybill__block">
           <div class="modal-add-new-waybill__block-title">
             Выбранные позиции
           </div>
 
           <ComingSelectedTable
+            v-if="!isProvider"
             :comings="state.choosedComing"
+            :type="props.type"
             class="modal-add-new-waybill__selected-table"
+            @unmount-delete="unmountDeleteChoosed"
+            @unmount-select-kits="unmountSelecteKits"
+          />
+
+          <ComingProviderSelectedTable
+            v-else
+            :comings="state.choosedProviderComing"
             @unmount-delete="unmountDeleteChoosed"
           />
         </div>
@@ -98,31 +154,55 @@
           Добавить
         </YButton>
       </div>
+
+      <ModalKitsList
+        :assembly-id="state.selectedAssembleId"
+        :max-create-quantity="state.selectedMaxCreateKol"
+        :open="state.isShowKitsAssembled"
+        @unmount-close="unmountCloseModal"
+        @unmount-save="unmountSaveKits"
+      />
+
+      <ModalListBuyer
+        v-if="state.isShowProvidersModal"
+        :default-buyer="stateProvider.selectedProvider"
+        :type-company="EnumCompanyType.provider"
+        @unmount="state.isShowProvidersModal = false"
+        @change="unmountChangeProvider"
+      />
     </template>
   </WaybillTemplateModal>
 </template>
 
 <script setup lang="ts">
+import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
+import ComingProviderSelectedTable from '@/components/Sclad/ComingToSclad/comingProviderSelectedTable.vue';
+import ComingProviderTable from '@/components/Sclad/ComingToSclad/ComingProviderTable.vue';
 import ComingSelectedTable from '@/components/Sclad/ComingToSclad/ComingSelectedTable.vue';
 import ComingTable from '@/components/Sclad/ComingToSclad/ComingTable.vue';
 import useComingAssembleTable from '@/components/Sclad/ComingToSclad/extensions/use-coming-assemble-table';
 import useComingMetalloworkingTable from '@/components/Sclad/ComingToSclad/extensions/use-coming-metalloworking-table';
+import useComingProviderTable from '@/components/Sclad/ComingToSclad/extensions/use-coming-provider-table';
 import {
   IComing,
+  IKitAssemble,
   IModalAddNewWaybillEmit,
-  IModalAddNewWaybillProps
+  IModalAddNewWaybillProps,
+  IProviderItem
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
+import ModalKitsList from '@/components/Sclad/ComingToSclad/ModalKitsList.vue';
 import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTemplateModal.vue';
+import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
 import { useWaybillsStore } from '@/stores/waybills';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
+import FilterSelect from '@/UI/FilterSelect.vue';
 import { showMessage } from '@/utils';
 import {
+  EnumCompanyType,
   IProductList,
-  ModelAssemble,
+  ModelCompany,
   ModelDocuments,
-  ModelMetaloworking,
-  ModelWaybill,
   PositionItemType,
   WaybilTypeComingEnums
 } from '@sep-erp-server/zod-shared';
@@ -141,7 +221,8 @@ const fetchDecorator = <T extends (...args: any[]) => Promise<any>>(
   return async (...args: Parameters<T>) => {
     try {
       state.loader = true;
-      return await calle(...args);
+      const result = await calle(...args);
+      return result;
     } finally {
       switch (props.type) {
         case WaybilTypeComingEnums.metal:
@@ -150,6 +231,13 @@ const fetchDecorator = <T extends (...args: any[]) => Promise<any>>(
 
         case WaybilTypeComingEnums.cbed:
           state.allComing = getAssembleComing(getAssembles.value);
+          break;
+
+        /**
+         * TODO при реализации бэка заменить моковые данные
+         */
+        case WaybilTypeComingEnums.provider:
+          state.allProviderItems = getMockProvider();
           break;
 
         default:
@@ -167,7 +255,8 @@ const {
   getMetalloworkingComing,
   clearPagination: clearPaginationMetalloworking,
   callPagination: callPaginationMetalloworking,
-  state: stateMetalloworking
+  state: stateMetalloworking,
+  resetFilter: resetMetalloworkinFilter
 } = useComingMetalloworkingTable({
   decorators: {
     fetch: fetchDecorator
@@ -180,26 +269,56 @@ const {
   clearPagination: clearPaginationAssemble,
   callPagination: callPaginationAssemble,
   getAssembles,
-  state: stateAssemble
+  state: stateAssemble,
+  resetFilter: resetAssembleFilter
 } = useComingAssembleTable({
   decorators: {
     fetch: fetchDecorator
   }
 });
 
+const {
+  state: stateProvider,
+  callPagination: callPaginationProvider,
+  fetchProviderItemsComing,
+  clearPagination: clearPaginationProvider,
+  getMockProvider,
+  unmountSwitchTypeDirection,
+  unmountSwitchTypeEntity,
+  switchTypeDirectionItems,
+  switchTypeEntityItems,
+  resetFilters: resetProviderFilters
+} = useComingProviderTable({
+  decorators: {
+    fetch: fetchDecorator
+  }
+});
+
 const authStore = useAuthStore();
+const assembleStore = useAssembleStore();
 const waybillStore = useWaybillsStore();
 
 const props = defineProps<IModalAddNewWaybillProps>();
 const emit = defineEmits<IModalAddNewWaybillEmit>();
 
 // блокировка кнопки добавления, прие отсутствие выбранных значений
-const isDisabled = computed<boolean>(() =>
-  Boolean(state.selectedComing.length)
+const isDisabled = computed<boolean>(
+  () =>
+    Boolean(state.selectedComing.length) ||
+    Boolean(state.selectedProviderComing.length)
+);
+
+const isExitsChoosedItems = computed<boolean>(
+  () =>
+    Boolean(state.choosedComing.length) ||
+    Boolean(state.choosedProviderComing.length)
 );
 
 const choosedIdsComing = computed<number[]>(() =>
   state.choosedComing.map(coming => coming.id)
+);
+const choosedIdsProviderItems = computed<number[]>(() =>
+  state.choosedProviderComing.map(coming => coming.id)
 );
 
 const hasAccess = computed(() =>
@@ -211,36 +330,44 @@ const hasAccess = computed(() =>
   )
 );
 
-// Заголовое модального окна
-const titleLable = computed(() => {
-  if (state.lastWaybill)
-    return `Накладная № ${state.lastWaybill.id} от ${new Date().toLocaleDateString('ru-RU')}`;
-
-  return '';
-});
+const isProvider = computed(
+  () => props.type === WaybilTypeComingEnums.provider
+);
 
 const state = reactive<{
   description: string;
   documents: ModelDocuments[];
   loader: boolean;
-  metalloworkingComing: ModelMetaloworking[];
-  assembleComing: ModelAssemble[];
+  // metalloworkingComing: ModelMetaloworking[];
+  // assembleComing: ModelAssemble[];
   allComing: IComing[];
   selectedComing: IComing[];
   choosedComing: IComing[];
+  allProviderItems: IProviderItem[];
+  selectedProviderComing: IProviderItem[];
+  choosedProviderComing: IProviderItem[];
   isSclad: boolean;
-  lastWaybill: ModelWaybill | null;
+  selectedAssembleId: number | null;
+  selectedMaxCreateKol: number;
+  isShowKitsAssembled: boolean;
+  isShowProvidersModal: boolean;
 }>({
   description: '',
   documents: [],
   loader: false,
-  metalloworkingComing: [],
+  // metalloworkingComing: [],
   allComing: [],
-  assembleComing: [],
+  allProviderItems: [],
+  // assembleComing: [],
   selectedComing: [],
   choosedComing: [],
   isSclad: false,
-  lastWaybill: null
+  selectedAssembleId: null,
+  selectedMaxCreateKol: 0,
+  isShowKitsAssembled: false,
+  isShowProvidersModal: false,
+  choosedProviderComing: [],
+  selectedProviderComing: []
 });
 
 const unmountClose = (): void => {
@@ -249,6 +376,13 @@ const unmountClose = (): void => {
 
 const unmountUnmounted = (): void => {
   emit('unmount-unmounted');
+};
+
+/**
+ * Обрабатывает закрытие модальных окон
+ */
+const unmountCloseModal = (): void => {
+  state.isShowKitsAssembled = false;
 };
 
 /**
@@ -271,6 +405,10 @@ const unmountSearch = (value: string): void => {
       stateAssemble.searchString = value;
       break;
 
+    case WaybilTypeComingEnums.provider:
+      stateProvider.searchString = value;
+      break;
+
     default:
       break;
   }
@@ -284,10 +422,31 @@ const unmountSelectComing = (comings: IComing[]): void => {
 };
 
 /**
+ * Обрабатывает выбор элементов
+ * @param comings
+ */
+const unmountSelectProbiveComing = (comings: IProviderItem[]): void => {
+  state.selectedProviderComing = comings;
+};
+
+/**
  * Удаляем продукты из зафиксированного списка
  */
 const unmountDeleteChoosed = (id: number): void => {
-  state.choosedComing = state.choosedComing.filter(coming => coming.id !== id);
+  switch (props.type) {
+    // удаляем из списка поставщиков компаний
+    case WaybilTypeComingEnums.provider:
+      state.choosedProviderComing = state.choosedProviderComing.filter(
+        coming => coming.id !== id
+      );
+      break;
+
+    default:
+      state.choosedComing = state.choosedComing.filter(
+        coming => coming.id !== id
+      );
+      break;
+  }
 };
 
 /**
@@ -304,21 +463,77 @@ const unmountDocuments = (documents: ModelDocuments[]): void => {
   state.documents = documents;
 };
 
+const unmountSelecteKits = (assembleId: number): void => {
+  const assemble = state.allComing.find(assemble => assemble.id === assembleId);
+  if (assemble) {
+    state.selectedMaxCreateKol = assemble.maxCreateKol;
+    state.selectedAssembleId = assembleId;
+    state.isShowKitsAssembled = true;
+  }
+};
+
 /**
- * Фиксируем выбранные элементы
+ * Обрабатывает сохранение наборов сборки
+ */
+const unmountSaveKits = (kits: IKitAssemble[]): void => {
+  if (state.selectedAssembleId) {
+    setKitsToAssemble(state.selectedAssembleId, kits);
+  }
+};
+
+/**
+ * Обрабатывает изменения поставщика
+ * @param provider
+ */
+const unmountChangeProvider = (provider: ModelCompany): void => {
+  stateProvider.selectedProvider = provider;
+};
+
+/**
+ * Обрабатывает очистку поставщика
+ */
+const unmountClearProvider = (): void => {
+  stateProvider.selectedProvider = null;
+};
+
+/**
+ * Фиксирует выбранные элементы
  */
 const handleChoseComings = (): void => {
-  state.selectedComing.forEach(coming => {
-    if (!state.choosedComing.some(choosed => choosed.id === coming.id))
-      state.choosedComing.push(coming);
-  });
+  switch (props.type) {
+    case WaybilTypeComingEnums.provider:
+      state.selectedProviderComing.forEach(coming => {
+        if (
+          !state.choosedProviderComing.some(choosed => choosed.id === coming.id)
+        )
+          state.choosedProviderComing.push(coming);
+      });
+      break;
+
+    default:
+      state.selectedComing.forEach(coming => {
+        if (!state.choosedComing.some(choosed => choosed.id === coming.id))
+          state.choosedComing.push(coming);
+      });
+      break;
+  }
+};
+
+/**
+ * Обрабатывает клик на добавление из базы для сущностей от поставщиков
+ */
+const handleAddedFromBase = (): void => {
+  showMessage('', 'Пока что не работает', 'i');
 };
 
 /**
  * Обрабатывает создания накладной
  */
 const handleCreateWaybill = async (): Promise<void> => {
-  if (!hasAccess.value) return;
+  if (!hasAccess.value) return showMessage('', 'Недостаточно прав', 'w');
+
+  if (props.type === WaybilTypeComingEnums.provider)
+    return showMessage('', 'Пока что данный функционал не работает', 'i');
 
   const documentsIds = state.documents.map(document => document.id);
 
@@ -341,6 +556,68 @@ const handleCreateWaybill = async (): Promise<void> => {
     showMessage('', 'Приход создан', 's');
     emit('unmount-create', res);
   }
+};
+
+/**
+ * Устанавливает комплекты для сборки по idю
+ * @param {number} id
+ * @param {IKitAssemble[]} kits если переданы, то подставлются данные значение, иначе подгружатся все комплекты
+ */
+const setKitsToAssemble = async (
+  id: number,
+  kits?: IKitAssemble[]
+): Promise<void> => {
+  // ищем нужную сборку
+  const currentComing = state.allComing.find(coming => coming.id === id);
+
+  if (!currentComing) return;
+
+  let kitsSelected = [];
+
+  // если переданны измененные комплекты, то устанавливаем их
+  if (kits) {
+    kitsSelected = kits.map(kit => ({
+      id: kit.id,
+      count_to_received: Number(kit.countToReceived)
+    }));
+    // если не переданы, то получаем все комплекты и устанавливаем их
+  } else {
+    const result = await assembleStore.fetchAssembleKitByAssId(id);
+
+    if (result === null) {
+      showMessage('', 'Такой сборки не существует', 'e');
+      return;
+    }
+
+    // отсекаем архивные комплекты
+    const sorted = result.filter(el => !el.ban);
+
+    kitsSelected = sorted.map(kit => ({
+      id: kit.id,
+      count_to_received: Number(kit.kolvo_collected)
+    }));
+  }
+
+  // Считаем новое количество на приход
+  const countParish = kitsSelected.reduce(
+    (acc, cur) => acc + Number(cur.count_to_received),
+    0
+  );
+
+  // Заменяем старый объект на новый для реактивности
+  Object.assign(currentComing, {
+    ...currentComing,
+    kitsSelected,
+    countParish
+  });
+
+  // заменяем также в таблице выбранных элементов
+  const choosedComing = state.choosedComing.find(coming => coming.id === id);
+  Object.assign(choosedComing, {
+    ...choosedComing,
+    kitsSelected,
+    countParish
+  });
 };
 
 /**
@@ -375,8 +652,6 @@ const getProductList = (data: IComing[] | any[]): IProductList[] =>
 const init = async (): Promise<void> => {
   state.isSclad = props.type !== WaybilTypeComingEnums.provider;
 
-  state.lastWaybill = await waybillStore.fetchGetLastWaybill();
-
   await loadData();
 };
 
@@ -389,6 +664,10 @@ const loadData = async (): Promise<void> => {
 
     case WaybilTypeComingEnums.cbed:
       await fetchAssembleComing();
+      break;
+
+    case WaybilTypeComingEnums.provider:
+      await fetchProviderItemsComing();
       break;
 
     default:
@@ -409,15 +688,32 @@ const callPagination = (event: Event): void => {
       callPaginationAssemble(event);
       break;
 
+    case WaybilTypeComingEnums.provider:
+      callPaginationProvider(event);
+      break;
+
     default:
       clearPagination();
       break;
   }
 };
 
+/**
+ * Сбрасывает фильтры у всех типов поставщиков
+ */
+const resetFilters = (): void => {
+  resetProviderFilters();
+  resetMetalloworkinFilter();
+  resetAssembleFilter();
+};
+
+/**
+ * Сбрасывает все подгруженные данные у всех типов поставщиков
+ */
 const clearPagination = (): void => {
   clearPaginationAssemble();
   clearPaginationMetalloworking();
+  clearPaginationProvider();
 };
 
 watch(
@@ -426,8 +722,12 @@ watch(
     if (props.open) {
       init();
     } else {
+      state.allComing = [];
       state.selectedComing = [];
+      state.selectedProviderComing = [];
       state.choosedComing = [];
+      state.choosedProviderComing = [];
+      resetFilters();
       clearPagination();
     }
   },
@@ -449,6 +749,10 @@ watch(
 
 .modal-add-new-waybill__main {
   gap: 15px;
+}
+
+.modal-add-new-waybill__provider-filter {
+  height: 44px;
 }
 
 .modal-add-new-waybill__provider-label {
@@ -483,13 +787,23 @@ watch(
   padding: 10.5px 8px;
 }
 
-:deep(button.modal-add-new-waybill__button span) {
+:deep(button.modal-add-new-waybill__button span),
+.modal-add-new-waybill__actions-buttons,
+.modal-add-new-waybill__buttons {
   display: flex;
 }
 
+.modal-add-new-waybill__actions-buttons {
+  justify-content: flex-end;
+  gap: 10px;
+}
+
 .modal-add-new-waybill__buttons {
-  display: flex;
   gap: 20px;
   justify-content: center;
+}
+
+.modal-add-new-waybill__switch {
+  align-self: flex-start;
 }
 </style>

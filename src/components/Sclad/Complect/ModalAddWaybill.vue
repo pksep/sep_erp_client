@@ -1862,7 +1862,7 @@
       :open="state.modalDescription"
       :parametrs="state.description"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalDescription`"
-      @close="state.modalDescription = false"
+      @unmount-close="state.modalDescription = false"
     />
     <ModalDetal
       v-if="state.parametrsDetal"

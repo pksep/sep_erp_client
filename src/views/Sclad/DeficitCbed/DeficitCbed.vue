@@ -452,7 +452,7 @@
       :open="state.showDescriptionModal"
       :parametrs="state.description"
       :data-testid="`DeficitCbed-DescriptionModal`"
-      @close="state.showDescriptionModal = false"
+      @unmount-close="state.showDescriptionModal = false"
     />
     <ModalNormTimeOperation
       v-if="state.showNormTimeOperation"

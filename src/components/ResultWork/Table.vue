@@ -391,9 +391,8 @@
       Печать
     </YButton>
     <ModalDescription
-      v-if="state.openModal"
-      @close="state.openModal = false"
-      :open-modal="state.openModal"
+      @unmount-close="state.openModal = false"
+      :open="state.openModal"
       :parametrs="state.description"
       :data-testid="`ResultWork-ModalDescription`"
     />

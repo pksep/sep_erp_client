@@ -464,7 +464,7 @@
         :open="state.modalDescription"
         :parametrs="state.description"
         :data-testid="`TableComplect-TableComplect-ModalDescription`"
-        @close="state.modalDescription = false"
+        @unmount-close="state.modalDescription = false"
       />
       <ModalCbed
         :id="state.parametrs_cbed"

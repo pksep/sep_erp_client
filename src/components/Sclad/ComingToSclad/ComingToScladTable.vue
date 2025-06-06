@@ -139,9 +139,8 @@
       </template>
 
       <ModalDescription
-        :key="state.keyDescription"
-        :open-modal="state.isShowDescrtiptionModal"
-        @unmount="unmountCloseDescription"
+        :open="state.isShowDescrtiptionModal"
+        @unmount-close="unmountCloseDescription"
         :parametrs="state.description"
         :data-testid="`ComingToSclad-Modal-Description${state.keyDescription}`"
       />

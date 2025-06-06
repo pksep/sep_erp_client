@@ -539,7 +539,7 @@
     />
     <ModalDescription
       :open="state.showDescriptionModal"
-      @close="state.showDescriptionModal = false"
+      @unmount-close="state.showDescriptionModal = false"
       :parametrs="state.description"
       :data-testid="`DeficitDetal-ModalDescription`"
     />

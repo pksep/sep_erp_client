@@ -365,7 +365,7 @@
       :open="state.showDescriptionModal"
       :data-testid="`TableMaterial-ModalDescription`"
       :parametrs="state.description"
-      @close="state.showDescriptionModal = false"
+      @unmount-close="state.showDescriptionModal = false"
     />
     <Loader
       v-if="state.loader"

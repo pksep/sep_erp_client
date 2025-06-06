@@ -467,7 +467,7 @@
     <ModalDescription
       :open="state.showDescription"
       :parametrs="state.description"
-      @close="state.showDescription = false"
+      @unmount-close="state.showDescription = false"
       :data-testid="`ComplectKit-Modal-Description`"
     />
     <ModalCbed

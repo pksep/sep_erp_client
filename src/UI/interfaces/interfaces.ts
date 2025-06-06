@@ -101,6 +101,8 @@ export interface IModalDescriptionProps extends IDataTestidProp, IYModal {
   parametrs?: string;
 }
 
+export interface IModalDescriptionEmit extends IYModalEmit {}
+
 export interface IModalPromptMiniProps extends IDataTestidProp {
   text: string;
 }

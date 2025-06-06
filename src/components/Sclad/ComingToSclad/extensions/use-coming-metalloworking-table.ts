@@ -103,6 +103,10 @@ const useComingMetalloworkingTable = (options?: IExtenstionOptions) => {
     return result;
   };
 
+  const resetFilter = (): void => {
+    state.searchString = '';
+  };
+
   return {
     state,
     fetchMetaloworkingComing,
@@ -111,7 +115,8 @@ const useComingMetalloworkingTable = (options?: IExtenstionOptions) => {
     clearPagination,
     getMetalloworkingComing,
     getMetaloworkings,
-    getMetaloworkingsCount
+    getMetaloworkingsCount,
+    resetFilter
   };
 };
 

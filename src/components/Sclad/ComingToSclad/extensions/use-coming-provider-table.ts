@@ -1,0 +1,247 @@
+import {
+  IComingProviderItemWithSelect,
+  IProviderItem,
+  TProviderDirectionType,
+  TProviderEntityEnum
+} from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
+
+import { IExtenstionOptions } from '@/utils/extensions/interface';
+import { ActionEntityTypes, ModelCompany } from '@sep-erp-server/zod-shared';
+
+import { computed, reactive, watch } from 'vue';
+
+/**
+ * Функция для обработки поведения таблиц прихода от поставщиков
+ * @param options
+ * @returns
+ */
+const useComingProviderTable = (options?: IExtenstionOptions) => {
+  const switchTypeDirectionItems = computed(() =>
+    state.arrTypeDirection.map(item => item.label)
+  );
+
+  const switchTypeEntityItems = computed(() =>
+    state.arrTypeEntity.map(item => item.label)
+  );
+
+  const state = reactive<{
+    isScrolling: boolean;
+    page: number;
+    searchString: string;
+    typeEntity: TProviderEntityEnum;
+    typeDirection: TProviderDirectionType;
+    selectedProvider: ModelCompany | null;
+    arrTypeDirection: {
+      label: string;
+      value: TProviderDirectionType;
+    }[];
+    arrTypeEntity: {
+      label: string;
+      value: TProviderEntityEnum;
+    }[];
+  }>({
+    isScrolling: false,
+    page: 0,
+    searchString: '',
+    typeEntity: ActionEntityTypes.material,
+    typeDirection: 'all',
+    selectedProvider: null,
+    arrTypeDirection: [
+      {
+        label: 'Все',
+        value: 'all'
+      },
+      {
+        label: 'Материалы для деталей',
+        value: 'forDetal'
+      },
+      {
+        label: 'Покупные детали',
+        value: 'buying'
+      },
+      {
+        label: 'Расходные материалы',
+        value: 'consumables'
+      }
+    ],
+    arrTypeEntity: [
+      {
+        label: 'Материалы',
+        value: ActionEntityTypes.material
+      },
+      {
+        label: 'Инструмент',
+        value: ActionEntityTypes.instrument
+      },
+      {
+        label: 'Оборудование',
+        value: ActionEntityTypes.equipment
+      },
+      {
+        label: 'Техника и инвентарь',
+        value: ActionEntityTypes.inventary
+      }
+    ]
+  });
+
+  watch([() => state.searchString, () => state.typeDirection], async () => {
+    clearPagination();
+    await fetchProviderItemsComing();
+  });
+
+  const fetchProviderItemsComing = async (): Promise<IProviderItem[]> => {
+    const func = async (): Promise<IProviderItem[]> => {
+      return getMockProvider();
+    };
+
+    if (options?.decorators?.fetch) {
+      const res = await options.decorators.fetch(func)();
+
+      return res;
+    }
+
+    return await func();
+  };
+
+  const paginationFetch = async (): Promise<void> => {
+    state.page++;
+    await fetchProviderItemsComing();
+  };
+
+  /**
+   * Обрабатывает подгрузку данны с помощью пагинации
+   * TODO расскоментить при реализации бэка
+   * @param event
+   */
+  const callPagination = (event: Event): void => {
+    // handleScroll({
+    //   event,
+    //   fetchFunction: paginationFetch,
+    //   filesCount: ___.value,
+    //   allFilesLength: ___.value.length,
+    //   state: state,
+    //   scrollElement: '.coming-table .scroll-wrapper__slot',
+    //   doc: document
+    // });
+  };
+
+  const clearPagination = (): void => {
+    const func = () => {
+      state.page = 0;
+      // TODO Добавить очистку при реализации бэка
+      // .clearAssemble();
+    };
+
+    // если передан декоратор, то оборачиваем функию запрос в нее
+    // в основном для сброса других данных
+    if (options?.decorators?.clearPagination) {
+      return options?.decorators?.clearPagination(func)();
+    }
+
+    return func();
+  };
+
+  const getProviderItemsComing = (
+    items: IProviderItem[]
+  ): IComingProviderItemWithSelect[] => {
+    const result: IComingProviderItemWithSelect[] = items.map(item => ({
+      ...item,
+      isSelected: false
+    }));
+
+    return result;
+  };
+
+  /**
+   * Обрабатывает изменение типа предназначения используемой сущности из компонента  YSwitch
+   * @param choosed
+   */
+  const unmountSwitchTypeDirection = (choosed: {
+    index: number;
+    value: string;
+  }): void => {
+    const type = state.arrTypeDirection.find(
+      type => type.label === choosed.value
+    );
+
+    if (type) {
+      state.typeDirection = type.value;
+    }
+  };
+
+  /**
+   * Обрабатывает изменение типа использумой сущности из компонента  YSwitch
+   * @param choosed
+   */
+  const unmountSwitchTypeEntity = (choosed: {
+    index: number;
+    value: string;
+  }): void => {
+    const type = state.arrTypeEntity.find(type => type.label === choosed.value);
+
+    if (type) {
+      state.typeEntity = type.value;
+    }
+  };
+
+  /**
+   * Сбрасывает фильтров
+   */
+  const resetFilters = (): void => {
+    state.typeEntity = ActionEntityTypes.material;
+    state.typeDirection = 'all';
+    state.selectedProvider = null;
+    state.searchString = '';
+  };
+
+  /**
+   * Моковые данные
+   * TODO удалить при реализации бэка
+   */
+  const getMockProvider = (): IProviderItem[] => [
+    {
+      id: 0,
+      countParish: 1,
+      name: 'Штурвал',
+      note: 'Деревянный',
+      sum: 0,
+      type: 'Инструмент',
+      unitType: 'Шт'
+    },
+    {
+      id: 2,
+      countParish: 4,
+      name: 'Машина',
+      note: 'Крутая',
+      sum: 0,
+      type: 'Техника',
+      unitType: 'Шт'
+    },
+    {
+      id: 3,
+      countParish: 1,
+      name: 'Камень',
+      note: '',
+      sum: 0,
+      type: 'Материал',
+      unitType: 'Шт'
+    }
+  ];
+
+  return {
+    state,
+    fetchProviderItemsComing,
+    callPagination,
+    paginationFetch,
+    clearPagination,
+    getProviderItemsComing,
+    getMockProvider,
+    unmountSwitchTypeDirection,
+    unmountSwitchTypeEntity,
+    switchTypeDirectionItems,
+    switchTypeEntityItems,
+    resetFilters
+  };
+};
+
+export default useComingProviderTable;

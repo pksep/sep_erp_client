@@ -351,7 +351,7 @@
       :open="state.showDescriptionModal"
       :parametrs="state.description"
       :data-testid="`TableKomplect-ModalDescription`"
-      @close="state.showDescriptionModal = false"
+      @unmount-close="state.showDescriptionModal = false"
     />
     <ModalOpenFile
       :parametrs="state.itemFiles"

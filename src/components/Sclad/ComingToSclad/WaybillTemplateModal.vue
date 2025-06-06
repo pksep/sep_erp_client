@@ -6,7 +6,9 @@
     @unmount-unmounted="unmountUnmounted"
     @unmount-end-animation="unmountEndAnimation"
   >
-    <template v-if="$slots['title']" #title> <slot name="title" /> </template>
+    <template #title>
+      <slot name="title"> Создать приход. {{ titleLable }} </slot>
+    </template>
 
     <template #default>
       <div
@@ -60,18 +62,29 @@ import {
   IWaybillTamplateModalEmit,
   IWaybillTemplateModalProps
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
+import { useWaybillsStore } from '@/stores/waybills';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
 import ModalRight from '@/UI/ModalRight.vue';
-import { ModelDocuments } from '@sep-erp-server/zod-shared';
+import { ModelDocuments, ModelWaybill } from '@sep-erp-server/zod-shared';
 import { computed, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'WaybillTemplateModal'
 });
 
+const waybillStore = useWaybillsStore();
+
 const placeholder = computed(() =>
   props.isEdit ? 'Введите описание/примечание' : 'Отсутствует'
 );
+
+// Заголовое модального окна
+const titleLable = computed(() => {
+  if (state.lastWaybill)
+    return `Накладная № ${state.lastWaybill.id} от ${new Date().toLocaleDateString('ru-RU')}`;
+
+  return '';
+});
 
 const props = withDefaults(defineProps<IWaybillTemplateModalProps>(), {
   isEdit: false
@@ -81,10 +94,12 @@ const emit = defineEmits<IWaybillTamplateModalEmit>();
 
 const state = reactive<{
   description: string;
+  lastWaybill: ModelWaybill | null;
   documents: ModelDocuments;
 }>({
   description: '',
-  documents: []
+  documents: [],
+  lastWaybill: null
 });
 
 const unmountClose = (): void => {
@@ -109,10 +124,12 @@ watch(
 
 watch(
   () => props.open,
-  () => {
+  async () => {
     if (props.open) {
-      (state.description = props.description),
-        (state.documents = props.documents);
+      state.description = props.description;
+      state.documents = props.documents;
+
+      state.lastWaybill = await waybillStore.fetchGetLastWaybill();
     }
   },
   {

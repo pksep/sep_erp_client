@@ -1,5 +1,6 @@
 import { GetMetaloworkingComingDto } from '@/stores/dto/metalloworking/metaloworking-coming.dto';
 import type {
+  ActionEntityTypes,
   IProductList,
   ModelAssembleKit,
   ModelDocuments,
@@ -160,12 +161,61 @@ export interface IComingTableProps {
 
 export interface IComingTableEmit extends ITableEmit {
   (e: 'unmount-select', coming: IComing[]): void;
+  (e: 'unmount-select-kits', id: number): void;
 }
 
 export interface IComingSelectedTableProps {
   comings: IComing[];
+  type: WaybilTypeComingEnums;
 }
 
 export interface IComingSelectedTableEmit extends ITableEmit {
+  (e: 'unmount-delete', id: number): void;
+  (e: 'unmount-select-kits', assembleId: number): void;
+}
+
+// table provider
+
+// TODO при разработке бэка поменять на extends ModelProvider
+export interface IProviderItem {
+  id: number;
+  name: string;
+  unitType: string;
+  countParish: number;
+  sum: number;
+  note: string;
+  type: 'Материал' | 'Инструмент' | 'Техника';
+}
+
+export type TProviderEntityEnum =
+  | ActionEntityTypes.material
+  | ActionEntityTypes.instrument
+  | ActionEntityTypes.equipment
+  | ActionEntityTypes.inventary;
+
+export type TProviderDirectionType =
+  | 'all'
+  | 'forDetal'
+  | 'buying'
+  | 'consumables';
+
+export interface IComingProviderItemWithSelect extends IProviderItem {
+  isSelected: boolean;
+}
+
+export interface IComingProviderTableProps {
+  items: IProviderItem[];
+  hideIds?: number[];
+  provider?: number | null;
+}
+
+export interface IComingProviderTableEmit extends ITableEmit {
+  (e: 'unmount-select', coming: IProviderItem[]): void;
+}
+export interface IComingProviderSelectedTableProps {
+  comings: IProviderItem[];
+}
+
+export interface IComingProviderSelectedTableEmit extends ITableEmit {
   (e: 'unmount-delete', id: number): void;
 }

@@ -115,60 +115,18 @@ const unmountClose = () => {
  * Обрабатывает действией сохранить в модальном окне
  */
 const unmountSave = (): void => {
-  emits('unmount-save', state.selectKits);
-  emits('unmount-close');
-};
-
-const toggleKits = (item: IKitAssemble, e): void => {
-  const findKit = state.selectKits.find(el => el.id === item.id);
-  if (findKit) {
-    findKit.countToReceived = 0;
-    state.selectKits = state.selectKits.filter(el => el.id !== item.id);
-    if (e.classList) e.classList.toggle('checkbox_block_select');
+  if (state.selectKits.length !== 0) {
+    emits('unmount-save', state.selectKits);
+    emits('unmount-close');
   } else {
-    if (leftByMax.value < 1) return;
-    if (e.classList) e.classList.toggle('checkbox_block_select');
-
-    const kol = moreMinusNum(item.kolvo_collected);
-
-    const maxByRelative =
-      props.maxCreateQuantity < kol ? props.maxCreateQuantity : kol;
-
-    item.countToReceived = maxByRelative;
-    if (leftByMax.value < 0) item.countToReceived -= Math.abs(leftByMax.value);
-    state.selectKits.push(item);
+    showMessage('', 'Нельзя отправлять пустую комплектацию', 'w');
   }
-};
-
-const push = (): void => {
-  emits('unmount-save', state.selectKits);
-  exit();
 };
 
 const exit = (message = ''): void => {
   state.loader = false;
   showMessage('', message, 'i');
-};
-
-const isDisabled = kit =>
-  state.selectKits.find(el => el.id === kit.id) ? false : true;
-
-const changeCountToReceived = (
-  event: Event,
-  maxKolvo: number,
-  item: IKitAssemble
-): void => {
-  const target = event.target as HTMLInputElement;
-  const newVal = Number(target.value);
-  const maxByRelative =
-    props.maxCreateQuantity < maxKolvo ? props.maxCreateQuantity : maxKolvo;
-
-  if (maxByRelative < newVal || !newVal || newVal <= 0) {
-    target.value = item.countToReceived.toString();
-  } else {
-    item.countToReceived = newVal;
-    if (leftByMax.value <= 0) item.countToReceived -= Math.abs(leftByMax.value);
-  }
+  unmountClose();
 };
 
 /**

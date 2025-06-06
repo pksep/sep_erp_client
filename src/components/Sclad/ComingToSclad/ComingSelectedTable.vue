@@ -53,7 +53,23 @@
         </YTableTd>
 
         <YTableTd
+          v-if="isMetalloworking"
           class="coming-selected-table__td coming-selected-table__td_center"
+        >
+          <YInputNumber
+            class="coming-selected-table__input minor"
+            size="small"
+            :max="coming.maxCreateKol"
+            :min="coming.maxCreateKol ? 1 : 0"
+            v-model="coming.countParish"
+            @click.stop
+          />
+        </YTableTd>
+
+        <YTableTd
+          v-if="isCbed"
+          class="coming-selected-table__td coming-selected-table__td_center coming-selected-table__td_link"
+          @click="unmountSelectKits(coming.id)"
         >
           {{ coming.countParish }}
         </YTableTd>
@@ -91,22 +107,29 @@ import {
   IComingSelectedTableEmit,
   IComingSelectedTableProps
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
-import { compareShipmentWorkingDate } from '@sep-erp-server/zod-shared';
+import {
+  compareShipmentWorkingDate,
+  WaybilTypeComingEnums
+} from '@sep-erp-server/zod-shared';
+import { computed } from 'vue';
 
 defineOptions({
   name: 'ComingSelectedTable'
 });
 
-defineProps<IComingSelectedTableProps>();
+const isCbed = computed(() => props.type === WaybilTypeComingEnums.cbed);
+const isMetalloworking = computed(
+  () => props.type === WaybilTypeComingEnums.metal
+);
+
+const props = defineProps<IComingSelectedTableProps>();
 const emit = defineEmits<IComingSelectedTableEmit>();
 
 const unmountDelete = (id: number): void => emit('unmount-delete', id);
+const unmountSelectKits = (id: number): void => emit('unmount-select-kits', id);
 </script>
 
 <style scoped>
-.coming-selected-table {
-}
-
 th.coming-selected-table__th {
   --th-horizontal-padding: 2px;
   line-height: 100%;
@@ -134,15 +157,20 @@ th.coming-selected-table__th {
   width: 50px;
 }
 
-.coming-selected-table__row {
-}
-
 .coming-selected-table__td {
   --td-vertical-padding: 7px;
 }
 
 .coming-selected-table__td_center {
   text-align: center;
+}
+
+.coming-selected-table__td_link {
+  color: var(--blue1);
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .coming-selected-table__wrapper {
@@ -152,5 +180,9 @@ th.coming-selected-table__th {
 
 .coming-selected-table__icon {
   color: var(--red5);
+}
+
+.coming-selected-table__input {
+  width: 100%;
 }
 </style>

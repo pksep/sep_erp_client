@@ -466,7 +466,7 @@
       <ModalDescription
         :open="state.showDescriptionModal"
         :parametrs="state.description"
-        @close="state.showDescriptionModal = false"
+        @unmount-close="state.showDescriptionModal = false"
         :data-testid="`${props.dataTestid}-ModalDescription`"
       />
       <ModalOpenFile
