@@ -4,10 +4,7 @@
       {{ $tt('views.movement.title') }}
     </template>
     <div class="movement-object__filters">
-      <SelectObject
-        @unmount="unmount_select_object"
-        data-testid="MovementObject-MovementObject-SelectObject"
-      />
+      <ParentFilter data-testid="MovementObject-ParentFilter" />
       <YCalendar
         data-testid="MovementObject-MovementObject-DatePicterRange"
         is-range
@@ -111,8 +108,8 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
-import SelectObject from '@/UI/SelectObject';
 import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
+import ParentFilter from '@/UI/ParentFilter.vue';
 import { reactive, computed } from 'vue';
 import { useMovementObjectStore } from '@/stores/movement-object';
 import { getDateForRequest } from '@/utils/date/get-date-for-request';
@@ -143,6 +140,7 @@ const unmountDate = async range => {
   }
 };
 
+/*
 const unmount_select_object = async data => {
   if (!data) return false;
   const { select_type, obj } = data;
@@ -150,6 +148,7 @@ const unmount_select_object = async data => {
   state.obj = obj;
   await fetchHistory();
 };
+*/
 
 const fetchHistory = async () => {
   if (!state.obj) return;

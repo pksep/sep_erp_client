@@ -307,6 +307,22 @@ export default {
       inKits: 'В наборах'
     }
   },
+  parentFilter: {
+    buttons: {
+      chooseObject: 'Выбрать обьект',
+      clear: 'Сбросить'
+    },
+    description: 'Ничего не выбрано. Нажмите «Выбрать объект», чтобы добавить.',
+    table: {
+      name: 'Наименование',
+      designation: 'Обозначение',
+      rowTitle: {
+        product: 'Изделие',
+        cbed: 'Сборка',
+        detal: 'Деталь'
+      }
+    }
+  },
   orderFilter: {
     title: 'Фильтр по заказу',
     chips: {
