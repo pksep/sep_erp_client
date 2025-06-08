@@ -181,9 +181,13 @@ const openComing = hist => {
   gap: 10px;
 }
 .movement-object__filters {
-  display: flex;
+  display: grid;
+  grid-template-columns: 400px 1fr;
   gap: 10px;
   margin-top: -10px;
+  & :deep(.select-list-yui-kit) {
+    --width: 400px;
+  }
 }
 
 .movement-object__section {

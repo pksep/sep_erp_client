@@ -1,5 +1,10 @@
 <template>
-  <YSelectList class="parent-filter" :data-testid="`${props.dataTestid}`">
+  <YSelectList
+    class="parent-filter"
+    :data-testid="`${props.dataTestid}`"
+    :is-opened="state.isParentFilterOpened"
+    @change="val => (state.isParentFilterOpened = val)"
+  >
     <template #header>
       <YButton
         :data-testid="`${props.dataTestid}-Button-Choose`"
@@ -19,29 +24,42 @@
       </YButton>
       <YIcon
         v-if="state.isParentFilterOpened"
+        class="parent-filter__close-icon"
         name="chevron-up"
         :data-testid="`${props.dataTestid}-ArrowUp`"
       />
       <YIcon
         name="chevron-down"
+        class="parent-filter__close-icon"
         v-if="!state.isParentFilterOpened"
         :data-testid="`${props.dataTestid}-ArrowDown`"
       />
     </template>
     <template #options>
-      <span :data-testid="`${props.dataTestid}-Empty`">
-        * {{ $tt('parentFilter.description') }}
-      </span>
-      <table :data-testid="`${props.dataTestid}-Table`">
+      <hr class="parent-filter__hr" />
+      <table
+        v-if="state.tableItems.length"
+        :data-testid="`${props.dataTestid}-Table`"
+      >
         <thead :data-testid="`${props.dataTestid}-Thead`">
-          <YHeadTableRowNew :data-testid="`${props.dataTestid}-Thead-TableRow`">
-            <YTableTh :data-testid="`${props.dataTestid}-Thead-Designation`">{{
-              $tt('parentFilter.table.designation')
-            }}</YTableTh>
-            <YTableTh :data-testid="`${props.dataTestid}-Thead-Name`">{{
-              $tt('parentFilter.table.name')
-            }}</YTableTh>
-            <YTableTh :data-testid="`${props.dataTestid}-Thead-Remove`" />
+          <YHeadTableRowNew
+            :data-testid="`${props.dataTestid}-Thead-TableRow`"
+            class="parent-filter-table__header-row"
+          >
+            <YTableTh
+              :data-testid="`${props.dataTestid}-Thead-Designation`"
+              class="parent-filter-table__header-designation"
+              >{{ $tt('parentFilter.table.designation') }}</YTableTh
+            >
+            <YTableTh
+              :data-testid="`${props.dataTestid}-Thead-Name`"
+              class="parent-filter-table__header-name"
+              >{{ $tt('parentFilter.table.name') }}</YTableTh
+            >
+            <YTableTh
+              :data-testid="`${props.dataTestid}-Thead-Remove`"
+              class="parent-filter-table__header-remove"
+            />
           </YHeadTableRowNew>
         </thead>
         <tbody :data-testid="`${props.dataTestid}-Tbody`">
@@ -56,14 +74,16 @@
           </YTableRowNew>
           <YTableRowNew
             :data-testid="`${props.dataTestid}-Tbody-TableRowProduct`"
+            v-for="item of state.tableItems"
+            :key="item.id"
           >
             <YTableTd
               :data-testid="`${props.dataTestid}-Tbody-DesignationProduct`"
             >
-              000000
+              {{ item?.designation }}
             </YTableTd>
             <YTableTd :data-testid="`${props.dataTestid}-Tbody-NameProduct`">
-              13.05.24
+              {{ item?.name }}
             </YTableTd>
             <YTableTd :data-testid="`${props.dataTestid}-Tbody-RemoveProduct`">
               <YButton
@@ -78,10 +98,18 @@
           </YTableRowNew>
         </tbody>
       </table>
+      <span
+        class="parent-filter__description"
+        :data-testid="`${props.dataTestid}-Empty`"
+        v-else
+      >
+        <span class="red">*</span>{{ $tt('parentFilter.description') }}
+      </span>
     </template>
   </YSelectList>
   <ModalBaseProductAll
     v-if="state.openBaseProduct"
+    @unmount="unmountBaseProduct"
     @close="state.openBaseProduct = false"
     :data-testid="`${props.dataTestid}Modal`"
   />
@@ -99,11 +127,16 @@ const props = withDefaults(defineProps<IParentFilterType>(), {
 
 const state = reactive({
   openBaseProduct: false,
-  isParentFilterOpened: false
+  isParentFilterOpened: false,
+  tableItems: []
 });
 
 const handleBaseProduct = (): void => {
   state.openBaseProduct = true;
+};
+
+const unmountBaseProduct = (items): void => {
+  state.tableItems = [items.obj];
 };
 </script>
 
@@ -112,6 +145,41 @@ const handleBaseProduct = (): void => {
   --width: inital;
   &:deep(.select-list-yui-kit__current) {
     gap: 10px;
+    justify-content: start;
+    &.active-yui-kit {
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+
+      border-bottom: 0;
+    }
+    & .parent-filter__close-icon {
+      margin-left: auto;
+    }
   }
+}
+
+.parent-filter :deep(.select-list-yui-kit__list) {
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  margin-top: -1px;
+  padding: 5px;
+}
+
+.parent-filter__description {
+  font-size: 12px;
+  cursor: pointer;
+  & .red {
+    color: var(--red4);
+  }
+}
+
+.parent-filter__hr {
+  border: 0.5px solid var(--grey1);
+  margin: 0;
+  margin-top: 2px;
+  margin-bottom: 7px;
+  height: 1px;
+  width: calc(inherit - 2px);
 }
 </style>
