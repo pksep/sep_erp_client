@@ -53,7 +53,6 @@
           {{ $tt('creator.racks.inputs.ySize') }}
           <YInputNumber
             id="y-size"
-            type="number"
             class="racks-creator__inputs-input"
             :min="1"
             @keyup.enter="shelfSizeChange"
@@ -62,7 +61,14 @@
           />
         </label>
       </div>
-      <div class="racks-creator__table-wrapper">
+      <div
+        :class="[
+          'racks-creator__table-wrapper',
+          {
+            'fit-content': state.size.x < 3
+          }
+        ]"
+      >
         <div
           class="table-yui-kit__border"
           :data-testid="`${props.dataTestid}-Table-Border`"
@@ -88,6 +94,7 @@
                       <YInputNumber
                         id="y-size"
                         size="small"
+                        is-integer
                         @update:model-value="
                           value => {
                             validateWidth(value, index - 2);
@@ -320,12 +327,12 @@ onBeforeMount(async () => {
 main.racks-creator {
   display: grid;
   grid-template-columns: min-content;
+  justify-content: start;
   gap: 10px;
 }
 
 table.racks-creator-table {
   border: none;
-  width: 100%;
   table-layout: fixed;
   & th.header-title {
     --th-horizontal-padding: 8px;
@@ -349,18 +356,23 @@ table.racks-creator-table {
 }
 
 .table-yui-kit__border {
-  overflow: scroll;
+  overflow: auto;
   max-width: calc(100vw - 290px);
+  width: 100%;
   max-height: calc(100vh - 403px);
-  & table {
-    width: 100%;
-  }
 }
 
 .racks-creator__table-wrapper {
   padding: 12px;
   border-radius: 10px;
   background: var(--white);
+}
+
+.racks-creator__table-wrapper.fit-content {
+  width: fit-content;
+  & .table-yui-kit__border {
+    width: initial;
+  }
 }
 
 .racks-creator__inputs {

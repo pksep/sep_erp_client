@@ -50,6 +50,7 @@
             v-if="detal.attention"
             >!</span
           >
+          <DiscontinuedIcon v-if="detal.discontinued" />
         </td>
       </tr>
     </tbody>
@@ -68,6 +69,7 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import { computed, reactive } from 'vue';
 import { useDetalStore } from '@/stores/detal';
 import { eSelectSpan } from '@sep-erp-server/zod-shared';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const detalStore = useDetalStore();
 

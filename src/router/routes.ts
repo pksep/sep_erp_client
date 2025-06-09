@@ -79,6 +79,8 @@ import OnlineBoardProduction from '@/views/OnlineBoard/OnlineBoardProduction.vue
 import QRDebug from '@/components/Sclad/Rack/QRDebug.vue';
 import { $tt } from '@/utils/translate';
 
+import { $tt } from '@/utils/translate';
+
 const changeMeta = (to: any, from: any, next: any): void => {
   const index = routes.findIndex(route => route.name === to.name);
   if (from.path !== '/' && routes[index]) {
@@ -88,7 +90,7 @@ const changeMeta = (to: any, from: any, next: any): void => {
 
     routes[index].meta.parent = from.path;
   } else {
-    routes[index].meta = { parent: null };
+    routes[index].meta = { parent: to?.meta?.parent || null };
   }
   next();
 };
@@ -229,7 +231,7 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/ostatokprod',
-    name: 'Остаток продукции',
+    name: $tt('views.ostatkiPCBD.title'),
     component: OstatolProdCbDet,
     meta: { parent: '/sclad' }
   },
@@ -247,9 +249,9 @@ export const routes: RouteRecordRaw[] = [
   },
   {
     path: '/ordertoway',
-    name: 'Заказано / в пути',
+    name: 'ordertoway',
     component: OrderToWay,
-    meta: { parent: '/sclad' }
+    meta: { parent: '/sclad', title: 'Заказано/в пути' }
   },
   {
     path: '/issuetopull',

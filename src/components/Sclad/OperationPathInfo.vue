@@ -388,7 +388,7 @@ onMounted(async () => {
 
   await setTechProcess();
 
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCache: false });
 });
 
 defineExpose({

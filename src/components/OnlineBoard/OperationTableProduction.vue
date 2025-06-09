@@ -123,6 +123,7 @@
             class="center"
           >
             {{ productionItem.entity?.name }}
+            <DiscontinuedIcon v-if="productionItem.entity?.discontinued" />
           </td>
           <td
             :rowspan="1"
@@ -262,6 +263,7 @@ import ModalDetal from '@/components/BaseDetal/ModalDetal';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed';
 import { IOperationTableProduction } from './interfaces/interface';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const emit = defineEmits(['unmount-dbclick']);
 

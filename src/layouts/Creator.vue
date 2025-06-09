@@ -306,7 +306,7 @@ import { computed, onBeforeMount, onMounted, reactive, ref } from 'vue';
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
 import { PATH_TO_FILE_CDN } from '@/utils/path';
-import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
+import { onBeforeRouteUpdate, useRoute } from 'vue-router';
 import {
   useCalcParametersCbedProduct,
   useCalcParametersDetals
@@ -342,7 +342,6 @@ const usersStore = useUsersStore();
 const authStore = useAuthStore();
 const techProcessStore = useTechProcess();
 const route = useRoute();
-const router = useRouter();
 
 const props = withDefaults(defineProps<ICreatorProps>(), {
   dataTestid: 'Creator'
@@ -372,7 +371,8 @@ const state = reactive({
     accessory: {},
     workpieceCharacterization: [],
     matZag: null,
-    matZagZam: null
+    matZagZam: null,
+    parentCbeds: []
   },
   checkedDetal: false,
   formData: null,
@@ -420,7 +420,6 @@ const state = reactive({
   },
   idWithThisDesignation: -1,
   tableSpecification: null,
-
   loader: false,
   getUsers: computed(() => usersStore.getUsers),
   hasAcess: computed(() =>
@@ -579,7 +578,11 @@ const save = async (): Promise<void> => {
     );
   }
   state.formData = new FormData();
-  state.formData.append('techProcessID', state.obj.techProcesses?.id || null);
+  state.formData.append(
+    'techProcessID',
+    props.action === ActionsEnum.update ? state.obj.techProcesses?.id : null
+  );
+
   state.formData.append(
     'characteristic',
     JSON.stringify(state.obj.characteristic)
@@ -668,12 +671,12 @@ const save = async (): Promise<void> => {
       `${getTypeObject(props.is)} успешно ${props.action === ActionsEnum.update ? 'Обновлена' : 'Создана'}.`,
       's'
     );
-    if (state.obj.discontinued) {
-      router.back();
-    } else {
-      setTimeout(() => {
-        window.location.reload();
-      }, 1000);
+    if (props.action === ActionsEnum.update) {
+      {
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+      }
     }
   });
   state.formData = null;
