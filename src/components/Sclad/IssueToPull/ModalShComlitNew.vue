@@ -85,7 +85,7 @@
       <div class="row3">
         <div>
           <span data-testid="ModalShComlit-Label-TransportCompany"
-            >Компания:
+            >Транспортная компания:
           </span>
           <YButton
             size="small"
@@ -109,69 +109,105 @@
         отгрузку
       </p>
       <div class="table-scroll" data-testid="ModalShComlit-TableScroll">
-        <table v-if="state.shipments" data-testid="ModalShComlit-Table">
-          <thead data-testid="ModalShComlit-TableHead">
-            <tr data-testid="ModalShComlit-TableHeadRow">
-              <th data-testid="ModalShComlit-TableHead-ProductName">
+        <YTable
+          v-if="state.shipments"
+          data-testid="ModalShComlit-Table"
+          class="shipments-table"
+        >
+          <template #colspan>
+            <col style="width: 28px" />
+            <col style="width: 68px" />
+            <col style="width: 241px" />
+            <col style="width: 90px" />
+            <col style="width: 115px" />
+            <col style="width: 115px" />
+            <col style="width: 110px" />
+            <col style="width: 150px" />
+            <col style="width: 200px" />
+            <col style="width: 115px" />
+            <col style="width: 110px" />
+            <col style="width: 100px" />
+            <col style="width: 214px" />
+            <col style="width: 214px" />
+          </template>
+
+          <template #head>
+            <YHeadTableRowNew data-testid="ModalShComlit-TableHeadRow">
+              <YTableTh />
+              <YTableTh data-testid="ModalShComlit-TableHead-number">
+                №
+              </YTableTh>
+              <YTableTh data-testid="ModalShComlit-TableHead-ProductName">
                 Наименование изделия
-              </th>
-              <th data-testid="ModalShComlit-TableHead-Complectation">
-                Комплектация, особенности заказа
-              </th>
-              <th data-testid="ModalShComlit-TableHead-Quantity">
+              </YTableTh>
+              <YTableTh data-testid="ModalShComlit-TableHead-Quantity">
                 Заказано всего
-              </th>
-              <th data-testid="ModalShComlit-TableHead-Shipped">
+              </YTableTh>
+              <YTableTh data-testid="ModalShComlit-TableHead-Shipped">
                 Отгруженное кол-во
-              </th>
-              <th data-testid="ModalShComlit-TableHead-Need-By-Shipment">
-                Требуется по заказу
-              </th>
-              <th data-testid="ModalShComlit-TableHead-FreeQuantity">
-                Свободное кол-во
-              </th>
-              <th data-testid="ModalShComlit-TableHead-Base">Основание</th>
-              <th data-testid="ModalShComlit-TableHead-Buyer">Покупатель</th>
-              <th data-testid="ModalShComlit-TableHead-NeedForShipment">
+              </YTableTh>
+              <YTableTh data-testid="ModalShComlit-TableHead-Need-By-Shipment">
+                Кол-во к отгрузке
+              </YTableTh>
+              <YTableTh data-testid="ModalShComlit-TableHead-FreeQuantity"
+                >Свободное кол-во</YTableTh
+              >
+              <YTableTh data-testid="ModalShComlit-TableHead-Base"
+                >Основание</YTableTh
+              >
+              <YTableTh data-testid="ModalShComlit-TableHead-Buyer">
+                Покупатель
+              </YTableTh>
+              <YTableTh data-testid="ModalShComlit-TableHead-NeedForShipment">
                 Потребность к отгрузке
-              </th>
-              <th data-testid="ModalShComlit-TableHead-FabricNumber">
+              </YTableTh>
+              <YTableTh data-testid="ModalShComlit-TableHead-FabricNumber">
                 Заводской №
-              </th>
-              <th data-testid="ModalShComlit-TableHead-ShipmentDate">
+              </YTableTh>
+              <YTableTh data-testid="ModalShComlit-TableHead-ShipmentDate">
                 Дата отгрузки
-              </th>
-              <th data-testid="ModalShComlit-TableHead-Executor">
+              </YTableTh>
+              <YTableTh data-testid="ModalShComlit-TableHead-Executor">
                 ФИО сборщика
-              </th>
-              <th data-testid="ModalShComlit-TableHead-Controller">
+              </YTableTh>
+              <YTableTh data-testid="ModalShComlit-TableHead-Controller">
                 ФИО контроль
-              </th>
+              </YTableTh>
               <!-- Выбор сотрудника - контроль отгрузки  -->
               <!-- Создается промежуточная модель отгрузки  -->
-            </tr>
-          </thead>
+            </YHeadTableRowNew>
+          </template>
 
-          <tbody data-testid="ModalShComlit-TableBodyChildren">
-            <tr
+          <template #body>
+            <YTableRowNew
               v-for="(shipmentShildren, index) of state.childrens"
               :key="shipmentShildren.id"
               :data-testid="`ModalShComlit-TableBodyChildRow${shipmentShildren.id}`"
             >
-              <td
+              <YTableTd
                 class="center"
                 data-testid="ModalShComlit-TableBodyChild-ProductName"
+              >
+                <YPopover
+                  class="order-complit-table__popover"
+                  :tooltip="$t('orderComplit.table.tooltip.note')"
+                />
+              </YTableTd>
+              <YTableTd
+                class="center"
+                data-testid="ModalShComlit-TableBodyChild-ProductName"
+              >
+                {{ index + 1 }}
+              </YTableTd>
+              <YTableTd
+                class="center"
+                @click="openComplectation(shipmentShildren)"
+                data-testid="ModalShComlit-TableBodyChild-Complectation"
               >
                 {{ shipmentShildren?.product?.name }}
                 <DiscontinuedIcon
                   v-if="shipmentShildren?.product?.discontinued"
                 />
-              </td>
-              <td
-                class="center"
-                @click="openComplectation(shipmentShildren)"
-                data-testid="ModalShComlit-TableBodyChild-Complectation"
-              >
                 <img
                   src="@/assets/img/link.jpg"
                   class="link_img"
@@ -191,16 +227,22 @@
                 >
                   Нет комплектации
                 </p>
-              </td>
-              <td class="center" data-testid="ModalShComlit-TableBody-Quantity">
+              </YTableTd>
+              <YTableTd
+                class="center"
+                data-testid="ModalShComlit-TableBody-Quantity"
+              >
                 {{ shipmentShildren?.kol + shipmentShildren?.shipped }}
-              </td>
+              </YTableTd>
               <!-- Заказано всего -->
-              <td class="center" data-testid="ModalShComlit-TableBody-Shipped">
+              <YTableTd
+                class="center"
+                data-testid="ModalShComlit-TableBody-Shipped"
+              >
                 {{ shipmentShildren?.shipped }}
-              </td>
+              </YTableTd>
               <!-- Отгруженное кол-во -->
-              <td
+              <YTableTd
                 class="center"
                 data-testid="ModalShComlit-TableBody-NeedByShipment"
               >
@@ -213,49 +255,49 @@
                   :min="1"
                   data-testid="ModalShComlit-TableBody-NeedByShipmentInput"
                 />
-              </td>
+              </YTableTd>
               <!-- Требуется по заказу -->
 
-              <td
+              <YTableTd
                 class="center"
                 data-testid="ModalShComlit-TableBodyChild-FreeQuantity"
               >
                 {{ readyShipments(shipmentShildren) }}
-              </td>
-              <td
+              </YTableTd>
+              <YTableTd
                 style="width: 50px; word-break: break-all"
                 class="click center active"
                 @click="openDocuments(shipmentShildren)"
                 data-testid="ModalShComlit-TableBodyChild-Base"
               >
                 {{ shipmentShildren.base }}
-              </td>
-              <td
+              </YTableTd>
+              <YTableTd
                 class="center"
                 data-testid="ModalShComlit-TableBodyChild-Buyer"
               >
                 {{ shipmentShildren?.buyer?.name }}
-              </td>
-              <td
+              </YTableTd>
+              <YTableTd
                 class="center"
                 data-testid="ModalShComlit-TableBodyChild-NeedForShipment"
               >
                 0
-              </td>
+              </YTableTd>
               <!-- Потребность к отгрузке -->
-              <td
+              <YTableTd
                 class="center"
                 data-testid="ModalShComlit-TableBodyChild-FabricNumber"
               >
                 {{ shipmentShildren?.product?.designation }}
-              </td>
-              <td
+              </YTableTd>
+              <YTableTd
                 class="center"
                 data-testid="ModalShComlit-TableBodyChild-ShipmentDate"
               >
                 {{ dateToFormat(shipmentShildren.date_shipments) }}
-              </td>
-              <td
+              </YTableTd>
+              <YTableTd
                 class="center cursor href"
                 @click.stop="selectUser('executor', shipmentShildren.id)"
                 data-testid="ModalShComlit-TableBodyChild-Executor"
@@ -265,8 +307,8 @@
                     ? shipmentShildren?.builder?.initial
                     : 'Выбрать'
                 }}
-              </td>
-              <td
+              </YTableTd>
+              <YTableTd
                 class="center cursor href"
                 @click="selectUser('controller', shipmentShildren.id)"
                 data-testid="ModalShComlit-TableBodyChild-Controller"
@@ -276,10 +318,10 @@
                     ? shipmentShildren?.controller?.initial
                     : 'Выбрать'
                 }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
+              </YTableTd>
+            </YTableRowNew>
+          </template>
+        </YTable>
       </div>
     </div>
 
@@ -343,29 +385,16 @@
     </div>
   </ModalRight>
   <ModalKomplect
-    v-if="state.selectShipment?.id"
-    :key="state.komplectGenerateKey"
+    :open="state.showComplectModal"
+    @close="state.showComplectModal = false"
     :shipment-id="state.selectShipment?.id"
     :data-testid="`ModalShComlit-ModalKomplect${state.selectShipment?.id}`"
-  />
-  <ModalAddFile
-    :parametrs="state.docFiles"
-    v-if="state.isChangeFolderFile"
-    :typeGetFile="'getfile'"
-    :key="state.keyWhenModalGenerate"
-    :data-testid="`ModalShComlit-ModalAddFile${state.keyWhenModalGenerate}`"
-  />
-  <ModalOpenFile
-    :parametrs="state.docFiles"
-    v-if="state.showModalFiles"
-    :key="state.keyWhenModalGenerateFileOpen"
-    :data-testid="`ModalShComlit-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
   />
   <ModalUsersList
     v-if="state.showModalUser"
     :get-one="true"
     @close="state.showModalUser = false"
-    :users-list="[state.responsibleUser.id]"
+    :users-list="state.responsibleUser?.id ? [state.responsibleUser.id] : []"
     :open-modal="state.showModalUser"
     @unmount="unmountUserModal"
     :data-testid="`ModalShComlit-ModalUsersList${state.keyModalUser}`"
@@ -392,11 +421,8 @@
  */
 
 import { random } from 'lodash';
-import ModalAddFile from '@/components/FileBase/ModalAddFile';
-import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalUsersListToShComplit from '@/components/Users/ModalListUser';
-import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import { showMessage, unwrapTitle } from '@/utils';
 import { reactive, onMounted, computed, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
@@ -412,12 +438,13 @@ import ModalRight from '@/UI/ModalRight.vue';
 import { useUsersStore } from '@/stores/users';
 import ModalListCompany from '@/components/Company/ModalListCompany.vue';
 import AttachFileComponentHorizontal from '@/components/FileBase/AttachFileComponentHorizontal.vue';
+import ModalKomplect from '@/components/IssueShipment/ModalKomplect.vue';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
 const usersStore = useUsersStore();
 
-const emits = defineEmits(['unmount']);
+const emits = defineEmits(['close']);
 
 const defaultOptionResponsible = ref(null);
 
@@ -433,7 +460,7 @@ const state = reactive({
   isChangeFolderFile: false,
   formData: new FormData(),
 
-  komplectGenerateKey: random(1, 999),
+  showComplectModal: false,
   showModalUser: false,
   keyModalUser: random(1, 999),
 
@@ -512,7 +539,7 @@ const changeShippedKol = (event, index: number): void => {
 };
 
 const closeModal = (changed = false): void => {
-  emits('unmount', changed);
+  emits('close', changed);
   state.loader = false;
 };
 
@@ -551,7 +578,7 @@ const update = () => {
 };
 
 const openComplectation = shipment => {
-  state.komplectGenerateKey = random(1, 999);
+  state.showComplectModal = true;
   state.selectShipment = shipment;
 };
 
@@ -636,6 +663,8 @@ const readyShipments = sh => {
 
 onMounted(async () => {
   try {
+    await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+
     if (!props.shipmentsId && !props.selectedSh?.length) {
       showMessage('', 'Выберите задачу на отгрузку', 'w');
     }
@@ -779,6 +808,16 @@ table {
 }
 .content-modal-right-menu > div {
   animation: hidden-content 1s 1 ease;
+}
+
+.shipments-table {
+  width: 100%;
+
+  & th {
+    height: 66px;
+    font-size: 14px;
+    line-height: 100%;
+  }
 }
 
 :deep(.shCompit-textarea.input-yui-kit .input-yui-kit__input) {

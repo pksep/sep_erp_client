@@ -42,19 +42,20 @@
       </YButton>
     </div>
     <Loader data-testid="IssueToPull-Loader-Loading" v-if="state.loader" />
-    <ModalShComlitNew
-      v-if="!!state.selectShipments?.id"
-      :open="state.showShipmentModal && state.selectShipments.id"
-      @close="state.showShipmentModal = false"
-      :shipments-id="state.selectShipments.id"
-      :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.selectShipments.id}`"
-    />
-    <ModalShComplitListNew
-      :open="state.showShComplitModal && !!state.selectShipments?.id"
-      :shipment-id="state.selectShipments?.id"
-      :data-testid="`IssueToPull-ShipmentDetails-ModalShComlitList${state.selectShipments?.id}`"
-      @close="state.showShComplitModal = false"
-    />
+    <template v-if="!!state.selectShipments?.id">
+      <ModalShComlitNew
+        :open="state.showShipmentModal"
+        @close="state.showShipmentModal = false"
+        :shipments-id="state.selectShipments.id"
+        :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.selectShipments.id}`"
+      />
+      <ModalShComplitListNew
+        :open="state.showShComplitModal"
+        :shipment-id="state.selectShipments?.id"
+        :data-testid="`IssueToPull-ShipmentDetails-ModalShComlitList${state.selectShipments?.id}`"
+        @close="state.showShComplitModal = false"
+      />
+    </template>
   </BasePage>
 </template>
 

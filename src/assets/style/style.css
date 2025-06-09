@@ -1433,3 +1433,9 @@ table.table-yui-kit td {
 .old-modals>.modal-yui-kit__modal-content {
   padding: 15px;
 }
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
