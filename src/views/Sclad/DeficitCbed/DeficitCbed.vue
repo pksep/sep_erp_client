@@ -893,10 +893,11 @@ td.deficit-cbed__checkbox {
     width: 90px;
   }
   & th.deficit-cbed__th-potentialStock {
-    white-space: nowrap;
-    overflow: hidden;
     width: 88px;
-    text-overflow: ellipsis;
+    overflow: hidden;
+    & :deep(.tooltip-yui-kit) {
+      hyphens: auto;
+    }
   }
 
   & th.deficit-cbed__th-stock,
