@@ -42,11 +42,12 @@
       </YButton>
     </div>
     <Loader data-testid="IssueToPull-Loader-Loading" v-if="state.loader" />
-    <ModalShComlit
-      v-if="state.showShipmentModal && state.selectShipments?.id"
+    <ModalShComlitNew
+      v-if="!!state.selectShipments?.id"
+      :open="state.showShipmentModal && state.selectShipments.id"
+      @close="state.showShipmentModal = false"
       :shipments-id="state.selectShipments.id"
       :data-testid="`IssueToPull-ShipmentDetails-ModalShComlit${state.selectShipments.id}`"
-      @unmount="state.showShipmentModal = false"
     />
     <ModalShComplitListNew
       :open="state.showShComplitModal && !!state.selectShipments?.id"
@@ -60,11 +61,11 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue';
 import { useAuthStore } from '@/stores/auth';
-import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit';
 import ModalShComplitListNew from '@/components/Sclad/ModalShComplitListNew.vue';
 import BasePage from '@/components/BasePage/BasePage.vue';
 import ShipmentsTableBlock from '@/components/IssueShipment/ShipmentsTableBlock.vue';
 import { ModelShipments } from '@sep-erp-server/zod-shared';
+import ModalShComlitNew from '@/components/Sclad/IssueToPull/ModalShComlitNew.vue';
 
 const authStore = useAuthStore();
 const state = reactive({
