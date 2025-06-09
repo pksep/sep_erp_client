@@ -469,6 +469,7 @@
           :id="state.select_izd.id"
           :key="state.modalNeedShipKey"
           :type="IzdType.detal"
+          :acess="hasAcess"
           v-if="state.modalNeedShipKey && state.select_izd"
           :data-testid="`DeficitDetal-ModalTechProcess${state.select_izd.id}`"
         />
