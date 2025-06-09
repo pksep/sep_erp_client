@@ -27,6 +27,7 @@ interface IOperationPosition {
 export interface IProductionTaskPositions {
   quantity: number;
   id: number;
+  idx: number;
   operationPositions: IOperationPosition[];
 }
 
@@ -37,6 +38,7 @@ export interface ICreateProductionTaskData {
   readonly productionOperationPos: IProductionTaskPositions[];
   readonly description: string;
 }
+
 export interface IGetProductionTaskPafination {
   page: number;
   status?: StatusProductionTaskEnum;
@@ -115,4 +117,9 @@ export class ProductionTaskByEntityDto {
 
 export class GetResultWorksDto {
   dateRange: { start: string; end: string } | null;
+}
+
+export class AddingProductionTaskDto {
+  productionOperationPos: IProductionTaskPositions[];
+  productionTaskId: number;
 }
