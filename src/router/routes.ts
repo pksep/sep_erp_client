@@ -188,11 +188,6 @@ export const routes: RouteRecordRaw[] = [
     meta: { parent: '/sclad' }
   },
   {
-    path: '/-/debug/racks-qr',
-    name: 'Стеллаж 1',
-    component: QRDebug
-  },
-  {
     path: '/cuttinglist',
     name: 'Резка листа',
     component: CuttingList,

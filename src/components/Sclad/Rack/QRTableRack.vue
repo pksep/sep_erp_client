@@ -87,13 +87,14 @@ onMounted(() => {
   display: grid;
   page-break-inside: avoid;
   break-inside: avoid;
+  align-content: center;
+  justify-items: center;
+  row-gap: 10px;
+  text-align: center;
+  border: 1px solid #000;
+  min-height: 253px;
   & svg {
     width: 100%;
   }
-  justify-items: center;
-  align-content: center;
-  row-gap: 10px;
-  border: 1px solid #000;
-  min-height: 253px;
 }
 </style>
