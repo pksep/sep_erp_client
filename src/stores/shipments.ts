@@ -5,7 +5,6 @@ import {
   GetAttributesDto,
   ShCheckDto,
   ShipmentCheckPaginationDto,
-  ShipmentsCountDto,
   ShipmentsListPaginationDto,
   ShipmentsPaginateDto,
   UpCreateShipmentsDto,
