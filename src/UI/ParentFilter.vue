@@ -92,10 +92,11 @@
             <YTableTd :data-testid="`${props.dataTestid}-Tbody-RemoveProduct`">
               <YButton
                 type="ghost"
+                class="remove-button"
                 size="little"
                 :data-testid="`${props.dataTestid}-Remove-Button`"
+                @click="deleteItem(item.id)"
               >
-                <!-- @click="deleteItem(item.id)" -->
                 <YIcon width="20" height="20" name="delete-small" />
               </YButton>
             </YTableTd>
@@ -121,13 +122,15 @@
 
 <script setup lang="ts">
 import { reactive } from 'vue';
-import type { IParentFilterType } from './interfaces/parent-filter';
+import type { IParentFilterType, IParentFilterEmits } from './interfaces/parent-filter';
 
 import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll.vue';
 
 const props = withDefaults(defineProps<IParentFilterType>(), {
   dataTestid: 'ParentFilter'
 });
+
+const emits = defineEmits<IParentFilterEmits>()
 
 const state = reactive({
   openBaseProduct: false,
@@ -141,7 +144,12 @@ const handleBaseProduct = (): void => {
 
 const unmountBaseProduct = (items): void => {
   state.tableItems = [items.obj];
+  emits('unmount', items)
 };
+
+const deleteItem = (inx: number): void => {
+  state.tableItems.splice(inx, 1);
+}
 </script>
 
 <style scoped>
@@ -207,5 +215,13 @@ table.simple-table-yui-kit.parent-filter__table {
     font-weight: bold;
     text-align: center;
   }
+}
+
+button.button-yui-kit.remove-button {
+    padding: 1px;
+    margin-left: -2px;
+    & .icon-yui-kit {
+      color: var(--color, var(--red5));
+    }
 }
 </style>

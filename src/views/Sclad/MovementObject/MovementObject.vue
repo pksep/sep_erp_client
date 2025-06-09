@@ -4,7 +4,10 @@
       {{ $tt('views.movement.title') }}
     </template>
     <div class="movement-object__filters">
-      <ParentFilter data-testid="MovementObject-ParentFilter" />
+      <ParentFilter
+        data-testid="MovementObject-ParentFilter"
+        @unmount="unmountParentFilter"
+      />
       <YCalendar
         data-testid="MovementObject-MovementObject-DatePicterRange"
         is-range
@@ -54,36 +57,48 @@
               {{ inx + 1 }}
             </YTableTd>
             <YTableTd
-              class="center"
               :data-testid="`MovementObject-MovementObject-TableCell-CreationDate${hist.id}`"
             >
-              {{ new Date(hist.createdAt).toLocaleString('ru-RU') }}
+              {{ getLocalDate(hist.createdAt) }}
             </YTableTd>
             <!-- Дата и время создания -->
             <YTableTd
-              :class="'center ' + (hist.coming ? 'href' : '')"
+              class="center"
               @click="openComing(hist)"
               :data-testid="`MovementObject-MovementObject-TableCell-Incoming${hist.id}`"
             >
-              {{ hist.coming || 0 }}
+              <span
+                class="movement-object__table__td-coming"
+                v-if="hist.coming && hist.coming > 0"
+              >
+                {{ hist.coming }}
+                <YIcon name="arrow-down" width="16" height="16" />
+              </span>
+              <template v-else> 0 </template>
             </YTableTd>
             <!-- Приход -->
             <YTableTd
-              class="center"
-              :data-testid="`MovementObject-MovementObject-TableCell-Outgoing${hist.id}`"
+              class="movement-object__table__td-consumption center"
+              :data-testid="`MovementObject-TableCell-Outgoing${hist.id}`"
             >
-              {{ hist.consumption || 0 }}
+              <span
+                class="movement-object__table__td-consumption"
+                v-if="hist.consumption && hist.consumption > 0"
+              >
+                {{ hist.consumption }}
+                <YIcon name="arrow-down" width="16" height="16" />
+              </span>
+              <template v-else> 0 </template>
             </YTableTd>
             <!-- Расход -->
             <YTableTd
-              class="center"
+              class="movement-object__table__td-outgoing center"
               :data-testid="`MovementObject-MovementObject-TableCell-Balance${hist.id}`"
             >
               {{ hist.remainder || 0 }}
             </YTableTd>
             <!-- Остаток -->
             <YTableTd
-              class="center"
               :data-testid="`MovementObject-MovementObject-TableCell-Base${hist.id}`"
             >
               {{ hist.base }}
@@ -117,6 +132,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import { movementTableItems } from './movements-items';
 import { transformToClasses } from '@/utils/translate';
 import { toPascalCase } from '@/utils';
+import { getLocalDate } from '@/utils/date/date-to-locale';
 
 const movementObjectStore = useMovementObjectStore();
 const state = reactive({
@@ -140,15 +156,13 @@ const unmountDate = async range => {
   }
 };
 
-/*
-const unmount_select_object = async data => {
+const unmountParentFilter = async data => {
   if (!data) return false;
-  const { select_type, obj } = data;
-  state.type = select_type;
+  const { type, obj } = data;
+  state.type = type;
   state.obj = obj;
   await fetchHistory();
 };
-*/
 
 const fetchHistory = async () => {
   if (!state.obj) return;
@@ -178,8 +192,10 @@ const openComing = hist => {
 <style scoped>
 .movement-object {
   display: grid;
+  grid-template-columns: min-content;
   gap: 10px;
 }
+
 .movement-object__filters {
   display: grid;
   grid-template-columns: 400px 1fr;
@@ -216,7 +232,15 @@ const openComing = hist => {
     width: 125px;
   }
   & th.movement-object-table__th-base {
-    width: 100%;
+    width: 400px;
   }
+}
+
+span.movement-object__table__td-coming {
+    color: var(--text-green);
+}
+
+span.movement-object__table__td-consumption {
+    color: var(--text-red);
 }
 </style>
