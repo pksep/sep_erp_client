@@ -212,6 +212,9 @@ const openComing = hist => {
 
 .movement-object__table {
   height: calc(100vh - 235px);
+  & .table-td {
+    --td-vertical-padding: 11px;
+  }
   & th {
     height: 66px;
   }
@@ -236,25 +239,27 @@ const openComing = hist => {
 }
 
 span.movement-object__table__td-coming {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   place-content: center;
   color: var(--text-green);
   position: relative;
   &::after {
     content: '';
-    display: inline-flex;
-    justify-content: center;
     position: absolute;
-    bottom: -5px;
-    left: 0;
+    bottom: -2px;
+    margin-left: auto;
+    margin-right: auto;
     width: 100%;
-    height: 1.5px;
+    height: 1px;
     background-color: var(--text-green);
   }
 }
 
 span.movement-object__table__td-consumption {
   color: var(--text-red);
+  display: inline-flex;
+  align-items: center;
+  place-content: center;
 }
 </style>

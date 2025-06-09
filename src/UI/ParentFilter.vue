@@ -39,7 +39,7 @@
       <hr class="parent-filter__hr" />
       <YTableSimple
         class="parent-filter__table"
-        v-if="state.tableItems.length"
+        v-if="state.tableItems[0].entities.length"
         :data-testid="`${props.dataTestid}-Table`"
       >
         <template #head>
@@ -65,42 +65,47 @@
         </template>
 
         <template #body>
-          <YTableRowNew
-            :data-testid="`${props.dataTestid}-Tbody-TableRowTitleProduct`"
-          >
-            <YTableTd
-              class="parent-filter-table__sub-header-title"
-              :data-testid="`${props.dataTestid}-TableRow-TitleProduct`"
-              colspan="3"
+          <template v-for="(model, inx) of state.tableItems" :key="inx">
+            <YTableRowNew
+              v-if="model.entities.length > 0"
+              :data-testid="`${props.dataTestid}-Tbody-TableRowTitleProduct`"
             >
-              {{ $tt('parentFilter.table.rowTitle.product') }}
-            </YTableTd>
-          </YTableRowNew>
-          <YTableRowNew
-            :data-testid="`${props.dataTestid}-Tbody-TableRowProduct`"
-            v-for="item of state.tableItems"
-            :key="item.id"
-          >
-            <YTableTd
-              :data-testid="`${props.dataTestid}-Tbody-DesignationProduct`"
-            >
-              {{ item?.designation }}
-            </YTableTd>
-            <YTableTd :data-testid="`${props.dataTestid}-Tbody-NameProduct`">
-              {{ item?.name }}
-            </YTableTd>
-            <YTableTd :data-testid="`${props.dataTestid}-Tbody-RemoveProduct`">
-              <YButton
-                type="ghost"
-                class="remove-button"
-                size="little"
-                :data-testid="`${props.dataTestid}-Remove-Button`"
-                @click="deleteItem(item.id)"
+              <YTableTd
+                class="parent-filter-table__sub-header-title"
+                :data-testid="`${props.dataTestid}-TableRow-TitleProduct`"
+                colspan="3"
               >
-                <YIcon width="20" height="20" name="delete-small" />
-              </YButton>
-            </YTableTd>
-          </YTableRowNew>
+                {{ $tt(model.title) }}
+              </YTableTd>
+            </YTableRowNew>
+            <YTableRowNew
+              v-for="item in model.entities"
+              :key="item.id"
+              :data-testid="`${props.dataTestid}-Tbody-TableRowProduct`"
+            >
+              <YTableTd
+                :data-testid="`${props.dataTestid}-Tbody-DesignationProduct`"
+              >
+                {{ item?.designation }}
+              </YTableTd>
+              <YTableTd :data-testid="`${props.dataTestid}-Tbody-NameProduct`">
+                {{ item?.name }}
+              </YTableTd>
+              <YTableTd
+                :data-testid="`${props.dataTestid}-Tbody-RemoveProduct`"
+              >
+                <YButton
+                  type="ghost"
+                  class="remove-button"
+                  size="little"
+                  :data-testid="`${props.dataTestid}-Remove-Button`"
+                  @click="deleteItem(item.id)"
+                >
+                  <YIcon width="20" height="20" name="delete-small" />
+                </YButton>
+              </YTableTd>
+            </YTableRowNew>
+          </template>
         </template>
       </YTableSimple>
       <span
@@ -126,6 +131,7 @@ import type {
   IParentFilterType,
   IParentFilterEmits
 } from './interfaces/parent-filter';
+import { useParentTableItems } from './items/parent-filter';
 
 import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll.vue';
 
@@ -146,12 +152,19 @@ const handleBaseProduct = (): void => {
 };
 
 const unmountBaseProduct = (items): void => {
-  state.tableItems = [items.obj];
+  state.tableItems = useParentTableItems({
+    is: items.type,
+    entity: [items.obj]
+  });
   emits('unmount', items);
 };
 
 const deleteItem = (inx: number): void => {
-  state.tableItems.splice(inx, 1);
+  state.tableItems.forEach(item => {
+    if (item.entities) {
+      item.entities = item.entities.filter(entity => entity.id !== inx);
+    }
+  });
 };
 </script>
 
@@ -205,6 +218,8 @@ table.simple-table-yui-kit.parent-filter__table {
   --td-vertical-padding: 5px;
   --td-horizontal-padding: 5px;
   line-height: 100%;
+  --border-radius: 10px;
+
   & th.parent-filter-table__header-designation {
     width: 110px;
   }
@@ -217,6 +232,11 @@ table.simple-table-yui-kit.parent-filter__table {
     color: var(--text-blue);
     font-weight: bold;
     text-align: center;
+  }
+  & :deep(tbody.simple-table-yui-kit__body:has(tr.table-row:last-child)) {
+    & .table-row > * {
+      border-bottom: 0;
+    }
   }
 }
 
