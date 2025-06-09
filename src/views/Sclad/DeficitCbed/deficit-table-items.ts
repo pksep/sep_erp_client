@@ -1,7 +1,11 @@
 interface IDeficitTableItems {
   header: {
     label: string;
-    full?: string;
+    tooltip?:
+      | {
+          label: string;
+          position?: string;
+        }
   }[];
   searchPlaceholder: string;
 }
@@ -13,16 +17,44 @@ export const deficitTableItems: IDeficitTableItems = {
     { label: 'views.deficits.plannedDeliveryDate' },
     { label: 'views.deficits.deficit' },
     {
-      label: 'views.deficits.potentialStock'
+      label: 'views.deficits.potentialStock',
+      tooltip: {
+        label: 'views.deficits.potentialStockTooltip',
+        position: 'top-left'
+      }
     },
     { label: 'views.deficits.stock' },
     { label: 'views.deficits.status' },
-    { label: 'views.deficits.minStock' },
-    { label: 'views.deficits.recommendedStock' },
+    {
+      label: 'views.deficits.minStock',
+      tooltip: {
+        label: 'views.deficits.minStockTooltip',
+        position: 'top-left'
+      }
+    },
+    {
+      label: 'views.deficits.recommendedStock',
+      tooltip: {
+        label: 'views.deficits.recommendedStockTooltip',
+        position: 'top-left'
+      }
+    },
     { label: 'views.deficits.timeNormPerUnit' },
-    { label: 'views.deficits.qwq' },
+    {
+      label: 'views.deficits.qwq',
+      tooltip: {
+        label: 'views.deficits.qwqTooltip',
+        position: 'top-left'
+      }
+    },
     { label: 'views.deficits.orderedForProduction' },
-    { label: 'views.deficits.actualStock' }
+    {
+      label: 'views.deficits.actualStock',
+      tooltip: {
+        label: 'views.deficits.actualStockTooltip',
+        position: 'top-right'
+      }
+    }
   ],
   searchPlaceholder: 'views.deficits.searchPlaceholder'
 };

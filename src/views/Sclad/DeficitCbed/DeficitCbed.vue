@@ -74,7 +74,17 @@
                     :class="`${transformToClasses(item.label, ['deficit', 'cbed'])}`"
                     :data-testid="`DeficitCbed-TableHeader-${toPascalCase(item.label)}`"
                   >
-                    {{ $tt(item.label) }}
+                    <YTooltip
+                      :position="item.tooltip?.position"
+                      v-if="item.tooltip?.label"
+                      :hint="$tt(item.tooltip.label)"
+                      data-testid="DeficitIzdTable-HeadRow-Count-Tooltip"
+                    >
+                      {{ $tt(item.label) }}
+                    </YTooltip>
+                    <template v-else>
+                      {{ $tt(item.label) }}
+                    </template>
                   </YTableTh>
                 </template>
               </YHeadTableRowNew>
@@ -112,7 +122,7 @@
                 <YTableTd
                   class="td-popover"
                   data-testid="DeficitCbed-TableBody-More"
-                  @click="openPopover(cbed.id)"
+                  @click.stop="openPopover(cbed.id)"
                   @mousedown.stop
                 >
                   <YPopover
@@ -782,6 +792,7 @@ td.deficit-cbed__checkbox {
 
 .deficit-cbed__table {
   --table-background: var(--white);
+  color: var(--black3);
   width: 100%;
   height: calc(100vh - 305px);
   background: var(--table-background);
@@ -884,11 +895,11 @@ td.deficit-cbed__checkbox {
   & th.deficit-cbed__th-potentialStock {
     white-space: nowrap;
     overflow: hidden;
+    width: 88px;
     text-overflow: ellipsis;
   }
 
-  & th.deficit-cbed__th-potentialStock,
-  th.deficit-cbed__th-stock,
+  & th.deficit-cbed__th-stock,
   th.deficit-cbed__th-minStock,
   th.deficit-cbed__th-recommendedStock {
     width: 85px;

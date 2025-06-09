@@ -23,15 +23,21 @@ export default {
       plannedDeliveryDate: 'Дата плановой отгрузки',
       deficit: 'Дефицит',
       searchPlaceholder: 'Поиск по обозначению и наименованию',
-      potentialStock: 'Потребность по заказам склада',
+      potentialStock: 'Потребность...',
+      potentialStockTooltip: 'Потребность по заказам покупателя',
       stock: 'Остаток',
       status: 'Статус',
       qwq: 'СВОЕ',
+      qwqTooltip: 'Кол-во (по ум.=рекомендуемому кол-ву)',
       minStock: 'Мин. остаток',
+      minStockTooltip: 'Минимальный остаток',
       recommendedStock: 'Рек. остаток',
+      recommendedStockTooltip: 'Рекомендуемый остаток',
       timeNormPerUnit: 'Норма времени на одну единицу',
       orderedForProduction: 'Заказано на производстве',
-      actualStock: 'Реальный остаток'
+      actualStock: 'Реальный остаток...',
+      actualStockTooltip:
+        'Реальный остаток с учетом планируемых отгрузок и планируемого производства'
     },
     ostatkiPCBD: {
       title: 'Остатки продукции, сборок и деталей',
