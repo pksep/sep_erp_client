@@ -39,7 +39,7 @@
             v-model="state.choosenCategory"
           />
 
-          <TableActionNew
+          <TableAction
             :actions="getActions"
             ref="tableRef"
             class="actions__table"
@@ -79,7 +79,7 @@ import { IRangeForDatePicker, OptionsObject } from 'sep-yui';
 import { isEqual } from 'lodash';
 import getUTCDate from '@/utils/date/get-utc-date';
 import CategoriesFilters from '@/components/Actions/CategoriesFilters.vue';
-import TableActionNew from '@/components/Actions/TableActionNew.vue';
+import TableAction from '@/components/Actions/TableAction.vue';
 import { getDefaultDate, ONE_DAY } from '@/utils';
 
 const defaultDate: IRangeForDatePicker = getDefaultDate();
@@ -114,8 +114,7 @@ const { clearActions, fetchActions, callPagination, page, getActions } =
 
 const categoriesRef =
   useTemplateRef<InstanceType<typeof CategoriesFilters>>('categoriesRef');
-const tableRef =
-  useTemplateRef<InstanceType<typeof TableActionNew>>('tableRef');
+const tableRef = useTemplateRef<InstanceType<typeof TableAction>>('tableRef');
 
 const changeFilters = async (): Promise<void> => {
   state.loader = true;

@@ -18,7 +18,7 @@ export interface ICategoriesFiltersEmit {
   (e: 'unmount-choose', value: TChooseActionEntityTypes): void;
 }
 
-export interface ITableActionNewProps {
+export interface ITableActionProps {
   actions: IAction[];
 }
 
