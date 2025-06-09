@@ -10,19 +10,17 @@
             :items="['Металлообработка', 'Сборка']"
             @change="filterTypeWorkers"
           />
-          <div class="cards">
+          <div class="cards" v-show="!state.loader">
             <Card
               class="card"
               v-for="operation of state.getTypeOperations"
               :key="operation"
               @click="openWorkerByOperation(operation)"
             >
-              {{ operation.name }} ({{ operation.couns_working }})
+              {{ operation.name }} ({{ operation.countWorking }})
             </Card>
           </div>
         </div>
-
-        <Loader v-if="state.loader" />
       </div>
     </template>
   </BasePage>

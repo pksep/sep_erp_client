@@ -14,6 +14,7 @@ interface IOperationPosition {
 export interface IProductionTaskPositions {
   quantity: number;
   id: number;
+  idx: number;
   operationPositions: IOperationPosition[];
 }
 

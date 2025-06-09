@@ -236,6 +236,22 @@ export const useProductionTaskStore = defineStore('production_task', {
       });
       return result;
     },
+    /**
+     * Добавляем позиции в ПЗ
+     * @param data
+     * @returns
+     */
+    async addingProductionTask(data: AddingProductionTaskDto) {
+      const result = await Reqi(`api/production-task/add-items`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      return result;
+    },
     refreshPlanProductionTask(result: any, wType: StockOrderType) {
       wType === StockOrderType.ass
         ? (this._planProductionTaskAss = result)
