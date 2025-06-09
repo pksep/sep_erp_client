@@ -40,7 +40,7 @@ export interface IModalMarkProps extends IDataTestidProp {
 export interface IModalNeedShipmentsToScladProps extends IDataTestidProp {
   type: string;
   id: number;
-  acess: boolean;
+  acess?: boolean;
 }
 
 export interface IModalNormTimeOperationProps extends IDataTestidProp {

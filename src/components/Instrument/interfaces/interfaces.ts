@@ -32,7 +32,7 @@ export interface IModalInformationProps extends IDataTestidProp, IYModal {
 
 export interface ITableInstrumentList extends IDataTestidProp {
   instanceTypeIndex?: number;
-  noFilter: boolean;
+  noFilter?: boolean;
   hiddenIds?: number[];
 }
 

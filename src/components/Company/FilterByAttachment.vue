@@ -108,7 +108,7 @@ const emits = defineEmits(['unmount']);
 const state = reactive({
   showDialog: false,
   showAttachmentModal: false,
-  is: null as ActionEntityTypes | null,
+  is: ActionEntityTypes.material,
   obj: {
     [ActionEntityTypes.material]: [],
     [ActionEntityTypes.equipment]: [],

@@ -28,7 +28,7 @@ export interface IRange {
 }
 
 export interface IBoardFilterProps {
-  modelsInclude: ModuleInclude[];
+  modelsInclude?: ModuleInclude[];
   type: OnlineBoardEnum;
 }
 

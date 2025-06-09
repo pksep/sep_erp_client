@@ -399,8 +399,11 @@ export const useEquipmentStore = defineStore('equipment', {
     },
     filterAllPTEquipment(equipmentT) {
       if (!equipmentT.equipmentsPT) this._equipmentSubtype = [];
-      if (!equipmentT.equipments) this._equipments = [];
-      this._equipments = equipmentT.equipments.filter(el => !el.ban);
+      if (!equipmentT.equipments) {
+        this._equipments = [];
+      } else {
+        this._equipments = equipmentT.equipments.filter(el => !el.ban);
+      }
       this._equipmentSubtype = equipmentT.equipmentsPT;
     },
     filterAllEquipmentById(id) {

@@ -275,14 +275,17 @@ const clickSubType = equipmentType => {
   if (equipmentType.NodePTPEquipment) {
     state.obj.rootParentId = equipmentType.NodePTPEquipment.equipmentTId;
   } else {
-    state.obj.rootParentId =
-      equipmentType.equipmentTypes[0].NodePTPEquipment.equipmentTId;
+    if (equipmentType.equipmentTypes)
+      state.obj.rootParentId =
+        equipmentType.equipmentTypes[0].NodePTPEquipment.equipmentTId;
   }
 };
 
 const getParentItems = computed(() => {
   if (state.obj.parentId) {
-    return state.allSubtypeEquipments.filter(s => s.id === state.obj.parentId);
+    return (state.allSubtypeEquipments || []).filter(
+      s => s.id === state.obj.parentId
+    );
   }
 
   return !state.editedParent && props.action !== ActionsEnum.create
