@@ -67,13 +67,12 @@
               @click="openComing(hist)"
               :data-testid="`MovementObject-MovementObject-TableCell-Incoming${hist.id}`"
             >
-              <span
-                class="movement-object__table__td-coming"
-                v-if="hist.coming && hist.coming > 0"
-              >
-                {{ hist.coming }}
-                <YIcon name="arrow-down" width="16" height="16" />
-              </span>
+              <div class="text-underline" v-if="hist.coming && hist.coming > 0">
+                <span class="movement-object__table__td-coming">
+                  {{ hist.coming }}
+                  <YIcon name="arrow-up" width="16" height="16" />
+                </span>
+              </div>
               <template v-else> 0 </template>
             </YTableTd>
             <!-- Приход -->
@@ -237,10 +236,25 @@ const openComing = hist => {
 }
 
 span.movement-object__table__td-coming {
-    color: var(--text-green);
+  display: flex;
+  align-items: center;
+  place-content: center;
+  color: var(--text-green);
+  position: relative;
+  &::after {
+    content: '';
+    display: inline-flex;
+    justify-content: center;
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    background-color: var(--text-green);
+  }
 }
 
 span.movement-object__table__td-consumption {
-    color: var(--text-red);
+  color: var(--text-red);
 }
 </style>

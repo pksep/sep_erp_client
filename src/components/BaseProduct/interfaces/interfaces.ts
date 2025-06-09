@@ -3,32 +3,32 @@ import type { IDataTestidProp } from '@/utils/types/types';
 import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 
 export interface IModalBaseProductAllProps extends IDataTestidProp {
-    enum?: string;
-    selectIsMany?: boolean;
-    isShowDetal?: boolean;
+  enum?: string;
+  selectIsMany?: boolean;
+  isShowDetal?: boolean;
 }
 
 export interface IModalComplectProps extends IDataTestidProp {
-    type: ActionEntityTypes;
-    id: number;
+  type: ActionEntityTypes;
+  id: number;
 }
 
 export interface IModalProductProps extends IDataTestidProp {
-    id?: number | null;
-    open?: boolean;
+  id?: number | null;
+  open?: boolean;
 }
 
 export interface IModalProductListProps extends IDataTestidProp {
-    cbeds?: any[];
-    products?: any[];
-    typeInSpetifications?: 'cb' | 'det';
-    childId?: number;
+  cbeds?: any[];
+  products?: any[];
+  typeInSpetifications?: 'cb' | 'det';
+  childId?: number;
 }
 
 export interface ITableProductProps extends IDataTestidProp {
-    width?: string;
-    light?: boolean;
-    filterParams?: IStateFilterProduct;
+  width?: string;
+  light?: boolean;
+  filterParams?: IStateFilterProduct;
 }
 
-export interface IStateFilterProduct extends IFilterBaseDetal { }
+export interface IStateFilterProduct extends IFilterBaseDetal {}
