@@ -60,7 +60,7 @@ const state = reactive({
 });
 
 const setIgnoreIds = (newIdsToIgnore: number[]): void => {
-  state.idsToIgnore = [...newIdsToIgnore];
+  state.idsToIgnore = [...newIdsToIgnore].filter(id => id);
 };
 
 const unmountSetMaterial = (
@@ -107,7 +107,7 @@ onMounted(async () => {
   const selectedIds = [...state.materialList, ...state.pokDetList].map(
     item => item.id
   );
-  state.idsToIgnore = [...selectedIds];
+  state.idsToIgnore = [...selectedIds].filter(id => id);
   state.openModal = true;
 });
 

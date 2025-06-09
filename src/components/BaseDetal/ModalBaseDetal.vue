@@ -108,7 +108,7 @@ const state = reactive({
 });
 
 const setIgnoreIds = (newIdsToIgnore: number[]): void => {
-  state.idsToIgnore = [...newIdsToIgnore];
+  state.idsToIgnore = [...newIdsToIgnore].filter(id => id);
 };
 
 const infoDetal = detal => {
@@ -214,7 +214,7 @@ onMounted(async () => {
   if (props.listDetal) state.detalList = props.listDetal;
   state.openModal = true;
   const selectedIds = props.listDetal.map(item => item.id);
-  state.idsToIgnore = [...selectedIds];
+  state.idsToIgnore = [...selectedIds].filter(id => id);
 });
 
 const closeModal = (): void => {
