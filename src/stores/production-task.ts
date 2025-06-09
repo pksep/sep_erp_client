@@ -1,6 +1,7 @@
 import { Reqi } from '@/utils/req';
 import { defineStore } from 'pinia';
 import {
+  AddingProductionTaskDto,
   GetResultWorksDto,
   GetTOperationsListDto,
   ICreateProductionTaskData,
@@ -204,6 +205,22 @@ export const useProductionTaskStore = defineStore('production_task', {
     async fetchByEntity(data: ProductionTaskByEntityDto) {
       const result = await Reqi(`api/production-task/by-entity`, {
         query: data
+      });
+      return result;
+    },
+    /**
+     * Добавляем позиции в ПЗ
+     * @param data
+     * @returns
+     */
+    async addingProductionTask(data: AddingProductionTaskDto) {
+      const result = await Reqi(`api/production-task/add-items`, {
+        method: 'PUT',
+        body: JSON.stringify(data),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        }
       });
       return result;
     },
