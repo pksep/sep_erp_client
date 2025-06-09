@@ -1,4 +1,3 @@
-import { GetMetaloworkingComingDto } from '@/stores/dto/metalloworking/metaloworking-coming.dto';
 import type {
   IProductList,
   ModelAssembleKit,
@@ -17,18 +16,6 @@ import {
   IYModalEmit
 } from '@/UI/interfaces/interfaces';
 import { RecourcesEntityEnum } from '@/utils/enums';
-
-export interface IModalComingProps extends IDataTestidProp {
-  parametrs?: number;
-  kolNeed?: { id: number; kolForIzd: number }[];
-  serch_in_array_detals?: any[];
-  serch_in_array_cbeds?: any[];
-  serch_in_array_materials?: any[];
-  parentData?: {
-    parentType: ParentType;
-    parentId: number | null;
-  };
-}
 
 export interface IModalKitsListProps extends IDataTestidProp, IYModal {
   assemblyId: number | null;
@@ -76,18 +63,6 @@ export interface IModalUpComingEmit {
   (e: 'unmount-save', waybill: ModelWaybill): void;
 }
 
-export interface IModalComingTableProps extends IDataTestidProp {
-  fetchFunction: (data: GetMetaloworkingComingDto) => Promise<void>;
-  kolNeed?: { id: number; kolForIzd: number }[];
-  items: any[];
-  count: number;
-  typeComing: 'Поставщики' | 'Сборка' | 'Металлообработка';
-  parentData?: {
-    parentType: ParentType;
-    parentId: number | null;
-  };
-}
-
 export interface IComingToScladTable {
   waybills: ModelWaybill[];
 }
@@ -127,14 +102,14 @@ export interface IUpComingTableProps extends IDataTestidProp {
   items: IProductList[];
 }
 
-export interface IModalComingNewProps extends IYModal {
+export interface IModalComingProps extends IYModal {
   parentData?: {
     parentType: ParentType;
     parentId: number;
   };
   kolNeed?: { id: number; kolForIzd: number }[];
 }
-export interface IModalComingNewEmit extends IYModalEmit {}
+export interface IModalComingEmit extends IYModalEmit {}
 
 export interface IModalAddNewWaybillProps extends IYModal {
   type: WaybilTypeComingEnums;
@@ -147,10 +122,6 @@ export interface IModalAddNewWaybillProps extends IYModal {
 export interface IModalAddNewWaybillEmit extends IYModalEmit {
   (e: 'unmount-create', waybill: ModelWaybill): void;
 }
-
-/**
- * TODO Icoming может наследоваться не только от ModelMetaloworkin, но и от ModelAssemble, продумать
- */
 
 export interface IComing extends ModelMetaloworkingComing {
   isSelected: boolean;

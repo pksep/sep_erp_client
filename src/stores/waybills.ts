@@ -42,9 +42,6 @@ export const useWaybillsStore = defineStore('waybills', {
       }
     },
 
-    /**
-     * ! Проверь другие вызовы на предмет использования этого метода
-     */
     async fetchWaybill(data) {
       const res = await Req(`api/waybill/pagination`, {
         headers: {

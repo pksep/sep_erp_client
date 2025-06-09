@@ -74,7 +74,7 @@
         :data-testid="`ComingToSclad-Modal-UpdateComing${state.key_up_coming}`"
       />
 
-      <ModalComingNew
+      <ModalComing
         :open="state.isShowComingModal"
         @unmount-close="unmountCloseComing"
       />
@@ -96,7 +96,7 @@ import BasePage from '@/components/BasePage/BasePage.vue';
 import ComingToScladTable from '@/components/Sclad/ComingToSclad/ComingToScladTable.vue';
 import useComingToSclad from '@/components/Sclad/ComingToSclad/extensions/use-coming-to-sclad';
 import { printFromHtml } from '@/utils/print/print-from-html';
-import ModalComingNew from '@/components/Sclad/ComingToSclad/ModalComingNew.vue';
+import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing.vue';
 
 const waybillsStore = useWaybillsStore();
 const authStore = useAuthStore();

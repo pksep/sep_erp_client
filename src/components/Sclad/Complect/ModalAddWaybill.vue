@@ -1902,9 +1902,9 @@
       "
       :data-testid="`ModalAddWaybill-ControlButtons-ModalAddWaybill${state.selected_assembly?.id}`"
     />
-    <ModalComingNew
+    <ModalComing
       :parent-data="{
-        parentId: state.ass.cbed_id,
+        parentId: state.ass?.cbed_id,
         parentType: state.ass?.type_izd
       }"
       :kol-need="state.detalKolIzd"
@@ -1942,6 +1942,7 @@
  * [DiscoveryConditions]:
  * Кликнул на "картинку с изделием СБ"
  */
+
 import print from 'print-js';
 import { showMessage } from '@/utils/';
 import { random } from 'lodash';
@@ -1984,7 +1985,6 @@ import {
 import { useScladStore } from '@/stores/sclad';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
-import ModalComingNew from '@/components/Sclad/ComingToSclad/ModalComingNew.vue';
 
 const stockOrderStore = useStockOrderStore();
 const companyStore = useCompanyStore();
