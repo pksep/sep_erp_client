@@ -50,6 +50,7 @@
         </td>
         <td :data-testid="`TableIzd-Row-Name${product.id}`">
           {{ product.name }}
+          <DiscontinuedIcon v-if="product.discontinued" />
         </td>
       </tr>
     </tbody>
@@ -69,6 +70,7 @@ import { eSelectSpan } from '@sep-erp-server/zod-shared';
 import ModalProduct from '@/components/BaseProduct/ModalProduct';
 import { computed, reactive } from 'vue';
 import { useProductStore } from '@/stores/product';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 
 const productStore = useProductStore();
 const state = reactive({

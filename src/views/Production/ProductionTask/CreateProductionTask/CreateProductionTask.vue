@@ -138,6 +138,7 @@ import { ICreateProductionTaskData } from '@/stores/interfaces/production-task';
 import { StockOrderType, copyObject } from '@sep-erp-server/zod-shared';
 import InformationBlocks from '@/views/Production/ProductionTask/CreateProductionTask/InformationBlocks';
 import { useRoute } from 'vue-router';
+import { useFormatPosition } from '@/extensions/production-task/use-format-position';
 
 const route = useRoute();
 const productionTaskStore = useProductionTaskStore();
@@ -228,7 +229,7 @@ const createProductionTask = async (
   dueDate: Date,
   typeWork: StockOrderType
 ) => {
-  const productionOperations =
+  let productionOperations =
     typeWork === StockOrderType.metall
       ? state.metaloworkingPositions
       : state.assemblyPositions;
@@ -241,31 +242,7 @@ const createProductionTask = async (
       ? state.uniqueOperationsMo
       : state.uniqueOperationsAss;
 
-  for (const item of productionOperations) {
-    item.operationPositions = operations
-      .map(operation => {
-        const filtersMyPositions = operation.productionOperatioins.filter(
-          position => position.id === item.id
-        );
-
-        return filtersMyPositions
-          .map(el => {
-            const currentOperation = el.entity.techProcesses.operations.filter(
-              ops => ops.tOperationId === operation.tOperationId
-            );
-
-            return currentOperation.map(curOperation => ({
-              id: curOperation.id,
-              full_name: operation.full_name,
-              tOperationId: operation.tOperationId,
-              employeeIds: el.selectedUsers
-            }));
-          })
-          .flat();
-      })
-      .filter(operation => operation.length)
-      .flat();
-  }
+  productionOperations = useFormatPosition(productionOperations, operations);
 
   const data: ICreateProductionTaskData = {
     dueDate,

@@ -65,7 +65,7 @@
             >
               <td
                 class="table-yui-kit__td table-specification__colored-th"
-                :data-testid="`TableSpecification-TableRowHead${idy}-Title`"
+                :data-testid="`TableSpecification-TableRowHead-Title${idy}`"
                 colspan="5"
               >
                 {{ specification.title }}
@@ -78,7 +78,7 @@
               <td
                 class="draggable-table__td"
                 colspan="5"
-                :data-testid="`TableSpecification-DraggableTableRow${idy}-TableCell`"
+                :data-testid="`TableSpecification-DraggableTableRow-TableCell${idy}`"
               >
                 <table
                   class="draggable-table"
@@ -104,13 +104,13 @@
                         >
                           <td
                             class="table-yui-kit__td"
-                            :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataIndex`"
+                            :data-testid="`TableSpecification-TableEntity-TableDataIndex${entity.id}`"
                             width="10%"
                           >
                             {{ index + 1 }}
                           </td>
                           <td
-                            :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataDesignation`"
+                            :data-testid="`TableSpecification-TableEntity-TableDataDesignation${entity.id}`"
                             class="table-yui-kit__td"
                             width="25%"
                           >
@@ -118,7 +118,7 @@
                           </td>
                           <td
                             class="table-yui-kit__td table-yui-kit__td_text-start"
-                            :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataName`"
+                            :data-testid="`TableSpecification-TableEntity-TableDataName${entity.id}`"
                             width="40%"
                           >
                             {{ entity.name }}
@@ -126,7 +126,7 @@
                           </td>
                           <td
                             class="table-yui-kit__td"
-                            :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataUnit`"
+                            :data-testid="`TableSpecification-TableEntity-TableDataUnit${entity.id}`"
                             width="10%"
                           >
                             <template
@@ -135,21 +135,21 @@
                             >
                               <span
                                 v-if="entity.units - 1 === index"
-                                :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataUnit`"
+                                :data-testid="`TableSpecification-TableEntity-TableDataUnit${entity.id}`"
                               >
                                 {{ unit }}
                               </span>
                             </template>
                             <span
                               v-if="!entity.units"
-                              :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataUnit`"
+                              :data-testid="`TableSpecification-TableEntity-TableDataUnit${entity.id}`"
                             >
                               {{ 'шт' }}
                             </span>
                           </td>
                           <td
                             class="table-yui-kit__td table-yui-kit__td-center"
-                            :data-testid="`TableSpecification-TableEntity${entity.id}-TableDataQuantity`"
+                            :data-testid="`TableSpecification-TableEntity-TableDataQuantity${entity.id}`"
                             width="15%"
                           >
                             {{ entity.quantity }}
@@ -168,26 +168,26 @@
   </div>
 
   <ModalCbed
-    :data-testid="`Spectification-ModalCbed${state.parametrs.cbedId}`"
+    :data-testid="`ModalCbed`"
     v-if="!!state.parametrs.cbedId"
     :id="state.parametrs.cbedId"
     @unmount="state.parametrs.cbedId = null"
   />
   <ModalDetal
-    :data-testid="`Spectification-ModalDetal${state.parametrs.detalId}`"
+    :data-testid="`ModalDetal`"
     v-if="!!state.parametrs.detalId"
     :id="state.parametrs.detalId"
     @unmount="state.parametrs.detalId = null"
   />
   <ModalMaterialInformation
-    :data-testid="`Spectification-ModalMaterialInformation${state.parametrs.materialId}`"
+    :data-testid="`ModalMaterialInformation`"
     v-if="!!state.parametrs.materialId"
     :id="state.parametrs.materialId"
     @close="state.parametrs.materialId = null"
   />
 </template>
 <script setup lang="ts">
-import { reactive, watchEffect } from 'vue';
+import { reactive, watch } from 'vue';
 import type {
   ISpecificationProps,
   ISpecificationTableEmit
@@ -198,8 +198,11 @@ import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import { useSpecificationStore } from '@/stores/specification';
+import { mergeAttributes } from '@/utils';
 
 const emits = defineEmits<ISpecificationTableEmit>();
+const specificationStore = useSpecificationStore();
 
 const props = withDefaults(defineProps<ISpecificationProps>(), {
   tableSpecification: () => [],
@@ -238,7 +241,36 @@ const unmountChangeDraggable = (): void => {
   emits('unmount-draggable', state.tableSpecification);
 };
 
-watchEffect(() => (state.tableSpecification = props.tableSpecification));
+watch(
+  () => JSON.stringify(props.tableSpecification),
+  async () => {
+    state.tableSpecification = props.tableSpecification;
+
+    const cbedIds =
+      state.tableSpecification[0]?.entities.map(item => item.id) || [];
+    const detalIds =
+      state.tableSpecification[1]?.entities.map(item => item.id) || [];
+    if (cbedIds.length || detalIds.length) {
+      const attributes = await specificationStore.getAttributesFromIds({
+        cbedIds,
+        detalIds,
+        attributes: ['id', 'discontinued']
+      });
+
+      state.tableSpecification[0].entities = mergeAttributes(
+        state.tableSpecification[0]?.entities || [],
+        attributes.cbeds
+      );
+      if (state.tableSpecification[1]) {
+        state.tableSpecification[1].entities = mergeAttributes(
+          state.tableSpecification[1]?.entities || [],
+          attributes.detals
+        );
+      }
+    }
+  },
+  { immediate: true }
+);
 </script>
 
 <style scoped>

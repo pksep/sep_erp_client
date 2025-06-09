@@ -12,6 +12,7 @@
               is-type-table
               :items="state.allTypeInstrument"
               :count="state.allTypeInstrumentCount"
+              :sub-type-id="state.subTypeId"
               :type-id="state.typeId"
               :type="PaginationTableTypes.type"
               class="instr-osnast-page__table"
@@ -278,8 +279,8 @@ const clickItem = async (parametrs: {
         parametrs.id
       );
     }
-    state.subTypeId = null;
     subtypeInstrumentRef.value.clearFilters();
+    state.subTypeId = null;
   }
 
   if (parametrs.type === PaginationTableTypes.subtype) {

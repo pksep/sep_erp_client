@@ -18,7 +18,7 @@
     "@openim/wasm-client-sdk": "3.8.3-patch.3",
     "@popperjs/core": "^2.11.8",
     "@rushstack/eslint-patch": "^1.11.0",
-    "@sep-erp-server/zod-shared": "^0.0.247",
+    "@sep-erp-server/zod-shared": "^0.0.255",
     "@vue/eslint-config-airbnb": "^8.0.0",
     "@vueform/multiselect": "^2.6.11",
     "core-js": "^3.42.0",
