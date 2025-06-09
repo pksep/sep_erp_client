@@ -125,8 +125,9 @@
     <ModalPTSort
       :key="state.modalPTSortKey"
       v-if="state.modalPTSortKey"
+      :production-task-id="state.productionTask.id"
       :production-operation-type="state.productionTask.working_type"
-      @unmoun="unmountSelectPosition"
+      @unmount="unmountSelectPosition"
     />
   </div>
 </template>
@@ -246,12 +247,13 @@ const openProductionTaskModal = () => {
   state.modalPTSortKey = random(1, 999);
 };
 
-const unmountSelectPosition = items => {
-  console.log('unmountSelectPosition', items);
+const unmountSelectPosition = async () => {
+  await fetchData();
 };
 
-onMounted(async () => {
+const fetchData = async () => {
   state.loader = true;
+
   state.productionTask = await productionTaskStore.fetchProductionTaskById(
     props.productionTaskId
   );
@@ -294,6 +296,10 @@ onMounted(async () => {
   }
 
   state.loader = false;
+};
+
+onMounted(async () => {
+  fetchData();
 });
 </script>
 
