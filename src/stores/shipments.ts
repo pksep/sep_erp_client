@@ -176,33 +176,6 @@ export const useShipmentStore = defineStore('shipments', {
       this.allShipmentsPagination(result);
       return result;
     },
-    /**
-     * @todo удалить. нигде не используется
-     * @date 15.10.2024
-     */
-    /**
-     *
-     * @param {*} data = {
-     * 	status: string,
-     * 	date_range = {
-     * 		start: new Date,
-     * 		end: new Date()
-     * 	},
-     * 	buyer_id: number
-     * }
-     * @returns
-     */
-    async fetchShipmentsStatusCount(data: ShipmentsCountDto): Promise<number> {
-      const res = await Reqi(`api/shipments/count`, {
-        method: 'post',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-      });
-      return res;
-    },
 
     async fetchDeleteShipments(id: number): Promise<boolean> {
       const res = await Req(`api/shipments/${id}`, {

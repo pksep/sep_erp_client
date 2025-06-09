@@ -24,13 +24,8 @@ importers:
         specifier: ^1.11.0
         version: 1.11.0
       '@sep-erp-server/zod-shared':
-<<<<<<< HEAD
-        specifier: ^0.0.254
-        version: 0.0.254
-=======
-        specifier: ^0.0.255
-        version: 0.0.255
->>>>>>> 90db354d5b1b6f1ab1419b5abee8af659a81506b
+        specifier: ^0.0.263
+        version: 0.0.263
       '@vue/eslint-config-airbnb':
         specifier: ^8.0.0
         version: 8.0.0(@typescript-eslint/parser@7.18.0(eslint@8.57.1)(typescript@5.6.3))(eslint-plugin-vue@9.33.0(eslint@8.57.1))(eslint@8.57.1)
@@ -845,13 +840,8 @@ packages:
   '@rushstack/eslint-patch@1.11.0':
     resolution: {integrity: sha512-zxnHvoMQVqewTJr/W4pKjF0bMGiKJv1WX7bSrkl46Hg0QjESbzBROWK0Wg4RphzSOS5Jiy7eFimmM3UgMrMZbQ==}
 
-<<<<<<< HEAD
-  '@sep-erp-server/zod-shared@0.0.254':
-    resolution: {integrity: sha512-/2zoakmYDkDsirSXT4/Jrz3eri/q4tPpBpgaQeLov51wIzmBQYZVAiapAudheGI66Hj3DJgyFNVoE2piUyrbyg==}
-=======
-  '@sep-erp-server/zod-shared@0.0.255':
-    resolution: {integrity: sha512-6vY+SLJXNvky+KplY7GePIqD5PcezF6Z36O8G4ddGcvZbR/pvQpR/iRsoKSOiozhymKAzPAA6wYJgjnZdyNNdw==}
->>>>>>> 90db354d5b1b6f1ab1419b5abee8af659a81506b
+  '@sep-erp-server/zod-shared@0.0.263':
+    resolution: {integrity: sha512-MCEc6O1zHF7UOOb4oODWV2b7Q+8yztRKtgjaadWIN6CwiULeU4ua5ZFdSfwVMXAbKDHtKxocOw67JCmjT6iY2Q==}
 
   '@socket.io/component-emitter@3.1.2':
     resolution: {integrity: sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA==}
@@ -3090,7 +3080,6 @@ packages:
     engines: {node: '>=0.6.0', teleport: '>=0.2.0'}
     deprecated: |-
       You or someone you depend on is using Q, the JavaScript Promise library that gave JavaScript developers strong feelings about promises. They can almost certainly migrate to the native JavaScript promise now. Thank you literally everyone for joining me in this bet against the odds. Be excellent to each other.
-
       (For a CapTP with native promises, see @endo/eventual-send and @endo/captp)
 
   qrcode.vue@3.6.0:
@@ -3849,13 +3838,8 @@ packages:
     resolution: {integrity: sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==}
     engines: {node: '>=10'}
 
-<<<<<<< HEAD
-  zod@3.25.28:
-    resolution: {integrity: sha512-/nt/67WYKnr5by3YS7LroZJbtcCBurDKKPBPWWzaxvVCGuG/NOsiKkrjoOhI8mJ+SQUXEbUzeB3S+6XDUEEj7Q==}
-=======
   zod@3.25.51:
     resolution: {integrity: sha512-TQSnBldh+XSGL+opiSIq0575wvDPqu09AqWe1F7JhUMKY+M91/aGlK4MhpVNO7MgYfHcVCB1ffwAUTJzllKJqg==}
->>>>>>> 90db354d5b1b6f1ab1419b5abee8af659a81506b
 
 snapshots:
 
@@ -4073,7 +4057,7 @@ snapshots:
       '@babel/parser': 7.26.7
       '@babel/template': 7.25.9
       '@babel/types': 7.26.7
-      debug: 4.4.0(supports-color@8.1.1)
+      debug: 4.4.1(supports-color@8.1.1)
       globals: 11.12.0
     transitivePeerDependencies:
       - supports-color
@@ -4085,7 +4069,7 @@ snapshots:
       '@babel/parser': 7.27.2
       '@babel/template': 7.27.2
       '@babel/types': 7.27.1
-      debug: 4.4.1
+      debug: 4.4.1(supports-color@8.1.1)
       globals: 11.12.0
     transitivePeerDependencies:
       - supports-color
@@ -4480,20 +4464,12 @@ snapshots:
 
   '@rushstack/eslint-patch@1.11.0': {}
 
-<<<<<<< HEAD
-  '@sep-erp-server/zod-shared@0.0.254':
-=======
-  '@sep-erp-server/zod-shared@0.0.255':
->>>>>>> 90db354d5b1b6f1ab1419b5abee8af659a81506b
+  '@sep-erp-server/zod-shared@0.0.263':
     dependencies:
       '@types/lodash': 4.17.17
       lodash: 4.17.21
       lz-string: 1.5.0
-<<<<<<< HEAD
-      zod: 3.25.28
-=======
       zod: 3.25.51
->>>>>>> 90db354d5b1b6f1ab1419b5abee8af659a81506b
 
   '@socket.io/component-emitter@3.1.2': {}
 
@@ -4741,19 +4717,7 @@ snapshots:
     dependencies:
       '@volar/language-core': 2.4.14
       path-browserify: 1.0.1
-<<<<<<< HEAD
       vscode-uri: 3.1.0
-=======
-      vscode-uri: 3.0.8
-
-  '@vue/compiler-core@3.5.14':
-    dependencies:
-      '@babel/parser': 7.27.4
-      '@vue/shared': 3.5.14
-      entities: 4.5.0
-      estree-walker: 2.0.2
-      source-map-js: 1.2.1
->>>>>>> 90db354d5b1b6f1ab1419b5abee8af659a81506b
 
   '@vue/compiler-core@3.5.16':
     dependencies:
@@ -5148,11 +5112,7 @@ snapshots:
 
   browserslist@4.25.0:
     dependencies:
-<<<<<<< HEAD
       caniuse-lite: 1.0.30001718
-=======
-      caniuse-lite: 1.0.30001721
->>>>>>> 90db354d5b1b6f1ab1419b5abee8af659a81506b
       electron-to-chromium: 1.5.165
       node-releases: 2.0.19
       update-browserslist-db: 1.1.3(browserslist@4.25.0)
@@ -7114,7 +7074,7 @@ snapshots:
 
   postcss@8.5.1:
     dependencies:
-      nanoid: 3.3.8
+      nanoid: 3.3.11
       picocolors: 1.1.1
       source-map-js: 1.2.1
 
@@ -8053,8 +8013,4 @@ snapshots:
 
   yocto-queue@0.1.0: {}
 
-<<<<<<< HEAD
-  zod@3.25.28: {}
-=======
   zod@3.25.51: {}
->>>>>>> 90db354d5b1b6f1ab1419b5abee8af659a81506b
