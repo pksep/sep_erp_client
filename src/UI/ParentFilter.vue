@@ -9,7 +9,7 @@
       <YButton
         :data-testid="`${props.dataTestid}-Button-Choose`"
         type="primary"
-        size="small"
+        size="little"
         @click.stop="handleBaseProduct"
       >
         {{ $tt('parentFilter.buttons.chooseObject') }}
@@ -17,7 +17,7 @@
       <YButton
         type="outline"
         disabled
-        size="small"
+        size="little"
         :data-testid="`${props.dataTestid}-Button-Clear`"
       >
         {{ $tt('parentFilter.buttons.clear') }}
@@ -37,11 +37,12 @@
     </template>
     <template #options>
       <hr class="parent-filter__hr" />
-      <table
+      <YTableSimple
+        class="parent-filter__table"
         v-if="state.tableItems.length"
         :data-testid="`${props.dataTestid}-Table`"
       >
-        <thead :data-testid="`${props.dataTestid}-Thead`">
+        <template #head>
           <YHeadTableRowNew
             :data-testid="`${props.dataTestid}-Thead-TableRow`"
             class="parent-filter-table__header-row"
@@ -61,13 +62,16 @@
               class="parent-filter-table__header-remove"
             />
           </YHeadTableRowNew>
-        </thead>
-        <tbody :data-testid="`${props.dataTestid}-Tbody`">
+        </template>
+
+        <template #body>
           <YTableRowNew
             :data-testid="`${props.dataTestid}-Tbody-TableRowTitleProduct`"
           >
             <YTableTd
+              class="parent-filter-table__sub-header-title"
               :data-testid="`${props.dataTestid}-TableRow-TitleProduct`"
+              colspan="3"
             >
               {{ $tt('parentFilter.table.rowTitle.product') }}
             </YTableTd>
@@ -88,16 +92,16 @@
             <YTableTd :data-testid="`${props.dataTestid}-Tbody-RemoveProduct`">
               <YButton
                 type="ghost"
-                size="small"
+                size="little"
                 :data-testid="`${props.dataTestid}-Remove-Button`"
               >
                 <!-- @click="deleteItem(item.id)" -->
-                <YIcon name="delete-small" />
+                <YIcon width="20" height="20" name="delete-small" />
               </YButton>
             </YTableTd>
           </YTableRowNew>
-        </tbody>
-      </table>
+        </template>
+      </YTableSimple>
       <span
         class="parent-filter__description"
         :data-testid="`${props.dataTestid}-Empty`"
@@ -146,6 +150,7 @@ const unmountBaseProduct = (items): void => {
   &:deep(.select-list-yui-kit__current) {
     gap: 10px;
     justify-content: start;
+    padding: 6px 5px;
     &.active-yui-kit {
       border-bottom-left-radius: 0;
       border-bottom-right-radius: 0;
@@ -181,5 +186,26 @@ const unmountBaseProduct = (items): void => {
   margin-bottom: 7px;
   height: 1px;
   width: calc(inherit - 2px);
+}
+
+table.simple-table-yui-kit.parent-filter__table {
+  --th-vertical-padding: 6px;
+  --th-horizontal-padding: 7px;
+  --td-vertical-padding: 5px;
+  --td-horizontal-padding: 5px;
+  line-height: 100%;
+  & th.parent-filter-table__header-designation {
+    width: 110px;
+  }
+  & th.parent-filter-table__header-remove {
+    width: 30px;
+  }
+  & td.parent-filter-table__sub-header-title {
+    --td-vertical-padding: 2.5px;
+    --td-font-size: 12px;
+    color: var(--text-blue);
+    font-weight: bold;
+    text-align: center;
+  }
 }
 </style>
