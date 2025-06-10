@@ -12,6 +12,10 @@ body {
   background-color: var(--background, #f8f9fd);
 }
 
+label {
+  cursor: pointer;
+}
+
 .exclamation {
   background: whitesmoke;
   border-radius: 8px;
@@ -187,6 +191,7 @@ input[type='range'] {
 .link {
   cursor: pointer;
   color: var(--blue20);
+  text-decoration: underline;
 }
 
 .link_img {
@@ -327,6 +332,10 @@ table th {
   user-select: none;
   background: #f8f8f8;
   border-radius: 3px;
+}
+
+.vertical_middle {
+  vertical-align: middle;
 }
 
 .tooltip {
@@ -1190,6 +1199,10 @@ div.content-modal-right-menu {
 
 .pb_100 {
   padding-bottom: 100px;
+}
+
+.p-5 {
+  padding: 5px !important;
 }
 
 .status_online {

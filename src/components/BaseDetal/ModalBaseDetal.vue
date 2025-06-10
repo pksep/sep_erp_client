@@ -7,6 +7,7 @@
     :data-testid="props.dataTestid"
     v-model="state.selected.detal"
     @response="response"
+    @setIgnoreIds="setIgnoreIds"
     @unmount="closeModal"
   >
     <TableProduct
@@ -22,6 +23,7 @@
       @unmount_set_detal="setDetals"
       @unmount_db_set_detal="infoDetal"
       :list-detal="state.oneProductListDetal"
+      :ids-to-ignore="state.idsToIgnore"
     />
   </BaseModal>
   <ModalProduct
@@ -70,7 +72,8 @@ const detalStore = useDetalStore();
 const authStore = useAuthStore();
 
 const props = withDefaults(defineProps<IModalBaseDetalProps>(), {
-  dataTestid: 'ModalBaseDetal'
+  dataTestid: 'ModalBaseDetal',
+  listDetal: () => []
 });
 const emits = defineEmits(['unmount-response-detal', 'unmount']);
 
@@ -100,8 +103,13 @@ const state = reactive({
   hasAcess: computed(() =>
     authStore.hasRoleAccess('baseDetal', 'changeEverything')
   ),
-  openModal: false
+  openModal: false,
+  idsToIgnore: []
 });
+
+const setIgnoreIds = (newIdsToIgnore: number[]): void => {
+  state.idsToIgnore = [...newIdsToIgnore].filter(id => id);
+};
 
 const infoDetal = detal => {
   state.parametrs.detal = detal.id;
@@ -205,6 +213,8 @@ const setDetals = async ({ detal, e }) => {
 onMounted(async () => {
   if (props.listDetal) state.detalList = props.listDetal;
   state.openModal = true;
+  const selectedIds = props.listDetal.map(item => item.id);
+  state.idsToIgnore = [...selectedIds].filter(id => id);
 });
 
 const closeModal = (): void => {
