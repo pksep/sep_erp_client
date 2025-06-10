@@ -38,6 +38,7 @@ export interface ITableDetalProps extends IDataTestidProp {
   listDetal?: IListDetalType[];
   filterParams?: IFilterBaseDetal;
   light?: boolean;
+  idsToIgnore?: number[];
 }
 
 export interface IFilterBaseDetal {
