@@ -58,15 +58,24 @@ import { useFilterFetch } from '@/extensions/use-filter-fetch';
 import { PaginationTableTypes } from '@/components/PaginationTable/enums/enums';
 import Filter from '@/UI/Filter.vue';
 import { ParametrsType } from '@/UI/types/pagination-table';
+import { IInventaryTableListProps } from '@/components/Inventary/interfaces/interfaces';
 
 const inventaryStore = useInventaryStore();
+
+const props = withDefaults(defineProps<IInventaryTableListProps>(), {
+  hiddenIds: () => []
+});
 
 const state = reactive({
   showModal: false,
   keyWhenModalGenerateFileOpen: random(1, 999),
   getTypeInventary: computed(() => inventaryStore.getTypeInventary),
   getSubtypeInventary: computed(() => inventaryStore.getSubtypeInventary),
-  getInventary: computed(() => inventaryStore.getInventary),
+  getInventary: computed(() =>
+    inventaryStore.getInventary.filter(
+      item => !props.hiddenIds.includes(item.id)
+    )
+  ),
   getTypeInventaryCount: computed(() => inventaryStore.getTypeInventaryCount),
   getSubtypeInventaryCount: computed(
     () => inventaryStore.getSubtypeInventaryCount

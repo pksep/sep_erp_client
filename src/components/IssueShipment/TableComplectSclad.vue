@@ -101,6 +101,7 @@
           </td>
           <td :data-testid="`TableComplectSclad-CellName${shipments.id}`">
             {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
+            <DiscontinuedIcon v-if="shipments.product.discontinued" />
           </td>
           <td
             class="center"
@@ -263,17 +264,16 @@
       :data-testid="`TableComplectSclad-Modal-OpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalKomplect
-      v-if="state.selectShipments?.id"
-      :key="state.komplectGenerateKey"
+      :open="state.showComplectModal"
+      @close="state.showComplectModal = false"
       :shipment-id="state.selectShipments?.id"
-      :shipments="state.selectShipments"
       :data-testid="`TableComplectSclad-Modal-Komplect${state.selectShipments?.id}`"
     />
     <ModalShipments
       v-if="state.selectShipments?.id"
       :open="state.showModalShipments"
       :id-shipments="state.selectShipments.id"
-      :shipment-sclad="props.shipment_sclad"
+      :shipment-sclad="props.shipmentSclad"
       @unmount-close="unmountCloseShipmentsModal"
       :data-testid="`TableComplectSclad-Modal-Shipments${state.selectShipments.id}`"
     />
@@ -304,7 +304,6 @@ import {
   IzdType,
   organiseListToFormat
 } from '@sep-erp-server/zod-shared';
-import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import ModalDescription from '@/UI/ModalDescription';
@@ -313,6 +312,8 @@ import { reactive, computed, watch } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
 import { useShipmentStore } from '@/stores/shipments';
 import { ITableComplectScladProps } from '@/components/IssueShipment/interfaces/interfaces';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalKomplect from '@/components/IssueShipment/ModalKomplect.vue';
 
 const shipmentsStore = useShipmentStore();
 const assembleStore = useAssembleStore();
@@ -328,10 +329,9 @@ const state = reactive({
   tr: null,
   selectTr: null,
   descriptionShow: false,
+  showComplectModal: false,
 
   arrShipmentsState: [],
-
-  komplectGenerateKey: random(1, 999),
 
   showDescriptionModal: false,
   description: '',
@@ -433,7 +433,7 @@ const dateDifferenceHandle = (date1, date2) => {
 };
 
 const openComplectation = sh => {
-  state.komplectGenerateKey = random(1, 999);
+  state.showComplectModal = true;
   state.selectShipments = sh;
 };
 

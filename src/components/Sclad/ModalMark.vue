@@ -478,7 +478,7 @@ const markActualisation = (): void => {
 
 onBeforeMount(async () => {
   state.loader = true;
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCache: false });
 
   if (props.update) {
     if (!props.markId) return closeModal();

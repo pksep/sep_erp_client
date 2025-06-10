@@ -4,7 +4,7 @@ import type { IDataTestidProp } from '@/utils/types/types';
 import { TypeSubTypeEntities } from '@sep-erp-server/zod-shared';
 
 export interface IModalAddEditEquipmentProps extends IDataTestidProp, IYModal {
-  parametrs: {
+  parametrs?: {
     type: ActionsEnum.create | ActionsEnum.update;
     parent: any;
     equipment: TypeSubTypeEntities;
@@ -30,4 +30,8 @@ export interface IModalEquipmentActionDto {
 export interface IModalAddEditEquipmentEmit {
   (e: 'unmount-close'): void;
   (e: 'unmount-action', data: IModalEquipmentActionDto): void;
+}
+
+export interface ITableEquipmentList extends IDataTestidProp {
+  hiddenIds?: number[];
 }

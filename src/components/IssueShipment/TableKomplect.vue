@@ -166,6 +166,7 @@
           <!-- Артикул Изделия -->
           <td :data-testid="`TableKomplect-Cell-Name${shipments.id}`">
             {{ shipments.product ? shipments.product.name : 'Нет Изделия' }}
+            <DiscontinuedIcon v-if="shipments.product.discontinued" />
           </td>
           <!-- Наименование Изделия -->
           <td
@@ -359,10 +360,9 @@
       :data-testid="`TableKomplect-ModalOpenFile${state.keyWhenModalGenerateFileOpen}`"
     />
     <ModalKomplect
-      v-if="state.selectShipments?.id"
-      :key="state.komplect_generate_key"
+      :open="state.showComplectModal"
+      @close="state.showComplectModal = false"
       :shipment-id="state.selectShipments?.id"
-      :shipments="state.selectShipments"
       :data-testid="`TableKomplect-ModalKomplect${state.selectShipments?.id}`"
     />
     <ModalShipments
@@ -390,9 +390,10 @@ import ModalDescription from '@/UI/ModalDescription';
 import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import { reactive, computed, watch } from 'vue';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
-import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import { useShipmentStore } from '@/stores/shipments';
 import { ITableKomplectProps } from '@/components/IssueShipment/interfaces/interfaces';
+import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalKomplect from '@/components/IssueShipment/ModalKomplect.vue';
 
 const shipmentsStore = useShipmentStore();
 
@@ -414,8 +415,7 @@ const state = reactive({
   selectShipments: null,
   tr: null,
   description_show: false,
-
-  komplect_generate_key: random(1, 999),
+  showComplectModal: false,
 
   showDescriptionModal: false,
   description: '',
@@ -531,7 +531,7 @@ const openComplectation = (shipments): void => {
   )
     return;
 
-  state.komplect_generate_key = random(1, 999);
+  state.showComplectModal = true;
   state.selectShipments = shipments;
 };
 

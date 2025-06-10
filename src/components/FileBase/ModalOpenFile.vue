@@ -261,7 +261,7 @@
                   ? 'Такое наименование уже существует'
                   : 'Введите наименование'
               "
-              @update:modelValue="checkUniqueName"
+              @update:model-value="checkUniqueName"
               :data-testid="`${props.dataTestid}-ParametersFile-Input`"
               required
             />

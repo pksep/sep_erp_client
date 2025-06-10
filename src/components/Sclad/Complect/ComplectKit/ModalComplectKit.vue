@@ -261,7 +261,7 @@ onMounted(async () => {
     })
   };
   state.assemblyKit = state.assembly.assembly_kits;
-  await usersStore.getAllUsers({ light: true, checkedCaсhе: false });
+  await usersStore.getAllUsers({ light: true, checkedCache: false });
 
   state.loader = false;
 });
