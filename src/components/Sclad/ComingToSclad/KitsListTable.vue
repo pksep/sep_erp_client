@@ -48,6 +48,7 @@
               class="kits-list-table__checkbox"
               v-model="kit.isSelected"
               size="small"
+              :disabled="kit.isDisabled"
               @change="isSelected => handleSelect(kit, isSelected)"
               @click.stop
             />
@@ -75,7 +76,7 @@
             <YInputNumber
               class="kits-list-table__input minor"
               size="small"
-              :min="1"
+              :min="0"
               :max="kit.kolvo_collected"
               v-model="kit.countToReceived"
               @click.stop
@@ -106,7 +107,9 @@ defineOptions({
 
 const usersStore = useUsersStore();
 
-const props = defineProps<IKitTableProps>();
+const props = withDefaults(defineProps<IKitTableProps>(), {
+  maxCreateQuantity: 0
+});
 const emit = defineEmits<IKitTableEmit>();
 
 const state = reactive<{ kits: ITableKitAssemble[]; isAllSelected: boolean }>({
@@ -140,7 +143,7 @@ watch(
 const handleTotalSelected = (isSelected: boolean): void => {
   state.kits = state.kits.map(kit => ({
     ...kit,
-    isSelected
+    isSelected: kit.isDisabled ? false : isSelected
   }));
 
   state.isAllSelected = isSelected;
@@ -154,11 +157,13 @@ const handleTotalSelected = (isSelected: boolean): void => {
  * @param isSelected
  */
 const handleSelect = (kit: ITableKitAssemble, isSelected: boolean): void => {
-  kit.isSelected = isSelected;
+  if (!kit.isDisabled) {
+    kit.isSelected = isSelected;
 
-  setTotalCheckbox();
+    setTotalCheckbox();
 
-  unmountChange();
+    unmountChange();
+  }
 };
 
 /**
@@ -170,7 +175,9 @@ const setTotalCheckbox = (): void => {
     return;
   }
 
-  state.isAllSelected = state.kits.every(kit => kit.isSelected);
+  state.isAllSelected = state.kits.every(
+    kit => kit.isSelected || kit.isDisabled
+  );
 };
 
 /**
@@ -183,10 +190,15 @@ const init = async (): Promise<void> => {
   });
 
   if (users) {
+    let currentQuantity = 0;
     for (const kitOrigin of props.kits) {
+      const isMax = currentQuantity >= props.maxCreateQuantity;
+      currentQuantity += Number(kitOrigin.countToReceived);
+
       const kit: ITableKitAssemble = {
         ...kitOrigin,
-        isSelected: true
+        isSelected: !isMax,
+        isDisabled: isMax
       };
 
       state.kits.push(kit);

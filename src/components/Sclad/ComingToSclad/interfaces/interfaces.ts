@@ -20,6 +20,7 @@ import { RecourcesEntityEnum } from '@/utils/enums';
 export interface IModalKitsListProps extends IDataTestidProp, IYModal {
   assemblyId: number | null;
   maxCreateQuantity?: number;
+  kits?: IKitAssemble[];
 }
 
 export interface IModalKitsListEmit extends IYModalEmit {
@@ -31,10 +32,13 @@ export interface IKitAssemble extends ModelAssembleKit {
   user: string;
 }
 
-export interface ITableKitAssemble extends IKitAssemble, ITableItemSelected {}
+export interface ITableKitAssemble extends IKitAssemble, ITableItemSelected {
+  isDisabled: boolean;
+}
 
 export interface IKitTableProps {
   kits: IKitAssemble[];
+  maxCreateQuantity?: number;
 }
 
 export interface IKitTableEmit {

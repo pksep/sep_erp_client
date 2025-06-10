@@ -162,6 +162,7 @@
         :assembly-id="state.selectedAssembleId"
         :max-create-quantity="state.selectedMaxCreateKol"
         :open="state.isShowKitsAssembled"
+        :kits="state.assembleKits[state.selectedAssembleId]"
         @unmount-close="unmountCloseModal"
         @unmount-save="unmountSaveKits"
       />
@@ -365,6 +366,7 @@ const state = reactive<{
   isShowProvidersModal: boolean;
   isShowAttachmentCompanyEntity: boolean;
   providersList: IFilterAttachmentList;
+  assembleKits: IKitAssemble[][];
 }>({
   description: '',
   documents: [],
@@ -388,7 +390,8 @@ const state = reactive<{
     instrument: [],
     inventary: [],
     material: []
-  }
+  },
+  assembleKits: []
 });
 
 const unmountClose = (): void => {
@@ -610,6 +613,10 @@ const setKitsToAssemble = async (
       id: kit.id,
       count_to_received: Number(kit.countToReceived)
     }));
+
+    // сохраняем наборы для повторного открытия модального окна
+    state.assembleKits[id] = kits;
+
     // если не переданы, то получаем все комплекты и устанавливаем их
   } else {
     const result = await assembleStore.fetchAssembleKitByAssId(id);
@@ -643,11 +650,12 @@ const setKitsToAssemble = async (
 
   // заменяем также в таблице выбранных элементов
   const choosedComing = state.choosedComing.find(coming => coming.id === id);
-  Object.assign(choosedComing, {
-    ...choosedComing,
-    kitsSelected,
-    countParish
-  });
+  if (choosedComing)
+    Object.assign(choosedComing, {
+      ...choosedComing,
+      kitsSelected,
+      countParish
+    });
 };
 
 /**
