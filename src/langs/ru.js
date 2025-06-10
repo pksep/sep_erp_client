@@ -24,7 +24,7 @@ export default {
       deficit: 'Дефицит',
       searchPlaceholder: 'Поиск по обозначению и наименованию',
       potentialStock: 'Потребность...',
-      potentialStockTooltip: 'Потребность по заказам покупателя',
+      potentialStockTooltip: 'Потребность по заказам склада',
       stock: 'Остаток',
       status: 'Статус',
       qwq: 'СВОЕ',
