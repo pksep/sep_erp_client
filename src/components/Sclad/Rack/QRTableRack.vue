@@ -52,7 +52,7 @@ const generateCellsNames = (xIndex: number, yIndex: number): string => {
   }`;
 };
 
-const generateQRTable = () => {
+const generateQRTable = (): void => {
   print({
     printable: 'qr-table',
     type: 'html',

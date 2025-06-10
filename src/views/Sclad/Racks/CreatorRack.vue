@@ -213,22 +213,21 @@ watch(
   }
 );
 
-const shelfSizeChange = () => {
+const shelfSizeChange = (): void => {
   if (state.size.x > 0 && state.size.y > 0) {
-    // state.isRackChanged = true;
     state.shelfs = generateShelfArray(state.size.x, state.size.y, state.shelfs);
   }
 };
 
 const isValidNumber = (number: number) => !(Number(number) < 1);
 
-const validateXSize = value => {
+const validateXSize = (value: number): void => {
   if (isValidNumber(value)) {
     state.size.x = Number(value);
   }
 };
 
-const validateDeeptSize = value => {
+const validateDeeptSize = (value: number): void => {
   if (isValidNumber(value) && !isNaN(value)) {
     state.deept = Number(value);
   }
@@ -240,7 +239,7 @@ const validateYSize = value => {
   }
 };
 
-const validateHeigth = (value, indexToChangeHeight) => {
+const validateHeigth = (value: number, indexToChangeHeight: number): void => {
   const newVal = Number(value);
   if (isValidNumber(value)) {
     state.shelfs = state.shelfs.map((currentShelf, shelfIndex) => {
@@ -253,7 +252,7 @@ const validateHeigth = (value, indexToChangeHeight) => {
   }
 };
 
-const validateWidth = (value, indexToChangeWidth) => {
+const validateWidth = (value: number, indexToChangeWidth: number): void => {
   const newVal = Number(value);
   if (isValidNumber(value)) {
     state.shelfs = state.shelfs.map(currentShelf => {
@@ -270,7 +269,7 @@ const validateWidth = (value, indexToChangeWidth) => {
   }
 };
 
-const createRack = async () => {
+const createRack = async (): Promise<void> => {
   state.loader = true;
   if (props.type === ActionsEnum.create) {
     const res = await rackStore.createRack({

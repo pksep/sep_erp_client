@@ -76,8 +76,6 @@ import settingsRoute from '@/router/routes/settings';
 import { RouteRecordRaw } from 'vue-router';
 import profileRoute from '@/router/routes/profile';
 import OnlineBoardProduction from '@/views/OnlineBoard/OnlineBoardProduction.vue';
-import QRDebug from '@/components/Sclad/Rack/QRDebug.vue';
-import { $tt } from '@/utils/translate';
 
 import { $tt } from '@/utils/translate';
 

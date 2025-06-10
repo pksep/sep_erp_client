@@ -53,7 +53,7 @@
       <Loader v-if="state.loader" data-testid="Rack-Loader" />
       <BanDialog
         data-testid="Rack-Dialog-Ban"
-        :dialogOpen="state.banDialogOpen"
+        :dialog-open="state.banDialogOpen"
         :name="state.selectedRackName"
         @ban="banned"
         @cancel="val => (state.banDialogOpen = val)"
@@ -65,7 +65,7 @@
 import { useRackStore } from '@/stores/rack';
 import PaginationTable from '@/UI/PaginationTable.vue';
 import { showMessage } from '@/utils';
-import { openInNewTab } from '@sep-erp-server/zod-shared';
+import { ModelRack, openInNewTab } from '@sep-erp-server/zod-shared';
 import { reactive, computed, ref } from 'vue';
 
 import BasePage from '@/components/BasePage/BasePage.vue';
@@ -83,17 +83,19 @@ const state = reactive({
 });
 const tableRackRef = ref(null);
 
-const unmountPaginationFetch = async data => {
+const unmountPaginationFetch = async (data: {
+  page: number;
+}): Promise<void> => {
   state.loader = true;
   await rackStore.getAllRacks({ page: data.page });
   state.loader = false;
 };
 
-const clearAllRacks = () => {
+const clearAllRacks = (): void => {
   rackStore.clearRacks();
 };
 
-const clickItem = async rack => {
+const clickItem = async (rack: ModelRack): Promise<void> => {
   if (!rack?.id) {
     state.selectedRackId = null;
     return;
@@ -104,11 +106,11 @@ const clickItem = async rack => {
   )?.name;
 };
 
-const createRack = () => {
+const createRack = (): void => {
   openInNewTab(`/racks/create`);
 };
 
-const banned = async () => {
+const banned = async (): Promise<void> => {
   if (!state.selectedRackId) {
     showMessage(' ', 'Сначала выберите стеллаж', 'w');
     return;
@@ -117,7 +119,7 @@ const banned = async () => {
   state.selectedRackId = null;
 };
 
-const editRack = () => {
+const editRack = (): void => {
   if (!state.selectedRackId) {
     showMessage(' ', 'Сначала выберите стеллаж', 'w');
     return;
