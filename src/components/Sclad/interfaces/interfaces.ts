@@ -48,7 +48,7 @@ export interface IModalNormTimeOperationProps extends IDataTestidProp {
   izdelie: any;
 }
 
-export interface IModalShComplitList extends IDataTestidProp {
+export interface IModalShComplitList extends IDataTestidProp, IYModal {
   shipmentId: number;
   dataTestid?: string;
 }
@@ -129,4 +129,13 @@ export interface ITableStockOrderItemsPros {
 export interface ITableStockOrderItemsEmit {
   (e: 'unmount-select', ids: number[]): void;
   (e: 'unmount-search', value: string): void;
+}
+
+export interface ITableShipmentsList {
+  rowSpan?: number;
+  numberComplit?: string;
+  dateShipmentsFakt?: string;
+  numberOrder?: string;
+  kol?: number;
+  id?: number;
 }
