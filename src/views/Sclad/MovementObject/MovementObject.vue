@@ -143,35 +143,34 @@ const state = reactive({
     () => movementObjectStore.movementObjectsHistory
   ),
   type: null,
-  obj: null,
+  data: null,
   range: null,
   movementTableItems
 });
 
 const unmountDate = async range => {
   state.range = range;
-  if (state.obj) {
+  if (state.data) {
     await fetchHistory();
   }
 };
 
 const unmountParentFilter = async data => {
   if (!data) return false;
-  state.type = data[0].type;
-  state.obj = data[0];
+  state.data = data.map(obj => ({ id: obj.id, type: obj.type }));
+    console.log('get-a-obj', state.data)
   await fetchHistory();
 };
 
 const fetchHistory = async () => {
-  if (!state.obj) return;
+  if (!state.data) return;
   state.loader = true;
 
   const startDate = getDateForRequest(state.range?.start || '1970-01-01');
   const endDate = getDateForRequest(state.range?.end || '2100-12-31');
 
   state.range = await movementObjectStore.fetchOneObjectHistory({
-    type: state.type,
-    id: state.obj.id,
+    parentItems: state.data,
     startDate,
     endDate
   });

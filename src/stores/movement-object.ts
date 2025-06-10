@@ -11,8 +11,13 @@ export const useMovementObjectStore = defineStore('movement_object', {
   },
   actions: {
     async fetchOneObjectHistory(data: GetOneObjectHistorySchemaType) {
-      const res = await Reqi(`api/movement-object/get-one`, {
-        query: data
+      const res = await Reqi(`api/movement-object`, {
+        method: 'post',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
       });
       if (res) this.addMovementObjectHistory(res);
       return res;
