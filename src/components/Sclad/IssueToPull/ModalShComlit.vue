@@ -356,8 +356,8 @@
         </div>
       </div>
       <ModalKomplect
-        v-if="state.selectShipment?.id"
-        :key="state.komplectGenerateKey"
+        :open="state.showComplectModal"
+        @close="state.showComplectModal = false"
         :shipment-id="state.selectShipment?.id"
         :data-testid="`ModalShComlit-ModalKomplect${state.selectShipment?.id}`"
       />
@@ -410,7 +410,6 @@ import ModalOpenFile from '@/components/FileBase/ModalOpenFile';
 import DatePicterCustom from '@/UI/DatePicter';
 import ModalUsersList from '@/components/Users/ModalListUser';
 import ModalUsersListToShComplit from '@/components/Users/ModalListUser';
-import ModalKomplect from '@/components/IssueShipment/ModalKomplect';
 import { showMessage } from '@/utils';
 import { reactive, onMounted, computed } from 'vue';
 import { useAuthStore } from '@/stores/auth';
@@ -423,6 +422,7 @@ import {
 import { IModalShComlitProps } from './interfaces/interfaces';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalKomplect from '@/components/IssueShipment/ModalKomplect.vue';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -440,8 +440,8 @@ const state = reactive({
   showModalFiles: false,
   isChangeFolderFile: false,
   formData: new FormData(),
+  showComplectModal: false,
 
-  komplectGenerateKey: random(1, 999),
   showModalUser: false,
   keyModalUser: random(1, 999),
 
@@ -557,7 +557,7 @@ const update = () => {
 };
 
 const openComplectation = shipment => {
-  state.komplectGenerateKey = random(1, 999);
+  state.showComplectModal = true;
   state.selectShipment = shipment;
 };
 

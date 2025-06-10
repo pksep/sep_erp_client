@@ -50,15 +50,38 @@
               :change-priory-idx="true"
               :delite-position="true"
               @unmount-add-position="unmountRemovePosition"
-              data-testid="CreateProductionTask-CommonTable-SelectedPositions"
+              data-testid="ModalPTSort-CommonTable-SelectedPositions"
             />
-            <button
-              class="btn-small btn-add btn"
-              @click="unmountModal"
-              data-testid="CommonTable-Footer-FormOperations"
+
+            <div
+              v-if="state.uniqueOperations.length"
+              data-testid="ModalPTSort-OperationBlock-Metall"
             >
-              Выбрать
-            </button>
+              <OperationTable
+                :work-type="props.productionOperationType"
+                :title="'Операции'"
+                :operations="state.uniqueOperations"
+                :key="state.keyUniqueOperations"
+                data-testid="ModalPTSort-OperationTable-Metall"
+              />
+            </div>
+            <div class="btn-control">
+              <button
+                class="btn-small btn-add btn"
+                @click="updateOperationList"
+                data-testid="ModalPTSort-OperationBlock-FormOperations"
+              >
+                Сформировать операции
+              </button>
+              <button
+                class="btn-small btn-add btn"
+                @click="addingProductionTask"
+                data-testid="ModalPTSort-OperationBlock-Select"
+                v-if="state.uniqueOperations.length"
+              >
+                Добавить позиции в ПЗ
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -75,13 +98,17 @@ import { v4 as uuidv4 } from 'uuid';
 import HeadFilter from '@/views/Production/ProductionTask/CreateProductionTask/HeadFilter.vue';
 import { IFilterObjectProdTask } from './CreateProductionTask/interfaces/interface';
 import { useProductionTaskStore } from '@/stores/production-task';
-import { StockOrderType } from '@sep-erp-server/zod-shared';
+import { StockOrderType, copyObject } from '@sep-erp-server/zod-shared';
 import Loader from '@/UI/Loader.vue';
 import { IDataTestidProp } from '@/utils/types/types';
+import OperationTable from '@/views/Production/ProductionTask/OperationTable.vue';
 import { useModal } from '@/extensions/use-modal';
+import { showMessage } from '@/utils/';
+import { useFormatPosition } from '../../../extensions/production-task/use-format-position';
 
 interface IModalPTSortProps {
   productionOperationType: StockOrderType;
+  productionTaskId: number;
 }
 
 const emits = defineEmits(['unmount']);
@@ -104,13 +131,14 @@ const state = reactive({
   // Выбранные Сборки для ПЗ
   assemblyPositions: [],
   // Выбранные сборки / МО для приоритизации
-  selectedPositionPO: []
+  selectedPositionPO: [],
+  // Операции из сформулированных позиций
+  uniqueOperations: [],
+  keyUniqueOperations: null
 });
 
 const unmountRefreshFilter = async (filters: IFilterObjectProdTask) => {
   clearAllState();
-
-  console.log('unmountRefreshFilter', filters);
 
   state.loader = true;
 
@@ -153,8 +181,102 @@ const unmountPosition = (
 };
 
 const unmountModal = () => {
-  emits('unmount', state.selectedPositionPO);
+  emits('unmount');
   destroyModalF();
+};
+
+const updateOperationList = (): void => {
+  state.uniqueOperations.length = 0;
+
+  const useArray =
+    props.productionOperationType === StockOrderType.ass
+      ? state.assemblyPositions
+      : state.metaloworkingPositions;
+
+  for (const item of useArray) {
+    const opers = item.entity?.techProcesses?.operations;
+    if (!opers) continue;
+
+    // Формируем список уникальных операций
+    for (const operation of opers) {
+      const findOper = state.uniqueOperations.find(
+        el => el.tOperationId === operation.tOperationId
+      );
+
+      item.selectedUsers.length = 0;
+
+      if (!findOper) {
+        state.uniqueOperations.push({
+          ...operation,
+          counts: 1,
+          productionOperatioins: copyObject([item])
+        });
+      } else {
+        findOper.counts += 1;
+        findOper.productionOperatioins.push(copyObject(item));
+      }
+    }
+  }
+
+  state.keyUniqueOperations = uuidv4();
+};
+
+const addingProductionTask = async () => {
+  let productionOperations =
+    props.productionOperationType === StockOrderType.metall
+      ? state.metaloworkingPositions
+      : state.assemblyPositions;
+
+  // Добавляем приоритет
+  productionOperations.forEach((el, inx) => (el.idx = inx));
+
+  productionOperations = useFormatPosition(
+    productionOperations,
+    state.uniqueOperations
+  );
+
+  const data = {
+    productionOperationPos: productionOperations.map(el => ({
+      id: el.id,
+      idx: el.idx,
+      quantity: el.myQuantity,
+      operationPositions: el.operationPositions
+    })),
+    productionTaskId: props.productionTaskId
+  };
+
+  state.loader = true;
+  const result = await productionTaskStore.addingProductionTask(data);
+
+  result
+    ? showMessage('', 'Производственное задание успешно создано', 's')
+    : showMessage(
+        '',
+        'Произошла ошибка при создании производственного задания',
+        'e'
+      );
+
+  setTimeout(() => {
+    unmountModal();
+    state.loader = false;
+  }, 1000);
+};
+
+const unmountRemovePosition = ({ item }): void => {
+  productionTaskStore.addItemsForGoals(item, props.productionOperationType);
+  state.selectedPositionPO = state.selectedPositionPO.filter(
+    el => el.id !== item.id
+  );
+
+  if (props.productionOperationType === StockOrderType.ass) {
+    state.assemblyPositions = state.assemblyPositions.filter(
+      el => el.id !== item.id
+    );
+  } else {
+    state.metaloworkingPositions = state.metaloworkingPositions.filter(
+      el => el.id !== item.id
+    );
+  }
 };
 </script>
 

@@ -68,6 +68,7 @@
                   >Выделить в поиске
                 </label>
                 <YCheckbox
+                  id="attention"
                   size="big"
                   v-model="state.obj.attention"
                   :data-testid="`${props.dataTestid}-Attention-Checkbox`"
@@ -109,10 +110,14 @@
               :data-testid="`${props.dataTestid}-ModalContentRight-Heading`"
             >
               <div :data-testid="`${props.dataTestid}-Heading-Buyers`">
-                <p :data-testid="`${props.dataTestid}-Provider-Paragraph`">
+                <label
+                  for="provider"
+                  :data-testid="`${props.dataTestid}-Provider-Paragraph`"
+                >
                   Поставщик
-                </p>
+                </label>
                 <YCheckbox
+                  id="provider"
                   :model-value="
                     state.obj.type.includes(EnumCompanyType.provider)
                   "
@@ -122,10 +127,14 @@
                 />
               </div>
               <div :data-testid="`${props.dataTestid}-Buyer`">
-                <p :data-testid="`${props.dataTestid}-Buyer-Title`">
+                <label
+                  for="buyer"
+                  :data-testid="`${props.dataTestid}-Buyer-Title`"
+                >
                   Покупатель
-                </p>
+                </label>
                 <YCheckbox
+                  id="buyer"
                   :model-value="state.obj.type.includes(EnumCompanyType.buyer)"
                   @update:model-value="toggleType(EnumCompanyType.buyer)"
                   :disabled="!state.isEdit"
@@ -133,10 +142,14 @@
                 />
               </div>
               <div :data-testid="`${props.dataTestid}-Diler`">
-                <p :data-testid="`${props.dataTestid}-Diler-Paragraph`">
+                <label
+                  for="dealer"
+                  :data-testid="`${props.dataTestid}-Diler-Paragraph`"
+                >
                   Дилер
-                </p>
+                </label>
                 <YCheckbox
+                  id="dealer"
                   :model-value="state.obj.type.includes(EnumCompanyType.dealer)"
                   @update:model-value="toggleType(EnumCompanyType.dealer)"
                   :disabled="!state.isEdit"

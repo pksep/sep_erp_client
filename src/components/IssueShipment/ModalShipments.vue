@@ -97,8 +97,13 @@
                 class="link"
                 @click="state.openModalProduct = true"
                 :data-testid="`${props.dataTestid}-Product-Name`"
-                >{{ state.getOneShipments.product?.name }}</span
-              >
+                >{{ state.getOneShipments.product?.name
+                }}<CopyIcon
+                  v-if="state.getOneShipments.product?.name"
+                  class="vertical_middle"
+                  :content="state.getOneShipments.product?.name"
+                />
+              </span>
             </div>
             <div :data-testid="`${props.dataTestid}-Company`">
               <span
@@ -110,8 +115,12 @@
                 class="link"
                 @click="state.openModalBuyer = true"
                 :data-testid="`${props.dataTestid}-Company-Name`"
-                >{{ state.getOneShipments.company?.name }}</span
-              >
+                >{{ state.getOneShipments.company?.name
+                }}<CopyIcon
+                  v-if="state.getOneShipments.company?.name"
+                  class="vertical_middle"
+                  :content="state.getOneShipments.company?.name"
+              /></span>
             </div>
             <div :data-testid="`${props.dataTestid}-Base`">
               <span
@@ -123,8 +132,12 @@
                 class="link"
                 @click="handleOpenModalDocument"
                 :data-testid="`${props.dataTestid}-Base-Link`"
-                >{{ toShortText(state.getOneShipments.base) }}</span
-              >
+                >{{ toShortText(state.getOneShipments.base)
+                }}<CopyIcon
+                  v-if="state.getOneShipments.base"
+                  class="vertical_middle"
+                  :content="state.getOneShipments.base"
+              /></span>
             </div>
           </div>
           <div
@@ -282,6 +295,7 @@ import { ActionEntityTypes, ModelShipments } from '@sep-erp-server/zod-shared';
 import ModalShComlit from '@/components/Sclad/IssueToPull/ModalShComlit.vue';
 import { toShortText } from '@/utils';
 import { IModalShipmentsEmit } from '@/components/IssueShipment/interfaces/interfaces';
+import CopyIcon from '@/UI/CopyIcon/CopyIcon.vue';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -512,7 +526,7 @@ onBeforeMount(async () => {
           border-radius: 10px;
 
           & .attach-file-component {
-            --white: --blue15;
+            background-color: transparent;
           }
 
           & h3 {
@@ -567,6 +581,10 @@ onBeforeMount(async () => {
             font-size: 14px;
             line-height: 16.94px;
             text-decoration: underline;
+
+            & .vertical_middle {
+              margin-left: 10px;
+            }
           }
         }
       }
