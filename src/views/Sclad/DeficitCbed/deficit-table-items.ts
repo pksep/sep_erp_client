@@ -1,11 +1,10 @@
 interface IDeficitTableItems {
   header: {
     label: string;
-    tooltip?:
-      | {
-          label: string;
-          position?: string;
-        }
+    tooltip?: {
+      label: string;
+      position?: string;
+    };
   }[];
   searchPlaceholder: string;
 }
