@@ -2,6 +2,7 @@
   <BaseModal
     :openModal="props.open"
     title="База продукции"
+    :list="props.list"
     :is-disabled="state.isDisabled"
     :data-testid="props.dataTestid"
     v-model="state.selected"
@@ -109,7 +110,6 @@ const setDetals = async ({ detal, e }) => {
     type: EntityTypes.detal
   };
 
-
   const res = await detalStore.getOneDetal({
     id: detal.id,
     modelsInclude: [ModuleInclude.material, ModuleInclude.document]
@@ -208,42 +208,13 @@ const response = (list): void => {
 </script>
 
 <style scoped>
-h3 {
-  font-size: 24px;
-  font-weight: bold;
-  margin: 0;
+.base-modal {
+  max-width: min-content;
 }
 
 :deep(.base-pagination-table),
 :deep(.data-items) {
   --background: #f8f9fd;
   --primary: var(--background);
-}
-
-:deep(table.table-yui-kit, tr.table-yui-kit__tr) {
-  --background: var(--white);
-  background: var(--background);
-}
-
-:deep(.modal-yui-kit__modal-content) {
-  padding: 30px;
-}
-
-:deep(.short-information__modal .modal-yui-kit__modal-content) {
-  padding: 0;
-}
-
-:deep(table.table-yui-kit tbody.table-yui-kit__tbody) {
-  height: calc(100vh - 440px);
-}
-
-.main_table_control {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-
-.header_block input[type='text'] {
-  width: 100%;
 }
 </style>

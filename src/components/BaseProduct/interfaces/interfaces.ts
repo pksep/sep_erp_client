@@ -5,6 +5,7 @@ import { ActionEntityTypes } from '@sep-erp-server/zod-shared';
 export interface IModalBaseProductAllProps extends IDataTestidProp {
   selectIsMany?: boolean;
   isShowDetal?: boolean;
+  list?: Array<any>
   open?: boolean;
 }
 

@@ -119,6 +119,7 @@
   </YSelectList>
   <ModalBaseProductAll
     :open="state.openBaseProduct"
+    :list="state.items"
     @unmount="unmountBaseProduct"
     @close="state.openBaseProduct = false"
     :data-testid="`${props.dataTestid}Modal`"
@@ -144,7 +145,8 @@ const emits = defineEmits<IParentFilterEmits>();
 const state = reactive({
   openBaseProduct: false,
   isParentFilterOpened: false,
-  tableItems: new Map()
+  tableItems: new Map(),
+  items: []
 });
 
 const handleBaseProduct = (): void => {
@@ -153,8 +155,9 @@ const handleBaseProduct = (): void => {
 
 const unmountBaseProduct = (items): void => {
   state.tableItems = useParentTableItems({
-      entities: items
+    entities: items
   });
+  state.items = items;
   emits('unmount', items);
 };
 
