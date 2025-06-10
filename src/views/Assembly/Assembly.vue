@@ -802,12 +802,12 @@ const openDescription = (description: string): void => {
 
 const openDocuments = async (
   id: number,
-  type_izd: AssemblyTypeIzdEnum
+  typeIzd: AssemblyTypeIzdEnum
 ): Promise<void> => {
   state.showModalFiles = true;
   state.loader = true;
   const obj =
-    type_izd === AssemblyTypeIzdEnum.cbed
+    typeIzd === AssemblyTypeIzdEnum.cbed
       ? await cbedStore.fetchIncludesCbed({
           includes: ['documents'],
           id
