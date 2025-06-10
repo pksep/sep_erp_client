@@ -49,7 +49,6 @@ export const useDeficitDetalTable = (options?: {
   watch(
     [
       () => state.searchString,
-      () => state.typeEntity,
       () => state.selectEnumDeficit,
       () => state.selectEnumStatus,
       () => state.stockIds,
