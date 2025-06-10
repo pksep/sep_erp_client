@@ -234,6 +234,7 @@ const respons = (): void => {
     designation: selected.value.designation,
     name: selected.value.name,
     id: selected.value.id,
+    type: selected.value.type ?? null,
     discontinued: selected.value.discontinued,
     quantity: 1,
     units: 1,

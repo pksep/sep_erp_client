@@ -39,7 +39,7 @@
       <hr class="parent-filter__hr" />
       <YTableSimple
         class="parent-filter__table"
-        v-if="state.tableItems[0].entities.length"
+        v-if="!isEntityMapEmpty(state.tableItems)"
         :data-testid="`${props.dataTestid}-Table`"
       >
         <template #head>
@@ -65,7 +65,7 @@
         </template>
 
         <template #body>
-          <template v-for="(model, inx) of state.tableItems" :key="inx">
+          <template v-for="[title, model] in state.tableItems" :key="title">
             <YTableRowNew
               v-if="model.entities.length > 0"
               :data-testid="`${props.dataTestid}-Tbody-TableRowTitleProduct`"
@@ -75,7 +75,7 @@
                 :data-testid="`${props.dataTestid}-TableRow-TitleProduct`"
                 colspan="3"
               >
-                {{ $tt(model.title) }}
+                {{ $tt(title) }}
               </YTableTd>
             </YTableRowNew>
             <YTableRowNew
@@ -118,7 +118,7 @@
     </template>
   </YSelectList>
   <ModalBaseProductAll
-    v-if="state.openBaseProduct"
+    :open="state.openBaseProduct"
     @unmount="unmountBaseProduct"
     @close="state.openBaseProduct = false"
     :data-testid="`${props.dataTestid}Modal`"
@@ -131,7 +131,7 @@ import type {
   IParentFilterType,
   IParentFilterEmits
 } from './interfaces/parent-filter';
-import { useParentTableItems } from './items/parent-filter';
+import { isEntityMapEmpty, useParentTableItems } from './items/parent-filter';
 
 import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll.vue';
 
@@ -144,7 +144,7 @@ const emits = defineEmits<IParentFilterEmits>();
 const state = reactive({
   openBaseProduct: false,
   isParentFilterOpened: false,
-  tableItems: []
+  tableItems: new Map()
 });
 
 const handleBaseProduct = (): void => {
@@ -153,8 +153,7 @@ const handleBaseProduct = (): void => {
 
 const unmountBaseProduct = (items): void => {
   state.tableItems = useParentTableItems({
-    is: items.type,
-    entity: [items.obj]
+      entities: items
   });
   emits('unmount', items);
 };
