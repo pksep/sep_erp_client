@@ -585,7 +585,7 @@ const getTooltipInfo = (item, index: number) => {
       state.entityIdTooltip = item.provider_id;
       break;
     case ActionEntityTypes.buyer:
-      state.entityIdTooltip = item.buyer_id;
+      state.entityIdTooltip = item.buyerId;
       break;
     case ActionEntityTypes.cbed:
       state.entityIdTooltip = item.cbed_id;
