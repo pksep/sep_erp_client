@@ -182,7 +182,7 @@
             @dblclick="() => openShipmentModal(shipments)"
             :class="[
               'table-yui-kit__tr',
-              { active: state.activedShipment?.id === shipments.id }
+              { 'table-row_active': state.activedShipment?.id === shipments.id }
             ]"
             :data-testid="`${props.dataTestid}-Tbody-TableRow${shipments.id}`"
           >

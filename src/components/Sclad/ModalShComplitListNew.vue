@@ -114,18 +114,20 @@
     </div>
   </ModalRight>
 
-  <ModalShipments
-    :open="state.modalShipmentKey"
-    :id-shipments="state.selectShipmentId"
-    :data-testid="`ModalShComplitList-modal-Shipments${state.selectShComplitId}`"
-    @unmount-close="unmountCloseShipmentModal"
-  />
-  <ModalShComlitUpdateNew
-    :open="!!state.selectShComplitId"
-    :complit="{ id: state.selectShComplitId }"
-    :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectShipmentId}`"
-    @close="state.selectShComplitId = null"
-  />
+  <template v-if="!!state.selectShipmentId">
+    <ModalShipments
+      :open="state.modalShipmentKey"
+      :id-shipments="state.selectShipmentId"
+      :data-testid="`ModalShComplitList-modal-Shipments${state.selectShComplitId}`"
+      @unmount-close="unmountCloseShipmentModal"
+    />
+    <ModalShComlitUpdateNew
+      :open="!!state.selectShComplitId"
+      :complit="{ id: state.selectShComplitId }"
+      :data-testid="`ModalShComplitList-Modal-ShComplitUpdate${state.selectShipmentId}`"
+      @close="state.selectShComplitId = null"
+    />
+  </template>
 </template>
 <script setup lang="ts">
 /**

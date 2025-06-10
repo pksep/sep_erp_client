@@ -9,7 +9,7 @@
 
     <div data-testid="ModalShComlitUpdate-Hiddens">
       <div class="block head_block" data-testid="ModalShComlitUpdate-HeadBlock">
-        <p>
+        <div>
           <span
             style="display: flex; align-items: center; float: left"
             data-testid="ModalShComlitUpdate-DateShipmentSpan"
@@ -33,15 +33,24 @@
             v-model="state.numberComplit"
             data-testid="ModalShComlitUpdate-ShipmentNumberInput"
           />
-          <span data-testid="ModalShComlitUpdate-TransportCompanyLabel"
-            >Транспортная компания:
-          </span>
-          <input
-            type="text"
-            v-model="state.transport"
-            data-testid="ModalShComlitUpdate-TransportCompanyInput"
-          />
-        </p>
+          <div>
+            <span data-testid="ModalShComlit-Label-TransportCompany"
+              >Транспортная компания:
+            </span>
+            <span
+              v-if="state.selectedCompany"
+              @click="state.openModalCompany = true"
+              class="link"
+              >{{ state.selectedCompany?.name }}</span
+            >
+            <YButton
+              size="small"
+              class="select-company-button"
+              @click="state.showCompanyModal = true"
+              >Выбрать</YButton
+            >
+          </div>
+        </div>
       </div>
 
       <div class="flex">
@@ -264,7 +273,21 @@
     @unmount="unmount_user_modal"
     :data-testid="`ModalShComlitUpdate-ModalUsersList${state.keyModalUser}`"
   />
-  <Loader v-if="state.loader" data-testid="ModalShComlitUpdate-Loader" />
+  <ModalListBuyer
+    v-if="state.showCompanyModal"
+    :default-buyer="state.selectedCompany"
+    @unmount="state.showCompanyModal = false"
+    @change="selectCompany"
+    :data-testid="`${props.dataTestid}-ModalListCompany`"
+  />
+
+  <ModalCompany
+    v-if="state.openModalCompany"
+    :id="state.selectedCompany?.id"
+    @close="state.openModalCompany = false"
+    :data-testid="`${props.dataTestid}-ModalCompany`"
+    view-only
+  />
 </template>
 
 <script setup lang="ts">
@@ -287,13 +310,16 @@ import { IModalShComlitUpdateProps } from '@/components/Sclad/IssueToPull/interf
 import {
   DateMethods,
   dateToFormat,
-  EnumCompanyType
+  EnumCompanyType,
+  ModelCompany
 } from '@sep-erp-server/zod-shared';
 import ModalShipments from '@/components/IssueShipment/ModalShipments.vue';
 import { useCompanyStore } from '@/stores/company';
 import AttachFileComponent from '@/components/FileBase/AttachFileComponent.vue';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
 import ModalRight from '@/UI/ModalRight.vue';
+import ModalCompany from '@/components/Company/ModalCompany.vue';
+import ModalListBuyer from '@/components/BaseBuyer/ModalListBuyer.vue';
 
 const shipmentsStore = useShipmentStore();
 const authStore = useAuthStore();
@@ -308,7 +334,6 @@ const state = reactive({
   keyWhenModalGenerate: random(1, 999),
   keyWhenModalGenerateFileOpen: random(1, 999),
   showModalFiles: false,
-  formData: new FormData(),
   komplectGenerateKey: random(1, 999),
   showModalUser: false,
   keyModalUser: random(1, 999),
@@ -330,15 +355,16 @@ const state = reactive({
   loader: false,
   childrens: [],
   buyer: null,
-  transport: '',
-  lastFormData: null,
   documentsData: [],
   table_document_key: random(10, 999),
   date_shipments_fakt: new Date().toDateString(),
   hasAcess: computed(() =>
     authStore.hasRoleAccess('sclad', 'changeEverything', 'shippingTasks', true)
   ),
-  getOneShipments: computed(() => shipmentsStore.getOneShipments)
+  getOneShipments: computed(() => shipmentsStore.getOneShipments),
+  openModalCompany: false,
+  selectedCompany: null,
+  showCompanyModal: false
 });
 
 const unmount_user_modal = data => {
@@ -377,13 +403,13 @@ const update = async () => {
 
   state.date_shipments = res.date_shipments;
   state.date_shipments_fakt = dateToFormat(res.date_shipments_fakt);
-  state.transport = res.transport;
   state.numberComplit = res.number_complit;
 
   state.child = res.shipments;
 
   state.description = res.description;
   state.documentsData = res?.documents || [];
+  state.selectedCompany = res.company;
   state.loader = false;
 };
 
@@ -409,8 +435,9 @@ const selectUser = (
 
 const fetchUpdate = async () => {
   const dm = new DateMethods();
-  state.formData.append('id', props.complit.id);
-  state.formData.append('description', state.description);
+  const formData = new FormData();
+  formData.append('id', props.complit.id);
+  formData.append('description', state.description);
   const childrens = state.child.map(childShipment => {
     return {
       id: childShipment.id,
@@ -419,18 +446,15 @@ const fetchUpdate = async () => {
       controllerId: childShipment.controller?.id || null
     };
   });
-  state.formData.append('shippedShipments', JSON.stringify(childrens));
-  state.formData.append('transport', state.transport);
-  state.formData.append('numberComplit', state.numberComplit);
-  state.formData.append(
+  formData.append('shippedShipments', JSON.stringify(childrens));
+  formData.append('company_id', state.selectedCompany?.id || '');
+  formData.append('numberComplit', state.numberComplit);
+  formData.append(
     'date_shipments_fakt',
     dm.formatToPostgresTimeFromat(dm.toJsDateFormat(state.date_shipments_fakt))
   );
-  state.formData.append(
-    'docs',
-    JSON.stringify(state.documentsData.map(d => d.id))
-  );
-  const updateResult = await shipmentsStore.fetchCreateShUpdate(state.formData);
+  formData.append('docs', JSON.stringify(state.documentsData.map(d => d.id)));
+  const updateResult = await shipmentsStore.fetchCreateShUpdate(formData);
   if (updateResult)
     showMessage('', 'Обновление произошло успешно ' + state.numberComplit, 's');
   else showMessage('', 'Произошла ошибка при Отгрузке!', 'e');
@@ -440,6 +464,10 @@ const fetchUpdate = async () => {
 
 const closeModal = () => {
   emits('close');
+};
+
+const selectCompany = (company: ModelCompany) => {
+  state.selectedCompany = company;
 };
 
 watch(
