@@ -1350,11 +1350,7 @@ button.button-yui-kit.small {
 td.table-yui-kit__td-search {
   padding: 5px !important;
   overflow: visible !important;
-<<<<<<< HEAD
   border-bottom: 0.5px solid #e0e0e0;
-=======
-    border-bottom: 0.5px solid #e0e0e0;
->>>>>>> canary
 }
 
 table.table-yui-kit
