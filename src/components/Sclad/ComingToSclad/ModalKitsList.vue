@@ -205,7 +205,7 @@ onUnmounted(() => {
 .modal-kits-list__main {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 10px;
 }
 
 .modal-kits-list__text {

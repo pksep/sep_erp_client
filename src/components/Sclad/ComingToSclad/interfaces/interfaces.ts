@@ -96,10 +96,12 @@ export interface IComingToScladWaybillWithActions
 
 export interface IComingToScladTooltipProps {
   product: IProductList[];
+  type: WaybilTypeComingEnums;
 }
 
 export interface IUpComingTableProps extends IDataTestidProp {
   items: IProductList[];
+  type: WaybilTypeComingEnums;
 }
 
 export interface IModalComingProps extends IYModal {

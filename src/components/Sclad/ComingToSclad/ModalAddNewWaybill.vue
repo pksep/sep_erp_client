@@ -26,12 +26,14 @@
         <FilterSelect
           v-else
           class="modal-add-new-waybill__provider-filter"
-          title="Поставщик: "
+          title="Поставщик:"
+          default-value="Не выбрано"
           :selected-label="stateProvider.selectedProvider?.name"
           :is-open-modal="state.isShowProvidersModal"
           @click="state.isShowProvidersModal = true"
           @clear="unmountClearProvider"
         />
+
         <div class="modal-add-new-waybill__table-wrapper">
           <ContrastBlock class="modal-add-new-waybill__block">
             <div class="modal-add-new-waybill__block-title">
@@ -53,14 +55,14 @@
             <template v-else>
               <YSwitch
                 class="modal-add-new-waybill__switch"
-                :items="switchTypeDirectionItems"
-                @change="unmountSwitchTypeDirection"
+                :items="switchTypeEntityItems"
+                @change="unmountSwitchTypeEntity"
               />
 
               <YSwitch
                 class="modal-add-new-waybill__switch"
-                :items="switchTypeEntityItems"
-                @change="unmountSwitchTypeEntity"
+                :items="switchTypeDirectionItems"
+                @change="unmountSwitchTypeDirection"
               />
 
               <ComingProviderTable
@@ -141,6 +143,7 @@
         <YButton
           class="modal-add-new-waybill__button"
           type="outline"
+          autofocus
           @click="unmountClose"
         >
           Отменить
@@ -789,9 +792,11 @@ watch(
 
 .modal-add-new-waybill__provider-label {
   margin: 0;
+  font-size: 18px;
 }
 
 .modal-add-new-waybill__provider-title {
+  color: var(--blue1);
 }
 
 .modal-add-new-waybill__provider {

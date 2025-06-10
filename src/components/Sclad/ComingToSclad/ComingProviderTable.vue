@@ -50,6 +50,7 @@
       <YSearch
         show-history
         class="coming-provier-table__search"
+        placeholder="Поиск по наименованию"
         @enter="unmountSearch"
         @choosed="unmountSearch"
       />
@@ -253,6 +254,10 @@ th.coming-provier-table__th {
 .coming-provier-table__td {
   hyphens: auto;
   word-wrap: break-word;
+}
+
+.coming-provier-table__td {
+  --td-vertical-padding: 9.5px;
 }
 
 .coming-provier-table__wrapper {

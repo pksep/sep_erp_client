@@ -33,7 +33,7 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
     isScrolling: boolean;
     searchString: string;
     page: number;
-    typeComing: WaybilTypeComingEnums | null;
+    typeComing: WaybilTypeComingEnums[];
     optionsTypeComing: {
       value: WaybilTypeComingEnums;
       label: string;
@@ -43,7 +43,7 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
     isScrolling: false,
     page: 0,
     searchString: '',
-    typeComing: null,
+    typeComing: [],
     optionsTypeComing: [
       {
         value: WaybilTypeComingEnums.metal,
@@ -149,7 +149,9 @@ const useComingToSclad = (options?: IExtenstionOptions) => {
     return func();
   };
 
-  const handleChangeTypeComing = (type: WaybilTypeComingEnums | null): void => {
+  const handleChangeTypeComing = (
+    type: WaybilTypeComingEnums[] | null
+  ): void => {
     state.typeComing = type;
   };
 

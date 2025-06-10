@@ -28,6 +28,7 @@
             <div class="modal-up-coming__block-title">Выбранные позиции</div>
 
             <UpComingTable
+              :type="state.waybill.type_сoming"
               :items="props.order.product"
               class="modal-up-coming__table"
             />

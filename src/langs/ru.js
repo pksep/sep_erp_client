@@ -337,7 +337,7 @@ export default {
         sum: 'Сумма,руб'
       },
       search: {
-        placeholder: 'Поиск по артиклу и наименованию'
+        placeholder: 'Поиск по обозначение и наименованию'
       },
       tooltips: {
         popover: 'Примечание',
@@ -350,8 +350,9 @@ export default {
             um: 'ЕИ',
             count: 'Кол-во',
             note: 'Примечание',
+            type: 'Тип',
             sum: 'Сумма',
-            totalSum: 'Общаая сумма'
+            totalSum: 'Общая сумма'
           }
         }
       },
@@ -584,6 +585,7 @@ export default {
     }
   },
   recources: {
+    [RecourcesEntityEnum.mat]: 'Материал',
     [RecourcesEntityEnum.material]: 'Материал',
     [RecourcesEntityEnum.instrument]: 'Инструмент',
     [RecourcesEntityEnum.inventary]: 'Техника',

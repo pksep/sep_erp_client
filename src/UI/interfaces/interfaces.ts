@@ -187,6 +187,7 @@ export interface IFilterSelectProps extends IDataTestidProp {
   title: string;
   selectedLabel: string | null;
   isOpenModal?: boolean;
+  defaultValue?: string;
 }
 
 export interface IAccordionButton {

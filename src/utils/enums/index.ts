@@ -16,6 +16,8 @@ export enum MonthEnum {
 }
 
 export enum RecourcesEntityEnum {
+  // легаси обозначение в бд
+  mat = 'mat',
   material = ActionEntityTypes.material,
   instrument = ActionEntityTypes.instrument,
   equipment = ActionEntityTypes.equipment,

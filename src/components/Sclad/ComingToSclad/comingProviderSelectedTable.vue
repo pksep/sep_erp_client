@@ -50,10 +50,12 @@
         :key="coming.id"
         class="coming-provider-selected-table__row"
       >
+        <!-- Наименование -->
         <YTableTd class="coming-provider-selected-table__td">
           {{ coming.name }}
         </YTableTd>
 
+        <!-- Тип -->
         <YTableTd class="coming-provider-selected-table__td">
           <YBadges
             class="coming-provider-selected-table__badges"
@@ -63,6 +65,7 @@
           />
         </YTableTd>
 
+        <!-- Единица измерения -->
         <YTableTd
           class="coming-provider-selected-table__td coming-provider-selected-table__td_center"
         >
@@ -78,6 +81,7 @@
           </template>
         </YTableTd>
 
+        <!-- Кол-во -->
         <YTableTd
           class="coming-provider-selected-table__td coming-provider-selected-table__td_center"
         >
@@ -89,6 +93,7 @@
           />
         </YTableTd>
 
+        <!-- Сумма, руб -->
         <YTableTd
           class="coming-provider-selected-table__td coming-provider-selected-table__td_center"
         >
@@ -100,6 +105,7 @@
           />
         </YTableTd>
 
+        <!-- Примечание -->
         <YTableTd class="coming-provider-selected-table__td">
           <YInput
             v-model="coming.note"
@@ -165,7 +171,7 @@ const state = reactive<{
     },
     {
       key: UnitsEnum.mCub,
-      value: 'м2'
+      value: 'м.Куб'
     }
   ]
 });
@@ -249,9 +255,7 @@ fieldset.input-yui-kit {
   position: relative;
   --width: 71px;
   width: 100%;
-}
 
-:deep(.select-list-yui-kit__list) {
-  transform: translateX(-36px);
+  text-align: left;
 }
 </style>

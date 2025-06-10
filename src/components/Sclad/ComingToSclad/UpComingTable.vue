@@ -6,11 +6,28 @@
           Обозначение
         </YTableTh>
 
-        <YTableTh class="up-coming-table__th up-coming-table__th_name">
+        <YTableTh
+          class="up-coming-table__th up-coming-table__th_name"
+          :class="{
+            'up-coming-table__th_name-assemble': isAssemble,
+            'up-coming-table__th_name-metalloworking': isMetalloworking
+          }"
+        >
           Наименование
         </YTableTh>
 
-        <YTableTh class="up-coming-table__th up-coming-table__th_ez">
+        <YTableTh
+          v-if="isProvider || isAssemble"
+          class="up-coming-table__th up-coming-table__th_type"
+          :class="{ 'up-coming-table__th_type-wide': isProvider }"
+        >
+          Тип
+        </YTableTh>
+
+        <YTableTh
+          v-if="isProvider"
+          class="up-coming-table__th up-coming-table__th_ez"
+        >
           ЕИ
         </YTableTh>
 
@@ -18,11 +35,17 @@
           Кол-во
         </YTableTh>
 
-        <YTableTh class="up-coming-table__th up-coming-table__th_note">
+        <YTableTh
+          v-if="isProvider"
+          class="up-coming-table__th up-coming-table__th_note"
+        >
           Примечание
         </YTableTh>
 
-        <YTableTh class="up-coming-table__th up-coming-table__th_sum">
+        <YTableTh
+          v-if="isProvider"
+          class="up-coming-table__th up-coming-table__th_sum"
+        >
           Сумма
         </YTableTh>
       </YHeadTableRowNew>
@@ -45,9 +68,31 @@
           {{ product.name }}
         </YTableTd>
 
+        <!-- Тип -->
+        <YTableTd
+          v-if="isProvider || isAssemble"
+          class="up-coming-table__td up-coming-table__td_center"
+        >
+          <YBadges
+            class="up-coming-table__badges"
+            disabled
+            type="contrast-blue"
+            :text="
+              $t(
+                isAssemble
+                  ? $t(`entityType.${product.type}`)
+                  : `recources.${product.type}`
+              )
+            "
+          />
+        </YTableTd>
+
         <!-- ЕИ -->
-        <YTableTd class="up-coming-table__td up-coming-table__td_center">
-          {{ product.ez }}
+        <YTableTd
+          v-if="isProvider"
+          class="up-coming-table__td up-coming-table__td_center"
+        >
+          {{ product.ez || '-' }}
         </YTableTd>
 
         <!-- Кол-во -->
@@ -56,48 +101,56 @@
         </YTableTd>
 
         <!-- Примечание -->
-        <YTableTd class="up-coming-table__td">
+        <YTableTd v-if="isProvider" class="up-coming-table__td">
           {{ product.description || '-' }}
         </YTableTd>
 
         <!-- Сумма -->
-        <YTableTd class="up-coming-table__td up-coming-table__td_center">
+        <YTableTd
+          v-if="isProvider"
+          class="up-coming-table__td up-coming-table__td_center"
+        >
           {{ product.sum }}
         </YTableTd>
       </YTableRowNew>
 
-      <YTableRowNew class="up-coming-table__row up-coming-table__row_total">
+      <YTableRowNew
+        v-if="isProvider"
+        class="up-coming-table__row up-coming-table__row_total"
+      >
         <YTableTd
           class="up-coming-table__td up-coming-table__td_center"
-          colspan="6"
+          colspan="7"
         >
           Общая сумма: {{ totalSum }}
         </YTableTd>
       </YTableRowNew>
 
-      <ModalDetal
-        v-if="state.isShowDetalModal"
-        :id="state.selectedId"
-        @unmount="unmountCloseModal"
-      />
+      <Teleport to="body">
+        <ModalDetal
+          v-if="state.isShowDetalModal"
+          :id="state.selectedId"
+          @unmount="unmountCloseModal"
+        />
 
-      <ModalCbed
-        v-if="state.isShowCbedModal"
-        :id="state.selectedId"
-        @unmount="unmountCloseModal"
-      />
+        <ModalCbed
+          v-if="state.isShowCbedModal"
+          :id="state.selectedId"
+          @unmount="unmountCloseModal"
+        />
 
-      <ModalProduct
-        v-if="state.isShowProductModal"
-        :id="state.selectedId"
-        @unmount="unmountCloseModal"
-      />
+        <ModalProduct
+          v-if="state.isShowProductModal"
+          :id="state.selectedId"
+          @unmount="unmountCloseModal"
+        />
 
-      <ModalMaterialInformation
-        v-if="state.isShowMatertialModal"
-        :id="state.selectedId"
-        @close="unmountCloseModal"
-      />
+        <ModalMaterialInformation
+          v-if="state.isShowMatertialModal"
+          :id="state.selectedId"
+          @close="unmountCloseModal"
+        />
+      </Teleport>
     </template>
   </YTableNew>
 </template>
@@ -108,18 +161,32 @@ import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import ModalMaterialInformation from '@/components/Materials/ModalMaterialInformation.vue';
 import { IUpComingTableProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
-import { IProductList, PositionItemType } from '@sep-erp-server/zod-shared';
+import {
+  IProductList,
+  PositionItemType,
+  WaybilTypeComingEnums
+} from '@sep-erp-server/zod-shared';
 import { computed, reactive } from 'vue';
 
 defineOptions({
   name: 'UpComingTable'
 });
 
+const props = defineProps<IUpComingTableProps>();
+
 const totalSum = computed(() =>
   props.items.reduce((sum, item) => sum + item.sum, 0)
 );
 
-const props = defineProps<IUpComingTableProps>();
+const isProvider = computed<boolean>(
+  () => props.type === WaybilTypeComingEnums.provider
+);
+const isAssemble = computed<boolean>(
+  () => props.type === WaybilTypeComingEnums.cbed
+);
+const isMetalloworking = computed<boolean>(
+  () => props.type === WaybilTypeComingEnums.metal
+);
 
 const state = reactive<{
   isShowCbedModal: boolean;
@@ -186,15 +253,11 @@ const handleDblclick = (
 .up-coming-table {
   color: var(--black3);
 }
-.up-coming-table__head-row {
-}
 
 .up-coming-table__th {
   height: 66px;
 }
 
-.up-coming-table__row {
-}
 .up-coming-table__row:last-child {
   position: sticky;
   bottom: 0;
@@ -203,6 +266,14 @@ const handleDblclick = (
 .up-coming-table__th,
 .up-coming-table__td {
   hyphens: auto;
+}
+
+.up-coming-table__td {
+  --td-vertical-padding: 10.5px;
+}
+
+.up-coming-table:has(.up-coming-table__badges) .up-coming-table__td {
+  --td-vertical-padding: 9px;
 }
 
 .up-coming-table__td_center {
@@ -214,12 +285,31 @@ const handleDblclick = (
 }
 
 .up-coming-table__th_name {
-  width: 442px;
+  width: 308px;
 }
 
-.up-coming-table__th_ez,
+.up-coming-table__th_name-assemble {
+  width: 843px;
+}
+
+.up-coming-table__th_name-metalloworking {
+  width: 910px;
+}
+
+.up-coming-table__th_ez {
+  width: 110px;
+}
 .up-coming-table__th_sum {
-  width: 100px;
+  width: 90px;
+}
+
+.up-coming-table__th_type {
+  width: 70px;
+  max-width: 115px;
+}
+
+.up-coming-table__th_type-wide {
+  width: 115px;
 }
 
 .up-coming-table__th_count {
@@ -227,6 +317,6 @@ const handleDblclick = (
 }
 
 .up-coming-table__th_note {
-  width: 270px;
+  width: 290px;
 }
 </style>

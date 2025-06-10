@@ -1,7 +1,9 @@
 <template>
   <BaseTooltip class="coming-to-sclad-tooltip">
-    <template #default="{ handleMouseDown, handleMouseLeave }">
-      <slot :handle-mouse-down :handle-mouse-leave />
+    <template
+      #default="{ handleMouseDown, handleMouseLeave, handleMouseEnter }"
+    >
+      <slot :handle-mouse-down :handle-mouse-leave :handle-mouse-enter />
     </template>
 
     <template #hint>
@@ -16,7 +18,14 @@
               {{ $t('comingToSclad.table.tooltips.table.headers.name') }}
             </th>
 
-            <th class="coming-to-sclad-tooltip__th">
+            <th
+              v-if="isProvider || isAssemble"
+              class="coming-to-sclad-tooltip__th"
+            >
+              {{ $t('comingToSclad.table.tooltips.table.headers.type') }}
+            </th>
+
+            <th v-if="isProvider" class="coming-to-sclad-tooltip__th">
               {{ $t('comingToSclad.table.tooltips.table.headers.um') }}
             </th>
 
@@ -24,11 +33,11 @@
               {{ $t('comingToSclad.table.tooltips.table.headers.count') }}
             </th>
 
-            <th class="coming-to-sclad-tooltip__th">
+            <th v-if="isProvider" class="coming-to-sclad-tooltip__th">
               {{ $t('comingToSclad.table.tooltips.table.headers.note') }}
             </th>
 
-            <th class="coming-to-sclad-tooltip__th">
+            <th v-if="isProvider" class="coming-to-sclad-tooltip__th">
               {{ $t('comingToSclad.table.tooltips.table.headers.sum') }}
             </th>
           </tr>
@@ -50,8 +59,27 @@
               {{ item.name }}
             </td>
 
+            <!-- Тип -->
+            <td
+              v-if="isProvider || isAssemble"
+              class="coming-to-sclad-tooltip__td"
+            >
+              <YBadges
+                class="coming-to-sclad-tooltip__badges"
+                type="contrast-blue"
+                disabled
+                :text="
+                  $t(
+                    isAssemble
+                      ? `entityType.${item.type}`
+                      : `recources.${item.type}`
+                  )
+                "
+              />
+            </td>
+
             <!-- ЕИ -->
-            <td class="coming-to-sclad-tooltip__td">
+            <td v-if="isProvider" class="coming-to-sclad-tooltip__td">
               {{ item.ez }}
             </td>
 
@@ -63,25 +91,27 @@
             </td>
 
             <!-- Примечание -->
-            <td class="coming-to-sclad-tooltip__td">
+            <td v-if="isProvider" class="coming-to-sclad-tooltip__td">
               {{ item.description || '-' }}
             </td>
 
             <!-- Сумма -->
             <td
-              class="coming-to-sclad-tooltip__td coming-to-sclad-tooltip__td_center"
+              v-if="isProvider"
+              class="coming-to-sclad-tooltip__td coming-to-sclad-tooltip__td_sum coming-to-sclad-tooltip__td_center"
             >
               {{ item.sum }}
             </td>
           </tr>
 
           <tr
+            v-if="isProvider"
             class="coming-to-sclad-tooltip__tr coming-to-sclad-tooltip__tr_total"
           >
             <!-- Общая сумма -->
             <td
               class="coming-to-sclad-tooltip__td coming-to-sclad-tooltip__td_total"
-              colspan="6"
+              colspan="7"
             >
               {{ $t('comingToSclad.table.tooltips.table.headers.totalSum') }}:
               {{ items.totalSum }}
@@ -97,6 +127,7 @@
 import { IComingToScladTooltipProps } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import useTransate from '@/extensions/use-translate';
 import BaseTooltip from '@/UI/Tooltip/BaseTooltip.vue';
+import { WaybilTypeComingEnums } from '@sep-erp-server/zod-shared';
 import { computed } from 'vue';
 
 defineOptions({
@@ -159,6 +190,13 @@ const items = computed(() => {
   return result;
 });
 
+const isProvider = computed<boolean>(
+  () => props.type === WaybilTypeComingEnums.provider
+);
+const isAssemble = computed<boolean>(
+  () => props.type === WaybilTypeComingEnums.cbed
+);
+
 const props = defineProps<IComingToScladTooltipProps>();
 </script>
 
@@ -197,19 +235,24 @@ const props = defineProps<IComingToScladTooltipProps>();
   border-bottom: 0.5px solid var(--white);
 }
 
-.coming-to-sclad-tooltip__tr:nth-last-child(2) .coming-to-sclad-tooltip__td {
+.coming-to-sclad-tooltip__body:has(.coming-to-sclad-tooltip__tr_total)
+  .coming-to-sclad-tooltip__tr:nth-last-child(2)
+  .coming-to-sclad-tooltip__td,
+.coming-to-sclad-tooltip__tr:last-child .coming-to-sclad-tooltip__td {
   border-bottom: none;
 }
 
 .coming-to-sclad-tooltip__tr_total .coming-to-sclad-tooltip__td {
   border-top: 0.5px solid var(--white);
-  border-bottom: none;
 }
 
 .coming-to-sclad-tooltip__tr_total {
   position: sticky;
   bottom: 0;
   z-index: 1;
+}
+.coming-to-sclad-tooltip__td_sum {
+  white-space: nowrap;
 }
 
 .coming-to-sclad-tooltip__td_total {

@@ -299,7 +299,7 @@ export default {
         sum: 'Sum,rub'
       },
       search: {
-        placeholder: 'Search by article or name'
+        placeholder: 'Search by designation or name'
       },
 
       tooltips: {
@@ -313,6 +313,7 @@ export default {
             um: 'UM',
             count: 'Count',
             note: 'Note',
+            type: 'Type',
             sum: 'Sum',
             totalSum: 'Total sum'
           }
@@ -547,9 +548,10 @@ export default {
     }
   },
   recources: {
-    [RecourcesEntityEnum.material]: 'Материал',
-    [RecourcesEntityEnum.instrument]: 'Инструмент',
-    [RecourcesEntityEnum.inventary]: 'Техника',
-    [RecourcesEntityEnum.equipment]: 'Обородование'
+    [RecourcesEntityEnum.mat]: 'Material',
+    [RecourcesEntityEnum.material]: 'Material',
+    [RecourcesEntityEnum.instrument]: 'Tool',
+    [RecourcesEntityEnum.inventary]: 'Inventary',
+    [RecourcesEntityEnum.equipment]: 'Equipment'
   }
 };

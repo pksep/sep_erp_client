@@ -62,11 +62,14 @@
 
     <template #body>
       <template v-for="(waybill, idx) in state.waybills" :key="waybill.id">
-        <ComingToScladTooltip :product="waybill.product">
-          <template #default="{ handleMouseDown, handleMouseLeave }">
+        <ComingToScladTooltip
+          :product="waybill.product"
+          :type="waybill.type_сoming"
+        >
+          <template #default="{ handleMouseEnter, handleMouseLeave }">
             <YTableRowNew
               class="coming-to-sclad-table__row"
-              @mousedown.left="handleMouseDown($event, 'td')"
+              @mouseenter="handleMouseEnter"
               @mouseleave="handleMouseLeave"
               @dblclick="handleDblclick(waybill)"
             >

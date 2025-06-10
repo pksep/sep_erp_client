@@ -1985,6 +1985,7 @@ import {
 import { useScladStore } from '@/stores/sclad';
 import ModalHistoryAction from '@/components/Editor/ModalHistoryAction';
 import DiscontinuedIcon from '@/UI/DiscontinuedIcon.vue';
+import ModalComing from '@/components/Sclad/ComingToSclad/ModalComing.vue';
 
 const stockOrderStore = useStockOrderStore();
 const companyStore = useCompanyStore();
@@ -2362,7 +2363,7 @@ const watchCountsForComplit = () => {
 };
 
 const createWaybill = () => {
-  state.keyComing = random(1, 999);
+  state.isShowModalComing = true;
 };
 
 const addShipments = item => {

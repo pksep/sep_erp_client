@@ -170,9 +170,9 @@ const unmountSearch = (value: string): void => {
 
 const unmountFilter = (value: WaybilTypeComingEnums[]): void => {
   if (value.length !== 0) {
-    handleChangeTypeComing(value[0]);
+    handleChangeTypeComing(value);
   } else {
-    handleChangeTypeComing(null);
+    handleChangeTypeComing([]);
   }
 };
 

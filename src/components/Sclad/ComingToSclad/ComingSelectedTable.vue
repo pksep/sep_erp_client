@@ -5,7 +5,7 @@
         <YTableTh
           class="coming-selected-table__th coming-selected-table__th_article"
         >
-          Артикул
+          Обозначение
         </YTableTh>
 
         <YTableTh
@@ -48,7 +48,10 @@
           {{ coming.designation }}
         </YTableTd>
 
-        <YTableTd class="coming-selected-table__td">
+        <YTableTd
+          @click="handleClickOnName(coming)"
+          class="coming-selected-table__td coming-selected-table__td_link"
+        >
           {{ coming.name }}
         </YTableTd>
 
@@ -98,35 +101,101 @@
           </div>
         </YTableTd>
       </YTableRowNew>
+
+      <Teleport to="body">
+        <ModalDetal
+          v-if="state.isShowDetal"
+          :id="state.selectedEntityId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalProduct
+          v-if="state.isShowProduct"
+          :id="state.selectedEntityId"
+          @unmount="unmountCloseModal"
+        />
+
+        <ModalCbed
+          v-if="state.isShowCbed"
+          :id="state.selectedEntityId"
+          @unmount="unmountCloseModal"
+        />
+      </Teleport>
     </template>
   </YTableNew>
 </template>
 
 <script setup lang="ts">
+import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
+import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
+import ModalCbed from '@/components/CbEd/ModalCbed.vue';
 import {
+  IComing,
   IComingSelectedTableEmit,
   IComingSelectedTableProps
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import {
   compareShipmentWorkingDate,
+  PositionItemType,
   WaybilTypeComingEnums
 } from '@sep-erp-server/zod-shared';
-import { computed } from 'vue';
+import { computed, reactive } from 'vue';
 
 defineOptions({
   name: 'ComingSelectedTable'
 });
+
+const props = defineProps<IComingSelectedTableProps>();
+const emit = defineEmits<IComingSelectedTableEmit>();
 
 const isCbed = computed(() => props.type === WaybilTypeComingEnums.cbed);
 const isMetalloworking = computed(
   () => props.type === WaybilTypeComingEnums.metal
 );
 
-const props = defineProps<IComingSelectedTableProps>();
-const emit = defineEmits<IComingSelectedTableEmit>();
+const state = reactive<{
+  isShowDetal: boolean;
+  isShowProduct: boolean;
+  isShowCbed: boolean;
+  selectedEntityId: number | null;
+}>({
+  isShowCbed: false,
+  isShowDetal: false,
+  isShowProduct: false,
+  selectedEntityId: null
+});
 
 const unmountDelete = (id: number): void => emit('unmount-delete', id);
 const unmountSelectKits = (id: number): void => emit('unmount-select-kits', id);
+
+/**
+ * Закрывает модальные окна
+ */
+const unmountCloseModal = (): void => {
+  state.isShowCbed = false;
+  state.isShowDetal = false;
+  state.isShowProduct = false;
+};
+
+const handleClickOnName = (coming: IComing): void => {
+  state.selectedEntityId = coming.entityId;
+  switch (coming.type) {
+    case PositionItemType.detal:
+      state.isShowDetal = true;
+      break;
+
+    case PositionItemType.cbed:
+      state.isShowCbed = true;
+      break;
+
+    case PositionItemType.product:
+      state.isShowProduct = true;
+      break;
+
+    default:
+      break;
+  }
+};
 </script>
 
 <style scoped>

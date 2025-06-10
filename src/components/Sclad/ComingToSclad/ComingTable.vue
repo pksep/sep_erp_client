@@ -54,6 +54,7 @@
       <YSearch
         class="coming-table__search"
         show-history
+        placeholder="Поиск по обозначению и наименованию"
         @enter="unmountSearch"
         @choosed="unmountSearch"
       />
@@ -88,9 +89,8 @@
             <YPopover
               :is-show="statePopover.popoverOpen[coming.id]"
               :options="coming.popover"
-              tooltip="Заказы"
+              tooltip="Заказы, операции"
               class="coming-table__popver"
-              @click.stop
               @close="closePopover(coming.id)"
             />
           </div>
@@ -178,21 +178,33 @@
           :type="state.selectedType"
         />
 
+        <ModalOperationPath
+          v-if="state.isShowAssembleOperation"
+          :key="state.keyAssembleOperation"
+          :assemble-id="state.selectedId"
+        />
+
+        <ModalOperationPathMetaloworking
+          v-if="state.isShowMetalloworkingOperation"
+          :key="state.keyMetalloworkingOperation"
+          :metaloworking-id="state.selectedId"
+        />
+
         <ModalDetal
           v-if="state.isShowDetal"
-          :id="state.selectedEntytId"
+          :id="state.selectedEntityId"
           @unmount="unmountCloseModal"
         />
 
         <ModalProduct
           v-if="state.isShowProduct"
-          :id="state.selectedEntytId"
+          :id="state.selectedEntityId"
           @unmount="unmountCloseModal"
         />
 
         <ModalCbed
           v-if="state.isShowCbed"
-          :id="state.selectedEntytId"
+          :id="state.selectedEntityId"
           @unmount="unmountCloseModal"
         />
       </Teleport>
@@ -201,9 +213,11 @@
 </template>
 
 <script setup lang="ts">
+import ModalOperationPath from '@/components/Assembly/ModalOperationPath.vue';
 import ModalDetal from '@/components/BaseDetal/ModalDetal.vue';
 import ModalProduct from '@/components/BaseProduct/ModalProduct.vue';
 import ModalCbed from '@/components/CbEd/ModalCbed.vue';
+import ModalOperationPathMetaloworking from '@/components/Metalloworking/ModalOperationPathMetaloworking.vue';
 import {
   IComingTableProps,
   IComingTableEmit,
@@ -248,11 +262,15 @@ const state = reactive<{
   isShowDetal: boolean;
   isShowProduct: boolean;
   isShowCbed: boolean;
+  isShowAssembleOperation: boolean;
+  isShowMetalloworkingOperation: boolean;
   selectedId: number | null;
-  selectedEntytId: number | null;
+  selectedEntityId: number | null;
   selectedType: PositionItemType;
   selectedIds: number[];
   keyOrders: number;
+  keyAssembleOperation: number | null;
+  keyMetalloworkingOperation: number | null;
 }>({
   comings: [],
   isAllSelected: false,
@@ -260,9 +278,13 @@ const state = reactive<{
   isShowDetal: false,
   isShowCbed: false,
   isShowProduct: false,
+  isShowAssembleOperation: false,
+  isShowMetalloworkingOperation: false,
   selectedId: null,
-  selectedEntytId: null,
+  selectedEntityId: null,
   keyOrders: null,
+  keyAssembleOperation: null,
+  keyMetalloworkingOperation: null,
   selectedType: PositionItemType.detal,
   selectedIds: []
 });
@@ -277,9 +299,13 @@ const unmountScroll = (event: Event): void => {
 
 const unmountCloseModal = (): void => {
   state.isShowDetal = false;
-  state.selectedEntytId = null;
+  state.selectedEntityId = null;
   state.isShowCbed = false;
   state.isShowProduct = false;
+  state.isShowAssembleOperation = false;
+  state.isShowMetalloworkingOperation = false;
+  state.keyAssembleOperation = null;
+  state.keyMetalloworkingOperation = null;
 };
 
 watch(
@@ -299,8 +325,20 @@ const handleClickOrders = (coming: IComing): void => {
   state.keyOrders = random(1, 999);
 };
 
+const handleClickOperations = (coming: IComing): void => {
+  state.selectedId = coming.id;
+
+  if (coming.type === PositionItemType.detal) {
+    state.isShowMetalloworkingOperation = true;
+    state.keyMetalloworkingOperation = random(1, 999);
+  } else {
+    state.isShowAssembleOperation = true;
+    state.keyAssembleOperation = random(1, 999);
+  }
+};
+
 const handleClickName = (coming: IComingWithPopover): void => {
-  state.selectedEntytId = coming.entityId;
+  state.selectedEntityId = coming.entityId;
   switch (coming.type) {
     case PositionItemType.detal:
       state.isShowDetal = true;
@@ -317,7 +355,6 @@ const handleClickName = (coming: IComingWithPopover): void => {
     default:
       break;
   }
-  state.isShowDetal = true;
 };
 
 /**
@@ -382,6 +419,12 @@ const getComings = (): IComingWithPopover[] => {
         function: () => {
           handleClickOrders(coming);
         }
+      },
+      {
+        value: 'Операции',
+        function: () => {
+          handleClickOperations(coming);
+        }
       }
     ]
   }));
@@ -437,6 +480,7 @@ th.coming-table__th {
 }
 
 .coming-table__th_popover {
+  width: 28px;
 }
 
 .coming-table__th_designation,
@@ -490,13 +534,13 @@ th.coming-table__th {
 }
 
 .coming-table__td {
-  --td-vertical-padding: 11px;
+  --td-vertical-padding: 9px;
   hyphens: auto;
   word-wrap: break-word;
 }
 
 .coming-table__td_input {
-  --td-vertical-padding: 4.5px;
+  --td-vertical-padding: 4px;
 }
 
 .coming-table__td_center {
