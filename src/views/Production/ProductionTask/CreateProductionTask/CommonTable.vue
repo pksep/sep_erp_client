@@ -200,7 +200,7 @@
           <td
             class="center"
             contenteditable="true"
-            @keyup="e => changeMyQuntity(item, e.target)"
+            @input="e => changeMyQuntity(item, e.target)"
             data-testid="CommonTable-Row-MyQuantity"
           >
             {{ item.myQuantity }}
@@ -335,16 +335,21 @@ const openOperationPath = (item): void => {
 
 const changeMyQuntity = (item, element): void => {
   const keyQuntity = Number(element.innerText);
-  if (isNaN(keyQuntity)) {
+  if (
+    Number.isInteger(keyQuntity) &&
+    keyQuntity >= 1 &&
+    keyQuntity <= item.maxAvailable
+  ) {
+    item.myQuantity = keyQuntity;
+    element.innerText = keyQuntity;
+  } else {
+    showMessage(
+      '',
+      `Количество ПЗ для этой сущности не может превышать количество заказов склада.`,
+      'w'
+    );
     element.innerText = item.myQuantity;
-    return showMessage('', 'Должно быть числом!', 'w');
   }
-  if (keyQuntity < 1) {
-    element.innerText = item.myQuantity;
-    return showMessage('', 'Вы не можете ставить значение меньше единицы', 'w');
-  }
-
-  item.myQuantity = keyQuntity;
 };
 
 const toggleEntity = (item: any): void => {

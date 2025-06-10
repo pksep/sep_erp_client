@@ -563,7 +563,7 @@
       :entity-id="state.select_izd?.id"
       :entity-type="IzdType.detal"
       @unmount="unmount_tech_process"
-      :techProcessID="state.techProcessID"
+      :tech-process-id="state.techProcessID"
       :data-testid="`DeficitDetal-ModalTechProcess${state.techProcessID}`"
     />
     <ModalNeedShipmentsToSclad

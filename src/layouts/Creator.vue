@@ -677,7 +677,7 @@ const save = async (): Promise<void> => {
     if (props.action === ActionsEnum.update) {
       {
         setTimeout(() => {
-          // window.location.reload();
+          window.location.reload();
         }, 1000);
       }
     }

@@ -710,7 +710,9 @@ const openDescription = description => {
 };
 
 const dateDifferenceHandle = (date1: string, date2: string) => {
-  const diffInMillis = new Date(date2).getTime() - new Date(date1).getTime();
+  const diffInMillis =
+    new Date(new Date(date2).setHours(0, 0, 0, 0)).getTime() -
+    new Date(new Date(date1).setHours(0, 0, 0, 0)).getTime();
   const diffInDays = diffInMillis / (1000 * 60 * 60 * 24);
 
   return Math.ceil(diffInDays);

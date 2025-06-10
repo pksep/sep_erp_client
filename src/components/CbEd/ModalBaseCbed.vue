@@ -8,7 +8,7 @@
     v-model="state.selected.cbed"
     :relative-cbed-id="props.relativeCbedId"
     @response="response"
-    @setIgnoreIds="setIgnoreIds"
+    @set-ignore-ids="setIgnoreIds"
     @unmount="closeModal"
   >
     <TableProduct
