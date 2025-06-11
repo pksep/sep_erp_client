@@ -10,6 +10,7 @@ import {
   CreateAssembleKitDtoType,
   IDeepDeficitResponce,
   IzdType,
+  ModelAssembleKit,
   moreMinusNum,
   precentWorksAsOperation,
   returnKolvoCreateWorking,
@@ -317,7 +318,9 @@ export const useAssembleStore = defineStore('assemble', {
       this.allAssemble(result);
       return result;
     },
-    async fetchAssembleKitByAssId(assembly_id) {
+    async fetchAssembleKitByAssId(
+      assembly_id
+    ): Promise<ModelAssembleKit[] | null> {
       const result = await Reqi(
         `api/assemble/complectkit/getbyassembly/${assembly_id}`
       );

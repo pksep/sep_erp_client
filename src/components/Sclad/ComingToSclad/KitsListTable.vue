@@ -76,11 +76,17 @@
             <YInputNumber
               class="kits-list-table__input minor"
               size="small"
-              :min="0"
-              :max="kit.kolvo_collected"
-              v-model="kit.countToReceived"
+              :min="kit.isSelected ? 1 : 0"
+              :max="
+                Math.min(
+                  kit.kolvo_collected,
+                  maxCreateQuantity - totalQuantity + kit.countToReceived
+                )
+              "
+              :model-value="kit.countToReceived"
+              :disabled="!kit.isSelected"
               @click.stop
-              @update:modelValue="unmountChange"
+              @update:modelValue="value => handleInput(kit, value)"
             />
             <div class="kits-list-table__description">
               из {{ kit.kolvo_collected }}
@@ -98,19 +104,20 @@ import {
   IKitTableProps,
   ITableKitAssemble
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
-import { useUsersStore } from '@/stores/users';
-import { onMounted, reactive, watch } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 
 defineOptions({
   name: 'KitsListTable'
 });
 
-const usersStore = useUsersStore();
-
 const props = withDefaults(defineProps<IKitTableProps>(), {
   maxCreateQuantity: 0
 });
 const emit = defineEmits<IKitTableEmit>();
+
+const totalQuantity = computed(() =>
+  state.kits.reduce((acc, kit) => acc + kit.countToReceived, 0)
+);
 
 const state = reactive<{ kits: ITableKitAssemble[]; isAllSelected: boolean }>({
   kits: [],
@@ -122,7 +129,6 @@ const state = reactive<{ kits: ITableKitAssemble[]; isAllSelected: boolean }>({
  */
 const unmountChange = () => {
   const selected = state.kits.filter(kit => kit.isSelected);
-
   emit('unmount-change', selected);
 };
 
@@ -148,6 +154,8 @@ const handleTotalSelected = (isSelected: boolean): void => {
 
   state.isAllSelected = isSelected;
 
+  setDiasbledKits();
+
   unmountChange();
 };
 
@@ -160,7 +168,30 @@ const handleSelect = (kit: ITableKitAssemble, isSelected: boolean): void => {
   if (!kit.isDisabled) {
     kit.isSelected = isSelected;
 
+    if (!isSelected) kit.countToReceived = 0;
+    else kit.countToReceived = 1;
     setTotalCheckbox();
+
+    unmountChange();
+  }
+};
+
+/**
+ * Обрабатывает ввод нового значения
+ * @param kit
+ * @param newValue
+ */
+const handleInput = (
+  kit: ITableKitAssemble,
+  newValue: number | string
+): void => {
+  const oldValue = kit.countToReceived;
+  newValue = Number(newValue);
+
+  if (totalQuantity.value - oldValue + newValue <= props.maxCreateQuantity) {
+    kit.countToReceived = Number(newValue);
+
+    setDiasbledKits();
 
     unmountChange();
   }
@@ -180,29 +211,39 @@ const setTotalCheckbox = (): void => {
   );
 };
 
+const setDiasbledKits = (): void => {
+  if (totalQuantity.value >= props.maxCreateQuantity) {
+    state.kits = state.kits.map(kit => {
+      if (kit.countToReceived === 0) {
+        kit.isDisabled = true;
+      }
+
+      return kit;
+    });
+  } else {
+    state.kits = state.kits.map(kit => ({ ...kit, isDisabled: false }));
+  }
+};
+
 /**
  * Инициализирует данные
  */
 const init = async (): Promise<void> => {
-  const users = await usersStore.getAllUsers({
-    light: true,
-    checkedCaсhе: true
-  });
+  let currentQuantity = 0;
+  for (const kitOrigin of props.kits) {
+    const isSelected = kitOrigin.countToReceived > 0;
+    const isMax = currentQuantity >= props.maxCreateQuantity;
+    currentQuantity += Number(kitOrigin.countToReceived);
 
-  if (users) {
-    let currentQuantity = 0;
-    for (const kitOrigin of props.kits) {
-      const isMax = currentQuantity >= props.maxCreateQuantity;
-      currentQuantity += Number(kitOrigin.countToReceived);
+    console.log('kitOrigin', kitOrigin);
 
-      const kit: ITableKitAssemble = {
-        ...kitOrigin,
-        isSelected: !isMax,
-        isDisabled: isMax
-      };
+    const kit: ITableKitAssemble = {
+      ...kitOrigin,
+      isSelected: !isMax && isSelected,
+      isDisabled: isMax
+    };
 
-      state.kits.push(kit);
-    }
+    state.kits.push(kit);
   }
 };
 
@@ -212,11 +253,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.kits-list-table {
-}
-.kits-list-table__head-row {
-}
-
 th.kits-list-table__th {
   height: 66px;
   line-height: 100%;

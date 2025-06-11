@@ -52,7 +52,6 @@
 import { showMessage } from '@/utils';
 import { computed, onUnmounted, reactive, watch } from 'vue';
 import { useAssembleStore } from '@/stores/assemble';
-import { useUsersStore } from '@/stores/users';
 import {
   IKitAssemble,
   IModalKitsListEmit,
@@ -60,10 +59,8 @@ import {
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import ModalRight from '@/UI/ModalRight.vue';
 import KitsListTable from '@/components/Sclad/ComingToSclad/KitsListTable.vue';
-import { ModelAssembleKit } from '@sep-erp-server/zod-shared';
 
 const assembleStore = useAssembleStore();
-const usersStore = useUsersStore();
 
 const emits = defineEmits<IModalKitsListEmit>();
 const props = withDefaults(defineProps<IModalKitsListProps>(), {
@@ -134,81 +131,19 @@ const exit = (message = ''): void => {
  * инициализирует данные
  */
 const init = async (): Promise<void> => {
-  if (!props.assemblyId) return exit('Ошибка в передаче ID сборки');
+  if (!props.kits) return exit('Ошибка получения наборов');
 
-  state.loader = true;
-  // Получаем все наборы
-  const result = (await assembleStore.fetchAssembleKitByAssId(
-    props.assemblyId
-  )) as ModelAssembleKit[];
-  if (!result) return exit('Произошла ошибка при получении наборов');
+  // перебираем каждый набор
+  for (const kit of props.kits) {
+    let isSelected = true;
 
-  // Получаем не архивные наборы
-  const sorted = result.filter(el => !el.ban);
+    if (kit.countToReceived === 0) isSelected = false;
 
-  // получаем пользователей
-  const users = await usersStore.getAllUsers({
-    light: true,
-    checkedCaсhе: true
-  });
-  if (users) {
-    let totalQunatity = 0;
+    // добавляем в массивы
+    state.kits.push(kit);
 
-    // перебираем каждый набор
-    for (const kitOrigin of sorted) {
-      let kit: IKitAssemble = {
-        ...kitOrigin,
-        countToReceived: 0,
-        user: 'Неизвестен'
-      };
-      let isSelected = true;
-      // находим уже сохраненные наборы
-      const oldKit = props?.kits?.find(old => old.id === kit.id);
-
-      const oldQuantity = totalQunatity;
-
-      // если нет сохраненного набор, то выставляем значения по умолчанию
-      if (!oldKit) {
-        totalQunatity += kit.kolvo_collected;
-
-        console.log('totalQunatity', totalQunatity);
-
-        if (totalQunatity >= props.maxCreateQuantity) {
-          kit.countToReceived = Math.max(
-            props.maxCreateQuantity - oldQuantity,
-            0
-          );
-
-          if (kit.countToReceived === 0) isSelected = false;
-        } else {
-          kit.countToReceived = kit.kolvo_collected;
-        }
-
-        for (const item of users) {
-          if (item.id === kit?.responsible_id) {
-            kit.user = item.login;
-          }
-        }
-        // если сохраненный набор есть, то устанавливаем его
-      } else {
-        kit = oldKit;
-        totalQunatity += Number(kit.countToReceived);
-
-        if (totalQunatity > props.maxCreateQuantity) {
-          kit.countToReceived = Math.max(
-            props.maxCreateQuantity - oldQuantity,
-            0
-          );
-        }
-      }
-
-      // добавляем в массивы
-      state.kits.push(kit);
-
-      if (isSelected) state.selectKits.push(kit);
-    }
+    if (isSelected) state.selectKits.push(kit);
   }
-  state.loader = false;
 };
 
 /**

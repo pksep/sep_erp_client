@@ -23,6 +23,12 @@
         </YTableTh>
 
         <YTableTh
+          class="coming-provier-table__th coming-provier-table__th_image"
+        >
+          Изображение
+        </YTableTh>
+
+        <YTableTh
           class="coming-provier-table__th coming-provier-table__th_unit"
         >
           ЕИ
@@ -90,6 +96,26 @@
           {{ item.name }}
         </YTableTd>
 
+        <!-- Изображение -->
+        <YTableTd
+          class="coming-provier-table__td coming-provier-table__td_center"
+        >
+          <img
+            v-if="item?.ava_path"
+            :src="PATH_TO_FILE_CDN + item?.ava_path"
+            alt=""
+            class="coming-provier-table__image"
+            data-testid="TableComplect-TableComplect-RowImage"
+          />
+          <img
+            v-else
+            src="@/assets/img/not_fount_img.jpg"
+            class="coming-provier-table__image"
+            alt=""
+            data-testid="TableComplect-TableComplect-RowDefaultImage"
+          />
+        </YTableTd>
+
         <YTableTd
           class="coming-provier-table__td coming-provier-table__td_center"
         >
@@ -124,6 +150,7 @@ import {
   IComingProviderTableProps
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import { showMessage } from '@/utils';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import { computed, onMounted, onUnmounted, reactive, watch } from 'vue';
 
 defineOptions({
@@ -240,11 +267,6 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.coming-provier-table {
-}
-.coming-provier-table__head-row {
-}
-
 th.coming-provier-table__th {
   line-height: 100%;
   height: 66px;
@@ -257,21 +279,12 @@ th.coming-provier-table__th {
 }
 
 .coming-provier-table__td {
-  --td-vertical-padding: 9.5px;
+  --td-vertical-padding: 2px;
 }
 
 .coming-provier-table__wrapper {
   display: flex;
   justify-content: center;
-}
-
-.coming-provier-table__checkbox {
-}
-
-.coming-provier-table__search {
-}
-
-.coming-provier-table__row {
 }
 
 .coming-provier-table__td_center {
@@ -290,7 +303,11 @@ th.coming-provier-table__th {
 }
 
 .coming-provier-table__th_name {
-  width: 512px;
+  width: 374px;
+}
+
+.coming-provier-table__th_image {
+  width: 140px;
 }
 
 .coming-provier-table__th_count,
@@ -301,5 +318,11 @@ th.coming-provier-table__th {
 
 .coming-provier-table__th_note {
   width: 301px;
+}
+
+.coming-provier-table__image {
+  width: 85px;
+  height: 76px;
+  border-radius: 5px;
 }
 </style>

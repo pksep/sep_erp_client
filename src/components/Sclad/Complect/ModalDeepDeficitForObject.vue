@@ -1337,24 +1337,25 @@
       :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalOperationPathMetaloworking${state.keyOperationPathMetall}`"
     />
     <ModalOperationPath
-      @unmount="unmountOperationPath"
-      :assembleId="state.assembly_props.id"
-      v-if="state.assembly_props"
-      :key="state.keyOperationPathAssembly"
-      :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalOperationPath${state.assembly_props.id}`"
+      :open="state.isShowAssembleModal"
+      :assembleId="state.assembly_props?.id"
+      :key="state.isShowAssembleModal"
+      :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalOperationPath${state.assembly_props?.id}`"
+      @unmount-save="unmountOperationPath"
+      @unmount-close="unmountCloseModal"
     />
     <ModalShipments
       :open="state.isShowShipmentModal"
       :id-shipments="state.shipmentsId"
       :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalShipments${state.shipmentsId}`"
-      @unmount-close="unmountCloseShipmentsModal"
+      @unmount-close="unmountCloseModal"
     />
     <ModalWorker
       :stock-order-id="state.select_worker_id"
       :open="state.isShowWorkerModal"
       :acess="state.hasAcess"
       :data-testid="`ModalDeepDeficitForObject-ControlButtonsSection-ModalWorker${state.select_worker_id}`"
-      @unmount-close="unmountCloseWorkerModal"
+      @unmount-close="unmountCloseModal"
     />
     <AssemblyKitByParent
       :entity-id="state.entityKitsModalId"
@@ -1454,7 +1455,7 @@ const state = reactive({
   assembly_props: null,
   metal_props: null,
   keyOperationPathMetall: null,
-  keyOperationPathAssembly: null,
+  isShowAssembleModal: false,
 
   isShowShipmentModal: false,
   shipmentsId: null,
@@ -1492,6 +1493,12 @@ const unmountOperationPath = (assemble: any): void =>
 
 const unmountOperationPathMetal = (metall: any): void =>
   metall?.id && metalWorkingStore.updateProcessMetallworking(metall);
+
+const unmountCloseModal = (): void => {
+  state.isShowWorkerModal = false;
+  state.isShowShipmentModal = false;
+  state.isShowAssembleModal = false;
+};
 
 const openRevisionPage = (
   entityId: number,
@@ -1618,7 +1625,7 @@ const openOperationPathAssembly = async (cbed: any): Promise<void> => {
     assemble.tech_process = assemble.cbed.techProcesses;
 
   state.assembly_props = assemble;
-  state.keyOperationPathAssembly = random(1, 999);
+  state.isShowAssembleModal = true;
 };
 
 const openOperationPathMetall = async (detal: any): Promise<void> => {
@@ -1677,10 +1684,6 @@ const openShipments = (_id: number): void => {
   state.shipmentsId = _id;
 };
 
-const unmountCloseShipmentsModal = (): void => {
-  state.isShowShipmentModal = false;
-};
-
 const getBuyer = (buyerId: number): string => {
   for (const item of state.allBuyer) {
     if (item.id === buyerId) return item?.name;
@@ -1692,10 +1695,6 @@ const openScladShipments = work => {
 
   state.select_worker_id = work.id;
   state.isShowWorkerModal = true;
-};
-
-const unmountCloseWorkerModal = (): void => {
-  state.isShowWorkerModal = false;
 };
 
 const initFetch = async () => {

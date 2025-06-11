@@ -20,7 +20,7 @@ import { RecourcesEntityEnum } from '@/utils/enums';
 export interface IModalKitsListProps extends IDataTestidProp, IYModal {
   assemblyId: number | null;
   maxCreateQuantity?: number;
-  kits?: IKitAssemble[];
+  kits: IKitAssemble[] | undefined;
 }
 
 export interface IModalKitsListEmit extends IYModalEmit {
@@ -28,7 +28,7 @@ export interface IModalKitsListEmit extends IYModalEmit {
 }
 
 export interface IKitAssemble extends ModelAssembleKit {
-  countToReceived: number | string;
+  countToReceived: number;
   user: string;
 }
 
@@ -174,6 +174,7 @@ export interface IProviderItem {
   sum: number;
   note: string;
   type: RecourcesEntityEnum;
+  ava_path?: string;
 }
 
 export type TProviderDirectionType =

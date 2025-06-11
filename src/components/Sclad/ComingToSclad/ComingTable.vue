@@ -20,6 +20,10 @@
           Обозначение
         </YTableTh>
 
+        <YTableTh class="coming-table__th coming-table__th_image">
+          Изображение
+        </YTableTh>
+
         <YTableTh class="coming-table__th coming-table__th_name">
           Наименование
         </YTableTh>
@@ -29,7 +33,15 @@
         </YTableTh>
 
         <YTableTh class="coming-table__th coming-table__th_counts">
-          Заказано/ Сделано/ Осталось
+          <div class="coming-table__wrapper">
+            <YTooltip
+              class="coming-table__tooltip"
+              hint="Заказано/Сделано (Для приёмки на склад)"
+              position="top-left"
+            >
+              Заказано/ Сделано...
+            </YTooltip>
+          </div>
         </YTableTh>
 
         <YTableTh class="coming-table__th coming-table__th_count-parish">
@@ -101,6 +113,24 @@
           {{ coming.designation }}
         </YTableTd>
 
+        <!-- Изображение -->
+        <YTableTd class="coming-table__td coming-table__td_center">
+          <img
+            v-if="coming?.ava_path"
+            :src="PATH_TO_FILE_CDN + coming?.ava_path"
+            alt=""
+            class="coming-table__image"
+            data-testid="TableComplect-TableComplect-RowImage"
+          />
+          <img
+            v-else
+            src="@/assets/img/not_fount_img.jpg"
+            class="coming-table__image"
+            alt=""
+            data-testid="TableComplect-TableComplect-RowDefaultImage"
+          />
+        </YTableTd>
+
         <!-- Наименование -->
         <YTableTd
           class="coming-table__td coming-table__td_link"
@@ -119,9 +149,8 @@
         </YTableTd>
 
         <!-- Заказано/ Сделано/ Осталось -->
-        <YTableTd class="coming-table__td">
-          {{ coming.kolvo_shipments }} | {{ coming.kolvo_create }} |
-          {{ moreMinusNum(coming.kolvo_shipments - coming.kolvo_create || 0) }}
+        <YTableTd class="coming-table__td coming-table__td_center">
+          {{ coming.kolvo_shipments }} / {{ coming.kolvo_create }}
         </YTableTd>
 
         <!-- Кол-во/ План приход -->
@@ -179,9 +208,9 @@
         />
 
         <ModalOperationPath
-          v-if="state.isShowAssembleOperation"
-          :key="state.keyAssembleOperation"
+          :open="state.isShowAssembleOperation"
           :assemble-id="state.selectedId"
+          @unmount-close="unmountCloseModal"
         />
 
         <ModalOperationPathMetaloworking
@@ -227,9 +256,9 @@ import {
 import ModalShipmentsToIzed from '@/components/Sclad/ModalShipmentsToIzed.vue';
 import usePopover from '@/extensions/popover/use-popover';
 import { showMessage } from '@/utils';
+import { PATH_TO_FILE_CDN } from '@/utils/path';
 import {
   compareShipmentWorkingDate,
-  moreMinusNum,
   PositionItemType,
   precentWorksAsOperation,
   WaybilTypeComingEnums
@@ -269,7 +298,6 @@ const state = reactive<{
   selectedType: PositionItemType;
   selectedIds: number[];
   keyOrders: number;
-  keyAssembleOperation: number | null;
   keyMetalloworkingOperation: number | null;
 }>({
   comings: [],
@@ -283,7 +311,6 @@ const state = reactive<{
   selectedId: null,
   selectedEntityId: null,
   keyOrders: null,
-  keyAssembleOperation: null,
   keyMetalloworkingOperation: null,
   selectedType: PositionItemType.detal,
   selectedIds: []
@@ -304,7 +331,6 @@ const unmountCloseModal = (): void => {
   state.isShowProduct = false;
   state.isShowAssembleOperation = false;
   state.isShowMetalloworkingOperation = false;
-  state.keyAssembleOperation = null;
   state.keyMetalloworkingOperation = null;
 };
 
@@ -333,7 +359,6 @@ const handleClickOperations = (coming: IComing): void => {
     state.keyMetalloworkingOperation = random(1, 999);
   } else {
     state.isShowAssembleOperation = true;
-    state.keyAssembleOperation = random(1, 999);
   }
 };
 
@@ -489,12 +514,20 @@ th.coming-table__th {
   width: 120px;
 }
 
+.coming-table__th_image {
+  width: 140px;
+}
+
 .coming-table__th_name {
-  width: 318px;
+  width: 265px;
 }
 
 .coming-table__th_type {
-  width: 90px;
+  width: 70px;
+}
+
+.coming-table:has(.coming-table__th_type) .coming-table__th_name {
+  width: 190px;
 }
 
 .coming-table__th_count-parish {
@@ -519,14 +552,8 @@ th.coming-table__th {
   min-width: 4.7ch;
 }
 
-.coming-table__checkbox {
-}
-
 .coming-table__search {
   max-width: 580px;
-}
-
-.coming-table__row {
 }
 
 .coming-table .coming-table__row_disabled {
@@ -534,7 +561,7 @@ th.coming-table__th {
 }
 
 .coming-table__td {
-  --td-vertical-padding: 9px;
+  --td-vertical-padding: 2px;
   hyphens: auto;
   word-wrap: break-word;
 }
@@ -560,5 +587,11 @@ th.coming-table__th {
 
 .coming-table__input {
   width: 100%;
+}
+
+.coming-table__image {
+  width: 85px;
+  height: 76px;
+  border-radius: 5px;
 }
 </style>

@@ -205,7 +205,6 @@ import {
 } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import ModalKitsList from '@/components/Sclad/ComingToSclad/ModalKitsList.vue';
 import WaybillTemplateModal from '@/components/Sclad/ComingToSclad/WaybillTemplateModal.vue';
-import { useAssembleStore } from '@/stores/assemble';
 import { useAuthStore } from '@/stores/auth';
 import { useWaybillsStore } from '@/stores/waybills';
 import ContrastBlock from '@/UI/Block/ContrastBlock.vue';
@@ -283,7 +282,8 @@ const {
   callPagination: callPaginationAssemble,
   getAssembles,
   state: stateAssemble,
-  resetFilter: resetAssembleFilter
+  resetFilter: resetAssembleFilter,
+  getKitsByAssembleId
 } = useComingAssembleTable({
   decorators: {
     fetch: fetchDecorator
@@ -308,7 +308,6 @@ const {
 });
 
 const authStore = useAuthStore();
-const assembleStore = useAssembleStore();
 const waybillStore = useWaybillsStore();
 
 const props = defineProps<IModalAddNewWaybillProps>();
@@ -366,7 +365,7 @@ const state = reactive<{
   isShowProvidersModal: boolean;
   isShowAttachmentCompanyEntity: boolean;
   providersList: IFilterAttachmentList;
-  assembleKits: IKitAssemble[][];
+  assembleKits: Record<number, IKitAssemble[]>;
 }>({
   description: '',
   documents: [],
@@ -391,7 +390,7 @@ const state = reactive<{
     inventary: [],
     material: []
   },
-  assembleKits: []
+  assembleKits: {}
 });
 
 const unmountClose = (): void => {
@@ -488,9 +487,15 @@ const unmountDocuments = (documents: ModelDocuments[]): void => {
   state.documents = documents;
 };
 
-const unmountSelecteKits = (assembleId: number): void => {
+const unmountSelecteKits = async (assembleId: number): Promise<void> => {
   const assemble = state.allComing.find(assemble => assemble.id === assembleId);
   if (assemble) {
+    if (!state.assembleKits[assembleId])
+      state.assembleKits[assembleId] = await getKitsByAssembleId(
+        assembleId,
+        assemble.maxCreateKol
+      );
+
     state.selectedMaxCreateKol = assemble.maxCreateKol;
     state.selectedAssembleId = assembleId;
     state.isShowKitsAssembled = true;
@@ -570,6 +575,20 @@ const handleCreateWaybill = async (): Promise<void> => {
 
   const documentsIds = state.documents.map(document => document.id);
 
+  if (props.type === WaybilTypeComingEnums.cbed) {
+    for (const coming of state.choosedComing) {
+      if (!coming.kitsSelected) {
+        let kits = await getKitsByAssembleId(coming.id, coming.maxCreateKol);
+        kits.filter(kit => kit.countToReceived > 0);
+
+        coming.kitsSelected = kits.map(kit => ({
+          id: kit.id,
+          count_to_received: Number(kit.countToReceived)
+        }));
+      }
+    }
+  }
+
   const productList = getProductList(state.choosedComing);
 
   if (productList.length === 0)
@@ -592,7 +611,7 @@ const handleCreateWaybill = async (): Promise<void> => {
 };
 
 /**
- * Устанавливает комплекты для сборки по idю
+ * Устанавливает комплекты для сборки по id
  * @param {number} id
  * @param {IKitAssemble[]} kits если переданы, то подставлются данные значение, иначе подгружатся все комплекты
  */
@@ -614,22 +633,29 @@ const setKitsToAssemble = async (
       count_to_received: Number(kit.countToReceived)
     }));
 
+    const kitsIds = kits.map(kit => kit.id);
+
     // сохраняем наборы для повторного открытия модального окна
-    state.assembleKits[id] = kits;
+    state.assembleKits[id] = state.assembleKits[id].map(originKit => {
+      if (!kitsIds.includes(originKit.id))
+        return { ...originKit, countToReceived: 0 };
+
+      const newKit = kits.find(kit => kit.id === originKit.id);
+
+      return newKit;
+    });
 
     // если не переданы, то получаем все комплекты и устанавливаем их
   } else {
-    const result = await assembleStore.fetchAssembleKitByAssId(id);
+    const assemble = state.allComing.find(coming => coming.id === id);
+    const result = await getKitsByAssembleId(id, assemble.maxCreateKol);
 
     if (result === null) {
       showMessage('', 'Такой сборки не существует', 'e');
       return;
     }
 
-    // отсекаем архивные комплекты
-    const sorted = result.filter(el => !el.ban);
-
-    kitsSelected = sorted.map(kit => ({
+    kitsSelected = result.map(kit => ({
       id: kit.id,
       count_to_received: Number(kit.kolvo_collected)
     }));
@@ -661,13 +687,14 @@ const setKitsToAssemble = async (
 /**
  * Получаем продукт для отправки на сервер
  */
-const getProductList = (data: IComing[] | any[]): IProductList[] =>
-  data.map(currentElement => {
+const getProductList = (data: IComing[] | any[]): IProductList[] => {
+  const cloned = JSON.parse(JSON.stringify(data));
+
+  return cloned.map(currentElement => {
+    const isCbed = currentElement.type === PositionItemType.cbed;
     const id =
       currentElement.entityId ||
-      (currentElement.type === PositionItemType.cbed
-        ? currentElement.cbed_id
-        : currentElement.product_id);
+      (isCbed ? currentElement.cbed_id : currentElement.product_id);
 
     return {
       art: currentElement.designation || currentElement.articl,
@@ -683,6 +710,7 @@ const getProductList = (data: IComing[] | any[]): IProductList[] =>
       units_type: currentElement?.units_type || null
     };
   });
+};
 
 /**
  * Инициализаруем состояние модального окна при открытие
@@ -770,6 +798,7 @@ watch(
       state.selectedProviderComing = [];
       state.choosedComing = [];
       state.choosedProviderComing = [];
+      state.assembleKits = {};
       resetFilters();
       clearPagination();
     }

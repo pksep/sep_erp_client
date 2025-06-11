@@ -1,5 +1,10 @@
-import { IComing } from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
+import {
+  IComing,
+  IKitAssemble
+} from '@/components/Sclad/ComingToSclad/interfaces/interfaces';
 import { useAssembleStore } from '@/stores/assemble';
+import { useUsersStore } from '@/stores/users';
+import cacheedDecorator from '@/utils/cache/cached-decorator';
 import { IExtenstionOptions } from '@/utils/extensions/interface';
 import { handleScroll } from '@/utils/pagination';
 import { ModelAssemble } from '@sep-erp-server/zod-shared';
@@ -8,6 +13,7 @@ import { reactive, watch } from 'vue';
 
 const useComingAssembleTable = (options?: IExtenstionOptions) => {
   const assembleStore = useAssembleStore();
+  const userStore = useUsersStore();
   const { getAssembles, getAssemblesCount } = storeToRefs(assembleStore);
 
   const state = reactive<{
@@ -96,6 +102,72 @@ const useComingAssembleTable = (options?: IExtenstionOptions) => {
     state.searchString = '';
   };
 
+  /**
+   * Получает набор сборки и высчитвает для каждого допустимое значени, при передачи максимального количества.
+   *
+   * @param id
+   * @param maxCreateQuantity
+   * @returns
+   */
+  const getKitsByAssembleId = async (
+    id: number,
+    maxCreateQuantity?: number
+  ): Promise<IKitAssemble[] | null> => {
+    const result: IKitAssemble[] = [];
+    // Получаем наборы по id сборки
+    const originKits = await assembleStore.fetchAssembleKitByAssId(id);
+
+    if (!originKits) return null;
+
+    // отсекаем архивированные наборы
+    const sorted = originKits.filter(kit => !kit.ban);
+
+    // используем декоратор для кэширования данных по функции
+    const cachedGetAllUsers = cacheedDecorator(userStore.getAllUsers);
+    // получаем пользователей
+    const users = await cachedGetAllUsers({
+      light: true,
+      checkedCaсhе: true
+    });
+
+    if (!users) return null;
+
+    let totalQuantity = 0;
+
+    for (const originKit of sorted) {
+      // для каждого элемента создаем расширенный
+      const kit: IKitAssemble = {
+        ...originKit,
+        countToReceived: 0,
+        user: 'Неизвестен'
+      };
+
+      // присваиваем логин пользователя для сборки
+      for (const user of users) {
+        if (user.id === kit?.responsible_id) kit.user = user.login;
+      }
+
+      if (maxCreateQuantity !== undefined) {
+        // устанавливаем максимальное количество для прихода
+        kit.countToReceived = kit.kolvo_collected;
+        // прибавляем к сумме всех наборов
+        totalQuantity += Number(kit.kolvo_collected);
+
+        // если превысили максимальное допустимое количество, то высчитываем максимальное возможное
+        if (totalQuantity >= maxCreateQuantity) {
+          kit.countToReceived = Math.max(
+            maxCreateQuantity - (totalQuantity - Number(kit.kolvo_collected)),
+            0
+          );
+        }
+      }
+
+      result.push(kit);
+    }
+
+    return result;
+  };
+
   return {
     state,
     fetchAssembleComing,
@@ -105,7 +177,8 @@ const useComingAssembleTable = (options?: IExtenstionOptions) => {
     getAssembleComing,
     getAssembles,
     getAssemblesCount,
-    resetFilter
+    resetFilter,
+    getKitsByAssembleId
   };
 };
 

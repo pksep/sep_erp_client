@@ -1839,11 +1839,11 @@
       :data-testid="`ModalAddWaybill-ControlButtons-ModalOperationPathMetaloworking${state.metalProps.id}`"
     />
     <ModalOperationPath
-      @unmount="unmountOperationPath"
-      :assembleId="state.assemblyProps.id"
-      v-if="state.assemblyProps"
-      :key="state.keyOperationPathAssembly"
-      :data-testid="`ModalAddWaybill-ControlButtons-ModalOperationPath${state.assemblyProps.id}`"
+      :open="state.isShowAssembleModal"
+      :assembleId="state.assemblyProps?.id"
+      :data-testid="`ModalAddWaybill-ControlButtons-ModalOperationPath${state.assemblyProps?.id}`"
+      @unmount-save="unmountOperationPath"
+      @unmount-close="unmountCloseModal"
     />
     <ModalShipmentsToIzed
       v-if="state.shipmentKey"
@@ -1911,7 +1911,7 @@
       :open="state.isShowModalComing"
       :parametrs="state.parametrs"
       @unmount="unmountWaybill"
-      @unmount-close="unmountCloseModalComing"
+      @unmount-close="unmountCloseModal"
       :data-testid="`ModalAddWaybill-ControlButtons-ModalComing${state.detalKolIzd}`"
     />
     <ModalNeedShipmentsToSclad
@@ -2024,7 +2024,7 @@ const state = reactive({
   metalProps: null,
   assemblyProps: null,
   keyOperationPathMetall: random(1, 999),
-  keyOperationPathAssembly: random(1, 999),
+  isShowAssembleModal: false,
 
   idForSchipment: null,
   typeForShipment: null,
@@ -2112,8 +2112,9 @@ watch(
   }
 );
 
-const unmountCloseModalComing = (): void => {
+const unmountCloseModal = (): void => {
   state.isShowModalComing = false;
+  state.isShowAssembleModal = false;
 };
 
 const unmountOperationPathMo = async metall => {
@@ -2209,7 +2210,7 @@ const openOperationPathAssembly = cbed => {
     return showMessage('', 'Нет операций в технологическом процессе!', 'w');
 
   state.assemblyProps = ass;
-  state.keyOperationPathAssembly = random(1, 999);
+  state.isShowAssembleModal = true;
 };
 
 const trueStatus = () => {
