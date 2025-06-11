@@ -108,10 +108,10 @@
       </YTableNew>
     </section>
     <ModalUpComing
-      :key="state.key_up_coming"
-      v-if="state.key_up_coming"
-      :waybill_id="state.waybill_id"
-      :data-testid="`MovementObject-MovementObject-ModalUpComing-UpComingModal${state.waybill_id}`"
+      :key="state.keyUpComing"
+      v-if="state.keyUpComing"
+      :waybill_id="state.waybillId"
+      :data-testid="`MovementObject-MovementObject-ModalUpComing-UpComingModal${state.waybillId}`"
     />
     <YLoader
       data-testid="MovementObject-MovementObject-Loader-Loading"
@@ -122,34 +122,34 @@
 <script setup lang="ts">
 import { random } from 'lodash';
 import { showMessage } from '@/utils';
-import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
-import ParentFilter from '@/UI/ParentFilter.vue';
 import { reactive, computed } from 'vue';
 import { useMovementObjectStore } from '@/stores/movement-object';
-import { getDateForRequest } from '@/utils/date/get-date-for-request';
-import BasePage from '@/components/BasePage/BasePage.vue';
 import { movementTableItems } from './movements-items';
 import { transformToClasses } from '@/utils/translate';
 import { toPascalCase } from '@/utils';
 import { getLocalDate } from '@/utils/date/date-to-locale';
 
+import ModalUpComing from '@/components/Sclad/ComingToSclad/ModalUpComing';
+import ParentFilter from '@/UI/ParentFilter.vue';
+import BasePage from '@/components/BasePage/BasePage.vue';
+import type { IRangeForDatePicker } from 'sep-yui';
+
 const movementObjectStore = useMovementObjectStore();
 const state = reactive({
   loader: false,
 
-  waybill_id: null,
-  key_up_coming: null,
+  waybillId: null,
+  keyUpComing: null,
   movementObjectsHistory: computed(
     () => movementObjectStore.movementObjectsHistory
   ),
-  type: null,
   data: null,
-  range: null,
+  date: null,
   movementTableItems
 });
 
-const unmountDate = async range => {
-  state.range = range;
+const unmountDate = async (range: IRangeForDatePicker) => {
+  state.date = range;
   if (state.data) {
     await fetchHistory();
   }
@@ -158,21 +158,15 @@ const unmountDate = async range => {
 const unmountParentFilter = async data => {
   if (!data) return false;
   state.data = data.map(obj => ({ id: obj.id, type: obj.type }));
-  console.log('get-a-obj', state.data);
   await fetchHistory();
 };
 
 const fetchHistory = async () => {
   if (!state.data) return;
   state.loader = true;
-
-  const startDate = getDateForRequest(state.range?.start || '1970-01-01');
-  const endDate = getDateForRequest(state.range?.end || '2100-12-31');
-
-  state.range = await movementObjectStore.fetchOneObjectHistory({
+  await movementObjectStore.fetchOneObjectHistory({
     parentItems: state.data,
-    startDate,
-    endDate
+    date: state.date
   });
   state.loader = false;
 };
@@ -181,8 +175,8 @@ const openComing = hist => {
   const { waybill_id } = hist;
   if (!waybill_id) return showMessage('', 'Приход не найден', 'w');
 
-  state.waybill_id = waybill_id;
-  state.key_up_coming = random(1, 999);
+  state.waybillId = waybill_id;
+  state.keyUpComing = random(1, 999);
 };
 </script>
 
