@@ -269,7 +269,6 @@
         </button>
       </div>
     </div>
-
     <Loader v-if="state.loader" />
     <ModalHistoryAction
       open
@@ -348,7 +347,7 @@ const state = reactive({
   operationId: null,
   userOptaions: [],
   objDesignation: '',
-  historyActionName: computed(() => [
+  historyActionName: computed((): any[] => [
     {
       key: 'Отметка о выполнении от',
       value: state.date
@@ -361,7 +360,7 @@ const state = reactive({
   },
 
   timeExecutionOneOperation: computed(
-    () => _.round(state.executionTime / state.kol, 2) || 0
+    (): number => _.round(state.executionTime / state.kol, 2) || 0
   ),
 
   actionModalKey: null,
