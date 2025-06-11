@@ -158,7 +158,7 @@ const unmountDate = async range => {
 const unmountParentFilter = async data => {
   if (!data) return false;
   state.data = data.map(obj => ({ id: obj.id, type: obj.type }));
-    console.log('get-a-obj', state.data)
+  console.log('get-a-obj', state.data);
   await fetchHistory();
 };
 
