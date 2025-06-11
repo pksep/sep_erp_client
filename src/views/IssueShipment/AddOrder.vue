@@ -281,11 +281,13 @@
           <h4 :data-testid="`${props.dataTestid}-PositionInAccount-Title`">
             Позиции по Счету:
           </h4>
-          <ShipmentsTable
-            :shipments="state.childrens"
-            in-modal
-            :data-testid="`${props.dataTestid}-PositionInAccount-ShipmentsTable`"
-          />
+          <div class="add-order__table-wrapper">
+            <ShipmentsTable
+              :shipments="state.childrens"
+              in-modal
+              :data-testid="`${props.dataTestid}-PositionInAccount-ShipmentsTable`"
+            />
+          </div>
         </div>
       </div>
 
@@ -1009,5 +1011,10 @@ onMounted(async () => {
     fieldset.input-yui-kit.description-section__textarea .input-yui-kit__input
   ) {
   height: 137px;
+}
+.add-order__table-wrapper {
+  padding: 15px;
+  border-radius: 10px;
+  background-color: var(--white);
 }
 </style>
