@@ -3,7 +3,9 @@ import { MonthEnum } from '@/utils/enums';
 import {
   ActionEntityTypes,
   EnumRequisitesUserType,
-  StatusStockOrderEnum
+  IzdType,
+  StatusStockOrderEnum,
+  statusWorkingsDeficit
 } from '@sep-erp-server/zod-shared';
 
 export default {
@@ -397,6 +399,65 @@ export default {
     }
   },
   deficit: {
+    detal: {
+      filters: {
+        titles: {
+          status: 'Status',
+          deficit: 'Deficit'
+        }
+      },
+      table: {
+        headers: {
+          designation: 'Designation',
+          name: 'Name',
+          dateUrgency: 'Date by urgency',
+          datePlane: 'Sheduled shipment date',
+          deficit: 'Deficit',
+          orderDemand: 'warehouse order demand',
+          balance: 'Balance',
+          takingIntoAccountCbedAndProduct:
+            'Taking into account the receipt of assembly and product',
+          status: 'Status',
+          minBalance: 'Min balance',
+          recommendedBalance: 'recommended balance',
+          CNC: 'CNC',
+          standartTimePerUnit: 'Standard time per unit',
+          count: 'My quantity',
+          orderFromProduction: 'Order from production',
+          deficitTakingIntoAccount: 'Deficit takin into account',
+          realBalance:
+            'Actual balance taking into account planned shipments and planned production'
+        },
+        search: {
+          placeholder: 'Search by article or name'
+        },
+        cnc: {
+          yes: 'Yes',
+          no: 'No'
+        },
+        actions: {
+          order: 'Order',
+          note: 'Note',
+          techProcess: 'Technical process'
+        },
+        tooltip: {
+          orderDemand: 'warehouse order demand',
+          minBalance: 'minimum balance',
+          recommendedBalance: 'recommended balance',
+          count: 'Quantity (def.=recommended quantity)',
+          realBalance:
+            'Actual balance taking into account planned shipments and planned production',
+          orderNote: 'Order, note, etc.'
+        },
+        status: {
+          [statusWorkingsDeficit.notOrder]: 'Not ordered',
+          [statusWorkingsDeficit.order]: 'Ordered'
+        }
+      },
+      buttons: {
+        putIntoProduction: 'Put into production'
+      }
+    },
     izd: {
       filters: {
         titles: {
@@ -439,10 +500,10 @@ export default {
           order: 'Order',
           note: 'Note'
         },
+
         status: {
-          removed: 'Removed',
-          shipped: 'Shipped',
-          overdue: 'Overdue'
+          [statusWorkingsDeficit.notOrder]: 'Not ordered',
+          [statusWorkingsDeficit.order]: 'ordered'
         }
       }
     }
@@ -458,11 +519,12 @@ export default {
         recommendationForOrdering: 'Recommendation for ordering',
         myQuantity: 'My quantity'
       },
-      placeholder: 'Search by number order'
-    },
-
-    textarea: {
-      placeholder: 'Примечание к заказу'
+      placeholder: 'Search by number order',
+      types: {
+        [IzdType.cbed]: 'Assembly',
+        [IzdType.detal]: 'Detal',
+        [IzdType.product]: 'Product'
+      }
     },
     blockTitle: {
       complectation: 'Complectation',

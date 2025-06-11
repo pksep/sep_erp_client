@@ -424,6 +424,7 @@ th.modal-start-production__th:nth-child(4) {
 
 td.modal-start-production__td {
   hyphens: auto;
+  word-wrap: break-word;
   --td-vertical-padding: 4.5px;
 }
 
