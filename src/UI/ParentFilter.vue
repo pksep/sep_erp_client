@@ -117,7 +117,7 @@
       </span>
     </template>
   </YSelectList>
-  <ModalBaseProductAll
+  <ModalBaseProduct
     :open="state.openBaseProduct"
     :list="state.items"
     @unmount="unmountBaseProduct"
@@ -134,7 +134,7 @@ import type {
 } from './interfaces/parent-filter';
 import { isEntityMapEmpty, useParentTableItems } from './items/parent-filter';
 
-import ModalBaseProductAll from '@/components/BaseProduct/ModalBaseProductAll.vue';
+import ModalBaseProduct from '@/components/BaseProduct/ModalBaseProductNew.vue';
 
 const props = withDefaults(defineProps<IParentFilterType>(), {
   dataTestid: 'ParentFilter'
